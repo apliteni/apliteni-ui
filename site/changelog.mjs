@@ -4,6 +4,10 @@ export const RELEASES = [
     changes: [
       ['changed', 'The Storybook sidebar has no React section and no Apps section. The React component stories are now in Components, and the Notifications showcase is in Showcases. Old story links still open. Part of #877.'],
       ['changed', 'A link in a table cell, including an identity link, keeps no underline on hover. The focus ring stays its cue. Tables with linked cells are affected. Part of #877.', ['Table']],
+      ['changed', 'Two guideline pages have new names: Layout and density is now Layout, and Density and accents is now Content emphasis. Their rules and the file names in `guidelines/` stay. Old story links still open the same rules. Dense tables shows one sidebar entry. Part of #877.', ['Guidelines']],
+      ['changed', 'A guideline page is 24px from the top and 16px from the sides at 720px and below, as the app shell is on a phone. A Storybook sidebar row is 4px above and below its label and 8px after it. Part of #877.', ['Guidelines']],
+      ['changed', 'On the Spacing guideline page, the Do and the Don\'t of each rule show the same content, so only the space differs. The four rules and their words stay. Part of #877.', ['Guidelines']],
+      ['changed', 'The Finance Comparison and Pinned selection stories put the views, the small filters and the table in one open group, with no card. The table takes the width of its columns, and each company name shows once. Part of #877.', ['Showcases']],
       ['added', 'Every rule heading on a guideline page now carries an id equal to its rule id, so a link to a rule scrolls the page to that rule. Part of #877.', ['Guidelines']],
     ],
   },

@@ -16,9 +16,9 @@ Each row names one guideline page, the screen parts it covers, and when to read 
 | [Labels and titles](labels-and-titles.md) | Text ink, sentence case, card titles and eyebrows. | Read it when you write labels, titles or eyebrows. |
 | [Button labels](button-labels.md) | Button words, glyphs, wordless buttons and the one shape of every control. | Read it before you write button words, add glyphs or draw a control. |
 | [Iconography](iconography.md) | Icon-only controls, status glyphs and glyph paths. | Read it before you use a glyph or an icon-only control. |
-| [Layout and density](layout-and-density.md) | Page width, the reading column, the spacing scale and breakpoints. | Read it before you set page width, columns or breakpoints. |
+| [Layout](layout-and-density.md) | Page width, the reading column, the spacing scale and breakpoints. | Read it before you set page width, columns or breakpoints. |
 | [Spacing](spacing.md) | Page gaps, title placement and the text edge. | Read it before you set gaps on a page. |
-| [Density and accents](density-and-accents.md) | Stat band stacking, a list-and-preview pair and accent use. | Read it before you build a stat band or a list preview. |
+| [Content emphasis](density-and-accents.md) | Stat band stacking, a list-and-preview pair and accent use. | Read it before you build a stat band or a list preview. |
 | [Dense tables](dense-tables.md) | Table surface, alignment, units, scrolling and a filter bar. | Read it before you build a table. |
 | [Accessibility minimums](accessibility-floor.md) | Target size, tap zones, focus contrast, disabled controls and keyboard. | Read it before you size targets, fields or focus. |
 | [Pagination](pagination.md) | Page steps, counts and page sizes. | Read it before you add paging to a table. |

@@ -132,7 +132,7 @@ describe('link underline: every story', () => {
 });
 
 /* The two mutations each take away one half of the promise, and the walk must see it. */
-const TEXT_STORY = '../../stories/guidelines/DensityAndAccents.stories.tsx:DensityAndAccents';
+const TEXT_STORY = '../../stories/guidelines/ContentEmphasis.stories.tsx:ContentEmphasis';
 const TABLE_STORY = './showcases/Notifications.stories.tsx:SideNavPage';
 const byId = (id: string) => stories.find((s) => s.id === id)!;
 

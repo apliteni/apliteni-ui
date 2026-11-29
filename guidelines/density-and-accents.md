@@ -1,4 +1,4 @@
-# Density and accents
+# Content emphasis
 
 ## Check a narrow stat band
 
