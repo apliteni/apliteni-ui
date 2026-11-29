@@ -5,6 +5,7 @@ export const RELEASES = [
       ['changed', 'Every scroll area now shows the dropdown\'s thin, rounded, neutral scroll bar on a clear track, in both themes. This includes drawers, modals, tables, code blocks and the sidebar. On a phone, a table frame, a table card and a card board still show no scroll bar. Part of #877.', ['Foundations']],
       ['changed', 'The First, Prev, Next and Last steps of `Pagination` are now outlined secondary buttons. The page numbers, the range, the size control, the disabled ends and the loading state do not change. Part of #877.', ['Pagination']],
       ['removed', 'The feature grid classes `ui-features`, `ui-feature`, `ui-feature__icon` and the `ui-feature` heading and paragraph rules are removed, with the Feature grid story. Apps that use them must lay out the items with their own grid and kit cards. The old story link opens the Component choice guideline. Part of #877.', ['Layout']],
+      ['changed', 'Above 35rem, each `StatBand` figure keeps the width of its content and the figures start at the band\'s start edge, 40px apart, also between tiles. An open band in light draws no line between figures. Every stat band wider than 560px is affected. Part of #928.', ['StatBand']],
     ],
   },
   {
