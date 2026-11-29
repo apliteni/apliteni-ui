@@ -148,7 +148,7 @@ test('every reference the dashboard shows is a row of the report, and says the s
   assert.ok(shown.size > 0, 'the dashboard lists no exceptions, so this gate is checking nothing');
 
   const compared = [...shown.values()][0];
-  assert.deepEqual(Object.keys(compared).sort(), ['date', 'net', 'status'],
+  assert.deepEqual(Object.keys(compared).sort(), ['net', 'status'],
     'the dashboard draws a different set of comparable columns; check what the gate now reads');
 
   assert.deepEqual(disagreements(shown, reportLedger(), 'the dashboard'), [],
@@ -200,10 +200,10 @@ test('the gross the guideline keeps undrawn is the report\'s gross, and its nets
  * beside them goes nowhere. Every reference link in an exceptions block is read
  * out of the rendered screen and held against the story it names and the row
  * that story draws. Round 38 removed the card's own head link into the whole
- * report (#505's decision table records it; the test below holds the onward-link
- * count at zero), so the `onward` kind below now matches nothing on a real
- * screen; it stays so a card that gains one again is caught by the same check,
- * and the hand-built fixtures further down still exercise it.
+ * report (#505's decision table records it). #870 gave the dashboard's exceptions
+ * card one onward link again, in the card's head tools, because the dates, the
+ * filters and the older months moved to the report. The test below holds the
+ * onward-link count at one, and that link opens the whole report.
  */
 
 /** Every link an exceptions block draws: its text, its href, and where it was. */
@@ -216,12 +216,10 @@ const blockLinks = (html, where) => {
       found.push({ where, kind: 'reference', text: plainText(a), href: a.getAttribute('href') });
     }
   }
-  // Round 38 removed the Dashboard's own card-head link, which lived
-  // here rather than in a control row under the table. No rendered screen puts
-  // one in `.ui-card__sub` any more, so this finds nothing on the dashboard
-  // today; it stays for a card that gains one again. why: Artur, round r33 (the
-  // placement decision), round 38 (the removal), #552 code review finding F6
-  for (const a of doc.querySelectorAll('.ui-card__sub a[href]')) {
+  // An onward link stands in the card's subline or in its head tools. Round 38
+  // removed the subline link, and #870 put one in the exceptions card's head
+  // tools. why: Artur, round r33, round 38, #552 code review finding F6, #870
+  for (const a of doc.querySelectorAll('.ui-card__sub a[href], .ui-card__tools a[href]')) {
     found.push({ where, kind: 'onward', text: a.textContent.trim(), href: a.getAttribute('href') });
   }
   return found;
@@ -266,10 +264,11 @@ test('every link in an exceptions block opens the report, and every reference op
     ...blockLinks(Dashboard.render(), 'the Dashboard'),
     ...blockLinks(DashboardsAndReports.render(), 'the guideline page'),
   ];
-  // Three dashboard references and three in each of the four exceptions cards that link onward.
-  assert.equal(links.length, 15,
-    `found ${links.length} links, not the 15 these screens draw:\n${links.map((l) => `${l.where}: ${l.kind} ${l.text} -> ${l.href}`).join('\n')}`);
-  assert.equal(links.filter((l) => l.kind === 'onward').length, 0, 'a block gained or lost its link into the report');
+  // Three dashboard references and the dashboard's one onward link, and three in
+  // each of the four exceptions cards on the guideline page.
+  assert.equal(links.length, 16,
+    `found ${links.length} links, not the 16 these screens draw:\n${links.map((l) => `${l.where}: ${l.kind} ${l.text} -> ${l.href}`).join('\n')}`);
+  assert.equal(links.filter((l) => l.kind === 'onward').length, 1, 'a block gained or lost its link into the report');
   assert.deepEqual(linkProblems(links, rows), [],
     `a link in an exceptions block does not reach the report row it stands for:\n  ${linkProblems(links, rows).join('\n  ')}`);
 });
@@ -667,7 +666,7 @@ test('the Dashboard period changes its totals and trends', () => {
   const figures = () => [...dashboard.querySelectorAll('.ui-stat__value .ui-crossfade__in')].map((node) => node.textContent);
   const yearly = figures();
   const yearlyTrend = dashboard.querySelector('.ui-stat__trend')!.innerHTML;
-  const periods = () => [...dashboard.querySelectorAll('.ui-toolbar .ui-seg button')];
+  const periods = () => [...dashboard.querySelectorAll('.ui-app__title-row .ui-seg button')];
   act(() => { fireEvent.click(periods()[0]); });
   assert.notDeepEqual(figures(), yearly);
   assert.notEqual(dashboard.querySelector('.ui-stat__trend')!.innerHTML, yearlyTrend);
