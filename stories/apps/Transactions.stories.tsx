@@ -67,7 +67,7 @@ const Transactions = () => {
     <div className="ui-toolbar">
       <SearchField size="sm" ariaLabel="Search" placeholder="Description" value={query} onChange={e => setQuery(e.currentTarget.value)} />
       <div><FilterBar label="Filters" filters={[{ id: 'account', label: 'Account', value: account, items: ACCOUNTS }]}
-        onChange={(_, value) => setAccount(value ?? '')} onRemove={() => setAccount('')} onClear={() => setAccount('')} /></div>
+        onChange={(_, value) => setAccount(value ?? '')} onClear={() => setAccount('')} /></div>
     </div>
     <DataTable caption="Recent transactions" scrollLabel="Transactions" columns={COLUMNS} rows={rows} selectable={false} pager={false}
       pinnedIdentity="description" stickyHeader sort={sort} onSortChange={setSort} empty="No transactions match" />

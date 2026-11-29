@@ -32,7 +32,7 @@ const UNITS = [{ label: 'Engine team', value: 'engine' }, { label: 'Support team
 const Named = () =>
   <div className="gl-stage gl-stage--triggers">
     <Field label="Unit">{control => <Dropdown {...control} variant="select" items={UNITS} value="Engine team" selectedValue="engine" onSelect={noop} />}</Field>
-    <FilterBar filters={[{ id: 'unit', label: 'Unit', items: UNITS }]} onChange={noop} onRemove={noop} onClear={noop} />
+    <FilterBar filters={[{ id: 'unit', label: 'Unit', items: UNITS }]} onChange={noop} onClear={noop} />
   </div>;
 const Prefixed = () =>
   <div className="gl-stage gl-stage--triggers">

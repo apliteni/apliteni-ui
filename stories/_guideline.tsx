@@ -150,8 +150,8 @@ const PICTURE_CSS = `<style>
 export const Sheet = ({ css }: { css: string }) =>
   <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: css }} />;
 
-const Mono = ({ as: Tag, className, text }: { as: 'h1' | 'h2' | 'p' | 'div' | 'span'; className?: string; text: string }) =>
-  <Tag className={className} dangerouslySetInnerHTML={{ __html: mono(text) }} />;
+const Mono = ({ as: Tag, className, text, id }: { as: 'h1' | 'h2' | 'p' | 'div' | 'span'; className?: string; text: string; id?: string }) =>
+  <Tag id={id} className={className} dangerouslySetInnerHTML={{ __html: mono(text) }} />;
 
 /** The reading surface every guideline page stands on, and its main landmark.
  *  `css` comes after the ground's own sheet, where the vanilla page put the page sheets. */
@@ -172,7 +172,7 @@ const Cell = ({ kind, caption, children }: { kind: 'do' | 'dont'; caption: strin
 // data-rule names the rule a section draws, so a gate can find one by its id.
 const Rule = ({ rule }: { rule: GuidelineRule & Specimen }) =>
   <section className="gc-rule" data-rule={rule.id}>
-    <Mono as="h2" className="gc-imperative" text={rule.imperative} />
+    <Mono as="h2" id={rule.id} className="gc-imperative" text={rule.imperative} />
     {rule.instruction && <Mono as="p" className="gc-why" text={rule.instruction} />}
     {rule.why && <Mono as="p" className="gc-why" text={rule.why} />}
     {rule.doCaption && <div className="gc-pair">

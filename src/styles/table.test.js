@@ -94,6 +94,45 @@ test("the zebra recipe insets its own end cells, without needing --dense", () =>
 // The trailing-inset check below covers the higher-specificity base override.
 // Storybook captures separately check text edges and scrolling in Chromium.
 
+/**
+ * A link in a cell and an identity link read as the row's ink with no underline, on row
+ * hover and on the link's own hover alike. The focus ring is the cue that remains. #877
+ *
+ * Its limit: this reads the declarations, not the paint.
+ */
+const CELL_LINK_HOVER = /\.ui-table\s+:where\(td,\s*th\)\s+a:not\(\.ui-btn\):not\(\.ui-identity\):hover\s*\{([^}]*)\}/;
+const IDENTITY_REST = /^\.ui-identity\s*\{([^}]*)\}/m;
+const IDENTITY_HOVER = /a\.ui-identity:hover\s*\{([^}]*)\}/;
+
+function checkCellLinkUnderline(css) {
+  const cell = css.match(CELL_LINK_HOVER);
+  assert.ok(cell, 'the cell-link hover rule must exist');
+  assert.doesNotMatch(cell[1], /text-decoration:\s*underline/, 'a cell link must not underline on its hover');
+  assert.match(cell[1], /color:\s*var\(--strong\)/, 'the cell link keeps its stronger ink on hover');
+
+  const identity = css.match(IDENTITY_REST);
+  assert.ok(identity, 'the identity rest rule must exist');
+  assert.match(identity[1], /text-decoration:\s*none/, 'an identity link has no underline at rest');
+
+  const hover = css.match(IDENTITY_HOVER);
+  assert.ok(hover, 'the identity hover rule must exist');
+  assert.doesNotMatch(hover[1], /text-decoration:\s*underline/, 'an identity link must not underline on its hover');
+  assert.match(hover[1], /color:\s*var\(--strong\)/, 'the identity link keeps its stronger ink on hover');
+}
+
+test('a link in a cell and an identity link keep no underline on hover', () => {
+  checkCellLinkUnderline(CSS);
+});
+
+test('the link-underline check rejects a sheet that restores an underline', () => {
+  const withUnderline = CSS.replace(
+    'a.ui-identity:hover { color: var(--strong); }',
+    'a.ui-identity:hover { text-decoration: underline; }',
+  );
+  assert.notEqual(withUnderline, CSS, 'the rule must exist to be replaced');
+  assert.throws(() => checkCellLinkUnderline(withUnderline), /underline/);
+});
+
 function columnInsets(css, { part = 0, parts = 1, only = () => true } = {}) {
   const modifiers = [...new Set(css.match(/ui-table--[\w-]+/g))];
   assert.ok(modifiers.includes('ui-table--dense') && modifiers.includes('ui-table--compact')

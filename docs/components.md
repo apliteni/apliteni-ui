@@ -1684,8 +1684,8 @@ sortable header label is cut with an ellipsis before its sort mark is.
 boxes are kit checkboxes. The header box shows the dash when some rows of the page are selected. A
 dense table marks a selected row only with its box.
 
-**Links in cells.** A link in a cell, including a reference, uses the row's ink, gets an underline on
-hover and the ring on focus. A `.ui-table__sub` puts a second value under the first, such as an email
+**Links in cells.** A link in a cell, including a reference, uses the row's ink, gets no underline on
+row hover or on its own hover, and keeps the ring on focus. A `.ui-table__sub` puts a second value under the first, such as an email
 under a name. `.ui-table__pair` groups a reference and a status, and stacks them when the cell is
 narrow.
 
