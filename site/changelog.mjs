@@ -6,6 +6,12 @@ export const RELEASES = [
     ],
   },
   {
+    v: '0.236.1', date: '2026-11-29',
+    changes: [
+      ['changed', 'Above 35rem, each `StatBand` figure keeps the width of its content and the figures start at the band\'s start edge, 40px apart, also between tiles. An open band in light draws no line between figures. Four tiles now fold two by two up to 64rem, and three tiles stack up to 48rem, so a tile never stands alone on a row. Every stat band wider than 560px is affected. Part of #928.', ['StatBand']],
+    ],
+  },
+  {
     v: '0.236.0', date: '2026-11-29',
     changes: [
       ['changed', 'Every scroll area now shows the dropdown\'s thin, rounded, neutral scroll bar on a clear track, in both themes. This includes drawers, modals, tables, code blocks and the sidebar. On a phone, a table frame, a table card and a card board still show no scroll bar. Part of #877.', ['Foundations']],

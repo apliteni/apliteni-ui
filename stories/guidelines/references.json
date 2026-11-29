@@ -999,19 +999,19 @@
   ],
   "check-density": [
    {
-    "ref": "src/styles/stat.css:188",
+    "ref": "src/styles/stat.css:172",
     "pattern": "@container (width <= 28rem)"
    },
    {
-    "ref": "src/styles/stat.css:189",
+    "ref": "src/styles/stat.css:173",
     "pattern": ".ui-stats__list > .ui-stat { flex-basis: 100%; }"
    },
    {
-    "ref": "src/styles/stat.css:232",
+    "ref": "src/styles/stat.css:229",
     "pattern": "@container (19rem < width <= 22rem) {"
    },
    {
-    "ref": "src/styles/stat.css:234",
+    "ref": "src/styles/stat.css:231",
     "pattern": ".ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat { flex-basis: 0; }"
    }
   ]

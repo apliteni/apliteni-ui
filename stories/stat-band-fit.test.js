@@ -20,6 +20,10 @@
  * Galaxy Z Fold 7 and Flip 7 and their cover screens, and on a two-screen phone of 466×678
  * and 890×626 at scale 3 with touch. It clicks the Amount sort twice. The sort opens no part,
  * so the focus stays on the sort control and no Escape applies.
+ * The wide half opens the Tiles, Band and Open stories at the ten sizes in each theme. Above
+ * each fold, it reads that a figure is as wide as its content, that 40px separate the figures,
+ * that no line stands between them and that no value is cut. Below the fold it reads the cut only.
+ * At every size it reads that each row holds the same number of figures, so no figure stands alone.
  *
  * Its limits: one engine, the default accent and the fonts of the host. The walk reads the
  * light theme only, with hinted text. The layout shift is web-vitals' onCLS, which does not
@@ -42,7 +46,9 @@ const DUO = [[466, 678], [890, 626]];
 const BAND = 'react-stat-band--three-figures';
 const PAGE = 'apps-transactions--default';
 // The lower edge of each compact range in docs/components.md, and the 30px range above them.
-const EDGES = [19, 22, 28, 42];
+const EDGES = [19, 22, 28, 35, 42];
+// The four-figure stories of each variant. Their two-by-two folds end at 64rem for tiles, 56rem for a band and 66rem open (#928).
+const VARIANTS = [['react-stat-band--tiles', 64], ['react-stat-band--band', 56], ['react-stat-band--open', 66]];
 const WIDEST = '−€9,999,999';
 
 const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
@@ -101,6 +107,58 @@ async function fit(browser, rendering, port, css = '') {
       if (got.rows !== 1) found.push(`${at}: three figures take ${got.rows} rows`);
       if (got.cut) found.push(`${at}: ${got.cut} value(s) cut`);
       await ctx.close();
+    }
+  }
+  return { found, table };
+}
+
+/* Reads each figure's width against its content, the gap to the next figure in its row, any
+ * line at its start edge, any cut value and the page's sideways overflow. */
+const WIDE = () => {
+  const list = document.querySelector('.ui-stats__list');
+  const figures = [...list.children].map((f) => {
+    const box = f.getBoundingClientRect();
+    const css = getComputedStyle(f);
+    // The extent of each part's own contents: a block part is as wide as its figure, so its box says nothing.
+    const inner = Math.max(...[...f.children].map((c) => { const r = document.createRange(); r.selectNodeContents(c); return r.getBoundingClientRect().width; }));
+    return { box, content: inner + parseFloat(css.paddingLeft) + parseFloat(css.paddingRight) + parseFloat(css.borderLeftWidth) + parseFloat(css.borderRightWidth),
+      line: parseFloat(css.borderInlineStartWidth) > 0 && !f.classList.contains('ui-card') };
+  });
+  const doc = document.scrollingElement;
+  return {
+    list: list.clientWidth,
+    spread: figures.filter((f) => f.box.width > f.content + 1).length,
+    gaps: figures.slice(1).map((f, i) => [figures[i], f])
+      .filter(([a, b]) => Math.round(a.box.top) === Math.round(b.box.top)).map(([a, b]) => Math.round(b.box.left - a.box.right)),
+    lines: figures.filter((f) => f.line).length,
+    cut: [...list.querySelectorAll('.ui-stat__value')].filter((v) => v.scrollWidth > v.clientWidth + 0.5).length,
+    // The number of figures on each row, so three on one row and one on the next shows.
+    rows: Object.values(figures.reduce((n, f) => ({ ...n, [Math.round(f.box.top)]: (n[Math.round(f.box.top)] ?? 0) + 1 }), {})),
+    over: doc.scrollWidth - doc.clientWidth,
+  };
+};
+
+async function widths(browser, port, css = '', sizes = SIZES) {
+  const found = [];
+  const table = [];
+  for (const [story, fold] of VARIANTS) {
+    for (const theme of ['dark', 'light']) {
+      for (const [width, height] of sizes) {
+        const { ctx, page } = await open(browser, port, story, theme, { viewport: { width, height } });
+        if (css) await page.addStyleTag({ content: css });
+        await page.evaluate(frames);
+        const got = await page.evaluate(WIDE);
+        const at = `${story} ${theme} ${width}×${height}`;
+        const above = got.list > fold * 16;
+        table.push(`${at}: list ${got.list}px, ${above ? `gaps ${got.gaps.join('/')}px, ${got.spread} spread, ${got.lines} line(s)` : 'folded'}, rows ${got.rows.join('+')}, ${got.cut} cut`);
+        if (new Set(got.rows).size > 1) found.push(`${at}: the rows hold ${got.rows.join('+')} figures`);
+        if (above && got.spread) found.push(`${at}: ${got.spread} figure(s) spread past their content`);
+        if (above && got.gaps.some((g) => Math.abs(g - 40) > 1)) found.push(`${at}: the gaps are ${got.gaps.join('/')}px, not 40px`);
+        if (got.lines) found.push(`${at}: ${got.lines} line(s) between figures`);
+        if (got.cut) found.push(`${at}: ${got.cut} value(s) cut`);
+        if (got.over > 0) found.push(`${at}: the page scrolls ${got.over}px sideways`);
+        await ctx.close();
+      }
     }
   }
   return { found, table };
@@ -173,6 +231,12 @@ test('three seven-digit figures keep one row at each compact edge, and the Trans
     assert.equal(sized.table.length, 2 * 2 * (EDGES.length + 1), 'an edge, a theme or a rendering was not measured');
     assert.deepEqual(sized.found, []);
 
+    const broad = await widths(browser, server.port);
+    process.stdout.write(`${broad.table.join('\n')}\n`);
+    assert.equal(broad.table.length, VARIANTS.length * 2 * SIZES.length, 'a story, a theme or a size was not measured');
+    assert.ok(broad.table.filter((line) => !line.includes('folded')).length >= VARIANTS.length * 2 * 3, 'too few cases above the fold: the wide half measures nothing');
+    assert.deepEqual(broad.found, []);
+
     const findings = [];
     const table = [];
     for (const [label, context] of subjects) {
@@ -194,6 +258,14 @@ test('three seven-digit figures keep one row at each compact edge, and the Trans
     const wide = '.ui-stats--band .ui-stats__list { column-gap: 8px !important; }';
     const { found: gaps } = await fit(browser, 'hinted', server.port, wide);
     caught.push(['rows', gaps.some((f) => f.includes('dark 19rem + 1px') && f.includes('rows')) && gaps.some((f) => f.includes('dark 390px window')), gaps]);
+    const spread = await widths(browser, server.port, '.ui-stat { flex-grow: 1 !important; }', [[1920, 1080]]);
+    caught.push(['spread', spread.found.some((f) => f.includes('spread past')), spread.found.slice(0, 3)]);
+    const orphan = await widths(browser, server.port, '.ui-stats--tiles .ui-stats__list > .ui-stat { flex-basis: auto !important; }', [[984, 1016]]);
+    caught.push(['orphan', orphan.found.some((f) => f.includes('tiles') && f.includes('rows hold 3+1')), orphan.found.slice(0, 3)]);
+    const lined = await widths(browser, server.port, '.ui-stats--open .ui-stat + .ui-stat { border-inline-start: 1px solid; }', [[1920, 1080]]);
+    caught.push(['line', lined.found.some((f) => f.includes('line(s) between')), lined.found.slice(0, 3)]);
+    const narrow = await widths(browser, server.port, '.ui-stats--tiles .ui-stats__list { column-gap: 16px !important; }', [[1920, 1080]]);
+    caught.push(['gap', narrow.found.some((f) => f.includes('not 40px')), narrow.found.slice(0, 3)]);
     const phone = { viewport: { width: 390, height: 844 } };
     const mutate = async (setup, says) => {
       const { ctx, page } = await open(browser, server.port, PAGE, 'light', phone, vitals);
