@@ -290,11 +290,12 @@ does not measure. Report the result in the PR. CI runs only the source half, in 
 
 ## Check the account menu at the phone breakpoint locally
 
-Before opening a PR that changes React `<AccountMenu>` or how it leaves with the sidebar,
-cross the breakpoint in a real browser:
+Before opening a PR that changes React `<AccountMenu>`, how it leaves with the sidebar, or the
+folded sidebar's account button, cross the breakpoint in a real browser:
 `npm run build-storybook`, then
-`UI_PLAYWRIGHT=… THEME_SUBMENU=1 node --test stories/theme-submenu-breakpoint.test.js`
-Report the result in the PR. CI skips this check because Playwright is not a dependency.
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js THEME_SUBMENU=1 node --test stories/theme-submenu-breakpoint.test.js`
+It also walks the folded account button's hover, focus, Enter, click and Escape at 10 sizes and
+on 6 devices. Report the result in the PR. CI skips this check because Playwright is not a dependency.
 
 ## Check the phone topbar rows locally
 
