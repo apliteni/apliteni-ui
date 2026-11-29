@@ -1759,7 +1759,8 @@ labels, in the page body and in a card stack, also on a touch phone.
 
 | Layout | Four fold two by two at | An odd count stacks at | One column at | Smaller value below |
 |---|---|---|---|---|
-| Band and tiles | 56rem | 42rem | 28rem | 14rem |
+| Band | 56rem | 42rem | 28rem | 14rem |
+| Tiles | 64rem | 48rem | 28rem | 14rem |
 | Open | 66rem | 50rem | 32rem | 15rem |
 
 A `band` of up to three figures keeps them in one row above 19rem and stacks them at 19rem or below.

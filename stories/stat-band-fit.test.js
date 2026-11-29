@@ -23,6 +23,7 @@
  * The wide half opens the Tiles, Band and Open stories at the ten sizes in each theme. Above
  * each fold, it reads that a figure is as wide as its content, that 40px separate the figures,
  * that no line stands between them and that no value is cut. Below the fold it reads the cut only.
+ * At every size it reads that each row holds the same number of figures, so no figure stands alone.
  *
  * Its limits: one engine, the default accent and the fonts of the host. The walk reads the
  * light theme only, with hinted text. The layout shift is web-vitals' onCLS, which does not
@@ -46,8 +47,8 @@ const BAND = 'react-stat-band--three-figures';
 const PAGE = 'apps-transactions--default';
 // The lower edge of each compact range in docs/components.md, and the 30px range above them.
 const EDGES = [19, 22, 28, 35, 42];
-// The four-figure stories of each variant. Their folds end at 56rem, and the open one's at 66rem (#928).
-const VARIANTS = [['react-stat-band--tiles', 56], ['react-stat-band--band', 56], ['react-stat-band--open', 66]];
+// The four-figure stories of each variant. Their two-by-two folds end at 64rem for tiles, 56rem for a band and 66rem open (#928).
+const VARIANTS = [['react-stat-band--tiles', 64], ['react-stat-band--band', 56], ['react-stat-band--open', 66]];
 const WIDEST = '−€9,999,999';
 
 const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
@@ -131,6 +132,8 @@ const WIDE = () => {
       .filter(([a, b]) => Math.round(a.box.top) === Math.round(b.box.top)).map(([a, b]) => Math.round(b.box.left - a.box.right)),
     lines: figures.filter((f) => f.line).length,
     cut: [...list.querySelectorAll('.ui-stat__value')].filter((v) => v.scrollWidth > v.clientWidth + 0.5).length,
+    // The number of figures on each row, so three on one row and one on the next shows.
+    rows: Object.values(figures.reduce((n, f) => ({ ...n, [Math.round(f.box.top)]: (n[Math.round(f.box.top)] ?? 0) + 1 }), {})),
     over: doc.scrollWidth - doc.clientWidth,
   };
 };
@@ -147,7 +150,8 @@ async function widths(browser, port, css = '', sizes = SIZES) {
         const got = await page.evaluate(WIDE);
         const at = `${story} ${theme} ${width}×${height}`;
         const above = got.list > fold * 16;
-        table.push(`${at}: list ${got.list}px, ${above ? `gaps ${got.gaps.join('/')}px, ${got.spread} spread, ${got.lines} line(s)` : 'folded'}, ${got.cut} cut`);
+        table.push(`${at}: list ${got.list}px, ${above ? `gaps ${got.gaps.join('/')}px, ${got.spread} spread, ${got.lines} line(s)` : 'folded'}, rows ${got.rows.join('+')}, ${got.cut} cut`);
+        if (new Set(got.rows).size > 1) found.push(`${at}: the rows hold ${got.rows.join('+')} figures`);
         if (above && got.spread) found.push(`${at}: ${got.spread} figure(s) spread past their content`);
         if (above && got.gaps.some((g) => Math.abs(g - 40) > 1)) found.push(`${at}: the gaps are ${got.gaps.join('/')}px, not 40px`);
         if (got.lines) found.push(`${at}: ${got.lines} line(s) between figures`);
@@ -256,6 +260,8 @@ test('three seven-digit figures keep one row at each compact edge, and the Trans
     caught.push(['rows', gaps.some((f) => f.includes('dark 19rem + 1px') && f.includes('rows')) && gaps.some((f) => f.includes('dark 390px window')), gaps]);
     const spread = await widths(browser, server.port, '.ui-stat { flex-grow: 1 !important; }', [[1920, 1080]]);
     caught.push(['spread', spread.found.some((f) => f.includes('spread past')), spread.found.slice(0, 3)]);
+    const orphan = await widths(browser, server.port, '.ui-stats--tiles .ui-stats__list > .ui-stat { flex-basis: auto !important; }', [[984, 1016]]);
+    caught.push(['orphan', orphan.found.some((f) => f.includes('tiles') && f.includes('rows hold 3+1')), orphan.found.slice(0, 3)]);
     const lined = await widths(browser, server.port, '.ui-stats--open .ui-stat + .ui-stat { border-inline-start: 1px solid; }', [[1920, 1080]]);
     caught.push(['line', lined.found.some((f) => f.includes('line(s) between')), lined.found.slice(0, 3)]);
     const narrow = await widths(browser, server.port, '.ui-stats--tiles .ui-stats__list { column-gap: 16px !important; }', [[1920, 1080]]);

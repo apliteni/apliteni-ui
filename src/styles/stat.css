@@ -172,6 +172,14 @@ dd.ui-stat__caption { contain: inline-size; }
 @container (width <= 28rem) {
   .ui-stats__list > .ui-stat { flex-basis: 100%; }
 }
+/* Tiles pad each figure and keep the 40px gap from 35rem, so they fold earlier: these
+   are where four and three tiles of `+€ 2,331,521` stop fitting. #928 */
+@container (28rem < width <= 64rem) {
+  .ui-stats--tiles .ui-stats__list:has(> .ui-stat:nth-child(4):last-child) > .ui-stat { flex-basis: 34%; }
+}
+@container (width <= 48rem) {
+  .ui-stats--tiles .ui-stats__list:has(> .ui-stat:last-child:nth-child(odd)) > .ui-stat { flex-basis: 100%; }
+}
 
 /* Stacking runs out before a phone does. One figure to a row, a value can still
    be wider than the box holding it — it may neither wrap nor truncate — so the

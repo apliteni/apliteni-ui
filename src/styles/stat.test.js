@@ -392,7 +392,7 @@ test('the folds are the ones the specification records, and their ranges do not 
     assert.ok(upper, `a fold without an upper width: ${cond}`);
     const plain = sel.replace(':not(.ui-stats--open)', '');
     return {
-      layout: plain.includes('.ui-stats--open') ? 'open' : 'band',
+      layout: plain.includes('.ui-stats--open') ? 'open' : plain.includes('.ui-stats--tiles') ? 'tiles' : 'band',
       kind: sel.includes(':nth-child(4):last-child') ? 'pairs' : sel.includes('nth-child(odd)') ? 'odd' : 'column',
       upper: Number(upper[1]),
       lower: lower ? Number(lower[1]) : 0,
@@ -400,14 +400,16 @@ test('the folds are the ones the specification records, and their ranges do not 
       excludesOpen: sel.includes(':not(.ui-stats--open)'),
     };
   });
-  assert.equal(folds.length, 6, `found ${folds.length} folds`);
+  assert.equal(folds.length, 8, `found ${folds.length} folds`);
   const row = (name) => {
     const m = new RegExp(`^\\|\\s*${name}\\s*\\|\\s*(\\d+)rem\\s*\\|\\s*(\\d+)rem\\s*\\|\\s*(\\d+)rem\\s*\\|`, 'm').exec(COMPONENTS_DOC);
     assert.ok(m, `docs/components.md has no fold row for ${name}`);
     return { pairs: Number(m[1]), odd: Number(m[2]), column: Number(m[3]) };
   };
-  for (const [layout, name] of [['band', 'Band and tiles'], ['open', 'Open']]) {
-    const mine = Object.fromEntries(folds.filter((f) => f.layout === layout).map((f) => [f.kind, f]));
+  // Tiles share the band's one-column fold and set their own pairs and odd folds (#928).
+  const shared = folds.find((f) => f.layout === 'band' && f.kind === 'column');
+  for (const [layout, name] of [['band', 'Band'], ['tiles', 'Tiles'], ['open', 'Open']]) {
+    const mine = { column: shared, ...Object.fromEntries(folds.filter((f) => f.layout === layout).map((f) => [f.kind, f])) };
     const spec = row(name);
     for (const kind of ['pairs', 'odd', 'column']) {
       assert.equal(mine[kind]?.upper, spec[kind], `${layout} ${kind} folds at ${mine[kind]?.upper}rem, docs/components.md says ${spec[kind]}rem`);
@@ -469,7 +471,9 @@ test('the figure steps down at the width the specification records, one rank per
     open: valueOf(ruleFor('.ui-stats--open .ui-stat__value').body, 'font-size'),
   };
 
-  for (const [layout, name] of [['band', 'Band and tiles'], ['open', 'Open']]) {
+  // Tiles take the band's step.
+  assert.equal(recorded('Tiles'), recorded('Band'), 'the specification gives tiles a step that the sheet does not set');
+  for (const [layout, name] of [['band', 'Band'], ['open', 'Open']]) {
     const step = stepFor(layout);
     assert.equal(step.upper, recorded(name),
       `the ${layout} figure steps at ${step.upper}rem, the specification says ${recorded(name)}rem`);
