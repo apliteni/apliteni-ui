@@ -38,7 +38,7 @@ function Example({
   );
 }
 
-const meta: Meta<typeof Tooltip> = { title: 'React/Tooltip', component: Tooltip };
+const meta: Meta<typeof Tooltip> = { id: 'react-tooltip', title: 'Components/Tooltip', component: Tooltip };
 export default meta;
 type Story = StoryObj<typeof Tooltip>;
 export const Closed: Story = { render: () => <Example /> };

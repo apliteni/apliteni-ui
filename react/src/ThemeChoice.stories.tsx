@@ -5,7 +5,8 @@ import { Card } from './primitives/Card';
 
 // The choice sets the frame's theme, as it sets the page's in a product.
 const meta: Meta<typeof ThemeChoice> = {
-  title: 'React/ThemeChoice',
+  id: 'react-themechoice',
+  title: 'Components/ThemeChoice',
   component: ThemeChoice,
   render: args => <Card title="Theme"><ThemeChoice {...args} /></Card>,
 };

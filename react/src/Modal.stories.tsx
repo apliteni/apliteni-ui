@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Modal } from './Modal';
 import { Button } from './primitives/Button';
 
-const meta: Meta<typeof Modal> = { title: 'React/Modal', component: Modal };
+const meta: Meta<typeof Modal> = { id: 'react-modal', title: 'Components/Modal', component: Modal };
 export default meta;
 
 export const Playground: StoryObj<typeof Modal> = {

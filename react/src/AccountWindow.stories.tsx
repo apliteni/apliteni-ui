@@ -6,7 +6,7 @@ import { SelectField, TextField } from './Field';
 import { KeyValueList } from './KeyValueList';
 import { Button } from './primitives/Button';
 
-const meta: Meta<typeof AccountWindow> = { title: 'React/AccountWindow', component: AccountWindow };
+const meta: Meta<typeof AccountWindow> = { id: 'react-accountwindow', title: 'Components/AccountWindow', component: AccountWindow };
 export default meta;
 
 const sections: AccountSection[] = [

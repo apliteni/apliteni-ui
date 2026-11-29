@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { StatBand, type StatBandProps } from './primitives/StatBand';
 
 // A band folds by its own width, and a centred canvas gives it none.
-const meta: Meta = { title: 'React/Stat band', parameters: { layout: 'padded' } };
+const meta: Meta = { id: 'react-stat-band', title: 'Components/Stat band', parameters: { layout: 'padded' } };
 export default meta;
 
 const STATS: StatBandProps['stats'] = [

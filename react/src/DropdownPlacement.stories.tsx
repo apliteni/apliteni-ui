@@ -6,7 +6,7 @@ import { Field, TextField } from './Field';
 import { Modal } from './Modal';
 import { Button } from './primitives/Button';
 
-const meta: Meta = { title: 'React/Dropdown placement' };
+const meta: Meta = { id: 'react-dropdown-placement', title: 'Components/Dropdown placement' };
 export default meta;
 
 // A select in a form, in each place a form sits: a Modal, a Drawer, a page, and a

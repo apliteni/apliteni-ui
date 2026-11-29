@@ -6,7 +6,7 @@ import { useTableFilters } from '../../stories/_table-filters';
 
 // The members table from #770: a row table in a card under its filter bar, the email
 // under the name, and icon row actions that each show their word on hover.
-export default { title: 'React/DataTable members' };
+export default { id: 'react-datatable-members', title: 'Components/DataTable members' };
 
 type Member = { name: string; email: string; role: string; home: string; act?: never };
 const MEMBERS: Member[] = [

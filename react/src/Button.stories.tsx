@@ -4,7 +4,7 @@ import { Button } from './primitives/Button';
 import { Card } from './primitives/Card';
 import { Dropdown } from './Dropdown';
 
-const meta: Meta = { title: 'React/Button', parameters: { layout: 'fullscreen' } };
+const meta: Meta = { id: 'react-button', title: 'Components/Button', parameters: { layout: 'fullscreen' } };
 export default meta;
 
 // Vendor artwork from the existing vanilla BrandIcon specimen.

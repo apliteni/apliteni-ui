@@ -8,7 +8,7 @@ import { EmptyState } from './EmptyState';
 import { NumericValue } from './TableValues';
 import { useTableFilters } from '../../stories/_table-filters';
 
-export default { title: 'React/DataTable ledgers' };
+export default { id: 'react-datatable-ledgers', title: 'Components/DataTable ledgers' };
 
 const page = (children: ReactNode, width: number | string = 720) => <div style={{ maxWidth: width }}>{children}</div>;
 // Each long table has its filter bar directly above it, on the page with no card of its own.

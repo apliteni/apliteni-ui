@@ -4,7 +4,8 @@ import { Segmented, type SegmentedProps } from './Segmented';
 
 const options = (labels: string[]) => labels.map(label => ({ label, value: label }));
 const meta: Meta<typeof Segmented> = {
-  title: 'React/Segmented', component: Segmented,
+  id: 'react-segmented',
+  title: 'Components/Segmented', component: Segmented,
   args: { label: 'View', options: options(['Deck', 'Text']), value: 'Deck' },
   argTypes: {
     size: { control: 'inline-radio', options: [undefined, 'sm'] },

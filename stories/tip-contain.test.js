@@ -211,7 +211,7 @@ test('measured in a browser at three widths', {
     }
     assert.deepEqual(rows.filter((r) => !r.layered).map((r) => r.where), [], 'a React readout opened outside the top layer');
     for (const width of [1280, 390]) {
-      assert.ok(rows.some((r) => r.where.startsWith(`React/Tooltip > In Table Cell at ${width}px`)),
+      assert.ok(rows.some((r) => r.where.startsWith(`Components/Tooltip > In Table Cell at ${width}px`)),
         `the readout in the pinned cell at ${width}px was not measured`);
     }
 

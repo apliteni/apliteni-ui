@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { NavTabs } from './NavTabs';
 
 const meta: Meta<typeof NavTabs> = {
-  title: 'React/NavTabs', component: NavTabs,
+  id: 'react-navtabs',
+  title: 'Components/NavTabs', component: NavTabs,
   parameters: { layout: 'fullscreen' },
   render: args => <div style={{ padding: 40, minHeight: '100vh' }}><NavTabs {...args} /></div>,
   args: {

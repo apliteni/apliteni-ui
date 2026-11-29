@@ -21,7 +21,8 @@ import { Card } from './primitives/Card';
 // stories render no text-owning element at all, and react/src/contrast.test.tsx reaches
 // them and has nothing to judge. The name is the vanilla gallery's for the same control.
 const meta: Meta<typeof SearchField> = {
-  title: 'React/SearchField', component: SearchField,
+  id: 'react-searchfield',
+  title: 'Components/SearchField', component: SearchField,
   args: { ariaLabel: 'Search invoices', placeholder: 'Vendor or number' },
   render: (args) => <div style={{ maxWidth: 'calc(var(--panel-md) + var(--space-6) * 2)' }}><Card title="Search input"><SearchField {...args} /></Card></div>,
 };

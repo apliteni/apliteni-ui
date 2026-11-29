@@ -9,7 +9,7 @@ import { Modal } from './Modal';
 const TODAY = '2026-09-15';
 
 const meta: Meta<typeof DatePicker> = {
-  title: 'React/Date picker', component: DatePicker, id: 'react-date-picker',
+  title: 'Components/Date picker', component: DatePicker, id: 'react-date-picker',
   // An open panel is absolutely positioned, so the canvas has to leave it room.
   decorators: [Story => <div style={{ minHeight: 360 }}><Story /></div>],
   parameters: { viewport: { options: {

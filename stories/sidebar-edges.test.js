@@ -12,7 +12,7 @@
  *   npm run build-storybook
  *   UI_PLAYWRIGHT=… SIDEBAR_EDGES=1 node --test stories/sidebar-edges.test.js
  *
- * It discovers every React/AppShell story and plans one case for each story, size and
+ * It discovers every Components/AppShell story and plans one case for each story, size and
  * theme: the sidebar at 1280 and the phone menu at 390. A case with no measurement
  * fails, unless ABSENT names it with its reason. A case in ABSENT is opened too, and it
  * fails when its reason is no longer true: a shell with one section that draws a sidebar

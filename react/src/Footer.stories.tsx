@@ -34,7 +34,8 @@ function Switcher({ toggle = true }: { toggle?: boolean }) {
 }
 
 const meta: Meta<typeof Footer> = {
-  title: 'React/Footer',
+  id: 'react-footer',
+  title: 'Components/Footer',
   component: Footer,
   parameters: { layout: 'fullscreen', viewport: { options: {
     phone: { name: 'Phone', styles: { width: '390px', height: '844px' }, type: 'mobile' },

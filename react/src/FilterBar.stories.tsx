@@ -16,7 +16,7 @@ const catalogue: AddFilter[] = [
   { id: 'month', label: 'Month', items: months.map(label => ({ label, value: label })) },
   { id: 'unit', label: 'Unit', items: [{ label: 'EUR', value: 'EUR' }, { label: 'USD', value: 'USD' }] },
 ];
-const meta: Meta<typeof FilterBar> = { title: 'React/FilterBar', component: FilterBar,
+const meta: Meta<typeof FilterBar> = { id: 'react-filterbar', title: 'Components/FilterBar', component: FilterBar,
   args: { filters, onClear: () => {}, onChange: () => {} } };
 export default meta;
 type Story = StoryObj<typeof FilterBar>;

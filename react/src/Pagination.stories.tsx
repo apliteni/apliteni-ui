@@ -5,7 +5,7 @@ import { Pagination } from './Pagination';
 import { Card } from './primitives/Card';
 import { PAGE_SIZES, DEFAULT_PAGE_SIZE } from '@apliteni/apliteni-ui';
 
-const meta: Meta = { title: 'React/Pagination' };
+const meta: Meta = { id: 'react-pagination', title: 'Components/Pagination' };
 export default meta;
 
 const TOTAL = 4812;

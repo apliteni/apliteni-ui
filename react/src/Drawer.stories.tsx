@@ -6,7 +6,7 @@ import { DrawerSection, KeyValueList } from './KeyValueList';
 import { Badge } from './primitives/Badge';
 import { Button } from './primitives/Button';
 
-const meta: Meta<typeof Drawer> = { title: 'React/Drawer', component: Drawer };
+const meta: Meta<typeof Drawer> = { id: 'react-drawer', title: 'Components/Drawer', component: Drawer };
 export default meta;
 
 // The shape #272 was reported on: a transaction opened from a table, against the right edge.

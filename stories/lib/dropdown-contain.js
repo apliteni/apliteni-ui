@@ -125,7 +125,7 @@ export const indexed = (dir) => Object.values(
  * panel looked for then is looked for in a page the story has not reached. Waiting
  * on a panel instead is what this cannot do — most of this index has no dropdown,
  * and a whole timeout each is twenty minutes over 168 stories — and nor on the
- * root's children, which `React/Toast > Tones` leaves empty by rendering into a
+ * root's children, which `Components/Toast > Tones` leaves empty by rendering into a
  * portal. The phases this preview reports, in order: preparing, rendering,
  * completing, afterEach, finished, with errored and aborted terminal too.
  * why: #572 */

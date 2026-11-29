@@ -4,7 +4,7 @@ import { Library } from './showcases/Library';
 import { MonthClose } from './showcases/MonthClose';
 
 const meta: Meta<typeof ThreeColumnPage> = {
-  title: 'React/Three-column page', component: ThreeColumnPage, id: 'react-three-column-page',
+  title: 'Components/Three-column page', component: ThreeColumnPage, id: 'react-three-column-page',
   parameters: { layout: 'fullscreen' },
 };
 export default meta;
