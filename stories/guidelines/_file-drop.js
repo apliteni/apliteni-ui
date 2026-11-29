@@ -15,6 +15,8 @@ export const SPEC_CSS = `
     .gf-panel { background: var(--surface); border-radius: var(--radius-md);
       box-shadow: inset 0 0 0 1px var(--border); padding: var(--space-4); }
     .gf-panel + .gf-rows, .gf-rows + .gf-panel { margin-top: var(--space-3); }
+    .gf-panel + .gf-panel { margin-top: var(--space-3); }
+    .gf-text { margin: 0; font: 400 var(--text-sm)/1.6 var(--font-sans); color: var(--text); }
     .gf-head { font: 600 13px/1.5 var(--font-sans); color: var(--strong); margin-bottom: var(--space-3); }
     .gf-rows__row { display: flex; justify-content: space-between; gap: var(--space-4);
       font: 400 13px/1.6 var(--font-sans); color: var(--text); padding-block: var(--space-1); }
@@ -86,7 +88,8 @@ const rows = () => `<div class="gf-rows">${RECEIVED
   .map(([name, size]) => `<div class="gf-rows__row"><span>${name}</span><span>${size}</span></div>`)
   .join('')}</div>`;
 
-const panel = (body) => `<div class="gf-panel"><div class="gf-head">Statements</div>${body}</div>`;
+const panel = (body, extra = '') =>
+  `<div class="gf-panel${extra && ` ${extra}`}"><div class="gf-head">Statements</div>${body}</div>`;
 
 /** The tall box this page is about, drawn as a product draws it. */
 const bigBox = () => `<div class="gf-box">
@@ -104,9 +107,11 @@ export const RULES = withSpecimens(content.rules, [
   },
   {
     id: 'on-drag',
-    doHtml: () => `<div class="gf-frame">${panel(
-      `<div class="ui-drop">${rows()}${restRow()}${target()}</div>`,
-    )}${rows()}</div>`,
+    // The accepting panel is the drop itself, so the target's edge is the panel's edge,
+    // and the notes panel beside it stays in view. why: #877, rev_410ee3d67d2b/d13
+    doHtml: () => `<div class="gf-frame">${panel(`${rows()}${restRow()}${target()}`, 'ui-drop')}
+      <div class="gf-panel"><div class="gf-head">Account notes</div>
+      <p class="gf-text">Statement imports leave these notes unchanged.</p></div></div>`,
     dontHtml: () => `<div class="gf-frame ui-drop">${panel(
       `${rows()}${restRow()}`,
     )}${rows()}${target()}</div>`,

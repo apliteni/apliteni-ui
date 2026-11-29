@@ -32,8 +32,8 @@ const Frame = ({ title = 'Northwind Payments', status, actions, footer, children
   title?: string; status?: ReactNode; actions?: ReactNode; footer?: ReactNode; children: ReactNode;
 }) =>
   <div className="gd-frame"><DrawerPicture title={title} status={status} actions={actions} footer={footer}>{children}</DrawerPicture></div>;
-const Group = ({ title, rows: pairs }: { title?: string; rows: string[][] }) =>
-  <DrawerSection title={title}><KeyValueList rows={rows(pairs)} /></DrawerSection>;
+const Group = ({ title, rows: pairs, spaced = false }: { title?: string; rows: string[][]; spaced?: boolean }) =>
+  <DrawerSection title={title}><KeyValueList rows={rows(pairs)} className={spaced ? 'gd-spaced' : undefined} /></DrawerSection>;
 // The record's key figure, which leads the drawer in a group with no heading.
 const Figure = () => <DrawerSection><dl className="ui-drawer__figure"><dt>Amount</dt>
   <dd><span className="ui-drawer__figure-value">€ 12,480.50</span><Badge variant="success">Posted</Badge></dd></dl></DrawerSection>;
@@ -117,7 +117,7 @@ const specimens = [
     dont: () => <Frame><Card><Figure /></Card>{GROUPS.slice(1).map((g, i) => <Card key={i}><Group {...g} /></Card>)}</Frame> },
   { id: 'three-lines', do: () => <Frame footer={footer}>{GROUPS.map((g, i) => <Group key={i} {...g} />)}</Frame>,
     dont: () => <Frame footer={footer}>{GROUPS.map((g, i) => <Lined key={i} {...g} />)}</Frame> },
-  { id: 'rows', do: () => <Frame><Group rows={DETAIL} /></Frame>, dont: () => <Frame><Ruled pairs={DETAIL} /></Frame> },
+  { id: 'rows', do: () => <Frame><Group rows={DETAIL} spaced /></Frame>, dont: () => <Frame><Ruled pairs={DETAIL} /></Frame> },
 ];
 
 const meta: Meta = { title: 'Guidelines/Drawers', parameters: { layout: 'fullscreen' } };

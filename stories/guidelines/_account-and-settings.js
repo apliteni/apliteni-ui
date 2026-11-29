@@ -77,6 +77,13 @@ export const SPEC_CSS = `
     /* One body height across the pair, so the half with no navigation is cut where
        its scroll begins — the fault the rule is about, drawn rather than described. */
     .gas-modal--nav .gas-modal__body { height: 330px; min-height: 0; }
+    /* The window with its navigation takes two thirds of the row, so its pane has the
+       room to show every session whole. Its body grows past the shared height rather
+       than cut a row. Stacked, each half takes the full width. why: #877, rev_410ee3d67d2b/d16 */
+    .gc-rule[data-rule="nav"] .gc-pair { display: flex; flex-wrap: wrap; }
+    .gc-rule[data-rule="nav"] .gc-cell[data-specimen="do"] { flex: 2 1 var(--gl-cell); }
+    .gc-rule[data-rule="nav"] .gc-cell[data-specimen="dont"] { flex: 1 1 calc(var(--gl-cell) / 2); }
+    .gas-modal--whole .gas-modal__body { height: auto; min-height: 330px; }
     /* The caption takes the card title's rank without being a heading: a specimen is
        a picture, and the document's outline is the rule headings. */
     .gas-modal__cap { font-family: var(--font-sans); font-size: var(--text-lg);
