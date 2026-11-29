@@ -1,8 +1,22 @@
 export const RELEASES = [
   {
-    v: '0.235.4', date: '2026-11-29',
+    v: '0.236.2', date: '2026-11-29',
     changes: [
       ['changed', 'On the Dashboards and reports guideline, the rule Leave the range out of a chart card is now Give each range one control. Put the range control on the page for shared data, or in the card of an independent chart. The Chart and Table switch is now optional: a card with one view shows its chart or its table alone. Part of #870.', ['Guidelines']],
+    ],
+  },
+  {
+    v: '0.236.1', date: '2026-11-29',
+    changes: [
+      ['changed', 'Above 35rem, each `StatBand` figure keeps the width of its content and the figures start at the band\'s start edge, 40px apart, also between tiles. An open band in light draws no line between figures. Four tiles now fold two by two up to 64rem, and three tiles stack up to 48rem, so a tile never stands alone on a row. Every stat band wider than 560px is affected. Part of #928.', ['StatBand']],
+    ],
+  },
+  {
+    v: '0.236.0', date: '2026-11-29',
+    changes: [
+      ['changed', 'Every scroll area now shows the dropdown\'s thin, rounded, neutral scroll bar on a clear track, in both themes. This includes drawers, modals, tables, code blocks and the sidebar. On a phone, a table frame, a table card and a card board still show no scroll bar. Part of #877.', ['Foundations']],
+      ['changed', 'The First, Prev, Next and Last steps of `Pagination` are now outlined secondary buttons. The page numbers, the range, the size control, the disabled ends and the loading state do not change. Part of #877.', ['Pagination']],
+      ['removed', 'The feature grid classes `ui-features`, `ui-feature`, `ui-feature__icon` and the `ui-feature` heading and paragraph rules are removed, with the Feature grid story. Apps that use them must lay out the items with their own grid and kit cards. The old story link opens the Component choice guideline. Part of #877.', ['Layout']],
     ],
   },
   {

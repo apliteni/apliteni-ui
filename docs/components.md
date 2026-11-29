@@ -620,8 +620,8 @@ view, so a row keeps its words on one line. Without `ghost` the trigger keeps it
   and no ground of its own. A destructive row turns `--pink` on hover and focus. In forced colours
   a separator stays a visible line, and the chosen row keeps the system highlight colours at rest,
   under the pointer and as the search cursor.
-- A panel that scrolls shows a thin, rounded, neutral scroll bar. Browsers that cannot style the
-  bar parts get their own thin bar.
+- A panel that scrolls shows the kit's scroll bar (see Scroll bars in
+  [foundations](foundations.md#scroll-bars)). Its track stops short of the rounded corners.
 
 **Muted or disabled.** `muted` marks a row that the user can still pick but that is no longer
 current, such as an archived unit for a late invoice. Give it the state word: `muted: 'Archived'`.
@@ -1710,7 +1710,8 @@ you when you give it a page.
 **What the user sees.** The pager shows a page that you already have. When you do not know the total,
 pass `total={null}` and `hasMore`. The pager then offers the step before and the step after and does
 not show a page count. A control that would leave the result is disabled and stays in its place. One
-page of content gets no steps. `pageSizes` chooses the sizes from the kit's scale. `loading` keeps
+page of content gets no steps. First, Prev, Next and Last are outlined secondary buttons, and the
+page numbers are ghost buttons. `pageSizes` chooses the sizes from the kit's scale. `loading` keeps
 the numbers readable, marks the pager busy and stops input. `variant` is `steps`, `numbered` or
 `jump`.
 
@@ -1737,9 +1738,8 @@ change shows an arrow from the sign that you print, and its colour follows your 
 with nothing to compare shows no change row, never `+0%`. A figure shows at most one line under its
 value. Use a caption only for a unit, a period or a limit that the figure cannot say. A row of tiles
 keeps a soft line around each tile, also on the light page where a lone card draws none. An open
-band draws no rule over a figure, on a page or in a card: space and the value divide the figures. On
-the light page it also draws a vertical soft line between figures in a row, and none where the
-figures fold onto a new row.
+band draws no rule and no line between figures, on a page or in a card: space and the value divide
+the figures.
 
 **Say what a change compares with.** Put it once for the band in `basis`, or with `basisId` point at
 text before the figures. A caption comes before the figures. A hover `title` does not count. When a
@@ -1750,14 +1750,17 @@ touch phone, the change is a 44 by 44px target in the layout, in every variant a
 the figure is taller by the difference. With a mouse, the figure keeps its size.
 
 **Room on the screen.** A band folds by its own width, not the window's, so give it a width in a
-flex row or an `auto` grid track. On a page, a `StatBand` closes a section. After the band, the
+flex row or an `auto` grid track. Above 35rem each figure keeps the width of its content, and the
+figures start at the band's start edge with a 40px gap between them, in every variant. A tile keeps its line and
+its padding around that width. On a page, a `StatBand` closes a section. After the band, the
 controls for its table stand one group gap below the figures. Another block stands one group gap
 plus the body's own gap below them. A toolbar directly before an open band keeps 24px to the figure
 labels, in the page body and in a card stack, also on a touch phone.
 
 | Layout | Four fold two by two at | An odd count stacks at | One column at | Smaller value below |
 |---|---|---|---|---|
-| Band and tiles | 56rem | 42rem | 28rem | 14rem |
+| Band | 56rem | 42rem | 28rem | 14rem |
+| Tiles | 64rem | 48rem | 28rem | 14rem |
 | Open | 66rem | 50rem | 32rem | 15rem |
 
 A `band` of up to three figures keeps them in one row above 19rem and stacks them at 19rem or below.
@@ -1768,7 +1771,8 @@ text has hinted glyphs, as on Linux:
 | Band width | Value | Gap between figures |
 |---|---|---|
 | Above 42rem | 30px | 40px |
-| Above 28rem, to 42rem | 22px | 16px |
+| Above 35rem, to 42rem | 22px | 40px |
+| Above 28rem, to 35rem | 22px | 16px |
 | Above 22rem, to 28rem | 18px | 8px |
 | Above 19rem, to 22rem | 15.5px | 4px |
 | 19rem or below | As the table above gives | One figure per row |

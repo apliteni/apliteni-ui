@@ -396,20 +396,15 @@ test('the check is neutral ink, never the accent', () => {
   assert.ok(!RULES.some((r) => /__tick/.test(r.selector) && /--accent/.test(r.body)), 'no rule paints the check in the accent');
 });
 
-test('the panel and the search list have a thin, rounded, neutral scroll bar, with a fallback', () => {
-  const css = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
+// The bar itself is the kit's, drawn once in base.css and held by src/styles/scrollbar.test.js.
+test('the panel and the search list take the kit scroll bar, with a track short of the corners', () => {
   for (const box of ['.ui-dropdown__panel', '.ui-dropdown__list']) {
-    const std = rulesOf(box).find((r) => decl(r, 'scrollbar-width'));
-    assert.equal(std && decl(std, 'scrollbar-width'), 'auto', `${box} leaves Chromium on the -webkit- parts`);
-    assert.equal(decl(rulesOf(`${box}::-webkit-scrollbar`)[0] ?? { body: '' }, 'width'), 'var(--space-2)', `${box}: the bar is --space-2 wide`);
-    const thumb = rulesOf(`${box}::-webkit-scrollbar-thumb`)[0] ?? { body: '' };
-    assert.equal(decl(thumb, 'background'), 'var(--muted)', `${box}: the thumb is neutral --muted`);
-    assert.equal(decl(thumb, 'border-radius'), 'var(--radius-pill)', `${box}: the thumb is rounded`);
+    for (const prop of ['scrollbar-width', 'scrollbar-color']) {
+      const own = rulesOf(box).find((r) => decl(r, prop) && decl(r, prop) !== 'auto');
+      assert.ok(!own, `${box} sets its own ${prop}, so Chromium leaves the kit's parts`);
+    }
+    assert.ok(!rulesOf(`${box}::-webkit-scrollbar-thumb`).length, `${box} paints a thumb of its own`);
     const track = rulesOf(`${box}::-webkit-scrollbar-track`)[0] ?? { body: '' };
-    assert.equal(decl(track, 'background'), 'transparent', `${box}: the track paints nothing`);
+    assert.equal(decl(track, 'margin-block'), 'var(--radius-xl)', `${box}: the track stops short of the rounded corners`);
   }
-  const fallback = /@supports\s+not\s+selector\(::-webkit-scrollbar\)\s*\{([^]*?\})\s*\}/.exec(css)?.[1] ?? '';
-  for (const box of ['.ui-dropdown__panel', '.ui-dropdown__list']) assert.ok(fallback.includes(box), `the fallback reaches ${box}`);
-  assert.match(fallback, /scrollbar-width:\s*thin/, 'an engine without the parts takes the thin bar');
-  assert.match(fallback, /scrollbar-color:\s*var\(--muted\)\s+transparent/, 'and the neutral thumb on no track');
 });

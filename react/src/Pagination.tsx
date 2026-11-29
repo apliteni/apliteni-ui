@@ -24,11 +24,12 @@ export type PaginationProps = {
   onPageSizeChange?: (size: number) => void;
 };
 
-// The classes button({ variant: 'ghost', size: 'sm' }) emits. Written out for the
-// same reason the vanilla component writes them out — every control here needs a
-// pager class of its own, and <Button> has no room for one. Pagination.test.tsx
-// reads the trio off button() so a change there fails there.
+// The classes of the small ghost and secondary Button. Written out because every control
+// here needs a pager class of its own, and Button has no room for one. First, Prev, Next
+// and Last are outlined secondary steps (#877). The page numbers stay ghost.
+// Pagination.test.tsx reads both trios off Button, so a change there fails there.
 const GHOST_SM = 'ui-btn ui-btn--ghost ui-btn--sm';
+const SECONDARY_SM = 'ui-btn ui-btn--secondary ui-btn--sm';
 
 const VARIANTS = ['steps', 'numbered', 'jump'];
 const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(' ');
@@ -154,7 +155,7 @@ export function Pagination({
   const step = (label_: string, target: number, disabled: boolean) => (
     // A control at an end is disabled and stays where it is: removing it slides
     // the next control under a pointer already travelling toward it.
-    <button key={label_} type="button" className={`${GHOST_SM} ui-pager__step`} data-page={target}
+    <button key={label_} type="button" className={`${SECONDARY_SM} ui-pager__step`} data-page={target}
       disabled={loading || disabled} aria-disabled={loading || disabled ? true : undefined}
       onClick={(e) => { pressed.current = e.currentTarget; go(target); }}>{label_}</button>
   );
