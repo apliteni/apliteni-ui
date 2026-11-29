@@ -7,7 +7,7 @@
  * breaks that twice: the page stops being evidence about the kit, and the gap the CSS
  * papers over never reaches an issue. #601 found 139 such declarations in this
  * workspace's stories — hand-rolled page heads, a sort button rebuilt from scratch, a
- * feature grid the kit already ships as `.ui-feature-grid`.
+ * feature grid the kit shipped at the time (removed in #877).
  *
  * The reading and the sorting are scripts/lib/story-css.js, shared with the React
  * workspace's gate; the subjects, the allow-list and the recorded figures below are this

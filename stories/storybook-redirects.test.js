@@ -1,5 +1,5 @@
 /* Rule: every link the vanilla Storybook published still opens a story (#429, PR 4).
- * The owner chose to keep the old links: the 80 ids the one Storybook still publishes
+ * The owner chose to keep the old links: the 72 ids the one Storybook still publishes
  * as they were, and a redirect for each old component id to the React story that
  * shows the same part. Both lists are frozen in .storybook/redirects.js.
  *
@@ -44,12 +44,14 @@ test('the sidebar has Components, Foundations, Guidelines and Showcases, and no 
 });
 
 test('every id the one Storybook keeps is still published', () => {
-  assert.equal(KEPT.length, 73, 'foundations 20, guidelines 27, showcases 25 and the feature grid');
+  assert.equal(KEPT.length, 72, 'foundations 20, guidelines 27 and showcases 25');
   assert.deepEqual(KEPT.filter(id => !published.has(id)), []);
 });
 
 test('every old component link lands on a story that exists', () => {
-  assert.equal(Object.keys(REDIRECTS).length, 132, 'the 130 vanilla component ids, less the feature grid that is kept, the 2 removed React Breadcrumbs ids and the removed Signal contrast page');
+  assert.equal(Object.keys(REDIRECTS).length, 133, 'the 130 vanilla component ids, the 2 removed React Breadcrumbs ids and the removed Signal contrast page');
+  assert.equal(REDIRECTS['components-feature-grid--default'], 'guidelines-component-choice--component-choice',
+    'the Feature grid went with its classes (#877)');
   assert.deepEqual(['react-breadcrumbs--trail', 'react-breadcrumbs--with-icon'].map(id => REDIRECTS[id]),
     ['react-backlink--short', 'react-backlink--short'], 'the React Breadcrumbs stories went with the component (#736)');
   assert.deepEqual(missingTargets(REDIRECTS, published), []);

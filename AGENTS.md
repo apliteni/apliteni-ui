@@ -375,6 +375,14 @@ Selected rows showcase, walk the bar's keys and clicks in a real browser. Run
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js SELECTION_BAR=1 node --test stories/selection-bar.test.js`
 Report the result in the PR. CI runs only the source half, in `react/src/SelectionBar.test.tsx`.
 
+## Check the pagination steps locally
+
+Before opening a PR that changes React `<Pagination>`'s steps or `src/styles/pagination.css`, walk
+the steps' keys, clicks and taps in a real browser. Run `npm run build-storybook` first, then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js PAGER_STEPS=1 node --test stories/pagination-steps.test.js`
+It walks 10 sizes and 6 devices. Report the result in the PR. CI runs only the source half, in
+`react/src/Pagination.test.tsx`.
+
 ## Check the guideline specimens locally
 
 Before opening a PR that changes the Drawers spaced rows, the File drop on-drag pair, the Going back

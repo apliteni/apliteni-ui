@@ -64,7 +64,9 @@ const src = path.resolve(here, '..');
 // width and a height in one rule.
 // 75 (#863): `.ui-seg button.ui-seg--icon svg` sizes a wordless segment option's glyph
 // at 20px, a width and a height in one rule.
-const EXPECTED_SUBJECTS = 76;
+// 74 (#877): the feature grid is removed, with the width and height of its
+// `.ui-feature__icon svg` glyph.
+const EXPECTED_SUBJECTS = 74;
 
 const SHEETS = kitSheetNames(src);
 
