@@ -20,6 +20,7 @@ export const RELEASES = [
       ['changed', 'The Storybook sidebar has no React section and no Apps section. The React component stories are now in Components, and the Notifications showcase is in Showcases. Old story links still open. Part of #877.'],
       ['changed', 'A link in a table cell, including an identity link, keeps no underline on hover. The focus ring stays its cue. Tables with linked cells are affected. Part of #877.', ['Table']],
       ['added', 'Every rule heading on a guideline page now carries an id equal to its rule id, so a link to a rule scrolls the page to that rule. Part of #877.', ['Guidelines']],
+      ['changed', 'Above 35rem, each `StatBand` figure keeps the width of its content and the figures start at the band\'s start edge, 40px apart, also between tiles. An open band in light draws no line between figures. Every stat band wider than 560px is affected. Part of #928.', ['StatBand']],
     ],
   },
   {

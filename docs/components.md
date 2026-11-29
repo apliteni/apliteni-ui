@@ -1738,9 +1738,8 @@ change shows an arrow from the sign that you print, and its colour follows your 
 with nothing to compare shows no change row, never `+0%`. A figure shows at most one line under its
 value. Use a caption only for a unit, a period or a limit that the figure cannot say. A row of tiles
 keeps a soft line around each tile, also on the light page where a lone card draws none. An open
-band draws no rule over a figure, on a page or in a card: space and the value divide the figures. On
-the light page it also draws a vertical soft line between figures in a row, and none where the
-figures fold onto a new row.
+band draws no rule and no line between figures, on a page or in a card: space and the value divide
+the figures.
 
 **Say what a change compares with.** Put it once for the band in `basis`, or with `basisId` point at
 text before the figures. A caption comes before the figures. A hover `title` does not count. When a
@@ -1751,7 +1750,9 @@ touch phone, the change is a 44 by 44px target in the layout, in every variant a
 the figure is taller by the difference. With a mouse, the figure keeps its size.
 
 **Room on the screen.** A band folds by its own width, not the window's, so give it a width in a
-flex row or an `auto` grid track. On a page, a `StatBand` closes a section. After the band, the
+flex row or an `auto` grid track. Above 35rem each figure keeps the width of its content, and the
+figures start at the band's start edge with a 40px gap between them, in every variant. A tile keeps its line and
+its padding around that width. On a page, a `StatBand` closes a section. After the band, the
 controls for its table stand one group gap below the figures. Another block stands one group gap
 plus the body's own gap below them. A toolbar directly before an open band keeps 24px to the figure
 labels, in the page body and in a card stack, also on a touch phone.
@@ -1769,7 +1770,8 @@ text has hinted glyphs, as on Linux:
 | Band width | Value | Gap between figures |
 |---|---|---|
 | Above 42rem | 30px | 40px |
-| Above 28rem, to 42rem | 22px | 16px |
+| Above 35rem, to 42rem | 22px | 40px |
+| Above 28rem, to 35rem | 22px | 16px |
 | Above 22rem, to 28rem | 18px | 8px |
 | Above 19rem, to 22rem | 15.5px | 4px |
 | 19rem or below | As the table above gives | One figure per row |

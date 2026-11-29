@@ -247,12 +247,12 @@ test('a figure is never narrower than its value, so a band wraps rather than ove
 });
 
 // Space and the value divide the figures, so the open form draws no rule over a figure in
-// either theme (#849). The vertical line between light columns is not a rule over a figure.
+// either theme (#849), and no line between figures (#928).
 // Limits: reads this sheet only, so a line that another sheet draws is not seen.
 test('the open form draws no rule over a figure', () => {
   const lines = rules.filter((r) => /\.ui-stat\b(?!_)|\.ui-stats__list/.test(r.selector)
     && !/\.ui-stats--tiles/.test(r.selector)
-    && /(?:^|;)\s*(?:border(?:-top|-block|-block-start)?|box-shadow|outline)\s*:(?!\s*(?:0|none)\s*(?:;|$))/.test(r.body));
+    && /(?:^|;)\s*(?:border(?:-top|-block|-block-start|-inline|-inline-start|-left)?|box-shadow|outline)\s*:(?!\s*(?:0|none)\s*(?:;|$))/.test(r.body));
   assert.deepEqual(lines.map((r) => r.selector), [], 'a figure carries a line that space and the value already give');
 });
 
@@ -504,7 +504,7 @@ test('a band of up to three figures keeps one row above 19rem, as the specificat
     const to = /to (\d+)rem|(\d+)rem or below/.exec(width);
     return { lower: above ? Number(above[1]) : 0, upper: to ? Number(to[1] ?? to[2]) : Infinity, value, gap };
   });
-  assert.equal(ranges.length, 5, `found ${ranges.length} rows in the compact table`);
+  assert.equal(ranges.length, 6, `found ${ranges.length} rows in the compact table`);
   const sheetAt = (rem, css = RAW) => substitute(decomment(css).replace(/@container\s*\(([^)]*)\)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g, (all, cond, inner) => {
     const lower = /(\d+(?:\.\d+)?)rem\s*<\s*width/.exec(cond);
     const upper = /width\s*<=\s*(\d+(?:\.\d+)?)rem/.exec(cond);
@@ -515,7 +515,7 @@ test('a band of up to three figures keeps one row above 19rem, as the specificat
   const read = async (rem, variant, count, css) => {
     const win = new JSDOM(`<!doctype html><html><head><style>${sheetAt(rem, css)}</style></head><body>${await band(variant, count)}</body></html>`).window;
     const style = (sel) => win.getComputedStyle(win.document.querySelector(sel));
-    return { basis: style('.ui-stat').flexBasis, size: style('.ui-stat__value').fontSize, gap: style('.ui-stats__list').columnGap };
+    return { basis: style('.ui-stat').flexBasis, grow: style('.ui-stat').flexGrow, size: style('.ui-stat__value').fontSize, gap: style('.ui-stats__list').columnGap };
   };
   const inRow = (got) => got.basis !== '100%';
   for (const { lower, upper, value, gap } of ranges) {
@@ -530,6 +530,15 @@ test('a band of up to three figures keeps one row above 19rem, as the specificat
         assert.equal(got.size, value, `a band of ${count} at ${rem}rem sets its value at ${got.size}, the specification says ${value}`);
         assert.equal(got.gap, gap, `a band of ${count} at ${rem}rem keeps ${got.gap} between figures, the specification says ${gap}`);
       }
+    }
+  }
+  // Above 35rem a figure keeps its content width in every variant, and at 35rem it fills its column (#928).
+  for (const variant of ['band', 'tiles', 'open']) {
+    for (const count of [2, 3, 4]) {
+      assert.equal((await read(35, variant, count)).grow, '1', `${variant} of ${count} at 35rem keeps no equal columns`);
+      const wide = await read(80, variant, count);
+      assert.equal(wide.grow, '0', `${variant} of ${count} at 80rem spreads its figures across the band`);
+      assert.equal(wide.gap, '40px', `${variant} of ${count} at 80rem keeps ${wide.gap} between figures`);
     }
   }
   // Four figures in a band, and three as tiles or open, keep the folds above.
