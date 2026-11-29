@@ -35,8 +35,7 @@ html {
   border-radius: var(--radius-pill);
 }
 @supports not selector(::-webkit-scrollbar) {
-  body { scrollbar-color: var(--muted) transparent; }
-  :where(body, body *) { scrollbar-width: thin; }
+  :where(body, body *) { scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
 }
 
 body {
