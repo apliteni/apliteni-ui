@@ -11,6 +11,7 @@ export const SPEC_CSS = `
     .gl-stage--menu { display: flex; flex-direction: column; align-items: flex-start; }
     .gl-stage--menu .ui-dropdown { display: flex; flex-direction: column; align-items: flex-start; }
     .gl-stage--menu .ui-dropdown__panel { position: static; transform: none; margin-top: var(--space-2); }
-    /* The count sits beside the bell, so the trigger needs no layer of its own. */
-    .gn-bell { display: inline-flex; align-items: center; gap: var(--space-1); }
+    /* In the flow, the open dropdown grows to its widest row. The stage holds it, so a phone
+       does not scroll sideways and the kit's fit has no edge to shift the panel from. */
+    .gl-stage--menu .ui-dropdown, .gl-stage--menu .ui-dropdown__panel { max-width: 100%; }
   </style>`;
