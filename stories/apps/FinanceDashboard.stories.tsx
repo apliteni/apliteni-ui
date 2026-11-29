@@ -63,7 +63,7 @@ const Dashboard = () => {
         <Chart variant="stacked" look="columns" legend title="Spend by category and month, last 6 months"
           periods={CATEGORY_PERIODS} series={CATEGORIES} format={categoryEur} formatAxis={categoryEurAxis} />
       </Card>
-      {/* The report holds the dates, the filters and the older months. */}
+      {/* No filter bar: three exceptions, and the report holds the filters, the dates and the older months. why: guidelines/dense-tables.md#give-a-long-table-its-filter-bar, #870 */}
       <Card title="Needs a decision" tools={<Button href={reportHref()} size="sm" variant="ghost">Full report</Button>}>
         <table className="ui-table ui-table--dense ui-table--hover">
           <thead><tr><th>Reference</th><th className="ui-table__num">Net (EUR)</th></tr></thead>

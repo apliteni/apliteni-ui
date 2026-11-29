@@ -449,12 +449,6 @@
 .ui-app__main .ui-app__title-row > h1 { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
 /* The tools wrap at the narrowest phone, so a period picker and a view action stay in the column. #832 */
 .ui-app__tools { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: var(--space-3); max-width: 100%; }
-/* On a phone the tools always stand under the title. A title that fits beside its
-   tools in the fallback face and not in the loaded face moved the page down by
-   0.14 when the fonts loaded. why: the owner, Amberstone r9/d2, #870 */
-@media (max-width: 560px) {
-  .ui-app__title-row > .ui-app__tools { flex-basis: 100%; }
-}
 /* --ui-block-gap is the gap between two blocks. A control row above a block reads it, so
    its margin holds in each theme. One spacing in both themes, so no block moves when the
    theme changes. #900 */
@@ -536,6 +530,13 @@
   .ui-toolbar--split > :nth-last-child(2) { flex: 1 1 60%; min-width: 0; }
   .ui-toolbar--split > .ui-seg:nth-last-child(2) { max-width: max-content; }
   .ui-toolbar--split > :last-child { margin-inline-start: 0; align-self: start; }
+}
+
+/* On a phone the title-row tools always stand under the title. A title that fits
+   beside its tools in the fallback face and not in the loaded face moved the page
+   down by 0.14 when the fonts loaded. why: the owner, Amberstone r9/d2, #870 */
+@media (max-width: 560px) {
+  .ui-app__title-row > .ui-app__tools { flex-basis: 100%; }
 }
 
 /* A floating bar: a slim control row that docks at the bottom of its scroll region and
