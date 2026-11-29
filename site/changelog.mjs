@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.236.2', date: '2026-11-29',
+    changes: [
+      ['changed', 'In the open sidebar of `AppShell`, the product name stays on one line, and a longer name ends in an ellipsis. The brand link keeps the full name in its accessible name and its title. In the folded sidebar, hover and keyboard focus on the account button no longer move the avatar. Every `AppShell` with a sidebar is affected. Part of #929.', ['AppShell']],
+    ],
+  },
+  {
     v: '0.236.1', date: '2026-11-29',
     changes: [
       ['changed', 'Above 35rem, each `StatBand` figure keeps the width of its content and the figures start at the band\'s start edge, 40px apart, also between tiles. An open band in light draws no line between figures. Four tiles now fold two by two up to 64rem, and three tiles stack up to 48rem, so a tile never stands alone on a row. Every stat band wider than 560px is affected. Part of #928.', ['StatBand']],

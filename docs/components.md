@@ -223,8 +223,11 @@ each line of text that the button shows, and the menu has the same name.
   zone. The search trigger shows only its glyph and keeps the same accessible name.
 - The open sidebar and the phone menu have two columns: the symbols, then the words. A sub-item
   keeps the indent of its list. A custom `brand` keeps its own width, so the product name moves
-  with it. The phone menu's head shows the logo before the product name. A folded sidebar puts each
-  section icon and the avatar on one centre line.
+  with it. In the open sidebar, the product name stays on one line and ends where the fold button's
+  gap starts. A longer name ends in an ellipsis, and the brand link keeps the full name in its
+  accessible name and its `title`. The phone menu's head shows the logo before the product name. A
+  folded sidebar puts each section icon and the avatar on one centre line. Hover and keyboard focus
+  on the folded account button show its name beside the sidebar and move nothing in it.
 - The current section is one quiet fill behind its row. A row under the pointer has a lighter fill.
   In the topbar layout, a shell with one destination and no back link draws no sidebar, no fold
   control and no menu button, and the section stays in the command palette. The rail layout always
