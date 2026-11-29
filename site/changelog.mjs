@@ -1,12 +1,17 @@
 export const RELEASES = [
   {
+    v: '0.235.3', date: '2026-11-29',
+    changes: [
+      ['changed', 'The Dashboard showcase fits one screen at 1280 by 800. The period control is in the title row, and the spend chart shows six months beside the exceptions. The exception dates, the filters and the older months are in the Report showcase, behind a Full report link. Part of #870.', ['Showcases']],
+      ['changed', 'At 560px and below, the title-row tools always stand under the page title. Before, a title that fit beside its tools in the fallback font moved the page down when the fonts loaded. Part of #870.', ['AppShell']],
+    ],
+  },
+  {
     v: '0.235.2', date: '2026-11-29',
     changes: [
       ['changed', 'The Storybook sidebar has no React section and no Apps section. The React component stories are now in Components, and the Notifications showcase is in Showcases. Old story links still open. Part of #877.'],
       ['changed', 'A link in a table cell, including an identity link, keeps no underline on hover. The focus ring stays its cue. Tables with linked cells are affected. Part of #877.', ['Table']],
       ['added', 'Every rule heading on a guideline page now carries an id equal to its rule id, so a link to a rule scrolls the page to that rule. Part of #877.', ['Guidelines']],
-      ['changed', 'The Dashboard showcase fits one screen at 1280 by 800. The period control is in the title row, and the spend chart shows six months beside the exceptions. The exception dates, the filters and the older months are in the Report showcase, behind a Full report link. Part of #870.', ['Showcases']],
-      ['changed', 'At 560px and below, the title-row tools always stand under the page title. Before, a title that fit beside its tools in the fallback font moved the page down when the fonts loaded. Part of #870.', ['AppShell']],
     ],
   },
   {
