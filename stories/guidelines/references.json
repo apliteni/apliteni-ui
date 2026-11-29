@@ -2,7 +2,7 @@
  "_dense-tables.js": {
   "surface": [
    {
-    "ref": "src/styles/table.css:247",
+    "ref": "src/styles/table.css:246",
     "pattern": ".ui-table { background: var(--table-bg);"
    }
   ],
@@ -1205,7 +1205,7 @@
     "pattern": ".ui-table :where(td, th) a:not(.ui-btn):not(.ui-identity) {"
    },
    {
-    "ref": "src/styles/table.css:278",
+    "ref": "src/styles/table.css:277",
     "pattern": ".ui-table tbody tr.is-target > :is(td, th),"
    },
    {

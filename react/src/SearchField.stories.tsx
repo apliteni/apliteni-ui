@@ -166,7 +166,7 @@ export const SmallFiltersOwnLine: StoryObj = {
           items={CURRENCIES.map((item) => ({ ...item, selected: item.value === currency }))} />
         <Button size="sm" iconOnly icon="download">Export invoices</Button>
       </div>
-      <FilterBar size="sm" label="Invoice filters" onChange={set} onRemove={(id) => set(id)} onClear={() => setChosen({})}
+      <FilterBar size="sm" label="Invoice filters" onChange={set} onClear={() => setChosen({})}
         filters={[STATUS, PERIOD].map((filter) => ({ ...filter, value: chosen[filter.id] ?? '' }))} />
       <Card><DataTable columns={columns} rows={rows} density="dense" pager={false} selectable={false} stickyHeader
         scrollLabel="Invoices" /></Card>

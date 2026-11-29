@@ -236,8 +236,8 @@ item, a caption or a hint. The link ink differs from body ink by less than 3:1, 
 light and 2.41:1 in dark, so the colour alone does not show the link. The kit underlines each
 `a` element that has no kit class. A kit class starts with `ui-`, or is `brand`. A link with an
 empty class or with your own class, such as `analytics-link`, gets the underline. Hover and focus
-keep the link ink and the focus ring. A link in a table cell gets the underline on hover only, as
-"Links in cells" in [components](components.md) says. A linked Stat band figure gets no underline.
+keep the link ink and the focus ring. A link in a table cell and an identity link get no underline, as
+"Links in cells" in [components](components.md) says; the focus ring is their cue. A linked Stat band figure gets no underline.
 An anchor that is a kit control, such as a nav row, a button, a menu row, a tab, the back link or
 a card, gets no underline. If your app has its own anchor control with no kit class, give it
 `text-decoration: none`. Any class rule wins.
