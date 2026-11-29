@@ -528,7 +528,7 @@
   ],
   "meaning": [
    {
-    "ref": "src/assets/icons.js:248",
+    "ref": "src/assets/icons.js:252",
     "pattern": "export const iconMeanings"
    },
    {
@@ -942,7 +942,7 @@
     "pattern": ".ui-btn[aria-busy=\"true\"] {"
    },
    {
-    "ref": "react/src/contrast-walk.tsx:232",
+    "ref": "react/src/contrast-walk.tsx:224",
     "pattern": "inactive user-interface components"
    }
   ],

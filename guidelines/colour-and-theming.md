@@ -46,13 +46,13 @@
 
 <!-- rule: selection-accent -->
 
-**Rule:** Limit selected navigation to one accent signal: a Segmented pill's fill in the accent form, or an underline tab's bar.
+**Rule:** Limit selected navigation to one accent signal: a Segmented pill's fill in the accent form, or an underline tab's bar. A tinted count can stay.
 
-**Why:** Two accent marks on one item imply two states.
+**Why:** Two strong accent marks imply two states; a tinted count is only a number.
 
-**Do:** Use contrasting ink on Segmented pills and strong ink above underline bars. See Keep text off grey fills.
+**Do:** Keep the bar and a tinted count on the selected tab.
 
-**Don't:** Add a second accent mark, such as an accent counter, to a selected tab.
+**Don't:** Put a tinted count on a tab that is not selected.
 
 **Except:** NavTabs pills keep accent ink on soft fill, as fill alone is too faint (#429). A Segmented pill's edge belongs to its fill.
 
