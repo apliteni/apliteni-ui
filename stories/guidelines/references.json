@@ -999,11 +999,11 @@
   ],
   "check-density": [
    {
-    "ref": "src/styles/stat.css:188",
+    "ref": "src/styles/stat.css:172",
     "pattern": "@container (width <= 28rem)"
    },
    {
-    "ref": "src/styles/stat.css:189",
+    "ref": "src/styles/stat.css:173",
     "pattern": ".ui-stats__list > .ui-stat { flex-basis: 100%; }"
    },
    {
