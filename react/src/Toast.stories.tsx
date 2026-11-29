@@ -5,7 +5,7 @@ import { Button } from './primitives/Button';
 import { DataTable } from './DataTable';
 import { SearchField } from './SearchField';
 
-const meta: Meta = { title: 'React/Toast', id: 'react-toast' };
+const meta: Meta = { title: 'Components/Toast', id: 'react-toast' };
 export default meta;
 const tones = ['success', 'danger', 'warn', 'info', 'neutral'] as const;
 

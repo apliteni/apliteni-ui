@@ -20,7 +20,8 @@ const tokens = (code: string, lang: Language = 'shell') =>
   codeTokens(code, lang).map(({ cls, text }, at) => (cls ? <span key={at} className={cls}>{text}</span> : text));
 
 const meta: Meta<typeof Snippet> = {
-  title: 'React/Snippet',
+  id: 'react-snippet',
+  title: 'Components/Snippet',
   component: Snippet,
   // Highlighted by default, so every story inheriting these args shows the token
   // colours instead of a wall of body ink.

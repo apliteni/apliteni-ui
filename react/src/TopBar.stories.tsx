@@ -9,7 +9,7 @@ const VERSIONS: Version[] = [
 ];
 const VIEWS = [{ id: 'deck', label: 'Deck' }, { id: 'text', label: 'Text' }];
 
-const meta: Meta<typeof TopBar> = { title: 'React/TopBar', component: TopBar, parameters: { layout: 'fullscreen' } };
+const meta: Meta<typeof TopBar> = { id: 'react-topbar', title: 'Components/TopBar', component: TopBar, parameters: { layout: 'fullscreen' } };
 export default meta;
 
 // ThemeToggle writes the theme onto the document, so the story puts back what it found.

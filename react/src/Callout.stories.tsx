@@ -3,7 +3,8 @@ import { Callout } from './primitives/Callout';
 import { Button } from './primitives/Button';
 
 const meta: Meta<typeof Callout> = {
-  title: 'React/Callout',
+  id: 'react-callout',
+  title: 'Components/Callout',
   component: Callout,
   decorators: [Story => <div style={{ maxWidth: 560 }}><Story /></div>],
 };

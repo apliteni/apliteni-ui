@@ -96,7 +96,8 @@ function Example({ sections: own, groups: grouped, ...args }: Partial<AppShellPr
 }
 const render = (args: AppShellProps) => <Example {...args} />;
 const meta: Meta<typeof AppShell> = {
-  title: 'React/AppShell', component: AppShell, parameters: { layout: 'fullscreen', viewport: { options: {
+  id: 'react-appshell',
+  title: 'Components/AppShell', component: AppShell, parameters: { layout: 'fullscreen', viewport: { options: {
     tablet: { name: 'Tablet', styles: { width: '700px', height: '800px' }, type: 'tablet' },
     phone: { name: 'Phone', styles: { width: '390px', height: '844px' }, type: 'mobile' },
     desktop: { name: 'Desktop', styles: { width: '1280px', height: '800px' }, type: 'desktop' },

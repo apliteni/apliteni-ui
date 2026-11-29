@@ -17,7 +17,7 @@ const onCard = (body: ReactNode) => <Card>{body}</Card>;
 
 // The decorator carries width only. The card's own padding is --space-6 a side, so
 // the panel width is widened by both of them and the field keeps the measure it had.
-const meta: Meta = { title: 'React/Fields', decorators: [(Story, context) => context.parameters.layout === 'fullscreen' ? <Story /> : <div style={{ maxWidth: 'calc(var(--panel-md) + var(--space-6) * 2)' }}><Story /></div>] };
+const meta: Meta = { id: 'react-fields', title: 'Components/Fields', decorators: [(Story, context) => context.parameters.layout === 'fullscreen' ? <Story /> : <div style={{ maxWidth: 'calc(var(--panel-md) + var(--space-6) * 2)' }}><Story /></div>] };
 export default meta;
 
 export const Text: StoryObj = { render: () => onCard(<TextField label="Project name" placeholder="Example project" hint="Use a name your team knows." required />) };

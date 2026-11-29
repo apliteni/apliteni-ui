@@ -5,7 +5,8 @@ import { Switch } from './Switch';
 import { Card } from './primitives/Card';
 
 const meta: Meta = {
-  title: 'React/Switch & Checkbox',
+  id: 'react-switch-checkbox',
+  title: 'Components/Switch & Checkbox',
   parameters: { layout: 'fullscreen' },
   decorators: [Story => <div style={{ padding: 'var(--space-10)', minHeight: '100vh' }}><Story /></div>],
 };

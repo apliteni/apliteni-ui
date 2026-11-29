@@ -24,6 +24,8 @@ const files = ['react/src/**/*.stories.@(tsx|ts)', 'stories/**/*.stories.@(tsx|t
   .flatMap(glob => globSync(glob.replace('@(tsx|ts)', '{tsx,ts}'), { cwd: root }));
 const idsIn = (file) => loadCsf(readFileSync(path.join(root, file), 'utf8'), { fileName: file, makeTitle: t => t })
   .parse().stories.map(story => story.id);
+const metaTitleOf = (file) => loadCsf(readFileSync(path.join(root, file), 'utf8'), { fileName: file, makeTitle: t => t })
+  .parse().meta.title;
 const published = new Set(files.flatMap(idsIn));
 
 const missingTargets = (redirects, ids) => Object.entries(redirects).filter(([, to]) => !ids.has(to)).map(([from, to]) => `${from} -> ${to}`);
@@ -31,6 +33,14 @@ const missingTargets = (redirects, ids) => Object.entries(redirects).filter(([, 
 test('the walk reads the story files Storybook indexes', () => {
   assert.ok(files.length >= 90, `only ${files.length} story files found`);
   assert.ok(published.size > 300, `only ${published.size} story ids found`);
+});
+
+test('the sidebar has Components, Foundations, Guidelines and Showcases, and no two titles clash', () => {
+  const titles = files.map(metaTitleOf);
+  const sections = [...new Set(titles.map((t) => t.split('/')[0]))].sort();
+  assert.deepEqual(sections, ['Components', 'Foundations', 'Guidelines', 'Showcases']);
+  const clash = titles.filter((t, i) => titles.indexOf(t) !== i);
+  assert.deepEqual([...new Set(clash)], [], 'two story files declare the same title');
 });
 
 test('every id the one Storybook keeps is still published', () => {

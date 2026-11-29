@@ -43,14 +43,14 @@ and when not, one short example and what the user sees.
 foundation, guideline and showcase pages in `stories/`, all as `.stories.tsx`.
 
 ```tsx
-const meta: Meta = { title: 'React/Button' };
+const meta: Meta = { title: 'Components/Button' };
 export default meta;
 export const Primary: StoryObj = { render: () => <Button variant="primary">Save</Button> };
 ```
 
 A decorator applies the toolbar's globals to `<html>` and paints the canvas with the theme's
 `--bg`, so every story is viewable in two themes and four accents with no code of its own. Do
-not wire theming yourself. An old component link redirects to its React story;
+not wire theming yourself. An old component link redirects to its component story;
 `.storybook/redirects.js` holds the table.
 
 The toolbar has a **Theme** toggle that shows the theme you are in and flips it in one
@@ -60,8 +60,8 @@ and the section order, and `manager.js` with `manager-head.html` for the Storybo
 own brand.
 
 Stories are grouped by `title` into four sections: **Foundations**, **Guidelines**,
-**React** (one component each) and **Showcases** (whole pages that use the components, with
-shared scaffolding in `stories/apps/_*.tsx`).
+**Components** (one component each) and **Showcases** (whole pages that use the components,
+with shared scaffolding in `stories/apps/_*.tsx`).
 
 A showcase is a screen that Storybook shows and an app copies. The npm package does not ship
 showcases. A showcase shows a general case that almost all apps need, and never a

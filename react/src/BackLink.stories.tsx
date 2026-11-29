@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { BackLink } from './BackLink';
 
-const meta: Meta<typeof BackLink> = { title: 'React/BackLink', component: BackLink };
+const meta: Meta<typeof BackLink> = { id: 'react-backlink', title: 'Components/BackLink', component: BackLink };
 export default meta;
 
 // Where it belongs: above the page title.

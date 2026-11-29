@@ -12,7 +12,7 @@
  * At 1280 it also checks that the account menu and the Theme submenu show their right
  * edges, which the rail's clip cut before the panel was lifted out of it.
  *
- * Its limits: one engine, one story (React/AppShell > Theme submenu), one crossing,
+ * Its limits: one engine, one story (Components/AppShell > Theme submenu), one crossing,
  * 1280 to 390, in light. The edge check probes one point on each right edge. The
  * drawer's submenu, which does not leave with the view, is not measured here.
  * why: docs/components.md#page-shell

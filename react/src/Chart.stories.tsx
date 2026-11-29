@@ -7,7 +7,7 @@ import { Card } from './primitives/Card';
 import { StatBand } from './primitives/StatBand';
 import { SearchField } from './SearchField';
 
-const meta: Meta<typeof Chart> = { title: 'React/Chart', component: Chart, id: 'react-chart' };
+const meta: Meta<typeof Chart> = { title: 'Components/Chart', component: Chart, id: 'react-chart' };
 export default meta;
 
 /* Twelve months of made-up money for a made-up company. November is still

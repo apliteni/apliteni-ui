@@ -16,7 +16,7 @@
  *   npm run build-storybook
  *   UI_PLAYWRIGHT=… BAND_ACTIONS=1 node --test stories/band-actions.test.js
  *
- * It discovers every React/AppShell story whose name starts with Band Actions. It counts
+ * It discovers every Components/AppShell story whose name starts with Band Actions. It counts
  * the ones with two actions, with a bell that shows no count and with a 99+ count. The tap
  * zone of each action is measured by stories/tap-zone.test.js, which sweeps these stories at 390.
  *

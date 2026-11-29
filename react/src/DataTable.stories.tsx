@@ -26,7 +26,7 @@ const useCampaignFilters = <R extends Row>(list: R[]) => useTableFilters(list, {
   facets: [{ id: 'status', label: 'Status', any: 'Any status', of: (r) => r.status }],
 });
 
-const meta: Meta<typeof DataTable> = { title: 'React/DataTable', component: DataTable as never };
+const meta: Meta<typeof DataTable> = { id: 'react-datatable', title: 'Components/DataTable', component: DataTable as never };
 export default meta;
 
 // The campaign name opens the campaign. One linked cell, so a DataTable surface shows the

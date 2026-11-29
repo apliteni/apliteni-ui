@@ -10,7 +10,7 @@ import { Card } from './primitives/Card';
 import { Dropdown } from './Dropdown';
 import { SelectField, TextField } from './Field';
 
-const meta: Meta<typeof KeyValueList> = { title: 'React/KeyValueList', component: KeyValueList };
+const meta: Meta<typeof KeyValueList> = { id: 'react-keyvaluelist', title: 'Components/KeyValueList', component: KeyValueList };
 export default meta;
 
 const rows = [

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { SidebarNav, type SidebarNavBlock, type SidebarNavGroup } from './SidebarNav';
 import { Icon } from './primitives/Icon';
 
-const meta: Meta<typeof SidebarNav> = { title: 'React/SidebarNav', component: SidebarNav, render: args => <SidebarNav {...args} /> };
+const meta: Meta<typeof SidebarNav> = { id: 'react-sidebarnav', title: 'Components/SidebarNav', component: SidebarNav, render: args => <SidebarNav {...args} /> };
 export default meta;
 
 // A sidebar takes group labels or sub-items, never both (#843). These are the two forms.

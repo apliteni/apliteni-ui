@@ -12,7 +12,7 @@ function Example(args: ConfirmProps) {
 }
 
 const meta: Meta<typeof Confirm> = {
-  title: 'React/Confirm',
+  title: 'Components/Confirm',
   id: 'react-confirm',
   component: Confirm,
   args: {

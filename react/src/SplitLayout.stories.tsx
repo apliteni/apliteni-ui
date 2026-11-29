@@ -8,7 +8,7 @@ import { SplitLayout, type SplitLayoutPreviewState, type SplitLayoutZoom } from 
 type Args = { state: SplitLayoutPreviewState; zoom: SplitLayoutZoom; long: boolean; resizable: boolean };
 
 const meta: Meta<Args> = {
-  title: 'React/Split layout', id: 'react-split-layout',
+  title: 'Components/Split layout', id: 'react-split-layout',
   parameters: { layout: 'fullscreen' },
   args: { state: 'ready', zoom: 'fit', long: false, resizable: false },
   argTypes: {

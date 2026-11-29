@@ -5,7 +5,7 @@ import { Field, SelectField } from './Field';
 import { Card } from './primitives/Card';
 import person from '../../stories/assets/demo-person.png';
 
-const meta: Meta<typeof Dropdown> = { title: 'React/Dropdown', component: Dropdown };
+const meta: Meta<typeof Dropdown> = { id: 'react-dropdown', title: 'Components/Dropdown', component: Dropdown };
 export default meta;
 
 const ACTIONS: DropdownEntry[] = [

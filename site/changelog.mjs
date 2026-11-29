@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.235.2', date: '2026-11-29',
+    changes: [
+      ['changed', 'The Storybook sidebar has no React section and no Apps section. The React component stories are now in Components, and the Notifications showcase is in Showcases. Old story links still open. Part of #877.'],
+    ],
+  },
+  {
     v: '0.235.1', date: '2026-11-28',
     changes: [
       ['fixed', 'On the Toast guideline page, the picture of a notice over the selection bar is now a still picture. Its covered buttons no longer take a tap, so every live control on the page keeps the 44px tap floor on a phone. Part of #907.', ['Guidelines']],
