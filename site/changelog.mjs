@@ -4,6 +4,9 @@ export const RELEASES = [
     changes: [
       ['changed', 'The Storybook sidebar has no React section and no Apps section. The React component stories are now in Components, and the Notifications showcase is in Showcases. Old story links still open. Part of #877.'],
       ['changed', 'A link in a table cell, including an identity link, keeps no underline on hover. The focus ring stays its cue. Tables with linked cells are affected. Part of #877.', ['Table']],
+      ['changed', 'Every scroll area now shows the dropdown\'s thin, rounded, neutral scroll bar on a clear track, in both themes. This includes drawers, modals, tables, code blocks and the sidebar. On a phone, a table frame, a table card and a card board still show no scroll bar. Part of #877.', ['Foundations']],
+      ['changed', 'The First, Prev, Next and Last steps of `Pagination` are now outlined secondary buttons. The page numbers, the range, the size control, the disabled ends and the loading state do not change. Part of #877.', ['Pagination']],
+      ['removed', 'The feature grid classes `ui-features`, `ui-feature`, `ui-feature__icon` and the `ui-feature` heading and paragraph rules are removed, with the Feature grid story. Apps that use them must lay out the items with their own grid and kit cards. The old story link opens the Component choice guideline. Part of #877.', ['Layout']],
       ['added', 'Every rule heading on a guideline page now carries an id equal to its rule id, so a link to a rule scrolls the page to that rule. Part of #877.', ['Guidelines']],
     ],
   },
