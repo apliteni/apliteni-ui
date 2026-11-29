@@ -850,29 +850,6 @@
 }
 .ui-hero__cta { display: inline-flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 
-/* Feature grid */
-.ui-features {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 20px;
-  /* Was 1080px — a third page-scale number with nothing arguing for it. The
-     feature row is a top-level band and lines up with the page it sits on. */
-  max-width: var(--container);
-  margin: 0 auto;
-  padding: 0 26px;
-}
-.ui-feature__icon {
-  width: 46px; height: 46px;
-  border-radius: 13px;
-  display: grid; place-items: center;
-  background: var(--glow-purple); /* code-bg: inherit — a wash paints over a ground and behind a chip, so the opaque ground below it is the step. */
-  color: var(--accent);
-  margin-bottom: 16px;
-}
-.ui-feature__icon svg { width: 25px; height: 25px; stroke: currentColor; fill: none; stroke-width: 1.8; }
-.ui-feature h3 { color: var(--strong); font-size: var(--text-lg); font-weight: 600; margin-bottom: 7px; }
-.ui-feature p { color: var(--text); font-size: var(--text-base); line-height: 1.6; }
-
 .ui-section-head { text-align: center; max-width: var(--panel-lg); margin: 0 auto clamp(40px, 6vh, 64px); }
 .ui-section-head h2 { color: var(--strong); font-size: clamp(28px, 4vw, 40px); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 14px; }
 .ui-section-head p { color: var(--text); font-size: var(--text-lg); line-height: 1.6; }

@@ -378,24 +378,10 @@
 }
 .ui-dropdown__panel--portal.is-open { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
 
-/* A thin, rounded, neutral scroll bar inside the panel and the search list. `auto` keeps
-   Chromium on the -webkit- parts, which it ignores once either standard property is set.
-   The track stops short of the corners. An engine without the parts takes the thin bar.
-   rev_32e9894c9f71/d76 why: docs/components.md#dropdown */
-.ui-dropdown__panel,
-.ui-dropdown__list { scrollbar-width: auto; scrollbar-color: auto; }
-.ui-dropdown__panel::-webkit-scrollbar,
-.ui-dropdown__list::-webkit-scrollbar { width: var(--space-2); }
-.ui-dropdown__panel::-webkit-scrollbar-button,
-.ui-dropdown__list::-webkit-scrollbar-button { display: none; }
+/* The panel and the search list take the kit's scroll bar from base.css. Their track stops
+   short of the rounded corners. rev_32e9894c9f71/d76 why: docs/components.md#dropdown */
 .ui-dropdown__panel::-webkit-scrollbar-track,
-.ui-dropdown__list::-webkit-scrollbar-track { background: transparent; margin-block: var(--radius-xl); }
-.ui-dropdown__panel::-webkit-scrollbar-thumb,
-.ui-dropdown__list::-webkit-scrollbar-thumb { background: var(--muted); border: 2px solid var(--bg-elevated); border-radius: var(--radius-pill); }
-@supports not selector(::-webkit-scrollbar) {
-  .ui-dropdown__panel,
-  .ui-dropdown__list { scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
-}
+.ui-dropdown__list::-webkit-scrollbar-track { margin-block: var(--radius-xl); }
 
 /* Item row — [icon] [main: label + desc] [badge] [tick]. A row is a <div>, an
    <a href> or a <button>: `is-selected` and __tick below mean a row gets

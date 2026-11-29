@@ -15,10 +15,27 @@ html {
 }
 
 /* #900: the viewport scrollbar paints with the theme, so the page's own chrome changes
-   when the theme does. `body` resets the inherited value so inner scrollbars — a table, a
-   drawer, a panel — keep the browser's own chrome, which the kit does not restyle. */
+   when the theme does. `body` resets the inherited value to `auto`, which keeps Chromium on
+   the -webkit- parts below: it ignores them once either standard property is set. */
 :root {
   scrollbar-color: var(--muted) var(--bg);
+}
+
+/* Every inner scroll area shows the dropdown's thin, rounded, neutral thumb on a clear track,
+   in both themes. The transparent border insets the thumb on any ground. An engine without
+   the parts takes the thin bar. A phone table frame, table card and card board hide the bar.
+   rev_410ee3d67d2b, #877 why: docs/foundations.md#scroll-bars */
+::-webkit-scrollbar { width: var(--space-2); height: var(--space-2); }
+::-webkit-scrollbar-button { display: none; }
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--muted) padding-box;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+}
+@supports not selector(::-webkit-scrollbar) {
+  :where(body, body *) { scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
 }
 
 body {

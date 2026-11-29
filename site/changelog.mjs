@@ -1,9 +1,24 @@
 export const RELEASES = [
   {
-    v: '0.235.5', date: '2026-11-29',
+    v: '0.236.1', date: '2026-11-29',
     changes: [
       ['changed', 'On a touch screen the small control height, `--control-height-sm`, is 44px, not 40px. A small `SearchField`, `Input`, `FilterBar` and `Dropdown`, and a small `Button` or `Segmented` on a toolbar, are now 44px high there, so a small field reaches the 44px tap floor by its own height. An app that sets 44px on its small fields itself can remove that rule. Part of #938.', ['SearchField', 'Toolbar']],
       ['changed', 'A chosen wordless `Segmented` option, such as a table and board view switch, is now a grey disc with the strong ink, not an inverted pill. On a toolbar each wordless option is round: 24px with a mouse and 36px on a touch screen, and on a touch phone its outer options reach 44px. The accent and underline forms do not change. Part of #938.', ['Segmented']],
+    ],
+  },
+  {
+    v: '0.236.0', date: '2026-11-29',
+    changes: [
+      ['changed', 'Every scroll area now shows the dropdown\'s thin, rounded, neutral scroll bar on a clear track, in both themes. This includes drawers, modals, tables, code blocks and the sidebar. On a phone, a table frame, a table card and a card board still show no scroll bar. Part of #877.', ['Foundations']],
+      ['changed', 'The First, Prev, Next and Last steps of `Pagination` are now outlined secondary buttons. The page numbers, the range, the size control, the disabled ends and the loading state do not change. Part of #877.', ['Pagination']],
+      ['removed', 'The feature grid classes `ui-features`, `ui-feature`, `ui-feature__icon` and the `ui-feature` heading and paragraph rules are removed, with the Feature grid story. Apps that use them must lay out the items with their own grid and kit cards. The old story link opens the Component choice guideline. Part of #877.', ['Layout']],
+    ],
+  },
+  {
+    v: '0.235.3', date: '2026-11-29',
+    changes: [
+      ['changed', 'Five guideline pages show their rules more clearly. Drawers spaces its label rows, File drop paints the target only on the accepting panel, Going back lines the back link\'s label up with the page title, and Account and settings gives the good window two thirds of the row. Microcopy prints the name a screen reader says under each control, and the good switch renames itself when pressed. Rule text is unchanged. Part of #877.', ['Guidelines']],
+      ['changed', 'The Notifications guideline draws the bell, panel and rows of the Notifications showcase, so Mark all read, Undo, opening a row and Retry work on the page. The bell rule\'s Do now says to keep each unread event in the bell, and the 99+ count moves to its Except. Part of #877.', ['Guidelines', 'Showcases']],
     ],
   },
   {
