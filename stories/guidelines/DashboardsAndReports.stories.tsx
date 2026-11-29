@@ -193,11 +193,14 @@ const BalanceTableCard = () => {
   const [range, setRange] = useState('30');
   const shown = BALANCE[range];
   const trend = balanceTrend(shown);
+  const basisId = useId();
   return <Card><div className="gd-stage">
     <div><Dropdown variant="select" triggerClass="ui-dropdown__trigger--text" ariaLabel="Balance, table alone, range"
       align="start" value={shown.label} selectedValue={range} items={BALANCE_RANGES}
       onSelect={value => setRange(String(value))} /></div>
-    <StatBand variant="open" stats={[{ label: 'Balance', value: eur(shown.values[shown.values.length - 1]), delta: { value: trend.value, tooltip: trend.basis } }]} />
+    {/* The tooltip shows the basis, and the hidden line reads it with the change. */}
+    <p className="ui-sr" id={basisId}>{trend.basis}</p>
+    <StatBand variant="open" basisId={basisId} stats={[{ label: 'Balance', value: eur(shown.values[shown.values.length - 1]), delta: { value: trend.value, tooltip: trend.basis } }]} />
     <div className="ui-table-scroll gd-fit" role="region" aria-label="Balance, table alone" tabIndex={0}>
       <table className="ui-table ui-table--dense">
         <thead><tr><th>Day</th><th className="ui-table__num">Balance</th></tr></thead>
