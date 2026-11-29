@@ -7,6 +7,7 @@ import { Badge } from '../../react/src/primitives/Badge';
 import { Button } from '../../react/src/primitives/Button';
 import { Card } from '../../react/src/primitives/Card';
 import { StatBand } from '../../react/src/primitives/StatBand';
+import { Dropdown } from '../../react/src/Dropdown';
 import { FilterBar } from '../../react/src/FilterBar';
 import { Segmented } from '../../react/src/Segmented';
 import { RestingFilters } from '../_table-filters';
@@ -152,13 +153,59 @@ const HeadCard = ({ onPlot = false }: { onPlot?: boolean }) => <Card title="Net 
       periods={periodsOf(MONTHS)} series={[{ id: 'net', name: 'Net settled', values: NET_BY_MONTH, tone: 'accent' }]}
       format={netK} table={false} />}
 </Card>;
-const LineCard = ({ title, sub, series, look = 'labels', legend = false, span = 'first half of 2026', periods = PERIODS, chartLabel }:
-  { title: string; sub?: string; series: ChartLookSeries[]; look?: 'thin' | 'labels'; legend?: boolean; span?: string; periods?: typeof PERIODS; chartLabel?: string }) =>
-  <Card title={title} sub={sub}>
+const LineCard = ({ title, series, look = 'labels', legend = false, span = 'first half of 2026', periods = PERIODS, chartLabel }:
+  { title: string; series: ChartLookSeries[]; look?: 'thin' | 'labels'; legend?: boolean; span?: string; periods?: typeof PERIODS; chartLabel?: string }) =>
+  <Card title={title}>
     <Chart variant="line" look={look} legend={legend}
       title={`${title}, ${span}, thousands of euros${chartLabel ? `, ${chartLabel}` : ''}`}
       periods={periods} series={series} format={kEur} />
   </Card>;
+
+// The balance card of #870: a figure, its period menu, the change and one line
+// with its latest value. Each range has its own figure and plot. The switch and
+// the chart are optional, so the table-alone card draws the same figure as a stat.
+type BalanceRange = { label: string; days: string[]; values: number[]; trend: string };
+const BALANCE: Record<string, BalanceRange> = {
+  30: { label: 'Last 30 days', days: ['1 Nov', '6 Nov', '12 Nov', '18 Nov', '24 Nov', '30 Nov'],
+    values: [18000, 21500, 19700, 23800, 22100, 25000], trend: '+38.9%' },
+  90: { label: 'Last 90 days', days: ['1 Sep', '16 Sep', '1 Oct', '16 Oct', '1 Nov', '30 Nov'],
+    values: [14200, 15900, 16800, 18000, 19700, 25000], trend: '+76.1%' },
+  year: { label: 'This year', days: ['1 Jan', '1 Mar', '1 May', '1 Jul', '1 Sep', '30 Nov'],
+    values: [9800, 11400, 12900, 13600, 15900, 25000], trend: '+155.1%' },
+};
+const BALANCE_RANGES = Object.entries(BALANCE).map(([value, { label }]) => ({ value, label }));
+const eur = (n: number) => `${n.toLocaleString('en-US')} €`;
+const eurK = (n: number) => `${n / 1000}k €`;
+const balanceTrend = (r: BalanceRange) => ({ value: r.trend, basis: `Compared with the opening balance of ${eur(r.values[0])}` });
+const BalanceCard = ({ table = true, chartLabel }: { table?: boolean; chartLabel: string }) => {
+  const [range, setRange] = useState('30');
+  const shown = BALANCE[range];
+  return <Card title="Balance" level={3}>
+    <Chart variant="line" look="labels" title={`Balance, ${chartLabel}`} grouping="Day" figure={eur(shown.values[shown.values.length - 1])}
+      trend={balanceTrend(shown)} ranges={BALANCE_RANGES} range={range} onRangeChange={setRange}
+      periods={shown.days.map(day => ({ label: `${day} 2026`, short: day }))}
+      series={[{ id: 'balance', name: 'Balance', tone: 'accent', values: shown.values }]}
+      format={eur} formatAxis={eurK} table={table} />
+  </Card>;
+};
+// No chart, so no switch: the period menu, the figure as a stat, then its rows.
+const BalanceTableCard = () => {
+  const [range, setRange] = useState('30');
+  const shown = BALANCE[range];
+  const trend = balanceTrend(shown);
+  return <Card><div className="gd-stage">
+    <div><Dropdown variant="select" triggerClass="ui-dropdown__trigger--text" ariaLabel="Balance, table alone, range"
+      align="start" value={shown.label} selectedValue={range} items={BALANCE_RANGES}
+      onSelect={value => setRange(String(value))} /></div>
+    <StatBand variant="open" stats={[{ label: 'Balance', value: eur(shown.values[shown.values.length - 1]), delta: { value: trend.value, tooltip: trend.basis } }]} />
+    <div className="ui-table-scroll gd-fit" role="region" aria-label="Balance, table alone" tabIndex={0}>
+      <table className="ui-table ui-table--dense">
+        <thead><tr><th>Day</th><th className="ui-table__num">Balance</th></tr></thead>
+        <tbody>{shown.days.map((day, i) => <tr key={day}><td>{day}</td><td className="ui-table__num">{eur(shown.values[i])}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </div></Card>;
+};
 
 // Offered, not applied: the rows below are every sale, so no chip may read as
 // a value a reader would then look for in the table.
@@ -231,16 +278,19 @@ const specimens = [
       <FilterBar filters={FILTERS} label="Report filters" clearLabel="Clear all" onClear={noop} onChange={noop} />
       <Button icon="download">Download PDF</Button>
     </div></Stage> },
+  // The switch and the chart are optional: a card with one view shows it alone.
   { id: 'chart-table-switch',
     do: () => <Stage>
       <MonthBlock view="chart" chartLabel="chart view" months={MONTHS.slice(0, 4)} net={NET_BY_MONTH.slice(0, 4)} span="first four months of the year" />
-      <MonthBlock view="table" months={MONTHS.slice(0, 4)} net={NET_BY_MONTH.slice(0, 4)} span="first four months of the year" />
+      <BalanceCard table={false} chartLabel="chart alone" />
+      <BalanceTableCard />
     </Stage>,
     dont: () => <Stage><Card title="Net settled by month" level={3}><div className="gd-chart"><MonthChart chartLabel="stacked, no switch" /></div><MonthTable /></Card></Stage> },
-  // The chart's own title still names the span: it is read aloud, never drawn.
+  // The Do's card owns its range. The Don't adds the page's period over the same
+  // card, so two controls set one range and can disagree.
   { id: 'no-range-on-chart',
-    do: () => <Stage><LineCard title="Spend against estimate" series={SPEND_SERIES} legend chartLabel="no range" /></Stage>,
-    dont: () => <Stage><LineCard title="Spend against estimate" sub="First half of 2026" series={SPEND_SERIES} legend chartLabel="range in subtitle" /></Stage> },
+    do: () => <Stage><BalanceCard chartLabel="own period menu" /></Stage>,
+    dont: () => <Stage><Period /><BalanceCard chartLabel="page and card periods" /></Stage> },
   { id: 'trend-in-head', do: () => <Stage><HeadCard /></Stage>, dont: () => <Stage><HeadCard onPlot /></Stage> },
   { id: 'value-not-legend',
     do: () => <Stage><LineCard title="Spend against estimate" series={SPEND_SERIES} legend chartLabel="with values" />

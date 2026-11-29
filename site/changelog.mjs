@@ -12,6 +12,7 @@ export const RELEASES = [
       ['changed', 'The Storybook sidebar has no React section and no Apps section. The React component stories are now in Components, and the Notifications showcase is in Showcases. Old story links still open. Part of #877.'],
       ['changed', 'A link in a table cell, including an identity link, keeps no underline on hover. The focus ring stays its cue. Tables with linked cells are affected. Part of #877.', ['Table']],
       ['added', 'Every rule heading on a guideline page now carries an id equal to its rule id, so a link to a rule scrolls the page to that rule. Part of #877.', ['Guidelines']],
+      ['changed', 'On the Dashboards and reports guideline, the rule Leave the range out of a chart card is now Give each range one control. Put the range control on the page for shared data, or in the card of an independent chart. The Chart and Table switch is now optional: a card with one view shows its chart or its table alone. Part of #870.', ['Guidelines']],
     ],
   },
   {
