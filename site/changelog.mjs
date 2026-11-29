@@ -1,5 +1,12 @@
 export const RELEASES = [
   {
+    v: '0.235.5', date: '2026-11-29',
+    changes: [
+      ['changed', 'On a touch screen the small control height, `--control-height-sm`, is 44px, not 40px. A small `SearchField`, `Input`, `FilterBar` and `Dropdown`, and a small `Button` or `Segmented` on a toolbar, are now 44px high there, so a small field reaches the 44px tap floor by its own height. An app that sets 44px on its small fields itself can remove that rule. Part of #938.', ['SearchField', 'Toolbar']],
+      ['changed', 'A chosen wordless `Segmented` option, such as a table and board view switch, is now a grey disc with the strong ink, not an inverted pill. On a toolbar each wordless option is round: 24px with a mouse and 36px on a touch screen, and on a touch phone its outer options reach 44px. The accent and underline forms do not change. Part of #938.', ['Segmented']],
+    ],
+  },
+  {
     v: '0.235.2', date: '2026-11-29',
     changes: [
       ['changed', 'The Storybook sidebar has no React section and no Apps section. The React component stories are now in Components, and the Notifications showcase is in Showcases. Old story links still open. Part of #877.'],

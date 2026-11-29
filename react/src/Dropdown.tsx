@@ -110,7 +110,7 @@ export type DropdownProps = {
   /** The trigger is off: no stop, no panel, the kit's unavailable paint. #580 */
   disabled?: boolean;
   chevron?: boolean;
-  /** `sm` gives the trigger the small control height: 32px with a mouse, 40px on a touch
+  /** `sm` gives the trigger the small control height: 32px with a mouse, 44px on a touch
    *  screen, level with a small SearchField, FilterBar and Button. */
   size?: 'sm';
   /** The edge the panel hugs. */

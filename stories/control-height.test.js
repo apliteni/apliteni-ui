@@ -1,9 +1,9 @@
-/* Rule: a small search field, filter chip, Filter add button, dropdown trigger and wordless
- * button stand one height on one toolbar line: 32px with a mouse, 40px on a touch screen.
- * Their size prop gives the height, so a field in a wrapper or a filter bar outside the
- * toolbar keeps it.
- * Below the phone step on a touch screen, each of those controls but the field reaches the
- * 44px tap floor.
+/* Rule: a small search field, filter chip, Filter add button, dropdown trigger, wordless
+ * button and wordless switch stand one height on one toolbar line: 32px with a mouse, 44px
+ * on a touch screen. Their size prop gives the height, so a field in a wrapper or a filter
+ * bar outside the toolbar keeps it. Each wordless view option is round inside the track.
+ * Below the phone step on a touch screen, each of those controls reaches the 44px tap
+ * floor: the field by its own height, the others by their height or their tap layer.
  *
  * The browser half of react/src/SearchField.test.tsx, which reads the cascade in CI. This
  * half measures the pixels, off unless CONTROL_HEIGHTS=1, because Playwright is
@@ -12,10 +12,11 @@
  *   npm run build -w react
  *   UI_PLAYWRIGHT=…/playwright/index.mjs CONTROL_HEIGHTS=1 node --test stories/control-height.test.js
  *
- * Limits: it measures Chromium only, in the dark theme, with the default accent. The field
- * is held to its 40px paint, not to the tap floor: no #903 criterion asks for its label to
- * grow. The floor is read with the probe of stories/tap-zone.test.js, which samples each
- * edge on the centre lines, not each corner.
+ * Limits: it measures Chromium only, in the dark theme, with the default accent. The floor
+ * is read with the probe of stories/tap-zone.test.js, which samples each edge on the centre
+ * lines, not each corner. A view option reaches across only into the toolbar's gap, so this
+ * holds the outer options of a two-option switch. A middle option of a longer switch reaches
+ * only its own box. #938
  *
  * why: docs/components.md#toolbar
  */
@@ -33,7 +34,9 @@ const CONTROLS = {
   trigger: '.ui-toolbar > .ui-dropdown > .ui-dropdown__trigger',
   button: '.ui-btn--icon',
   clear: '[data-filter-clear] .ui-btn',
+  view: '.ui-toolbar > .ui-seg--sm',
 };
+const VIEW_OPTION = '.ui-seg--sm button.ui-seg--icon';
 // The two structures #903 measured: all in one toolbar, then the field in a wrapper and
 // the bar outside the toolbar.
 const STRUCTURES = ['one toolbar', 'wrapped'];
@@ -53,7 +56,9 @@ const html = (structure) => markup(({ h, kit }) => {
       wrapped ? h('div', null, field) : field,
       h(kit.Dropdown, { variant: 'select', size: 'sm', ariaLabel: 'Currency', items: [{ label: 'EUR', value: 'EUR' }] }),
       wrapped ? null : h('div', null, bar),
-      h(kit.Button, { size: 'sm', iconOnly: true, icon: 'x' }, 'Close search')),
+      h(kit.Button, { size: 'sm', iconOnly: true, icon: 'x' }, 'Close search'),
+      h(kit.Segmented, { label: 'View', size: 'sm', value: 'table', onChange: noop, options: [
+        { label: 'Table', value: 'table', icon: 'table', iconOnly: true }, { label: 'Board', value: 'board', icon: 'grid', iconOnly: true }] })),
     wrapped ? bar : null);
 });
 
@@ -66,7 +71,8 @@ test('the small controls stand one height in a browser, with a mouse and on a to
   const browser = await pw.chromium.launch();
   try {
     // A mouse on a laptop, and touch on a tablet and a phone.
-    for (const [width, coarse, height] of [[1280, false, 32], [820, true, 40], [390, true, 40]]) {
+    // The touch height is the 44px tap floor, which a field reaches by its own height. #938
+    for (const [width, coarse, height] of [[1280, false, 32], [820, true, 44], [390, true, 44]]) {
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: coarse, reducedMotion: 'reduce' });
       try {
         const page = await ctx.newPage();
@@ -75,15 +81,18 @@ test('the small controls stand one height in a browser, with a mouse and on a to
           `the ${width}px context did not take the pointer it was given`);
         for (const structure of STRUCTURES) {
           const markupHtml = await html(structure);
-          const got = await page.evaluate(({ body, controls }) => {
+          const got = await page.evaluate(({ body, controls, option }) => {
             document.body.innerHTML = body;
             const box = (selector) => document.querySelector(selector)?.getBoundingClientRect();
+            const round = (n) => Math.round(n * 100) / 100;
             return Object.fromEntries(Object.entries(controls).map(([key, selector]) => {
               const b = box(selector);
-              return [key, b ? Math.round(b.height * 100) / 100 : null];
-            }).concat([['buttonWidth', Math.round(box(controls.button).width * 100) / 100]]));
-          }, { body: markupHtml, controls: CONTROLS });
-          const want = Object.fromEntries(Object.keys(got).map((key) => [key, height]));
+              return [key, b ? round(b.height) : null];
+            }).concat([['buttonWidth', round(box(controls.button).width)],
+              ['viewOption', round(box(option).height)], ['viewOptionWidth', round(box(option).width)]]));
+          }, { body: markupHtml, controls: CONTROLS, option: VIEW_OPTION });
+          // A view option fills the track inside its 4px padding.
+          const want = Object.fromEntries(Object.keys(got).map((key) => [key, key.startsWith('viewOption') ? height - 8 : height]));
           assert.deepEqual(got, want, `${structure} at ${width}px ${coarse ? 'with touch' : 'with a mouse'}`);
         }
       } finally {
@@ -94,15 +103,16 @@ test('the small controls stand one height in a browser, with a mouse and on a to
     const subjects = await Promise.all(STRUCTURES.map(async (id) => ({ id, html: await html(id) })));
     const { media, rows } = await pass(browser, { subjects, css, width: 390, coarse: true, size: TAP_MIN });
     assert.ok(media.coarse, 'the phone pass ran as a mouse');
-    // The field, and a target the kit exempts on the Accessibility minimums page, such as
-    // the chip's remove mark, are left out.
+    // A target the kit exempts on the Accessibility minimums page, such as the chip's remove
+    // mark, is left out. The field has no layer, so it reaches the floor by its own height.
     const exempt = TAP_EXEMPT.map((e) => e.selector.replace(/^\./, ''));
-    const targets = flatten(rows).filter((t) => !t.cls.split(/\s+/).some((c) => c === 'ui-input' || exempt.includes(c)));
-    // Per structure: the chip's trigger, Filter, the dropdown trigger, the button and Clear all.
-    assert.equal(targets.length, 2 * 5, `measured ${targets.map(name).join(', ')}`);
+    const targets = flatten(rows).filter((t) => !t.cls.split(/\s+/).some((c) => exempt.includes(c)));
+    // Per structure: the field, the chip's trigger, Filter, the dropdown trigger, the button,
+    // Clear all and the two view options.
+    assert.equal(targets.length, 2 * 8, `measured ${targets.map(name).join(', ')}`);
     for (const t of targets) {
       assert.ok(t.reach[0] >= TAP_MIN - 0.5 && t.reach[1] >= TAP_MIN - 0.5,
-        `${t.story}: ${name(t)} reaches ${t.reach.join('x')}, not ${TAP_MIN}x${TAP_MIN}`);
+        `${t.story}: ${name(t)} reaches ${t.reach.join("x")}, not ${TAP_MIN}x${TAP_MIN}`);
     }
   } finally {
     await browser.close();

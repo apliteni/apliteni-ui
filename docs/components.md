@@ -939,10 +939,12 @@ row. `neutral` is a deprecated no-op kept for compatibility, and goes at the nex
 `icon` draws a glyph before its label. With `iconOnly`, the glyph is the whole button, and the label
 is its name and its hover title. The wordless choice draws a 32px pill around the 20px view icon,
 which is larger than the 16px lead of a labelled option. Below the phone step it keeps a 44px tap
-zone outside the pill, as the back link and the theme switch do.
+zone outside the pill, as the back link and the theme switch do. A small wordless switch on a
+toolbar keeps each option round: 24px with a mouse and 36px on a touch screen.
 
 **What the user sees.** By default the chosen pill has the strong ink on the surface, with no
-accent. When a product needs the accent, `accent` gives the chosen pill the accent fill of a
+accent. A chosen wordless option is a grey disc with the strong ink, so a view switch stays quieter
+than the field and the main button beside it. When a product needs the accent, `accent` gives the chosen pill the accent fill of a
 primary button. In vanilla CSS the class is `.ui-seg--accent`. The chosen underline tab is its
 label with a 2px strong bar under it and no box. With `accent` the bar is the accent. Hover changes
 only the ink. When the options do not fit, they wrap onto more rows, so the strip never makes the
@@ -1057,10 +1059,10 @@ of the title row instead, as on the task page.
 **What the user sees.** Each control on a toolbar line has the same height, so a button beside a
 field has the same top and bottom edge. Do not change the size of a control to make it fit. A small
 row gives each control `size="sm"`: the search field, the filter bar, a dropdown, a Segmented and a
-button. They are 32px high with a mouse and 40px on a touch screen. A wordless small button is a
-circle of that height. The size prop sets the height, not the page structure. So a search field or a
+button. They are 32px high with a mouse and 44px on a touch screen, so a small field reaches the
+tap floor by its own height. A wordless small button is a circle of that height. The size prop sets the height, not the page structure. So a search field or a
 filter bar in a wrapper, or on a line of its own outside the toolbar, keeps it. On a touch screen a
-small button or Segmented takes 40px as a direct child of `.ui-toolbar`. Without React, the classes
+small button or Segmented takes 44px as a direct child of `.ui-toolbar`. Without React, the classes
 are `.ui-input--sm`, `.ui-filter-bar--sm`, `.ui-dropdown--sm`, `.ui-seg--sm` and `.ui-btn--sm`. The
 small search field stops at 320px. `.ui-toolbar--split` puts the last control at the end of the row,
 also on a phone.
@@ -1069,7 +1071,7 @@ A small [query search](#query-search) takes `size="sm"`, and its chips are then 
 In a toolbar the query search takes the free width up to 560px, and its chips grow it downwards. So Group by and the
 view switch stay level with its field, and the view switch stands at the end of the row. Each
 wordless view option is as wide as the row's control height less the track's padding: 24px with a
-mouse and 32px on a touch screen (`src/styles/layout.css`). On a touch phone each option reaches
+mouse and 36px on a touch screen (`src/styles/layout.css`). On a touch phone each option reaches
 44px into the free room beside the switch.
 
 **Room on the screen.** The row wraps only when the text field would be narrower than 6rem. At 560px
