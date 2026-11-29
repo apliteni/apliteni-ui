@@ -375,6 +375,17 @@ Selected rows showcase, walk the bar's keys and clicks in a real browser. Run
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js SELECTION_BAR=1 node --test stories/selection-bar.test.js`
 Report the result in the PR. CI runs only the source half, in `react/src/SelectionBar.test.tsx`.
 
+## Check the guideline specimens locally
+
+Before opening a PR that changes the Drawers spaced rows, the File drop on-drag pair, the Going back
+heads, the Account navigation pair, the Notifications bells or the Microcopy controls, walk them in a
+real browser. Run `npm run build-storybook` first, then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js GUIDELINE_SPECIMENS=1 node --test stories/guideline-specimens.test.js`
+It walks the keys and clicks at 10 sizes and on 6 devices. The device list needs a Playwright
+that knows the Galaxy Z Fold 7. If that package has no browser of its own version, set `UI_CHROME`
+to a Chrome headless shell. Report the result in the PR. CI runs only the source halves, in
+`react/src/showcases/Notifications.test.tsx` and `react/src/guidelines.test.tsx`.
+
 ## Check the stat band fit locally
 
 Before opening a PR that changes the compact band ranges of `src/styles/stat.css` or the

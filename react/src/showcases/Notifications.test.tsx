@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Notifications, bellCount, bellName } from './Notifications';
+import { Notifications, NotificationsBell, bellCount, bellName } from './Notifications';
 
 // Interaction tests cover in-memory state. The panel's place and the phone width are a browser's to measure.
 const bell = () => screen.getAllByRole('button', { name: /^Notifications/ })[0];
@@ -125,5 +125,34 @@ describe('notifications showcase', () => {
     render(<Notifications initialPage="notifications" initialLoad="loading" />);
     expect(within(screen.getByRole('main')).getByRole('status')).toHaveAttribute('aria-busy', 'true');
     expect(bell()).toHaveAccessibleName('Notifications');
+  });
+});
+
+// The Notifications guideline draws these bells. Their pictures are a browser's to measure.
+describe('notifications guideline bell', () => {
+  it('opens with the showcase panel, says Mark all read with Undo, and a row opens its record', async () => {
+    const user = userEvent.setup();
+    render(<NotificationsBell />);
+    expect(bell()).toHaveAttribute('aria-expanded', 'true');
+    await user.click(within(panel()).getByRole('menuitem', { name: 'Mark all read' }));
+    expect(bell()).toHaveAccessibleName('Notifications');
+    expect(screen.getByText('3 notifications marked read')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(bell()).toHaveAccessibleName('Notifications, 3 unread');
+    await user.click(within(panel()).getByRole('menuitem', { name: /Payout run PR-204 failed/ }));
+    expect(screen.getByRole('region', { name: 'Payout run PR-204' })).toBeInTheDocument();
+    expect(bell()).toHaveAccessibleName('Notifications, 2 unread');
+    expect(bell()).toHaveAttribute('aria-expanded', 'false');
+  });
+  it('keeps a pinned bell open beside a free one, and its Retry loads the rows', async () => {
+    const user = userEvent.setup();
+    render(<><NotificationsBell /><NotificationsBell initialLoad="error" pinned /><NotificationsBell initialLoad="empty" pinned /></>);
+    const bells = screen.getAllByRole('button', { name: /^Notifications/ });
+    for (const one of bells) expect(one).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('No notifications')).toBeInTheDocument();
+    await user.click(screen.getByRole('menuitem', { name: 'Retry' }));
+    expect(bells[1]).toHaveAccessibleName('Notifications, 3 unread');
+    await user.keyboard('{Escape}');
+    expect(bells[2]).toHaveAttribute('aria-expanded', 'true');
   });
 });

@@ -1,5 +1,12 @@
 export const RELEASES = [
   {
+    v: '0.235.3', date: '2026-11-29',
+    changes: [
+      ['changed', 'Five guideline pages show their rules more clearly. Drawers spaces its label rows, File drop paints the target only on the accepting panel, Going back lines the back link\'s label up with the page title, and Account and settings gives the good window two thirds of the row. Microcopy prints the name a screen reader says under each control, and the good switch renames itself when pressed. Rule text is unchanged. Part of #877.', ['Guidelines']],
+      ['changed', 'The Notifications guideline draws the bell, panel and rows of the Notifications showcase, so Mark all read, Undo, opening a row and Retry work on the page. The bell rule\'s Do now says to keep each unread event in the bell, and the 99+ count moves to its Except. Part of #877.', ['Guidelines', 'Showcases']],
+    ],
+  },
+  {
     v: '0.235.2', date: '2026-11-29',
     changes: [
       ['changed', 'The Storybook sidebar has no React section and no Apps section. The React component stories are now in Components, and the Notifications showcase is in Showcases. Old story links still open. Part of #877.'],
