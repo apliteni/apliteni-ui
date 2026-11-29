@@ -106,8 +106,7 @@ const THEMES = ['dark', 'light'] as const;
 // Then the search field of the Transactions showcase (#865).
 // Then the description search field of the FilterBar Long options story (#915).
 // Then the search field of the Card FitTable story (#924), and the query search of the twenty Tasks stories with a toolbar (#866).
-// Less the company search of the Finance Pinned selection story, which has two rows (#877).
-// Move this count with the specimens.
+// Less the company search of the two-row Finance Pinned selection story (#877). Move this count with the specimens.
 const FIELD_COUNT = 232;
 
 // Measured in this workspace by the test at the foot of this file, not borrowed

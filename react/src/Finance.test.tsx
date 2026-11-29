@@ -128,6 +128,8 @@ it('adds and unsets a market filter inside the one open group of the comparison'
   const { container } = render(<Comparison.render />);
   const group = container.querySelector('.finance-composition__group')!;
   expect([...group.children].map(part => part.className.split(' ')[0])).toEqual(['ui-seg', 'ui-toolbar', 'ui-table-scroll']);
+  // A kit card stack, so the kit's touch rule moves the table down with the chips on a phone.
+  expect(group).toHaveClass('ui-card-stack');
   expect(container.querySelector('.ui-card')).toBeNull();
   expect(group.querySelectorAll('.ui-input--sm, .ui-seg--sm, .ui-filter-bar--sm')).toHaveLength(3);
   expect(container.querySelectorAll('tbody a')).toHaveLength(20);

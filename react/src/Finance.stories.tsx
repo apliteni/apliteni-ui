@@ -22,7 +22,7 @@ function Example() {
   const [query, setQuery] = useState('');
   return <main className="ui-app__main ui-app__main--wide finance-composition"><h1>Company comparison</h1>
     <span hidden id="react-finance-basis">Compared with the previous close</span>
-    <div className="finance-composition__group">
+    <div className="ui-card-stack finance-composition__group">
     <Segmented label="Dataset view" size="sm" value={view} onChange={setView} appearance="underline" options={[{ label: 'Overview', value: 'overview' }, { label: 'Performance', value: 'performance' }]} />
     <div className="ui-toolbar">
     <SearchField size="sm" ariaLabel="Search companies" placeholder="Company" value={query} onChange={e => setQuery(e.currentTarget.value)} />
@@ -48,7 +48,7 @@ function SelectableExample() {
   return <main className="ui-app__main ui-app__main--wide finance-composition">
     <h1>Select companies</h1>
     <span className="ui-sr" role="status">{selected.size ? `${selected.size} selected` : ''}</span>
-    <div className="finance-composition__group" ref={group}>
+    <div className="ui-card-stack finance-composition__group" ref={group}>
     <DataTable rows={rows} selected={selected} empty="No companies match" onToggle={name => setSelected(current => {
       const next = new Set(current); if (next.has(name)) next.delete(name); else next.add(name); return next;
     })} onTogglePage={names => setSelected(current => names.every(name => current.has(name)) ? new Set() : new Set(names))}

@@ -67,7 +67,6 @@ const ALLOWED: Record<string, string> = {
 
   // The compositions stack kit parts in their own column. The kit sets every inset.
   'react/src/FinanceComposition.css|.finance-composition__group > .ui-seg--underline': 'the view tabs hang their padding so the first label sits on the column edge',
-  'react/src/FinanceComposition.css|.finance-composition__group > .ui-toolbar + *': 'on a touch phone the table moves down with the chips by the tap gap',
   // A frame is a replaced element. It takes the card's edge, not the card's inset or hang. #866
   'react/src/showcases/TaskMail.tsx|.ui-card.ui-focusable.task-mail__frame': 'the mail frame takes the card edge but no inset or hang',
 };

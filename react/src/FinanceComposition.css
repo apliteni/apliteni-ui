@@ -2,17 +2,13 @@
    Two gaps, as the Spacing page says: the group gap under the title, and the inner gap
    between the views, the filters and the table of one group. */
 .finance-composition > h1 { margin-bottom: var(--space-8); }
+/* The group is a kit card stack at the inner gap. On a touch phone the kit's own rule then
+   moves the table down with the chips, as the Spacing page shows. */
 .finance-composition__group {
-  display: flex;
-  flex-direction: column;
+  --ui-block-gap: var(--space-2);
   align-items: start;
-  gap: var(--space-2);
 }
 .finance-composition__group > * { min-width: 0; max-width: 100%; }
 /* The strip hangs its 16px of padding into the margin, so its first label sits on the
    column's text edge, as the Spacing page shows. */
 .finance-composition__group > .ui-seg--underline { margin-inline-start: calc(-1 * var(--space-4)); }
-/* On a touch phone the table moves down with the chips, as the Spacing page shows. */
-@media (max-width: 560px) and (pointer: coarse) {
-  .finance-composition__group > .ui-toolbar + * { margin-top: calc(var(--tap-gap) - var(--space-2)); }
-}
