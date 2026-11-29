@@ -5,6 +5,7 @@ export const RELEASES = [
       ['changed', 'Every scroll area now shows the dropdown\'s thin, rounded, neutral scroll bar on a clear track, in both themes. This includes drawers, modals, tables, code blocks and the sidebar. On a phone, a table frame, a table card and a card board still show no scroll bar. Part of #877.', ['Foundations']],
       ['changed', 'The First, Prev, Next and Last steps of `Pagination` are now outlined secondary buttons. The page numbers, the range, the size control, the disabled ends and the loading state do not change. Part of #877.', ['Pagination']],
       ['removed', 'The feature grid classes `ui-features`, `ui-feature`, `ui-feature__icon` and the `ui-feature` heading and paragraph rules are removed, with the Feature grid story. Apps that use them must lay out the items with their own grid and kit cards. The old story link opens the Component choice guideline. Part of #877.', ['Layout']],
+      ['changed', 'In the open sidebar of `AppShell`, the product name stays on one line, and a longer name ends in an ellipsis. The brand link keeps the full name in its accessible name and its title. In the folded sidebar, hover and keyboard focus on the account button no longer move the avatar. Every `AppShell` with a sidebar is affected. Part of #929.', ['AppShell']],
     ],
   },
   {
