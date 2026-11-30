@@ -12,12 +12,9 @@
 //    is the vanilla reading-surface gate's measurement; this file holds the
 //    structure that measurement depends on: the prose is inside the ground, and
 //    the ground's sheet paints the surface.
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { act, type ReactElement } from 'react';
+import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { fireEvent, render } from '@testing-library/react';
-import { storyNameFromExport, toId } from 'storybook/internal/csf';
 import { afterAll, describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain JS module
 import { splitSelectorList } from '../../scripts/lib/selector-list.js';
@@ -26,28 +23,16 @@ import { LINKS } from '../../stories/guidelines/_overview.js';
 // @ts-expect-error -- plain JS story module
 import { GROUND_CSS, SPEC_CSS } from '../../stories/guidelines/_layout.js';
 import { ConfirmPicture, DrawerPicture, TONE_GLYPH } from '../../stories/_guideline';
+import { mount, pages, read, type Page } from './test/guideline-pages';
 
-type Meta_ = { id?: string; title: string };
-type StoryModule = { default: Meta_ } & Record<string, { render: (args: unknown, ctx: unknown) => ReactElement }>;
-
-const modules = import.meta.glob<StoryModule>('../../stories/guidelines/*.stories.tsx', { eager: true });
-const files = Object.keys(modules).sort();
-const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
-
-const pages = files.map(file => {
-  const mod = modules[file];
-  const [name, story] = Object.entries(mod).find(([key]) => key !== 'default')!;
-  return { file, id: toId(mod.default.id ?? mod.default.title, storyNameFromExport(name)), story };
-});
 // Every element a page uses as a stage for its specimens.
 const STAGE = '.gl-stage, .gp-stage, .gs-stage, .gda-stage, .gc-stage, .gd-frame, .gf-panel, .gf-frame';
-const mount = (page: typeof pages[number]) => render(page.story.render({}, {})).container;
 // Mounting the pages is this file's slowest part, and four checks only read every page.
 // They share one mount of each page, outside the document, so a check that clicks or
 // focuses still mounts its own.
 const unmounts: (() => void)[] = [];
 const mounted = new Map<string, Element>();
-const view = (page: typeof pages[number]) => {
+const view = (page: Page) => {
   if (!mounted.has(page.file)) {
     const host = document.createElement('div');
     const root = createRoot(host);
@@ -68,7 +53,7 @@ const prose = (root: Element) => {
 
 describe('guideline pages in React: the collection', () => {
   it('finds every guideline page, the Overview included', () => {
-    expect(files.length, 'update the count when a guideline page is added').toBe(35); // 33: Selection bar added (#902). 34: Toast added (#907). 36: Task list and Notification email added (#866). 35: Charts replaced Stat bands and Hover readouts (#877).
+    expect(pages.length, 'update the count when a guideline page is added').toBe(35); // 33: Selection bar added (#902). 34: Toast added (#907). 36: Task list and Notification email added (#866). 35: Charts replaced Stat bands and Hover readouts (#877).
   });
 
   // Stands in for stories/guidelines/overview.test.js: every page keeps the id its
@@ -335,86 +320,6 @@ describe('guideline pages in React: Colour and theming', () => {
   });
 });
 
-/* The Chart and Table switch replaces one view with the other, so it is a tab strip:
- * each tab controls a panel that names it back, and only the chosen panel shows.
- * Found by its rule id. JSDOM applies no sheet, so the underline look is the
- * pixel comparison's question, not this file's. */
-describe('guideline pages in React: Charts', () => {
-  const page = pages.find(p => p.file.endsWith('/Charts.stories.tsx'))!;
-  const block = () => {
-    const section = mount(page).querySelector('[data-rule="chart-table-switch"]');
-    expect(section, 'no rule "chart-table-switch" on the page: the gate is checking nothing').toBeTruthy();
-    return section!.querySelector('[data-specimen="do"] .ui-card')!;
-  };
-  const state = (card: Element) => [...card.querySelectorAll('[role="tab"]')].map(tab => {
-    const panel = card.querySelector(`#${CSS.escape(tab.getAttribute('aria-controls') ?? '')}`);
-    return {
-      tab: tab.textContent, selected: tab.getAttribute('aria-selected'),
-      panel: panel?.getAttribute('role'), labelledBy: panel?.getAttribute('aria-labelledby') === tab.id,
-      shown: panel ? !panel.hidden : null, table: !!panel?.querySelector('table'), chart: !!panel?.querySelector('svg'),
-    };
-  });
-  it('each tab controls a panel labelled by it, and Chart opens first', () => {
-    const card = block();
-    expect(card.querySelectorAll('[role="tablist"]')).toHaveLength(1);
-    expect(state(card)).toEqual([
-      { tab: 'Chart', selected: 'true', panel: 'tabpanel', labelledBy: true, shown: true, table: false, chart: true },
-      { tab: 'Table', selected: 'false', panel: 'tabpanel', labelledBy: true, shown: false, table: false, chart: false },
-    ]);
-  });
-  it('choosing Table shows the table panel and hides the chart', () => {
-    const card = block();
-    fireEvent.click(card.querySelectorAll('[role="tab"]')[1]);
-    expect(state(card).map(s => [s.tab, s.selected, s.shown, s.table, s.chart])).toEqual([
-      ['Chart', 'false', false, false, false], ['Table', 'true', true, true, false]]);
-  });
-  it('the arrow key moves the choice and the focus to the next tab', () => {
-    const card = block();
-    const [chart, table] = card.querySelectorAll<HTMLElement>('[role="tab"]');
-    fireEvent.keyDown(chart, { key: 'ArrowRight' });
-    expect([table.getAttribute('aria-selected'), document.activeElement === table, table.tabIndex, chart.tabIndex]).toEqual(['true', true, 0, -1]);
-  });
-
-  // #867: the block's Chart and Table switch keeps the neutral form, the way the
-  // Chart component's own switch draws — the neutral form is the default, so a view
-  // switch stays off the page's accent.
-  it('the block switch keeps the neutral form, not the accent', () => {
-    const strip = block().querySelector('[role="tablist"]');
-    expect(strip).not.toHaveClass('ui-seg--accent');
-  });
-
-  // #863: the switch rule's cards sit inside the rule's own h2 section, so their
-  // titles are h3, one level under it (Labels and titles, heading levels).
-  it('the chart-table-switch card titles are headings one level under the rule', () => {
-    const section = mount(page).querySelector('[data-rule="chart-table-switch"]');
-    expect(section, 'no rule "chart-table-switch" on the page: the gate is checking nothing').toBeTruthy();
-    const titles = [...section!.querySelectorAll('[data-specimen] .ui-card__title')];
-    expect(titles.map(t => t.tagName.toLowerCase()), 'one card title per specimen block')
-      .toEqual(['h3', 'h3', 'h3']);
-  });
-
-  // #863: the two new bar-label cards sit inside the rule's own h2 section, so
-  // their titles are h3, one level under it (Labels and titles, heading levels).
-  it('the bar-labels cards are headings one level under the rule', () => {
-    const section = mount(page).querySelector('[data-rule="bar-labels-distinct"]');
-    expect(section, 'no rule "bar-labels-distinct" on the page: the gate is checking nothing').toBeTruthy();
-    const titles = [...section!.querySelectorAll('[data-specimen] .ui-card__title')];
-    expect(titles.map(t => t.tagName.toLowerCase()), 'one card title per specimen half').toEqual(['h3', 'h3']);
-  });
-
-  // #863 P3: the repeated bar-label, rows, line and months charts name themselves
-  // distinctly, so a reader listing the landmarks can tell one specimen from the next.
-  it('names every repeated specimen chart distinctly', () => {
-    const names = [...mount(page).querySelectorAll('[role="group"][aria-label]')]
-      .map(group => group.getAttribute('aria-label')!);
-    const repeats = names.filter(name => /^(Balance(?: against target)?|Cash collected by month|Net by region, six (?:bars|rows)|Net settled by month, first (?:half of the year|four months of the year)), /.test(name));
-    // Eleven since #877 gave each Charts rule its own figures: three Balance cards, and a
-    // pair each of Balance against target, Cash collected, Net by region and Net settled.
-    expect(repeats.length, 'the repeated charts the page draws').toBe(11);
-    expect(new Set(repeats).size, 'no two repeated charts share a name').toBe(11);
-  });
-});
-
 /* The wide ledgers of Dashboards and reports, found by their Reference column. */
 describe('guideline pages in React: Dashboards and reports', () => {
   const page = pages.find(p => p.file.endsWith('/DashboardsAndReports.stories.tsx'))!;
@@ -432,18 +337,6 @@ describe('guideline pages in React: Dashboards and reports', () => {
     }
     expect(frames.map(frame => frame.getAttribute('aria-label')).sort(), 'each ledger names itself distinctly')
       .toEqual(['Sales ledger', 'Sales report rows', 'Sales with filters', 'Sales, 2026'].sort());
-  });
-});
-
-/* The readout specimens of the Charts page stand inside each rule's own h2 section, so
- * their six card titles are h3, one level under it (Labels and titles, heading levels). */
-describe('guideline pages in React: the readout cards on Charts', () => {
-  const page = pages.find(p => p.file.endsWith('/Charts.stories.tsx'))!;
-  it('the specimen cards are headings one level under the rule', () => {
-    const titles = [...mount(page).querySelectorAll('[data-rule="overlay"] [data-specimen] .ui-card__title, [data-rule="not-only-hover"] [data-specimen] .ui-card__title')];
-    expect(titles.length, 'six specimen cards on the page').toBe(6);
-    expect(titles.map(t => t.tagName.toLowerCase()), 'each card title is an h3')
-      .toEqual(Array(6).fill('h3'));
   });
 });
 
