@@ -20,7 +20,9 @@ const content = await loadGuideline('going-back.md', new URL('../../guidelines/g
 const INVOICE = [{ label: 'Customer', value: 'Aster Systems' }, { label: 'Due', value: '3 Nov' }, { label: 'Amount', value: 'EUR 4,180.00' }];
 const LIST = [['INV-1001', 'Aster Systems', '4,180.00'], ['INV-0998', 'Kestrel Labs', '960.50']];
 const Body = ({ list }: { list: boolean }) => <div className="ui-app__body">{list
-  ? <Card title="Overdue"><table className="ui-table ui-table--compact">
+  ? <Card title="Overdue">
+    {/* Two rows need no filter bar. why: guidelines/dense-tables.md#give-a-long-table-its-filter-bar */}
+    <table className="ui-table ui-table--compact">
     <thead><tr><th scope="col">Invoice</th><th scope="col">Customer</th><th scope="col" className="ui-table__num">EUR</th></tr></thead>
     <tbody>{LIST.map(([id, who, sum]) => <tr key={id}><td>{id}</td><td>{who}</td><td className="ui-table__num">{sum}</td></tr>)}</tbody>
   </table></Card>

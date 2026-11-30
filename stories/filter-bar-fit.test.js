@@ -850,7 +850,7 @@ test('every table a story draws has a search field above it, or the stated excep
   // of #832 that show column edges and a pinned name, the six rows of the proposed value's cell
   // story (#888), the three-row tables of the two selection bar pictures (#902), the Savings
   // table alone on the Charts page (#877), the two rows of the Finance Pinned selection story and
-  // of the Spacing pictures (#877), the dashboard's three exceptions, whose filters are in the
+  // of the Spacing pictures (#877), the two rows of the Going back list page (#877), the dashboard's three exceptions, whose filters are in the
   // report (#870), and no other. The months table of a chart's Table
   // view moved to stories/guidelines/_chart-cards.tsx, which is not a story file this sweep reads.
   assert.deepStrictEqual(excepted.map((at) => at.replace(/:\d+/, '')),
@@ -863,6 +863,7 @@ test('every table a story draws has a search field above it, or the stated excep
       'stories/apps/FinanceDashboard.stories.tsx table',
       'stories/guidelines/Charts.stories.tsx table',
       'stories/guidelines/ComponentChoice.stories.tsx DataTable',
+      'stories/guidelines/GoingBack.stories.tsx table',
       'stories/guidelines/SelectionBar.stories.tsx DataTable',
       'stories/guidelines/Spacing.stories.tsx table']);
 });
