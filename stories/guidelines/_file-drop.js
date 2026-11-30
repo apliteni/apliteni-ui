@@ -60,7 +60,7 @@ const MARKS = { uploading: 'clock', done: 'circleCheck', error: 'circleAlert' };
 const state = (words, kind = 'done') =>
   `<span class="ui-drop__state${kind === 'error' ? ' ui-drop__error' : ''}">${icon(MARKS[kind])}`
   + `<span class="ui-drop__word">${words}</span></span>`;
-const target = () => '<div class="ui-drop__target">Drop to upload</div>';
+const target = (words = 'Drop to upload') => `<div class="ui-drop__target">${words}</div>`;
 const actions = (inner) => `<span class="ui-drop__actions">${inner}</span>`;
 
 /** The row at rest: the picker and the accepted types, and nothing else. */
@@ -108,13 +108,15 @@ export const RULES = withSpecimens(content.rules, [
   {
     id: 'on-drag',
     // The accepting panel is the drop itself, so the target's edge is the panel's edge,
-    // and the notes panel beside it stays in view. why: #877, rev_410ee3d67d2b/d13
-    doHtml: () => `<div class="gf-frame">${panel(`${rows()}${restRow()}${target()}`, 'ui-drop')}
+    // and the notes panel beside it stays in view. The Do target names what the panel
+    // takes. With `over` false no file is over the page, so neither half paints a target.
+    // why: #877, rev_410ee3d67d2b/d13
+    doHtml: ({ over = true } = {}) => `<div class="gf-frame">${panel(`${rows()}${restRow()}${over ? target('Drop statement here') : ''}`, 'ui-drop')}
       <div class="gf-panel"><div class="gf-head">Account notes</div>
       <p class="gf-text">Statement imports leave these notes unchanged.</p></div></div>`,
-    dontHtml: () => `<div class="gf-frame ui-drop">${panel(
+    dontHtml: ({ over = true } = {}) => `<div class="gf-frame ui-drop">${panel(
       `${rows()}${restRow()}`,
-    )}${rows()}${target()}</div>`,
+    )}${rows()}${over ? target() : ''}</div>`,
   },
   {
     id: 'in-the-row',

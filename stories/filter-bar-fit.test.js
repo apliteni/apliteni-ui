@@ -848,7 +848,7 @@ test('every table a story draws has a search field above it, or the stated excep
   // The exception is for the document review's two tables,
   // a chart's Table view, the two invoice lines in the wide drawer story, the three short tables
   // of #832 that show column edges and a pinned name, the six rows of the proposed value's cell
-  // story (#888), the three-row tables of the two selection bar pictures (#902), the Balance
+  // story (#888), the three-row tables of the two selection bar pictures (#902), the Savings
   // table alone on the Charts page (#877), the two rows of the Finance Pinned selection story and
   // of the Spacing pictures (#877), the dashboard's three exceptions, whose filters are in the
   // report (#870), and no other. The months table of a chart's Table

@@ -103,6 +103,7 @@ export const PAGE_CSS = `
     .gc-cell { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
     .gc-cell__cap { font: 400 12px/1.55 var(--font-sans); color:var(--text); }
 
+    .gc-above { margin-bottom: var(--space-3); }
     .gc-why { font: 400 13px/1.65 var(--font-sans); color:var(--text); margin: 0 0 var(--space-3); max-width: var(--prose-dense); }
 
     .gc-except { margin: var(--space-2) 0 0;

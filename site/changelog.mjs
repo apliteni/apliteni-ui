@@ -1,5 +1,14 @@
 export const RELEASES = [
   {
+    v: '0.236.10', date: '2026-11-30',
+    changes: [
+      ['fixed', 'A tab row whose tabs all fit paints no edge fade. Before, the fade painted the page ground at both ends of the row, so a dark band showed when the row stood on a ground that is not the page ground. A row that scrolls keeps its edge shades. Part of #877.', ['Navigation']],
+      ['changed', 'On the Charts guideline page, the rule Switch a chart to its table shows a Savings card. The Balance card stands only in the rule Give each range one control, so no two rules show the same chart. Part of #877.', ['Guidelines']],
+      ['changed', 'On the File drop guideline page, the rule Paint the target only while a file is over it has a switch above its pair, File over target and No file. With No file, neither picture paints a target. The Do target reads Drop statement here. Part of #877.', ['Guidelines']],
+      ['changed', 'On the Microcopy and tone guideline page, the unnamed button in the Don\'t of Name every control shows None in the example as its name line. Part of #877.', ['Guidelines']],
+    ],
+  },
+  {
     v: '0.236.9', date: '2026-11-30',
     changes: [
       ['changed', 'On a touch phone, the row of a `Chart` head trend is at least 32px high, so the trend reaches 44px without a range menu too. Before, its tap reached into the figure above it. Part of #938.', ['Chart']],

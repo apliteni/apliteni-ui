@@ -42,8 +42,9 @@ const specimens = [
     dont: () => <Named lab={SETTING} name="Turn off in-app notifications"><Switch defaultChecked label="Turn off in-app notifications" /></Named> },
   { id: 'never-nameless',
     do: () => <Dismiss />,
-    // With no name of its own, the kit names an icon button after its glyph, so the reader hears "x".
-    dont: () => <Named lab="Export ready" name="x"><Button variant="ghost" icon="x" iconOnly /></Named> },
+    // The picture of a nameless button. Its readout says it has no name, and the page names
+    // it as an example, so the page itself has no nameless control. why: #877, rev_410ee3d67d2b/d19
+    dont: () => <Named lab="Export ready" name="None in the example"><Button variant="ghost" icon="x" iconOnly aria-label="Unnamed button example" /></Named> },
 ];
 
 const meta: Meta = { title: 'Guidelines/Microcopy and tone', parameters: { layout: 'fullscreen' } };
