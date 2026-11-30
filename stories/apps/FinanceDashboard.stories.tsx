@@ -48,8 +48,8 @@ const CATEGORIES = [
 ];
 
 // The page fits one desktop screen: the period stands in the title row, and the chart
-// stands beside the exceptions, 20px apart as the approved picture shows. On a phone the two
-// blocks stack. why: guidelines/dashboards-and-reports.md, #870
+// stands beside the exceptions, one group gap apart, so no line is needed between them. On a
+// phone the two blocks stack. why: guidelines/dashboards-and-reports.md, #870
 const Dashboard = () => {
   const [period, setPeriod] = useState('1Y');
   const tools = <>
@@ -59,7 +59,7 @@ const Dashboard = () => {
   return <FinanceShell active="dashboard" title="Dashboard" tools={tools}>
     <StatBand id="fd-cashflow" variant="open" basisId={PERIOD_BASIS} stats={(cashflowStats(period, true) as Figure[])
       .map(figure => ({ ...figure, trend: figure.trend && <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: figure.trend }} /> }))} />
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 22rem), 1fr))', alignItems: 'start', gap: 'var(--space-5)' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 22rem), 1fr))', alignItems: 'start', gap: 'var(--space-8)' }}>
       <Card title="Spend by category">
         <Chart variant="stacked" look="columns" legend title="Spend by category and month, last 6 months"
           periods={CATEGORY_PERIODS} series={CATEGORIES} format={categoryEur} formatAxis={categoryEurAxis} />

@@ -1,5 +1,6 @@
 /* Rule: the Dashboard showcase fits one desktop screen. At 1280×800 the page ends at 800px or
- * higher in each theme. Side by side, the chart and the exceptions stand 20px apart. On a phone
+ * higher in each theme. Side by side, the chart and the exceptions stand one group gap apart,
+ * --space-8, so they need no soft line between them. On a phone
  * they stack, and no size scrolls sideways. The period control in the title row keeps the focus
  * through each key, click and tap. Each step moves a fixed element by at most 1px, keeps the cumulative layout shift under
  * 0.1 and causes no sideways scroll.
@@ -42,9 +43,9 @@ const STORY = 'apps-finance-dashboard--default';
 // The desktop screen that the rule budgets, and the phone width below which the blocks stack.
 const DESK = [1280, 800];
 const PHONE = 560;
-// The space between the chart and the exceptions where they stand side by side: the
-// approved picture's 20px, --space-5.
-const PAIR_GAP = 20;
+// The space between the chart and the exceptions where they stand side by side: the page's
+// group gap, --space-8, read from the token sheet. A closer pair needs a soft line.
+const PAIR_GAP = parseFloat(readFileSync(path.join(root, 'src/tokens/tokens.css'), 'utf8').match(/--space-8:\s*([\d.]+)px/)[1]);
 // The census: the themes that the kit draws, read from its theme sheet and not from the walk.
 const DRAWN = [...new Set([...readFileSync(path.join(root, 'src/tokens/tokens.css'), 'utf8')
   .matchAll(/\[data-theme="(\w+)"\]/g)].map((m) => m[1]))].sort();
