@@ -458,10 +458,15 @@ test('a rows look keeps its readout and its active bar through the page move of 
 
     // The mutations: each check must see its own failure.
     const caught = [];
-    // A tap's focus that scrolls the page, as 9924a393 did.
+    // A page move after the tap that outlasts the hold, so its scroll closes the readout. A
+    // focus that scrolls the page, as 9924a393 did, no longer closes it: the tap holds the
+    // readout through the page's move (#953).
     caught.push(['tap scroll', (await run('tap: the first row', 'light', (page) => page.evaluate(() => {
-      const focus = HTMLElement.prototype.focus;
-      HTMLElement.prototype.focus = function scrolling() { focus.call(this); };
+      document.addEventListener('touchend', () => {
+        const until = performance.now() + 1200;
+        const step = () => { scrollBy(0, 1); if (performance.now() < until) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      }, { capture: true, once: true });
     }))).some((f) => f.includes('no readout'))]);
     // A page scroll that closes the readout, as the entry's move did in 9924a393.
     caught.push(['entry scroll', (await run('key: Tab', 'light', (page) => page.evaluate(() => {
