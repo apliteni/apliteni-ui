@@ -68,7 +68,7 @@ const prose = (root: Element) => {
 
 describe('guideline pages in React: the collection', () => {
   it('finds every guideline page, the Overview included', () => {
-    expect(files.length, 'update the count when a guideline page is added').toBe(36); // 33: Selection bar added (#902). 34: Toast added (#907). 36: Task list and Notification email added (#866).
+    expect(files.length, 'update the count when a guideline page is added').toBe(35); // 33: Selection bar added (#902). 34: Toast added (#907). 36: Task list and Notification email added (#866). 35: Charts replaced Stat bands and Hover readouts (#877).
   });
 
   // Stands in for stories/guidelines/overview.test.js: every page keeps the id its
@@ -167,7 +167,7 @@ describe('guideline pages in React: a readout that wraps', () => {
  * reads the declarations, not layout; the clip itself was measured in a browser
  * at 360x800 with a classic 15px scrollbar. */
 describe('guideline pages in React: the clipped readout clamps to its box', () => {
-  const hover = read('../../stories/guidelines/_hover-readouts.js');
+  const hover = read('../../stories/guidelines/_charts.js');
   it('makes the clip a size container and clamps the readout to its content width', () => {
     expect(hover).toMatch(/\.gh-clip\s*\{[^}]*container-type:\s*inline-size/);
     expect(hover).toMatch(/\.gh-clip\s+\.gh-host\s+\.ui-tip\s*\{[^}]*max-width:\s*100cqw/);
@@ -318,12 +318,29 @@ describe('guideline pages in React: Density and accents', () => {
   });
 });
 
+/* The selection-accent pair differs only in where the tinted count sits: on the
+ * selected tab in the Do, on a tab that is not selected in the Don't. JSDOM
+ * applies no sheet, so the tint itself is the contrast walk's question. */
+describe('guideline pages in React: Colour and theming', () => {
+  const page = pages.find(p => p.file.endsWith('/ColourAndTheming.stories.tsx'))!;
+  it('puts the tinted count on the selected tab in the Do and on another tab in the Dont', () => {
+    const section = mount(page).querySelector('[data-rule="selection-accent"]');
+    expect(section, 'no rule "selection-accent" on the page: the gate is checking nothing').toBeTruthy();
+    const sides = [...section!.querySelectorAll('[data-specimen]')].map(cell => {
+      const counts = [...cell.querySelectorAll('.ui-nav__tab .ui-nav__badge')];
+      expect(counts, 'one count on each side').toHaveLength(1);
+      return [cell.getAttribute('data-specimen'), counts[0].closest('.ui-nav__tab')!.classList.contains('is-active')];
+    });
+    expect(sides).toEqual([['do', true], ['dont', false]]);
+  });
+});
+
 /* The Chart and Table switch replaces one view with the other, so it is a tab strip:
  * each tab controls a panel that names it back, and only the chosen panel shows.
  * Found by its rule id. JSDOM applies no sheet, so the underline look is the
  * pixel comparison's question, not this file's. */
-describe('guideline pages in React: Dashboards and reports', () => {
-  const page = pages.find(p => p.file.endsWith('/DashboardsAndReports.stories.tsx'))!;
+describe('guideline pages in React: Charts', () => {
+  const page = pages.find(p => p.file.endsWith('/Charts.stories.tsx'))!;
   const block = () => {
     const section = mount(page).querySelector('[data-rule="chart-table-switch"]');
     expect(section, 'no rule "chart-table-switch" on the page: the gate is checking nothing').toBeTruthy();
@@ -385,6 +402,22 @@ describe('guideline pages in React: Dashboards and reports', () => {
     expect(titles.map(t => t.tagName.toLowerCase()), 'one card title per specimen half').toEqual(['h3', 'h3']);
   });
 
+  // #863 P3: the repeated bar-label, rows, line and months charts name themselves
+  // distinctly, so a reader listing the landmarks can tell one specimen from the next.
+  it('names every repeated specimen chart distinctly', () => {
+    const names = [...mount(page).querySelectorAll('[role="group"][aria-label]')]
+      .map(group => group.getAttribute('aria-label')!);
+    const repeats = names.filter(name => /^(Balance(?: against target)?|Cash collected by month|Net by region, six (?:bars|rows)|Net settled by month, first (?:half of the year|four months of the year)), /.test(name));
+    // Eleven since #877 gave each Charts rule its own figures: three Balance cards, and a
+    // pair each of Balance against target, Cash collected, Net by region and Net settled.
+    expect(repeats.length, 'the repeated charts the page draws').toBe(11);
+    expect(new Set(repeats).size, 'no two repeated charts share a name').toBe(11);
+  });
+});
+
+/* The wide ledgers of Dashboards and reports, found by their Reference column. */
+describe('guideline pages in React: Dashboards and reports', () => {
+  const page = pages.find(p => p.file.endsWith('/DashboardsAndReports.stories.tsx'))!;
   // #863: the four wide ledgers scroll sideways, so each gets the kit's keyboard
   // stop: a named, focusable region (Accessibility minimums, keyboard first).
   // #863 P3: each region also carries a distinct name, so a reader listing the
@@ -400,25 +433,14 @@ describe('guideline pages in React: Dashboards and reports', () => {
     expect(frames.map(frame => frame.getAttribute('aria-label')).sort(), 'each ledger names itself distinctly')
       .toEqual(['Sales ledger', 'Sales report rows', 'Sales with filters', 'Sales, 2026'].sort());
   });
-
-  // #863 P3: the repeated bar-label, rows, line and months charts name themselves
-  // distinctly, so a reader listing the landmarks can tell one specimen from the next.
-  it('names every repeated specimen chart distinctly', () => {
-    const names = [...mount(page).querySelectorAll('[role="group"][aria-label]')]
-      .map(group => group.getAttribute('aria-label')!);
-    const repeats = names.filter(name => /^(Spend against estimate|Revenue against expenses|Balance|Net by region, six (?:bars|rows)|Net settled by month, first (?:half of the year|four months of the year)), /.test(name));
-    // Sixteen since #870 put three Balance charts in place of the range pair's two Spend charts.
-    expect(repeats.length, 'the repeated charts the page draws').toBe(16);
-    expect(new Set(repeats).size, 'no two repeated charts share a name').toBe(16);
-  });
 });
 
-/* The Hover readouts specimens stand inside each rule's own h2 section, so their
- * six card titles are h3, one level under it (Labels and titles, heading levels). */
-describe('guideline pages in React: Hover readouts', () => {
-  const page = pages.find(p => p.file.endsWith('/HoverReadouts.stories.tsx'))!;
+/* The readout specimens of the Charts page stand inside each rule's own h2 section, so
+ * their six card titles are h3, one level under it (Labels and titles, heading levels). */
+describe('guideline pages in React: the readout cards on Charts', () => {
+  const page = pages.find(p => p.file.endsWith('/Charts.stories.tsx'))!;
   it('the specimen cards are headings one level under the rule', () => {
-    const titles = [...mount(page).querySelectorAll('[data-specimen] .ui-card__title')];
+    const titles = [...mount(page).querySelectorAll('[data-rule="overlay"] [data-specimen] .ui-card__title, [data-rule="not-only-hover"] [data-specimen] .ui-card__title')];
     expect(titles.length, 'six specimen cards on the page').toBe(6);
     expect(titles.map(t => t.tagName.toLowerCase()), 'each card title is an h3')
       .toEqual(Array(6).fill('h3'));

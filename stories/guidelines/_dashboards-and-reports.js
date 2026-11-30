@@ -11,24 +11,6 @@ export const RULES = content.rules;
 // pair differ in one decision.
 export const SPEC_CSS = `
   <style>
-    .gd-stage { display: flex; flex-direction: column; gap: var(--space-4); }
-    /* The Don't of "Switch a chart to its table" stacks the chart above the
-       table, so the chart keeps one step of room before the table's header. */
-    .gd-chart { margin-bottom: var(--space-4); }
-    /* A block's title and its Chart and Table switch share one row, at phone
-       width too: the title takes what the switch leaves and wraps, and baseline
-       alignment keeps its first line on the switch's text. The margin is the
-       title's own step, kept below a switch taller than the title. */
-    .gd-block-head { display: flex; align-items: baseline; column-gap: var(--space-4);
-      margin-bottom: var(--space-2); }
-    .gd-block-head > :first-child { flex: 1 1 0; min-width: 0; }
-    /* The Don't of "Put the trend in the chart's head" sets the trend in the
-       plot's top corner, where a chart without a head would carry it. */
-    .gd-on-plot { position: relative; }
-    .gd-on-plot > .gd-plot-trend { position: absolute; top: var(--space-2); right: var(--space-4); }
-    /* The Balance table alone takes the width of its longest cells, as the
-       Chart's own table does. why: guidelines/dense-tables.md#size-the-table-to-its-content */
-    .gd-fit { width: fit-content; max-width: 100%; }
     /* The Don't removes the tiles' soft edge, so three figures run together. */
     :root[data-theme="light"] .gd-no-lines .ui-stats--tiles .ui-card:not(.ui-card--pad-lg):not(.ui-card--accent):not(.ui-card--live) { border-color: transparent; }
   </style>`;

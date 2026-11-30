@@ -848,15 +848,17 @@ test('every table a story draws has a search field above it, or the stated excep
   // The exception is for the document review's two tables,
   // a chart's Table view, the two invoice lines in the wide drawer story, the three short tables
   // of #832 that show column edges and a pinned name, the six rows of the proposed value's cell
-  // story (#888), the three-row tables of the two selection bar pictures (#902), and no other.
+  // story (#888), the three-row tables of the two selection bar pictures (#902), the Balance
+  // table alone on the Charts page (#877), and no other. The months table of a chart's Table
+  // view moved to stories/guidelines/_chart-cards.tsx, which is not a story file this sweep reads.
   assert.deepStrictEqual(excepted.map((at) => at.replace(/:\d+/, '')),
     ['react/src/DataTable.ledger.stories.tsx DataTable',
       'react/src/DataTable.stories.tsx DataTable', 'react/src/DataTable.stories.tsx DataTable',
       'react/src/DocumentReview.stories.tsx table', 'react/src/DocumentReview.stories.tsx table',
       'react/src/KeyValueList.stories.tsx DataTable',
       'react/src/ProposedValue.stories.tsx DataTable',
+      'stories/guidelines/Charts.stories.tsx table',
       'stories/guidelines/ComponentChoice.stories.tsx DataTable',
-      'stories/guidelines/DashboardsAndReports.stories.tsx table',
       'stories/guidelines/SelectionBar.stories.tsx DataTable']);
 });
 

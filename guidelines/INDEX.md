@@ -5,7 +5,8 @@ Each row names one guideline page, the screen parts it covers, and when to read 
 | Page | Screen parts | When to read |
 | --- | --- | --- |
 | [The page](the-page.md) | The page shell, the sidebar's grouping, content width, headings, the main action, nested cards, table density and the page introduction. | Read it before you build any screen. |
-| [Dashboards and reports](dashboards-and-reports.md) | Dashboard figures, trends and exceptions, report tables, chart cards and a report export. | Read it before you build a dashboard or a report. |
+| [Dashboards and reports](dashboards-and-reports.md) | Dashboard figures, trends and exceptions, report tables and a report export. | Read it before you build a dashboard or a report. |
+| [Charts](charts.md) | Key figures, change colour and the comparison basis, chart cards, lines and bars, and hover readouts. | Read it before you show key figures, a chart or values on hover or tap. |
 | [Destructive actions](destructive-actions.md) | Danger controls, action names and confirmation or undo. | Read it before you add a delete, revoke or remove action. |
 | [Colour and theming](colour-and-theming.md) | Colour tokens, accents, signal colours, theme checks and forced colours. | Read it before you pick colours, accents or check contrast. |
 | [The full state set](state-set.md) | Focus rings, busy controls, errors and screen loading. | Read it before you build focus, busy, error or loading states. |
@@ -22,12 +23,10 @@ Each row names one guideline page, the screen parts it covers, and when to read 
 | [Dense tables](dense-tables.md) | Table surface, alignment, units, scrolling and a filter bar. | Read it before you build a table. |
 | [Accessibility minimums](accessibility-floor.md) | Target size, tap zones, focus contrast, disabled controls and keyboard. | Read it before you size targets, fields or focus. |
 | [Pagination](pagination.md) | Page steps, counts and page sizes. | Read it before you add paging to a table. |
-| [Stat bands](stat-bands.md) | Key figures, change colour and the comparison basis. | Read it before you show key figures. |
 | [Drawers](drawer.md) | A drawer or a page, drawer content and dividers. | Read it before you open a record in a panel. |
 | [File drop](file-drop.md) | The upload row, the drag target and file states. | Read it before you build a file upload. |
 | [Motion](motion.md) | Motion durations, hovers that change at once, curves and reduced motion. | Read it before you add animation or transitions. |
 | [The command palette](command-palette.md) | Palette contents, ranking and keyboard. | Read it before you build or change the palette. |
-| [Hover readouts](hover-readouts.md) | Hover values, their placement and touch access. | Read it before you show values on hover or tap. |
 | [Going back](going-back.md) | The back link, its destination and the parent address. | Read it when a page sits under another page. |
 | [Account and settings](account-and-settings.md) | The account window, the account menu and settings rows. | Read it before you build the account menu or settings. |
 | [Notifications](notifications.md) | The bell, its unread count, read state and a failed load. | Read it before you build a bell or a notifications list. |

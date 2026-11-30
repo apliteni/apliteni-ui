@@ -1,5 +1,13 @@
 export const RELEASES = [
   {
+    v: '0.236.4', date: '2026-11-30',
+    changes: [
+      ['changed', 'A new Charts guideline holds the rules for key figures, chart cards and hover readouts, each with its own example pair. It replaces the Stat bands and Hover readouts pages and takes the chart rules from Dashboards and reports. The packaged files `guidelines/stat-bands.md` and `guidelines/hover-readouts.md` are now `guidelines/charts.md`, and old story links open Charts. Part of #877.', ['Guidelines']],
+      ['changed', 'Each guideline rule heading has a link button that copies the rule\'s address and says "Link copied", or "Copy unavailable" when the browser refuses. With a mouse it shows on hover or keyboard focus, and on a touch screen it always shows. Part of #877.', ['Guidelines']],
+      ['changed', 'The Motion guideline shows one live example pair for each rule, and nothing moves before a press. The rule Limit selection accents of Colour and theming now allows a tinted count on the selected tab. Part of #877.', ['Guidelines']],
+    ],
+  },
+  {
     v: '0.236.3', date: '2026-11-30',
     changes: [
       ['changed', 'On the Dashboards and reports guideline, the rule Leave the range out of a chart card is now Give each range one control. Put the range control on the page for shared data, or in the card of an independent chart. The Chart and Table switch is now optional: a card with one view shows its chart or its table alone. Part of #870.', ['Guidelines']],

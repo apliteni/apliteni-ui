@@ -1,4 +1,4 @@
-/* Rule: each card with a period menu on the Dashboards and reports guideline keeps the focus in the card
+/* Rule: each card with a period menu on the Charts guideline keeps the focus in the card
  * through each key, click and tap on its period menu and its Chart and Table switch. Escape
  * closes the menu. A fixed element moves by at most 1px, the cumulative layout shift stays under
  * 0.1, and the page does not scroll sideways.
@@ -24,7 +24,7 @@
  * fixes, and the guideline page has none of its own, so it finds nothing to read there. The
  * layout shift is web-vitals' onCLS, which does not count a shift within 500ms of an input.
  * The source half is in react/src/dashboard-cards.test.tsx.
- * why: guidelines/dashboards-and-reports.md#give-each-range-one-control
+ * why: guidelines/charts.md#give-each-range-one-control
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,7 +37,7 @@ const SIZES = [[390, 844], [844, 390], [820, 1180], [1280, 800], [1920, 1080], [
 const DEVICES = ['Galaxy Z Fold 7', 'Galaxy Z Fold 7 Cover', 'Galaxy Z Flip 7', 'Galaxy Z Flip 7 Cover'];
 const DUO = [[466, 678], [890, 626]];
 const THEMES = ['light', 'dark'];
-const TITLE = 'Guidelines/Dashboards and reports';
+const TITLE = 'Guidelines/Charts';
 const SUBJECTS = 5;
 const MENU = '[aria-haspopup="listbox"][aria-label*=", range"]';
 

@@ -1,4 +1,4 @@
-// The Balance cards on the Dashboards and reports guideline (#870). The switch and the
+// The Balance cards on the Charts guideline (#870, moved there by #877). The switch and the
 // chart are optional parts of a chart card, and a card owns its range only when the
 // page has no period control for the same data.
 //
@@ -6,19 +6,19 @@
 // the browser half's question, in stories/dashboard-card.test.js.
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import * as stories from '../../stories/guidelines/DashboardsAndReports.stories';
+import * as stories from '../../stories/guidelines/Charts.stories';
 // @ts-expect-error -- plain JS story module
-import { SPEC_CSS } from '../../stories/guidelines/_dashboards-and-reports.js';
+import { SPEC_CSS } from '../../stories/guidelines/_charts.js';
 
 const half = (rule: string, side: 'do' | 'dont') => {
-  const section = render(stories.DashboardsAndReports.render!({}, {} as never)).container.querySelector(`[data-rule="${rule}"]`);
+  const section = render(stories.Charts.render!({}, {} as never)).container.querySelector(`[data-rule="${rule}"]`);
   expect(section, `no rule "${rule}" on the page: the gate is checking nothing`).toBeTruthy();
   return section!.querySelector(`[data-specimen="${side}"]`)!;
 };
 const switchOf = (card: Element) => card.querySelector('[role="tablist"], [role="toolbar"][aria-label$=", view"]');
 const rangeOf = (card: Element) => card.querySelector<HTMLElement>('[aria-haspopup="listbox"][aria-label*=", range"]');
 
-describe('the Balance cards on Dashboards and reports', () => {
+describe('the Balance cards on Charts', () => {
   it('the switch Do shows a card with the chart alone and a card with the table alone', () => {
     const cards = [...half('chart-table-switch', 'do').querySelectorAll('.ui-card')];
     expect(cards.map(card => [!!switchOf(card), !!card.querySelector('.ui-chart svg'), !!card.querySelector('table')]),

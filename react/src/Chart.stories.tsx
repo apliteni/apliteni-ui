@@ -399,7 +399,7 @@ export const Selectable: StoryObj = {
 /** One series at text size beside the figure it belongs to, with no axis — the
  *  shape the stat band's `trend` slot was left open for. The band is not wrapped
  *  in a card: its tiles are cards already (guidelines/the-page.md, stacking).
- *  `basis` is where guidelines/stat-bands.md puts what a change is measured
+ *  `basis` is where guidelines/charts.md puts what a change is measured
  *  against: once, outside every figure, pointed at by both changes. The band
  *  takes the look stories' card width: on the centred canvas it had no width to
  *  size its tiles from, and a phone's sparklines ran past the edge. */
