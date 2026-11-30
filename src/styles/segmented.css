@@ -185,6 +185,15 @@
 .ui-seg button:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
 .ui-seg button:disabled { /* muted-ink: state — unavailable choice */ color: var(--disabled-ink); cursor: not-allowed; }
 
+/* A chosen wordless option is a grey disc, not the inverted pill: the one neutral that stands
+   clear of the track in both themes. The accent and underline forms keep their own mark. It
+   weighs no more than the chosen pill's rule and stands before the forced-colours block, so
+   that highlight still wins. rev_75af799f4d92/d1, #938 why: docs/components.md#segmented */
+.ui-seg:where(:not(.ui-seg--accent, .ui-seg--underline)) button.ui-seg--icon:where(.is-active, [aria-pressed="true"], [aria-selected="true"]):where(:enabled) {
+  color: var(--strong);
+  background: var(--border-strong);
+}
+
 /* Forced colours replace every author background, so a selected item takes the system
    pair as its fill. `forced-color-adjust: none` is what keeps the pair from sitting on
    Chromium's Canvas backplate, which would leave the label unreadable. Focus keeps its

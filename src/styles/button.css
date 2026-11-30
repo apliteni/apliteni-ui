@@ -18,10 +18,10 @@
      button. 32px with a mouse. #903 why: docs/components.md#toolbar */
   --control-height-sm: var(--btn-height-sm);
 }
-/* On a touch screen a small field keeps 16px text, so iOS does not zoom, and the small
-   controls stand 40px beside it. #832, #903 */
+/* On a touch screen a small field keeps 16px text, so iOS does not zoom, and reaches the 44px
+   tap floor by its own height. The small controls stand 44px beside it. #832, #903, #938 */
 @media (pointer: coarse) {
-  :root { --control-height-sm: var(--space-10); }
+  :root { --control-height-sm: var(--tap-min, 44px); }
 }
 
 .ui-btn {

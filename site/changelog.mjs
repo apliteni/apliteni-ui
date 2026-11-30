@@ -1,10 +1,17 @@
 export const RELEASES = [
   {
-    v: '0.236.4', date: '2026-11-30',
+    v: '0.236.5', date: '2026-11-30',
     changes: [
       ['changed', 'A new Charts guideline holds the rules for key figures, chart cards and hover readouts, each with its own example pair. It replaces the Stat bands and Hover readouts pages and takes the chart rules from Dashboards and reports. The packaged files `guidelines/stat-bands.md` and `guidelines/hover-readouts.md` are now `guidelines/charts.md`, and old story links open Charts. Part of #877.', ['Guidelines']],
       ['changed', 'Each guideline rule heading has a link button that copies the rule\'s address and says "Link copied", or "Copy unavailable" when the browser refuses. With a mouse it shows on hover or keyboard focus, and on a touch screen it always shows. Part of #877.', ['Guidelines']],
       ['changed', 'The Motion guideline shows one live example pair for each rule, and nothing moves before a press. The rule Limit selection accents of Colour and theming now allows a tinted count on the selected tab. Part of #877.', ['Guidelines']],
+    ],
+  },
+  {
+    v: '0.236.4', date: '2026-11-30',
+    changes: [
+      ['changed', 'On a touch screen the small control height, `--control-height-sm`, is 44px, not 40px. A small `SearchField`, `Input`, `FilterBar` and `Dropdown`, and a small `Button` or `Segmented` on a toolbar, are now 44px high there, so a small field reaches the 44px tap floor by its own height. An app that sets 44px on its small fields itself can remove that rule. Part of #938.', ['SearchField', 'Toolbar']],
+      ['changed', 'A chosen wordless `Segmented` option, such as a table and board view switch, is now a grey disc with the strong ink, not an inverted pill. On a toolbar each wordless option is round: 24px with a mouse and 36px on a touch screen, and on a touch phone its outer options reach 44px. The accent and underline forms do not change. Part of #938.', ['Segmented']],
     ],
   },
   {

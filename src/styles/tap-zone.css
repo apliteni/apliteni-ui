@@ -191,10 +191,10 @@
      option reaches 44. rev_f2d9bddb40b6/d9, #866 */
   .ui-toolbar:has(> .ui-query) > .ui-seg { --tap-clear-x: var(--tap-gap); }
 
-  /* A wordless button on a toolbar is 36px or 40px wide, so it also opens across, into the
-     toolbar's own 10px gap: it takes half, and a neighbour keeps the other half. The
-     gap does not open, so no labelled button gets narrower. #488, #903 */
-  .ui-toolbar > .ui-btn--icon { --tap-clear-x: 10px; }
+  /* A wordless button or switch on a toolbar opens across into the toolbar's 10px gap too: it
+     takes half, a neighbour keeps the other half, and no labelled button gets narrower. A
+     labelled switch keeps its own 4px. #488, #903, #938 */
+  .ui-toolbar > :is(.ui-btn--icon, .ui-seg) { --tap-clear-x: 10px; }
 
   /* Row actions open across — the pair #488 names — and cannot open down:
      a dense table's rows share an edge, and parting them is the row height the
