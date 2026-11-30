@@ -19,7 +19,8 @@
  *
  * Its limits: the default accent. Chromium touch is sent through the DevTools protocol, so it is
  * not a finger on glass. The layout shift is web-vitals' onCLS, which does not count a shift
- * within 500ms of an input. The source half is in react/src/Finance.test.tsx and
+ * within 500ms of an input. A shift that the browser reports after a step's two frames counts at the
+ * next step. The source half is in react/src/Finance.test.tsx and
  * react/src/guideline-spacing.test.tsx.
  */
 import test from 'node:test';
@@ -248,10 +249,12 @@ test('the Finance stories keep the focus and hold through each key, click and ta
     await mutate(PINNED, (page) => page.evaluate(() => document.addEventListener('click', (e) => {
       if (e.target.closest('button')?.textContent === 'Clear') setTimeout(() => document.activeElement.blur());
     }, true)), 'Select all', (page, found) => walkSelect(page, 'mutated', false, found, new Set()));
-    await mutate(PINNED, async (page) => {
+    // On Comparison: the clicks of the Pinned selection play function put a shift inside the
+    // 500ms after an input, which onCLS leaves out. The shift reaches the page a task later.
+    await mutate(COMPARISON, async (page) => {
       await page.evaluate(() => { document.querySelector('main').style.marginTop = '400px'; });
-      await page.evaluate(frames);
-    }, 'layout shift', (page, found) => walkSelect(page, 'mutated', false, found, new Set()));
+      await page.waitForFunction(() => window.__cls >= 0.1);
+    }, 'layout shift', (page, found) => walkChip(page, 'mutated', false, found, new Set()));
     assert.deepEqual(caught.filter(([, ok]) => !ok).map(([says]) => says), [], 'a check did not see its own failure');
   } finally {
     await browser.close();
