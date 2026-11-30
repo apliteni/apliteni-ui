@@ -28,11 +28,12 @@ test('the dashboard draws its figures, then the spend chart and the exceptions t
   const kids = [...body!.children];
   assert.equal(kids.length, 2, 'the body holds more than the figures and the row of two blocks');
   assert.ok(kids[0].classList.contains('ui-stats'), 'the figures do not open the body');
-  const pair = [...kids[1].children];
+  // Each block is a card in a flex item that sets its share of the row.
+  const pair = [...kids[1].children].map((item) => item.querySelector(':scope > .ui-card'));
   assert.equal(pair.length, 2, 'the row under the figures does not hold exactly two blocks');
-  assert.ok(pair[0].classList.contains('ui-card') && pair[0].querySelector('.ui-chart--stacked-columns'),
+  assert.ok(pair[0]?.querySelector('.ui-chart--stacked-columns'),
     'the spend-by-category card does not start the row');
-  assert.ok(pair[1].classList.contains('ui-card') && pair[1].querySelector('.ui-table'),
+  assert.ok(pair[1]?.querySelector('.ui-table'),
     'the exceptions table does not follow the spend-by-category card');
 });
 

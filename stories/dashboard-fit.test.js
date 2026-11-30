@@ -1,8 +1,10 @@
 /* Rule: the Dashboard showcase fits one desktop screen. At 1280×800 the page ends at 800px or
- * higher in each theme. Side by side, the chart and the exceptions stand one group gap apart,
- * --space-8, so they need no soft line between them. On a phone
- * they stack, and no size scrolls sideways. The period control in the title row keeps the focus
- * through each key, click and tap. Each step moves a fixed element by at most 1px, keeps the cumulative layout shift under
+ * higher in each theme, in the chart's Chart view and in its Table view. The block after the
+ * stat band stands one group gap, --space-8, below it. Side by side, the chart and the
+ * exceptions stand one group gap apart, so they need no soft line between them. On a phone
+ * they stack, and no size scrolls sideways. Above the phone step the chart's table fits its
+ * region, so no column hides behind a scroll. The period control in the title row and the
+ * chart's view switch keep the focus through each key, click and tap. Each step moves a fixed element by at most 1px, keeps the cumulative layout shift under
  * 0.1 and causes no sideways scroll.
  *
  * Off unless DASHBOARD_FIT=1: Playwright and web-vitals are not dependencies of this package,
@@ -58,11 +60,12 @@ const READ = () => {
   return { cls: window.__cls, over: doc.scrollWidth - doc.clientWidth, fixed };
 };
 
-// Where the page ends, and where the chart card and the exceptions card stand.
+// Where the page ends, and where the band, the chart card and the exceptions card stand.
 const FIT = () => {
   const main = document.querySelector('.ui-app__main');
   const body = document.querySelector('.ui-app__body');
   const [chart, list] = [...body.lastElementChild.children].map((el) => el.getBoundingClientRect());
+  const region = body.querySelector('.ui-chart__data > .ui-table-scroll');
   return {
     // The last block's bottom, not the body's: a body that keeps the main column's height
     // would hide a block that runs past it.
@@ -70,6 +73,9 @@ const FIT = () => {
       + parseFloat(getComputedStyle(main).paddingBottom)),
     stacked: list.top >= chart.bottom,
     gap: list.left - chart.right,
+    band: Math.min(chart.top, list.top) - body.querySelector('.ui-stats').getBoundingClientRect().bottom,
+    // The columns that the chart's table hides behind its scroll, in the Table view only.
+    hidden: region ? region.scrollWidth - region.clientWidth : null,
     // Side by side, the pair stands the page's group gap apart, as the page resolves it. A
     // closer pair needs a soft line.
     group: parseFloat(getComputedStyle(main).getPropertyValue('--space-8')),
@@ -92,6 +98,7 @@ async function open(browser, port, vitals, context, theme, init = '') {
 /** Every case that the gate must measure for one subject. It is built apart from the walk. */
 const census = (label, touch) => DRAWN.flatMap((theme) => [
   `${label} ${theme} fit`, `${label} ${theme} period key`, `${label} ${theme} period ${touch ? 'tap' : 'click'}`,
+  `${label} ${theme} view ${touch ? 'tap' : 'click'}`, `${label} ${theme} view key`, `${label} ${theme} table fit`,
 ]);
 
 /** Reads the three page checks after a step, against the state before it. */
@@ -107,14 +114,16 @@ async function check(page, at, before, found, load) {
   return s;
 }
 
-// The desktop screen holds the page, and a phone stacks the two blocks.
-async function walkFit(page, label, viewport, found, seen, load) {
-  const at = `${label} fit`;
+// The desktop screen holds the page, and a phone stacks the two blocks. In the Table view,
+// the chart's table fits its region above the phone step.
+async function walkFit(page, label, viewport, found, seen, load, at = `${label} fit`) {
   if (load >= 0.1) found.push(`${at}: load layout shift ${load.toFixed(3)}`);
   const fit = await page.evaluate(FIT);
   if (viewport.width === DESK[0] && viewport.height === DESK[1] && fit.end > DESK[1]) {
     found.push(`${at}: the page ends at ${fit.end}px, below the ${DESK[1]}px screen`);
   }
+  if (!(Math.abs(fit.band - fit.group) <= 0.5)) found.push(`${at}: the blocks stand ${fit.band}px below the band, not the ${fit.group}px group gap`);
+  if (fit.hidden !== null && viewport.width > PHONE && fit.hidden > 0) found.push(`${at}: the chart's table hides ${fit.hidden}px of columns`);
   if (viewport.width <= PHONE && !fit.stacked) found.push(`${at}: the chart and the exceptions do not stack on a phone`);
   if (!fit.stacked && !(Math.abs(fit.gap - fit.group) <= 0.5)) found.push(`${at}: the chart and the exceptions stand ${fit.gap}px apart, not the ${fit.group}px group gap`);
   const s = await page.evaluate(READ);
@@ -159,6 +168,43 @@ async function walkPeriod(page, label, touch, found, seen, load) {
   return ran;
 }
 
+// The chart's view switch: to Table by click or tap, then back to Chart and to Table by keys.
+// The focus stays on the switch, and Escape leaves it there. Then the Table view is measured.
+async function walkView(page, label, viewport, touch, found, seen, load) {
+  const strip = page.getByRole('toolbar', { name: /view/i }).first();
+  const inStrip = () => strip.evaluate((el) => el.contains(document.activeElement));
+  let before = await page.evaluate(READ);
+  const steps = [
+    [touch ? 'tap' : 'click', () => {
+      const table = strip.getByRole('button', { name: 'Table' });
+      return touch ? table.tap({ timeout: 5000 }) : table.click({ timeout: 5000 });
+    }],
+    ['key', async () => {
+      await page.keyboard.press('ArrowLeft'); await page.keyboard.press('Enter');
+      await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter');
+    }],
+  ];
+  let ran = 0;
+  for (const [how, act] of steps) {
+    const at = `${label} view ${how}`;
+    try {
+      await act();
+    } catch (error) {
+      found.push(`${at}: ${error.message.split('\n')[0]}`);
+      continue;
+    }
+    before = await check(page, at, before, found, load);
+    if (!await page.locator('.ui-chart__data').count()) found.push(`${at}: the Table view did not open`);
+    if (!await inStrip()) found.push(`${at}: the focus left the view switch`);
+    await page.keyboard.press('Escape');
+    before = await check(page, `${at} Escape`, before, found, load);
+    if (!await inStrip()) found.push(`${at}: Escape moved the focus out of the view switch`);
+    seen.add(at);
+    ran += 2;
+  }
+  return [ran, await walkFit(page, label, viewport, found, seen, load, `${label} table fit`)];
+}
+
 function setup(pw) {
   assert.ok(pw, 'DASHBOARD_FIT=1 was set and no Playwright could be resolved. Point UI_PLAYWRIGHT at one.');
   assert.ok(env.UI_WEB_VITALS && existsSync(env.UI_WEB_VITALS), 'point UI_WEB_VITALS at web-vitals/dist/web-vitals.iife.js');
@@ -193,18 +239,22 @@ test('the dashboard fits one desktop screen, stacks on a phone, and holds throug
       const ends = [];
       const mine = [];
       expected.push(...census(label, touch));
+      const tableEnds = [];
       for (const theme of THEMES) {
         const { ctx, page, load } = await open(browser, server.port, vitals, context, theme);
         ends.push(await walkFit(page, `${label} ${theme}`, context.viewport, mine, seen, load));
         actions += await walkPeriod(page, `${label} ${theme}`, touch, mine, seen, load);
+        const [ran, end] = await walkView(page, `${label} ${theme}`, context.viewport, touch, mine, seen, load);
+        actions += ran;
+        tableEnds.push(end);
         await ctx.close();
       }
       findings.push(...mine);
-      table.push(`| ${label} | ${context.viewport.width}×${context.viewport.height} | ${touch ? 'touch' : 'mouse'} | ${ends.join(' / ')} | ${actions} | ${mine.length ? 'fail' : 'pass'} |`);
+      table.push(`| ${label} | ${context.viewport.width}×${context.viewport.height} | ${touch ? 'touch' : 'mouse'} | ${ends.join(' / ')} | ${tableEnds.join(' / ')} | ${actions} | ${mine.length ? 'fail' : 'pass'} |`);
     }
-    process.stdout.write(`| Size or device | Viewport | Input | Page end, light / dark (px) | Actions | Result |\n| --- | --- | --- | --- | --- | --- |\n${table.join('\n')}\n`);
+    process.stdout.write(`| Size or device | Viewport | Input | Chart view end, light / dark (px) | Table view end, light / dark (px) | Actions | Result |\n| --- | --- | --- | --- | --- | --- | --- |\n${table.join('\n')}\n`);
     assert.deepEqual(DRAWN, ['dark', 'light'], 'the theme sheet names other themes, so the census changed');
-    assert.equal(expected.length, subjects.length * DRAWN.length * 3, 'the census lost a subject');
+    assert.equal(expected.length, subjects.length * DRAWN.length * 6, 'the census lost a subject');
     assert.deepEqual(expected.filter((c) => !seen.has(c)), [], 'a case of the census was not measured');
     assert.deepEqual(findings, []);
     // The mutations: each check must see its own failure.
@@ -233,8 +283,22 @@ test('the dashboard fits one desktop screen, stacks on a phone, and holds throug
     })();`);
     // Two blocks that stay side by side on a phone.
     await mutate({ width: 390, height: 844 }, (page) => page.evaluate(() => {
-      Object.assign(document.querySelector('.ui-app__body').lastElementChild.style, { gridTemplateColumns: '1fr 1fr' });
+      Object.assign(document.querySelector('.ui-app__body').lastElementChild.style, { flexWrap: 'nowrap' });
     }), 'do not stack', fit);
+    // The band's group gap with the body's gap on top, as the kit drew it before #953.
+    await mutate(desk, async (page) => {
+      await page.addStyleTag({ content: '.ui-app__body > .ui-stats + * { margin-top: var(--space-8); }' });
+      await page.evaluate(frames);
+    }, 'below the band', fit);
+    // A chart card as narrow as the exceptions card, as the dashboard was before #953: its
+    // table hides the Total column, and the Table view runs past the screen.
+    for (const says of ['hides', 'below the']) {
+      await mutate(desk, async (page) => {
+        await page.evaluate(() => { document.querySelector('.ui-app__body').lastElementChild.firstElementChild.style.flexBasis = '18rem'; });
+        await page.getByRole('toolbar', { name: /view/i }).first().getByRole('button', { name: 'Table' }).click();
+        await page.evaluate(frames);
+      }, says, fit);
+    }
     await mutate(desk, (page) => page.evaluate(() => document.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') setTimeout(() => document.activeElement.blur());
     }, true)), 'focus left', period);

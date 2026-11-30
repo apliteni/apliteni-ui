@@ -287,9 +287,10 @@ test('a toolbar keeps 24px to an open band, 20px to a block on a touch phone, an
       assert.equal(gapTo(before, theme, parent, OPEN), 8, `${where}: the gap without the rule`);
     }
   }
-  // Below a band on a page, the controls for its table keep one group gap, 32px, and any
-  // other block keeps the group gap on top of the body's (#865). Read at rest and on a
-  // touch phone, where tap-zone.css widens the toolbar's own bottom margin only.
+  // Below a band on a page, the next block stands one group gap, 32px, below the figures:
+  // the controls for its table and any other block alike, so the page has no third distance
+  // (#865, #953). Read at rest and on a touch phone, where tap-zone.css widens the toolbar's
+  // own bottom margin only.
   const below = (css, theme, next) => {
     const win = new JSDOM(`<!doctype html><html data-theme="${theme}"><head><style>${substitute(css, tokensFor(theme, 'default'))}</style></head><body>
       <div class="ui-app__body"><div class="ui-stats ui-stats--band"></div>${next}</div></body></html>`).window;
@@ -297,16 +298,16 @@ test('a toolbar keeps 24px to an open band, 20px to a block on a touch phone, an
     return { gap: px(style('.ui-app__body').gap), margin: px(style('.ui-stats + *').marginTop) };
   };
   const total = (css, theme, next) => { const { gap, margin } = below(css, theme, next); return gap + margin; };
-  const doubled = layout.replace(/^.*\.ui-stats \+ \.ui-toolbar.*$/gm, '');
-  assert.notEqual(doubled, layout, 'the mutation did not land: layout.css has no rule for a toolbar below a band');
+  // The sum the kit drew before #953: the body's gap on top of the group gap.
+  const summed = layout.replace(/(\.ui-stats \+ \* \{ margin-top: )calc\(var\(--space-8\) - var\(--ui-block-gap\)\)/, '$1var(--space-8)');
+  assert.notEqual(summed, layout, 'the mutation did not land: layout.css has no rule for a block below a band');
   for (const theme of ['dark', 'light']) {
     for (const css of [layout, layout + tap]) {
-      assert.equal(total(css, theme, '<div class="ui-toolbar"></div>'), 32, `${theme}: a toolbar below a band`);
+      for (const next of ['<div class="ui-toolbar"></div>', '<div class="ui-card"></div>', '<div></div>']) {
+        assert.equal(total(css, theme, next), 32, `${theme}: ${next} below a band`);
+      }
     }
-    // jsdom resolves --ui-block-gap to its last declaration in either theme, so the card
-    // is read as the body's gap plus the group gap, whatever that gap is.
-    assert.equal(below(layout, theme, '<div class="ui-card"></div>').margin, 32, `${theme}: a card below a band`);
-    assert.notEqual(total(doubled, theme, '<div class="ui-toolbar"></div>'), 32, `${theme}: the gap without the rule`);
+    assert.notEqual(total(summed, theme, '<div class="ui-card"></div>'), 32, `${theme}: the gap without the rule`);
   }
 });
 

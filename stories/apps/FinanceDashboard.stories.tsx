@@ -29,8 +29,9 @@ const EXCEPTIONS: [string, string, 'danger' | 'pending', string][] = [
   ['SAL-1039', '2,180.00', 'danger', 'Refunded'],
 ];
 
-// Fabricated spend split four ways over the six recent months. The older months are
-// in the report. The period control changes the figures above the chart, not the chart.
+// Fabricated spend split four ways over the six recent months. The chart shows only
+// these six, and no other screen shows older months. The period control changes the
+// figures above the chart, not the chart.
 // why: #850 round 42, #870 option A
 const CATEGORY_MONTHS = ['Jun 2025', 'Jul 2025', 'Aug 2025', 'Sep 2025', 'Oct 2025', 'Nov 2025'];
 const CATEGORY_PERIODS = CATEGORY_MONTHS.map((label) => ({ label }));
@@ -48,8 +49,10 @@ const CATEGORIES = [
 ];
 
 // The page fits one desktop screen: the period stands in the title row, and the chart
-// stands beside the exceptions, one group gap apart, so no line is needed between them. On a
-// phone the two blocks stack. why: guidelines/dashboards-and-reports.md, #870
+// stands beside the exceptions, one group gap apart, so no line is needed between them.
+// The chart's card is wide enough for its six-column Table view, so the table fits from
+// 1280 up. The pair stacks where both do not fit. why: guidelines/dashboards-and-reports.md,
+// guidelines/dense-tables.md#scroll-instead-of-squeezing, #870, #953
 const Dashboard = () => {
   const [period, setPeriod] = useState('1Y');
   const tools = <>
@@ -59,13 +62,13 @@ const Dashboard = () => {
   return <FinanceShell active="dashboard" title="Dashboard" tools={tools}>
     <StatBand id="fd-cashflow" variant="open" basisId={PERIOD_BASIS} stats={(cashflowStats(period, true) as Figure[])
       .map(figure => ({ ...figure, trend: figure.trend && <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: figure.trend }} /> }))} />
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 22rem), 1fr))', alignItems: 'start', gap: 'var(--space-8)' }}>
-      <Card title="Spend by category">
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 'var(--space-8)' }}>
+      <div style={{ flex: '1 1 32rem', minWidth: 0 }}><Card title="Spend by category">
         <Chart variant="stacked" look="columns" legend title="Spend by category and month, last 6 months"
           periods={CATEGORY_PERIODS} series={CATEGORIES} format={categoryEur} formatAxis={categoryEurAxis} />
-      </Card>
-      {/* No filter bar: three exceptions, and the report holds the filters, the dates and the older months. why: guidelines/dense-tables.md#give-a-long-table-its-filter-bar, #870 */}
-      <Card title="Needs a decision" tools={<Button href={reportHref()} size="sm" variant="ghost">Full report</Button>}>
+      </Card></div>
+      {/* No filter bar: three exceptions, and the report holds the filters and the dates. why: guidelines/dense-tables.md#give-a-long-table-its-filter-bar, #870 */}
+      <div style={{ flex: '1 1 18rem', minWidth: 0 }}><Card title="Needs a decision" tools={<Button href={reportHref()} size="sm" variant="ghost">Full report</Button>}>
         <table className="ui-table ui-table--dense ui-table--hover">
           <thead><tr><th>Reference</th><th className="ui-table__num">Net (EUR)</th></tr></thead>
           <tbody>{EXCEPTIONS.map(([ref, net, tone, label]) => <tr key={ref}>
@@ -73,7 +76,7 @@ const Dashboard = () => {
             <td className="ui-table__num ui-table__num--strong">{net}</td>
           </tr>)}</tbody>
         </table>
-      </Card>
+      </Card></div>
     </div>
   </FinanceShell>;
 };

@@ -104,7 +104,7 @@ const BalanceTableCard = () => {
   const trend = balanceTrend(shown);
   const basisId = useId();
   return <Card><div className="gd-stage">
-    <div><Dropdown variant="select" triggerClass="ui-dropdown__trigger--text" ariaLabel="Balance, table alone, range"
+    <div className="ui-chart__range"><Dropdown variant="select" triggerClass="ui-dropdown__trigger--text" ariaLabel="Balance, table alone, range"
       align="start" value={shown.label} selectedValue={range} items={BALANCE_RANGES}
       onSelect={value => setRange(String(value))} /></div>
     {/* The tooltip shows the basis, and the hidden line reads it with the change. */}

@@ -891,21 +891,26 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
     /* The chart head's range trigger is a text trigger, 34px drawn, between the
      * figure, which is text, and the plot. The row declares its clearance, so the
      * trigger reaches 44px down the centre line, and its layer touches neither the
-     * figure nor the plot. Limit: one story, the real Head, in both themes, and
-     * only the centre line is hit-tested. #863 */
+     * figure nor the plot. The trend at the row's end opens its basis on a tap and
+     * draws 20px, so it is measured the same way, and its layer also stays off the
+     * trigger. Limit: one story, the real Head, in both themes, and only the centre
+     * lines are hit-tested. #863, #953 */
     const HEAD = 'react-chart--head';
-    const headAt = async (sheet, theme) => {
+    const TRIGGER = '.ui-chart__range .ui-dropdown__trigger';
+    const TREND = '.ui-chart__range > .ui-tip-host > .ui-focusable';
+    const headAt = async (sheet, theme, sel = TRIGGER) => {
       const subject = subjects.find((s) => s.id === HEAD);
       assert.ok(subject, `${HEAD} is not in the sweep, so the chart head is not measured.`);
       const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, deviceScaleFactor: 1, hasTouch: true, reducedMotion: 'reduce' });
       try {
         const page = await ctx.newPage();
         await page.setContent(`<!doctype html><html lang="en" data-theme="${theme}"><head><style>html,body{margin:0;padding:0}${sheet}</style></head><body>${subject.html}</body></html>`);
-        return await page.evaluate(() => {
-          const t = document.querySelector('.ui-chart__range .ui-dropdown__trigger');
+        return await page.evaluate(([own, trigger]) => {
+          const t = document.querySelector(own);
           if (!t) return null;
           const b = t.getBoundingClientRect();
           const layer = Number.parseFloat(getComputedStyle(t, '::after').height);
+          const across = Number.parseFloat(getComputedStyle(t, '::after').width);
           const cx = b.x + b.width / 2;
           const cy = b.y + b.height / 2;
           const owns = (y) => t.contains(document.elementFromPoint(cx, y));
@@ -916,19 +921,22 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
             reach: b.height + up + down,
             top: cy - layer / 2,
             bottom: cy + layer / 2,
+            left: own === trigger ? Infinity : cx - (Number.isNaN(across) ? b.width : across) / 2,
             figure: document.querySelector('.ui-chart__summary > .ui-stat__value').getBoundingClientRect().bottom,
             plot: document.querySelector('.ui-chart__frame').getBoundingClientRect().top,
+            trigger: document.querySelector(trigger).getBoundingClientRect().right,
           };
-        });
+        }, [sel, TRIGGER]);
       } finally {
         await ctx.close();
       }
     };
-    const headMisses = (m, theme) => {
-      if (!m) return [`${theme}: no range trigger in the chart head`];
+    const headMisses = (m, theme, what = 'trigger') => {
+      if (!m) return [`${theme}: no range ${what} in the chart head`];
       const out = [];
-      if (m.drawn >= TAP_MIN) out.push(`${theme}: the trigger draws ${m.drawn}px, so this check measures nothing`);
-      if (m.reach < TAP_MIN - 0.5) out.push(`${theme}: the trigger reaches ${m.reach}px down its centre line`);
+      if (m.drawn >= TAP_MIN) out.push(`${theme}: the ${what} draws ${m.drawn}px, so this check measures nothing`);
+      if (m.reach < TAP_MIN - 0.5) out.push(`${theme}: the ${what} reaches ${m.reach}px down its centre line`);
+      if (m.left < m.trigger) out.push(`${theme}: the ${what}'s layer reaches ${(m.trigger - m.left).toFixed(2)}px into the trigger`);
       if (m.top < m.figure) out.push(`${theme}: the layer reaches ${(m.figure - m.top).toFixed(2)}px into the figure`);
       if (m.bottom > m.plot) out.push(`${theme}: the layer reaches ${(m.bottom - m.plot).toFixed(2)}px into the plot`);
       return out;
@@ -952,6 +960,30 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
       for (const theme of ['light', 'dark']) misses.push(...headMisses(await headAt(shut, theme), theme));
       assert.equal(misses.filter((m) => /reaches [\d.]+px down/.test(m)).length, 2,
         `The trigger kept its 44px without the row's clearance: ${misses.join(' / ') || 'no miss'}`);
+    });
+
+    await t.test('the chart head\'s trend reaches 44px, clear of the figure, the plot and the trigger', async () => {
+      const misses = [];
+      for (const theme of ['light', 'dark']) {
+        const m = await headAt(withCss, theme, TREND);
+        misses.push(...headMisses(m, theme, 'trend'));
+        t.diagnostic(`trend ${theme}: ${m && `${m.drawn.toFixed(2)} drawn, ${m.reach.toFixed(2)} reached, `
+          + `${(m.top - m.figure).toFixed(2)}px under the figure, ${(m.plot - m.bottom).toFixed(2)}px over the plot, `
+          + `${(m.left - m.trigger).toFixed(2)}px after the trigger`}`);
+      }
+      assert.deepEqual(misses, []);
+    });
+
+    await t.test('a chart head\'s trend without its layer or its clearance is rejected', async () => {
+      const bare = withCss.replace(/\.ui-chart__range > \.ui-tip-host > \.ui-focusable,\s*\.toggle\s*\)::after/, '.toggle\n  )::after');
+      const shut = withCss.replace(/\.ui-chart__range > \.ui-tip-host \{[^}]*\}/, '');
+      for (const [why, sheet] of [['layer', bare], ['clearance', shut]]) {
+        assert.notEqual(sheet, withCss, `The ${why} mutation did not apply, so it proves nothing.`);
+        const misses = [];
+        for (const theme of ['light', 'dark']) misses.push(...headMisses(await headAt(sheet, theme, TREND), theme, 'trend'));
+        assert.equal(misses.filter((m) => /reaches [\d.]+px down/.test(m)).length, 2,
+          `The trend kept its 44px without its ${why}: ${misses.join(' / ') || 'no miss'}`);
+      }
     });
 
     await t.test('each wordless option owns a 44px target without crossing the shared middle', () => {

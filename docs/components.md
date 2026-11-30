@@ -1759,9 +1759,8 @@ the figure is taller by the difference. With a mouse, the figure keeps its size.
 **Room on the screen.** A band folds by its own width, not the window's, so give it a width in a
 flex row or an `auto` grid track. Above 35rem each figure keeps the width of its content, and the
 figures start at the band's start edge with a 40px gap between them, in every variant. A tile keeps its line and
-its padding around that width. On a page, a `StatBand` closes a section. After the band, the
-controls for its table stand one group gap below the figures. Another block stands one group gap
-plus the body's own gap below them. A toolbar directly before an open band keeps 24px to the figure
+its padding around that width. On a page, a `StatBand` closes a section. The next block, such as
+the controls for its table or a card, stands one group gap below the figures. A toolbar directly before an open band keeps 24px to the figure
 labels, in the page body and in a card stack, also on a touch phone.
 
 | Layout | Four fold two by two at | An odd count stacks at | One column at | Smaller value below |
@@ -1830,8 +1829,9 @@ look has a larger ring.
 pill. Open, it is the kit menu, and the picked range has the check. On a phone, a tap reaches the
 picker 44px high, and its target stays off the figure and the plot. Give the figure and the plot for
 the range you pick. `trend` is `{ value, basis }`. The value stands at the end of the picker's row.
-The basis, such as "Compared with the 6 months before", is its tooltip, reachable by Tab. The trend
-is never drawn on the plot. With none of the three, the chart has no head.
+The basis, such as "Compared with the 6 months before", is its tooltip, reachable by Tab. On a phone,
+a tap reaches the trend 44px high, and its target stays off the picker, the figure and the plot. With
+a mouse, the trend keeps its size. The trend is never drawn on the plot. With none of the three, the chart has no head.
 
 **Series.** A series is `{ id, name, values }`, with an optional `tone`. In `bars`, its `shape` is
 `bars`, `bars-below` or `line`. `bars` stand on the zero line. `bars-below` takes positive values and
