@@ -690,7 +690,7 @@
   ],
   "breakpoints": [
    {
-    "ref": "src/styles/layout.css:581",
+    "ref": "src/styles/layout.css:588",
     "pattern": "@media (max-width: 720px)"
    },
    {
@@ -1429,7 +1429,7 @@
     "pattern": "const rowTools = compact && actions ? <>{tools}{actions}</> : tools;"
    },
    {
-    "ref": "src/styles/layout.css:910",
+    "ref": "src/styles/layout.css:917",
     "pattern": ".ui-toolbar:has(> .ui-query) { flex-wrap: nowrap; align-items: flex-start; }"
    },
    {

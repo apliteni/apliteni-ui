@@ -736,19 +736,28 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
     });
 
     await t.test('a target count that differs is still rejected at a shared viewport', async () => {
-      // Two mutations of the Tasks table, the story whose last link the region's edge cut
-      // in one pass. Settled once for each sheet, the two passes count different targets,
-      // so the shared viewport is what makes them agree. At the shared viewport, a sheet
-      // that hides the title links still counts fewer, so the count check still sees a
-      // target that a sheet really removes.
+      // A 70vh scroll region shows more rows on a taller viewport, so two passes that each
+      // settled their own height counted different targets: 4031 and 4036 on the Tasks table
+      // (#937). A fixed region read at two heights shows that need. The Tasks story itself
+      // stopped showing it when a phone title row wrapped its tools (#870), because where a
+      // story's rows fall under the region's edge is chance. Limit: this shows that the count
+      // follows the viewport, not that the two settles of a given story differ today.
+      const region = {
+        id: 'fixture-vh-region',
+        html: '<div class="ui-table-scroll"><table class="ui-table"><tbody>'
+          + Array.from({ length: 40 }, (_, i) => `<tr><td class="ui-table__title"><a href="#row-${i + 1}">Task ${i + 1}</a></td></tr>`).join('')
+          + '</tbody></table></div>',
+      };
+      const rows = async (height) => flatten((await at(390, true, withCss, [region], height)).rows).length;
+      assert.ok(
+        await rows(900) < await rows(1200),
+        'A 70vh region showed as many rows on a taller viewport, so this check no longer shows '
+        + 'that the shared viewport is needed.',
+      );
+      // At the shared viewport, a sheet that hides the title links still counts fewer, so the
+      // count check still sees a target that a sheet really removes.
       const tasks = subjects.filter((s) => s.id === 'showcases-tasks--table');
       assert.equal(tasks.length, 1, 'The Tasks table story is not in the sweep.');
-      const own = (sheet) => at(390, true, sheet, tasks);
-      assert.notEqual(
-        flatten((await own(without)).rows).length, flatten((await own(withCss)).rows).length,
-        'Each sheet settled on its own counted the same targets, so this check no longer shows '
-        + 'that the shared viewport is needed. Find a story whose capped region cuts a row.',
-      );
       const one = shared.get(tasks[0].id);
       const hidden = withCss + '.ui-table__title a { display: none !important; }';
       assert.ok(

@@ -169,7 +169,6 @@
         "react/src/Toast.test.tsx": 553,
         "react/src/dashboard-report-refs.test.tsx": 677,
         "react/src/field-ground.test.tsx": 525,
-        "react/src/guidelines.test.tsx": 555,
         "react/src/story-css.test.ts": 552
       },
       "function_lines": {

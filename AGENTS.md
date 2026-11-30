@@ -411,6 +411,14 @@ Transactions showcase, measure them in a real browser. Run `npm run build-storyb
 Report the result in the PR. CI runs only the source halves, in `src/styles/stat.test.js` and
 `react/src/transactions.test.tsx`.
 
+## Check the dashboard fit locally
+
+Before opening a PR that changes the Dashboard showcase, its period control or its blocks,
+measure the page in a real browser. Run `npm run build-storybook` first, then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js DASHBOARD_FIT=1 node --test stories/dashboard-fit.test.js`
+It measures the page end at 1280×800, the 32px group gap (`--space-8`) between the chart and the exceptions, the stacked
+blocks on a phone and each period change, at 10 sizes and on 6 devices, and the layout shift when the fonts load. Report the result in the PR. CI runs only the source half, in `react/src/dashboard-categories.test.tsx`.
+
 ## Check the date picker keyboard story locally
 
 Before opening a PR that changes the layout of the DatePicker Keyboard story or the width of

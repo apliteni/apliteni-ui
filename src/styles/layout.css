@@ -540,6 +540,13 @@
   .ui-toolbar--split > :last-child { margin-inline-start: 0; align-self: start; }
 }
 
+/* On a phone the title-row tools always stand under the title. A title that fits
+   beside its tools in the fallback face and not in the loaded face moved the page
+   down by 0.14 when the fonts loaded. why: the owner, Amberstone r9/d2, #870 */
+@media (max-width: 560px) {
+  .ui-app__title-row > .ui-app__tools { flex-basis: 100%; }
+}
+
 /* A floating bar: a slim control row that docks at the bottom of its scroll region and
    floats over the content above it — a viewer's page steps, a sheet's primary actions.
    It stays visible while the content scrolls, and reads as the elevated surface the

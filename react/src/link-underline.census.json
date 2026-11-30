@@ -13,7 +13,7 @@
   "../../stories/apps/Consent.stories.tsx:Granted": [0, 0, 1],
   "../../stories/apps/EmptyStates.stories.tsx:FilteredList": [0, 0, 6],
   "../../stories/apps/EmptyStates.stories.tsx:FirstRun": [0, 0, 6],
-  "../../stories/apps/FinanceDashboard.stories.tsx:Default": [0, 3, 6],
+  "../../stories/apps/FinanceDashboard.stories.tsx:Default": [0, 3, 7],
   "../../stories/apps/FinanceReport.stories.tsx:Default": [0, 6, 6],
   "../../stories/apps/FinanceReport.stories.tsx:Loading": [0, 0, 6],
   "../../stories/apps/Preferences.stories.tsx:Default": [0, 0, 8],

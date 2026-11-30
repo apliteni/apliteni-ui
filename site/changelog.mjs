@@ -1,5 +1,12 @@
 export const RELEASES = [
   {
+    v: '0.236.7', date: '2026-11-30',
+    changes: [
+      ['changed', 'The Dashboard showcase fits one screen at 1280 by 800. The period control is in the title row, and the spend chart shows six months beside the exceptions. The exception dates, the filters and the older months are in the Report showcase, behind a Full report link. Part of #870.', ['Showcases']],
+      ['changed', 'At 560px and below, the title-row tools always stand under the page title. Before, a title that fit beside its tools in the fallback font moved the page down when the fonts loaded. Part of #870.', ['AppShell']],
+    ],
+  },
+  {
     v: '0.236.6', date: '2026-11-30',
     changes: [
       ['changed', 'Two guideline pages have new names: Layout and density is now Layout, and Density and accents is now Content emphasis. Their rules and the file names in `guidelines/` stay. Old story links still open the same rules. Dense tables shows one sidebar entry. Part of #877.', ['Guidelines']],
