@@ -2,7 +2,7 @@
 // (#429, PR 4; the owner chose to keep the old links). Frozen here because the vanilla
 // story files that produced them are removed with the vanilla kit. The removed React
 // Breadcrumbs stories land on the back link that replaces them (#736). The removed Signal
-// contrast page lands on Colors (#758).
+// contrast page lands on Colors (#758). The removed Feature grid lands on Component choice (#877).
 // stories/storybook-redirects.test.js holds both lists to the stories on disk.
 
 /** Old component story id or removed React story id → the React story that shows the same part. */
@@ -79,6 +79,7 @@ export const REDIRECTS = {
   'components-empty-state--illustrations': 'react-emptystate--illustration',
   'components-empty-state--legacy-icon': 'react-emptystate--first-run',
   'components-empty-state--message-only': 'react-emptystate--message-only',
+  'components-feature-grid--default': 'guidelines-component-choice--component-choice',
   'components-feedback--default': 'react-feedback--default',
   'components-feedback--server-error': 'react-feedback--server-error',
   'components-finance-cells--filter-states': 'react-filterbar--controlled',
@@ -141,8 +142,8 @@ export const REDIRECTS = {
   'react-breadcrumbs--with-icon': 'react-backlink--short',
 };
 
-/** Old ids the one Storybook still publishes as they were: foundations, guidelines,
- *  showcases and the feature grid. */
+/** Old ids the one Storybook still publishes as they were: foundations, guidelines and
+ *  showcases. */
 export const KEPT = [
   'apps-access-agents--default',
   'apps-access-agents--denied',
@@ -169,7 +170,6 @@ export const KEPT = [
   'apps-sign-in-oauth2--error',
   'apps-sign-in-oauth2--google-only',
   'apps-split-layout--default',
-  'components-feature-grid--default',
   'foundations-backgrounds--default',
   'foundations-backgrounds--dots',
   'foundations-backgrounds--glow',

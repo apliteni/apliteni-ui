@@ -90,25 +90,25 @@
 
 <!-- rule: chart-table-switch -->
 
-**Rule:** Give a chart's block a Chart and Table switch that opens on Chart.
+**Rule:** Open a chart's Chart and Table switch on Chart, and leave it out of a card with one view.
 
 **Why:** The chart shows the shape of a change, and the table the amounts it is read for.
 
-**Do:** Net settled by month as bars, then switched to its rows.
+**Do:** Net settled with its switch, then Balance with its chart alone and with its table alone.
 
 **Don't:** The rows stacked under the bars, in one block or the next.
 
-## Leave the range out of a chart card
+## Give each range one control
 
 <!-- rule: no-range-on-chart -->
 
-**Rule:** Title a chart card by what it measures, and leave out the range of its data.
+**Rule:** Give each range one control, on the page for shared data or in an independent chart card.
 
-**Why:** The page or the filter around the chart already holds the range.
+**Why:** Two controls for one range can show two different ranges.
 
-**Do:** Spend against estimate, with no subtitle.
+**Do:** Balance with its own period menu.
 
-**Don't:** The same card with the first half of 2026 under its title.
+**Don't:** A page period and a card menu for the same data.
 
 ## Put the trend in the chart's head
 

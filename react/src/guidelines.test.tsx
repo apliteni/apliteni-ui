@@ -406,10 +406,10 @@ describe('guideline pages in React: Dashboards and reports', () => {
   it('names every repeated specimen chart distinctly', () => {
     const names = [...mount(page).querySelectorAll('[role="group"][aria-label]')]
       .map(group => group.getAttribute('aria-label')!);
-    const repeats = names.filter(name => /^(Spend against estimate|Revenue against expenses|Net by region, six (?:bars|rows)|Net settled by month, first (?:half of the year|four months of the year)), /.test(name));
-    // Fifteen since the trend-in-head pair added two net-settled charts.
-    expect(repeats.length, 'the repeated charts the page draws').toBe(15);
-    expect(new Set(repeats).size, 'no two repeated charts share a name').toBe(15);
+    const repeats = names.filter(name => /^(Spend against estimate|Revenue against expenses|Balance|Net by region, six (?:bars|rows)|Net settled by month, first (?:half of the year|four months of the year)), /.test(name));
+    // Sixteen since #870 put three Balance charts in place of the range pair's two Spend charts.
+    expect(repeats.length, 'the repeated charts the page draws').toBe(16);
+    expect(new Set(repeats).size, 'no two repeated charts share a name').toBe(16);
   });
 });
 

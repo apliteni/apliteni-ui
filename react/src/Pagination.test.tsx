@@ -110,23 +110,35 @@ for (const [name, opts] of CASES) {
   });
 }
 
-it('carries exactly the classes the ghost small Button carries on every control', () => {
-  // The kit has one ghost/sm button and this component may not become a second
-  // one. Read off <Button>, so a change there fails here.
-  const ghostSm = classesOfEl(render(<Button variant="ghost" size="sm">x</Button>).container.querySelector('button')!).join(' ');
-  cleanup();
+it('carries exactly the classes the small Buttons carry: secondary steps, ghost pages', () => {
+  // The kit has one ghost/sm and one secondary/sm button and this component may not
+  // become a third. Read off <Button>, so a change there fails here.
+  const trio = (variant: 'ghost' | 'secondary') => {
+    const cls = classesOfEl(render(<Button variant={variant} size="sm">x</Button>).container.querySelector('button')!).join(' ');
+    cleanup();
+    return cls;
+  };
+  const ghostSm = trio('ghost');
+  const secondarySm = trio('secondary');
   expect(ghostSm).toBe('ui-btn ui-btn--ghost ui-btn--sm');
+  expect(secondarySm).toBe('ui-btn ui-btn--secondary ui-btn--sm');
+  const sorted = (cls: string) => cls.split(' ').sort().join(' ');
+  const step = sorted(`${secondarySm} ui-pager__step`);
+  const pages = [`${ghostSm} ui-pager__page`, `${ghostSm} ui-pager__page is-current`].map(sorted);
   const { container } = render(
     <Pagination page={4} pageSize={10} total={400} variant="numbered" />);
-  const sorted = (cls: string) => cls.split(' ').sort().join(' ');
-  const allowed = [
-    `${ghostSm} ui-pager__step`,
-    `${ghostSm} ui-pager__page`,
-    `${ghostSm} ui-pager__page is-current`,
-  ].map(sorted);
-  const classes = [...container.querySelectorAll('button')].map((el) => classesOfEl(el).join(' '));
-  expect(classes.length).toBeGreaterThanOrEqual(5);
-  for (const cls of classes) expect(allowed).toContain(cls);
+  const classes = (sel: string) => [...container.querySelectorAll(sel)].map((el) => classesOfEl(el).join(' '));
+  expect(classes('button').length).toBeGreaterThanOrEqual(5);
+  expect(classes('button').length).toBe(classes('.ui-pager__step, .ui-pager__page').length);
+  for (const cls of classes('.ui-pager__page')) expect(pages).toContain(cls);
+  cleanup();
+  for (const variant of ['steps', 'numbered', 'jump'] as const) {
+    const strip = render(<Pagination page={4} pageSize={10} total={400} variant={variant} />).container;
+    const steps = [...strip.querySelectorAll('.ui-pager__step')].map((el) => classesOfEl(el).join(' '));
+    expect(steps.length).toBe(variant === 'numbered' ? 2 : 4);
+    for (const cls of steps) expect(cls).toBe(step);
+    cleanup();
+  }
 });
 
 it('seeds both label/control pairs from the id it is given, as the factory did', () => {
