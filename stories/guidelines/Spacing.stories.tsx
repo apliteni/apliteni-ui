@@ -21,6 +21,7 @@ const Chips = () => <FilterBar filters={FILTERS} onClear={noop} onChange={noop} 
 const Strip = () => <Segmented options={['All', 'Open', 'Paid'].map(label => ({ label, value: label }))} value="Open"
   onChange={noop} appearance="underline" label="Invoice view" />;
 const Table = () => <div className="ui-table-scroll" role="region" aria-label="Invoices" tabIndex={0}>
+  {/* Two rows need no filter bar. why: guidelines/dense-tables.md#give-a-long-table-its-filter-bar */}
   <table className="ui-table ui-table--compact">
     <thead><tr><th scope="col">Invoice</th><th scope="col">Due</th><th scope="col" className="ui-table__num">Amount EUR</th></tr></thead>
     <tbody>{[['INV-1042', '3 Nov', '4,180.00'], ['INV-1039', '28 Oct', '960.50']].map(([a, b, c]) =>

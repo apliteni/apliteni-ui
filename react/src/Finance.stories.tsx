@@ -36,8 +36,7 @@ function Example() {
 }
 export const Comparison = { render: () => <Example /> };
 
-// Two rows need no filter bar (Dense tables, "Give a long table its filter bar"), and the
-// table takes the width of its columns. The company name shows once, with no symbol.
+// The table takes the width of its columns. The company name shows once, with no symbol.
 function SelectableExample() {
   const rows = [{ name: 'Aster Systems', price: 228.87, sector: 'Technology' }, { name: 'Birch Energy', price: 84.12, sector: 'Energy' }];
   const [selected, setSelected] = useState(new Set<string>());
@@ -49,6 +48,7 @@ function SelectableExample() {
     <h1>Select companies</h1>
     <span className="ui-sr" role="status">{selected.size ? `${selected.size} selected` : ''}</span>
     <div className="ui-card-stack finance-composition__group" ref={group}>
+    {/* Two rows need no filter bar. why: guidelines/dense-tables.md#give-a-long-table-its-filter-bar */}
     <DataTable rows={rows} selected={selected} empty="No companies match" onToggle={name => setSelected(current => {
       const next = new Set(current); if (next.has(name)) next.delete(name); else next.add(name); return next;
     })} onTogglePage={names => setSelected(current => names.every(name => current.has(name)) ? new Set() : new Set(names))}
