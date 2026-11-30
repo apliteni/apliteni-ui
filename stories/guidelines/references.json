@@ -64,7 +64,7 @@
     "pattern": "--tap-gap: var(--space-5, 20px);"
    },
    {
-    "ref": "src/styles/tap-zone.css:271",
+    "ref": "src/styles/tap-zone.css:274",
     "pattern": ".ui-confirm__acts,"
    }
   ],
