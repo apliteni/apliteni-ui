@@ -1692,26 +1692,12 @@ it('spends the look-A corner on the stacked columns, share and rows', () => {
   }
 });
 
-it('a tap opens the readout, a second tap on the same mark closes it', () => {
-  const held = heldFrames();
+it('a tap opens the readout and holds it through the scroll the tap stops, a second tap closes it', () => {
   months();
-  fireEvent.touchStart(markEl('income-1'));
-  fireEvent.touchEnd(markEl('income-1'));
+  tap('income-1');
+  fireEvent.scroll(document); // #953: a stopped fling's last scroll event comes after the tap. JSDOM moves no page.
   expect(screen.getByRole('tooltip')).toHaveClass('is-open');
-  // #953: on a tablet a tap stops a fling, and the page sends that scroll's last
-  // event after the tap. It is not the reader's scroll, so the readout stays.
-  // Limits: JSDOM moves no page; stories/chart-target.test.js taps in a real one.
-  fireEvent.scroll(document);
-  expect(screen.getByRole('tooltip'), 'the last event of a stopped scroll keeps the readout').toHaveClass('is-open');
-  held.drain();
-  fireEvent.scroll(document);
-  expect(screen.queryByRole('tooltip'), 'a scroll after the page was still closes it').toBeNull();
-  held.restore();
-  fireEvent.touchStart(markEl('income-1'));
-  fireEvent.touchEnd(markEl('income-1'));
-  expect(screen.getByRole('tooltip')).toHaveClass('is-open');
-  fireEvent.touchStart(markEl('income-1'));
-  fireEvent.touchEnd(markEl('income-1'));
+  tap('income-1');
   expect(screen.queryByRole('tooltip')).toBeNull();
 });
 

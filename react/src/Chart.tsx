@@ -1469,15 +1469,9 @@ export function Chart(props: ChartProps) {
                 // column. The tap that closes one is a second, deliberate press
                 // and keeps the action.
                 // why: guidelines/charts.md#tap-to-open-or-close
-                // A new tap is a deliberate press, so it also undoes an Escape.
+                // A new tap is a deliberate press, so it also undoes an Escape and holds through the scroll it stops.
                 if (id && id === openId) { opening.current = false; setOpenId(null); }
-                else {
-                  dismissed.current = null; opening.current = Boolean(id); show(id);
-                  // A tap that stops a fling or lands in a smooth scroll is
-                  // followed by that scroll's last events. They are not the
-                  // reader's scroll, so the readout follows its mark through them.
-                  if (id) hold();
-                }
+                else { dismissed.current = null; opening.current = Boolean(id); show(id); if (id) hold(); }
               }}
               onPointerDown={() => { pointerFocus.current = true; }}
               onClick={(event) => {
