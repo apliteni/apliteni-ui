@@ -8,7 +8,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Spacing } from '../../stories/guidelines/Spacing.stories';
-import { GROUND_CSS } from '../../stories/guidelines/_layout.js';
+import { GROUND_CSS, SPEC_CSS } from '../../stories/guidelines/_layout.js';
 
 // The words an element shows, without its sheets.
 const prose = (root: Element) => {
@@ -32,6 +32,16 @@ describe('guideline pages in React: Spacing', () => {
       expect(parts(doCell).length, rule.getAttribute('data-rule')!).toBeGreaterThan(0);
       expect(parts(dontCell), rule.getAttribute('data-rule')!).toEqual(parts(doCell));
     }
+  });
+});
+
+// A table on a stage takes the stage's ground and the chip hand-off a card gives it, so a dark
+// table is not the page's darker box on the stage (#877). The paint is the screenshots' question.
+describe('guideline pages in React: a table on a stage', () => {
+  it('the stage gives its tables the stage ground', () => {
+    const page = render(Spacing.render({}, {})).container;
+    expect(page.querySelectorAll('.gl-stage .ui-table').length, 'no table on a stage: the check reads nothing').toBeGreaterThan(0);
+    expect(SPEC_CSS).toMatch(/\.gl-stage \{ --table-bg: var\(--surface\); --table-code-bg: var\(--code-chip-surface\); \}/);
   });
 });
 

@@ -1,11 +1,14 @@
-/* Rule: six guideline specimens from #877 hold their layout at every size, and their controls
+/* Rule: seven guideline specimens from #877 hold their layout at every size, and their controls
  * answer the keys and clicks a reader uses.
  *  - Drawers, Spaced label rows: each value stays beside its label, with 16px between rows.
  *  - File drop, Paint the target only while a file is over it: the target's edge is the
  *    accepting panel's edge, and the notes panel beside it stays out of the target. The
  *    switch above the pair takes the targets away with No file and brings them back.
- *  - Going back: the back link's label starts on the page title's line.
- *  - Account and settings, own navigation: the good window takes 2/3 of a shared row.
+ *  - Going back: the back link's label starts on the page title's line, and the page's
+ *    content stands under the title.
+ *  - Account and settings, own navigation: the good window takes 2/3 of a shared row. Each
+ *    account window has the kit modal's edge and shadow, and no border.
+ *  - Spacing, in the dark theme: a table on a stage has the stage's ground.
  *  - Notifications: Mark all read with Undo, a row that opens its record, Escape, and Retry.
  *  - Microcopy: the good switch renames itself, and Dismiss answers its press.
  * After each action the focus stays where the reader left it, Escape closes the bell, no fixed
@@ -23,7 +26,7 @@
  * and their cover screens from Playwright's list, and a two-screen phone of 466×678 and
  * 890×626 at scale 3 with touch.
  *
- * Its limits: one engine, the light theme and the default accent. The layout shift is
+ * Its limits: one engine, the light theme (the dark theme for Spacing) and the default accent. The layout shift is
  * web-vitals' onCLS, which does not count a shift within 500ms of an input. The focus check
  * reads where the focus is, not whether a ring shows. No mutation removes the pinned bells
  * or the focus moves: react/src/showcases/Notifications.test.tsx holds those in JSDOM.
@@ -81,18 +84,41 @@ const LAYOUT = {
       if (Math.abs(label.left - title.left) > 1) found.push(`head ${i + 1}: the label starts ${label.left - title.left}px from the title`);
       if (back.getBoundingClientRect().height < 32) found.push(`head ${i + 1}: the back link is under 32px high`);
       if (back.getBoundingClientRect().left < 0) found.push(`head ${i + 1}: the chevron is outside the view`);
+      const body = head.querySelector(':scope > .ui-app__body')?.getBoundingClientRect();
+      if (!body) found.push(`head ${i + 1}: no page content`);
+      else if (body.top < title.bottom) found.push(`head ${i + 1}: the content is not under the title`);
     });
     return found;
   },
   account: () => {
+    // The kit modal's own edge, read from a modal shell that no picture sheet touches.
+    const probe = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'rx-modal' }));
+    const edge = getComputedStyle(probe).boxShadow;
+    probe.remove();
+    const panels = [...document.querySelectorAll('.gas-modal__panel')];
+    if (!panels.length) return ['no account window: the check measured nothing'];
+    const found = [];
+    panels.forEach((panel, i) => {
+      const css = getComputedStyle(panel);
+      if (css.borderTopWidth !== '0px' || css.boxShadow !== edge) found.push(`window ${i + 1}: the window edge is not the kit modal's`);
+    });
     const cell = (k) => document.querySelector(`[data-rule="nav"] .gc-cell[data-specimen="${k}"]`)?.getBoundingClientRect();
     const good = cell('do');
     const bad = cell('dont');
     if (!good || !bad) return ['no nav pair: the check measured nothing'];
     // Wrapped, each takes the row. On one row, the good one takes 2/3 of it.
-    if (Math.abs(good.top - bad.top) > 1) return Math.abs(good.width - bad.width) > 1 ? ['the wrapped pair differs in width'] : [];
+    if (Math.abs(good.top - bad.top) > 1) return found.concat(Math.abs(good.width - bad.width) > 1 ? ['the wrapped pair differs in width'] : []);
     const share = good.width / (good.width + bad.width);
-    return Math.abs(share - 2 / 3) > 0.02 ? [`the good window takes ${share.toFixed(3)} of the row`] : [];
+    return found.concat(Math.abs(share - 2 / 3) > 0.02 ? [`the good window takes ${share.toFixed(3)} of the row`] : []);
+  },
+  spacing: () => {
+    const scrolls = [...document.querySelectorAll('.gl-stage .ui-table-scroll')];
+    if (!scrolls.length) return ['no table on a stage: the check measured nothing'];
+    return scrolls.flatMap((frame, i) => {
+      const ground = getComputedStyle(frame.closest('.gl-stage')).backgroundColor;
+      const table = getComputedStyle(frame).backgroundColor;
+      return table === ground ? [] : [`table ${i + 1}: the table ground ${table} is not the stage's ${ground}`];
+    });
   },
 };
 
@@ -121,6 +147,7 @@ const PAGES = [
   ] },
   { key: 'going-back', id: 'guidelines-going-back--going-back', actions: [] },
   { key: 'account', id: 'guidelines-account-and-settings--account-and-settings', actions: [] },
+  { key: 'spacing', id: 'guidelines-spacing--spacing', theme: 'dark', actions: [] },
   { key: 'notifications', id: 'guidelines-notifications--notifications', actions: [
     ['click: Mark all read', BELL, async (page) => {
       await page.locator(BELL).getByRole('menuitem', { name: 'Mark all read' }).click();
@@ -182,11 +209,11 @@ const READ = ({ bell, focus }) => {
 };
 const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
 
-async function open(browser, port, vitals, context, id) {
+async function open(browser, port, vitals, context, id, theme = 'light') {
   const ctx = await browser.newContext({ ...context, timezoneId: 'UTC' });
   await ctx.addInitScript({ content: `${vitals}\nwindow.__cls = 0; webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true });` });
   const page = await ctx.newPage();
-  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${id}&viewMode=story&globals=theme:light`);
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`);
   await page.waitForFunction((want) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
     && window.__STORYBOOK_PREVIEW__.currentRender.id === want, id);
   await page.locator('[data-rule]').first().waitFor();
@@ -219,7 +246,7 @@ async function walk(page, label, subject) {
   return { found, ran };
 }
 
-test('six #877 guideline specimens hold their layout and answer each key and click', {
+test('seven #877 guideline specimens hold their layout and answer each key and click', {
   skip: process.env.GUIDELINE_SPECIMENS !== '1' && 'set GUIDELINE_SPECIMENS=1',
 }, async () => {
   const { serve, playwright } = await import('./lib/dropdown-contain.js');
@@ -244,7 +271,7 @@ test('six #877 guideline specimens hold their layout and answer each key and cli
     const findings = [];
     const table = [];
     for (const subject of PAGES) for (const [label, context] of subjects) {
-      const { ctx, page } = await open(browser, server.port, vitals, context, subject.id);
+      const { ctx, page } = await open(browser, server.port, vitals, context, subject.id, subject.theme);
       const { found, ran } = await walk(page, `${subject.key} ${label}`, subject);
       findings.push(...found);
       assert.equal(ran, subject.actions.length, `${label}: ${ran} of ${subject.actions.length} actions ran`);
@@ -258,7 +285,8 @@ test('six #877 guideline specimens hold their layout and answer each key and cli
     // Each mutation takes back one change, and the walk has to see it.
     const caught = [];
     const mutate = async (key, css, says) => {
-      const { ctx, page } = await open(browser, server.port, vitals, { viewport: { width: 1280, height: 800 } }, PAGES.find((p) => p.key === key).id);
+      const subject = PAGES.find((p) => p.key === key);
+      const { ctx, page } = await open(browser, server.port, vitals, { viewport: { width: 1280, height: 800 } }, subject.id, subject.theme);
       await page.addStyleTag({ content: css });
       await page.evaluate(frames);
       const { found } = await walk(page, 'mutated', { key, actions: [] });
@@ -271,6 +299,9 @@ test('six #877 guideline specimens hold their layout and answer each key and cli
     await mutate('going-back', '.gb-head > .ui-back { margin-inline-start: 0 !important; }', 'the label starts');
     await mutate('account', '.gc-rule[data-rule="nav"] .gc-cell { flex: 1 1 0 !important; }', 'the good window takes');
     await mutate('account', 'body { min-width: 3000px; }', 'sideways');
+    await mutate('going-back', '.gb-head > .ui-app__body { margin-top: -400px !important; }', 'not under the title');
+    await mutate('account', '.gas-modal__panel { border: 1px solid !important; }', 'the window edge');
+    await mutate('spacing', '.gl-stage { --table-bg: var(--bg) !important; }', 'the table ground');
     assert.deepEqual(caught.filter(([, seen]) => !seen).map(([says]) => says), [], 'a mutation passed: this walk cannot see it');
   } finally {
     await browser.close();

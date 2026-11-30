@@ -1,5 +1,14 @@
 export const RELEASES = [
   {
+    v: '0.236.12', date: '2026-11-30',
+    changes: [
+      ['changed', 'On the Colour and theming guideline page, both pictures of the rule Limit selection accents show the tabs and a period control under them, with the tinted count on the selected tab. The Don\'t gives the period the accent fill, a second accent signal. Part of #877.', ['Guidelines']],
+      ['changed', 'On the Going back guideline page, each picture is a page: the back link, the title row, and the page content under them. Part of #877.', ['Guidelines']],
+      ['fixed', 'In the dark theme, a table in a guideline picture takes the ground of the picture. Before, it showed the darker page ground. Part of #877.', ['Guidelines']],
+      ['fixed', 'On the Account and settings guideline page, the account window has the edge and the shadow of a kit modal, with no grey frame around it. Before, a border and a ring made a soft double edge. Part of #877.', ['Guidelines']],
+    ],
+  },
+  {
     v: '0.236.10', date: '2026-11-30',
     changes: [
       ['fixed', 'A tab row whose tabs all fit paints no edge fade. Before, the fade painted the page ground at both ends of the row, so a dark band showed when the row stood on a ground that is not the page ground. A row that scrolls keeps its edge shades. Part of #877.', ['Navigation']],

@@ -52,7 +52,7 @@
 
 **Do:** The bar and a tinted count on the selected tab.
 
-**Don't:** A tinted count on a tab that is not selected.
+**Don't:** An accent fill on the period under the selected tab.
 
 **Except:** NavTabs pills keep accent ink on soft fill, as fill alone is too faint (#429). A Segmented pill's edge belongs to its fill.
 
