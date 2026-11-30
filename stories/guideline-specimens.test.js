@@ -2,7 +2,8 @@
  * answer the keys and clicks a reader uses.
  *  - Drawers, Spaced label rows: each value stays beside its label, with 16px between rows.
  *  - File drop, Paint the target only while a file is over it: the target's edge is the
- *    accepting panel's edge, and the notes panel beside it stays out of the target.
+ *    accepting panel's edge, and the notes panel beside it stays out of the target. The
+ *    switch above the pair takes the targets away with No file and brings them back.
  *  - Going back: the back link's label starts on the page title's line.
  *  - Account and settings, own navigation: the good window takes 2/3 of a shared row.
  *  - Notifications: Mark all read with Undo, a row that opens its record, Escape, and Retry.
@@ -101,12 +102,23 @@ const bellName = (page) => page.locator(`${BELL} > button`);
 const named = (locator, name) => locator.and(locator.page().getByRole('button', { name })).waitFor();
 const SWITCH = '[data-rule="state-not-destination"] [data-specimen="do"] input';
 const DISMISS = '[data-rule="never-nameless"] [data-specimen="do"] button';
+const DROP = '[data-rule="on-drag"] .gc-above [role="toolbar"]';
+const TARGET = '[data-rule="on-drag"] .ui-drop__target';
 
 // Each page, its actions in order, and where the focus must be after each one. Each action
 // names the state it waits for, so no step waits on time.
 const PAGES = [
   { key: 'drawers', id: 'guidelines-drawers--drawers', actions: [] },
-  { key: 'file-drop', id: 'guidelines-file-drop--file-drop', actions: [] },
+  { key: 'file-drop', id: 'guidelines-file-drop--file-drop', actions: [
+    ['click: No file', DROP, async (page) => {
+      await page.locator(DROP).getByRole('button', { name: 'No file' }).click();
+      await page.locator(TARGET).first().waitFor({ state: 'detached' });
+    }],
+    ['key: ArrowLeft', DROP, async (page) => {
+      await page.keyboard.press('ArrowLeft');
+      await page.locator(TARGET, { hasText: 'Drop statement here' }).waitFor();
+    }],
+  ] },
   { key: 'going-back', id: 'guidelines-going-back--going-back', actions: [] },
   { key: 'account', id: 'guidelines-account-and-settings--account-and-settings', actions: [] },
   { key: 'notifications', id: 'guidelines-notifications--notifications', actions: [

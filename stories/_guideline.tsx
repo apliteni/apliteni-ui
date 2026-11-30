@@ -19,7 +19,8 @@ export type GuidelineRule = {
   id: string; imperative: string; instruction?: string; why?: string; except?: string;
   doCaption?: string; dontCaption?: string; unmet?: { issue: number; note: string };
 };
-export type Specimen = { id: string; do?: () => ReactNode; dont?: () => ReactNode };
+/** `above` is a control that sets the state of both pictures, drawn above the pair. */
+export type Specimen = { id: string; do?: () => ReactNode; dont?: () => ReactNode; above?: () => ReactNode };
 
 /** Specimens are pictures of a state: a control that would change it does nothing. */
 export const noop = () => {};
@@ -207,6 +208,7 @@ const Rule = ({ rule }: { rule: GuidelineRule & Specimen }) =>
     <RuleHead id={rule.id} text={rule.imperative} />
     {rule.instruction && <Mono as="p" className="gc-why" text={rule.instruction} />}
     {rule.why && <Mono as="p" className="gc-why" text={rule.why} />}
+    {rule.above && <div className="gc-above">{rule.above()}</div>}
     {rule.doCaption && <div className="gc-pair">
       <Cell kind="do" caption={rule.doCaption}>{rule.do?.()}</Cell>
       <Cell kind="dont" caption={rule.dontCaption ?? ''}>{rule.dont?.()}</Cell>

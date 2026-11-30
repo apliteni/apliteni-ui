@@ -79,8 +79,8 @@ describe('guideline pages in React: Charts', () => {
   it('names every repeated specimen chart distinctly', () => {
     const names = [...mount(page).querySelectorAll('[role="group"][aria-label]')]
       .map(group => group.getAttribute('aria-label')!);
-    const repeats = names.filter(name => /^(Balance(?: against target)?|Cash collected by month|Net by region, six (?:bars|rows)|Net settled by month, first (?:half of the year|four months of the year)), /.test(name));
-    // Eleven since #877 gave each Charts rule its own figures: three Balance cards, and a
+    const repeats = names.filter(name => /^(Balance(?: against target)?|Savings|Cash collected by month|Net by region, six (?:bars|rows)|Net settled by month, first (?:half of the year|four months of the year)), /.test(name));
+    // Eleven since #877 gave each Charts rule its own figures: two Balance cards, one Savings card and a
     // pair each of Balance against target, Cash collected, Net by region and Net settled.
     expect(repeats.length, 'the repeated charts the page draws').toBe(11);
     expect(new Set(repeats).size, 'no two repeated charts share a name').toBe(11);

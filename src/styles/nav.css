@@ -319,8 +319,10 @@
   background-attachment: scroll, local, local, scroll, scroll;
 }
 /* Fitting rows keep overflow visible. Measurements retain the same padding and margins,
-   so switching containment does not move the links. Unwired rows keep containment. */
-.ui-nav--tabs[data-nav-fit] { overflow: visible; }
+   so switching containment does not move the links. Unwired rows keep containment.
+   A fitting row hides no tab, so it paints only its rule: the covers would paint
+   --ui-tabs-ground on any other ground the row stands on. */
+.ui-nav--tabs[data-nav-fit] { overflow: visible; background-image: linear-gradient(var(--border), var(--border)); }
 .ui-nav--tabs.is-pill { --ui-tabs-rule: 0px; gap: 6px; }
 .ui-card .ui-nav--tabs { --ui-tabs-ground: var(--ui-card-ground); }
 :root[data-theme="light"] .ui-nav--tabs {

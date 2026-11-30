@@ -48,7 +48,7 @@
 
 **Why:** The chart shows the shape of a change, and the table the amounts it is read for.
 
-**Do:** Net settled with its switch, then Balance with its chart alone and with its table alone.
+**Do:** Net settled with its switch, then Savings with its chart alone and with its table alone.
 
 **Don't:** The rows stacked under the bars, in one block or the next.
 

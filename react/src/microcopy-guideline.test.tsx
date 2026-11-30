@@ -16,11 +16,18 @@ describe('the Microcopy guideline page', () => {
   };
   const printed = (el: HTMLElement) => el.querySelector('.gm-name dd')!.textContent;
   it('prints the name each control has', () => {
-    for (const rule of ['state-not-destination', 'never-nameless']) for (const kind of ['do', 'dont']) {
+    for (const [rule, kind] of [['state-not-destination', 'do'], ['state-not-destination', 'dont'], ['never-nameless', 'do']]) {
       const el = cell(rule, kind);
       const control = el.querySelector<HTMLElement>('input, button')!;
       expect(control, `${rule} ${kind}`).toHaveAccessibleName(printed(el)!);
     }
+  });
+  // The Don't pictures a button with no name. Its readout says so, and its own name says it
+  // is an example, so no control on the page is nameless (#877, rev_410ee3d67d2b/d19).
+  it('prints no name for the pictured nameless button, and names it as an example', () => {
+    const el = cell('never-nameless', 'dont');
+    expect(printed(el)).toBe('None in the example');
+    expect(el.querySelector('button')).toHaveAccessibleName('Unnamed button example');
   });
   it('renames the good switch when the reader presses it', () => {
     const el = cell('state-not-destination', 'do');

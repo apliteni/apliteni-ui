@@ -11,7 +11,7 @@
  *     node --test stories/dashboard-card.test.js
  *
  * The subjects are found, not listed: every card on the page that holds a period menu. Five
- * cards hold one, the four Balance cards and the trend-in-head card, and a sweep that finds
+ * cards hold one, the two Savings and two Balance cards and the trend-in-head card, and a sweep that finds
  * another count fails. The page opens at ten window sizes and on
  * six devices, in light and dark: the Galaxy Z Fold 7 and Flip 7 and their cover screens from
  * Playwright's list, and a two-screen phone of 466×678 and 890×626 at scale 3 with touch. On
