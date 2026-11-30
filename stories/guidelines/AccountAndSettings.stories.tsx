@@ -114,7 +114,7 @@ const specimens = [
     do: () => <Stage><div className="gas-frame"><Shell cur={-1} /></div></Stage>,
     dont: () => <Over><div className="gas-over gas-over--modal"><div className="gas-over__nav"><Rows n={5} cur={1} /></div><Panes count={1} /></div></Over> },
   { id: 'nav',
-    do: () => <Modal mod="gas-modal--nav"><Nav active="security" /><Pane cap="Signed in now">
+    do: () => <Modal mod="gas-modal--nav gas-modal--whole"><Nav active="security" /><Pane cap="Signed in now">
       {DEVICES.map(([l, h]) => <SettingRow key={l} lab={l} hint={h} />)}</Pane></Modal>,
     dont: () => <Modal mod="gas-modal--nav"><Pane>{GROUPS.map(([title, sub]) => <SettingRow key={title} lab={title} hint={sub} />)}</Pane></Modal> },
   { id: 'menu', do: () => <Menu items={WAY_IN} />, dont: () => <Menu items={ANSWERED} /> },

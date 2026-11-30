@@ -1,5 +1,5 @@
 /* Rule: every link the vanilla Storybook published still opens a story (#429, PR 4).
- * The owner chose to keep the old links: the 80 ids the one Storybook still publishes
+ * The owner chose to keep the old links: the 70 ids the one Storybook still publishes
  * as they were, and a redirect for each old component id to the React story that
  * shows the same part. Both lists are frozen in .storybook/redirects.js.
  *
@@ -58,12 +58,16 @@ test('each guideline page shows one sidebar entry under its own title', () => {
 });
 
 test('every id the one Storybook keeps is still published', () => {
-  assert.equal(KEPT.length, 71, 'foundations 20, guidelines 25, showcases 25 and the feature grid');
+  assert.equal(KEPT.length, 68, 'foundations 20, guidelines 23 and showcases 25');
   assert.deepEqual(KEPT.filter(id => !published.has(id)), []);
 });
 
 test('every old component link lands on a story that exists', () => {
-  assert.equal(Object.keys(REDIRECTS).length, 134, 'the 130 vanilla component ids, less the feature grid that is kept, the 2 removed React Breadcrumbs ids, the removed Signal contrast page and the 2 renamed guideline pages');
+  assert.equal(Object.keys(REDIRECTS).length, 137, 'the 130 vanilla component ids, the 2 removed React Breadcrumbs ids, the removed Signal contrast page, the 2 guideline pages that Charts holds and the 2 renamed guideline pages');
+  assert.equal(REDIRECTS['components-feature-grid--default'], 'guidelines-component-choice--component-choice',
+    'the Feature grid went with its classes (#877)');
+  assert.deepEqual(['guidelines-stat-bands--stat-bands', 'guidelines-hover-readouts--hover-readouts'].map(id => REDIRECTS[id]),
+    ['guidelines-charts--charts', 'guidelines-charts--charts'], 'the Charts page holds their rules (#877)');
   assert.deepEqual(['react-breadcrumbs--trail', 'react-breadcrumbs--with-icon'].map(id => REDIRECTS[id]),
     ['react-backlink--short', 'react-backlink--short'], 'the React Breadcrumbs stories went with the component (#736)');
   assert.deepEqual(['guidelines-layout-and-density--layout-and-density', 'guidelines-density-and-accents--density-and-accents'].map(id => REDIRECTS[id]),

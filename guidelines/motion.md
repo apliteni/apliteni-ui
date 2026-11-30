@@ -8,7 +8,7 @@
 
 **Why:** Motion shows where content comes from; content present at load stays still.
 
-**Do:** Slide a panel in from its edge.
+**Do:** Slide a new notice in over 400ms.
 
 **Don't:** Make new content appear in one frame.
 
@@ -34,7 +34,7 @@
 
 **Why:** Shared durations keep one interaction from taking different times across the product.
 
-**Do:** Use the kit's four duration steps for presses, controls, surfaces and entrances.
+**Do:** Turn a caret in 150ms, the step for controls.
 
 **Don't:** Use an unrelated duration such as 300ms.
 
@@ -60,9 +60,9 @@
 
 **Why:** Visibility keeps its old value during a transition, so easing adds no benefit.
 
-**Do:** Use `--ease` for a drawer transition and `linear` for its visibility.
+**Do:** Use `--ease` for a panel transition and `linear` for its visibility.
 
-**Don't:** Use CSS `ease` for both the drawer transition and its visibility.
+**Don't:** Use CSS `ease` for both the panel transition and its visibility.
 
 ## Honor reduced motion
 
@@ -72,7 +72,7 @@
 
 **Why:** Published bundles cap animations and transitions at 0.01ms under `prefers-reduced-motion`, so focus reaches a visible control without delay.
 
-**Do:** Open drawers, confirmations, command palettes and dropdown panels without internal transitions.
+**Do:** Change a state, or open a drawer, confirmation, command palette or dropdown panel, without transitions.
 
 **Don't:** Keep a transition running after reduced motion is requested.
 

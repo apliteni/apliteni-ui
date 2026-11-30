@@ -57,7 +57,7 @@ const filterSales = (period: string, values: Record<string, string | undefined> 
   narrowSales(SALES, values, query).filter(row => row[2] >= periodStart(period));
 
 // The window of the same length before the chosen one, for the change each figure
-// carries. All has no window before it, so its figures draw no change. why: guidelines/stat-bands.md
+// carries. All has no window before it, so its figures draw no change. why: guidelines/charts.md
 const MONTHS_PER_PERIOD: Record<string, number> = { '3M': 3, '6M': 6, '1Y': 12, All: 0 };
 const previousStart = (period: string): string | null => {
   const months = MONTHS_PER_PERIOD[period] ?? 0;
@@ -72,13 +72,13 @@ const previousStart = (period: string): string | null => {
 // column. #850 layout A: Net result, Money in and Money out all use one size.
 // A failed or refunded sale is not income, so Paid and Pending rows alone reach the
 // figures. Each figure carries the change against the same-length window before it, and
-// the band's caption states that basis. why: #850, guidelines/stat-bands.md
+// the band's caption states that basis. why: #850, guidelines/charts.md
 const amount = (value: string) => Number.parseFloat(value.replace(/,/g, ''));
 const twoDecimals = (value: number) => `${value < 0 ? '−' : ''}${Math.abs(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 const income = (rows: Row[]) => rows.filter(row => row[7] === 'Paid' || row[7] === 'Pending');
 const sum = (rows: Row[], column: number) => rows.reduce((total, row) => total + amount(row[column]), 0);
 // Income up is good news, fees up is bad news, and Net result stays grey: income less
-// fees already explains it. why: guidelines/stat-bands.md
+// fees already explains it. why: guidelines/charts.md
 const toneFor = (label: string, column: number, change: number): 'good' | 'bad' | 'neutral' =>
   label === 'Net result' ? 'neutral' : (column === 3 ? change >= 0 : change <= 0) ? 'good' : 'bad';
 

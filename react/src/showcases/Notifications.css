@@ -14,3 +14,6 @@
 
 /* The page's glyph leads its row, as the panel's glyph leads its row. */
 .notifications__entry { display: flex; align-items: flex-start; gap: var(--space-3); }
+
+/* An opened record stands under the bell, its name above its text. */
+.notifications__record { display: grid; gap: var(--space-1); margin-top: var(--space-4); }

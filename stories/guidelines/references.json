@@ -70,7 +70,7 @@
   ],
   "ring-contrast": [
    {
-    "ref": "src/styles/base.css:178",
+    "ref": "src/styles/base.css:195",
     "pattern": "outline: var(--ring);"
    }
   ],
@@ -100,6 +100,68 @@
    {
     "ref": "react/src/index.ts:13",
     "pattern": "import '../../src/styles/field-zoom.css';"
+   }
+  ]
+ },
+ "_charts.js": {
+  "a-band-not-a-card": [
+   {
+    "ref": "src/styles/stat.css:44",
+    "pattern": "font-size: var(--text-2xl);"
+   }
+  ],
+  "tone-not-direction": [
+   {
+    "ref": "react/src/primitives/StatBand.tsx:58",
+    "pattern": "delta.direction"
+   }
+  ],
+  "say-the-basis": [
+   {
+    "ref": "react/src/primitives/StatBand.tsx:61",
+    "pattern": "aria-describedby={!own && basisId ? basisId : undefined}"
+   }
+  ],
+  "overlay": [
+   {
+    "ref": "src/styles/tooltip.css:27",
+    "pattern": "position: absolute;"
+   },
+   {
+    "ref": "src/styles/tooltip.css:88",
+    "pattern": ".ui-tip.is-open { opacity: 1; visibility: visible; }"
+   }
+  ],
+  "above-the-mark": [
+   {
+    "ref": "react/src/tip.ts:49",
+    "pattern": "const flip = prefersBelow"
+   },
+   {
+    "ref": "react/src/tip.ts:56",
+    "pattern": "const left = Math.max(clip.left"
+   }
+  ],
+  "contents": [
+   {
+    "ref": "react/src/Tooltip.tsx:66",
+    "pattern": "ui-tip__value"
+   }
+  ],
+  "on-touch": [
+   {
+    "ref": "react/src/Tooltip.tsx:30",
+    "pattern": "touchend"
+   },
+   {
+    "ref": "react/src/Tooltip.tsx:30",
+    "pattern": "touchend"
+   }
+  ],
+  "not-only-hover": [
+   {
+    "ref": "react/src/Tooltip.tsx:33",
+    "pattern": "DOC_EVENTS"
    }
   ]
  },
@@ -179,7 +241,7 @@
    },
    {
     "ref": "stories/accent-contrast.test.js:2",
-    "pattern": "theme \u00d7 accent cells"
+    "pattern": "theme × accent cells"
    },
    {
     "ref": "react/src/a11y.test.tsx:23",
@@ -326,11 +388,11 @@
     "pattern": "export const dropdownMatch"
    },
    {
-    "ref": "src/styles/dropdown.css:568",
+    "ref": "src/styles/dropdown.css:554",
     "pattern": ".ui-dropdown__panel--search { min-width: 280px; display: flex; flex-direction: column; }"
    },
    {
-    "ref": "src/styles/dropdown.css:631",
+    "ref": "src/styles/dropdown.css:617",
     "pattern": ".ui-dropdown__none {"
    }
   ]
@@ -342,7 +404,7 @@
     "pattern": ".ui-btn--danger:hover"
    },
    {
-    "ref": "src/styles/dropdown.css:521",
+    "ref": "src/styles/dropdown.css:507",
     "pattern": ".ui-dropdown__item.is-danger:hover"
    },
    {
@@ -467,50 +529,6 @@
    }
   ]
  },
- "_hover-readouts.js": {
-  "overlay": [
-   {
-    "ref": "src/styles/tooltip.css:27",
-    "pattern": "position: absolute;"
-   },
-   {
-    "ref": "src/styles/tooltip.css:88",
-    "pattern": ".ui-tip.is-open { opacity: 1; visibility: visible; }"
-   }
-  ],
-  "above-the-mark": [
-   {
-    "ref": "react/src/tip.ts:49",
-    "pattern": "const flip = prefersBelow"
-   },
-   {
-    "ref": "react/src/tip.ts:56",
-    "pattern": "const left = Math.max(clip.left"
-   }
-  ],
-  "contents": [
-   {
-    "ref": "react/src/Tooltip.tsx:66",
-    "pattern": "ui-tip__value"
-   }
-  ],
-  "on-touch": [
-   {
-    "ref": "react/src/Tooltip.tsx:30",
-    "pattern": "touchend"
-   },
-   {
-    "ref": "react/src/Tooltip.tsx:30",
-    "pattern": "touchend"
-   }
-  ],
-  "not-only-hover": [
-   {
-    "ref": "react/src/Tooltip.tsx:33",
-    "pattern": "DOC_EVENTS"
-   }
-  ]
- },
  "_iconography.js": {
   "icon-only": [
    {
@@ -528,7 +546,7 @@
   ],
   "meaning": [
    {
-    "ref": "src/assets/icons.js:248",
+    "ref": "src/assets/icons.js:252",
     "pattern": "export const iconMeanings"
    },
    {
@@ -560,7 +578,7 @@
  "_labels-and-titles.js": {
   "text-ink": [
    {
-    "ref": "src/styles/base.css:27",
+    "ref": "src/styles/base.css:44",
     "pattern": "color: var(--text);"
    }
   ],
@@ -572,7 +590,7 @@
   ],
   "sentence-case": [
    {
-    "ref": "src/styles/base.css:137",
+    "ref": "src/styles/base.css:154",
     "pattern": "in sentence case like every"
    },
    {
@@ -586,7 +604,7 @@
   ],
   "title-rank": [
    {
-    "ref": "src/styles/layout.css:433",
+    "ref": "src/styles/layout.css:441",
     "pattern": "rank: page-title"
    },
    {
@@ -606,17 +624,17 @@
   ],
   "eyebrow-names-the-kind": [
    {
-    "ref": "src/styles/base.css:140",
+    "ref": "src/styles/base.css:157",
     "pattern": "rank: label"
    }
   ],
   "category-compact": [
    {
-    "ref": "src/styles/dropdown.css:526",
+    "ref": "src/styles/dropdown.css:512",
     "pattern": ".ui-dropdown__section:not([hidden]) ~ .ui-dropdown__section:not([hidden])"
    },
    {
-    "ref": "src/styles/dropdown.css:527",
+    "ref": "src/styles/dropdown.css:513",
     "pattern": ".ui-dropdown__group {"
    }
   ]
@@ -624,7 +642,7 @@
  "_layout-and-density.js": {
   "container": [
    {
-    "ref": "src/styles/base.css:134",
+    "ref": "src/styles/base.css:151",
     "pattern": "max-width: var(--container)"
    },
    {
@@ -638,7 +656,7 @@
   ],
   "measure": [
    {
-    "ref": "src/styles/layout.css:326",
+    "ref": "src/styles/layout.css:334",
     "pattern": "var(--ui-app-main, var(--measure))"
    },
    {
@@ -672,7 +690,7 @@
   ],
   "breakpoints": [
    {
-    "ref": "src/styles/layout.css:573",
+    "ref": "src/styles/layout.css:581",
     "pattern": "@media (max-width: 720px)"
    },
    {
@@ -696,11 +714,11 @@
     "pattern": "--space-8: 32px"
    },
    {
-    "ref": "src/styles/layout.css:486",
+    "ref": "src/styles/layout.css:494",
     "pattern": ":is(.ui-app__body, .ui-card-stack) > .ui-toolbar:not(:last-child) { margin-bottom: calc(var(--space-2) - var(--ui-block-gap)); }"
    },
    {
-    "ref": "src/styles/layout.css:487",
+    "ref": "src/styles/layout.css:495",
     "pattern": ".ui-stack > .ui-toolbar + * { margin-top: var(--space-2); }"
    }
   ],
@@ -852,37 +870,37 @@
  "_pagination.js": {
   "counted-total": [
    {
-    "ref": "react/src/Pagination.tsx:96",
+    "ref": "react/src/Pagination.tsx:97",
     "pattern": "const counted = total != null"
    }
   ],
   "the-jump": [
    {
-    "ref": "react/src/Pagination.tsx:62",
+    "ref": "react/src/Pagination.tsx:63",
     "pattern": "function slotsFor("
    }
   ],
   "ends-disable": [
    {
-    "ref": "react/src/Pagination.tsx:158",
+    "ref": "react/src/Pagination.tsx:159",
     "pattern": "disabled={loading || disabled} aria-disabled"
    }
   ],
   "one-page": [
    {
-    "ref": "react/src/Pagination.tsx:144",
+    "ref": "react/src/Pagination.tsx:145",
     "pattern": "if (single && !sizes.length)"
    }
   ],
   "page-turn": [
    {
-    "ref": "react/src/Pagination.tsx:240",
+    "ref": "react/src/Pagination.tsx:241",
     "pattern": "aria-busy"
    }
   ],
   "announce-range": [
    {
-    "ref": "react/src/Pagination.tsx:243",
+    "ref": "react/src/Pagination.tsx:244",
     "pattern": "aria-live=\"polite\""
    }
   ],
@@ -897,34 +915,14 @@
    }
   ]
  },
- "_stat-bands.js": {
-  "a-band-not-a-card": [
-   {
-    "ref": "src/styles/stat.css:44",
-    "pattern": "font-size: var(--text-2xl);"
-   }
-  ],
-  "tone-not-direction": [
-   {
-    "ref": "react/src/primitives/StatBand.tsx:58",
-    "pattern": "delta.direction"
-   }
-  ],
-  "say-the-basis": [
-   {
-    "ref": "react/src/primitives/StatBand.tsx:61",
-    "pattern": "aria-describedby={!own && basisId ? basisId : undefined}"
-   }
-  ]
- },
  "_state-set.js": {
   "focus-visible": [
    {
-    "ref": "src/styles/base.css:171",
+    "ref": "src/styles/base.css:188",
     "pattern": ".ui-focusable:focus-visible,"
    },
    {
-    "ref": "src/styles/base.css:178",
+    "ref": "src/styles/base.css:195",
     "pattern": "outline: var(--ring);"
    },
    {
@@ -942,7 +940,7 @@
     "pattern": ".ui-btn[aria-busy=\"true\"] {"
    },
    {
-    "ref": "react/src/contrast-walk.tsx:232",
+    "ref": "react/src/contrast-walk.tsx:224",
     "pattern": "inactive user-interface components"
    }
   ],
@@ -999,19 +997,19 @@
   ],
   "check-density": [
    {
-    "ref": "src/styles/stat.css:188",
+    "ref": "src/styles/stat.css:172",
     "pattern": "@container (width <= 28rem)"
    },
    {
-    "ref": "src/styles/stat.css:189",
+    "ref": "src/styles/stat.css:173",
     "pattern": ".ui-stats__list > .ui-stat { flex-basis: 100%; }"
    },
    {
-    "ref": "src/styles/stat.css:232",
+    "ref": "src/styles/stat.css:229",
     "pattern": "@container (19rem < width <= 22rem) {"
    },
    {
-    "ref": "src/styles/stat.css:234",
+    "ref": "src/styles/stat.css:231",
     "pattern": ".ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat { flex-basis: 0; }"
    }
   ]
@@ -1393,12 +1391,12 @@
  "_dropdown.js": {
   "group-labels": [
    {
-    "ref": "src/styles/dropdown.css:529",
+    "ref": "src/styles/dropdown.css:515",
     "pattern": "font-weight: var(--weight-bold);"
    },
    {
-    "ref": "src/styles/dropdown.css:531",
-    "pattern": "/* muted-ink: chrome \u2014 names the rows under it; the group's aria-label keeps the name (#886) */ color: var(--muted);"
+    "ref": "src/styles/dropdown.css:517",
+    "pattern": "/* muted-ink: chrome — names the rows under it; the group's aria-label keeps the name (#886) */ color: var(--muted);"
    },
    {
     "ref": "react/src/Dropdown.tsx:847",
@@ -1431,7 +1429,7 @@
     "pattern": "const rowTools = compact && actions ? <>{tools}{actions}</> : tools;"
    },
    {
-    "ref": "src/styles/layout.css:925",
+    "ref": "src/styles/layout.css:910",
     "pattern": ".ui-toolbar:has(> .ui-query) { flex-wrap: nowrap; align-items: flex-start; }"
    },
    {

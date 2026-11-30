@@ -182,7 +182,7 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
   const bandTitle = width === 'full' && layout === 'topbar' && navigable && title != null;
   // Written once and placed twice: with no list to head, the rail is a column of
   // brand, so the lockup moves to the band the page already has.
-  const lockup = <a className="ui-app__brand" href={brandHref} aria-label={word}>
+  const lockup = <a className="ui-app__brand" href={brandHref} aria-label={word} title={word}>
     {brand ?? <i aria-hidden="true" className="ui-react-app__mark" dangerouslySetInnerHTML={{ __html: prism(uid, 24) }} />}
     <span>{word}</span>
   </a>;

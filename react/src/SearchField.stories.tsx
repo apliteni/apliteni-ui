@@ -103,8 +103,8 @@ export const Toolbar: StoryObj = {
 
 // The small size: a toolbar above a dense table. Each control takes size="sm", so with a
 // mouse the field, the trigger, the chips, Clear all, the small switch and the small button
-// all stand at 32px, and on a touch screen at 40px. No control takes its height from the
-// row. #822, #903
+// all stand at 32px, and on a touch screen at 44px. No control takes its height from the
+// row. #822, #903, #938
 const CURRENCIES = [{ label: 'Any currency', value: '' }, { label: 'EUR', value: 'EUR' }, { label: 'USD', value: 'USD' }];
 export const SmallToolbar: StoryObj = {
   name: 'Toolbar at the small size',
@@ -144,7 +144,7 @@ export const SmallToolbar: StoryObj = {
 
 // The filters on a line of their own, under a toolbar of the search field, a dropdown and a
 // wordless button. Each control's size gives its height, so the bar outside the toolbar keeps
-// the small height: 32px with a mouse, 40px on a touch screen. #903
+// the small height: 32px with a mouse, 44px on a touch screen. #903, #938
 export const SmallFiltersOwnLine: StoryObj = {
   name: 'Toolbar at the small size, filters on their own line',
   render: function Render() {
