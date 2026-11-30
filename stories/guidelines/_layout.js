@@ -63,6 +63,9 @@ export const GROUND_CSS = `
   <style>
     .gl-page { background: var(--surface);
       padding: var(--space-10); min-height: 100vh; }
+    /* Below the 720px step the page takes the shell's phone inset, so the rules keep the
+       width a phone page gives its content (#877). */
+    @media (max-width: 720px) { .gl-page { padding: var(--space-6) var(--space-4); } }
   </style>`;
 export const ground = (html) => `<div class="gl-page">${html}</div>`;
 

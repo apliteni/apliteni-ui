@@ -43,19 +43,35 @@ test('the sidebar has Components, Foundations, Guidelines and Showcases, and no 
   assert.deepEqual([...new Set(clash)], [], 'two story files declare the same title');
 });
 
+// Storybook shows a file with one story as one sidebar entry only when the story's
+// name is the last part of the title. Dense tables showed "Dense Tables" inside a
+// "Dense tables" group until #877.
+test('each guideline page shows one sidebar entry under its own title', () => {
+  const pages = files.filter(f => metaTitleOf(f).startsWith('Guidelines/'));
+  assert.ok(pages.length >= 30, `only ${pages.length} guideline story files found`);
+  const nested = pages.flatMap(file => {
+    const csf = loadCsf(readFileSync(path.join(root, file), 'utf8'), { fileName: file, makeTitle: t => t }).parse();
+    const last = csf.meta.title.split('/').at(-1);
+    return csf.stories.length === 1 && csf.stories[0].name === last ? [] : [`${file}: ${csf.stories.map(s => s.name).join(', ')} under ${last}`];
+  });
+  assert.deepEqual(nested, []);
+});
+
 test('every id the one Storybook keeps is still published', () => {
-  assert.equal(KEPT.length, 70, 'foundations 20, guidelines 25 and showcases 25');
+  assert.equal(KEPT.length, 68, 'foundations 20, guidelines 23 and showcases 25');
   assert.deepEqual(KEPT.filter(id => !published.has(id)), []);
 });
 
 test('every old component link lands on a story that exists', () => {
-  assert.equal(Object.keys(REDIRECTS).length, 135, 'the 130 vanilla component ids, the 2 removed React Breadcrumbs ids, the removed Signal contrast page and the 2 guideline pages that Charts holds');
+  assert.equal(Object.keys(REDIRECTS).length, 137, 'the 130 vanilla component ids, the 2 removed React Breadcrumbs ids, the removed Signal contrast page, the 2 guideline pages that Charts holds and the 2 renamed guideline pages');
   assert.equal(REDIRECTS['components-feature-grid--default'], 'guidelines-component-choice--component-choice',
     'the Feature grid went with its classes (#877)');
   assert.deepEqual(['guidelines-stat-bands--stat-bands', 'guidelines-hover-readouts--hover-readouts'].map(id => REDIRECTS[id]),
     ['guidelines-charts--charts', 'guidelines-charts--charts'], 'the Charts page holds their rules (#877)');
   assert.deepEqual(['react-breadcrumbs--trail', 'react-breadcrumbs--with-icon'].map(id => REDIRECTS[id]),
     ['react-backlink--short', 'react-backlink--short'], 'the React Breadcrumbs stories went with the component (#736)');
+  assert.deepEqual(['guidelines-layout-and-density--layout-and-density', 'guidelines-density-and-accents--density-and-accents'].map(id => REDIRECTS[id]),
+    ['guidelines-layout--layout', 'guidelines-content-emphasis--content-emphasis'], 'the two guideline pages kept their rules under new names (#877)');
   assert.deepEqual(missingTargets(REDIRECTS, published), []);
 });
 
@@ -72,6 +88,8 @@ test('the address is rewritten in the manager and the preview, and left alone ot
   assert.equal(redirectedSearch('?path=/docs/components-table--empty&globals=theme:light'),
     '?path=%2Fdocs%2Freact-datatable-ledgers--empty&globals=theme%3Alight');
   assert.equal(redirectedSearch('?id=components-table--finance-data&viewMode=story'), '?id=react-datatable-ledgers--finance-data&viewMode=story');
+  assert.equal(redirectedSearch('?path=/story/guidelines-layout-and-density--layout-and-density#use-the-measure-token'),
+    '?path=%2Fstory%2Fguidelines-layout--layout%23use-the-measure-token');
   assert.equal(redirectedSearch('?path=/story/guidelines-spacing--spacing'), null);
   assert.equal(redirectedSearch(''), null);
 });

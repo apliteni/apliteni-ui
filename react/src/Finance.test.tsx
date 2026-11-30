@@ -5,7 +5,23 @@ import { FilterBar } from './FilterBar';
 import { Segmented } from './Segmented';
 import { DataTable } from './DataTable';
 import { RowIdentity, NumericValue, DeltaValue } from './TableValues';
-import { Comparison } from './Finance.stories';
+import { Comparison, PinnedSelection } from './Finance.stories';
+
+// The selectable table names each company once, with no symbol, and takes the width of its
+// columns: the story sets no width of its own (#877).
+it('shows each company name once in the pinned selection, at the width of its columns', () => {
+  const { container } = render(<PinnedSelection.render />, { container: document.body.appendChild(document.createElement('div')) });
+  expect([...container.querySelectorAll('tbody .ui-table__identity')].map(cell => cell.textContent)).toEqual(['Aster Systems', 'Birch Energy']);
+  expect(container.querySelector('style')).toBeNull();
+  expect(container.querySelector('main')!.getAttribute('style')).toBeNull();
+  fireEvent.click(screen.getByRole('checkbox', { name: /Aster Systems/ }));
+  expect(screen.getByRole('status')).toHaveTextContent('1 selected');
+  // Clear leaves with the selection, so the focus goes to Select all and the status empties.
+  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+  expect(screen.getByRole('status')).toHaveTextContent('');
+  expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
+  expect(document.activeElement).toBe(container.querySelector('thead input[type="checkbox"]'));
+});
 
 // This checks rendered tone classes and signs. Browser evidence checks the paint in both themes.
 it('matches comparison daily-change tones to their signs', () => {
@@ -93,33 +109,40 @@ describe('finance composition', () => {
 it('recovers the twenty-company comparison from an empty sector', () => {
   const { container } = render(<Comparison.render />);
   expect(container.querySelectorAll('tbody a')).toHaveLength(20);
-  fireEvent.click(screen.getByRole('button', { name: 'Sector: All sectors' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Sector: any' }));
   fireEvent.click(screen.getByRole('option', { name: 'Technology' }));
   expect(container.querySelectorAll('tbody a')).toHaveLength(4);
   fireEvent.click(screen.getByRole('button', { name: 'Sector: Technology' }));
   fireEvent.click(screen.getByRole('option', { name: 'Utilities' }));
   expect(screen.getByText('No companies match these filters.')).toBeInTheDocument();
-  const clear = screen.getByRole('button', { name: 'Clear filters' });
+  const clear = screen.getByRole('button', { name: 'Clear' });
   expect(clear.closest('.ui-table-scroll')).toBeNull();
   fireEvent.click(clear);
   expect(container.querySelectorAll('tbody a')).toHaveLength(20);
   expect(screen.getByRole('button', { name: 'Filter' })).toHaveFocus();
 });
 
-// This checks the combined filter state. Browser evidence checks the card's measured width.
-it('adds and unsets a market filter inside the content-width comparison', () => {
+// This checks the combined filter state, and that the views, the small filters and the table
+// sit in one open group (#877). Browser evidence checks the table's measured width.
+it('adds and unsets a market filter inside the one open group of the comparison', () => {
   const { container } = render(<Comparison.render />);
-  expect(container.querySelector('.ui-card--fit .ui-table')).not.toBeNull();
+  const group = container.querySelector('.finance-composition__group')!;
+  expect([...group.children].map(part => part.className.split(' ')[0])).toEqual(['ui-seg', 'ui-toolbar', 'ui-table-scroll']);
+  // A kit card stack, so the kit's touch rule moves the table down with the chips on a phone.
+  expect(group).toHaveClass('ui-card-stack');
+  expect(container.querySelector('.ui-card')).toBeNull();
+  expect(group.querySelectorAll('.ui-input--sm, .ui-seg--sm, .ui-filter-bar--sm')).toHaveLength(3);
   expect(container.querySelectorAll('tbody a')).toHaveLength(20);
   fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
   fireEvent.click(screen.getByRole('menuitem', { name: 'New York' }));
   expect(screen.getByRole('button', { name: 'Market: New York' })).toHaveFocus();
   expect(container.querySelectorAll('tbody a')).toHaveLength(10);
-  fireEvent.click(screen.getByRole('button', { name: 'Sector: All sectors' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Sector: any' }));
   fireEvent.click(screen.getByRole('option', { name: 'Technology' }));
   expect(container.querySelectorAll('tbody a')).toHaveLength(2);
   fireEvent.click(screen.getByRole('button', { name: 'Market: New York' }));
   fireEvent.click(screen.getByRole('option', { name: 'All markets' }));
+  expect(screen.getByRole('button', { name: 'Market: any' })).toBeInTheDocument();
   expect(container.querySelectorAll('tbody a')).toHaveLength(4);
   fireEvent.click(screen.getByRole('button', { name: 'Sector: Technology' }));
   fireEvent.click(screen.getByRole('option', { name: 'All sectors' }));

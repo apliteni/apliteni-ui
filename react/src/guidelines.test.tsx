@@ -290,8 +290,8 @@ describe('guideline pages in React: the notice picture is the Toast', () => {
 /* Stands in for density-and-accents.test.js: the Follow-the-consequence pair keeps
  * one card order and moves only the emphasis. Found by its rule id, so a renamed or
  * removed rule fails here instead of passing by finding nothing. */
-describe('guideline pages in React: Density and accents', () => {
-  const page = pages.find(p => p.file.endsWith('/DensityAndAccents.stories.tsx'))!;
+describe('guideline pages in React: Content emphasis', () => {
+  const page = pages.find(p => p.file.endsWith('/ContentEmphasis.stories.tsx'))!;
   const panels = () => {
     const section = mount(page).querySelector('[data-rule="follow-the-consequence"]');
     expect(section, 'no rule "follow-the-consequence" on the page: the gate is checking nothing').toBeTruthy();
