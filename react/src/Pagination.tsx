@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { DEFAULT_PAGE_SIZE } from '@apliteni/apliteni-ui';
 import { Crossfade } from './Crossfade';
+import { Icon } from './primitives/Icon';
 
 // The React face of the kit's pagination() factory. The vanilla output is the
 // source of truth for every class name here, and Pagination.test.tsx compares
@@ -152,12 +153,16 @@ export function Pagination({
         : `${fmt(from)}–${fmt(to as number)} of ${fmt(rows as number)}`;
 
   const go = (n: number) => onPageChange?.(n);
+  // Prev and Next point their way with Lucide's chevrons, as the DatePicker's steps do. The
+  // word stays, so each step keeps its name. #953
   const step = (label_: string, target: number, disabled: boolean) => (
     // A control at an end is disabled and stays where it is: removing it slides
     // the next control under a pointer already travelling toward it.
     <button key={label_} type="button" className={`${SECONDARY_SM} ui-pager__step`} data-page={target}
       disabled={loading || disabled} aria-disabled={loading || disabled ? true : undefined}
-      onClick={(e) => { pressed.current = e.currentTarget; go(target); }}>{label_}</button>
+      onClick={(e) => { pressed.current = e.currentTarget; go(target); }}>
+      {label_ === 'Prev' && <Icon name="chevronLeft" />}{label_}{label_ === 'Next' && <Icon name="chevronRight" />}
+    </button>
   );
 
   const atStart = at === 1;

@@ -1,5 +1,13 @@
 export const RELEASES = [
   {
+    v: '0.236.13', date: '2026-11-30',
+    changes: [
+      ['fixed', 'In a card, the first column of a `Chart` table starts on the edge of the chart\'s title, figure and range menu. Before, it started 16px further in. Part of #870.', ['Chart']],
+      ['fixed', 'On a touch screen, a tap on a `Chart` bar opens its readout when the page is still scrolling, and when the tap is near the foot of a stacked bar. Before, the end of the scroll closed the readout at once. Part of #870.', ['Chart']],
+      ['changed', 'The Prev and Next steps of `Pagination` show a chevron that points their way. Their words and names stay. Part of #877.', ['Pagination']],
+    ],
+  },
+  {
     v: '0.236.12', date: '2026-11-30',
     changes: [
       ['changed', 'On the Colour and theming guideline page, both pictures of the rule Limit selection accents show the tabs and a period control under them, with the tinted count on the selected tab. The Don\'t gives the period the accent fill, a second accent signal. Part of #877.', ['Guidelines']],
