@@ -32,6 +32,9 @@ export const SPEC_CSS = `
        wherever one is rendered outside this layout. */
     .gl-stage { background: var(--surface); border-radius: var(--radius-lg);
       box-shadow: inset 0 0 0 1px var(--border); padding: var(--space-5); }
+    /* A table on the stage takes the stage's ground, as it does in a card. In dark the
+       default table ground is the page, a darker box on the stage. why: #877 */
+    .gl-stage { --table-bg: var(--surface); --table-code-bg: var(--code-chip-surface); }
     /* The dot sits on the first line, so a readout can wrap at phone width. */
     .gl-cursor { display: inline-flex; align-items: flex-start; gap: 7px; margin-top: var(--space-3);
       font: 500 11px/1.4 var(--font-sans); color:var(--text); }

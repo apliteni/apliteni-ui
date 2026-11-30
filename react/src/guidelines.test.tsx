@@ -303,20 +303,63 @@ describe('guideline pages in React: Content emphasis', () => {
   });
 });
 
-/* The selection-accent pair differs only in where the tinted count sits: on the
- * selected tab in the Do, on a tab that is not selected in the Don't. JSDOM
+/* The selection-accent pair holds the same tabs and period. The tinted count sits on the
+ * selected tab in both halves, and only the Don't gives the period the accent fill. JSDOM
  * applies no sheet, so the tint itself is the contrast walk's question. */
 describe('guideline pages in React: Colour and theming', () => {
   const page = pages.find(p => p.file.endsWith('/ColourAndTheming.stories.tsx'))!;
-  it('puts the tinted count on the selected tab in the Do and on another tab in the Dont', () => {
+  it('keeps the count on the selected tab and gives the accent fill to the period in the Dont only', () => {
     const section = mount(page).querySelector('[data-rule="selection-accent"]');
     expect(section, 'no rule "selection-accent" on the page: the gate is checking nothing').toBeTruthy();
     const sides = [...section!.querySelectorAll('[data-specimen]')].map(cell => {
       const counts = [...cell.querySelectorAll('.ui-nav__tab .ui-nav__badge')];
       expect(counts, 'one count on each side').toHaveLength(1);
-      return [cell.getAttribute('data-specimen'), counts[0].closest('.ui-nav__tab')!.classList.contains('is-active')];
+      const periods = [...cell.querySelectorAll('.ui-seg')];
+      expect(periods, 'one period on each side').toHaveLength(1);
+      return [cell.getAttribute('data-specimen'), counts[0].closest('.ui-nav__tab')!.classList.contains('is-active'),
+        periods[0].classList.contains('ui-seg--accent')];
     });
-    expect(sides).toEqual([['do', true], ['dont', false]]);
+    expect(sides).toEqual([['do', true, false], ['dont', true, true]]);
+  });
+});
+
+/* Each Going back specimen is a page: the shell's column holds the way back, the title row
+ * and the page's content, in that order (#877). Where the link lands is the browser gate's
+ * question, in stories/guideline-specimens.test.js. */
+describe('guideline pages in React: Going back', () => {
+  const page = pages.find(p => p.file.endsWith('/GoingBack.stories.tsx'))!;
+  it('draws every specimen as a page with its content under the title', () => {
+    const cells = [...mount(page).querySelectorAll('[data-specimen]')];
+    expect(cells.length, 'six pairs on the page').toBe(12);
+    for (const cell of cells) {
+      const main = cell.querySelector('.ui-app__main');
+      expect(main, `${cell.closest('[data-rule]')!.getAttribute('data-rule')}: no page column`).toBeTruthy();
+      const parts = [...main!.children].map(el => el.classList.contains('ui-app__title-row') ? 'title'
+        : el.classList.contains('ui-app__body') ? 'body' : 'way back');
+      expect(parts.slice(-2)).toEqual(['title', 'body']);
+      expect(parts[0]).toBe('way back');
+      expect(main!.querySelector('.ui-app__body .ui-card'), 'the page content is a card').toBeTruthy();
+    }
+  });
+});
+
+/* The account window is drawn in the kit modal's shell, so it wears the modal's one edge and
+ * drop, and no drawn product frames it (#877). No guideline window adds a border to the ring. */
+describe('guideline pages in React: Account and settings', () => {
+  const page = pages.find(p => p.file.endsWith('/AccountAndSettings.stories.tsx'))!;
+  it('draws each account window as the kit modal, with no frame around it', () => {
+    const windows = [...mount(page).querySelectorAll('.gas-modal')];
+    expect(windows.length, 'five account windows on the page').toBe(5);
+    for (const win of windows) {
+      expect([...win.children].map(el => el.className)).toEqual(['rx-modal gas-modal__panel']);
+    }
+  });
+  it('gives no guideline window a border beside its ring', () => {
+    for (const p of pages) for (const sheet of [...view(p).querySelectorAll('style')].map(el => el.textContent ?? '')) {
+      for (const block of sheet.split('}')) {
+        if (/--elev-edge|--modal-edge/.test(block)) expect(block, p.file).not.toMatch(/(^|[\s;{])border:\s*1px solid/);
+      }
+    }
   });
 });
 

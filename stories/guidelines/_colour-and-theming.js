@@ -14,6 +14,7 @@ export const SPEC_CSS = `
     .gl-literal .ui-callout { background: #22394a; color: #c6c2d6; }
     .gl-literal .ui-callout__icon { color: #20dcf5; }
     .gl-drift { --pink: var(--accent); }
+    .gl-nav { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
     .gl-grey .ui-input { background: var(--surface-2); border-color: transparent; }
     /* Windows High Contrast, written out: JSDOM's own system colours are not the ones
        a browser paints. Dark shows High Contrast Black (canvas #000, text #fff,

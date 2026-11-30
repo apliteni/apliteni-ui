@@ -14,9 +14,9 @@ import { SPEC_CSS } from './_account-and-settings.js';
 
 const content = await loadGuideline('account-and-settings.md', new URL('../../guidelines/account-and-settings.md', import.meta.url));
 
-// The account window portals over the whole page, so the specimens draw it at a small
-// scale: the two-step edge and raised ground every kit overlay wears, around a real nav
-// and real rows. The product behind it uses the block vocabulary of the page guideline.
+// The account window portals over the whole page, so the specimens draw it in place: the
+// kit modal's shell around a real nav and real rows. The product in the scale drawing uses
+// the block vocabulary of the page guideline.
 const Stage = ({ children }: { children: ReactNode }) => <div className="gl-stage">{children}</div>;
 const Rows = ({ n, cur }: { n: number; cur: number }) => <>{Array.from({ length: n }, (_, i) =>
   <div key={i} className={`gas-row${i === cur ? ' gas-row--cur' : ''}`} />)}</>;
@@ -52,11 +52,11 @@ const SettingRow = ({ lab, hint, children }: { lab: string; hint?: string; child
 
 // The pane holds no card: a card inside the panel is the box the drawer guideline
 // refuses next door, and the panel is already the raised surface and the edge.
+// The panel is the kit modal's own shell, so its edge is the modal's one ring and drop.
 const Modal = ({ mod = '', children }: { mod?: string; children: ReactNode }) => <Stage><div className={`gas-modal${mod ? ` ${mod}` : ''}`}>
-  <div className="gas-modal__bg"><Shell /><div className="gas-scrim" /></div>
-  <div className="gas-modal__panel">
-    <div className="gas-modal__head">
-      <h3 className="gas-modal__title">Account</h3>
+  <div className="rx-modal gas-modal__panel" role="group" aria-label="Account">
+    <div className="rx-modal__head">
+      <h3 className="rx-modal__title">Account</h3>
       <Button icon="x" iconOnly variant="ghost" size="sm">Close</Button>
     </div>
     <div className="gas-modal__body">{children}</div>

@@ -20,12 +20,14 @@ const content = await loadGuideline('colour-and-theming.md', new URL('../../guid
 const Stage = ({ mod = '', children }: { mod?: string; children: ReactNode }) => <div className={`gl-stage ${mod}`}>{children}</div>;
 const Note = () => <Callout variant="info">Rotating this token invalidates every client using it.</Callout>;
 const BouncedEmail = () => <TextField label="Billing email" error="That address bounced twice this week." defaultValue="ops@acme.io" />;
-// The tinted count sits on the selected tab in the Do, and on the other tab in the Don't.
+// One selected navigation: the tabs and the period under them. The tinted count sits on the
+// selected tab in both halves. The Don't adds the accent fill to the period, a second signal.
 const COUNT = { text: '3', tone: 'accent' } as const;
-const SelectionTabs = ({ countOn }: { countOn: 'overview' | 'activity' }) => <Stage>
+const SelectionTabs = ({ accent }: { accent: boolean }) => <Stage mod="gl-nav">
   <NavTabs aria-label="Example views" active="activity" items={[
-    { id: 'overview', label: 'Overview', badge: countOn === 'overview' ? COUNT : undefined },
-    { id: 'activity', label: 'Activity', badge: countOn === 'activity' ? COUNT : undefined }]} />
+    { id: 'overview', label: 'Overview' }, { id: 'activity', label: 'Activity', badge: COUNT }]} />
+  <Segmented accent={accent} label="Period" value="week" onChange={() => {}} options={[
+    { value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />
 </Stage>;
 
 // A failing accent ground cannot be drawn live on this page without failing
@@ -54,7 +56,7 @@ const specimens = [
   { id: 'tokens', do: () => <Stage><Note /></Stage>, dont: () => <Stage mod="gl-literal"><Note /></Stage> },
   { id: 'signals', do: () => <Stage><BouncedEmail /></Stage>, dont: () => <Stage mod="gl-drift"><BouncedEmail /></Stage> },
   { id: 'accent-strong', do: () => <Stage><Button variant="primary">Publish</Button></Stage>, dont: () => <Code code={GROUND_DONT} /> },
-  { id: 'selection-accent', do: () => <SelectionTabs countOn="activity" />, dont: () => <SelectionTabs countOn="overview" /> },
+  { id: 'selection-accent', do: () => <SelectionTabs accent={false} />, dont: () => <SelectionTabs accent /> },
   // The Don't renders the accent form as the anti-pattern a page must avoid, not
   // as an example of use — AGENTS.md asks for a rendered do-and-don't pair.
   { id: 'neutral-selection',
