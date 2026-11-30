@@ -50,7 +50,7 @@
   ],
   "tap-zone": [
    {
-    "ref": "src/styles/tap-zone.css:94",
+    "ref": "src/styles/tap-zone.css:97",
     "pattern": "width: min(max(100%, var(--tap-min)), calc(100% + var(--tap-clear-x)));"
    },
    {
@@ -64,7 +64,7 @@
     "pattern": "--tap-gap: var(--space-5, 20px);"
    },
    {
-    "ref": "src/styles/tap-zone.css:263",
+    "ref": "src/styles/tap-zone.css:271",
     "pattern": ".ui-confirm__acts,"
    }
   ],
@@ -690,7 +690,7 @@
   ],
   "breakpoints": [
    {
-    "ref": "src/styles/layout.css:588",
+    "ref": "src/styles/layout.css:585",
     "pattern": "@media (max-width: 720px)"
    },
    {
@@ -714,11 +714,11 @@
     "pattern": "--space-8: 32px"
    },
    {
-    "ref": "src/styles/layout.css:494",
+    "ref": "src/styles/layout.css:491",
     "pattern": ":is(.ui-app__body, .ui-card-stack) > .ui-toolbar:not(:last-child) { margin-bottom: calc(var(--space-2) - var(--ui-block-gap)); }"
    },
    {
-    "ref": "src/styles/layout.css:495",
+    "ref": "src/styles/layout.css:492",
     "pattern": ".ui-stack > .ui-toolbar + * { margin-top: var(--space-2); }"
    }
   ],
@@ -728,19 +728,19 @@
     "pattern": "--tap-gap: var(--space-5"
    },
    {
-    "ref": "src/styles/tap-zone.css:171",
+    "ref": "src/styles/tap-zone.css:174",
     "pattern": ".ui-filter-bar { gap: var(--tap-gap)"
    },
    {
-    "ref": "src/styles/tap-zone.css:186",
+    "ref": "src/styles/tap-zone.css:189",
     "pattern": ":is(.ui-app__body, .ui-card-stack) > .ui-toolbar:not(:last-child, :has(+ .ui-stats--open)) { margin-bottom: calc(var(--tap-gap) - var(--ui-block-gap, 0px)) !important; }"
    },
    {
-    "ref": "src/styles/tap-zone.css:187",
+    "ref": "src/styles/tap-zone.css:190",
     "pattern": ".ui-stack > .ui-toolbar:not(:last-child) { margin-bottom: var(--tap-gap) !important;"
    },
    {
-    "ref": "src/styles/tap-zone.css:153",
+    "ref": "src/styles/tap-zone.css:156",
     "pattern": ".ui-seg--underline { row-gap: var(--space-1"
    }
   ],
@@ -1429,7 +1429,7 @@
     "pattern": "const rowTools = compact && actions ? <>{tools}{actions}</> : tools;"
    },
    {
-    "ref": "src/styles/layout.css:917",
+    "ref": "src/styles/layout.css:914",
     "pattern": ".ui-toolbar:has(> .ui-query) { flex-wrap: nowrap; align-items: flex-start; }"
    },
    {

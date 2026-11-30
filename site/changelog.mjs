@@ -1,8 +1,15 @@
 export const RELEASES = [
   {
+    v: '0.236.8', date: '2026-11-30',
+    changes: [
+      ['changed', 'On a page, the block after a stat band stands one group gap, 32px, below the figures. Before, a card or another block after a band stood 52px below it. A toolbar after a band does not move. Part of #870.', ['StatBand']],
+      ['changed', 'On a touch phone, a tap reaches the trend in a `Chart` head 44px high, and opens its basis. With a mouse, the trend keeps its size. On the Charts guideline page, the range menu of the card with only a table also reaches 44px. Part of #938.', ['Chart', 'Guidelines']],
+    ],
+  },
+  {
     v: '0.236.7', date: '2026-11-30',
     changes: [
-      ['changed', 'The Dashboard showcase fits one screen at 1280 by 800. The period control is in the title row, and the spend chart shows six months beside the exceptions. The exception dates, the filters and the older months are in the Report showcase, behind a Full report link. Part of #870.', ['Showcases']],
+      ['changed', 'The Dashboard showcase fits one screen at 1280 by 800 in the Chart and the Table view, with the period control in the title row. The spend chart shows only the six most recent months, and no screen shows older months. The exception dates and the filters are in the Report showcase, behind a Full report link. Part of #870.', ['Showcases']],
       ['changed', 'At 560px and below, the title-row tools always stand under the page title. Before, a title that fit beside its tools in the fallback font moved the page down when the fonts loaded. Part of #870.', ['AppShell']],
     ],
   },

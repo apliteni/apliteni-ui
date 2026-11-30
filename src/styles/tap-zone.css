@@ -65,7 +65,9 @@
        whatever ancestor happens to be positioned. */
     .ui-datepicker__opt,
     /* Already relative in react/src/QuerySearch.css, restated for the same reason. */
-    .ui-query__remove
+    .ui-query__remove,
+    /* A chart head's trend, which opens its basis. */
+    .ui-chart__range > .ui-tip-host > .ui-focusable
   ) { position: relative; }
 
   /* The layer: centred, transparent, sized to the floor, clamped to half the
@@ -84,6 +86,7 @@
     .ui-app__search,
     .ui-back,
     .ui-query__remove,
+    .ui-chart__range > .ui-tip-host > .ui-focusable,
     .toggle
   )::after {
     content: "";
@@ -239,6 +242,11 @@
      the floor, 34 drawn and 44 reached, without a pixel of the figure or the
      plot. #863 */
   .ui-chart__range { --tap-clear-y: calc(var(--space-2, 8px) * 2); }
+  /* The trend in that row opens its basis on a tap, and its line is 19px. The row's 34px
+     trigger leaves 7.5px over and under the trend, then 8px to the figure and 12px to the
+     plot, so 14px a side brings the layer to the floor. Across, the auto margin before the
+     trend leaves 12px or more to the trigger. #953, rev_4560da1b6396/d2 */
+  .ui-chart__range > .ui-tip-host { --tap-clear-x: var(--tap-gap); --tap-clear-y: calc(var(--space-3, 12px) * 2 + var(--space-1, 4px)); }
 
   /* The selection box is 19px in a 58px row and a 34px header: the layer has room to reach the floor both ways. */
   .ui-table__selection { --tap-clear-x: var(--tap-min); --tap-clear-y: var(--tap-min); }
