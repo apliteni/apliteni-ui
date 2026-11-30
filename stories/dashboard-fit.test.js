@@ -1,7 +1,7 @@
 /* Rule: the Dashboard showcase fits one desktop screen. At 1280×800 the page ends at 800px or
- * higher in each theme. On a phone the chart and the exceptions stack, and no size scrolls
- * sideways. The period control in the title row keeps the focus through each key, click and
- * tap. Each step moves a fixed element by at most 1px, keeps the cumulative layout shift under
+ * higher in each theme. Side by side, the chart and the exceptions stand 20px apart. On a phone
+ * they stack, and no size scrolls sideways. The period control in the title row keeps the focus
+ * through each key, click and tap. Each step moves a fixed element by at most 1px, keeps the cumulative layout shift under
  * 0.1 and causes no sideways scroll.
  *
  * Off unless DASHBOARD_FIT=1: Playwright and web-vitals are not dependencies of this package,
@@ -42,6 +42,9 @@ const STORY = 'apps-finance-dashboard--default';
 // The desktop screen that the rule budgets, and the phone width below which the blocks stack.
 const DESK = [1280, 800];
 const PHONE = 560;
+// The space between the chart and the exceptions where they stand side by side: the
+// approved picture's 20px, --space-5.
+const PAIR_GAP = 20;
 // The census: the themes that the kit draws, read from its theme sheet and not from the walk.
 const DRAWN = [...new Set([...readFileSync(path.join(root, 'src/tokens/tokens.css'), 'utf8')
   .matchAll(/\[data-theme="(\w+)"\]/g)].map((m) => m[1]))].sort();
@@ -68,6 +71,7 @@ const FIT = () => {
     end: Math.ceil(Math.max(...[...body.children].map((el) => el.getBoundingClientRect().bottom)) + window.scrollY
       + parseFloat(getComputedStyle(main).paddingBottom)),
     stacked: list.top >= chart.bottom,
+    gap: list.left - chart.right,
   };
 };
 
@@ -111,6 +115,7 @@ async function walkFit(page, label, viewport, found, seen, load) {
     found.push(`${at}: the page ends at ${fit.end}px, below the ${DESK[1]}px screen`);
   }
   if (viewport.width <= PHONE && !fit.stacked) found.push(`${at}: the chart and the exceptions do not stack on a phone`);
+  if (!fit.stacked && Math.abs(fit.gap - PAIR_GAP) > 0.5) found.push(`${at}: the chart and the exceptions stand ${fit.gap}px apart, not ${PAIR_GAP}px`);
   const s = await page.evaluate(READ);
   if (s.over > 0) found.push(`${at}: the page scrolls ${s.over}px sideways`);
   seen.add(at);
