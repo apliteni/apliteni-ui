@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.236.3', date: '2026-11-30',
+    changes: [
+      ['changed', 'On the Dashboards and reports guideline, the rule Leave the range out of a chart card is now Give each range one control. Put the range control on the page for shared data, or in the card of an independent chart. The Chart and Table switch is now optional: a card with one view shows its chart or its table alone. Part of #870.', ['Guidelines']],
+    ],
+  },
+  {
     v: '0.236.2', date: '2026-11-29',
     changes: [
       ['changed', 'In the open sidebar of `AppShell`, the product name stays on one line, and a longer name ends in an ellipsis. The brand link keeps the full name in its accessible name and its title. In the folded sidebar, hover and keyboard focus on the account button no longer move the avatar. Every `AppShell` with a sidebar is affected. Part of #929.', ['AppShell']],
