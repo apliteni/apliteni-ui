@@ -28,6 +28,10 @@
  * root, and the coverage check must name each. It also measures the do-and-don't pair on the page guideline at both sizes
  * and in both themes: the Do rail keeps both columns, and the Don't rail moves only the
  * avatar and the account name after it.
+ * In an open sidebar it reads the product name: one line, before the fold button, also when a
+ * name too long for the rail replaces it, which must then end in an ellipsis. The brand link's
+ * title and accessible name must be the full name. In a folded sidebar it hovers the account
+ * button and gives it keyboard focus: the avatar must not move more than half a pixel (#929).
  * The CI half is the edge arithmetic in react/src/AppShell.test.tsx.
  *
  * Its limits: one engine, the default accent, and two widths. A text
@@ -140,6 +144,24 @@ const MEASURE = async (pick) => {
   }
   const brand = rail.querySelector('.ui-app__head .ui-app__brand');
   const mark = brand?.querySelector('.ui-react-app__mark');
+  // The product name's lines, whether it is cut, and whether it ends before the fold button,
+  // first as the story writes it and then with a name too long for the rail (#929).
+  const lines = (el) => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map((b) => Math.round(b.top))).size; };
+  const fits = () => {
+    const span = brand.querySelector('span');
+    const fold = rail.querySelector('.ui-app__head .ui-app__fold');
+    return { lines: lines(span), cut: span.scrollWidth > span.clientWidth, inside: !fold || span.getBoundingClientRect().right <= fold.getBoundingClientRect().left + 0.5 };
+  };
+  let product = null;
+  if (mark) {
+    const span = brand.querySelector('span');
+    const own = span.textContent;
+    const mine = fits();
+    span.textContent = 'Apliteni Finance International';
+    const long = fits();
+    span.textContent = own;
+    product = { own, title: brand.getAttribute('title'), label: brand.getAttribute('aria-label'), mine, long };
+  }
   return ({
     where: 'open', layout: rail_, fill, theme: document.documentElement.getAttribute('data-theme'),
     symbols: [
@@ -155,7 +177,26 @@ const MEASURE = async (pick) => {
     ],
     fills: rows(rail).filter((r) => r.classList.contains('is-active')).map((r) => [r.textContent.trim(), left(r)]),
     groups: rail.querySelectorAll('.ui-nav__cap').length,
+    product,
   });
+};
+
+// The folded avatar's box at rest, with the pointer on the account button and with keyboard
+// focus on it. Neither may move it (#929): before, it moved 10.34px down.
+const STILL = async (page) => {
+  const trigger = page.locator('.ui-app__rail .ui-app__user-trigger').first();
+  const box = () => page.evaluate(() => { const r = document.querySelector('.ui-app__rail .ui-app__user .ui-avatar').getBoundingClientRect(); return [r.left, r.top]; });
+  await page.mouse.move(640, 400);
+  const rest = await box();
+  await trigger.hover();
+  const hover = await box();
+  await page.mouse.move(640, 400);
+  await trigger.focus();
+  const ring = await trigger.evaluate((el) => el.matches(':focus-visible'));
+  const focus = await box();
+  await trigger.blur();
+  const moved = (b) => Math.max(Math.abs(b[0] - rest[0]), Math.abs(b[1] - rest[1]));
+  return { hover: moved(hover), focus: moved(focus), ring };
 };
 
 const off = (a, b) => !(Math.abs(a - b) <= 0.5);
@@ -167,7 +208,19 @@ function judge(id, m) {
   if (m.where === 'folded') {
     const line = m.fill + STRIP / 2;
     for (const [name, x] of m.centres) if (off(x, line)) found.push(`${at}: ${name}'s centre is ${x}px, not on the ${line}px centre line`);
+    if (!m.still) found.push(`${at}: the account button was not hovered and focused`);
+    else {
+      if (!m.still.ring) found.push(`${at}: the account button shows no keyboard focus`);
+      for (const how of ['hover', 'focus']) if (m.still[how] > 0.5) found.push(`${at}: the avatar moves ${m.still[how].toFixed(2)}px on ${how}`);
+    }
     return found;
+  }
+  if (m.product) {
+    const { own, title, label, mine, long } = m.product;
+    if (title !== own || label !== own) found.push(`${at}: the brand link's title "${title}" and name "${label}" are not the product name "${own}"`);
+    if (mine.lines !== 1 || long.lines !== 1) found.push(`${at}: the product name takes ${mine.lines} line(s), and a long one ${long.lines}`);
+    if (!mine.inside || !long.inside) found.push(`${at}: the product name runs under the fold button`);
+    if (!long.cut) found.push(`${at}: a long product name is not cut with an ellipsis`);
   }
   for (const [name, x] of m.symbols) if (off(x, m.fill + SYMBOL)) found.push(`${at}: ${name} starts at ${x}px, not on the ${m.fill + SYMBOL}px symbol column`);
   for (const [name, x] of m.names) if (off(x, m.fill + NAME)) found.push(`${at}: ${name} starts at ${x}px, not on the ${m.fill + NAME}px name column`);
@@ -191,7 +244,11 @@ async function measure(page, story, { port, size, theme, extra, forceTheme, muta
   if (extra) await page.addStyleTag({ content: extra });
   if (forceTheme) await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), forceTheme);
   const read = () => page.evaluate(MEASURE).catch((e) => { throw new Error(`${key(story.id, size.width, theme)}: ${e.message}`); });
-  if (size.width > 720) return (await read()) ?? none();
+  if (size.width > 720) {
+    const m = await read();
+    if (m?.where === 'folded') m.still = await STILL(page);
+    return m ?? none();
+  }
   const menu = page.locator('.ui-app__menu:visible');
   if (!(await menu.count())) return none();
   if (!(await page.locator('.ui-drawer.is-open').count())) await menu.click();
@@ -301,6 +358,15 @@ test('the sidebar and the phone menu keep one symbol column and one name column'
       const at = key(centred.id, size.width, 'light');
       assert.ok(named.some((f) => f.startsWith(`${at}:`)), `a hidden case passed: the coverage check cannot see ${at}`);
     }
+
+    // The #929 mutations: the folded account name back in the row, and a product name that
+    // wraps. The judge must name each.
+    const railFolded = stories.find((s) => s.id === 'react-appshell--rail-folded');
+    assert.ok(railFolded, 'the #929 mutation needs react-appshell--rail-folded');
+    const inRow = await measure(page, railFolded, { port, size: SIZES[0], theme: 'light', extra: '.ui-app__rail .ui-app__who { position: static; }' }, openStory);
+    assert.ok(judge(railFolded.id, inRow).some((f) => f.includes('the avatar moves')), 'an avatar that moves on hover passed');
+    const wrapped = await measure(page, centred, { port, size: SIZES[0], theme: 'light', extra: '.ui-app__rail .ui-app__brand > span { white-space: normal !important; }' }, openStory);
+    assert.ok(judge(centred.id, wrapped).some((f) => f.includes('line(s)')), 'a product name on two lines passed');
 
     // The theme mutation: a case that renders a theme other than the one the plan
     // asked for. The check must name it, or a light case would pass as dark coverage.

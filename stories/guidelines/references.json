@@ -586,7 +586,7 @@
   ],
   "title-rank": [
    {
-    "ref": "src/styles/layout.css:433",
+    "ref": "src/styles/layout.css:441",
     "pattern": "rank: page-title"
    },
    {
@@ -638,7 +638,7 @@
   ],
   "measure": [
    {
-    "ref": "src/styles/layout.css:326",
+    "ref": "src/styles/layout.css:334",
     "pattern": "var(--ui-app-main, var(--measure))"
    },
    {
@@ -672,7 +672,7 @@
   ],
   "breakpoints": [
    {
-    "ref": "src/styles/layout.css:573",
+    "ref": "src/styles/layout.css:581",
     "pattern": "@media (max-width: 720px)"
    },
    {
@@ -696,11 +696,11 @@
     "pattern": "--space-8: 32px"
    },
    {
-    "ref": "src/styles/layout.css:486",
+    "ref": "src/styles/layout.css:494",
     "pattern": ":is(.ui-app__body, .ui-card-stack) > .ui-toolbar:not(:last-child) { margin-bottom: calc(var(--space-2) - var(--ui-block-gap)); }"
    },
    {
-    "ref": "src/styles/layout.css:487",
+    "ref": "src/styles/layout.css:495",
     "pattern": ".ui-stack > .ui-toolbar + * { margin-top: var(--space-2); }"
    }
   ],
@@ -999,19 +999,19 @@
   ],
   "check-density": [
    {
-    "ref": "src/styles/stat.css:188",
+    "ref": "src/styles/stat.css:172",
     "pattern": "@container (width <= 28rem)"
    },
    {
-    "ref": "src/styles/stat.css:189",
+    "ref": "src/styles/stat.css:173",
     "pattern": ".ui-stats__list > .ui-stat { flex-basis: 100%; }"
    },
    {
-    "ref": "src/styles/stat.css:232",
+    "ref": "src/styles/stat.css:229",
     "pattern": "@container (19rem < width <= 22rem) {"
    },
    {
-    "ref": "src/styles/stat.css:234",
+    "ref": "src/styles/stat.css:231",
     "pattern": ".ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat { flex-basis: 0; }"
    }
   ]
@@ -1431,7 +1431,7 @@
     "pattern": "const rowTools = compact && actions ? <>{tools}{actions}</> : tools;"
    },
    {
-    "ref": "src/styles/layout.css:902",
+    "ref": "src/styles/layout.css:910",
     "pattern": ".ui-toolbar:has(> .ui-query) { flex-wrap: nowrap; align-items: flex-start; }"
    },
    {

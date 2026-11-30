@@ -1,9 +1,27 @@
 export const RELEASES = [
   {
-    v: '0.236.1', date: '2026-11-29',
+    v: '0.236.4', date: '2026-11-30',
     changes: [
       ['changed', 'On a touch screen the small control height, `--control-height-sm`, is 44px, not 40px. A small `SearchField`, `Input`, `FilterBar` and `Dropdown`, and a small `Button` or `Segmented` on a toolbar, are now 44px high there, so a small field reaches the 44px tap floor by its own height. An app that sets 44px on its small fields itself can remove that rule. Part of #938.', ['SearchField', 'Toolbar']],
       ['changed', 'A chosen wordless `Segmented` option, such as a table and board view switch, is now a grey disc with the strong ink, not an inverted pill. On a toolbar each wordless option is round: 24px with a mouse and 36px on a touch screen, and on a touch phone its outer options reach 44px. The accent and underline forms do not change. Part of #938.', ['Segmented']],
+    ],
+  },
+  {
+    v: '0.236.3', date: '2026-11-30',
+    changes: [
+      ['changed', 'On the Dashboards and reports guideline, the rule Leave the range out of a chart card is now Give each range one control. Put the range control on the page for shared data, or in the card of an independent chart. The Chart and Table switch is now optional: a card with one view shows its chart or its table alone. Part of #870.', ['Guidelines']],
+    ],
+  },
+  {
+    v: '0.236.2', date: '2026-11-29',
+    changes: [
+      ['changed', 'In the open sidebar of `AppShell`, the product name stays on one line, and a longer name ends in an ellipsis. The brand link keeps the full name in its accessible name and its title. In the folded sidebar, hover and keyboard focus on the account button no longer move the avatar. Every `AppShell` with a sidebar is affected. Part of #929.', ['AppShell']],
+    ],
+  },
+  {
+    v: '0.236.1', date: '2026-11-29',
+    changes: [
+      ['changed', 'Above 35rem, each `StatBand` figure keeps the width of its content and the figures start at the band\'s start edge, 40px apart, also between tiles. An open band in light draws no line between figures. Four tiles now fold two by two up to 64rem, and three tiles stack up to 48rem, so a tile never stands alone on a row. Every stat band wider than 560px is affected. Part of #928.', ['StatBand']],
     ],
   },
   {
