@@ -43,9 +43,6 @@ const STORY = 'apps-finance-dashboard--default';
 // The desktop screen that the rule budgets, and the phone width below which the blocks stack.
 const DESK = [1280, 800];
 const PHONE = 560;
-// The space between the chart and the exceptions where they stand side by side: the page's
-// group gap, --space-8, read from the token sheet. A closer pair needs a soft line.
-const PAIR_GAP = parseFloat(readFileSync(path.join(root, 'src/tokens/tokens.css'), 'utf8').match(/--space-8:\s*([\d.]+)px/)[1]);
 // The census: the themes that the kit draws, read from its theme sheet and not from the walk.
 const DRAWN = [...new Set([...readFileSync(path.join(root, 'src/tokens/tokens.css'), 'utf8')
   .matchAll(/\[data-theme="(\w+)"\]/g)].map((m) => m[1]))].sort();
@@ -73,6 +70,9 @@ const FIT = () => {
       + parseFloat(getComputedStyle(main).paddingBottom)),
     stacked: list.top >= chart.bottom,
     gap: list.left - chart.right,
+    // Side by side, the pair stands the page's group gap apart, as the page resolves it. A
+    // closer pair needs a soft line.
+    group: parseFloat(getComputedStyle(main).getPropertyValue('--space-8')),
   };
 };
 
@@ -116,7 +116,7 @@ async function walkFit(page, label, viewport, found, seen, load) {
     found.push(`${at}: the page ends at ${fit.end}px, below the ${DESK[1]}px screen`);
   }
   if (viewport.width <= PHONE && !fit.stacked) found.push(`${at}: the chart and the exceptions do not stack on a phone`);
-  if (!fit.stacked && Math.abs(fit.gap - PAIR_GAP) > 0.5) found.push(`${at}: the chart and the exceptions stand ${fit.gap}px apart, not ${PAIR_GAP}px`);
+  if (!fit.stacked && !(Math.abs(fit.gap - fit.group) <= 0.5)) found.push(`${at}: the chart and the exceptions stand ${fit.gap}px apart, not the ${fit.group}px group gap`);
   const s = await page.evaluate(READ);
   if (s.over > 0) found.push(`${at}: the page scrolls ${s.over}px sideways`);
   seen.add(at);
