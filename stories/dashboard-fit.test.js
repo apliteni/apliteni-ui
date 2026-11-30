@@ -169,10 +169,13 @@ async function walkPeriod(page, label, touch, found, seen, load) {
 }
 
 // The chart's view switch: to Table by click or tap, then back to Chart and to Table by keys.
-// The focus stays on the switch, and Escape leaves it there. Then the Table view is measured.
+// Each key pair must change the view, so the Chart view shows after the first pair and the
+// Table view after the second. The focus stays on the switch, and Escape leaves it there.
+// Then the Table view is measured.
 async function walkView(page, label, viewport, touch, found, seen, load) {
   const strip = page.getByRole('toolbar', { name: /view/i }).first();
   const inStrip = () => strip.evaluate((el) => el.contains(document.activeElement));
+  const tableOpen = async () => await page.locator('.ui-chart__data').count() > 0;
   let before = await page.evaluate(READ);
   const steps = [
     [touch ? 'tap' : 'click', () => {
@@ -181,6 +184,8 @@ async function walkView(page, label, viewport, touch, found, seen, load) {
     }],
     ['key', async () => {
       await page.keyboard.press('ArrowLeft'); await page.keyboard.press('Enter');
+      await page.evaluate(frames);
+      if (await tableOpen()) found.push(`${label} view key: the Chart view did not open after ArrowLeft and Enter`);
       await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter');
     }],
   ];
@@ -194,7 +199,7 @@ async function walkView(page, label, viewport, touch, found, seen, load) {
       continue;
     }
     before = await check(page, at, before, found, load);
-    if (!await page.locator('.ui-chart__data').count()) found.push(`${at}: the Table view did not open`);
+    if (!await tableOpen()) found.push(`${at}: the Table view did not open`);
     if (!await inStrip()) found.push(`${at}: the focus left the view switch`);
     await page.keyboard.press('Escape');
     before = await check(page, `${at} Escape`, before, found, load);
@@ -270,6 +275,7 @@ test('the dashboard fits one desktop screen, stacks on a phone, and holds throug
     const desk = { width: DESK[0], height: DESK[1] };
     const period = (page, found, viewport, load) => walkPeriod(page, 'mutated', false, found, new Set(), load);
     const fit = (page, found, viewport, load) => walkFit(page, 'mutated', viewport, found, new Set(), load);
+    const view = (page, found, viewport, load) => walkView(page, 'mutated', viewport, false, found, new Set(), load);
     // A taller page, as the dashboard was before #870.
     await mutate(desk, async (page) => {
       await page.addStyleTag({ content: '.ui-app__body > :last-child { margin-top: 400px; }' });
@@ -305,6 +311,11 @@ test('the dashboard fits one desktop screen, stacks on a phone, and holds throug
     await mutate(desk, (page) => page.evaluate(() => document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') document.querySelector('#storybook-root').style.minWidth = '200vw';
     }, true)), 'sideways', period);
+    // A view switch whose keys do nothing: the click before already chose Table, so only the
+    // check after the first key pair sees it.
+    await mutate(desk, (page) => page.evaluate(() => document.addEventListener('keydown', (e) => {
+      if (['ArrowLeft', 'ArrowRight', 'Enter'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true)), 'Chart view did not open', view);
     // A page that drops with no input, as a late banner above it would push it.
     await mutate(desk, async (page) => {
       await page.evaluate(() => { document.querySelector('.ui-app__body').style.marginTop = '400px'; });

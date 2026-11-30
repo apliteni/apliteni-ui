@@ -893,14 +893,16 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
      * trigger reaches 44px down the centre line, and its layer touches neither the
      * figure nor the plot. The trend at the row's end opens its basis on a tap and
      * draws 20px, so it is measured the same way, and its layer also stays off the
-     * trigger. Limit: one story, the real Head, in both themes, and only the centre
-     * lines are hit-tested. #863, #953 */
+     * trigger. A head with no range menu has only the trend's line in its row, so the trend
+     * is measured there too, against the figure and the plot. Limit: two stories, the real
+     * Head and HeadNoRange, in both themes, and only the centre lines are hit-tested. #863, #953 */
     const HEAD = 'react-chart--head';
+    const NO_RANGE = 'react-chart--head-no-range';
     const TRIGGER = '.ui-chart__range .ui-dropdown__trigger';
     const TREND = '.ui-chart__range > .ui-tip-host > .ui-focusable';
-    const headAt = async (sheet, theme, sel = TRIGGER) => {
-      const subject = subjects.find((s) => s.id === HEAD);
-      assert.ok(subject, `${HEAD} is not in the sweep, so the chart head is not measured.`);
+    const headAt = async (sheet, theme, sel = TRIGGER, id = HEAD) => {
+      const subject = subjects.find((s) => s.id === id);
+      assert.ok(subject, `${id} is not in the sweep, so the chart head is not measured.`);
       const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, deviceScaleFactor: 1, hasTouch: true, reducedMotion: 'reduce' });
       try {
         const page = await ctx.newPage();
@@ -924,7 +926,8 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
             left: own === trigger ? Infinity : cx - (Number.isNaN(across) ? b.width : across) / 2,
             figure: document.querySelector('.ui-chart__summary > .ui-stat__value').getBoundingClientRect().bottom,
             plot: document.querySelector('.ui-chart__frame').getBoundingClientRect().top,
-            trigger: document.querySelector(trigger).getBoundingClientRect().right,
+            // No range menu: no trigger to keep clear of.
+            trigger: document.querySelector(trigger)?.getBoundingClientRect().right ?? -Infinity,
           };
         }, [sel, TRIGGER]);
       } finally {
@@ -984,6 +987,26 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
         assert.equal(misses.filter((m) => /reaches [\d.]+px down/.test(m)).length, 2,
           `The trend kept its 44px without its ${why}: ${misses.join(' / ') || 'no miss'}`);
       }
+    });
+
+    await t.test('a chart head\'s trend with no range menu reaches 44px, clear of the figure and the plot', async () => {
+      const misses = [];
+      for (const theme of ['light', 'dark']) {
+        const m = await headAt(withCss, theme, TREND, NO_RANGE);
+        misses.push(...headMisses(m, theme, 'trend'));
+        t.diagnostic(`no range ${theme}: ${m && `${m.drawn.toFixed(2)} drawn, ${m.reach.toFixed(2)} reached, `
+          + `${(m.top - m.figure).toFixed(2)}px under the figure, ${(m.plot - m.bottom).toFixed(2)}px over the plot`}`);
+      }
+      assert.deepEqual(misses, []);
+    });
+
+    await t.test('a chart head\'s trend with no range menu and no row height is rejected', async () => {
+      const low = withCss.replace(/\.ui-chart__range:has\(> \.ui-tip-host\) \{[^}]*\}/, '');
+      assert.notEqual(low, withCss, 'The mutation did not apply, so it proves nothing.');
+      const misses = [];
+      for (const theme of ['light', 'dark']) misses.push(...headMisses(await headAt(low, theme, TREND, NO_RANGE), theme, 'trend'));
+      assert.equal(misses.filter((m) => /into the figure/.test(m)).length, 2,
+        `The trend's layer kept off the figure without the row height: ${misses.join(' / ') || 'no miss'}`);
     });
 
     await t.test('each wordless option owns a 44px target without crossing the shared middle', () => {

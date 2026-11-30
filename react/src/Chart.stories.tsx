@@ -65,14 +65,14 @@ const RANGES = [
     trend: { value: '+€19k', basis: 'Compared with €180,000 in the 6 months before' } },
 ];
 
-function HeadDemo() {
+function HeadDemo({ withRanges = true }: { withRanges?: boolean }) {
   const [range, setRange] = useState('6');
   const shown = RANGES.find((r) => r.value === range)!;
   const from = HALF.length - Number(range);
   return (
     <Card title="Revenue">
       <Chart title="Revenue by month" grouping="month" figure={shown.figure} trend={shown.trend}
-        ranges={RANGES} range={range} onRangeChange={setRange} values
+        {...(withRanges ? { ranges: RANGES, range, onRangeChange: setRange } : {})} values
         periods={HALF.slice(from).map((label) => ({ label }))}
         series={[{ id: 'revenue', name: 'Revenue', values: HALF_REVENUE.slice(from), tone: 'accent' }]}
         format={eur} formatAxis={eurAxis} />
@@ -83,6 +83,8 @@ function HeadDemo() {
 /** Padded, not centred, so the card takes the frame's width, and
  *  the table it switches to shows its columns at their content's width. */
 export const Head: StoryObj = { render: () => <HeadDemo />, parameters: { layout: 'padded' } };
+/** The same head with no range menu, so the trend is alone in its row (#953). */
+export const HeadNoRange: StoryObj = { ...Head, render: () => <HeadDemo withRanges={false} /> };
 
 /** The same card after Table in the Chart and Table switch at the end of its
  *  title row (#736). The table takes the plot's place, and the switch keeps its own. */
@@ -467,6 +469,7 @@ const channels: ChartLookSeries[] = [
 /* Each look sits in one card width, so the looks compare side by side. The
    centred canvas has no width to take a percentage of, so a phone clamps to the
    viewport less the canvas's 1rem on each side. */
+const money = { format: eur, formatAxis: eurAxis };
 const lookCard = (title: string, chart: ReactNode) => (
   <div style={{ width: 'min(var(--panel-lg), calc(100vw - 2rem))' }}>
     <Card title={title}>{chart}</Card>
@@ -475,55 +478,45 @@ const lookCard = (title: string, chart: ReactNode) => (
 
 export const LineThin: StoryObj = {
   render: () => lookCard('Income and spend', <Chart variant="line" look="thin" legend
-    title="Income and spend by month, last 12 months" periods={year} series={flows}
-    format={eur} formatAxis={eurAxis} />),
+    title="Income and spend by month, last 12 months" periods={year} series={flows} {...money} />),
 };
 export const LinePoints: StoryObj = {
   render: () => lookCard('Income and spend', <Chart variant="line" look="points" legend
-    title="Income and spend by month, last 12 months" periods={year} series={flows}
-    format={eur} formatAxis={eurAxis} />),
+    title="Income and spend by month, last 12 months" periods={year} series={flows} {...money} />),
 };
 export const LineLabels: StoryObj = {
   render: () => lookCard('Income and spend', <Chart variant="line" look="labels"
-    title="Income and spend by month, last 12 months" periods={year} series={flows}
-    format={eur} formatAxis={eurAxis} />),
+    title="Income and spend by month, last 12 months" periods={year} series={flows} {...money} />),
 };
 
 export const AreaFlat: StoryObj = {
   render: () => lookCard('Spend by category', <Chart variant="area" look="flat"
-    title="Spend by month, last 12 months" periods={year} series={spend}
-    format={eur} formatAxis={eurAxis} />),
+    title="Spend by month, last 12 months" periods={year} series={spend} {...money} />),
 };
 export const AreaCurves: StoryObj = {
   render: () => lookCard('Income by channel', <Chart variant="area" look="curves" legend
-    title="Income by channel and month, last 12 months" periods={year} series={channels}
-    format={eur} formatAxis={eurAxis} />),
+    title="Income by channel and month, last 12 months" periods={year} series={channels} {...money} />),
 };
 export const AreaStacked: StoryObj = {
   render: () => lookCard('Spend by category', <Chart variant="area" look="stacked"
-    title="Spend by category and month, last 12 months" periods={year} series={costs}
-    format={eur} formatAxis={eurAxis} />),
+    title="Spend by category and month, last 12 months" periods={year} series={costs} {...money} />),
 };
 export const AreaShare: StoryObj = {
   render: () => lookCard('Spend by category', <Chart variant="area" look="share"
-    title="Share of spend by category and month, last 12 months" periods={year} series={costs}
-    format={eur} formatAxis={eurAxis} />),
+    title="Share of spend by category and month, last 12 months" periods={year} series={costs} {...money} />),
 };
 
 export const StackedColumns: StoryObj = {
   render: () => lookCard('Spend by category', <Chart variant="stacked" look="columns"
-    title="Spend by category and month, last 12 months" periods={year} series={costs}
-    format={eur} formatAxis={eurAxis} />),
+    title="Spend by category and month, last 12 months" periods={year} series={costs} {...money} />),
 };
 export const StackedShare: StoryObj = {
   render: () => lookCard('Spend by category', <Chart variant="stacked" look="share"
-    title="Share of spend by category and month, last 12 months" periods={year} series={costs}
-    format={eur} formatAxis={eurAxis} />),
+    title="Share of spend by category and month, last 12 months" periods={year} series={costs} {...money} />),
 };
 export const StackedRows: StoryObj = {
   render: () => lookCard('Spend by category', <Chart variant="stacked" look="rows"
-    title="Spend by category and month, last 12 months" periods={year} series={costs}
-    format={eur} formatAxis={eurAxis} />),
+    title="Spend by category and month, last 12 months" periods={year} series={costs} {...money} />),
 };
 
 export const DonutThin: StoryObj = {

@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.236.9', date: '2026-11-30',
+    changes: [
+      ['changed', 'On a touch phone, the row of a `Chart` head trend is at least 32px high, so the trend reaches 44px without a range menu too. Before, its tap reached into the figure above it. Part of #938.', ['Chart']],
+    ],
+  },
+  {
     v: '0.236.8', date: '2026-11-30',
     changes: [
       ['changed', 'On a page, the block after a stat band stands one group gap, 32px, below the figures. Before, a card or another block after a band stood 52px below it. A toolbar after a band does not move. Part of #870.', ['StatBand']],
