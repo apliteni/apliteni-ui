@@ -83,10 +83,10 @@ const specimens = [
   { id: 'follow-the-consequence', do: () => <Consequence savedLeads />, dont: () => <Consequence savedLeads={false} /> },
 ];
 
-const meta: Meta = { title: 'Guidelines/Density and accents', parameters: { layout: 'fullscreen' } };
+const meta: Meta = { title: 'Guidelines/Content emphasis', parameters: { layout: 'fullscreen' } };
 export default meta;
 
-export const DensityAndAccents: StoryObj = {
-  name: 'Density and accents',
+export const ContentEmphasis: StoryObj = {
+  name: 'Content emphasis',
   render: () => <GuidelinePage content={content} specimens={specimens} css={SPEC_CSS} pageClass="gda-page" />,
 };

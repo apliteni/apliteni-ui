@@ -4,7 +4,7 @@
  * and accent cells.
  *
  * Gradient text breaks four rules at once: Accessibility minimums "Measurable pairs" and
- * "Body contrast", Labels and titles "Use body ink" and Density and accents "Give accents a
+ * "Body contrast", Labels and titles "Use body ink" and Content emphasis "Give accents a
  * job". The owner allowed it for a proposed value on #888 (rev_ce5c10633f49/d23,
  * rev_e1c16afad190/d25). This gate keeps that allowance from spreading in silence.
  *

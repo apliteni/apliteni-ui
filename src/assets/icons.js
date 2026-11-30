@@ -202,6 +202,9 @@ export const iconOnlyAllowed = {
   // A proposed value's apply, decided by Artur on #888 (rev_e1c16afad190/d25): "Get back
   // the checkmark instead of Apply text". The bare check confirms, beside the value it applies.
   check: 'apply a proposed value',
+  // A guideline rule's link glyph, decided by Artur on #877 (rev_3ef54a8b4229/d4): a press
+  // copies the rule's address, and the glyph sits beside the heading it links to.
+  link: 'copy the address of a section',
 };
 
 // The word a wordless control's name may open with. The list above says which
@@ -231,6 +234,7 @@ export const iconOnlyNames = {
   table: ['table'],
   grid: ['board'],
   check: ['apply'],
+  link: ['copy'],
 };
 
 // What a glyph means when a component picks it for the reader rather than a

@@ -95,7 +95,8 @@
    --space-2 after a symbol box as wide as the avatar: the product name, the labels and
    the account name. A sub-item keeps the indent of its list. A folded rail keeps
    nav.css's rows, which centre each glyph on the strip. why: docs/components.md#page-shell */
-.ui-app__rail .ui-app__brand { padding-inline: var(--space-2); }
+/* The brand ends with no inline padding, so the product name has the room up to the head's gap. #929 */
+.ui-app__rail .ui-app__brand { padding-inline: var(--space-2) 0; }
 .ui-app:not(.is-collapsed) > .ui-app__rail .ui-nav--side .ui-nav__item:not(.ui-nav__item--sub) { padding-inline: var(--space-2); gap: var(--space-2); }
 .ui-app:not(.is-collapsed) > .ui-app__rail .ui-nav--side .ui-nav__item:not(.ui-nav__item--sub) > .ui-nav__ic { width: var(--ui-app-av); }
 .ui-app:not(.is-collapsed) > .ui-app__rail .ui-nav__cap { padding-inline: var(--space-2); }
@@ -111,6 +112,9 @@
   border-bottom: 1px solid var(--border);
 }
 .ui-app__head > .ui-app__brand { min-width: 0; }
+/* The product name keeps one line in the rail. A longer name ends in an ellipsis, and the
+   link's accessible name and title keep the full name. #929 */
+.ui-app__rail .ui-app__brand > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* The nav grows, so the reader block below it pins to the bottom of a full-height
    rail instead of hugging the last nav row. The nav's own footer slot is unused —
@@ -266,6 +270,10 @@
 :where(.ui-app.is-collapsed) .ui-app__rail .ui-app__who,
 :where(.ui-app.is-collapsed) .ui-app__rail .ui-dropdown__chevron,
 :where(.ui-app.is-collapsed) .ui-app__rail .ui-app__brand span { opacity: 0; pointer-events: none; }
+/* At rest the folded account name leaves the row, so the trigger is as tall as its avatar.
+   In the row, its words wrapped in a 0px column, and the avatar moved 10.34px when hover
+   or focus took the name out to its chip. #929 */
+:where(.ui-app.is-collapsed) .ui-app__rail .ui-app__who { position: absolute; width: 0; overflow: hidden; }
 /* The toggle rides onto the glyph column — the two widths' own difference — and the
    lockup goes whole, since that column is where its mark stood. Below 720px there is
    no rail, so none of this is drawn. why: docs/components.md#page-shell */
@@ -857,29 +865,6 @@
 }
 .ui-hero__cta { display: inline-flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 
-/* Feature grid */
-.ui-features {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 20px;
-  /* Was 1080px — a third page-scale number with nothing arguing for it. The
-     feature row is a top-level band and lines up with the page it sits on. */
-  max-width: var(--container);
-  margin: 0 auto;
-  padding: 0 26px;
-}
-.ui-feature__icon {
-  width: 46px; height: 46px;
-  border-radius: 13px;
-  display: grid; place-items: center;
-  background: var(--glow-purple); /* code-bg: inherit — a wash paints over a ground and behind a chip, so the opaque ground below it is the step. */
-  color: var(--accent);
-  margin-bottom: 16px;
-}
-.ui-feature__icon svg { width: 25px; height: 25px; stroke: currentColor; fill: none; stroke-width: 1.8; }
-.ui-feature h3 { color: var(--strong); font-size: var(--text-lg); font-weight: 600; margin-bottom: 7px; }
-.ui-feature p { color: var(--text); font-size: var(--text-base); line-height: 1.6; }
-
 .ui-section-head { text-align: center; max-width: var(--panel-lg); margin: 0 auto clamp(40px, 6vh, 64px); }
 .ui-section-head h2 { color: var(--strong); font-size: clamp(28px, 4vw, 40px); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 14px; }
 .ui-section-head p { color: var(--text); font-size: var(--text-lg); line-height: 1.6; }
@@ -933,9 +918,10 @@
 .ui-toolbar > .ui-query { flex: 1 1 0; min-width: 0; max-width: var(--panel-lg); }
 .ui-toolbar:has(> .ui-query) > .ui-seg:last-child { align-self: flex-start; margin-inline-start: auto; }
 /* A wordless view option is as wide as the row's control height less the track's padding:
-   24px with a mouse, 32px on a touch screen, so the switch is 60px or 76px wide.
-   rev_f2d9bddb40b6/d9 */
-.ui-toolbar:has(> .ui-query) > .ui-seg button.ui-seg--icon { min-width: calc(var(--control-height-sm) - 2 * var(--space-1)); }
+   24px with a mouse, 36px on a touch screen, so the switch is 60px or 84px wide. A small
+   switch on any toolbar takes it too, so each option stays round where the row's height
+   stretches it. rev_f2d9bddb40b6/d9, #938 */
+:is(.ui-toolbar:has(> .ui-query) > .ui-seg, .ui-toolbar > .ui-seg--sm) button.ui-seg--icon { min-width: calc(var(--control-height-sm) - 2 * var(--space-1)); }
 /* A column head in a board is the card title row. On a touch phone the board itself keeps the
    row's 12px gap under it, the gap that tap-zone.css gives every title row there. The board
    region is a keyboard stop, so the tap sheet may not change its size. rev_f2d9bddb40b6/d9, #866 */

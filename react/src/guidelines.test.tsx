@@ -68,7 +68,7 @@ const prose = (root: Element) => {
 
 describe('guideline pages in React: the collection', () => {
   it('finds every guideline page, the Overview included', () => {
-    expect(files.length, 'update the count when a guideline page is added').toBe(36); // 33: Selection bar added (#902). 34: Toast added (#907). 36: Task list and Notification email added (#866).
+    expect(files.length, 'update the count when a guideline page is added').toBe(35); // 33: Selection bar added (#902). 34: Toast added (#907). 36: Task list and Notification email added (#866). 35: Charts replaced Stat bands and Hover readouts (#877).
   });
 
   // Stands in for stories/guidelines/overview.test.js: every page keeps the id its
@@ -167,7 +167,7 @@ describe('guideline pages in React: a readout that wraps', () => {
  * reads the declarations, not layout; the clip itself was measured in a browser
  * at 360x800 with a classic 15px scrollbar. */
 describe('guideline pages in React: the clipped readout clamps to its box', () => {
-  const hover = read('../../stories/guidelines/_hover-readouts.js');
+  const hover = read('../../stories/guidelines/_charts.js');
   it('makes the clip a size container and clamps the readout to its content width', () => {
     expect(hover).toMatch(/\.gh-clip\s*\{[^}]*container-type:\s*inline-size/);
     expect(hover).toMatch(/\.gh-clip\s+\.gh-host\s+\.ui-tip\s*\{[^}]*max-width:\s*100cqw/);
@@ -290,8 +290,8 @@ describe('guideline pages in React: the notice picture is the Toast', () => {
 /* Stands in for density-and-accents.test.js: the Follow-the-consequence pair keeps
  * one card order and moves only the emphasis. Found by its rule id, so a renamed or
  * removed rule fails here instead of passing by finding nothing. */
-describe('guideline pages in React: Density and accents', () => {
-  const page = pages.find(p => p.file.endsWith('/DensityAndAccents.stories.tsx'))!;
+describe('guideline pages in React: Content emphasis', () => {
+  const page = pages.find(p => p.file.endsWith('/ContentEmphasis.stories.tsx'))!;
   const panels = () => {
     const section = mount(page).querySelector('[data-rule="follow-the-consequence"]');
     expect(section, 'no rule "follow-the-consequence" on the page: the gate is checking nothing').toBeTruthy();
@@ -318,12 +318,29 @@ describe('guideline pages in React: Density and accents', () => {
   });
 });
 
+/* The selection-accent pair differs only in where the tinted count sits: on the
+ * selected tab in the Do, on a tab that is not selected in the Don't. JSDOM
+ * applies no sheet, so the tint itself is the contrast walk's question. */
+describe('guideline pages in React: Colour and theming', () => {
+  const page = pages.find(p => p.file.endsWith('/ColourAndTheming.stories.tsx'))!;
+  it('puts the tinted count on the selected tab in the Do and on another tab in the Dont', () => {
+    const section = mount(page).querySelector('[data-rule="selection-accent"]');
+    expect(section, 'no rule "selection-accent" on the page: the gate is checking nothing').toBeTruthy();
+    const sides = [...section!.querySelectorAll('[data-specimen]')].map(cell => {
+      const counts = [...cell.querySelectorAll('.ui-nav__tab .ui-nav__badge')];
+      expect(counts, 'one count on each side').toHaveLength(1);
+      return [cell.getAttribute('data-specimen'), counts[0].closest('.ui-nav__tab')!.classList.contains('is-active')];
+    });
+    expect(sides).toEqual([['do', true], ['dont', false]]);
+  });
+});
+
 /* The Chart and Table switch replaces one view with the other, so it is a tab strip:
  * each tab controls a panel that names it back, and only the chosen panel shows.
  * Found by its rule id. JSDOM applies no sheet, so the underline look is the
  * pixel comparison's question, not this file's. */
-describe('guideline pages in React: Dashboards and reports', () => {
-  const page = pages.find(p => p.file.endsWith('/DashboardsAndReports.stories.tsx'))!;
+describe('guideline pages in React: Charts', () => {
+  const page = pages.find(p => p.file.endsWith('/Charts.stories.tsx'))!;
   const block = () => {
     const section = mount(page).querySelector('[data-rule="chart-table-switch"]');
     expect(section, 'no rule "chart-table-switch" on the page: the gate is checking nothing').toBeTruthy();
@@ -385,6 +402,22 @@ describe('guideline pages in React: Dashboards and reports', () => {
     expect(titles.map(t => t.tagName.toLowerCase()), 'one card title per specimen half').toEqual(['h3', 'h3']);
   });
 
+  // #863 P3: the repeated bar-label, rows, line and months charts name themselves
+  // distinctly, so a reader listing the landmarks can tell one specimen from the next.
+  it('names every repeated specimen chart distinctly', () => {
+    const names = [...mount(page).querySelectorAll('[role="group"][aria-label]')]
+      .map(group => group.getAttribute('aria-label')!);
+    const repeats = names.filter(name => /^(Balance(?: against target)?|Cash collected by month|Net by region, six (?:bars|rows)|Net settled by month, first (?:half of the year|four months of the year)), /.test(name));
+    // Eleven since #877 gave each Charts rule its own figures: three Balance cards, and a
+    // pair each of Balance against target, Cash collected, Net by region and Net settled.
+    expect(repeats.length, 'the repeated charts the page draws').toBe(11);
+    expect(new Set(repeats).size, 'no two repeated charts share a name').toBe(11);
+  });
+});
+
+/* The wide ledgers of Dashboards and reports, found by their Reference column. */
+describe('guideline pages in React: Dashboards and reports', () => {
+  const page = pages.find(p => p.file.endsWith('/DashboardsAndReports.stories.tsx'))!;
   // #863: the four wide ledgers scroll sideways, so each gets the kit's keyboard
   // stop: a named, focusable region (Accessibility minimums, keyboard first).
   // #863 P3: each region also carries a distinct name, so a reader listing the
@@ -400,25 +433,14 @@ describe('guideline pages in React: Dashboards and reports', () => {
     expect(frames.map(frame => frame.getAttribute('aria-label')).sort(), 'each ledger names itself distinctly')
       .toEqual(['Sales ledger', 'Sales report rows', 'Sales with filters', 'Sales, 2026'].sort());
   });
-
-  // #863 P3: the repeated bar-label, rows, line and months charts name themselves
-  // distinctly, so a reader listing the landmarks can tell one specimen from the next.
-  it('names every repeated specimen chart distinctly', () => {
-    const names = [...mount(page).querySelectorAll('[role="group"][aria-label]')]
-      .map(group => group.getAttribute('aria-label')!);
-    const repeats = names.filter(name => /^(Spend against estimate|Revenue against expenses|Net by region, six (?:bars|rows)|Net settled by month, first (?:half of the year|four months of the year)), /.test(name));
-    // Fifteen since the trend-in-head pair added two net-settled charts.
-    expect(repeats.length, 'the repeated charts the page draws').toBe(15);
-    expect(new Set(repeats).size, 'no two repeated charts share a name').toBe(15);
-  });
 });
 
-/* The Hover readouts specimens stand inside each rule's own h2 section, so their
- * six card titles are h3, one level under it (Labels and titles, heading levels). */
-describe('guideline pages in React: Hover readouts', () => {
-  const page = pages.find(p => p.file.endsWith('/HoverReadouts.stories.tsx'))!;
+/* The readout specimens of the Charts page stand inside each rule's own h2 section, so
+ * their six card titles are h3, one level under it (Labels and titles, heading levels). */
+describe('guideline pages in React: the readout cards on Charts', () => {
+  const page = pages.find(p => p.file.endsWith('/Charts.stories.tsx'))!;
   it('the specimen cards are headings one level under the rule', () => {
-    const titles = [...mount(page).querySelectorAll('[data-specimen] .ui-card__title')];
+    const titles = [...mount(page).querySelectorAll('[data-rule="overlay"] [data-specimen] .ui-card__title, [data-rule="not-only-hover"] [data-specimen] .ui-card__title')];
     expect(titles.length, 'six specimen cards on the page').toBe(6);
     expect(titles.map(t => t.tagName.toLowerCase()), 'each card title is an h3')
       .toEqual(Array(6).fill('h3'));
@@ -482,74 +504,69 @@ describe('guideline pages in React: Dense tables', () => {
   });
 });
 
-/* The easing pair plots each curve it names and draws the drawer at four times. A
- * plot's control points and a frame's offset are read against the brand values, so a
- * changed value fails here. Visibility is discrete: a frame reads hidden at 0 ms and
- * visible after it, never a part value.
- * Limits: JSDOM lays nothing out, so where the panel lands is the pixel comparison's
- * question. CSS `ease` is the spec's curve, not a kit value. */
+/* Each Motion rule draws one live pair: a kit button and the result it changes. Nothing
+ * moves on load, and a press moves the Do with the kit's motion and the Don't with the
+ * motion the rule forbids (#877). A motion is read from its class and from the page sheet,
+ * because JSDOM resolves no custom property and runs no transition.
+ * Limits: whether a motion is smooth, and whether the reduced-motion net stops it, is a
+ * browser's question; stories/guideline-interactions.test.js measures both in Chromium. */
 describe('guideline pages in React: Motion', () => {
   const page = pages.find(p => p.file.endsWith('/Motion.stories.tsx'))!;
-  const brand = read('../../src/tokens/brand.generated.css');
-  const brandValue = (name: string) => brand.match(new RegExp(`${name}:\\s*([^;]+);`))![1].trim();
-  const points = (value: string) => value.match(/cubic-bezier\(([^)]+)\)/)![1].match(/[\d.]+/g)!.map(Number);
-  const curves: Record<string, number[]> = {
-    '--ease': points(brandValue('--easing-ease-in-out')), '--ease-out': points(brandValue('--easing-ease-out')),
-    ease: [0.25, 0.1, 0.25, 1],
+  const sides = (root: Element, id: string) => {
+    const section = root.querySelector(`[data-rule="${id}"]`);
+    expect(section, `no rule "${id}" on the page: the gate is checking nothing`).toBeTruthy();
+    const halves = [...section!.querySelectorAll('[data-specimen]')];
+    expect(halves.map(h => h.getAttribute('data-specimen'))).toEqual(['do', 'dont']);
+    return halves;
   };
-  const dur = parseFloat(brandValue('--duration-normal'));
-  // Progress of a cubic-bezier at time x, 0 to 1, by bisection on the curve's own x.
-  const at = ([x1, y1, x2, y2]: number[], x: number) => {
-    const b = (a: number, c: number, t: number) => 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t * t * c + t ** 3;
-    let lo = 0, hi = 1;
-    for (let i = 0; i < 60; i++) { const t = (lo + hi) / 2; if (b(x1, x2, t) < x) lo = t; else hi = t; }
-    return b(y1, y2, (lo + hi) / 2);
-  };
-  const sides = () => {
-    const section = mount(page).querySelector('[data-rule="easing"]');
-    expect(section, 'no rule "easing" on the page: the gate is checking nothing').toBeTruthy();
-    return [...section!.querySelectorAll('[data-specimen]')];
-  };
-  it('plots each curve it names at the kit value, and linear as a line', () => {
-    const plots = sides().map(side => [...side.querySelectorAll('.gm-plot')].map(plot => ({
-      name: plot.querySelector('.gm-plot__name')!.textContent!, d: plot.querySelector('path')!.getAttribute('d'),
-    })));
-    expect(plots.map(side => side.map(p => p.name))).toEqual([['--ease', '--ease-out', 'linear'], ['ease', 'ease']]);
-    for (const { name, d } of plots.flat()) {
-      const c = curves[name];
-      expect(d, name).toBe(c ? `M0 100 C${c[0] * 100} ${100 - c[1] * 100} ${c[2] * 100} ${100 - c[3] * 100} 100 0` : 'M0 100 L100 0');
+  const press = (side: Element) => fireEvent.click(side.querySelector('.gm-demo > button')!);
+  const RULES = ['after-load', 'every-change', 'durations', 'hover-at-once', 'easing', 'reduced'];
+  it('draws one live pair for each rule, and nothing moves on load', () => {
+    const root = mount(page);
+    expect([...root.querySelectorAll('[data-rule]')].map(s => s.getAttribute('data-rule'))).toEqual(RULES);
+    for (const id of RULES) for (const side of sides(root, id)) {
+      expect(side.querySelectorAll('.gm-demo > button.ui-btn'), `${id}: one kit button`).toHaveLength(1);
+      expect(side.querySelector('.m-slide-up, .m-fade-in, .ui-crossfade__out, .is-open'), `${id}: a motion on load`).toBeNull();
     }
+    expect(root.querySelectorAll('.gl-stage, .gm-film'), 'a still frame is back').toHaveLength(0);
   });
-  it('draws the drawer where its curve has it at each time, and visibility only steps', () => {
-    const [doSide, dontSide] = sides();
-    for (const [side, curve] of [[doSide, curves['--ease']], [dontSide, curves.ease]] as const) {
-      const shots = [...side.querySelectorAll('.gm-shot')].map(shot => {
-        const [ms, vis] = [...shot.querySelectorAll('.gm-time')].map(el => el.textContent);
-        return { ms: parseFloat(ms!), vis, left: parseFloat((shot.querySelector('.gm-mini') as HTMLElement).style.getPropertyValue('--gm-at')) };
-      });
-      expect(shots.map(s => s.ms)).toEqual([0, Math.round(dur / 3), Math.round(dur * 2 / 3), dur]);
-      expect(shots.map(s => s.vis)).toEqual(['hidden', 'visible', 'visible', 'visible']);
-      for (const s of shots) expect(Math.abs(s.left - (1 - at(curve, s.ms / dur)) * 100), `${s.ms} ms`).toBeLessThanOrEqual(1);
-    }
+  it('moves the Do with the kit and the Don\'t without it, after a press', () => {
+    const root = mount(page);
+    const [noticeDo, noticeDont] = sides(root, 'after-load');
+    press(noticeDo); press(noticeDont);
+    expect(noticeDo.querySelector('.m-slide-up .ui-toast')).toBeTruthy();
+    expect(noticeDont.querySelector('.ui-toast')).toBeTruthy();
+    expect(noticeDont.querySelector('.m-slide-up')).toBeNull();
+    const [countDo, countDont] = sides(root, 'every-change');
+    press(countDo); press(countDont);
+    expect(countDo.querySelector('.ui-crossfade__out')?.textContent).toBe('3');
+    expect(countDo.querySelector('.ui-crossfade__in')?.textContent).toBe('4');
+    expect(countDont.querySelector('.ui-crossfade')).toBeNull();
+    expect(countDont.textContent).toContain('4 items');
+    const [detailsDo, detailsDont] = sides(root, 'durations');
+    press(detailsDo);
+    expect(detailsDo.querySelector('button')!.getAttribute('aria-expanded')).toBe('true');
+    expect(detailsDo.querySelector('.gm-caret--slow')).toBeNull();
+    expect(detailsDont.querySelector('.gm-caret--slow')).toBeTruthy();
+    const [hoverDo, hoverDont] = sides(root, 'hover-at-once');
+    expect(hoverDo.querySelector('.gm-hover-fade')).toBeNull();
+    expect(hoverDont.querySelector('.gm-hover-fade')).toBeTruthy();
+    const [panelDo, panelDont] = sides(root, 'easing');
+    press(panelDo); press(panelDont);
+    expect(panelDo.querySelector('.gm-panel.is-open:not(.gm-panel--ease)')).toBeTruthy();
+    expect(panelDont.querySelector('.gm-panel.is-open.gm-panel--ease')).toBeTruthy();
+    const [stateDo, stateDont] = sides(root, 'reduced');
+    press(stateDo); press(stateDont);
+    expect(stateDo.textContent).toContain('Enabled');
+    expect(stateDo.querySelector('.m-fade-in')).toBeNull();
+    expect(stateDont.querySelector('.m-fade-in')?.textContent).toBe('Enabled');
   });
-  // The hover pair draws the row itself: full in the next frame, or part way along a fade over
-  // --dur-fast on --ease. Two tables of timings showed the same rows on both sides. #865 review
-  it('fills the hovered row in the next frame, and the faded row part way at each printed time', () => {
-    const section = mount(page).querySelector('[data-rule="hover-at-once"]');
-    expect(section, 'no rule "hover-at-once" on the page: the gate is checking nothing').toBeTruthy();
-    const fast = parseFloat(brandValue('--duration-fast'));
-    const [doSide, dontSide] = [...section!.querySelectorAll('[data-specimen]')].map(side => {
-      const times = [...side.querySelectorAll('.gm-film > p')].map(p => parseFloat(p.textContent!) || 0);
-      const fills = [...side.querySelectorAll('tr.gm-hover')].map(row => Number((row as HTMLElement).style.getPropertyValue('--gm-fill')));
-      expect(fills.length, 'a frame without its hovered row').toBe(times.length);
-      return times.map((ms, i) => ({ ms, fill: fills[i] }));
-    });
-    // A frame is still: the live hover would paint over its timed fill under the pointer. #865 review
-    const stages = [...section!.querySelectorAll('.gm-film > .gl-stage')];
-    expect(stages.length, 'no frame stage found').toBeGreaterThan(0);
-    for (const stage of stages) expect(getComputedStyle(stage).pointerEvents, 'a still frame answers the pointer').toBe('none');
-    expect(doSide).toEqual([{ ms: 0, fill: 0 }, { ms: 16, fill: 1 }]);
-    expect(dontSide.some(f => f.fill > 0 && f.fill < 1), 'the fade shows no frame part way').toBe(true);
-    for (const f of dontSide) expect(Math.abs(f.fill - at(curves['--ease'], Math.min(f.ms / fast, 1))), `${f.ms} ms`).toBeLessThanOrEqual(0.01);
+  it('writes each Do motion with kit tokens and each Don\'t with the value its rule forbids', () => {
+    const sheet = read('../../stories/guidelines/_motion.js');
+    expect(sheet).toMatch(/\.gm-caret \{[^}]*transition: transform var\(--dur-fast\) var\(--ease\)/);
+    expect(sheet).toMatch(/\.gm-caret--slow \{ transition-duration: 300ms; \}/);
+    expect(sheet).toMatch(/\.gm-hover-fade\.ui-btn \{ transition: background-color var\(--dur-fast\)/);
+    expect(sheet).toMatch(/\.gm-panel \{ transition: opacity var\(--dur-med\) var\(--ease\)[^}]*visibility var\(--dur-med\) linear/);
+    expect(sheet).toMatch(/\.gm-panel--ease \{ transition-timing-function: ease; \}/);
   });
 });

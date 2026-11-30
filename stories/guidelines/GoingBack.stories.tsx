@@ -15,7 +15,7 @@ const content = await loadGuideline('going-back.md', new URL('../../guidelines/g
 // The specimens are the top of a page: the link, and the title under it. A <p>,
 // not an <h1>: one guideline page must not carry a dozen h1s.
 const Head = ({ above, title, action, note }: { above: ReactNode; title: string; action?: ReactNode; note?: string }) =>
-  <div className="gl-stage"><div className="gb-head">{above}
+  <div className="gl-stage gb-stage"><div className="gb-head">{above}
     <div className="gb-titlerow"><p className="gb-title">{title}</p>{action}</div></div>
     {note && <div className="gl-cursor">{note}</div>}</div>;
 const Back = ({ label, href = '#' }: { label: string; href?: string }) => <BackLink href={href} label={label} />;
@@ -30,7 +30,7 @@ const RAIL = [
   { id: 'payouts', icon: 'card', label: 'Payouts', href: '#' },
 ];
 const WithRail = ({ id, active, above }: { id: string; active?: string; above: ReactNode }) =>
-  <div className="gl-stage"><div className="gb-page">
+  <div className="gl-stage gb-stage"><div className="gb-page">
     <SidebarNav items={RAIL} active={active} activeIs="section" collapsed aria-label={`${id} sidebar`} />
     <div className="gb-head">{above}<p className="gb-title">INV-1001</p></div>
   </div></div>;

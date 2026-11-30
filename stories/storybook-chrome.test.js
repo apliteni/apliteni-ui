@@ -81,6 +81,18 @@ test('our toolbar selector uses the attribute Storybook actually renders', () =>
   }
 });
 
+// The sidebar rows sit on the kit's spacing steps (#877). Storybook draws 5px and 6px
+// insets of its own, so every padding that manager-head.html writes must be a step.
+// Limit: this reads our sheet, not the rendered rows. Storybook's own indent per level stays.
+const STEPS = [0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64];
+const offStep = (css) => [...css.matchAll(/padding[a-z-]*:\s*([^;}]+)/g)]
+  .flatMap((m) => m[1].trim().split(/\s+/)).filter((v) => !STEPS.includes(Number.parseFloat(v)));
+test('the sidebar row insets in manager-head.html are kit spacing steps', () => {
+  assert.match(managerHead, /#storybook-explorer-tree \.sidebar-item > a\[id\] \{\s*padding-block: 4px;\s*padding-inline-end: 8px;/);
+  assert.deepEqual(offStep(managerHead), []);
+  assert.deepEqual(offStep('a { padding: 5px 6px 4px; }'), ['5px', '6px'], 'the check passes an inset that is off the steps');
+});
+
 // Composition (#137, #112). The one Storybook (#429, PR 4) holds the React stories
 // itself, so it composes no other Storybook: no localhost ref in development, where
 // a stranger's Storybook once answered on the port, and none in a static build, where

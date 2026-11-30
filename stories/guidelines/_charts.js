@@ -1,17 +1,33 @@
 import { loadGuideline } from './_markdown.js';
-const content = await loadGuideline('hover-readouts.md', new URL('../../guidelines/hover-readouts.md', import.meta.url));
+const content = await loadGuideline('charts.md', new URL('../../guidelines/charts.md', import.meta.url));
 export const TITLE = content.title;
 export const BLURB = content.blurb;
 export const RULES = content.rules;
 // The shape of a rule: AGENTS.md#the-guidelines-collection
 import { CHART_CSS } from '../_chart.js';
 
-// Every readout below is rendered open, at the anchor the wiring would have
-// measured, so the gates can read it. The charts are fixed-size for the same
-// reason: a readout placed in pixels has to sit on a chart drawn in pixels. The
-// hosts carry no [data-tip-host], so the preview's wiring leaves the pictures be.
+// Each rule draws its own figures, so no Do repeats the plot of another rule. The halves
+// of a pair share their data and differ in one decision.
+//
+// Every readout is rendered open, at the anchor the wiring would have measured, so the
+// gates can read it. Those charts are fixed-size for the same reason: a readout placed in
+// pixels has to sit on a chart drawn in pixels. The hosts carry no [data-tip-host], so the
+// preview's wiring leaves the pictures be.
 export const SPEC_CSS = `${CHART_CSS}
   <style>
+    .gs-stage { position: relative; background: var(--bg); border-radius: var(--radius-lg); padding: var(--space-4); }
+
+    /* The Don't of "Switch a chart to its table" stacks the chart above the
+       table, so the chart keeps one step of room before the table's header. */
+    .gd-chart { margin-bottom: var(--space-4); }
+    /* The Don't of "Put the trend in the chart's head" sets the trend in the
+       plot's top corner, where a chart without a head would carry it. */
+    .gd-on-plot { position: relative; }
+    .gd-on-plot > .gd-plot-trend { position: absolute; top: var(--space-2); right: var(--space-4); }
+    /* The Balance table alone takes the width of its longest cells, as the
+       Chart's own table does. why: guidelines/dense-tables.md#size-the-table-to-its-content */
+    .gd-fit { width: fit-content; max-width: 100%; }
+
     .gh-stack { display: flex; flex-direction: column; gap: var(--space-4); }
     .gh-figure { margin: var(--space-2) 0 var(--space-4); font: var(--weight-semibold) var(--text-xl)/1.2 var(--font-display);
       color: var(--strong); font-variant-numeric: tabular-nums; }

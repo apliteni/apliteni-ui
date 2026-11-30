@@ -48,7 +48,7 @@
   font-size: var(--text-xs);
   line-height: 1.45;
   /* A host's one-line rule, such as a table cell's, must not reach the readout: the full
-     text of a cut cell wraps inside the box. why: the Hover readouts page, #814 */
+     text of a cut cell wraps inside the box. why: the Charts guideline page, #814 */
   white-space: normal;
   color: var(--text);
   /* The readout covers the marks beside the one it describes. Were it a hover

@@ -57,10 +57,6 @@ const ALLOWED: Record<string, string> = {
   'react/src/SwitchCheckbox.stories.tsx|.ui-card': 'a specimen card is as wide as its specimen',
   'react/src/DataTable.stories.tsx|.ui-card-stack': 'the pinned table needs the panel width to show its column limit',
 
-  // A table wider than its scroll region is the only way the region scrolls, and the
-  // region's own inset is wrong when the table is inside a card rather than on a page.
-  'react/src/Finance.stories.tsx|.pinned-selection .ui-table': 'the pinned columns need a table wider than the viewport',
-
   // Space between two kit parts belongs to whatever stacks them, and these stack by hand.
   'react/src/PeriodPicker.stories.tsx|.ui-card__title': 'the title is the first line of this card',
   'react/src/Landing.stories.tsx|.ui-section-head': 'the accent card closes its heading with the card padding',
@@ -69,11 +65,10 @@ const ALLOWED: Record<string, string> = {
   // A skeleton stands in for content that is not there, so only the page knows its size.
   'react/src/PeriodPicker.stories.tsx|.ui-skel__bar.m-skeleton': 'a skeleton is the size of what it replaces',
 
-  // The comparison stacks kit parts in its own column. The kit sets every inset.
-  'react/src/FinanceComposition.css|.finance-comparison .ui-app__sub': 'the comparison heading sets its own gap to the subtitle',
+  // The compositions stack kit parts in their own column. The kit sets every inset.
+  'react/src/FinanceComposition.css|.finance-composition__group > .ui-seg--underline': 'the view tabs hang their padding so the first label sits on the column edge',
   // A frame is a replaced element. It takes the card's edge, not the card's inset or hang. #866
   'react/src/showcases/TaskMail.tsx|.ui-card.ui-focusable.task-mail__frame': 'the mail frame takes the card edge but no inset or hang',
-  'react/src/FinanceComposition.css|.finance-comparison .ui-seg--underline': 'the view tabs span the card without widening it, and hang their padding so the first label sits on the column edge',
 };
 
 /* ---- the glue ceiling --------------------------------------------------- */

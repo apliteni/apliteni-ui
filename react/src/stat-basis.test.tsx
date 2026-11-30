@@ -229,8 +229,8 @@ const KNOWN_GAPS: Record<string, string> = {
 // band as a Don't escapes the gate, which only guideline pages do. #768
 const judged = (found: Element[]) => found.filter((el) => !el.closest('[data-specimen="dont"]'));
 
-// The Stat bands guideline page's Do halves, counted so the skip cannot hide the page.
-const GUIDELINE = '../../stories/guidelines/StatBands.stories.tsx';
+// The Charts guideline page's Do halves, counted so the skip cannot hide the page.
+const GUIDELINE = '../../stories/guidelines/Charts.stories.tsx';
 const GUIDELINE_DO_FLOOR = 9;
 
 describe('stat basis: a Don\'t half is skipped, a Do half is not', () => {
@@ -299,7 +299,7 @@ describe('stat basis: React stories', () => {
     assert.ok(sweep.figures >= FIGURES_FLOOR, `walked ${sweep.figures} figures — the walk stopped finding them`);
     // The third shape has one screen today, the Dashboard's three figures. #505
     assert.ok(sweep.fromControl >= 3, `${sweep.fromControl} change(s) take their basis from a period control; the Dashboard draws three`);
-    assert.ok(sweep.guidelineDo >= GUIDELINE_DO_FLOOR, `walked ${sweep.guidelineDo} Do changes on the Stat bands page`);
+    assert.ok(sweep.guidelineDo >= GUIDELINE_DO_FLOOR, `walked ${sweep.guidelineDo} Do changes on the Charts page`);
     assert.deepEqual(sweep.failures, []);
     assert.deepEqual(Object.keys(KNOWN_GAPS).filter((id) => !sweep.known.has(id)), [], 'it comes clean now: take it off the list');
   });

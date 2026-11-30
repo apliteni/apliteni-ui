@@ -344,6 +344,15 @@ measure at least 4.5:1 on `--inverse-bg` and on `--inverse-hover`. The edge and 
 at least 3:1 on `--inverse-bg`. A light page bar casts the floating drop and draws no frame. A dark
 page bar draws the frame, and the drop does not show on the dark page.
 
+## Scroll bars
+
+**Every scroll area shows one scroll bar: a thin, rounded, neutral thumb on a clear track.** The
+thumb is `--muted`, the bar is `--space-2` (8px) wide and the ends are `--radius-pill`. It is the
+same rule in both themes, and it adds no token. The page itself keeps its themed bar. On a phone, at
+560px and below, a table frame, a table card and a card board show no bar, because they scroll
+under a finger. A browser that cannot style the bar parts shows its own thin bar in the same
+colours. A native select menu belongs to the browser.
+
 ## Elevation
 
 **A surface casts a shadow only to show that it is higher.** A level keeps its step on a
@@ -574,10 +583,10 @@ A bare `input { font-size: 20px !important; }` has the same specificity as the n
 only while your stylesheet loads after the kit's.
 
 **A small field is the full field on a touch screen.** With a mouse, `SearchField size="sm"` is
-32px high with `--text-sm`. On a touch screen it is 40px high with 16px text. The small filter
-bar, dropdown and toolbar button stand the same height, because each reads
-`--control-height-sm`: 32px with a mouse and 40px on a touch screen. So the small size never
-takes a field under 16px.
+32px high with `--text-sm`. On a touch screen it is 44px high with 16px text, so it reaches the
+tap floor by its own height. The small filter bar, dropdown and toolbar button stand the same
+height, because each reads `--control-height-sm`: 32px with a mouse and 44px on a touch screen.
+On a touch screen the small size never takes a field under 16px text or under 44px.
 
 ## A tap reaches the floor below the phone step
 

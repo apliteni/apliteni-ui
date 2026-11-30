@@ -46,10 +46,10 @@ const specimens = [
     dont: () => <Code code={'@media (max-width: var(--panel-lg)) { … }\n@media (max-width: 1024px) { … }'} /> },
 ];
 
-const meta: Meta = { title: 'Guidelines/Layout and density', parameters: { layout: 'fullscreen' } };
+const meta: Meta = { title: 'Guidelines/Layout', parameters: { layout: 'fullscreen' } };
 export default meta;
 
-export const LayoutAndDensity: StoryObj = {
-  name: 'Layout and density',
+export const Layout: StoryObj = {
+  name: 'Layout',
   render: () => <GuidelinePage content={content} specimens={specimens} css={SPEC_CSS} />,
 };

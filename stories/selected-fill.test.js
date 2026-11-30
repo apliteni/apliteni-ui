@@ -176,6 +176,12 @@ const SUBJECTS = [
     paintedBy: '.ui-seg, which paints --surface',
   })),
   {
+    name: 'the chosen wordless segmented option',
+    rule: '.ui-seg:where(:not(.ui-seg--accent, .ui-seg--underline)) button.ui-seg--icon:where(.is-active, [aria-pressed="true"], [aria-selected="true"]):where(:enabled)',
+    ground: '--surface',
+    paintedBy: '.ui-seg, which paints --surface',
+  },
+  {
     name: 'the disabled current page of a busy pager',
     rule: '.ui-pager__page.is-current[disabled]', ground: '--surface',
     paintedBy: 'a card; on the bare page the weight and ink carry the mark',
@@ -535,6 +541,9 @@ const forcedFixtures = [
   ...['is-active', 'aria-pressed="true"', 'aria-selected="true"'].flatMap((state) => ['', 'ui-seg--underline', 'ui-seg--accent'].map((kind) => [
     `segmented ${kind} ${state}`, `<div class="ui-seg ${kind}"><button ${state === 'is-active' ? 'class="is-active"' : state}>Selected</button></div>`,
   ])),
+  ...['is-active', 'aria-pressed="true"', 'aria-selected="true"'].map((state) => [
+    `wordless segmented ${state}`, `<div class="ui-seg"><button ${state === 'is-active' ? 'class="ui-seg--icon is-active"' : `class="ui-seg--icon" ${state}`}>Selected</button></div>`,
+  ]),
   ...['is-active', 'aria-pressed="true"', 'aria-selected="true"'].map((state) => [
     `disabled segmented ${state}`, `<div class="ui-seg"><button disabled ${state === 'is-active' ? 'class="is-active"' : state}>Selected</button></div>`,
   ]),

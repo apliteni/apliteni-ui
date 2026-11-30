@@ -1,9 +1,66 @@
 export const RELEASES = [
   {
-    v: '0.235.3', date: '2026-11-29',
+    v: '0.236.7', date: '2026-11-30',
     changes: [
       ['changed', 'The Dashboard showcase fits one screen at 1280 by 800. The period control is in the title row, and the spend chart shows six months beside the exceptions. The exception dates, the filters and the older months are in the Report showcase, behind a Full report link. Part of #870.', ['Showcases']],
       ['changed', 'At 560px and below, the title-row tools always stand under the page title. Before, a title that fit beside its tools in the fallback font moved the page down when the fonts loaded. Part of #870.', ['AppShell']],
+    ],
+  },
+  {
+    v: '0.236.6', date: '2026-11-30',
+    changes: [
+      ['changed', 'Two guideline pages have new names: Layout and density is now Layout, and Density and accents is now Content emphasis. Their rules and the file names in `guidelines/` stay. Old story links still open the same rules. Dense tables shows one sidebar entry. Part of #877.', ['Guidelines']],
+      ['changed', 'A guideline page is 24px from the top and 16px from the sides at 720px and below, as the app shell is on a phone. A Storybook sidebar row is 4px above and below its label and 8px after it. Part of #877.', ['Guidelines']],
+      ['changed', 'On the Spacing guideline page, the Do and the Don\'t of each rule show the same content, so only the space differs. The four rules and their words stay. Part of #877.', ['Guidelines']],
+      ['changed', 'The Finance Comparison and Pinned selection stories put the views, the small filters and the table in one open group, with no card. The table takes the width of its columns, and each company name shows once. Part of #877.', ['Showcases']],
+    ],
+  },
+  {
+    v: '0.236.5', date: '2026-11-30',
+    changes: [
+      ['changed', 'A new Charts guideline holds the rules for key figures, chart cards and hover readouts, each with its own example pair. It replaces the Stat bands and Hover readouts pages and takes the chart rules from Dashboards and reports. The packaged files `guidelines/stat-bands.md` and `guidelines/hover-readouts.md` are now `guidelines/charts.md`, and old story links open Charts. Part of #877.', ['Guidelines']],
+      ['changed', 'Each guideline rule heading has a link button that copies the rule\'s address and says "Link copied", or "Copy unavailable" when the browser refuses. With a mouse it shows on hover or keyboard focus, and on a touch screen it always shows. Part of #877.', ['Guidelines']],
+      ['changed', 'The Motion guideline shows one live example pair for each rule, and nothing moves before a press. The rule Limit selection accents of Colour and theming now allows a tinted count on the selected tab. Part of #877.', ['Guidelines']],
+    ],
+  },
+  {
+    v: '0.236.4', date: '2026-11-30',
+    changes: [
+      ['changed', 'On a touch screen the small control height, `--control-height-sm`, is 44px, not 40px. A small `SearchField`, `Input`, `FilterBar` and `Dropdown`, and a small `Button` or `Segmented` on a toolbar, are now 44px high there, so a small field reaches the 44px tap floor by its own height. An app that sets 44px on its small fields itself can remove that rule. Part of #938.', ['SearchField', 'Toolbar']],
+      ['changed', 'A chosen wordless `Segmented` option, such as a table and board view switch, is now a grey disc with the strong ink, not an inverted pill. On a toolbar each wordless option is round: 24px with a mouse and 36px on a touch screen, and on a touch phone its outer options reach 44px. The accent and underline forms do not change. Part of #938.', ['Segmented']],
+    ],
+  },
+  {
+    v: '0.236.3', date: '2026-11-30',
+    changes: [
+      ['changed', 'On the Dashboards and reports guideline, the rule Leave the range out of a chart card is now Give each range one control. Put the range control on the page for shared data, or in the card of an independent chart. The Chart and Table switch is now optional: a card with one view shows its chart or its table alone. Part of #870.', ['Guidelines']],
+    ],
+  },
+  {
+    v: '0.236.2', date: '2026-11-29',
+    changes: [
+      ['changed', 'In the open sidebar of `AppShell`, the product name stays on one line, and a longer name ends in an ellipsis. The brand link keeps the full name in its accessible name and its title. In the folded sidebar, hover and keyboard focus on the account button no longer move the avatar. Every `AppShell` with a sidebar is affected. Part of #929.', ['AppShell']],
+    ],
+  },
+  {
+    v: '0.236.1', date: '2026-11-29',
+    changes: [
+      ['changed', 'Above 35rem, each `StatBand` figure keeps the width of its content and the figures start at the band\'s start edge, 40px apart, also between tiles. An open band in light draws no line between figures. Four tiles now fold two by two up to 64rem, and three tiles stack up to 48rem, so a tile never stands alone on a row. Every stat band wider than 560px is affected. Part of #928.', ['StatBand']],
+    ],
+  },
+  {
+    v: '0.236.0', date: '2026-11-29',
+    changes: [
+      ['changed', 'Every scroll area now shows the dropdown\'s thin, rounded, neutral scroll bar on a clear track, in both themes. This includes drawers, modals, tables, code blocks and the sidebar. On a phone, a table frame, a table card and a card board still show no scroll bar. Part of #877.', ['Foundations']],
+      ['changed', 'The First, Prev, Next and Last steps of `Pagination` are now outlined secondary buttons. The page numbers, the range, the size control, the disabled ends and the loading state do not change. Part of #877.', ['Pagination']],
+      ['removed', 'The feature grid classes `ui-features`, `ui-feature`, `ui-feature__icon` and the `ui-feature` heading and paragraph rules are removed, with the Feature grid story. Apps that use them must lay out the items with their own grid and kit cards. The old story link opens the Component choice guideline. Part of #877.', ['Layout']],
+    ],
+  },
+  {
+    v: '0.235.3', date: '2026-11-29',
+    changes: [
+      ['changed', 'Five guideline pages show their rules more clearly. Drawers spaces its label rows, File drop paints the target only on the accepting panel, Going back lines the back link\'s label up with the page title, and Account and settings gives the good window two thirds of the row. Microcopy prints the name a screen reader says under each control, and the good switch renames itself when pressed. Rule text is unchanged. Part of #877.', ['Guidelines']],
+      ['changed', 'The Notifications guideline draws the bell, panel and rows of the Notifications showcase, so Mark all read, Undo, opening a row and Retry work on the page. The bell rule\'s Do now says to keep each unread event in the bell, and the 99+ count moves to its Except. Part of #877.', ['Guidelines', 'Showcases']],
     ],
   },
   {

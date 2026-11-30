@@ -106,9 +106,10 @@ const THEMES = ['dark', 'light'] as const;
 // Then the search field of the Transactions showcase (#865).
 // Then the description search field of the FilterBar Long options story (#915).
 // Then the search field of the Card FitTable story (#924), and the query search of the twenty Tasks stories with a toolbar (#866).
+// Less the company search of the two-row Finance Pinned selection story (#877).
 // Then one less: the Dashboard showcase's exception search went to the report (#870).
 // Move this count with the specimens.
-const FIELD_COUNT = 232;
+const FIELD_COUNT = 231;
 
 // Measured in this workspace by the test at the foot of this file, not borrowed
 // from the vanilla gate's table. The two agree, which is what says both halves read

@@ -35,7 +35,8 @@ const THEMES = ['dark', 'light'];
 // 20: the Drawer Long Form story (#887).
 // 23 and 12: the Drawer Status and Status Long Title stories, and the status-after-title pair on
 // the Drawers guideline (#868).
-const EXPECTED = { subjects: 23, donts: 12 };
+// 20 and 9: the Motion guideline draws its pairs live, with no drawer frames (#877).
+const EXPECTED = { subjects: 20, donts: 9 };
 
 function walk(theme: string) {
   const { vars, css } = kitCssFor(theme);
