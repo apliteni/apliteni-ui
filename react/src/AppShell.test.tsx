@@ -317,7 +317,7 @@ it('keeps the rail account at its foot and removes repeated menu identity and ra
   const onSignOut = vi.fn();
   render(<AppShell {...props} onSignOut={onSignOut} layout="rail" word="Demo" />);
   const rail = within(screen.getByRole('region', { name: 'Sidebar' }));
-  expect(rail.getByRole('link', { name: 'Demo' })).toBeInTheDocument();
+  expect(rail.getByRole('link', { name: 'Demo' })).toHaveAttribute('title', 'Demo');
   expect(rail.getByRole('link', { name: 'Reports' })).toHaveAttribute('aria-current', 'page');
   expect(rail.queryByText('3')).toBeNull();
   expect(document.querySelector('.ui-app__bar:not(.ui-app__bar--phone)')).toBeNull();
@@ -678,7 +678,7 @@ describe('sidebar columns', () => {
     const symbol = fill + px(decl(open, 'padding-inline'));
     expect(symbol).toBe(24);
     expect(symbol + px(decl(`${open} > .ui-nav__ic`, 'width')) + px(decl(open, 'gap'))).toBe(62);
-    expect(fill + px(decl('.ui-app__rail .ui-app__brand', 'padding-inline'))).toBe(24);
+    expect([...decl('.ui-app__rail .ui-app__brand', 'padding-inline').split(' ').map(px), decl('.ui-app__rail .ui-app__brand > span', 'white-space'), decl('.ui-app__rail .ui-app__brand > span', 'text-overflow'), decl(':where(.ui-app.is-collapsed) .ui-app__rail .ui-app__who', 'position')]).toEqual([24 - fill, 0, 'nowrap', 'ellipsis', 'absolute']); // #929: the brand ends with no padding, its name keeps one line, and the folded account name leaves the row
     expect(px(decl('.ui-react-app .ui-app__rail .ui-react-app__mark', 'width'))).toBe(av);
     expect(symbol + av + px(decl('.ui-app__brand', 'gap'))).toBe(62);
     expect(fill + px(decl('.ui-app:not(.is-collapsed) > .ui-app__rail .ui-nav__cap', 'padding-inline'))).toBe(24);

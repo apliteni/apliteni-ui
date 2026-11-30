@@ -45,7 +45,7 @@ const Side = ({ mixed }: { mixed: boolean }) => <Stage><div className="tp-side">
 // The account is the shell's own row, so its name starts after the avatar.
 const DANA = { name: 'Dana Reyes', email: 'dana@example.com' };
 const SideColumn = ({ off }: { off: boolean }) => <Stage><div className={`ui-app ui-react-app tp-rail${off ? ' tp-av--off' : ''}`}><div className="ui-app__rail">
-  <div className="ui-app__head"><a className="ui-app__brand" href="#" aria-label="Finance">
+  <div className="ui-app__head"><a className="ui-app__brand" href="#" aria-label="Finance" title="Finance">
     <i aria-hidden="true" className="ui-react-app__mark" dangerouslySetInnerHTML={{ __html: prism(`tp-mark-${off}`, 24) }} /><span>Finance</span>
   </a></div>
   <SidebarNav aria-label={off ? 'Sections, avatar off the column' : 'Sections, one column'} active="payouts"
