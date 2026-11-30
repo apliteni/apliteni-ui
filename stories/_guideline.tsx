@@ -1,5 +1,5 @@
 // The shape of a rule: AGENTS.md#the-guidelines-collection
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Badge } from '../react/src/primitives/Badge';
 import { Button } from '../react/src/primitives/Button';
 import { Icon } from '../react/src/primitives/Icon';
@@ -169,10 +169,42 @@ const Cell = ({ kind, caption, children }: { kind: 'do' | 'dont'; caption: strin
     <Mono as="div" className="gc-cell__cap" text={caption} />
   </div>;
 
+/** The rule's full address: this page's address with the rule's id as the fragment. */
+export const ruleAddress = (id: string) => {
+  const url = new URL(window.location.href);
+  url.hash = id;
+  return url.href;
+};
+
+/* A rule heading and the link glyph that copies the rule's address. With a mouse the
+ * glyph shows while the heading is hovered or holds the focus; on a touch screen it
+ * always shows. The status ships empty, because a live region inserted together with
+ * its text is silent on several screen readers. */
+export const RuleHead = ({ id, text }: { id: string; text: string }) => {
+  const [status, setStatus] = useState('');
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copy = async () => {
+    clearTimeout(timer.current);
+    try {
+      await navigator.clipboard.writeText(ruleAddress(id));
+      setStatus('Link copied');
+    } catch {
+      setStatus('Copy unavailable');
+    }
+    timer.current = setTimeout(() => setStatus(''), 2000);
+  };
+  return <div className="gc-head">
+    <Mono as="h2" id={id} className="gc-imperative" text={text} />
+    <Button variant="ghost" iconOnly icon="link" className="gc-link" aria-label={`Copy link to ${text.replace(/`/g, '')}`} onClick={copy} />
+    <span className="gc-link-status" role="status">{status}</span>
+  </div>;
+};
+
 // data-rule names the rule a section draws, so a gate can find one by its id.
 const Rule = ({ rule }: { rule: GuidelineRule & Specimen }) =>
   <section className="gc-rule" data-rule={rule.id}>
-    <Mono as="h2" id={rule.id} className="gc-imperative" text={rule.imperative} />
+    <RuleHead id={rule.id} text={rule.imperative} />
     {rule.instruction && <Mono as="p" className="gc-why" text={rule.instruction} />}
     {rule.why && <Mono as="p" className="gc-why" text={rule.why} />}
     {rule.doCaption && <div className="gc-pair">

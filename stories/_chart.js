@@ -1,4 +1,4 @@
-// Specimen charts for the tooltip's stories and the hover-readout guideline.
+// Specimen charts for the tooltip's stories and the readout rules of the Charts guideline.
 // They are pictures of the surfaces a readout sits over, not kit components:
 // the kit ships the readout, and a consumer brings the chart.
 //
@@ -14,6 +14,11 @@ export const MONTHS = ['Dec 2024', 'Jan 2025', 'Feb 2025', 'Mar 2025', 'Apr 2025
 export const REVENUE = [38240, 40110, 39420, 42810, 41030, 44620, 46210, 45140, 47930, 46820, 49300, 48210];
 export const EXPENSES = [29870, 30410, 31220, 30980, 32140, 31760, 32900, 33410, 32780, 33950, 34120, 31870];
 export const NET = REVENUE.map((r, i) => r - EXPENSES[i]);
+// Made-up refunds, cash balance and collections for the same months, so each readout
+// rule on the Charts guideline draws its own series.
+export const REFUNDS = [3900, 3500, 4300, 3950, 3600, 4600, 4150, 3700, 4800, 4100, 5800, 4200];
+export const CASH_BALANCE = [9200, 10400, 9800, 8700, 11100, 10200, 12100, 11500, 10600, 13600, 12300, 13900];
+export const COLLECTIONS = [27000, 33000, 30000, 36000, 31000, 34000, 40000, 35000, 38000, 44000, 37000, 46000];
 
 export const eur = (n) => `${n < 0 ? '−' : ''}€${Math.abs(n).toLocaleString('en-US')}`;
 

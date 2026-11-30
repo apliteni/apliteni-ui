@@ -2,7 +2,8 @@
 // (#429, PR 4; the owner chose to keep the old links). Frozen here because the vanilla
 // story files that produced them are removed with the vanilla kit. The removed React
 // Breadcrumbs stories land on the back link that replaces them (#736). The removed Signal
-// contrast page lands on Colors (#758). The removed Feature grid lands on Component choice (#877).
+// contrast page lands on Colors (#758). The removed Feature grid lands on Component choice (#877). The Stat bands and Hover
+// readouts pages land on Charts, which holds their rules (#877).
 // stories/storybook-redirects.test.js holds both lists to the stories on disk.
 
 /** Old component story id or removed React story id → the React story that shows the same part. */
@@ -138,6 +139,8 @@ export const REDIRECTS = {
   'components-topbar--pieces': 'react-topbar--full',
   'components-topbar--signed-out': 'react-topbar--signed-out',
   'foundations-signal-contrast--diagnosis': 'foundations-colors--semantic',
+  'guidelines-hover-readouts--hover-readouts': 'guidelines-charts--charts',
+  'guidelines-stat-bands--stat-bands': 'guidelines-charts--charts',
   'react-breadcrumbs--trail': 'react-backlink--short',
   'react-breadcrumbs--with-icon': 'react-backlink--short',
 };
@@ -202,7 +205,6 @@ export const KEPT = [
   'guidelines-empty-states--empty-states',
   'guidelines-file-drop--file-drop',
   'guidelines-going-back--going-back',
-  'guidelines-hover-readouts--hover-readouts',
   'guidelines-iconography--iconography',
   'guidelines-labels-and-titles--labels-and-titles',
   'guidelines-layout-and-density--layout-and-density',
@@ -211,7 +213,6 @@ export const KEPT = [
   'guidelines-overview--overview',
   'guidelines-pagination--pagination',
   'guidelines-spacing--spacing',
-  'guidelines-stat-bands--stat-bands',
   'guidelines-text-length--text-length',
   'guidelines-the-accessibility-floor--accessibility-floor',
   'guidelines-the-command-palette--command-palette',

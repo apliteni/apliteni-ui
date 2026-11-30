@@ -103,6 +103,68 @@
    }
   ]
  },
+ "_charts.js": {
+  "a-band-not-a-card": [
+   {
+    "ref": "src/styles/stat.css:44",
+    "pattern": "font-size: var(--text-2xl);"
+   }
+  ],
+  "tone-not-direction": [
+   {
+    "ref": "react/src/primitives/StatBand.tsx:58",
+    "pattern": "delta.direction"
+   }
+  ],
+  "say-the-basis": [
+   {
+    "ref": "react/src/primitives/StatBand.tsx:61",
+    "pattern": "aria-describedby={!own && basisId ? basisId : undefined}"
+   }
+  ],
+  "overlay": [
+   {
+    "ref": "src/styles/tooltip.css:27",
+    "pattern": "position: absolute;"
+   },
+   {
+    "ref": "src/styles/tooltip.css:88",
+    "pattern": ".ui-tip.is-open { opacity: 1; visibility: visible; }"
+   }
+  ],
+  "above-the-mark": [
+   {
+    "ref": "react/src/tip.ts:49",
+    "pattern": "const flip = prefersBelow"
+   },
+   {
+    "ref": "react/src/tip.ts:56",
+    "pattern": "const left = Math.max(clip.left"
+   }
+  ],
+  "contents": [
+   {
+    "ref": "react/src/Tooltip.tsx:66",
+    "pattern": "ui-tip__value"
+   }
+  ],
+  "on-touch": [
+   {
+    "ref": "react/src/Tooltip.tsx:30",
+    "pattern": "touchend"
+   },
+   {
+    "ref": "react/src/Tooltip.tsx:30",
+    "pattern": "touchend"
+   }
+  ],
+  "not-only-hover": [
+   {
+    "ref": "react/src/Tooltip.tsx:33",
+    "pattern": "DOC_EVENTS"
+   }
+  ]
+ },
  "_colour-and-theming.js": {
   "tokens": [
    {
@@ -179,7 +241,7 @@
    },
    {
     "ref": "stories/accent-contrast.test.js:2",
-    "pattern": "theme \u00d7 accent cells"
+    "pattern": "theme × accent cells"
    },
    {
     "ref": "react/src/a11y.test.tsx:23",
@@ -467,50 +529,6 @@
    }
   ]
  },
- "_hover-readouts.js": {
-  "overlay": [
-   {
-    "ref": "src/styles/tooltip.css:27",
-    "pattern": "position: absolute;"
-   },
-   {
-    "ref": "src/styles/tooltip.css:88",
-    "pattern": ".ui-tip.is-open { opacity: 1; visibility: visible; }"
-   }
-  ],
-  "above-the-mark": [
-   {
-    "ref": "react/src/tip.ts:49",
-    "pattern": "const flip = prefersBelow"
-   },
-   {
-    "ref": "react/src/tip.ts:56",
-    "pattern": "const left = Math.max(clip.left"
-   }
-  ],
-  "contents": [
-   {
-    "ref": "react/src/Tooltip.tsx:66",
-    "pattern": "ui-tip__value"
-   }
-  ],
-  "on-touch": [
-   {
-    "ref": "react/src/Tooltip.tsx:30",
-    "pattern": "touchend"
-   },
-   {
-    "ref": "react/src/Tooltip.tsx:30",
-    "pattern": "touchend"
-   }
-  ],
-  "not-only-hover": [
-   {
-    "ref": "react/src/Tooltip.tsx:33",
-    "pattern": "DOC_EVENTS"
-   }
-  ]
- },
  "_iconography.js": {
   "icon-only": [
    {
@@ -528,7 +546,7 @@
   ],
   "meaning": [
    {
-    "ref": "src/assets/icons.js:248",
+    "ref": "src/assets/icons.js:252",
     "pattern": "export const iconMeanings"
    },
    {
@@ -897,26 +915,6 @@
    }
   ]
  },
- "_stat-bands.js": {
-  "a-band-not-a-card": [
-   {
-    "ref": "src/styles/stat.css:44",
-    "pattern": "font-size: var(--text-2xl);"
-   }
-  ],
-  "tone-not-direction": [
-   {
-    "ref": "react/src/primitives/StatBand.tsx:58",
-    "pattern": "delta.direction"
-   }
-  ],
-  "say-the-basis": [
-   {
-    "ref": "react/src/primitives/StatBand.tsx:61",
-    "pattern": "aria-describedby={!own && basisId ? basisId : undefined}"
-   }
-  ]
- },
  "_state-set.js": {
   "focus-visible": [
    {
@@ -942,7 +940,7 @@
     "pattern": ".ui-btn[aria-busy=\"true\"] {"
    },
    {
-    "ref": "react/src/contrast-walk.tsx:232",
+    "ref": "react/src/contrast-walk.tsx:224",
     "pattern": "inactive user-interface components"
    }
   ],
@@ -1398,7 +1396,7 @@
    },
    {
     "ref": "src/styles/dropdown.css:517",
-    "pattern": "/* muted-ink: chrome \u2014 names the rows under it; the group's aria-label keeps the name (#886) */ color: var(--muted);"
+    "pattern": "/* muted-ink: chrome — names the rows under it; the group's aria-label keeps the name (#886) */ color: var(--muted);"
    },
    {
     "ref": "react/src/Dropdown.tsx:847",

@@ -1591,7 +1591,7 @@ and a press on a section moves focus to the back button. Escape closes the windo
 
 `Tooltip` shows a word or a value when the user rests on or focuses a mark, such as the name of an
 icon button or the value of a chart bar. Do not put a value only in a tooltip. When a value may be in
-a readout: [Hover readouts](../guidelines/hover-readouts.md).
+a readout: [Charts](../guidelines/charts.md).
 
 ```tsx
 <Tooltip control text="Download PDF"><Button variant="ghost" icon="download" iconOnly>Download PDF</Button></Tooltip>
