@@ -24,6 +24,8 @@
  * each fold, it reads that a figure is as wide as its content, that 40px separate the figures,
  * that no line stands between them and that no value is cut. Below the fold it reads the cut only.
  * At every size it reads that each row holds the same number of figures, so no figure stands alone.
+ * The same half opens the Long figures story, three open figures too wide for one row of its
+ * 52rem column: they stack, and never wrap two and one (#944).
  *
  * Its limits: one engine, the default accent and the fonts of the host. The walk reads the
  * light theme only, with hinted text. The layout shift is web-vitals' onCLS, which does not
@@ -48,7 +50,8 @@ const PAGE = 'apps-transactions--default';
 // The lower edge of each compact range in docs/components.md, and the 30px range above them.
 const EDGES = [19, 22, 28, 35, 42];
 // The four-figure stories of each variant. Their two-by-two folds end at 64rem for tiles, 56rem for a band and 66rem open (#928).
-const VARIANTS = [['react-stat-band--tiles', 64], ['react-stat-band--band', 56], ['react-stat-band--open', 66]];
+// The long figures do not fit one row at any size, so they count as folded with the open band's fold.
+const VARIANTS = [['react-stat-band--tiles', 64], ['react-stat-band--band', 56], ['react-stat-band--open', 66], ['react-stat-band--long-figures', 66]];
 const WIDEST = '−€9,999,999';
 
 const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
@@ -262,6 +265,9 @@ test('three seven-digit figures keep one row at each compact edge, and the Trans
     caught.push(['spread', spread.found.some((f) => f.includes('spread past')), spread.found.slice(0, 3)]);
     const orphan = await widths(browser, server.port, '.ui-stats--tiles .ui-stats__list > .ui-stat { flex-basis: auto !important; }', [[984, 1016]]);
     caught.push(['orphan', orphan.found.some((f) => f.includes('tiles') && f.includes('rows hold 3+1')), orphan.found.slice(0, 3)]);
+    // #944: the long figures in one wrapping row, as before StatBand stacked them.
+    const wrapped = await widths(browser, server.port, '.ui-stats__list[data-stack] { flex-direction: row !important; }', [[1280, 800]]);
+    caught.push(['wrap', wrapped.found.some((f) => f.includes('long-figures') && f.includes('rows hold 2+1')), wrapped.found.slice(0, 3)]);
     const lined = await widths(browser, server.port, '.ui-stats--open .ui-stat + .ui-stat { border-inline-start: 1px solid; }', [[1920, 1080]]);
     caught.push(['line', lined.found.some((f) => f.includes('line(s) between')), lined.found.slice(0, 3)]);
     const narrow = await widths(browser, server.port, '.ui-stats--tiles .ui-stats__list { column-gap: 16px !important; }', [[1920, 1080]]);

@@ -112,13 +112,13 @@
   ],
   "tone-not-direction": [
    {
-    "ref": "react/src/primitives/StatBand.tsx:58",
+    "ref": "react/src/primitives/StatBand.tsx:59",
     "pattern": "delta.direction"
    }
   ],
   "say-the-basis": [
    {
-    "ref": "react/src/primitives/StatBand.tsx:61",
+    "ref": "react/src/primitives/StatBand.tsx:62",
     "pattern": "aria-describedby={!own && basisId ? basisId : undefined}"
    }
   ],
@@ -518,7 +518,7 @@
  "_iconography.js": {
   "icon-only": [
    {
-    "ref": "src/assets/icons.js:171",
+    "ref": "src/assets/icons.js:173",
     "pattern": "export const iconOnlyAllowed"
    },
    {
@@ -532,7 +532,7 @@
   ],
   "meaning": [
    {
-    "ref": "src/assets/icons.js:252",
+    "ref": "src/assets/icons.js:257",
     "pattern": "export const iconMeanings"
    },
    {
@@ -542,7 +542,7 @@
   ],
   "provenance": [
    {
-    "ref": "src/assets/icons.js:137",
+    "ref": "src/assets/icons.js:139",
     "pattern": "stroke-width=\"1.7\""
    },
    {
@@ -856,37 +856,37 @@
  "_pagination.js": {
   "counted-total": [
    {
-    "ref": "react/src/Pagination.tsx:98",
+    "ref": "react/src/Pagination.tsx:155",
     "pattern": "const counted = total != null"
    }
   ],
   "the-jump": [
    {
-    "ref": "react/src/Pagination.tsx:64",
+    "ref": "react/src/Pagination.tsx:121",
     "pattern": "function slotsFor("
    }
   ],
   "ends-disable": [
    {
-    "ref": "react/src/Pagination.tsx:160",
+    "ref": "react/src/Pagination.tsx:206",
     "pattern": "disabled={loading || disabled} aria-disabled"
    }
   ],
   "one-page": [
    {
-    "ref": "react/src/Pagination.tsx:146",
+    "ref": "react/src/Pagination.tsx:186",
     "pattern": "if (single && !sizes.length)"
    }
   ],
   "page-turn": [
    {
-    "ref": "react/src/Pagination.tsx:242",
+    "ref": "react/src/Pagination.tsx:288",
     "pattern": "aria-busy"
    }
   ],
   "announce-range": [
    {
-    "ref": "react/src/Pagination.tsx:245",
+    "ref": "react/src/Pagination.tsx:291",
     "pattern": "aria-live=\"polite\""
    }
   ],
@@ -991,11 +991,11 @@
     "pattern": ".ui-stats__list > .ui-stat { flex-basis: 100%; }"
    },
    {
-    "ref": "src/styles/stat.css:229",
+    "ref": "src/styles/stat.css:232",
     "pattern": "@container (19rem < width <= 22rem) {"
    },
    {
-    "ref": "src/styles/stat.css:231",
+    "ref": "src/styles/stat.css:234",
     "pattern": ".ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat { flex-basis: 0; }"
    }
   ]
@@ -1143,7 +1143,7 @@
   ],
   "wordless-earns-it": [
    {
-    "ref": "src/assets/icons.js:171",
+    "ref": "src/assets/icons.js:173",
     "pattern": "export const iconOnlyAllowed"
    },
    {
@@ -1173,7 +1173,7 @@
  "_dashboards-and-reports.js": {
   "figures-and-exceptions": [
    {
-    "ref": "react/src/primitives/StatBand.tsx:72",
+    "ref": "react/src/primitives/StatBand.tsx:135",
     "pattern": "export function StatBand("
    }
   ],

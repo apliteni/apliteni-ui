@@ -108,7 +108,8 @@ const THEMES = ['dark', 'light'] as const;
 // Then the search field of the Card FitTable story (#924), and the query search of the twenty Tasks stories with a toolbar (#866).
 // Less the company search of the Finance Pinned selection story (#877) and the Dashboard exception search (#870). Move this count with the specimens.
 // Then the payouts search of the two AppShell Account menu words stories (#877).
-const FIELD_COUNT = 233;
+// Then the Pagination story of #961.
+const FIELD_COUNT = 234;
 
 // Measured in this workspace by the test at the foot of this file, not borrowed
 // from the vanilla gate's table. The two agree, which is what says both halves read
@@ -326,7 +327,7 @@ describe('field ground: React coverage', () => {
   // matching, or a story that stopped rendering its field, would otherwise leave
   // the gate green over nothing. Move the number with the specimens that moved.
   //
-  // Fields 43, Switch & Checkbox 16, Pagination 5, SearchField 6, Modal 3,
+  // Fields 43, Switch & Checkbox 16, Pagination 6, SearchField 6, Modal 3,
   // Drawer 2, DataTable 1, File drop 1.
   it('found the fields the catalogue renders, in both themes', () => {
     for (const theme of THEMES) {

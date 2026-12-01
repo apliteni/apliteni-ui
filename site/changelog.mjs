@@ -9,6 +9,19 @@ export const RELEASES = [
     ],
   },
   {
+    v: '0.236.15', date: '2026-12-01',
+    changes: [
+      ['changed', 'The `steps` variant of `Pagination` shows First, Previous and Next as square glyph buttons with no border, and no Last. First shows only after page 1. Each step keeps its name, such as "Next page". A test that finds a step by the name Next or Last must change. Part of #877.', ['Pagination']],
+      ['added', '`Pagination` and `DataTable` take `scrollOnPageChange`. When it is on, a page change brings the start of the table, or of a given element, into view. It is off by default. Part of #877.', ['Pagination', 'DataTable']],
+    ],
+  },
+  {
+    v: '0.236.14', date: '2026-12-01',
+    changes: [
+      ['fixed', 'When the figures of a `StatBand` do not fit on one row, the band stacks them, one figure to a row. Before, the last figure wrapped alone to a second row. A band whose figures fit keeps its row. Part of #944.', ['StatBand']],
+    ],
+  },
+  {
     v: '0.236.13', date: '2026-11-30',
     changes: [
       ['fixed', 'In a card, the first column of a `Chart` table starts on the edge of the chart\'s title, figure and range menu. Before, it started 16px further in. Part of #870.', ['Chart']],

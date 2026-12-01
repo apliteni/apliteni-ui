@@ -1,12 +1,12 @@
 // Shape gate for <StatBand>. Every case below was compared with the vanilla statBand()
 // until #429 removed it. The shape both agreed on is stored as a snapshot, written in the
 // commit where the comparison last passed, so a change to any of it fails here.
-import { render, cleanup } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { act, render, cleanup } from '@testing-library/react';
+import { afterEach, vi } from 'vitest';
 import { StatBand, type StatBandProps } from './StatBand';
 import { classesOfEl } from '../test/classlist';
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 /** The shape the band is held to, read off a rendered band. */
 function shape(root: Element) {
@@ -129,4 +129,122 @@ it('references a shared caption, with a local basis taking precedence', () => {
   expect(bands[0].querySelector('.ui-stats__basis')).toBeNull();
   expect([...bands[0].querySelectorAll('.ui-stat__delta')].every(delta => delta.getAttribute('aria-describedby') === 'shared-basis')).toBe(true);
   expect([...bands[1].querySelectorAll('.ui-stat__delta')].every(delta => delta.getAttribute('aria-describedby') === 'local-band-basis')).toBe(true);
+});
+
+// jsdom lays nothing out, so each figure's top comes from `layout`, by its place in the list,
+// and `share` is the flex-basis a fold would give it. A stacked list gives each figure its own
+// row. A stand-in ResizeObserver lets a test give the band a new width. Its limit: the browser
+// half, which reads the rows Chromium makes, is stories/stat-band-fit.test.js. #944
+function laidOut(layout: { tops: number[]; share: string; width: number }) {
+  const notify = new Set<() => void>();
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(callback: () => void) { notify.add(callback); }
+    observe() {}
+    disconnect() {}
+  });
+  const place = (el: Element) => [...(el.parentElement?.children ?? [])].indexOf(el);
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    const top = !this.classList.contains('ui-stat') ? 0
+      : this.parentElement?.hasAttribute('data-stack') ? place(this) * 100 : layout.tops[place(this)] ?? 0;
+    return { width: 0, height: 0, top, left: 0, right: 0, bottom: top, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
+  });
+  const style = window.getComputedStyle;
+  vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => (
+    (el as Element).classList.contains('ui-stat') ? { flexBasis: layout.share } as CSSStyleDeclaration : style(el, pseudo)));
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.classList.contains('ui-stats') ? layout.width : 0;
+  });
+  return () => act(() => notify.forEach((callback) => callback()));
+}
+
+const LONG: StatBandProps['stats'] = [
+  { label: 'Revenue', value: '€25,088,516' },
+  { label: 'Expenses', value: '€62,059,681' },
+  { label: 'Net', value: '−€36,971,165' },
+];
+
+describe('a band whose figures do not fit on one row stacks them all', () => {
+  const cases: [string, StatBandProps['stats'], number[], string, boolean][] = [
+    ['three on one row stay in the row', LONG, [0, 0, 0], '0px', false],
+    ['the third wraps alone, so all three stack', LONG, [0, 0, 120], '0px', true],
+    ['two by two is the fold, so it stays', FOUR, [0, 0, 120, 120], '34%', false],
+    ['the fourth wraps out of its pair, so all four stack', FOUR, [0, 0, 120, 240], '34%', true],
+    ['a stacked fold stays as it is', LONG, [0, 120, 240], '100%', false],
+    ['one figure has no row to share', LONG.slice(0, 1), [0], '0px', false],
+  ];
+  for (const [name, stats, tops, share, stacked] of cases) {
+    it(name, () => {
+      laidOut({ tops, share, width: 1000 });
+      const { container } = render(<StatBand variant="open" stats={stats} />);
+      expect(container.querySelector('.ui-stats__list')!.hasAttribute('data-stack')).toBe(stacked);
+    });
+  }
+
+  it('reads the rows again when the band changes width, and not when only its height changes', () => {
+    const layout = { tops: [0, 0, 0], share: '0px', width: 1000 };
+    const resize = laidOut(layout);
+    const { container } = render(<StatBand variant="open" stats={LONG} />);
+    const list = container.querySelector('.ui-stats__list')!;
+    expect(list.hasAttribute('data-stack')).toBe(false);
+    layout.tops = [0, 0, 120];
+    resize();
+    expect(list.hasAttribute('data-stack'), 'the same width started a new read').toBe(false);
+    layout.width = 830;
+    resize();
+    expect(list.hasAttribute('data-stack')).toBe(true);
+    layout.tops = [0, 0, 0];
+    layout.width = 1200;
+    resize();
+    expect(list.hasAttribute('data-stack')).toBe(false);
+  });
+
+  // jsdom runs no transitions, so a stand-in list of them says when the size is still moving.
+  it('waits for a move of the value size to end before it reads the rows', () => {
+    const layout = { tops: [0, 0, 0], share: '0px', width: 1000 };
+    const resize = laidOut(layout);
+    let moves: object[] = [];
+    Object.defineProperty(HTMLElement.prototype, 'getAnimations', { configurable: true, value: () => moves });
+    try {
+      const { container } = render(<StatBand variant="open" stats={LONG} />);
+      const list = container.querySelector('.ui-stats__list')!;
+      expect(list.hasAttribute('data-stack')).toBe(false);
+      // The band changes width while the sizes move, so the rows of that moment say nothing.
+      moves = [{ transitionProperty: 'font-size' }];
+      layout.tops = [0, 0, 120];
+      layout.width = 900;
+      resize();
+      expect(list.hasAttribute('data-stack'), 'it read the rows during the move').toBe(false);
+      // The move ends, and the third figure still wraps: now the band stacks.
+      moves = [];
+      act(() => { list.firstElementChild!.dispatchEvent(new Event('transitionend', { bubbles: true })); });
+      expect(list.hasAttribute('data-stack')).toBe(true);
+    } finally {
+      delete (HTMLElement.prototype as { getAnimations?: unknown }).getAnimations;
+    }
+  });
+
+  it('reads the rows after the longest move when the move sends no end event', () => {
+    vi.useFakeTimers();
+    const layout = { tops: [0, 0, 0], share: '0px', width: 1000 };
+    const resize = laidOut(layout);
+    let moves: object[] = [];
+    Object.defineProperty(HTMLElement.prototype, 'getAnimations', { configurable: true, value: () => moves });
+    try {
+      const { container } = render(<StatBand variant="open" stats={LONG} />);
+      const list = container.querySelector('.ui-stats__list')!;
+      moves = [{ transitionProperty: 'font-size' }];
+      layout.tops = [0, 0, 120];
+      layout.width = 900;
+      resize();
+      // The move is cut short, as when the band is hidden, so no transitionend comes.
+      moves = [];
+      act(() => { vi.advanceTimersByTime(399); });
+      expect(list.hasAttribute('data-stack')).toBe(false);
+      act(() => { vi.advanceTimersByTime(1); });
+      expect(list.hasAttribute('data-stack')).toBe(true);
+    } finally {
+      vi.useRealTimers();
+      delete (HTMLElement.prototype as { getAnimations?: unknown }).getAnimations;
+    }
+  });
 });

@@ -14,6 +14,8 @@ const NAV = {
   chevronUp: '<polyline points="18 15 12 9 6 15"/>',
   chevronLeft: '<polyline points="15 18 9 12 15 6"/>',
   chevronRight: '<path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/>',
+  // Lucide chevrons-left: the pager's First step (#953).
+  chevronsLeft: '<path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/>',
   arrowRight: '<path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>',
   arrowLeft: '<path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>',
   arrowUp: '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>',
@@ -190,6 +192,8 @@ export const iconOnlyAllowed = {
   // section goes back to the screen of sections.
   chevronLeft: 'step to the previous page, or back to the list of sections',
   chevronRight: 'step to the next page',
+  // The steps pager's First step, decided by Artur on #953: the photo of the finance2 pager.
+  chevronsLeft: 'step to the first page',
   minus: 'zoom out',
   plus: 'zoom in',
   // A chart card's view switch, decided by Artur on #742: the bars and the grid
@@ -228,6 +232,7 @@ export const iconOnlyNames = {
   menu: ['menu'],
   chevronLeft: ['previous', 'sections'],
   chevronRight: ['next'],
+  chevronsLeft: ['first'],
   minus: ['zoom'],
   plus: ['zoom'],
   chart: ['chart'],

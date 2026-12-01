@@ -73,10 +73,10 @@ it('marks only a partially selected visible page as indeterminate', async () => 
   expect(header).toBePartiallyChecked();
   expect(header).not.toBeChecked();
 
-  await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
   expect(header).not.toBePartiallyChecked();
   expect(header).not.toBeChecked();
-  await userEvent.click(screen.getByRole('button', { name: 'Prev' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Previous page' }));
   expect(header).toBePartiallyChecked();
 
   await userEvent.click(header);
@@ -157,7 +157,7 @@ it('returns to the first page when something other than a header changes the sor
   render(<Controlled />);
   const order = () => screen.getAllByRole('row').slice(1).map(row => within(row).getAllByRole('cell')[0].textContent);
 
-  await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
   expect(screen.getByText('3–4 of 6')).toBeInTheDocument();
   expect(order()).toEqual(['C', 'D']);
 
@@ -212,7 +212,7 @@ it('renders the rows it is handed and never slices them when the page is control
   expect(screen.getByText('3–4 of 10')).toBeInTheDocument();
 
   // The table asks; it does not turn the page itself.
-  await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
   expect(seen).toEqual([3]);
   expect(order()).toEqual(['A', 'B', 'C']);
 });
@@ -221,7 +221,7 @@ it('takes the range from the caller when the page is controlled, whatever the ro
   render(<DataTable columns={columns} rows={rows} selectable={false}
     page={4} pageSize={25} total={4812} onPageChange={() => {}} />);
   expect(screen.getByText('76–100 of 4,812')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Last' })).toHaveAttribute('data-page', '193');
+  expect(screen.getByRole('button', { name: 'Next page' })).toHaveAttribute('data-page', '5');
 });
 
 it('draws Prev and Next alone when the caller cannot count the result', () => {
@@ -262,7 +262,7 @@ it('draws no pager for one page of content, and keeps one that still offers a si
     pageSizes={[25, 100]} />);
   expect(screen.getByRole('navigation')).toHaveClass('ui-pager--single');
   expect(screen.getByLabelText('Rows')).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Next page' })).not.toBeInTheDocument();
 });
 
 it('starts on the page size the kit ships rather than a number of its own', () => {
@@ -284,7 +284,7 @@ it('repages on a size the reader picks, and returns them to the first page', asy
   expect(screen.getByText('1–2 of 6')).toBeInTheDocument();
   expect(screen.getAllByRole('row')).toHaveLength(3);
 
-  await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
   expect(screen.getByText('3–4 of 6')).toBeInTheDocument();
   await userEvent.selectOptions(screen.getByLabelText('Rows'), '4');
   expect(screen.getByText('1–4 of 6')).toBeInTheDocument();
@@ -295,7 +295,7 @@ it('stops taking input while a page loads, and keeps the numbers legible', () =>
     page={2} pageSize={2} total={10} onPageChange={() => {}} />);
   expect(screen.getByRole('navigation')).toHaveAttribute('aria-busy', 'true');
   expect(screen.getByText('3–4 of 10')).toBeInTheDocument();
-  for (const name of ['First', 'Prev', 'Next', 'Last']) {
+  for (const name of ['First page', 'Previous page', 'Next page']) {
     expect(screen.getByRole('button', { name })).toBeDisabled();
   }
 });
@@ -372,7 +372,7 @@ it('takes the size of a controlled page from the page itself when no size is nam
     page={1} total={5000} onPageChange={() => {}} />);
   expect(screen.getAllByRole('row')).toHaveLength(page1.length + 1);
   expect(screen.getByText('1–20 of 5,000')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Last' })).toHaveAttribute('data-page', '250');
+  expect(screen.getByRole('button', { name: 'Next page' })).toHaveAttribute('data-page', '2');
 });
 
 it('reports one size change and asks for no page when the page is controlled', async () => {
@@ -394,7 +394,7 @@ it('coerces a page size exactly as the pager does, so the two can never disagree
   // page 2, where `slice(2.5, 5)` hands over three under a range promising two.
   const fraction = render(<DataTable columns={columns} rows={source} selectable={false}
     pageSize={2.5} />);
-  await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
   expect(screen.getByText('3–4 of 6')).toBeInTheDocument();
   // Two rows, because the range says two. (R3 before R2: this table sorts
   // itself, and its default is the first sortable column descending.)
@@ -549,7 +549,7 @@ it('turns the shipped ServerPaged story to the size the reader picked, and leave
     expect(screen.getByRole('navigation')).not.toHaveAttribute('aria-busy'));
 
   expect(screen.getByText('1–2 of 5')).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
   await idle();
   expect(screen.getByText('3–4 of 5')).toBeInTheDocument();
 
