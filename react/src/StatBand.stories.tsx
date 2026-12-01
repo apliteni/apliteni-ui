@@ -41,6 +41,20 @@ export const ThreeFigures: StoryObj = {
   ]} />,
 };
 
+// Three eight-digit amounts, each against its own budget, in an open band too narrow for
+// one row of them, as in a column beside a rail. The band stacks all three, not two and one. #944
+export const LongFigures: StoryObj = {
+  render: () => (
+    <div style={{ maxWidth: '52rem' }}>
+      <StatBand variant="open" label="Year to date" stats={[
+        { label: 'Revenue', value: '€25,088,516', delta: { value: '+18.4%', tone: 'good', basis: 'against the 2026 budget of €21.2M' } },
+        { label: 'Expenses', value: '€62,059,681', delta: { value: '+9.1%', tone: 'bad', basis: 'against the 2026 budget of €56.9M' } },
+        { label: 'Net', value: '−€36,971,165', delta: { value: '−42.0%', tone: 'bad', basis: 'against the 2026 budget of −€26.0M' } },
+      ]} />
+    </div>
+  ),
+};
+
 // A caption earns the row a change would have taken only by giving a unit, a
 // period or a limit the figure cannot: a rate could be of income or of orders.
 // Gross margin names its own denominator, so it takes none.
