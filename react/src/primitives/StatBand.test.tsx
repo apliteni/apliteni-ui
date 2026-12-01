@@ -222,4 +222,29 @@ describe('a band whose figures do not fit on one row stacks them all', () => {
       delete (HTMLElement.prototype as { getAnimations?: unknown }).getAnimations;
     }
   });
+
+  it('reads the rows after the longest move when the move sends no end event', () => {
+    vi.useFakeTimers();
+    const layout = { tops: [0, 0, 0], share: '0px', width: 1000 };
+    const resize = laidOut(layout);
+    let moves: object[] = [];
+    Object.defineProperty(HTMLElement.prototype, 'getAnimations', { configurable: true, value: () => moves });
+    try {
+      const { container } = render(<StatBand variant="open" stats={LONG} />);
+      const list = container.querySelector('.ui-stats__list')!;
+      moves = [{ transitionProperty: 'font-size' }];
+      layout.tops = [0, 0, 120];
+      layout.width = 900;
+      resize();
+      // The move is cut short, as when the band is hidden, so no transitionend comes.
+      moves = [];
+      act(() => { vi.advanceTimersByTime(399); });
+      expect(list.hasAttribute('data-stack')).toBe(false);
+      act(() => { vi.advanceTimersByTime(1); });
+      expect(list.hasAttribute('data-stack')).toBe(true);
+    } finally {
+      vi.useRealTimers();
+      delete (HTMLElement.prototype as { getAnimations?: unknown }).getAnimations;
+    }
+  });
 });
