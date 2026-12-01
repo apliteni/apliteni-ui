@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.236.20', date: '2026-12-01',
+    changes: [
+      ['fixed', 'On a folded `AppShell` sidebar, the name that shows beside a row, the fold button or the account button now paints over the page. Before, a search field, a card title, a table head or the band could cover it. Part of #965.', ['AppShell']],
+    ],
+  },
+  {
     v: '0.236.19', date: '2026-12-01',
     changes: [
       ['fixed', 'An open `SidebarNav` or `AppShell` group with a `status` now closes on one touch or pen tap. Before, the first tap did nothing that a person could see. A `Tooltip` with `readoutFirst` and no words no longer holds a tap. Part of #965.', ['SidebarNav', 'AppShell', 'Tooltip']],

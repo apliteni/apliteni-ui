@@ -211,6 +211,36 @@ test('a React modal paints above a drawer', () => {
   );
 });
 
+// A folded rail floats each row's name beside it, and the rail is a stacking context, so
+// the name paints at the rail's level. Below the band, a sticky bar or a pinned table head,
+// the search field covered the name (#965). Above a dropdown panel, a modal, a drawer or a
+// toast, the name would cover them. The page topbar stays over the rail, so its menus drop
+// over the rail. Its limits: it reads the declared levels, and a browser compares paint
+// order only in stories/sidebar-edges.test.js. why: docs/components.md#page-shell
+test('a folded rail\'s floating names paint over the page and under every overlay', () => {
+  const tokens = zTokens();
+  const level = (file, sel) => {
+    const rule = rules(read(file)).find((r) => selects(r, sel) && /(?:^|;)\s*z-index\s*:/.test(r.body));
+    assert.ok(rule, `${sel} declares no z-index in ${file}`);
+    return stackingLevel(rule, tokens);
+  };
+  const rail = level('src/styles/layout.css', '.ui-app__rail');
+  const below = {
+    band: level('src/styles/layout.css', '.ui-app__bar'),
+    'floating bar': level('src/styles/layout.css', '.ui-float-bar'),
+    'pinned table head': level('src/styles/table.css', '.ui-table--pinned thead .ui-table__identity'),
+  };
+  const above = {
+    'page topbar': level('src/styles/layout.css', '.ui-app-page .topbar'),
+    'dropdown panel': level('src/styles/dropdown.css', '.ui-dropdown__panel'),
+    drawer: level('src/styles/drawer.css', '.ui-drawer'),
+    modal: level('react/src/Modal.css', '.rx-scrim'),
+    toast: level('react/src/Toast.css', '.ui-toast-stack.rx-toast-stack'),
+  };
+  for (const [name, z] of Object.entries(below)) assert.ok(rail > z, `the rail is at ${rail} and the ${name} at ${z}, so the ${name} covers a floating name`);
+  for (const [name, z] of Object.entries(above)) assert.ok(rail < z, `the rail is at ${rail} and the ${name} at ${z}, so a floating name covers the ${name}`);
+});
+
 // ---- the menus, and the frame a key opens one in ----------------------------
 //
 // The fourth overlay, and the one with the same `visibility` problem the two

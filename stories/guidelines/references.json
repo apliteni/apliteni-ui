@@ -230,7 +230,7 @@
     "pattern": "color: var(--accent);"
    },
    {
-    "ref": "src/styles/layout.css:70",
+    "ref": "src/styles/layout.css:75",
     "pattern": ".ui-app__rail .ui-nav__item.is-active"
    }
   ],
@@ -590,7 +590,7 @@
   ],
   "title-rank": [
    {
-    "ref": "src/styles/layout.css:444",
+    "ref": "src/styles/layout.css:449",
     "pattern": "rank: page-title"
    },
    {
@@ -642,7 +642,7 @@
   ],
   "measure": [
    {
-    "ref": "src/styles/layout.css:337",
+    "ref": "src/styles/layout.css:342",
     "pattern": "var(--ui-app-main, var(--measure))"
    },
    {
@@ -676,7 +676,7 @@
   ],
   "breakpoints": [
    {
-    "ref": "src/styles/layout.css:588",
+    "ref": "src/styles/layout.css:593",
     "pattern": "@media (max-width: 720px)"
    },
    {
@@ -700,11 +700,11 @@
     "pattern": "--space-8: 32px"
    },
    {
-    "ref": "src/styles/layout.css:494",
+    "ref": "src/styles/layout.css:499",
     "pattern": ":is(.ui-app__body, .ui-card-stack) > .ui-toolbar:not(:last-child) { margin-bottom: calc(var(--space-2) - var(--ui-block-gap)); }"
    },
    {
-    "ref": "src/styles/layout.css:495",
+    "ref": "src/styles/layout.css:500",
     "pattern": ".ui-stack > .ui-toolbar + * { margin-top: var(--space-2); }"
    }
   ],
@@ -1415,7 +1415,7 @@
     "pattern": "const rowTools = compact && actions ? <>{tools}{actions}</> : tools;"
    },
    {
-    "ref": "src/styles/layout.css:917",
+    "ref": "src/styles/layout.css:922",
     "pattern": ".ui-toolbar:has(> .ui-query) { flex-wrap: nowrap; align-items: flex-start; }"
    },
    {
