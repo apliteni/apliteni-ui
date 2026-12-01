@@ -1760,7 +1760,8 @@ the figure is taller by the difference. With a mouse, the figure keeps its size.
 **Room on the screen.** A band folds by its own width, not the window's, so give it a width in a
 flex row or an `auto` grid track. Above 35rem each figure keeps the width of its content, and the
 figures start at the band's start edge with a 40px gap between them, in every variant. A tile keeps its line and
-its padding around that width. On a page, a `StatBand` closes a section. The next block, such as
+its padding around that width. When the figures do not fit on one row, the band stacks them, one
+figure to a row, so no figure stands alone on a second row. On a page, a `StatBand` closes a section. The next block, such as
 the controls for its table or a card, stands one group gap below the figures. A toolbar directly before an open band keeps 24px to the figure
 labels, in the page body and in a card stack, also on a touch phone.
 

@@ -160,8 +160,8 @@ dd.ui-stat__caption { contain: inline-size; }
 /* Wrapping alone would leave three figures on one row and one on the next. So
    before a row of figures runs out of room, four fold two by two and an odd
    count stacks. The widths are where four and three tiles of `€ 6,459,401`
-   stop fitting, and the open band's larger value moves them out; a longer
-   figure still wraps rather than overlaps.
+   stop fitting, and the open band's larger value moves them out. A longer
+   figure would wrap alone, so React StatBand then stacks every figure.
    why: docs/components.md#stat-bands */
 @container (28rem < width <= 56rem) {
   .ui-stats:not(.ui-stats--open) .ui-stats__list:has(> .ui-stat:nth-child(4):last-child) > .ui-stat { flex-basis: 34%; }
@@ -172,6 +172,9 @@ dd.ui-stat__caption { contain: inline-size; }
 @container (width <= 28rem) {
   .ui-stats__list > .ui-stat { flex-basis: 100%; }
 }
+/* StatBand sets data-stack when a figure wrapped alone. A column holds one figure to a row
+   whatever share a fold gives each figure, and the row gap stays between them. #944 */
+.ui-stats__list[data-stack] { flex-direction: column; }
 /* Tiles pad each figure and keep the 40px gap from 35rem, so they fold earlier: these
    are where four and three tiles of `+€ 2,331,521` stop fitting. #928 */
 @container (28rem < width <= 64rem) {
