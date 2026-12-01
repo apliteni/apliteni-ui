@@ -177,6 +177,25 @@ export const ThemeSubmenuPhone: Story = { render, globals: { viewport: { value: 
     await openTheme(within(document.body).getByRole('dialog').querySelector('.ui-app__drawer') as HTMLElement);
   } };
 
+// A menu of words: no row has a glyph, so Theme and Sign out draw none either. Privacy and
+// Support go to other sites, end with the external-link glyph and open in a new tab (#877).
+const wordItems = [{ label: 'Profile', href: '#profile' }, { label: 'Notifications', href: '#notifications' },
+  { label: 'Security', href: '#security' }, { label: 'Privacy', href: 'https://example.com/privacy', external: true },
+  { label: 'Support', href: 'https://example.com/support', external: true }];
+const wordAccount = { name: 'Mira Holt', email: 'mira.holt@example.com' };
+const openAccount = async (where: HTMLElement) => {
+  await userEvent.click(within(where).getByRole('button', { name: /^Signed in as/ }));
+  await expect(within(document.body).getByRole('menuitem', { name: 'Privacy, opens in a new tab' })).toBeVisible();
+};
+export const AccountMenuWords: Story = { render, args: { lede: undefined, account: wordAccount, accountItems: wordItems },
+  play: async ({ canvasElement }) => openAccount(within(canvasElement).getByRole('region', { name: 'Sidebar' })) };
+export const AccountMenuWordsPhone: Story = { render, globals: { viewport: { value: 'phone', isRotated: false } },
+  args: { lede: undefined, account: wordAccount, accountItems: wordItems },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Menu' }));
+    await openAccount(within(document.body).getByRole('dialog').querySelector('.ui-app__drawer') as HTMLElement);
+  } };
+
 // The sidebar's two forms, at 1280px and in the phone menu at 390px (#843). The current
 // sub-item shows, and its parent row is current too.
 const openMenu: Story['play'] = async ({ canvasElement }) => {

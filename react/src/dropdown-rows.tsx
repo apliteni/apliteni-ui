@@ -26,6 +26,9 @@ export type DropdownItem = {
   /** A row that goes somewhere. A `select` row never becomes a link, as the factory decides it. */
   href?: string;
   target?: string;
+  /** A link to another site. The row opens it in a new tab, ends with the external-link
+   *  glyph, and tells a screen reader that it opens in a new tab. Only with `href`. */
+  external?: boolean;
 };
 
 // A trailing status badge. A string reading "live" in any case takes the live tone.

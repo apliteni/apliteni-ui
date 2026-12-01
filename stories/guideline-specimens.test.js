@@ -4,7 +4,7 @@
  *  - File drop, Paint the target only while a file is over it: the target's edge is the
  *    accepting panel's edge, and the notes panel beside it stays out of the target. The
  *    switch above the pair takes the targets away with No file and brings them back.
- *  - Going back: the back link's label starts on the page title's line, and the page's
+ *  - Going back: the back link's arrow starts on the page title's edge, and the page's
  *    content stands under the title.
  *  - Account and settings, own navigation: the good window takes 2/3 of a shared row. Each
  *    account window has the kit modal's edge and shadow, and no border.
@@ -79,9 +79,10 @@ const LAYOUT = {
     const found = [];
     heads.forEach((head, i) => {
       const back = head.querySelector(':scope > .ui-back');
-      const label = back.querySelector('.ui-back__label').getBoundingClientRect();
+      // The chevron's own line, not its 16px box: the eye reads the stroke's edge.
+      const arrow = back.querySelector('svg polyline, svg path').getBoundingClientRect();
       const title = head.querySelector('.gb-title').getBoundingClientRect();
-      if (Math.abs(label.left - title.left) > 1) found.push(`head ${i + 1}: the label starts ${label.left - title.left}px from the title`);
+      if (Math.abs(arrow.left - title.left) > 1) found.push(`head ${i + 1}: the arrow starts ${arrow.left - title.left}px from the title`);
       if (back.getBoundingClientRect().height < 32) found.push(`head ${i + 1}: the back link is under 32px high`);
       if (back.getBoundingClientRect().left < 0) found.push(`head ${i + 1}: the chevron is outside the view`);
       const body = head.querySelector(':scope > .ui-app__body')?.getBoundingClientRect();
@@ -296,7 +297,7 @@ test('seven #877 guideline specimens hold their layout and answer each key and c
     await mutate('drawers', '.gd-spaced { row-gap: 0 !important; }', 'to the next row');
     await mutate('drawers', '.gd-spaced { grid-template-columns: minmax(0, 1fr) !important; }', 'not beside its label');
     await mutate('file-drop', '[data-rule="on-drag"] .ui-drop { position: static !important; }', 'accepting panel');
-    await mutate('going-back', '.gb-head > .ui-back { margin-inline-start: 0 !important; }', 'the label starts');
+    await mutate('going-back', '.gb-head > .ui-back { margin-inline-start: 0 !important; }', 'the arrow starts');
     await mutate('account', '.gc-rule[data-rule="nav"] .gc-cell { flex: 1 1 0 !important; }', 'the good window takes');
     await mutate('account', 'body { min-width: 3000px; }', 'sideways');
     await mutate('going-back', '.gb-head > .ui-app__body { margin-top: -400px !important; }', 'not under the title');

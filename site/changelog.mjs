@@ -1,5 +1,14 @@
 export const RELEASES = [
   {
+    v: '0.236.16', date: '2026-12-01',
+    changes: [
+      ['added', 'A `Dropdown` row and an `AppShell` account row take `external`. The row opens its `href` in a new tab, ends with the external-link glyph, and a screen reader hears "opens in a new tab" after its name. Part of #877.', ['Dropdown', 'AppShell']],
+      ['changed', 'An `AppShell` account menu whose rows have no `icon` shows no icon on the Theme row and on Sign out either. A menu with one or more icons is as before. Part of #877.', ['AppShell']],
+      ['changed', 'In `AppShell`, the arrow of the back link starts on the left edge of the page title. Before, it started 8px further in. The Going back guideline pictures do the same. Before, their arrow stood left of the title. Part of #877.', ['BackLink', 'AppShell', 'Guidelines']],
+      ['removed', 'The Colour and theming guideline page no longer has the rule Theme checks. It was a step before a pull request, not a rule for a screen. Part of #877.', ['Guidelines']],
+    ],
+  },
+  {
     v: '0.236.15', date: '2026-12-01',
     changes: [
       ['changed', 'The `steps` variant of `Pagination` shows First, Previous and Next as square glyph buttons with no border, and no Last. First shows only after page 1. Each step keeps its name, such as "Next page". A test that finds a step by the name Next or Last must change. Part of #877.', ['Pagination']],

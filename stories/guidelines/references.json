@@ -234,20 +234,6 @@
     "pattern": ".ui-app__rail .ui-nav__item.is-active"
    }
   ],
-  "both-themes": [
-   {
-    "ref": "stories/accent-contrast.test.js:1",
-    "pattern": "--accent clears WCAG AA as text on every ground the kit paints under it"
-   },
-   {
-    "ref": "stories/accent-contrast.test.js:2",
-    "pattern": "theme × accent cells"
-   },
-   {
-    "ref": "react/src/a11y.test.tsx:23",
-    "pattern": "'color-contrast': { enabled: false }"
-   }
-  ],
   "neutral-selection": [
    {
     "ref": "react/src/Segmented.tsx:5",
@@ -512,7 +498,7 @@
   ],
   "one-or-the-other": [
    {
-    "ref": "react/src/AppShell.tsx:92",
+    "ref": "react/src/AppShell.tsx:94",
     "pattern": "back && <BackLink"
    }
   ],
@@ -1089,7 +1075,7 @@
  "_account-and-settings.js": {
   "modal": [
    {
-    "ref": "react/src/AppShell.tsx:70",
+    "ref": "react/src/AppShell.tsx:72",
     "pattern": "accountItems?: readonly AppShellAccountItem[];"
    },
    {
@@ -1227,7 +1213,7 @@
  "_notifications.js": {
   "bell-toast-callout": [
    {
-    "ref": "react/src/Dropdown.tsx:124",
+    "ref": "react/src/Dropdown.tsx:125",
     "pattern": "ariaLabel?: string;"
    },
    {
@@ -1399,7 +1385,7 @@
     "pattern": "/* muted-ink: chrome — names the rows under it; the group's aria-label keeps the name (#886) */ color: var(--muted);"
    },
    {
-    "ref": "react/src/Dropdown.tsx:847",
+    "ref": "react/src/Dropdown.tsx:858",
     "pattern": "{section.label && <div className=\"ui-dropdown__group\" role=\"presentation\">{section.label}</div>}"
    }
   ]
@@ -1425,7 +1411,7 @@
   ],
   "task-head": [
    {
-    "ref": "react/src/AppShell.tsx:90",
+    "ref": "react/src/AppShell.tsx:92",
     "pattern": "const rowTools = compact && actions ? <>{tools}{actions}</> : tools;"
    },
    {

@@ -8,8 +8,6 @@ import { NavTabs } from '../../react/src/NavTabs';
 import { Button } from '../../react/src/primitives/Button';
 import { Snippet } from '../../react/src/Snippet';
 import { Segmented } from '../../react/src/Segmented';
-import { Card } from '../../react/src/primitives/Card';
-import { Badge } from '../../react/src/primitives/Badge';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
 import { loadGuideline } from './_markdown.js';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
@@ -34,14 +32,6 @@ const SelectionTabs = ({ accent }: { accent: boolean }) => <Stage mod="gl-nav">
 // the contrast walk, so that half shows the code in the kit's Snippet.
 const Code = ({ label = 'CSS', code }: { label?: string; code: string }) => <Snippet label={label} code={code} copy={false} />;
 const GROUND_DONT = '.publish {\n  background: var(--accent);\n  color: #fff;\n}';
-const CELLS = [['Dark', 'Nebula'], ['Dark', 'Ocean'], ['Light', 'Nebula'], ['Light', 'Ocean']];
-const Checks = ({ checked }: { checked: number }) => <Card title="Theme checks">
-  <table className="ui-table ui-table--dense">
-    <thead><tr><th>Theme</th><th>Accent</th><th>Result</th></tr></thead>
-    <tbody>{CELLS.map(([theme, accent], i) => <tr key={theme + accent}><td>{theme}</td><td>{accent}</td>
-      <td>{i < checked ? <Badge variant="success">Checked</Badge> : <Badge variant="warn">Not checked</Badge>}</td></tr>)}</tbody>
-  </table>
-</Card>;
 const SearchField = () => <TextField label="Search" defaultValue="Spring launch" />;
 // `.gl-forced` paints the system colours that forced colours hands the page.
 const ForcedSeg = ({ mod }: { mod: string }) => <Stage mod={`gl-forced ${mod}`}>
@@ -62,7 +52,6 @@ const specimens = [
   { id: 'neutral-selection',
     do: () => <Stage><Segmented label="View" value="deck" onChange={() => {}} options={[{ value: 'deck', label: 'Deck' }, { value: 'text', label: 'Text' }]} /></Stage>,
     dont: () => <Stage><Segmented accent label="View" value="deck" onChange={() => {}} options={[{ value: 'deck', label: 'Deck' }, { value: 'text', label: 'Text' }]} /></Stage> },
-  { id: 'both-themes', do: () => <Checks checked={4} />, dont: () => <Checks checked={1} /> },
   { id: 'text-surface', do: () => <Stage><SearchField /></Stage>, dont: () => <Stage mod="gl-grey"><SearchField /></Stage> },
   { id: 'selected-forced-colours', do: () => <ForcedSeg mod="gl-forced--fill" />, dont: () => <ForcedSeg mod="gl-forced--outline" /> },
 ];

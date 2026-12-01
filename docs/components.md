@@ -179,7 +179,10 @@ tools. Use it for a list page with one create action, such as New task above a
 
 **The account menu.** `accountItems` adds rows, such as Account settings and Support, at the top of
 every account menu. A row takes `href` to go to a page, or `onSelect` to open something in place. A
-separator stands before Sign out. In the topbar layout, a Theme row opens a submenu with Auto,
+row's `icon` is optional. If no row has an icon, the Theme row and Sign out show no icon either.
+Give `external` to a row with an `href` to another site. The row opens in a new tab and ends with the
+external-link glyph. A screen reader hears "opens in a new tab" after its name. Any dropdown row
+takes the same `external`. A separator stands before Sign out. In the topbar layout, a Theme row opens a submenu with Auto,
 Light and Dark. Right and Enter open it, Left and Escape close it, and the focus goes back to the
 row. On a phone the submenu replaces the rows, under a back row. The account button's name is "Signed in as", the name and the address. It holds
 each line of text that the button shows, and the menu has the same name.
@@ -255,7 +258,8 @@ is not a history step. When a page takes one: [Going back](../guidelines/going-b
 ```
 
 **What the user sees.** A link with an arrow and the name of the parent page, as the sidebar writes
-it, above the title in the place of a trail. A long name is cut, not wrapped. For how the sidebar
+it, above the title in the place of a trail. In `AppShell` the arrow starts on the left edge of the
+title. A long name is cut, not wrapped. For how the sidebar
 marks the section of the parent page, see [Page shell](#page-shell). Without an `href`, it draws
 nothing. For a `javascript:` address, see [Escaping and URLs](#escaping-and-urls). `as` lets a
 router link draw it.

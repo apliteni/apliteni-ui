@@ -118,13 +118,13 @@ const PHONE = [
   ['key: Escape', async (page) => { await page.keyboard.press('Escape'); await shut(page); }],
 ];
 
-async function openFolded(browser, port, vitals, context) {
+async function openFolded(browser, port, vitals, context, id = FOLDED) {
   const ctx = await browser.newContext({ ...context, timezoneId: 'UTC' });
   await ctx.addInitScript({ content: `${vitals}\nwindow.__cls = 0; webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true });` });
   const page = await ctx.newPage();
-  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${FOLDED}&viewMode=story&globals=theme:light`);
-  await page.waitForFunction((id) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
-    && window.__STORYBOOK_PREVIEW__.currentRender.id === id, FOLDED);
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${id}&viewMode=story&globals=theme:light`);
+  await page.waitForFunction((story) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
+    && window.__STORYBOOK_PREVIEW__.currentRender.id === story, id);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   return { ctx, page };
 }
@@ -193,6 +193,104 @@ test('the folded account button moves nothing on hover, focus, Enter, a click an
     const { found } = await walkFolded(page, 'mutated');
     await ctx.close();
     assert.ok(found.some((f) => f.includes('the avatar moved')), `the walk passed with the account name in the row: ${found.join('; ')}`);
+  } finally {
+    await browser.close();
+    server.proc.kill();
+  }
+});
+
+/* A third test walks the account menu of words (Components/AppShell > Account menu words, and
+ * its phone story at 720px and under) at the same 10 sizes and 6 devices (#877). The story
+ * opens the menu. Home and the Down arrow walk to Privacy, an external row, which must hold
+ * the focus with the name "Privacy, opens in a new tab" and a new-tab target. Escape closes
+ * the menu, and a click opens it again. After each action the focus stays in the open menu,
+ * each fixed element moves at most 1px, onCLS stays under 0.1 and the page does not scroll
+ * sideways. Its limits: one engine, light only, and onCLS does not count a shift within
+ * 500ms of an input. The story's play opens the phone drawer with script events, which onCLS
+ * counts, so the walk takes the shift it adds to the value at its start. */
+const WORDS = 'react-appshell--account-menu-words';
+const MENU = '.ui-app__user .ui-dropdown.open';
+const WORDS_STATE = () => {
+  const menu = [...document.querySelectorAll('.ui-app__user .ui-dropdown.open')].find((d) => d.checkVisibility());
+  const el = document.activeElement;
+  const fixed = [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'fixed' && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+    .map((e) => { const b = e.getBoundingClientRect(); return { name: `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`, x: b.left, y: b.top }; });
+  const doc = document.scrollingElement;
+  return { open: Boolean(menu), focusIn: Boolean(menu?.contains(el)), focus: el?.textContent.trim(),
+    target: el?.getAttribute('target'), fixed, cls: window.__cls, over: doc.scrollWidth - doc.clientWidth };
+};
+const WORDS_ACTIONS = [
+  ['key: Home', async (page) => { await page.keyboard.press('Home'); }],
+  ...[1, 2, 3].map((n) => [`key: ArrowDown ${n}`, async (page) => { await page.keyboard.press('ArrowDown'); }]),
+  ['key: Escape', async (page) => { await page.keyboard.press('Escape'); await page.waitForFunction((sel) => ![...document.querySelectorAll(sel)].some((d) => d.checkVisibility()), MENU); }],
+  ['click: the account button', async (page) => { await page.locator('.ui-app__user-trigger:visible').click(); await shown(page, `${MENU} .ui-dropdown__panel`); }],
+  ['key: Escape', async (page) => { await page.keyboard.press('Escape'); await page.waitForFunction((sel) => ![...document.querySelectorAll(sel)].some((d) => d.checkVisibility()), MENU); }],
+];
+
+async function walkWords(page, label) {
+  const found = [];
+  await page.evaluate(settle);
+  let before = await page.evaluate(WORDS_STATE);
+  const base = before.cls ?? 0;
+  if (!before.open) return { found: [`${label}: the story did not open the menu`], ran: 0 };
+  for (const [name, run] of WORDS_ACTIONS) {
+    await run(page);
+    await page.evaluate(settle);
+    const after = await page.evaluate(WORDS_STATE);
+    if (name === 'key: ArrowDown 3' && (after.focus !== 'Privacy, opens in a new tab' || after.target !== '_blank')) found.push(`${label} ${name}: the focus is on "${after.focus}", target ${after.target}`);
+    if (name === 'key: Escape' && after.open) found.push(`${label} ${name}: Escape left the menu open`);
+    if (after.open && !after.focusIn) found.push(`${label} ${name}: the focus is outside the open menu`);
+    for (const c of after.fixed) {
+      const was = before.fixed.find((b) => b.name === c.name);
+      if (was && Math.max(Math.abs(c.x - was.x), Math.abs(c.y - was.y)) > 1) found.push(`${label} ${name}: ${c.name} moved ${c.x - was.x},${c.y - was.y}px`);
+    }
+    if (!((after.cls ?? 0) - base < 0.1)) found.push(`${label} ${name}: the layout shift grew by ${after.cls - base}`);
+    if (after.over > 0) found.push(`${label} ${name}: the page scrolls ${after.over}px sideways`);
+    before = after;
+  }
+  return { found, ran: WORDS_ACTIONS.length };
+}
+
+test('the account menu of words walks to an external row and closes, at 10 sizes and on 6 devices', {
+  skip: process.env.THEME_SUBMENU !== '1' && 'set THEME_SUBMENU=1',
+}, async () => {
+  const { serve, playwright } = await import('./lib/dropdown-contain.js');
+  const pw = await playwright();
+  assert.ok(pw, 'THEME_SUBMENU=1 was set and no Playwright could be resolved. Point UI_PLAYWRIGHT at one.');
+  assert.ok(process.env.UI_WEB_VITALS && existsSync(process.env.UI_WEB_VITALS), 'point UI_WEB_VITALS at web-vitals/dist/web-vitals.iife.js');
+  const vitals = readFileSync(process.env.UI_WEB_VITALS, 'utf8');
+  const build = path.join(root, 'storybook-static');
+  assert.ok(existsSync(path.join(build, 'index.json')), `no Storybook build at ${build}. Run: npm run build-storybook`);
+  const subjects = [
+    ...SIZES.map(([width, height]) => [`${width}×${height}`, { viewport: { width, height } }]),
+    ...DEVICES.map((name) => { assert.ok(pw.devices[name], `Playwright has no device "${name}"`); return [name, pw.devices[name]]; }),
+    ...DUO.map(([width, height]) => [`two-screen ${width}×${height}`, { viewport: { width, height }, deviceScaleFactor: 3, hasTouch: true, isMobile: true }]),
+  ];
+  const browser = await pw.chromium.launch({ executablePath: process.env.UI_CHROME });
+  const server = await serve(build, path.join(build, 'iframe.html'));
+  try {
+    const findings = [];
+    const table = [];
+    for (const [label, context] of subjects) {
+      // The shell's phone breakpoint is 720px: under it the menu is in the phone drawer.
+      const phone = context.viewport.width <= 720;
+      const { ctx, page } = await openFolded(browser, server.port, vitals, context, phone ? `${WORDS}-phone` : WORDS);
+      const { found, ran } = await walkWords(page, label);
+      findings.push(...found);
+      table.push(`${label}: ${phone ? 'phone menu' : 'sidebar'}, ${ran} actions, ${found.length ? 'fail' : 'pass'}`);
+      await ctx.close();
+    }
+    process.stdout.write(`${table.join('\n')}\n`);
+    assert.equal(table.length, SIZES.length + DEVICES.length + DUO.length, 'a size or a device was not measured');
+    assert.ok(table.filter((line) => line.includes('phone menu')).length >= 3, 'too few phone cases: the walk measures nothing there');
+    assert.deepEqual(findings, []);
+
+    // The mutation: the external row loses its new-tab target. The walk must see it.
+    const { ctx, page } = await openFolded(browser, server.port, vitals, { viewport: { width: 1280, height: 800 } }, WORDS);
+    await page.evaluate(() => document.querySelectorAll('.ui-dropdown__item[target]').forEach((row) => row.removeAttribute('target')));
+    const { found } = await walkWords(page, 'mutated');
+    await ctx.close();
+    assert.ok(found.some((f) => f.includes('target null')), `the walk passed with no new-tab target: ${found.join('; ')}`);
   } finally {
     await browser.close();
     server.proc.kill();

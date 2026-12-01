@@ -56,6 +56,8 @@
   "../../stories/guidelines/Overview.stories.tsx:Overview": [0, 0, 34],
   "../../stories/guidelines/ThePage.stories.tsx:ThePage": [0, 0, 16],
   "../../stories/guidelines/ThreeColumnPage.stories.tsx:ThreeColumnPage": [0, 0, 1],
+  "./AppShell.stories.tsx:AccountMenuWords": [0, 0, 12],
+  "./AppShell.stories.tsx:AccountMenuWordsPhone": [0, 0, 12],
   "./AppShell.stories.tsx:BandActions": [0, 0, 10],
   "./AppShell.stories.tsx:BandActionsAlone": [0, 0, 4],
   "./AppShell.stories.tsx:BandActionsAlonePhone": [0, 0, 4],
