@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Pagination } from './Pagination';
 import { DataTable, type Column } from './DataTable';
 import { Card } from './primitives/Card';
+import { SearchField } from './SearchField';
 import { PAGE_SIZES, DEFAULT_PAGE_SIZE } from '@apliteni/apliteni-ui';
 
 const meta: Meta = { id: 'react-pagination', title: 'Components/Pagination' };
@@ -71,10 +72,16 @@ const paymentColumns: Column<Payment>[] = [
 
 // #953: a page change brings the start of the table back into view, so the reader who
 // pressed Next at the foot of a long page meets the first new row.
+function PaymentLedger() {
+  const [query, setQuery] = useState('');
+  const shown = PAYMENTS.filter((p) => `${p.name} ${p.payee}`.toLowerCase().includes(query.trim().toLowerCase()));
+  return <Card>
+    <div className="ui-filter-bar"><SearchField ariaLabel="Filter payments" value={query} onChange={(e) => setQuery(e.currentTarget.value)} /></div>
+    <DataTable columns={paymentColumns} rows={shown} selectable={false} pageSize={25}
+      pagerLabel="Payment pages" scrollOnPageChange />
+  </Card>;
+}
 export const ScrollToTable: StoryObj = {
   parameters: { layout: 'padded' },
-  render: () => <Card>
-    <DataTable columns={paymentColumns} rows={PAYMENTS} selectable={false} pageSize={25}
-      pagerLabel="Payment pages" scrollOnPageChange />
-  </Card>,
+  render: () => <PaymentLedger />,
 };
