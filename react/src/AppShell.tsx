@@ -6,7 +6,7 @@ import { SidebarNav, type SidebarNavSections } from './SidebarNav';
 import { BackLink } from './BackLink';
 import { CommandPalette, type CommandItem, type CommandPaletteProps } from './CommandPalette';
 import { Drawer } from './Drawer';
-import { AccountMenu } from './AccountMenu';
+import { AccountMenu, ownGlyphs } from './AccountMenu';
 import { Dropdown } from './Dropdown';
 import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
@@ -25,7 +25,9 @@ export type AppShellGroup = { label: string; sections: (AppShellSection & { item
 /** The sidebar takes group labels or sub-items, never both (#843). */
 type AppShellNav = { sections: AppShellSection[]; groups?: never } | { groups: AppShellGroup[]; sections?: never };
 /** A product's own row in the account menu, such as Account settings or Support (#736). */
-export type AppShellAccountItem = { label: string; icon?: string; href?: string; onSelect?: () => void };
+export type AppShellAccountItem = { label: string; icon?: string; href?: string; onSelect?: () => void;
+  /** A link to another site: it opens in a new tab and ends with the external-link glyph (#877). */
+  external?: boolean };
 export type AppShellProps = AppShellNav & {
   /** The vanilla rail layout, or the existing band layout. */
   layout?: 'rail' | 'topbar';
@@ -192,7 +194,7 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
 
   // A product's rows lead every account menu, keyed by place so a label never meets the
   // shell's own values (#736).
-  const ownItems = accountItems.map(({ label, icon, href }, i) => ({ label, icon, href, value: `item-${i}` }));
+  const ownItems = accountItems.map(({ label, icon, href, external }, i) => ({ label, icon, href, external, value: `item-${i}` }));
   const pick = (value: string | number | undefined) => {
     if (value === 'sign-out') onSignOut();
     else accountItems[Number(String(value).slice(5))]?.onSelect?.();
@@ -272,7 +274,7 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
             title={`Signed in as ${account.name}, ${account.email}`} triggerClass="ui-app__user-trigger" panelClass="ui-app__user-panel"
             triggerContent={<><span className="ui-sr">{`Signed in as ${account.name}, ${account.email}`}</span><span className="ui-app__av" aria-hidden="true"><Avatar personKey={account.email || account.name} name={account.name} size={32} /></span></>}
             header={<div className="ui-dropdown__head"><b>{account.name}</b><span>{account.email}</span></div>}
-            items={[...ownItems, { label: 'Sign out', value: 'sign-out', icon: 'logout', danger: true }]} onSelect={pick} />
+            items={[...ownItems, { label: 'Sign out', value: 'sign-out', icon: ownGlyphs(ownItems) ? 'logout' : undefined, danger: true }]} onSelect={pick} />
           </div>
         </>}
       </header>

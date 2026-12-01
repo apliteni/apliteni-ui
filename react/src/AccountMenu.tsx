@@ -10,14 +10,18 @@ import type { AppShellProps } from './AppShell';
 const THEMES: [Theme, string][] = [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']];
 const glyph = (svg: string, className: string) => <span className={className} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />;
 
+/** The menu's own rows, Theme and Sign out, carry a glyph only when a product row does,
+ *  or when there is no product row. A menu of words stays a menu of words (#877). */
+export const ownGlyphs = (items: readonly { icon?: string }[]) => !items.length || items.some((item) => item.icon);
+
 /* The account menu. With the theme, its Theme row opens a submenu of the three choices
    (#736): a flyout beside the panel on the rail, or in place of the rows, under a back
    row, in the phone drawer. The flyout goes onto <body>, clear of the rail's overflow
    clip. Right and Enter open it; Left and Escape close it onto the Theme row. A choice
    applies at once and the menu stays open. */
-export function AccountMenu({ account, items, onSelect, withTheme, inPlace, away }: {
+export function AccountMenu({ account, items, onSelect, withTheme, inPlace, away, glyphs = ownGlyphs(items) }: {
   account: AppShellProps['account']; items: DropdownItem[]; onSelect: (value: string | number | undefined) => void;
-  withTheme: boolean; inPlace: boolean; away?: RefObject<HTMLElement | null>;
+  withTheme: boolean; inPlace: boolean; away?: RefObject<HTMLElement | null>; glyphs?: boolean;
 }) {
   const theme = useThemeChoice();
   const [open, setOpen] = useState(false);
@@ -96,7 +100,7 @@ export function AccountMenu({ account, items, onSelect, withTheme, inPlace, away
     </div>}
     {THEMES.map(([value, label]) => <div key={value} role="menuitemradio" aria-checked={theme.theme === value} tabIndex={-1}
       className={`ui-dropdown__item${theme.theme === value ? ' is-selected' : ''}`} onClick={() => { theme.set(value); close(); }}>
-      {glyph(themeIcon(value), 'ui-dropdown__ic')}
+      {glyphs && glyph(themeIcon(value), 'ui-dropdown__ic')}
       <span className="ui-dropdown__main"><span className="ui-dropdown__label">{label}</span></span>
       {glyph(icon('check'), 'ui-dropdown__tick')}
     </div>)}
@@ -111,12 +115,12 @@ export function AccountMenu({ account, items, onSelect, withTheme, inPlace, away
     triggerContent={<><span className="ui-sr">{`Signed in as ${account.name}, ${account.email}`}</span><span className="ui-app__av" aria-hidden="true">
       <Avatar personKey={account.email || account.name} name={account.name} size={32} />
     </span><span className="ui-app__who" aria-hidden="true"><b>{account.name}</b><span>{account.email}</span></span></>}
-    items={[...items, ...(withTheme ? [{ label: 'Theme', value: 'theme' }, '---' as const] : []), { label: 'Sign out', value: 'sign-out', icon: 'logout', danger: true }]}
+    items={[...items, ...(withTheme ? [{ label: 'Theme', value: 'theme' }, '---' as const] : []), { label: 'Sign out', value: 'sign-out', icon: glyphs ? 'logout' : undefined, danger: true }]}
     row={(item, props) => item.value === 'theme' ? <>
       <div {...props} ref={themeRow} aria-haspopup="menu" aria-expanded={sub}
         onClick={() => setSub((open) => !open)}
         onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); setSub(true); } }}>
-        {glyph(themeIcon(theme.theme), 'ui-dropdown__ic')}
+        {glyphs && glyph(themeIcon(theme.theme), 'ui-dropdown__ic')}
         <span className="ui-dropdown__main"><span className="ui-dropdown__label">Theme</span></span>
         <span className="ui-dropdown__aside">{theme.label}</span>
         {glyph(icon('chevronRight'), 'ui-dropdown__more')}
