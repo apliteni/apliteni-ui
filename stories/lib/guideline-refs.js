@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 // Pure resolver for entries in stories/guidelines/references.json.
 //
 // An entry cites a line of a repo file by its text, not by a line number, so a
@@ -106,6 +108,21 @@ export function locate(fileText, entry) {
     return { line: -1, problems };
   }
   return { line: target, problems };
+}
+
+// A `file` value must name a repository file: relative, and staying inside the
+// repository root. Returns a problem string, or undefined when the path is safe.
+// The gate calls this before it reads the file, so a reference cannot reach
+// outside the repository.
+export function filePathProblem(root, file) {
+  if (path.isAbsolute(file)) {
+    return `the file is absolute, not relative to the repository: ${file}`;
+  }
+  const resolved = path.resolve(root, file);
+  if (resolved !== root && !resolved.startsWith(root + path.sep)) {
+    return `the file resolves outside the repository: ${file}`;
+  }
+  return undefined;
 }
 
 // The pure resolver the gate calls: file text in, problems out.

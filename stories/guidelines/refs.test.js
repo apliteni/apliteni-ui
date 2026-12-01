@@ -7,7 +7,7 @@ import path from 'node:path';
 import { JSDOM } from 'jsdom';
 import { mono } from './_layout.js';
 import * as thePage from './_the-page.js';
-import { resolveEntry } from '../lib/guideline-refs.js';
+import { resolveEntry, filePathProblem } from '../lib/guideline-refs.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
@@ -116,6 +116,11 @@ for (const page of pages) {
         const file = entry && typeof entry === 'object' ? entry.file : undefined;
         if (typeof file !== 'string' || file.trim() === '') {
           problems.push(fail(page, rule.id, JSON.stringify(entry), 'a reference needs a `file`'));
+          continue;
+        }
+        const pathProblem = filePathProblem(root, file);
+        if (pathProblem) {
+          problems.push(fail(page, rule.id, file, pathProblem));
           continue;
         }
         const abs = path.join(root, file);
@@ -279,6 +284,14 @@ test('a pattern only above its anchor fails', () => {
 test('a leftover `ref` key fails', () => {
   const [old] = resolveEntry('x', { ref: 'fixture/a.css:1', pattern: 'x' });
   assert.match(old, /no longer carries `ref`/);
+});
+
+// A `file` that is absolute or escapes the repository is rejected before the
+// cited file is read, so a reference cannot reach outside the repo.
+test('a reference file must stay inside the repository', () => {
+  assert.equal(filePathProblem(root, 'fixture/button.css'), undefined, 'a relative path stays inside');
+  assert.match(filePathProblem(root, '../outside.css'), /resolves outside the repository/);
+  assert.match(filePathProblem(root, '/outside.css'), /absolute/);
 });
 
 // A page whose references all resolve is only meaningful if there were some.
