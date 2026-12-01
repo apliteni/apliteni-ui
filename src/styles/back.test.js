@@ -84,6 +84,18 @@ test('on a phone with touch the link carries a tap layer that reaches 44px', () 
   assert.ok(height + SPACE[clear[1]] >= 44, `${height}px and ${SPACE[clear[1]]}px of clear space do not reach 44px`);
 });
 
+// #877: in the page shell the arrow starts on the title's edge, as a stacked back link does in
+// GOV.UK, Material and Primer. The margin gives back the start padding and the 5px before the
+// chevron's stroke in its 16px box. Read as text: stories/guideline-specimens.test.js
+// measures the edges in a browser.
+test("in the page shell the arrow starts on the title's edge", () => {
+  const base = rules.find((r) => r.selector === '.ui-back');
+  const start = /padding\s*:\s*0 var\(--space-\d+\) 0 var\(--(space-\d+)\)/.exec(base.body)?.[1];
+  const shell = rules.find((r) => r.selector === '.ui-app__main > .ui-back');
+  assert.ok(start && shell, 'no start padding or no shell rule');
+  assert.match(shell.body, new RegExp(`(?:^|;)\\s*margin-inline-start\\s*:\\s*calc\\(-1 \\* \\(var\\(--${start}\\) \\+ 5px\\)\\)`));
+});
+
 test("the destination's name clips to one line rather than wrapping", () => {
   // The link stands above the page title, so a second line moves the page down.
   // Which four declarations, and why min-width is one of them: back.css's own

@@ -42,8 +42,10 @@
 .ui-back svg { width: 16px; height: 16px; flex: none; stroke-width: 2.4; }
 
 /* In the page shell it takes the trail's place, and the trail's distance from
-   the title with it. */
-.ui-app__main > .ui-back { margin-bottom: var(--space-5); }
+   the title with it. The arrow's stroke starts on the title's edge: the start
+   padding is given back, and the 5px between the glyph's box and its stroke.
+   Only the hover ground stands out past that edge. why: #877 */
+.ui-app__main > .ui-back { margin-bottom: var(--space-5); margin-inline-start: calc(-1 * (var(--space-2) + 5px)); }
 
 /* The one part that can run long. It clips rather than wrapping, as .ui-nav__label
    does. why: docs/components.md#back-link */

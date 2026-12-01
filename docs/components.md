@@ -255,7 +255,8 @@ is not a history step. When a page takes one: [Going back](../guidelines/going-b
 ```
 
 **What the user sees.** A link with an arrow and the name of the parent page, as the sidebar writes
-it, above the title in the place of a trail. A long name is cut, not wrapped. For how the sidebar
+it, above the title in the place of a trail. In `AppShell` the arrow starts on the left edge of the
+title. A long name is cut, not wrapped. For how the sidebar
 marks the section of the parent page, see [Page shell](#page-shell). Without an `href`, it draws
 nothing. For a `javascript:` address, see [Escaping and URLs](#escaping-and-urls). `as` lets a
 router link draw it.

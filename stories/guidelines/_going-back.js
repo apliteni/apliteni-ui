@@ -14,12 +14,6 @@ export const SPEC_CSS = `
     /* The shell column, at the stage's width and inset. */
     .gb-stage .gb-head { padding: 0; max-width: none; margin: 0; }
     .gb-head > .ui-btn { margin-bottom: var(--space-5); }
-    /* The link's label starts on the title's edge and the chevron hangs to its left:
-       the link's start padding, the 16px glyph and the gap, given back. The target
-       keeps its size. The stage and the rail gap grow by the same amount, so the hung
-       link and its hover ground stay inside them. why: #877, rev_410ee3d67d2b/d15 */
-    .gb-head > .ui-back { margin-inline-start: calc(-1 * (var(--space-2) + 16px + var(--space-1))); }
-    .gb-stage { padding-inline: var(--space-8); }
     .gb-title { flex: 1 1 auto; min-width: 0; margin: 0; font-family: var(--font-display); font-size: var(--text-xl);
       font-weight: var(--weight-bold); line-height: var(--leading-tight);
       letter-spacing: var(--tracking-tight); color: var(--strong); }
