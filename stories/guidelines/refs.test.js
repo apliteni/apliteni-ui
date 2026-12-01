@@ -255,6 +255,27 @@ test('a pattern outside the anchor block fails', () => {
   assert.match(out, /outside the block that "\.a \{" opens in fixture\/a\.css/);
 });
 
+test('an anchor on two lines fails', () => {
+  const text = ['.a {', '  width: auto;', '}', '.a {', '  color: red;', '}'].join('\n');
+  const entry = { file: 'fixture/a.css', pattern: 'width: auto;', after: '.a {' };
+  const [dup] = resolveEntry(text, entry);
+  assert.match(dup, /the anchor "\.a \{" is on 2 lines of fixture\/a\.css/);
+});
+
+test('a missing anchor fails', () => {
+  const text = ['.a {', '  width: auto;', '}'].join('\n');
+  const entry = { file: 'fixture/a.css', pattern: 'width: auto;', after: '.b {' };
+  const [gone] = resolveEntry(text, entry);
+  assert.match(gone, /the anchor "\.b \{" is nowhere in fixture\/a\.css/);
+});
+
+test('a pattern only above its anchor fails', () => {
+  const text = ['  width: auto;', '.a {', '  color: red;', '}'].join('\n');
+  const entry = { file: 'fixture/a.css', pattern: 'width: auto;', after: '.a {' };
+  const [above] = resolveEntry(text, entry);
+  assert.match(above, /nothing at or after "\.a \{" in fixture\/a\.css contains "width: auto;"/);
+});
+
 test('a leftover `ref` key fails', () => {
   const [old] = resolveEntry('x', { ref: 'fixture/a.css:1', pattern: 'x' });
   assert.match(old, /no longer carries `ref`/);
