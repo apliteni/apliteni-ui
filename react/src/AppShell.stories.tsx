@@ -198,6 +198,8 @@ export const AccountMenuWordsPhone: Story = { render, globals: { viewport: { val
 
 // The sidebar's two forms, at 1280px and in the phone menu at 390px (#843). The current
 // sub-item shows, and its parent row is current too.
+const desktop = { viewport: { value: 'desktop', isRotated: false } };
+const phone = { viewport: { value: 'phone', isRotated: false } };
 const openMenu: Story['play'] = async ({ canvasElement }) => {
   await userEvent.click(within(canvasElement).getByRole('button', { name: 'Menu' }));
   await expect(within(document.body).getByRole('dialog')).toBeVisible();
@@ -208,6 +210,17 @@ export const SubItemsPhone: Story = { render, globals: { viewport: { value: 'pho
 export const Groups: Story = { render, args: { groups, pathname: '/payouts' } };
 export const GroupsPhone: Story = { render, globals: { viewport: { value: 'phone', isRotated: false } },
   args: { groups, pathname: '/payouts' }, play: openMenu };
+// A closed group shows the sign of a row inside it, with the count in its readout and in
+// the row's name. The open group leaves the sign to that row (#965).
+const syncs = { text: '3 failed syncs' };
+const withStatus: AppShellSection[] = [...nested.slice(0, 3), { href: '/workspace', label: 'Workspace', icon: 'user', status: syncs, items: [
+  { href: '/workspace/members', label: 'Members' },
+  { href: '/workspace/connections', label: 'Connections', status: syncs },
+  { href: '/workspace/audit', label: 'Audit log' },
+] }];
+export const GroupStatus: Story = { render, globals: desktop, args: { sections: withStatus, pathname: '/overview' } };
+export const GroupStatusFolded: Story = { render, globals: desktop, args: { sections: withStatus, pathname: '/overview', defaultCollapsed: true } };
+export const GroupStatusPhone: Story = { render, globals: phone, args: { sections: withStatus, pathname: '/overview' }, play: openMenu };
 export const RailGroups: Story = { render, args: { layout: 'rail', groups, pathname: '/payouts' } };
 export const RailGroupsPhone: Story = { render, globals: { viewport: { value: 'phone', isRotated: false } },
   args: { layout: 'rail', groups, pathname: '/payouts' }, play: openMenu };
@@ -227,8 +240,6 @@ const bandBell = endBell(3);
 const more = <Button variant="ghost" icon="moreHorizontal" iconOnly aria-label="More actions" title="More actions" />;
 const bandPair = <>{bandBell}{more}</>;
 const manyPair = <>{endBell(120)}{more}</>;
-const desktop = { viewport: { value: 'desktop', isRotated: false } };
-const phone = { viewport: { value: 'phone', isRotated: false } };
 const alone = { sections: [{ href: '/overview', label: 'Overview', icon: 'chart' }], pathname: '/overview' } satisfies Partial<AppShellProps>;
 export const BandActions: Story = { render, globals: desktop, args: { bandActions: bandBell } };
 export const BandActionsLight: Story = { render, globals: { ...desktop, theme: 'light' }, args: { bandActions: bandBell } };

@@ -165,3 +165,72 @@ it('clears entrance state if the browser never sends animationend', () => {
     expect(list).not.toHaveClass('is-entering');
   } finally { vi.useRealTimers(); }
 });
+
+// A status sign on a group row and on a link row (#965). jsdom has no layout: the folded
+// and phone places of the sign are measured by stories/sidebar-edges.test.js.
+const syncs = { text: '3 failed syncs' };
+const withStatus: SidebarNavItem[] = [{ id: 'workspace', label: 'Workspace', icon: 'user', status: syncs,
+  items: [{ id: 'members', label: 'Members' }, { id: 'connections', label: 'Connections', status: syncs }] }];
+function touchTap(target: Element) {
+  const down = new Event('pointerdown', { bubbles: true });
+  Object.defineProperty(down, 'pointerType', { value: 'touch' });
+  fireEvent(target, down);
+  fireEvent.touchStart(target);
+  fireEvent.touchEnd(target);
+  fireEvent.click(target);
+}
+const readoutOf = (row: Element) => row.closest('.ui-tip-host')!.querySelector('.ui-tip')!;
+
+it('names a closed group with its status, shows the sign and leaves both to its rows when open', () => {
+  render(<SidebarNav items={withStatus} />);
+  const group = screen.getByRole('button', { name: 'Workspace, 3 failed syncs' });
+  expect(group.querySelector('.ui-nav__sign.is-danger:not(.is-hidden)')).toHaveAttribute('aria-hidden', 'true');
+  expect(group.lastElementChild).toHaveClass('ui-nav__caret');
+  expect(readoutOf(group)).toHaveTextContent('3 failed syncs');
+  group.focus();
+  fireEvent.click(group);
+  // The same row, open, with the focus kept.
+  expect(group).toHaveAccessibleName('Workspace');
+  expect(group).toHaveFocus();
+  expect(group).toHaveAttribute('aria-expanded', 'true');
+  expect(group.querySelector('.ui-nav__sign')).toHaveClass('is-hidden');
+  expect(readoutOf(group)).not.toHaveClass('is-open');
+  expect(screen.getByRole('link', { name: 'Connections, 3 failed syncs' }).querySelector('.ui-nav__sign')).not.toBeNull();
+});
+
+it('opens the readout on keyboard focus and on the first tap, and the next tap opens the group', () => {
+  render(<SidebarNav items={withStatus} collapsed />);
+  const group = screen.getByRole('button', { name: 'Workspace, 3 failed syncs' });
+  expect(group).toHaveAttribute('title', 'Workspace, 3 failed syncs');
+  const tip = readoutOf(group);
+  fireEvent.focus(group);
+  expect(tip).toHaveClass('is-open');
+  fireEvent.blur(group);
+  expect(tip).not.toHaveClass('is-open');
+  touchTap(group);
+  expect(tip).toHaveClass('is-open');
+  expect(group).toHaveAttribute('aria-expanded', 'false');
+  touchTap(group);
+  expect(group).toHaveAttribute('aria-expanded', 'true');
+});
+
+it('puts the sign and the readout on a router link, and the first tap does not follow it', () => {
+  const follow = vi.fn((event: React.MouseEvent) => event.preventDefault());
+  render(<SidebarNav items={[{ id: 'connections', label: 'Connections', badge: 2, status: { text: '1 expired key', tone: 'warn' } }]}
+    renderLink={(item, props) => <a {...props} data-route={item.id} onClick={follow} />} />);
+  const link = screen.getByRole('link', { name: 'Connections 2, 1 expired key' });
+  expect(link).toHaveAttribute('data-route', 'connections');
+  expect(link.querySelector('.ui-nav__sign')).toHaveClass('is-warn');
+  touchTap(link);
+  expect(follow).not.toHaveBeenCalled();
+  touchTap(link);
+  expect(follow).toHaveBeenCalledTimes(1);
+});
+
+it('drops a status with no text, and the status of a disabled row', () => {
+  render(<SidebarNav items={[{ id: 'members', label: 'Members', status: { text: '' } },
+    { id: 'audit', label: 'Audit log', disabled: true, status: syncs }]} />);
+  expect(screen.getByRole('link', { name: 'Members' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Audit log' })).toHaveAttribute('aria-disabled', 'true');
+  expect(document.querySelector('.ui-nav__sign, .ui-tip-host')).toBeNull();
+});

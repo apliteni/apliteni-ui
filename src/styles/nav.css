@@ -90,7 +90,7 @@
 .ui-nav__item:focus-visible { outline: var(--ring-scroll); outline-offset: var(--ring-scroll-offset); }
 .ui-nav__item.is-active:focus-visible { outline: var(--ring-scroll); outline-offset: var(--ring-scroll-offset); }
 
-.ui-nav__ic { display: inline-flex; flex: none; }
+.ui-nav__ic { display: inline-flex; flex: none; transition: opacity var(--dur-fast) var(--ease); }
 .ui-nav__ic svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2.2; opacity: 0.72; }
 /* The glyph brightens with its row and takes the row's ink, not the accent. A
    rail row carries no accent at all since #475: the plate above is what means
@@ -155,6 +155,25 @@
    now paints that pair. See #429 and docs/foundations.md#colour-and-contrast. */
 .ui-nav__item.is-active .ui-nav__badge.is-accent { background: var(--surface); /* code-bg: inherit — decorative or text-only paint; nothing nested reads a ground from it. */ color: var(--strong); }
 
+/* Status sign: a glyph in status ink at the row's end, before the caret. The row's name
+   and the readout carry its words and its count (#965). */
+.ui-nav__sign {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none; /* a sign, not a control: see .ui-nav__cap */
+  color: var(--status-danger-ink);
+  transition: opacity var(--dur-fast) var(--ease);
+}
+/* An open group fades its sign out, because its rows carry the status. */
+.ui-nav__sign.is-hidden { opacity: 0; }
+.ui-nav__sign.is-warn { color: var(--status-warn-ink); }
+.ui-nav__sign svg { width: var(--space-4); height: var(--space-4); stroke-width: 2.25; } /* 16px × 2.25 / 24 = 1.5 CSS px. */
+/* A row with a status stands in its readout's host, which takes the row's whole width. */
+.ui-nav li > .ui-tip-host { width: 100%; vertical-align: top; }
+.ui-nav li > .ui-tip-host > :first-child { display: block; }
+
 /* Collapsible group */
 .ui-nav__group { display: flex; flex-direction: column; }
 .ui-nav__caret {
@@ -166,7 +185,8 @@
   transform: rotate(-45deg);
   transition: transform var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
 }
-.ui-nav__group.is-open > .ui-nav__toggle .ui-nav__caret { transform: rotate(45deg); }
+.ui-nav__group.is-open > .ui-nav__toggle .ui-nav__caret,
+.ui-nav__group.is-open > .ui-tip-host .ui-nav__toggle .ui-nav__caret { transform: rotate(45deg); }
 .ui-nav__sub {
   display: flex;
   flex-direction: column;
@@ -197,7 +217,7 @@
    raise it rather than conjure it. 18px is the row's own 12px padding plus half
    a 17px glyph less half the dot: the column the glyph beside it stands on.
    sidebarNav() takes `icon` as optional at every level, sub rows included. */
-.ui-nav--side .ui-nav__item:not(:has(.ui-nav__ic))::after {
+.ui-nav--side .ui-nav__item:not(:has(.ui-nav__ic, .ui-nav__sign))::after {
   content: "";
   position: absolute;
   left: 18px; top: 50%;
@@ -251,6 +271,9 @@
   margin-inline-start: 0; padding-inline-start: 0; border-inline-start-width: 0;
 }
 .ui-nav--side.is-collapsed .ui-nav__item:not(:has(.ui-nav__ic))::after { opacity: 0.62; }
+/* On the folded rail the sign takes the place of the row's glyph, on the glyph column. */
+.ui-nav--side.is-collapsed .ui-nav__sign { position: absolute; inset: 0; }
+.ui-nav--side.is-collapsed .ui-nav__item:has(> .ui-nav__sign:not(.is-hidden)) > .ui-nav__ic { opacity: 0; }
 
 /* The current row on a folded rail: one plate on the glyph column, and nothing else.
    The open rail's 3px marker would stand in the rail's edge at this width, and a

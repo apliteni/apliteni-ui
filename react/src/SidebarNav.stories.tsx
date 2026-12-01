@@ -80,3 +80,14 @@ export const ActiveBadge: StoryObj<typeof SidebarNav> = {
 export const RouterLink: StoryObj<typeof SidebarNav> = {
   args: { ...Sidebar.args, renderLink: (item, props) => <a {...props} data-route={item.id} /> },
 };
+// A closed group shows the sign of a row inside it. The readout and the row's name hold the count (#965).
+const syncs = { text: '3 failed syncs' };
+export const GroupStatus: StoryObj<typeof SidebarNav> = {
+  args: { 'aria-label': 'Primary', active: 'home', sections: [{ items: [
+    ...nested[0].items.slice(0, 2),
+    { id: 'workspace', icon: 'user', label: 'Workspace', status: syncs, items: [
+      { id: 'members', label: 'Members' },
+      { id: 'connections', label: 'Connections', status: syncs },
+    ] },
+  ] }] },
+};

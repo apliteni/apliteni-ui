@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ComponentPropsWithout
 import { prism } from '@apliteni/apliteni-ui';
 import { paletteHotkey } from './lib/palette-hotkey';
 import { railCollapsed, storeRailCollapsed } from './lib/rail';
-import { SidebarNav, type SidebarNavSections } from './SidebarNav';
+import { SidebarNav, type SidebarNavSections, type SidebarNavStatus } from './SidebarNav';
 import { BackLink } from './BackLink';
 import { CommandPalette, type CommandItem, type CommandPaletteProps } from './CommandPalette';
 import { Drawer } from './Drawer';
@@ -15,7 +15,9 @@ import { ThemeToggle } from './ThemeToggle';
 import './AppShell.css';
 
 /** A row that goes somewhere: a section, or a sub-item under one. */
-export type AppShellLink = { href: string; label: string; icon?: string; count?: number };
+export type AppShellLink = { href: string; label: string; icon?: string; count?: number;
+  /** A sign and its readout at the row's end, in both layouts, as on a `SidebarNav` row (#965). */
+  status?: SidebarNavStatus };
 export type AppShellSection = AppShellLink & { icon: string;
   /** One level of sub-items. The row then opens them and goes nowhere itself, and its
    *  `href` only names it. Only in `sections`, never in `groups` (#843). */
@@ -157,7 +159,7 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
   // list as the page the reader is on. The match is by path segment, as `active` is.
   // shell.js does the same through sidebarNav()'s `activeIs`.
   // why: guidelines/going-back.md#keep-the-section-active
-  const row = ({ href, label, icon, count }: AppShellLink) => ({ id: href, href, label, icon, badge: layout === 'rail' ? undefined : count });
+  const row = ({ href, label, icon, count, status }: AppShellLink) => ({ id: href, href, label, icon, status, badge: layout === 'rail' ? undefined : count });
   const nav: SidebarNavSections = groups
     ? groups.map(group => ({ label: group.label, items: group.sections.map(row) }))
     : [{ items: sections.map(section => ({ ...row(section), items: section.items?.map(row) })) }];
