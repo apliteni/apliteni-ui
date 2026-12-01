@@ -218,11 +218,11 @@ test('a React modal paints above a drawer', () => {
 // over the rail. Its limits: it reads the declared levels, and a browser compares paint
 // order only in stories/sidebar-edges.test.js. why: docs/components.md#page-shell
 test('a folded rail\'s floating names paint over the page and under every overlay', () => {
-  const tokens = zTokens();
+  const levels = zTokens();
   const level = (file, sel) => {
     const rule = rules(read(file)).find((r) => selects(r, sel) && /(?:^|;)\s*z-index\s*:/.test(r.body));
     assert.ok(rule, `${sel} declares no z-index in ${file}`);
-    return stackingLevel(rule, tokens);
+    return stackingLevel(rule, levels);
   };
   const rail = level('src/styles/layout.css', '.ui-app__rail');
   const below = {
