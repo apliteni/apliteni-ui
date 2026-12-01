@@ -68,7 +68,7 @@ export const Groups: StoryObj<typeof SidebarNav> = {
 export const SidebarCollapsed: StoryObj<typeof SidebarNav> = {
   args: { ...Sidebar.args, collapsed: true },
   render: args => <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-    <div style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)' }}>
+    <div className="ui-eyebrow">
       Icon-only rail. Each icon keeps its label as a tooltip.
     </div>
     <SidebarNav {...args} />

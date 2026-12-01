@@ -32,9 +32,17 @@
  * name too long for the rail replaces it, which must then end in an ellipsis. The brand link's
  * title and accessible name must be the full name. In a folded sidebar it hovers the account
  * button and gives it keyboard focus: the avatar must not move more than half a pixel (#929).
+ * In a folded sidebar it also gives each row, the fold button and the account button keyboard
+ * focus, and hit-tests the centre of the name that floats beside it. The test must reach the
+ * name, not a page control (#965). A folded story is also measured at 820, where the page's
+ * search field once covered the name. A mutation puts the rail back at its old level, and the
+ * walk must name a covered name.
  * The CI half is the edge arithmetic in react/src/AppShell.test.tsx.
  *
- * Its limits: one engine, the default accent, and two widths. A text
+ * Its limits: one engine, the default accent, and two widths, or three for a folded story. A
+ * floating name takes no pointer, so the hit test lets it take one for the test only. The test
+ * uses keyboard focus, and hover shows the same name by the same rule. It does not open a
+ * menu, a modal or a drawer over a name: stories/overlay-css.test.js compares those levels. A text
  * edge is the left of a range over its words. A glyph edge is its box, not its painted
  * path. The logo edge is its box: the mark paints 0.75px inside it. An edge is off when
  * it is more than half a pixel from its column. A sub-item keeps the indent of its list
@@ -54,10 +62,13 @@ const SYMBOL = 8;
 const NAME = 8 + 30 + 8;
 const STRIP = 41;
 const SIZES = [{ width: 1280, height: 800 }, { width: 390, height: 844 }];
+// A folded story is also measured on a tablet, where the page controls reach the names.
+const TABLET = { width: 820, height: 1180 };
 const THEMES = ['light', 'dark'];
 // The stories that draw a folded sidebar at 1280: each id that ends in -folded. Every other
 // sidebar is open.
 const drawsFolded = (id) => id.endsWith('-folded');
+const sizesOf = (id) => (drawsFolded(id) ? [...SIZES, TABLET] : SIZES);
 // The cases that measure nothing, each with its reason. Every other case must measure.
 // Each reason has a test of the case's measurement, which must hold, or the exclusion is
 // stale. A shell with one section draws no sidebar and no menu: react/src/AppShell.tsx
@@ -200,6 +211,31 @@ const STILL = async (page) => {
   return { hover: moved(hover), focus: moved(focus), ring };
 };
 
+// Each folded row, the fold button and the account button in turn take keyboard focus, and a
+// hit test at the centre of the name that floats beside it must reach that name (#965). Before,
+// the search field at 820 took the hit for "Access & agents". The name takes no pointer, so it
+// takes one for the hit test only.
+const FLOATS = async (page) => {
+  const owners = page.locator('.ui-app__rail :is(.ui-nav__item, .ui-app__user-trigger):visible');
+  const out = [];
+  for (let i = 0; i < await owners.count(); i += 1) {
+    const owner = owners.nth(i);
+    await owner.focus();
+    out.push(await owner.evaluate((el) => {
+      const name = el.querySelector(':scope > :is(.ui-nav__label, .ui-app__who)');
+      const said = (el.getAttribute('aria-label') ?? el.textContent).trim();
+      if (!name || getComputedStyle(name).position !== 'fixed') return [said, 'no floating name'];
+      name.style.pointerEvents = 'auto';
+      const r = name.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      name.style.pointerEvents = '';
+      return [said, name.contains(hit) ? null : `${hit?.tagName.toLowerCase()}.${[...(hit?.classList ?? [])].join('.')}`];
+    }));
+    await owner.blur();
+  }
+  return out;
+};
+
 const off = (a, b) => !(Math.abs(a - b) <= 0.5);
 
 /** Every finding for one measurement. */
@@ -214,6 +250,8 @@ function judge(id, m) {
       if (!m.still.ring) found.push(`${at}: the account button shows no keyboard focus`);
       for (const how of ['hover', 'focus']) if (m.still[how] > 0.5) found.push(`${at}: the avatar moves ${m.still[how].toFixed(2)}px on ${how}`);
     }
+    if (!m.floats?.length) found.push(`${at}: no floating name was hit-tested`);
+    for (const [name, hit] of m.floats ?? []) if (hit) found.push(`${at}: the floating name of ${name} is under ${hit}`);
     return found;
   }
   if (m.product) {
@@ -247,7 +285,7 @@ async function measure(page, story, { port, size, theme, extra, forceTheme, muta
   const read = () => page.evaluate(MEASURE).catch((e) => { throw new Error(`${key(story.id, size.width, theme)}: ${e.message}`); });
   if (size.width > 720) {
     const m = await read();
-    if (m?.where === 'folded') m.still = await STILL(page);
+    if (m?.where === 'folded') Object.assign(m, { still: await STILL(page), floats: await FLOATS(page) });
     return m ?? none();
   }
   const menu = page.locator('.ui-app__menu:visible');
@@ -299,7 +337,7 @@ test('the sidebar and the phone menu keep one symbol column and one name column'
     const cases = new Map();
     const drawn = { open: 0, folded: 0, menu: 0, groups: 0, rail: 0 };
     for (const story of stories) {
-      for (const size of SIZES) {
+      for (const size of sizesOf(story.id)) {
         for (const theme of THEMES) {
           const at = key(story.id, size.width, theme);
           // An ABSENT case is opened too, so the coverage check can test its reason.
@@ -313,13 +351,13 @@ test('the sidebar and the phone menu keep one symbol column and one name column'
         }
       }
     }
-    const planned = stories.length * SIZES.length * THEMES.length;
+    const planned = stories.reduce((n, s) => n + sizesOf(s.id).length, 0) * THEMES.length;
     const measured = [...cases].filter(([at, m]) => m && m.where !== 'none' && !ABSENT[at]).length;
     console.log(`planned ${planned}, measured ${measured}, absent ${Object.keys(ABSENT).length}: ${JSON.stringify(drawn)}`);
     assert.equal(cases.size, planned, 'a story, a size or a theme left the plan');
     assert.deepEqual(coverage(cases), []);
     assert.equal(measured, planned - Object.keys(ABSENT).length, 'the measured cases are not the planned cases less ABSENT');
-    assert.ok(drawn.folded >= stories.filter((s) => drawsFolded(s.id)).length * THEMES.length, `${drawn.folded} folded sidebars measured`);
+    assert.ok(drawn.folded >= stories.filter((s) => drawsFolded(s.id)).length * THEMES.length * 2, `${drawn.folded} folded sidebars measured`);
     assert.ok(drawn.groups >= 2, `${drawn.groups} sidebars with group labels measured`);
     assert.ok(drawn.rail >= 3, `${drawn.rail} rail layout sidebars measured`);
     assert.deepEqual(findings, []);
@@ -424,6 +462,11 @@ test('the sidebar and the phone menu keep one symbol column and one name column'
     for (const says of ['Overview starts at', 'avatar starts at', "avatar's centre"]) {
       assert.ok(mutated.some((f) => f.includes(says)), `the old rules passed: this walk cannot see "${says}"`);
     }
+
+    // The #965 mutation: the rail back at the page's own level. At 820 the search field must
+    // take the hit at the centre of a floating name, and the walk must name it.
+    const sunk = judge(folded.id, await measure(page, folded, { port, size: TABLET, theme: 'light', extra: '.ui-app__rail { z-index: auto !important; }' }, openStory));
+    assert.ok(sunk.some((f) => f.includes('floating name of') && f.includes('input.ui-input')), `a covered floating name passed: ${sunk.join('; ')}`);
   } finally {
     server.proc.kill();
     await browser.close();

@@ -25,7 +25,8 @@
 /* With a topbar above it, the shell starts below one. 52px is .topbar's height
    in topbar.css; the topbar sticks so the rail below it can too. */
 .ui-app-page { --ui-app-top: 52px; }
-.ui-app-page .topbar { position: sticky; top: 0; z-index: var(--z-sticky); }
+/* One step above the rail, so a topbar menu that drops over the rail stays on top. */
+.ui-app-page .topbar { position: sticky; top: 0; z-index: calc(var(--z-sticky) + 3); }
 
 /* The rail uses the card surface so its labels stay on a reading ground.
    Both themes draw its edge (--rail-edge); light also casts a faint --elev-rail, sideways,
@@ -44,6 +45,10 @@
   box-shadow: var(--elev-rail);
   background: var(--surface);
   position: sticky;
+  /* The rail is a stacking context, so its floating names paint at its own level. It stands
+     above the band, a sticky bar and a pinned table head (--z-sticky + 1) in the page. It
+     stays below a dropdown panel, a modal, a drawer and a toast. why: docs/components.md#page-shell */
+  z-index: calc(var(--z-sticky) + 2);
   top: var(--ui-app-top, 0px);
   height: calc(100vh - var(--ui-app-top, 0px));
   width: var(--ui-rail-w);

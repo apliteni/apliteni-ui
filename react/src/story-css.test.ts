@@ -100,7 +100,6 @@ const RECORDED: Record<string, { shadow?: number; glue?: number }> = {
   'react/src/AccentPicker.stories.tsx': { shadow: 2 },
   'react/src/BadgeStatus.stories.tsx': { shadow: 2, glue: 39 },
   'react/src/DatePicker.stories.tsx': { shadow: 2 },
-  'react/src/SidebarNav.stories.tsx': { shadow: 2 },
   // The phone ground and one-row viewer toolbar need five more placements than the
   // ceiling: the bleed, the clear space above the ground, and the tighter toolbar fit.
   'react/src/showcases/SplitLayout.css': { glue: 26 },
