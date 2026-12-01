@@ -522,3 +522,109 @@ test(
     }
   },
 );
+
+/* #953: a tap on a bar opens its readout on a tablet. Two taps failed before: a tap at a
+ * bar's foot, which Chromium moved onto the drawn part outside the mark's hit area, and a
+ * tap that a page scroll followed, which closed the readout at once. The scroll is one
+ * 2px page move in the first frame after the tap, as a stopped fling or a smooth scroll
+ * sends. Limits: Chromium with an emulated touch screen, not an iPad; the first bar of
+ * each chart only, and no ring; the stories are the chart's own and the Dashboard.
+ * `CHART_TARGET_MUTATION=painted` gives the drawn bars the pointer again, and must fail. */
+const TABLET = [{ width: 820, height: 1180 }, { width: 1180, height: 820 }];
+const DASHBOARD = 'apps-finance-dashboard--default';
+
+test(
+  'a tap on a bar opens its readout at 820 by 1180 and 1180 by 820, coarse',
+  { skip: !RUN && 'set CHART_TARGETS=1' },
+  async (t) => {
+    const pw = await (async () => {
+      try { return await import(process.env.UI_PLAYWRIGHT || 'playwright'); } catch { return null; }
+    })();
+    assert.ok(pw, 'CHART_TARGETS=1 was set and no Playwright could be resolved. Point UI_PLAYWRIGHT at one.');
+    assert.ok(
+      existsSync(path.join(BUILT, 'iframe.html')),
+      `${BUILT} holds no built Storybook. Run "npm run build-storybook" first.`,
+    );
+    const index = JSON.parse(readFileSync(path.join(BUILT, 'index.json'), 'utf8'));
+    assert.ok(index.entries[DASHBOARD], `${DASHBOARD} is not in the built Storybook.`);
+    const ids = [...storySubjects().filter((s) => !s.spark).map((s) => s.id), DASHBOARD];
+
+    const served = await new Promise((resolve, reject) => {
+      const proc = spawn(process.execPath, [
+        path.join(root, 'scripts/evidence/serve.mjs'), BUILT, path.join(BUILT, 'iframe.html'),
+      ]);
+      proc.stdout.once('data', (d) => resolve({ port: Number(String(d).trim()), proc }));
+      proc.stderr.on('data', (d) => process.stderr.write(d));
+      proc.once('error', reject);
+    });
+    const browser = await pw.chromium.launch({ executablePath: process.env.UI_CHROME })
+      .catch((e) => { served.proc.kill(); throw e; });
+
+    try {
+      const failures = [];
+      let measured = 0;
+      for (const view of TABLET) {
+        const ctx = await browser.newContext({ viewport: view, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+        const page = await ctx.newPage();
+        for (const id of ids) {
+          await page.goto(`http://127.0.0.1:${served.port}/iframe.html?id=${id}&globals=theme:light`, { waitUntil: 'load' });
+          await page.waitForFunction(() => document.querySelectorAll('.ui-chart__hit').length > 0);
+          const media = await page.evaluate(() => matchMedia('(pointer: coarse) and (hover: none)').matches);
+          assert.ok(media, `The rig did not report a touch screen at ${view.width}.`);
+          // The first chart that draws bars, and its first bar's hit area.
+          const bar = await page.evaluate((mutation) => {
+            if (mutation === 'painted') {
+              document.querySelectorAll('.ui-chart__svg > :not([data-mark])')
+                .forEach((el) => el.setAttribute('style', 'pointer-events: auto'));
+            }
+            // Room under the story, so the page can scroll.
+            document.body.style.paddingBottom = '2000px';
+            const chart = [...document.querySelectorAll('.ui-chart')]
+              .find((c) => c.querySelector('.ui-chart__svg :is(.ui-chart__bar, .ui-chart__segment)'));
+            // A ring slice's box centre is in the ring's hole, so a slice is not a subject.
+            const hit = chart?.querySelector('[data-mark] rect.ui-chart__hit');
+            if (!hit) return null;
+            hit.scrollIntoView({ block: 'center', behavior: 'instant' });
+            chart.setAttribute('data-tap', '');
+            return hit.closest('[data-mark]').getAttribute('data-mark');
+          }, TARGET_MUTATION);
+          if (!bar) continue;
+          measured += 1;
+          const box = await page.locator(`[data-tap] [data-mark="${bar}"] .ui-chart__hit`).boundingBox();
+          const open = () => page.evaluate(() => Boolean(document.querySelector('[data-tap] .ui-tip.is-open')));
+          const close = async () => {
+            await page.touchscreen.tap(2, 2);
+            await page.waitForFunction(() => !document.querySelector('[data-tap] .ui-tip.is-open'));
+          };
+          const cases = [
+            ['middle', box.y + box.height / 2, false],
+            ['foot', box.y + box.height - 3, false],
+            ['scroll', box.y + box.height / 2, true],
+          ];
+          for (const [name, y, scroll] of cases) {
+            if (scroll) {
+              await page.evaluate(() => document.addEventListener('touchend', () => {
+                requestAnimationFrame(() => window.scrollBy(0, 2));
+              }, { capture: true, once: true }));
+            }
+            await page.touchscreen.tap(box.x + box.width / 2, y);
+            // Three frames: the scroll, its event and React's render.
+            await page.evaluate(() => new Promise((done) => {
+              requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)));
+            }));
+            if (!await open()) failures.push(`${view.width}x${view.height} ${id} ${bar}: ${name} tap opened no readout`);
+            else await close();
+            if (scroll) await page.evaluate(() => window.scrollBy(0, -2));
+          }
+        }
+        await ctx.close();
+      }
+      assert.ok(measured >= 2 * 10, `${measured} bar charts measured. A discovery that found almost none measures nothing.`);
+      t.diagnostic(`${measured} bar charts tapped at the middle, the foot and before a page scroll`);
+      assert.deepEqual(failures, [], 'A tap on a bar must open its readout on a touch tablet.');
+    } finally {
+      await browser.close();
+      served.proc.kill();
+    }
+  },
+);

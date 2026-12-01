@@ -870,37 +870,37 @@
  "_pagination.js": {
   "counted-total": [
    {
-    "ref": "react/src/Pagination.tsx:97",
+    "ref": "react/src/Pagination.tsx:98",
     "pattern": "const counted = total != null"
    }
   ],
   "the-jump": [
    {
-    "ref": "react/src/Pagination.tsx:63",
+    "ref": "react/src/Pagination.tsx:64",
     "pattern": "function slotsFor("
    }
   ],
   "ends-disable": [
    {
-    "ref": "react/src/Pagination.tsx:159",
+    "ref": "react/src/Pagination.tsx:160",
     "pattern": "disabled={loading || disabled} aria-disabled"
    }
   ],
   "one-page": [
    {
-    "ref": "react/src/Pagination.tsx:145",
+    "ref": "react/src/Pagination.tsx:146",
     "pattern": "if (single && !sizes.length)"
    }
   ],
   "page-turn": [
    {
-    "ref": "react/src/Pagination.tsx:241",
+    "ref": "react/src/Pagination.tsx:242",
     "pattern": "aria-busy"
    }
   ],
   "announce-range": [
    {
-    "ref": "react/src/Pagination.tsx:244",
+    "ref": "react/src/Pagination.tsx:245",
     "pattern": "aria-live=\"polite\""
    }
   ],

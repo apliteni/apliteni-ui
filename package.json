@@ -1,6 +1,6 @@
 {
   "name": "@apliteni/apliteni-ui",
-  "version": "0.236.12",
+  "version": "0.236.13",
   "workspaces": [
     "react"
   ],

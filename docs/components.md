@@ -1718,7 +1718,8 @@ you when you give it a page.
 pass `total={null}` and `hasMore`. The pager then offers the step before and the step after and does
 not show a page count. A control that would leave the result is disabled and stays in its place. One
 page of content gets no steps. First, Prev, Next and Last are outlined secondary buttons, and the
-page numbers are ghost buttons. `pageSizes` chooses the sizes from the kit's scale. `loading` keeps
+page numbers are ghost buttons. Prev shows a chevron before its word and Next shows one after it.
+The words stay, so each step keeps its name. `pageSizes` chooses the sizes from the kit's scale. `loading` keeps
 the numbers readable, marks the pager busy and stops input. `variant` is `steps`, `numbered` or
 `jump`.
 
@@ -1885,7 +1886,8 @@ period before it. Set `compare: false` on a period to show its value with no com
 
 **The table switch.** A switch at the top right shows the same numbers as a chart or as a table. The
 table has dense rows, and each column is as wide as its longest cell, so a value stands next to its
-period. In a titled `Card`, the switch stands in the card's title row. `table={false}` removes the
+period. In a `Card`, the first column starts on the edge of the chart's title, figure and range
+menu. In a titled `Card`, the switch stands in the card's title row. `table={false}` removes the
 switch and the table. `selectable` with `selected` and `onSelect` lets the user pick a column, which
 gets a band behind it.
 
@@ -1902,8 +1904,9 @@ tap on the same mark opens its readout again. Every value is reachable at full s
 or keyboard. A readout in a scrolling region stays fully visible over the region and opens above its
 mark when that space is available. Where it opens below, it clears the bar it describes. When a tap
 or Tab moves the page to show the chart, the readout stays open and its row comes into view, for at
-most one second. A wheel, a touch move or a scroll key by the reader stops that move, and the
-reader's scroll closes the readout.
+most one second. When the page is still scrolling as a tap opens a readout, the readout stays open
+and follows its mark until the page stops, for at most one second. A wheel, a touch move or a scroll
+key by the reader stops that move, and the reader's scroll closes the readout.
 
 ### Table values
 

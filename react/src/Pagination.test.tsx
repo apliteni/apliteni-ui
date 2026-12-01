@@ -175,6 +175,15 @@ it('reports the page each step aims at', async () => {
     await userEvent.click(screen.getByRole('button', { name }));
   }
   expect(seen).toEqual([1, 3, 5, 40]);
+  // #953: Prev and Next point their way with Lucide's chevrons, before and after the word,
+  // and keep the word as their name. First and Last carry words only.
+  const glyph = (name: string) => [...screen.getByRole('button', { name }).childNodes]
+    .map((node) => (node.nodeType === Node.TEXT_NODE ? node.textContent
+      : node.querySelector('svg')?.innerHTML.replace(/\s+/g, ' ').trim()));
+  expect(glyph('Prev')).toEqual(['<polyline points="15 18 9 12 15 6"></polyline>', 'Prev']);
+  expect(glyph('Next')).toEqual(['Next', '<path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"></path>']);
+  expect(glyph('First')).toEqual(['First']);
+  expect(glyph('Last')).toEqual(['Last']);
 });
 
 it('reports the page a number was clicked for, and never one a disabled control points at', async () => {

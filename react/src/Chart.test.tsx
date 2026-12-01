@@ -1692,13 +1692,12 @@ it('spends the look-A corner on the stacked columns, share and rows', () => {
   }
 });
 
-it('a tap opens the readout, a second tap on the same mark closes it', () => {
+it('a tap opens the readout and holds it through the scroll the tap stops, a second tap closes it', () => {
   months();
-  fireEvent.touchStart(markEl('income-1'));
-  fireEvent.touchEnd(markEl('income-1'));
+  tap('income-1');
+  fireEvent.scroll(document); // #953: a stopped fling's last scroll event comes after the tap. JSDOM moves no page.
   expect(screen.getByRole('tooltip')).toHaveClass('is-open');
-  fireEvent.touchStart(markEl('income-1'));
-  fireEvent.touchEnd(markEl('income-1'));
+  tap('income-1');
   expect(screen.queryByRole('tooltip')).toBeNull();
 });
 

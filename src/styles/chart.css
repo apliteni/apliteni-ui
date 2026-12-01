@@ -229,6 +229,9 @@
 /* The hit area a pointer lands on. It is the series' own band in the column, so
    a pointer between two bars still has a bar to answer with. */
 .ui-chart__hit { fill: transparent; }
+/* Only the hit areas take a pointer. A touch engine may move a tap near an edge onto a
+   drawn bar or part, which is outside its mark's hit area and answers with no mark. */
+.ui-chart__svg > :not([data-mark]) { pointer-events: none; }
 
 /* A chart whose columns can be picked says so under the pointer. The key
    compound names the element rather than a class, which is how the kit's
@@ -399,6 +402,9 @@
    The scroll frame is a grid, so the table also starts its track instead of
    stretching across it. */
 .ui-chart__data .ui-table { margin: 0; width: auto; max-width: 100%; justify-self: start; }
+/* In a card, the frame hangs out by its side band and the first cell's padding, into the
+   card's padding, so the first column starts on the edge of the chart's title and figure. */
+.ui-card .ui-chart__data > .ui-table-scroll { margin-inline-start: calc(-1 * (var(--space-1) + var(--space-3))); }
 /* A period that is not final keeps its solid mark in the series ink: the
    readout and the table name its state. */
 
