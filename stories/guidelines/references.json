@@ -144,23 +144,23 @@
   ],
   "contents": [
    {
-    "ref": "react/src/Tooltip.tsx:66",
+    "ref": "react/src/Tooltip.tsx:68",
     "pattern": "ui-tip__value"
    }
   ],
   "on-touch": [
    {
-    "ref": "react/src/Tooltip.tsx:30",
+    "ref": "react/src/Tooltip.tsx:32",
     "pattern": "touchend"
    },
    {
-    "ref": "react/src/Tooltip.tsx:30",
+    "ref": "react/src/Tooltip.tsx:32",
     "pattern": "touchend"
    }
   ],
   "not-only-hover": [
    {
-    "ref": "react/src/Tooltip.tsx:33",
+    "ref": "react/src/Tooltip.tsx:35",
     "pattern": "DOC_EVENTS"
    }
   ]
@@ -218,15 +218,15 @@
     "pattern": "background: var(--accent-strong);"
    },
    {
-    "ref": "src/styles/nav.css:367",
+    "ref": "src/styles/nav.css:390",
     "pattern": ".ui-nav--tabs.is-underline .ui-nav__tab.is-active::after"
    },
    {
-    "ref": "src/styles/nav.css:375",
+    "ref": "src/styles/nav.css:398",
     "pattern": "background: var(--glow-purple);"
    },
    {
-    "ref": "src/styles/nav.css:374",
+    "ref": "src/styles/nav.css:397",
     "pattern": "color: var(--accent);"
    },
    {
@@ -498,13 +498,13 @@
   ],
   "one-or-the-other": [
    {
-    "ref": "react/src/AppShell.tsx:94",
+    "ref": "react/src/AppShell.tsx:96",
     "pattern": "back && <BackLink"
    }
   ],
   "section-lit": [
    {
-    "ref": "react/src/SidebarNav.tsx:92",
+    "ref": "react/src/SidebarNav.tsx:111",
     "pattern": "activeIs === 'section'"
    }
   ],
@@ -590,7 +590,7 @@
   ],
   "title-rank": [
    {
-    "ref": "src/styles/layout.css:441",
+    "ref": "src/styles/layout.css:444",
     "pattern": "rank: page-title"
    },
    {
@@ -642,7 +642,7 @@
   ],
   "measure": [
    {
-    "ref": "src/styles/layout.css:334",
+    "ref": "src/styles/layout.css:337",
     "pattern": "var(--ui-app-main, var(--measure))"
    },
    {
@@ -676,7 +676,7 @@
   ],
   "breakpoints": [
    {
-    "ref": "src/styles/layout.css:585",
+    "ref": "src/styles/layout.css:588",
     "pattern": "@media (max-width: 720px)"
    },
    {
@@ -700,11 +700,11 @@
     "pattern": "--space-8: 32px"
    },
    {
-    "ref": "src/styles/layout.css:491",
+    "ref": "src/styles/layout.css:494",
     "pattern": ":is(.ui-app__body, .ui-card-stack) > .ui-toolbar:not(:last-child) { margin-bottom: calc(var(--space-2) - var(--ui-block-gap)); }"
    },
    {
-    "ref": "src/styles/layout.css:492",
+    "ref": "src/styles/layout.css:495",
     "pattern": ".ui-stack > .ui-toolbar + * { margin-top: var(--space-2); }"
    }
   ],
@@ -1075,7 +1075,7 @@
  "_account-and-settings.js": {
   "modal": [
    {
-    "ref": "react/src/AppShell.tsx:72",
+    "ref": "react/src/AppShell.tsx:74",
     "pattern": "accountItems?: readonly AppShellAccountItem[];"
    },
    {
@@ -1085,7 +1085,7 @@
   ],
   "nav": [
    {
-    "ref": "react/src/SidebarNav.tsx:111",
+    "ref": "react/src/SidebarNav.tsx:130",
     "pattern": "export const SidebarNav = forwardRef"
    },
    {
@@ -1411,11 +1411,11 @@
   ],
   "task-head": [
    {
-    "ref": "react/src/AppShell.tsx:92",
+    "ref": "react/src/AppShell.tsx:94",
     "pattern": "const rowTools = compact && actions ? <>{tools}{actions}</> : tools;"
    },
    {
-    "ref": "src/styles/layout.css:914",
+    "ref": "src/styles/layout.css:917",
     "pattern": ".ui-toolbar:has(> .ui-query) { flex-wrap: nowrap; align-items: flex-start; }"
    },
    {
