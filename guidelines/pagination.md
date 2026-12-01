@@ -20,7 +20,7 @@
 
 **Why:** Filtering and sorting usually need quick jumps, while short lists can use numbered pages.
 
-**Do:** Use four fixed controls so a ledger’s first and last pages are one press away.
+**Do:** Use First, Previous and Next, so a ledger’s first page is one press away.
 
 **Don't:** On page 25 of 49, show only 1, 24, 26, and 49 as direct choices.
 
@@ -28,13 +28,15 @@
 
 <!-- rule: ends-disable -->
 
-**Rule:** Disable controls at each end without removing them.
+**Rule:** Disable Previous and Next at each end without removing them.
 
 **Why:** Fixed controls prevent layout shifts and tell screen-reader users when they reached an end.
 
-**Do:** Keep First and Prev in place and mark them unavailable; native `disabled` removes them from Tab order.
+**Except:** First shows after page one, at the start of the row, so nothing else moves.
 
-**Don't:** Remove Prev on page one and move the other controls left.
+**Do:** Keep Previous in place and mark it unavailable; native `disabled` removes it from Tab order.
+
+**Don't:** Remove Previous on page one.
 
 ## Hide one-page steps
 
@@ -78,10 +80,10 @@
 
 <!-- rule: page-size -->
 
-**Rule:** Offer page sizes from 25, 50, and 100, starting at 100, and let consumers choose and persist the selection.
+**Rule:** Offer a rows control only when readers need it, with 25, 50 and 100, starting at 100.
 
-**Why:** Consumers may need different choices and can save them in a URL or profile across reloads.
+**Why:** An unused control takes room. Consumers can save a choice in a URL or profile.
 
-**Do:** Place rows per page between the count and pagination steps.
+**Do:** Place rows per page between the count and the steps, or leave it out.
 
-**Don't:** Force one size when readers must work through 4,812 rows.
+**Don't:** Offer a long menu of sizes that are not on the kit’s scale.

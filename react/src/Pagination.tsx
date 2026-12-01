@@ -1,6 +1,8 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { DEFAULT_PAGE_SIZE } from '@apliteni/apliteni-ui';
+import { prefersReducedMotion } from '@apliteni/apliteni-ui/motion';
 import { Crossfade } from './Crossfade';
+import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon'; // Prev and Next show Lucide's chevrons, as the DatePicker's steps do
 
 // The React face of the kit's pagination() factory. The vanilla output is the
@@ -23,12 +25,17 @@ export type PaginationProps = {
   id?: string;
   onPageChange?: (page: number) => void;
   onPageSizeChange?: (size: number) => void;
+  /**
+   * After a step press, scroll the start of the table into view when it is above the view.
+   * `true` uses the element just before the pager. A ref uses that element. Off by default.
+   */
+  scrollOnPageChange?: boolean | RefObject<HTMLElement | null>;
 };
 
 // The classes of the small ghost and secondary Button. Written out because every control
-// here needs a pager class of its own, and Button has no room for one. First, Prev, Next
-// and Last are outlined secondary steps (#877). The page numbers stay ghost.
-// Pagination.test.tsx reads both trios off Button, so a change there fails there.
+// here needs a pager class of its own, and Button has no room for one. In the numbered and
+// jump strips, First, Prev, Next and Last are outlined secondary steps (#877). The page
+// numbers stay ghost. Pagination.test.tsx reads both trios off Button.
 const GHOST_SM = 'ui-btn ui-btn--ghost ui-btn--sm';
 const SECONDARY_SM = 'ui-btn ui-btn--secondary ui-btn--sm';
 
@@ -60,6 +67,20 @@ export const sizeOf = (v: unknown, fallback: number): number => {
 };
 const fmt = (n: number) => n.toLocaleString('en-US');
 
+// The fixed bars a page scrolls under: the AppShell's top bar and its band. Both are 0 outside it.
+const cover = (el: Element) => ['--ui-app-top', '--ui-app-band']
+  .reduce((sum, name) => sum + (parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0), 0);
+/** Bring the start of `el` into view, if a reader has scrolled past it. why: docs/components.md#pagination */
+function scrollToStart(el: HTMLElement) {
+  const top = el.getBoundingClientRect().top - cover(el);
+  if (top >= 0) return;
+  const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
+  let box = el.parentElement;
+  while (box && !(/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
+  if (box) el.scrollIntoView({ block: 'start', behavior });
+  else window.scrollBy({ top, behavior });
+}
+
 /** Page 1, the last page, the current page with a neighbour each side; `null` for a cut run. */
 function slotsFor(page: number, pageCount: number): (number | null)[] {
   const wanted = [1, pageCount, page - 1, page, page + 1].filter((n) => n >= 1 && n <= pageCount);
@@ -79,7 +100,7 @@ function slotsFor(page: number, pageCount: number): (number | null)[] {
 export function Pagination({
   page = 1, pageSize, total = null, hasMore = false, pageSizes = null,
   variant = 'steps', label = 'Pagination', loading = false, id,
-  onPageChange, onPageSizeChange,
+  onPageChange, onPageSizeChange, scrollOnPageChange = false,
 }: PaginationProps) {
   const auto = useId();
   // The jump input holds what the reader is typing until they commit it, so a
@@ -130,9 +151,11 @@ export function Pagination({
     if (!was || loading) return;
     pressed.current = null;
     const lost = document.activeElement === document.body || document.activeElement === was;
-    if (!lost || !nav.current?.contains(was)) return;
-    if (!was.disabled) { was.focus(); return; }
+    if (!lost || !nav.current) return;
     const strip = [...nav.current.querySelectorAll<HTMLButtonElement>('.ui-pager__step')];
+    // The steps strip removes First on page 1, so a pressed First is gone: the next step takes focus.
+    if (!nav.current.contains(was)) { strip.find((el) => !el.disabled)?.focus(); return; }
+    if (!was.disabled) { was.focus(); return; }
     const from = strip.indexOf(was);
     for (let d = 1; d < strip.length; d += 1) {
       const near = [strip[from - d], strip[from + d]].find((el) => el && !el.disabled);
@@ -152,7 +175,12 @@ export function Pagination({
       : from === to ? `${fmt(from)} of ${fmt(rows as number)}`
         : `${fmt(from)}–${fmt(to as number)} of ${fmt(rows as number)}`;
 
-  const go = (n: number) => onPageChange?.(n);
+  const go = (n: number) => {
+    onPageChange?.(n);
+    const target = scrollOnPageChange === true ? nav.current?.previousElementSibling
+      : scrollOnPageChange ? scrollOnPageChange.current : null;
+    if (target instanceof HTMLElement) scrollToStart(target);
+  };
   const step = (label_: string, target: number, disabled: boolean) => (
     // A control at an end is disabled and stays where it is: removing it slides
     // the next control under a pointer already travelling toward it.
@@ -163,7 +191,22 @@ export function Pagination({
 
   const atStart = at === 1;
   const atEnd = counted && at === (last as number);
-  const ends = kind !== 'numbered'; // the numbered strip's first and last slots are those pages
+  const ends = kind === 'jump'; // the numbered strip's first and last slots are those pages
+  // The steps strip: square ghost glyphs with no Last (#953). First comes after page 1, at the
+  // start of a row that keeps its end, so Prev and Next stay under the pointer.
+  // why: guidelines/button-labels.md#earn-a-wordless-button
+  const glyph = { variant: 'ghost', size: 'sm', className: 'ui-pager__step' } as const;
+  const tap = (target: number, disabled: boolean) => ({
+    'data-page': target, disabled: loading || disabled,
+    onClick: (e: { currentTarget: Element }) => { pressed.current = e.currentTarget as HTMLButtonElement; go(target); },
+  });
+  const plain = kind === 'steps' ? null : step;
+  const first = () => (atStart ? null
+    : <Button {...glyph} key="first" iconOnly icon="chevronsLeft" aria-label="First page" {...tap(1, false)} />);
+  const prev = () => plain?.('Prev', Math.max(1, at - 1), atStart)
+    ?? <Button {...glyph} key="prev" iconOnly icon="chevronLeft" aria-label="Previous page" {...tap(Math.max(1, at - 1), atStart)} />;
+  const next = (target: number, disabled: boolean) => plain?.('Next', target, disabled)
+    ?? <Button {...glyph} key="next" iconOnly icon="chevronRight" aria-label="Next page" {...tap(target, disabled)} />;
 
   const commitJump = () => {
     setDrafting(false);
@@ -195,8 +238,8 @@ export function Pagination({
     // No last page exists, so no control may claim to reach one.
     steps = (
       <div className="ui-pager__steps">
-        {step('Prev', Math.max(1, at - 1), atStart)}
-        {step('Next', at + 1, !hasMore)}
+        {prev()}
+        {next(at + 1, !hasMore)}
       </div>
     );
   } else {
@@ -227,10 +270,11 @@ export function Pagination({
     }
     steps = (
       <div className="ui-pager__steps">
+        {kind === 'steps' ? first() : null}
         {ends ? step('First', 1, atStart) : null}
-        {step('Prev', Math.max(1, at - 1), atStart)}
+        {prev()}
         {middle}
-        {step('Next', Math.min(last as number, at + 1), atEnd)}
+        {next(Math.min(last as number, at + 1), atEnd)}
         {ends ? step('Last', last as number, atEnd) : null}
       </div>
     );

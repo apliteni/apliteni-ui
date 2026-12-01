@@ -88,6 +88,14 @@
   font-weight: var(--weight-semibold);
 }
 
+/* #953: a glyph step answers a pointer with the quiet fill and no accent edge, as the steps of
+   the finance2 pager do. The ghost hover fill is the card's own ground, so in a card it showed
+   only the edge. A disabled or focused step keeps its own paint. */
+.ui-pager__step.ui-btn--ghost:hover:not(:disabled, :focus-visible) {
+  background: var(--surface-3); /* code-bg: inherit — the quiet fill of a control. */
+  border-color: transparent;
+}
+
 .ui-pager__gap {
   padding: 0 var(--space-1);
   /* muted-ink: glyph — ellipsis for omitted page controls */ color: var(--muted);

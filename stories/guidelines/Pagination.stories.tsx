@@ -42,11 +42,11 @@ const specimens = [
   { id: 'counted-total', do: () => <Pager id="counted-do" />, dont: () => <Pager id="counted-dont" total={null} hasMore /> },
   { id: 'the-jump', do: () => <Pager id="jump-do" />, dont: () => <Pager id="jump-dont" variant="numbered" /> },
   { id: 'ends-disable', do: () => <Pager id="ends-do" page={1} />,
-    dont: () => <Hand status="1–100 of 4,812"><Ghost>First</Ghost><Ghost iconRight="chevronRight">Next</Ghost><Ghost>Last</Ghost></Hand> },
+    dont: () => <Hand status="1–100 of 4,812"><Ghost iconOnly icon="chevronRight" aria-label="Next page" /></Hand> },
   { id: 'one-page',
     do: () => <Stage><KitPagination id="single-do" label="Rows per page" page={1} pageSize={DEFAULT_PAGE_SIZE} total={12} pageSizes={PAGE_SIZES} /></Stage>,
     dont: () => <Hand status="Page 1 of 1 · 12 rows">
-      <Ghost icon="chevronLeft" disabled>Prev</Ghost><Ghost iconRight="chevronRight" disabled>Next</Ghost></Hand> },
+      <Ghost iconOnly icon="chevronLeft" aria-label="Previous page" disabled /><Ghost iconOnly icon="chevronRight" aria-label="Next page" disabled /></Hand> },
   { id: 'page-turn', do: () => <Pager id="loading-do" pageSizes={PAGE_SIZES} loading />,
     dont: () => <Stage><Skeleton lines={1} width="38%" /></Stage> },
   { id: 'announce-range',
@@ -54,7 +54,8 @@ const specimens = [
       <div className="gl-cursor">Next pressed, focus stays on Next. Screen reader hears once: {NEXT}</div></>,
     dont: () => <><Pager id="announce-dont" page={AT + 1} pageSizes={PAGE_SIZES} />
       <div className="gl-cursor">Screen reader hears {NEXT} three times: the live region, Rows per page and Next</div></> },
-  { id: 'page-size', do: () => <Pager id="size-do" pageSizes={PAGE_SIZES} />, dont: () => <Pager id="size-dont" /> },
+  { id: 'page-size', do: () => <Pager id="size-do" pageSizes={PAGE_SIZES} />,
+    dont: () => <Pager id="size-dont" pageSizes={[10, 15, 20, 30, 40, 75, 150, 200]} /> },
 ];
 
 const meta: Meta = { title: 'Guidelines/Pagination', parameters: { layout: 'fullscreen' } };

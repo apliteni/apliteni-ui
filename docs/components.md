@@ -1717,11 +1717,23 @@ you when you give it a page.
 **What the user sees.** The pager shows a page that you already have. When you do not know the total,
 pass `total={null}` and `hasMore`. The pager then offers the step before and the step after and does
 not show a page count. A control that would leave the result is disabled and stays in its place. One
-page of content gets no steps. First, Prev, Next and Last are outlined secondary buttons, and the
-page numbers are ghost buttons. Prev shows a chevron before its word and Next shows one after it.
-The words stay, so each step keeps its name. `pageSizes` chooses the sizes from the kit's scale. `loading` keeps
-the numbers readable, marks the pager busy and stops input. `variant` is `steps`, `numbered` or
-`jump`.
+page of content gets no steps. `variant` is `steps`, the default, `numbered` or `jump`.
+
+The `steps` pager shows First, Previous and Next as square glyph buttons with no border and no Last.
+First shows only after page 1, at the start of the row, so Previous and Next do not move. Each step
+has the name "First page", "Previous page" or "Next page", and the same name as its hover title. On
+a touch screen each step keeps the 44px tap floor. In `numbered` and `jump`, First, Prev, Next and
+Last are outlined secondary buttons with words, and the page numbers are ghost buttons. Prev shows a
+chevron before its word and Next shows one after it.
+
+Without `pageSizes` the pager shows no rows select. Give `pageSizes` to offer sizes from the kit's
+scale. `loading` keeps the numbers readable, marks the pager busy and stops input.
+
+**Scroll back to the table.** Set `scrollOnPageChange` to bring the start of the table into view
+after a press on a step, a page number or the jump box. It is off by default. `true` uses the element
+just before the pager. A ref uses its own element. `DataTable` takes the same prop, and `true` uses
+its table. The page scrolls only when the start is above the view, and it clears the AppShell's top
+bar and band. With reduced motion the page jumps and does not glide.
 
 **Keyboard and screen reader.** The row range is announced politely, as one message. It is the only
 part of the pager that announces.
