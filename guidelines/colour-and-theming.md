@@ -46,7 +46,7 @@
 
 <!-- rule: selection-accent -->
 
-**Rule:** Limit selected navigation to one accent signal: a Segmented pill's fill in the accent form, or an underline tab's bar. A tinted count on that tab can stay.
+**Rule:** Give selected navigation one accent signal: an accent-form Segmented pill's fill or an underline tab's bar.
 
 **Why:** A tinted count beside the bar is a number, not a second state.
 
@@ -60,26 +60,13 @@
 
 <!-- rule: neutral-selection -->
 
-**Rule:** Draw every Segmented control in the neutral form; ask for the accent form only when needed.
+**Rule:** Draw a Segmented control in the neutral form unless the screen needs the accent form.
 
-**Why:** An accent fill competes with the page's main button wherever it sits.
+**Why:** An accent fill competes with the page's main button.
 
-**Do:** Switch between chart and table, and filter a ledger, with the neutral form.
+**Do:** Switch chart and table, or filter a ledger, in the neutral form.
 
 **Don't:** Give a view switch, a filter or a setting the accent fill.
-
-## Theme checks
-
-**Rule:** Check both themes and two accents before a PR.
-
-**Why:** A pair passing AA in dark can fail in light over a card wash.
-
-**Do:** Test both themes and two accents.
-
-**Don't:** Check only dark and one accent.
-
-
-<!-- rule: both-themes -->
 
 ## Keep text off grey fills
 
@@ -89,11 +76,11 @@
 
 **Why:** Grey reading areas appear disabled.
 
-**Do:** Give inputs edges. Reserve grey fills for non-text states, such as disabled tracks and dividers.
+**Do:** Give inputs edges. Keep grey fills for states with no text, such as disabled tracks and dividers.
 
 **Don't:** Put text on grey fields, chips, headers or footers.
 
-**Except:** The page shell's SidebarNav rail is the card surface; its current row and label take a quiet fill one rung off the rail, no accent, no edge, because an outline means focus (Artur r34 #475). Neutral status chips use a muted ink tint whose direction differs per theme, one family with coloured chips. A code block keeps a grey fill in light: a reader never writes in one.
+**Except:** The SidebarNav rail is the card surface. Its current row and label take a quiet fill one rung off the rail, with no accent or edge, because an outline means focus (Artur r34 #475). Neutral status chips take a muted ink tint per theme, like coloured chips. A code block keeps a grey fill in light, because nobody writes in it.
 
 ## Mark selection in forced colours
 

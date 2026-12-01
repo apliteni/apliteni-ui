@@ -8,7 +8,7 @@ Each row names one guideline page, the screen parts it covers, and when to read 
 | [Dashboards and reports](dashboards-and-reports.md) | Dashboard figures, trends and exceptions, report tables and a report export. | Read it before you build a dashboard or a report. |
 | [Charts](charts.md) | Key figures, change colour and the comparison basis, chart cards, lines and bars, and hover readouts. | Read it before you show key figures, a chart or values on hover or tap. |
 | [Destructive actions](destructive-actions.md) | Danger controls, action names and confirmation or undo. | Read it before you add a delete, revoke or remove action. |
-| [Colour and theming](colour-and-theming.md) | Colour tokens, accents, signal colours, theme checks and forced colours. | Read it before you pick colours, accents or check contrast. |
+| [Colour and theming](colour-and-theming.md) | Colour tokens, accents, signal colours, grey fills and forced colours. | Read it before you pick colours, accents or check contrast. |
 | [The full state set](state-set.md) | Focus rings, busy controls, errors and screen loading. | Read it before you build focus, busy, error or loading states. |
 | [Empty states](empty-states.md) | An empty page or list and a no-matches message. | Read it when a screen can show no content. |
 | [Component choice](component-choice.md) | Buttons, dialogs, toasts, tabs, segmented controls, dropdown search, where a panel opens and the selection bar. | Read it before you choose a control, a dialog or a notice. |

@@ -234,20 +234,6 @@
     "pattern": ".ui-app__rail .ui-nav__item.is-active"
    }
   ],
-  "both-themes": [
-   {
-    "ref": "stories/accent-contrast.test.js:1",
-    "pattern": "--accent clears WCAG AA as text on every ground the kit paints under it"
-   },
-   {
-    "ref": "stories/accent-contrast.test.js:2",
-    "pattern": "theme × accent cells"
-   },
-   {
-    "ref": "react/src/a11y.test.tsx:23",
-    "pattern": "'color-contrast': { enabled: false }"
-   }
-  ],
   "neutral-selection": [
    {
     "ref": "react/src/Segmented.tsx:5",
