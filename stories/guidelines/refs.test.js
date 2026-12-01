@@ -260,6 +260,43 @@ test('a pattern outside the anchor block fails', () => {
   assert.match(out, /outside the block that "\.a \{" opens in fixture\/a\.css/);
 });
 
+// A brace inside a comment or a string is not a block boundary, so it neither
+// extends the block past its real end nor ends it early.
+test('an opening brace in a comment does not extend the anchor block', () => {
+  const text = [
+    ':where(.ui-card--fit) .ui-table {',
+    '  /* { */',
+    '  max-width: 100%;',
+    '}',
+    '.ui-table td { width: auto; }',
+  ].join('\n');
+  const entry = { file: 'src/styles/table.css', pattern: 'width: auto;', after: ':where(.ui-card--fit) .ui-table {' };
+  const [out] = resolveEntry(text, entry);
+  assert.match(out, /outside the block/);
+});
+
+test('a closing brace in a comment does not end the anchor block early', () => {
+  const text = [
+    ':where(.ui-card--fit) .ui-table {',
+    '  /* } */',
+    '  width: auto;',
+    '}',
+  ].join('\n');
+  const entry = { file: 'src/styles/table.css', pattern: 'width: auto;', after: ':where(.ui-card--fit) .ui-table {' };
+  assert.deepStrictEqual(resolveEntry(text, entry), []);
+});
+
+test('a brace inside a string does not move the block end in a TSX file', () => {
+  const text = [
+    'export function Anchor() {',
+    '  const text = "}";',
+    '  const value = 1;',
+    '}',
+  ].join('\n');
+  const entry = { file: 'fixture/anchor.tsx', pattern: 'const value = 1;', after: 'export function Anchor() {' };
+  assert.deepStrictEqual(resolveEntry(text, entry), []);
+});
+
 test('an anchor on two lines fails', () => {
   const text = ['.a {', '  width: auto;', '}', '.a {', '  color: red;', '}'].join('\n');
   const entry = { file: 'fixture/a.css', pattern: 'width: auto;', after: '.a {' };

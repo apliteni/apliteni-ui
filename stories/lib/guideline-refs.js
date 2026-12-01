@@ -32,23 +32,47 @@ const anchorLines = (lines, text) => {
   return found;
 };
 
+// A `//` comment ends a line in a JS-family file; CSS has no such comment.
+const lineCommentFile = /\.(?:js|mjs|ts|tsx)$/;
+
 // The last line of the block an anchor line opens. The block runs from the
-// anchor line until its brace depth returns to zero after it opened; braces are
-// counted as characters, strings and comments are not read. If the anchor line
-// opens no brace by its end, the block is the anchor line alone.
-export function blockEnd(lines, anchorIndex) {
+// anchor line until its brace depth returns to zero after it opened. Braces are
+// counted only outside `/* ... */` comments, `'...'`, `"..."`, `` `...` `` strings
+// and, in a JS-family file, a `//` comment, so a brace that is quoted or in a
+// comment does not move the block's end. A comment or a template string may
+// cross lines, so the scan carries them. If the anchor line opens no brace by
+// its end, the block is the anchor line alone.
+export function blockEnd(lines, anchorIndex, file) {
+  const lineComments = lineCommentFile.test(file);
   let depth = 0;
   let opened = false;
-  for (const ch of lines[anchorIndex]) {
-    if (ch === '{') { depth += 1; opened = true; }
-    else if (ch === '}') depth -= 1;
-  }
-  if (!opened || depth <= 0) return anchorIndex;
-  for (let i = anchorIndex + 1; i < lines.length; i += 1) {
-    for (const ch of lines[i]) {
-      if (ch === '{') depth += 1;
+  let blockComment = false;
+  let quote = '';
+
+  const scan = (line) => {
+    for (let i = 0; i < line.length; i += 1) {
+      const ch = line[i];
+      if (blockComment) {
+        if (ch === '*' && line[i + 1] === '/') { blockComment = false; i += 1; }
+        continue;
+      }
+      if (quote) {
+        if (ch === '\\') i += 1;
+        else if (ch === quote) quote = '';
+        continue;
+      }
+      if (lineComments && ch === '/' && line[i + 1] === '/') break;
+      if (ch === '/' && line[i + 1] === '*') { blockComment = true; i += 1; continue; }
+      if (ch === "'" || ch === '"' || ch === '`') { quote = ch; continue; }
+      if (ch === '{') { depth += 1; opened = true; }
       else if (ch === '}') depth -= 1;
     }
+  };
+
+  scan(lines[anchorIndex]);
+  if (!opened || depth <= 0) return anchorIndex;
+  for (let i = anchorIndex + 1; i < lines.length; i += 1) {
+    scan(lines[i]);
     if (depth <= 0) return i;
   }
   return lines.length - 1;
@@ -103,7 +127,7 @@ export function locate(fileText, entry) {
     return { line: -1, problems };
   }
   const target = fromAnchor[0];
-  if (target > blockEnd(lines, anchorIndex)) {
+  if (target > blockEnd(lines, anchorIndex, file)) {
     problems.push(`${JSON.stringify(pattern)} is outside the block that ${JSON.stringify(after)} opens in ${file}`);
     return { line: -1, problems };
   }
