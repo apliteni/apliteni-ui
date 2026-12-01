@@ -72,11 +72,14 @@ const cover = (el: Element) => ['--ui-app-top', '--ui-app-band']
   .reduce((sum, name) => sum + (parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0), 0);
 /** Bring the start of `el` into view, if a reader has scrolled past it. why: docs/components.md#pagination */
 function scrollToStart(el: HTMLElement) {
-  const top = el.getBoundingClientRect().top - cover(el);
-  if (top >= 0) return;
   const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
   let box = el.parentElement;
   while (box && !(/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
+  // The region's visible start: the scroll container's top, or the fixed bars' bottom
+  // for the page. A table clipped above its container still reads a positive viewport
+  // top, so the container's edge is the limit, not the view.
+  const top = el.getBoundingClientRect().top - (box ? box.getBoundingClientRect().top : cover(el));
+  if (top >= 0) return;
   if (box) el.scrollIntoView({ block: 'start', behavior });
   else window.scrollBy({ top, behavior });
 }
@@ -107,7 +110,7 @@ function useStepFocus(nav: RefObject<HTMLElement | null>, pressed: RefObject<HTM
   }, [nav, pressed, at, loading]);
 }
 
-// The steps strip: square ghost glyphs with no Last (#953). First shows after page 1, at the
+// The steps strip: circular ghost glyphs with no Last (#953). First shows after page 1, at the
 // start of a row that keeps its end, so Prev and Next stay under the pointer.
 // why: guidelines/button-labels.md#earn-a-wordless-button
 function glyphStep(name: string, target: number, loading: boolean, end: boolean, onClick: (e: { currentTarget: HTMLButtonElement }) => void) {

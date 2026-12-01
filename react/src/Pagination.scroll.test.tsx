@@ -33,6 +33,19 @@ it('scrolls the start of the table into view after a step press, only when asked
     expect(await press(true, -300)).toEqual([[{ top: -392, behavior: 'smooth' }]]);
     // The start is already in view below the bars: nothing moves.
     expect(await press(true, 92)).toEqual([]);
+    // A table clipped above its scroll container still reads a positive viewport top:
+    // the container at 200px, the table at 100px. The start compares with the container,
+    // so the container still scrolls it back to its top.
+    const clipped = document.body.appendChild(document.createElement('div'));
+    clipped.style.overflowY = 'auto';
+    Object.defineProperty(clipped, 'scrollHeight', { value: 900 });
+    Object.defineProperty(clipped, 'clientHeight', { value: 300 });
+    vi.spyOn(clipped, 'getBoundingClientRect').mockReturnValue({ top: 200 } as DOMRect);
+    const clippedStart = clipped.appendChild(document.createElement('h2'));
+    clippedStart.scrollIntoView = vi.fn();
+    expect(await press({ current: clippedStart }, 100, clippedStart)).toEqual([]);
+    expect(clippedStart.scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'smooth' });
+    clipped.remove();
     // A ref scrolls to its own element. Outside the AppShell there is no bar to clear.
     const heading = document.body.appendChild(document.createElement('h2'));
     expect(await press({ current: heading }, -50, heading)).toEqual([[{ top: -50, behavior: 'smooth' }]]);

@@ -31,7 +31,7 @@ function Pager(props: { variant?: 'steps' | 'numbered' | 'jump'; sizes?: number[
 }
 
 // steps is the default: the three variants are all here, and only the default is settled.
-// #953: the steps are First, Previous and Next as square glyphs, with no rows select.
+// #953: the steps are First, Previous and Next as circular glyphs, with no rows select.
 export const Steps: StoryObj = { render: () => <Pager /> };
 // A consumer that gives page sizes still gets the rows select.
 export const StepsWithSizes: StoryObj = { render: () => <Pager sizes={PAGE_SIZES} /> };
