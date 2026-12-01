@@ -2,33 +2,35 @@
  "_dense-tables.js": {
   "surface": [
    {
-    "ref": "src/styles/table.css:247",
+    "file": "src/styles/table.css",
     "pattern": ".ui-table { background: var(--table-bg);"
    }
   ],
   "content-width": [
    {
-    "ref": "src/styles/table.css:13",
-    "pattern": "width: auto;"
+    "file": "src/styles/table.css",
+    "pattern": "width: auto;",
+    "after": ":where(.ui-card--fit) .ui-table {"
    },
    {
-    "ref": "src/styles/table.css:14",
-    "pattern": "max-width: 100%;"
+    "file": "src/styles/table.css",
+    "pattern": "max-width: 100%;",
+    "after": ":where(.ui-card--fit) .ui-table {"
    }
   ],
   "filter-bar": [
    {
-    "ref": "react/src/FilterBar.tsx:84",
+    "file": "react/src/FilterBar.tsx",
     "pattern": "<fieldset ref={bar} className={size === 'sm' ? 'ui-filter-bar ui-filter-bar--sm' : 'ui-filter-bar'}"
    },
    {
-    "ref": "src/styles/filter-bar.css:1",
+    "file": "src/styles/filter-bar.css",
     "pattern": ".ui-filter-bar { border: 0;"
    }
   ],
   "filter-chip-width": [
    {
-    "ref": "src/styles/filter-bar.css:26",
+    "file": "src/styles/filter-bar.css",
     "pattern": ".ui-filter-bar__chip { max-inline-size: var(--ui-filter-chip-max, 128px); }"
    }
   ]
@@ -36,69 +38,73 @@
  "_accessibility-floor.js": {
   "target-size": [
    {
-    "ref": "src/styles/button.css:133",
-    "pattern": ".ui-btn--sm"
+    "file": "src/styles/button.css",
+    "pattern": ".ui-btn--sm",
+    "after": ".ui-btn--sm { --btn-pad-y: 6px; --btn-pad-x: 12px; --btn-font: var(--text-sm); min-height: var(--btn-height-sm); }"
    },
    {
-    "ref": "src/styles/input.css:181",
+    "file": "src/styles/input.css",
     "pattern": ".ui-check input::before"
    },
    {
-    "ref": "src/styles/tap-zone.css:25",
+    "file": "src/styles/tap-zone.css",
     "pattern": "--tap-aa: 24px;"
    }
   ],
   "tap-zone": [
    {
-    "ref": "src/styles/tap-zone.css:94",
-    "pattern": "width: min(max(100%, var(--tap-min)), calc(100% + var(--tap-clear-x)));"
+    "file": "src/styles/tap-zone.css",
+    "pattern": "width: min(max(100%, var(--tap-min)), calc(100% + var(--tap-clear-x)));",
+    "after": ")::after {"
    },
    {
-    "ref": "src/styles/tap-zone.css:46",
+    "file": "src/styles/tap-zone.css",
     "pattern": "@media (max-width: 560px) and (pointer: coarse)"
    }
   ],
   "tap-spacing": [
    {
-    "ref": "src/styles/tap-zone.css:28",
+    "file": "src/styles/tap-zone.css",
     "pattern": "--tap-gap: var(--space-5, 20px);"
    },
    {
-    "ref": "src/styles/tap-zone.css:263",
+    "file": "src/styles/tap-zone.css",
     "pattern": ".ui-confirm__acts,"
    }
   ],
   "ring-contrast": [
    {
-    "ref": "src/styles/base.css:178",
-    "pattern": "outline: var(--ring);"
+    "file": "src/styles/base.css",
+    "pattern": "outline: var(--ring);",
+    "after": ".ui-switch:focus-visible {"
    }
   ],
   "disabled-legibility": [
    {
-    "ref": "src/styles/button.css:150",
+    "file": "src/styles/button.css",
     "pattern": ".ui-btn[aria-disabled=\"true\"]"
    },
    {
-    "ref": "src/tokens/tokens.css:234",
-    "pattern": "--disabled-ink: var(--muted);"
+    "file": "src/tokens/tokens.css",
+    "pattern": "--disabled-ink: var(--muted);",
+    "after": ":root[data-theme=\"dark\"] {"
    },
    {
-    "ref": "src/tokens/tokens.css:240",
+    "file": "src/tokens/tokens.css",
     "pattern": "--disabled-border: var(--surface-3);"
    },
    {
-    "ref": "src/styles/input.css:70",
+    "file": "src/styles/input.css",
     "pattern": "opacity: 1;"
    }
   ],
   "touch-field-size": [
    {
-    "ref": "src/styles/field-zoom.css:19",
+    "file": "src/styles/field-zoom.css",
     "pattern": "font-size: 16px !important;"
    },
    {
-    "ref": "react/src/index.ts:13",
+    "file": "react/src/index.ts",
     "pattern": "import '../../src/styles/field-zoom.css';"
    }
   ]
@@ -106,97 +112,103 @@
  "_colour-and-theming.js": {
   "tokens": [
    {
-    "ref": "stories/colour-tokens.test.js:1",
+    "file": "stories/colour-tokens.test.js",
     "pattern": "Rule: colour comes from a semantic token, never a literal."
    },
    {
-    "ref": "stories/colour-tokens.test.js:9",
+    "file": "stories/colour-tokens.test.js",
     "pattern": "Literals belong in src/tokens/*.css"
    },
    {
-    "ref": "stories/colour-tokens.test.js:4",
+    "file": "stories/colour-tokens.test.js",
     "pattern": "mask stencils out on their own merit"
    }
   ],
   "signals": [
    {
-    "ref": "src/tokens/accents.css:7",
+    "file": "src/tokens/accents.css",
     "pattern": "Each sub-theme only re-points the accent family"
    },
    {
-    "ref": "src/tokens/accents.css:8",
+    "file": "src/tokens/accents.css",
     "pattern": "live, pink = danger) stay put"
    },
    {
-    "ref": "stories/danger-colour.test.js:5",
+    "file": "stories/danger-colour.test.js",
     "pattern": "Under Phoenix the accent is ember and under Nebula"
    }
   ],
   "accent-strong": [
    {
-    "ref": "src/tokens/tokens.css:255",
+    "file": "src/tokens/tokens.css",
     "pattern": "--accent-strong: #7c3aed;"
    },
    {
-    "ref": "src/styles/button.css:69",
-    "pattern": "background: var(--accent-strong);"
+    "file": "src/styles/button.css",
+    "pattern": "background: var(--accent-strong);",
+    "after": ".ui-btn--primary {"
    },
    {
-    "ref": "src/tokens/accents.css:37",
-    "pattern": "--accent-strong: var(--accent);"
+    "file": "src/tokens/accents.css",
+    "pattern": "--accent-strong: var(--accent);",
+    "after": ":root[data-theme=\"dark\"][data-accent=\"phoenix\"] {"
    }
   ],
   "selection-accent": [
    {
-    "ref": "src/styles/segmented.css:59",
+    "file": "src/styles/segmented.css",
     "pattern": "color: var(--accent-contrast);"
    },
    {
-    "ref": "src/styles/segmented.css:60",
+    "file": "src/styles/segmented.css",
     "pattern": "background: var(--accent-strong);"
    },
    {
-    "ref": "src/styles/nav.css:365",
-    "pattern": ".ui-nav--tabs.is-underline .ui-nav__tab.is-active::after"
+    "file": "src/styles/nav.css",
+    "pattern": ".ui-nav--tabs.is-underline .ui-nav__tab.is-active::after",
+    "after": ".ui-nav--tabs.is-underline .ui-nav__tab.is-active::after { opacity: 1; transform: scaleX(1); }"
    },
    {
-    "ref": "src/styles/nav.css:373",
-    "pattern": "background: var(--glow-purple);"
+    "file": "src/styles/nav.css",
+    "pattern": "background: var(--glow-purple);",
+    "after": "background: var(--glow-purple); /* code-bg: inherit — translucent wash retains the opaque containing gap. */"
    },
    {
-    "ref": "src/styles/nav.css:372",
-    "pattern": "color: var(--accent);"
+    "file": "src/styles/nav.css",
+    "pattern": "color: var(--accent);",
+    "after": "color: var(--accent);"
    },
    {
-    "ref": "src/styles/layout.css:70",
-    "pattern": ".ui-app__rail .ui-nav__item.is-active"
+    "file": "src/styles/layout.css",
+    "pattern": ".ui-app__rail .ui-nav__item.is-active",
+    "after": ".ui-app__rail .ui-nav__item.is-active { background: var(--surface-3); /* code-bg: inherit — The control keeps the containing ground. */ }"
    }
   ],
   "both-themes": [
    {
-    "ref": "stories/accent-contrast.test.js:1",
+    "file": "stories/accent-contrast.test.js",
     "pattern": "--accent clears WCAG AA as text on every ground the kit paints under it"
    },
    {
-    "ref": "stories/accent-contrast.test.js:2",
-    "pattern": "theme \u00d7 accent cells"
+    "file": "stories/accent-contrast.test.js",
+    "pattern": "theme × accent cells"
    },
    {
-    "ref": "react/src/a11y.test.tsx:23",
+    "file": "react/src/a11y.test.tsx",
     "pattern": "'color-contrast': { enabled: false }"
    }
   ],
   "neutral-selection": [
    {
-    "ref": "react/src/Segmented.tsx:5",
+    "file": "react/src/Segmented.tsx",
     "pattern": "accent?: boolean"
    },
    {
-    "ref": "src/styles/segmented.css:49",
-    "pattern": "background: var(--strong)"
+    "file": "src/styles/segmented.css",
+    "pattern": "color: var(--surface);"
    },
    {
-    "ref": "src/styles/topbar.css:73",
+    "file": "src/styles/topbar.css",
     "pattern": ".dtsw a.cur { color: var(--surface); background: var(--strong); }"
    }
   ]
@@ -204,133 +216,134 @@
  "_command-palette.js": {
   "named-things": [
    {
-    "ref": "react/src/CommandPalette.tsx:193",
+    "file": "react/src/CommandPalette.tsx",
     "pattern": "role=\"option\""
    }
   ],
   "groups": [
    {
-    "ref": "react/src/CommandPalette.tsx:88",
+    "file": "react/src/CommandPalette.tsx",
     "pattern": "rankGroups(groups, query)"
    },
    {
-    "ref": "src/styles/command-palette.css:166",
+    "file": "src/styles/command-palette.css",
     "pattern": ".ui-cmdk__group-head"
    }
   ],
   "ranking": [
    {
-    "ref": "src/logic/command-palette.js:15",
+    "file": "src/logic/command-palette.js",
     "pattern": "export const SCORE"
    },
    {
-    "ref": "src/logic/command-palette.js:112",
+    "file": "src/logic/command-palette.js",
     "pattern": "export function rankGroups"
    }
   ],
   "keyboard": [
    {
-    "ref": "react/src/CommandPalette.tsx:124",
+    "file": "react/src/CommandPalette.tsx",
     "pattern": "const onKeyDown = (e: ReactKeyboardEvent)"
    },
    {
-    "ref": "react/src/dialog.ts:103",
+    "file": "react/src/dialog.ts",
     "pattern": "function trapTab(panel: HTMLElement, e: KeyboardEvent)"
    }
   ],
   "say-it": [
    {
-    "ref": "react/src/CommandPalette.tsx:195",
+    "file": "react/src/CommandPalette.tsx",
     "pattern": "aria-selected={on}"
    },
    {
-    "ref": "react/src/CommandPalette.tsx:226",
+    "file": "react/src/CommandPalette.tsx",
     "pattern": "role=\"status\" aria-live=\"polite\""
    },
    {
-    "ref": "react/src/dialog.ts:155",
+    "file": "react/src/dialog.ts",
     "pattern": "function returnFocus(opener: Element | null, fallback: Element | null)"
    }
   ],
   "ask-first": [
    {
-    "ref": "react/src/CommandPalette.tsx:249",
+    "file": "react/src/CommandPalette.tsx",
     "pattern": "const isDisabled = (item: CommandItem) =>"
    },
    {
-    "ref": "src/styles/command-palette.css:259",
-    "pattern": ".ui-cmdk__item.is-danger"
+    "file": "src/styles/command-palette.css",
+    "pattern": ".ui-cmdk__item.is-danger",
+    "after": ".ui-cmdk__item.is-danger .ui-cmdk__label { color: var(--text); }"
    }
   ]
  },
  "_component-choice.js": {
   "interrupt": [
    {
-    "ref": "react/src/Confirm.tsx:23",
+    "file": "react/src/Confirm.tsx",
     "pattern": "role=\"alertdialog\""
    },
    {
-    "ref": "react/src/primitives/Callout.tsx:13",
+    "file": "react/src/primitives/Callout.tsx",
     "pattern": "export function Callout("
    },
    {
-    "ref": "react/src/dialog.ts:1",
+    "file": "react/src/dialog.ts",
     "pattern": "a panel over a scrim that owns the keyboard"
    }
   ],
   "transient": [
    {
-    "ref": "src/styles/callout.css:2",
+    "file": "src/styles/callout.css",
     "pattern": "inline messages & transient notifications"
    },
    {
-    "ref": "src/styles/callout.css:33",
+    "file": "src/styles/callout.css",
     "pattern": "a floating, dismissible notification"
    },
    {
-    "ref": "react/src/Toast.tsx:106",
+    "file": "react/src/Toast.tsx",
     "pattern": "className={`ui-toast__action"
    }
   ],
   "panels": [
    {
-    "ref": "react/src/Segmented.tsx:10",
+    "file": "react/src/Segmented.tsx",
     "pattern": "role=\"toolbar\" aria-label={label}"
    },
    {
-    "ref": "react/src/Tabs.tsx:35",
+    "file": "react/src/Tabs.tsx",
     "pattern": "role=\"tablist\" aria-label={label}"
    },
    {
-    "ref": "react/src/NavTabs.tsx:38",
+    "file": "react/src/NavTabs.tsx",
     "pattern": "className={['ui-nav', 'ui-nav--tabs'"
    }
   ],
   "scale": [
    {
-    "ref": "react/src/Success.tsx:98",
+    "file": "react/src/Success.tsx",
     "pattern": "export const Success = forwardRef"
    },
    {
-    "ref": "react/src/Success.tsx:35",
+    "file": "react/src/Success.tsx",
     "pattern": "export const SuccessPanel = forwardRef"
    },
    {
-    "ref": "react/src/Success.tsx:99",
+    "file": "react/src/Success.tsx",
     "pattern": "layout = 'hero'"
    }
   ],
   "dropdown-search": [
    {
-    "ref": "src/logic/dropdown.js:16",
+    "file": "src/logic/dropdown.js",
     "pattern": "export const dropdownMatch"
    },
    {
-    "ref": "src/styles/dropdown.css:568",
+    "file": "src/styles/dropdown.css",
     "pattern": ".ui-dropdown__panel--search { min-width: 280px; display: flex; flex-direction: column; }"
    },
    {
-    "ref": "src/styles/dropdown.css:631",
+    "file": "src/styles/dropdown.css",
     "pattern": ".ui-dropdown__none {"
    }
   ]
@@ -338,39 +351,41 @@
  "_destructive-actions.js": {
   "colour": [
    {
-    "ref": "src/styles/button.css:121",
-    "pattern": ".ui-btn--danger:hover"
+    "file": "src/styles/button.css",
+    "pattern": ".ui-btn--danger:hover",
+    "after": ".ui-btn--danger:hover, .ui-btn--danger:focus-visible, .ui-btn--danger[data-holding] {"
    },
    {
-    "ref": "src/styles/dropdown.css:521",
+    "file": "src/styles/dropdown.css",
     "pattern": ".ui-dropdown__item.is-danger:hover"
    },
    {
-    "ref": "src/styles/nav.css:116",
+    "file": "src/styles/nav.css",
     "pattern": ".ui-nav__item.is-danger:hover"
    }
   ],
   "wording": [
    {
-    "ref": "react/src/Confirm.stories.tsx:20",
+    "file": "react/src/Confirm.stories.tsx",
     "pattern": "'Revoke demo token?'"
    },
    {
-    "ref": "stories/apps/Access.stories.tsx:96",
-    "pattern": "Revoke access"
+    "file": "stories/apps/Access.stories.tsx",
+    "pattern": "Revoke access",
+    "after": "<Button variant=\"danger\">Revoke access</Button>"
    }
   ],
   "undo": [
    {
-    "ref": "react/src/Confirm.tsx:23",
+    "file": "react/src/Confirm.tsx",
     "pattern": "role=\"alertdialog\""
    },
    {
-    "ref": "react/src/Toast.tsx:106",
+    "file": "react/src/Toast.tsx",
     "pattern": "className={`ui-toast__action"
    },
    {
-    "ref": "src/styles/callout.css:68",
+    "file": "src/styles/callout.css",
     "pattern": ".ui-toast__action { flex: none;"
    }
   ]
@@ -378,59 +393,61 @@
  "_drawer.js": {
   "one-record": [
    {
-    "ref": "react/src/dialog.ts:1",
+    "file": "react/src/dialog.ts",
     "pattern": "a panel over a scrim that owns the keyboard"
    }
   ],
   "drawer-or-page": [
    {
-    "ref": "src/styles/drawer.css:18",
-    "pattern": "--drawer-w: var(--panel-md)"
+    "file": "src/styles/drawer.css",
+    "pattern": "--drawer-w: var(--panel-md)",
+    "after": "--drawer-w: var(--panel-md);   /* left|right panels: width  */"
    }
   ],
   "status-after-title": [
    {
-    "ref": "react/src/Drawer.tsx:76",
+    "file": "react/src/Drawer.tsx",
     "pattern": "className=\"ui-drawer__status\""
    },
    {
-    "ref": "src/styles/drawer.css:158",
+    "file": "src/styles/drawer.css",
     "pattern": ".ui-drawer__lead {"
    }
   ],
   "save-under-form": [
    {
-    "ref": "src/styles/drawer.css:190",
+    "file": "src/styles/drawer.css",
     "pattern": "flex: 0 1 auto;"
    }
   ],
   "no-cards": [
    {
-    "ref": "react/src/KeyValueList.tsx:40",
+    "file": "react/src/KeyValueList.tsx",
     "pattern": "export function DrawerSection("
    },
    {
-    "ref": "src/styles/drawer.css:222",
+    "file": "src/styles/drawer.css",
     "pattern": ".ui-drawer__section + .ui-drawer__section"
    }
   ],
   "three-lines": [
    {
-    "ref": "src/styles/drawer.css:130",
+    "file": "src/styles/drawer.css",
     "pattern": ".ui-drawer__header {"
    },
    {
-    "ref": "src/styles/drawer.css:225",
-    "pattern": ".ui-drawer__section-title {"
+    "file": "src/styles/drawer.css",
+    "pattern": ".ui-drawer__section-title {",
+    "after": ".ui-drawer__section-title {"
    }
   ],
   "rows": [
    {
-    "ref": "react/src/KeyValueList.tsx:26",
+    "file": "react/src/KeyValueList.tsx",
     "pattern": "ui-drawer__row"
    },
    {
-    "ref": "src/styles/drawer.css:293",
+    "file": "src/styles/drawer.css",
     "pattern": ".ui-drawer__row dt { color: var(--text); }"
    }
   ]
@@ -438,31 +455,31 @@
  "_going-back.js": {
   "name-it": [
    {
-    "ref": "react/src/BackLink.tsx:60",
+    "file": "react/src/BackLink.tsx",
     "pattern": "BARE} to ${name}"
    }
   ],
   "address-not-history": [
    {
-    "ref": "react/src/BackLink.tsx:16",
+    "file": "react/src/BackLink.tsx",
     "pattern": "const SCRIPTED"
    }
   ],
   "one-or-the-other": [
    {
-    "ref": "react/src/AppShell.tsx:92",
+    "file": "react/src/AppShell.tsx",
     "pattern": "back && <BackLink"
    }
   ],
   "section-lit": [
    {
-    "ref": "react/src/SidebarNav.tsx:92",
+    "file": "react/src/SidebarNav.tsx",
     "pattern": "activeIs === 'section'"
    }
   ],
   "quiet": [
    {
-    "ref": "src/styles/back.css:35",
+    "file": "src/styles/back.css",
     "pattern": ".ui-back[href] { color: var(--text); }"
    }
   ]
@@ -470,89 +487,92 @@
  "_hover-readouts.js": {
   "overlay": [
    {
-    "ref": "src/styles/tooltip.css:27",
+    "file": "src/styles/tooltip.css",
     "pattern": "position: absolute;"
    },
    {
-    "ref": "src/styles/tooltip.css:88",
+    "file": "src/styles/tooltip.css",
     "pattern": ".ui-tip.is-open { opacity: 1; visibility: visible; }"
    }
   ],
   "above-the-mark": [
    {
-    "ref": "react/src/tip.ts:49",
+    "file": "react/src/tip.ts",
     "pattern": "const flip = prefersBelow"
    },
    {
-    "ref": "react/src/tip.ts:56",
+    "file": "react/src/tip.ts",
     "pattern": "const left = Math.max(clip.left"
    }
   ],
   "contents": [
    {
-    "ref": "react/src/Tooltip.tsx:66",
+    "file": "react/src/Tooltip.tsx",
     "pattern": "ui-tip__value"
    }
   ],
   "on-touch": [
    {
-    "ref": "react/src/Tooltip.tsx:30",
-    "pattern": "touchend"
+    "file": "react/src/Tooltip.tsx",
+    "pattern": "touchend",
+    "after": "touchend(event: TouchEvent): void;"
    },
    {
-    "ref": "react/src/Tooltip.tsx:30",
-    "pattern": "touchend"
+    "file": "react/src/Tooltip.tsx",
+    "pattern": "touchend",
+    "after": "touchend(event: TouchEvent): void;"
    }
   ],
   "not-only-hover": [
    {
-    "ref": "react/src/Tooltip.tsx:33",
-    "pattern": "DOC_EVENTS"
+    "file": "react/src/Tooltip.tsx",
+    "pattern": "DOC_EVENTS",
+    "after": "const DOC_EVENTS = ['pointerdown', 'pointercancel', 'click', 'keydown', 'touchend'] as const;"
    }
   ]
  },
  "_iconography.js": {
   "icon-only": [
    {
-    "ref": "src/assets/icons.js:171",
+    "file": "src/assets/icons.js",
     "pattern": "export const iconOnlyAllowed"
    },
    {
-    "ref": "stories/guidelines/iconography.test.js:259",
+    "file": "stories/guidelines/iconography.test.js",
     "pattern": "every icon-only control is one the closed list allows"
    },
    {
-    "ref": "react/src/primitives/Button.tsx:248",
+    "file": "react/src/primitives/Button.tsx",
     "pattern": "const named = iconOnly"
    }
   ],
   "meaning": [
    {
-    "ref": "src/assets/icons.js:248",
+    "file": "src/assets/icons.js",
     "pattern": "export const iconMeanings"
    },
    {
-    "ref": "react/src/Toast.tsx:19",
+    "file": "react/src/Toast.tsx",
     "pattern": "const glyphs = {"
    }
   ],
   "provenance": [
    {
-    "ref": "src/assets/icons.js:137",
+    "file": "src/assets/icons.js",
     "pattern": "stroke-width=\"1.7\""
    },
    {
-    "ref": "src/assets/icons.test.js:67",
+    "file": "src/assets/icons.test.js",
     "pattern": "test('the emitter ships the numbers its header argues for'"
    }
   ],
   "stroke-earns-the-bar": [
    {
-    "ref": "src/styles/callout.css:18",
+    "file": "src/styles/callout.css",
     "pattern": "stroke-width: 2.1;"
    },
    {
-    "ref": "stories/signal-contrast.test.js:664",
+    "file": "stories/signal-contrast.test.js",
     "pattern": "const barFor = (px) =>"
    }
   ]
@@ -560,63 +580,65 @@
  "_labels-and-titles.js": {
   "text-ink": [
    {
-    "ref": "src/styles/base.css:27",
-    "pattern": "color: var(--text);"
+    "file": "src/styles/base.css",
+    "pattern": "color: var(--text);",
+    "after": "body {"
    }
   ],
   "text-ink-exceptions": [
    {
-    "ref": "src/styles/muted-ink.test.js:1",
+    "file": "src/styles/muted-ink.test.js",
     "pattern": "Every muted/dim colour path"
    }
   ],
   "sentence-case": [
    {
-    "ref": "src/styles/base.css:137",
+    "file": "src/styles/base.css",
     "pattern": "in sentence case like every"
    },
    {
-    "ref": "react/src/ThemeToggle.tsx:65",
+    "file": "react/src/ThemeToggle.tsx",
     "pattern": "const name = `Theme:"
    },
    {
-    "ref": "stories/guidelines/letter-case.test.js:1",
+    "file": "stories/guidelines/letter-case.test.js",
     "pattern": "text is never set in capitals by style"
    }
   ],
   "title-rank": [
    {
-    "ref": "src/styles/layout.css:433",
-    "pattern": "rank: page-title"
+    "file": "src/styles/layout.css",
+    "pattern": "rank: page-title",
+    "after": ".ui-app__main h1 {"
    },
    {
-    "ref": "src/styles/card.css:236",
+    "file": "src/styles/card.css",
     "pattern": "rank: card-title"
    }
   ],
   "title-is-heading": [
    {
-    "ref": "react/src/primitives/Card.tsx:45",
+    "file": "react/src/primitives/Card.tsx",
     "pattern": "h${[2, 3, 4, 5, 6].includes(n)"
    },
    {
-    "ref": "react/src/primitives/Card.tsx:45",
+    "file": "react/src/primitives/Card.tsx",
     "pattern": "const Heading"
    }
   ],
   "eyebrow-names-the-kind": [
    {
-    "ref": "src/styles/base.css:140",
+    "file": "src/styles/base.css",
     "pattern": "rank: label"
    }
   ],
   "category-compact": [
    {
-    "ref": "src/styles/dropdown.css:526",
+    "file": "src/styles/dropdown.css",
     "pattern": ".ui-dropdown__section:not([hidden]) ~ .ui-dropdown__section:not([hidden])"
    },
    {
-    "ref": "src/styles/dropdown.css:527",
+    "file": "src/styles/dropdown.css",
     "pattern": ".ui-dropdown__group {"
    }
   ]
@@ -624,63 +646,64 @@
  "_layout-and-density.js": {
   "container": [
    {
-    "ref": "src/styles/base.css:134",
+    "file": "src/styles/base.css",
     "pattern": "max-width: var(--container)"
    },
    {
-    "ref": "src/styles/topbar.css:17",
+    "file": "src/styles/topbar.css",
     "pattern": "max-width: var(--container)"
    },
    {
-    "ref": "src/tokens/tokens.css:42",
+    "file": "src/tokens/tokens.css",
     "pattern": "--container: 1120px"
    }
   ],
   "measure": [
    {
-    "ref": "src/styles/layout.css:326",
+    "file": "src/styles/layout.css",
     "pattern": "var(--ui-app-main, var(--measure))"
    },
    {
-    "ref": "src/tokens/tokens.css:43",
+    "file": "src/tokens/tokens.css",
     "pattern": "--measure: 860px"
    }
   ],
   "density": [
    {
-    "ref": "src/tokens/tokens.css:29",
+    "file": "src/tokens/tokens.css",
     "pattern": "--space-3: 12px"
    },
    {
-    "ref": "src/styles/table.css:99",
-    "pattern": "padding: var(--space-2) var(--space-3)"
+    "file": "src/styles/table.css",
+    "pattern": "padding: var(--space-2) var(--space-3)",
+    "after": ".ui-table--dense :is(tbody, tfoot) th { padding: var(--space-2) var(--space-3); font-size: var(--text-sm); white-space: nowrap; }"
    },
    {
-    "ref": "stories/table-rhythm.test.js:86",
+    "file": "stories/table-rhythm.test.js",
     "pattern": "writes no row rhythm as a literal"
    }
   ],
   "below-the-page": [
    {
-    "ref": "stories/measure-tokens.test.js:147",
+    "file": "stories/measure-tokens.test.js",
     "pattern": "no literal box width outside src/tokens"
    },
    {
-    "ref": "stories/measure-tokens.test.js:166",
+    "file": "stories/measure-tokens.test.js",
     "pattern": "no literal prose measure outside src/tokens"
    }
   ],
   "breakpoints": [
    {
-    "ref": "src/styles/layout.css:573",
+    "file": "src/styles/layout.css",
     "pattern": "@media (max-width: 720px)"
    },
    {
-    "ref": "stories/breakpoints.test.js:117",
+    "file": "stories/breakpoints.test.js",
     "pattern": "every breakpoint is one of the documented steps"
    },
    {
-    "ref": "stories/breakpoints.test.js:139",
+    "file": "stories/breakpoints.test.js",
     "pattern": "every documented step is a step something queries"
    }
   ]
@@ -688,81 +711,84 @@
  "_spacing.js": {
   "two-gaps": [
    {
-    "ref": "src/tokens/tokens.css:28",
+    "file": "src/tokens/tokens.css",
     "pattern": "--space-2: 8px"
    },
    {
-    "ref": "src/tokens/tokens.css:33",
+    "file": "src/tokens/tokens.css",
     "pattern": "--space-8: 32px"
    },
    {
-    "ref": "src/styles/layout.css:486",
+    "file": "src/styles/layout.css",
     "pattern": ":is(.ui-app__body, .ui-card-stack) > .ui-toolbar:not(:last-child) { margin-bottom: calc(var(--space-2) - var(--ui-block-gap)); }"
    },
    {
-    "ref": "src/styles/layout.css:487",
+    "file": "src/styles/layout.css",
     "pattern": ".ui-stack > .ui-toolbar + * { margin-top: var(--space-2); }"
    }
   ],
   "two-gaps-phone": [
    {
-    "ref": "src/styles/tap-zone.css:28",
+    "file": "src/styles/tap-zone.css",
     "pattern": "--tap-gap: var(--space-5"
    },
    {
-    "ref": "src/styles/tap-zone.css:171",
+    "file": "src/styles/tap-zone.css",
     "pattern": ".ui-filter-bar { gap: var(--tap-gap)"
    },
    {
-    "ref": "src/styles/tap-zone.css:186",
+    "file": "src/styles/tap-zone.css",
     "pattern": ":is(.ui-app__body, .ui-card-stack) > .ui-toolbar:not(:last-child, :has(+ .ui-stats--open)) { margin-bottom: calc(var(--tap-gap) - var(--ui-block-gap, 0px)) !important; }"
    },
    {
-    "ref": "src/styles/tap-zone.css:187",
+    "file": "src/styles/tap-zone.css",
     "pattern": ".ui-stack > .ui-toolbar:not(:last-child) { margin-bottom: var(--tap-gap) !important;"
    },
    {
-    "ref": "src/styles/tap-zone.css:153",
+    "file": "src/styles/tap-zone.css",
     "pattern": ".ui-seg--underline { row-gap: var(--space-1"
    }
   ],
   "text-edge": [
    {
-    "ref": "src/styles/segmented.css:142",
-    "pattern": "padding: var(--space-1)"
+    "file": "src/styles/segmented.css",
+    "pattern": "padding: var(--space-1)",
+    "after": ".ui-seg--underline { flex-wrap: wrap; overflow: visible; row-gap: var(--space-1); align-self: stretch; justify-self: stretch; background: transparent; border-radius: 0; padding: var(--space-1); max-width: 100%; }"
    },
    {
-    "ref": "src/styles/segmented.css:151",
-    "pattern": "padding: var(--space-3)"
+    "file": "src/styles/segmented.css",
+    "pattern": "padding: var(--space-3)",
+    "after": ".ui-seg--underline button { position: relative; border-radius: var(--radius-sm); padding: var(--space-3); min-height: var(--tap-min, 44px); min-width: var(--tap-min, 44px); white-space: normal; overflow-wrap: anywhere; font-weight: var(--weight-medium); }"
    }
   ]
  },
  "_microcopy.js": {
   "state-not-destination": [
    {
-    "ref": "react/src/ThemeToggle.tsx:65",
+    "file": "react/src/ThemeToggle.tsx",
     "pattern": "const name = `Theme:"
    },
    {
-    "ref": "react/src/ThemeToggle.tsx:112",
+    "file": "react/src/ThemeToggle.tsx",
     "pattern": "aria-label={name}"
    },
    {
-    "ref": "react/src/ThemeToggle.test.tsx:46",
-    "pattern": "name: 'Theme: Light. Switch to auto.'"
+    "file": "react/src/ThemeToggle.test.tsx",
+    "pattern": "name: 'Theme: Light. Switch to auto.'",
+    "after": "it('updates both controls, visible labels and persistence after keyboard presses', async () => {"
    }
   ],
   "never-nameless": [
    {
-    "ref": "react/src/primitives/Button.tsx:238",
+    "file": "react/src/primitives/Button.tsx",
     "pattern": "iconOnly drops the visible children"
    },
    {
-    "ref": "react/src/primitives/Button.tsx:241",
+    "file": "react/src/primitives/Button.tsx",
     "pattern": "then the icon name. With neither"
    },
    {
-    "ref": "react/src/primitives/Button.tsx:241",
+    "file": "react/src/primitives/Button.tsx",
     "pattern": "nothing is invented: a control named"
    }
   ]
@@ -770,129 +796,130 @@
  "_motion.js": {
   "after-load": [
    {
-    "ref": "src/styles/drawer.css:72",
+    "file": "src/styles/drawer.css",
     "pattern": "transition: transform var(--dur-med) var(--ease);"
    },
    {
-    "ref": "src/styles/callout.css:51",
+    "file": "src/styles/callout.css",
     "pattern": "animation: ui-toast-in var(--dur-med) var(--ease-out) both;"
    }
   ],
   "every-change": [
    {
-    "ref": "react/src/ThemeToggle.css:10",
+    "file": "react/src/ThemeToggle.css",
     "pattern": "animation-duration: var(--dur-med);"
    },
    {
-    "ref": "react/src/ThemeToggle.tsx:101",
+    "file": "react/src/ThemeToggle.tsx",
     "pattern": "doc.startViewTransition(crossfade);"
    },
    {
-    "ref": "src/styles/button.css:51",
+    "file": "src/styles/button.css",
     "pattern": "transition: transform var(--dur-instant) var(--ease);"
    }
   ],
   "durations": [
    {
-    "ref": "src/tokens/tokens.css:96",
+    "file": "src/tokens/tokens.css",
     "pattern": "--dur-instant: var(--duration-instant, 0.08s);"
    },
    {
-    "ref": "src/tokens/tokens.css:97",
+    "file": "src/tokens/tokens.css",
     "pattern": "--dur-fast: var(--duration-fast, 0.15s);"
    },
    {
-    "ref": "src/tokens/tokens.css:98",
+    "file": "src/tokens/tokens.css",
     "pattern": "--dur-med: var(--duration-normal, 0.25s);"
    },
    {
-    "ref": "src/tokens/tokens.css:99",
+    "file": "src/tokens/tokens.css",
     "pattern": "--dur-slow: var(--duration-slow, 0.4s);"
    }
   ],
   "easing": [
    {
-    "ref": "src/tokens/tokens.css:90",
+    "file": "src/tokens/tokens.css",
     "pattern": "--ease: var(--easing-ease-in-out"
    },
    {
-    "ref": "src/tokens/tokens.css:91",
+    "file": "src/tokens/tokens.css",
     "pattern": "--ease-out: var(--easing-ease-out"
    },
    {
-    "ref": "src/styles/drawer.css:34",
+    "file": "src/styles/drawer.css",
     "pattern": "transition: visibility var(--dur-med) linear;"
    }
   ],
   "reduced": [
    {
-    "ref": "src/styles/reduced-motion.css:15",
+    "file": "src/styles/reduced-motion.css",
     "pattern": "animation-duration: 0.01ms !important;"
    },
    {
-    "ref": "src/styles/reduced-motion.css:17",
+    "file": "src/styles/reduced-motion.css",
     "pattern": "transition-duration: 0.01ms !important;"
    },
    {
-    "ref": "src/styles/drawer.css:306",
+    "file": "src/styles/drawer.css",
     "pattern": ".ui-drawer.is-open * { transition: none !important; }"
    }
   ],
   "hover-at-once": [
    {
-    "ref": "src/styles/button.css:51",
+    "file": "src/styles/button.css",
     "pattern": "transition: transform var(--dur-instant) var(--ease);"
    },
    {
-    "ref": "src/styles/dropdown.css:51",
-    "pattern": "transition: --ui-dropdown-field-veil var(--dur-fast) var(--ease);"
+    "file": "src/styles/dropdown.css",
+    "pattern": "transition: --ui-dropdown-field-veil var(--dur-fast) var(--ease);",
+    "after": "transition: --ui-dropdown-field-veil var(--dur-fast) var(--ease);"
    }
   ]
  },
  "_pagination.js": {
   "counted-total": [
    {
-    "ref": "react/src/Pagination.tsx:96",
+    "file": "react/src/Pagination.tsx",
     "pattern": "const counted = total != null"
    }
   ],
   "the-jump": [
    {
-    "ref": "react/src/Pagination.tsx:62",
+    "file": "react/src/Pagination.tsx",
     "pattern": "function slotsFor("
    }
   ],
   "ends-disable": [
    {
-    "ref": "react/src/Pagination.tsx:158",
+    "file": "react/src/Pagination.tsx",
     "pattern": "disabled={loading || disabled} aria-disabled"
    }
   ],
   "one-page": [
    {
-    "ref": "react/src/Pagination.tsx:144",
+    "file": "react/src/Pagination.tsx",
     "pattern": "if (single && !sizes.length)"
    }
   ],
   "page-turn": [
    {
-    "ref": "react/src/Pagination.tsx:240",
+    "file": "react/src/Pagination.tsx",
     "pattern": "aria-busy"
    }
   ],
   "announce-range": [
    {
-    "ref": "react/src/Pagination.tsx:243",
+    "file": "react/src/Pagination.tsx",
     "pattern": "aria-live=\"polite\""
    }
   ],
   "page-size": [
    {
-    "ref": "src/logic/pagination.js:1",
+    "file": "src/logic/pagination.js",
     "pattern": "export const PAGE_SIZES"
    },
    {
-    "ref": "src/logic/pagination.js:2",
+    "file": "src/logic/pagination.js",
     "pattern": "export const DEFAULT_PAGE_SIZE"
    }
   ]
@@ -900,19 +927,20 @@
  "_stat-bands.js": {
   "a-band-not-a-card": [
    {
-    "ref": "src/styles/stat.css:44",
-    "pattern": "font-size: var(--text-2xl);"
+    "file": "src/styles/stat.css",
+    "pattern": "font-size: var(--text-2xl);",
+    "after": "font-size: var(--text-2xl);"
    }
   ],
   "tone-not-direction": [
    {
-    "ref": "react/src/primitives/StatBand.tsx:58",
+    "file": "react/src/primitives/StatBand.tsx",
     "pattern": "delta.direction"
    }
   ],
   "say-the-basis": [
    {
-    "ref": "react/src/primitives/StatBand.tsx:61",
+    "file": "react/src/primitives/StatBand.tsx",
     "pattern": "aria-describedby={!own && basisId ? basisId : undefined}"
    }
   ]
@@ -920,58 +948,62 @@
  "_state-set.js": {
   "focus-visible": [
    {
-    "ref": "src/styles/base.css:171",
+    "file": "src/styles/base.css",
     "pattern": ".ui-focusable:focus-visible,"
    },
    {
-    "ref": "src/styles/base.css:178",
-    "pattern": "outline: var(--ring);"
+    "file": "src/styles/base.css",
+    "pattern": "outline: var(--ring);",
+    "after": ".ui-switch:focus-visible {"
    },
    {
-    "ref": "src/tokens/tokens.css:344",
-    "pattern": "--ring: var(--ring-width) solid var(--ring-color);"
+    "file": "src/tokens/tokens.css",
+    "pattern": "--ring: var(--ring-width) solid var(--ring-color);",
+    "after": ":root[data-theme=\"dark\"] {"
    }
   ],
   "busy": [
    {
-    "ref": "react/src/primitives/Button.tsx:269",
+    "file": "react/src/primitives/Button.tsx",
     "pattern": "aria-busy={busy ? true : undefined}"
    },
    {
-    "ref": "src/styles/button.css:187",
+    "file": "src/styles/button.css",
     "pattern": ".ui-btn[aria-busy=\"true\"] {"
    },
    {
-    "ref": "react/src/contrast-walk.tsx:232",
+    "file": "react/src/contrast-walk.tsx",
     "pattern": "inactive user-interface components"
    }
   ],
   "error-in-markup": [
    {
-    "ref": "react/src/Field.tsx:41",
+    "file": "react/src/Field.tsx",
     "pattern": "'aria-invalid': error ? true as const : undefined"
    },
    {
-    "ref": "react/src/Field.tsx:41",
+    "file": "react/src/Field.tsx",
     "pattern": "'aria-describedby': messages(id, hint, error)"
    },
    {
-    "ref": "react/src/Field.tsx:21",
+    "file": "react/src/Field.tsx",
     "pattern": "aria-hidden=\"true\">*"
    }
   ],
   "loading": [
    {
-    "ref": "react/src/Loading.tsx:9",
-    "pattern": "role=\"status\""
+    "file": "react/src/Loading.tsx",
+    "pattern": "role=\"status\"",
+    "after": "// role=\"status\" together with its text announces nothing on several screen"
    },
    {
-    "ref": "react/src/Loading.tsx:87",
+    "file": "react/src/Loading.tsx",
     "pattern": "aria-busy={busy}"
    },
    {
-    "ref": "react/src/Loading.tsx:9",
-    "pattern": "role=\"status\""
+    "file": "react/src/Loading.tsx",
+    "pattern": "role=\"status\"",
+    "after": "// role=\"status\" together with its text announces nothing on several screen"
    }
   ]
  },
@@ -979,13 +1011,13 @@
  "_text-length.js": {
   "short-controls": [
    {
-    "ref": "react/src/primitives/Button.tsx:71",
+    "file": "react/src/primitives/Button.tsx",
     "pattern": "export const Button = forwardRef"
    }
   ],
   "useful-callouts": [
    {
-    "ref": "react/src/primitives/Callout.tsx:13",
+    "file": "react/src/primitives/Callout.tsx",
     "pattern": "export function Callout("
    }
   ]
@@ -993,33 +1025,36 @@
  "_density-and-accents.js": {
   "purposeful-accent": [
    {
-    "ref": "src/styles/button.css:69",
-    "pattern": "background: var(--accent-strong)"
+    "file": "src/styles/button.css",
+    "pattern": "background: var(--accent-strong)",
+    "after": ".ui-btn--primary {"
    }
   ],
   "check-density": [
    {
-    "ref": "src/styles/stat.css:188",
+    "file": "src/styles/stat.css",
     "pattern": "@container (width <= 28rem)"
    },
    {
-    "ref": "src/styles/stat.css:189",
-    "pattern": ".ui-stats__list > .ui-stat { flex-basis: 100%; }"
+    "file": "src/styles/stat.css",
+    "pattern": ".ui-stats__list > .ui-stat { flex-basis: 100%; }",
+    "after": ".ui-stats__list > .ui-stat { flex-basis: 100%; }"
    },
    {
-    "ref": "src/styles/stat.css:232",
+    "file": "src/styles/stat.css",
     "pattern": "@container (19rem < width <= 22rem) {"
    },
    {
-    "ref": "src/styles/stat.css:234",
-    "pattern": ".ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat { flex-basis: 0; }"
+    "file": "src/styles/stat.css",
+    "pattern": ".ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat { flex-basis: 0; }",
+    "after": "@container (19rem < width <= 22rem) {"
    }
   ]
  },
  "_empty-states.js": {
   "next-action": [
    {
-    "ref": "react/src/EmptyState.tsx:26",
+    "file": "react/src/EmptyState.tsx",
     "pattern": "export function EmptyState("
    }
   ]
@@ -1027,63 +1062,65 @@
  "_file-drop.js": {
   "one-row": [
    {
-    "ref": "src/styles/file-drop.css:11",
-    "pattern": ".ui-drop__row {"
+    "file": "src/styles/file-drop.css",
+    "pattern": ".ui-drop__row {",
+    "after": ".ui-drop > * + .ui-drop__row { margin-top: var(--space-3); }"
    },
    {
-    "ref": "react/src/FileDrop.tsx:143",
+    "file": "react/src/FileDrop.tsx",
     "pattern": "className=\"ui-drop__row\""
    }
   ],
   "on-drag": [
    {
-    "ref": "src/styles/file-drop.css:95",
+    "file": "src/styles/file-drop.css",
     "pattern": ".ui-drop__target {"
    },
    {
-    "ref": "react/src/FileDrop.tsx:187",
+    "file": "react/src/FileDrop.tsx",
     "pattern": "className=\"ui-drop__target\""
    }
   ],
   "in-the-row": [
    {
-    "ref": "src/styles/file-drop.css:36",
+    "file": "src/styles/file-drop.css",
     "pattern": ".ui-drop__file {"
    },
    {
-    "ref": "react/src/FileDrop.tsx:163",
+    "file": "react/src/FileDrop.tsx",
     "pattern": "role=\"progressbar\""
    }
   ],
   "failure": [
    {
-    "ref": "src/styles/file-drop.css:75",
+    "file": "src/styles/file-drop.css",
     "pattern": ".ui-drop__error"
    },
    {
-    "ref": "react/src/FileDrop.tsx:168",
-    "pattern": "status === 'error' && onRetry"
+    "file": "react/src/FileDrop.tsx",
+    "pattern": "status === 'error' && onRetry",
+    "after": "{(onRemove || (status === 'error' && onRetry)) && <span className=\"ui-drop__actions\">"
    }
   ],
   "button-path": [
    {
-    "ref": "react/src/FileDrop.tsx:103",
+    "file": "react/src/FileDrop.tsx",
     "pattern": "input.current?.click()"
    }
   ],
   "limits-once": [
    {
-    "ref": "react/src/FileDrop.tsx:183",
+    "file": "react/src/FileDrop.tsx",
     "pattern": "className=\"ui-drop__note\""
    }
   ],
   "which-shape": [
    {
-    "ref": "src/styles/file-drop.css:11",
+    "file": "src/styles/file-drop.css",
     "pattern": ".ui-drop > * + .ui-drop__row"
    },
    {
-    "ref": "react/src/FileDrop.tsx:142",
+    "file": "react/src/FileDrop.tsx",
     "pattern": "{children}"
    }
   ]
@@ -1091,51 +1128,52 @@
  "_account-and-settings.js": {
   "modal": [
    {
-    "ref": "react/src/AppShell.tsx:70",
+    "file": "react/src/AppShell.tsx",
     "pattern": "accountItems?: readonly AppShellAccountItem[];"
    },
    {
-    "ref": "react/src/AccountWindow.tsx:31",
+    "file": "react/src/AccountWindow.tsx",
     "pattern": "export function AccountWindow("
    }
   ],
   "nav": [
    {
-    "ref": "react/src/SidebarNav.tsx:111",
+    "file": "react/src/SidebarNav.tsx",
     "pattern": "export const SidebarNav = forwardRef"
    },
    {
-    "ref": "src/logic/account-nav.js:6",
+    "file": "src/logic/account-nav.js",
     "pattern": "export const ACCOUNT_NAV = ["
    }
   ],
   "menu": [
    {
-    "ref": "react/src/TopBar.tsx:135",
+    "file": "react/src/TopBar.tsx",
     "pattern": "export function AccountMenu("
    },
    {
-    "ref": "react/src/TopBar.tsx:145",
+    "file": "react/src/TopBar.tsx",
     "pattern": "label: 'Sign out'"
    }
   ],
   "in-row": [
    {
-    "ref": "react/src/Switch.tsx:7",
+    "file": "react/src/Switch.tsx",
     "pattern": "export const Switch = forwardRef"
    },
    {
-    "ref": "src/styles/card.css:268",
-    "pattern": ".ui-card__row {"
+    "file": "src/styles/card.css",
+    "pattern": ".ui-card__row {",
+    "after": ".ui-card__row {"
    }
   ],
   "one-action": [
    {
-    "ref": "react/src/primitives/Button.tsx:71",
+    "file": "react/src/primitives/Button.tsx",
     "pattern": "export const Button = forwardRef"
    },
    {
-    "ref": "src/styles/button.css:68",
+    "file": "src/styles/button.css",
     "pattern": ".ui-btn--primary {"
    }
   ]
@@ -1143,45 +1181,47 @@
  "_button-labels.js": {
   "words-first": [
    {
-    "ref": "react/src/primitives/Button.tsx:288",
-    "pattern": "ui-btn__label-slot"
+    "file": "react/src/primitives/Button.tsx",
+    "pattern": "ui-btn__label-slot",
+    "after": "{!iconOnly && renderedChildren != null && <span className=\"ui-btn__label-slot\"><span className=\"ui-btn__label\" ref={labelRef}>{renderedChildren}</span></span>}"
    },
    {
-    "ref": "react/src/primitives/Button.test.tsx:234",
+    "file": "react/src/primitives/Button.test.tsx",
     "pattern": "lets an explicit aria-label win over the children fallback"
    }
   ],
   "glyph-repeats-the-verb": [
    {
-    "ref": "react/src/primitives/Button.tsx:9",
-    "pattern": "leading"
+    "file": "react/src/primitives/Button.tsx",
+    "pattern": "leading",
+    "after": "leading?: ReactNode;"
    }
   ],
   "wordless-earns-it": [
    {
-    "ref": "src/assets/icons.js:171",
+    "file": "src/assets/icons.js",
     "pattern": "export const iconOnlyAllowed"
    },
    {
-    "ref": "react/src/primitives/Button.tsx:248",
+    "file": "react/src/primitives/Button.tsx",
     "pattern": "const named = iconOnly"
    },
    {
-    "ref": "stories/guidelines/iconography.test.js:259",
+    "file": "stories/guidelines/iconography.test.js",
     "pattern": "every icon-only control is one the closed list allows"
    }
   ],
   "one-shape": [
    {
-    "ref": "src/styles/button.css:40",
+    "file": "src/styles/button.css",
     "pattern": "border-radius: var(--radius-pill);"
    },
    {
-    "ref": "src/styles/input.css:44",
+    "file": "src/styles/input.css",
     "pattern": ".ui-textarea { border-radius: var(--radius-2xl); }"
    },
    {
-    "ref": "src/styles/control-shape.test.js:171",
+    "file": "src/styles/control-shape.test.js",
     "pattern": "every control is a pill, every field and surface has its corner, and every squircle is guarded"
    }
   ]
@@ -1189,39 +1229,40 @@
  "_dashboards-and-reports.js": {
   "figures-and-exceptions": [
    {
-    "ref": "react/src/primitives/StatBand.tsx:72",
+    "file": "react/src/primitives/StatBand.tsx",
     "pattern": "export function StatBand("
    }
   ],
   "soft-lines-between-blocks": [
    {
-    "ref": "src/styles/stat.css:140",
+    "file": "src/styles/stat.css",
     "pattern": "border: 1px solid var(--card-edge);"
    }
   ],
   "link-to-the-report": [
    {
-    "ref": "src/styles/table.css:124",
+    "file": "src/styles/table.css",
     "pattern": ".ui-table :where(td, th) a:not(.ui-btn):not(.ui-identity) {"
    },
    {
-    "ref": "src/styles/table.css:278",
+    "file": "src/styles/table.css",
     "pattern": ".ui-table tbody tr.is-target > :is(td, th),"
    },
    {
-    "ref": "stories/lib/story-link.js:72",
+    "file": "stories/lib/story-link.js",
     "pattern": "export const landOnRow = (doc, rowId) => {"
    }
   ],
   "report-depth": [
    {
-    "ref": "src/styles/table.css:98",
-    "pattern": ".ui-table--dense td"
+    "file": "src/styles/table.css",
+    "pattern": ".ui-table--dense td",
+    "after": ".ui-table--dense td,"
    }
   ],
   "report-offers": [
    {
-    "ref": "react/src/FilterBar.tsx:34",
+    "file": "react/src/FilterBar.tsx",
     "pattern": "export function FilterBar("
    }
   ]
@@ -1229,31 +1270,31 @@
  "_notifications.js": {
   "bell-toast-callout": [
    {
-    "ref": "react/src/Dropdown.tsx:124",
+    "file": "react/src/Dropdown.tsx",
     "pattern": "ariaLabel?: string;"
    },
    {
-    "ref": "src/styles/badge.css:9",
+    "file": "src/styles/badge.css",
     "pattern": ".ui-badge {"
    }
   ],
   "read-state": [
    {
-    "ref": "react/src/Toast.tsx:50",
+    "file": "react/src/Toast.tsx",
     "pattern": "const timed = ringed || (!notice.action"
    },
    {
-    "ref": "src/styles/callout.css:68",
+    "file": "src/styles/callout.css",
     "pattern": ".ui-toast__action { flex: none;"
    }
   ],
   "failed-load": [
    {
-    "ref": "react/src/primitives/Callout.tsx:20",
+    "file": "react/src/primitives/Callout.tsx",
     "pattern": "ui-callout__actions"
    },
    {
-    "ref": "src/styles/callout.css:29",
+    "file": "src/styles/callout.css",
     "pattern": ".ui-callout--danger {"
    }
   ]
@@ -1261,11 +1302,11 @@
  "_session-expired.js": {
   "skeleton-behind-dialog": [
    {
-    "ref": "stories/apps/SignIn.stories.tsx:78",
+    "file": "stories/apps/SignIn.stories.tsx",
     "pattern": "waitingForSignIn ? <SkeletonTable"
    },
    {
-    "ref": "react/src/Loading.tsx:49",
+    "file": "react/src/Loading.tsx",
     "pattern": "export function SkeletonTable"
    }
   ]
@@ -1273,81 +1314,82 @@
  "_three-column-page.js": {
   "three-columns": [
    {
-    "ref": "react/src/ThreeColumnPage.tsx:189",
+    "file": "react/src/ThreeColumnPage.tsx",
     "pattern": "{columns.map((col, i) => col && column(col, (i + 1) as ThreeColumnDepth))}"
    }
   ],
   "selected-parent": [
    {
-    "ref": "react/src/showcases/MonthClose.tsx:86",
+    "file": "react/src/showcases/MonthClose.tsx",
     "pattern": "{MONTHS.map(name => <li key={name}><button type=\"button\" aria-pressed={name === month}"
    },
    {
-    "ref": "react/src/Wizard.tsx:104",
+    "file": "react/src/Wizard.tsx",
     "pattern": "className={`ui-nav__item ui-wizard__step${shown === step.id ? ' is-active' : ''}`}"
    },
    {
-    "ref": "src/styles/nav.css:78",
-    "pattern": ".ui-nav__item.is-active {"
+    "file": "src/styles/nav.css",
+    "pattern": ".ui-nav__item.is-active {",
+    "after": ".ui-nav__item.is-active {"
    },
    {
-    "ref": "react/src/showcases/Library.tsx:46",
+    "file": "react/src/showcases/Library.tsx",
     "pattern": "{row.opens && <span className=\"ui-nav__ic ui-columns__into\"><Icon name=\"chevronRight\" /></span>}"
    }
   ],
   "replace-children": [
    {
-    "ref": "react/src/showcases/MonthClose.tsx:73",
+    "file": "react/src/showcases/MonthClose.tsx",
     "pattern": "const chooseMonth = (name: string) => { setMonth(name); setStep(CHECKS[0].id);"
    },
    {
-    "ref": "react/src/showcases/MonthClose.tsx:78",
+    "file": "react/src/showcases/MonthClose.tsx",
     "pattern": "const open = CHECKS.find(check => check.id === step)?.label ?? 'Reviewed rows';"
    },
    {
-    "ref": "react/src/showcases/MonthClose.tsx:104",
+    "file": "react/src/showcases/MonthClose.tsx",
     "pattern": "caption={`Rows for ${month}`}"
    },
    {
-    "ref": "react/src/showcases/Library.tsx:86",
+    "file": "react/src/showcases/Library.tsx",
     "pattern": "const openFolder = (item: Folder) => { setFolderName(item.name); setFileName(item.files[0]?.name); setDepth(2); };"
    },
    {
-    "ref": "react/src/ThreeColumnPage.css:26",
+    "file": "react/src/ThreeColumnPage.css",
     "pattern": ".ui-columns__col--2:last-child { grid-column: 2 / -1; }"
    }
   ],
   "column-widths": [
    {
-    "ref": "react/src/ThreeColumnPage.css:15",
+    "file": "react/src/ThreeColumnPage.css",
     "pattern": "grid-template-columns: var(--ui-columns-1, 240px) var(--ui-columns-2, clamp(260px, 26%, var(--panel-sm))) minmax(0, 1fr);"
    },
    {
-    "ref": "react/src/ThreeColumnPage.css:24",
+    "file": "react/src/ThreeColumnPage.css",
     "pattern": ".ui-columns__col + .ui-columns__col { border-inline-start: 1px solid var(--border); }"
    }
   ],
   "collapse-order": [
    {
-    "ref": "react/src/ThreeColumnPage.css:82",
+    "file": "react/src/ThreeColumnPage.css",
     "pattern": "@container ui-columns (max-width: 860px) {"
    },
    {
-    "ref": "react/src/ThreeColumnPage.css:93",
+    "file": "react/src/ThreeColumnPage.css",
     "pattern": "@media (max-width: 560px) {"
    },
    {
-    "ref": "react/src/ThreeColumnPage.tsx:179",
+    "file": "react/src/ThreeColumnPage.tsx",
     "pattern": "<BackLink href={depthHref?.(up) ?? '#'} label={columns[first - 2]!.title}"
    }
   ],
   "column-header": [
    {
-    "ref": "react/src/ThreeColumnPage.css:39",
+    "file": "react/src/ThreeColumnPage.css",
     "pattern": "min-height: calc(var(--space-12) + var(--space-2));"
    },
    {
-    "ref": "react/src/ThreeColumnPage.tsx:160",
+    "file": "react/src/ThreeColumnPage.tsx",
     "pattern": "{col.menu && <Dropdown variant=\"menu\" align=\"start\" triggerContent={col.title} triggerClass=\"ui-columns__menu\""
    }
   ]
@@ -1355,37 +1397,37 @@
  "_wizard.js": {
   "step-states": [
    {
-    "ref": "react/src/Wizard.tsx:41",
+    "file": "react/src/Wizard.tsx",
     "pattern": "const words: Record<WizardStepState, string>"
    },
    {
-    "ref": "react/src/Wizard.css:39",
+    "file": "react/src/Wizard.css",
     "pattern": ".ui-wizard__mark--todo {"
    }
   ],
   "one-open": [
    {
-    "ref": "react/src/Wizard.tsx:106",
+    "file": "react/src/Wizard.tsx",
     "pattern": "aria-expanded={shown === step.id}"
    },
    {
-    "ref": "react/src/Wizard.tsx:78",
+    "file": "react/src/Wizard.tsx",
     "pattern": "if (open === undefined) setOwn(target);"
    }
   ],
   "final-action": [
    {
-    "ref": "react/src/Wizard.tsx:121",
+    "file": "react/src/Wizard.tsx",
     "pattern": "disabled={!ready}"
    },
    {
-    "ref": "react/src/Wizard.tsx:120",
+    "file": "react/src/Wizard.tsx",
     "pattern": "{!ready && <p id={`${uid}-reason`}"
    }
   ],
   "blocked-reason": [
    {
-    "ref": "react/src/Wizard.tsx:50",
+    "file": "react/src/Wizard.tsx",
     "pattern": "state === 'blocked' && <Icon name=\"circleAlert\" />"
    }
   ]
@@ -1393,15 +1435,15 @@
  "_dropdown.js": {
   "group-labels": [
    {
-    "ref": "src/styles/dropdown.css:529",
+    "file": "src/styles/dropdown.css",
     "pattern": "font-weight: var(--weight-bold);"
    },
    {
-    "ref": "src/styles/dropdown.css:531",
-    "pattern": "/* muted-ink: chrome \u2014 names the rows under it; the group's aria-label keeps the name (#886) */ color: var(--muted);"
+    "file": "src/styles/dropdown.css",
+    "pattern": "/* muted-ink: chrome — names the rows under it; the group's aria-label keeps the name (#886) */ color: var(--muted);"
    },
    {
-    "ref": "react/src/Dropdown.tsx:847",
+    "file": "react/src/Dropdown.tsx",
     "pattern": "{section.label && <div className=\"ui-dropdown__group\" role=\"presentation\">{section.label}</div>}"
    }
   ]
@@ -1409,33 +1451,33 @@
  "_task-list.js": {
   "task-board": [
    {
-    "ref": "src/styles/card.css:142",
+    "file": "src/styles/card.css",
     "pattern": ".ui-card-slot {"
    },
    {
-    "ref": "react/src/MovableCard.tsx:26",
+    "file": "react/src/MovableCard.tsx",
     "pattern": "return <div ref={ref} draggable tabIndex={0} role=\"group\" aria-label={label} {...props}"
    },
    {
-    "ref": "react/src/showcases/Tasks.tsx:61",
+    "file": "react/src/showcases/Tasks.tsx",
     "pattern": "{ label: 'Move to', items: moves }"
    },
    {
-    "ref": "src/styles/card.css:154",
+    "file": "src/styles/card.css",
     "pattern": ".ui-card-board { overflow-x: auto;"
    }
   ],
   "task-head": [
    {
-    "ref": "react/src/AppShell.tsx:90",
+    "file": "react/src/AppShell.tsx",
     "pattern": "const rowTools = compact && actions ? <>{tools}{actions}</> : tools;"
    },
    {
-    "ref": "src/styles/layout.css:925",
+    "file": "src/styles/layout.css",
     "pattern": ".ui-toolbar:has(> .ui-query) { flex-wrap: nowrap; align-items: flex-start; }"
    },
    {
-    "ref": "react/src/showcases/Tasks.tsx:402",
+    "file": "react/src/showcases/Tasks.tsx",
     "pattern": "useEffect(() => writeHash(view, group, query), [view, group, query]);"
    }
   ]
@@ -1443,11 +1485,11 @@
  "_notification-email.js": {
   "task-mail": [
    {
-    "ref": "react/src/showcases/task-mail.ts:39",
+    "file": "react/src/showcases/task-mail.ts",
     "pattern": "const textFoot = (why: string) => `-- \\n${why}\\nEmail settings: ${SETTINGS_URL}\\n`;"
    },
    {
-    "ref": "react/src/showcases/task-mail.ts:46",
+    "file": "react/src/showcases/task-mail.ts",
     "pattern": "<a href=\"${esc(SETTINGS_URL)}\" style=\"color:${T.accent};text-decoration:underline;\">Email settings</a>"
    }
   ]
@@ -1455,13 +1497,13 @@
  "_selection-bar.js": {
   "other-theme": [
    {
-    "ref": "react/src/SelectionBar.css:34",
+    "file": "react/src/SelectionBar.css",
     "pattern": "background: var(--inverse-bg);"
    }
   ],
   "more-by-name": [
    {
-    "ref": "react/src/SelectionBar.tsx:166",
+    "file": "react/src/SelectionBar.tsx",
     "pattern": "items: extra.map((action): DropdownItem => ({ label: action.label, value: action.id"
    }
   ]
@@ -1469,13 +1511,13 @@
  "_toast.js": {
   "above-bottom-bar": [
    {
-    "ref": "react/src/Toast.tsx:224",
+    "file": "react/src/Toast.tsx",
     "pattern": "const inset = typeof bottomOffset === 'number' ? `${bottomOffset}px` : bottomOffset;"
    }
   ],
   "ring-time-left": [
    {
-    "ref": "react/src/Toast.tsx:110",
+    "file": "react/src/Toast.tsx",
     "pattern": "<circle className=\"ui-toast__ring-arc is-running\" cx=\"8\" cy=\"8\" r=\"7\" pathLength=\"100\""
    }
   ]

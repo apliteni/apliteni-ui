@@ -7,6 +7,7 @@ import path from 'node:path';
 import { JSDOM } from 'jsdom';
 import { mono } from './_layout.js';
 import * as thePage from './_the-page.js';
+import { resolveEntry, filePathProblem } from '../lib/guideline-refs.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
@@ -17,14 +18,9 @@ const pages = readdirSync(here)
   .filter((f) => f.endsWith('.js') && !f.endsWith('.test.js'))
   .sort();
 
-const parseRef = (ref) => {
-  const m = /^(.+):(\d+)$/.exec(String(ref));
-  return m ? { file: m[1], line: Number(m[2]) } : null;
-};
-
 // One failure line a reader can act on without opening this file.
-const fail = (page, rule, ref, said) =>
-  `${page} → rule "${rule}" → reference ${ref}\n     ${said}`;
+const fail = (page, rule, file, said) =>
+  `${page} → rule "${rule}" → ${file}\n     ${said}`;
 
 // A missing field used to reach the page as the word "undefined" — "Except
 // undefined" under a rule with no boundary. Two page authors hit it and both
@@ -117,42 +113,23 @@ for (const page of pages) {
 
     for (const rule of mod.RULES) {
       for (const entry of references[page]?.[rule.id] || []) {
-        const { ref, pattern } = entry;
-        const at = parseRef(ref);
-
-        if (!at) {
-          problems.push(fail(page, rule.id, ref, 'not a file:line reference'));
+        const file = entry && typeof entry === 'object' ? entry.file : undefined;
+        if (typeof file !== 'string' || file.trim() === '') {
+          problems.push(fail(page, rule.id, JSON.stringify(entry), 'a reference needs a `file`'));
           continue;
         }
-        if (!pattern) {
-          problems.push(fail(page, rule.id, ref, 'has no `pattern` to check the line against'));
+        const pathProblem = filePathProblem(root, file);
+        if (pathProblem) {
+          problems.push(fail(page, rule.id, file, pathProblem));
           continue;
         }
-
-        const abs = path.join(root, at.file);
+        const abs = path.join(root, file);
         if (!existsSync(abs)) {
-          problems.push(fail(page, rule.id, ref, `no such file: ${at.file}`));
+          problems.push(fail(page, rule.id, file, `no such file: ${file}`));
           continue;
         }
-
-        const lines = readFileSync(abs, 'utf8').split('\n');
-        if (at.line < 1 || at.line > lines.length) {
-          problems.push(fail(
-            page, rule.id, ref,
-            `line ${at.line} is past the end of ${at.file} (${lines.length} lines)`,
-          ));
-          continue;
-        }
-
-        const text = lines[at.line - 1];
-        if (!text.includes(pattern)) {
-          const found = lines.findIndex((l) => l.includes(pattern)) + 1;
-          problems.push(fail(
-            page, rule.id, ref,
-            `expected line ${at.line} to contain ${JSON.stringify(pattern)}\n`
-            + `     line ${at.line} is: ${text.trim() || '(blank)'}\n`
-            + `     ${found ? `that text is on line ${found} — update the reference` : 'that text is nowhere in the file'}`,
-          ));
+        for (const said of resolveEntry(readFileSync(abs, 'utf8'), entry)) {
+          problems.push(fail(page, rule.id, file, said));
         }
       }
     }
@@ -250,6 +227,108 @@ test('a rule missing what the page renders fails with a line a reader can act on
     /`except` is present but empty — leave it out instead/);
 
   assert.match(of({ why: 'because' })[0], /^Page\.js → rule "r" → /);
+});
+
+// The resolver is pure and takes the cited file's text, so a line that moves up
+// or down stays found while text that is removed still fails.
+test('a reference still resolves after blank lines are inserted above it', () => {
+  const entry = { file: 'fixture/button.css', pattern: '.ui-btn--sm' };
+  assert.deepStrictEqual(resolveEntry('.ui-btn--sm { --btn-pad-y: 6px; }', entry), []);
+  assert.deepStrictEqual(
+    resolveEntry('\n\n.ui-btn--sm { --btn-pad-y: 6px; }', entry), [],
+    'blank lines above the cited line do not move the reference',
+  );
+});
+
+test('removing the cited text fails', () => {
+  const entry = { file: 'fixture/button.css', pattern: '.ui-btn--sm' };
+  assert.deepStrictEqual(resolveEntry('.ui-btn--sm { color: red; }', entry), []);
+  const [gone] = resolveEntry('.ui-btn--lg { color: red; }', entry);
+  assert.match(gone, /that text is nowhere in fixture\/button\.css/);
+});
+
+test('a duplicated pattern without an anchor fails', () => {
+  const text = ['.a {', '  width: auto;', '}', '.b {', '  width: auto;', '}'].join('\n');
+  const [dup] = resolveEntry(text, { file: 'fixture/a.css', pattern: 'width: auto;' });
+  assert.match(dup, /"width: auto;" is on 2 lines of fixture\/a\.css; add an `after` anchor/);
+});
+
+test('a pattern outside the anchor block fails', () => {
+  const text = ['.a {', '  color: red;', '}', '.b {', '  width: auto;', '}'].join('\n');
+  const entry = { file: 'fixture/a.css', pattern: 'width: auto;', after: '.a {' };
+  const [out] = resolveEntry(text, entry);
+  assert.match(out, /outside the block that "\.a \{" opens in fixture\/a\.css/);
+});
+
+// A brace inside a comment or a string is not a block boundary, so it neither
+// extends the block past its real end nor ends it early.
+test('an opening brace in a comment does not extend the anchor block', () => {
+  const text = [
+    ':where(.ui-card--fit) .ui-table {',
+    '  /* { */',
+    '  max-width: 100%;',
+    '}',
+    '.ui-table td { width: auto; }',
+  ].join('\n');
+  const entry = { file: 'src/styles/table.css', pattern: 'width: auto;', after: ':where(.ui-card--fit) .ui-table {' };
+  const [out] = resolveEntry(text, entry);
+  assert.match(out, /outside the block/);
+});
+
+test('a closing brace in a comment does not end the anchor block early', () => {
+  const text = [
+    ':where(.ui-card--fit) .ui-table {',
+    '  /* } */',
+    '  width: auto;',
+    '}',
+  ].join('\n');
+  const entry = { file: 'src/styles/table.css', pattern: 'width: auto;', after: ':where(.ui-card--fit) .ui-table {' };
+  assert.deepStrictEqual(resolveEntry(text, entry), []);
+});
+
+test('a brace inside a string does not move the block end in a TSX file', () => {
+  const text = [
+    'export function Anchor() {',
+    '  const text = "}";',
+    '  const value = 1;',
+    '}',
+  ].join('\n');
+  const entry = { file: 'fixture/anchor.tsx', pattern: 'const value = 1;', after: 'export function Anchor() {' };
+  assert.deepStrictEqual(resolveEntry(text, entry), []);
+});
+
+test('an anchor on two lines fails', () => {
+  const text = ['.a {', '  width: auto;', '}', '.a {', '  color: red;', '}'].join('\n');
+  const entry = { file: 'fixture/a.css', pattern: 'width: auto;', after: '.a {' };
+  const [dup] = resolveEntry(text, entry);
+  assert.match(dup, /the anchor "\.a \{" is on 2 lines of fixture\/a\.css/);
+});
+
+test('a missing anchor fails', () => {
+  const text = ['.a {', '  width: auto;', '}'].join('\n');
+  const entry = { file: 'fixture/a.css', pattern: 'width: auto;', after: '.b {' };
+  const [gone] = resolveEntry(text, entry);
+  assert.match(gone, /the anchor "\.b \{" is nowhere in fixture\/a\.css/);
+});
+
+test('a pattern only above its anchor fails', () => {
+  const text = ['  width: auto;', '.a {', '  color: red;', '}'].join('\n');
+  const entry = { file: 'fixture/a.css', pattern: 'width: auto;', after: '.a {' };
+  const [above] = resolveEntry(text, entry);
+  assert.match(above, /nothing at or after "\.a \{" in fixture\/a\.css contains "width: auto;"/);
+});
+
+test('a leftover `ref` key fails', () => {
+  const [old] = resolveEntry('x', { ref: 'fixture/a.css:1', pattern: 'x' });
+  assert.match(old, /no longer carries `ref`/);
+});
+
+// A `file` that is absolute or escapes the repository is rejected before the
+// cited file is read, so a reference cannot reach outside the repo.
+test('a reference file must stay inside the repository', () => {
+  assert.equal(filePathProblem(root, 'fixture/button.css'), undefined, 'a relative path stays inside');
+  assert.match(filePathProblem(root, '../outside.css'), /resolves outside the repository/);
+  assert.match(filePathProblem(root, '/outside.css'), /absolute/);
 });
 
 // A page whose references all resolve is only meaningful if there were some.

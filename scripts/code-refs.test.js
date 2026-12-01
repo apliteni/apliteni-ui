@@ -20,7 +20,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -33,32 +33,15 @@ const root = path.resolve(here, '..');
  * from matching the tail of a longer path. */
 const CITATION = /(?<![\w#/.-])((?:[\w.-]+\/)*[\w.-]+\.[a-z]+):(\d+)(?:-(\d+))?(?![\w.-])/g;
 
-/* A guideline `kit` entry writes its citation as the value of a `ref:` key and
- * carries its anchor in a sibling `pattern:`, out of reach of anything adjacent.
- * `stories/guidelines/refs.test.js` resolves those, so this gate stands off them
- * rather than double-gating 86 references. The handover is not taken on trust:
- * the count is asserted against what the guideline pages actually declare, so a
- * `ref:` written where that walk cannot see it makes the two disagree.
- *
- * A `kit` entry is a JavaScript object literal, so the handover is only made for
- * a citation written in one. The same shape quoted in a markdown table is
- * documentation of the form rather than an instance of it — `AGENTS.md`
- * carries one — and the sibling `pattern:` is a perfectly good anchor, so it is
- * resolved here instead of being waved through. */
-const REF_KEYED_BEFORE = /\bref:\s*['"]$/;
-const REF_KEYED_AFTER = /^['"]/;
-const IS_MODULE = /\.(js|mjs|cjs|jsx|ts|tsx)$/;
-
 /* A commit SHA in front makes the citation historical — it is a claim about a
  * tree that is not this one, and this gate has no business resolving it. */
 const SHA_BEFORE = /\b[0-9a-f]{7,40}:$/;
 
-/* The anchor sits immediately after the citation, and there are three ways to
- * write one — a prose page, a structured entry, and copy a reader sees rendered.
- * Each captures the anchor text in group 1, and the first that matches wins.
+/* The anchor sits immediately after the citation, and there are two ways to
+ * write one — a prose page and copy a reader sees rendered. Each captures the
+ * anchor text in group 1, and the first that matches wins.
  *
  *   prose       …/callout.css:137 `.ui-toast--solid .ui-toast__action`
- *   structured  { ref: '…/button.css:68', pattern: '.ui-btn--danger:hover' }
  *   rendered    ${code('…/nav.css:81')} ${code('.ui-nav__item.is-danger:hover')}
  *
  * The rendered form exists because a literal backtick in story copy would land
@@ -66,7 +49,6 @@ const SHA_BEFORE = /\b[0-9a-f]{7,40}:$/;
  * renders as the thing it names. Which helper is that story's business. */
 const ANCHORS = [
   /^[\s)\]},;:.—–-]*(?:\*|\/\/|#)?[\s([\\]*`([^`\n]+)`/,
-  /^['"]\s*,\s*pattern:\s*['"]([^'"\n]+)['"]/,
   /^['"]\)\}[^\S\n]*\$\{\w+\(['"]([^'"\n]+)['"]\)/,
 ];
 
@@ -108,9 +90,6 @@ export const scan = (text, page = '') => {
       ranged: to !== undefined,
       anchor,
       historical: SHA_BEFORE.test(before),
-      delegated: IS_MODULE.test(page)
-        && REF_KEYED_BEFORE.test(before)
-        && REF_KEYED_AFTER.test(after),
       rooted: file.includes('/'),
       line: before.split('\n').length,
     });
@@ -126,14 +105,11 @@ const fail = (page, c, said) => `${page}:${c.line} → ${c.raw}\n     ${said}`;
  * Both are passed in so the rules below can be exercised without a filesystem. */
 export const problemsIn = (page, text, read, roots) => {
   const problems = [];
-  const counted = { checked: 0, historical: 0, external: 0, unrooted: 0, delegated: 0 };
+  const counted = { checked: 0, historical: 0, external: 0, unrooted: 0 };
 
   for (const c of scan(text, page)) {
     /* A `<sha>:` prefix, in front of any of the rest of this. */
     if (c.historical) { counted.historical += 1; continue; }
-
-    /* A guideline `kit` entry — resolved by refs.test.js, counted here. */
-    if (c.delegated) { counted.delegated += 1; continue; }
 
     /* No directory. Anchored, it is a citation missing its path — rule 1, and
      * the gate never guesses which directory was meant. Unanchored, it is not
@@ -201,9 +177,10 @@ const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: '
 const roots = rootNames(tracked);
 
 // Guideline implementation references are deliberately stored as structured
-// test-side data. refs.test.js resolves each `ref` with its paired pattern;
-// the prose citation sweep must not reinterpret those mapping values as prose.
-const DELEGATED_REFERENCE_MAP = 'stories/guidelines/references.json';
+// test-side data. refs.test.js resolves each `file` with its `pattern` and an
+// optional `after` anchor; the prose citation sweep must not reinterpret those
+// mapping values as prose.
+const GUIDELINE_REFERENCE_MAP = 'stories/guidelines/references.json';
 
 /* Text only. A citation cannot be written in a file nobody can read as prose,
  * and decoding a PNG as utf8 to search it for colons is a waste of a build. */
@@ -215,9 +192,9 @@ const readFrom = (rel) => {
   return readFileSync(abs, 'utf8');
 };
 
-const tally = { checked: 0, historical: 0, external: 0, unrooted: 0, delegated: 0 };
+const tally = { checked: 0, historical: 0, external: 0, unrooted: 0 };
 
-for (const page of tracked.filter((f) => READABLE.test(f) && f !== DELEGATED_REFERENCE_MAP)) {
+for (const page of tracked.filter((f) => READABLE.test(f) && f !== GUIDELINE_REFERENCE_MAP)) {
   const text = readFrom(page);
   if (text === null) continue;
   if (!CITATION.test(text)) { CITATION.lastIndex = 0; continue; }
@@ -238,22 +215,6 @@ test('the sweep resolved a citation in more than one file', () => {
   /* 13 resolve after #781 took the source citations out of the docs pages. */
   assert.ok(tally.checked >= 13,
     `only ${tally.checked} citations were resolved — the sweep is reaching almost nothing`);
-});
-
-/* The one handover this gate makes, checked rather than trusted. Every citation
- * it stood off as a guideline `kit` entry has to be a citation refs.test.js
- * actually walks; a `ref:` written anywhere that walk cannot reach would leave
- * the reference gated by nobody, which is the hole this whole file closes. */
-test('every citation delegated to refs.test.js is one that gate really walks', async () => {
-  const dir = path.join(root, 'stories/guidelines');
-  let declared = 0;
-  for (const page of readdirSync(dir).filter((f) => f.endsWith('.js') && !f.endsWith('.test.js'))) {
-    const mod = await import(path.join(dir, page));
-    for (const rule of mod.RULES || []) declared += (rule.kit || []).length;
-  }
-  assert.equal(tally.delegated, declared,
-    `${tally.delegated} citations were stood off as guideline \`kit\` entries, but the`
-    + ` guideline pages declare ${declared} — the difference is gated by nothing`);
 });
 
 /* ---- the rules, exercised against pages that are not in the tree ---------- *
@@ -360,25 +321,6 @@ test('the anchor may wrap one line with the comment, and no further', () => {
     'prose wraps, and a citation at the end of a line still owns the next backticks');
   assert.match(problemsOf('// fixture/a.css:1\n//\n// `the anchor text`', read)[0], /has no anchor/,
     'two lines away, the next backticked span is somebody else\'s sentence');
-});
-
-test('a `ref:` in a module is handed to refs.test.js; the same shape in prose is resolved here', () => {
-  /* Assembled rather than written out, for the reason the other fixtures are:
-   * spelled in full it would be a `ref:` the sweep above counts as a real one,
-   * and the delegation tally would answer for a citation nobody cites. */
-  const key = "ref: '";
-  const entry = `{ ${key}fixture/a.css:1', pattern: '.ui-btn--danger:hover' }`;
-  const read = () => '.ui-btn--danger:hover {';
-
-  const { problems, counted } = check(`kit: [${entry}]`, read, 'fixture/page.js');
-  assert.deepStrictEqual(problems, [], 'a guideline kit entry is not this gate\'s to check');
-  assert.equal(counted.delegated, 1, 'but it is counted, and the count is asserted above');
-
-  const doc = check(`| \`kit\` | optional | \`[${entry}]\` |`, read, 'fixture/page.md');
-  assert.deepStrictEqual(doc.problems, [], 'in a markdown page the sibling pattern is the anchor');
-  assert.equal(doc.counted.checked, 1, 'and it is really resolved, not waved through');
-  assert.equal(check(`| \`[${entry.replace(':1', ':9')}]\` |`, read, 'fixture/page.md').problems.length, 1,
-    'so a documented example that stops landing fails too');
 });
 
 test('a rendered citation is anchored by the code span after it', () => {
