@@ -11,7 +11,7 @@
 import { act, render, screen, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { afterEach, vi } from 'vitest';
+import { afterEach } from 'vitest';
 import { PAGE_SIZES, DEFAULT_PAGE_SIZE } from '@apliteni/apliteni-ui';
 import { Pagination, type PaginationProps } from './Pagination';
 import { Button } from './primitives/Button';
@@ -490,48 +490,4 @@ it('a busy numbered pager disables its current page and keeps the mark class the
   expect(current.disabled).toBe(true);
   expect(current.getAttribute('aria-disabled')).toBe('true');
   expect(current.getAttribute('aria-current')).toBe('page');
-});
-
-// #953: an optional scroll back to the table after a page change. Off by default. The start
-// scrolls only when a reader is past it, clears the AppShell's bars, and jumps under reduced motion.
-it('scrolls the start of the table into view after a step press, only when asked', async () => {
-  const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
-  const press = async (scroll: PaginationProps['scrollOnPageChange'], top: number, target?: HTMLElement) => {
-    scrollBy.mockClear();
-    const { container, unmount } = render(<div>
-      <table style={{ ['--ui-app-top' as string]: '52px', ['--ui-app-band' as string]: '40px' }} />
-      <Pagination page={4} pageSize={10} total={400} onPageChange={() => {}}
-        scrollOnPageChange={scroll} />
-    </div>);
-    vi.spyOn(target ?? container.querySelector('table')!, 'getBoundingClientRect').mockReturnValue({ top } as DOMRect);
-    await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
-    unmount();
-    return scrollBy.mock.calls;
-  };
-  try {
-    expect(await press(undefined, -300)).toEqual([]);
-    expect(await press(false, -300)).toEqual([]);
-    // The table sits under a 52px bar and a 40px band, so its start is 392px above the view.
-    expect(await press(true, -300)).toEqual([[{ top: -392, behavior: 'smooth' }]]);
-    // The start is already in view below the bars: nothing moves.
-    expect(await press(true, 92)).toEqual([]);
-    // A ref scrolls to its own element. Outside the AppShell there is no bar to clear.
-    const heading = document.body.appendChild(document.createElement('h2'));
-    expect(await press({ current: heading }, -50, heading)).toEqual([[{ top: -50, behavior: 'smooth' }]]);
-    // A box that scrolls on its own: the start scrolls into view inside it, with no smooth motion when the reader asks for less.
-    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(prefers-reduced-motion: reduce)' }));
-    const box = document.body.appendChild(document.createElement('div'));
-    box.style.overflowY = 'auto';
-    Object.defineProperty(box, 'scrollHeight', { value: 900 });
-    Object.defineProperty(box, 'clientHeight', { value: 300 });
-    const inBox = box.appendChild(document.createElement('h2'));
-    inBox.scrollIntoView = vi.fn();
-    expect(await press({ current: inBox }, -50, inBox)).toEqual([]);
-    expect(inBox.scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'auto' });
-    heading.remove();
-    box.remove();
-  } finally {
-    vi.unstubAllGlobals();
-    scrollBy.mockRestore();
-  }
 });

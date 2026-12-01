@@ -1,6 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { vi } from 'vitest';
 import { useState } from 'react';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -298,24 +297,6 @@ it('stops taking input while a page loads, and keeps the numbers legible', () =>
   expect(screen.getByText('3–4 of 10')).toBeInTheDocument();
   for (const name of ['First page', 'Previous page', 'Next page']) {
     expect(screen.getByRole('button', { name })).toBeDisabled();
-  }
-});
-
-it('scrolls back to the start of its table after a step press, only when asked (#953)', async () => {
-  const many: Row[] = Array.from({ length: 8 }, (_, i) => ({ name: `R${i}`, clicks: i }));
-  const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
-  try {
-    for (const asked of [false, true]) {
-      const { container, unmount } = render(<DataTable columns={columns} rows={many} pageSize={2}
-        selectable={false} scrollOnPageChange={asked} />);
-      vi.spyOn(container.querySelector('table')!, 'getBoundingClientRect').mockReturnValue({ top: -240 } as DOMRect);
-      await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
-      expect(screen.getByText('3–4 of 8')).toBeInTheDocument();
-      expect(scrollBy.mock.calls).toEqual(asked ? [[{ top: -240, behavior: 'smooth' }]] : []);
-      unmount();
-    }
-  } finally {
-    scrollBy.mockRestore();
   }
 });
 

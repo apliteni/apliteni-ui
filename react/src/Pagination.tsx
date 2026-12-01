@@ -80,6 +80,42 @@ function scrollToStart(el: HTMLElement) {
   if (box) el.scrollIntoView({ block: 'start', behavior });
   else window.scrollBy({ top, behavior });
 }
+// The element a page change brings back into view, or null when the option is off.
+const scrollTarget = (nav: HTMLElement | null, option: PaginationProps['scrollOnPageChange']) => (
+  option === true ? nav?.previousElementSibling : option ? option.current : null);
+
+// A browser drops focus to <body> from a control that turns disabled. Once
+// the page has arrived, a pressed step gets focus back, or the nearest live
+// step does. Only focus a press lost; never while loading, never into the rows.
+// why: docs/components.md#pagination
+function useStepFocus(nav: RefObject<HTMLElement | null>, pressed: RefObject<HTMLButtonElement | null>, at: number, loading: boolean) {
+  useEffect(() => {
+    const was = pressed.current;
+    if (!was || loading) return;
+    pressed.current = null;
+    const lost = document.activeElement === document.body || document.activeElement === was;
+    if (!lost || !nav.current) return;
+    const strip = [...nav.current.querySelectorAll<HTMLButtonElement>('.ui-pager__step')];
+    // The steps strip removes First on page 1, so a pressed First is gone: the next step takes focus.
+    if (!nav.current.contains(was)) { strip.find((el) => !el.disabled)?.focus(); return; }
+    if (!was.disabled) { was.focus(); return; }
+    const from = strip.indexOf(was);
+    for (let d = 1; d < strip.length; d += 1) {
+      const near = [strip[from - d], strip[from + d]].find((el) => el && !el.disabled);
+      if (near) { near.focus(); return; }
+    }
+  }, [nav, pressed, at, loading]);
+}
+
+// The steps strip: square ghost glyphs with no Last (#953). First shows after page 1, at the
+// start of a row that keeps its end, so Prev and Next stay under the pointer.
+// why: guidelines/button-labels.md#earn-a-wordless-button
+function glyphStep(name: string, target: number, loading: boolean, end: boolean, onClick: (e: { currentTarget: HTMLButtonElement }) => void) {
+  const props = { variant: 'ghost', size: 'sm', className: 'ui-pager__step', 'data-page': target, disabled: loading || end, onClick } as const;
+  if (name === 'Prev') return <Button {...props} key="prev" iconOnly icon="chevronLeft" aria-label="Previous page" />;
+  if (name === 'Next') return <Button {...props} key="next" iconOnly icon="chevronRight" aria-label="Next page" />;
+  return name === 'First' && !end ? <Button {...props} key="first" iconOnly icon="chevronsLeft" aria-label="First page" /> : null;
+}
 
 /** Page 1, the last page, the current page with a neighbour each side; `null` for a cut run. */
 function slotsFor(page: number, pageCount: number): (number | null)[] {
@@ -142,26 +178,7 @@ export function Pagination({
     .map((s) => int(s, 0)).filter((s) => s > 0);
   const sizes = offered.length ? [...new Set([...offered, size])].sort((a, b) => a - b) : [];
 
-  // A browser drops focus to <body> from a control that turns disabled. Once
-  // the page has arrived, a pressed step gets focus back, or the nearest live
-  // step does. Only focus a press lost; never while loading, never into the rows.
-  // why: docs/components.md#pagination
-  useEffect(() => {
-    const was = pressed.current;
-    if (!was || loading) return;
-    pressed.current = null;
-    const lost = document.activeElement === document.body || document.activeElement === was;
-    if (!lost || !nav.current) return;
-    const strip = [...nav.current.querySelectorAll<HTMLButtonElement>('.ui-pager__step')];
-    // The steps strip removes First on page 1, so a pressed First is gone: the next step takes focus.
-    if (!nav.current.contains(was)) { strip.find((el) => !el.disabled)?.focus(); return; }
-    if (!was.disabled) { was.focus(); return; }
-    const from = strip.indexOf(was);
-    for (let d = 1; d < strip.length; d += 1) {
-      const near = [strip[from - d], strip[from + d]].find((el) => el && !el.disabled);
-      if (near) { near.focus(); return; }
-    }
-  }, [at, loading]);
+  useStepFocus(nav, pressed, at, loading);
 
   const single = counted && last === 1;
   // GOV.UK: "Do not show pagination if there's only one page of content." Where
@@ -177,36 +194,22 @@ export function Pagination({
 
   const go = (n: number) => {
     onPageChange?.(n);
-    const target = scrollOnPageChange === true ? nav.current?.previousElementSibling
-      : scrollOnPageChange ? scrollOnPageChange.current : null;
+    const target = scrollTarget(nav.current, scrollOnPageChange);
     if (target instanceof HTMLElement) scrollToStart(target);
   };
-  const step = (label_: string, target: number, disabled: boolean) => (
+  const step = (label_: string, target: number, disabled: boolean) => {
+    const onClick = (e: { currentTarget: HTMLButtonElement }) => { pressed.current = e.currentTarget; go(target); };
+    if (kind === 'steps') return glyphStep(label_, target, loading, disabled, onClick);
     // A control at an end is disabled and stays where it is: removing it slides
     // the next control under a pointer already travelling toward it.
-    <button key={label_} type="button" className={`${SECONDARY_SM} ui-pager__step`} data-page={target}
+    return <button key={label_} type="button" className={`${SECONDARY_SM} ui-pager__step`} data-page={target}
       disabled={loading || disabled} aria-disabled={loading || disabled ? true : undefined}
-      onClick={(e) => { pressed.current = e.currentTarget; go(target); }}>{label_ === 'Prev' && <Icon name="chevronLeft" />}{label_}{label_ === 'Next' && <Icon name="chevronRight" />}</button>
-  );
+      onClick={onClick}>{label_ === 'Prev' && <Icon name="chevronLeft" />}{label_}{label_ === 'Next' && <Icon name="chevronRight" />}</button>;
+  };
 
   const atStart = at === 1;
   const atEnd = counted && at === (last as number);
-  const ends = kind === 'jump'; // the numbered strip's first and last slots are those pages
-  // The steps strip: square ghost glyphs with no Last (#953). First comes after page 1, at the
-  // start of a row that keeps its end, so Prev and Next stay under the pointer.
-  // why: guidelines/button-labels.md#earn-a-wordless-button
-  const glyph = { variant: 'ghost', size: 'sm', className: 'ui-pager__step' } as const;
-  const tap = (target: number, disabled: boolean) => ({
-    'data-page': target, disabled: loading || disabled,
-    onClick: (e: { currentTarget: Element }) => { pressed.current = e.currentTarget as HTMLButtonElement; go(target); },
-  });
-  const plain = kind === 'steps' ? null : step;
-  const first = () => (atStart ? null
-    : <Button {...glyph} key="first" iconOnly icon="chevronsLeft" aria-label="First page" {...tap(1, false)} />);
-  const prev = () => plain?.('Prev', Math.max(1, at - 1), atStart)
-    ?? <Button {...glyph} key="prev" iconOnly icon="chevronLeft" aria-label="Previous page" {...tap(Math.max(1, at - 1), atStart)} />;
-  const next = (target: number, disabled: boolean) => plain?.('Next', target, disabled)
-    ?? <Button {...glyph} key="next" iconOnly icon="chevronRight" aria-label="Next page" {...tap(target, disabled)} />;
+  const ends = kind !== 'numbered'; // the numbered strip's first and last slots are those pages
 
   const commitJump = () => {
     setDrafting(false);
@@ -238,8 +241,8 @@ export function Pagination({
     // No last page exists, so no control may claim to reach one.
     steps = (
       <div className="ui-pager__steps">
-        {prev()}
-        {next(at + 1, !hasMore)}
+        {step('Prev', Math.max(1, at - 1), atStart)}
+        {step('Next', at + 1, !hasMore)}
       </div>
     );
   } else {
@@ -270,11 +273,10 @@ export function Pagination({
     }
     steps = (
       <div className="ui-pager__steps">
-        {kind === 'steps' ? first() : null}
         {ends ? step('First', 1, atStart) : null}
-        {prev()}
+        {step('Prev', Math.max(1, at - 1), atStart)}
         {middle}
-        {next(Math.min(last as number, at + 1), atEnd)}
+        {step('Next', Math.min(last as number, at + 1), atEnd)}
         {ends ? step('Last', last as number, atEnd) : null}
       </div>
     );

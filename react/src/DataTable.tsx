@@ -68,7 +68,7 @@ const tableClass = ({ hover, zebra, dense, density, stickyHeader, pinnedIdentity
 
 export function DataTable<T extends { name: string }>({
   columns, rows, zebra = false, hover = true, rowState, footer, caption, dense = false, density, stickyHeader = false, pinnedIdentity = false, scrollLabel = 'Table', empty = 'No rows', pageSize, pageSizes = null, onPageSizeChange, pager = true,
-  pagerLabel, scrollOnPageChange = false, loading = false,
+  pagerLabel, scrollOnPageChange, loading = false,
   selectable = true, selected = new Set<string>(),
   onToggle = () => {}, onTogglePage = () => {}, sort: controlledSort, onSortChange,
   page: controlledPage, onPageChange, total, hasMore = false,
@@ -114,7 +114,7 @@ export function DataTable<T extends { name: string }>({
           rule, not a second copy of it here. */}
       {pager ? (
         <TablePager paging={paging} strip={strip} total={total} hasMore={hasMore} pageSizes={pageSizes}
-          loading={loading} pagerLabel={pagerLabel} scrollOnPageChange={scrollOnPageChange === true ? table : scrollOnPageChange} />
+          loading={loading} pagerLabel={pagerLabel} scrollOnPageChange={scrollOnPageChange} table={table} />
       ) : null}
     </>
   );
