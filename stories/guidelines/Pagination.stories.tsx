@@ -55,7 +55,7 @@ const specimens = [
     dont: () => <><Pager id="announce-dont" page={AT + 1} pageSizes={PAGE_SIZES} />
       <div className="gl-cursor">Screen reader hears {NEXT} three times: the live region, Rows per page and Next</div></> },
   { id: 'page-size', do: () => <Pager id="size-do" pageSizes={PAGE_SIZES} />,
-    dont: () => <Pager id="size-dont" pageSizes={[10, 15, 20, 30, 40, 75, 150, 200]} /> },
+    dont: () => <Pager id="size-dont" pageSize={15} pageSizes={[10, 15, 20, 30, 40, 75, 150, 200]} /> },
 ];
 
 const meta: Meta = { title: 'Guidelines/Pagination', parameters: { layout: 'fullscreen' } };

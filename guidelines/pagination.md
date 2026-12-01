@@ -86,4 +86,4 @@
 
 **Do:** Place rows per page between the count and the steps, or leave it out.
 
-**Don't:** Offer a long menu of sizes that are not on the kit’s scale.
+**Don't:** Start at 15 from a long menu of sizes that are not on the kit’s scale.
