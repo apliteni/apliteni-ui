@@ -1623,7 +1623,7 @@ a readout: [Charts](../guidelines/charts.md).
 `label`. `placement` is `top` or `bottom`. Use `control` when the child is one control that names
 itself: the readout then adds no Tab stop and no description. With `readoutFirst`, the first touch or pen tap on
 the control opens the readout and does not run the control. The next tap runs it. A readout with no
-words does not open.
+words does not open, and it does not hold a tap.
 
 **What the user sees.** A pointer that rests for 300ms opens the readout, and it closes at once when
 the pointer leaves. Within 300ms after one closes, the next opens at once. The readout is in the top

@@ -218,15 +218,15 @@
     "pattern": "background: var(--accent-strong);"
    },
    {
-    "ref": "src/styles/nav.css:390",
+    "ref": "src/styles/nav.css:392",
     "pattern": ".ui-nav--tabs.is-underline .ui-nav__tab.is-active::after"
    },
    {
-    "ref": "src/styles/nav.css:398",
+    "ref": "src/styles/nav.css:400",
     "pattern": "background: var(--glow-purple);"
    },
    {
-    "ref": "src/styles/nav.css:397",
+    "ref": "src/styles/nav.css:399",
     "pattern": "color: var(--accent);"
    },
    {
