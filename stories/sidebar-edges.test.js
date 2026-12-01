@@ -17,7 +17,7 @@
  * fails, unless ABSENT names it with its reason. A case in ABSENT is opened too, and it
  * fails when its reason is no longer true: a shell with one section that draws a sidebar
  * or a menu, or a forced-light story that renders dark. A case's rendered theme must
- * equal the planned theme, or it fails. A story in FOLDED must measure folded, and every
+ * equal the planned theme, or it fails. A story whose id ends in -folded must measure folded, and every
  * other one open. The measured count must equal the planned count less ABSENT. A
  * mutation hides one sidebar and one menu, and the coverage check must name both. A
  * mutation renders the wrong theme, and the coverage check must name it. A mutation
@@ -55,8 +55,9 @@ const NAME = 8 + 30 + 8;
 const STRIP = 41;
 const SIZES = [{ width: 1280, height: 800 }, { width: 390, height: 844 }];
 const THEMES = ['light', 'dark'];
-// The stories that draw a folded sidebar at 1280. Every other sidebar is open.
-const FOLDED = new Set(['react-appshell--folded', 'react-appshell--rail-folded']);
+// The stories that draw a folded sidebar at 1280: each id that ends in -folded. Every other
+// sidebar is open.
+const drawsFolded = (id) => id.endsWith('-folded');
 // The cases that measure nothing, each with its reason. Every other case must measure.
 // Each reason has a test of the case's measurement, which must hold, or the exclusion is
 // stale. A shell with one section draws no sidebar and no menu: react/src/AppShell.tsx
@@ -271,7 +272,7 @@ function coverage(cases) {
     if (m.where === 'none') { found.push(`${at}: no sidebar or menu was measured`); continue; }
     const theme = at.split(' ').at(-1);
     if (m.theme !== theme) found.push(`${at}: rendered theme ${m.theme}, not the planned ${theme}`);
-    const want = at.includes(' at 390 ') ? 'menu' : FOLDED.has(id) ? 'folded' : 'open';
+    const want = at.includes(' at 390 ') ? 'menu' : drawsFolded(id) ? 'folded' : 'open';
     if (m.where !== want) found.push(`${at}: measured ${m.where}, not ${want}`);
   }
   for (const at of Object.keys(ABSENT)) if (!cases.has(at)) found.push(`ABSENT names ${at}, which the plan does not hold`);
@@ -318,7 +319,7 @@ test('the sidebar and the phone menu keep one symbol column and one name column'
     assert.equal(cases.size, planned, 'a story, a size or a theme left the plan');
     assert.deepEqual(coverage(cases), []);
     assert.equal(measured, planned - Object.keys(ABSENT).length, 'the measured cases are not the planned cases less ABSENT');
-    assert.ok(drawn.folded >= FOLDED.size * THEMES.length, `${drawn.folded} folded sidebars measured`);
+    assert.ok(drawn.folded >= stories.filter((s) => drawsFolded(s.id)).length * THEMES.length, `${drawn.folded} folded sidebars measured`);
     assert.ok(drawn.groups >= 2, `${drawn.groups} sidebars with group labels measured`);
     assert.ok(drawn.rail >= 3, `${drawn.rail} rail layout sidebars measured`);
     assert.deepEqual(findings, []);

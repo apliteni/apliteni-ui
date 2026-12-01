@@ -11,6 +11,8 @@ export type TooltipProps = {
   placement?: 'top' | 'bottom';
   /** The child is one control that names itself, such as an icon button: the readout repeats its name, so it adds no tab stop and no description. */
   control?: boolean;
+  /** With `control`, the first touch or pen tap opens the readout and does not run the action. The next tap runs it. */
+  readoutFirst?: boolean;
   /** Inline content without nested controls. */
   children: ReactNode;
 };
@@ -67,7 +69,7 @@ const Text = ({ label = '', value = '', detail = '' }: Parts) => <>
   <span className="ui-tip__detail" hidden={!detail}>{detail}</span>
 </>;
 
-export function Tooltip({ text, label = text, value, detail, placement = 'top', control = false, children }: TooltipProps) {
+export function Tooltip({ text, label = text, value, detail, placement = 'top', control = false, readoutFirst = false, children }: TooltipProps) {
   const id = useId();
   const host = useRef<HTMLElement | null>(null);
   const trigger = useRef<HTMLSpanElement>(null);
@@ -81,7 +83,7 @@ export function Tooltip({ text, label = text, value, detail, placement = 'top', 
   const active = useRef<Element | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   active.current = mark;
-  const open = mark !== null;
+  const open = mark !== null && !!(label || value || detail); // No words, no empty box.
 
   function cancel() {
     clearTimeout(timer.current);
@@ -124,8 +126,8 @@ export function Tooltip({ text, label = text, value, detail, placement = 'top', 
     // The open readout sits in the top layer, so no clipping or sticky ancestor hides it.
     const t = tip.current;
     const layered = typeof t?.showPopover === 'function';
-    if (!mark) { if (layered && t.matches(':popover-open')) t.hidePopover(); return; }
-    if (!host.current?.contains(mark)) { close(true); return; }
+    if (!open) { if (layered && t.matches(':popover-open')) t.hidePopover(); return; }
+    if (!host.current?.contains(mark!)) { close(true); return; }
     if (layered && !t.matches(':popover-open')) t.showPopover();
     place();
   });
@@ -142,7 +144,7 @@ export function Tooltip({ text, label = text, value, detail, placement = 'top', 
       // Mark it handled so the dialog stack lets this Escape pass and closes
       // only the readout, and only while there is a readout to close.
       // why: docs/components.md#drawer
-      if (active.current) event.preventDefault();
+      if (open) event.preventDefault();
       close();
     }
   };
@@ -200,12 +202,12 @@ export function Tooltip({ text, label = text, value, detail, placement = 'top', 
       onClickCapture={event => {
         const touched = pendingClick.current;
         pendingClick.current = null;
-        if (pointerKind.current !== 'pen') return;
+        if (pointerKind.current !== 'pen' && !(readoutFirst && pointerKind.current === 'touch')) return;
         const target = markOf(event.target);
         const opening = touched ? touched === 'open' : !!target && target !== mark;
         if (!opening) { if (!touched) close(); return; }
         // A named control keeps its click, so one pen tap opens the readout and runs the action.
-        if (control) { dismissed.current = null; show(target); return; }
+        if (control && !readoutFirst) { dismissed.current = null; show(target); return; }
         event.preventDefault();
         event.stopPropagation();
         // Page dismissal listeners still receive the opening tap.

@@ -147,7 +147,9 @@ because a page has one band.
 `sections` lists the destinations, each with `href`, `label`, `icon` and an optional `count`. A
 section can hold sub-items in `items`, each with `href`, `label` and an optional `count`. That
 section then opens its sub-items and is not a link itself. To sort the sections under group labels,
-give `groups` in place of `sections`: each group has a `label` and its `sections`.
+give `groups` in place of `sections`: each group has a `label` and its `sections`. A section or a
+sub-item takes an optional `status`, as a [`SidebarNav`](#sidebar-navigation) row does, in both
+layouts.
 [Sidebar navigation](#sidebar-navigation) gives the limits of both and how the current row shows.
 
 The longest `href` that matches `pathname` is the current section or sub-item. When `pathname` is
@@ -310,6 +312,19 @@ refuse the mix, and in development `SidebarNav` warns. These rules also hold for
 A folded row keeps its name and its count for keyboard and pointer users. A caption looks like a
 [dropdown](#dropdown) group label. It keeps 6.24:1 on the sidebar in dark and 6.11:1 in light, and
 5.60:1 in the phone drawer in dark, under every accent.
+
+**A status sign.** A row takes `status`, with `text` and an optional `tone`: `danger`, the default,
+or `warn`. Put the count in the text, such as "3 failed syncs". The row ends with a sign in the
+status ink, before a group's caret, and its name ends with the text: "Workspace, 3 failed syncs".
+Keyboard focus, a resting pointer and the first tap open the text in a readout. The next tap follows
+the row or opens the group. On a folded rail the sign takes the place of the row's glyph. A closed
+group shows its sign. An open group fades its sign out and leaves the status to its rows, so give
+the same `status` to the row inside that it is about. An empty `text` and a disabled row show no sign.
+
+```tsx
+<SidebarNav items={[{ id: 'workspace', label: 'Workspace', icon: 'user', status: { text: '3 failed syncs' },
+  items: [{ id: 'connections', label: 'Connections', href: '/connections', status: { text: '3 failed syncs' } }] }]} />
+```
 
 ### Top bar
 
@@ -1606,7 +1621,9 @@ a readout: [Charts](../guidelines/charts.md).
 
 `label`, `value` and `detail` are the parts, and empty parts are hidden. `text` is a short form of
 `label`. `placement` is `top` or `bottom`. Use `control` when the child is one control that names
-itself: the readout then adds no Tab stop and no description.
+itself: the readout then adds no Tab stop and no description. With `readoutFirst`, the first touch or pen tap on
+the control opens the readout and does not run the control. The next tap runs it. A readout with no
+words does not open.
 
 **What the user sees.** A pointer that rests for 300ms opens the readout, and it closes at once when
 the pointer leaves. Within 300ms after one closes, the next opens at once. The readout is in the top

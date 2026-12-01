@@ -330,6 +330,38 @@ it('runs a named control on the first pen tap and opens its readout', () => {
   expect(view.getByRole('tooltip', { hidden: true })).toHaveClass('is-open');
 });
 
+// A row that opens its readout before it runs, such as a sidebar row with a status (#965).
+it.each(['touch', 'pen'])('holds the action of a readoutFirst control on the first %s tap and runs it on the next', (kind) => {
+  const action = vi.fn();
+  const view = render(<Tooltip text="3 failed syncs" control readoutFirst>
+    <button type="button" aria-label="Workspace, 3 failed syncs" onClick={action}>Workspace</button></Tooltip>);
+  const button = view.getByRole('button');
+  const tip = view.getByRole('tooltip', { hidden: true });
+  const tap = () => {
+    pointer(button, 'pointerdown', kind);
+    if (kind === 'touch') { fireEvent.touchStart(button); fireEvent.touchEnd(button); }
+    pointer(button, 'pointerup', kind);
+    fireEvent.click(button);
+  };
+  tap();
+  expect(action).not.toHaveBeenCalled();
+  expect(tip).toHaveClass('is-open');
+  tap();
+  expect(action).toHaveBeenCalledTimes(1);
+  // A key press is not a tap: it runs the control at once.
+  fireEvent.keyDown(button, { key: 'Enter' });
+  fireEvent.click(button);
+  expect(action).toHaveBeenCalledTimes(2);
+});
+
+it('opens no empty box for a readout with no words, and lets Escape pass to the dialog', () => {
+  const view = render(<Tooltip text="" control><button type="button">Workspace</button></Tooltip>);
+  fireEvent.focus(view.getByRole('button'));
+  expect(view.getByRole('tooltip', { hidden: true })).not.toHaveClass('is-open');
+  // fireEvent returns false when a handler called preventDefault.
+  expect(fireEvent.keyDown(view.getByRole('button'), { key: 'Escape' })).toBe(true);
+});
+
 // These event sequences check input changes, not native browser event synthesis.
 it.each([1, 2])('toggles with a pen after %s touch taps and their compatibility clicks', (touchTaps) => {
   const { trigger, tip } = mount();

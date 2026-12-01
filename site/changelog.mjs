@@ -1,5 +1,12 @@
 export const RELEASES = [
   {
+    v: '0.236.18', date: '2026-12-01',
+    changes: [
+      ['added', 'A `SidebarNav` row and an `AppShell` section or sub-item take `status`, with `text` and an optional `tone` of `danger` or `warn`. The row ends with a status sign, and its name ends with the text, such as "Workspace, 3 failed syncs". Focus or the first tap opens the text in a readout, and the next tap follows the row. A closed group shows its sign, and an open group leaves it to its rows. Part of #965.', ['SidebarNav', 'AppShell']],
+      ['added', 'A `Tooltip` with `control` takes `readoutFirst`: the first touch or pen tap opens the readout and does not run the control. A readout with no words no longer opens an empty box. Part of #965.', ['Tooltip']],
+    ],
+  },
+  {
     v: '0.236.17', date: '2026-12-01',
     changes: [
       ['fixed', 'With `scrollOnPageChange`, a page change now brings the start of a table back into view inside a scroll container too. Before, a table clipped above the top of its container did not scroll back. Part of #877.', ['Pagination', 'DataTable']],

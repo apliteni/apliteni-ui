@@ -296,6 +296,16 @@ measure the edges in a real browser. Run `npm run build-storybook` first, then:
 It measures every AppShell story at 1280 and 390 in both themes, and fails a case that it
 does not measure. Report the result in the PR. CI runs only the source half, in `react/src/AppShell.test.tsx`.
 
+## Check a sidebar row's status locally
+
+Before opening a PR that changes a row's `status` in React `<SidebarNav>` or `<AppShell>`, the
+`.ui-nav__sign` rules in `src/styles/nav.css` or `src/styles/layout.css`, or the `readoutFirst` tap of
+React `<Tooltip>`, walk a group row's keys, clicks and taps in a real browser. Run
+`npm run build-storybook` first, then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js SIDEBAR_STATUS=1 node --test stories/sidebar-status.test.js`
+It walks the open rail, the folded rail and the phone menu at 10 sizes and on 6 devices. Report the
+result in the PR. CI runs only the source half, in `react/src/SidebarNav.test.tsx`.
+
 ## Check the account menu at the phone breakpoint locally
 
 Before opening a PR that changes React `<AccountMenu>`, how it leaves with the sidebar, or the

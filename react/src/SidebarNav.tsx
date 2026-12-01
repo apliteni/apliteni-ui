@@ -2,8 +2,11 @@ import { forwardRef, useEffect, useId, useState, type ComponentPropsWithoutRef, 
 import { ENTRANCE_FALLBACK_MS } from '@apliteni/apliteni-ui/motion';
 import { safeUrl } from '@apliteni/apliteni-ui';
 import { Icon } from './primitives/Icon';
+import { Tooltip } from './Tooltip';
 
 export type SidebarNavBadge = string | number | { text: string | number; tone?: 'neutral' | 'accent' | 'live' | 'danger' };
+/** A sign at the row's end. `text` is its readout and the end of the row's name, with the count in it, such as "2 failed syncs". */
+export type SidebarNavStatus = { text: string; tone?: 'danger' | 'warn' };
 /** A row that goes somewhere. A group takes these as its children. */
 export type SidebarNavLeaf = {
   id: string;
@@ -13,6 +16,8 @@ export type SidebarNavLeaf = {
   icon?: string;
   leading?: ReactNode;
   badge?: SidebarNavBadge;
+  /** A closed group shows it, an open group leaves it to its rows, and a disabled row drops it. */
+  status?: SidebarNavStatus;
   disabled?: boolean;
   danger?: boolean;
 };
@@ -44,6 +49,18 @@ export type SidebarNavProps = Omit<ComponentPropsWithoutRef<'nav'>, 'children'> 
 
 type RowProps = Pick<SidebarNavProps, 'active' | 'activeIs' | 'collapsed' | 'renderLink'> & { item: SidebarNavItem; sub?: boolean };
 const badgeText = (badge?: SidebarNavBadge) => typeof badge === 'object' ? badge.text : badge;
+const rowName = (label: string, count?: string | number, status?: SidebarNavStatus) =>
+  `${label}${count == null || count === '' ? '' : ` ${count}`}${status ? `, ${status.text}` : ''}`;
+// A row shows no status with no text or when disabled, and an open group leaves it to its rows.
+const shownStatus = (item: SidebarNavLeaf, open: boolean) => item.status?.text && !item.disabled && !open ? item.status : undefined;
+// An open group keeps its sign and fades it out, so the row does not shift.
+const Sign = ({ item, status }: { item: SidebarNavLeaf; status?: SidebarNavStatus }) => item.status?.text && !item.disabled
+  ? <span className={`ui-nav__sign is-${item.status.tone ?? 'danger'}${status ? '' : ' is-hidden'}`} aria-hidden="true"><Icon name="circleAlert" /></span> : null;
+/** A row with a status stays in its readout's host while its group opens and closes, so the row
+ *  keeps the focus. The first tap opens the readout, and the next tap runs the row. */
+function Readout({ item, status, children }: { item: SidebarNavLeaf; status?: SidebarNavStatus; children: ReactNode }) {
+  return item.status?.text && !item.disabled ? <Tooltip control readoutFirst text={status?.text}>{children}</Tooltip> : <>{children}</>;
+}
 
 function Row({ item, active, activeIs, collapsed, renderLink, sub }: RowProps) {
   const uid = useId();
@@ -70,7 +87,8 @@ function Row({ item, active, activeIs, collapsed, renderLink, sub }: RowProps) {
     return () => clearTimeout(timer);
   }, [entering]);
   const count = badgeText(item.badge);
-  const name = `${item.label}${count == null || count === '' ? '' : ` ${count}`}`;
+  const status = shownStatus(item, group && open);
+  const name = rowName(item.label, count, status);
   const isActive = !group && item.id === active;
   const className = ['ui-nav__item', sub && 'ui-nav__item--sub', group && 'ui-nav__toggle',
     isActive && 'is-active', childActive && 'is-current', item.disabled && 'is-disabled', item.danger && 'is-danger'].filter(Boolean).join(' ');
@@ -78,11 +96,12 @@ function Row({ item, active, activeIs, collapsed, renderLink, sub }: RowProps) {
     <span className="ui-nav__label">{item.label}</span>
     {/* The space keeps the count a separate word in the visible text, so it sits in the name. A flex row draws no gap for it. */}
     {count != null && count !== '' && <>{' '}<span className={`ui-nav__badge is-${typeof item.badge === 'object' ? item.badge.tone ?? 'neutral' : 'neutral'}`}>{count}</span></>}
+    <Sign item={item} status={status} />
     {group && <span className="ui-nav__caret" aria-hidden="true" />}</>;
   const common = { className, 'aria-label': name, title: collapsed ? name : undefined, children };
   if (group) return <li className={`ui-nav__group${open ? ' is-open' : ''}`}>
-    <button {...common} type="button" disabled={item.disabled} aria-expanded={open} aria-controls={uid}
-      onClick={() => { setExpanded(!open); setEntering(!open); }} />
+    <Readout item={item} status={status}><button {...common} type="button" disabled={item.disabled} aria-expanded={open}
+      aria-controls={uid} onClick={() => { setExpanded(!open); setEntering(!open); }} /></Readout>
     <ul id={uid} className={`ui-nav__sub${entering ? ' is-entering' : ''}`} hidden={!open} onAnimationEnd={() => setEntering(false)}>
       {item.items!.map(child => <Row key={child.id} item={child} active={active} activeIs={activeIs} collapsed={collapsed} renderLink={renderLink} sub />)}
     </ul>
@@ -90,7 +109,7 @@ function Row({ item, active, activeIs, collapsed, renderLink, sub }: RowProps) {
   if (item.disabled) return <li><span {...common} role="link" aria-disabled="true" /></li>;
   const props: ComponentPropsWithoutRef<'a'> = { ...common, href: safeUrl(item.href ?? `#${item.id}`), target: item.target,
     'aria-current': isActive ? activeIs === 'section' ? 'true' : 'page' : undefined };
-  return <li>{renderLink ? renderLink(item, props) : <a {...props} />}</li>;
+  return <li><Readout item={item} status={status}>{renderLink ? renderLink(item, props) : <a {...props} />}</Readout></li>;
 }
 
 // A bundler writes the mode in for `process.env.NODE_ENV`. Without one there is no
