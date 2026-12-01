@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.236.17', date: '2026-12-01',
+    changes: [
+      ['fixed', 'With `scrollOnPageChange`, a page change now brings the start of a table back into view inside a scroll container too. Before, a table clipped above the top of its container did not scroll back. Part of #877.', ['Pagination', 'DataTable']],
+    ],
+  },
+  {
     v: '0.236.16', date: '2026-12-01',
     changes: [
       ['added', 'A `Dropdown` row and an `AppShell` account row take `external`. The row opens its `href` in a new tab, ends with the external-link glyph, and a screen reader hears "opens in a new tab" after its name. Part of #877.', ['Dropdown', 'AppShell']],
@@ -11,7 +17,7 @@ export const RELEASES = [
   {
     v: '0.236.15', date: '2026-12-01',
     changes: [
-      ['changed', 'The `steps` variant of `Pagination` shows First, Previous and Next as square glyph buttons with no border, and no Last. First shows only after page 1. Each step keeps its name, such as "Next page". A test that finds a step by the name Next or Last must change. Part of #877.', ['Pagination']],
+      ['changed', 'The `steps` variant of `Pagination` shows First, Previous and Next as circular glyph buttons with no border, and no Last. First shows only after page 1. Each step keeps its name, such as "Next page". A test that finds a step by the name Next or Last must change. Part of #877.', ['Pagination']],
       ['added', '`Pagination` and `DataTable` take `scrollOnPageChange`. When it is on, a page change brings the start of the table, or of a given element, into view. It is off by default. Part of #877.', ['Pagination', 'DataTable']],
     ],
   },

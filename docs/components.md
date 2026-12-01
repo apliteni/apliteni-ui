@@ -1723,7 +1723,7 @@ pass `total={null}` and `hasMore`. The pager then offers the step before and the
 not show a page count. A control that would leave the result is disabled and stays in its place. One
 page of content gets no steps. `variant` is `steps`, the default, `numbered` or `jump`.
 
-The `steps` pager shows First, Previous and Next as square glyph buttons with no border and no Last.
+The `steps` pager shows First, Previous and Next as circular glyph buttons with no border and no Last.
 First shows only after page 1, at the start of the row, so Previous and Next do not move. Each step
 has the name "First page", "Previous page" or "Next page", and the same name as its hover title. On
 a touch screen each step keeps the 44px tap floor. In `numbered` and `jump`, First, Prev, Next and
