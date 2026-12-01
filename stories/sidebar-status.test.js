@@ -1,7 +1,8 @@
 /* Rule: a group row with a status keeps working with the keyboard, a mouse and a touch on the
  * open rail, the folded rail and in the phone menu (#965). Keyboard focus and the first tap open
  * the readout and leave the group closed. Enter, Space, a click and the next tap open or close
- * the group. An open group fades its sign out. Each step keeps the focus in the open part, keeps the
+ * the group, and one tap closes an open group. An open group fades its sign out. On the folded
+ * rail each shown row shows a glyph, a sign or a dot. Each step keeps the focus in the open part, keeps the
  * row within 1px of where it stood, keeps the cumulative layout shift under 0.1 and causes no
  * sideways scroll. Escape closes the readout, and then the phone menu.
  *
@@ -21,7 +22,8 @@
  * not the 300ms hover wait. The layout shift is web-vitals' onCLS, which does not count a shift
  * within 500ms of an input. react/src/SidebarNav.test.tsx and react/src/AppShell.test.tsx hold
  * the names, the sign and the first tap in JSDOM. stories/sidebar-edges.test.js measures the
- * rows' edges, and stories/tap-zone.test.js the 44px tap floor.
+ * rows' edges, and stories/tap-zone.test.js the 44px tap floor. No story has a status group with
+ * no glyph, so the dot on that group is held in JSDOM, by the selector it matches.
  * why: docs/components.md#sidebar-navigation
  */
 import test from 'node:test';
@@ -44,6 +46,11 @@ const READ = () => {
   if (!row) return { missing: true };
   const box = row.getBoundingClientRect();
   const doc = document.scrollingElement;
+  // On the folded rail each shown row shows a glyph, a sign or the dot, so no row is a blank target.
+  const seen = (el, pseudo) => el && getComputedStyle(el, pseudo).content !== 'none' && getComputedStyle(el, pseudo).opacity !== '0';
+  const blank = part.closest('.ui-app.is-collapsed') ? [...part.querySelectorAll('.ui-nav__item')]
+    .filter((r) => r.getClientRects().length && !seen(r.querySelector('.ui-nav__ic')) && !seen(r.querySelector('.ui-nav__sign'))
+      && !seen(r, '::after')).map((r) => r.textContent.trim()) : [];
   return {
     dialog: Boolean(document.querySelector('[role="dialog"]')),
     name: row.getAttribute('aria-label'),
@@ -51,7 +58,7 @@ const READ = () => {
     sign: [...row.querySelectorAll('.ui-nav__sign')].some((s) => getComputedStyle(s).opacity !== '0'),
     readout: Boolean(row.closest('.ui-tip-host')?.querySelector(':scope > .ui-tip.is-open')),
     focus: document.activeElement === row ? 'row' : part.contains(document.activeElement) ? 'part' : 'away',
-    x: box.left, y: box.top, cls: window.__cls, over: doc.scrollWidth - doc.clientWidth,
+    x: box.left, y: box.top, cls: window.__cls, over: doc.scrollWidth - doc.clientWidth, blank,
   };
 };
 const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
@@ -72,6 +79,9 @@ const STEPS = [
     (touch) => (touch ? closedOpen : { expanded: true, sign: false, readout: false })],
   ['pointer: next', (page, touch) => (touch ? row(page).tap() : row(page).click()),
     (touch) => (touch ? { expanded: true, sign: false, readout: false } : { expanded: false, sign: true })],
+  // The open group has no readout, so one tap closes it.
+  ['pointer: close', (page, touch) => (touch ? row(page).tap() : row(page).click()),
+    (touch) => (touch ? { expanded: false, sign: true } : { expanded: true, sign: false })],
 ];
 
 async function open(browser, port, vitals, context, story) {
@@ -115,6 +125,7 @@ async function walk(page, label, touch) {
     if (moved > 1) found.push(`${at}: the row moved ${Math.round(moved)}px`);
     if (!(after.cls < 0.1)) found.push(`${at}: the layout shift is ${after.cls}`);
     if (after.over > 0) found.push(`${at}: the page scrolls ${after.over}px sideways`);
+    if (after.blank.length) found.push(`${at}: a blank row on the folded rail: ${after.blank.join(', ')}`);
     before = after;
   }
   if (phone) {
@@ -174,7 +185,7 @@ test('a group row with a status opens its readout first and its group next, at e
 
     // The mutations: each check must see its own failure.
     const caught = [];
-    for (const [says, setup, context] of [
+    for (const [says, setup, context, story = STORIES[0]] of [
       ['readout is false', (page) => page.evaluate(() => {
         new MutationObserver(() => document.querySelectorAll('.ui-tip.is-open').forEach((t) => t.classList.remove('is-open')))
           .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
@@ -198,8 +209,10 @@ test('a group row with a status opens its readout first and its group next, at e
       ['menu stays open', (page) => page.evaluate(() => document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') e.stopImmediatePropagation();
       }, true)), { viewport: { width: 390, height: 844 } }],
+      ['a blank row', (page) => page.addStyleTag({ content: '.ui-nav__item::after { opacity: 0 !important; }' }),
+        { viewport: { width: 1280, height: 800 } }, STORIES[1]],
     ]) {
-      const { ctx, page } = await open(browser, server.port, vitals, context, STORIES[0]);
+      const { ctx, page } = await open(browser, server.port, vitals, context, story);
       await setup(page);
       const { found } = await walk(page, 'mutated', Boolean(context.hasTouch));
       caught.push([says, found.some((f) => f.includes(says)), found]);

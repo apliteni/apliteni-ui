@@ -216,8 +216,10 @@
    labels stay where they are, and resting at nothing, so what the fold does is
    raise it rather than conjure it. 18px is the row's own 12px padding plus half
    a 17px glyph less half the dot: the column the glyph beside it stands on.
-   sidebarNav() takes `icon` as optional at every level, sub rows included. */
-.ui-nav--side .ui-nav__item:not(:has(.ui-nav__ic, .ui-nav__sign))::after {
+   sidebarNav() takes `icon` as optional at every level, sub rows included. A shown
+   status sign takes the glyph column. A hidden sign leaves the dot (#965). The
+   :where() keeps this rule under the weight of the rules that raise the dot on a folded rail. */
+.ui-nav--side .ui-nav__item:not(:has(.ui-nav__ic, .ui-nav__sign:where(:not(.is-hidden))))::after {
   content: "";
   position: absolute;
   left: 18px; top: 50%;

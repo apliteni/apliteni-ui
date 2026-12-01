@@ -1,4 +1,6 @@
 // DOM tests cover names, state and composition; browser evidence covers CSS and layout.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createRef } from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -212,6 +214,30 @@ it('opens the readout on keyboard focus and on the first tap, and the next tap o
   expect(group).toHaveAttribute('aria-expanded', 'false');
   touchTap(group);
   expect(group).toHaveAttribute('aria-expanded', 'true');
+  // The open group has no readout, so one tap closes it.
+  touchTap(group);
+  expect(group).toHaveAttribute('aria-expanded', 'false');
+});
+
+// The fold's dot, read as nav.css writes it: jsdom has no layout, so this checks which row
+// the selector takes, not that the dot paints. The folded rail is walked by stories/sidebar-status.test.js.
+const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
+const dot = (row: Element) => {
+  const rule = read('../../src/styles/nav.css')
+    .match(/^(\.ui-nav--side \.ui-nav__item:not\(.*\))::after \{/m)![1];
+  return row.matches(rule);
+};
+
+it('closes a default-open group with no glyph in one tap, and gives it the fold\'s dot while its sign is hidden', () => {
+  render(<SidebarNav items={[{ ...withStatus[0], icon: undefined, defaultOpen: true }]} collapsed />);
+  const group = screen.getByRole('button', { name: 'Workspace' });
+  expect(group).toHaveAttribute('aria-expanded', 'true');
+  expect(dot(group)).toBe(true);
+  touchTap(group);
+  expect(group).toHaveAttribute('aria-expanded', 'false');
+  expect(group).toHaveAccessibleName('Workspace, 3 failed syncs');
+  // The sign takes the glyph column, so the dot goes.
+  expect(dot(group)).toBe(false);
 });
 
 it('puts the sign and the readout on a router link, and the first tap does not follow it', () => {

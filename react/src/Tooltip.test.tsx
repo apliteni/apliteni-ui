@@ -354,12 +354,21 @@ it.each(['touch', 'pen'])('holds the action of a readoutFirst control on the fir
   expect(action).toHaveBeenCalledTimes(2);
 });
 
-it('opens no empty box for a readout with no words, and lets Escape pass to the dialog', () => {
-  const view = render(<Tooltip text="" control><button type="button">Workspace</button></Tooltip>);
-  fireEvent.focus(view.getByRole('button'));
+it('opens no empty box for a readout with no words, lets Escape pass to the dialog, and holds no tap', () => {
+  const action = vi.fn();
+  const view = render(<Tooltip text="" control readoutFirst><button type="button" onClick={action}>Workspace</button></Tooltip>);
+  const button = view.getByRole('button');
+  fireEvent.focus(button);
   expect(view.getByRole('tooltip', { hidden: true })).not.toHaveClass('is-open');
   // fireEvent returns false when a handler called preventDefault.
-  expect(fireEvent.keyDown(view.getByRole('button'), { key: 'Escape' })).toBe(true);
+  expect(fireEvent.keyDown(button, { key: 'Escape' })).toBe(true);
+  // With no words to show, the first touch tap runs the control.
+  pointer(button, 'pointerdown', 'touch');
+  fireEvent.touchStart(button);
+  fireEvent.touchEnd(button);
+  pointer(button, 'pointerup', 'touch');
+  fireEvent.click(button);
+  expect(action).toHaveBeenCalledTimes(1);
 });
 
 // These event sequences check input changes, not native browser event synthesis.

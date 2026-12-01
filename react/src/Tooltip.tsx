@@ -11,7 +11,7 @@ export type TooltipProps = {
   placement?: 'top' | 'bottom';
   /** The child is one control that names itself, such as an icon button: the readout repeats its name, so it adds no tab stop and no description. */
   control?: boolean;
-  /** With `control`, the first touch or pen tap opens the readout and does not run the action. The next tap runs it. */
+  /** With `control`, the first touch or pen tap opens the readout and does not run the action. The next tap runs it. A readout with no words holds no tap. */
   readoutFirst?: boolean;
   /** Inline content without nested controls. */
   children: ReactNode;
@@ -83,7 +83,7 @@ export function Tooltip({ text, label = text, value, detail, placement = 'top', 
   const active = useRef<Element | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   active.current = mark;
-  const open = mark !== null && !!(label || value || detail); // No words, no empty box.
+  const words = !!(label || value || detail), open = mark !== null && words, first = readoutFirst && words; // No words: no box, no held tap.
 
   function cancel() {
     clearTimeout(timer.current);
@@ -202,12 +202,12 @@ export function Tooltip({ text, label = text, value, detail, placement = 'top', 
       onClickCapture={event => {
         const touched = pendingClick.current;
         pendingClick.current = null;
-        if (pointerKind.current !== 'pen' && !(readoutFirst && pointerKind.current === 'touch')) return;
+        if (pointerKind.current !== 'pen' && !(first && pointerKind.current === 'touch')) return;
         const target = markOf(event.target);
         const opening = touched ? touched === 'open' : !!target && target !== mark;
         if (!opening) { if (!touched) close(); return; }
         // A named control keeps its click, so one pen tap opens the readout and runs the action.
-        if (control && !readoutFirst) { dismissed.current = null; show(target); return; }
+        if (control && !first) { dismissed.current = null; show(target); return; }
         event.preventDefault();
         event.stopPropagation();
         // Page dismissal listeners still receive the opening tap.

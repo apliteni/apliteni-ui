@@ -1,5 +1,12 @@
 export const RELEASES = [
   {
+    v: '0.236.19', date: '2026-12-01',
+    changes: [
+      ['fixed', 'An open `SidebarNav` or `AppShell` group with a `status` now closes on one touch or pen tap. Before, the first tap did nothing that a person could see. A `Tooltip` with `readoutFirst` and no words no longer holds a tap. Part of #965.', ['SidebarNav', 'AppShell', 'Tooltip']],
+      ['fixed', 'On a folded sidebar, an open group with a `status` and no `icon` or `leading` shows the dot on the glyph column. Before, the row was blank. Part of #965.', ['SidebarNav', 'AppShell']],
+    ],
+  },
+  {
     v: '0.236.18', date: '2026-12-01',
     changes: [
       ['added', 'A `SidebarNav` row and an `AppShell` section or sub-item take `status`, with `text` and an optional `tone` of `danger` or `warn`. The row ends with a status sign, and its name ends with the text, such as "Workspace, 3 failed syncs". Focus or the first tap opens the text in a readout, and the next tap follows the row. A closed group shows its sign, and an open group leaves it to its rows. Part of #965.', ['SidebarNav', 'AppShell']],
