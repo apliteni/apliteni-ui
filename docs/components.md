@@ -345,8 +345,8 @@ The current view in `ViewSwitch` has the neutral selected fill: the strong ink o
 the accent. The version button shows only the chosen name. Its menu shows each name with its badge
 and a tick on the chosen one. They follow `value` until you change it. `AccountMenu` marks the page
 named by `current` with the selected style: the strong ink on a quiet fill. Its glyph takes the
-same ink, and the row keeps the fill under the pointer. Its button's name is "Account". The initials on the button are
-hidden from assistive technology, as the [Avatar](#avatar) mark is.
+same ink, and the row keeps the fill under the pointer. Its button's name is "Account". The
+initials on the button are hidden from assistive technology, as the [Avatar](#avatar) mark is.
 
 ### Auth shell
 

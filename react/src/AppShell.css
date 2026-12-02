@@ -64,7 +64,7 @@
 /* The head control (#732): one glyph before the fold, drawn as the fold is. The fold is a
    nav row, 9px of padding over a 1lh glyph box at --text-base and line-height 1.2, on the
    --ui-nav-strip column: src/styles/nav.css:64 `padding: 9px 12px;` and
-   src/styles/layout.css:237 `.ui-app__fold { width: var(--ui-nav-strip); gap: 0; }`. So the
+   src/styles/layout.css:230 `.ui-app__fold { width: var(--ui-nav-strip); gap: 0; }`. So the
    control has no border and no fill at rest, and takes the rail's hover wash and the fold's ink. */
 .ui-react-app .ui-app__fold-row:has(> .ui-react-app__head-control) { display: flex; align-items: center; gap: var(--space-1); }
 .ui-react-app__head-control { display: flex; align-items: center; flex: none; }
