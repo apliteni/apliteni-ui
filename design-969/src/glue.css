@@ -1,0 +1,12 @@
+/* Layout glue for the #969 prototypes. Placement only: no paint, type or motion. */
+.proto-stack { display: grid; gap: var(--space-4); min-width: 0; }
+.proto-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
+/* Variant B: the button and the end line on the centre line, the count under them. */
+.proto-more--centre { flex-direction: column; justify-content: center; }
+.proto-more--centre .ui-pager__status { margin: 0; order: 2; }
+.proto-more--centre .proto-more__end { order: 1; }
+/* Variant C: the count stands over the table, and a full-width button under it. */
+.proto-more--head { display: grid; grid-template-columns: minmax(0, 1fr); }
+/* The error callout takes the place of the button, on its own line under the count. */
+.proto-more__error { flex: 1 1 100%; min-width: 0; }
+.proto-more--centre .proto-more__error { flex-basis: auto; width: min(100%, var(--measure)); }
