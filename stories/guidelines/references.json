@@ -109,6 +109,72 @@
    }
   ]
  },
+ "_charts.js": {
+  "a-band-not-a-card": [
+   {
+    "file": "src/styles/stat.css",
+    "pattern": "font-size: var(--text-2xl);",
+    "after": "font-size: var(--text-2xl);"
+   }
+  ],
+  "tone-not-direction": [
+   {
+    "file": "react/src/primitives/StatBand.tsx",
+    "pattern": "delta.direction"
+   }
+  ],
+  "say-the-basis": [
+   {
+    "file": "react/src/primitives/StatBand.tsx",
+    "pattern": "aria-describedby={!own && basisId ? basisId : undefined}"
+   }
+  ],
+  "overlay": [
+   {
+    "file": "src/styles/tooltip.css",
+    "pattern": "position: absolute;"
+   },
+   {
+    "file": "src/styles/tooltip.css",
+    "pattern": ".ui-tip.is-open { opacity: 1; visibility: visible; }"
+   }
+  ],
+  "above-the-mark": [
+   {
+    "file": "react/src/tip.ts",
+    "pattern": "const flip = prefersBelow"
+   },
+   {
+    "file": "react/src/tip.ts",
+    "pattern": "const left = Math.max(clip.left"
+   }
+  ],
+  "contents": [
+   {
+    "file": "react/src/Tooltip.tsx",
+    "pattern": "ui-tip__value"
+   }
+  ],
+  "on-touch": [
+   {
+    "file": "react/src/Tooltip.tsx",
+    "pattern": "touchend",
+    "after": "touchend(event: TouchEvent): void;"
+   },
+   {
+    "file": "react/src/Tooltip.tsx",
+    "pattern": "touchend",
+    "after": "touchend(event: TouchEvent): void;"
+   }
+  ],
+  "not-only-hover": [
+   {
+    "file": "react/src/Tooltip.tsx",
+    "pattern": "DOC_EVENTS",
+    "after": "const DOC_EVENTS = ['pointerdown', 'pointercancel', 'click', 'keydown', 'touchend'] as const;"
+   }
+  ]
+ },
  "_colour-and-theming.js": {
   "tokens": [
    {
@@ -182,20 +248,6 @@
     "file": "src/styles/layout.css",
     "pattern": ".ui-app__rail .ui-nav__item.is-active",
     "after": ".ui-app__rail .ui-nav__item.is-active { background: var(--surface-3); /* code-bg: inherit — The control keeps the containing ground. */ }"
-   }
-  ],
-  "both-themes": [
-   {
-    "file": "stories/accent-contrast.test.js",
-    "pattern": "--accent clears WCAG AA as text on every ground the kit paints under it"
-   },
-   {
-    "file": "stories/accent-contrast.test.js",
-    "pattern": "theme × accent cells"
-   },
-   {
-    "file": "react/src/a11y.test.tsx",
-    "pattern": "'color-contrast': { enabled: false }"
    }
   ],
   "neutral-selection": [
@@ -481,53 +533,6 @@
    {
     "file": "src/styles/back.css",
     "pattern": ".ui-back[href] { color: var(--text); }"
-   }
-  ]
- },
- "_hover-readouts.js": {
-  "overlay": [
-   {
-    "file": "src/styles/tooltip.css",
-    "pattern": "position: absolute;"
-   },
-   {
-    "file": "src/styles/tooltip.css",
-    "pattern": ".ui-tip.is-open { opacity: 1; visibility: visible; }"
-   }
-  ],
-  "above-the-mark": [
-   {
-    "file": "react/src/tip.ts",
-    "pattern": "const flip = prefersBelow"
-   },
-   {
-    "file": "react/src/tip.ts",
-    "pattern": "const left = Math.max(clip.left"
-   }
-  ],
-  "contents": [
-   {
-    "file": "react/src/Tooltip.tsx",
-    "pattern": "ui-tip__value"
-   }
-  ],
-  "on-touch": [
-   {
-    "file": "react/src/Tooltip.tsx",
-    "pattern": "touchend",
-    "after": "touchend(event: TouchEvent): void;"
-   },
-   {
-    "file": "react/src/Tooltip.tsx",
-    "pattern": "touchend",
-    "after": "touchend(event: TouchEvent): void;"
-   }
-  ],
-  "not-only-hover": [
-   {
-    "file": "react/src/Tooltip.tsx",
-    "pattern": "DOC_EVENTS",
-    "after": "const DOC_EVENTS = ['pointerdown', 'pointercancel', 'click', 'keydown', 'touchend'] as const;"
    }
   ]
  },
@@ -868,11 +873,6 @@
    {
     "file": "src/styles/button.css",
     "pattern": "transition: transform var(--dur-instant) var(--ease);"
-   },
-   {
-    "file": "src/styles/dropdown.css",
-    "pattern": "transition: --ui-dropdown-field-veil var(--dur-fast) var(--ease);",
-    "after": "transition: --ui-dropdown-field-veil var(--dur-fast) var(--ease);"
    }
   ]
  },
@@ -921,27 +921,6 @@
    {
     "file": "src/logic/pagination.js",
     "pattern": "export const DEFAULT_PAGE_SIZE"
-   }
-  ]
- },
- "_stat-bands.js": {
-  "a-band-not-a-card": [
-   {
-    "file": "src/styles/stat.css",
-    "pattern": "font-size: var(--text-2xl);",
-    "after": "font-size: var(--text-2xl);"
-   }
-  ],
-  "tone-not-direction": [
-   {
-    "file": "react/src/primitives/StatBand.tsx",
-    "pattern": "delta.direction"
-   }
-  ],
-  "say-the-basis": [
-   {
-    "file": "react/src/primitives/StatBand.tsx",
-    "pattern": "aria-describedby={!own && basisId ? basisId : undefined}"
    }
   ]
  },

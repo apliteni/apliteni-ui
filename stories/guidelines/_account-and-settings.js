@@ -5,9 +5,9 @@ export const BLURB = content.blurb;
 export const RULES = content.rules;
 // The shape of a rule: AGENTS.md#the-guidelines-collection
 
-// The account window portals over the whole page, so the specimens draw it at a small
-// scale: the two-step edge and raised ground every kit overlay wears, around a real nav
-// and real rows. The product behind it uses the block vocabulary of _the-page.js.
+// The account window portals over the whole page, so the specimens draw it in place: the
+// kit modal's shell around a real nav and real rows. The product in the scale drawing uses
+// the block vocabulary of _the-page.js.
 export const SPEC_CSS = `
   <style>
     .gas-shell { position: relative; height: 180px; display: flex; gap: 5px;
@@ -34,9 +34,9 @@ export const SPEC_CSS = `
 
     /* What an overlay does to the page under it, at the same scale. */
     .gas-scrim { position: absolute; inset: 0; background: var(--scrim); }
+    /* The kit modal's edge: one ring and the drop. why: #877 */
     .gas-over { position: absolute; background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      box-shadow: inset 0 0 0 1px var(--elev-edge, var(--border)), var(--elev-drop);
+      box-shadow: inset 0 0 0 1px var(--modal-edge), var(--elev-drop);
       display: flex; gap: 6px; padding: 8px; }
     .gas-over__pane { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 
@@ -49,27 +49,13 @@ export const SPEC_CSS = `
     .gas-over__nav { width: 30%; flex: none; display: flex; flex-direction: column; gap: 6px;
       padding-right: 6px; border-right: 1px solid var(--border); }
 
-    /* The account modal at life size, where the navigation is the subject: the panel's
-       ground and edge, a head over it, the nav beside the pane. The drawn product goes
-       under the scrim, because a scrim over nothing composites to a grey mat in light. */
-    .gas-modal { position: relative; padding: var(--space-5) var(--space-4);
-      border-radius: var(--radius-md); overflow: hidden; }
-    .gas-modal__bg { position: absolute; inset: 0; }
-    .gas-modal__bg .gas-shell { height: 100%; border-radius: 0; }
     /* Under a scrim the rail's accent dash names a page nobody is on, so it goes
        neutral wherever a scrim covers it. The overlay's own row is the "here". */
-    .gas-modal__bg .gas-row--cur,
     .gas-frame .gas-shell__rail .gas-row--cur {
       background: color-mix(in srgb, var(--muted) 45%, transparent); }
-    .gas-modal__panel { position: relative; border-radius: var(--radius-md); overflow: hidden;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      box-shadow: inset 0 0 0 1px var(--elev-edge, var(--border)), var(--elev-drop); }
-    .gas-modal__head { display: flex; align-items: center; justify-content: space-between;
-      gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-      border-bottom: 1px solid var(--border); }
-    .gas-modal__title { margin: 0; font-family: var(--font-sans);
-      font-weight: var(--weight-normal); font-size: var(--text-base); color: var(--text); }
+    /* The account modal at life size, where the navigation is the subject: the kit modal's
+       shell, in the flow at the cell's width, with the nav beside the pane. why: #877 */
+    .gas-modal__panel { width: auto; max-height: none; transform: none; transition: none; }
     .gas-modal__body { display: flex; min-height: var(--gas-body, 300px); }
     /* The one-field don't shows a pane with a single row in it, so its body needs
        no room for five. The floor is the variable, not a second panel. */
@@ -77,22 +63,35 @@ export const SPEC_CSS = `
     /* One body height across the pair, so the half with no navigation is cut where
        its scroll begins — the fault the rule is about, drawn rather than described. */
     .gas-modal--nav .gas-modal__body { height: 330px; min-height: 0; }
+    /* The window with its navigation takes two thirds of the row, so its pane has the
+       room to show every session whole. Its body grows past the shared height rather
+       than cut a row. Stacked, each half takes the full width. why: #877, rev_410ee3d67d2b/d16 */
+    .gc-rule[data-rule="nav"] .gc-pair { display: flex; flex-wrap: wrap; }
+    .gc-rule[data-rule="nav"] .gc-cell[data-specimen="do"] { flex: 2 1 var(--gl-cell); }
+    .gc-rule[data-rule="nav"] .gc-cell[data-specimen="dont"] { flex: 1 1 calc(var(--gl-cell) / 2); }
+    .gas-modal--whole .gas-modal__body { height: auto; min-height: 330px; }
     /* The caption takes the card title's rank without being a heading: a specimen is
        a picture, and the document's outline is the rule headings. */
     .gas-modal__cap { font-family: var(--font-sans); font-size: var(--text-lg);
       font-weight: var(--weight-semibold); line-height: var(--leading-snug);
       color: var(--strong); margin-bottom: var(--space-1); }
-    .gas-modal__nav { flex: 0 1 auto; min-width: 0; padding: var(--space-3) var(--space-2);
-      border-right: 1px solid var(--border); }
+    /* The navigation is a panel from the top edge to the bottom edge on the card ground,
+       with one rail line toward the pane, as AccountWindow draws its rail. why: #953 */
+    .rx-modal.gas-modal__panel--split { flex-direction: row; }
+    .gas-modal__main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+    .gas-modal__nav { flex: 0 1 auto; min-width: 0; padding: var(--space-4) var(--space-2);
+      border-right: 1px solid var(--rail-edge); background: var(--surface); }
+    .gas-modal__nav .ui-nav__item:not(.is-active):hover { background: color-mix(in srgb, var(--surface-3) 50%, transparent); }
+    .gas-modal__nav .ui-nav__item.is-active { background: var(--surface-3); }
     .gas-modal__pane { flex: 1 1 0; min-width: 0; padding: var(--space-4);
       display: flex; flex-direction: column; gap: var(--space-3); overflow: hidden; }
 
     /* Below the fold the pane has no room beside a column of names, so the navigation
        goes above it. */
     @media (max-width: 720px) {
-      .gas-modal__body, .gas-modal--nav .gas-modal__body { display: block; height: auto; }
+      .rx-modal.gas-modal__panel--split, .gas-modal__body, .gas-modal--nav .gas-modal__body { display: block; height: auto; }
       .gas-modal__nav { width: auto; padding: var(--space-2);
-        border-right: 0; border-bottom: 1px solid var(--border); }
+        border-right: 0; border-bottom: 1px solid var(--rail-edge); }
       /* The rail's open column is wider than the drawn panel at 320, which clipped
          58px off every row. Each row takes the width it is given instead. */
       .gas-modal__nav .ui-nav--side { --ui-nav-col: 100%; }

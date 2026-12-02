@@ -7,7 +7,7 @@ import { Card } from './primitives/Card';
 
 // Full width, so the centred canvas does not move the card when a field changes its width.
 const meta: Meta<typeof ProposedValue> = {
-  title: 'React/Proposed value', component: ProposedValue, id: 'react-proposed-value', parameters: { layout: 'padded' },
+  title: 'Components/Proposed value', component: ProposedValue, id: 'react-proposed-value', parameters: { layout: 'padded' },
 };
 export default meta;
 

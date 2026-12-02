@@ -34,6 +34,13 @@
     color: #b479ff !important;
   }
 
+  /* Row insets on the kit's spacing steps: Storybook draws 5px above, 4px below and 6px
+     after the label. The indent before it is Storybook's own, 14px for each level (#877). */
+  #storybook-explorer-tree .sidebar-item > a[id] {
+    padding-block: 4px;
+    padding-inline-end: 8px;
+  }
+
   /* Light chrome — manager.js stamps data-sbtheme="light" on <html> when the
      Theme toolbar flips. Retune the same tints for a white sidebar so the
      selected pill and neutral icons still read (the dark values wash out). */

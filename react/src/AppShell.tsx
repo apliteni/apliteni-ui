@@ -2,11 +2,11 @@ import { useEffect, useId, useMemo, useRef, useState, type ComponentPropsWithout
 import { prism } from '@apliteni/apliteni-ui';
 import { paletteHotkey } from './lib/palette-hotkey';
 import { railCollapsed, storeRailCollapsed } from './lib/rail';
-import { SidebarNav, type SidebarNavSections } from './SidebarNav';
+import { SidebarNav, type SidebarNavSections, type SidebarNavStatus } from './SidebarNav';
 import { BackLink } from './BackLink';
 import { CommandPalette, type CommandItem, type CommandPaletteProps } from './CommandPalette';
 import { Drawer } from './Drawer';
-import { AccountMenu } from './AccountMenu';
+import { AccountMenu, ownGlyphs } from './AccountMenu';
 import { Dropdown } from './Dropdown';
 import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
@@ -15,7 +15,9 @@ import { ThemeToggle } from './ThemeToggle';
 import './AppShell.css';
 
 /** A row that goes somewhere: a section, or a sub-item under one. */
-export type AppShellLink = { href: string; label: string; icon?: string; count?: number };
+export type AppShellLink = { href: string; label: string; icon?: string; count?: number;
+  /** A sign and its readout at the row's end, in both layouts, as on a `SidebarNav` row (#965). */
+  status?: SidebarNavStatus };
 export type AppShellSection = AppShellLink & { icon: string;
   /** One level of sub-items. The row then opens them and goes nowhere itself, and its
    *  `href` only names it. Only in `sections`, never in `groups` (#843). */
@@ -25,7 +27,9 @@ export type AppShellGroup = { label: string; sections: (AppShellSection & { item
 /** The sidebar takes group labels or sub-items, never both (#843). */
 type AppShellNav = { sections: AppShellSection[]; groups?: never } | { groups: AppShellGroup[]; sections?: never };
 /** A product's own row in the account menu, such as Account settings or Support (#736). */
-export type AppShellAccountItem = { label: string; icon?: string; href?: string; onSelect?: () => void };
+export type AppShellAccountItem = { label: string; icon?: string; href?: string; onSelect?: () => void;
+  /** A link to another site: it opens in a new tab and ends with the external-link glyph (#877). */
+  external?: boolean };
 export type AppShellProps = AppShellNav & {
   /** The vanilla rail layout, or the existing band layout. */
   layout?: 'rail' | 'topbar';
@@ -155,7 +159,7 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
   // list as the page the reader is on. The match is by path segment, as `active` is.
   // shell.js does the same through sidebarNav()'s `activeIs`.
   // why: guidelines/going-back.md#keep-the-section-active
-  const row = ({ href, label, icon, count }: AppShellLink) => ({ id: href, href, label, icon, badge: layout === 'rail' ? undefined : count });
+  const row = ({ href, label, icon, count, status }: AppShellLink) => ({ id: href, href, label, icon, status, badge: layout === 'rail' ? undefined : count });
   const nav: SidebarNavSections = groups
     ? groups.map(group => ({ label: group.label, items: group.sections.map(row) }))
     : [{ items: sections.map(section => ({ ...row(section), items: section.items?.map(row) })) }];
@@ -182,7 +186,7 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
   const bandTitle = width === 'full' && layout === 'topbar' && navigable && title != null;
   // Written once and placed twice: with no list to head, the rail is a column of
   // brand, so the lockup moves to the band the page already has.
-  const lockup = <a className="ui-app__brand" href={brandHref} aria-label={word}>
+  const lockup = <a className="ui-app__brand" href={brandHref} aria-label={word} title={word}>
     {brand ?? <i aria-hidden="true" className="ui-react-app__mark" dangerouslySetInnerHTML={{ __html: prism(uid, 24) }} />}
     <span>{word}</span>
   </a>;
@@ -192,7 +196,7 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
 
   // A product's rows lead every account menu, keyed by place so a label never meets the
   // shell's own values (#736).
-  const ownItems = accountItems.map(({ label, icon, href }, i) => ({ label, icon, href, value: `item-${i}` }));
+  const ownItems = accountItems.map(({ label, icon, href, external }, i) => ({ label, icon, href, external, value: `item-${i}` }));
   const pick = (value: string | number | undefined) => {
     if (value === 'sign-out') onSignOut();
     else accountItems[Number(String(value).slice(5))]?.onSelect?.();
@@ -272,7 +276,7 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
             title={`Signed in as ${account.name}, ${account.email}`} triggerClass="ui-app__user-trigger" panelClass="ui-app__user-panel"
             triggerContent={<><span className="ui-sr">{`Signed in as ${account.name}, ${account.email}`}</span><span className="ui-app__av" aria-hidden="true"><Avatar personKey={account.email || account.name} name={account.name} size={32} /></span></>}
             header={<div className="ui-dropdown__head"><b>{account.name}</b><span>{account.email}</span></div>}
-            items={[...ownItems, { label: 'Sign out', value: 'sign-out', icon: 'logout', danger: true }]} onSelect={pick} />
+            items={[...ownItems, { label: 'Sign out', value: 'sign-out', icon: ownGlyphs(ownItems) ? 'logout' : undefined, danger: true }]} onSelect={pick} />
           </div>
         </>}
       </header>

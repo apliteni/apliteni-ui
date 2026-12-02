@@ -11,7 +11,7 @@ export const SPEC_CSS = `
   <style>
     .gl-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
     .gl-stack { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-4); }
-    .gl-ring .ui-btn, .gl-ring .ui-input { outline: var(--ring); outline-offset: var(--ring-offset); }
-    .gl-ring:not(.gl-ring--adhoc) .ui-input { border-color: transparent; }
+    .gl-ring .ui-btn { outline: var(--ring); outline-offset: var(--ring-offset); }
+    .gl-ring .ui-input { outline: var(--ring); outline-offset: 0; }
     .gl-ring--adhoc .ui-input { outline: 2px solid var(--muted); outline-offset: 2px; }
   </style>`;

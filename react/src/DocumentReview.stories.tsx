@@ -221,7 +221,7 @@ export const Default: StoryObj<Args> = {
         </Callout>
       )}
       {/* The figure the approval commits to, at the rank the kit gives a key figure.
-          why: guidelines/stat-bands.md#use-a-stat-band */}
+          why: guidelines/charts.md#use-a-stat-band */}
       <StatBand variant="tiles" stats={[{ label: 'Total to approve', value: TOTAL_DUE }]} />
       {/* What approval means, beside the button that does it.
           why: guidelines/text-length.md#explain-consequences-in-callouts */}

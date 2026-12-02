@@ -32,6 +32,9 @@ export const SPEC_CSS = `
        wherever one is rendered outside this layout. */
     .gl-stage { background: var(--surface); border-radius: var(--radius-lg);
       box-shadow: inset 0 0 0 1px var(--border); padding: var(--space-5); }
+    /* A table on the stage takes the stage's ground, as it does in a card. In dark the
+       default table ground is the page, a darker box on the stage. why: #877 */
+    .gl-stage { --table-bg: var(--surface); --table-code-bg: var(--code-chip-surface); }
     /* The dot sits on the first line, so a readout can wrap at phone width. */
     .gl-cursor { display: inline-flex; align-items: flex-start; gap: 7px; margin-top: var(--space-3);
       font: 500 11px/1.4 var(--font-sans); color:var(--text); }
@@ -63,6 +66,9 @@ export const GROUND_CSS = `
   <style>
     .gl-page { background: var(--surface);
       padding: var(--space-10); min-height: 100vh; }
+    /* Below the 720px step the page takes the shell's phone inset, so the rules keep the
+       width a phone page gives its content (#877). */
+    @media (max-width: 720px) { .gl-page { padding: var(--space-6) var(--space-4); } }
   </style>`;
 export const ground = (html) => `<div class="gl-page">${html}</div>`;
 
@@ -72,6 +78,22 @@ export const PAGE_CSS = `
     .gc > h1 { font: 700 27px/1.2 var(--font-display); letter-spacing: -.02em; color: var(--strong); margin-bottom: var(--space-6); }
     /* By name, not ".gc h2": that also matched .ui-confirm__title and outranked it. */
     .gc-imperative { font: 600 16px/1.45 var(--font-display); color: var(--strong); margin: 0 0 var(--space-3); }
+
+    /* A rule heading and its link glyph. The glyph clears the floor on a touch screen,
+       so the row opens that room around it. The row does not wrap: a heading on two
+       lines keeps the glyph beside it, not on a row of its own. */
+    .gc-head { display: flex; align-items: center; column-gap: var(--space-2);
+      margin: 0 0 var(--space-3); --tap-clear-x: var(--space-2); --tap-clear-y: var(--space-2); }
+    .gc-head > .gc-imperative { margin: 0; }
+    .gc-head > .gc-link, .gc-link-status { flex: none; }
+    .gc-link-status { font: 400 12px/1.55 var(--font-sans); color: var(--text); }
+    @media (hover: hover) and (pointer: fine) {
+      /* motion: still — a hover shows at once, and the focus shows the glyph with its ring */
+      .gc-head:not(:hover, :focus-within, :has(.gc-link-status:not(:empty))) .gc-link { opacity: 0; }
+    }
+    @media (pointer: coarse) {
+      .gc-link { min-width: var(--tap-min, 44px); min-height: var(--tap-min, 44px); }
+    }
 
     .gc .gc-intro { margin-bottom: var(--space-6); }
     .gc-rule + .gc-rule { margin-top: var(--space-8); padding-top: var(--space-8);
@@ -84,6 +106,7 @@ export const PAGE_CSS = `
     .gc-cell { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
     .gc-cell__cap { font: 400 12px/1.55 var(--font-sans); color:var(--text); }
 
+    .gc-above { margin-bottom: var(--space-3); }
     .gc-why { font: 400 13px/1.65 var(--font-sans); color:var(--text); margin: 0 0 var(--space-3); max-width: var(--prose-dense); }
 
     .gc-except { margin: var(--space-2) 0 0;

@@ -1,5 +1,194 @@
 export const RELEASES = [
   {
+    v: '0.236.24', date: '2026-12-02',
+    changes: [
+      ['fixed', 'A focused menu trigger of a `Dropdown`, such as a row\'s actions button, draws the accent ring 2px off its edge again, as a button does. A select trigger keeps the flush ring of a field. Part of #877.', ['Dropdown']],
+      ['fixed', 'On a touch screen the steps of the `steps` `Pagination` now stand 12px apart, and each step is a 44 by 44 target at every width. The steps keep their 32px size, and with a mouse nothing changes. Part of #877.', ['Pagination']],
+      ['fixed', 'On a touch phone the account button of `TopBar` is now a 44 by 44 target, and so is the theme switch beside it. The gap between the two opens from 8px to 12px. Part of #877.', ['TopBar']],
+    ],
+  },
+  {
+    v: '0.236.23', date: '2026-12-02',
+    changes: [
+      ['changed', 'A focused text field, text area, select, `Dropdown` trigger, `Dropdown` search field, `FilterBar` chip and feedback box now keeps its border, also its pink invalid border, and draws the accent ring right outside it, with no gap. Buttons and other controls keep the ring with its 2px gap. Part of #877.', ['SearchField', 'DatePicker', 'Dropdown', 'FilterBar']],
+      ['changed', 'The `steps` `Pagination` now puts First, Previous and Next right after the total, at the start of the row, and the rows select at the far end. On page 1 First keeps its place hidden, so Previous and Next do not move. The `numbered` and `jump` pagers do not change. Part of #877.', ['Pagination', 'DataTable']],
+      ['changed', 'The open section of `AccountWindow` now uses the normal strong ink on its grey ground, not the accent. It keeps `aria-current`. Part of #877.', ['AccountWindow']],
+    ],
+  },
+  {
+    v: '0.236.22', date: '2026-12-02',
+    changes: [
+      ['fixed', 'The initials on the `AccountMenu` button of `TopBar` are now hidden from assistive technology, as the `Avatar` mark is. The button keeps the name "Account", which now holds all of its read text. Part of #877.', ['AccountMenu', 'TopBar']],
+      ['changed', 'The DataTable "Server paged" story now pages 120 rows with 25, 50 and 100 rows a page, and starts at 100, as the Pagination page asks. Part of #877.', ['DataTable']],
+    ],
+  },
+  {
+    v: '0.236.21', date: '2026-12-02',
+    changes: [
+      ['changed', 'The `steps` `Pagination` now shows the total and a noun, such as "4,812 Transactions", in place of the row range. Give the noun in `totalLabel`, or in `pagerTotalLabel` on `DataTable`. Without it the pager counts rows. A screen reader still hears the page. The `numbered` and `jump` pagers keep the range. Part of #877.', ['Pagination', 'DataTable']],
+      ['changed', 'The `AccountWindow` rail is now a panel from the top edge to the bottom edge, with one line toward the section. In dark it takes the card ground. Part of #877.', ['AccountWindow']],
+    ],
+  },
+  {
+    v: '0.236.20', date: '2026-12-01',
+    changes: [
+      ['fixed', 'On a folded `AppShell` sidebar, the name that shows beside a row, the fold button or the account button now paints over the page. Before, a search field, a card title, a table head or the band could cover it. Part of #965.', ['AppShell']],
+    ],
+  },
+  {
+    v: '0.236.19', date: '2026-12-01',
+    changes: [
+      ['fixed', 'An open `SidebarNav` or `AppShell` group with a `status` now closes on one touch or pen tap. Before, the first tap did nothing that a person could see. A `Tooltip` with `readoutFirst` and no words no longer holds a tap. Part of #965.', ['SidebarNav', 'AppShell', 'Tooltip']],
+      ['fixed', 'On a folded sidebar, an open group with a `status` and no `icon` or `leading` shows the dot on the glyph column. Before, the row was blank. Part of #965.', ['SidebarNav', 'AppShell']],
+    ],
+  },
+  {
+    v: '0.236.18', date: '2026-12-01',
+    changes: [
+      ['added', 'A `SidebarNav` row and an `AppShell` section or sub-item take `status`, with `text` and an optional `tone` of `danger` or `warn`. The row ends with a status sign, and its name ends with the text, such as "Workspace, 3 failed syncs". Focus or the first tap opens the text in a readout, and the next tap follows the row. A closed group shows its sign, and an open group leaves it to its rows. Part of #965.', ['SidebarNav', 'AppShell']],
+      ['added', 'A `Tooltip` with `control` takes `readoutFirst`: the first touch or pen tap opens the readout and does not run the control. A readout with no words no longer opens an empty box. Part of #965.', ['Tooltip']],
+    ],
+  },
+  {
+    v: '0.236.17', date: '2026-12-01',
+    changes: [
+      ['fixed', 'With `scrollOnPageChange`, a page change now brings the start of a table back into view inside a scroll container too. Before, a table clipped above the top of its container did not scroll back. Part of #877.', ['Pagination', 'DataTable']],
+    ],
+  },
+  {
+    v: '0.236.16', date: '2026-12-01',
+    changes: [
+      ['added', 'A `Dropdown` row and an `AppShell` account row take `external`. The row opens its `href` in a new tab, ends with the external-link glyph, and a screen reader hears "opens in a new tab" after its name. Part of #877.', ['Dropdown', 'AppShell']],
+      ['changed', 'An `AppShell` account menu whose rows have no `icon` shows no icon on the Theme row and on Sign out either. A menu with one or more icons is as before. Part of #877.', ['AppShell']],
+      ['changed', 'In `AppShell`, the arrow of the back link starts on the left edge of the page title. Before, it started 8px further in. The Going back guideline pictures do the same. Before, their arrow stood left of the title. Part of #877.', ['BackLink', 'AppShell', 'Guidelines']],
+      ['removed', 'The Colour and theming guideline page no longer has the rule Theme checks. It was a step before a pull request, not a rule for a screen. Part of #877.', ['Guidelines']],
+    ],
+  },
+  {
+    v: '0.236.15', date: '2026-12-01',
+    changes: [
+      ['changed', 'The `steps` variant of `Pagination` shows First, Previous and Next as circular glyph buttons with no border, and no Last. First shows only after page 1. Each step keeps its name, such as "Next page". A test that finds a step by the name Next or Last must change. Part of #877.', ['Pagination']],
+      ['added', '`Pagination` and `DataTable` take `scrollOnPageChange`. When it is on, a page change brings the start of the table, or of a given element, into view. It is off by default. Part of #877.', ['Pagination', 'DataTable']],
+    ],
+  },
+  {
+    v: '0.236.14', date: '2026-12-01',
+    changes: [
+      ['fixed', 'When the figures of a `StatBand` do not fit on one row, the band stacks them, one figure to a row. Before, the last figure wrapped alone to a second row. A band whose figures fit keeps its row. Part of #944.', ['StatBand']],
+    ],
+  },
+  {
+    v: '0.236.13', date: '2026-11-30',
+    changes: [
+      ['fixed', 'In a card, the first column of a `Chart` table starts on the edge of the chart\'s title, figure and range menu. Before, it started 16px further in. Part of #870.', ['Chart']],
+      ['fixed', 'On a touch screen, a tap on a `Chart` bar opens its readout when the page is still scrolling, and when the tap is near the foot of a stacked bar. Before, the end of the scroll closed the readout at once. Part of #870.', ['Chart']],
+      ['changed', 'The Prev and Next steps of `Pagination` show a chevron that points their way. Their words and names stay. Part of #877.', ['Pagination']],
+    ],
+  },
+  {
+    v: '0.236.12', date: '2026-11-30',
+    changes: [
+      ['changed', 'On the Colour and theming guideline page, both pictures of the rule Limit selection accents show the tabs and a period control under them, with the tinted count on the selected tab. The Don\'t gives the period the accent fill, a second accent signal. Part of #877.', ['Guidelines']],
+      ['changed', 'On the Going back guideline page, each picture is a page: the back link, the title row, and the page content under them. Part of #877.', ['Guidelines']],
+      ['fixed', 'In the dark theme, a table in a guideline picture takes the ground of the picture. Before, it showed the darker page ground. Part of #877.', ['Guidelines']],
+      ['fixed', 'On the Account and settings guideline page, the account window has the edge and the shadow of a kit modal, with no grey frame around it. Before, a border and a ring made a soft double edge. Part of #877.', ['Guidelines']],
+    ],
+  },
+  {
+    v: '0.236.10', date: '2026-11-30',
+    changes: [
+      ['fixed', 'A tab row whose tabs all fit paints no edge fade. Before, the fade painted the page ground at both ends of the row, so a dark band showed when the row stood on a ground that is not the page ground. A row that scrolls keeps its edge shades. Part of #877.', ['Navigation']],
+      ['changed', 'On the Charts guideline page, the rule Switch a chart to its table shows a Savings card. The Balance card stands only in the rule Give each range one control, so no two rules show the same chart. Part of #877.', ['Guidelines']],
+      ['changed', 'On the File drop guideline page, the rule Paint the target only while a file is over it has a switch above its pair, File over target and No file. With No file, neither picture paints a target. The Do target reads Drop statement here. Part of #877.', ['Guidelines']],
+      ['changed', 'On the Microcopy and tone guideline page, the unnamed button in the Don\'t of Name every control shows None in the example as its name line. Part of #877.', ['Guidelines']],
+    ],
+  },
+  {
+    v: '0.236.9', date: '2026-11-30',
+    changes: [
+      ['changed', 'On a touch phone, the row of a `Chart` head trend is at least 32px high, so the trend reaches 44px without a range menu too. Before, its tap reached into the figure above it. Part of #938.', ['Chart']],
+    ],
+  },
+  {
+    v: '0.236.8', date: '2026-11-30',
+    changes: [
+      ['changed', 'On a page, the block after a stat band stands one group gap, 32px, below the figures. Before, a card or another block after a band stood 52px below it. A toolbar after a band does not move. Part of #870.', ['StatBand']],
+      ['changed', 'On a touch phone, a tap reaches the trend in a `Chart` head 44px high, and opens its basis. With a mouse, the trend keeps its size. On the Charts guideline page, the range menu of the card with only a table also reaches 44px. Part of #938.', ['Chart', 'Guidelines']],
+    ],
+  },
+  {
+    v: '0.236.7', date: '2026-11-30',
+    changes: [
+      ['changed', 'The Dashboard showcase fits one screen at 1280 by 800 in the Chart and the Table view, with the period control in the title row. The spend chart shows only the six most recent months, and no screen shows older months. The exception dates and the filters are in the Report showcase, behind a Full report link. Part of #870.', ['Showcases']],
+      ['changed', 'At 560px and below, the title-row tools always stand under the page title. Before, a title that fit beside its tools in the fallback font moved the page down when the fonts loaded. Part of #870.', ['AppShell']],
+    ],
+  },
+  {
+    v: '0.236.6', date: '2026-11-30',
+    changes: [
+      ['changed', 'Two guideline pages have new names: Layout and density is now Layout, and Density and accents is now Content emphasis. Their rules and the file names in `guidelines/` stay. Old story links still open the same rules. Dense tables shows one sidebar entry. Part of #877.', ['Guidelines']],
+      ['changed', 'A guideline page is 24px from the top and 16px from the sides at 720px and below, as the app shell is on a phone. A Storybook sidebar row is 4px above and below its label and 8px after it. Part of #877.', ['Guidelines']],
+      ['changed', 'On the Spacing guideline page, the Do and the Don\'t of each rule show the same content, so only the space differs. The four rules and their words stay. Part of #877.', ['Guidelines']],
+      ['changed', 'The Finance Comparison and Pinned selection stories put the views, the small filters and the table in one open group, with no card. The table takes the width of its columns, and each company name shows once. Part of #877.', ['Showcases']],
+    ],
+  },
+  {
+    v: '0.236.5', date: '2026-11-30',
+    changes: [
+      ['changed', 'A new Charts guideline holds the rules for key figures, chart cards and hover readouts, each with its own example pair. It replaces the Stat bands and Hover readouts pages and takes the chart rules from Dashboards and reports. The packaged files `guidelines/stat-bands.md` and `guidelines/hover-readouts.md` are now `guidelines/charts.md`, and old story links open Charts. Part of #877.', ['Guidelines']],
+      ['changed', 'Each guideline rule heading has a link button that copies the rule\'s address and says "Link copied", or "Copy unavailable" when the browser refuses. With a mouse it shows on hover or keyboard focus, and on a touch screen it always shows. Part of #877.', ['Guidelines']],
+      ['changed', 'The Motion guideline shows one live example pair for each rule, and nothing moves before a press. The rule Limit selection accents of Colour and theming now allows a tinted count on the selected tab. Part of #877.', ['Guidelines']],
+    ],
+  },
+  {
+    v: '0.236.4', date: '2026-11-30',
+    changes: [
+      ['changed', 'On a touch screen the small control height, `--control-height-sm`, is 44px, not 40px. A small `SearchField`, `Input`, `FilterBar` and `Dropdown`, and a small `Button` or `Segmented` on a toolbar, are now 44px high there, so a small field reaches the 44px tap floor by its own height. An app that sets 44px on its small fields itself can remove that rule. Part of #938.', ['SearchField', 'Toolbar']],
+      ['changed', 'A chosen wordless `Segmented` option, such as a table and board view switch, is now a grey disc with the strong ink, not an inverted pill. On a toolbar each wordless option is round: 24px with a mouse and 36px on a touch screen, and on a touch phone its outer options reach 44px. The accent and underline forms do not change. Part of #938.', ['Segmented']],
+    ],
+  },
+  {
+    v: '0.236.3', date: '2026-11-30',
+    changes: [
+      ['changed', 'On the Dashboards and reports guideline, the rule Leave the range out of a chart card is now Give each range one control. Put the range control on the page for shared data, or in the card of an independent chart. The Chart and Table switch is now optional: a card with one view shows its chart or its table alone. Part of #870.', ['Guidelines']],
+    ],
+  },
+  {
+    v: '0.236.2', date: '2026-11-29',
+    changes: [
+      ['changed', 'In the open sidebar of `AppShell`, the product name stays on one line, and a longer name ends in an ellipsis. The brand link keeps the full name in its accessible name and its title. In the folded sidebar, hover and keyboard focus on the account button no longer move the avatar. Every `AppShell` with a sidebar is affected. Part of #929.', ['AppShell']],
+    ],
+  },
+  {
+    v: '0.236.1', date: '2026-11-29',
+    changes: [
+      ['changed', 'Above 35rem, each `StatBand` figure keeps the width of its content and the figures start at the band\'s start edge, 40px apart, also between tiles. An open band in light draws no line between figures. Four tiles now fold two by two up to 64rem, and three tiles stack up to 48rem, so a tile never stands alone on a row. Every stat band wider than 560px is affected. Part of #928.', ['StatBand']],
+    ],
+  },
+  {
+    v: '0.236.0', date: '2026-11-29',
+    changes: [
+      ['changed', 'Every scroll area now shows the dropdown\'s thin, rounded, neutral scroll bar on a clear track, in both themes. This includes drawers, modals, tables, code blocks and the sidebar. On a phone, a table frame, a table card and a card board still show no scroll bar. Part of #877.', ['Foundations']],
+      ['changed', 'The First, Prev, Next and Last steps of `Pagination` are now outlined secondary buttons. The page numbers, the range, the size control, the disabled ends and the loading state do not change. Part of #877.', ['Pagination']],
+      ['removed', 'The feature grid classes `ui-features`, `ui-feature`, `ui-feature__icon` and the `ui-feature` heading and paragraph rules are removed, with the Feature grid story. Apps that use them must lay out the items with their own grid and kit cards. The old story link opens the Component choice guideline. Part of #877.', ['Layout']],
+    ],
+  },
+  {
+    v: '0.235.3', date: '2026-11-29',
+    changes: [
+      ['changed', 'Five guideline pages show their rules more clearly. Drawers spaces its label rows, File drop paints the target only on the accepting panel, Going back lines the back link\'s label up with the page title, and Account and settings gives the good window two thirds of the row. Microcopy prints the name a screen reader says under each control, and the good switch renames itself when pressed. Rule text is unchanged. Part of #877.', ['Guidelines']],
+      ['changed', 'The Notifications guideline draws the bell, panel and rows of the Notifications showcase, so Mark all read, Undo, opening a row and Retry work on the page. The bell rule\'s Do now says to keep each unread event in the bell, and the 99+ count moves to its Except. Part of #877.', ['Guidelines', 'Showcases']],
+    ],
+  },
+  {
+    v: '0.235.2', date: '2026-11-29',
+    changes: [
+      ['changed', 'The Storybook sidebar has no React section and no Apps section. The React component stories are now in Components, and the Notifications showcase is in Showcases. Old story links still open. Part of #877.'],
+      ['changed', 'A link in a table cell, including an identity link, keeps no underline on hover. The focus ring stays its cue. Tables with linked cells are affected. Part of #877.', ['Table']],
+      ['added', 'Every rule heading on a guideline page now carries an id equal to its rule id, so a link to a rule scrolls the page to that rule. Part of #877.', ['Guidelines']],
+    ],
+  },
+  {
     v: '0.235.1', date: '2026-11-28',
     changes: [
       ['fixed', 'On the Toast guideline page, the picture of a notice over the selection bar is now a still picture. Its covered buttons no longer take a tap, so every live control on the page keeps the 44px tap floor on a phone. Part of #907.', ['Guidelines']],

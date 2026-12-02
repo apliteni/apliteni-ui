@@ -17,12 +17,10 @@ import * as spacingContent from './_spacing.js';
 import * as denseContent from './_dense-tables.js';
 import * as floorContent from './_accessibility-floor.js';
 import * as paginationContent from './_pagination.js';
-import * as statContent from './_stat-bands.js';
 import * as drawerContent from './_drawer.js';
 import * as fileDropContent from './_file-drop.js';
 import * as motionContent from './_motion.js';
 import * as paletteContent from './_command-palette.js';
-import * as hoverContent from './_hover-readouts.js';
 import * as backContent from './_going-back.js';
 import * as pageContent from './_the-page.js';
 import * as accountContent from './_account-and-settings.js';
@@ -36,6 +34,7 @@ import * as notificationEmailContent from './_notification-email.js';
 import * as selectionBarContent from './_selection-bar.js';
 import * as toastContent from './_toast.js';
 import * as kindContent from './_dashboards-and-reports.js';
+import * as chartsContent from './_charts.js';
 import * as densityAccentContent from './_density-and-accents.js';
 
 // One row per guideline page, in the sidebar order. `title` and `name` are the
@@ -48,6 +47,7 @@ import * as densityAccentContent from './_density-and-accents.js';
 const ENTRIES = [
   [pageContent, 'Guidelines/The page', 'ThePage', 'Pages', 'The shell, the headings and the main action'],
   [kindContent, 'Guidelines/Dashboards and reports', 'DashboardsAndReports', 'Pages', 'What a dashboard shows and a report adds'],
+  [chartsContent, 'Guidelines/Charts', 'Charts', 'Data', 'Key figures, chart cards and hover readouts'],
   [destructiveContent, 'Guidelines/Destructive actions', 'DestructiveActions', 'Controls and states', 'Quiet controls, confirmation and undo'],
   [colourContent, 'Guidelines/Colour and theming', 'ColourAndTheming', 'Look and access', 'Tokens, accents and checks in both themes'],
   [stateContent, 'Guidelines/The full state set', 'StateSet', 'Controls and states', 'Focus, busy, error and loading states'],
@@ -58,20 +58,18 @@ const ENTRIES = [
   [labelsContent, 'Guidelines/Labels and titles', 'LabelsAndTitles', 'Words', 'Ink, case and rank for labels and titles'],
   [buttonLabelsContent, 'Guidelines/Button labels', 'ButtonLabels', 'Words', 'Words, glyphs and wordless buttons'],
   [iconographyContent, 'Guidelines/Iconography', 'Iconography', 'Look and access', 'Glyphs, icon-only controls and status strokes'],
-  [layoutContent, 'Guidelines/Layout and density', 'LayoutAndDensity', 'Pages', 'Page width, breakpoints and the spacing scale'],
+  [layoutContent, 'Guidelines/Layout', 'Layout', 'Pages', 'Page width, breakpoints and the spacing scale'],
   [spacingContent, 'Guidelines/Spacing', 'Spacing', 'Pages', 'Two gaps, titles and the text edge'],
-  [densityAccentContent, 'Guidelines/Density and accents', 'DensityAndAccents', 'Data', 'Narrow stat bands and what an accent is for'],
+  [densityAccentContent, 'Guidelines/Content emphasis', 'ContentEmphasis', 'Data', 'Narrow stat bands and what an accent is for'],
   [denseContent, 'Guidelines/Dense tables', 'DenseTables', 'Data', 'Surface, alignment, units and scrolling'],
   // The accessibility page kept its pre-#429 explicit id, so it is written out
   // rather than derived from the title.
   [floorContent, 'Guidelines/Accessibility minimums', 'AccessibilityFloor', 'Look and access', 'Target size, contrast, focus and the keyboard', 'guidelines-the-accessibility-floor'],
   [paginationContent, 'Guidelines/Pagination', 'Pagination', 'Data', 'Counts, page steps and page sizes'],
-  [statContent, 'Guidelines/Stat bands', 'StatBands', 'Data', 'Key figures, their colour and their basis'],
   [drawerContent, 'Guidelines/Drawers', 'Drawers', 'Panels', 'When one record opens in a drawer'],
   [fileDropContent, 'Guidelines/File drop', 'FileDrop', 'Panels', 'The upload row, its states and its errors'],
   [motionContent, 'Guidelines/Motion', 'Motion', 'Look and access', 'Timing, easing and reduced motion'],
   [paletteContent, 'Guidelines/The command palette', 'CommandPalette', 'Panels', 'What the palette holds, ranks and answers'],
-  [hoverContent, 'Guidelines/Hover readouts', 'HoverReadouts', 'Data', 'Values beside chart marks, by pointer or touch'],
   [backContent, 'Guidelines/Going back', 'GoingBack', 'Pages', 'When to show a back link and where it goes'],
   [accountContent, 'Guidelines/Account and settings', 'AccountAndSettings', 'Panels', 'The account window and the account menu'],
   [notificationsContent, 'Guidelines/Notifications', 'Notifications', 'Controls and states', 'The bell, read state and a failed load'],

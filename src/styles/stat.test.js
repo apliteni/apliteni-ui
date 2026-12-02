@@ -247,12 +247,12 @@ test('a figure is never narrower than its value, so a band wraps rather than ove
 });
 
 // Space and the value divide the figures, so the open form draws no rule over a figure in
-// either theme (#849). The vertical line between light columns is not a rule over a figure.
+// either theme (#849), and no line between figures (#928).
 // Limits: reads this sheet only, so a line that another sheet draws is not seen.
 test('the open form draws no rule over a figure', () => {
   const lines = rules.filter((r) => /\.ui-stat\b(?!_)|\.ui-stats__list/.test(r.selector)
     && !/\.ui-stats--tiles/.test(r.selector)
-    && /(?:^|;)\s*(?:border(?:-top|-block|-block-start)?|box-shadow|outline)\s*:(?!\s*(?:0|none)\s*(?:;|$))/.test(r.body));
+    && /(?:^|;)\s*(?:border(?:-top|-block|-block-start|-inline|-inline-start|-left)?|box-shadow|outline)\s*:(?!\s*(?:0|none)\s*(?:;|$))/.test(r.body));
   assert.deepEqual(lines.map((r) => r.selector), [], 'a figure carries a line that space and the value already give');
 });
 
@@ -287,9 +287,10 @@ test('a toolbar keeps 24px to an open band, 20px to a block on a touch phone, an
       assert.equal(gapTo(before, theme, parent, OPEN), 8, `${where}: the gap without the rule`);
     }
   }
-  // Below a band on a page, the controls for its table keep one group gap, 32px, and any
-  // other block keeps the group gap on top of the body's (#865). Read at rest and on a
-  // touch phone, where tap-zone.css widens the toolbar's own bottom margin only.
+  // Below a band on a page, the next block stands one group gap, 32px, below the figures:
+  // the controls for its table and any other block alike, so the page has no third distance
+  // (#865, #953). Read at rest and on a touch phone, where tap-zone.css widens the toolbar's
+  // own bottom margin only.
   const below = (css, theme, next) => {
     const win = new JSDOM(`<!doctype html><html data-theme="${theme}"><head><style>${substitute(css, tokensFor(theme, 'default'))}</style></head><body>
       <div class="ui-app__body"><div class="ui-stats ui-stats--band"></div>${next}</div></body></html>`).window;
@@ -297,16 +298,16 @@ test('a toolbar keeps 24px to an open band, 20px to a block on a touch phone, an
     return { gap: px(style('.ui-app__body').gap), margin: px(style('.ui-stats + *').marginTop) };
   };
   const total = (css, theme, next) => { const { gap, margin } = below(css, theme, next); return gap + margin; };
-  const doubled = layout.replace(/^.*\.ui-stats \+ \.ui-toolbar.*$/gm, '');
-  assert.notEqual(doubled, layout, 'the mutation did not land: layout.css has no rule for a toolbar below a band');
+  // The sum the kit drew before #953: the body's gap on top of the group gap.
+  const summed = layout.replace(/(\.ui-stats \+ \* \{ margin-top: )calc\(var\(--space-8\) - var\(--ui-block-gap\)\)/, '$1var(--space-8)');
+  assert.notEqual(summed, layout, 'the mutation did not land: layout.css has no rule for a block below a band');
   for (const theme of ['dark', 'light']) {
     for (const css of [layout, layout + tap]) {
-      assert.equal(total(css, theme, '<div class="ui-toolbar"></div>'), 32, `${theme}: a toolbar below a band`);
+      for (const next of ['<div class="ui-toolbar"></div>', '<div class="ui-card"></div>', '<div></div>']) {
+        assert.equal(total(css, theme, next), 32, `${theme}: ${next} below a band`);
+      }
     }
-    // jsdom resolves --ui-block-gap to its last declaration in either theme, so the card
-    // is read as the body's gap plus the group gap, whatever that gap is.
-    assert.equal(below(layout, theme, '<div class="ui-card"></div>').margin, 32, `${theme}: a card below a band`);
-    assert.notEqual(total(doubled, theme, '<div class="ui-toolbar"></div>'), 32, `${theme}: the gap without the rule`);
+    assert.notEqual(total(summed, theme, '<div class="ui-card"></div>'), 32, `${theme}: the gap without the rule`);
   }
 });
 
@@ -392,7 +393,7 @@ test('the folds are the ones the specification records, and their ranges do not 
     assert.ok(upper, `a fold without an upper width: ${cond}`);
     const plain = sel.replace(':not(.ui-stats--open)', '');
     return {
-      layout: plain.includes('.ui-stats--open') ? 'open' : 'band',
+      layout: plain.includes('.ui-stats--open') ? 'open' : plain.includes('.ui-stats--tiles') ? 'tiles' : 'band',
       kind: sel.includes(':nth-child(4):last-child') ? 'pairs' : sel.includes('nth-child(odd)') ? 'odd' : 'column',
       upper: Number(upper[1]),
       lower: lower ? Number(lower[1]) : 0,
@@ -400,14 +401,16 @@ test('the folds are the ones the specification records, and their ranges do not 
       excludesOpen: sel.includes(':not(.ui-stats--open)'),
     };
   });
-  assert.equal(folds.length, 6, `found ${folds.length} folds`);
+  assert.equal(folds.length, 8, `found ${folds.length} folds`);
   const row = (name) => {
     const m = new RegExp(`^\\|\\s*${name}\\s*\\|\\s*(\\d+)rem\\s*\\|\\s*(\\d+)rem\\s*\\|\\s*(\\d+)rem\\s*\\|`, 'm').exec(COMPONENTS_DOC);
     assert.ok(m, `docs/components.md has no fold row for ${name}`);
     return { pairs: Number(m[1]), odd: Number(m[2]), column: Number(m[3]) };
   };
-  for (const [layout, name] of [['band', 'Band and tiles'], ['open', 'Open']]) {
-    const mine = Object.fromEntries(folds.filter((f) => f.layout === layout).map((f) => [f.kind, f]));
+  // Tiles share the band's one-column fold and set their own pairs and odd folds (#928).
+  const shared = folds.find((f) => f.layout === 'band' && f.kind === 'column');
+  for (const [layout, name] of [['band', 'Band'], ['tiles', 'Tiles'], ['open', 'Open']]) {
+    const mine = { column: shared, ...Object.fromEntries(folds.filter((f) => f.layout === layout).map((f) => [f.kind, f])) };
     const spec = row(name);
     for (const kind of ['pairs', 'odd', 'column']) {
       assert.equal(mine[kind]?.upper, spec[kind], `${layout} ${kind} folds at ${mine[kind]?.upper}rem, docs/components.md says ${spec[kind]}rem`);
@@ -469,7 +472,9 @@ test('the figure steps down at the width the specification records, one rank per
     open: valueOf(ruleFor('.ui-stats--open .ui-stat__value').body, 'font-size'),
   };
 
-  for (const [layout, name] of [['band', 'Band and tiles'], ['open', 'Open']]) {
+  // Tiles take the band's step.
+  assert.equal(recorded('Tiles'), recorded('Band'), 'the specification gives tiles a step that the sheet does not set');
+  for (const [layout, name] of [['band', 'Band'], ['open', 'Open']]) {
     const step = stepFor(layout);
     assert.equal(step.upper, recorded(name),
       `the ${layout} figure steps at ${step.upper}rem, the specification says ${recorded(name)}rem`);
@@ -504,7 +509,7 @@ test('a band of up to three figures keeps one row above 19rem, as the specificat
     const to = /to (\d+)rem|(\d+)rem or below/.exec(width);
     return { lower: above ? Number(above[1]) : 0, upper: to ? Number(to[1] ?? to[2]) : Infinity, value, gap };
   });
-  assert.equal(ranges.length, 5, `found ${ranges.length} rows in the compact table`);
+  assert.equal(ranges.length, 6, `found ${ranges.length} rows in the compact table`);
   const sheetAt = (rem, css = RAW) => substitute(decomment(css).replace(/@container\s*\(([^)]*)\)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g, (all, cond, inner) => {
     const lower = /(\d+(?:\.\d+)?)rem\s*<\s*width/.exec(cond);
     const upper = /width\s*<=\s*(\d+(?:\.\d+)?)rem/.exec(cond);
@@ -515,7 +520,7 @@ test('a band of up to three figures keeps one row above 19rem, as the specificat
   const read = async (rem, variant, count, css) => {
     const win = new JSDOM(`<!doctype html><html><head><style>${sheetAt(rem, css)}</style></head><body>${await band(variant, count)}</body></html>`).window;
     const style = (sel) => win.getComputedStyle(win.document.querySelector(sel));
-    return { basis: style('.ui-stat').flexBasis, size: style('.ui-stat__value').fontSize, gap: style('.ui-stats__list').columnGap };
+    return { basis: style('.ui-stat').flexBasis, grow: style('.ui-stat').flexGrow, size: style('.ui-stat__value').fontSize, gap: style('.ui-stats__list').columnGap };
   };
   const inRow = (got) => got.basis !== '100%';
   for (const { lower, upper, value, gap } of ranges) {
@@ -530,6 +535,15 @@ test('a band of up to three figures keeps one row above 19rem, as the specificat
         assert.equal(got.size, value, `a band of ${count} at ${rem}rem sets its value at ${got.size}, the specification says ${value}`);
         assert.equal(got.gap, gap, `a band of ${count} at ${rem}rem keeps ${got.gap} between figures, the specification says ${gap}`);
       }
+    }
+  }
+  // Above 35rem a figure keeps its content width in every variant, and at 35rem it fills its column (#928).
+  for (const variant of ['band', 'tiles', 'open']) {
+    for (const count of [2, 3, 4]) {
+      assert.equal((await read(35, variant, count)).grow, '1', `${variant} of ${count} at 35rem keeps no equal columns`);
+      const wide = await read(80, variant, count);
+      assert.equal(wide.grow, '0', `${variant} of ${count} at 80rem spreads its figures across the band`);
+      assert.equal(wide.gap, '40px', `${variant} of ${count} at 80rem keeps ${wide.gap} between figures`);
     }
   }
   // Four figures in a band, and three as tiles or open, keep the folds above.

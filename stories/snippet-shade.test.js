@@ -163,7 +163,7 @@ const REMOVALS = [
 ];
 
 async function scrollingSnippet(page, stories, { port, theme, open, done }) {
-  const candidates = stories.filter((story) => story.label.startsWith('React/Snippet >'));
+  const candidates = stories.filter((story) => story.label.startsWith('Components/Snippet >'));
   assert.ok(candidates.length, 'the built index has no React Snippet story to measure');
   for (const story of candidates) {
     const got = await open(page, story, { port, theme });

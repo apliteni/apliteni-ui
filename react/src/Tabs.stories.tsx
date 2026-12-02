@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Tabs } from './Tabs';
 
-const meta: Meta<typeof Tabs> = { title: 'React/Tabs', component: Tabs };
+const meta: Meta<typeof Tabs> = { id: 'react-tabs', title: 'Components/Tabs', component: Tabs };
 export default meta;
 
 function Example({ counts = false, initial = 'overview' }) {

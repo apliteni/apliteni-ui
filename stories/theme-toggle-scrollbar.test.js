@@ -9,7 +9,7 @@
  *   npm run build-storybook
  *   UI_PLAYWRIGHT=… THEME_SCROLLBAR=1 node --test stories/theme-toggle-scrollbar.test.js
  *
- * Its limits: one engine, one story (React/ThemeToggle > Dark), one cycle dark → light →
+ * Its limits: one engine, one story (Components/ThemeToggle > Dark), one cycle dark → light →
  * dark through the toggle's three-step cycle. It reads the computed scrollbar colour, not
  * a painted pixel.
  * why: docs/foundations.md#elevation

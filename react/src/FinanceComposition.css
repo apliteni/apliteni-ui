@@ -1,22 +1,14 @@
-/* The comparison places existing kit components. The kit sets every inset. */
-.finance-comparison__head { margin-bottom: var(--space-8); }
-.finance-comparison .ui-app__sub { margin-bottom: 0; }
-.finance-comparison__data {
-  display: flex;
-  flex-direction: column;
+/* The compositions place existing kit parts. The kit sets every inset.
+   Two gaps, as the Spacing page says: the group gap under the title, and the inner gap
+   between the views, the filters and the table of one group. */
+.finance-composition > h1 { margin-bottom: var(--space-8); }
+/* The group is a kit card stack at the inner gap. On a touch phone the kit's own rule then
+   moves the table down with the chips, as the Spacing page shows. */
+.finance-composition__group {
+  --ui-block-gap: var(--space-2);
   align-items: start;
-  gap: var(--space-5);
-  width: fit-content;
-  max-width: 100%;
 }
-.finance-comparison__data > * { min-width: 0; max-width: 100%; }
-.finance-comparison__data > :first-child { width: 100%; }
+.finance-composition__group > * { min-width: 0; max-width: 100%; }
 /* The strip hangs its 16px of padding into the margin, so its first label sits on the
    column's text edge, as the Spacing page shows. */
-.finance-comparison .ui-seg--underline { align-self: stretch; contain: inline-size; margin-inline-start: calc(-1 * var(--space-4)); }
-.finance-comparison__card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
-.finance-comparison__card .rx-sort { flex-direction: row-reverse; }
+.finance-composition__group > .ui-seg--underline { margin-inline-start: calc(-1 * var(--space-4)); }

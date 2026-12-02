@@ -4,7 +4,8 @@ import { Success, SuccessCheck, SuccessPanel } from './Success';
 import { Button } from './primitives/Button';
 
 const meta: Meta<typeof Success> = {
-  title: 'React/Success', component: Success, parameters: { layout: 'fullscreen' },
+  id: 'react-success',
+  title: 'Components/Success', component: Success, parameters: { layout: 'fullscreen' },
 };
 export default meta;
 type Story = StoryObj<typeof Success>;

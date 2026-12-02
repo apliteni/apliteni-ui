@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { SelectionBar, type SelectionBarAction } from './SelectionBar';
 
 // Padded, as a page is: the bar reads its room's width, and a centred canvas shrinks the room to the bar.
-const meta: Meta<typeof SelectionBar> = { title: 'React/SelectionBar', component: SelectionBar, id: 'react-selectionbar', parameters: { layout: 'padded' } };
+const meta: Meta<typeof SelectionBar> = { title: 'Components/SelectionBar', component: SelectionBar, id: 'react-selectionbar', parameters: { layout: 'padded' } };
 export default meta;
 
 const values = (...labels: string[]) => labels.map(label => ({ label }));

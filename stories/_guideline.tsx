@@ -1,5 +1,5 @@
 // The shape of a rule: AGENTS.md#the-guidelines-collection
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Badge } from '../react/src/primitives/Badge';
 import { Button } from '../react/src/primitives/Button';
 import { Icon } from '../react/src/primitives/Icon';
@@ -19,7 +19,8 @@ export type GuidelineRule = {
   id: string; imperative: string; instruction?: string; why?: string; except?: string;
   doCaption?: string; dontCaption?: string; unmet?: { issue: number; note: string };
 };
-export type Specimen = { id: string; do?: () => ReactNode; dont?: () => ReactNode };
+/** `above` is a control that sets the state of both pictures, drawn above the pair. */
+export type Specimen = { id: string; do?: () => ReactNode; dont?: () => ReactNode; above?: () => ReactNode };
 
 /** Specimens are pictures of a state: a control that would change it does nothing. */
 export const noop = () => {};
@@ -150,8 +151,8 @@ const PICTURE_CSS = `<style>
 export const Sheet = ({ css }: { css: string }) =>
   <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: css }} />;
 
-const Mono = ({ as: Tag, className, text }: { as: 'h1' | 'h2' | 'p' | 'div' | 'span'; className?: string; text: string }) =>
-  <Tag className={className} dangerouslySetInnerHTML={{ __html: mono(text) }} />;
+const Mono = ({ as: Tag, className, text, id }: { as: 'h1' | 'h2' | 'p' | 'div' | 'span'; className?: string; text: string; id?: string }) =>
+  <Tag id={id} className={className} dangerouslySetInnerHTML={{ __html: mono(text) }} />;
 
 /** The reading surface every guideline page stands on, and its main landmark.
  *  `css` comes after the ground's own sheet, where the vanilla page put the page sheets. */
@@ -169,12 +170,45 @@ const Cell = ({ kind, caption, children }: { kind: 'do' | 'dont'; caption: strin
     <Mono as="div" className="gc-cell__cap" text={caption} />
   </div>;
 
+/** The rule's full address: this page's address with the rule's id as the fragment. */
+export const ruleAddress = (id: string) => {
+  const url = new URL(window.location.href);
+  url.hash = id;
+  return url.href;
+};
+
+/* A rule heading and the link glyph that copies the rule's address. With a mouse the
+ * glyph shows while the heading is hovered or holds the focus; on a touch screen it
+ * always shows. The status ships empty, because a live region inserted together with
+ * its text is silent on several screen readers. */
+export const RuleHead = ({ id, text }: { id: string; text: string }) => {
+  const [status, setStatus] = useState('');
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copy = async () => {
+    clearTimeout(timer.current);
+    try {
+      await navigator.clipboard.writeText(ruleAddress(id));
+      setStatus('Link copied');
+    } catch {
+      setStatus('Copy unavailable');
+    }
+    timer.current = setTimeout(() => setStatus(''), 2000);
+  };
+  return <div className="gc-head">
+    <Mono as="h2" id={id} className="gc-imperative" text={text} />
+    <Button variant="ghost" iconOnly icon="link" className="gc-link" aria-label={`Copy link to ${text.replace(/`/g, '')}`} onClick={copy} />
+    <span className="gc-link-status" role="status">{status}</span>
+  </div>;
+};
+
 // data-rule names the rule a section draws, so a gate can find one by its id.
 const Rule = ({ rule }: { rule: GuidelineRule & Specimen }) =>
   <section className="gc-rule" data-rule={rule.id}>
-    <Mono as="h2" className="gc-imperative" text={rule.imperative} />
+    <RuleHead id={rule.id} text={rule.imperative} />
     {rule.instruction && <Mono as="p" className="gc-why" text={rule.instruction} />}
     {rule.why && <Mono as="p" className="gc-why" text={rule.why} />}
+    {rule.above && <div className="gc-above">{rule.above()}</div>}
     {rule.doCaption && <div className="gc-pair">
       <Cell kind="do" caption={rule.doCaption}>{rule.do?.()}</Cell>
       <Cell kind="dont" caption={rule.dontCaption ?? ''}>{rule.dont?.()}</Cell>

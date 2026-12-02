@@ -25,7 +25,6 @@
 
 /* Trigger — pill button: [pre] [value] [chevron] */
 @property --ui-dropdown-field-edge { syntax: "<color>"; inherits: false; initial-value: transparent; }
-@property --ui-dropdown-field-veil { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 .ui-dropdown__trigger {
   display: inline-flex;
   align-items: center;
@@ -41,18 +40,15 @@
      the exact line the kit paints an unavailable control with. #580
      why: docs/foundations.md#colour-and-contrast */
   --ui-dropdown-field-edge: var(--control-edge);
-  border: 1px solid color-mix(in srgb, transparent var(--ui-dropdown-field-veil), var(--ui-dropdown-field-edge));
+  border: 1px solid var(--ui-dropdown-field-edge);
   border-radius: var(--radius-pill);
   /* The button's tight 13px line, so the two texts share a baseline. #822 This block padding,
      between two steps, and the edge hold the pill at 32px, level with an sm button. #814 */
   line-height: var(--leading-tight); padding: 7.2px 11px 7.2px 13px;
-  /* A state sets the ink at once, and only focus's veil fades, as on .ui-input.
-     why: docs/foundations.md#motion */
-  transition: --ui-dropdown-field-veil var(--dur-fast) var(--ease);
 }
 /* The small dropdown, `.ui-dropdown--sm`: its trigger takes the small control height, level
-   with a small search field, filter bar and button. 32px with a mouse, 40px on a touch screen.
-   #903 why: docs/components.md#dropdown */
+   with a small search field, filter bar and button. 32px with a mouse, 44px on a touch screen.
+   #903, #938 why: docs/components.md#dropdown */
 .ui-dropdown--sm > .ui-dropdown__trigger { min-height: var(--control-height-sm); }
 /* The hover edge steps aside under the band: an accent edge one pixel inside an
    accent band is the second band #578 round r34 took off the focus rules, and a
@@ -61,7 +57,7 @@
 /* Pressed and open keep the hover edge, so a press and an open menu show on the trigger. #915 */
 .ui-dropdown__trigger:enabled:active:not(:focus-visible),
 .ui-dropdown.open > .ui-dropdown__trigger:enabled:not(:focus-visible),
-.ui-dropdown__trigger:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--accent); border-color: color-mix(in srgb, transparent var(--ui-dropdown-field-veil), var(--ui-dropdown-field-edge)); }
+.ui-dropdown__trigger:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--accent); border-color: var(--ui-dropdown-field-edge); }
 /* A ghost trigger draws no edge and no ground at rest, as a ghost button does. The chevron
    marks the control. The pointer and an open panel give it the fill of a hovered table row:
    the ghost button's --surface is a card's own ground and shows no change there. The invalid,
@@ -73,7 +69,7 @@
 /* Pressed and open keep the ghost's hover answer: the fill and no edge. Each selector ties the #915 rule above and comes later. */
 .ui-dropdown__trigger--ghost:enabled:active:not(:focus-visible),
 .ui-dropdown.open > .ui-dropdown__trigger--ghost:enabled:not(:focus-visible),
-.ui-dropdown__trigger--ghost:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: transparent; border-color: color-mix(in srgb, transparent var(--ui-dropdown-field-veil), var(--ui-dropdown-field-edge)); }
+.ui-dropdown__trigger--ghost:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: transparent; border-color: var(--ui-dropdown-field-edge); }
 .ui-dropdown__trigger--ghost:enabled:active:not(:focus-visible),
 .ui-dropdown__trigger--ghost:enabled:hover:not(:focus-visible),
 .ui-dropdown.open > .ui-dropdown__trigger--ghost { background: var(--surface-3); /* code-bg: inherit — control paint under the pointer; a chip never stands in a trigger. */ }
@@ -84,11 +80,13 @@
 .ui-dropdown__trigger[aria-invalid="true"]:active:not(:focus-visible),
 .ui-dropdown.open > .ui-dropdown__trigger[aria-invalid="true"]:not(:focus-visible),
 .ui-dropdown__trigger[aria-invalid="true"],
-.ui-dropdown__trigger[aria-invalid="true"]:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--pink); border-color: color-mix(in srgb, transparent var(--ui-dropdown-field-veil), var(--ui-dropdown-field-edge)); }
-/* As a select: under the ring the edge keeps its width and goes transparent, so focus has
-   one line, also on an invalid trigger. Later than the invalid edge, earlier than the off
-   rules. why: docs/foundations.md#the-focus-ring */
-.ui-dropdown__trigger:focus-visible { --ui-dropdown-field-veil: 100%; border-color: color-mix(in srgb, transparent var(--ui-dropdown-field-veil), var(--ui-dropdown-field-edge)); outline: var(--ring); outline-offset: var(--ring-offset); }
+.ui-dropdown__trigger[aria-invalid="true"]:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--pink); border-color: var(--ui-dropdown-field-edge); }
+/* As a select: the edge keeps its ink, also on an invalid trigger, and the ring lies flush
+   outside it. #877 why: docs/foundations.md#the-focus-ring */
+.ui-dropdown__trigger:focus-visible { outline: var(--ring); outline-offset: 0; }
+/* A menu's trigger is an action button, such as a row's menu, and keeps the button's gap. It
+   sets the offset only, so a family's own ring rule keeps its line. #877 */
+.ui-dropdown__trigger[aria-haspopup="menu"]:focus-visible { outline-offset: var(--ring-offset); }
 /* A trigger drawn as a ghost button, such as the menu on a movable card, keeps the ghost
    button's open look at rest: no fill and no edge. The pointer still gets the edge above.
    #866, rev_c072f0f9bb83/d6. why: docs/components.md#movable-card */
@@ -378,24 +376,10 @@
 }
 .ui-dropdown__panel--portal.is-open { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
 
-/* A thin, rounded, neutral scroll bar inside the panel and the search list. `auto` keeps
-   Chromium on the -webkit- parts, which it ignores once either standard property is set.
-   The track stops short of the corners. An engine without the parts takes the thin bar.
-   rev_32e9894c9f71/d76 why: docs/components.md#dropdown */
-.ui-dropdown__panel,
-.ui-dropdown__list { scrollbar-width: auto; scrollbar-color: auto; }
-.ui-dropdown__panel::-webkit-scrollbar,
-.ui-dropdown__list::-webkit-scrollbar { width: var(--space-2); }
-.ui-dropdown__panel::-webkit-scrollbar-button,
-.ui-dropdown__list::-webkit-scrollbar-button { display: none; }
+/* The panel and the search list take the kit's scroll bar from base.css. Their track stops
+   short of the rounded corners. rev_32e9894c9f71/d76 why: docs/components.md#dropdown */
 .ui-dropdown__panel::-webkit-scrollbar-track,
-.ui-dropdown__list::-webkit-scrollbar-track { background: transparent; margin-block: var(--radius-xl); }
-.ui-dropdown__panel::-webkit-scrollbar-thumb,
-.ui-dropdown__list::-webkit-scrollbar-thumb { background: var(--muted); border: 2px solid var(--bg-elevated); border-radius: var(--radius-pill); }
-@supports not selector(::-webkit-scrollbar) {
-  .ui-dropdown__panel,
-  .ui-dropdown__list { scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
-}
+.ui-dropdown__list::-webkit-scrollbar-track { margin-block: var(--radius-xl); }
 
 /* Item row — [icon] [main: label + desc] [badge] [tick]. A row is a <div>, an
    <a href> or a <button>: `is-selected` and __tick below mean a row gets
@@ -463,7 +447,7 @@
 /* #900: the theme row's aside shows the current theme name, whose text width changes as the
    reader switches. A stable min-width and right alignment keep the chevron and name in place. */
 :root .ui-app__user-panel [data-value="theme"] > .ui-dropdown__aside { min-width: var(--space-8); text-align: right; }
-.ui-dropdown__more { margin-left: auto; display: inline-flex; flex: none; /* muted-ink: glyph — submenu chevron */ color: var(--muted); }
+.ui-dropdown__more { margin-left: auto; display: inline-flex; flex: none; /* muted-ink: glyph — submenu chevron or external-link sign */ color: var(--muted); }
 .ui-dropdown__aside + .ui-dropdown__more { margin-left: 0; }
 .ui-dropdown__more svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.25; }
 .ui-dropdown__panel.is-sub > :not(.ui-dropdown__sub) { display: none; } /* The rows swap in one step, inside a panel that is already open. */
@@ -590,21 +574,20 @@
   /* The ground and line .ui-input takes. why: docs/foundations.md#elevation */
   background: var(--field-bg); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */
   --ui-dropdown-field-edge: var(--field-edge);
-  border: 1px solid color-mix(in srgb, transparent var(--ui-dropdown-field-veil), var(--ui-dropdown-field-edge));
+  border: 1px solid var(--ui-dropdown-field-edge);
   border-radius: var(--radius-lg); /* The one-line field corner, as .ui-input. #836 */
   padding: 8px 12px 8px 34px;
   /* The height Chromium paints (38.25px), stated so the target-size gate, which
      cannot see an <input>'s line of text, reads the box a reader hits. */
   min-height: 38px;
-  transition: --ui-dropdown-field-veil var(--dur-fast) var(--ease); /* Focus's veil only, as on the trigger. */
 }
 /* The light-only `background: var(--bg)` override this field used to carry is gone:
    --field-bg says the same thing for every field. Gated by
    stories/dropdown-field-ground.test.js. why: docs/foundations.md#elevation */
 
 .ui-dropdown__search-input::placeholder { /* muted-ink: placeholder — empty search field */ color: var(--muted); }
-.ui-dropdown__search-input:hover { --ui-dropdown-field-edge: var(--field-edge-hover); border-color: color-mix(in srgb, transparent var(--ui-dropdown-field-veil), var(--ui-dropdown-field-edge)); }
-.ui-dropdown__search-input:focus-visible { --ui-dropdown-field-veil: 100%; border-color: color-mix(in srgb, transparent var(--ui-dropdown-field-veil), var(--ui-dropdown-field-edge)); outline: var(--ring); outline-offset: var(--ring-offset); }
+.ui-dropdown__search-input:hover { --ui-dropdown-field-edge: var(--field-edge-hover); border-color: var(--ui-dropdown-field-edge); }
+.ui-dropdown__search-input:focus-visible { outline: var(--ring); outline-offset: 0; }
 
 /* The rows' own cap, read from the same property the panel reads: the `scroll`
    option lands on the list when there is a field above it. #489 */

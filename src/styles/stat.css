@@ -143,41 +143,25 @@ dd.ui-stat__caption { contain: inline-size; }
   margin-inline: 0;
 }
 
-/* #850 round 34: on one white ground the light open figures read as one band, so a
-   vertical soft line between figures in a row keeps the columns apart. The line
-   stops where a figure starts a new row: the odd fold stacks every figure, and the
-   pairs fold starts its second row at the third figure. The column gap halves so the
-   line sits centred between the two figures. */
-:root[data-theme="light"] .ui-stats--open .ui-stats__list { column-gap: var(--space-6); }
-:root[data-theme="light"] .ui-stats--open .ui-stat + .ui-stat {
-  border-inline-start: 1px solid var(--border);
-  padding-inline-start: var(--space-6);
-}
-@container (width <= 50rem) {
-  :root[data-theme="light"] .ui-stats--open .ui-stats__list:has(> .ui-stat:last-child:nth-child(odd)) > .ui-stat + .ui-stat {
-    border-inline-start: 0;
-    padding-inline-start: 0;
-  }
-}
-@container (width <= 32rem) {
-  :root[data-theme="light"] .ui-stats--open .ui-stat + .ui-stat {
-    border-inline-start: 0;
-    padding-inline-start: 0;
-  }
-}
-@container (32rem < width <= 66rem) {
-  :root[data-theme="light"] .ui-stats--open .ui-stats__list:has(> .ui-stat:nth-child(4):last-child) > .ui-stat:nth-child(3) {
-    border-inline-start: 0;
-    padding-inline-start: 0;
-  }
-}
 .ui-stats--open .ui-stat__value { font-size: var(--text-3xl); }
+
+/* Above 35rem a figure keeps its content width and the row starts at the band's start
+   edge, so short figures on a wide screen do not spread across it. The 40px column
+   gap divides the figures, also between tiles. A fold still sets its own columns.
+   The change's words count toward that width, so they clip only when the row has
+   no room. #928 */
+@container (35rem < width) {
+  .ui-stat { flex: 0 1 auto; }
+  .ui-stats--tiles .ui-stats__list { column-gap: var(--space-10); }
+  .ui-stat__delta .ui-stat__caption,
+  .ui-stat__basis { width: auto; }
+}
 
 /* Wrapping alone would leave three figures on one row and one on the next. So
    before a row of figures runs out of room, four fold two by two and an odd
    count stacks. The widths are where four and three tiles of `€ 6,459,401`
-   stop fitting, and the open band's larger value moves them out; a longer
-   figure still wraps rather than overlaps.
+   stop fitting, and the open band's larger value moves them out. A longer
+   figure would wrap alone, so React StatBand then stacks every figure.
    why: docs/components.md#stat-bands */
 @container (28rem < width <= 56rem) {
   .ui-stats:not(.ui-stats--open) .ui-stats__list:has(> .ui-stat:nth-child(4):last-child) > .ui-stat { flex-basis: 34%; }
@@ -187,6 +171,17 @@ dd.ui-stat__caption { contain: inline-size; }
 }
 @container (width <= 28rem) {
   .ui-stats__list > .ui-stat { flex-basis: 100%; }
+}
+/* StatBand sets data-stack when a figure wrapped alone. A column holds one figure to a row
+   whatever share a fold gives each figure, and the row gap stays between them. #944 */
+.ui-stats__list[data-stack] { flex-direction: column; }
+/* Tiles pad each figure and keep the 40px gap from 35rem, so they fold earlier: these
+   are where four and three tiles of `+€ 2,331,521` stop fitting. #928 */
+@container (28rem < width <= 64rem) {
+  .ui-stats--tiles .ui-stats__list:has(> .ui-stat:nth-child(4):last-child) > .ui-stat { flex-basis: 34%; }
+}
+@container (width <= 48rem) {
+  .ui-stats--tiles .ui-stats__list:has(> .ui-stat:last-child:nth-child(odd)) > .ui-stat { flex-basis: 100%; }
 }
 
 /* Stacking runs out before a phone does. One figure to a row, a value can still
@@ -217,7 +212,12 @@ dd.ui-stat__caption { contain: inline-size; }
    at each range's lower edge, with hinted glyphs too. At 19rem or below the folds stack it.
    These come after the folds, which have the same weight. Tiles and an open band keep
    their folds. why: docs/components.md#stat-bands, #865 */
-@container (28rem < width <= 42rem) {
+@container (35rem < width <= 42rem) {
+  .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat { flex-basis: auto; }
+  .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-stat__value { font-size: var(--text-xl); }
+  .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat > .ui-stat__label { flex: 1 0 auto; }
+}
+@container (28rem < width <= 35rem) {
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) { column-gap: var(--space-4); }
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat { flex-basis: 0; }
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-stat__value { font-size: var(--text-xl); }

@@ -5,7 +5,8 @@ import { Pill } from './primitives/Pill';
 import { StatusDot } from './primitives/StatusDot';
 
 const meta: Meta = {
-  title: 'React/Badge & Status',
+  id: 'react-badge-status',
+  title: 'Components/Badge & Status',
   parameters: { layout: 'fullscreen' },
 };
 export default meta;

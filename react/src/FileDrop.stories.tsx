@@ -11,7 +11,7 @@ import { useTableFilters } from '../../stories/_table-filters';
 // galleries' cards: react/src/field-ground.test.tsx calls renders, so a surface left
 // in a decorator is one no gate reads — and Region's checkbox is a field.
 const meta: Meta<typeof FileDrop> = {
-  title: 'React/File drop', component: FileDrop, id: 'react-file-drop',
+  title: 'Components/File drop', component: FileDrop, id: 'react-file-drop',
 };
 export default meta;
 

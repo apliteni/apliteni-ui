@@ -58,7 +58,7 @@ export function placeChartTip(mark: Element, tip: HTMLElement) {
   // the card's content box, inset by the card's padding. The box is their
   // intersection, and it is also the readout's width, so long text wraps to fit
   // a narrow card. A chart outside a card keeps only the view.
-  // why: guidelines/hover-readouts.md#prefer-above-the-mark
+  // why: guidelines/charts.md#prefer-above-the-mark
   const card = mark.closest('.ui-card');
   const box = card ? cardContentBox(card, view) : { left: 0, right: view.clientWidth };
   tip.style.maxWidth = `min(var(--prose-caption), ${box.right - box.left}px)`;
@@ -1019,12 +1019,12 @@ export function Chart(props: ChartProps) {
     const anchor = markOf(openId);
     // The readout floats over the page, so the view and its card bound it: it
     // opens above its mark, over the legend if it must.
-    // why: guidelines/hover-readouts.md#prefer-above-the-mark
+    // why: guidelines/charts.md#prefer-above-the-mark
     if (!anchor) return;
     // A rows look runs down the page, so a key can step to a row under the view.
     // The row comes into view before the readout is placed: the readout then
     // opens above it, or under it where the view has no room above.
-    // why: guidelines/hover-readouts.md#provide-another-access-method
+    // why: guidelines/charts.md#provide-another-access-method
     if (reveal.current === openId) bring(anchor);
     reveal.current = null;
     if (layered && !tip.matches(':popover-open')) tip.showPopover();
@@ -1040,7 +1040,7 @@ export function Chart(props: ChartProps) {
     const hide = (event?: globalThis.Event) => {
       // The chart's own plot scroll re-places the readout beside its mark, so a
       // keyboard reader who scrolls the plot keeps it open. A page scroll with
-      // the pointer still closes it. why: guidelines/hover-readouts.md#keep-readouts-over-the-page
+      // the pointer still closes it. why: guidelines/charts.md#keep-readouts-over-the-page
       if (event?.target === scroller.current) return;
       // The chart's own move of the page is not the reader's scroll. The
       // readout follows its mark through it.
@@ -1249,7 +1249,7 @@ export function Chart(props: ChartProps) {
   /* The head over the plot: the main figure, then the range menu with the trend
      at the row's end. The trend stands beside the figure it changes, never on
      the plot, and its tooltip says what it is measured against.
-     why: guidelines/dashboards-and-reports.md#put-the-trend-in-the-charts-head */
+     why: guidelines/charts.md#put-the-trend-in-the-charts-head */
   const shownRange = ranges?.find((r) => r.value === range);
   const pickRange = ranges && ranges.length > 0 && (
     <Dropdown variant="select" triggerClass="ui-dropdown__trigger--text" ariaLabel={`${title}, range`}
@@ -1389,7 +1389,7 @@ export function Chart(props: ChartProps) {
           const id = lead(column)?.id;
           // The browser moves the frame into view after this handler. On a rows
           // look the open row can still be under the view, so it follows.
-          // why: guidelines/hover-readouts.md#provide-another-access-method
+          // why: guidelines/charts.md#provide-another-access-method
           hold(look?.layout === 'rows' || look?.layout === 'named' ? () => {
             const anchor = shown.current === id ? markOf(id) : undefined;
             if (anchor) { bring(anchor); place(id ?? null); }
@@ -1468,10 +1468,10 @@ export function Chart(props: ChartProps) {
                 // behind it is let through to the page but may not pick the
                 // column. The tap that closes one is a second, deliberate press
                 // and keeps the action.
-                // why: guidelines/hover-readouts.md#tap-to-open-or-close
-                // A new tap is a deliberate press, so it also undoes an Escape.
+                // why: guidelines/charts.md#tap-to-open-or-close
+                // A new tap is a deliberate press, so it also undoes an Escape and holds through the scroll it stops.
                 if (id && id === openId) { opening.current = false; setOpenId(null); }
-                else { dismissed.current = null; opening.current = Boolean(id); show(id); }
+                else { dismissed.current = null; opening.current = Boolean(id); show(id); if (id) hold(); }
               }}
               onPointerDown={() => { pointerFocus.current = true; }}
               onClick={(event) => {

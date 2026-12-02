@@ -5,7 +5,7 @@ import { Card } from './primitives/Card';
 import { Button } from './primitives/Button';
 
 const meta: Meta<typeof Timeline> = {
-  title: 'React/Timeline', component: Timeline, id: 'react-timeline',
+  title: 'Components/Timeline', component: Timeline, id: 'react-timeline',
   decorators: [Story => <Card><Story /></Card>],
 };
 export default meta;

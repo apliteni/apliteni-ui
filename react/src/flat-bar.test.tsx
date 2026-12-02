@@ -7,7 +7,7 @@
 // smaller. The old bridge style was a fully round measured end with a fade
 // ramp, and rounds 2 and 4 of this PR went the wrong way and kept it. This gate
 // draws the output instead, so the source text cannot hide a bar. Every subject
-// — the `bars()` helper the Hover readouts page calls, the two guideline pages,
+// — the `bars()` helper the Charts page calls, the two guideline pages,
 // and the Chart stories that draw bars — is rendered to markup and read back. A
 // bar that is a rect, a bar with a fully round end, or a bar painted by a fade
 // ramp fails.
@@ -36,7 +36,7 @@ import type { ReactElement } from 'react';
 import { bars, REVENUE } from '../../stories/_chart.js';
 import * as ChartStories from './Chart.stories';
 import * as DashboardsStories from '../../stories/guidelines/DashboardsAndReports.stories';
-import * as HoverStories from '../../stories/guidelines/HoverReadouts.stories';
+import * as ChartsStories from '../../stories/guidelines/Charts.stories';
 
 type Story = { render?: (args?: unknown, ctx?: unknown) => ReactElement };
 type StoryModule = { default?: Story } & Record<string, unknown>;
@@ -133,8 +133,8 @@ type Subject = { name: string; root: ParentNode; bars: Element[] };
 /* ---- the subjects ------------------------------------------------------- */
 
 /* Every exported story of the two guideline pages and of the Chart story file,
- * kept only when it draws at least one bar, plus the `bars()` helper the Hover
- * readouts page calls. A line, area, stacked, donut or spark story draws no bar
+ * kept only when it draws at least one bar, plus the `bars()` helper the Charts
+ * page calls. A line, area, stacked, donut or spark story draws no bar
  * and is not a subject; a story that used to draw bars and stops drops the
  * count below the floor and fails there. */
 const subjectOf = (name: string, root: ParentNode): Subject => ({ name, root, bars: barsIn(root) });
@@ -145,7 +145,7 @@ const subjects: Subject[] = [
 for (const [file, mod] of [
   ['react/src/Chart.stories.tsx', ChartStories],
   ['stories/guidelines/DashboardsAndReports.stories.tsx', DashboardsStories],
-  ['stories/guidelines/HoverReadouts.stories.tsx', HoverStories],
+  ['stories/guidelines/Charts.stories.tsx', ChartsStories],
 ] as [string, StoryModule][]) {
   const def = (mod.default ?? {}) as Story;
   for (const [name, story] of Object.entries(mod)) {

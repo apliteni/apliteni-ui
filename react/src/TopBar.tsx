@@ -139,8 +139,10 @@ export function AccountMenu({
   return (
     <div className="acct on">
       <Dropdown variant="menu" align="end" chevron={false} triggerClass="avatar" panelClass="amenu" defaultOpen={defaultOpen}
+        // The initials are decoration beside the name "Account", as the kit's Avatar is, so
+        // they leave the accessibility tree: a name must hold the visible text it labels.
         ariaLabel="Account"
-        triggerContent={mark}
+        triggerContent={<span className="ui-dropdown__text" aria-hidden="true">{mark}</span>}
         header={<div className="ahead"><span className="avatar">{mark}</span><span className="aw"><span className="anm">{name}</span><span className="aem" title={email}>{email}</span></span></div>}
         items={[...items, '---', { label: 'Sign out', icon: 'logout', value: 'sign-out', href: signOutHref }]}
         row={(item, props) => <a {...props} href={item.disabled ? undefined : item.href ? safeUrl(item.href)

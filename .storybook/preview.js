@@ -33,7 +33,7 @@ if (!document.getElementById('ui-fonts')) {
 // "what components is this prototype page composed from?" visually.
 const UI_MAP = [
   ['.topbar', 'topbar'], ['.ui-footer', 'footer'], ['.ui-hero', 'hero'],
-  ['.ui-feature', 'feature'], ['.ui-stats', 'statBand'], ['.ui-card', 'card'], ['.ui-callout', 'callout'],
+  ['.ui-stats', 'statBand'], ['.ui-card', 'card'], ['.ui-callout', 'callout'],
   ['.ui-btn', 'button'], ['.ui-badge', 'badge'], ['.ui-pill', 'pill'], ['.ui-dot', 'statusDot'],
   ['.ui-seg', 'segmented'], ['.ui-tabs', 'tabs'], ['.ui-nav', 'nav'], ['.ui-drawer', 'drawer'],
   ['.ui-confirm', 'confirm'],
@@ -109,8 +109,8 @@ const preview = {
       storySort: {
         order: [
           'Foundations', ['Colors', 'Typography', 'Spacing & Radius', 'Elevation', 'Backgrounds', 'Motion', 'Iconography', 'Brand', 'Brand primitives'],
-          'Guidelines', ['Overview', 'The page', 'Dashboards and reports', 'Destructive actions', 'Colour and theming', 'The full state set', 'Empty states', 'Component choice', 'Microcopy and tone', 'Text length', 'Labels and titles', 'Button labels', 'Iconography', 'Layout and density', 'Spacing', 'Density and accents', 'Dense tables', 'Accessibility minimums', 'Pagination', 'Stat bands', 'Drawers', 'File drop', 'Motion', 'The command palette', 'Hover readouts', 'Going back', 'Account and settings', 'Notifications', 'Session expired', 'Three-column page', 'Wizard', 'Dropdown', 'Task list', 'Notification email', 'Selection bar', 'Toast'],
-          'Components', ['Button', 'Badge & Status', 'Card', 'Segmented Control', 'Tabs', 'Inputs', 'Switch & Checkbox', 'Dropdown', 'Tooltip', 'Navigation', 'Back link', 'Drawer', 'Confirm', 'Command palette', 'Table', 'Pagination', 'Stat band', 'Callout & Toast', 'Feedback', 'Code Snippet', 'Topbar'],
+          'Guidelines', ['Overview', 'The page', 'Dashboards and reports', 'Charts', 'Destructive actions', 'Colour and theming', 'The full state set', 'Empty states', 'Component choice', 'Microcopy and tone', 'Text length', 'Labels and titles', 'Button labels', 'Iconography', 'Layout', 'Spacing', 'Content emphasis', 'Dense tables', 'Accessibility minimums', 'Pagination', 'Drawers', 'File drop', 'Motion', 'The command palette', 'Going back', 'Account and settings', 'Notifications', 'Session expired', 'Three-column page', 'Wizard', 'Dropdown', 'Task list', 'Notification email', 'Selection bar', 'Toast'],
+          'Components', ['Button', 'Badge & Status', 'Avatar', 'Card', 'Segmented', 'Tabs', 'NavTabs', 'Fields', 'SearchField', 'FilterBar', 'Date picker', 'Dropdown', 'Dropdown placement', 'Switch & Checkbox', 'Tooltip', 'Snippet', 'SidebarNav', 'BackLink', 'AppShell', 'TopBar', 'Footer', 'Drawer', 'Modal', 'Confirm', 'Command palette', 'EmptyState', 'Loading & denied', 'Feedback', 'Success', 'Toast', 'Callout', 'DataTable', 'DataTable ledgers', 'DataTable members', 'Pagination', 'SelectionBar', 'Stat band', 'File drop', 'KeyValueList', 'Proposed value', 'Chart', 'Timeline', 'Split layout', 'Three-column page', 'Wizard', 'AccentPicker', 'ThemeChoice', 'ThemeToggle', 'AccountWindow', 'Finance composition'],
           'Showcases', ['Landing Page', 'Sign In (OAuth2)', 'Consent', 'Profile', 'Preferences', 'Access & Agents', 'Split layout', 'Tasks', 'Task mail', 'Selected rows'],
         ],
       },

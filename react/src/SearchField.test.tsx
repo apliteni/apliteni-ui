@@ -9,6 +9,7 @@ import { SearchField } from './SearchField';
 import { FilterBar } from './FilterBar';
 import { Dropdown } from './Dropdown';
 import { Button } from './primitives/Button';
+import { Segmented } from './Segmented';
 
 // Vite rewrites a literal new URL(..., import.meta.url) into an asset URL, so the
 // path goes through a variable, the way Field.test.tsx reads the kit.
@@ -59,8 +60,9 @@ it('keeps the kit ring on its one focusable part', async () => {
   const field = container.querySelector('input')!;
   expect(document.activeElement).toBe(field);
   expect(field.className.split(/\s+/)).toContain('ui-input');
+  // A field takes the band flush outside its kept edge. #877
   expect(readRepo('../../src/styles/input.css'))
-    .toMatch(/\.ui-input:focus-visible,[\s\S]{0,200}?\{[^}]*outline:\s*var\(--ring\);[^}]*outline-offset:\s*var\(--ring-offset\)/);
+    .toMatch(/\.ui-input:focus-visible,[\s\S]{0,200}?\{[^}]*outline:\s*var\(--ring\);[^}]*outline-offset:\s*0;/);
 });
 
 it('forwards its ref, its className and the native input props', async () => {
@@ -179,9 +181,9 @@ it('is the small control height with 13px text to a mouse, and with 16px text on
   expect(full('font-size')).toEqual(['all var(--text-base)']);
 });
 
-// ---- one small height, #903 -------------------------------------------------
-// The field, a chip, a dropdown trigger and a wordless button of the small size, in one
-// toolbar, each read through the whole kit cascade once with a mouse and once on a touch
+// ---- one small height, #903, #938 -------------------------------------------
+// The field, a chip, a dropdown trigger, a wordless button and a wordless switch of the
+// small size, in one toolbar, each read through the whole kit cascade once with a mouse and once on a touch
 // screen. The second row is the page the issue measured: the field in a wrapper and the
 // filter bar outside the toolbar, so no page structure can give the height.
 // Limits: JSDOM lays out nothing, so this reads each control's resolved height floor,
@@ -204,6 +206,8 @@ const smallControls = (wrapped: boolean) => {
       <Dropdown variant="select" size="sm" ariaLabel="Currency" items={[{ label: 'EUR', value: 'EUR' }]} />
       {!wrapped && <div>{bar}</div>}
       <Button size="sm" iconOnly icon="x">Close search</Button>
+      <Segmented label="View" size="sm" value="table" onChange={noop}
+        options={[{ label: 'Table', value: 'table', icon: 'table', iconOnly: true }, { label: 'Board', value: 'board', icon: 'grid', iconOnly: true }]} />
     </div>
     {wrapped && bar}
   </>).container;
@@ -229,7 +233,10 @@ function floors(coarse: boolean, wrapped: boolean) {
       button: floor('.ui-btn--icon'),
       // A wordless button is a circle. With a mouse its 7px padding and 16px glyph make it
       // one, so only the touch height needs a width to match.
-      ...coarse && { buttonWidth: px(at('.ui-btn--icon'), 'min-width') },
+      // On a touch screen the toolbar gives the switch's track the row's height too.
+      ...coarse && { buttonWidth: px(at('.ui-btn--icon'), 'min-width'), view: floor('.ui-toolbar > .ui-seg--sm') },
+      // A wordless view option is round inside the track's 4px padding. #938
+      viewOption: px(at('.ui-seg--sm button.ui-seg--icon'), 'min-width'),
     };
   } finally {
     style.remove();
@@ -237,9 +244,10 @@ function floors(coarse: boolean, wrapped: boolean) {
   }
 }
 
-for (const [mode, coarse, height] of [['a mouse', false, 32], ['a touch screen', true, 40]] as const) {
-  it(`stands the small field, chip, trigger and wordless button at ${height}px with ${mode}, in any structure`, () => {
-    const small = { field: height, chip: height, trigger: height, button: height, ...coarse && { buttonWidth: height } };
+// The touch height is the 44px tap floor, which a field reaches by its own height. #938
+for (const [mode, coarse, height] of [['a mouse', false, 32], ['a touch screen', true, 44]] as const) {
+  it(`stands the small field, chip, trigger, wordless button and switch at ${height}px with ${mode}, in any structure`, () => {
+    const small = { field: height, chip: height, trigger: height, button: height, ...coarse && { buttonWidth: height, view: height }, viewOption: height - 8 };
     expect({ oneToolbar: floors(coarse, false), wrapped: floors(coarse, true) }).toEqual({ oneToolbar: small, wrapped: small });
   });
 }

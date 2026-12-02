@@ -159,23 +159,37 @@ test('both floors are tokens, each written once', () => {
   );
 });
 
+/* The one block with no width clause: the steps pager promises the floor on every touch
+ * screen (docs/components.md#pagination). Each selector in it must name that pager, so no other
+ * row grows a layer on a tablet. */
+const TOUCH_ONLY = '.ui-pager--steps';
+const queryProblems = (sheet) => [...sheet.matchAll(/@media\s*([^{]+)\{/g)].flatMap((m) => {
+  const q = m[1].trim();
+  if (!/\(pointer:\s*coarse\)/.test(q)) return [`"${q}" does not ask about the pointer`];
+  if (/max-width:\s*560px/.test(q)) return [];
+  const selectors = [...blockAt(sheet, m.index).matchAll(/([^{}]+)\{[^{}]*\}/g)].flatMap((r) => splitSelectorList(r[1].trim()));
+  if (!selectors.length) return [`"${q}" holds no rule`];
+  return selectors.filter((sel) => !sel.startsWith(`${TOUCH_ONLY} `)).map((sel) => `"${q}" gives ${sel} a layer at every width`);
+});
+
 test('the query asks about the pointer as well as the width', () => {
   const queries = [...css.matchAll(/@media\s*([^{]+)\{/g)].map((m) => m[1].trim());
   assert.ok(queries.length > 0, `${SHEET} has no @media block, so the layer is live everywhere.`);
-  for (const q of queries) {
-    assert.match(
-      q, /\(pointer:\s*coarse\)/,
-      `${SHEET} gates a layer on "${q}", which a desktop window dragged narrow also matches. `
-      + 'A transparent layer is a hover surface too, so with a mouse the control lights up '
-      + 'with the cursor 8px off it. A coarse pointer has no hover, so the clause that earns '
-      + 'the layer is the clause that removes the side effect.',
-    );
-    assert.match(
-      q, /max-width:\s*560px/,
-      `${SHEET} gates a layer on "${q}". The phone step is 560px — the list is in `
-      + 'docs/foundations.md#breakpoints and stories/breakpoints.test.js holds it.',
-    );
-  }
+  assert.equal(queries.filter((q) => !/max-width:\s*560px/.test(q)).length, 1,
+    `${SHEET} has one block with no width clause, for the steps pager.`);
+  assert.deepEqual(
+    queryProblems(css), [],
+    `${SHEET} gates a layer on a query that a desktop window dragged narrow also matches, or on `
+    + 'a tablet row the kit does not promise. A transparent layer is a hover surface too, so with '
+    + 'a mouse the control lights up with the cursor 8px off it. A coarse pointer has no hover, '
+    + 'so the clause that earns the layer is the clause that removes the side effect. The phone '
+    + 'step is 560px — the list is in docs/foundations.md#breakpoints and '
+    + 'stories/breakpoints.test.js holds it.',
+  );
+  // A tablet layer on another row is refused.
+  const wider = css.replace('.ui-pager--steps .ui-pager__step::after', '.ui-pager--steps .ui-pager__step::after, .ui-tabs__tab::after');
+  assert.notEqual(wider, css, 'the mutation did not apply');
+  assert.deepEqual(queryProblems(wider), ['"(pointer: coarse)" gives .ui-tabs__tab::after a layer at every width']);
 });
 
 /** The selectors a `::after` layer is declared on, and the ones given a containing block. */
@@ -367,6 +381,22 @@ test('a specimen that declares the phone clearance is found and names a token', 
 const opened = containers
   .filter((r) => /(?:^|[;\s])(?:row-|column-)?gap\s*:\s*var\(--tap-gap\)/.test(r.body))
   .flatMap((r) => splitSelectorList(r.selector));
+
+/* The kit rows whose reader page promises the full floor, and the widths it is promised at. The
+ * rest of the kit's rows may stop in the high thirties, and the guideline page says so. Each
+ * entry is a container this sheet declares, so a renamed row fails here first. `part` is the class
+ * of the control it promises: the account's open menu stands in it too, and its rows are menu rows. */
+const FLOOR_ROWS = [
+  { within: '.ui-pager--steps .ui-pager__steps', part: 'ui-pager__step', widths: [390, 820], why: 'docs/components.md#pagination' },
+  { within: '.topbar__in .acct', part: 'avatar', widths: [390], why: 'docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step' },
+  { within: '.topbar__in', part: 'toggle', widths: [390], why: 'docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step' },
+];
+
+test('each kit row that promises the floor is a container this sheet declares', () => {
+  const declared = containers.map((c) => c.selector.trim());
+  assert.deepEqual(FLOOR_ROWS.map((r) => r.within).filter((sel) => !declared.includes(sel)), [],
+    `${SHEET} no longer declares a clearance on a row that the reader pages promise reaches the floor.`);
+});
 
 test('a container that opens an axis declares the clearance for THAT axis', () => {
   // Per axis, because `gap` is a shorthand and opens both. `.ui-toast` opened
@@ -686,7 +716,7 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
         coarse,
         size: TAP_MIN,
         families: [...carriers, ...exempt],
-        within: [...opened, ...specimens],
+        within: [...opened, ...specimens, ...FLOOR_ROWS.map((r) => r.within)],
         viewportHeight,
       });
 
@@ -736,19 +766,28 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
     });
 
     await t.test('a target count that differs is still rejected at a shared viewport', async () => {
-      // Two mutations of the Tasks table, the story whose last link the region's edge cut
-      // in one pass. Settled once for each sheet, the two passes count different targets,
-      // so the shared viewport is what makes them agree. At the shared viewport, a sheet
-      // that hides the title links still counts fewer, so the count check still sees a
-      // target that a sheet really removes.
+      // A 70vh scroll region shows more rows on a taller viewport, so two passes that each
+      // settled their own height counted different targets: 4031 and 4036 on the Tasks table
+      // (#937). A fixed region read at two heights shows that need. The Tasks story itself
+      // stopped showing it when a phone title row wrapped its tools (#870), because where a
+      // story's rows fall under the region's edge is chance. Limit: this shows that the count
+      // follows the viewport, not that the two settles of a given story differ today.
+      const region = {
+        id: 'fixture-vh-region',
+        html: '<div class="ui-table-scroll"><table class="ui-table"><tbody>'
+          + Array.from({ length: 40 }, (_, i) => `<tr><td class="ui-table__title"><a href="#row-${i + 1}">Task ${i + 1}</a></td></tr>`).join('')
+          + '</tbody></table></div>',
+      };
+      const rows = async (height) => flatten((await at(390, true, withCss, [region], height)).rows).length;
+      assert.ok(
+        await rows(900) < await rows(1200),
+        'A 70vh region showed as many rows on a taller viewport, so this check no longer shows '
+        + 'that the shared viewport is needed.',
+      );
+      // At the shared viewport, a sheet that hides the title links still counts fewer, so the
+      // count check still sees a target that a sheet really removes.
       const tasks = subjects.filter((s) => s.id === 'showcases-tasks--table');
       assert.equal(tasks.length, 1, 'The Tasks table story is not in the sweep.');
-      const own = (sheet) => at(390, true, sheet, tasks);
-      assert.notEqual(
-        flatten((await own(without)).rows).length, flatten((await own(withCss)).rows).length,
-        'Each sheet settled on its own counted the same targets, so this check no longer shows '
-        + 'that the shared viewport is needed. Find a story whose capped region cuts a row.',
-      );
       const one = shared.get(tasks[0].id);
       const hidden = withCss + '.ui-table__title a { display: none !important; }';
       assert.ok(
@@ -882,21 +921,28 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
     /* The chart head's range trigger is a text trigger, 34px drawn, between the
      * figure, which is text, and the plot. The row declares its clearance, so the
      * trigger reaches 44px down the centre line, and its layer touches neither the
-     * figure nor the plot. Limit: one story, the real Head, in both themes, and
-     * only the centre line is hit-tested. #863 */
+     * figure nor the plot. The trend at the row's end opens its basis on a tap and
+     * draws 20px, so it is measured the same way, and its layer also stays off the
+     * trigger. A head with no range menu has only the trend's line in its row, so the trend
+     * is measured there too, against the figure and the plot. Limit: two stories, the real
+     * Head and HeadNoRange, in both themes, and only the centre lines are hit-tested. #863, #953 */
     const HEAD = 'react-chart--head';
-    const headAt = async (sheet, theme) => {
-      const subject = subjects.find((s) => s.id === HEAD);
-      assert.ok(subject, `${HEAD} is not in the sweep, so the chart head is not measured.`);
+    const NO_RANGE = 'react-chart--head-no-range';
+    const TRIGGER = '.ui-chart__range .ui-dropdown__trigger';
+    const TREND = '.ui-chart__range > .ui-tip-host > .ui-focusable';
+    const headAt = async (sheet, theme, sel = TRIGGER, id = HEAD) => {
+      const subject = subjects.find((s) => s.id === id);
+      assert.ok(subject, `${id} is not in the sweep, so the chart head is not measured.`);
       const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, deviceScaleFactor: 1, hasTouch: true, reducedMotion: 'reduce' });
       try {
         const page = await ctx.newPage();
         await page.setContent(`<!doctype html><html lang="en" data-theme="${theme}"><head><style>html,body{margin:0;padding:0}${sheet}</style></head><body>${subject.html}</body></html>`);
-        return await page.evaluate(() => {
-          const t = document.querySelector('.ui-chart__range .ui-dropdown__trigger');
+        return await page.evaluate(([own, trigger]) => {
+          const t = document.querySelector(own);
           if (!t) return null;
           const b = t.getBoundingClientRect();
           const layer = Number.parseFloat(getComputedStyle(t, '::after').height);
+          const across = Number.parseFloat(getComputedStyle(t, '::after').width);
           const cx = b.x + b.width / 2;
           const cy = b.y + b.height / 2;
           const owns = (y) => t.contains(document.elementFromPoint(cx, y));
@@ -907,19 +953,23 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
             reach: b.height + up + down,
             top: cy - layer / 2,
             bottom: cy + layer / 2,
+            left: own === trigger ? Infinity : cx - (Number.isNaN(across) ? b.width : across) / 2,
             figure: document.querySelector('.ui-chart__summary > .ui-stat__value').getBoundingClientRect().bottom,
             plot: document.querySelector('.ui-chart__frame').getBoundingClientRect().top,
+            // No range menu: no trigger to keep clear of.
+            trigger: document.querySelector(trigger)?.getBoundingClientRect().right ?? -Infinity,
           };
-        });
+        }, [sel, TRIGGER]);
       } finally {
         await ctx.close();
       }
     };
-    const headMisses = (m, theme) => {
-      if (!m) return [`${theme}: no range trigger in the chart head`];
+    const headMisses = (m, theme, what = 'trigger') => {
+      if (!m) return [`${theme}: no range ${what} in the chart head`];
       const out = [];
-      if (m.drawn >= TAP_MIN) out.push(`${theme}: the trigger draws ${m.drawn}px, so this check measures nothing`);
-      if (m.reach < TAP_MIN - 0.5) out.push(`${theme}: the trigger reaches ${m.reach}px down its centre line`);
+      if (m.drawn >= TAP_MIN) out.push(`${theme}: the ${what} draws ${m.drawn}px, so this check measures nothing`);
+      if (m.reach < TAP_MIN - 0.5) out.push(`${theme}: the ${what} reaches ${m.reach}px down its centre line`);
+      if (m.left < m.trigger) out.push(`${theme}: the ${what}'s layer reaches ${(m.trigger - m.left).toFixed(2)}px into the trigger`);
       if (m.top < m.figure) out.push(`${theme}: the layer reaches ${(m.figure - m.top).toFixed(2)}px into the figure`);
       if (m.bottom > m.plot) out.push(`${theme}: the layer reaches ${(m.bottom - m.plot).toFixed(2)}px into the plot`);
       return out;
@@ -943,6 +993,50 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
       for (const theme of ['light', 'dark']) misses.push(...headMisses(await headAt(shut, theme), theme));
       assert.equal(misses.filter((m) => /reaches [\d.]+px down/.test(m)).length, 2,
         `The trigger kept its 44px without the row's clearance: ${misses.join(' / ') || 'no miss'}`);
+    });
+
+    await t.test('the chart head\'s trend reaches 44px, clear of the figure, the plot and the trigger', async () => {
+      const misses = [];
+      for (const theme of ['light', 'dark']) {
+        const m = await headAt(withCss, theme, TREND);
+        misses.push(...headMisses(m, theme, 'trend'));
+        t.diagnostic(`trend ${theme}: ${m && `${m.drawn.toFixed(2)} drawn, ${m.reach.toFixed(2)} reached, `
+          + `${(m.top - m.figure).toFixed(2)}px under the figure, ${(m.plot - m.bottom).toFixed(2)}px over the plot, `
+          + `${(m.left - m.trigger).toFixed(2)}px after the trigger`}`);
+      }
+      assert.deepEqual(misses, []);
+    });
+
+    await t.test('a chart head\'s trend without its layer or its clearance is rejected', async () => {
+      const bare = withCss.replace(/\.ui-chart__range > \.ui-tip-host > \.ui-focusable,\s*\.toggle\s*\)::after/, '.toggle\n  )::after');
+      const shut = withCss.replace(/\.ui-chart__range > \.ui-tip-host \{[^}]*\}/, '');
+      for (const [why, sheet] of [['layer', bare], ['clearance', shut]]) {
+        assert.notEqual(sheet, withCss, `The ${why} mutation did not apply, so it proves nothing.`);
+        const misses = [];
+        for (const theme of ['light', 'dark']) misses.push(...headMisses(await headAt(sheet, theme, TREND), theme, 'trend'));
+        assert.equal(misses.filter((m) => /reaches [\d.]+px down/.test(m)).length, 2,
+          `The trend kept its 44px without its ${why}: ${misses.join(' / ') || 'no miss'}`);
+      }
+    });
+
+    await t.test('a chart head\'s trend with no range menu reaches 44px, clear of the figure and the plot', async () => {
+      const misses = [];
+      for (const theme of ['light', 'dark']) {
+        const m = await headAt(withCss, theme, TREND, NO_RANGE);
+        misses.push(...headMisses(m, theme, 'trend'));
+        t.diagnostic(`no range ${theme}: ${m && `${m.drawn.toFixed(2)} drawn, ${m.reach.toFixed(2)} reached, `
+          + `${(m.top - m.figure).toFixed(2)}px under the figure, ${(m.plot - m.bottom).toFixed(2)}px over the plot`}`);
+      }
+      assert.deepEqual(misses, []);
+    });
+
+    await t.test('a chart head\'s trend with no range menu and no row height is rejected', async () => {
+      const low = withCss.replace(/\.ui-chart__range:has\(> \.ui-tip-host\) \{[^}]*\}/, '');
+      assert.notEqual(low, withCss, 'The mutation did not apply, so it proves nothing.');
+      const misses = [];
+      for (const theme of ['light', 'dark']) misses.push(...headMisses(await headAt(low, theme, TREND, NO_RANGE), theme, 'trend'));
+      assert.equal(misses.filter((m) => /into the figure/.test(m)).length, 2,
+        `The trend's layer kept off the figure without the row height: ${misses.join(' / ') || 'no miss'}`);
     });
 
     await t.test('each wordless option owns a 44px target without crossing the shared middle', () => {
@@ -1290,6 +1384,54 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
         + `${SHEET}, and that the clearance is at least ${TAP_MIN} minus the control's PADDING `
         + 'box, which is smaller than it draws wherever it has a border.',
       );
+    });
+
+    await t.test('every control in a kit row that promises the floor reaches it', async () => {
+      // The pager steps reached 34x44 at 390 and 32x32 at 820, and the account 42x42 at 390,
+      // with this gate green (#953): it held only specimens and the Button gallery to the
+      // floor. Limits: the 820 pass reads only the stories that draw the steps pager, and the
+      // dark theme, as every pass here does.
+      const rowOf = (b) => FLOOR_ROWS.find((r) => (b.within || []).includes(r.within) && b.cls.split(/\s+/).includes(r.part));
+      const shortIn = (targets) => targets.filter((b) => rowOf(b) && b.floorMiss > 0)
+        .map((b) => `${b.story} — ${name(b)} in ${rowOf(b).within} reaches ${b.reach.join('x')}`);
+      const countIn = (targets, sel) => targets.filter((b) => rowOf(b)?.within === sel).length;
+      const wide = new Map();
+      for (const width of [...new Set(FLOOR_ROWS.flatMap((r) => r.widths))].filter((w) => w !== 390)) {
+        const which = subjects.filter((s2) => FLOOR_ROWS.some((r) => r.widths.includes(width) && s2.html.includes(r.within.split(' ')[0].slice(1))));
+        const run = await at(width, true, withCss, which);
+        assert.deepEqual(run.media, { coarse: true, hover: false, width }, `The rig did not report a coarse pointer at ${width}.`);
+        wide.set(width, flatten(run.rows));
+      }
+      const measured = (width) => (width === 390 ? B : wide.get(width));
+      for (const r of FLOOR_ROWS) {
+        for (const width of r.widths) {
+          const n = countIn(measured(width), r.within);
+          assert.ok(n >= 2, `${n} targets measured in ${r.within} at ${width}. An unmeasured row is a failure.`);
+          t.diagnostic(`floor row ${r.within} at ${width}: ${n} targets`);
+        }
+      }
+      const short = [...FLOOR_ROWS.flatMap((r) => r.widths)].filter((w, i, all) => all.indexOf(w) === i)
+        .flatMap((width) => shortIn(measured(width)).map((line) => `${width}: ${line}`));
+      assert.deepEqual(short, [],
+        `${short.length} control(s) in a row that a reader page promises at ${TAP_MIN}x${TAP_MIN} miss it.`);
+
+      // The mutations: the account's 2px and 12px gap and the pager's touch block taken away,
+      // which is the sheet as #953 shipped it. Each must come back short. Without the account's
+      // block the two layers meet in the 8px gap, and in this rig the account wins the shared
+      // strip, so the theme switch is the one that comes back short.
+      const noAccount = withCss.replace(/\.topbar__in \.acct \{[^}]*\}/, '');
+      const noPager = withCss.replace(/@media \(pointer: coarse\) \{\s*\.ui-pager--steps[\s\S]*?\n\}/, '');
+      assert.notEqual(noAccount, withCss, 'the account mutation did not apply');
+      assert.notEqual(noPager, withCss, 'the pager mutation did not apply');
+      const with390 = () => subjects.filter((s2) => /ui-pager--steps|topbar__in/.test(s2.html));
+      const lostAccount = shortIn(flatten((await at(390, true, noAccount, with390())).rows));
+      assert.ok(lostAccount.some((l) => /avatar|toggle/.test(l)), 'The gate passed the account and the theme switch with an 8px gap.');
+      const lostPager = shortIn(flatten((await at(390, true, noPager, with390())).rows));
+      assert.ok(lostPager.some((l) => l.includes('ui-pager--steps')), 'The gate passed the pager steps at 34x44.');
+      const which820 = subjects.filter((s2) => s2.html.includes('ui-pager--steps'));
+      const lost820 = shortIn(flatten((await at(820, true, noPager, which820)).rows));
+      assert.ok(lost820.some((l) => l.includes('ui-pager--steps')), 'The gate passed the pager steps at 32x32 on a touch tablet.');
+      t.diagnostic(`mutations: ${lostAccount.length} account, ${lostPager.length} pager at 390, ${lost820.length} pager at 820 short`);
     });
 
     await t.test('every control in the Button gallery reaches the floor', async () => {

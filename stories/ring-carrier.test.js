@@ -86,8 +86,27 @@ const scrollRules = rules.filter(({ body }) => /(?:^|;)\s*outline\s*:[^;]*var\(-
  * itself rather than a paraphrase of it.
  */
 const offsetProblems = (subjects, token) => subjects
-  .filter(({ body }) => !new RegExp(`(?:^|;)\\s*outline-offset\\s*:[^;]*var\\(${token}-offset\\)`).test(body))
+  .filter((rule) => !flush(rule) && !new RegExp(`(?:^|;)\\s*outline-offset\\s*:[^;]*var\\(${token}-offset\\)`).test(rule.body))
   .map((rule) => `${rule.file}: ${rule.selector} takes ${token} without ${token}-offset, so its band draws on the border box`);
+/**
+ * The one exception, a closed list: a field keeps its edge under focus and takes the band flush
+ * outside it, with `outline-offset: 0` (#877). Each entry must still draw it flush, so a field
+ * that takes the gap back is named, and a rule outside the list that writes 0 is named above.
+ */
+const FLUSH = [
+  ['src/styles/input.css', '.ui-input:focus-visible'],
+  ['src/styles/dropdown.css', '.ui-dropdown__search-input:focus-visible'],
+  ['src/styles/dropdown.css', '.ui-dropdown__trigger:focus-visible'],
+  ['src/styles/filter-bar.css', '.ui-filter-bar__chip:has('],
+  ['src/styles/feedback.css', '.ui-fbcomposer textarea:focus-visible'],
+];
+function flush(rule) { return FLUSH.some(([file, part]) => rule.file === file && rule.selector.includes(part)); }
+const flushProblems = (subjects) => FLUSH.flatMap(([file, part]) => {
+  const found = subjects.filter((rule) => rule.file === file && rule.selector.includes(part));
+  if (found.length !== 1) return [`${file}: ${found.length} ring rules name ${part}, not one`];
+  return /(?:^|;)\s*outline-offset\s*:\s*0\s*(?:;|$)/.test(found[0].body) ? []
+    : [`${file}: ${found[0].selector} draws its band off the field's edge`];
+});
 
 test('every control that takes the ring takes the offset that places it', () => {
   // 47 since #482 and #510. The count moved when #531 changed seven surfaces to the
@@ -112,7 +131,9 @@ test('every control that takes the ring takes the offset that places it', () => 
   // 50 -> 51: #866 adds a movable card, one Tab stop that the keyboard moves by its menu.
   // 51 -> 52: #866 adds the query chip's remove mark, which kept its ring when #885 took
   // the filter chip's mark away.
-  assert.equal(consumers.length, 52, 'ring consumer discovery changed');
+  // 52 -> 53: #877 gives the filter chip the field's flush band for its trigger.
+  assert.equal(consumers.length, 53, 'ring consumer discovery changed');
+  assert.deepEqual(flushProblems(consumers), []);
   assert.ok(consumers.filter((r) => r.file.startsWith('react/')).length >= 3,
     'the walk stopped reading react/src: the sort header, the row-selection checkbox, '
     + 'the file drop and the picker cell all take the ring there');
@@ -131,6 +152,14 @@ test('the offset gate rejects a control that takes the band and leaves the offse
   assert.ok(real, 'base.css no longer claims the ring for the kit\'s controls; move this check');
   assert.deepEqual(offsetProblems([{ ...real, body: real.body.replace(/outline-offset\s*:[^;]*;/, '') }], '--ring'),
     [`src/styles/base.css: ${real.selector} takes --ring without --ring-offset, so its band draws on the border box`]);
+  // A flush band outside the field list is still a band on the border box.
+  assert.deepEqual(offsetProblems([{ ...real, body: real.body.replace(/outline-offset\s*:[^;]*;/, 'outline-offset: 0;') }], '--ring'),
+    [`src/styles/base.css: ${real.selector} takes --ring without --ring-offset, so its band draws on the border box`]);
+  // A field that takes the gap back is named, and so is a field rule that is gone.
+  const field = consumers.find((r) => r.file === 'src/styles/input.css');
+  assert.deepEqual(flushProblems(consumers.map((r) => (r === field ? { ...r, body: r.body.replace('outline-offset: 0', 'outline-offset: var(--ring-offset)') } : r))),
+    [`src/styles/input.css: ${field.selector} draws its band off the field's edge`]);
+  assert.deepEqual(flushProblems(consumers.filter((r) => r !== field)), ['src/styles/input.css: 0 ring rules name .ui-input:focus-visible, not one']);
 });
 
 test('every scroll region that takes the inward band takes its offset too', () => {
@@ -265,8 +294,8 @@ const accent = (value, seen = new Set()) => references(value).some((name) => {
 /** The edge properties a second band can arrive on, beside the `outline` the band takes. */
 const EDGE = /(?:^|;)\s*(border(?:-(?:top|right|bottom|left))?(?:-color)?|box-shadow|outline-color)\s*:\s*([^;]+)/g;
 const fillOf = (body) => /(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/.exec(body)?.[1].trim();
-// A rule's own properties are put in place first, so a field's ink under its focus veil reads
-// as the edge that rule settles on.
+// A rule's own properties are put in place first, so a field's ink set through its own edge
+// property reads as the edge that rule settles on.
 const secondBands = (subjects) => subjects.flatMap((rule) => [...inlineLocals(rule.body).matchAll(EDGE)]
   .filter(([, , value]) => accent(value))
   // A border in the FILL's own colour is the fill reaching the border box, not an edge
@@ -291,7 +320,8 @@ test('a focus rule draws the band and no second accent edge', () => {
   // 49 -> 50: #903 adds the resize line.
   // 50 -> 51: #866 adds a movable card.
   // 51 -> 52: #866 adds the query chip's remove mark.
-  assert.equal(consumers.length, 52, 'ring consumer discovery changed');
+  // 52 -> 53: #877 adds the filter chip.
+  assert.equal(consumers.length, 53, 'ring consumer discovery changed');
   // 18 -> 19: #871 adds the three-column page's columns.
   // 19 -> 20: #907 adds the scrolling toast stack.
   // 20 -> 21: #903 adds the split layout's panes.
@@ -324,11 +354,12 @@ test('the second-band gate rejects each way of drawing one', () => {
   const real = consumers.find((r) => r.file === 'src/styles/input.css');
   assert.ok(real, 'input.css no longer takes the ring; move this check');
   assert.deepEqual(secondBands([{ ...real, body: `border-color: var(--accent); ${real.body}` }]),
-    [`src/styles/input.css: ${real.selector} paints border-color in the accent beside the band`]);  // An accent ink under a veil that stays open is the same second band.
-  const veiled = consumers.find((r) => r.file === 'src/styles/dropdown.css' && /trigger:focus-visible/.test(r.selector));
-  assert.ok(veiled, 'the dropdown trigger no longer takes the ring; move this check');
-  assert.deepEqual(secondBands([{ ...veiled, body: veiled.body.replace('--ui-dropdown-field-veil: 100%;', '--ui-dropdown-field-edge: var(--accent); --ui-dropdown-field-veil: 0%;') }]),
-    [`src/styles/dropdown.css: ${veiled.selector} paints border-color in the accent beside the band`]);
+    [`src/styles/input.css: ${real.selector} paints border-color in the accent beside the band`]);
+  // An accent ink set through the field's own edge property is the same second band.
+  const edged = consumers.find((r) => r.file === 'src/styles/dropdown.css' && /trigger:focus-visible/.test(r.selector));
+  assert.ok(edged, 'the dropdown trigger no longer takes the ring; move this check');
+  assert.deepEqual(secondBands([{ ...edged, body: `--ui-dropdown-field-edge: var(--accent); border-color: var(--ui-dropdown-field-edge); ${edged.body}` }]),
+    [`src/styles/dropdown.css: ${edged.selector} paints border-color in the accent beside the band`]);
 });
 
 // An always-on accent edge is the same second band, drawn by the pointer instead of by

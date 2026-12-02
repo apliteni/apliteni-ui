@@ -10,7 +10,8 @@ import { DataTable, type Column } from './DataTable';
 import { SearchField } from './SearchField';
 
 const meta: Meta = {
-  title: 'React/Card',
+  id: 'react-card',
+  title: 'Components/Card',
   parameters: { layout: 'fullscreen' },
 };
 export default meta;

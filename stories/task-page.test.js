@@ -344,7 +344,7 @@ async function walkRetry(page, label, found, seen) {
 }
 
 // Each wordless view option is a square inside its track, as tall as the track's inside:
-// 24px with a mouse and 32px on a touch screen. rev_f2d9bddb40b6/d9, #866
+// 24px with a mouse and 36px on a touch screen. rev_f2d9bddb40b6/d9, #866, #938
 async function walkView(page, label, story, found, seen) {
   const at = `${label} ${story.split('--')[1]} view`;
   const sizes = await page.evaluate(() => [...document.querySelectorAll('.ui-toolbar > .ui-seg button.ui-seg--icon')].map((b) => {

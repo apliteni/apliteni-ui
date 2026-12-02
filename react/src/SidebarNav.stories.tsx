@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { SidebarNav, type SidebarNavBlock, type SidebarNavGroup } from './SidebarNav';
 import { Icon } from './primitives/Icon';
 
-const meta: Meta<typeof SidebarNav> = { title: 'React/SidebarNav', component: SidebarNav, render: args => <SidebarNav {...args} /> };
+const meta: Meta<typeof SidebarNav> = { id: 'react-sidebarnav', title: 'Components/SidebarNav', component: SidebarNav, render: args => <SidebarNav {...args} /> };
 export default meta;
 
 // A sidebar takes group labels or sub-items, never both (#843). These are the two forms.
@@ -68,7 +68,7 @@ export const Groups: StoryObj<typeof SidebarNav> = {
 export const SidebarCollapsed: StoryObj<typeof SidebarNav> = {
   args: { ...Sidebar.args, collapsed: true },
   render: args => <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-    <div style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)' }}>
+    <div className="ui-eyebrow">
       Icon-only rail. Each icon keeps its label as a tooltip.
     </div>
     <SidebarNav {...args} />
@@ -79,4 +79,15 @@ export const ActiveBadge: StoryObj<typeof SidebarNav> = {
 };
 export const RouterLink: StoryObj<typeof SidebarNav> = {
   args: { ...Sidebar.args, renderLink: (item, props) => <a {...props} data-route={item.id} /> },
+};
+// A closed group shows the sign of a row inside it. The readout and the row's name hold the count (#965).
+const syncs = { text: '3 failed syncs' };
+export const GroupStatus: StoryObj<typeof SidebarNav> = {
+  args: { 'aria-label': 'Primary', active: 'home', sections: [{ items: [
+    ...nested[0].items.slice(0, 2),
+    { id: 'workspace', icon: 'user', label: 'Workspace', status: syncs, items: [
+      { id: 'members', label: 'Members' },
+      { id: 'connections', label: 'Connections', status: syncs },
+    ] },
+  ] }] },
 };

@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Wizard } from './Wizard';
 import { MonthCloseChecks, type MonthCloseStage } from './showcases/MonthClose';
 
-const meta: Meta<typeof Wizard> = { title: 'React/Wizard', component: Wizard, id: 'react-wizard' };
+const meta: Meta<typeof Wizard> = { title: 'Components/Wizard', component: Wizard, id: 'react-wizard' };
 export default meta;
 
 // Each action moves the close one step on, so the story walks every state.

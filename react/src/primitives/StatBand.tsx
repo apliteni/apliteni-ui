@@ -1,7 +1,8 @@
-import { useId, type ReactNode } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 import { Icon } from './Icon';
 import { Tooltip } from '../Tooltip';
 import { Crossfade } from '../Crossfade';
+import { useIsoLayoutEffect } from '../dialog';
 
 // The React face of statBand(). Same classes, same <dl>, same rules; the one
 // difference is that `value` and `trend` take React nodes, so a figure can be a
@@ -69,15 +70,78 @@ function ContextRow({ caption, delta, basisId }: { caption?: string; delta?: Sta
   );
 }
 
+// A flex row cannot say that its figures do not fit, so the band reads its rows before paint.
+// A fold gives each figure a share of the row, such as 34% for two to a row; with no share
+// every figure is meant for one row. More rows than that means a figure wrapped alone, and
+// then every figure stacks, as a fold stacks them. A band that is not laid out, as in jsdom,
+// has one row. why: docs/components.md#stat-bands, #944
+function stackOnWrap(list: HTMLElement): boolean {
+  // A new width moves the value's size and the gaps, and a value in that move still has its
+  // old size. So the band keeps its rows until the move ends, and reads them at its end.
+  if (list.getAnimations?.({ subtree: true }).some(move => 'transitionProperty' in move)) return false;
+  list.removeAttribute('data-stack');
+  const figures = Array.from(list.children);
+  if (figures.length < 2) return true;
+  const share = getComputedStyle(figures[0]!).flexBasis;
+  const perRow = share.endsWith('%') ? Math.max(1, Math.floor(100 / parseFloat(share))) : figures.length;
+  const rows = new Set(figures.map(f => Math.round(f.getBoundingClientRect().top))).size;
+  if (rows > Math.ceil(figures.length / perRow)) list.setAttribute('data-stack', '');
+  return true;
+}
+
+// The longest move of the kit, --duration-slow.
+const MOVE_MS = 400;
+
+// Reads again when the figures or the variant change, when the band's width changes, when a
+// move of a part ends and when a font loads.
+function useStackOnWrap(stats: StatFigure[], variant: StatVariant) {
+  const list = useRef<HTMLDListElement>(null);
+  const refit = useRef<() => void>(() => {});
+  useIsoLayoutEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    let later: ReturnType<typeof setTimeout> | undefined;
+    const read = () => {
+      clearTimeout(later);
+      // A move that is cut short or hidden sends no end event, so a timer reads the rows after it.
+      if (!stackOnWrap(el)) later = setTimeout(read, MOVE_MS);
+    };
+    refit.current = read;
+    el.addEventListener('transitionend', read);
+    el.addEventListener('transitioncancel', read);
+    document.fonts?.addEventListener?.('loadingdone', read);
+    // A stack changes the band's height only, so the width alone starts a new read.
+    const band = el.parentElement;
+    let width = band?.clientWidth;
+    const watch = band && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => {
+      if (band.clientWidth === width) return;
+      width = band.clientWidth;
+      read();
+    }) : null;
+    if (band) watch?.observe(band);
+    return () => {
+      clearTimeout(later);
+      watch?.disconnect();
+      el.removeEventListener('transitionend', read);
+      el.removeEventListener('transitioncancel', read);
+      document.fonts?.removeEventListener?.('loadingdone', read);
+    };
+  }, []);
+  // After the effect above, so the read on the first render has its timer too.
+  useIsoLayoutEffect(() => refit.current(), [stats, variant]);
+  return list;
+}
+
 export function StatBand({ stats, variant = 'tiles', basis, basisId: sharedBasisId, label, id }: StatBandProps) {
   const auto = useId();
   const v: StatVariant = ['band', 'tiles', 'open'].includes(variant) ? variant : 'tiles';
   const basisId = basis ? `${id || auto}-basis` : sharedBasisId;
   const root = ['ui-stats', `ui-stats--${v}`, v === 'band' && 'ui-card'].filter(Boolean).join(' ');
+  const list = useStackOnWrap(stats, v);
   return (
     <div className={root} role={label ? 'group' : undefined} aria-label={label || undefined}>
       {basis ? <p className="ui-stats__basis" id={basisId}>{basis}</p> : null}
-      <dl className="ui-stats__list">
+      <dl className="ui-stats__list" ref={list}>
         {stats.map((s, i) => {
           const tone = hasChange(s.delta) && (s.delta.tone === 'good' || s.delta.tone === 'bad') ? s.delta.tone : '';
           const cls = ['ui-stat', tone && `ui-stat--${tone}`, v === 'tiles' && 'ui-card ui-card--pad-sm']

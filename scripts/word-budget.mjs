@@ -63,16 +63,17 @@ export const WORDS_PER_RULE = 60;
 export const RECORDED = {
   'accessibility-floor.md': 788,
   'account-and-settings.md': 351,
+  // The Stat bands (216) and Hover readouts (333) pages and six chart rules of Dashboards
+  // and reports, moved unchanged onto one page by #877.
+  'charts.md': 944,
   'command-palette.md': 429,
   'density-and-accents.md': 394,
   'empty-states.md': 91,
   'file-drop.md': 525,
   'going-back.md': 363,
-  'hover-readouts.md': 333,
   'iconography.md': 304,
   'layout-and-density.md': 318,
   'state-set.md': 299,
-  'stat-bands.md': 216,
 };
 
 /* A word is a whitespace-separated token holding a letter or a digit, so an em

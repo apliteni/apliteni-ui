@@ -12,7 +12,8 @@ function Preview({ initial = 'default', options }: { initial?: Accent; options?:
 }
 
 const meta: Meta<typeof AccentPicker> = {
-  title: 'React/AccentPicker',
+  id: 'react-accentpicker',
+  title: 'Components/AccentPicker',
   component: AccentPicker,
   render: () => <Preview />,
 };

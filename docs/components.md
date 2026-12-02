@@ -147,7 +147,9 @@ because a page has one band.
 `sections` lists the destinations, each with `href`, `label`, `icon` and an optional `count`. A
 section can hold sub-items in `items`, each with `href`, `label` and an optional `count`. That
 section then opens its sub-items and is not a link itself. To sort the sections under group labels,
-give `groups` in place of `sections`: each group has a `label` and its `sections`.
+give `groups` in place of `sections`: each group has a `label` and its `sections`. A section or a
+sub-item takes an optional `status`, as a [`SidebarNav`](#sidebar-navigation) row does, in both
+layouts.
 [Sidebar navigation](#sidebar-navigation) gives the limits of both and how the current row shows.
 
 The longest `href` that matches `pathname` is the current section or sub-item. When `pathname` is
@@ -169,15 +171,20 @@ with `tools` after it.
 
 **The title row.** `title` is the page's one `h1`, and `lede` is one line under it. `tools` puts
 small tools for the whole page at the end of the title row, such as a version badge, a period
-picker or a `size="sm"` button. Tools that do not fit go under the title. `actions` puts the page's
-buttons in their own row under the title. `back` puts a [back link](#back-link) above the title.
-`head="compact"` puts `actions` at the end of the title row, after `tools`, and stands the next
-block 8px under the row. Use it for a list page with one create action, such as New task above a
+picker or a `size="sm"` button. Tools that do not fit go under the title. At 560px and below the
+tools always stand under the title, so the page does not move when the fonts load. `actions` puts
+the page's buttons in their own row under the title. `back` puts a [back link](#back-link) above
+the title. `head="compact"` puts `actions` at the end of the title row, after `tools`, and stands
+the next block 8px under the row. At 560px and below those actions stand under the title with the
+tools. Use it for a list page with one create action, such as New task above a
 [toolbar](#toolbar). A band title ignores it.
 
 **The account menu.** `accountItems` adds rows, such as Account settings and Support, at the top of
 every account menu. A row takes `href` to go to a page, or `onSelect` to open something in place. A
-separator stands before Sign out. In the topbar layout, a Theme row opens a submenu with Auto,
+row's `icon` is optional. If no row has an icon, the Theme row and Sign out show no icon either.
+Give `external` to a row with an `href` to another site. The row opens in a new tab and ends with the
+external-link glyph. A screen reader hears "opens in a new tab" after its name. Any dropdown row
+takes the same `external`. A separator stands before Sign out. In the topbar layout, a Theme row opens a submenu with Auto,
 Light and Dark. Right and Enter open it, Left and Escape close it, and the focus goes back to the
 row. On a phone the submenu replaces the rows, under a back row. The account button's name is "Signed in as", the name and the address. It holds
 each line of text that the button shows, and the menu has the same name.
@@ -223,8 +230,14 @@ each line of text that the button shows, and the menu has the same name.
   zone. The search trigger shows only its glyph and keeps the same accessible name.
 - The open sidebar and the phone menu have two columns: the symbols, then the words. A sub-item
   keeps the indent of its list. A custom `brand` keeps its own width, so the product name moves
-  with it. The phone menu's head shows the logo before the product name. A folded sidebar puts each
-  section icon and the avatar on one centre line.
+  with it. In the open sidebar, the product name stays on one line and ends where the fold button's
+  gap starts. A longer name ends in an ellipsis, and the brand link keeps the full name in its
+  accessible name and its `title`. The phone menu's head shows the logo before the product name. A
+  folded sidebar puts each section icon and the avatar on one centre line. Hover and keyboard focus
+  on the folded account button show its name beside the sidebar and move nothing in it. A name
+  that shows beside the folded sidebar paints over the page, its band and its sticky bars. It
+  paints under a menu in the page, a modal, a drawer and a toast. A menu in the band or in a
+  sticky bar paints under the name where the two meet.
 - The current section is one quiet fill behind its row. A row under the pointer has a lighter fill.
   In the topbar layout, a shell with one destination and no back link draws no sidebar, no fold
   control and no menu button, and the section stays in the command palette. The rail layout always
@@ -250,7 +263,8 @@ is not a history step. When a page takes one: [Going back](../guidelines/going-b
 ```
 
 **What the user sees.** A link with an arrow and the name of the parent page, as the sidebar writes
-it, above the title in the place of a trail. A long name is cut, not wrapped. For how the sidebar
+it, above the title in the place of a trail. In `AppShell` the arrow starts on the left edge of the
+title. A long name is cut, not wrapped. For how the sidebar
 marks the section of the parent page, see [Page shell](#page-shell). Without an `href`, it draws
 nothing. For a `javascript:` address, see [Escaping and URLs](#escaping-and-urls). `as` lets a
 router link draw it.
@@ -302,6 +316,19 @@ A folded row keeps its name and its count for keyboard and pointer users. A capt
 [dropdown](#dropdown) group label. It keeps 6.24:1 on the sidebar in dark and 6.11:1 in light, and
 5.60:1 in the phone drawer in dark, under every accent.
 
+**A status sign.** A row takes `status`, with `text` and an optional `tone`: `danger`, the default,
+or `warn`. Put the count in the text, such as "3 failed syncs". The row ends with a sign in the
+status ink, before a group's caret, and its name ends with the text: "Workspace, 3 failed syncs".
+Keyboard focus, a resting pointer and the first tap open the text in a readout. The next tap follows
+the row or opens the group. On a folded rail the sign takes the place of the row's glyph. A closed
+group shows its sign. An open group fades its sign out and leaves the status to its rows, so give
+the same `status` to the row inside that it is about. An empty `text` and a disabled row show no sign.
+
+```tsx
+<SidebarNav items={[{ id: 'workspace', label: 'Workspace', icon: 'user', status: { text: '3 failed syncs' },
+  items: [{ id: 'connections', label: 'Connections', href: '/connections', status: { text: '3 failed syncs' } }] }]} />
+```
+
 ### Top bar
 
 `TopBar` is the product band of a site or documentation page that has no `AppShell`, because
@@ -317,7 +344,8 @@ Each slot is optional. A bar with no account is the signed-out bar. On a phone t
 The current view in `ViewSwitch` has the neutral selected fill: the strong ink on the surface, never
 the accent. The version button shows only the chosen name. Its menu shows each name with its badge
 and a tick on the chosen one. They follow `value` until you change it. `AccountMenu` marks the page
-named by `current` in accent ink.
+named by `current` in accent ink. Its button's name is "Account". The initials on the button are
+hidden from assistive technology, as the [Avatar](#avatar) mark is.
 
 ### Auth shell
 
@@ -620,8 +648,8 @@ view, so a row keeps its words on one line. Without `ghost` the trigger keeps it
   and no ground of its own. A destructive row turns `--pink` on hover and focus. In forced colours
   a separator stays a visible line, and the chosen row keeps the system highlight colours at rest,
   under the pointer and as the search cursor.
-- A panel that scrolls shows a thin, rounded, neutral scroll bar. Browsers that cannot style the
-  bar parts get their own thin bar.
+- A panel that scrolls shows the kit's scroll bar (see Scroll bars in
+  [foundations](foundations.md#scroll-bars)). Its track stops short of the rounded corners.
 
 **Muted or disabled.** `muted` marks a row that the user can still pick but that is no longer
 current, such as an archived unit for a late invoice. Give it the state word: `muted: 'Archived'`.
@@ -939,10 +967,12 @@ row. `neutral` is a deprecated no-op kept for compatibility, and goes at the nex
 `icon` draws a glyph before its label. With `iconOnly`, the glyph is the whole button, and the label
 is its name and its hover title. The wordless choice draws a 32px pill around the 20px view icon,
 which is larger than the 16px lead of a labelled option. Below the phone step it keeps a 44px tap
-zone outside the pill, as the back link and the theme switch do.
+zone outside the pill, as the back link and the theme switch do. A small wordless switch on a
+toolbar keeps each option round: 24px with a mouse and 36px on a touch screen.
 
 **What the user sees.** By default the chosen pill has the strong ink on the surface, with no
-accent. When a product needs the accent, `accent` gives the chosen pill the accent fill of a
+accent. A chosen wordless option is a grey disc with the strong ink, so a view switch stays quieter
+than the field and the main button beside it. When a product needs the accent, `accent` gives the chosen pill the accent fill of a
 primary button. In vanilla CSS the class is `.ui-seg--accent`. The chosen underline tab is its
 label with a 2px strong bar under it and no box. With `accent` the bar is the accent. Hover changes
 only the ink. When the options do not fit, they wrap onto more rows, so the strip never makes the
@@ -1057,10 +1087,10 @@ of the title row instead, as on the task page.
 **What the user sees.** Each control on a toolbar line has the same height, so a button beside a
 field has the same top and bottom edge. Do not change the size of a control to make it fit. A small
 row gives each control `size="sm"`: the search field, the filter bar, a dropdown, a Segmented and a
-button. They are 32px high with a mouse and 40px on a touch screen. A wordless small button is a
-circle of that height. The size prop sets the height, not the page structure. So a search field or a
+button. They are 32px high with a mouse and 44px on a touch screen, so a small field reaches the
+tap floor by its own height. A wordless small button is a circle of that height. The size prop sets the height, not the page structure. So a search field or a
 filter bar in a wrapper, or on a line of its own outside the toolbar, keeps it. On a touch screen a
-small button or Segmented takes 40px as a direct child of `.ui-toolbar`. Without React, the classes
+small button or Segmented takes 44px as a direct child of `.ui-toolbar`. Without React, the classes
 are `.ui-input--sm`, `.ui-filter-bar--sm`, `.ui-dropdown--sm`, `.ui-seg--sm` and `.ui-btn--sm`. The
 small search field stops at 320px. `.ui-toolbar--split` puts the last control at the end of the row,
 also on a phone.
@@ -1069,7 +1099,7 @@ A small [query search](#query-search) takes `size="sm"`, and its chips are then 
 In a toolbar the query search takes the free width up to 560px, and its chips grow it downwards. So Group by and the
 view switch stay level with its field, and the view switch stands at the end of the row. Each
 wordless view option is as wide as the row's control height less the track's padding: 24px with a
-mouse and 32px on a touch screen (`src/styles/layout.css`). On a touch phone each option reaches
+mouse and 36px on a touch screen (`src/styles/layout.css`). On a touch phone each option reaches
 44px into the free room beside the switch.
 
 **Room on the screen.** The row wraps only when the text field would be narrower than 6rem. At 560px
@@ -1570,13 +1600,17 @@ title and the rail. `section` with `onSectionChange` controls the open section. 
 leaves it to the window.
 
 **What the user sees.** A window 1024px wide and 76% of the viewport high, with a rail of sections
-and the reader at the top. The open section has the accent. When the section changes, the pane
+and the reader at the top. The rail is a panel from the top edge to the bottom edge, with one line
+toward the section. In dark its ground is the card, one step under the window. In light the window
+and the card are both white, so the line and the full height show the panel. The open section has
+the strong ink on a quiet fill, with no accent. When the section changes, the pane
 mounts again, so a half-filled form does not follow the user. At 560px and below, the window floats
 with a gap on each side and takes the full height of the screen, so a section change does not change
 its height. On a phone the window opens on the section and shows one section. Its head row holds a
 back button named Sections, the section title and the close control. The back button opens the
 screen of sections, which holds the reader, the close control and the rail, with the open section
-marked. A press on a section opens it.
+marked. The screen of sections fills the window with the panel's ground and draws no line. A press
+on a section opens it.
 
 **Keyboard and screen reader.** Each rail row is a button with `aria-current`. The section body is a
 region named by the section title. On a phone, the back button moves focus to the marked section,
@@ -1586,7 +1620,7 @@ and a press on a section moves focus to the back button. Escape closes the windo
 
 `Tooltip` shows a word or a value when the user rests on or focuses a mark, such as the name of an
 icon button or the value of a chart bar. Do not put a value only in a tooltip. When a value may be in
-a readout: [Hover readouts](../guidelines/hover-readouts.md).
+a readout: [Charts](../guidelines/charts.md).
 
 ```tsx
 <Tooltip control text="Download PDF"><Button variant="ghost" icon="download" iconOnly>Download PDF</Button></Tooltip>
@@ -1595,7 +1629,9 @@ a readout: [Hover readouts](../guidelines/hover-readouts.md).
 
 `label`, `value` and `detail` are the parts, and empty parts are hidden. `text` is a short form of
 `label`. `placement` is `top` or `bottom`. Use `control` when the child is one control that names
-itself: the readout then adds no Tab stop and no description.
+itself: the readout then adds no Tab stop and no description. With `readoutFirst`, the first touch or pen tap on
+the control opens the readout and does not run the control. The next tap runs it. A readout with no
+words does not open, and it does not hold a tap.
 
 **What the user sees.** A pointer that rests for 300ms opens the readout, and it closes at once when
 the pointer leaves. Within 300ms after one closes, the next opens at once. The readout is in the top
@@ -1684,8 +1720,8 @@ sortable header label is cut with an ellipsis before its sort mark is.
 boxes are kit checkboxes. The header box shows the dash when some rows of the page are selected. A
 dense table marks a selected row only with its box.
 
-**Links in cells.** A link in a cell, including a reference, uses the row's ink, gets an underline on
-hover and the ring on focus. A `.ui-table__sub` puts a second value under the first, such as an email
+**Links in cells.** A link in a cell, including a reference, uses the row's ink, gets no underline on
+row hover or on its own hover, and keeps the ring on focus. A `.ui-table__sub` puts a second value under the first, such as an email
 under a name. `.ui-table__pair` groups a reference and a status, and stacks them when the cell is
 narrow.
 
@@ -1710,12 +1746,36 @@ you when you give it a page.
 **What the user sees.** The pager shows a page that you already have. When you do not know the total,
 pass `total={null}` and `hasMore`. The pager then offers the step before and the step after and does
 not show a page count. A control that would leave the result is disabled and stays in its place. One
-page of content gets no steps. `pageSizes` chooses the sizes from the kit's scale. `loading` keeps
-the numbers readable, marks the pager busy and stops input. `variant` is `steps`, `numbered` or
-`jump`.
+page of content gets no steps. `variant` is `steps`, the default, `numbered` or `jump`.
 
-**Keyboard and screen reader.** The row range is announced politely, as one message. It is the only
-part of the pager that announces.
+The `steps` pager shows the total and what it counts, such as "4,812 Transactions". Give the noun in
+`totalLabel`, or a pair such as `['transaction', 'transactions']` for a total of 1. Without it the
+pager counts rows, as "4,812 rows" and "1 row". `DataTable` takes it as `pagerTotalLabel`. When you
+do not know the total, the pager shows "Page 3". The `numbered` and `jump` pagers show the row range,
+such as "2,301–2,400 of 4,812", and take no noun.
+
+The `steps` pager shows First, Previous and Next as circular glyph buttons with no border and no Last.
+The steps stand right after the total, as one group at the start of the row. On page 1 First keeps
+its place but does not show, so Previous and Next do not move. Each step
+has the name "First page", "Previous page" or "Next page", and the same name as its hover title. On
+a touch screen each step keeps the 44px tap floor at every width: the steps stand 12px apart and
+keep their 32px size. With a mouse they stand 4px apart. In `numbered` and `jump`, First, Prev, Next and
+Last are outlined secondary buttons with words, and the page numbers are ghost buttons. Prev shows a
+chevron before its word and Next shows one after it.
+
+Without `pageSizes` the pager shows no rows select. Give `pageSizes` to offer sizes from the kit's
+scale. In the `steps` pager the rows select stands at the far end of the row. In `numbered` and
+`jump` it stands between the count and the steps. `loading` keeps the numbers readable, marks the pager busy and stops input.
+
+**Scroll back to the table.** Set `scrollOnPageChange` to bring the start of the table into view
+after a press on a step, a page number or the jump box. It is off by default. `true` uses the element
+just before the pager. A ref uses its own element. `DataTable` takes the same prop, and `true` uses
+its table. The page scrolls only when the start is above the view, and it clears the AppShell's top
+bar and band. With reduced motion the page jumps and does not glide.
+
+**Keyboard and screen reader.** The status is announced politely, as one message. It is the only
+part of the pager that announces. In the `steps` pager a screen reader also hears the page, as
+"4,812 Transactions, page 24 of 49", so a page turn still says where the reader is.
 
 ### Stat bands
 
@@ -1737,9 +1797,8 @@ change shows an arrow from the sign that you print, and its colour follows your 
 with nothing to compare shows no change row, never `+0%`. A figure shows at most one line under its
 value. Use a caption only for a unit, a period or a limit that the figure cannot say. A row of tiles
 keeps a soft line around each tile, also on the light page where a lone card draws none. An open
-band draws no rule over a figure, on a page or in a card: space and the value divide the figures. On
-the light page it also draws a vertical soft line between figures in a row, and none where the
-figures fold onto a new row.
+band draws no rule and no line between figures, on a page or in a card: space and the value divide
+the figures.
 
 **Say what a change compares with.** Put it once for the band in `basis`, or with `basisId` point at
 text before the figures. A caption comes before the figures. A hover `title` does not count. When a
@@ -1750,14 +1809,17 @@ touch phone, the change is a 44 by 44px target in the layout, in every variant a
 the figure is taller by the difference. With a mouse, the figure keeps its size.
 
 **Room on the screen.** A band folds by its own width, not the window's, so give it a width in a
-flex row or an `auto` grid track. On a page, a `StatBand` closes a section. After the band, the
-controls for its table stand one group gap below the figures. Another block stands one group gap
-plus the body's own gap below them. A toolbar directly before an open band keeps 24px to the figure
+flex row or an `auto` grid track. Above 35rem each figure keeps the width of its content, and the
+figures start at the band's start edge with a 40px gap between them, in every variant. A tile keeps its line and
+its padding around that width. When the figures do not fit on one row, the band stacks them, one
+figure to a row, so no figure stands alone on a second row. On a page, a `StatBand` closes a section. The next block, such as
+the controls for its table or a card, stands one group gap below the figures. A toolbar directly before an open band keeps 24px to the figure
 labels, in the page body and in a card stack, also on a touch phone.
 
 | Layout | Four fold two by two at | An odd count stacks at | One column at | Smaller value below |
 |---|---|---|---|---|
-| Band and tiles | 56rem | 42rem | 28rem | 14rem |
+| Band | 56rem | 42rem | 28rem | 14rem |
+| Tiles | 64rem | 48rem | 28rem | 14rem |
 | Open | 66rem | 50rem | 32rem | 15rem |
 
 A `band` of up to three figures keeps them in one row above 19rem and stacks them at 19rem or below.
@@ -1768,7 +1830,8 @@ text has hinted glyphs, as on Linux:
 | Band width | Value | Gap between figures |
 |---|---|---|
 | Above 42rem | 30px | 40px |
-| Above 28rem, to 42rem | 22px | 16px |
+| Above 35rem, to 42rem | 22px | 40px |
+| Above 28rem, to 35rem | 22px | 16px |
 | Above 22rem, to 28rem | 18px | 8px |
 | Above 19rem, to 22rem | 15.5px | 4px |
 | 19rem or below | As the table above gives | One figure per row |
@@ -1819,8 +1882,9 @@ look has a larger ring.
 pill. Open, it is the kit menu, and the picked range has the check. On a phone, a tap reaches the
 picker 44px high, and its target stays off the figure and the plot. Give the figure and the plot for
 the range you pick. `trend` is `{ value, basis }`. The value stands at the end of the picker's row.
-The basis, such as "Compared with the 6 months before", is its tooltip, reachable by Tab. The trend
-is never drawn on the plot. With none of the three, the chart has no head.
+The basis, such as "Compared with the 6 months before", is its tooltip, reachable by Tab. On a phone,
+a tap reaches the trend 44px high, and its target stays off the picker, the figure and the plot. With
+a mouse, the trend keeps its size. The trend is never drawn on the plot. With none of the three, the chart has no head.
 
 **Series.** A series is `{ id, name, values }`, with an optional `tone`. In `bars`, its `shape` is
 `bars`, `bars-below` or `line`. `bars` stand on the zero line. `bars-below` takes positive values and
@@ -1874,7 +1938,8 @@ period before it. Set `compare: false` on a period to show its value with no com
 
 **The table switch.** A switch at the top right shows the same numbers as a chart or as a table. The
 table has dense rows, and each column is as wide as its longest cell, so a value stands next to its
-period. In a titled `Card`, the switch stands in the card's title row. `table={false}` removes the
+period. In a `Card`, the first column starts on the edge of the chart's title, figure and range
+menu. In a titled `Card`, the switch stands in the card's title row. `table={false}` removes the
 switch and the table. `selectable` with `selected` and `onSelect` lets the user pick a column, which
 gets a band behind it.
 
@@ -1891,8 +1956,9 @@ tap on the same mark opens its readout again. Every value is reachable at full s
 or keyboard. A readout in a scrolling region stays fully visible over the region and opens above its
 mark when that space is available. Where it opens below, it clears the bar it describes. When a tap
 or Tab moves the page to show the chart, the readout stays open and its row comes into view, for at
-most one second. A wheel, a touch move or a scroll key by the reader stops that move, and the
-reader's scroll closes the readout.
+most one second. When the page is still scrolling as a tap opens a readout, the readout stays open
+and follows its mark until the page stops, for at most one second. A wheel, a touch move or a scroll
+key by the reader stops that move, and the reader's scroll closes the readout.
 
 ### Table values
 

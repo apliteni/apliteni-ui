@@ -5,7 +5,7 @@ import { Confirm } from './Confirm';
 import { Toast, useToast } from './Toast';
 import { Button } from './primitives/Button';
 
-const meta: Meta<typeof CommandPalette> = { title: 'React/Command palette', component: CommandPalette };
+const meta: Meta<typeof CommandPalette> = { id: 'react-command-palette', title: 'Components/Command palette', component: CommandPalette };
 export default meta;
 
 const GROUPS: CommandGroup[] = [

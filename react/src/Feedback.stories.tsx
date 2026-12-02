@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { Feedback, type FeedbackProps } from './Feedback';
 
 const meta: Meta<typeof Feedback> = {
-  title: 'React/Feedback',
+  title: 'Components/Feedback',
   id: 'react-feedback',
   component: Feedback,
   parameters: { layout: 'fullscreen' },

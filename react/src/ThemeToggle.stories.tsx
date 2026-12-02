@@ -26,7 +26,8 @@ function Preview({ theme, labelled = false }: { theme: 'dark' | 'light' | 'auto'
 }
 
 const meta: Meta<typeof ThemeToggle> = {
-  title: 'React/ThemeToggle',
+  id: 'react-themetoggle',
+  title: 'Components/ThemeToggle',
   component: ThemeToggle,
   render: args => <Preview theme="dark" {...args} />,
 };

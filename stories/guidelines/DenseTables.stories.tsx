@@ -226,5 +226,6 @@ const meta: Meta = { title: 'Guidelines/Dense tables', parameters: { layout: 'fu
 export default meta;
 
 export const DenseTables: StoryObj = {
+  name: 'Dense tables',
   render: () => <GuidelinePage content={content} specimens={specimens} css={SPEC_CSS} />,
 };

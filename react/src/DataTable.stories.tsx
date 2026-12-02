@@ -13,6 +13,15 @@ const rows: Row[] = [
   { name: 'Crypto — global', status: 'paused', clicks: 60112 },
   { name: 'Ecom — UK shopping', status: 'live', clicks: 8830 },
 ];
+// A server's worth of campaigns: 120 rows, so the pager's 25, 50 and 100 each leave
+// more than one page. Fabricated: 8 verticals × 5 geos × 3 channels.
+const VERTICALS = ['Nutra', 'Sweeps', 'Dating', 'Crypto', 'Ecom', 'Finance', 'Gaming', 'Travel'];
+const GEOS = ['DE', 'BR', 'FR', 'UK', 'US'];
+const CHANNELS = ['push', 'pop', 'native'];
+const serverRows: Row[] = VERTICALS.flatMap((vertical, v) => GEOS.flatMap((geo, g) => CHANNELS.map((channel, c) => {
+  const i = (v * GEOS.length + g) * CHANNELS.length + c;
+  return { name: `${vertical} — ${geo} ${channel}`, status: i % 4 === 3 ? 'paused' : 'live', clicks: 1200 + (i * 7919) % 96000 };
+})));
 const TONE: Record<string, string> = { live: 'live', paused: 'warn' };
 const columns: Column<Row>[] = [
   { key: 'name', label: 'Campaign', sortable: true },
@@ -26,7 +35,7 @@ const useCampaignFilters = <R extends Row>(list: R[]) => useTableFilters(list, {
   facets: [{ id: 'status', label: 'Status', any: 'Any status', of: (r) => r.status }],
 });
 
-const meta: Meta<typeof DataTable> = { title: 'React/DataTable', component: DataTable as never };
+const meta: Meta<typeof DataTable> = { id: 'react-datatable', title: 'Components/DataTable', component: DataTable as never };
 export default meta;
 
 // The campaign name opens the campaign. One linked cell, so a DataTable surface shows the
@@ -83,7 +92,7 @@ export const ServerPaged: StoryObj = {
     // Stands in for a server: the page is the owner's, the table renders the
     // rows it is handed and states the range from `total`.
     const [page, setPage] = useState(1);
-    const [size, setSize] = useState(2);
+    const [size, setSize] = useState(100);
     const [loading, setLoading] = useState(false);
     // The sort is CONTROLLED, which is what the readme tells a server-paged
     // surface to do. A constant sort with a no-op handler compiles and looks
@@ -93,7 +102,7 @@ export const ServerPaged: StoryObj = {
     const [sort, setSort] = useState<TableSort<Row>>({ key: 'clicks', dir: -1 });
     // The server orders and slices; this stands in for both, so the rows handed
     // over are already the page and the table divides them no further.
-    const { bar, shown } = useCampaignFilters(rows);
+    const { bar, shown } = useCampaignFilters(serverRows);
     // A filter that leaves fewer pages than the one on screen lands on the last page.
     const at = Math.min(page, Math.max(1, Math.ceil(shown.length / size)));
     const fetched = sortTableRows(shown, sort).slice((at - 1) * size, at * size);
@@ -112,7 +121,7 @@ export const ServerPaged: StoryObj = {
       <Card>
         <DataTable columns={columns} rows={fetched} selectable={false} empty="No campaigns match"
           sort={sort} onSortChange={setSort}
-          page={at} total={shown.length} pageSize={size} pageSizes={[2, 3, 5]}
+          page={at} total={shown.length} pageSize={size} pageSizes={[25, 50, 100]}
           loading={loading} onPageChange={turn} onPageSizeChange={(s) => turn(1, s)} />
       </Card>
     </div>;

@@ -17,11 +17,10 @@ import * as Report from '../../stories/apps/FinanceReport.stories.tsx';
 import * as Dashboard from '../../stories/apps/FinanceDashboard.stories.tsx';
 import * as Guideline from '../../stories/guidelines/DashboardsAndReports.stories.tsx';
 
-/** The screens the kit draws an export on, and the dashboard, which draws none. */
+/** The screens the kit draws an export on. The dashboard draws no control row and no export. */
 const SCREENS: Record<string, unknown> = {
   'Report': Report.Default,
   'Report, loading': Report.Loading,
-  'Dashboard': Dashboard.Default,
   'Dashboards and reports guideline': Guideline.DashboardsAndReports,
 };
 
@@ -49,6 +48,7 @@ it('every control row holding an export sends it to the row end', () => {
       if (control) rows.push({ where, row, control });
     }
   }
+  expect(exportIn(mount(Dashboard.Default)), 'the dashboard draws an export').toBeUndefined();
   expect(rows.length, `rows with an export (${rows.map((r) => r.where).join(', ') || 'none'})`).toBe(EXPECTED_ROWS);
   for (const { where, row, control } of rows) {
     expect(row.classList.contains('ui-toolbar--split'), `${where}: a row offering an export needs ui-toolbar--split, its classes are "${row.className}"`).toBe(true);

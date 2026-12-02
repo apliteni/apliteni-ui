@@ -81,6 +81,7 @@ export type DropdownRowProps = {
   'aria-disabled'?: true;
   href?: string;
   target?: string;
+  rel?: string;
   /** Only with `search`: the field names the row Enter would pick. */
   id?: string;
   hidden?: boolean;
@@ -110,7 +111,7 @@ export type DropdownProps = {
   /** The trigger is off: no stop, no panel, the kit's unavailable paint. #580 */
   disabled?: boolean;
   chevron?: boolean;
-  /** `sm` gives the trigger the small control height: 32px with a mouse, 40px on a touch
+  /** `sm` gives the trigger the small control height: 32px with a mouse, 44px on a touch
    *  screen, level with a small SearchField, FilterBar and Button. */
   size?: 'sm';
   /** The edge the panel hugs. */
@@ -158,6 +159,13 @@ const Glyph = ({ name, className, hidden }: { name: string; className: string; h
     dangerouslySetInnerHTML={{ __html: icon(name) }}
   />
 );
+
+// An external row opens in a new tab, ends with the external-link glyph and says so (#877).
+const AWAY = {
+  props: { target: '_blank', rel: 'noopener noreferrer' },
+  sign: <><Glyph name="externalLink" className="ui-dropdown__more" hidden /><span className="ui-sr">, opens in a new tab</span></>,
+};
+const outward = (entry: DropdownItem, asLink: boolean) => (asLink && entry.external ? AWAY : { props: null, sign: null });
 
 /** What names a row across a re-render: its value, or its label when it has none. */
 const keyOf = (it: DropdownItem) => (it.value != null ? `v:${it.value}` : `l:${it.label}`);
@@ -799,6 +807,7 @@ export function Dropdown({
     const disabled = !!entry.disabled;
     const selected = selectedOf(entry);
     const asLink = !!entry.href && !disabled && !asOption;
+    const away = outward(entry, asLink);
     const props: DropdownRowProps = {
       className: cx('ui-dropdown__item', selected && 'is-selected',
         disabled && 'is-disabled', entry.danger && 'is-danger',
@@ -810,6 +819,7 @@ export function Dropdown({
       ...(asOption ? { 'aria-selected': selected } : null),
       ...(disabled ? { 'aria-disabled': true as const } : null),
       ...(asLink ? { href: entry.href, ...(entry.target ? { target: entry.target } : null) } : null),
+      ...away.props,
       ...(sx ? { id: rowIds.get(entry), hidden: hiddenBy(entry) || undefined } : null),
       onClick: (e: ReactMouseEvent) => choose(entry, e),
       children: (
@@ -824,6 +834,7 @@ export function Dropdown({
           {mutedOf(entry) ? <RowBadge badge={{ text: mutedOf(entry), tone: 'state' }} />
             : entry.badge ? <RowBadge badge={entry.badge} /> : null}
           {asOption && <Glyph name="check" className="ui-dropdown__tick" hidden />}
+          {away.sign}
         </>
       ),
     };

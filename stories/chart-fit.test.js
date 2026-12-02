@@ -458,10 +458,15 @@ test('a rows look keeps its readout and its active bar through the page move of 
 
     // The mutations: each check must see its own failure.
     const caught = [];
-    // A tap's focus that scrolls the page, as 9924a393 did.
+    // A page move after the tap that outlasts the hold, so its scroll closes the readout. A
+    // focus that scrolls the page, as 9924a393 did, no longer closes it: the tap holds the
+    // readout through the page's move (#953).
     caught.push(['tap scroll', (await run('tap: the first row', 'light', (page) => page.evaluate(() => {
-      const focus = HTMLElement.prototype.focus;
-      HTMLElement.prototype.focus = function scrolling() { focus.call(this); };
+      document.addEventListener('touchend', () => {
+        const until = performance.now() + 1200;
+        const step = () => { scrollBy(0, 1); if (performance.now() < until) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      }, { capture: true, once: true });
     }))).some((f) => f.includes('no readout'))]);
     // A page scroll that closes the readout, as the entry's move did in 9924a393.
     caught.push(['entry scroll', (await run('key: Tab', 'light', (page) => page.evaluate(() => {
@@ -480,6 +485,69 @@ test('a rows look keeps its readout and its active bar through the page move of 
       for (const anchor of document.querySelectorAll('.ui-chart__anchor')) anchor.setAttribute('height', '0');
     }))).some((f) => f.includes('covers'))]);
     assert.deepEqual(caught.filter(([, seen]) => !seen).map(([says]) => says), [], 'a mutation passed: this gate cannot see it');
+  } finally {
+    await browser.close();
+    server.proc.kill();
+  }
+});
+
+/* #953: in a card, the first column of a chart's table starts on the card's content edge,
+ * where the chart's title, figure and range menu start. Every chart story and the Dashboard,
+ * at 1280×800 and 390×844, in light and dark: each card's Table switch is pressed, and the
+ * text start of each first-column cell is read against the card's content edge. Its limits:
+ * one engine, the default accent, and a cell's padding edge rather than its glyph's ink. */
+const TABLE_STORIES = ['apps-finance-dashboard--default'];
+
+test('the first column of a chart’s table in a card starts on the card’s content edge', {
+  skip: process.env.CHART_FIT !== '1' && 'set CHART_FIT=1',
+}, async () => {
+  const { serve, playwright } = await import('./lib/dropdown-contain.js');
+  const pw = await playwright();
+  assert.ok(pw, 'CHART_FIT=1 was set and no Playwright could be resolved. Point UI_PLAYWRIGHT at one.');
+  assert.ok(process.env.UI_WEB_VITALS && existsSync(process.env.UI_WEB_VITALS), 'point UI_WEB_VITALS at web-vitals/dist/web-vitals.iife.js');
+  const vitals = readFileSync(process.env.UI_WEB_VITALS, 'utf8');
+  const build = path.join(root, 'storybook-static');
+  assert.ok(existsSync(path.join(build, 'index.json')), `no Storybook build at ${build} — run: npm run build-storybook`);
+  const entries = JSON.parse(readFileSync(path.join(build, 'index.json'), 'utf8')).entries;
+  for (const id of TABLE_STORIES) assert.ok(entries[id], `the Storybook build has no ${id}`);
+  const stories = [...Object.keys(entries).filter((id) => id.startsWith('react-chart--')), ...TABLE_STORIES];
+
+  const browser = await pw.chromium.launch({ executablePath: process.env.UI_CHROME });
+  const server = await serve(build, path.join(build, 'iframe.html'));
+  try {
+    const findings = [];
+    let measured = 0;
+    for (const [width, height] of [[1280, 800], [390, 844]]) {
+      for (const theme of THEMES) {
+        for (const story of stories) {
+          const { ctx, page } = await open(browser, server.port, vitals, { viewport: { width, height } }, story, theme);
+          // Each card's Table switch, pressed as a reader presses it.
+          const options = page.locator('.ui-card:has(.ui-chart) .ui-seg :is(button, [role="radio"])');
+          for (const option of await options.all()) {
+            const name = (await option.getAttribute('aria-label')) ?? (await option.innerText()).trim();
+            if (name === 'Table') await option.click();
+          }
+          await page.evaluate(frames);
+          const cards = await page.evaluate(() => [...document.querySelectorAll('.ui-card')]
+            .filter((card) => card.querySelector('.ui-chart__data .ui-table'))
+            .map((card) => {
+              const box = card.getBoundingClientRect();
+              const style = getComputedStyle(card);
+              const edge = box.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+              const cells = [...card.querySelectorAll('.ui-chart__data .ui-table tr > :first-child')];
+              return { edge, starts: cells.map((cell) => cell.getBoundingClientRect().left + parseFloat(getComputedStyle(cell).paddingLeft)) };
+            }));
+          for (const card of cards) {
+            measured += 1;
+            const off = card.starts.map((x) => Math.round((x - card.edge) * 10) / 10).filter((d) => Math.abs(d) > 0.5);
+            if (off.length) findings.push(`${width}×${height} ${theme} ${story}: first column ${off[0]}px off the card's edge`);
+          }
+          await ctx.close();
+        }
+      }
+    }
+    assert.ok(measured >= 4 * 4, `${measured} tables in a chart card measured. A discovery that collapsed measures nothing.`);
+    assert.deepEqual(findings, [], 'The first column of a chart’s table starts where the card’s head starts.');
   } finally {
     await browser.close();
     server.proc.kill();

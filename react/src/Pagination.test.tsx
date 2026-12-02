@@ -5,6 +5,8 @@
 // sentence, every control's classes, target page, label and disabled state, the size
 // options and the jump box. The shape both agreed on is stored as a snapshot, written
 // in the commit where the comparison last passed, so a change to any of it fails here.
+// The steps pager's status left that shape in #953: it shows the count and gives a screen
+// reader the page, and Pagination.status.test.tsx holds it.
 //
 // What this does NOT hold: the `id` seeds React makes itself. Its default comes from
 // useId(), so two pagers on one page cannot collide; the id a caller GIVES is held below.
@@ -42,7 +44,8 @@ function shape(nav: Element) {
       href: el.getAttribute('href'),
       cls: classesOfEl(el).join(' '),
       page: el.getAttribute('data-page'),
-      label: el.textContent,
+      // A wordless step is read by its name (#953).
+      label: el.getAttribute('aria-label') ?? el.textContent,
       disabled: el.hasAttribute('disabled'),
       ariaDisabled: el.getAttribute('aria-disabled'),
       current: el.getAttribute('aria-current'),
@@ -110,23 +113,37 @@ for (const [name, opts] of CASES) {
   });
 }
 
-it('carries exactly the classes the ghost small Button carries on every control', () => {
-  // The kit has one ghost/sm button and this component may not become a second
-  // one. Read off <Button>, so a change there fails here.
-  const ghostSm = classesOfEl(render(<Button variant="ghost" size="sm">x</Button>).container.querySelector('button')!).join(' ');
-  cleanup();
+it('carries exactly the classes the small Buttons carry: ghost glyph steps, secondary steps, ghost pages', () => {
+  // The kit has one ghost/sm and one secondary/sm button and this component may not
+  // become a third. Read off <Button>, so a change there fails here.
+  const trio = (variant: 'ghost' | 'secondary') => {
+    const cls = classesOfEl(render(<Button variant={variant} size="sm">x</Button>).container.querySelector('button')!).join(' ');
+    cleanup();
+    return cls;
+  };
+  const ghostSm = trio('ghost');
+  const secondarySm = trio('secondary');
   expect(ghostSm).toBe('ui-btn ui-btn--ghost ui-btn--sm');
+  expect(secondarySm).toBe('ui-btn ui-btn--secondary ui-btn--sm');
+  const sorted = (cls: string) => cls.split(' ').sort().join(' ');
+  const step = sorted(`${secondarySm} ui-pager__step`);
+  // #953: the steps strip draws Button's own icon-only ghost, not a copy of its classes.
+  const glyphStep = sorted(`${ghostSm} ui-btn--icon ui-pager__step`);
+  const pages = [`${ghostSm} ui-pager__page`, `${ghostSm} ui-pager__page is-current`].map(sorted);
   const { container } = render(
     <Pagination page={4} pageSize={10} total={400} variant="numbered" />);
-  const sorted = (cls: string) => cls.split(' ').sort().join(' ');
-  const allowed = [
-    `${ghostSm} ui-pager__step`,
-    `${ghostSm} ui-pager__page`,
-    `${ghostSm} ui-pager__page is-current`,
-  ].map(sorted);
-  const classes = [...container.querySelectorAll('button')].map((el) => classesOfEl(el).join(' '));
-  expect(classes.length).toBeGreaterThanOrEqual(5);
-  for (const cls of classes) expect(allowed).toContain(cls);
+  const classes = (sel: string) => [...container.querySelectorAll(sel)].map((el) => classesOfEl(el).join(' '));
+  expect(classes('button').length).toBeGreaterThanOrEqual(5);
+  expect(classes('button').length).toBe(classes('.ui-pager__step, .ui-pager__page').length);
+  for (const cls of classes('.ui-pager__page')) expect(pages).toContain(cls);
+  cleanup();
+  for (const variant of ['steps', 'numbered', 'jump'] as const) {
+    const strip = render(<Pagination page={4} pageSize={10} total={400} variant={variant} />).container;
+    const steps = [...strip.querySelectorAll('.ui-pager__step')].map((el) => classesOfEl(el).join(' '));
+    expect(steps.length).toBe({ steps: 3, numbered: 2, jump: 4 }[variant]);
+    for (const cls of steps) expect(sorted(cls)).toBe(variant === 'steps' ? glyphStep : step);
+    cleanup();
+  }
 });
 
 it('seeds both label/control pairs from the id it is given, as the factory did', () => {
@@ -158,11 +175,37 @@ it('gives two pagers on one page ids that do not collide', () => {
 
 it('reports the page each step aims at', async () => {
   const seen: number[] = [];
-  render(<Pagination page={4} pageSize={10} total={400} onPageChange={(p) => seen.push(p)} />);
+  const { unmount } = render(<Pagination page={4} pageSize={10} total={400} onPageChange={(p) => seen.push(p)} />);
+  // #953: the steps strip is First, Previous and Next as wordless glyphs with no Last. Each
+  // keeps its name for assistive technology and the same name as its hover title.
+  const steps = [...document.querySelectorAll('.ui-pager__step')];
+  expect(steps.map((el) => [el.getAttribute('aria-label'), el.getAttribute('title'), el.textContent])).toEqual([
+    ['First page', 'First page', ''], ['Previous page', 'Previous page', ''], ['Next page', 'Next page', '']]);
+  expect(steps.map((el) => el.querySelector('svg')?.innerHTML)).toEqual([
+    '<path d="m11 17-5-5 5-5"></path><path d="m18 17-5-5 5-5"></path>',
+    '<polyline points="15 18 9 12 15 6"></polyline>',
+    '<path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"></path>']);
+  for (const name of ['First page', 'Previous page', 'Next page']) {
+    await userEvent.click(screen.getByRole('button', { name }));
+  }
+  expect(seen).toEqual([1, 3, 5]);
+  unmount();
+  seen.length = 0;
+  render(<Pagination variant="jump" page={4} pageSize={10} total={400} onPageChange={(p) => seen.push(p)} />);
   for (const name of ['First', 'Prev', 'Next', 'Last']) {
     await userEvent.click(screen.getByRole('button', { name }));
   }
   expect(seen).toEqual([1, 3, 5, 40]);
+  // #953: in the jump and numbered strips, Prev and Next point their way with Lucide's
+  // chevrons, before and after the word, and keep the word as their name. First and Last
+  // carry words only.
+  const glyph = (name: string) => [...screen.getByRole('button', { name }).childNodes]
+    .map((node) => (node.nodeType === Node.TEXT_NODE ? node.textContent
+      : node.querySelector('svg')?.innerHTML.replace(/\s+/g, ' ').trim()));
+  expect(glyph('Prev')).toEqual(['<polyline points="15 18 9 12 15 6"></polyline>', 'Prev']);
+  expect(glyph('Next')).toEqual(['Next', '<path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"></path>']);
+  expect(glyph('First')).toEqual(['First']);
+  expect(glyph('Last')).toEqual(['Last']);
 });
 
 it('reports the page a number was clicked for, and never one a disabled control points at', async () => {
@@ -178,7 +221,7 @@ it('reports nothing while it loads, however hard the reader presses', async () =
   const seen: number[] = [];
   render(<Pagination page={4} pageSize={10} total={400} loading
     onPageChange={(p) => seen.push(p)} />);
-  await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
   expect(seen).toEqual([]);
 });
 
@@ -222,7 +265,7 @@ it('draws buttons and never links: a page is reported through onPageChange', () 
   // `href`, so every control is a <button> and the caller hears the page instead.
   const { container } = render(<Pagination page={4} pageSize={10} total={400} />);
   expect(shape(container.querySelector('nav')!).controls.map((c) => [c.tag, c.href])).toEqual([
-    ['BUTTON', null], ['BUTTON', null], ['BUTTON', null], ['BUTTON', null],
+    ['BUTTON', null], ['BUTTON', null], ['BUTTON', null],
   ]);
 });
 
@@ -324,11 +367,11 @@ it('declares the page-size scale outright, naming no module a consumer cannot re
 // that has run. Where the browser case matters the tests below blur by hand,
 // and no assertion depends on that timer.
 
-function EndHarness({ start, loadingFor = 0 }: { start: number; loadingFor?: number }) {
+function EndHarness({ start, loadingFor = 0, variant }: { start: number; loadingFor?: number; variant?: PaginationProps['variant'] }) {
   const [page, setPage] = useState(start);
   const [loading, setLoading] = useState(false);
   return <>
-    <Pagination page={page} pageSize={10} total={490} loading={loading}
+    <Pagination page={page} pageSize={10} total={490} loading={loading} variant={variant}
       onPageChange={(p) => {
         setPage(p);
         if (loadingFor) setLoading(true);
@@ -351,33 +394,42 @@ function dropFocusToBody() {
 
 it('moves focus to the step that still has somewhere to go when Next runs into the end', async () => {
   render(<EndHarness start={48} />);
-  named('Next').focus();
+  named('Next page').focus();
   await userEvent.keyboard('{Enter}');
-  expect(named('Next')).toBeDisabled();
-  expect(document.activeElement).toBe(named('Prev'));
+  expect(named('Next page')).toBeDisabled();
+  expect(document.activeElement).toBe(named('Previous page'));
 });
 
 it('does the same at the other end, for First and for Prev', async () => {
+  // #953: the steps strip removes First on page 1, so focus goes on from the step that is gone.
   const first = render(<EndHarness start={3} />);
+  named('First page').focus();
+  await userEvent.keyboard('{Enter}');
+  expect(screen.queryByRole('button', { name: 'First page' })).toBeNull();
+  expect(named('Previous page')).toBeDisabled();
+  expect(document.activeElement).toBe(named('Next page'));
+  first.unmount();
+
+  const jump = render(<EndHarness start={3} variant="jump" />);
   named('First').focus();
   await userEvent.keyboard('{Enter}');
   expect(named('First')).toBeDisabled();
   expect(document.activeElement).toBe(named('Next'));
-  first.unmount();
+  jump.unmount();
 
   render(<EndHarness start={2} />);
-  named('Prev').focus();
+  named('Previous page').focus();
   await userEvent.keyboard('{Enter}');
-  expect(named('Prev')).toBeDisabled();
-  expect(document.activeElement).toBe(named('Next'));
+  expect(named('Previous page')).toBeDisabled();
+  expect(document.activeElement).toBe(named('Next page'));
 });
 
 it('recovers from Last as well, onto the nearest step that is still live', async () => {
-  // Next is dead at the last page too, so the nearest live step from Last is Prev.
+  // The jump strip keeps Last. Next is dead at the last page too, so the nearest live step from Last is Prev.
   // The body case — what a browser leaves focus on — is driven by hand in the
   // loading test below. The pager moves focus in the same act as the press, so
   // jsdom's later blur of the dead control finds Prev focused and does nothing.
-  render(<EndHarness start={20} />);
+  render(<EndHarness start={20} variant="jump" />);
   const last = named('Last');
   last.focus();
   await userEvent.keyboard('{Enter}');
@@ -389,14 +441,14 @@ it('takes focus nowhere when the pager did not cause the loss', async () => {
   // pressing it is not moved by the pager, even though Next has just gone dead,
   // because nothing the reader did in the strip asked for a move.
   render(<EndHarness start={40} />);
-  named('Next').focus();
+  named('Next page').focus();
   // Moved by something else on the page, without focus leaving Next: the
   // outside button's handler is invoked directly rather than clicked.
   await act(async () => { named('Parent jumps to the end').click(); });
-  expect(named('Next')).toBeDisabled();
+  expect(named('Next page')).toBeDisabled();
   // Still on the dead Next, or on <body> once jsdom's rendering update has blurred
   // it, as a browser does. Neither is a move the pager made.
-  expect([named('Next'), document.body]).toContain(document.activeElement);
+  expect([named('Next page'), document.body]).toContain(document.activeElement);
 
   // And focus somewhere else entirely is never pulled into the strip.
   named('Arrived').focus();
@@ -410,7 +462,7 @@ it('waits out a load, then puts focus back where the reader pressed', async () =
   // once the page has arrived the reader is put back on the control they
   // pressed, or on the nearest live one if that has run out of pages.
   render(<EndHarness start={10} loadingFor={1} />);
-  const next = named('Next');
+  const next = named('Next page');
   next.focus();
   await userEvent.keyboard('{Enter}');
   expect(next).toBeDisabled();                // busy
@@ -425,7 +477,7 @@ it('leaves focus where the reader took it while the page was loading', async () 
   // The press is only a licence to recover focus the press lost. A reader who
   // moved on while the page loaded has put focus somewhere on purpose.
   render(<EndHarness start={10} loadingFor={1} />);
-  named('Next').focus();
+  named('Next page').focus();
   await userEvent.keyboard('{Enter}');
   named('Parent jumps to the end').focus();    // the reader moved on
   await act(async () => { named('Arrived').click(); });

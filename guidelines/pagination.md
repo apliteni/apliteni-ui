@@ -6,9 +6,9 @@
 
 **Rule:** Use the total row count returned by the server when it is available.
 
-**Why:** Readers need accurate ranges and totals, while some APIs can only report whether more rows exist.
+**Why:** Readers need an accurate total, while some APIs only report whether more rows exist.
 
-**Do:** Show the current row range and the server’s total.
+**Do:** Show the server’s total and its noun, such as “4,812 Transactions”.
 
 **Don't:** Discard a completed `COUNT(*)` result.
 
@@ -20,7 +20,7 @@
 
 **Why:** Filtering and sorting usually need quick jumps, while short lists can use numbered pages.
 
-**Do:** Use four fixed controls so a ledger’s first and last pages are one press away.
+**Do:** Use First, Previous and Next, so a ledger’s first page is one press away.
 
 **Don't:** On page 25 of 49, show only 1, 24, 26, and 49 as direct choices.
 
@@ -28,13 +28,15 @@
 
 <!-- rule: ends-disable -->
 
-**Rule:** Disable controls at each end without removing them.
+**Rule:** Disable Previous and Next at each end without removing them.
 
 **Why:** Fixed controls prevent layout shifts and tell screen-reader users when they reached an end.
 
-**Do:** Keep First and Prev in place and mark them unavailable; native `disabled` removes them from Tab order.
+**Except:** On page one, First keeps its place hidden, so nothing else moves.
 
-**Don't:** Remove Prev on page one and move the other controls left.
+**Do:** Keep Previous in place and mark it unavailable; native `disabled` removes it from Tab order.
+
+**Don't:** Remove Previous on page one.
 
 ## Hide one-page steps
 
@@ -56,21 +58,21 @@
 
 **Why:** Readers may press the same control twice during loading.
 
-**Do:** Disable the controls, mark the pager busy, and keep the range readable.
+**Do:** Disable the controls, mark the pager busy, and keep the count readable.
 
 **Don't:** Use a placeholder that collapses the pager or moves the next click target.
 
-## Announce only the range
+## Announce the count and page
 
 <!-- rule: announce-range -->
 
-**Rule:** Politely announce the complete result range, such as “1–100 of 4,812,” and nothing else.
+**Rule:** Politely announce only the count and page, as “4,812 Transactions, page 26 of 49”.
 
 **Why:** Rows can change without moving focus, so repeating each change creates unnecessary announcements.
 
 **Except:** HTML callers that replace the pager must restore focus themselves; at an end, React restores focus to the remaining step after native `disabled` moves it to the body.
 
-**Do:** Keep focus on the pressed control and announce the new range once.
+**Do:** Keep focus on the pressed control and announce the page once.
 
 **Don't:** Announce the same page change through the live region, page-size control, and every button.
 
@@ -78,10 +80,10 @@
 
 <!-- rule: page-size -->
 
-**Rule:** Offer page sizes from 25, 50, and 100, starting at 100, and let consumers choose and persist the selection.
+**Rule:** Offer a rows control only when readers need it, with 25, 50 and 100, starting at 100.
 
-**Why:** Consumers may need different choices and can save them in a URL or profile across reloads.
+**Why:** An unused control takes room. Consumers can save a choice in a URL or profile.
 
-**Do:** Place rows per page between the count and pagination steps.
+**Do:** Use the pager's own rows control, or leave it out.
 
-**Don't:** Force one size when readers must work through 4,812 rows.
+**Don't:** Start at 15 from a long menu of sizes that are not on the kit’s scale.

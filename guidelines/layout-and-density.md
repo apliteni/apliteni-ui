@@ -1,4 +1,4 @@
-# Layout and density
+# Layout
 
 ## Use the container token
 

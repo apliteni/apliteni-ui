@@ -12,12 +12,9 @@
 //    is the vanilla reading-surface gate's measurement; this file holds the
 //    structure that measurement depends on: the prose is inside the ground, and
 //    the ground's sheet paints the surface.
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { act, type ReactElement } from 'react';
+import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { fireEvent, render } from '@testing-library/react';
-import { storyNameFromExport, toId } from 'storybook/internal/csf';
 import { afterAll, describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain JS module
 import { splitSelectorList } from '../../scripts/lib/selector-list.js';
@@ -26,28 +23,16 @@ import { LINKS } from '../../stories/guidelines/_overview.js';
 // @ts-expect-error -- plain JS story module
 import { GROUND_CSS, SPEC_CSS } from '../../stories/guidelines/_layout.js';
 import { ConfirmPicture, DrawerPicture, TONE_GLYPH } from '../../stories/_guideline';
+import { mount, pages, read, type Page } from './test/guideline-pages';
 
-type Meta_ = { id?: string; title: string };
-type StoryModule = { default: Meta_ } & Record<string, { render: (args: unknown, ctx: unknown) => ReactElement }>;
-
-const modules = import.meta.glob<StoryModule>('../../stories/guidelines/*.stories.tsx', { eager: true });
-const files = Object.keys(modules).sort();
-const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
-
-const pages = files.map(file => {
-  const mod = modules[file];
-  const [name, story] = Object.entries(mod).find(([key]) => key !== 'default')!;
-  return { file, id: toId(mod.default.id ?? mod.default.title, storyNameFromExport(name)), story };
-});
 // Every element a page uses as a stage for its specimens.
 const STAGE = '.gl-stage, .gp-stage, .gs-stage, .gda-stage, .gc-stage, .gd-frame, .gf-panel, .gf-frame';
-const mount = (page: typeof pages[number]) => render(page.story.render({}, {})).container;
 // Mounting the pages is this file's slowest part, and four checks only read every page.
 // They share one mount of each page, outside the document, so a check that clicks or
 // focuses still mounts its own.
 const unmounts: (() => void)[] = [];
 const mounted = new Map<string, Element>();
-const view = (page: typeof pages[number]) => {
+const view = (page: Page) => {
   if (!mounted.has(page.file)) {
     const host = document.createElement('div');
     const root = createRoot(host);
@@ -68,7 +53,7 @@ const prose = (root: Element) => {
 
 describe('guideline pages in React: the collection', () => {
   it('finds every guideline page, the Overview included', () => {
-    expect(files.length, 'update the count when a guideline page is added').toBe(36); // 33: Selection bar added (#902). 34: Toast added (#907). 36: Task list and Notification email added (#866).
+    expect(pages.length, 'update the count when a guideline page is added').toBe(35); // 33: Selection bar added (#902). 34: Toast added (#907). 36: Task list and Notification email added (#866). 35: Charts replaced Stat bands and Hover readouts (#877).
   });
 
   // Stands in for stories/guidelines/overview.test.js: every page keeps the id its
@@ -167,7 +152,7 @@ describe('guideline pages in React: a readout that wraps', () => {
  * reads the declarations, not layout; the clip itself was measured in a browser
  * at 360x800 with a classic 15px scrollbar. */
 describe('guideline pages in React: the clipped readout clamps to its box', () => {
-  const hover = read('../../stories/guidelines/_hover-readouts.js');
+  const hover = read('../../stories/guidelines/_charts.js');
   it('makes the clip a size container and clamps the readout to its content width', () => {
     expect(hover).toMatch(/\.gh-clip\s*\{[^}]*container-type:\s*inline-size/);
     expect(hover).toMatch(/\.gh-clip\s+\.gh-host\s+\.ui-tip\s*\{[^}]*max-width:\s*100cqw/);
@@ -290,8 +275,8 @@ describe('guideline pages in React: the notice picture is the Toast', () => {
 /* Stands in for density-and-accents.test.js: the Follow-the-consequence pair keeps
  * one card order and moves only the emphasis. Found by its rule id, so a renamed or
  * removed rule fails here instead of passing by finding nothing. */
-describe('guideline pages in React: Density and accents', () => {
-  const page = pages.find(p => p.file.endsWith('/DensityAndAccents.stories.tsx'))!;
+describe('guideline pages in React: Content emphasis', () => {
+  const page = pages.find(p => p.file.endsWith('/ContentEmphasis.stories.tsx'))!;
   const panels = () => {
     const section = mount(page).querySelector('[data-rule="follow-the-consequence"]');
     expect(section, 'no rule "follow-the-consequence" on the page: the gate is checking nothing').toBeTruthy();
@@ -318,73 +303,70 @@ describe('guideline pages in React: Density and accents', () => {
   });
 });
 
-/* The Chart and Table switch replaces one view with the other, so it is a tab strip:
- * each tab controls a panel that names it back, and only the chosen panel shows.
- * Found by its rule id. JSDOM applies no sheet, so the underline look is the
- * pixel comparison's question, not this file's. */
+/* The selection-accent pair holds the same tabs and period. The tinted count sits on the
+ * selected tab in both halves, and only the Don't gives the period the accent fill. JSDOM
+ * applies no sheet, so the tint itself is the contrast walk's question. */
+describe('guideline pages in React: Colour and theming', () => {
+  const page = pages.find(p => p.file.endsWith('/ColourAndTheming.stories.tsx'))!;
+  it('keeps the count on the selected tab and gives the accent fill to the period in the Dont only', () => {
+    const section = mount(page).querySelector('[data-rule="selection-accent"]');
+    expect(section, 'no rule "selection-accent" on the page: the gate is checking nothing').toBeTruthy();
+    const sides = [...section!.querySelectorAll('[data-specimen]')].map(cell => {
+      const counts = [...cell.querySelectorAll('.ui-nav__tab .ui-nav__badge')];
+      expect(counts, 'one count on each side').toHaveLength(1);
+      const periods = [...cell.querySelectorAll('.ui-seg')];
+      expect(periods, 'one period on each side').toHaveLength(1);
+      return [cell.getAttribute('data-specimen'), counts[0].closest('.ui-nav__tab')!.classList.contains('is-active'),
+        periods[0].classList.contains('ui-seg--accent')];
+    });
+    expect(sides).toEqual([['do', true, false], ['dont', true, true]]);
+  });
+});
+
+/* Each Going back specimen is a page: the shell's column holds the way back, the title row
+ * and the page's content, in that order (#877). Where the link lands is the browser gate's
+ * question, in stories/guideline-specimens.test.js. */
+describe('guideline pages in React: Going back', () => {
+  const page = pages.find(p => p.file.endsWith('/GoingBack.stories.tsx'))!;
+  it('draws every specimen as a page with its content under the title', () => {
+    const cells = [...mount(page).querySelectorAll('[data-specimen]')];
+    expect(cells.length, 'six pairs on the page').toBe(12);
+    for (const cell of cells) {
+      const main = cell.querySelector('.ui-app__main');
+      expect(main, `${cell.closest('[data-rule]')!.getAttribute('data-rule')}: no page column`).toBeTruthy();
+      const parts = [...main!.children].map(el => el.classList.contains('ui-app__title-row') ? 'title'
+        : el.classList.contains('ui-app__body') ? 'body' : 'way back');
+      expect(parts.slice(-2)).toEqual(['title', 'body']);
+      expect(parts[0]).toBe('way back');
+      expect(main!.querySelector('.ui-app__body .ui-card'), 'the page content is a card').toBeTruthy();
+    }
+  });
+});
+
+/* The account window is drawn in the kit modal's shell, so it wears the modal's one edge and
+ * drop, and no drawn product frames it (#877). No guideline window adds a border to the ring. */
+describe('guideline pages in React: Account and settings', () => {
+  const page = pages.find(p => p.file.endsWith('/AccountAndSettings.stories.tsx'))!;
+  it('draws each account window as the kit modal, with no frame around it', () => {
+    const windows = [...mount(page).querySelectorAll('.gas-modal')];
+    expect(windows.length, 'five account windows on the page').toBe(5);
+    for (const win of windows) {
+      // A window with a navigation panel adds only the split modifier (#877).
+      expect([...win.children].map(el => el.className.replace(' gas-modal__panel--split', ''))).toEqual(['rx-modal gas-modal__panel']);
+    }
+  });
+  it('gives no guideline window a border beside its ring', () => {
+    for (const p of pages) for (const sheet of [...view(p).querySelectorAll('style')].map(el => el.textContent ?? '')) {
+      for (const block of sheet.split('}')) {
+        if (/--elev-edge|--modal-edge/.test(block)) expect(block, p.file).not.toMatch(/(^|[\s;{])border:\s*1px solid/);
+      }
+    }
+  });
+});
+
+/* The wide ledgers of Dashboards and reports, found by their Reference column. */
 describe('guideline pages in React: Dashboards and reports', () => {
   const page = pages.find(p => p.file.endsWith('/DashboardsAndReports.stories.tsx'))!;
-  const block = () => {
-    const section = mount(page).querySelector('[data-rule="chart-table-switch"]');
-    expect(section, 'no rule "chart-table-switch" on the page: the gate is checking nothing').toBeTruthy();
-    return section!.querySelector('[data-specimen="do"] .ui-card')!;
-  };
-  const state = (card: Element) => [...card.querySelectorAll('[role="tab"]')].map(tab => {
-    const panel = card.querySelector(`#${CSS.escape(tab.getAttribute('aria-controls') ?? '')}`);
-    return {
-      tab: tab.textContent, selected: tab.getAttribute('aria-selected'),
-      panel: panel?.getAttribute('role'), labelledBy: panel?.getAttribute('aria-labelledby') === tab.id,
-      shown: panel ? !panel.hidden : null, table: !!panel?.querySelector('table'), chart: !!panel?.querySelector('svg'),
-    };
-  });
-  it('each tab controls a panel labelled by it, and Chart opens first', () => {
-    const card = block();
-    expect(card.querySelectorAll('[role="tablist"]')).toHaveLength(1);
-    expect(state(card)).toEqual([
-      { tab: 'Chart', selected: 'true', panel: 'tabpanel', labelledBy: true, shown: true, table: false, chart: true },
-      { tab: 'Table', selected: 'false', panel: 'tabpanel', labelledBy: true, shown: false, table: false, chart: false },
-    ]);
-  });
-  it('choosing Table shows the table panel and hides the chart', () => {
-    const card = block();
-    fireEvent.click(card.querySelectorAll('[role="tab"]')[1]);
-    expect(state(card).map(s => [s.tab, s.selected, s.shown, s.table, s.chart])).toEqual([
-      ['Chart', 'false', false, false, false], ['Table', 'true', true, true, false]]);
-  });
-  it('the arrow key moves the choice and the focus to the next tab', () => {
-    const card = block();
-    const [chart, table] = card.querySelectorAll<HTMLElement>('[role="tab"]');
-    fireEvent.keyDown(chart, { key: 'ArrowRight' });
-    expect([table.getAttribute('aria-selected'), document.activeElement === table, table.tabIndex, chart.tabIndex]).toEqual(['true', true, 0, -1]);
-  });
-
-  // #867: the block's Chart and Table switch keeps the neutral form, the way the
-  // Chart component's own switch draws — the neutral form is the default, so a view
-  // switch stays off the page's accent.
-  it('the block switch keeps the neutral form, not the accent', () => {
-    const strip = block().querySelector('[role="tablist"]');
-    expect(strip).not.toHaveClass('ui-seg--accent');
-  });
-
-  // #863: the switch rule's cards sit inside the rule's own h2 section, so their
-  // titles are h3, one level under it (Labels and titles, heading levels).
-  it('the chart-table-switch card titles are headings one level under the rule', () => {
-    const section = mount(page).querySelector('[data-rule="chart-table-switch"]');
-    expect(section, 'no rule "chart-table-switch" on the page: the gate is checking nothing').toBeTruthy();
-    const titles = [...section!.querySelectorAll('[data-specimen] .ui-card__title')];
-    expect(titles.map(t => t.tagName.toLowerCase()), 'one card title per specimen block')
-      .toEqual(['h3', 'h3', 'h3']);
-  });
-
-  // #863: the two new bar-label cards sit inside the rule's own h2 section, so
-  // their titles are h3, one level under it (Labels and titles, heading levels).
-  it('the bar-labels cards are headings one level under the rule', () => {
-    const section = mount(page).querySelector('[data-rule="bar-labels-distinct"]');
-    expect(section, 'no rule "bar-labels-distinct" on the page: the gate is checking nothing').toBeTruthy();
-    const titles = [...section!.querySelectorAll('[data-specimen] .ui-card__title')];
-    expect(titles.map(t => t.tagName.toLowerCase()), 'one card title per specimen half').toEqual(['h3', 'h3']);
-  });
-
   // #863: the four wide ledgers scroll sideways, so each gets the kit's keyboard
   // stop: a named, focusable region (Accessibility minimums, keyboard first).
   // #863 P3: each region also carries a distinct name, so a reader listing the
@@ -399,29 +381,6 @@ describe('guideline pages in React: Dashboards and reports', () => {
     }
     expect(frames.map(frame => frame.getAttribute('aria-label')).sort(), 'each ledger names itself distinctly')
       .toEqual(['Sales ledger', 'Sales report rows', 'Sales with filters', 'Sales, 2026'].sort());
-  });
-
-  // #863 P3: the repeated bar-label, rows, line and months charts name themselves
-  // distinctly, so a reader listing the landmarks can tell one specimen from the next.
-  it('names every repeated specimen chart distinctly', () => {
-    const names = [...mount(page).querySelectorAll('[role="group"][aria-label]')]
-      .map(group => group.getAttribute('aria-label')!);
-    const repeats = names.filter(name => /^(Spend against estimate|Revenue against expenses|Net by region, six (?:bars|rows)|Net settled by month, first (?:half of the year|four months of the year)), /.test(name));
-    // Fifteen since the trend-in-head pair added two net-settled charts.
-    expect(repeats.length, 'the repeated charts the page draws').toBe(15);
-    expect(new Set(repeats).size, 'no two repeated charts share a name').toBe(15);
-  });
-});
-
-/* The Hover readouts specimens stand inside each rule's own h2 section, so their
- * six card titles are h3, one level under it (Labels and titles, heading levels). */
-describe('guideline pages in React: Hover readouts', () => {
-  const page = pages.find(p => p.file.endsWith('/HoverReadouts.stories.tsx'))!;
-  it('the specimen cards are headings one level under the rule', () => {
-    const titles = [...mount(page).querySelectorAll('[data-specimen] .ui-card__title')];
-    expect(titles.length, 'six specimen cards on the page').toBe(6);
-    expect(titles.map(t => t.tagName.toLowerCase()), 'each card title is an h3')
-      .toEqual(Array(6).fill('h3'));
   });
 });
 
@@ -482,74 +441,69 @@ describe('guideline pages in React: Dense tables', () => {
   });
 });
 
-/* The easing pair plots each curve it names and draws the drawer at four times. A
- * plot's control points and a frame's offset are read against the brand values, so a
- * changed value fails here. Visibility is discrete: a frame reads hidden at 0 ms and
- * visible after it, never a part value.
- * Limits: JSDOM lays nothing out, so where the panel lands is the pixel comparison's
- * question. CSS `ease` is the spec's curve, not a kit value. */
+/* Each Motion rule draws one live pair: a kit button and the result it changes. Nothing
+ * moves on load, and a press moves the Do with the kit's motion and the Don't with the
+ * motion the rule forbids (#877). A motion is read from its class and from the page sheet,
+ * because JSDOM resolves no custom property and runs no transition.
+ * Limits: whether a motion is smooth, and whether the reduced-motion net stops it, is a
+ * browser's question; stories/guideline-interactions.test.js measures both in Chromium. */
 describe('guideline pages in React: Motion', () => {
   const page = pages.find(p => p.file.endsWith('/Motion.stories.tsx'))!;
-  const brand = read('../../src/tokens/brand.generated.css');
-  const brandValue = (name: string) => brand.match(new RegExp(`${name}:\\s*([^;]+);`))![1].trim();
-  const points = (value: string) => value.match(/cubic-bezier\(([^)]+)\)/)![1].match(/[\d.]+/g)!.map(Number);
-  const curves: Record<string, number[]> = {
-    '--ease': points(brandValue('--easing-ease-in-out')), '--ease-out': points(brandValue('--easing-ease-out')),
-    ease: [0.25, 0.1, 0.25, 1],
+  const sides = (root: Element, id: string) => {
+    const section = root.querySelector(`[data-rule="${id}"]`);
+    expect(section, `no rule "${id}" on the page: the gate is checking nothing`).toBeTruthy();
+    const halves = [...section!.querySelectorAll('[data-specimen]')];
+    expect(halves.map(h => h.getAttribute('data-specimen'))).toEqual(['do', 'dont']);
+    return halves;
   };
-  const dur = parseFloat(brandValue('--duration-normal'));
-  // Progress of a cubic-bezier at time x, 0 to 1, by bisection on the curve's own x.
-  const at = ([x1, y1, x2, y2]: number[], x: number) => {
-    const b = (a: number, c: number, t: number) => 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t * t * c + t ** 3;
-    let lo = 0, hi = 1;
-    for (let i = 0; i < 60; i++) { const t = (lo + hi) / 2; if (b(x1, x2, t) < x) lo = t; else hi = t; }
-    return b(y1, y2, (lo + hi) / 2);
-  };
-  const sides = () => {
-    const section = mount(page).querySelector('[data-rule="easing"]');
-    expect(section, 'no rule "easing" on the page: the gate is checking nothing').toBeTruthy();
-    return [...section!.querySelectorAll('[data-specimen]')];
-  };
-  it('plots each curve it names at the kit value, and linear as a line', () => {
-    const plots = sides().map(side => [...side.querySelectorAll('.gm-plot')].map(plot => ({
-      name: plot.querySelector('.gm-plot__name')!.textContent!, d: plot.querySelector('path')!.getAttribute('d'),
-    })));
-    expect(plots.map(side => side.map(p => p.name))).toEqual([['--ease', '--ease-out', 'linear'], ['ease', 'ease']]);
-    for (const { name, d } of plots.flat()) {
-      const c = curves[name];
-      expect(d, name).toBe(c ? `M0 100 C${c[0] * 100} ${100 - c[1] * 100} ${c[2] * 100} ${100 - c[3] * 100} 100 0` : 'M0 100 L100 0');
+  const press = (side: Element) => fireEvent.click(side.querySelector('.gm-demo > button')!);
+  const RULES = ['after-load', 'every-change', 'durations', 'hover-at-once', 'easing', 'reduced'];
+  it('draws one live pair for each rule, and nothing moves on load', () => {
+    const root = mount(page);
+    expect([...root.querySelectorAll('[data-rule]')].map(s => s.getAttribute('data-rule'))).toEqual(RULES);
+    for (const id of RULES) for (const side of sides(root, id)) {
+      expect(side.querySelectorAll('.gm-demo > button.ui-btn'), `${id}: one kit button`).toHaveLength(1);
+      expect(side.querySelector('.m-slide-up, .m-fade-in, .ui-crossfade__out, .is-open'), `${id}: a motion on load`).toBeNull();
     }
+    expect(root.querySelectorAll('.gl-stage, .gm-film'), 'a still frame is back').toHaveLength(0);
   });
-  it('draws the drawer where its curve has it at each time, and visibility only steps', () => {
-    const [doSide, dontSide] = sides();
-    for (const [side, curve] of [[doSide, curves['--ease']], [dontSide, curves.ease]] as const) {
-      const shots = [...side.querySelectorAll('.gm-shot')].map(shot => {
-        const [ms, vis] = [...shot.querySelectorAll('.gm-time')].map(el => el.textContent);
-        return { ms: parseFloat(ms!), vis, left: parseFloat((shot.querySelector('.gm-mini') as HTMLElement).style.getPropertyValue('--gm-at')) };
-      });
-      expect(shots.map(s => s.ms)).toEqual([0, Math.round(dur / 3), Math.round(dur * 2 / 3), dur]);
-      expect(shots.map(s => s.vis)).toEqual(['hidden', 'visible', 'visible', 'visible']);
-      for (const s of shots) expect(Math.abs(s.left - (1 - at(curve, s.ms / dur)) * 100), `${s.ms} ms`).toBeLessThanOrEqual(1);
-    }
+  it('moves the Do with the kit and the Don\'t without it, after a press', () => {
+    const root = mount(page);
+    const [noticeDo, noticeDont] = sides(root, 'after-load');
+    press(noticeDo); press(noticeDont);
+    expect(noticeDo.querySelector('.m-slide-up .ui-toast')).toBeTruthy();
+    expect(noticeDont.querySelector('.ui-toast')).toBeTruthy();
+    expect(noticeDont.querySelector('.m-slide-up')).toBeNull();
+    const [countDo, countDont] = sides(root, 'every-change');
+    press(countDo); press(countDont);
+    expect(countDo.querySelector('.ui-crossfade__out')?.textContent).toBe('3');
+    expect(countDo.querySelector('.ui-crossfade__in')?.textContent).toBe('4');
+    expect(countDont.querySelector('.ui-crossfade')).toBeNull();
+    expect(countDont.textContent).toContain('4 items');
+    const [detailsDo, detailsDont] = sides(root, 'durations');
+    press(detailsDo);
+    expect(detailsDo.querySelector('button')!.getAttribute('aria-expanded')).toBe('true');
+    expect(detailsDo.querySelector('.gm-caret--slow')).toBeNull();
+    expect(detailsDont.querySelector('.gm-caret--slow')).toBeTruthy();
+    const [hoverDo, hoverDont] = sides(root, 'hover-at-once');
+    expect(hoverDo.querySelector('.gm-hover-fade')).toBeNull();
+    expect(hoverDont.querySelector('.gm-hover-fade')).toBeTruthy();
+    const [panelDo, panelDont] = sides(root, 'easing');
+    press(panelDo); press(panelDont);
+    expect(panelDo.querySelector('.gm-panel.is-open:not(.gm-panel--ease)')).toBeTruthy();
+    expect(panelDont.querySelector('.gm-panel.is-open.gm-panel--ease')).toBeTruthy();
+    const [stateDo, stateDont] = sides(root, 'reduced');
+    press(stateDo); press(stateDont);
+    expect(stateDo.textContent).toContain('Enabled');
+    expect(stateDo.querySelector('.m-fade-in')).toBeNull();
+    expect(stateDont.querySelector('.m-fade-in')?.textContent).toBe('Enabled');
   });
-  // The hover pair draws the row itself: full in the next frame, or part way along a fade over
-  // --dur-fast on --ease. Two tables of timings showed the same rows on both sides. #865 review
-  it('fills the hovered row in the next frame, and the faded row part way at each printed time', () => {
-    const section = mount(page).querySelector('[data-rule="hover-at-once"]');
-    expect(section, 'no rule "hover-at-once" on the page: the gate is checking nothing').toBeTruthy();
-    const fast = parseFloat(brandValue('--duration-fast'));
-    const [doSide, dontSide] = [...section!.querySelectorAll('[data-specimen]')].map(side => {
-      const times = [...side.querySelectorAll('.gm-film > p')].map(p => parseFloat(p.textContent!) || 0);
-      const fills = [...side.querySelectorAll('tr.gm-hover')].map(row => Number((row as HTMLElement).style.getPropertyValue('--gm-fill')));
-      expect(fills.length, 'a frame without its hovered row').toBe(times.length);
-      return times.map((ms, i) => ({ ms, fill: fills[i] }));
-    });
-    // A frame is still: the live hover would paint over its timed fill under the pointer. #865 review
-    const stages = [...section!.querySelectorAll('.gm-film > .gl-stage')];
-    expect(stages.length, 'no frame stage found').toBeGreaterThan(0);
-    for (const stage of stages) expect(getComputedStyle(stage).pointerEvents, 'a still frame answers the pointer').toBe('none');
-    expect(doSide).toEqual([{ ms: 0, fill: 0 }, { ms: 16, fill: 1 }]);
-    expect(dontSide.some(f => f.fill > 0 && f.fill < 1), 'the fade shows no frame part way').toBe(true);
-    for (const f of dontSide) expect(Math.abs(f.fill - at(curves['--ease'], Math.min(f.ms / fast, 1))), `${f.ms} ms`).toBeLessThanOrEqual(0.01);
+  it('writes each Do motion with kit tokens and each Don\'t with the value its rule forbids', () => {
+    const sheet = read('../../stories/guidelines/_motion.js');
+    expect(sheet).toMatch(/\.gm-caret \{[^}]*transition: transform var\(--dur-fast\) var\(--ease\)/);
+    expect(sheet).toMatch(/\.gm-caret--slow \{ transition-duration: 300ms; \}/);
+    expect(sheet).toMatch(/\.gm-hover-fade\.ui-btn \{ transition: background-color var\(--dur-fast\)/);
+    expect(sheet).toMatch(/\.gm-panel \{ transition: opacity var\(--dur-med\) var\(--ease\)[^}]*visibility var\(--dur-med\) linear/);
+    expect(sheet).toMatch(/\.gm-panel--ease \{ transition-timing-function: ease; \}/);
   });
 });

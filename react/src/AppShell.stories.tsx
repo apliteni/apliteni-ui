@@ -96,7 +96,8 @@ function Example({ sections: own, groups: grouped, ...args }: Partial<AppShellPr
 }
 const render = (args: AppShellProps) => <Example {...args} />;
 const meta: Meta<typeof AppShell> = {
-  title: 'React/AppShell', component: AppShell, parameters: { layout: 'fullscreen', viewport: { options: {
+  id: 'react-appshell',
+  title: 'Components/AppShell', component: AppShell, parameters: { layout: 'fullscreen', viewport: { options: {
     tablet: { name: 'Tablet', styles: { width: '700px', height: '800px' }, type: 'tablet' },
     phone: { name: 'Phone', styles: { width: '390px', height: '844px' }, type: 'mobile' },
     desktop: { name: 'Desktop', styles: { width: '1280px', height: '800px' }, type: 'desktop' },
@@ -176,8 +177,29 @@ export const ThemeSubmenuPhone: Story = { render, globals: { viewport: { value: 
     await openTheme(within(document.body).getByRole('dialog').querySelector('.ui-app__drawer') as HTMLElement);
   } };
 
+// A menu of words: no row has a glyph, so Theme and Sign out draw none either. Privacy and
+// Support go to other sites, end with the external-link glyph and open in a new tab (#877).
+const wordItems = [{ label: 'Profile', href: '#profile' }, { label: 'Notifications', href: '#notifications' },
+  { label: 'Security', href: '#security' }, { label: 'Privacy', href: 'https://example.com/privacy', external: true },
+  { label: 'Support', href: 'https://example.com/support', external: true }];
+const wordAccount = { name: 'Mira Holt', email: 'mira.holt@example.com' };
+const openAccount = async (where: HTMLElement) => {
+  await userEvent.click(within(where).getByRole('button', { name: /^Signed in as/ }));
+  await expect(within(document.body).getByRole('menuitem', { name: 'Privacy, opens in a new tab' })).toBeVisible();
+};
+export const AccountMenuWords: Story = { render, args: { lede: undefined, account: wordAccount, accountItems: wordItems },
+  play: async ({ canvasElement }) => openAccount(within(canvasElement).getByRole('region', { name: 'Sidebar' })) };
+export const AccountMenuWordsPhone: Story = { render, globals: { viewport: { value: 'phone', isRotated: false } },
+  args: { lede: undefined, account: wordAccount, accountItems: wordItems },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Menu' }));
+    await openAccount(within(document.body).getByRole('dialog').querySelector('.ui-app__drawer') as HTMLElement);
+  } };
+
 // The sidebar's two forms, at 1280px and in the phone menu at 390px (#843). The current
 // sub-item shows, and its parent row is current too.
+const desktop = { viewport: { value: 'desktop', isRotated: false } };
+const phone = { viewport: { value: 'phone', isRotated: false } };
 const openMenu: Story['play'] = async ({ canvasElement }) => {
   await userEvent.click(within(canvasElement).getByRole('button', { name: 'Menu' }));
   await expect(within(document.body).getByRole('dialog')).toBeVisible();
@@ -188,6 +210,17 @@ export const SubItemsPhone: Story = { render, globals: { viewport: { value: 'pho
 export const Groups: Story = { render, args: { groups, pathname: '/payouts' } };
 export const GroupsPhone: Story = { render, globals: { viewport: { value: 'phone', isRotated: false } },
   args: { groups, pathname: '/payouts' }, play: openMenu };
+// A closed group shows the sign of a row inside it, with the count in its readout and in
+// the row's name. The open group leaves the sign to that row (#965).
+const syncs = { text: '3 failed syncs' };
+const withStatus: AppShellSection[] = [...nested.slice(0, 3), { href: '/workspace', label: 'Workspace', icon: 'user', status: syncs, items: [
+  { href: '/workspace/members', label: 'Members' },
+  { href: '/workspace/connections', label: 'Connections', status: syncs },
+  { href: '/workspace/audit', label: 'Audit log' },
+] }];
+export const GroupStatus: Story = { render, globals: desktop, args: { sections: withStatus, pathname: '/overview' } };
+export const GroupStatusFolded: Story = { render, globals: desktop, args: { sections: withStatus, pathname: '/overview', defaultCollapsed: true } };
+export const GroupStatusPhone: Story = { render, globals: phone, args: { sections: withStatus, pathname: '/overview' }, play: openMenu };
 export const RailGroups: Story = { render, args: { layout: 'rail', groups, pathname: '/payouts' } };
 export const RailGroupsPhone: Story = { render, globals: { viewport: { value: 'phone', isRotated: false } },
   args: { layout: 'rail', groups, pathname: '/payouts' }, play: openMenu };
@@ -207,8 +240,6 @@ const bandBell = endBell(3);
 const more = <Button variant="ghost" icon="moreHorizontal" iconOnly aria-label="More actions" title="More actions" />;
 const bandPair = <>{bandBell}{more}</>;
 const manyPair = <>{endBell(120)}{more}</>;
-const desktop = { viewport: { value: 'desktop', isRotated: false } };
-const phone = { viewport: { value: 'phone', isRotated: false } };
 const alone = { sections: [{ href: '/overview', label: 'Overview', icon: 'chart' }], pathname: '/overview' } satisfies Partial<AppShellProps>;
 export const BandActions: Story = { render, globals: desktop, args: { bandActions: bandBell } };
 export const BandActionsLight: Story = { render, globals: { ...desktop, theme: 'light' }, args: { bandActions: bandBell } };

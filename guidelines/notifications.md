@@ -8,9 +8,9 @@
 
 **Why:** A toast closes after 5 seconds.
 
-**Except:** A toast for the reader's own action, such as Saved, stays out of the bell.
+**Except:** A toast for the reader's own action, such as Saved, stays out of the bell. Above 99, show “99+”, named “Notifications, 99+ unread”.
 
-**Do:** Show “99+” above 99, and name it “Notifications, 99+ unread”.
+**Do:** Keep each unread event in the bell.
 
 **Don't:** Report a failed run only in a toast.
 

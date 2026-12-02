@@ -91,7 +91,8 @@ fixtures from `react/dist`: stories/lib/react-markup.js:85 `throw new Error(stal
 message "react/dist is not built". Set `UI_PLAYWRIGHT` to
 the `index.mjs` file of a Playwright package, then run:
 `UI_PLAYWRIGHT=…/playwright/index.mjs TAP_ZONES=1 node --test stories/tap-zone.test.js`
-Report the result in the PR. CI runs only this gate's source half, so the measurement is yours.
+It also measures the steps pager at 820 with touch. Report the result in the PR. CI runs only this
+gate's source half, so the measurement is yours.
 
 ## Check the small control heights locally
 
@@ -121,6 +122,14 @@ Before opening a PR that changes how a months chart or a bridge sizes its plot, 
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js CHART_FIT=1 node --test stories/chart-fit.test.js`
 Report the result in the PR. CI runs only the source half, in `react/src/Chart.test.tsx`.
 
+## Check the dashboard card locally
+
+Before opening a PR that changes the Balance cards on the Dashboards and reports guideline,
+walk their period menus and switches in a real browser. Run `npm run build-storybook` first, then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js DASHBOARD_CARD=1 node --test stories/dashboard-card.test.js`
+It walks the keys, clicks and taps at 10 sizes and on 6 devices. Report the result in the PR.
+CI runs only the source half, in `react/src/dashboard-cards.test.tsx`.
+
 ## Check the disabled field paint locally
 
 Before opening a PR that changes a field's or a button's disabled paint, or
@@ -128,6 +137,16 @@ Before opening a PR that changes a field's or a button's disabled paint, or
 by hand in a real browser. Report both results in the PR. The browser half,
 `stories/field-ground.test.js`, went with the vanilla galleries in #724, so no gate now reads
 how Chromium fades a disabled select. `react/src/field-ground.test.tsx` reads the cascade in JSDOM.
+
+## Check the field focus locally
+
+Before opening a PR that changes a field's `:focus-visible` rule in `src/styles/input.css`,
+`src/styles/dropdown.css`, `src/styles/filter-bar.css` or `src/styles/feedback.css`, walk the
+fields' Tab stops in a real browser. Run `npm run build-storybook` first, then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js FIELD_FOCUS=1 node --test stories/field-focus.test.js`
+It walks every story of a field component at 1280 and 390, and must measure each field it marks.
+It opens each search Dropdown and the feedback box. Report the result in the PR. CI runs only the
+source half, in `src/styles/focus-ring.test.js`.
 
 ## Check the form select fit locally
 
@@ -288,13 +307,24 @@ measure the edges in a real browser. Run `npm run build-storybook` first, then:
 It measures every AppShell story at 1280 and 390 in both themes, and fails a case that it
 does not measure. Report the result in the PR. CI runs only the source half, in `react/src/AppShell.test.tsx`.
 
+## Check a sidebar row's status locally
+
+Before opening a PR that changes a row's `status` in React `<SidebarNav>` or `<AppShell>`, the
+`.ui-nav__sign` rules in `src/styles/nav.css` or `src/styles/layout.css`, or the `readoutFirst` tap of
+React `<Tooltip>`, walk a group row's keys, clicks and taps in a real browser. Run
+`npm run build-storybook` first, then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js SIDEBAR_STATUS=1 node --test stories/sidebar-status.test.js`
+It walks the open rail, the folded rail and the phone menu at 10 sizes and on 6 devices. Report the
+result in the PR. CI runs only the source half, in `react/src/SidebarNav.test.tsx`.
+
 ## Check the account menu at the phone breakpoint locally
 
-Before opening a PR that changes React `<AccountMenu>` or how it leaves with the sidebar,
-cross the breakpoint in a real browser:
+Before opening a PR that changes React `<AccountMenu>`, how it leaves with the sidebar, or the
+folded sidebar's account button, cross the breakpoint in a real browser:
 `npm run build-storybook`, then
-`UI_PLAYWRIGHT=… THEME_SUBMENU=1 node --test stories/theme-submenu-breakpoint.test.js`
-Report the result in the PR. CI skips this check because Playwright is not a dependency.
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js THEME_SUBMENU=1 node --test stories/theme-submenu-breakpoint.test.js`
+It also walks the folded account button's hover, focus, Enter, click and Escape at 10 sizes and
+on 6 devices. Report the result in the PR. CI skips this check because Playwright is not a dependency.
 
 ## Check the phone topbar rows locally
 
@@ -375,6 +405,25 @@ Selected rows showcase, walk the bar's keys and clicks in a real browser. Run
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js SELECTION_BAR=1 node --test stories/selection-bar.test.js`
 Report the result in the PR. CI runs only the source half, in `react/src/SelectionBar.test.tsx`.
 
+## Check the pagination steps locally
+
+Before opening a PR that changes React `<Pagination>`'s steps or `src/styles/pagination.css`, walk
+the steps' keys, clicks and taps in a real browser. Run `npm run build-storybook` first, then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js PAGER_STEPS=1 node --test stories/pagination-steps.test.js`
+It walks 10 sizes and 6 devices. Report the result in the PR. CI runs only the source half, in
+`react/src/Pagination.test.tsx`.
+
+## Check the guideline specimens locally
+
+Before opening a PR that changes the Drawers spaced rows, the File drop on-drag pair, the Going back
+heads, the Account navigation pair, the Notifications bells or the Microcopy controls, walk them in a
+real browser. Run `npm run build-storybook` first, then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js GUIDELINE_SPECIMENS=1 node --test stories/guideline-specimens.test.js`
+It walks the keys and clicks at 10 sizes and on 6 devices. The device list needs a Playwright
+that knows the Galaxy Z Fold 7. If that package has no browser of its own version, set `UI_CHROME`
+to a Chrome headless shell. Report the result in the PR. CI runs only the source halves, in
+`react/src/showcases/Notifications.test.tsx` and `react/src/guidelines.test.tsx`.
+
 ## Check the stat band fit locally
 
 Before opening a PR that changes the compact band ranges of `src/styles/stat.css` or the
@@ -382,6 +431,14 @@ Transactions showcase, measure them in a real browser. Run `npm run build-storyb
 `UI_PLAYWRIGHT=… UI_CHROME=… UI_WEB_VITALS=…/web-vitals.iife.js STAT_FIT=1 node --test stories/stat-band-fit.test.js`
 Report the result in the PR. CI runs only the source halves, in `src/styles/stat.test.js` and
 `react/src/transactions.test.tsx`.
+
+## Check the dashboard fit locally
+
+Before opening a PR that changes the Dashboard showcase, its period control or its blocks,
+measure the page in a real browser. Run `npm run build-storybook` first, then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js DASHBOARD_FIT=1 node --test stories/dashboard-fit.test.js`
+It measures the page end at 1280×800, the 32px group gap (`--space-8`) between the chart and the exceptions, the stacked
+blocks on a phone and each period change, at 10 sizes and on 6 devices, and the layout shift when the fonts load. Report the result in the PR. CI runs only the source half, in `react/src/dashboard-categories.test.tsx`.
 
 ## Check the date picker keyboard story locally
 

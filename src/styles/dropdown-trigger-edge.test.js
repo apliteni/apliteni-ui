@@ -114,8 +114,9 @@ const STATE_IN_SELECTOR = new RegExp(`${STATEFUL}|:not\\([^)]*\\)`, 'gi');
 
 /* A trigger always sits in its `.ui-dropdown`, so a rule that names that box only to say it is
  * open (`.ui-dropdown.open > .ui-dropdown__trigger`) is about the same trigger, not a new scope.
- * A `.ui-dropdown >` under a child combinator stays, because the scope there names the box. */
-const scopeOf = (selector) => selector.replace(STATE_IN_SELECTOR, '').replace(/\s+/g, ' ').trim()
+ * A `.ui-dropdown >` under a child combinator stays, because the scope there names the box.
+ * A menu's trigger and a select's are one box too: `aria-haspopup` sets only the ring's gap. #877 */
+const scopeOf = (selector) => selector.replace(STATE_IN_SELECTOR, '').replace(/\[aria-haspopup\s*=\s*[^\]]*\]/gi, '').replace(/\s+/g, ' ').trim()
   .replace(/(^|[^>\s] )\.ui-dropdown > (?=\.ui-dropdown__trigger)/, '$1');
 
 const classify = (selector) => STATES.find(([, re]) => re.test(selector))?.[0]
@@ -300,24 +301,28 @@ function disabledEdgeFindings(byScope) {
   });
 }
 
-/* A focused live trigger shows one line, the ring: the edge under it goes transparent, as
- * a text input's does, also when the trigger is invalid or under the pointer. A focused
- * disabled trigger is the off half's, and an open trigger is not modelled.
+/* A focused live trigger keeps the edge it shows at rest, in the same invalid state, and the
+ * ring lies flush outside it, as on a text input. The pointer changes nothing under the ring:
+ * a hover edge stands aside with :not(:focus-visible). A focused disabled trigger is the off
+ * half's, and an open trigger is not modelled. #877
  * why: guidelines/state-set.md, "Focus rings" */
 const FOCUS_TARGETS = [false, true].flatMap((invalid) => [false, true].map((hover) => ({ invalid, hover })));
 const hasInvalid = (selector) => /\[aria-invalid\s*=\s*("true"|'true'|true)\]/i.test(stripNot(selector));
+const paint = (edge) => (edge?.drawn ? edge.colour : 'none');
 function focusEdgeFindings(byScope) {
   return [...byScope].flatMap(([scope]) => {
     const rules = [...byScope].filter(([ancestor]) => reaches(scope, ancestor))
       .flatMap(([, inherited]) => inherited)
       .filter((r) => r.edge && r.state !== 'off' && r.state !== 'open' && !hasNativeDisabled(r.selector));
+    const top = (list) => list.reduce((best, r) => (best && outranks(best, r) ? best : r), null);
     return FOCUS_TARGETS.flatMap((target) => {
       if (target.invalid && rules.some((r) => r.state === 'rest' && r.selector in NEVER_INVALID)) return [];
-      const won = rules.filter((r) => !(/:hover\b/i.test(r.selector) && !target.hover)
-        && !(hasInvalid(r.selector) && !target.invalid) && !hasNotFocus(r.selector))
-        .reduce((best, r) => (best && outranks(best, r) ? best : r), null);
+      const fits = (r) => !(hasInvalid(r.selector) && !target.invalid) && !/:active\b/i.test(r.selector);
+      const won = top(rules.filter((r) => fits(r) && !(/:hover\b/i.test(r.selector) && !target.hover) && !hasNotFocus(r.selector)));
+      const rest = top(rules.filter((r) => fits(r) && !/:hover\b/i.test(r.selector) && !hasPositiveFocus(r.selector)));
       const name = `${scope}: focus${target.invalid ? ', invalid' : ''}${target.hover ? ', hover' : ''}`;
-      return won?.edge.drawn ? [`${name}: ${won.selector} draws ${won.edge.declared} inside the ring`] : [];
+      return paint(won?.edge) === paint(rest?.edge) ? []
+        : [`${name}: ${won?.selector} draws ${won?.edge.declared} under the ring, not the resting ${rest?.edge.declared}`];
     });
   });
 }
@@ -357,11 +362,14 @@ test('no live trigger draws the ink an unavailable one draws, in any state or th
     'a trigger a reader can use draws exactly the line the kit paints an unavailable control with');
 });
 
-test('a focused trigger draws no edge inside its ring, also invalid or under the pointer', () => {
-  assert.deepEqual(focusEdgeFindings(BY_SCOPE), [], 'a focused trigger keeps its edge inside the ring');
+test('a focused trigger keeps its resting edge under the ring, also invalid or under the pointer', () => {
+  assert.deepEqual(focusEdgeFindings(BY_SCOPE), [], 'a focused trigger changes its edge under the ring');
   for (const broken of [
-    { from: '.ui-dropdown__trigger:focus-visible { --ui-dropdown-field-veil: 100%; border-color: color-mix(in srgb, transparent var(--ui-dropdown-field-veil), var(--ui-dropdown-field-edge)); ', to: '.ui-dropdown__trigger:focus-visible { ' },
-    '.ui-dropdown__trigger[aria-invalid="true"].ui-dropdown__trigger { border-color: var(--pink); }',
+    // The #578 shape: the edge hidden under the ring.
+    { from: '.ui-dropdown__trigger:focus-visible { ', to: '.ui-dropdown__trigger:focus-visible { border-color: transparent; ' },
+    // A hover edge that does not stand aside under the ring.
+    { from: '.ui-dropdown__trigger:enabled:hover:not(:focus-visible) {', to: '.ui-dropdown__trigger:enabled:hover {' },
+    '.ui-dropdown__trigger[aria-invalid="true"]:focus-visible { border-color: var(--accent); }',
   ]) {
     assert.ok(focusEdgeFindings(readingWith(broken)).length, `no finding on: ${asText(broken)}`);
   }
@@ -601,13 +609,6 @@ test('the reading refuses every way the two edges can come back together', () =>
   const missed = cases.filter(([rule, finding]) => !findings(readingWith(rule)).includes(finding))
     .map(([rule, finding]) => `${finding} not raised by: ${asText(rule)}`);
   assert.deepEqual(missed, [], 'these regressions go straight past the reading');
-  // The add control's own focus answer taken away: the kit's focus rule cannot reach it.
-  const addFocus = '.ui-filter-bar [data-filter-add] .ui-dropdown__trigger:focus-visible { --ui-dropdown-field-veil: 100%; border-color: color-mix(in srgb, transparent var(--ui-dropdown-field-veil), var(--ui-dropdown-field-edge)); }';
-  const bar = read('src/styles/filter-bar.css');
-  assert.ok(bar.includes(addFocus), 'the add control no longer answers focus at its own depth');
-  assert.ok(findings(scopes(subjects({ 'src/styles/filter-bar.css': bar.replace(addFocus, '') }))).includes('frozen'),
-    'frozen not raised when the add control loses its own focus answer');
-
   // And it does not fire on a rule that is fine, or on one it is not about.
   for (const fine of [
     '.ui-dropdown__trigger:hover { border-color: var(--accent-strong); }',
@@ -622,7 +623,7 @@ test('the reading refuses every way the two edges can come back together', () =>
 
 test('the sheet still says what the gate reads, so none of this is checking a ghost', () => {
   const css = read('src/styles/dropdown.css');
-  assert.match(css, /\.ui-dropdown__trigger\s*\{[\s\S]*?--ui-dropdown-field-edge:\s*var\(--control-edge\);\s*border:\s*1px solid color-mix\(in srgb, transparent var\(--ui-dropdown-field-veil\), var\(--ui-dropdown-field-edge\)\)/,
+  assert.match(css, /\.ui-dropdown__trigger\s*\{[\s\S]*?--ui-dropdown-field-edge:\s*var\(--control-edge\);\s*border:\s*1px solid var\(--ui-dropdown-field-edge\)/,
     `${TRIGGER} no longer takes the kit's live control edge`);
   assert.match(css, /\.ui-dropdown__trigger:disabled[\s\S]{0,400}?border-color:\s*var\(--disabled-border\)/,
     `${TRIGGER}:disabled no longer takes ${OFF_EDGE}`);

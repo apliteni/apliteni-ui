@@ -187,3 +187,28 @@ test('the arithmetic refuses a padding that only reaches the offset', () => {
   assert.equal(clears({ padding: 19, offset: 8, glyph: 12 }), false);
   assert.equal(clears({ padding: 20, offset: 8, glyph: 12 }), true);
 });
+
+// ---- 3. a glyph step hovers with the quiet fill (#953) ---------------------
+
+/**
+ * The steps pager's glyphs are ghost buttons in a card. The ghost hover fill is --surface, the
+ * card's own ground, and `.ui-btn:hover:not(:focus-visible)` draws the accent edge. So the pager
+ * needs a hover rule of its own that paints the quiet fill, clears the edge, outweighs the button
+ * rule and leaves a disabled step alone. Its limit: it reads selectors, and counts a `:not()` as
+ * one class, which holds for the one-class arguments that both rules use.
+ */
+const weight = (selector) => (selector.match(/\.[\w-]+|:(?!not\()[\w-]+|:not\(/g) || []).length;
+
+test('a glyph step hovers with the quiet fill, clears the accent edge and leaves a disabled step alone', () => {
+  const edge = rules(BUTTON).find((r) => r.selector === '.ui-btn:hover:not(:focus-visible)');
+  assert.ok(edge, 'button.css no longer has the accent-edge hover rule that this one must outweigh');
+  const hover = rules(NORMAL).filter((r) => r.selector.includes('.ui-pager__step') && r.selector.includes(':hover')
+    && valueOf(r.body, 'background'));
+  assert.equal(hover.length, 1, 'no single hover rule paints a glyph step');
+  const [r] = hover;
+  assert.equal(valueOf(r.body, 'background'), 'var(--surface-3)');
+  assert.equal(valueOf(r.body, 'border-color'), 'transparent');
+  assert.match(r.selector, /\.ui-btn--ghost/);
+  assert.match(r.selector, /:not\([^)]*:disabled/, 'a disabled step would take the hover fill');
+  assert.ok(weight(r.selector) > weight(edge.selector), `\`${r.selector}\` does not outweigh \`${edge.selector}\``);
+});

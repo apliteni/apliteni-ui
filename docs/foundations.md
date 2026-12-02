@@ -191,10 +191,9 @@ Every easing is also a token. `--ease` is the default. The other options are `--
   Computer Conference, 1968, and Jakob Nielsen, *Usability Engineering*, 1993, chapter 5,
   "Response times: the 3 important limits". A 150ms fade ends after that limit, so the fill
   trails the pointer and reads as lag. The focus ring appears at once, so focus reaches a
-  visible control without delay. Text typed in a field appears as the reader types it. A press, a focus edge, a turning caret and a lift keep
-  their motion. A field's edge has an ink and a focus veil. A state sets the ink at once, and
-  focus fades the veil in and out, so the focus edge fades also while the pointer stays on the
-  field. A selected, checked or current fill that a hover also paints changes at once too,
+  visible control without delay. Text typed in a field appears as the reader types it. A press, a turning caret and a lift keep
+  their motion. A state sets a field's edge at once, and focus keeps that edge, so nothing on a
+  field fades. A selected, checked or current fill that a hover also paints changes at once too,
   because it answers a click. A table row changes at once in every table form: plain, zebra,
   dense and selected.
 - **Anything that appears or leaves after the page has loaded moves.** Nothing animates on
@@ -236,8 +235,8 @@ item, a caption or a hint. The link ink differs from body ink by less than 3:1, 
 light and 2.41:1 in dark, so the colour alone does not show the link. The kit underlines each
 `a` element that has no kit class. A kit class starts with `ui-`, or is `brand`. A link with an
 empty class or with your own class, such as `analytics-link`, gets the underline. Hover and focus
-keep the link ink and the focus ring. A link in a table cell gets the underline on hover only, as
-"Links in cells" in [components](components.md) says. A linked Stat band figure gets no underline.
+keep the link ink and the focus ring. A link in a table cell and an identity link get no underline, as
+"Links in cells" in [components](components.md) says; the focus ring is their cue. A linked Stat band figure gets no underline.
 An anchor that is a kit control, such as a nav row, a button, a menu row, a tab, the back link or
 a card, gets no underline. If your app has its own anchor control with no kit class, give it
 `text-decoration: none`. Any class rule wins.
@@ -343,6 +342,15 @@ it, never on the bar itself, so a panel inside the bar does not inherit it.
 measure at least 4.5:1 on `--inverse-bg` and on `--inverse-hover`. The edge and the accent measure
 at least 3:1 on `--inverse-bg`. A light page bar casts the floating drop and draws no frame. A dark
 page bar draws the frame, and the drop does not show on the dark page.
+
+## Scroll bars
+
+**Every scroll area shows one scroll bar: a thin, rounded, neutral thumb on a clear track.** The
+thumb is `--muted`, the bar is `--space-2` (8px) wide and the ends are `--radius-pill`. It is the
+same rule in both themes, and it adds no token. The page itself keeps its themed bar. On a phone, at
+560px and below, a table frame, a table card and a card board show no bar, because they scroll
+under a finger. A browser that cannot style the bar parts shows its own thin bar in the same
+colours. A native select menu belongs to the browser.
 
 ## Elevation
 
@@ -523,12 +531,15 @@ for a focusable that is neither a link nor a kit control — a `div` or `span` y
 `tabindex`. **A heading with `tabindex="-1"` draws the band with no class**, so the title that a
 script focuses after a step change shows the kit ring.
 
-**A focused control draws the band and nothing beside it.** A boxed text field keeps its 1px border width during visible focus.
-The same rule applies to a text area, select and search field. Their border becomes transparent during visible focus.
-This applies to every field, including the Dropdown search field. The ring keeps its 1px width and accent ink.
-It also keeps a 2px clear gap. Other edges keep their resting ink.
-If a hover rule would outrank focus, it stands aside with `:not(:focus-visible)`.
-A drop zone still recolours its dashed edge while a file is over it. That edge marks the drop target, not focus.
+**A focused control draws the band and nothing beside it.** A boxed field keeps its border during
+visible focus, in the ink of its state, and the band lies flush outside that border with no gap:
+`outline-offset: 0`. This covers the text field, text area, select, search field, date picker
+trigger, the trigger of a select Dropdown, Dropdown search field, filter chip and feedback box. The
+border and the band then read as one 2px edge, and an invalid field keeps its pink inside it. Every
+other control keeps the 2px clear gap. A menu Dropdown's trigger, such as a row's actions button,
+is a button and keeps the gap. If a hover rule would outrank focus, it stands aside with `:not(:focus-visible)`.
+A drop zone still recolours its dashed edge while a file is over it. That edge marks the drop
+target, not focus.
 
 **An outline means focus; selection is a background highlight.** A selected, current or active
 item is marked by its fill, its ink and its weight, never by an edge drawn around it — an edge on
@@ -537,7 +548,7 @@ and says so beside its rule: the date picker's current period keeps its accent h
 which stands aside while the cell holds focus.
 
 Controls use native `:focus-visible`, including inputs and invalid fields. An invalid field keeps
-its error message while its focused border becomes transparent. **Forced colours needs nothing extra**: the band
+its error message and its pink border under the band. **Forced colours needs nothing extra**: the band
 is a real outline, which is what the system repaints, so no consumer carries a transparent stand-in
 outline. The ring uses no layout space, so an ancestor's overflow boundary can clip its 3px
 footprint.
@@ -574,10 +585,10 @@ A bare `input { font-size: 20px !important; }` has the same specificity as the n
 only while your stylesheet loads after the kit's.
 
 **A small field is the full field on a touch screen.** With a mouse, `SearchField size="sm"` is
-32px high with `--text-sm`. On a touch screen it is 40px high with 16px text. The small filter
-bar, dropdown and toolbar button stand the same height, because each reads
-`--control-height-sm`: 32px with a mouse and 40px on a touch screen. So the small size never
-takes a field under 16px.
+32px high with `--text-sm`. On a touch screen it is 44px high with 16px text, so it reaches the
+tap floor by its own height. The small filter bar, dropdown and toolbar button stand the same
+height, because each reads `--control-height-sm`: 32px with a mouse and 44px on a touch screen.
+On a touch screen the small size never takes a field under 16px text or under 44px.
 
 ## A tap reaches the floor below the phone step
 
@@ -606,16 +617,20 @@ The selection bar's Clear draws 32 high with a 4px clear band inside its edge. I
 reaches 6 above and 6 below it to make 44.
 A wordless button that is a direct child of a toolbar draws 36 or 40 wide. Its layer reaches
 into half of the toolbar's 10px gap on each side to make 44, and the gap does not open
-(src/styles/tap-zone.css:197 `--tap-clear-x: 10px`). To give a lone small, default or
+(src/styles/tap-zone.css:200 `--tap-clear-x: 10px`). To give a lone small, default or
 large button the floor, put it in a toolbar. An extra-small wordless button draws 24 wide, so its layer stays under 44.
 Where a phone user taps it, use `size="sm"` or larger.
 A drawer title that its ellipsis cuts is a target too. Its layer reaches up and down to make 44.
 The title clips its own text, so the layer measures against the readout trigger around it.
+A chart's trend draws 19 high. On a touch phone its row is at least 32 high, with or without
+a range menu, so its layer reaches 44 and stops at the figure above it.
 A stat band's change with a tooltip has no layer. On a touch phone it is a 44 by 44 target
 in the layout, so its figure is taller there.
 
 The whole system applies only below 560px with a coarse pointer, because a coarse pointer has
-no hover. `--tap-min` is a token, and you can move it.
+no hover. One row is the exception. The steps of the `steps` pager keep the floor on every touch
+screen: the steps stand 12px apart, and each layer reaches 6px past its 32px step. With a mouse
+the steps stand 4px apart at every width. `--tap-min` is a token, and you can move it.
 
 **A row that already has the room opens nothing.** The shell's band stays a 52px row, and its
 controls reach 44px targets in the room that the band already has.
@@ -629,8 +644,9 @@ The theme switch stays 34px square and keeps its 44px target.
 
 Both containers declare `--space-3` of clearance. Half of 12px gives each side 6px,
 but the theme switch's layer stops at the 44px floor, 5px from its drawn edge.
-The 8px phone gap keeps that layer clear of its neighbour's drawn box. The neighbour
-carries no layer of its own there. Above 560px, the topbar keeps its single 52px row
+The account button draws 32px with a 1px border, so it declares 2px more clearance, and its
+layer reaches 6px past its edge to make 44. On a touch phone the gap before the account opens
+from 8px to 12px, so the two layers do not meet. Above 560px, the topbar keeps its single 52px row
 and 14px gaps, and the transparent tap layer does not apply.
 
 ## Icons and glyphs

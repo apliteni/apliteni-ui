@@ -5,7 +5,7 @@ import { Button } from './primitives/Button';
 import { Card } from './primitives/Card';
 import { useTableFilters } from '../../stories/_table-filters';
 
-const meta: Meta = { title: 'React/Loading & denied' };
+const meta: Meta = { id: 'react-loading-denied', title: 'Components/Loading & denied' };
 export default meta;
 
 const ROWS = [

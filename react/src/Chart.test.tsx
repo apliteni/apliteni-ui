@@ -1692,13 +1692,12 @@ it('spends the look-A corner on the stacked columns, share and rows', () => {
   }
 });
 
-it('a tap opens the readout, a second tap on the same mark closes it', () => {
+it('a tap opens the readout and holds it through the scroll the tap stops, a second tap closes it', () => {
   months();
-  fireEvent.touchStart(markEl('income-1'));
-  fireEvent.touchEnd(markEl('income-1'));
+  tap('income-1');
+  fireEvent.scroll(document); // #953: a stopped fling's last scroll event comes after the tap. JSDOM moves no page.
   expect(screen.getByRole('tooltip')).toHaveClass('is-open');
-  fireEvent.touchStart(markEl('income-1'));
-  fireEvent.touchEnd(markEl('income-1'));
+  tap('income-1');
   expect(screen.queryByRole('tooltip')).toBeNull();
 });
 
@@ -1757,7 +1756,7 @@ it('an opening tap still lets its click through to the page', () => {
   tap('income-1');
   // The guideline blocks the MARK's click action on the opening tap, not the
   // event: a host that wires its own handler around the chart still hears it.
-  // why: guidelines/hover-readouts.md#tap-to-open-or-close
+  // why: guidelines/charts.md#tap-to-open-or-close
   expect(onPageClick).toHaveBeenCalledTimes(1);
 });
 
@@ -2295,7 +2294,7 @@ it('opens the readout above its mark when the view has room there, over the lege
   // JSDOM has no layout, so the viewport and the boxes are given: a frame whose
   // top edge is the legend's bottom, and a mark just under it. Nothing between
   // the frame and the body clips, so the view is the only ceiling.
-  // why: guidelines/hover-readouts.md#prefer-above-the-mark
+  // why: guidelines/charts.md#prefer-above-the-mark
   for (const [prop, value] of [['clientWidth', 1280], ['clientHeight', 800]] as const) {
     Object.defineProperty(document.documentElement, prop, { value, configurable: true });
   }

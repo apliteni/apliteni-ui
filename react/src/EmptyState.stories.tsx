@@ -3,7 +3,8 @@ import { EmptyState } from './EmptyState';
 import { Button } from './primitives/Button';
 
 const meta: Meta<typeof EmptyState> = {
-  title: 'React/EmptyState', component: EmptyState, parameters: { layout: 'fullscreen' },
+  id: 'react-emptystate',
+  title: 'Components/EmptyState', component: EmptyState, parameters: { layout: 'fullscreen' },
 };
 export default meta;
 type Story = StoryObj<typeof EmptyState>;

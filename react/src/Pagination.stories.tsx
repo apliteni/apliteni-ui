@@ -2,10 +2,12 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Pagination } from './Pagination';
+import { DataTable, type Column } from './DataTable';
 import { Card } from './primitives/Card';
+import { SearchField } from './SearchField';
 import { PAGE_SIZES, DEFAULT_PAGE_SIZE } from '@apliteni/apliteni-ui';
 
-const meta: Meta = { title: 'React/Pagination' };
+const meta: Meta = { id: 'react-pagination', title: 'Components/Pagination' };
 export default meta;
 
 const TOTAL = 4812;
@@ -21,7 +23,7 @@ function Pager(props: { variant?: 'steps' | 'numbered' | 'jump'; sizes?: number[
   const [page, setPage] = useState(24);
   const [size, setSize] = useState(DEFAULT_PAGE_SIZE);
   return onCard(
-    <Pagination page={page} pageSize={size} total={TOTAL} variant={props.variant}
+    <Pagination page={page} pageSize={size} total={TOTAL} totalLabel="Transactions" variant={props.variant}
       pageSizes={props.sizes ?? null} loading={props.loading}
       onPageChange={setPage}
       onPageSizeChange={(next) => { setSize(next); setPage(1); }} />,
@@ -29,7 +31,11 @@ function Pager(props: { variant?: 'steps' | 'numbered' | 'jump'; sizes?: number[
 }
 
 // steps is the default: the three variants are all here, and only the default is settled.
-export const Steps: StoryObj = { render: () => <Pager sizes={PAGE_SIZES} /> };
+// #953: the steps are First, Previous and Next as circular glyphs, with no rows select. The
+// status is the total and the noun the consumer gives, and a screen reader also hears the page.
+export const Steps: StoryObj = { render: () => <Pager /> };
+// A consumer that gives page sizes still gets the rows select.
+export const StepsWithSizes: StoryObj = { render: () => <Pager sizes={PAGE_SIZES} /> };
 export const Numbered: StoryObj = { render: () => <Pager variant="numbered" /> };
 export const Jump: StoryObj = { render: () => <Pager variant="jump" sizes={PAGE_SIZES} /> };
 
@@ -38,7 +44,7 @@ export const UnknownTotal: StoryObj = {
     // An API that cannot count what it has not fetched: Prev and Next, and no
     // control claiming a last page.
     const [page, setPage] = useState(3);
-    return onCard(<Pagination page={page} total={null} hasMore={page < 5} onPageChange={setPage} />);
+    return onCard(<Pagination page={page} total={null} hasMore={page < 5} totalLabel="Transactions" onPageChange={setPage} />);
   },
 };
 
@@ -48,7 +54,35 @@ export const SinglePage: StoryObj = {
   render: () => onCard(
     // One page of content keeps its row count and the size control, and nothing
     // else. Offered no size, this renders nothing at all.
-    <Pagination page={1} pageSize={100} total={12} pageSizes={PAGE_SIZES}
+    <Pagination page={1} pageSize={100} total={12} totalLabel="Transactions" pageSizes={PAGE_SIZES}
       onPageSizeChange={() => {}} />,
   ),
+};
+
+type Payment = { name: string; payee: string; amount: number };
+const PAYMENTS: Payment[] = Array.from({ length: 120 }, (_, i) => ({
+  name: `PAY-${String(i + 1).padStart(4, '0')}`,
+  payee: ['Northwind Ltd', 'Contoso GmbH', 'Fabrikam SL', 'Tailspin Oy'][i % 4],
+  amount: 120 + ((i * 7919) % 4800),
+}));
+const paymentColumns: Column<Payment>[] = [
+  { key: 'name', label: 'Payment' },
+  { key: 'payee', label: 'Payee' },
+  { key: 'amount', label: 'Amount', num: true, render: (r) => `€${r.amount.toLocaleString('en-US')}` },
+];
+
+// #953: a page change brings the start of the table back into view, so the reader who
+// pressed Next at the foot of a long page meets the first new row.
+function PaymentLedger() {
+  const [query, setQuery] = useState('');
+  const shown = PAYMENTS.filter((p) => `${p.name} ${p.payee}`.toLowerCase().includes(query.trim().toLowerCase()));
+  return <Card>
+    <div className="ui-filter-bar"><SearchField ariaLabel="Filter payments" value={query} onChange={(e) => setQuery(e.currentTarget.value)} /></div>
+    <DataTable columns={paymentColumns} rows={shown} selectable={false} pageSize={25}
+      pagerLabel="Payment pages" pagerTotalLabel="Payments" scrollOnPageChange />
+  </Card>;
+}
+export const ScrollToTable: StoryObj = {
+  parameters: { layout: 'padded' },
+  render: () => <PaymentLedger />,
 };

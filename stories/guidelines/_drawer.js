@@ -61,6 +61,10 @@ export const SPEC_CSS = `
          so its layer grows 5.5px each way and the row opens nothing. */
       .gd-page__act { --tap-clear-y: var(--tap-gap); }
     }
+    /* The spaced rows the rule asks for: the kit's label and value columns, with a step of
+       space between rows in place of a row line. The columns keep the kit's ratio.
+       why: #877, rev_410ee3d67d2b/d12 */
+    .gd-spaced { row-gap: var(--space-4); }
     /* The ruled rows a page writes by hand, which is the fault the don't shows. */
     .gd-ruled__row { display: flex; justify-content: space-between; gap: var(--space-4);
       padding-block: var(--space-3); border-bottom: 1px solid var(--border); }

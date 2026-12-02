@@ -141,7 +141,7 @@ export type {
 } from './chart-looks';
 
 export { SidebarNav } from './SidebarNav';
-export type { SidebarNavProps, SidebarNavItem, SidebarNavLeaf, SidebarNavRow, SidebarNavSection, SidebarNavGroup, SidebarNavBlock, SidebarNavSections, SidebarNavBadge } from './SidebarNav';
+export type { SidebarNavProps, SidebarNavItem, SidebarNavLeaf, SidebarNavRow, SidebarNavSection, SidebarNavGroup, SidebarNavBlock, SidebarNavSections, SidebarNavBadge, SidebarNavStatus } from './SidebarNav';
 export { AccentPicker } from './AccentPicker';
 export type { Accent, AccentPickerProps } from './AccentPicker';
 export { TopBar, ViewSwitch, VersionSwitcher, AccountMenu } from './TopBar';
