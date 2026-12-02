@@ -34,7 +34,7 @@
 //
 // DISCOVERY, so a new selected fill cannot ship unmeasured. Every rule in src/**.css and
 // react/src/**.css whose own last compound carries a selected marker — `.is-active`,
-// `.is-current`, `.is-selected`, `aria-pressed`, `aria-selected` — and which declares a
+// `.is-current`, `.is-selected`, `.cur`, `aria-pressed`, `aria-selected` — and which declares a
 // background, has to land in one of four buckets or this gate fails naming it:
 //
 //  - a SUBJECT, measured below;
@@ -186,27 +186,34 @@ const SUBJECTS = [
     rule: '.ui-pager__page.is-current[disabled]', ground: '--surface',
     paintedBy: 'a card; on the bare page the weight and ink carry the mark',
   },
+  // #877: one selected style, `--selected-fill` and `--selected-ink`. The nav row stands on
+  // the page, on a --surface rail and in a floating drawer, and a floating panel re-declares
+  // the fill in tokens.css, so `panel` names the container whose declaration it takes.
   {
     name: "the standalone rail's current row",
     rule: '.ui-nav__item.is-active', ground: '--bg',
-    paintedBy: 'the page ground; layout.css overrides this fill inside a shell',
+    paintedBy: 'the page ground',
   },
   {
-    name: "the open shell rail's current row",
-    rule: '.ui-app__rail .ui-nav__item.is-active', ground: '--surface',
-    paintedBy: '.ui-app__rail, which layout.css paints --surface',
-  },
-  {
-    name: "the account window rail's open row",
-    rule: '.rx-account .ui-nav__item.is-active', ground: '--surface',
-    paintedBy: '.rx-account__rail, which AccountWindow.css paints --surface',
+    name: "the open shell rail's and the account window rail's current row",
+    rule: '.ui-nav__item.is-active', ground: '--surface',
+    paintedBy: '.ui-app__rail and .rx-account__rail, which layout.css and AccountWindow.css paint --surface',
   },
   ...['.ui-app__drawer', '.ui-react-app__menu'].map((panel) => ({
-    name: `the phone drawer's current row in light (${panel})`,
-    rule: `:where(:root[data-theme="light"]) ${panel} .ui-nav__item.is-active`, ground: '--bg-elevated',
-    paintedBy: '.ui-drawer__panel, which paints --bg-elevated, equal to --surface in light',
-    themes: ['light'],
+    name: `the phone drawer's current row (${panel})`,
+    rule: '.ui-nav__item.is-active', ground: '--bg-elevated', panel,
+    paintedBy: '.ui-drawer__panel, which paints --bg-elevated',
   })),
+  {
+    name: "the account menu's current page",
+    rule: '.amenu a.cur', ground: '--bg-elevated', panel: '.amenu',
+    paintedBy: '.ui-dropdown__panel, which dropdown.css paints --bg-elevated',
+  },
+  {
+    name: 'the current view of the view switch',
+    rule: '.dtsw a.cur', ground: '--surface',
+    paintedBy: '.dtsw, which topbar.css paints --surface',
+  },
   {
     name: "the split layout's Fit while it is on",
     rule: '.ui-split__tools > .ui-btn[aria-pressed="true"]:enabled', ground: '--bg',
@@ -229,13 +236,13 @@ const SUBJECTS = [
   },
   {
     name: 'the row the command palette would run',
-    rule: '.ui-cmdk__item.is-active', ground: '--bg-elevated',
+    rule: '.ui-cmdk__item.is-active', ground: '--bg-elevated', panel: '.ui-cmdk__panel',
     paintedBy: '.ui-cmdk__panel, through --cmdk-surface',
   },
   {
     name: "the folded standalone rail's current plate",
     rule: '.ui-nav--side.is-collapsed .ui-nav__item.is-active::before', ground: '--bg',
-    paintedBy: 'the page ground; layout.css overrides this plate inside a shell',
+    paintedBy: 'the page ground',
   },
   {
     name: "the folded shell rail's current plate",
@@ -250,15 +257,19 @@ const SUBJECTS = [
  */
 const EXCLUSIONS = [];
 
-/** What a declared value paints in one theme. */
-const paint = (value, theme) => {
-  const vars = tokensFor(theme, 'default');
+/** The custom properties a container re-declares for what it holds, such as a floating panel's fill. */
+const handedDown = (panel) => rules.filter((rule) => selectorsOf(rule.selector).includes(panel))
+  .flatMap((rule) => [...rule.body.matchAll(/(--[\w-]+)\s*:\s*([^;]+)/g)].map(([, name, value]) => [name, value.trim()]));
+
+/** What a declared value paints in one theme, inside `panel` when one is named. */
+const paint = (value, theme, panel) => {
+  const vars = panel ? new Map([...tokensFor(theme, 'default'), ...handedDown(panel)]) : tokensFor(theme, 'default');
   const colour = colourOf(value, vars);
   assert.ok(colour, `${value} is not a colour this gate can read in ${theme}`);
   return colour;
 };
 
-const against = (fill, ground, theme) => ratio(paint(fill, theme), paint(`var(${ground})`, theme));
+const against = (fill, ground, theme, panel) => ratio(paint(fill, theme, panel), paint(`var(${ground})`, theme));
 
 // ---- discovery ------------------------------------------------------------------
 
@@ -271,7 +282,7 @@ const withoutNot = (selector) => {
     out = next;
   }
 };
-const SELECTED = /\.is-active|\.is-current|\.is-selected|\[aria-pressed="true"\]|\[aria-selected="true"\]/;
+const SELECTED = /\.is-active|\.is-current|\.is-selected|\.cur\b|\[aria-pressed="true"\]|\[aria-selected="true"\]/;
 const INTERACTION = /:hover|:focus|:active\b/;
 /** The compound the rule is ABOUT: the one after the last combinator. */
 const subjectCompound = (selector) => withoutNot(selector).split(/\s+|>|\+|~/).filter(Boolean).at(-1) ?? '';
@@ -330,7 +341,7 @@ for (const theme of ['light', 'dark']) {
       const fills = fillsOf(subject.rule);
       assert.ok(fills.length > 0, `${subject.rule} is given no background at all`);
       for (const fill of fills) {
-        const contrast = against(fill, subject.ground, theme);
+        const contrast = against(fill, subject.ground, theme, subject.panel);
         assert.ok(contrast >= FILL_FLOOR,
           `${subject.name}: ${fill} on ${subject.ground} measures `
           + `${contrast.toFixed(3)}:1 in ${theme}, under the ${FILL_FLOOR}:1 floor. Its ground is `
@@ -355,7 +366,7 @@ test('the fill gate rejects a highlight that does not step off its ground', () =
     for (const subject of SUBJECTS) {
       if (subject.themes && !subject.themes.includes(theme)) continue;
       for (const fill of fillsOf(subject.rule)) {
-        assert.ok(against(fill, subject.ground, theme) > flat,
+        assert.ok(against(fill, subject.ground, theme, subject.panel) > flat,
           `${subject.name} is no better than the flat pair in ${theme}`);
       }
     }
@@ -371,12 +382,47 @@ test('a later rule that flattens a subject\'s fill fails this gate', () => {
     const flattened = [...rules, { selector: subject.rule, body: `background: var(${subject.ground});` }];
     const fills = fillsOf(subject.rule, flattened);
     assert.ok(fills.length > fillsOf(subject.rule).length, 'the mutation did not reach the reading');
-    const worst = Math.min(...fills.map((fill) => against(fill, subject.ground, 'light')));
+    const worst = Math.min(...fills.map((fill) => against(fill, subject.ground, 'light', subject.panel)));
     assert.ok(worst < FILL_FLOOR,
       `${subject.name} still passes with a later rule repainting it var(${subject.ground}) — `
       + 'the reading is taking one declaration and ignoring the rest, which is the defect '
       + 'the #590 review found. Measure every background the selector is given');
   }
+});
+
+// #877: one selected style. Each current or selected entry of a list or menu takes the ground
+// and the ink of the shared token pair, and a glyph in it takes the row's ink. No place keeps a
+// copy of the values. Limit: it reads declarations; the PR's captures show the paint.
+const SHARED = [
+  ['.ui-nav__item.is-active', 'background', 'var(--selected-fill)'],
+  ['.ui-nav__item.is-active', 'color', 'var(--selected-ink)'],
+  ['.amenu a.cur', 'background', 'var(--selected-fill)'],
+  ['.amenu a.cur', 'color', 'var(--selected-ink)'],
+  ['.amenu a.cur:hover:not(:focus-visible)', 'background', 'var(--selected-fill)'],
+  ['.ui-cmdk__item.is-active', 'background', 'var(--selected-fill)'],
+  ['.ui-cmdk__item.is-active .ui-cmdk__label', 'color', 'var(--selected-ink)'],
+  ['.ui-cmdk__item.is-active .ui-cmdk__ic', 'color', 'var(--selected-ink)'],
+  ['.ui-theme-choice__option:has(:checked)', 'background', 'var(--selected-fill)'],
+  ['.ui-theme-choice__option:has(:checked)', 'color', 'var(--selected-ink)'],
+];
+const valuesOf = (selector, property, css) => css
+  .filter((rule) => selectorsOf(rule.selector).includes(selector))
+  .flatMap((rule) => [...rule.body.matchAll(new RegExp(`(?:^|;)\\s*${property}\\s*:\\s*([^;]+)`, 'g'))].map(([, v]) => v.trim()));
+const sharedProblems = (css) => SHARED.flatMap(([selector, property, want]) => {
+  const got = valuesOf(selector, property, css);
+  return got.length && got.every((v) => v === want) ? [] : [`${selector} ${property}: ${got.join(', ') || 'none'}, not ${want}`];
+});
+// The copies that #877 removed: a rail, a drawer or the account window that repaints its current row.
+const copies = (css) => css.filter((rule) => selectorsOf(rule.selector)
+  .some((sel) => /\S \.ui-nav__item\.is-active$/.test(sel) && !/is-collapsed/.test(sel)) && backgroundIn(rule.body));
+
+test('every current or selected entry takes the one shared selected style', () => {
+  assert.deepEqual(sharedProblems(rules), []);
+  assert.deepEqual(copies(rules).map((r) => r.selector), [], 'a container repaints its current row instead of handing down the shared fill');
+  // The mutations: the account menu's accent ink back, the palette glyph's accent back, and a copy.
+  assert.match(sharedProblems([...rules, { selector: '.amenu a.cur', body: 'color: var(--accent);' }]).join(), /\.amenu a\.cur color/);
+  assert.match(sharedProblems([...rules, { selector: '.ui-cmdk__item.is-active .ui-cmdk__ic', body: 'color: var(--accent);' }]).join(), /cmdk__ic color/);
+  assert.equal(copies([...rules, { selector: '.rx-account .ui-nav__item.is-active', body: 'background: var(--surface-3);' }]).length, 1);
 });
 
 // Removing a fill is not the same as moving the mark to the folded shell's plate.

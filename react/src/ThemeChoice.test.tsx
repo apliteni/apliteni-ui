@@ -63,10 +63,10 @@ it('marks the chosen card with a fill and keeps the edge for focus', () => {
     .flatMap(rule => rule.decls.map(({ prop, value }) => `${prop}: ${value}`));
   const edges = (list: string[]) => list.filter(decl => /^(border|outline|box-shadow)/.test(decl));
   const chosen = decls(selector => /:checked/.test(selector) && !/:not\(/.test(selector));
-  expect(chosen).toEqual(expect.arrayContaining(['background: var(--surface-3)', 'color: var(--strong)', 'font-weight: var(--weight-semibold)']));
+  expect(chosen).toEqual(expect.arrayContaining(['background: var(--selected-fill)', 'color: var(--selected-ink)', 'font-weight: var(--weight-semibold)']));
   expect(edges(chosen)).toEqual([]);
   const hover = decls(selector => /:hover/.test(selector));
-  expect(hover).toContain('background: color-mix(in srgb, var(--surface-3) 50%, transparent)');
+  expect(hover).toContain('background: color-mix(in srgb, var(--selected-fill) 50%, transparent)');
   expect(edges(hover)).toEqual([]);
   expect(decls(selector => /:focus-visible/.test(selector))).toEqual(['outline: var(--ring)', 'outline-offset: var(--ring-offset)']);
   // The group hangs out by the card's own padding, so each picture starts on the text edge

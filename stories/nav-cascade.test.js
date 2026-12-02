@@ -231,7 +231,8 @@ const PLAIN = '.ui-nav__item:not(.is-active):not(.is-danger):not(.is-disabled)';
  * plate by construction rather than by a number someone picked. Both are recorded
  * here, so a paint that moves either is reviewed in the commit that moves it. */
 const ON_THE_PAGE = {
-  dark: { plate: 1.186, hover: 1.077 },
+  // #877: the plate is the shared selected fill, --surface-3, one rung further than the card.
+  dark: { plate: 1.375, hover: 1.142 },
   // #850: the light page is white, so the plate is --surface-3 (one rung off white) and the
   // wash is half of it.
   light: { plate: 1.140, hover: 1.067 },
@@ -323,7 +324,7 @@ test('the current row is a plate with a measurable step, and the pointer stays q
 test('the step gate rejects a plate with no fill, and a pointer that reaches the plate', () => {
   const defects = [
     ['a plate painted the ground it stands on', '.ui-nav--side .ui-nav__item.is-active { background: var(--bg); }'],
-    ['a hovered row painted the plate itself', '.ui-nav--side .ui-nav__item:hover { background: var(--nav-active-fill); }'],
+    ['a hovered row painted the plate itself', '.ui-nav--side .ui-nav__item:hover { background: var(--selected-fill); }'],
   ];
   for (const [what, mutation] of defects) {
     for (const theme of ['dark', 'light']) {
@@ -355,7 +356,7 @@ const DANGER = '.ui-nav__item.is-danger';
  * so its plate and its wash are the open width's own numbers; the destructive
  * row's --glow-pink is a signal colour and does not move with the accent. */
 const FOLDED_ON_THE_PAGE = {
-  dark: { plate: 1.186, hover: 1.077, danger: 1.251 },
+  dark: { plate: 1.375, hover: 1.142, danger: 1.251 },
   // #850: the light ground is white, so the plate, wash and danger wash each move.
   light: { plate: 1.140, hover: 1.067, danger: 1.170 },
 };
@@ -436,9 +437,9 @@ test('the folded gate rejects a pointer answered with nothing, and a plate under
   const defects = [
     ['the wash folded away for every row', `${COLLAPSED}:hover { background: none; }`, ['dark', 'light']],
     ['the wash folded away for an ordinary row', `${COLLAPSED}:not(.is-danger):not(.is-active):hover { background: none; }`, ['dark', 'light']],
-    // Two rungs off --bg is --surface-3 in dark (1.375:1) and --surface-2 in light
-    // (1.183:1, above the plate's 1.140). The banded reading catches both.
-    ['the plate painted two rungs off its ground', `${COLLAPSED}.is-active::before { background: var(--surface-3); }`, ['dark']],
+    // One rung off --bg is --surface in dark (1.186:1, the plate before #877) and two rungs
+    // is --surface-2 in light (1.183:1, above the plate's 1.140). The banded reading catches both.
+    ['the plate painted one rung short', `${COLLAPSED}.is-active::before { background: var(--surface); }`, ['dark']],
     ['the plate painted two rungs off its ground', `${COLLAPSED}.is-active::before { background: var(--surface-2); }`, ['light']],
   ];
   for (const [what, mutation, themes] of defects) {
@@ -544,8 +545,8 @@ test('the resolver reaches the real cascade', () => {
     + 'element no rule can reach, so it would pass against a sheet that still drew the bar',
   );
   assert.equal(
-    folded.css(FOLDED_PLATE, 'backgroundColor'), colour(folded.vars.get('--surface')),
-    "the folded rail's plate is not --surface — the resolver is not reading the collapsed block",
+    folded.css(FOLDED_PLATE, 'backgroundColor'), colour(folded.vars.get('--surface-3')),
+    "the folded rail's plate is not --surface-3 — the resolver is not reading the collapsed block",
   );
 
   // A row that cannot be used must not be reachable.

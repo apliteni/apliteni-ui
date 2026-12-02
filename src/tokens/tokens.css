@@ -163,7 +163,10 @@
   --bg-elevated: #2a2639;   /* FLOATING — menus, panels, drawer, modal, toasts */
   --surface-3: #2d293c;     /* non-text quiet fills */
   --seg-active-bg: #383350; /* raised pill — clearly above the inset track in dark */
-  --nav-active-fill: var(--surface); /* one rung off the page the open rail stands on */
+  /* The current or selected entry of a list or menu, #877. Each theme block declares the pair,
+     so a sheet that takes the other palette resolves it in its own. */
+  --selected-fill: var(--surface-3);
+  --selected-ink: var(--strong);
   /* The raised handle on a control track (switch knob). White in both themes and under
      every accent: it reads on the plain track AND on the accent fill of an on control. */
   --control-knob: #ffffff;
@@ -450,7 +453,8 @@
   --bg-elevated: #ffffff;   /* FLOATING — menus, panels, drawer, modal, toasts */
   --surface-3: #eef0f5;     /* non-text quiet fills */
   --seg-active-bg: #ffffff; /* white pill raised above the grey track in light */
-  --nav-active-fill: var(--surface-3); /* one rung off the white page, #850 */
+  --selected-fill: var(--surface-3);
+  --selected-ink: var(--strong);
   --control-knob: #ffffff;
   --border: #e4e7ee;
   --border-strong: #cdd2dc;
@@ -720,6 +724,18 @@
  * keeps the plain card as its step. */
 .ui-card {
   --code-bg: var(--code-chip-surface);
+}
+
+/* The current or selected entry of a list or menu takes --selected-fill and --selected-ink, the
+ * account window's style (#877). A floating panel hands its rows the sunken rung instead:
+ * --surface-3 measures 1.04:1 on the dark --bg-elevated, and a hovered row there takes the quiet
+ * grey, so the current row needs the step below it. A hover takes half of the ground.
+ * why: docs/foundations.md#elevation */
+.amenu,
+.ui-app__drawer,
+.ui-cmdk__panel,
+.ui-react-app__menu {
+  --selected-fill: var(--surface-2);
 }
 .ui-card--accent,
 .ui-card--live,
