@@ -58,13 +58,15 @@ test('phone topbars keep every control inside two rows', { skip: process.env.TOP
         && [...m.first, ...m.second].every(r => r.left >= 0 && r.right <= m.width)
         && Math.min(...m.second.map(r => r.top)) >= Math.max(...m.first.map(r => r.bottom));
       // Row one ends at the 12px inset: the account (when drawn) is on it, and the theme
-      // switch is 8px before the account, or on the inset when no account is drawn.
+      // switch is 12px before the account, or on the inset when no account is drawn. The page
+      // has a touch screen, and there the 8px gap opens to 12 so that the two 44px targets,
+      // each a square centred on its control, do not meet. #877
       const grouped = (m) => {
         const [toggle, account] = ['toggle', 'acct'].map(n => m.first.find(r => r.name === n));
         if (!toggle) return false;
         const end = account ? account.right : toggle.right;
         const gap = account ? account.left - toggle.right : 0;
-        return Math.abs(end - (m.width - 12)) < 0.5 && Math.abs(gap - (account ? 8 : 0)) < 0.5;
+        return Math.abs(end - (m.width - 12)) < 0.5 && Math.abs(gap - (account ? 12 : 0)) < 0.5;
       };
       // The two switches on row two keep 8px between them, whatever the version label says.
       const apart = (m) => m.second.length < 2 || m.second[1].left - m.second[0].right >= 8 - 0.5;

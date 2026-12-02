@@ -91,7 +91,8 @@ fixtures from `react/dist`: stories/lib/react-markup.js:85 `throw new Error(stal
 message "react/dist is not built". Set `UI_PLAYWRIGHT` to
 the `index.mjs` file of a Playwright package, then run:
 `UI_PLAYWRIGHT=…/playwright/index.mjs TAP_ZONES=1 node --test stories/tap-zone.test.js`
-Report the result in the PR. CI runs only this gate's source half, so the measurement is yours.
+It also measures the steps pager at 820 with touch. Report the result in the PR. CI runs only this
+gate's source half, so the measurement is yours.
 
 ## Check the small control heights locally
 
