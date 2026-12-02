@@ -414,6 +414,11 @@
    pointer. Its glyph takes the row's ink. The row's inward ring still marks focus. #877 */
 .amenu a.cur,
 .amenu a.cur:hover:not(:focus-visible) { background: var(--selected-fill); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ color: var(--selected-ink); }
+/* Forced colours drop the fill, so the current row takes the system highlight, as a nav row does. */
+@media (forced-colors: active) {
+  .amenu a.cur,
+  .amenu a.cur:hover:not(:focus-visible) { forced-color-adjust: none; background: Highlight; color: HighlightText; --ring: var(--ring-width) solid CanvasText; }
+}
 /* A custom account row keeps the Dropdown's disabled state without its row shape. */
 .amenu a.is-disabled { /* muted-ink: state — unavailable account page */ color: var(--disabled-ink); cursor: not-allowed; pointer-events: none; }
 /* The SVG takes the row's height; its React wrapper adds no line box. */
