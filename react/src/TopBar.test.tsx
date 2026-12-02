@@ -101,6 +101,12 @@ it('opens the account menu from the avatar, with the reader, the pages and Sign 
   render(<AccountMenu name="Ada Lovelace" email="ada@apliteni.com" onSignOut={out} />);
   const avatar = screen.getByRole('button', { name: 'Account' });
   expect(avatar).toHaveTextContent('AL');
+  // The name holds the visible text it labels (WCAG 2.5.3): the initials are decoration,
+  // so no text an assistive technology reads differs from "Account".
+  const walker = document.createTreeWalker(avatar, NodeFilter.SHOW_TEXT);
+  const read: string[] = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) if (!n.parentElement!.closest('[aria-hidden="true"]')) read.push(n.textContent!);
+  expect(read.join('').trim()).toBe('');
   await user.click(avatar);
   const menu = screen.getByRole('menu');
   expect(within(menu).getByText('Ada Lovelace')).toBeInTheDocument();

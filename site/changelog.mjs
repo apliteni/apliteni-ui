@@ -1,5 +1,12 @@
 export const RELEASES = [
   {
+    v: '0.236.22', date: '2026-12-02',
+    changes: [
+      ['fixed', 'A screen reader now reads the `AccountMenu` button of `TopBar` only as "Account". Before, it also read the initials, and the name "Account" did not hold that visible text. Part of #877.', ['AccountMenu', 'TopBar']],
+      ['changed', 'The DataTable "Server paged" story now pages 120 rows with 25, 50 and 100 rows a page, and starts at 100, as the Pagination page asks. Part of #877.', ['DataTable']],
+    ],
+  },
+  {
     v: '0.236.21', date: '2026-12-02',
     changes: [
       ['changed', 'The `steps` `Pagination` now shows the total and a noun, such as "4,812 Transactions", in place of the row range. Give the noun in `totalLabel`, or in `pagerTotalLabel` on `DataTable`. Without it the pager counts rows. A screen reader still hears the page. The `numbered` and `jump` pagers keep the range. Part of #877.', ['Pagination', 'DataTable']],
