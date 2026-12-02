@@ -4,13 +4,15 @@ import { AppShell } from '../../react/src/AppShell';
 import { DataTable, type Column } from '../../react/src/DataTable';
 import { Card } from '../../react/src/primitives/Card';
 import { Badge } from '../../react/src/primitives/Badge';
-import { Segmented } from '../../react/src/Segmented';
 import { Checkbox } from '../../react/src/Checkbox';
 import { LoadMore } from './LoadMore';
 
 // Design prototype for #969. All data is fabricated. The source gives 25 requests at a
-// time and no total, as the issue describes. PATTERN is set at build time.
+// time and no total, as the issue describes. PATTERN and LAYOUT are set at build time.
+// The Amberstone round viewer picks the state with the hash, such as `#error`, and changes
+// it on `hashchange` with no reload. It sets `data-theme` on <html> for the theme.
 declare const PATTERN: 'more' | 'infinite';
+declare const LAYOUT: 'row' | 'centre' | 'head';
 const AUTO = PATTERN === 'infinite';
 const SIZE = 25;
 const ALL = 87;
@@ -30,7 +32,7 @@ const REQUESTS: Request[] = Array.from({ length: ALL }, (_, i) => ({
 }));
 
 const columns: Column<Request>[] = [
-  { key: 'subject', label: 'Request', cell: 'title', rowHeader: true, linked: true, render: (r) => <a href={`#${r.name}`}>{r.subject}</a> },
+  { key: 'subject', label: 'Request', cell: 'title', rowHeader: true, linked: true, render: (r) => <a href={`#${r.name}`} onClick={(e) => e.preventDefault()}>{r.subject}</a> },
   { key: 'name', label: 'Reference', cell: 'code', width: '10ch' },
   { key: 'requester', label: 'Requester', width: '16ch' },
   { key: 'status', label: 'Status', width: '10ch', render: (r) => <Badge variant={TONE[r.status]}>{r.status}</Badge> },
@@ -44,13 +46,17 @@ const NAV = [
 ];
 
 type Shown = 'live' | 'idle' | 'loading' | 'error' | 'end';
-type Layout = 'row' | 'centre' | 'head';
-const hash = () => new URLSearchParams(window.location.hash.slice(1));
-const LAYOUTS: Layout[] = ['row', 'centre', 'head'];
+const STATES: Shown[] = ['live', 'idle', 'loading', 'error', 'end'];
+const fromHash = (): Shown => STATES.find((s) => s === window.location.hash.slice(1)) ?? 'live';
 
 function Page() {
-  const [layout, setLayout] = useState<Layout>(() => (LAYOUTS.find((l) => l === hash().get('v')) ?? 'row'));
-  const [shownState, setShownState] = useState<Shown>(() => (hash().get('s') as Shown) || 'live');
+  const layout = LAYOUT;
+  const [shownState, setShownState] = useState<Shown>(fromHash);
+  useEffect(() => {
+    const onHash = () => setShownState(fromHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
   const [count, setCount] = useState(SIZE);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,10 +70,8 @@ function Page() {
     const fixed = { live: [SIZE, false, null], idle: [SIZE * 2, false, null], loading: [SIZE * 2, true, null],
       error: [SIZE * 2, false, 'The next requests did not load.'], end: [ALL, false, null] } as const;
     const [n, busy, err] = fixed[shownState];
-    setCount(n); setLoading(busy); setError(err);
-    window.history.replaceState(null, '', `#v=${layout}&s=${shownState}`);
+    setCount(n); setLoading(busy); setError(err); setFailNext(false);
   }, [shownState]);
-  useEffect(() => { window.history.replaceState(null, '', `#v=${layout}&s=${shownState}`); }, [layout]);
 
   const load = useCallback(() => {
     if (loading) return;
@@ -87,17 +91,10 @@ function Page() {
 
   return <AppShell layout="topbar" width="wide" title="Support requests" pathname="/support" sections={NAV}
     account={{ name: 'Demo User', email: 'demo@example.com' }} onSignOut={() => {}}
-    renderLink={(_, linkProps) => <a {...linkProps} href="#" />}>
+    renderLink={(_, linkProps) => <a {...linkProps} href="#" onClick={(e) => e.preventDefault()} />}
+    tools={shownState === 'live'
+      ? <Checkbox label="Fail the next load" checked={failNext} onChange={(e) => setFailNext(e.currentTarget.checked)} /> : undefined}>
     <div className="proto-stack">
-      <Card>
-        <div className="proto-controls" aria-label="Prototype controls" role="group">
-          <Segmented label="Variant" size="sm" value={layout} onChange={(v) => setLayout(v as Layout)}
-            options={[{ value: 'row', label: 'A' }, { value: 'centre', label: 'B' }, { value: 'head', label: 'C' }]} />
-          <Segmented label="State" size="sm" value={shownState} onChange={(v) => setShownState(v as Shown)}
-            options={['live', 'idle', 'loading', 'error', 'end'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} />
-          <Checkbox label="Fail the next load" checked={failNext} onChange={(e) => setFailNext(e.currentTarget.checked)} />
-        </div>
-      </Card>
       {layout === 'head'
         ? <p className="ui-pager__status proto-count" aria-live="polite" aria-atomic="true">{`${count} requests`}</p> : null}
       <Card>
@@ -110,4 +107,8 @@ function Page() {
   </AppShell>;
 }
 
+// The kit's theme hook applies a stored or system theme when it mounts. A choice that
+// equals the viewer's theme keeps the viewer's `data-theme`.
+const root = document.documentElement;
+root.setAttribute('data-theme-choice', root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
 createRoot(document.getElementById('root')!).render(<Page />);

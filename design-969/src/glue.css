@@ -1,6 +1,5 @@
 /* Layout glue for the #969 prototypes. Placement only: no paint, type or motion. */
 .proto-stack { display: grid; gap: var(--space-4); min-width: 0; }
-.proto-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
 /* Variant B: the button and the end line on the centre line, the count under them. */
 .proto-more--centre { flex-direction: column; justify-content: center; }
 .proto-more--centre .ui-pager__status { margin: 0; order: 2; }

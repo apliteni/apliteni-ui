@@ -106,7 +106,7 @@ The change that removes the problem for all callers: a `DataTable` that draws no
 
 ## Variants: where the count and the end line sit
 
-The prototypes have a "Variant" switch.
+Each variant has its own file.
 
 | Variant | Count | Load more and Retry | End line |
 | --- | --- | --- | --- |
@@ -122,22 +122,22 @@ I recommend **A**. The reasons:
 
 ## Prototypes
 
-Both pages use the real kit components (`AppShell`, `DataTable`, `Button`, `Callout`, `Badge`, `Segmented`, `Checkbox`) and the kit's built CSS. The data is fabricated: 87 support requests, 25 at a time, and the source gives no total.
+The pages use the real kit components (`AppShell`, `DataTable`, `Button`, `Callout`, `Badge`, `Checkbox`) and the kit's built CSS. The data is fabricated: 87 support requests, 25 at a time, and the source gives no total.
 
-| File | Pattern |
+| File | Pattern and variant |
 | --- | --- |
-| `load-more.html` | Load more |
-| `infinite-list.html` | Infinite list. In the "Live" state it loads when the button comes within 200 px of the view. |
+| `load-more-a.html` | Load more, variant A |
+| `load-more-b.html` | Load more, variant B |
+| `load-more-c.html` | Load more, variant C |
+| `infinite-list-a.html` | Infinite list, variant A. In the `live` state it loads when the button comes within 200 px of the view. |
 
-Controls on each page:
+The hash selects the state: `#live`, `#idle` (50 rows), `#loading`, `#error` or `#end` (87 rows). With no hash, the page opens `live`. The page also changes the state on `hashchange`, with no reload. The fixed states are still pictures. They do not load by themselves.
 
-- **Variant**: A, B or C, as the table above names them.
-- **State**: Live, Idle (50 rows), Loading, Error and End (87 rows). The fixed states are still pictures. They do not load by themselves.
-- **Fail the next load**: the next load in Live fails, so you can try Retry.
+In the `live` state, the "Fail the next load" checkbox at the end of the title row makes the next load fail, so you can try Retry.
 
-The URL keeps the variant and the state, such as `load-more.html#v=row&s=error`.
+The theme follows `data-theme` on `<html>`.
 
-`build.mjs` builds both files from `src/`: `node design-969/build.mjs`. `src/LoadMore.tsx` is the draft of the component. `src/glue.css` holds only layout glue for the variants.
+`build.mjs` builds the four files from `src/`: `node design-969/build.mjs`. `src/LoadMore.tsx` is the draft of the component. `src/glue.css` holds only layout glue for the variants.
 
 The prototype puts the part in the `rx-table-pager` box inside the card. That is the place where `DataTable` draws its own pager today. It is only for the prototype: the build step uses the `pager` node above.
 
@@ -153,6 +153,8 @@ The prototype puts the part in the `rx-table-pager` box inside the card. That is
 
 ## Checks of the prototypes
 
+- Each state of the four files at the five sizes, in the light and the dark theme, after a `hashchange`: no sideways scroll, and the expected rows and parts. The pages also load with no errors in a frame with `sandbox="allow-scripts"`.
+
 - Widths 390×844, 844×390, 820×1180, 1280×800 and 1920×1080, in each state, and in each variant at 390 and 1280: no horizontal page scroll. The table scrolls inside its own frame at 390, as the Data table rules say.
 - axe-core on each state at the same sizes, in the light theme, and on variant A at 390 in the dark theme: no violations.
 - Keyboard walk at 390 in Live: Enter on Load more keeps the focus on it while it loads. After a failed load, Retry has the focus. After Retry, Load more has the focus again. After the last page, the end line "No more requests" has the focus. The page body never gets it.
@@ -163,7 +165,6 @@ The prototype puts the part in the `rx-table-pager` box inside the card. That is
 
 I ran the `ai-slop-detector` skill on this text and on the rendered DOM of each state of both pages.
 
-- Fixed: the variant switch said "A: count row", "B: centred" and "C: count on top". It now says "A", "B" and "C", and this file names them.
 - Fixed: the first draft made the page 101 words over its budget. I cut them to 598 words.
 - Kept: "Load more" is a two-word button label. The issue names the pattern with these words, and "More" alone does not say the action.
 - Not mine: the kit's AppShell buttons, such as "Collapse sidebar", and two rules of the kit's CSS for parts that these pages do not show (`.ui-hero__title .grad` and `.ui-drop--page`).
