@@ -91,7 +91,8 @@ fixtures from `react/dist`: stories/lib/react-markup.js:85 `throw new Error(stal
 message "react/dist is not built". Set `UI_PLAYWRIGHT` to
 the `index.mjs` file of a Playwright package, then run:
 `UI_PLAYWRIGHT=…/playwright/index.mjs TAP_ZONES=1 node --test stories/tap-zone.test.js`
-Report the result in the PR. CI runs only this gate's source half, so the measurement is yours.
+It also measures the steps pager at 820 with touch. Report the result in the PR. CI runs only this
+gate's source half, so the measurement is yours.
 
 ## Check the small control heights locally
 
@@ -143,7 +144,9 @@ Before opening a PR that changes a field's `:focus-visible` rule in `src/styles/
 `src/styles/dropdown.css`, `src/styles/filter-bar.css` or `src/styles/feedback.css`, walk the
 fields' Tab stops in a real browser. Run `npm run build-storybook` first, then:
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js FIELD_FOCUS=1 node --test stories/field-focus.test.js`
-Report the result in the PR. CI runs only the source half, in `src/styles/focus-ring.test.js`.
+It walks every story of a field component at 1280 and 390, and must measure each field it marks.
+It opens each search Dropdown and the feedback box. Report the result in the PR. CI runs only the
+source half, in `src/styles/focus-ring.test.js`.
 
 ## Check the form select fit locally
 

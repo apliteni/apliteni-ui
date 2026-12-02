@@ -114,8 +114,9 @@ const STATE_IN_SELECTOR = new RegExp(`${STATEFUL}|:not\\([^)]*\\)`, 'gi');
 
 /* A trigger always sits in its `.ui-dropdown`, so a rule that names that box only to say it is
  * open (`.ui-dropdown.open > .ui-dropdown__trigger`) is about the same trigger, not a new scope.
- * A `.ui-dropdown >` under a child combinator stays, because the scope there names the box. */
-const scopeOf = (selector) => selector.replace(STATE_IN_SELECTOR, '').replace(/\s+/g, ' ').trim()
+ * A `.ui-dropdown >` under a child combinator stays, because the scope there names the box.
+ * A menu's trigger and a select's are one box too: `aria-haspopup` sets only the ring's gap. #877 */
+const scopeOf = (selector) => selector.replace(STATE_IN_SELECTOR, '').replace(/\[aria-haspopup\s*=\s*[^\]]*\]/gi, '').replace(/\s+/g, ' ').trim()
   .replace(/(^|[^>\s] )\.ui-dropdown > (?=\.ui-dropdown__trigger)/, '$1');
 
 const classify = (selector) => STATES.find(([, re]) => re.test(selector))?.[0]

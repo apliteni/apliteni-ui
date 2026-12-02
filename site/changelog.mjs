@@ -1,5 +1,13 @@
 export const RELEASES = [
   {
+    v: '0.236.24', date: '2026-12-02',
+    changes: [
+      ['fixed', 'A focused menu trigger of a `Dropdown`, such as a row\'s actions button, draws the accent ring 2px off its edge again, as a button does. A select trigger keeps the flush ring of a field. Part of #877.', ['Dropdown']],
+      ['fixed', 'On a touch screen the steps of the `steps` `Pagination` now stand 12px apart, and each step is a 44 by 44 target at every width. The steps keep their 32px size, and with a mouse nothing changes. Part of #877.', ['Pagination']],
+      ['fixed', 'On a touch phone the account button of `TopBar` is now a 44 by 44 target, and so is the theme switch beside it. The gap between the two opens from 8px to 12px. Part of #877.', ['TopBar']],
+    ],
+  },
+  {
     v: '0.236.23', date: '2026-12-02',
     changes: [
       ['changed', 'A focused text field, text area, select, `Dropdown` trigger, `Dropdown` search field, `FilterBar` chip and feedback box now keeps its border, also its pink invalid border, and draws the accent ring right outside it, with no gap. Buttons and other controls keep the ring with its 2px gap. Part of #877.', ['SearchField', 'DatePicker', 'Dropdown', 'FilterBar']],

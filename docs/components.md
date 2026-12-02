@@ -1758,7 +1758,8 @@ The `steps` pager shows First, Previous and Next as circular glyph buttons with 
 The steps stand right after the total, as one group at the start of the row. On page 1 First keeps
 its place but does not show, so Previous and Next do not move. Each step
 has the name "First page", "Previous page" or "Next page", and the same name as its hover title. On
-a touch screen each step keeps the 44px tap floor. In `numbered` and `jump`, First, Prev, Next and
+a touch screen each step keeps the 44px tap floor at every width: the steps stand 12px apart and
+keep their 32px size. With a mouse they stand 4px apart. In `numbered` and `jump`, First, Prev, Next and
 Last are outlined secondary buttons with words, and the page numbers are ghost buttons. Prev shows a
 chevron before its word and Next shows one after it.
 

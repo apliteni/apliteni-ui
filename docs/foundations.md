@@ -533,10 +533,11 @@ script focuses after a step change shows the kit ring.
 
 **A focused control draws the band and nothing beside it.** A boxed field keeps its border during
 visible focus, in the ink of its state, and the band lies flush outside that border with no gap:
-`outline-offset: 0`. This covers the text field, text area, select, search field, Dropdown
-trigger, Dropdown search field, filter chip and feedback box. The border and the band then read
-as one 2px edge, and an invalid field keeps its pink inside it. Every other control keeps the 2px
-clear gap. If a hover rule would outrank focus, it stands aside with `:not(:focus-visible)`.
+`outline-offset: 0`. This covers the text field, text area, select, search field, date picker
+trigger, the trigger of a select Dropdown, Dropdown search field, filter chip and feedback box. The
+border and the band then read as one 2px edge, and an invalid field keeps its pink inside it. Every
+other control keeps the 2px clear gap. A menu Dropdown's trigger, such as a row's actions button,
+is a button and keeps the gap. If a hover rule would outrank focus, it stands aside with `:not(:focus-visible)`.
 A drop zone still recolours its dashed edge while a file is over it. That edge marks the drop
 target, not focus.
 
@@ -627,7 +628,9 @@ A stat band's change with a tooltip has no layer. On a touch phone it is a 44 by
 in the layout, so its figure is taller there.
 
 The whole system applies only below 560px with a coarse pointer, because a coarse pointer has
-no hover. `--tap-min` is a token, and you can move it.
+no hover. One row is the exception. The steps of the `steps` pager keep the floor on every touch
+screen: the steps stand 12px apart, and each layer reaches 6px past its 32px step. With a mouse
+the steps stand 4px apart at every width. `--tap-min` is a token, and you can move it.
 
 **A row that already has the room opens nothing.** The shell's band stays a 52px row, and its
 controls reach 44px targets in the room that the band already has.
@@ -641,8 +644,9 @@ The theme switch stays 34px square and keeps its 44px target.
 
 Both containers declare `--space-3` of clearance. Half of 12px gives each side 6px,
 but the theme switch's layer stops at the 44px floor, 5px from its drawn edge.
-The 8px phone gap keeps that layer clear of its neighbour's drawn box. The neighbour
-carries no layer of its own there. Above 560px, the topbar keeps its single 52px row
+The account button draws 32px with a 1px border, so it declares 2px more clearance, and its
+layer reaches 6px past its edge to make 44. On a touch phone the gap before the account opens
+from 8px to 12px, so the two layers do not meet. Above 560px, the topbar keeps its single 52px row
 and 14px gaps, and the transparent tap layer does not apply.
 
 ## Icons and glyphs

@@ -380,4 +380,34 @@
 
   .ui-app__bar,
   .topbar__in { --tap-clear-x: var(--space-3, 12px); --tap-clear-y: var(--space-3, 12px); }
+  /* The account draws 32 with a 1px edge, so its layer's 100% is 30 and 12px stopped it at 42.
+     2px more brings it to 44, 6px past its edge. The theme switch reaches 5px past its own, and
+     a target is a square centred on its control, so the 8px between them opens to 12. #877 */
+  .topbar__in .acct {
+    margin-left: var(--space-3, 12px) !important;
+    --tap-clear-x: calc(var(--space-3, 12px) + 2px);
+    --tap-clear-y: calc(var(--space-3, 12px) + 2px);
+  }
+}
+
+/* The steps pager keeps the floor on every touch screen, as docs/components.md#pagination
+   promises, so this one block has no width clause. Its steps are fixed 32px squares with a 1px
+   edge. The row opens across to 44 less the drawn step, and each layer takes 6px past its edge,
+   half the gap. Down, the layer takes 6px above and below the step. The steps keep their size,
+   and a mouse sees no change. #877 */
+@media (pointer: coarse) {
+  .ui-pager--steps .ui-pager__steps {
+    column-gap: var(--space-3, 12px) !important;
+    --tap-clear-x: calc(var(--space-3, 12px) + 2px);
+    --tap-clear-y: calc(var(--space-3, 12px) + 2px);
+  }
+  .ui-pager--steps .ui-pager__step::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(max(100%, var(--tap-min)), calc(100% + var(--tap-clear-x)));
+    height: min(max(100%, var(--tap-min)), calc(100% + var(--tap-clear-y)));
+  }
 }

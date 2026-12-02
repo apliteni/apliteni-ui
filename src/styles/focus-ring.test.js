@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { JSDOM } from 'jsdom';
 import { splitSelectorList } from '../../scripts/lib/selector-list.js';
 
 // Every link and button the React shell writes must take the kit ring, so none falls
@@ -122,6 +123,53 @@ test('a focused field keeps its edge and draws the ring flush outside it', () =>
     assert.notEqual(changed[file], sheets[file], `${file}: the mutation ${from} did not apply`);
     assert.throws(() => checkFieldFocus(changed), refusal);
   }
+});
+
+// A menu's trigger is an action button, such as a row's menu, and keeps the button's 2px gap:
+// only a field takes the flush ring (#877). The subjects are the menus that the React source
+// writes, each a trigger with aria-haspopup="menu" and its own triggerClass, and a select and a
+// search select as the fields. JSDOM reads the cascade of the kit's sheets in src/index.css
+// order, with :focus-visible written as a class. Limits: it reads literal triggerClass strings,
+// a rule that JSDOM cannot parse is left out, and the browser paint is in the PR's captures.
+const REACT = path.join(here, '../../react/src');
+const MENUS = readdirSync(REACT, { recursive: true })
+  .filter((f) => /\.tsx$/.test(f) && !/\.(test|stories)\.tsx$/.test(f))
+  .flatMap((f) => readFileSync(path.join(REACT, f), 'utf8').split('<Dropdown ').slice(1)
+    .filter((call) => call.startsWith('variant="menu"'))
+    .map((call) => ({ file: f, cls: (/triggerClass=\{?[`'"]([^`'"]*)/.exec(call.slice(0, 600))?.[1] ?? '').replace(/\$\{[^}]*\}/g, '').trim() })));
+const KIT_ORDER = [...readFileSync(path.join(here, '../index.css'), 'utf8').matchAll(/@import "\.\/styles\/([\w-]+\.css)"/g)].map((m) => m[1]);
+// Each menu reads the token's 2px, and each field 0.
+const focusOffsets = (sheets) => {
+  const css = [path.join(here, '../tokens/tokens.css'), ...KIT_ORDER.map((f) => path.join(here, f))]
+    .map((file) => sheets[path.basename(file)] ?? readFileSync(file, 'utf8')).join('\n').replace(/:focus-visible/g, '.fv');
+  const { window } = new JSDOM('<!doctype html><body></body>');
+  const style = window.document.createElement('style');
+  style.textContent = css;
+  window.document.head.append(style);
+  const offset = (role, cls) => {
+    window.document.body.innerHTML = `<div class="ui-dropdown"><button class="ui-dropdown__trigger fv ${cls}" aria-haspopup="${role}"></button></div>`;
+    return window.getComputedStyle(window.document.querySelector('button')).outlineOffset;
+  };
+  return [
+    ...MENUS.filter((m) => offset('menu', m.cls) !== '2px').map((m) => `the menu in ${m.file} draws the ring without the 2px gap`),
+    ...['listbox', 'dialog'].filter((role) => offset(role, '') !== '0px').map((role) => `a trigger that opens a ${role} draws the ring off its edge`),
+  ];
+};
+
+test('a menu trigger keeps the gap of the button ring, and a select takes the flush ring', () => {
+  assert.ok(MENUS.length >= 8, `${MENUS.length} menus found in react/src: the discovery reads less than it did`);
+  assert.ok(MENUS.some((m) => m.file === 'showcases/Tasks.tsx' && /ui-btn/.test(m.cls)), 'the task row menu is no longer discovered');
+  assert.ok(KIT_ORDER.includes('dropdown.css') && KIT_ORDER.length >= 30, 'src/index.css no longer lists the kit sheets');
+  assert.deepEqual(focusOffsets({}), []);
+  // The #877 shape: the field rule on every trigger, with no gap for a menu.
+  const dropdown = readFileSync(path.join(here, 'dropdown.css'), 'utf8');
+  const all = dropdown.replace(/\.ui-dropdown__trigger\[aria-haspopup="menu"\]:focus-visible \{[^}]*\}/, '');
+  assert.notEqual(all, dropdown, 'the mutation did not apply');
+  assert.ok(focusOffsets({ 'dropdown.css': all }).some((f) => f.includes('showcases/Tasks.tsx')), 'the gate passed a flush ring on the task row menu');
+  // The other way: the gap given to every trigger.
+  const gap = dropdown.replace('.ui-dropdown__trigger:focus-visible { outline: var(--ring); outline-offset: 0; }', '.ui-dropdown__trigger:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }');
+  assert.notEqual(gap, dropdown, 'the mutation did not apply');
+  assert.ok(focusOffsets({ 'dropdown.css': gap }).some((f) => f.includes('listbox')), 'the gate passed a select with the gap');
 });
 
 // Words that take the ring, a text link and the words that open a readout, get a corner and

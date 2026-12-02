@@ -159,23 +159,37 @@ test('both floors are tokens, each written once', () => {
   );
 });
 
+/* The one block with no width clause: the steps pager promises the floor on every touch
+ * screen (docs/components.md#pagination). Each selector in it must name that pager, so no other
+ * row grows a layer on a tablet. */
+const TOUCH_ONLY = '.ui-pager--steps';
+const queryProblems = (sheet) => [...sheet.matchAll(/@media\s*([^{]+)\{/g)].flatMap((m) => {
+  const q = m[1].trim();
+  if (!/\(pointer:\s*coarse\)/.test(q)) return [`"${q}" does not ask about the pointer`];
+  if (/max-width:\s*560px/.test(q)) return [];
+  const selectors = [...blockAt(sheet, m.index).matchAll(/([^{}]+)\{[^{}]*\}/g)].flatMap((r) => splitSelectorList(r[1].trim()));
+  if (!selectors.length) return [`"${q}" holds no rule`];
+  return selectors.filter((sel) => !sel.startsWith(`${TOUCH_ONLY} `)).map((sel) => `"${q}" gives ${sel} a layer at every width`);
+});
+
 test('the query asks about the pointer as well as the width', () => {
   const queries = [...css.matchAll(/@media\s*([^{]+)\{/g)].map((m) => m[1].trim());
   assert.ok(queries.length > 0, `${SHEET} has no @media block, so the layer is live everywhere.`);
-  for (const q of queries) {
-    assert.match(
-      q, /\(pointer:\s*coarse\)/,
-      `${SHEET} gates a layer on "${q}", which a desktop window dragged narrow also matches. `
-      + 'A transparent layer is a hover surface too, so with a mouse the control lights up '
-      + 'with the cursor 8px off it. A coarse pointer has no hover, so the clause that earns '
-      + 'the layer is the clause that removes the side effect.',
-    );
-    assert.match(
-      q, /max-width:\s*560px/,
-      `${SHEET} gates a layer on "${q}". The phone step is 560px — the list is in `
-      + 'docs/foundations.md#breakpoints and stories/breakpoints.test.js holds it.',
-    );
-  }
+  assert.equal(queries.filter((q) => !/max-width:\s*560px/.test(q)).length, 1,
+    `${SHEET} has one block with no width clause, for the steps pager.`);
+  assert.deepEqual(
+    queryProblems(css), [],
+    `${SHEET} gates a layer on a query that a desktop window dragged narrow also matches, or on `
+    + 'a tablet row the kit does not promise. A transparent layer is a hover surface too, so with '
+    + 'a mouse the control lights up with the cursor 8px off it. A coarse pointer has no hover, '
+    + 'so the clause that earns the layer is the clause that removes the side effect. The phone '
+    + 'step is 560px — the list is in docs/foundations.md#breakpoints and '
+    + 'stories/breakpoints.test.js holds it.',
+  );
+  // A tablet layer on another row is refused.
+  const wider = css.replace('.ui-pager--steps .ui-pager__step::after', '.ui-pager--steps .ui-pager__step::after, .ui-tabs__tab::after');
+  assert.notEqual(wider, css, 'the mutation did not apply');
+  assert.deepEqual(queryProblems(wider), ['"(pointer: coarse)" gives .ui-tabs__tab::after a layer at every width']);
 });
 
 /** The selectors a `::after` layer is declared on, and the ones given a containing block. */
@@ -367,6 +381,22 @@ test('a specimen that declares the phone clearance is found and names a token', 
 const opened = containers
   .filter((r) => /(?:^|[;\s])(?:row-|column-)?gap\s*:\s*var\(--tap-gap\)/.test(r.body))
   .flatMap((r) => splitSelectorList(r.selector));
+
+/* The kit rows whose reader page promises the full floor, and the widths it is promised at. The
+ * rest of the kit's rows may stop in the high thirties, and the guideline page says so. Each
+ * entry is a container this sheet declares, so a renamed row fails here first. `part` is the class
+ * of the control it promises: the account's open menu stands in it too, and its rows are menu rows. */
+const FLOOR_ROWS = [
+  { within: '.ui-pager--steps .ui-pager__steps', part: 'ui-pager__step', widths: [390, 820], why: 'docs/components.md#pagination' },
+  { within: '.topbar__in .acct', part: 'avatar', widths: [390], why: 'docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step' },
+  { within: '.topbar__in', part: 'toggle', widths: [390], why: 'docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step' },
+];
+
+test('each kit row that promises the floor is a container this sheet declares', () => {
+  const declared = containers.map((c) => c.selector.trim());
+  assert.deepEqual(FLOOR_ROWS.map((r) => r.within).filter((sel) => !declared.includes(sel)), [],
+    `${SHEET} no longer declares a clearance on a row that the reader pages promise reaches the floor.`);
+});
 
 test('a container that opens an axis declares the clearance for THAT axis', () => {
   // Per axis, because `gap` is a shorthand and opens both. `.ui-toast` opened
@@ -686,7 +716,7 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
         coarse,
         size: TAP_MIN,
         families: [...carriers, ...exempt],
-        within: [...opened, ...specimens],
+        within: [...opened, ...specimens, ...FLOOR_ROWS.map((r) => r.within)],
         viewportHeight,
       });
 
@@ -1354,6 +1384,54 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
         + `${SHEET}, and that the clearance is at least ${TAP_MIN} minus the control's PADDING `
         + 'box, which is smaller than it draws wherever it has a border.',
       );
+    });
+
+    await t.test('every control in a kit row that promises the floor reaches it', async () => {
+      // The pager steps reached 34x44 at 390 and 32x32 at 820, and the account 42x42 at 390,
+      // with this gate green (#953): it held only specimens and the Button gallery to the
+      // floor. Limits: the 820 pass reads only the stories that draw the steps pager, and the
+      // dark theme, as every pass here does.
+      const rowOf = (b) => FLOOR_ROWS.find((r) => (b.within || []).includes(r.within) && b.cls.split(/\s+/).includes(r.part));
+      const shortIn = (targets) => targets.filter((b) => rowOf(b) && b.floorMiss > 0)
+        .map((b) => `${b.story} — ${name(b)} in ${rowOf(b).within} reaches ${b.reach.join('x')}`);
+      const countIn = (targets, sel) => targets.filter((b) => rowOf(b)?.within === sel).length;
+      const wide = new Map();
+      for (const width of [...new Set(FLOOR_ROWS.flatMap((r) => r.widths))].filter((w) => w !== 390)) {
+        const which = subjects.filter((s2) => FLOOR_ROWS.some((r) => r.widths.includes(width) && s2.html.includes(r.within.split(' ')[0].slice(1))));
+        const run = await at(width, true, withCss, which);
+        assert.deepEqual(run.media, { coarse: true, hover: false, width }, `The rig did not report a coarse pointer at ${width}.`);
+        wide.set(width, flatten(run.rows));
+      }
+      const measured = (width) => (width === 390 ? B : wide.get(width));
+      for (const r of FLOOR_ROWS) {
+        for (const width of r.widths) {
+          const n = countIn(measured(width), r.within);
+          assert.ok(n >= 2, `${n} targets measured in ${r.within} at ${width}. An unmeasured row is a failure.`);
+          t.diagnostic(`floor row ${r.within} at ${width}: ${n} targets`);
+        }
+      }
+      const short = [...FLOOR_ROWS.flatMap((r) => r.widths)].filter((w, i, all) => all.indexOf(w) === i)
+        .flatMap((width) => shortIn(measured(width)).map((line) => `${width}: ${line}`));
+      assert.deepEqual(short, [],
+        `${short.length} control(s) in a row that a reader page promises at ${TAP_MIN}x${TAP_MIN} miss it.`);
+
+      // The mutations: the account's 2px and 12px gap and the pager's touch block taken away,
+      // which is the sheet as #953 shipped it. Each must come back short. Without the account's
+      // block the two layers meet in the 8px gap, and in this rig the account wins the shared
+      // strip, so the theme switch is the one that comes back short.
+      const noAccount = withCss.replace(/\.topbar__in \.acct \{[^}]*\}/, '');
+      const noPager = withCss.replace(/@media \(pointer: coarse\) \{\s*\.ui-pager--steps[\s\S]*?\n\}/, '');
+      assert.notEqual(noAccount, withCss, 'the account mutation did not apply');
+      assert.notEqual(noPager, withCss, 'the pager mutation did not apply');
+      const with390 = () => subjects.filter((s2) => /ui-pager--steps|topbar__in/.test(s2.html));
+      const lostAccount = shortIn(flatten((await at(390, true, noAccount, with390())).rows));
+      assert.ok(lostAccount.some((l) => /avatar|toggle/.test(l)), 'The gate passed the account and the theme switch with an 8px gap.');
+      const lostPager = shortIn(flatten((await at(390, true, noPager, with390())).rows));
+      assert.ok(lostPager.some((l) => l.includes('ui-pager--steps')), 'The gate passed the pager steps at 34x44.');
+      const which820 = subjects.filter((s2) => s2.html.includes('ui-pager--steps'));
+      const lost820 = shortIn(flatten((await at(820, true, noPager, which820)).rows));
+      assert.ok(lost820.some((l) => l.includes('ui-pager--steps')), 'The gate passed the pager steps at 32x32 on a touch tablet.');
+      t.diagnostic(`mutations: ${lostAccount.length} account, ${lostPager.length} pager at 390, ${lost820.length} pager at 820 short`);
     });
 
     await t.test('every control in the Button gallery reaches the floor', async () => {
