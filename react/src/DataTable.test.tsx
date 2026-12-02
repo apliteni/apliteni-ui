@@ -542,22 +542,27 @@ it('turns the shipped ServerPaged story to the size the reader picked, and leave
   // The story, not a copy of it: this is the surface the kit publishes as the
   // way to page on a server, and one pick used to fire two callbacks — the
   // second carrying the size the first had just replaced, off a closure a
-  // second late. The reader picked 5 and stayed on 2.
+  // second late. The reader picked 5 and stayed on 2. It also offers the
+  // Pagination page's sizes, 25, 50 and 100, starting at 100.
   const Story = ServerPaged.render as unknown as () => React.ReactElement;
   render(<Story />);
   const idle = () => waitFor(() =>
     expect(screen.getByRole('navigation')).not.toHaveAttribute('aria-busy'));
 
-  expect(screen.getByText(', page 1 of 3')).toBeInTheDocument();
+  const sizes = screen.getByLabelText('Rows') as HTMLSelectElement;
+  expect([...sizes.options].map((o) => o.value)).toEqual(['25', '50', '100']);
+  expect(sizes).toHaveValue('100');
+  expect(screen.getByText(', page 1 of 2')).toBeInTheDocument();
+  expect(screen.getAllByRole('row')).toHaveLength(101);
   await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
   await idle();
-  expect(screen.getByText(', page 2 of 3')).toBeInTheDocument();
+  expect(screen.getByText(', page 2 of 2')).toBeInTheDocument();
 
-  await userEvent.selectOptions(screen.getByLabelText('Rows'), '5');
+  await userEvent.selectOptions(screen.getByLabelText('Rows'), '25');
   await idle();
-  expect(screen.getByLabelText('Rows')).toHaveValue('5');
-  expect(screen.getByText(', page 1 of 1')).toBeInTheDocument();
-  expect(screen.getAllByRole('row')).toHaveLength(6);
+  expect(screen.getByLabelText('Rows')).toHaveValue('25');
+  expect(screen.getByText(', page 1 of 5')).toBeInTheDocument();
+  expect(screen.getAllByRole('row')).toHaveLength(26);
 });
 
 
