@@ -24,10 +24,6 @@ export const SPEC_CSS = `${CHART_CSS}
        plot's top corner, where a chart without a head would carry it. */
     .gd-on-plot { position: relative; }
     .gd-on-plot > .gd-plot-trend { position: absolute; top: var(--space-2); right: var(--space-4); }
-    /* The Savings table alone takes the width of its longest cells, as the
-       Chart's own table does. why: guidelines/dense-tables.md#size-the-table-to-its-content */
-    .gd-fit { width: fit-content; max-width: 100%; }
-
     .gh-stack { display: flex; flex-direction: column; gap: var(--space-4); }
     .gh-figure { margin: var(--space-2) 0 var(--space-4); font: var(--weight-semibold) var(--text-xl)/1.2 var(--font-display);
       color: var(--strong); font-variant-numeric: tabular-nums; }

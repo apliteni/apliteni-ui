@@ -124,8 +124,9 @@ Report the result in the PR. CI runs only the source half, in `react/src/Chart.t
 
 ## Check the dashboard card locally
 
-Before opening a PR that changes the Balance cards on the Dashboards and reports guideline,
-walk their period menus and switches in a real browser. Run `npm run build-storybook` first, then:
+Before opening a PR that changes a chart card with a period menu on the Charts or the Dashboards
+and reports guideline, or `stories/guidelines/_chart-cards.tsx`, walk the period menus and switches
+in a real browser. Run `npm run build-storybook` first, then:
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js DASHBOARD_CARD=1 node --test stories/dashboard-card.test.js`
 It walks the keys, clicks and taps at 10 sizes and on 6 devices. Report the result in the PR.
 CI runs only the source half, in `react/src/dashboard-cards.test.tsx`.

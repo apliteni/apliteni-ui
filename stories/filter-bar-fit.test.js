@@ -775,12 +775,13 @@ const SEARCH = /<SearchField\b|useTableFilters\(|<RestingFilters\b/;
 const TABLE = /<(table|DataTable|SkeletonTable)\b/g;
 const EXCEPTION = 'guidelines/dense-tables.md#give-a-long-table-its-filter-bar';
 
-/** Every story file of both workspaces, as [path, source]. */
+/** Every story file of both workspaces, and the chart cards that two guideline pages
+ *  share, as [path, source]. */
 function storyFiles() {
   const found = [];
   for (const [dir, deep] of [['stories', true], ['react/src', false]]) {
     for (const name of readdirSync(path.join(root, dir), { recursive: deep })) {
-      if (String(name).endsWith('.stories.tsx')) found.push([`${dir}/${name}`, readFileSync(path.join(root, dir, String(name)), 'utf8')]);
+      if (String(name).endsWith('.stories.tsx') || `${dir}/${name}` === 'stories/guidelines/_chart-cards.tsx') found.push([`${dir}/${name}`, readFileSync(path.join(root, dir, String(name)), 'utf8')]);
     }
   }
   return found.sort(([a], [b]) => a.localeCompare(b));
@@ -848,11 +849,11 @@ test('every table a story draws has a search field above it, or the stated excep
   // The exception is for the document review's two tables,
   // a chart's Table view, the two invoice lines in the wide drawer story, the three short tables
   // of #832 that show column edges and a pinned name, the six rows of the proposed value's cell
-  // story (#888), the three-row tables of the two selection bar pictures (#902), the Savings
-  // table alone on the Charts page (#877), the two rows of the Finance Pinned selection story and
+  // story (#888), the three-row tables of the two selection bar pictures (#902), the table-alone
+  // card that the Charts and the Dashboards and reports pages share (#877, #870), the two rows of the Finance Pinned selection story and
   // of the Spacing pictures (#877), the two rows of the Going back list page (#877), the dashboard's three exceptions, whose filters are in the
-  // report (#870), and no other. The months table of a chart's Table
-  // view moved to stories/guidelines/_chart-cards.tsx, which is not a story file this sweep reads.
+  // report (#870), and no other. The months table of a chart's Table view is in the
+  // shared chart cards too.
   assert.deepStrictEqual(excepted.map((at) => at.replace(/:\d+/, '')),
     ['react/src/DataTable.ledger.stories.tsx DataTable',
       'react/src/DataTable.stories.tsx DataTable', 'react/src/DataTable.stories.tsx DataTable',
@@ -861,7 +862,7 @@ test('every table a story draws has a search field above it, or the stated excep
       'react/src/KeyValueList.stories.tsx DataTable',
       'react/src/ProposedValue.stories.tsx DataTable',
       'stories/apps/FinanceDashboard.stories.tsx table',
-      'stories/guidelines/Charts.stories.tsx table',
+      'stories/guidelines/_chart-cards.tsx table', 'stories/guidelines/_chart-cards.tsx table',
       'stories/guidelines/ComponentChoice.stories.tsx DataTable',
       'stories/guidelines/GoingBack.stories.tsx table',
       'stories/guidelines/SelectionBar.stories.tsx DataTable',
