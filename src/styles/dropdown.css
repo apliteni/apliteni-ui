@@ -84,6 +84,9 @@
 /* As a select: the edge keeps its ink, also on an invalid trigger, and the ring lies flush
    outside it. #877 why: docs/foundations.md#the-focus-ring */
 .ui-dropdown__trigger:focus-visible { outline: var(--ring); outline-offset: 0; }
+/* A menu's trigger is an action button, such as a row's menu, and keeps the button's gap. It
+   sets the offset only, so a family's own ring rule keeps its line. #877 */
+.ui-dropdown__trigger[aria-haspopup="menu"]:focus-visible { outline-offset: var(--ring-offset); }
 /* A trigger drawn as a ghost button, such as the menu on a movable card, keeps the ghost
    button's open look at rest: no fill and no edge. The pointer still gets the edge above.
    #866, rev_c072f0f9bb83/d6. why: docs/components.md#movable-card */

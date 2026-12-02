@@ -533,10 +533,11 @@ script focuses after a step change shows the kit ring.
 
 **A focused control draws the band and nothing beside it.** A boxed field keeps its border during
 visible focus, in the ink of its state, and the band lies flush outside that border with no gap:
-`outline-offset: 0`. This covers the text field, text area, select, search field, Dropdown
-trigger, Dropdown search field, filter chip and feedback box. The border and the band then read
-as one 2px edge, and an invalid field keeps its pink inside it. Every other control keeps the 2px
-clear gap. If a hover rule would outrank focus, it stands aside with `:not(:focus-visible)`.
+`outline-offset: 0`. This covers the text field, text area, select, search field, date picker
+trigger, the trigger of a select Dropdown, Dropdown search field, filter chip and feedback box. The
+border and the band then read as one 2px edge, and an invalid field keeps its pink inside it. Every
+other control keeps the 2px clear gap. A menu Dropdown's trigger, such as a row's actions button,
+is a button and keeps the gap. If a hover rule would outrank focus, it stands aside with `:not(:focus-visible)`.
 A drop zone still recolours its dashed edge while a file is over it. That edge marks the drop
 target, not focus.
 
