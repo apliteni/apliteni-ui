@@ -344,7 +344,8 @@ Each slot is optional. A bar with no account is the signed-out bar. On a phone t
 The current view in `ViewSwitch` has the neutral selected fill: the strong ink on the surface, never
 the accent. The version button shows only the chosen name. Its menu shows each name with its badge
 and a tick on the chosen one. They follow `value` until you change it. `AccountMenu` marks the page
-named by `current` in accent ink.
+named by `current` in accent ink. Its button's name is "Account". The initials on the button are
+hidden from assistive technology, as the [Avatar](#avatar) mark is.
 
 ### Auth shell
 
