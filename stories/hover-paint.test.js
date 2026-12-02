@@ -10,8 +10,8 @@
  *   modifiers that never meet on one element can still give a report.
  * - A `transition-duration` alone is read as `all`, the initial `transition-property`.
  * - A fade of a custom property that `@property` registers is a paint fade when a hover sets
- *   that property, because the paint that reads it fades too. A field's veil fades for focus,
- *   and no hover sets the veil. A custom property with no `@property` changes at once.
+ *   that property, because the paint that reads it fades too. A custom property with no
+ *   `@property` changes at once.
  * - Any registered custom property that a hover sets counts as paint, also one that feeds no paint.
  * - Paint that a script writes, and paint a custom property carries into a rule
  *   without `:hover`, are not read.
@@ -250,15 +250,15 @@ test('the gate rejects a hover fade and accepts a fade kept for focus', () => {
     + '.x { transition: --e 1s; border-color: var(--e); }\n.x:hover { --e: blue; }\n'
     + '.y { transition: --f 1s; border-color: var(--f); }\n.y:hover { --f: blue; }');
   assert.equal(carried.fades.length, 1, 'a fade of a registered custom property that a hover sets was not reported');
-  // The #865 review mutation: the field fades its edge beside its veil. Chromium and WebKit faded the hover border.
+  // The #865 review mutation: the field fades its edge. Chromium and WebKit faded the hover border.
   const kit = allSheets();
   const sheet = kit.find((s) => s.where === 'src/styles/input.css');
-  const from = 'transition: --ui-field-veil var(--dur-med) var(--ease);';
-  assert.ok(sheet.text.includes(from), 'input.css: the field transition the mutation needs has moved');
-  const edged = { ...sheet, text: sheet.text.replace(from, 'transition: --ui-field-veil var(--dur-med) var(--ease), --ui-field-edge var(--dur-med) var(--ease);') };
+  const from = '  --ui-field-edge: var(--field-edge);\n';
+  assert.ok(sheet.text.includes(from), 'input.css: the field edge the mutation needs has moved');
+  const edged = { ...sheet, text: sheet.text.replace(from, `${from}  transition: --ui-field-edge var(--dur-med) var(--ease);\n`) };
   const mutated = hoverFades([edged], kit.map((s) => (s === sheet ? edged : s))).fades;
   assert.ok(mutated.some((f) => /\{ --ui-field-edge \} fades through .*transition: --ui-field-edge/.test(f)),
-    `an edge fade beside the veil fade was not reported:\n${mutated.join('\n')}`);
+    `an edge fade was not reported:\n${mutated.join('\n')}`);
 });
 
 test('the census counts each hover selector, so a lost subject fails coverage', () => {

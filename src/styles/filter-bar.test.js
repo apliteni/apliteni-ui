@@ -440,7 +440,7 @@ test('a chip stops at 128px, or at a cap that a product sets around it', () => {
 const edges = (css) => rules(css).filter((r) => r.selector.startsWith('.ui-filter-bar__chip:has(')
   && valueOf(r.body, 'border-color') === 'var(--accent)').map((r) => r.selector);
 const underRing = (css) => {
-  const reset = /\.ui-filter-bar__chip:has\(> \.ui-dropdown > \.ui-dropdown__trigger:enabled:focus-visible\) \{ border-color: var\(--control-edge\); \}/.exec(css);
+  const reset = /\.ui-filter-bar__chip:has\(> \.ui-dropdown > \.ui-dropdown__trigger:enabled:focus-visible\) \{ border-color: var\(--control-edge\);[^}]*\}/.exec(css);
   const last = Math.max(...[...css.matchAll(/\.ui-filter-bar__chip:has\([^{]*\{ border-color: var\(--accent\); \}/g)].map((m) => m.index));
   return Boolean(reset) && reset.index > last;
 };
@@ -453,7 +453,7 @@ test('a live chip takes the accent edge under the pointer, pressed and open, and
   // Under the ring the chip takes its resting edge back, in a later rule that ties the answers.
   // A :not() inside :has() is a state the contrast walk cannot host, so the guard is a reset.
   assert.ok(underRing(BAR), 'no later rule gives a chip under the focus ring its resting edge');
-  assert.ok(!underRing(BAR.replace(/\.ui-filter-bar__chip:has\([^{]*:focus-visible\) \{ border-color: var\(--control-edge\); \}/, '')),
+  assert.ok(!underRing(BAR.replace(/\.ui-filter-bar__chip:has\([^{]*:focus-visible\) \{ border-color: var\(--control-edge\);[^}]*\}/, '')),
     'the check passes a chip that keeps the accent edge under the ring');
   const mutant = BAR.replace(/\.ui-filter-bar__chip:has\([^{]*\{ border-color: var\(--accent\); \}/, '');
   assert.notEqual(mutant, BAR, 'the mutation found no chip edge rule to remove');

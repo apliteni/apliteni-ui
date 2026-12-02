@@ -133,7 +133,7 @@
   outline: none;
 }
 /* The shared field ring, drawn inward because the panel clips. The divider goes
-   transparent under it, as a field's border does, so focus has one line.
+   transparent under it, so the row's foot has one line.
    why: docs/foundations.md#the-focus-ring */
 .ui-cmdk__search:has(.ui-cmdk__input:focus-visible) {
   border-bottom-color: transparent;

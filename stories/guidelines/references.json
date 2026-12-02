@@ -873,11 +873,6 @@
    {
     "file": "src/styles/button.css",
     "pattern": "transition: transform var(--dur-instant) var(--ease);"
-   },
-   {
-    "file": "src/styles/dropdown.css",
-    "pattern": "transition: --ui-dropdown-field-veil var(--dur-fast) var(--ease);",
-    "after": "transition: --ui-dropdown-field-veil var(--dur-fast) var(--ease);"
    }
   ]
  },

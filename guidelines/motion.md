@@ -50,7 +50,7 @@
 
 **Don't:** Fade a hover fill in over 150ms.
 
-**Except:** A press, a focus edge, a turning caret and a lift keep their motion.
+**Except:** A press, a turning caret and a lift keep their motion.
 
 ## Use the kit curves
 

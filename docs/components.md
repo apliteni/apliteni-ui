@@ -1603,7 +1603,7 @@ leaves it to the window.
 and the reader at the top. The rail is a panel from the top edge to the bottom edge, with one line
 toward the section. In dark its ground is the card, one step under the window. In light the window
 and the card are both white, so the line and the full height show the panel. The open section has
-the accent on a quiet fill. When the section changes, the pane
+the strong ink on a quiet fill, with no accent. When the section changes, the pane
 mounts again, so a half-filled form does not follow the user. At 560px and below, the window floats
 with a gap on each side and takes the full height of the screen, so a section change does not change
 its height. On a phone the window opens on the section and shows one section. Its head row holds a
@@ -1755,14 +1755,16 @@ do not know the total, the pager shows "Page 3". The `numbered` and `jump` pager
 such as "2,301–2,400 of 4,812", and take no noun.
 
 The `steps` pager shows First, Previous and Next as circular glyph buttons with no border and no Last.
-First shows only after page 1, at the start of the row, so Previous and Next do not move. Each step
+The steps stand right after the total, as one group at the start of the row. On page 1 First keeps
+its place but does not show, so Previous and Next do not move. Each step
 has the name "First page", "Previous page" or "Next page", and the same name as its hover title. On
 a touch screen each step keeps the 44px tap floor. In `numbered` and `jump`, First, Prev, Next and
 Last are outlined secondary buttons with words, and the page numbers are ghost buttons. Prev shows a
 chevron before its word and Next shows one after it.
 
 Without `pageSizes` the pager shows no rows select. Give `pageSizes` to offer sizes from the kit's
-scale. `loading` keeps the numbers readable, marks the pager busy and stops input.
+scale. In the `steps` pager the rows select stands at the far end of the row. In `numbered` and
+`jump` it stands between the count and the steps. `loading` keeps the numbers readable, marks the pager busy and stops input.
 
 **Scroll back to the table.** Set `scrollOnPageChange` to bring the start of the table into view
 after a press on a step, a page number or the jump box. It is off by default. `true` uses the element

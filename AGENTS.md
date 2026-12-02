@@ -137,6 +137,14 @@ by hand in a real browser. Report both results in the PR. The browser half,
 `stories/field-ground.test.js`, went with the vanilla galleries in #724, so no gate now reads
 how Chromium fades a disabled select. `react/src/field-ground.test.tsx` reads the cascade in JSDOM.
 
+## Check the field focus locally
+
+Before opening a PR that changes a field's `:focus-visible` rule in `src/styles/input.css`,
+`src/styles/dropdown.css`, `src/styles/filter-bar.css` or `src/styles/feedback.css`, walk the
+fields' Tab stops in a real browser. Run `npm run build-storybook` first, then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js FIELD_FOCUS=1 node --test stories/field-focus.test.js`
+Report the result in the PR. CI runs only the source half, in `src/styles/focus-ring.test.js`.
+
 ## Check the form select fit locally
 
 Before opening a PR that changes the `.ui-field > .ui-select` width rule in `src/styles/input.css`, measure the

@@ -210,6 +210,10 @@ const LEDGER = {
     noFocus: 'the hold hint is text the button names by aria-describedby. The button keeps the focus it '
       + 'already had, and the hint holds no control',
   },
+  '.ui-pager__step[aria-hidden="true"]': {
+    noFocus: 'the First step that keeps its place on page 1 is aria-hidden and disabled, so it is no '
+      + 'stop. A page turn shows it as a live step, and the focus stays on the step the reader pressed',
+  },
   '.ui-filter-bar .is-reserved': {
     noFocus: 'the room a remove mark and Clear all keep while they draw nothing is aria-hidden and never '
       + 'revealed — a value or a clearable chip swaps it for the real control. The clear copy is inert '

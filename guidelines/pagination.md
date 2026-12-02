@@ -32,7 +32,7 @@
 
 **Why:** Fixed controls prevent layout shifts and tell screen-reader users when they reached an end.
 
-**Except:** First shows after page one, at the start of the row, so nothing else moves.
+**Except:** On page one, First keeps its place hidden, so nothing else moves.
 
 **Do:** Keep Previous in place and mark it unavailable; native `disabled` removes it from Tab order.
 
@@ -84,6 +84,6 @@
 
 **Why:** An unused control takes room. Consumers can save a choice in a URL or profile.
 
-**Do:** Place rows per page between the count and the steps, or leave it out.
+**Do:** Use the pager's own rows control, or leave it out.
 
 **Don't:** Start at 15 from a long menu of sizes that are not on the kit’s scale.
