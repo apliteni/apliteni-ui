@@ -1,16 +1,18 @@
 import {
   Fragment, useCallback, useContext, useEffect, useId, useRef, useState,
   type CSSProperties,
-  type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode,
+  type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject,
 } from 'react';
 import {
-  icon, dropdownMatch, dropdownFiltering, filterPanelFit, transitionMs, dropdownViewportFit,
+  dropdownMatch, dropdownFiltering, filterPanelFit, transitionMs, dropdownViewportFit,
   dropdownHeightFit, dropdownLift, dropdownSide, dropdownReveal, dropdownRest, dropdownSnap, filterPanelRow,
 } from '@apliteni/apliteni-ui';
 import { useIsoLayoutEffect } from './dialog';
 import { Avatar } from './primitives/Avatar';
 import { FieldContext } from './fieldContext';
-import { FitRows, RowBadge, mutedOf, shownOf, type DropdownItem } from './dropdown-rows';
+import {
+  FitRows, Glyph, PanelError, RowBadge, mutedOf, shownOf, type DropdownError, type DropdownItem,
+} from './dropdown-rows';
 
 // A few frames past the stylesheet's own end, so the backstop timer never cuts the last
 // frame the fade paints. The number a dialog's exit waits by. why: react/src/dialog.ts
@@ -41,7 +43,7 @@ const inPanel = (node: Node | null) => {
 // why: docs/components.md#dropdown
 // why: docs/components.md#dropdown
 
-export type { DropdownAvatar, DropdownBadge, DropdownItem } from './dropdown-rows';
+export type { DropdownAvatar, DropdownBadge, DropdownError, DropdownItem } from './dropdown-rows';
 
 /** A rule between rows. `'---'` is the factory's shorthand for the same thing. */
 export type DropdownSeparator = '---' | { separator: true };
@@ -102,6 +104,8 @@ export type DropdownProps = {
   sections?: DropdownSection[];
   header?: ReactNode;
   footer?: ReactNode;
+  /** A failed load: the message and Retry take the place of the rows. */
+  error?: DropdownError;
   /** Replaces the trigger's value. With `ariaLabel`, names the trigger. */
   triggerContent?: ReactNode;
   triggerClass?: string;
@@ -149,17 +153,6 @@ const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(' ')
 const isRow = (it: DropdownEntry): it is DropdownItem =>
   Boolean(it) && it !== '---' && !(it as { separator?: boolean }).separator;
 
-// The glyph goes straight inside the slot the factory already draws, rather than
-// through <Icon>, which brings a wrapper span of its own: `.ui-dropdown__ic` and
-// `.ui-dropdown__tick` ARE that wrapper. <BackLink> has no such slot and uses <Icon>.
-const Glyph = ({ name, className, hidden }: { name: string; className: string; hidden?: boolean }) => (
-  <span
-    className={className}
-    aria-hidden={hidden ? 'true' : undefined}
-    dangerouslySetInnerHTML={{ __html: icon(name) }}
-  />
-);
-
 // An external row opens in a new tab, ends with the external-link glyph and says so (#877).
 const AWAY = {
   props: { target: '_blank', rel: 'noopener noreferrer' },
@@ -174,6 +167,20 @@ const keyOf = (it: DropdownItem) => (it.value != null ? `v:${it.value}` : `l:${i
 const itemsIn = (panel: HTMLElement | null) =>
   Array.from(panel?.querySelectorAll<HTMLElement>('[data-dd-item]') ?? [])
     .filter((el) => el.getAttribute('aria-disabled') !== 'true' && !el.hidden);
+
+/* A panel control that removes itself, such as Retry, leaves the focus on the page body.
+ * After the render that removes it, the focus goes to the panel's first item, or to the
+ * trigger when the panel has none, so the keys still reach the open panel. */
+function useRefocus(open: boolean, panel: RefObject<HTMLElement | null>, trigger: RefObject<HTMLElement | null>) {
+  const lost = useRef(false);
+  useIsoLayoutEffect(() => {
+    const el = panel.current;
+    if (!lost.current || (open && el?.contains(el.ownerDocument.activeElement))) return;
+    lost.current = false;
+    if (open) (itemsIn(el)[0] ?? trigger.current)?.focus();
+  });
+  return () => { lost.current = true; };
+}
 
 // One open dropdown at a time on the page, the way wireDropdown()'s closeAllDropdowns
 // keeps it: opening one closes every other. Each mounted component registers its own
@@ -199,7 +206,7 @@ const SEARCH_DEFAULTS = {
 
 export function Dropdown({
   value, selectedValue, placeholder = 'Select…', variant, items, sections,
-  header, footer, triggerContent, triggerClass = '', ghost = false, disabled = false, chevron = true,
+  header, footer, error, triggerContent, triggerClass = '', ghost = false, disabled = false, chevron = true,
   size, align = 'start', direction = 'down', scroll = false, search = false,
   ariaLabel, title, id, panelClass = '',
   'aria-describedby': describedBy, 'aria-invalid': invalid,
@@ -228,6 +235,7 @@ export function Dropdown({
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLInputElement>(null);
+  const refocus = useRefocus(open, panel, trigger);
   // Where the keyboard asked focus to land once the panel is open: an index, or the
   // selected row. Read in a layout effect, because the rows have to be styled open
   // before one of them can take focus. why: docs/components.md#dropdown
@@ -921,7 +929,9 @@ export function Dropdown({
         onMouseMove={onMouseMove}
       >
         {header}
-        {sx ? (
+        {error ? <PanelError error={error} id={`${uid}-error`} role={asOption ? undefined : 'menuitem'}
+          onRetry={() => { refocus(); error.onRetry(); }} />
+          : sx ? (
           <>
             {/* The field is a combobox that owns the list; the rows stay options, and
                 the one Enter would pick is named by aria-activedescendant, so focus

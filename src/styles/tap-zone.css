@@ -211,6 +211,9 @@
   /* A file drop's pair opens both ways: the row's own floor leaves clearance
      under a button shorter than the target, and the panel's padding is below. */
   .ui-drop__row { --tap-clear-y: var(--tap-gap); }
+  /* A failed load's Retry opens down only: the line's 9px padding holds the 7px the
+     bordered small button needs, and across, its words already pass the floor. #970 */
+  .ui-dropdown__error { --tap-clear-y: var(--tap-gap-bordered); }
   .ui-drop__actions {
     gap: var(--tap-gap) !important;
     --tap-clear-x: var(--tap-gap);

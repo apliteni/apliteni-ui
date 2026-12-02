@@ -387,3 +387,25 @@ export const MutedItem: StoryObj<typeof Dropdown> = {
     );
   },
 };
+
+// Fabricated demo events for the menu panel parts. #970
+const EVENTS: DropdownEntry[] = [
+  { label: 'Payout run PR-204 failed', value: 'payout', icon: 'circleX', description: 'The bank refused 2 transfers.' },
+  { label: 'Mira Kade assigned you CMP-88', value: 'assign', icon: 'user', description: 'Spring offer landing page' },
+  { label: 'Report March totals is ready', value: 'report', icon: 'download', description: 'CSV, 412 rows' },
+];
+
+// A panel whose rows did not load: the message and Retry take their place. Retry loads them,
+// and the focus goes to the first row.
+export const FailedLoad: StoryObj<typeof Dropdown> = {
+  render: () => {
+    const [failed, setFailed] = useState(true);
+    return (
+      <Stage>
+        <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Notifications" defaultOpen
+          items={failed ? [] : EVENTS}
+          error={failed ? { message: 'Notifications did not load.', onRetry: () => setFailed(false) } : undefined} />
+      </Stage>
+    );
+  },
+};

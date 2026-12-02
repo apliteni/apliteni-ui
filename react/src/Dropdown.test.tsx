@@ -1882,3 +1882,57 @@ describe('a person mark in the rows and the trigger', () => {
     expect(field.getAttribute('aria-label')).toBe('Search 214 people');
   });
 });
+
+describe('the menu panel parts (#970)', () => {
+  const EVENTS = [{ label: 'Payout run PR-204 failed', value: 'payout' }, { label: 'Report March totals is ready', value: 'report' }];
+
+  // The parent that owns the load: Retry loads the rows, so the Retry button goes.
+  const Loading = ({ onRetry = () => {} }: { onRetry?: () => void }) => {
+    const [failed, setFailed] = useState(true);
+    return <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Bell" items={failed ? [] : EVENTS}
+      error={failed ? { message: 'Notifications did not load.', onRetry: () => { onRetry(); setFailed(false); } } : undefined} />;
+  };
+
+  it('a failed load shows its message and Retry in place of the rows', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Bell" items={EVENTS} defaultOpen
+      error={{ message: 'Notifications did not load.', onRetry: () => {} }} />);
+    const panel = container.querySelector('.ui-dropdown__panel')!;
+    expect(panel.querySelector('.ui-dropdown__item')).toBeNull();
+    const line = panel.querySelector('.ui-dropdown__error')!;
+    expect(line).toHaveTextContent('Error: Notifications did not load.');
+    expect(line.querySelector('.ui-dropdown__ic')).toHaveAttribute('aria-hidden', 'true');
+    // A menu owns only its items, so Retry is one, and the message describes it.
+    const retry = within(panel as HTMLElement).getByRole('menuitem', { name: 'Retry' });
+    expect(retry).toHaveAccessibleDescription('Error: Notifications did not load.');
+    retry.focus();
+    await user.keyboard('{Escape}');
+    expect(container.querySelector('.ui-dropdown')!.classList.contains('open')).toBe(false);
+  });
+
+  it('the keyboard reaches Retry, and Retry keeps the panel open and gives the focus to the first row', async () => {
+    const user = userEvent.setup();
+    const onRetry = vi.fn();
+    const { container } = render(<Loading onRetry={onRetry} />);
+    const dd = container.querySelector('.ui-dropdown')!;
+    within(dd as HTMLElement).getByRole('button', { name: 'Notifications' }).focus();
+    await user.keyboard('{ArrowDown}');
+    expect(document.activeElement).toHaveTextContent('Retry');
+    await user.keyboard('{Enter}');
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(dd.classList.contains('open')).toBe(true);
+    expect(document.activeElement).toBe(rowsOf(dd)[0]);
+  });
+
+  it('a Retry that leaves no row gives the focus to the trigger', async () => {
+    const user = userEvent.setup();
+    const Empty = () => {
+      const [failed, setFailed] = useState(true);
+      return <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Bell" items={[]} defaultOpen
+        error={failed ? { message: 'Notifications did not load.', onRetry: () => setFailed(false) } : undefined} />;
+    };
+    const { container } = render(<Empty />);
+    await user.click(screen.getByRole('menuitem', { name: 'Retry' }));
+    expect(document.activeElement).toBe(within(container as HTMLElement).getByRole('button', { name: 'Notifications' }));
+  });
+});
