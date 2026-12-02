@@ -110,8 +110,6 @@ function useStepFocus(nav: RefObject<HTMLElement | null>, pressed: RefObject<HTM
     const lost = document.activeElement === document.body || document.activeElement === was;
     if (!lost || !nav.current) return;
     const strip = [...nav.current.querySelectorAll<HTMLButtonElement>('.ui-pager__step')];
-    // The steps strip removes First on page 1, so a pressed First is gone: the next step takes focus.
-    if (!nav.current.contains(was)) { strip.find((el) => !el.disabled)?.focus(); return; }
     if (!was.disabled) { was.focus(); return; }
     const from = strip.indexOf(was);
     for (let d = 1; d < strip.length; d += 1) {
@@ -121,14 +119,15 @@ function useStepFocus(nav: RefObject<HTMLElement | null>, pressed: RefObject<HTM
   }, [nav, pressed, at, loading]);
 }
 
-// The steps strip: circular ghost glyphs with no Last (#953). First shows after page 1, at the
-// start of a row that keeps its end, so Prev and Next stay under the pointer.
+// The steps strip: circular ghost glyphs with no Last (#953). The strip follows the count, so
+// on page 1 First keeps its place hidden, and Prev and Next stay under the pointer. #877
 // why: guidelines/button-labels.md#earn-a-wordless-button
 function glyphStep(name: string, target: number, loading: boolean, end: boolean, onClick: (e: { currentTarget: HTMLButtonElement }) => void) {
   const props = { variant: 'ghost', size: 'sm', className: 'ui-pager__step', 'data-page': target, disabled: loading || end, onClick } as const;
   if (name === 'Prev') return <Button {...props} key="prev" iconOnly icon="chevronLeft" aria-label="Previous page" />;
   if (name === 'Next') return <Button {...props} key="next" iconOnly icon="chevronRight" aria-label="Next page" />;
-  return name === 'First' && !end ? <Button {...props} key="first" iconOnly icon="chevronsLeft" aria-label="First page" /> : null;
+  if (name !== 'First') return null;
+  return <Button {...props} key="first" iconOnly icon="chevronsLeft" aria-label="First page" aria-hidden={end ? true : undefined} />;
 }
 
 /**
@@ -315,6 +314,8 @@ export function Pagination({
       <p className="ui-pager__status" aria-live="polite" aria-atomic="true">
         <Crossfade value={status} />{where ? <span className="ui-sr">{where}</span> : null}
       </p>
+      {/* The steps follow the count in one group, and the rows select keeps the far end. #877 */}
+      {kind === 'steps' ? steps : null}
       {sizes.length ? (
         <div className="ui-pager__size">
           <label className="ui-pager__size-label" htmlFor={`${uid}-size`}>Rows</label>
@@ -324,7 +325,7 @@ export function Pagination({
           </select>
         </div>
       ) : null}
-      {steps}
+      {kind === 'steps' ? null : steps}
     </nav>
   );
 }

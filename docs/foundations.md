@@ -191,10 +191,9 @@ Every easing is also a token. `--ease` is the default. The other options are `--
   Computer Conference, 1968, and Jakob Nielsen, *Usability Engineering*, 1993, chapter 5,
   "Response times: the 3 important limits". A 150ms fade ends after that limit, so the fill
   trails the pointer and reads as lag. The focus ring appears at once, so focus reaches a
-  visible control without delay. Text typed in a field appears as the reader types it. A press, a focus edge, a turning caret and a lift keep
-  their motion. A field's edge has an ink and a focus veil. A state sets the ink at once, and
-  focus fades the veil in and out, so the focus edge fades also while the pointer stays on the
-  field. A selected, checked or current fill that a hover also paints changes at once too,
+  visible control without delay. Text typed in a field appears as the reader types it. A press, a turning caret and a lift keep
+  their motion. A state sets a field's edge at once, and focus keeps that edge, so nothing on a
+  field fades. A selected, checked or current fill that a hover also paints changes at once too,
   because it answers a click. A table row changes at once in every table form: plain, zebra,
   dense and selected.
 - **Anything that appears or leaves after the page has loaded moves.** Nothing animates on
@@ -532,12 +531,14 @@ for a focusable that is neither a link nor a kit control — a `div` or `span` y
 `tabindex`. **A heading with `tabindex="-1"` draws the band with no class**, so the title that a
 script focuses after a step change shows the kit ring.
 
-**A focused control draws the band and nothing beside it.** A boxed text field keeps its 1px border width during visible focus.
-The same rule applies to a text area, select and search field. Their border becomes transparent during visible focus.
-This applies to every field, including the Dropdown search field. The ring keeps its 1px width and accent ink.
-It also keeps a 2px clear gap. Other edges keep their resting ink.
-If a hover rule would outrank focus, it stands aside with `:not(:focus-visible)`.
-A drop zone still recolours its dashed edge while a file is over it. That edge marks the drop target, not focus.
+**A focused control draws the band and nothing beside it.** A boxed field keeps its border during
+visible focus, in the ink of its state, and the band lies flush outside that border with no gap:
+`outline-offset: 0`. This covers the text field, text area, select, search field, Dropdown
+trigger, Dropdown search field, filter chip and feedback box. The border and the band then read
+as one 2px edge, and an invalid field keeps its pink inside it. Every other control keeps the 2px
+clear gap. If a hover rule would outrank focus, it stands aside with `:not(:focus-visible)`.
+A drop zone still recolours its dashed edge while a file is over it. That edge marks the drop
+target, not focus.
 
 **An outline means focus; selection is a background highlight.** A selected, current or active
 item is marked by its fill, its ink and its weight, never by an edge drawn around it — an edge on
@@ -546,7 +547,7 @@ and says so beside its rule: the date picker's current period keeps its accent h
 which stands aside while the cell holds focus.
 
 Controls use native `:focus-visible`, including inputs and invalid fields. An invalid field keeps
-its error message while its focused border becomes transparent. **Forced colours needs nothing extra**: the band
+its error message and its pink border under the band. **Forced colours needs nothing extra**: the band
 is a real outline, which is what the system repaints, so no consumer carries a transparent stand-in
 outline. The ring uses no layout space, so an ancestor's overflow boundary can clip its 3px
 footprint.

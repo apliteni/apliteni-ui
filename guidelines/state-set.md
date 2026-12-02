@@ -4,13 +4,13 @@
 
 <!-- rule: focus-visible -->
 
-**Rule:** Show one ring when focus is visible, and make a focused field's border transparent.
+**Rule:** Show the kit ring on visible focus, and keep a focused field's border.
 
 **Why:** One solid band keeps focus consistent while the browser decides when to show it.
 
-**Do:** Give buttons and fields the same ring, with one clear gap around each control.
+**Do:** Ring a button with a clear gap, and a field right outside its border.
 
-**Don't:** Leave a field border visible inside its focus ring.
+**Don't:** Draw your own focus mark, such as a grey ring.
 
 **Except:** A scroll region or a box that fills a table cell uses `--ring-scroll` with its offset. A panel or card uses `--ring`. A text field can match `:focus-visible` on mouse focus. Both rings are defined once at the root because an outline leaves its offset unpainted. Adjust width and colour there.
 

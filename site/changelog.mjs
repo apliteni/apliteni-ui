@@ -1,5 +1,13 @@
 export const RELEASES = [
   {
+    v: '0.236.23', date: '2026-12-02',
+    changes: [
+      ['changed', 'A focused text field, text area, select, `Dropdown` trigger, `Dropdown` search field, `FilterBar` chip and feedback box now keeps its border, also its pink invalid border, and draws the accent ring right outside it, with no gap. Buttons and other controls keep the ring with its 2px gap. Part of #877.', ['SearchField', 'DatePicker', 'Dropdown', 'FilterBar']],
+      ['changed', 'The `steps` `Pagination` now puts First, Previous and Next right after the total, at the start of the row, and the rows select at the far end. On page 1 First keeps its place hidden, so Previous and Next do not move. The `numbered` and `jump` pagers do not change. Part of #877.', ['Pagination', 'DataTable']],
+      ['changed', 'The open section of `AccountWindow` now uses the normal strong ink on its grey ground, not the accent. It keeps `aria-current`. Part of #877.', ['AccountWindow']],
+    ],
+  },
+  {
     v: '0.236.22', date: '2026-12-02',
     changes: [
       ['fixed', 'The initials on the `AccountMenu` button of `TopBar` are now hidden from assistive technology, as the `Avatar` mark is. The button keeps the name "Account", which now holds all of its read text. Part of #877.', ['AccountMenu', 'TopBar']],

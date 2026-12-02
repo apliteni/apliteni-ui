@@ -4,7 +4,9 @@
  *   --single  one page of content: the size control alone, no steps
  * The controls are .ui-btn ghost/sm and the size control is a .ui-select, so
  * everything here is layout and the two states those sheets do not own.
- * Keep the status at the start and controls together at the far end.
+ * The numbered and jump strips keep the status at the start and the controls
+ * together at the far end. The steps strip puts its steps right after the
+ * status, and the size control keeps the far end. #877
  * ========================================================================== */
 
 .ui-pager {
@@ -24,6 +26,13 @@
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
+
+/* The steps strip: the count and its steps are one group at the start, so the
+   pointer finds the steps beside the total that they turn. The size control,
+   after them in the markup, takes the free room and keeps the far end. */
+.ui-pager--steps { justify-content: flex-start; }
+.ui-pager--steps .ui-pager__status { margin-inline-end: 0; }
+.ui-pager--steps .ui-pager__size { margin-inline-start: auto; }
 
 .ui-pager__size {
   display: flex;
@@ -87,6 +96,10 @@
   /* muted-ink: state — unavailable control */ color: var(--disabled-ink);
   font-weight: var(--weight-semibold);
 }
+
+/* On page 1 the First step keeps its place, hidden, so Previous and Next do not
+   move when it shows. It is disabled and aria-hidden, so it is no stop and no name. */
+.ui-pager__step[aria-hidden="true"] { visibility: hidden; }
 
 /* #953: a glyph step answers a pointer with the quiet fill and no accent edge, as the steps of
    the finance2 pager do. The ghost hover fill is the card's own ground, so in a card it showed

@@ -1,7 +1,8 @@
 /* Rule: the steps pager's First, Previous and Next are square ghost glyphs with a name and a title
- * that keep working with a mouse, a touch and the keyboard (#953). Each key, click and tap turns
- * the page, keeps the focus in the pager, keeps the steps within 1px of where they stood at the
- * pager's end, keeps the cumulative layout shift under 0.1 and causes no sideways scroll. With
+ * that keep working with a mouse, a touch and the keyboard (#953). The steps stand right after the
+ * count, at most the pager's 16px gap away (#877). Each key, click and tap turns the page, keeps
+ * the focus in the pager, keeps Previous and Next within 1px of where they stood from the
+ * pager's start, keeps the cumulative layout shift under 0.1 and causes no sideways scroll. With
  * scrollOnPageChange, a press at the foot of a long table brings the table's start into view.
  *
  * Off unless PAGER_STEPS=1: Playwright and web-vitals are not dependencies of this package,
@@ -15,7 +16,7 @@
  * sizes and on six devices: the Galaxy Z Fold 7 and Flip 7 and their cover screens from
  * Playwright's list, and a two-screen phone of 466×678 and 890×626 at scale 3 with touch.
  * The walk presses Enter on Next, Shift+Tab and Enter on Previous, then clicks or taps First and
- * Next. First leaves the row on page 1, and the focus goes to the nearest live step, Next.
+ * Next. On page 1 First keeps its place hidden, and the focus goes to the nearest live step, Next.
  * Then it opens react-pagination--scroll-to-table, scrolls to the pager at the foot of the
  * table, clicks or taps Next and reads where the table's start stands.
  *
@@ -41,11 +42,13 @@ const SCROLL_STORY = 'react-pagination--scroll-to-table';
 
 // The pager's state: the status with the page a screen reader hears, the focused step, where
 // the steps stand in the pager, the layout shift so far and the page's sideways overflow. The
-// story centres a card that hugs the pager, so a shorter status moves the whole card. The steps
-// keep the pager's end.
+// story centres a card that hugs the pager, so a shorter status moves the whole card. Previous
+// and Next are read from the pager's start, and the gap from the count to the steps beside it.
 const READ = () => {
   const nav = document.querySelector('.ui-pager');
   const steps = nav.querySelector('.ui-pager__steps').getBoundingClientRect();
+  const count = nav.querySelector('.ui-pager__status').getBoundingClientRect();
+  const at = (name) => nav.querySelector(`.ui-pager__step[aria-label="${name} page"]`).getBoundingClientRect();
   const box = nav.getBoundingClientRect();
   const doc = document.scrollingElement;
   const active = document.activeElement;
@@ -54,7 +57,8 @@ const READ = () => {
     focus: nav.contains(active) ? active.getAttribute('aria-label') : null,
     glyph: [...nav.querySelectorAll('.ui-pager__step')].every((b) => b.matches('.ui-btn.ui-btn--ghost.ui-btn--sm.ui-btn--icon')
       && !b.textContent.trim() && b.title === b.getAttribute('aria-label')),
-    right: box.right - steps.right, top: steps.top - box.top,
+    prev: at('Previous').left - box.left, next: at('Next').left - box.left, top: steps.top - box.top,
+    gap: steps.top < count.bottom ? steps.left - count.right : null,
     cls: window.__cls, over: doc.scrollWidth - doc.clientWidth,
   };
 };
@@ -94,8 +98,9 @@ async function walk(page, label, touch) {
     const at = `${label} ${name}`;
     if (after.status !== want.status) found.push(`${at}: the status is ${after.status}, not ${want.status}`);
     if (after.focus !== want.focus) found.push(`${at}: the focus left the pager or is on ${after.focus}, not ${want.focus}`);
-    const moved = Math.max(Math.abs(after.right - before.right), Math.abs(after.top - before.top));
+    const moved = Math.max(Math.abs(after.prev - before.prev), Math.abs(after.next - before.next), Math.abs(after.top - before.top));
     if (moved > 1) found.push(`${at}: the steps moved ${Math.round(moved)}px`);
+    if (after.gap !== null && !(after.gap <= 16.5)) found.push(`${at}: the steps stand ${Math.round(after.gap)}px after the count`);
     if (!(after.cls < 0.1)) found.push(`${at}: the layout shift is ${after.cls}`);
     if (after.over > 0) found.push(`${at}: the page scrolls ${after.over}px sideways`);
     before = after;
@@ -183,6 +188,9 @@ test('the glyph steps turn the page with keys, clicks and taps, and keep the foc
       ['focus left', (page) => page.evaluate(() => document.addEventListener('keydown', () => setTimeout(() => document.activeElement.blur()), true))],
       ['sideways', (page) => page.addStyleTag({ content: '#storybook-root { min-width: 200vw; }' })],
       ['steps moved', (page) => page.evaluate(() => document.addEventListener('keydown', () => { document.querySelector('.ui-pager__steps').style.transform = 'translateY(-40px)'; }, true))],
+      ['after the count', (page) => page.addStyleTag({ content: '.ui-pager--steps .ui-pager__steps { margin-inline-start: 40px; }' })],
+      // First leaving the row on page 1, as it did before #877, moves Previous and Next.
+      ['steps moved', (page) => page.addStyleTag({ content: '.ui-pager__step[aria-hidden="true"] { display: none; }' })],
       ['named ghost glyph', (page) => page.evaluate(() => document.querySelectorAll('.ui-pager__step').forEach((b) => b.classList.replace('ui-btn--ghost', 'ui-btn--secondary')))],
       // The pager drops with no input, as a late banner over it would push it. The pager is
       // small, so the banner is tall enough to give a shift over 0.1.

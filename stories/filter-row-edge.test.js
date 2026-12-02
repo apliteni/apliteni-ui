@@ -54,8 +54,8 @@ function rules(css) {
 const parts = splitSelectorList;
 
 /** The edge ink a body declares: `border-color`, or the colour out of a `border`
- *  shorthand. The last one wins, as it does in a browser. An ink under a focus veil reads
- *  as its settled edge, through `inlineLocals`. */
+ *  shorthand. The last one wins, as it does in a browser. An ink a rule sets in its own
+ *  custom property reads as its edge, through `inlineLocals`. */
 function edgeIn(body) {
   let ink = null;
   for (const [, property, value] of inlineLocals(body).matchAll(/(?:^|;)\s*(border|border-color)\s*:([^;]*)/g)) {
@@ -110,8 +110,9 @@ const MEASURED = [
   { what: 'pressed', is: (s) => s.includes(':active'), want: 'var(--accent)' },
   { what: 'open', is: (s) => /\.open\b/.test(s), want: 'var(--accent)' },
   { what: 'hover', is: (s) => s.includes(':hover'), want: 'var(--accent)' },
-  // The ring is the answer to focus, and a field's edge goes transparent under it. why: guidelines/state-set.md
-  { what: 'keyboard focus', is: (s) => s.includes(':focus-visible'), want: 'transparent' },
+  // The ring is the answer to focus, and a field keeps its resting edge under it. #877
+  // why: guidelines/state-set.md
+  { what: 'keyboard focus', is: (s) => s.includes(':focus-visible'), want: null },
   { what: 'rest', is: (s) => s === '', want: null },
 ];
 const classOf = (state) => MEASURED.find((one) => one.is(state));
@@ -242,7 +243,9 @@ function findings(css) {
     }
 
     // Every subject answers every state it can be in, and with the ink the row's guarantee names.
-    for (const { what, want: expected } of wanted(subject)) {
+    // A state the kit does not ask for, such as focus since #877, is still held when a rule paints it.
+    const painted = MEASURED.filter((one) => edges.some((e) => classOf(e.state)?.what === one.what));
+    for (const { what, want: expected } of new Set([...wanted(subject), ...painted])) {
       const want = subject.attr === 'data-filter-clear' ? 'transparent' : expected;
       const at = edges.filter((one) => classOf(one.state)?.what === what);
       if (!at.length) {
@@ -326,7 +329,8 @@ test('every subject, box and state the sheet aims at this row is measured', () =
   assert.deepEqual(kit('.ui-btn'), ['busy', 'hover', 'rest', 'unavailable']);
   // Pressed since #915: the trigger keeps its hover edge under a press. Its open rule names the
   // `.ui-dropdown` around it, so it is not read as the trigger's own state here.
-  assert.deepEqual(kit('.ui-dropdown__trigger'), ['hover', 'keyboard focus', 'pressed', 'rest', 'unavailable']);
+  // Focus since #877: the trigger keeps its edge under the ring, so the kit paints no focus edge.
+  assert.deepEqual(kit('.ui-dropdown__trigger'), ['hover', 'pressed', 'rest', 'unavailable']);
 });
 
 test('the gate refuses a sheet that brings any of it back', () => {
@@ -337,7 +341,7 @@ test('the gate refuses a sheet that brings any of it back', () => {
     ['the add control\'s aria-disabled edge dropped', (css) => css.replace(/\n[^\n]*\[data-filter-add\][^\n]*\[aria-disabled="true"\],\n[^\n]*\[data-filter-add\][^\n]*\[aria-disabled="true"\]:hover:not\(:focus-visible\) \{ border-color: var\(--disabled-border\); \}/, '')],
     ['the add control hover response dropped', (css) => css.replace(/\n[^\n]*\[data-filter-add\][^\n]*:hover[^{]*\{ --ui-dropdown-field-edge: var\(--accent\); border-color: [^;]+; \}/, '')],
     ['the add control answering a pointer with its resting edge', (css) => css.replace('.ui-dropdown__trigger:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--accent);', '.ui-dropdown__trigger:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--border-strong);')],
-    ['the add control keeping its edge under the band', (css) => css.replace('[data-filter-add] .ui-dropdown__trigger:focus-visible { --ui-dropdown-field-veil: 100%;', '[data-filter-add] .ui-dropdown__trigger:focus-visible { --ui-dropdown-field-veil: 0%;')],
+    ['the add control hiding its edge under the band', (css) => `${css}\n${BAR} [data-filter-add] .ui-dropdown__trigger:focus-visible { border-color: transparent; }\n`],
     ['a state the gate has no ink for', (css) => `${css}\n${BAR} [data-filter-add] .ui-dropdown__trigger:active { border-color: #000; }\n`],
     ['a second neighbour given only the unavailable edge', (css) => `${css}\n${BAR} [data-filter-export] .ui-dropdown__trigger:disabled { border-color: var(--disabled-border); }\n`],
     // The discovery is the attribute, so a wrapper holding a box and declaring no edge at all is

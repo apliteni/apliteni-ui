@@ -60,8 +60,9 @@ it('keeps the kit ring on its one focusable part', async () => {
   const field = container.querySelector('input')!;
   expect(document.activeElement).toBe(field);
   expect(field.className.split(/\s+/)).toContain('ui-input');
+  // A field takes the band flush outside its kept edge. #877
   expect(readRepo('../../src/styles/input.css'))
-    .toMatch(/\.ui-input:focus-visible,[\s\S]{0,200}?\{[^}]*outline:\s*var\(--ring\);[^}]*outline-offset:\s*var\(--ring-offset\)/);
+    .toMatch(/\.ui-input:focus-visible,[\s\S]{0,200}?\{[^}]*outline:\s*var\(--ring\);[^}]*outline-offset:\s*0;/);
 });
 
 it('forwards its ref, its className and the native input props', async () => {

@@ -119,4 +119,6 @@ it('draws the rail as a full-height panel with one line, and drops the line on t
   expect(rail(phone)).not.toMatch(/background/);
   // On the card ground the open row takes the quiet fill, so its plate is not lost.
   expect(css.slice(0, phone)).toMatch(/\.rx-account \.ui-nav__item\.is-active \{[^}]*background: var\(--surface-3\);/);
+  // The ground alone marks the open row: it keeps the nav row's strong ink, never the accent. #877
+  expect(css).not.toMatch(/\.rx-account[^{]*\.is-active[^{]*\{[^}]*\bcolor:/);
 });

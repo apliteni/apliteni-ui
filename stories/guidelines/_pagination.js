@@ -18,10 +18,11 @@ export const SPEC_CSS = `
     /* The hand-built don'ts below are rows of kit buttons, so they need the one
        thing .ui-pager would have given them: a row. Nothing else is styled — what
        is wrong with them is what they leave out, and a don't dressed differently
-       from its do would read as a styling argument. */
+       from its do would read as a styling argument. The steps follow the count,
+       as in the steps pager. #877 */
     .gp-hand { display: flex; flex-wrap: wrap; align-items: center;
       gap: var(--space-3) var(--space-4); font-size: var(--text-sm); }
-    .gp-hand__status { margin: 0 auto 0 0; color: var(--text);
+    .gp-hand__status { margin: 0; color: var(--text);
       font-variant-numeric: tabular-nums; }
     .gp-hand__steps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
   </style>`;
