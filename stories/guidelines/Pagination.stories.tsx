@@ -19,16 +19,18 @@ const content = await loadGuideline('pagination.md', new URL('../../guidelines/p
 const TOTAL = 4812;
 const AT = 25;
 
-// What a reader hears after Next, which no picture can show: the note says it.
+// What a reader hears after Next, which no picture can show: the note says it. The steps
+// pager shows the count, and the page is for a screen reader (#953).
 const n = (v: number) => v.toLocaleString('en-US');
-const NEXT = `${n(AT * DEFAULT_PAGE_SIZE + 1)}–${n(Math.min((AT + 1) * DEFAULT_PAGE_SIZE, TOTAL))} of ${n(TOTAL)}`;
+const NOUN = 'Transactions';
+const NEXT = `${n(TOTAL)} ${NOUN}, page ${AT + 1} of ${Math.ceil(TOTAL / DEFAULT_PAGE_SIZE)}`;
 
 const Stage = ({ children }: { children: ReactNode }) => <div className="gp-stage">{children}</div>;
 
 // Every specimen is its own <nav> on one page, so each needs an id of its own
 // and a name of its own: two <label for> pointing at one id is a real defect.
 const Pager = ({ id, ...props }: PaginationProps & { id: string }) => <Stage>
-  <KitPagination id={id} label={`${id} example`} page={AT} pageSize={DEFAULT_PAGE_SIZE} total={TOTAL} {...props} />
+  <KitPagination id={id} label={`${id} example`} page={AT} pageSize={DEFAULT_PAGE_SIZE} total={TOTAL} totalLabel={NOUN} {...props} />
 </Stage>;
 
 // The don'ts are rows of real kit buttons, assembled by hand, which is the fault
@@ -42,9 +44,9 @@ const specimens = [
   { id: 'counted-total', do: () => <Pager id="counted-do" />, dont: () => <Pager id="counted-dont" total={null} hasMore /> },
   { id: 'the-jump', do: () => <Pager id="jump-do" />, dont: () => <Pager id="jump-dont" variant="numbered" /> },
   { id: 'ends-disable', do: () => <Pager id="ends-do" page={1} />,
-    dont: () => <Hand status="1–100 of 4,812"><Ghost iconOnly icon="chevronRight" aria-label="Next page" /></Hand> },
+    dont: () => <Hand status={`${n(TOTAL)} ${NOUN}`}><Ghost iconOnly icon="chevronRight" aria-label="Next page" /></Hand> },
   { id: 'one-page',
-    do: () => <Stage><KitPagination id="single-do" label="Rows per page" page={1} pageSize={DEFAULT_PAGE_SIZE} total={12} pageSizes={PAGE_SIZES} /></Stage>,
+    do: () => <Stage><KitPagination id="single-do" label="Rows per page" page={1} pageSize={DEFAULT_PAGE_SIZE} total={12} totalLabel={NOUN} pageSizes={PAGE_SIZES} /></Stage>,
     dont: () => <Hand status="Page 1 of 1 · 12 rows">
       <Ghost iconOnly icon="chevronLeft" aria-label="Previous page" disabled /><Ghost iconOnly icon="chevronRight" aria-label="Next page" disabled /></Hand> },
   { id: 'page-turn', do: () => <Pager id="loading-do" pageSizes={PAGE_SIZES} loading />,

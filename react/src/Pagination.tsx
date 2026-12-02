@@ -20,6 +20,11 @@ export type PaginationProps = {
   hasMore?: boolean;
   pageSizes?: readonly number[] | null;
   variant?: 'steps' | 'numbered' | 'jump';
+  /**
+   * What the steps pager counts, after the total: `Transactions` shows "4,812 Transactions".
+   * Give the noun for one and for many as a pair. Leave it out and the pager counts rows.
+   */
+  totalLabel?: string | readonly [one: string, many: string];
   label?: string;
   loading?: boolean;
   id?: string;
@@ -66,6 +71,12 @@ export const sizeOf = (v: unknown, fallback: number): number => {
   return asked > 0 ? asked : fallback;
 };
 const fmt = (n: number) => n.toLocaleString('en-US');
+const ROWS = ['row', 'rows'] as const;
+/** The steps pager's count: the total and its noun, the noun for one when the total is 1. */
+const countOf = (rows: number, noun: PaginationProps['totalLabel'] = ROWS) => {
+  const [one, many] = typeof noun === 'string' ? [noun, noun] : noun;
+  return `${fmt(rows)} ${rows === 1 ? one : many}`;
+};
 
 // The fixed bars a page scrolls under: the AppShell's top bar and its band. Both are 0 outside it.
 const cover = (el: Element) => ['--ui-app-top', '--ui-app-band']
@@ -120,6 +131,21 @@ function glyphStep(name: string, target: number, loading: boolean, end: boolean,
   return name === 'First' && !end ? <Button {...props} key="first" iconOnly icon="chevronsLeft" aria-label="First page" /> : null;
 }
 
+/**
+ * The status, and the part of it only a screen reader hears. The steps pager shows the count
+ * alone (#953), and the page is for a screen reader, so a page turn still announces where the
+ * reader is. Numbered and jump keep the row range.
+ */
+function statusOf(kind: string, at: number, size: number, count: { rows: number; last: number } | null, noun: PaginationProps['totalLabel']): [string, string | null] {
+  if (!count) return [`Page ${fmt(at)}`, null];
+  const { rows, last } = count;
+  if (kind === 'steps') return [countOf(rows, noun), rows ? `, page ${fmt(at)} of ${fmt(last)}` : null];
+  const from = (at - 1) * size + 1;
+  const to = Math.min(at * size, rows);
+  if (rows === 0) return ['0 of 0', null];
+  return [from === to ? `${fmt(from)} of ${fmt(rows)}` : `${fmt(from)}–${fmt(to)} of ${fmt(rows)}`, null];
+}
+
 /** Page 1, the last page, the current page with a neighbour each side; `null` for a cut run. */
 function slotsFor(page: number, pageCount: number): (number | null)[] {
   const wanted = [1, pageCount, page - 1, page, page + 1].filter((n) => n >= 1 && n <= pageCount);
@@ -138,7 +164,7 @@ function slotsFor(page: number, pageCount: number): (number | null)[] {
 
 export function Pagination({
   page = 1, pageSize, total = null, hasMore = false, pageSizes = null,
-  variant = 'steps', label = 'Pagination', loading = false, id,
+  variant = 'steps', totalLabel, label = 'Pagination', loading = false, id,
   onPageChange, onPageSizeChange, scrollOnPageChange = false,
 }: PaginationProps) {
   const auto = useId();
@@ -188,12 +214,7 @@ export function Pagination({
   // the factory returns the empty string, this renders nothing.
   if (single && !sizes.length) return null;
 
-  const from = (at - 1) * size + 1;
-  const to = counted ? Math.min(at * size, rows as number) : null;
-  const status = !counted ? `Page ${fmt(at)}`
-    : rows === 0 ? '0 of 0'
-      : from === to ? `${fmt(from)} of ${fmt(rows as number)}`
-        : `${fmt(from)}–${fmt(to as number)} of ${fmt(rows as number)}`;
+  const [status, where] = statusOf(kind, at, size, counted ? { rows: rows as number, last: last as number } : null, totalLabel);
 
   const go = (n: number) => {
     onPageChange?.(n);
@@ -291,7 +312,9 @@ export function Pagination({
       aria-label={label} aria-busy={loading ? true : undefined}>
       {/* The only live region in the strip: numbers, size control and four
           buttons all announcing would read one page turn out four times. */}
-      <p className="ui-pager__status" aria-live="polite" aria-atomic="true"><Crossfade value={status} /></p>
+      <p className="ui-pager__status" aria-live="polite" aria-atomic="true">
+        <Crossfade value={status} />{where ? <span className="ui-sr">{where}</span> : null}
+      </p>
       {sizes.length ? (
         <div className="ui-pager__size">
           <label className="ui-pager__size-label" htmlFor={`${uid}-size`}>Rows</label>

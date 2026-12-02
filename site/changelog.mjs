@@ -1,5 +1,12 @@
 export const RELEASES = [
   {
+    v: '0.236.21', date: '2026-12-02',
+    changes: [
+      ['changed', 'The `steps` `Pagination` now shows the total and a noun, such as "4,812 Transactions", in place of the row range. Give the noun in `totalLabel`, or in `pagerTotalLabel` on `DataTable`. Without it the pager counts rows. A screen reader still hears the page. The `numbered` and `jump` pagers keep the range. Part of #877.', ['Pagination', 'DataTable']],
+      ['changed', 'The `AccountWindow` rail is now a panel from the top edge to the bottom edge, with one line toward the section. In dark it takes the card ground. Part of #877.', ['AccountWindow']],
+    ],
+  },
+  {
     v: '0.236.20', date: '2026-12-01',
     changes: [
       ['fixed', 'On a folded `AppShell` sidebar, the name that shows beside a row, the fold button or the account button now paints over the page. Before, a search field, a card title, a table head or the band could cover it. Part of #965.', ['AppShell']],

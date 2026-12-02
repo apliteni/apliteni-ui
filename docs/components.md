@@ -1599,13 +1599,17 @@ title and the rail. `section` with `onSectionChange` controls the open section. 
 leaves it to the window.
 
 **What the user sees.** A window 1024px wide and 76% of the viewport high, with a rail of sections
-and the reader at the top. The open section has the accent. When the section changes, the pane
+and the reader at the top. The rail is a panel from the top edge to the bottom edge, with one line
+toward the section. In dark its ground is the card, one step under the window. In light the window
+and the card are both white, so the line and the full height show the panel. The open section has
+the accent on a quiet fill. When the section changes, the pane
 mounts again, so a half-filled form does not follow the user. At 560px and below, the window floats
 with a gap on each side and takes the full height of the screen, so a section change does not change
 its height. On a phone the window opens on the section and shows one section. Its head row holds a
 back button named Sections, the section title and the close control. The back button opens the
 screen of sections, which holds the reader, the close control and the rail, with the open section
-marked. A press on a section opens it.
+marked. The screen of sections fills the window with the panel's ground and draws no line. A press
+on a section opens it.
 
 **Keyboard and screen reader.** Each rail row is a button with `aria-current`. The section body is a
 region named by the section title. On a phone, the back button moves focus to the marked section,
@@ -1743,6 +1747,12 @@ pass `total={null}` and `hasMore`. The pager then offers the step before and the
 not show a page count. A control that would leave the result is disabled and stays in its place. One
 page of content gets no steps. `variant` is `steps`, the default, `numbered` or `jump`.
 
+The `steps` pager shows the total and what it counts, such as "4,812 Transactions". Give the noun in
+`totalLabel`, or a pair such as `['transaction', 'transactions']` for a total of 1. Without it the
+pager counts rows, as "4,812 rows" and "1 row". `DataTable` takes it as `pagerTotalLabel`. When you
+do not know the total, the pager shows "Page 3". The `numbered` and `jump` pagers show the row range,
+such as "2,301–2,400 of 4,812", and take no noun.
+
 The `steps` pager shows First, Previous and Next as circular glyph buttons with no border and no Last.
 First shows only after page 1, at the start of the row, so Previous and Next do not move. Each step
 has the name "First page", "Previous page" or "Next page", and the same name as its hover title. On
@@ -1759,8 +1769,9 @@ just before the pager. A ref uses its own element. `DataTable` takes the same pr
 its table. The page scrolls only when the start is above the view, and it clears the AppShell's top
 bar and band. With reduced motion the page jumps and does not glide.
 
-**Keyboard and screen reader.** The row range is announced politely, as one message. It is the only
-part of the pager that announces.
+**Keyboard and screen reader.** The status is announced politely, as one message. It is the only
+part of the pager that announces. In the `steps` pager a screen reader also hears the page, as
+"4,812 Transactions, page 24 of 49", so a page turn still says where the reader is.
 
 ### Stat bands
 

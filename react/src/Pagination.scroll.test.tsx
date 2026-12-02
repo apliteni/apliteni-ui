@@ -81,7 +81,7 @@ it('scrolls back to the start of its table after a step press, only when asked (
         selectable={false} scrollOnPageChange={asked} />);
       vi.spyOn(container.querySelector('table')!, 'getBoundingClientRect').mockReturnValue({ top: -240 } as DOMRect);
       await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
-      expect(screen.getByText('3–4 of 8')).toBeInTheDocument();
+      expect(screen.getByText(', page 2 of 4')).toBeInTheDocument();
       expect(scrollBy.mock.calls).toEqual(asked ? [[{ top: -240, behavior: 'smooth' }]] : []);
       unmount();
     }

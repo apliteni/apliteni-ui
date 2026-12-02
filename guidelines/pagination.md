@@ -6,9 +6,9 @@
 
 **Rule:** Use the total row count returned by the server when it is available.
 
-**Why:** Readers need accurate ranges and totals, while some APIs can only report whether more rows exist.
+**Why:** Readers need an accurate total, while some APIs only report whether more rows exist.
 
-**Do:** Show the current row range and the server’s total.
+**Do:** Show the server’s total and its noun, such as “4,812 Transactions”.
 
 **Don't:** Discard a completed `COUNT(*)` result.
 
@@ -58,21 +58,21 @@
 
 **Why:** Readers may press the same control twice during loading.
 
-**Do:** Disable the controls, mark the pager busy, and keep the range readable.
+**Do:** Disable the controls, mark the pager busy, and keep the count readable.
 
 **Don't:** Use a placeholder that collapses the pager or moves the next click target.
 
-## Announce only the range
+## Announce the count and page
 
 <!-- rule: announce-range -->
 
-**Rule:** Politely announce the complete result range, such as “1–100 of 4,812,” and nothing else.
+**Rule:** Politely announce only the count and page, as “4,812 Transactions, page 26 of 49”.
 
 **Why:** Rows can change without moving focus, so repeating each change creates unnecessary announcements.
 
 **Except:** HTML callers that replace the pager must restore focus themselves; at an end, React restores focus to the remaining step after native `disabled` moves it to the body.
 
-**Do:** Keep focus on the pressed control and announce the new range once.
+**Do:** Keep focus on the pressed control and announce the page once.
 
 **Don't:** Announce the same page change through the live region, page-size control, and every button.
 

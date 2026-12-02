@@ -5,7 +5,7 @@ import { ColumnWidths, TableHead } from './data-table/Head';
 import { TableBody } from './data-table/Body';
 import { SelectPageCell, SelectRowCell } from './data-table/Selection';
 import { useTablePaging } from './data-table/paging';
-import { TablePager } from './data-table/Pager';
+import { TablePager, type TotalLabel } from './data-table/Pager';
 import './DataTable.css';
 
 export type { Column, TableSort } from './data-table/columns';
@@ -52,6 +52,8 @@ export type DataTableProps<T> = {
    * best-practice rule and the kit's gate runs only the WCAG A/AA tags.
    */
   pagerLabel?: string;
+  /** What the steps pager counts, as Pagination's `totalLabel`. Leave it out and the pager counts rows. */
+  pagerTotalLabel?: TotalLabel;
   /** After a step press, scroll the start of the table, or of the given element, into view. Off by default. */
   scrollOnPageChange?: boolean | RefObject<HTMLElement | null>;
   loading?: boolean;
@@ -68,7 +70,7 @@ const tableClass = ({ hover, zebra, dense, density, stickyHeader, pinnedIdentity
 
 export function DataTable<T extends { name: string }>({
   columns, rows, zebra = false, hover = true, rowState, footer, caption, dense = false, density, stickyHeader = false, pinnedIdentity = false, scrollLabel = 'Table', empty = 'No rows', pageSize, pageSizes = null, onPageSizeChange, pager = true,
-  pagerLabel, scrollOnPageChange, loading = false,
+  pagerLabel, pagerTotalLabel, scrollOnPageChange, loading = false,
   selectable = true, selected = new Set<string>(),
   onToggle = () => {}, onTogglePage = () => {}, sort: controlledSort, onSortChange,
   page: controlledPage, onPageChange, total, hasMore = false,
@@ -114,7 +116,7 @@ export function DataTable<T extends { name: string }>({
           rule, not a second copy of it here. */}
       {pager ? (
         <TablePager paging={paging} strip={strip} total={total} hasMore={hasMore} pageSizes={pageSizes}
-          loading={loading} pagerLabel={pagerLabel} scrollOnPageChange={scrollOnPageChange} table={table} />
+          loading={loading} pagerLabel={pagerLabel} totalLabel={pagerTotalLabel} scrollOnPageChange={scrollOnPageChange} table={table} />
       ) : null}
     </>
   );

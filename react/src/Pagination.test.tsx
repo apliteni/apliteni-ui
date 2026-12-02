@@ -5,6 +5,8 @@
 // sentence, every control's classes, target page, label and disabled state, the size
 // options and the jump box. The shape both agreed on is stored as a snapshot, written
 // in the commit where the comparison last passed, so a change to any of it fails here.
+// The steps pager's status left that shape in #953: it shows the count and gives a screen
+// reader the page, and Pagination.status.test.tsx holds it.
 //
 // What this does NOT hold: the `id` seeds React makes itself. Its default comes from
 // useId(), so two pagers on one page cannot collide; the id a caller GIVES is held below.

@@ -23,7 +23,7 @@ function Pager(props: { variant?: 'steps' | 'numbered' | 'jump'; sizes?: number[
   const [page, setPage] = useState(24);
   const [size, setSize] = useState(DEFAULT_PAGE_SIZE);
   return onCard(
-    <Pagination page={page} pageSize={size} total={TOTAL} variant={props.variant}
+    <Pagination page={page} pageSize={size} total={TOTAL} totalLabel="Transactions" variant={props.variant}
       pageSizes={props.sizes ?? null} loading={props.loading}
       onPageChange={setPage}
       onPageSizeChange={(next) => { setSize(next); setPage(1); }} />,
@@ -31,7 +31,8 @@ function Pager(props: { variant?: 'steps' | 'numbered' | 'jump'; sizes?: number[
 }
 
 // steps is the default: the three variants are all here, and only the default is settled.
-// #953: the steps are First, Previous and Next as circular glyphs, with no rows select.
+// #953: the steps are First, Previous and Next as circular glyphs, with no rows select. The
+// status is the total and the noun the consumer gives, and a screen reader also hears the page.
 export const Steps: StoryObj = { render: () => <Pager /> };
 // A consumer that gives page sizes still gets the rows select.
 export const StepsWithSizes: StoryObj = { render: () => <Pager sizes={PAGE_SIZES} /> };
@@ -43,7 +44,7 @@ export const UnknownTotal: StoryObj = {
     // An API that cannot count what it has not fetched: Prev and Next, and no
     // control claiming a last page.
     const [page, setPage] = useState(3);
-    return onCard(<Pagination page={page} total={null} hasMore={page < 5} onPageChange={setPage} />);
+    return onCard(<Pagination page={page} total={null} hasMore={page < 5} totalLabel="Transactions" onPageChange={setPage} />);
   },
 };
 
@@ -53,7 +54,7 @@ export const SinglePage: StoryObj = {
   render: () => onCard(
     // One page of content keeps its row count and the size control, and nothing
     // else. Offered no size, this renders nothing at all.
-    <Pagination page={1} pageSize={100} total={12} pageSizes={PAGE_SIZES}
+    <Pagination page={1} pageSize={100} total={12} totalLabel="Transactions" pageSizes={PAGE_SIZES}
       onPageSizeChange={() => {}} />,
   ),
 };
@@ -78,7 +79,7 @@ function PaymentLedger() {
   return <Card>
     <div className="ui-filter-bar"><SearchField ariaLabel="Filter payments" value={query} onChange={(e) => setQuery(e.currentTarget.value)} /></div>
     <DataTable columns={paymentColumns} rows={shown} selectable={false} pageSize={25}
-      pagerLabel="Payment pages" scrollOnPageChange />
+      pagerLabel="Payment pages" pagerTotalLabel="Payments" scrollOnPageChange />
   </Card>;
 }
 export const ScrollToTable: StoryObj = {
