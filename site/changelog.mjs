@@ -2,7 +2,7 @@ export const RELEASES = [
   {
     v: '0.236.22', date: '2026-12-02',
     changes: [
-      ['fixed', 'A screen reader now reads the `AccountMenu` button of `TopBar` only as "Account". Before, it also read the initials, and the name "Account" did not hold that visible text. Part of #877.', ['AccountMenu', 'TopBar']],
+      ['fixed', 'The initials on the `AccountMenu` button of `TopBar` are now hidden from assistive technology, as the `Avatar` mark is. The button keeps the name "Account", which now holds all of its read text. Part of #877.', ['AccountMenu', 'TopBar']],
       ['changed', 'The DataTable "Server paged" story now pages 120 rows with 25, 50 and 100 rows a page, and starts at 100, as the Pagination page asks. Part of #877.', ['DataTable']],
     ],
   },
