@@ -2,6 +2,8 @@
 // sections. jsdom applies no media query, so both screens, the back button and both closes
 // are in the DOM here; which of them a reader sees is AccountWindow.css's, measured in a
 // browser. jsdom has no checkVisibility, so a hidden back button takes focus here.
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -99,4 +101,22 @@ it('each close and Escape call onClose', async () => {
 it('renders nothing while closed', () => {
   render(<AccountWindow open={false} onClose={() => {}} reader={reader} sections={sections} />);
   expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+// #953: the rail is a panel. It runs from the top edge to the bottom edge on the card ground,
+// with one rail line toward the pane. The phone's screen of sections is the whole window, so
+// it keeps the panel ground and draws no line. This reads the declarations, not the layout:
+// stories/account-window-phone.test.js measures the window in a browser.
+it('draws the rail as a full-height panel with one line, and drops the line on the phone', () => {
+  const css = readFileSync(join(dirname(expect.getState().testPath!), 'AccountWindow.css'), 'utf8');
+  const phone = css.indexOf('@media (max-width: 560px)');
+  const rail = (from: number) => css.slice(from).match(/\.rx-account__rail \{([^}]*)\}/)![1];
+  const wide = rail(0);
+  expect(wide).not.toMatch(/margin|border-radius/);
+  expect(wide).toMatch(/border-inline-end: 1px solid var\(--rail-edge\);/);
+  expect(wide).toMatch(/background: var\(--surface\);/);
+  expect(rail(phone)).toMatch(/border-inline-end: 0;/);
+  expect(rail(phone)).not.toMatch(/background/);
+  // On the card ground the open row takes the quiet fill, so its plate is not lost.
+  expect(css.slice(0, phone)).toMatch(/\.rx-account \.ui-nav__item\.is-active \{[^}]*background: var\(--surface-3\);/);
 });

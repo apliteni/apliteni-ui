@@ -53,15 +53,21 @@ const SettingRow = ({ lab, hint, children }: { lab: string; hint?: string; child
 // The pane holds no card: a card inside the panel is the box the drawer guideline
 // refuses next door, and the panel is already the raised surface and the edge.
 // The panel is the kit modal's own shell, so its edge is the modal's one ring and drop.
-const Modal = ({ mod = '', children }: { mod?: string; children: ReactNode }) => <Stage><div className={`gas-modal${mod ? ` ${mod}` : ''}`}>
-  <div className="rx-modal gas-modal__panel" role="group" aria-label="Account">
+// The navigation is a panel from the top edge to the bottom edge, as AccountWindow draws its rail (#953).
+const Modal = ({ mod = '', nav, children }: { mod?: string; nav?: ReactNode; children: ReactNode }) => {
+  const main = <>
     <div className="rx-modal__head">
       <h3 className="rx-modal__title">Account</h3>
       <Button icon="x" iconOnly variant="ghost" size="sm">Close</Button>
     </div>
     <div className="gas-modal__body">{children}</div>
-  </div>
-</div></Stage>;
+  </>;
+  return <Stage><div className={`gas-modal${mod ? ` ${mod}` : ''}`}>
+    <div className={`rx-modal gas-modal__panel${nav ? ' gas-modal__panel--split' : ''}`} role="group" aria-label="Account">
+      {nav ? <>{nav}<div className="gas-modal__main">{main}</div></> : main}
+    </div>
+  </div></Stage>;
+};
 const Pane = ({ cap, children }: { cap?: string; children: ReactNode }) =>
   <div className="gas-modal__pane">{cap && <div className="gas-modal__cap">{cap}</div>}{children}</div>;
 const Nav = ({ active }: { active: string }) =>
@@ -103,7 +109,7 @@ const Menu = ({ items }: { items: ReturnType<typeof row>[] }) =>
 
 // Each agent beside the token it holds, masked the way a kit page shows one.
 const TOKENS = [['Deploy bot', 'apl_••••7Q2, last used today'], ['Reporting agent', 'apl_••••K4D, last used 2 days ago']];
-const Tokens = ({ label }: { label: string }) => <Modal><Nav active="agents" /><Pane cap="Agents & API tokens">
+const Tokens = ({ label }: { label: string }) => <Modal nav={<Nav active="agents" />}><Pane cap="Agents & API tokens">
   {TOKENS.map(([lab, hint]) => <SettingRow key={lab} lab={lab} hint={hint} />)}
   <div className="gas-acts"><Button variant="primary">{label}</Button></div>
 </Pane></Modal>;
@@ -114,7 +120,7 @@ const specimens = [
     do: () => <Stage><div className="gas-frame"><Shell cur={-1} /></div></Stage>,
     dont: () => <Over><div className="gas-over gas-over--modal"><div className="gas-over__nav"><Rows n={5} cur={1} /></div><Panes count={1} /></div></Over> },
   { id: 'nav',
-    do: () => <Modal mod="gas-modal--nav gas-modal--whole"><Nav active="security" /><Pane cap="Signed in now">
+    do: () => <Modal mod="gas-modal--nav gas-modal--whole" nav={<Nav active="security" />}><Pane cap="Signed in now">
       {DEVICES.map(([l, h]) => <SettingRow key={l} lab={l} hint={h} />)}</Pane></Modal>,
     dont: () => <Modal mod="gas-modal--nav"><Pane>{GROUPS.map(([title, sub]) => <SettingRow key={title} lab={title} hint={sub} />)}</Pane></Modal> },
   { id: 'menu', do: () => <Menu items={WAY_IN} />, dont: () => <Menu items={ANSWERED} /> },
@@ -124,7 +130,7 @@ const specimens = [
       <SettingRow lab="Agent activity" hint="Email me when an agent first connects."><Switch label="Agent activity" /></SettingRow>
       <SettingRow lab="Product news" hint="Occasional updates about new components."><Switch label="Product news" /></SettingRow>
     </Card></Stage>,
-    dont: () => <Modal mod="gas-modal--short"><Nav active="notifications" /><Pane cap="Notifications">
+    dont: () => <Modal mod="gas-modal--short" nav={<Nav active="notifications" />}><Pane cap="Notifications">
       <SettingRow lab="Weekly digest"><Switch defaultChecked label="Weekly digest, in the modal" /></SettingRow>
     </Pane></Modal> },
   { id: 'one-action', do: () => <Tokens label="Create token" />, dont: () => <Tokens label="Save" /> },

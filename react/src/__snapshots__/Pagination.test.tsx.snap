@@ -37,7 +37,7 @@ exports[`keeps the shape the vanilla pager agreed on: a blank page 1`] = `
   "live": 1,
   "sizeDisabled": null,
   "sizes": [],
-  "status": "1–10 of 400",
+  "status": "400 rows, page 1 of 40",
 }
 `;
 
@@ -89,7 +89,7 @@ exports[`keeps the shape the vanilla pager agreed on: a label of its own 1`] = `
   "live": 1,
   "sizeDisabled": null,
   "sizes": [],
-  "status": "11–20 of 400",
+  "status": "400 rows, page 2 of 40",
 }
 `;
 
@@ -130,7 +130,7 @@ exports[`keeps the shape the vanilla pager agreed on: a negative page size is no
   "live": 1,
   "sizeDisabled": null,
   "sizes": [],
-  "status": "1–100 of 4,812",
+  "status": "4,812 rows, page 1 of 49",
 }
 `;
 
@@ -171,7 +171,7 @@ exports[`keeps the shape the vanilla pager agreed on: a page below one 1`] = `
   "live": 1,
   "sizeDisabled": null,
   "sizes": [],
-  "status": "1–100 of 4,812",
+  "status": "4,812 rows, page 1 of 49",
 }
 `;
 
@@ -223,7 +223,7 @@ exports[`keeps the shape the vanilla pager agreed on: a page past the end 1`] = 
   "live": 1,
   "sizeDisabled": null,
   "sizes": [],
-  "status": "4,801–4,812 of 4,812",
+  "status": "4,812 rows, page 49 of 49",
 }
 `;
 
@@ -306,7 +306,7 @@ exports[`keeps the shape the vanilla pager agreed on: a page size of zero is no 
   "live": 1,
   "sizeDisabled": null,
   "sizes": [],
-  "status": "1–100 of 4,812",
+  "status": "4,812 rows, page 1 of 49",
 }
 `;
 
@@ -358,7 +358,7 @@ exports[`keeps the shape the vanilla pager agreed on: a single row 1`] = `
   "live": 1,
   "sizeDisabled": null,
   "sizes": [],
-  "status": "3 of 3",
+  "status": "3 rows, page 3 of 3",
 }
 `;
 
@@ -408,7 +408,7 @@ exports[`keeps the shape the vanilla pager agreed on: a size list holding someth
       false,
     ],
   ],
-  "status": "1–25 of 1,000",
+  "status": "1,000 rows, page 1 of 40",
 }
 `;
 
@@ -498,7 +498,7 @@ exports[`keeps the shape the vanilla pager agreed on: a size list no menu would 
       false,
     ],
   ],
-  "status": "1–5 of 10",
+  "status": "10 rows, page 1 of 2",
 }
 `;
 
@@ -539,7 +539,7 @@ exports[`keeps the shape the vanilla pager agreed on: an empty page size 1`] = `
   "live": 1,
   "sizeDisabled": null,
   "sizes": [],
-  "status": "1–100 of 400",
+  "status": "400 rows, page 1 of 4",
 }
 `;
 
@@ -575,7 +575,7 @@ exports[`keeps the shape the vanilla pager agreed on: an empty result 1`] = `
       false,
     ],
   ],
-  "status": "0 of 0",
+  "status": "0 rows",
 }
 `;
 
@@ -1553,7 +1553,7 @@ exports[`keeps the shape the vanilla pager agreed on: one page with sizes on off
       true,
     ],
   ],
-  "status": "1–12 of 12",
+  "status": "12 rows, page 1 of 1",
 }
 `;
 
@@ -1687,7 +1687,7 @@ exports[`keeps the shape the vanilla pager agreed on: steps, first page 1`] = `
   "live": 1,
   "sizeDisabled": null,
   "sizes": [],
-  "status": "1–10 of 400",
+  "status": "400 rows, page 1 of 40",
 }
 `;
 
@@ -1739,7 +1739,7 @@ exports[`keeps the shape the vanilla pager agreed on: steps, last page 1`] = `
   "live": 1,
   "sizeDisabled": null,
   "sizes": [],
-  "status": "391–400 of 400",
+  "status": "400 rows, page 40 of 40",
 }
 `;
 
@@ -1791,7 +1791,7 @@ exports[`keeps the shape the vanilla pager agreed on: steps, middle page 1`] = `
   "live": 1,
   "sizeDisabled": null,
   "sizes": [],
-  "status": "31–40 of 400",
+  "status": "400 rows, page 4 of 40",
 }
 `;
 
@@ -1832,7 +1832,7 @@ exports[`keeps the shape the vanilla pager agreed on: the default page size 1`] 
   "live": 1,
   "sizeDisabled": null,
   "sizes": [],
-  "status": "1–100 of 300",
+  "status": "300 rows, page 1 of 3",
 }
 `;
 
@@ -1932,7 +1932,7 @@ exports[`keeps the shape the vanilla pager agreed on: the size in use is missing
       false,
     ],
   ],
-  "status": "1–75 of 4,812",
+  "status": "4,812 rows, page 1 of 65",
 }
 `;
 

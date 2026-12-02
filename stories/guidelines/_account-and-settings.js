@@ -75,17 +75,23 @@ export const SPEC_CSS = `
     .gas-modal__cap { font-family: var(--font-sans); font-size: var(--text-lg);
       font-weight: var(--weight-semibold); line-height: var(--leading-snug);
       color: var(--strong); margin-bottom: var(--space-1); }
-    .gas-modal__nav { flex: 0 1 auto; min-width: 0; padding: var(--space-3) var(--space-2);
-      border-right: 1px solid var(--border); }
+    /* The navigation is a panel from the top edge to the bottom edge on the card ground,
+       with one rail line toward the pane, as AccountWindow draws its rail. why: #953 */
+    .rx-modal.gas-modal__panel--split { flex-direction: row; }
+    .gas-modal__main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+    .gas-modal__nav { flex: 0 1 auto; min-width: 0; padding: var(--space-4) var(--space-2);
+      border-right: 1px solid var(--rail-edge); background: var(--surface); }
+    .gas-modal__nav .ui-nav__item:not(.is-active):hover { background: color-mix(in srgb, var(--surface-3) 50%, transparent); }
+    .gas-modal__nav .ui-nav__item.is-active { background: var(--surface-3); }
     .gas-modal__pane { flex: 1 1 0; min-width: 0; padding: var(--space-4);
       display: flex; flex-direction: column; gap: var(--space-3); overflow: hidden; }
 
     /* Below the fold the pane has no room beside a column of names, so the navigation
        goes above it. */
     @media (max-width: 720px) {
-      .gas-modal__body, .gas-modal--nav .gas-modal__body { display: block; height: auto; }
+      .rx-modal.gas-modal__panel--split, .gas-modal__body, .gas-modal--nav .gas-modal__body { display: block; height: auto; }
       .gas-modal__nav { width: auto; padding: var(--space-2);
-        border-right: 0; border-bottom: 1px solid var(--border); }
+        border-right: 0; border-bottom: 1px solid var(--rail-edge); }
       /* The rail's open column is wider than the drawn panel at 320, which clipped
          58px off every row. Each row takes the width it is given instead. */
       .gas-modal__nav .ui-nav--side { --ui-nav-col: 100%; }

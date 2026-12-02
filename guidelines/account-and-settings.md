@@ -22,7 +22,7 @@
 
 **Why:** A reader already knows which group they came for, and a list of names is read faster than every group in turn.
 
-**Do:** Mark the open entry in the list beside the pane.
+**Do:** Mark the open entry in a panel beside the pane.
 
 **Don't:** Run all five groups down one scroll.
 

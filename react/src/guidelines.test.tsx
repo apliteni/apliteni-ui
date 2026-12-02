@@ -351,7 +351,8 @@ describe('guideline pages in React: Account and settings', () => {
     const windows = [...mount(page).querySelectorAll('.gas-modal')];
     expect(windows.length, 'five account windows on the page').toBe(5);
     for (const win of windows) {
-      expect([...win.children].map(el => el.className)).toEqual(['rx-modal gas-modal__panel']);
+      // A window with a navigation panel adds only the split modifier (#877).
+      expect([...win.children].map(el => el.className.replace(' gas-modal__panel--split', ''))).toEqual(['rx-modal gas-modal__panel']);
     }
   });
   it('gives no guideline window a border beside its ring', () => {

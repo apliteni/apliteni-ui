@@ -39,9 +39,10 @@ const DUO = [[466, 678], [890, 626]];
 const STORY = 'react-pagination--steps';
 const SCROLL_STORY = 'react-pagination--scroll-to-table';
 
-// The pager's state: the range, the focused step, where the steps stand in the pager, the
-// layout shift so far and the page's sideways overflow. The story centres a card that hugs the
-// pager, so a shorter range moves the whole card. The steps keep the pager's end.
+// The pager's state: the status with the page a screen reader hears, the focused step, where
+// the steps stand in the pager, the layout shift so far and the page's sideways overflow. The
+// story centres a card that hugs the pager, so a shorter status moves the whole card. The steps
+// keep the pager's end.
 const READ = () => {
   const nav = document.querySelector('.ui-pager');
   const steps = nav.querySelector('.ui-pager__steps').getBoundingClientRect();
@@ -61,10 +62,10 @@ const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnim
 const step = (page, name) => page.locator(`.ui-pager__step[aria-label="${name} page"]`);
 const press = async (page, name, touch) => (touch ? step(page, name).tap() : step(page, name).click());
 const ACTIONS = [
-  ['key: Enter on Next', async (page) => { await step(page, 'Next').focus(); await page.keyboard.press('Enter'); }, { status: '2,401–2,500 of 4,812', focus: 'Next page' }],
-  ['key: Shift+Tab and Enter on Previous', async (page) => { await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Enter'); }, { status: '2,301–2,400 of 4,812', focus: 'Previous page' }],
-  ['pointer: First', (page, touch) => press(page, 'First', touch), { status: '1–100 of 4,812', focus: 'Next page' }],
-  ['pointer: Next', (page, touch) => press(page, 'Next', touch), { status: '101–200 of 4,812', focus: 'Next page' }],
+  ['key: Enter on Next', async (page) => { await step(page, 'Next').focus(); await page.keyboard.press('Enter'); }, { status: '4,812 Transactions, page 25 of 49', focus: 'Next page' }],
+  ['key: Shift+Tab and Enter on Previous', async (page) => { await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Enter'); }, { status: '4,812 Transactions, page 24 of 49', focus: 'Previous page' }],
+  ['pointer: First', (page, touch) => press(page, 'First', touch), { status: '4,812 Transactions, page 1 of 49', focus: 'Next page' }],
+  ['pointer: Next', (page, touch) => press(page, 'Next', touch), { status: '4,812 Transactions, page 2 of 49', focus: 'Next page' }],
 ];
 
 async function open(browser, port, vitals, context, story = STORY) {
@@ -91,7 +92,7 @@ async function walk(page, label, touch) {
     const after = await page.evaluate(READ);
     ran += 1;
     const at = `${label} ${name}`;
-    if (after.status !== want.status) found.push(`${at}: the range is ${after.status}, not ${want.status}`);
+    if (after.status !== want.status) found.push(`${at}: the status is ${after.status}, not ${want.status}`);
     if (after.focus !== want.focus) found.push(`${at}: the focus left the pager or is on ${after.focus}, not ${want.focus}`);
     const moved = Math.max(Math.abs(after.right - before.right), Math.abs(after.top - before.top));
     if (moved > 1) found.push(`${at}: the steps moved ${Math.round(moved)}px`);
@@ -109,7 +110,7 @@ async function scrollWalk(page, label, touch) {
   await page.locator('.ui-pager').scrollIntoViewIfNeeded();
   const above = await page.evaluate(() => document.querySelector('#storybook-root table').getBoundingClientRect().top);
   await press(page, 'Next', touch);
-  await page.waitForFunction(() => document.querySelector('.ui-pager__status').textContent.includes('26–50'), null, { timeout: 3000 }).catch(() => {});
+  await page.waitForFunction(() => document.querySelector('.ui-pager__status').textContent.includes('page 2 of'), null, { timeout: 3000 }).catch(() => {});
   // A smooth scroll ends when scrollY holds still for three ticks of 100ms, or after 3s.
   await page.evaluate(() => new Promise((ok) => {
     let y = scrollY; let still = 0; let ticks = 0;
@@ -127,7 +128,7 @@ async function scrollWalk(page, label, touch) {
     };
   });
   const at = `${label} scroll: Next`;
-  if (after.status !== '26–50 of 120') found.push(`${at}: the range is ${after.status}`);
+  if (after.status !== '120 Payments, page 2 of 5') found.push(`${at}: the status is ${after.status}`);
   if (above < 0 && !(after.top >= -0.5 && after.top < after.height)) found.push(`${at}: the table starts at ${Math.round(after.top)}px, not in view`);
   if (after.focus !== 'Next page') found.push(`${at}: the focus left the pager or is on ${after.focus}`);
   if (!(after.cls < 0.1)) found.push(`${at}: the layout shift is ${after.cls}`);

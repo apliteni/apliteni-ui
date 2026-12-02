@@ -196,6 +196,11 @@ const SUBJECTS = [
     rule: '.ui-app__rail .ui-nav__item.is-active', ground: '--surface',
     paintedBy: '.ui-app__rail, which layout.css paints --surface',
   },
+  {
+    name: "the account window rail's open row",
+    rule: '.rx-account .ui-nav__item.is-active', ground: '--surface',
+    paintedBy: '.rx-account__rail, which AccountWindow.css paints --surface',
+  },
   ...['.ui-app__drawer', '.ui-react-app__menu'].map((panel) => ({
     name: `the phone drawer's current row in light (${panel})`,
     rule: `:where(:root[data-theme="light"]) ${panel} .ui-nav__item.is-active`, ground: '--bg-elevated',
