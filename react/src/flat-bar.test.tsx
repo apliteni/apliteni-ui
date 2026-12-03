@@ -176,10 +176,11 @@ describe('flat bar', () => {
     for (const subject of subjects) {
       total += subject.bars.length;
       if (subject.bars.length === 0) failures.push(`${subject.name} draws no bar`);
-      // A line's own fill (#863) is a ramp under a line, not under a bar, so
-      // a page that draws both a bar chart and a line chart still passes.
+      // A line's own fill (#863) is a ramp under a line, not under a bar, and an
+      // area chart's fill is its own (#870), so a page that draws a bar chart beside
+      // a line or an area chart still passes. barProblems fails a bar that names a ramp.
       const ramps = [...subject.root.querySelectorAll('linearGradient')]
-        .filter((g) => !g.querySelector('.ui-chart__fill-floor'));
+        .filter((g) => !g.querySelector('.ui-chart__fill-floor') && !g.closest('.ui-chart--area'));
       if (ramps.length > 0) {
         failures.push(`${subject.name} draws a fade ramp`);
       }

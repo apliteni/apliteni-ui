@@ -26,6 +26,32 @@
 
 **Don't:** The whole ledger and a paragraph about it.
 
+## Add each card part only for a job
+
+<!-- rule: card-parts -->
+
+**Rule:** Give a card a period menu, a Chart and Table switch or a chart only when it needs one.
+
+**Why:** Each part takes room and a Tab stop.
+
+**Do:** Balance with all three parts, then without each one.
+
+**Don't:** Balance with its own period menu under a page period for the same range.
+
+## Choose the chart for the question
+
+<!-- rule: chart-kind -->
+
+**Rule:** Draw each card with the kit chart that shows its answer.
+
+**Why:** Each chart shows one shape of data, and the wrong one hides the answer.
+
+**Except:** A spark takes no period menu and no switch, because it is the trend beside a stat figure.
+
+**Do:** Bars by month or region, a line for a balance, areas and stacked bars for parts over time, a donut for one whole, a bridge between two totals, a spark beside a figure.
+
+**Don't:** Net settled by month as a donut, so no month reads against the next.
+
 ## Separate tight blocks with a soft line
 
 <!-- rule: soft-lines-between-blocks -->

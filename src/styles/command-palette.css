@@ -197,12 +197,11 @@
   background: none;
 }
 .ui-cmdk__item[hidden] { display: none; } /* motion: still — a row the query no longer answers is gone on the next keystroke */
-/* The row Enter would run: its fill, and no edge. The edge was an outline marking a
-   selection, which is what the focus band is for (#578 r34). --surface-2, not
-   --surface: the panel is --bg-elevated, which --surface matches exactly in light, so
-   the edge had been the whole mark there. 1.183:1 in light, 1.234:1 in dark. */
-.ui-cmdk__item.is-active { background: var(--surface-2); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ }
-.ui-cmdk__item.is-active .ui-cmdk__label { color: var(--strong); }
+/* The row Enter would run: the shared selected ground and ink, and no edge. The edge was an
+   outline marking a selection, which is what the focus band is for (#578 r34). The panel
+   hands its rows the sunken rung, 1.183:1 in light and 1.234:1 in dark. #877 */
+.ui-cmdk__item.is-active { background: var(--selected-fill); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ }
+.ui-cmdk__item.is-active .ui-cmdk__label { color: var(--selected-ink); }
 
 .ui-cmdk__ic {
   display: inline-flex;
@@ -212,7 +211,8 @@
 /* 2.3 of a 24 box drawn at 16px = 1.53 CSS px. Same arithmetic as the dropdown's
    row icon next door. why: docs/foundations.md#icons-and-glyphs */
 .ui-cmdk__ic svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.3; }
-.ui-cmdk__item.is-active .ui-cmdk__ic { color: var(--accent); }
+/* The glyph takes the row's ink. #877 */
+.ui-cmdk__item.is-active .ui-cmdk__ic { color: var(--selected-ink); }
 
 .ui-cmdk__main {
   display: flex;

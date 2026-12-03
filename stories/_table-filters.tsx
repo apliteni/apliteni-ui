@@ -21,7 +21,7 @@ export function useTableFilters<Row>(rows: Row[], { search, placeholder, label, 
   const set = (id: string, value?: string) => setValues((previous) => ({ ...previous, [id]: value ?? '' }));
   const bar = <div className="ui-toolbar">
     <SearchField ariaLabel={search} placeholder={placeholder} size={size} width={width} value={query} onChange={(e) => setQuery(e.currentTarget.value)} />
-    {facets.length > 0 && <FilterBar label={label} onChange={set} onClear={() => setValues({})}
+    {facets.length > 0 && <FilterBar label={label} size={size} onChange={set} onClear={() => setValues({})}
       filters={facets.map((facet) => ({
         id: facet.id, label: facet.label, value: values[facet.id] ?? '',
         items: [{ label: facet.any, value: '' }, ...[...new Set(rows.map(facet.of))].map((value) => ({ label: value, value }))],

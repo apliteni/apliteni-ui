@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { Pagination, type PaginationProps } from '../Pagination';
 import type { useTablePaging } from './paging';
 import type { usePagerStrip } from './frame';
@@ -14,18 +14,28 @@ export function TablePager({ paging, strip: { holdPagerBox, strip }, total, hasM
   scrollOnPageChange?: boolean | RefObject<HTMLElement | null>; table: RefObject<HTMLElement | null>;
 }) {
   return (
-    // The strip that pages a table may not be wider than the rows it pages (#504).
-    // The two are siblings, and no selector sizes one to the other, so the width is
-    // measured: a cap rather than a width, so a pager wider than the table wraps
-    // inside it and a table wider than the room still leaves the strip in the room.
-    <div className="rx-table-pager" ref={holdPagerBox}
-      style={strip ? { maxWidth: strip.width, marginInlineStart: strip.inset || undefined } : undefined}>
+    <PagerBox strip={{ holdPagerBox, strip }} kit>
       <Pagination page={paging.page} pageSize={paging.size} total={paging.owned ? paging.ordered.length : total ?? null}
         hasMore={hasMore} pageSizes={pageSizes} loading={loading} totalLabel={totalLabel}
         scrollOnPageChange={scrollOnPageChange === true ? table : scrollOnPageChange}
         {...(pagerLabel === undefined ? {} : { label: pagerLabel })}
         onPageChange={paging.goTo}
         onPageSizeChange={paging.onSizeChange} />
+    </PagerBox>
+  );
+}
+
+/** The place under the rows where the kit's pager, or the caller's own part, stands. */
+export function PagerBox({ strip: { holdPagerBox, strip }, kit = false, children }: { strip: ReturnType<typeof usePagerStrip>; kit?: boolean; children: ReactNode }) {
+  if (children == null || typeof children === 'boolean') return null;
+  return (
+    // The strip that pages a table may not be wider than the rows it pages (#504).
+    // The two are siblings, and no selector sizes one to the other, so the width is
+    // measured: a cap rather than a width, so a pager wider than the table wraps
+    // inside it and a table wider than the room still leaves the strip in the room.
+    <div className={kit ? 'rx-table-pager' : 'rx-table-pager rx-table-pager--part'} ref={holdPagerBox}
+      style={strip ? { maxWidth: strip.width, marginInlineStart: strip.inset || undefined } : undefined}>
+      {children}
     </div>
   );
 }

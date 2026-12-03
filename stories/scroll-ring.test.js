@@ -347,6 +347,13 @@ const PERMITTED_FORCED = {
       + 'It keeps its paint in the text colour. It takes no focus. #970',
     props: ['forced-color-adjust', 'background'],
   },
+  '.amenu a.cur, .amenu a.cur:hover:not(:focus-visible)': {
+    why: 'the account menu marks its current page with the shared selected fill alone, so '
+      + 'forced colours repaint that fill as Highlight and HighlightText, at rest and under the '
+      + 'pointer, as a nav row does. `:focus-visible` is there only inside :not(), to outrank the '
+      + 'normal hover rule. It carries no outline or shadow and belongs to no scroll region. #877',
+    props: ['forced-color-adjust', 'background', 'color', '--ring'],
+  },
   '.ui-nav--side.is-collapsed .ui-nav__item:not(:has(.ui-nav__ic))::after, :where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__item:not(:has(.ui-nav__ic))::after': {
     why: 'forced colours paint a background as the canvas, so a folded sub-row\'s dot vanished. '
       + 'Its fill comes back as a border in the text colour. It takes no focus. #843',

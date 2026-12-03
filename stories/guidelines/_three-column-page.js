@@ -26,7 +26,7 @@ export const SPEC_CSS = `<style>
   .tc-lay__row { display: flex; align-items: center; gap: 5px; margin-inline: -6px; padding: 3px 6px; border-radius: var(--radius-sm); }
   /* The selected paint as the page draws it: the list's grey selected row. A selected row
      is a taller plate with strong ink, so it reads at a glance. */
-  .tc-lay__row--on { padding-block: 7px; background: var(--nav-active-fill); }
+  .tc-lay__row--on { padding-block: 7px; background: var(--selected-fill); }
   .tc-lay__row--on .tc-lay__ln { background: var(--strong); }
   .tc-lay__row svg { width: 12px; height: 12px; flex: none; stroke-width: 3; color: var(--strong); }
   .tc-lay__ln { flex: 1; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--muted) 55%, transparent); }

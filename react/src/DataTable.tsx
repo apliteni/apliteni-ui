@@ -5,7 +5,7 @@ import { ColumnWidths, TableHead } from './data-table/Head';
 import { TableBody } from './data-table/Body';
 import { SelectPageCell, SelectRowCell } from './data-table/Selection';
 import { useTablePaging } from './data-table/paging';
-import { TablePager, type TotalLabel } from './data-table/Pager';
+import { PagerBox, TablePager, type TotalLabel } from './data-table/Pager';
 import './DataTable.css';
 
 export type { Column, TableSort } from './data-table/columns';
@@ -43,8 +43,12 @@ export type DataTableProps<T> = {
   /** `true` pins column 0. A column key pins that column, so a date can stand before the pinned identity. At 560px and below no column is pinned, and the whole table scrolls. */
   pinnedIdentity?: PinnedIdentity<T>; scrollLabel?: string; empty?: ReactNode;
   pageSize?: number; pageSizes?: readonly number[] | null; onPageSizeChange?: (size: number) => void;
-  /** `false` renders no pager at all — for a surface that supplies its own. */
-  pager?: boolean;
+  /**
+   * `true`, the default, draws the kit's pager. `false` draws none, and the table shows every
+   * row that it gets. A node, such as `<LoadMore />`, stands where the pager goes, and the
+   * table also shows every row.
+   */
+  pager?: ReactNode;
   /**
    * The pager's accessible name. Two tables on one page otherwise publish two
    * landmarks called "Pagination", and a reader listing the landmarks cannot tell
@@ -87,7 +91,8 @@ export function DataTable<T extends { name: string }>({
   const focusReveal = useFocusReveal();
   const { reveal, press } = focusReveal;
   useCardRegion(table, scrollable, scrollLabel, focusReveal);
-  const paging = useTablePaging({ columns, rows, controlledSort, onSortChange, controlledPage, onPageChange, pageSize, onPageSizeChange });
+  const ownPager = pager === true;
+  const paging = useTablePaging({ columns, rows, controlledSort, onSortChange, controlledPage, onPageChange, pageSize, onPageSizeChange, whole: !ownPager });
   const { slice } = paging;
   // A table that does not scroll is the card's own child, so the card's bleed reaches it.
   const Wrap: ElementType = scrollable ? 'div' : Fragment;
@@ -114,10 +119,10 @@ export function DataTable<T extends { name: string }>({
       </Wrap>
       {/* One page and no size to choose renders nothing at all — the pager's own
           rule, not a second copy of it here. */}
-      {pager ? (
+      {ownPager ? (
         <TablePager paging={paging} strip={strip} total={total} hasMore={hasMore} pageSizes={pageSizes}
           loading={loading} pagerLabel={pagerLabel} totalLabel={pagerTotalLabel} scrollOnPageChange={scrollOnPageChange} table={table} />
-      ) : null}
+      ) : <PagerBox strip={strip}>{pager}</PagerBox>}
     </>
   );
 }
