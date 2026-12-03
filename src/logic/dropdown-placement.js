@@ -218,10 +218,11 @@ function ddContentHeight(panel) {
  * viewport has less than the floor below it and more above, over it, the way a
  * portalled panel opens. The body does not scroll, so the trigger stays under the
  * pointer. The panel follows its trigger while the body scrolls. Call it with the
- * panel open and laid out, before sizing it. Returns whether the panel is lifted.
+ * panel open and laid out, before sizing it. `whole` is dropdownSide()'s. Returns
+ * whether the panel is lifted.
  * why: docs/components.md#dropdown
  */
-export function dropdownLift(dd, panel) {
+export function dropdownLift(dd, panel, { whole = false } = {}) {
   if (!dd || !panel?.style || dd.__ddPanel) return false;
   const lift = !!ddScrollBox(dd, panel);
   if (!lift) {
@@ -233,7 +234,7 @@ export function dropdownLift(dd, panel) {
     }
     return false;
   }
-  ddPlaceLifted(dd, panel);
+  ddPlaceLifted(dd, panel, whole);
   return true;
 }
 
@@ -253,10 +254,12 @@ function ddCeilingOf(panel) {
  * and the other side has more room. A lifted panel and a panel in the page flow both
  * take it. A trigger outside the view keeps the configured side, because nobody opens
  * a list there, and a list opened at load further down a page must not turn. Returns
- * true for above the trigger.
+ * true for above the trigger. A `whole` panel, such as a calendar, which a reader
+ * needs in full, turns when its side cannot hold all of it and its edge, and the other
+ * side has more room.
  * why: docs/components.md#dropdown
  */
-export function dropdownSide(dd, panel, configured) {
+export function dropdownSide(dd, panel, configured, { whole = false } = {}) {
   const trigger = dd?.querySelector?.('[data-dropdown-trigger]');
   // A panel with no height, as in a document that lays nothing out, has no side to judge.
   const content = panel ? ddContentHeight(panel) : 0;
@@ -269,16 +272,17 @@ export function dropdownSide(dd, panel, configured) {
   const above = t.top - gap;
   const mine = configured ? above : below;
   const other = configured ? below : above;
-  return mine < Math.min(ddMin(panel), content) && other > mine ? !configured : configured;
+  const floor = whole ? content + ddEdge(panel) : Math.min(ddMin(panel), content);
+  return mine < floor && other > mine ? !configured : configured;
 }
 
-function ddPlaceLifted(dd, panel) {
+function ddPlaceLifted(dd, panel, whole) {
   const trigger = dd.querySelector('[data-dropdown-trigger]');
   if (!trigger) return;
   const view = ddViewOf(panel);
   const t = trigger.getBoundingClientRect();
   const gap = ddGap(panel);
-  const up = dropdownSide(dd, panel, panel.classList.contains('is-up'));
+  const up = dropdownSide(dd, panel, panel.classList.contains('is-up'), { whole });
   const s = panel.style;
   s.marginLeft = '';
   s.marginRight = '';

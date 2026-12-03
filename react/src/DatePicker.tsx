@@ -330,9 +330,11 @@ export function DatePicker({
     if (!el || !dd || !view || !open) return;
     // A Modal or Drawer body, or any other box that scrolls, clips at its edge, so there
     // the panel is lifted over it, opens on the side with room and takes the room it has,
-    // as a <Dropdown> panel does. #832, #1006 why: docs/components.md#date-picker
+    // as a <Dropdown> panel does. A calendar is read whole, so it opens above when only
+    // part of it fits below and above has more room. #832, #1006 why: docs/components.md#date-picker
+    const whole = { whole: true };
     const lift = () => {
-      if (!dropdownLift(dd, el)) { el.style.removeProperty('--ui-dropdown-avail'); return false; }
+      if (!dropdownLift(dd, el, whole)) { el.style.removeProperty('--ui-dropdown-avail'); return false; }
       // A moving dialog is the frame of a fixed child and clips it, so the panel waits unseen.
       const frame = dd.closest('[aria-modal="true"]');
       el.style.visibility = frame && view.getComputedStyle(frame).transform !== 'none' ? 'hidden' : '';
@@ -353,7 +355,7 @@ export function DatePicker({
     const fit = () => { if (!lift()) inView(); };
     fit();
     // A lifted panel follows its trigger while the body scrolls, and when a late font moves it.
-    const follow = () => { if (el.hasAttribute('data-dd-lifted')) dropdownLift(dd, el); };
+    const follow = () => { if (el.hasAttribute('data-dd-lifted')) dropdownLift(dd, el, whole); };
     const ro = typeof view.ResizeObserver === 'function' ? new view.ResizeObserver(fit) : null;
     if (trigger.current) ro?.observe(trigger.current);
     ro?.observe(el);

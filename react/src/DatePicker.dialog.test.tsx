@@ -54,6 +54,15 @@ describe('in a dialog', () => {
     expect(panelOf().style.getPropertyValue('--ui-dropdown-avail')).toBe(`${844 - 300 - 9 - 8}px`);
   });
 
+  // 235px below holds a list's 120px floor but not the 276px calendar, and above has more room.
+  it('opens the whole calendar above when only part of it fits below', () => {
+    layout({ bottom: 600 });
+    inModal();
+    expect(panelOf().getAttribute('data-dd-lifted')).toBe('up');
+    expect(panelOf().style.bottom).toBe(`${844 - 560 + 9}px`);
+    expect(panelOf().style.getPropertyValue('--ui-dropdown-avail')).toBe(`${560 - 9 - 8}px`);
+  });
+
   // #1006: the Drawer body cut the calendar off at the footer.
   it('lifts the panel out of a Drawer body, above a trigger near its end', async () => {
     layout({ bottom: 760 });

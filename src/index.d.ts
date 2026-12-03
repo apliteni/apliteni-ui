@@ -90,20 +90,23 @@ export declare function dropdownSnap(
   panel: Element | null | undefined,
 ): void;
 /** The side an open panel opens on: `configured`, true for above the trigger, unless
- *  that side cannot hold the panel's floor and the other side has more room.
+ *  that side cannot hold the panel's floor and the other side has more room. The floor
+ *  of a `whole` panel is all of it and its edge.
  *  why: docs/components.md#dropdown */
 export declare function dropdownSide(
   dd: Element | null | undefined,
   panel: Element | null | undefined,
   configured: boolean,
+  options?: { whole?: boolean },
 ): boolean;
 /** Lift an open panel out of the Modal or Drawer body, or any other scrolling box, that
  *  it sits in, so it opens over the body the way a portalled panel does and the body does
- *  not scroll, or put a lifted one back. Returns whether the panel is lifted.
- *  why: docs/components.md#dropdown */
+ *  not scroll, or put a lifted one back. `whole` is dropdownSide()'s. Returns whether
+ *  the panel is lifted. why: docs/components.md#dropdown */
 export declare function dropdownLift(
   dd: Element | null | undefined,
   panel: Element | null | undefined,
+  options?: { whole?: boolean },
 ): boolean;
 /** Keep the room under an open panel on a page, and scroll the page to show the row
  *  that End focused. A lifted panel scrolls nothing. Returns the distance scrolled, 0 when
