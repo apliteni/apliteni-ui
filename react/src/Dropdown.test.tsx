@@ -22,7 +22,7 @@ import {
   // @ts-expect-error -- untyped JS module, deliberately shared across the two gates.
 } from '../../stories/lib/motion-css.js';
 import {
-  kitCssFor, parseColour, substitute,
+  desugar, kitCssFor, parseColour, substitute,
   // @ts-expect-error -- untyped JS module, the same borrow the line above makes.
 } from '../../stories/lib/contrast.js';
 
@@ -305,6 +305,49 @@ describe('a ghost trigger', () => {
     const off = paint({ ghost: true, disabled: true });
     expect(clear).toContain(off.edge);
     expect(clear).toContain(off.background);
+  });
+});
+
+/* #979: a trigger has a quiet button's look, so it answers as a quiet button does. Under the
+ * pointer, pressed and open it takes the grey fill and keeps its own edge, with no accent. An off
+ * trigger takes no fill. Same limits as above, in both themes. */
+describe.each(['light', 'dark'] as const)('a trigger with the button look, in %s', (theme) => {
+  const { css, vars } = kitCssFor(theme);
+  const sheet = document.createElement('style');
+  beforeAll(() => { sheet.textContent = css; document.head.appendChild(sheet); });
+  afterAll(() => sheet.remove());
+  const ink = (token: string) => parseColour(substitute(`var(${token})`, vars));
+  const paint = (props: Partial<DropdownProps>, state = '', open = false) => {
+    render(<Dropdown variant="select" ariaLabel="Category" items={[{ label: 'Groceries', value: 'g' }]} {...props} />);
+    const el = document.querySelector<HTMLElement>('.ui-dropdown__trigger')!;
+    if (state) el.setAttribute('data-ui-state', state);
+    if (open) el.closest('.ui-dropdown')!.classList.add('open');
+    const style = getComputedStyle(el);
+    return { background: parseColour(style.backgroundColor), edge: parseColour(style.borderTopColor) };
+  };
+
+  it('takes the grey fill and keeps its own edge under the pointer, pressed and open', () => {
+    const rest = paint({});
+    expect(rest.background).toEqual(ink('--surface'));
+    for (const [state, open] of [['hover', false], ['active', false], ['', true]] as const) {
+      cleanup();
+      const { background, edge } = paint({}, state, open);
+      expect(background).toEqual(ink('--surface-3'));
+      expect(edge).toEqual(rest.edge);
+      expect(edge).not.toEqual(ink('--accent'));
+    }
+  });
+  it('takes no fill when it is off', () => {
+    expect(paint({ disabled: true }, 'hover').background).toEqual(ink('--surface'));
+  });
+  it('sees the accent edge when a sheet puts it back', () => {
+    const accent = '.ui-dropdown__trigger:enabled:hover:not(:focus-visible) { border-color: var(--accent); }';
+    sheet.textContent = `${css}\n${desugar(substitute(accent, vars))}`;
+    try {
+      expect(paint({}, 'hover').edge).toEqual(ink('--accent'));
+    } finally {
+      sheet.textContent = css;
+    }
   });
 });
 

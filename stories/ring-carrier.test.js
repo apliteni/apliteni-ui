@@ -383,7 +383,7 @@ test('a hover rule that paints an accent edge stands aside under the band', () =
   assert.ok(hoverEdges.length >= 6,
     `${hoverEdges.length} hover rules paint an accent edge; the kit has at least six `
     + '(the secondary button, the check box, the social mark, the version button, the '
-    + 'avatar and the dropdown trigger)');
+    + 'avatar and the Filter control of a filter bar)');
   const standing = hoverEdges
     .filter((rule) => !/:not\(\s*:focus-visible\s*\)/.test(rule.selector) && !resetUnderBand(rule))
     .map((rule) => `${rule.file}: ${rule.selector}`);
@@ -399,8 +399,9 @@ test('a hover rule that paints an accent edge stands aside under the band', () =
 });
 
 test('the hover gate rejects an accent edge left standing under the band', () => {
-  const real = hoverEdges.find((r) => r.file === 'src/styles/dropdown.css');
-  assert.ok(real, 'the dropdown trigger no longer lights its edge on hover; move this check');
+  // The button's hover edge. The dropdown trigger answered with the quiet fill from #979.
+  const real = hoverEdges.find((r) => r.file === 'src/styles/button.css' && /:not\(\s*:focus-visible\s*\)/.test(r.selector));
+  assert.ok(real, 'the button no longer lights its edge on hover; move this check');
   assert.match(real.selector, /:not\(\s*:focus-visible\s*\)/, 'the real rule stands aside');
   assert.equal(/:not\(\s*:focus-visible\s*\)/.test(real.selector.replaceAll(':not(:focus-visible)', '')), false,
     'stripping the guard from the real rule leaves a selector this gate would name');

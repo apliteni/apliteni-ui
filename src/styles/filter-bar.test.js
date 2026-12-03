@@ -51,9 +51,21 @@ const INVISIBLE = /^\s*(transparent|none|initial|inherit|unset|revert(-layer)?|#
    washes --accent over the surface, and that wash is the kit's and stays. */
 const ACCENTED = /--accent|--pink/;
 
-/* Specificity, counted for the shapes these two sheets actually use. A functional
+/* A `:where()` weighs nothing, so it is cut out whole, nested parentheses and all. */
+const withoutWhere = (selector) => {
+  let out = selector;
+  for (let at = out.indexOf(':where('); at !== -1; at = out.indexOf(':where(')) {
+    let depth = 0;
+    let end = at + ':where'.length;
+    do { depth += out[end] === '(' ? 1 : out[end] === ')' ? -1 : 0; end += 1; } while (depth > 0 && end < out.length);
+    out = out.slice(0, at) + out.slice(end);
+  }
+  return out;
+};
+/* Specificity, counted for the shapes these two sheets actually use. Any other functional
    pseudo-class would make the count a lie, so one fails the parse instead. */
-const specificity = (selector) => {
+const specificity = (full) => {
+  const selector = withoutWhere(full);
   assert.doesNotMatch(selector, /:(not|is|where|has)\(/,
     `\`${selector}\` carries a functional pseudo-class this comparator cannot weigh`);
   const ids = selector.match(/#[\w-]+/g) ?? [];
@@ -67,7 +79,7 @@ const outranks = (a, b) => {
 };
 /** The state qualifiers on a compound selector: `:disabled`, `[aria-busy="true"]`. A
  *  `data-filter-*` attribute is which box the rule is for, not a state it is in. */
-const qualifiers = (compound) => (compound.match(/\[[^\]]+\]|:[\w-]+(?!\()/g) ?? [])
+const qualifiers = (compound) => (withoutWhere(compound).match(/\[[^\]]+\]|:[\w-]+(?!\()/g) ?? [])
   .filter((q) => !/^\[data-filter-/.test(q)).sort();
 const subset = (small, big) => small.every((q) => big.includes(q));
 
@@ -204,9 +216,14 @@ test('the sweep refuses a sheet that answers only the resting fill', () => {
 });
 
 test('every neutral fill the kit can paint on the add control is discovered', () => {
-  // The trigger paints at rest and nowhere else, so one answer covers every state — and
-  // this is the assertion that notices the day that stops being true.
-  assert.deepEqual(triggerFills.map((r) => r.selector).sort(), ['.ui-dropdown__trigger'],
+  // The trigger paints at rest, and the quiet grey under the pointer and while pressed (#979),
+  // both held at the resting weight by a `:where()`. The open fill names the open box first,
+  // so this sweep, which reads the control itself, does not list it: it weighs (0,1,0) too.
+  assert.deepEqual(triggerFills.map((r) => r.selector).sort(), [
+    '.ui-dropdown__trigger',
+    '.ui-dropdown__trigger:where(:enabled:not([aria-disabled]):active)',
+    '.ui-dropdown__trigger:where(:enabled:not([aria-disabled]):hover)',
+  ],
     'dropdown.css paints a different set of neutral fills now — answer the new ones in filter-bar.css');
 });
 
@@ -217,8 +234,11 @@ test('the add control answers every one of them with no fill at all', () => {
 });
 
 test('the sweep refuses a sheet that leaves the add control its kit fill', () => {
-  assert.deepEqual(unanswered(triggerFills, []), ['.ui-dropdown__trigger'],
-    'with no answer at all the sweep still reports the control as covered');
+  assert.deepEqual(unanswered(triggerFills, []).sort(), [
+    '.ui-dropdown__trigger',
+    '.ui-dropdown__trigger:where(:enabled:not([aria-disabled]):active)',
+    '.ui-dropdown__trigger:where(:enabled:not([aria-disabled]):hover)',
+  ], 'with no answer at all the sweep still reports the control as covered');
   // And an answer written at the kit's own weight is refused: the row's rule has to out-rank it.
   const weak = [{ selector: '[data-filter-add] .ui-dropdown__trigger', body: 'background: transparent' }];
   assert.deepEqual(unanswered(triggerFills, weak), [],
