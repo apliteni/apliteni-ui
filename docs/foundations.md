@@ -660,9 +660,12 @@ A stat band's change with a tooltip has no layer. On a touch phone it is a 44 by
 in the layout, so its figure is taller there.
 
 The whole system applies only below 560px with a coarse pointer, because a coarse pointer has
-no hover. One row is the exception. The steps of the `steps` pager keep the floor on every touch
+no hover. Two parts are exceptions. The steps of the `steps` pager keep the floor on every touch
 screen: the steps stand 12px apart, and each layer reaches 6px past its 32px step. With a mouse
-the steps stand 4px apart at every width. `--tap-min` is a token, and you can move it.
+the steps stand 4px apart at every width. A field action, such as the eye or the clear cross,
+also keeps the floor on every touch screen. It draws a 32px disc, and its layer reaches 6px past
+the disc to make 44. The layer stays inside the field, which is 44px or more high on a touch
+screen. `--tap-min` is a token, and you can move it.
 
 **A row that already has the room opens nothing.** The shell's band stays a 52px row, and its
 controls reach 44px targets in the room that the band already has.
@@ -699,7 +702,9 @@ that repaints this element sets `background-color`, not `background`. Controls t
 a colour keep the shorthand.
 
 `iconOnlyAllowed` and `iconMeanings` publish the two icon rules as data. They state which
-glyphs may appear without a word and what each glyph means.
+glyphs may appear without a word and what each glyph means. In or beside a field, `eye` shows its
+value, `eyeOff` hides it, `x` clears it and `copy` copies it. `eye`, `eyeOff` and `x` use the
+Lucide paths.
 
 **A status glyph is circled.** A circled glyph reports a state. A bare glyph names an action.
 `Toast` and `Callout` use the circled status glyphs for success, danger and warning:

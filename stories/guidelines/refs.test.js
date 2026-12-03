@@ -410,8 +410,8 @@ test('every guideline has packaged Markdown and renders its rule text from it', 
   // 192: Colour and theming lost both-themes, a contributor's step before a PR (#877).
   // 194: Dashboards and reports gained card-parts and chart-kind (#870).
   // 196: Pagination added load-more and infinite-list (#969).
-  // 206: Cards added nine rules and Spacing flat-gap (#987).
-  assert.equal(count, 206, 'update the rule count when adding or removing a rule');
+  // 207: Button labels gained field-action (#979), and Cards added nine rules and Spacing flat-gap (#987).
+  assert.equal(count, 207, 'update the rule count when adding or removing a rule');
 });
 
 test('Markdown changes reach the renderer, and mismatched specimen ids fail', () => {

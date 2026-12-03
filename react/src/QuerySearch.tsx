@@ -263,7 +263,9 @@ export function QuerySearch({ keys, value, onChange, ariaLabel, placeholder, siz
   };
 
   return <div className="ui-query" ref={box}>
-    <div className={`ui-dropdown ui-query__anchor${menu ? ' open' : ''}`}>
+    {/* The clear cross sits between the field and the panel's Retry, so Escape on it closes the panel too. #979 */}
+    <div className={`ui-dropdown ui-query__anchor${menu ? ' open' : ''}`}
+      onKeyDown={e => { if (e.key === 'Escape' && menu && (e.target as Element).closest('.ui-glyph-action')) { setOpen(false); focus(); } }}>
       <SearchField ref={input} ariaLabel={ariaLabel} size={size} placeholder={placeholder} value={draft}
         role="combobox" aria-autocomplete="list" aria-expanded={menu} aria-controls={menu ? listId : undefined}
         aria-activedescendant={menu && offered[active] ? option(active) : undefined}

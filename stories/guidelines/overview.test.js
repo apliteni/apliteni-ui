@@ -124,8 +124,8 @@ test('the packaged Overview links every Markdown page and Storybook reads that i
   // 192: Colour and theming lost both-themes, a contributor's step before a PR (#877).
   // 194: Dashboards and reports gained card-parts and chart-kind (#870).
   // 196: Pagination added load-more and infinite-list (#969).
-  // 206: Cards added nine rules and Spacing flat-gap (#987).
-  assert.equal(rules, 206);
+  // 207: Button labels gained field-action (#979), and Cards added nine rules and Spacing flat-gap (#987).
+  assert.equal(rules, 207);
   // Each is named. The kit has no unread row weight and no dropdown error part
   // (#798). This list empties as each lands.
   const gaps = PAGES.flatMap(page => page.gaps);

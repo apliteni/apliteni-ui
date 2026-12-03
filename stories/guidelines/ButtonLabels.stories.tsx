@@ -5,6 +5,8 @@ import { GuidelinePage } from '../_guideline';
 import { Button } from '../../react/src/primitives/Button';
 import { Dropdown } from '../../react/src/Dropdown';
 import { SearchField } from '../../react/src/SearchField';
+import { CopyButton } from '../../react/src/FieldAction';
+import { KeyValueList } from '../../react/src/KeyValueList';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
 import { loadGuideline } from './_markdown.js';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
@@ -34,6 +36,13 @@ const Toolbar = ({ square = false }: { square?: boolean }) => <div className={`g
 // No destructive action here. A Delete drawn as an ordinary secondary teaches
 // the accent hover that guidelines/destructive-actions.md forbids, and this page
 // is about words, not colour.
+// Three made-up payout details. The Do copies each with a glyph after it, the Don't with a
+// worded button beside it.
+const DETAILS = [['Account', 'DE00 0000 0000 0000 0000 00'], ['Reference', 'PO-2041'], ['Payee', 'Northwind Supply']];
+const Details = ({ worded = false }: { worded?: boolean }) => <div className="gl-stage"><KeyValueList rows={DETAILS.map(([label, value]) => ({
+  label, value: <>{value}{worded ? <Button size="sm">Copy</Button> : <CopyButton label={label} value={value} />}</>,
+}))} /></div>;
+
 const specimens = [
   { id: 'words-first',
     do: () => <Row><Button>Export</Button><Button>Rename</Button><Button>Share</Button></Row>,
@@ -49,6 +58,7 @@ const specimens = [
     dont: () => <Row><Button icon="filter" iconOnly>Filter</Button><Button icon="gear" iconOnly>Settings</Button></Row> },
   // The Don't holds the selection on a span with the kit's held-selection mark,
   // and its toolbar as a box in place, since a picture cannot hold a live selection.
+  { id: 'field-action', do: () => <Details />, dont: () => <Details worded /> },
   { id: 'no-action-on-selection',
     do: () => <div className="gl-stage gl-clause"><p>{CLAUSE_HEAD}{CLAUSE_PICK}{CLAUSE_TAIL}</p>
       <div className="gl-stage--row"><Button>Add note</Button></div></div>,
