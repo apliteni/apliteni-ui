@@ -1111,18 +1111,20 @@ test('a DatePicker near the end of a Drawer opens its calendar in full, over the
 const OFF_STORY = 'react-fields--form-row-invalid';
 const OFF_CASES = ['default', 'ghost', 'text'].flatMap((variant) => ['native', 'aria'].map((spelling) => ({ variant, spelling })));
 // The invalid press rule as fa8fdb8a shipped it, with no off rule after it.
+// The invalid Owner trigger. The invalid date picker in the same row is a dropdown trigger too. #1006
+const OFF_TRIGGER = '.ui-field [data-dropdown-trigger][aria-invalid="true"]:not(.ui-datepicker__trigger)';
 const PRESS_PINK = '.ui-dropdown__trigger[aria-invalid="true"]:active:not(:focus-visible) { border-color: var(--pink); }';
 
 // Sets one case on the invalid Owner trigger, or takes it away again.
-const OFF_SET = ({ variant, spelling, on }) => {
-  const el = document.querySelector('.ui-field [data-dropdown-trigger][aria-invalid="true"]');
+const OFF_SET = ({ variant, spelling, on, trigger }) => {
+  const el = document.querySelector(trigger);
   el.classList.toggle(`ui-dropdown__trigger--${variant}`, on && variant !== 'default');
   if (spelling === 'native') el.disabled = on;
   else if (on) el.setAttribute('aria-disabled', 'true');
   else el.removeAttribute('aria-disabled');
 };
-const OFF_READ = () => {
-  const el = document.querySelector('.ui-field [data-dropdown-trigger][aria-invalid="true"]');
+const OFF_READ = (trigger) => {
+  const el = document.querySelector(trigger);
   const doc = document.scrollingElement;
   return {
     edge: getComputedStyle(el).borderTopColor,
@@ -1137,12 +1139,12 @@ const OFF_READ = () => {
 // Walks one case and returns its findings.
 async function offWalk(page, label, kase) {
   const found = [];
-  await page.evaluate(OFF_SET, { ...kase, on: true });
-  const trigger = page.locator('.ui-field [data-dropdown-trigger][aria-invalid="true"]');
+  await page.evaluate(OFF_SET, { ...kase, on: true, trigger: OFF_TRIGGER });
+  const trigger = page.locator(OFF_TRIGGER);
   await trigger.scrollIntoViewIfNeeded();
   await page.mouse.move(1, 1);
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
-  const rest = await page.evaluate(OFF_READ);
+  const rest = await page.evaluate(OFF_READ, OFF_TRIGGER);
   const box = await trigger.boundingBox();
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
@@ -1157,7 +1159,7 @@ async function offWalk(page, label, kase) {
   for (const [name, run] of steps) {
     await run();
     await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
-    const now = await page.evaluate(OFF_READ);
+    const now = await page.evaluate(OFF_READ, OFF_TRIGGER);
     const at = `${label} ${kase.variant} ${kase.spelling} ${name}`;
     if (now.edge !== rest.edge) found.push(`${at}: the edge is ${now.edge}, not the off edge ${rest.edge}`);
     if (now.open) found.push(`${at}: the menu opened`);
@@ -1168,7 +1170,7 @@ async function offWalk(page, label, kase) {
     if (!(now.cls < 0.1)) found.push(`${at}: the layout shift is ${now.cls}`);
     if (now.over > 0) found.push(`${at}: the page scrolls ${now.over}px sideways`);
   }
-  await page.evaluate(OFF_SET, { ...kase, on: false });
+  await page.evaluate(OFF_SET, { ...kase, on: false, trigger: OFF_TRIGGER });
   return found;
 }
 
