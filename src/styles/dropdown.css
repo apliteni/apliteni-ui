@@ -595,10 +595,11 @@
 
 /* A row with parts (#970): a band, not a link, so it shows no hand. Its label is the link that
    picks it. The band takes the hover ground while the pointer is on the label, and the label's
-   focus ring, inward, so a row is still one full-width band. Each button keeps its own hover.
+   focus ring, inward, so a row is still one full-width band. Each button keeps its own hover,
+   and a chosen row keeps its selected fill over every part.
    why: docs/components.md#dropdown */
 .ui-dropdown__item.has-parts { cursor: default; }
-.ui-dropdown__item.has-parts:hover:not(:has(> .ui-dropdown__main > .ui-dropdown__open:hover)) { background: none; }
+.ui-dropdown__item.has-parts:not(.is-selected):hover:not(:has(> .ui-dropdown__main > .ui-dropdown__open:hover)) { background: none; }
 /* The label's box reaches the 24px target floor, and the margin gives the space back. */
 .ui-dropdown__open { color: inherit; text-decoration: none; cursor: pointer;
   --ui-dropdown-open-pad: 2px; padding: var(--ui-dropdown-open-pad) 0; margin: calc(var(--ui-dropdown-open-pad) * -1) 0; }
