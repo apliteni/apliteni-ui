@@ -1209,3 +1209,69 @@ test('a pressed off trigger keeps its off edge when the pointer leaves it, in bo
     server.proc.kill();
   }
 });
+
+/* Rule: an unread row puts its time on the label line, with a description and without one.
+ * The time and the dot stand one over the other, so a row that centres its parts would lift
+ * the time above a label that has no description under it. #970
+ *
+ * Off unless DROPDOWN_EDGES=1.
+ *
+ * It opens react-dropdown--unread-rows at 390×844 and at 1280×800 and measures each unread
+ * row: the centre of its time and of its glyph is within 1px of the centre of the label's
+ * first line. Then
+ * it takes the descriptions out of the rows, cuts each label to its first word, so that it
+ * stays on one line, and measures again.
+ *
+ * Its limits: one engine, the light theme and the default type scale.
+ * why: docs/components.md#dropdown
+ */
+const ASIDE_READ = (label) => [...document.querySelectorAll('.ui-dropdown__item.is-unread')].flatMap((row) => {
+  const mid = (r) => r.top + r.height / 2;
+  // The label can wrap, so its line is the first line box of its text.
+  const words = document.createRange();
+  words.selectNodeContents(row.querySelector('.ui-dropdown__label').firstChild);
+  const line = mid(words.getClientRects()[0]);
+  const name = row.querySelector('.ui-dropdown__label').textContent;
+  return [['time', '.ui-dropdown__aside > span:first-child'], ['glyph', '.ui-dropdown__ic']]
+    .map(([part, sel]) => [part, mid(row.querySelector(sel).getBoundingClientRect()) - line])
+    .filter(([, off]) => Math.abs(off) > 1)
+    .map(([part, off]) => `${label} ${name}: the ${part} is ${Math.round(off)}px off the label line`);
+});
+
+test('an unread row puts its time on the label line, with a description and without one', {
+  skip: !RUN && 'set DROPDOWN_EDGES=1',
+}, async () => {
+  const { serve, playwright } = await import('./lib/dropdown-contain.js');
+  const pw = await playwright();
+  assert.ok(pw, 'DROPDOWN_EDGES=1 was set and no Playwright could be resolved. Point UI_PLAYWRIGHT at one.');
+  const build = path.join(root, 'storybook-static');
+  assert.ok(existsSync(path.join(build, 'index.json')), `no Storybook build at ${build} — run: npm run build-storybook`);
+  const browser = await pw.chromium.launch({ executablePath: process.env.UI_CHROME });
+  const server = await serve(build, path.join(build, 'iframe.html'));
+  try {
+    const found = [];
+    let rows = 0;
+    for (const [width, height] of [[390, 844], [1280, 800]]) {
+      const ctx = await browser.newContext({ viewport: { width, height }, timezoneId: 'UTC' });
+      const page = await ctx.newPage();
+      await page.goto(`http://127.0.0.1:${server.port}/iframe.html?id=react-dropdown--unread-rows&viewMode=story&globals=theme:light`);
+      await page.waitForFunction(() => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished');
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      await settle(page, true);
+      rows += await page.locator('.ui-dropdown__item.is-unread').count();
+      found.push(...await page.evaluate(ASIDE_READ, `${width}×${height} with a description`));
+      await page.evaluate(() => document.querySelectorAll('.ui-dropdown__item').forEach((row) => {
+        row.querySelector('.ui-dropdown__desc')?.remove();
+        const words = row.querySelector('.ui-dropdown__label').firstChild;
+        words.textContent = words.textContent.split(' ')[0];
+      }));
+      found.push(...await page.evaluate(ASIDE_READ, `${width}×${height} without a description, on one line`));
+      await ctx.close();
+    }
+    assert.equal(rows, 4, 'the story has no two unread rows at each size');
+    assert.deepEqual(found, []);
+  } finally {
+    await browser.close();
+    server.proc.kill();
+  }
+});
