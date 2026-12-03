@@ -32,6 +32,7 @@ type Story = StoryObj<typeof SearchField>;
 export const Playground: Story = {};
 export const WithValue: Story = { args: { defaultValue: 'Northwind' } };
 export const Disabled: Story = { args: { defaultValue: 'Northwind', disabled: true } };
+export const WithValueSmall: Story = { name: 'With value, small', args: { defaultValue: 'Northwind', size: 'sm' } };
 
 // ---- the toolbar ----------------------------------------------------------
 

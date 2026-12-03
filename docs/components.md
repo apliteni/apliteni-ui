@@ -525,8 +525,12 @@ takes [hold to confirm](#hold-to-confirm).
 <Button variant="primary" icon="download" busy={exporting} onClick={exportRows}>Export</Button>
 ```
 
-`variant` is `primary`, `secondary`, `outline`, `ghost`, `danger` or `link`. `outline` draws an edge
-and no fill, so an icon-only control keeps a boundary on a flat ground. `size` is `xs`, `sm`, `md` or
+`variant` is `primary`, `secondary`, `soft`, `outline`, `ghost`, `danger` or `link`. `soft` is the
+quiet grey fill with no edge and body ink. `outline` draws an edge and no fill, so an icon-only
+control keeps a boundary on a flat ground. On hover, `secondary` and `outline` take the quiet grey
+fill and keep their edge, and `soft` goes one grey step darker. None of the three shows the accent.
+`primary` and `ghost` take the accent edge on hover, and `danger` takes its pink edge. A floating
+dark panel takes `outline`, not `soft`, because the soft fill measures 1.04:1 on it. `size` is `xs`, `sm`, `md` or
 `lg`. `icon` puts a glyph before the label and `iconRight` after it. `leading` puts your own
 decorative content before the label, and it wins over `icon`. `block` fills the row.
 
@@ -744,6 +748,24 @@ the screen. A required field shows a decorative marker, and the control has the 
 attribute. `TextField` takes `unit` and `icon`. `FileField` takes one file from the picker or by
 drop. `accept` only filters the system picker, so check the file before you upload it.
 
+**Field actions.** `TextField` takes `action`: `reveal` shows and hides a password, `clear` empties
+the field, and `copy` copies its value. The action is one glyph with no outline at the end of the
+field. Its name is the verb and the label, such as "Show password", and it is also the pointer
+title. The clear cross shows only while the field holds text, and a clear sends `onChange` and
+puts the focus back in the field. The copy glyph turns to a check for 2 seconds, and a status
+region says "Copied" or "Copy failed". A disabled field turns its action off. A field with a `unit`
+takes no action. On a touch screen the glyph has a 44px tap zone inside the field. Every other
+action next to a field keeps a worded button.
+
+**Copy after a value.** `CopyButton` puts the same copy glyph right after a value that the user
+cannot edit, such as an account number in a details list. `label` names what it copies, so
+`label="Account"` gives "Copy account".
+
+```tsx
+<TextField label="Password" type="password" action="reveal" />
+<KeyValueList rows={[{ label: 'Account', value: <>{account}<CopyButton label="Account" value={account} /></> }]} />
+```
+
 **`Field` with your own control.** The child function gets the `id`, `required`, `aria-invalid` and
 `aria-describedby`. Spread them on the control. A dropdown or date picker trigger then has the label
 and the value as its name. An example is "Due date, August 2026". In a `Field` with an error, the
@@ -830,8 +852,9 @@ pointer titles.
 dense table. It has the [small control height](#toolbar), with `--text-sm` with a mouse and 16px
 text on a touch screen, because iOS zooms into a field with smaller text. `width` sizes the whole
 group, icon included, for a field that fits its expected input instead of growing across the toolbar
-row. Give it a CSS width such as `24ch`. The field has no clear button of its own, because the
-browser draws one.
+row. Give it a CSS width such as `24ch`. While the field holds text, a cross at its end clears it,
+sends `onChange` and puts the focus back in the field. The cross is named "Clear search". The kit
+hides the browser's own clear button.
 
 ### Query search
 

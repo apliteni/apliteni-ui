@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Button } from './primitives/Button';
 import { Card } from './primitives/Card';
 import { Dropdown } from './Dropdown';
@@ -45,6 +45,27 @@ export const Outline: StoryObj = {
   render: () => canvas(<>
     {specimen('Outline — idle', <Button variant="outline" icon="copy" iconOnly>Copy</Button>)}
     {specimen('Outline — second glyph', <Button variant="outline" icon="x" iconOnly>Close</Button>)}
+  </>),
+};
+
+// One accent button and the quiet weights. A quiet button takes no accent on hover.
+// why: guidelines/the-page.md#emphasize-one-action
+// Each row holds one quiet weight beside the primary button: rest, small, busy and not available.
+const QUIET = ['soft', 'outline', 'secondary', 'ghost'] as const;
+const weights = (title: string) => <>{QUIET.map(variant => <Fragment key={variant}>{specimen(`${title} — ${variant}`, <>
+  <Button variant="primary">Create rule</Button>
+  <Button variant={variant}>Import</Button>
+  <Button variant={variant} size="sm">Export</Button>
+  <Button variant={variant} busy>Sync</Button>
+  <Button variant={variant} disabled>Archive</Button>
+</>)}</Fragment>)}</>;
+export const QuietWeights: StoryObj = {
+  name: 'Quiet weights',
+  render: () => canvas(<>
+    {weights('On the page')}
+    <Card title="Payouts">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-8)' }}>{weights('On a card')}</div>
+    </Card>
   </>),
 };
 

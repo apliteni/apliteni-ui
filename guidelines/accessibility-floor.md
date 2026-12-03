@@ -24,7 +24,7 @@
 
 **Don't:** Grow the drawn control to 44 and push out every row that holds one.
 
-**Except:** Only a coarse pointer gets the layer, or a cursor lights a control it is not over. Rows that share an edge, such as a menu, a dense table or a settings list, stay as drawn. A field has no layer and reaches the floor by its own height. A stat band's change grows to 44 in its row.
+**Except:** Only a coarse pointer gets the layer, or a cursor lights a control it is not over. Rows that share an edge, such as a menu, a dense table or a settings list, stay as drawn. A field has no layer and reaches the floor by its own height. A field's glyph action takes a 44 layer on every touch screen. A stat band's change grows to 44 in its row.
 
 ## Space between small targets
 
@@ -38,7 +38,7 @@
 
 **Don't:** Keep the desktop 8px and let the control written later in the markup win the overlap.
 
-**Except:** A full row opens downward only: opening it across makes its controls narrower, which the floor forbids. Rows that share an edge — a menu, a dense table, a settings list — have nothing to open and keep their drawn targets. A row that opens nothing grows no zone at all.
+**Except:** A full row opens downward only: opening it across makes its controls narrower, which the floor forbids. Rows that share an edge have nothing to open. A row that opens nothing grows no zone at all.
 
 ## Focus ring contrast
 

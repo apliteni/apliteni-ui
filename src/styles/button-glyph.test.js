@@ -1,4 +1,4 @@
-// What button.css gives a button's glyphs at each size, a link button on hover and an sm button's height, on the React Button's markup.
+// What button.css gives a button's glyphs at each size, a link button and a quiet button on hover, and an sm button's height, on the React Button's markup.
 // The cascade is resolved in JSDOM; nothing is laid out.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -97,4 +97,57 @@ test('an sm button is 32px tall with or without a glyph, level with a pill trigg
   } finally {
     dom.window.close();
   }
+});
+
+// A secondary, outline or soft button answers a pointer with a grey fill and keeps its own edge:
+// no accent in any state. The ghost and danger buttons keep the accent edge. #979
+// Limit: :hover is read as a class, and the colours are the substituted tokens, not a paint.
+const quietHover = async (theme, variant, sheet = readFileSync(new URL('./button.css', import.meta.url), 'utf8')) => {
+  const vars = tokensFor(theme, 'default');
+  const html = await markup(({ h, kit }) => h(kit.Button, { variant }, 'Import'));
+  const dom = new JSDOM(`<style>${substitute(sheet, vars).replaceAll(':hover', '.is-hover')}</style>${html}`);
+  try {
+    const button = dom.window.document.querySelector('.ui-btn');
+    const rest = dom.window.getComputedStyle(button);
+    const before = { background: rest.backgroundColor, border: rest.borderTopColor };
+    button.classList.add('is-hover');
+    const hover = dom.window.getComputedStyle(button);
+    return { before, background: hover.backgroundColor, border: hover.borderTopColor, color: hover.color };
+  } finally {
+    dom.window.close();
+  }
+};
+const rgbOf = (value) => {
+  const dom = new JSDOM(`<p style="color: ${value}"></p>`);
+  try { return dom.window.getComputedStyle(dom.window.document.querySelector('p')).color; } finally { dom.window.close(); }
+};
+
+for (const theme of ['light', 'dark']) {
+  test(`a quiet button takes the grey fill on hover and keeps its edge, in ${theme}`, async () => {
+    const vars = tokensFor(theme, 'default');
+    const grey = rgbOf(substitute('var(--surface-3)', vars));
+    const darker = rgbOf(substitute('var(--border-strong)', vars));
+    const secondary = await quietHover(theme, 'secondary');
+    assert.equal(secondary.background, grey, 'secondary hover fill');
+    assert.equal(secondary.border, secondary.before.border, 'secondary keeps its edge');
+    const outline = await quietHover(theme, 'outline');
+    assert.equal(outline.background, grey, 'outline hover fill');
+    assert.equal(outline.border, outline.before.border, 'outline keeps its edge');
+    const soft = await quietHover(theme, 'soft');
+    assert.equal(soft.before.background, grey, 'soft rest fill');
+    assert.equal(soft.before.border, 'rgba(0, 0, 0, 0)', 'soft has no edge');
+    assert.equal(soft.background, darker, 'soft hover fill');
+    assert.equal(soft.border, 'rgba(0, 0, 0, 0)', 'soft has no edge on hover');
+    assert.equal(soft.color, rgbOf(substitute('var(--strong)', vars)));
+    const ghost = await quietHover(theme, 'ghost');
+    assert.equal(ghost.border, rgbOf(substitute('var(--accent)', vars)), 'ghost keeps its accent hover edge');
+  });
+}
+
+test('the check reports the accent hover edge back on a quiet button', async () => {
+  const sheet = readFileSync(new URL('./button.css', import.meta.url), 'utf8');
+  const broken = sheet.replace('.ui-btn:is(.ui-btn--primary, .ui-btn--ghost):hover:not(:focus-visible)', '.ui-btn:hover:not(:focus-visible)');
+  assert.notEqual(broken, sheet, 'no ghost and danger hover edge found to widen');
+  const vars = tokensFor('light', 'default');
+  assert.equal((await quietHover('light', 'outline', broken)).border, rgbOf(substitute('var(--accent)', vars)));
 });

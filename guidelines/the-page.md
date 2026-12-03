@@ -102,13 +102,15 @@
 
 <!-- rule: one-primary -->
 
-**Rule:** Use one filled button for the main action and give all other actions less emphasis.
+**Rule:** Use one accent button for the main action and a quiet weight for each other action.
 
 **Why:** Equal emphasis makes the main action unclear.
 
-**Do:** Make Create token primary, with Import agents and Export less prominent.
+**Do:** Make Create token primary, with Import agents and Export as soft buttons.
 
 **Don't:** Give all three actions equal emphasis.
+
+**Except:** Give a group one quiet weight. On a floating panel, use outline, not soft.
 
 ## Never nest cards
 

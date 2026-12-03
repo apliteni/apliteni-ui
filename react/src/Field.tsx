@@ -1,7 +1,8 @@
-import { forwardRef, useEffect, useId, useRef, useState, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useEffect, useId, useRef, useState, type ForwardedRef, type InputHTMLAttributes, type RefObject, type SelectHTMLAttributes, type TextareaHTMLAttributes, type ReactNode } from 'react';
 import { esc, icon } from '@apliteni/apliteni-ui';
 import { Icon } from './primitives/Icon';
 import { FieldContext } from './fieldContext';
+import { actionName, clearInput, CopyButton, GlyphAction, useHasText } from './FieldAction';
 import './Field.css';
 
 type FieldMessage = { label: string; hint?: string; error?: string };
@@ -64,23 +65,54 @@ export type TextFieldProps = FieldMessage & Omit<InputHTMLAttributes<HTMLInputEl
   /** Kit glyph name, as Button, Dropdown and vanilla input() take it. Decorative;
       the label supplies the control's name. */
   icon?: string;
+  /** A glyph at the end of the field: `reveal` shows and hides a password, `clear` empties
+      the field while it holds text, and `copy` copies the value. A field with a unit takes none. */
+  action?: 'reveal' | 'clear' | 'copy';
 };
-export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField({ label, hint, error, required, type = 'text', unit, icon: glyph, className = '', ...props }, ref) {
+type ActionEndProps = {
+  action: TextFieldProps['action']; id: string; label: string; input: RefObject<HTMLInputElement | null>;
+  shown: boolean; onToggle: () => void; hasText: boolean; disabled?: boolean; readOnly?: boolean;
+};
+
+// The one glyph at the end of a field. The cross shows only while there is text to clear. #979
+function ActionEnd({ action, id, label, input, shown, onToggle, hasText, disabled, readOnly }: ActionEndProps) {
+  if (action === 'reveal') return <GlyphAction glyph={!shown ? 'eye' : 'eyeOff'} name={actionName(!shown ? 'Show' : 'Hide', label)}
+    aria-controls={id} disabled={disabled} onClick={onToggle} />;
+  if (action === 'copy') return <CopyButton label={label} disabled={disabled} value={() => input.current?.value ?? ''} />;
+  if (action !== 'clear' || !hasText || disabled || readOnly) return null;
+  return <GlyphAction glyph="x" name={actionName('Clear', label)} aria-controls={id}
+    onClick={() => { if (input.current) clearInput(input.current); }} />;
+}
+
+function forward<T>(ref: ForwardedRef<T>, node: T) {
+  if (typeof ref === 'function') ref(node); else if (ref) ref.current = node;
+}
+
+export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField({ label, hint, error, required, type = 'text', unit, icon: glyph, action: requested, className = '', ...props }, ref) {
   const id = useId();
+  const input = useRef<HTMLInputElement | null>(null);
+  const [shown, setShown] = useState(false);
   const hasUnit = type === 'number' && !!unit;
+  const action = hasUnit ? undefined : requested;
+  const { hasText, track } = useHasText(input, props.value, props.defaultValue);
   const describedBy = [messages(id, hint, error), hasUnit ? `${id}-unit` : ''].filter(Boolean).join(' ') || undefined;
-  const control = <input ref={ref} {...props} {...wiring(id, hint, error)} required={required} type={type} aria-describedby={describedBy}
+  const control = <input ref={node => { input.current = node; forward(ref, node); }} {...props} {...wiring(id, hint, error)} required={required}
+    type={action === 'reveal' && shown ? 'text' : type} aria-describedby={describedBy}
     inputMode={type === 'number' ? 'decimal' : props.inputMode}
+    onInput={event => { track(event); props.onInput?.(event); }}
     className={`ui-input${error ? ' is-invalid' : ''} ${className}`} />;
   // icon() already marks the svg aria-hidden, so the span vanilla emits carries
   // nothing extra — this is byte-for-byte the vanilla input({ icon }) group.
   const unitSpan = hasUnit ? <span id={`${id}-unit`} className="ui-field-number__unit">{unit}</span> : null;
+  const end = <ActionEnd {...{ action, id, label, input, shown, hasText }} onToggle={() => setShown(!shown)}
+    disabled={props.disabled} readOnly={props.readOnly} />;
+  const group = [glyph && 'ui-input-group', hasUnit && 'ui-field-number', action && 'ui-input-action'].filter(Boolean).join(' ');
   return <Frame {...{ id, label, hint, error, required }}>
-    {glyph
-      ? <div className={`ui-input-group${hasUnit ? ' ui-field-number' : ''}`}>
-        <span className="ui-input-group__icon" dangerouslySetInnerHTML={{ __html: icon(glyph) }} />{control}{unitSpan}
+    {group
+      ? <div className={group}>
+        {glyph && <span className="ui-input-group__icon" dangerouslySetInnerHTML={{ __html: icon(glyph) }} />}{control}{unitSpan}{end}
       </div>
-      : hasUnit ? <div className="ui-field-number">{control}{unitSpan}</div> : control}
+      : control}
   </Frame>;
 });
 

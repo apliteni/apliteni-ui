@@ -217,6 +217,31 @@ for (const file of sources) {
   }
 }
 
+/* -- the third spelling ----------------------------------------------------
+ * A field action, `<GlyphAction glyph=… name=… />`, draws a bare glyph and names itself
+ * (#979). The walk reads the resting pair: the first glyph literal in `glyph`, and the
+ * first quoted words in `name`, as "Clear search" or `actionName('Clear', label)` give them.
+ * The tag must close itself, because an arrow function's `>` ends a tag that a regex reads.
+ */
+const FIELD_ACTION = /<GlyphAction\b([\s\S]*?)\/>/g;
+let fieldActions = 0;
+for (const file of sources) {
+  const text = readFileSync(file, 'utf8');
+  for (const tag of text.matchAll(FIELD_ACTION)) {
+    const attr = (key) => new RegExp(`\\b${key}=(\\{[^}]*\\}|"[^"]*"|'[^']*')`).exec(tag[1])?.[1] ?? '';
+    const glyph = [...attr('glyph').matchAll(GLYPH_LITERAL)].map((m) => m[1]).find((g) => GLYPHS.has(g));
+    if (!glyph) continue;
+    const line = text.slice(0, tag.index).split('\n').length;
+    if (isTest(file) || insideDont(dontSpans(text), tag.index)) { excluded += 1; continue; }
+    const opening = /['"]([A-Za-z][^'"]*)['"]/.exec(attr('name'))?.[1];
+    fieldActions += 1;
+    callSites.push({
+      file: path.relative(root, file), line, glyph, how: 'field action',
+      ...(opening ? { name: opening, nameFrom: 'literal' } : {}),
+    });
+  }
+}
+
 test('the walk reaches the call sites it is meant to review', () => {
   assert.ok(sources.length > 50, `only ${sources.length} source files swept — the walk lost a tree`);
   assert.ok(callSites.length > 0, 'no icon-only call site found at all — the walk reads nothing');
@@ -240,6 +265,16 @@ test('the second spelling reaches both Snippet copy buttons', () => {
     assert.ok(found.includes(control),
       `${control} is wordless and is not in the walk — found: ${found.join(', ') || 'nothing'}`);
   }
+});
+
+// The kit's four field actions: show a password, clear a field, clear a search and copy.
+test('the third spelling reaches each field action', () => {
+  const found = callSites.filter((c) => c.how === 'field action').map((c) => `${c.file} ${c.glyph} ${c.name}`);
+  for (const action of ['react/src/Field.tsx eye Show', 'react/src/Field.tsx x Clear',
+    'react/src/SearchField.tsx x Clear search', 'react/src/FieldAction.tsx copy Copy']) {
+    assert.ok(found.includes(action), `${action} is not in the walk — found: ${found.join(', ') || 'nothing'}`);
+  }
+  assert.equal(fieldActions, found.length);
 });
 
 /** The problems a set of call sites has against the closed list. Exported shape

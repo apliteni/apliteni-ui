@@ -1,5 +1,5 @@
 /* ============================================================================
- * Button — .ui-btn  (variants: primary / secondary / ghost / danger / link)
+ * Button — .ui-btn  (variants: primary / secondary / soft / outline / ghost / danger / link)
  *                   (sizes: xs / sm / md / lg, [icon], [disabled], [aria-busy])
  * ========================================================================== */
 
@@ -51,15 +51,17 @@
   transition: transform var(--dur-instant) var(--ease);
 }
 
+/* A secondary or outline button takes the quiet fill on hover and keeps its edge: a row of
+   quiet buttons shows no accent under a moving pointer. #979 */
 .ui-btn:hover {
-  background: color-mix(in srgb, var(--accent) 14%, var(--surface)); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */
+  background: var(--surface-3); /* code-bg: inherit — the quiet fill of a control. */
   color: var(--strong);
 }
 /* The hover edge steps aside under the band: an accent edge one pixel inside an
    accent band is the second band #578 round r34 took off the focus rules, and a
-   pointer resting on a focused button would put it back. The fill above is not an
+   pointer resting on a focused button would put it back. The fill is not an
    edge and stays. why: docs/foundations.md#the-focus-ring */
-.ui-btn:hover:not(:focus-visible) { border-color: var(--accent); }
+.ui-btn:is(.ui-btn--primary, .ui-btn--ghost):hover:not(:focus-visible) { border-color: var(--accent); }
 .ui-btn:active { transform: translateY(1px); }
 
 .ui-btn svg { width: 16px; height: 16px; flex: none; stroke-width: 2.4; }
@@ -90,15 +92,25 @@
 }
 
 /* An outline button draws its edge and no fill, so an icon-only control keeps a
-   visible boundary on a ground that is now one flat surface (#850). The hover
-   takes the same accent edge as a plain button. */
+   visible boundary on a ground that is now one flat surface (#850). Its hover is the
+   quiet fill of a plain button. */
 .ui-btn--outline {
   background: transparent;
   border-color: var(--control-edge);
   color: var(--text);
 }
-.ui-btn--outline:hover {
-  background: var(--surface); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */
+
+/* A soft button is the quiet fill with no edge. Its hover is one step darker. On a
+   dark floating panel the fill measures 1.04:1, so a panel takes the outline button.
+   why: docs/components.md#button */
+.ui-btn--soft {
+  background: var(--surface-3); /* code-bg: inherit — the quiet fill of a control. */
+  border-color: transparent;
+  color: var(--text);
+}
+.ui-btn--soft:hover {
+  background: var(--border-strong); /* code-bg: inherit — one step darker than the quiet fill. */
+  border-color: transparent;
   color: var(--strong);
 }
 
@@ -214,6 +226,20 @@
 .ui-btn[aria-busy="true"].ui-btn--ghost:active {
   background: transparent; /* code-bg: inherit — busy paint retains the button's containing gap. */
   border-color: transparent;
+  color: var(--text);
+}
+.ui-btn[aria-busy="true"].ui-btn--soft,
+.ui-btn[aria-busy="true"].ui-btn--soft:hover,
+.ui-btn[aria-busy="true"].ui-btn--soft:active {
+  background: var(--surface-3); /* code-bg: inherit — busy paint retains the button's containing gap. */
+  border-color: transparent;
+  color: var(--text);
+}
+.ui-btn[aria-busy="true"].ui-btn--outline,
+.ui-btn[aria-busy="true"].ui-btn--outline:hover,
+.ui-btn[aria-busy="true"].ui-btn--outline:active {
+  background: transparent; /* code-bg: inherit — busy paint retains the button's containing gap. */
+  border-color: var(--control-edge);
   color: var(--text);
 }
 .ui-btn[aria-busy="true"].ui-btn--link,

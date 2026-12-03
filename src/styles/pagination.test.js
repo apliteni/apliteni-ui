@@ -192,15 +192,15 @@ test('the arithmetic refuses a padding that only reaches the offset', () => {
 
 /**
  * The steps pager's glyphs are ghost buttons in a card. The ghost hover fill is --surface, the
- * card's own ground, and `.ui-btn:hover:not(:focus-visible)` draws the accent edge. So the pager
- * needs a hover rule of its own that paints the quiet fill, clears the edge, outweighs the button
- * rule and leaves a disabled step alone. Its limit: it reads selectors, and counts a `:not()` as
- * one class, which holds for the one-class arguments that both rules use.
+ * card's own ground, and the ghost and danger hover rule draws the accent edge (#979). So the
+ * pager needs a hover rule of its own that paints the quiet fill, clears the edge, outweighs the
+ * button rule and leaves a disabled step alone. Its limit: it reads selectors, and counts a
+ * `:not()` or an `:is()` as one class, which holds for the one-class arguments that both rules use.
  */
-const weight = (selector) => (selector.match(/\.[\w-]+|:(?!not\()[\w-]+|:not\(/g) || []).length;
+const weight = (selector) => (selector.replace(/:is\([^)]*\)/g, '.is').match(/\.[\w-]+|:(?!not\()[\w-]+|:not\(/g) || []).length;
 
 test('a glyph step hovers with the quiet fill, clears the accent edge and leaves a disabled step alone', () => {
-  const edge = rules(BUTTON).find((r) => r.selector === '.ui-btn:hover:not(:focus-visible)');
+  const edge = rules(BUTTON).find((r) => r.selector === '.ui-btn:is(.ui-btn--primary, .ui-btn--ghost):hover:not(:focus-visible)');
   assert.ok(edge, 'button.css no longer has the accent-edge hover rule that this one must outweigh');
   const hover = rules(NORMAL).filter((r) => r.selector.includes('.ui-pager__step') && r.selector.includes(':hover')
     && valueOf(r.body, 'background'));

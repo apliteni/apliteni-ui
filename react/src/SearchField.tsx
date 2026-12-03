@@ -1,5 +1,6 @@
-import { forwardRef, type InputHTMLAttributes } from 'react';
+import { forwardRef, useRef, type InputHTMLAttributes } from 'react';
 import { icon } from '@apliteni/apliteni-ui';
+import { clearInput, GlyphAction, useHasText } from './FieldAction';
 
 export type SearchFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'aria-label' | 'size'> & {
   /** The control's name. A toolbar search box shows no label, so this is the
@@ -20,19 +21,27 @@ export type SearchFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type
  * its own, so the toolbar's row rule and the field's focus ring reach it from
  * the kit's stylesheet.
  *
- * No clear button. The browser paints its own near-black on the light field and
- * white on the dark one, beside the kit's `--muted` magnifier — two glyphs, and
- * only one answers to a token — so `input.css` suppresses it.
+ * While the field holds text, a kit cross at its end clears it and gives the field the
+ * focus. `input.css` hides the browser's own cross, so the field shows one.
  * why: docs/components.md#search-field
  */
 export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
   { ariaLabel, size, width, className, ...props }, ref,
 ) {
+  const input = useRef<HTMLInputElement | null>(null);
+  const { hasText, track } = useHasText(input, props.value, props.defaultValue);
+  const setRef = (node: HTMLInputElement | null) => {
+    input.current = node;
+    if (typeof ref === 'function') ref(node); else if (ref) ref.current = node;
+  };
   // icon() already marks the svg aria-hidden, so the slot adds no name of its
   // own and `ariaLabel` stays the control's whole name.
-  return <div className="ui-input-group" style={width ? { width, flex: 'none' } : undefined}>
+  return <div className="ui-input-group ui-input-action" style={width ? { width, flex: 'none' } : undefined}>
     <span className="ui-input-group__icon" dangerouslySetInnerHTML={{ __html: icon('search') }} />
-    <input ref={ref} {...props} type="search" aria-label={ariaLabel}
+    <input ref={setRef} {...props} type="search" aria-label={ariaLabel}
+      onInput={event => { track(event); props.onInput?.(event); }}
       className={['ui-input', size === 'sm' && 'ui-input--sm', className].filter(Boolean).join(' ')} />
+    {hasText && !props.disabled && !props.readOnly && <GlyphAction glyph="x" name="Clear search"
+      onClick={() => { if (input.current) clearInput(input.current); }} />}
   </div>;
 });
