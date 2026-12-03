@@ -1,4 +1,5 @@
-/* Rule: each card with a period menu on the Charts guideline keeps the focus in the card
+/* Rule: each card with a period menu on the Charts and the Dashboards and reports guidelines
+ * keeps the focus in the card
  * through each key, click and tap on its period menu and its Chart and Table switch. Escape
  * closes the menu. A fixed element moves by at most 1px, the cumulative layout shift stays under
  * 0.1, and the page does not scroll sideways.
@@ -10,9 +11,11 @@
  *   UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals/dist/web-vitals.iife.js DASHBOARD_CARD=1 \
  *     node --test stories/dashboard-card.test.js
  *
- * The subjects are found, not listed: every card on the page that holds a period menu. Five
- * cards hold one, the two Savings and two Balance cards and the trend-in-head card, and a sweep that finds
- * another count fails. The page opens at ten window sizes and on
+ * The subjects are found, not listed: every card on each page that holds a period menu. On
+ * Charts five cards hold one, the two Savings and two Balance cards and the trend-in-head card.
+ * On Dashboards and reports twelve do: four Balance cards and the seven kind cards that take a
+ * menu, with the donut of the Don't. A sweep that finds another count fails. Each page opens at
+ * ten window sizes and on
  * six devices, in light and dark: the Galaxy Z Fold 7 and Flip 7 and their cover screens from
  * Playwright's list, and a two-screen phone of 466×678 and 890×626 at scale 3 with touch. On
  * each card the walk focuses the menu, opens it with Enter, steps with Down, picks with Enter,
@@ -25,6 +28,7 @@
  * layout shift is web-vitals' onCLS, which does not count a shift within 500ms of an input.
  * The source half is in react/src/dashboard-cards.test.tsx.
  * why: guidelines/charts.md#give-each-range-one-control
+ * why: guidelines/dashboards-and-reports.md#add-each-card-part-only-for-a-job
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,8 +41,7 @@ const SIZES = [[390, 844], [844, 390], [820, 1180], [1280, 800], [1920, 1080], [
 const DEVICES = ['Galaxy Z Fold 7', 'Galaxy Z Fold 7 Cover', 'Galaxy Z Flip 7', 'Galaxy Z Flip 7 Cover'];
 const DUO = [[466, 678], [890, 626]];
 const THEMES = ['light', 'dark'];
-const TITLE = 'Guidelines/Charts';
-const SUBJECTS = 5;
+const PAGES = [{ title: 'Guidelines/Charts', subjects: 5 }, { title: 'Guidelines/Dashboards and reports', subjects: 12 }];
 const MENU = '[aria-haspopup="listbox"][aria-label*=", range"]';
 
 const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
@@ -136,9 +139,12 @@ test('each card with a period menu holds through each key, click and tap on its 
   const vitals = readFileSync(process.env.UI_WEB_VITALS, 'utf8');
   const build = path.join(root, 'storybook-static');
   assert.ok(existsSync(path.join(build, 'index.json')), `no Storybook build at ${build} — run: npm run build-storybook`);
-  const story = Object.values(JSON.parse(readFileSync(path.join(build, 'index.json'), 'utf8')).entries)
-    .find((entry) => entry.title === TITLE && entry.type === 'story')?.id;
-  assert.ok(story, `the Storybook build has no story titled ${TITLE}`);
+  const entries = Object.values(JSON.parse(readFileSync(path.join(build, 'index.json'), 'utf8')).entries);
+  const pages = PAGES.map(({ title, subjects }) => {
+    const story = entries.find((entry) => entry.title === title && entry.type === 'story')?.id;
+    assert.ok(story, `the Storybook build has no story titled ${title}`);
+    return { title, subjects, story };
+  });
 
   const contexts = [
     ...SIZES.map(([width, height]) => [`${width}×${height}`, { viewport: { width, height } }]),
@@ -154,25 +160,27 @@ test('each card with a period menu holds through each key, click and tap on its 
     for (const [label, context] of contexts) {
       let actions = 0;
       const before = findings.length;
-      for (const theme of THEMES) {
-        const { ctx, page } = await open(browser, server.port, vitals, context, story, theme);
-        const subjects = await page.evaluate(MARK, MENU);
-        if (subjects.length !== SUBJECTS) findings.push(`${label} ${theme}: ${subjects.length} cards with a period menu, not ${SUBJECTS}`);
-        for (const [index, subject] of subjects.entries()) {
-          const { found, ran } = await walk(page, `${label} ${theme}`, index, subject, Boolean(context.hasTouch));
-          findings.push(...found);
-          actions += ran;
-          walked += 1;
+      for (const { title, subjects: count, story } of pages) {
+        for (const theme of THEMES) {
+          const { ctx, page } = await open(browser, server.port, vitals, context, story, theme);
+          const subjects = await page.evaluate(MARK, MENU);
+          if (subjects.length !== count) findings.push(`${title} ${label} ${theme}: ${subjects.length} cards with a period menu, not ${count}`);
+          for (const [index, subject] of subjects.entries()) {
+            const { found, ran } = await walk(page, `${title} ${label} ${theme}`, index, subject, Boolean(context.hasTouch));
+            findings.push(...found);
+            actions += ran;
+            walked += 1;
+          }
+          await ctx.close();
         }
-        await ctx.close();
       }
       table.push(`${label}: ${actions} actions, ${findings.length - before ? 'fail' : 'pass'}`);
     }
     console.log(`dashboard card walk, ${walked} card walks:\n${table.join('\n')}`);
-    assert.equal(walked, contexts.length * THEMES.length * SUBJECTS, 'a card went unwalked');
+    assert.equal(walked, contexts.length * THEMES.length * PAGES.reduce((n, p) => n + p.subjects, 0), 'a card went unwalked');
 
     // Mutation arm: a page that scrolls sideways and a focus outside the card must both fail.
-    const { ctx, page } = await open(browser, server.port, vitals, { viewport: { width: 390, height: 844 } }, story, 'light');
+    const { ctx, page } = await open(browser, server.port, vitals, { viewport: { width: 390, height: 844 } }, pages[0].story, 'light');
     await page.evaluate(MARK, MENU);
     const base = await page.evaluate(READ, [0, MENU]);
     await page.evaluate(() => {

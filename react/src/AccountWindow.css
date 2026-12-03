@@ -1,6 +1,6 @@
 /* The account window: Modal's shell and motion, wider, of a fixed height, with a rail panel.
  * The panel runs from the top edge to the bottom edge on the card ground, one rung under the
- * window in dark, with one rail line toward the pane. The current row is marked by its ground alone.
+ * window in dark, with one rail line toward the pane. The current row takes the shared selected style.
  * why: docs/components.md#account-window */
 .rx-modal.rx-account {
   /* --container less a 48px gutter at each side: the 1024px window of the reference. */
@@ -20,11 +20,6 @@
 .rx-account__who > .ui-app__who { flex: 1 1 auto; }
 .rx-account__av { display: grid; flex: none; }
 .rx-account__av > .ui-avatar { --ui-avatar-size: var(--space-10); }
-/* The rail is itself --surface, so its rows take the app rail's marks a rung further: the
- * current row the quiet fill, a hovered row half of it. The current row keeps the strong ink
- * of every nav row, not the accent, so the ground alone marks it. #877 */
-.rx-account .ui-nav__item:not(.is-danger):not(.is-active):hover { background: color-mix(in srgb, var(--surface-3) 50%, transparent); /* code-bg: inherit — The wash keeps the containing ground. */ }
-.rx-account .ui-nav__item.is-active { background: var(--surface-3); /* code-bg: inherit — The control keeps the containing ground. */ }
 .rx-account__pane { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .rx-account__head { border-bottom: 0; padding: var(--space-5) var(--space-5) var(--space-2) var(--space-8); }
 .rx-account__title { margin: 0;

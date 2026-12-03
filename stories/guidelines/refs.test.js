@@ -408,8 +408,9 @@ test('every guideline has packaged Markdown and renders its rule text from it', 
   // 190: Toast added two rules (#907).
   // 193: Task list added task-board and task-head, and Notification email added task-mail (#866).
   // 192: Colour and theming lost both-themes, a contributor's step before a PR (#877).
-  // 194: Pagination added load-more and infinite-list (#969).
-  assert.equal(count, 194, 'update the rule count when adding or removing a rule');
+  // 194: Dashboards and reports gained card-parts and chart-kind (#870).
+  // 196: Pagination added load-more and infinite-list (#969).
+  assert.equal(count, 196, 'update the rule count when adding or removing a rule');
 });
 
 test('Markdown changes reach the renderer, and mismatched specimen ids fail', () => {
