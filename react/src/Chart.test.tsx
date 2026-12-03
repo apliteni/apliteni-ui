@@ -972,36 +972,70 @@ it('hides the name of a bridge column cut at the scroll edge, so a name is whole
   vi.restoreAllMocks();
 });
 
-// #863 and #906: a bridge keeps every step named and wraps a name at its words.
-// A months chart prints whole names, and steps them where they do not fit.
-it('keeps every bridge step named, and steps a months chart\'s names where they do not fit', () => {
-  const regions: ChartPeriod[] = [
-    { label: 'Nordic region net', short: 'Nordic', compare: false },
-    { label: 'Iberian region net', short: 'Iberia', compare: false },
-    { label: 'Alpine region net', short: 'Alpine', compare: false },
-    { label: 'Benelux region net', short: 'Benelux', compare: false },
+// #906: a bars chart that keeps short whole-word names prints every one of
+// them, so no bar goes unnamed. The narrow-card office story fits here: the
+// source half measures a name as its length × 7.44px, so a four-letter city
+// name is 29.76px and with its 8px gap 37.76px, under the 48px column the
+// unmeasured plot keeps. The source half cannot tell a four-letter name the
+// real face draws wide (Rome, 32px) from a narrow one; the browser captures on
+// the pull request carry that.
+it('prints every short office name on the narrow-card bars chart', () => {
+  const offices: ChartPeriod[] = [
+    { label: 'Oslo office', short: 'Oslo', compare: false },
+    { label: 'Lyon office', short: 'Lyon', compare: false },
+    { label: 'Bern office', short: 'Bern', compare: false },
+    { label: 'Riga office', short: 'Riga', compare: false },
+    { label: 'Nice office', short: 'Nice', compare: false },
+    { label: 'Paris office', short: 'Paris', compare: false },
   ];
-  const { container } = render(<>
-    <Chart title="Net by region" periods={regions}
-      series={[{ id: 'net', name: 'Net', values: [48200, 39100, -6400, -7100] }]} format={eur} />
+  const { container } = render(
+    <Chart title="Net by office" periods={offices}
+      series={[{ id: 'net', name: 'Net', values: [48200, 39100, -6400, -7100, 41800, 32000] }]} format={eur} />,
+  );
+  expect(classOf(container.querySelector('.ui-chart__periods')!), 'the office names do not step')
+    .not.toContain('ui-chart__periods--step');
+  expect([...container.querySelectorAll('.ui-chart__period')].map((c) => c.textContent),
+    'every office name prints').toEqual(['Oslo', 'Lyon', 'Bern', 'Riga', 'Nice', 'Paris']);
+});
+
+// #906: a months chart prints fewer names where they do not fit, counted from
+// the latest period, so the period a reader came for keeps its name.
+it('steps a months chart\'s names where they do not fit', () => {
+  const fourMonths: ChartPeriod[] = [
+    { label: 'September', short: 'September', compare: false },
+    { label: 'October', short: 'October', compare: false },
+    { label: 'November', short: 'November', compare: false },
+    { label: 'December', short: 'December', compare: false },
+  ];
+  const { container } = render(
+    <Chart title="Income by month" periods={fourMonths}
+      series={[{ id: 'income', name: 'Income', values: [48200, 39100, -6400, -7100] }]} format={eur} />,
+  );
+  // The unmeasured plot is four 48px columns. "September" is nine letters:
+  // 9 × 7.44 = 66.96px, and with its 8px gap 74.96px, over one column, so the
+  // chart prints every second name, counted from the latest period.
+  expect(classOf(container.querySelector('.ui-chart__periods')!), 'the names step')
+    .toContain('ui-chart__periods--step');
+  expect([...container.querySelectorAll('.ui-chart__period')].map((c) => c.textContent),
+    'counted from the latest period').toEqual(['', 'October', '', 'December']);
+});
+
+// #863: a bridge keeps every step named and wraps a name at its words, so no
+// step goes unnamed.
+it('keeps every bridge step named, and wraps a name at its words', () => {
+  const { container } = render(
     <Chart variant="bridge" title="Cash" format={eur}
       steps={[
         { label: 'Opening cash balance', short: 'Open cash', value: 120000 },
         { label: 'Customer cash inflow', short: 'Cash in', value: 42600 },
         { label: 'Supplier cash spends', short: 'Cash out', value: -21600 },
         { label: 'Closing cash balance', short: 'Close cash', kind: 'total' },
-      ]} />
-  </>);
-  const rows = [...container.querySelectorAll('.ui-chart__periods')];
-  expect(rows, 'one period row per chart').toHaveLength(2);
-  // The unmeasured plot is four 48px columns, and "Benelux" with its gap is
-  // 60.08px, so the months chart prints every second name.
-  expect(classOf(rows[0]), 'the months names step').toContain('ui-chart__periods--step');
-  expect([...rows[0].children].map((c) => c.textContent), 'counted from the latest period')
-    .toEqual(['', 'Iberia', '', 'Benelux']);
-  expect(classOf(rows[1]), 'every bridge name wraps in its column').not.toContain('ui-chart__periods--step');
-  expect([...rows[1].children].map((c) => c.textContent), 'the bridge keeps every short name')
-    .toEqual(['Open cash', 'Cash in', 'Cash out', 'Close cash']);
+      ]} />,
+  );
+  expect(classOf(container.querySelector('.ui-chart__periods')!), 'every bridge name wraps in its column')
+    .not.toContain('ui-chart__periods--step');
+  expect([...container.querySelectorAll('.ui-chart__period')].map((c) => c.textContent),
+    'the bridge keeps every short name').toEqual(['Open cash', 'Cash in', 'Cash out', 'Close cash']);
 });
 
 /* -- the months rows look (#906) -------------------------------------------

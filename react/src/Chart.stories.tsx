@@ -255,18 +255,18 @@ export const Bridge: StoryObj = {
   ),
 };
 
-/* The narrow-card fixtures from #863: a four-step bridge and a six-bar region
-   chart, each with a near-20-character full name per bar and a distinct short
-   name under it. The short names are whole region words, never cut to a fixed
-   length. A bridge name wraps at a word break where it does not fit its
-   column. All names and figures are fabricated. */
+/* The narrow-card fixtures from #863: a four-step bridge whose names wrap at a
+   word break, and a six-bar office chart. Each office's full name names its
+   city, and its short name is the city alone, short enough to fit its column
+   whole, so every bar keeps its name and none steps away. All names and
+   figures are fabricated. */
 const NARROW_REGIONS: ChartPeriod[] = [
-  { label: 'Nordic region net', short: 'Nordic', compare: false },
-  { label: 'Iberian region net', short: 'Iberia', compare: false },
-  { label: 'Alpine region net', short: 'Alpine', compare: false },
-  { label: 'Benelux region net', short: 'Benelux', compare: false },
-  { label: 'Balkan region net', short: 'Balkan', compare: false },
-  { label: 'British region net', short: 'Britain', compare: false },
+  { label: 'Oslo office', short: 'Oslo', compare: false },
+  { label: 'Lyon office', short: 'Lyon', compare: false },
+  { label: 'Bern office', short: 'Bern', compare: false },
+  { label: 'Riga office', short: 'Riga', compare: false },
+  { label: 'Nice office', short: 'Nice', compare: false },
+  { label: 'Paris office', short: 'Paris', compare: false },
 ];
 const NARROW_NET = [48200, 39100, -6400, -7100, 41800, 32000];
 
@@ -283,8 +283,8 @@ export const ShortNames: StoryObj = {
             { label: 'Closing cash balance', short: 'Close', kind: 'total' },
           ]} />
       </Card>
-      <Card title="Net by region">
-        <Chart title="Net by region, narrow card"
+      <Card title="Net by office">
+        <Chart title="Net by office, narrow card"
           periods={NARROW_REGIONS} format={eur} formatAxis={eurAxis}
           series={[{ id: 'net', name: 'Net', values: NARROW_NET, tone: 'info' }]} />
       </Card>
