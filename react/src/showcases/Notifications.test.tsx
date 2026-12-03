@@ -38,9 +38,9 @@ describe('notifications showcase', () => {
   });
   it('opens a record from a row of the page', async () => {
     const user = userEvent.setup();
-    render(<Notifications layout="top" defaultOpen />);
-    await user.click(within(panel()).getByRole('menuitem', { name: 'All notifications' }));
-    expect(screen.getByRole('heading', { level: 1, name: 'Notifications' })).toBeInTheDocument();
+    render(<Notifications layout="top" initialPage="notifications" defaultOpen />);
+    // The owner removed the panel's All notifications foot in round 3 of #970.
+    expect(within(panel()).queryByRole('menuitem', { name: 'All notifications' })).toBeNull();
     await user.click(screen.getByRole('link', { name: /^Jon Avery commented/ }));
     expect(screen.getByRole('heading', { level: 1, name: 'Spring offer' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to Campaigns' })).toBeInTheDocument();

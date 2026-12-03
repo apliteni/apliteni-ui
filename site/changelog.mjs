@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.237.7', date: '2026-12-03',
+    changes: [
+      ['changed', 'The Notifications showcase bell and its guideline specimens no longer have the All notifications button and its divider at the foot of the panel. The `Dropdown` `footer` prop does not change. Part of #970.', ['Showcases', 'Guidelines']],
+    ],
+  },
+  {
     v: '0.237.6', date: '2026-12-03',
     changes: [
       ['added', 'A `Dropdown` glyph trigger can show the band action\'s count: a `Badge` in a `.ui-dropdown__count` span is a red pill with no ring on the trigger\'s top end corner. Part of #970.', ['Dropdown']],
