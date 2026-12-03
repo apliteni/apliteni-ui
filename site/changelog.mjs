@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.237.1', date: '2026-12-03',
+    changes: [
+      ['added', 'A `Dropdown` menu panel takes `head={{ title, actions }}`: the title at the start of the head and one or two small buttons at its end. The arrows reach the buttons before the rows. An action with `icon: \'checkCheck\'` (Mark all read) or `icon: \'gear\'` (Preferences) is wordless, and its label is its name and hover title. Part of #970.', ['Dropdown']],
+    ],
+  },
+  {
     v: '0.237.0', date: '2026-12-03',
     changes: [
       ['added', 'A `Dropdown` menu panel takes `error={{ message, onRetry }}`. The panel then shows the message with a danger glyph and a small Retry button in place of the rows. Retry keeps the panel open, and the focus goes to the first row that loads, or to the trigger. Part of #970.', ['Dropdown']],
