@@ -11,7 +11,7 @@ import { useIsoLayoutEffect } from './dialog';
 import { Avatar } from './primitives/Avatar';
 import { FieldContext } from './fieldContext';
 import {
-  FitRows, Glyph, PanelError, RowBadge, mutedOf, shownOf, type DropdownError, type DropdownItem,
+  FitRows, Glyph, PanelError, PanelHead, RowBadge, mutedOf, shownOf, type DropdownError, type DropdownHead, type DropdownItem,
 } from './dropdown-rows';
 
 // A few frames past the stylesheet's own end, so the backstop timer never cuts the last
@@ -43,7 +43,7 @@ const inPanel = (node: Node | null) => {
 // why: docs/components.md#dropdown
 // why: docs/components.md#dropdown
 
-export type { DropdownAvatar, DropdownBadge, DropdownError, DropdownItem } from './dropdown-rows';
+export type { DropdownAvatar, DropdownBadge, DropdownError, DropdownHead, DropdownHeadAction, DropdownItem } from './dropdown-rows';
 
 /** A rule between rows. `'---'` is the factory's shorthand for the same thing. */
 export type DropdownSeparator = '---' | { separator: true };
@@ -102,6 +102,8 @@ export type DropdownProps = {
   items?: DropdownEntry[];
   /** Grouped alternative to `items`. */
   sections?: DropdownSection[];
+  /** The panel head: a title and up to two small actions, which the arrows reach. Use it or `header`. */
+  head?: DropdownHead;
   header?: ReactNode;
   footer?: ReactNode;
   /** A failed load: the message and Retry take the place of the rows. */
@@ -168,16 +170,18 @@ const itemsIn = (panel: HTMLElement | null) =>
   Array.from(panel?.querySelectorAll<HTMLElement>('[data-dd-item]') ?? [])
     .filter((el) => el.getAttribute('aria-disabled') !== 'true' && !el.hidden);
 
-/* A panel control that removes itself, such as Retry, leaves the focus on the page body.
- * After the render that removes it, the focus goes to the panel's first item, or to the
- * trigger when the panel has none, so the keys still reach the open panel. */
+/* A panel control that removes itself, such as Retry or Mark all read, leaves the focus on
+ * the page body. After the render that removes it, the focus goes to the panel's first row,
+ * else to its first item, such as a head action, else to the trigger, so the keys still
+ * reach the open panel. */
 function useRefocus(open: boolean, panel: RefObject<HTMLElement | null>, trigger: RefObject<HTMLElement | null>) {
   const lost = useRef(false);
   useIsoLayoutEffect(() => {
     const el = panel.current;
     if (!lost.current || (open && el?.contains(el.ownerDocument.activeElement))) return;
     lost.current = false;
-    if (open) (itemsIn(el)[0] ?? trigger.current)?.focus();
+    const items = itemsIn(el);
+    if (open) (items.find((i) => !i.closest('.ui-dropdown__head')) ?? items[0] ?? trigger.current)?.focus();
   });
   return () => { lost.current = true; };
 }
@@ -206,7 +210,7 @@ const SEARCH_DEFAULTS = {
 
 export function Dropdown({
   value, selectedValue, placeholder = 'Select…', variant, items, sections,
-  header, footer, error, triggerContent, triggerClass = '', ghost = false, disabled = false, chevron = true,
+  head, header, footer, error, triggerContent, triggerClass = '', ghost = false, disabled = false, chevron = true,
   size, align = 'start', direction = 'down', scroll = false, search = false,
   ariaLabel, title, id, panelClass = '',
   'aria-describedby': describedBy, 'aria-invalid': invalid,
@@ -406,6 +410,7 @@ export function Dropdown({
   // With a field in it the panel is a dialog — a listbox may own only options and
   // groups — and every row inside becomes an option, a row carrying an href included.
   const asOption = isSelect || Boolean(sx);
+  const itemRole = asOption ? undefined : 'menuitem';
   const name = ariaLabel || 'Options';
   // The caller's own selection, and the pick measured against it: once the caller moves
   // its selection the pick was made against, the caller has taken the pick back and this
@@ -928,8 +933,9 @@ export function Dropdown({
         onClick={(e) => e.stopPropagation()}
         onMouseMove={onMouseMove}
       >
+        {head && <PanelHead head={head} role={itemRole} onAction={(a) => { refocus(); a.onClick(); }} />}
         {header}
-        {error ? <PanelError error={error} id={`${uid}-error`} role={asOption ? undefined : 'menuitem'}
+        {error ? <PanelError error={error} id={`${uid}-error`} role={itemRole}
           onRetry={() => { refocus(); error.onRetry(); }} />
           : sx ? (
           <>

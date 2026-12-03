@@ -409,3 +409,18 @@ export const FailedLoad: StoryObj<typeof Dropdown> = {
     );
   },
 };
+
+// A panel head with a title and two wordless actions, named by their labels. Mark all read
+// goes once nothing is unread, and the focus then goes to the first row.
+export const HeadActions: StoryObj<typeof Dropdown> = {
+  render: () => {
+    const [unread, setUnread] = useState(true);
+    const preferences = { label: 'Preferences', icon: 'gear' as const, onClick: () => {} };
+    return (
+      <Stage>
+        <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Notifications" defaultOpen items={EVENTS}
+          head={{ title: 'Notifications', actions: unread ? [{ label: 'Mark all read', icon: 'checkCheck', onClick: () => setUnread(false) }, preferences] : [preferences] }} />
+      </Stage>
+    );
+  },
+};

@@ -214,6 +214,12 @@
   /* A failed load's Retry opens down only: the line's 9px padding holds the 7px the
      bordered small button needs, and across, its words already pass the floor. #970 */
   .ui-dropdown__error { --tap-clear-y: var(--tap-gap-bordered); }
+  /* A panel head's one or two small buttons stand 12px apart, which is the floor less
+     their bordered 32px, so each zone takes half of it on each side. #970 */
+  .ui-dropdown__head-actions {
+    --tap-clear-x: calc(var(--tap-min) - var(--btn-height-sm) + 2px);
+    --tap-clear-y: calc(var(--tap-min) - var(--btn-height-sm) + 2px);
+  }
   .ui-drop__actions {
     gap: var(--tap-gap) !important;
     --tap-clear-x: var(--tap-gap);

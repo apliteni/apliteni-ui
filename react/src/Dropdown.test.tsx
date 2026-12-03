@@ -1883,9 +1883,10 @@ describe('a person mark in the rows and the trigger', () => {
   });
 });
 
-describe('the menu panel parts (#970)', () => {
-  const EVENTS = [{ label: 'Payout run PR-204 failed', value: 'payout' }, { label: 'Report March totals is ready', value: 'report' }];
+// Fabricated demo events for the menu panel parts. #970
+const EVENTS = [{ label: 'Payout run PR-204 failed', value: 'payout' }, { label: 'Report March totals is ready', value: 'report' }];
 
+describe('the menu panel error (#970)', () => {
   // The parent that owns the load: Retry loads the rows, so the Retry button goes.
   const Loading = ({ onRetry = () => {} }: { onRetry?: () => void }) => {
     const [failed, setFailed] = useState(true);
@@ -1917,7 +1918,7 @@ describe('the menu panel parts (#970)', () => {
     const dd = container.querySelector('.ui-dropdown')!;
     within(dd as HTMLElement).getByRole('button', { name: 'Notifications' }).focus();
     await user.keyboard('{ArrowDown}');
-    expect(document.activeElement).toHaveTextContent('Retry');
+    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Retry' }));
     await user.keyboard('{Enter}');
     expect(onRetry).toHaveBeenCalledTimes(1);
     expect(dd.classList.contains('open')).toBe(true);
@@ -1934,5 +1935,55 @@ describe('the menu panel parts (#970)', () => {
     const { container } = render(<Empty />);
     await user.click(screen.getByRole('menuitem', { name: 'Retry' }));
     expect(document.activeElement).toBe(within(container as HTMLElement).getByRole('button', { name: 'Notifications' }));
+  });
+});
+
+describe('the menu panel head (#970)', () => {
+  // The parent that owns the read state: Mark all read leaves the head once nothing is unread.
+  const Reading = ({ onPreferences = () => {} }: { onPreferences?: () => void }) => {
+    const [unread, setUnread] = useState(true);
+    const preferences = { label: 'Preferences', onClick: onPreferences };
+    return <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Bell" items={EVENTS}
+      head={{ title: 'Notifications', actions: unread ? [{ label: 'Mark all read', onClick: () => setUnread(false) }, preferences] : [preferences] }} />;
+  };
+
+  it('a panel head shows its title and its actions as menu items before the rows', async () => {
+    const user = userEvent.setup();
+    const onPreferences = vi.fn();
+    const { container } = render(<Reading onPreferences={onPreferences} />);
+    const dd = container.querySelector('.ui-dropdown')!;
+    within(dd as HTMLElement).getByRole('button', { name: 'Notifications' }).focus();
+    await user.keyboard('{ArrowDown}');
+    const head = dd.querySelector('.ui-dropdown__head')!;
+    expect(head.querySelector('b')).toHaveTextContent('Notifications');
+    expect(within(head as HTMLElement).getAllByRole('menuitem').map((b) => b.textContent)).toEqual(['Mark all read', 'Preferences']);
+    expect(rowsOf(dd).slice(0, 3).map((b) => b.textContent)).toEqual(['Mark all read', 'Preferences', EVENTS[0].label]);
+    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Mark all read' }));
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(onPreferences).toHaveBeenCalledTimes(1);
+    expect(dd.classList.contains('open')).toBe(true);
+    await user.keyboard('{Escape}');
+    expect(dd.classList.contains('open')).toBe(false);
+  });
+
+  it('an action that removes itself keeps the panel open and gives the focus to the first row', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Reading />);
+    const dd = container.querySelector('.ui-dropdown')!;
+    within(dd as HTMLElement).getByRole('button', { name: 'Notifications' }).focus();
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(dd.classList.contains('open')).toBe(true);
+    expect(within(dd as HTMLElement).queryByRole('menuitem', { name: 'Mark all read' })).toBeNull();
+    expect(document.activeElement).toBe(dd.querySelector('.ui-dropdown__item'));
+  });
+  it('a head action with a glyph is wordless, and its label is its name and its hover title', () => {
+    const { container } = render(<Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Bell" items={EVENTS} defaultOpen
+      head={{ title: 'Notifications', actions: [{ label: 'Mark all read', icon: 'checkCheck', onClick: () => {} }, { label: 'Preferences', icon: 'gear', onClick: () => {} }] }} />);
+    const actions = within(container.querySelector('.ui-dropdown__head') as HTMLElement).getAllByRole('menuitem');
+    expect(actions.map((b) => [b.getAttribute('aria-label'), b.getAttribute('title')])).toEqual([['Mark all read', 'Mark all read'], ['Preferences', 'Preferences']]);
+    for (const b of actions) {
+      expect(b).toHaveClass('ui-btn--icon', 'ui-btn--sm', 'ui-btn--secondary');
+      expect(b.querySelector('svg')).not.toBeNull();
+    }
   });
 });

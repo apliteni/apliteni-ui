@@ -915,14 +915,15 @@ test('in a Modal or a Drawer, a late font moves the trigger and the open panel f
  * the six devices above, and walks its keys, clicks and taps. After each step the focus is
  * in the open dropdown, or on the trigger after Escape, the step's own focus holds, the
  * trigger and every fixed element move at most 1px, the layout shift stays under 0.1 and
- * the page does not scroll sideways. One more run takes the focus off the panel after
- * Retry, as the panel left it before #970, and the walk must report it.
+ * the page does not scroll sideways. One more run of each story takes the focus off the
+ * panel after Retry or a head action, as the panel left it before #970, and the walk must
+ * report it.
  *
  * Its limits: one engine, the light theme and the default accent. A story places its
  * panel in the page, not in a Modal or a Drawer, which the walk above measures.
  * why: docs/components.md#dropdown
  */
-// The step's focus: `row` is a menu row, and `trigger` is the trigger.
+// The step's focus: `row` is a menu row, `head` is a head action, and `trigger` is the trigger.
 const PART_READ = () => {
   const dd = document.querySelector('.ui-dropdown');
   const trigger = dd.querySelector('[data-dropdown-trigger]');
@@ -931,7 +932,8 @@ const PART_READ = () => {
   const doc = document.scrollingElement;
   return {
     open: dd.classList.contains('open'),
-    focus: !dd.contains(el) ? null : el === trigger ? 'trigger' : el.matches('.ui-dropdown__item') ? 'row' : 'panel',
+    focus: !dd.contains(el) ? null : el === trigger ? 'trigger' : el.matches('.ui-dropdown__item') ? 'row'
+      : el.closest('.ui-dropdown__head') ? 'head' : 'panel',
     trigger: { x: t.left, y: t.top },
     fixed: [...document.querySelectorAll('body *')].filter((e) => !dd.contains(e) && getComputedStyle(e).position === 'fixed')
       .map((e) => { const r = e.getBoundingClientRect(); return { name: `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`, x: r.left, y: r.top }; }),
@@ -948,11 +950,19 @@ const PART_WALKS = [
     focusing(press('ArrowDown', true), 'row'),
     focusing(press('Escape', false), 'trigger'),
   ]],
+  ['react-dropdown--head-actions', [
+    hit('click: trigger', (page) => page.locator('.ui-dropdown [data-dropdown-trigger]'), false),
+    focusing(press('ArrowDown', true), 'head'),
+    focusing(press('Enter', true), 'row'),
+    focusing(press('ArrowUp', true), 'head'),
+    focusing(hit('tap: Preferences', (page) => page.getByRole('menuitem', { name: 'Preferences' }), true), 'head'),
+    focusing(press('Escape', false), 'trigger'),
+  ]],
 ];
 
-// Takes the focus off the panel after Retry: the page body had it before #970.
-const RETRY_DROPS_FOCUS = `document.addEventListener('click', (e) => {
-  if (e.target.closest?.('.ui-dropdown__error')) setTimeout(() => document.activeElement?.blur(), 0);
+// Takes the focus off the panel after Retry or a head action: the page body had it before #970.
+const PART_DROPS_FOCUS = `document.addEventListener('click', (e) => {
+  if (e.target.closest?.('.ui-dropdown__error, .ui-dropdown__head')) setTimeout(() => document.activeElement?.blur(), 0);
 }, true);`;
 
 async function partWalk(page, label, steps, touch) {
@@ -1021,10 +1031,11 @@ test('the menu panel parts keep the keys in the open panel at ten sizes and on s
     process.stdout.write(`${table.join('\n')}\n`);
     assert.equal(table.length, (FLOAT_SIZES.length + FLOAT_DEVICES.length + FLOAT_DUO.length) * PART_WALKS.length, 'a size or a device was not measured');
     assert.deepEqual(findings, []);
-    // The mutation: the focus that falls to the page after Retry must be caught.
-    const [id, steps] = PART_WALKS[0];
-    const dropped = await walk({ viewport: { width: 1280, height: 800 } }, id, steps, 'mutated', RETRY_DROPS_FOCUS);
-    assert.ok(dropped.some((f) => f.includes('focus left the open dropdown')), `the focus fell to the page after Retry and the walk found: ${dropped.join('; ') || 'nothing'}`);
+    // The mutation: the focus that falls to the page after Retry or a head action must be caught.
+    for (const [id, steps] of PART_WALKS) {
+      const dropped = await walk({ viewport: { width: 1280, height: 800 } }, id, steps, 'mutated', PART_DROPS_FOCUS);
+      assert.ok(dropped.some((f) => f.includes('focus left the open dropdown')), `${id}: the focus fell to the page and the walk found: ${dropped.join('; ') || 'nothing'}`);
+    }
   } finally {
     await browser.close();
     server.proc.kill();

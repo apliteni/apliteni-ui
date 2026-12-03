@@ -47,6 +47,31 @@ export const Glyph = ({ name, className, hidden }: { name: string; className: st
   />
 );
 
+/** One action in the panel head, such as Mark all read. With `icon` the button is wordless, and
+ *  `label` is its name and its hover title. Only these glyphs may go wordless here: iconOnlyPanelHead
+ *  in src/assets/icons.js. */
+export type DropdownHeadAction = { label: string; icon?: 'checkCheck' | 'gear'; onClick: () => void };
+/** The panel head: the title at the start, and one or two small actions at the end. */
+export type DropdownHead = { title: string; actions?: [DropdownHeadAction] | [DropdownHeadAction, DropdownHeadAction] };
+
+/** The head's actions are menu items, so the arrows reach them before the rows.
+ *  why: docs/components.md#dropdown */
+export function PanelHead({ head, role, onAction }: { head: DropdownHead; role?: 'menuitem'; onAction: (a: DropdownHeadAction) => void }) {
+  return (
+    <div className="ui-dropdown__head" role="presentation">
+      <b>{head.title}</b>
+      {head.actions && (
+        <div className="ui-dropdown__head-actions" role="presentation">
+          {head.actions.map((a) => (
+            <Button key={a.label} size="sm" icon={a.icon} iconOnly={Boolean(a.icon)} role={role} data-dd-item="" tabIndex={-1}
+              onClick={() => onAction(a)}>{a.label}</Button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** The failed load on one line: the danger glyph, the message and Retry. A menu may own
  *  only its items, so the line is no alert: Retry is the item, and the message describes it.
  *  why: docs/components.md#dropdown */

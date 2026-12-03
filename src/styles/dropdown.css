@@ -540,6 +540,16 @@
   border-radius: 0 0 var(--radius-xl) var(--radius-xl);
 }
 
+/* A head with actions: the title at the start, one or two small buttons at the end. The
+   12px gap is 44px less the 32px button, so two tap zones fit between the drawn edges.
+   A head without actions keeps its own layout, such as the AppShell account panel's.
+   #970 why: docs/components.md#dropdown */
+.ui-dropdown__panel > .ui-dropdown__head:has(> .ui-dropdown__head-actions) {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+.ui-dropdown__head-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
 /* A failed load, in place of the rows: one line on the row's grid, with its padding and gap.
    The danger glyph leads, and Retry stands at the end. #970 why: docs/components.md#dropdown */
 .ui-dropdown__error { display: flex; align-items: center; gap: 11px; padding: 9px 12px; }
