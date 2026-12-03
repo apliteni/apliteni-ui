@@ -20,10 +20,13 @@
  * Its limits: the default accent. Chromium touch is sent through the DevTools protocol, so it is
  * not a finger on glass. The layout shift is web-vitals' onCLS, which does not count a shift
  * within 500ms of an input. A story load takes 900ms, so the rows that it adds move the part and
- * count: 0.076 at 844×390. Two loads that land less than 1s apart join one window: 0.109 on the
- * Flip 7 Cover. The walk starts 1.1s after the page settles. A press within 1s of the font swap
- * adds its shifts to the same window, 0.116 at 844×390. The source half is in
- * react/src/LoadMore.test.tsx.
+ * count: 0.062 on the Galaxy Z Flip 7 Cover and 0.076 at 844×390.
+ *
+ * The accepted limit (#969, d7): two loads that land less than 1s apart join one session window,
+ * 0.109 on the Flip 7 Cover. A press within 1s of the font swap joins it too, 0.116 at 844×390.
+ * Placeholder rows at the press would keep the move inside the 500ms, and the owner chose none.
+ * So the walk starts 1.1s after the page settles and waits 1.1s after each load, as a reader who
+ * reads the new rows. The source half is in react/src/LoadMore.test.tsx.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -109,6 +112,8 @@ async function walkMore(page, label, touch, found, seen) {
     before = await check(page, step, before, found);
     if (before.rows !== rows) found.push(`${step}: ${before.rows} rows, ${rows} expected`);
     if (before.focus !== focus) found.push(`${step}: the focus is on "${before.focus}", "${focus}" expected`);
+    // A reader reads the new rows before the next press: the accepted limit below.
+    await page.waitForTimeout(1100);
   }
   seen.add(at);
 }
