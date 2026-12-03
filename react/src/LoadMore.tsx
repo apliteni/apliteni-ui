@@ -50,6 +50,14 @@ export function LoadMore({ shown, noun = ['row', 'rows'], hasMore, loading = fal
     (retry.current ?? more.current ?? end.current)?.focus();
   });
 
+  // A landed page puts its rows above the part, so the part that has the focus moves down,
+  // out of the view on a short screen. Scroll it back to the nearest edge, so the reader
+  // sees it. A render with no new page does not scroll, so the reader can scroll away.
+  useEffect(() => {
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && root.current?.contains(focused)) focused.scrollIntoView?.({ block: 'nearest' });
+  }, [shown, loading, error, hasMore]);
+
   if (!hasMore && shown === 0) return null;
   const keep = {
     onFocus: () => { hadFocus.current = true; },

@@ -6,6 +6,8 @@ import { GuidelinePage } from '../_guideline';
 import { Pagination as KitPagination, type PaginationProps } from '../../react/src/Pagination';
 import { Skeleton } from '../../react/src/Loading';
 import { Button } from '../../react/src/primitives/Button';
+import { LoadMore, type LoadMoreProps } from '../../react/src/LoadMore';
+import { Timeline, type TimelineEvent } from '../../react/src/Timeline';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
 import { loadGuideline } from './_markdown.js';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
@@ -40,6 +42,20 @@ const Hand = ({ status, children }: { status: string; children: ReactNode }) => 
 </Stage>;
 const Ghost = (props: Parameters<typeof Button>[0]) => <Button variant="ghost" size="sm" {...props} />;
 
+// The Load more specimens: an activity feed that a reader scans from the top. Three events
+// stand for a page of 25, and the part under them is the kit's LoadMore (#969).
+const ACTORS = ['Mira Okafor', 'Jonas Weil', 'Lena Duarte'];
+const DOING = ['changed the billing address', 'added a cost centre', 'closed the request'];
+const events = (from: number): TimelineEvent[] => ACTORS.map((actor, i) => ({
+  id: `e${from + i}`, kind: 'person', actor, description: DOING[i],
+  dateTime: `2026-12-02T${String(15 - i).padStart(2, '0')}:00:00Z`, timestamp: `2 Dec, ${15 - i}:00`,
+}));
+const Feed = ({ from = 1, children }: { from?: number; children: ReactNode }) => <Stage>
+  <div className="gp-feed"><Timeline aria-label={`Activity from ${from}`} events={events(from)} />{children}</div>
+</Stage>;
+const More = (props: Partial<LoadMoreProps>) => <LoadMore shown={50} noun={['event', 'events']} hasMore onLoad={() => {}} {...props} />;
+const FAILED = 'The next events did not load.';
+
 const specimens = [
   { id: 'counted-total', do: () => <Pager id="counted-do" />, dont: () => <Pager id="counted-dont" total={null} hasMore /> },
   { id: 'the-jump', do: () => <Pager id="jump-do" />, dont: () => <Pager id="jump-dont" variant="numbered" /> },
@@ -58,6 +74,15 @@ const specimens = [
       <div className="gl-cursor">Screen reader hears {NEXT} three times: the live region, Rows per page and Next</div></> },
   { id: 'page-size', do: () => <Pager id="size-do" pageSizes={PAGE_SIZES} />,
     dont: () => <Pager id="size-dont" pageSize={15} pageSizes={[10, 15, 20, 30, 40, 75, 150, 200]} /> },
+  { id: 'load-more',
+    do: () => <><Feed><More /></Feed><Feed><More error={FAILED} /></Feed></>,
+    dont: () => <Feed from={26}><KitPagination id="more-dont" label="more-dont example" page={2} pageSize={25} total={null} hasMore totalLabel="events" /></Feed> },
+  { id: 'infinite-list',
+    do: () => <><Feed><More auto loading /></Feed>
+      <div className="gl-cursor">The reader reached the end of the feed, and the next page loads</div>
+      <Feed><More auto error={FAILED} /></Feed></>,
+    dont: () => <><Feed><More auto loading /><div className="ui-toolbar"><Button variant="primary">Save changes</Button></div></Feed>
+      <div className="gl-cursor">The list grows by itself, and Save changes moves away from the pointer</div></> },
 ];
 
 const meta: Meta = { title: 'Guidelines/Pagination', parameters: { layout: 'fullscreen' } };

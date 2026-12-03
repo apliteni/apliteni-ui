@@ -1,6 +1,7 @@
 /* Rule: the LoadMore stories hold at every size (#969). Load more adds the next page by key and
  * by click or tap, and keeps the focus. A failed load puts Retry in its place with the focus,
- * and the last page puts the end line there with the focus. The infinite list loads when its
+ * and the last page puts the end line there with the focus. The part that has the focus is in
+ * the view after each step. The infinite list loads when its
  * end comes near the view, shows only the busy dots while it loads, and stops after an error
  * until Retry. Each step moves a fixed element by at most 1px, keeps the cumulative layout
  * shift under 0.1 and causes no sideways scroll. LoadMore opens no part, so no step has an
@@ -53,8 +54,10 @@ const READ = () => {
     .map((el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; });
   const rows = [...document.querySelectorAll('tbody tr')].filter((tr) => /REQ-\d/.test(tr.textContent)).length;
   const focus = document.activeElement;
+  const part = focus?.closest('.ui-pager--more') ? focus.getBoundingClientRect() : null;
   return { cls: window.__cls, over: doc.scrollWidth - doc.clientWidth, fixed, rows,
-    focus: focus?.closest('.ui-pager--more') ? focus.textContent.trim() : null };
+    focus: part ? focus.textContent.trim() : null,
+    hidden: part && (part.top < -1 || part.bottom > innerHeight + 1) ? `${Math.round(part.top)} to ${Math.round(part.bottom)}` : null };
 };
 
 async function open(browser, port, vitals, context, story, theme) {
@@ -81,6 +84,7 @@ async function check(page, at, before, found) {
   const s = await page.evaluate(READ);
   if (s.over > 0) found.push(`${at}: the page scrolls ${s.over}px sideways`);
   if (s.cls >= 0.1) found.push(`${at}: layout shift ${s.cls.toFixed(3)}`);
+  if (s.hidden) found.push(`${at}: the focused part is out of the view, at ${s.hidden}px of ${await page.evaluate(() => innerHeight)}px`);
   const moved = (a, b) => a.some((v, i) => Math.abs(v - b[i]) > 1);
   if (s.fixed.length !== before.fixed.length || s.fixed.some((box, i) => moved(box, before.fixed[i]))) {
     found.push(`${at}: a fixed element moved`);
@@ -215,6 +219,9 @@ test('the LoadMore stories keep the focus and hold through each key, click, tap 
     await mutate(MORE, (page) => page.evaluate(() => document.addEventListener('click', () => {
       document.querySelector('#storybook-root').style.minWidth = '200vw';
     }, true)), 'sideways', (page, found) => walkMore(page, 'mutated', false, found, new Set()));
+    // A part that does not bring the focused control back into view after a page lands.
+    await mutate(MORE, (page) => page.evaluate(() => { Element.prototype.scrollIntoView = () => {}; }),
+      'out of the view', (page, found) => walkMore(page, 'mutated', false, found, new Set()));
     await mutate(AUTO, (page) => page.addStyleTag({ content: '.ui-pager--more .ui-btn[aria-busy="true"] { border-color: red !important; }' }),
       'draws a box', (page, found) => walkAuto(page, 'mutated', false, found, new Set()));
     await mutate(MORE, async (page) => {
