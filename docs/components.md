@@ -528,7 +528,8 @@ takes [hold to confirm](#hold-to-confirm).
 `variant` is `primary`, `secondary`, `soft`, `outline`, `ghost`, `danger` or `link`. `soft` is the
 quiet grey fill with no edge and body ink. `outline` draws an edge and no fill, so an icon-only
 control keeps a boundary on a flat ground. On hover, `secondary` and `outline` take the quiet grey
-fill and keep their edge, and `soft` goes one grey step darker. None of the three shows the accent.
+fill and keep their edge, and `soft` goes one grey step darker. None of the three shows the accent
+at rest, on hover or when pressed. Keyboard focus draws the kit's focus ring, as on every control.
 `primary` and `ghost` take the accent edge on hover, and `danger` takes its pink edge. A floating
 dark panel takes `outline`, not `soft`, because the soft fill measures 1.04:1 on it. `size` is `xs`, `sm`, `md` or
 `lg`. `icon` puts a glyph before the label and `iconRight` after it. `leading` puts your own

@@ -219,27 +219,61 @@ for (const file of sources) {
 
 /* -- the third spelling ----------------------------------------------------
  * A field action, `<GlyphAction glyph=… name=… />`, draws a bare glyph and names itself
- * (#979). The walk reads the resting pair: the first glyph literal in `glyph`, and the
- * first quoted words in `name`, as "Clear search" or `actionName('Clear', label)` give them.
+ * (#979). The walk reads every state the tag can draw: a literal, or a ternary of two
+ * literals, as `!shown ? 'eye' : 'eyeOff'`. A ternary in `glyph` pairs with the same
+ * ternary in `name`, branch by branch; a name with one literal names every state. Any other
+ * expression is unreadable, and the gate fails on it rather than skip it.
+ * A copy action shows the check for a moment after a copy, under the copy name, so that
+ * check is judged by the copy action's names.
  * The tag must close itself, because an arrow function's `>` ends a tag that a regex reads.
  */
 const FIELD_ACTION = /<GlyphAction\b([\s\S]*?)\/>/g;
-let fieldActions = 0;
-for (const file of sources) {
-  const text = readFileSync(file, 'utf8');
+const AFTER = { check: 'copy' };
+const literal = (raw) => /^\{?\s*(['"])([A-Za-z][A-Za-z0-9]*)\1\s*\}?$/.exec(raw)?.[2];
+const ternary = (raw) => /^\{\s*([^?{}]+?)\s*\?\s*(['"])([A-Za-z][A-Za-z0-9]*)\2\s*:\s*(['"])([A-Za-z][A-Za-z0-9]*)\4\s*\}$/.exec(raw);
+
+/** Every state of every field action in one source text, and the tags the walk could not read. */
+export function fieldActionSites(text, file) {
+  const sites = [];
+  const unreadable = [];
   for (const tag of text.matchAll(FIELD_ACTION)) {
     const attr = (key) => new RegExp(`\\b${key}=(\\{[^}]*\\}|"[^"]*"|'[^']*')`).exec(tag[1])?.[1] ?? '';
-    const glyph = [...attr('glyph').matchAll(GLYPH_LITERAL)].map((m) => m[1]).find((g) => GLYPHS.has(g));
-    if (!glyph) continue;
     const line = text.slice(0, tag.index).split('\n').length;
-    if (isTest(file) || insideDont(dontSpans(text), tag.index)) { excluded += 1; continue; }
-    const opening = /['"]([A-Za-z][^'"]*)['"]/.exec(attr('name'))?.[1];
-    fieldActions += 1;
-    callSites.push({
-      file: path.relative(root, file), line, glyph, how: 'field action',
-      ...(opening ? { name: opening, nameFrom: 'literal' } : {}),
+    const glyphRaw = attr('glyph');
+    const nameRaw = attr('name');
+    const one = literal(glyphRaw);
+    const two = ternary(glyphRaw);
+    const glyphs = one ? [one] : two ? [two[3], two[5]] : [];
+    const names = [...nameRaw.matchAll(/['"]([A-Za-z][^'"]*)['"]/g)].map((m) => m[1]);
+    const nameCondition = /\(\s*([^?(),]+?)\s*\?/.exec(nameRaw)?.[1];
+    const paired = glyphs.length === 1 ? names.length <= 1
+      : glyphs.length === 2 && (names.length === 1 || (names.length === 2 && nameCondition === two[1]));
+    if (!glyphs.length || !paired) {
+      unreadable.push(`${file}:${line} — glyph ${glyphRaw || 'missing'} with name ${nameRaw || 'missing'}`);
+      continue;
+    }
+    glyphs.forEach((glyph, i) => {
+      const name = names.length === 2 ? names[i] : names[0];
+      sites.push({
+        file, line, glyph, how: 'field action', judgedAs: i > 0 && AFTER[glyph] === glyphs[0] ? glyphs[0] : glyph,
+        ...(name ? { name, nameFrom: 'literal' } : {}),
+      });
     });
   }
+  return { sites, unreadable };
+}
+
+let fieldActions = 0;
+const unreadableActions = [];
+for (const file of sources) {
+  const text = readFileSync(file, 'utf8');
+  if (!/<GlyphAction\b/.test(text)) continue;
+  if (isTest(file)) { excluded += 1; continue; }
+  const { sites, unreadable } = fieldActionSites(text, path.relative(root, file));
+  const kept = sites.filter((c) => !insideDont(dontSpans(text), text.split('\n').slice(0, c.line - 1).join('\n').length));
+  fieldActions += kept.length;
+  callSites.push(...kept);
+  unreadableActions.push(...unreadable);
 }
 
 test('the walk reaches the call sites it is meant to review', () => {
@@ -267,14 +301,36 @@ test('the second spelling reaches both Snippet copy buttons', () => {
   }
 });
 
-// The kit's four field actions: show a password, clear a field, clear a search and copy.
-test('the third spelling reaches each field action', () => {
+// The kit's four field actions in each state: show and hide a password, clear a field, clear a
+// search, and copy with its copied check.
+test('the third spelling reaches each field action in each state', () => {
   const found = callSites.filter((c) => c.how === 'field action').map((c) => `${c.file} ${c.glyph} ${c.name}`);
-  for (const action of ['react/src/Field.tsx eye Show', 'react/src/Field.tsx x Clear',
-    'react/src/SearchField.tsx x Clear search', 'react/src/FieldAction.tsx copy Copy']) {
+  for (const action of ['react/src/Field.tsx eye Show', 'react/src/Field.tsx eyeOff Hide', 'react/src/Field.tsx x Clear',
+    'react/src/SearchField.tsx x Clear search', 'react/src/FieldAction.tsx copy Copy', 'react/src/FieldAction.tsx check Copy']) {
     assert.ok(found.includes(action), `${action} is not in the walk — found: ${found.join(', ') || 'nothing'}`);
   }
   assert.equal(fieldActions, found.length);
+  assert.deepEqual(unreadableActions, [], 'a field action whose glyph or name this gate cannot read');
+});
+
+// #979 review: a wrong hide glyph, a wrong name for either state, and an expression the walk
+// cannot read must each turn the gate red.
+test('a wrong state or an unreadable field action turns the gate red', () => {
+  const field = readFileSync(path.join(root, 'react/src/Field.tsx'), 'utf8');
+  const tag = "glyph={!shown ? 'eye' : 'eyeOff'} name={actionName(!shown ? 'Show' : 'Hide', label)}";
+  assert.ok(field.includes(tag), 'the reveal tag moved, so the mutations below test nothing');
+  const run = (text) => {
+    const { sites, unreadable } = fieldActionSites(text, 'react/src/Field.tsx');
+    return [...listProblems(sites), ...unreadable];
+  };
+  assert.deepEqual(run(field), []);
+  assert.equal(run(field.replace(tag, tag.replace("'eyeOff'", "'gear'"))).length, 1, 'a gear hide glyph passed');
+  assert.equal(run(field.replace(tag, tag.replace("'eye' :", "'gear' :"))).length, 1, 'a gear show glyph passed');
+  assert.equal(run(field.replace(tag, tag.replace("'Hide'", "'Remove'"))).length, 1, 'a wrong hide name passed');
+  assert.equal(run(field.replace(tag, tag.replace("{!shown ? 'eye' : 'eyeOff'}", '{glyphFor(shown)}'))).length, 1,
+    'a glyph from a call passed unread');
+  assert.equal(run(field.replace(tag, tag.replace('actionName(!shown', 'actionName(shown'))).length, 1,
+    'a name ternary on another condition passed unpaired');
 });
 
 /** The problems a set of call sites has against the closed list. Exported shape
@@ -283,12 +339,13 @@ const listProblems = (sites) => sites.flatMap((c) => {
   if (!Object.hasOwn(iconOnlyAllowed, c.glyph)) {
     return [`${c.file}:${c.line} — ${c.how} with “${c.glyph}”, which is not on the list`];
   }
+  const judged = c.judgedAs ?? c.glyph;
   if (!c.name) {
     return [`${c.file}:${c.line} — wordless “${c.glyph}” whose name this gate could not read`];
   }
   const opening = c.name.trim().toLowerCase().split(/[^a-z]+/).filter(Boolean)[0];
-  return iconOnlyNames[c.glyph].includes(opening) ? []
-    : [`${c.file}:${c.line} — “${c.name}” carries “${c.glyph}”, which is allowed for ${iconOnlyAllowed[c.glyph]}`];
+  return iconOnlyNames[judged].includes(opening) ? []
+    : [`${c.file}:${c.line} — “${c.name}” carries “${c.glyph}”, which is allowed for ${iconOnlyAllowed[judged]}`];
 });
 
 test('every icon-only control is one the closed list allows', () => {

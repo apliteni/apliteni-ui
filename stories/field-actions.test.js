@@ -12,12 +12,20 @@
  *   UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals/dist/web-vitals.iife.js FIELD_ACTIONS=1 \
  *     node --test stories/field-actions.test.js
  *
- * It opens three stories in a new context at each of ten window sizes and on six devices: the
+ * Its cases are discovered. A case is one kind of field action: its verb and its host, a field,
+ * a field with a leading icon or a query search. The gate finds every story whose source renders
+ * a component that draws a field action, opens each at 1280×800, and records the kinds it shows.
+ * Each kind must be clicked or focused by a step of a walk below, or the gate fails. A new story
+ * with a known kind is covered, and a new kind needs a walk.
+ *
+ * It walks three stories in a new context at each of ten window sizes and on six devices: the
  * Galaxy Z Fold 7 and Flip 7 and their cover screens from Playwright's list, and a two-screen
  * phone of 466×678 and 890×626 at scale 3 with touch. The pointer steps click with a mouse and
  * tap on a touch screen.
  *
- * Its limits: one engine, the light theme and the default accent. The copy walk grants the
+ * Its limits: one engine, the light theme and the default accent. The discovery sees a kind
+ * that a story draws at rest at 1280px, so an action that shows only after a step or at another
+ * width is found only through a story that draws it at rest. The copy walk grants the
  * clipboard permission, so it reads the Copied path; react/src/Field.test.tsx holds Copy failed.
  * The layout shift is web-vitals' onCLS, which does not count a shift within 500ms of an input.
  * stories/tap-zone.test.js measures the 44px tap floor, and react/src/focus-ring.test.tsx the
@@ -26,7 +34,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -54,6 +62,31 @@ const READ = () => {
     cls: window.__cls, over: doc.scrollWidth - doc.clientWidth,
   };
 };
+// The kind of a field action: the first word of its name and its host. Evaluated in the page.
+const KIND = (el) => `${(el.getAttribute('aria-label') || '').split(' ')[0]} in ${el.closest('.ui-query') ? 'a query search'
+  : el.closest('.ui-input-group')?.querySelector('.ui-input-group__icon') ? 'a field with an icon' : 'a field'}`;
+
+/** The components that draw a field action: GlyphAction, and each top-level function in
+ *  react/src that renders one of them, followed to the end. */
+export function actionComponents() {
+  const tree = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? tree(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+  const parts = tree(path.join(root, 'react/src')).filter((f) => /\.tsx$/.test(f) && !/\.(test|stories)\.tsx$/.test(f))
+    .flatMap((f) => readFileSync(f, 'utf8').split(/^(?=(?:export )?(?:const|function) [A-Z])/m))
+    .map((body) => ({ name: /^(?:export )?(?:const|function) ([A-Z]\w*)/.exec(body)?.[1], body })).filter((part) => part.name);
+  const names = new Set(['GlyphAction']);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const part of parts) {
+      if (!names.has(part.name) && [...names].some((n) => new RegExp(`<${n}\\b`).test(part.body))) { names.add(part.name); grew = true; }
+    }
+  }
+  return names;
+}
+
+/** The discovered kinds that no walk step reached. */
+export const uncovered = (discovered, covered) => [...discovered.keys()].filter((kind) => !covered.has(kind))
+  .map((kind) => `${kind}, drawn by ${discovered.get(kind).slice(0, 3).join(', ')}, has no walk`);
+
 // The keys of a want that the state does not meet.
 const MISSES = (state, want) => Object.entries(want).filter(([key, value]) => (typeof value === 'object'
   ? Object.entries(value).some(([field, v]) => state[key][field] !== v) : state[key] !== value)).map(([key]) => key);
@@ -98,7 +131,12 @@ const WALKS = [
 async function open(browser, port, vitals, context, walk) {
   const ctx = await browser.newContext({ ...context, timezoneId: 'UTC' });
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: `http://127.0.0.1:${port}` });
-  await ctx.addInitScript({ content: `${vitals}\nwindow.__cls = 0; webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true });` });
+  await ctx.addInitScript({ content: `${vitals}\nwindow.__cls = 0; webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true });
+window.__kinds = new Set();
+for (const type of ['click', 'focusin']) document.addEventListener(type, (e) => {
+  const action = e.target.closest?.('.ui-glyph-action');
+  if (action) window.__kinds.add((${KIND})(action));
+}, true);` });
   const page = await ctx.newPage();
   await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${walk.story}&viewMode=story&globals=theme:light`);
   await page.waitForFunction((id) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
@@ -136,7 +174,8 @@ async function run(page, walk, label, touch) {
     if (after.over > 0) found.push(`${at}: the page scrolls ${after.over}px sideways`);
     before = after;
   }
-  return { found, ran };
+  const kinds = await page.evaluate(() => [...window.__kinds]);
+  return { found, ran, kinds };
 }
 
 test('each field action works with keys, clicks and taps, and keeps the focus and the layout', {
@@ -152,6 +191,16 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
   const built = Object.keys(JSON.parse(readFileSync(path.join(build, 'index.json'), 'utf8')).entries);
   for (const walk of WALKS) assert.ok(built.includes(walk.story), `the Storybook build has no ${walk.story}`);
 
+  // The discovery: each story whose source renders a field-action component, opened once.
+  const components = actionComponents();
+  assert.ok(['TextField', 'SearchField', 'QuerySearch', 'CopyButton'].every((n) => components.has(n)), `the component walk lost a field: ${[...components]}`);
+  const entries = Object.values(JSON.parse(readFileSync(path.join(build, 'index.json'), 'utf8')).entries).filter((e) => e.type === 'story');
+  const candidates = entries.filter((e) => {
+    const source = readFileSync(path.join(root, e.importPath), 'utf8');
+    return [...components].some((n) => new RegExp(`<${n}\\b`).test(source));
+  }).map((e) => e.id);
+  for (const walk of WALKS) assert.ok(candidates.includes(walk.story), `the discovery does not reach ${walk.story}`);
+
   const subjects = [
     ...SIZES.map(([width, height]) => [`${width}×${height}`, { viewport: { width, height } }]),
     ...DEVICES.map((name) => { assert.ok(pw.devices[name], `Playwright has no device "${name}"`); return [name, pw.devices[name]]; }),
@@ -161,6 +210,23 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
   const server = await serve(build, path.join(build, 'iframe.html'));
   try {
     const findings = [];
+    const discovered = new Map();
+    const looker = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    for (const id of candidates) {
+      await looker.goto(`http://127.0.0.1:${server.port}/iframe.html?id=${id}&viewMode=story&globals=theme:light`);
+      const done = await looker.waitForFunction((want) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
+        && window.__STORYBOOK_PREVIEW__.currentRender.id === want, id, { timeout: 15000 }).then(() => true, () => false);
+      if (!done) { findings.push(`discovery: ${id} did not finish its render`); continue; }
+      const kinds = await looker.evaluate((kind) => [...document.querySelectorAll('#storybook-root .ui-glyph-action')]
+        .map((el) => (0, eval)(`(${kind})`)(el)), KIND.toString());
+      for (const kind of new Set(kinds)) discovered.set(kind, [...(discovered.get(kind) ?? []), id]);
+    }
+    await looker.close();
+    process.stdout.write(`discovery: ${candidates.length} stories opened, ${discovered.size} kinds: ${[...discovered.keys()].join('; ')}\n`);
+    // Coverage: the kit draws at least a show, a clear and a copy on a field, a clear on a field
+    // with an icon, and a clear on a query search.
+    assert.ok(discovered.size >= 5, `only ${discovered.size} field action kinds were discovered`);
+    const covered = new Set();
     const table = [];
     for (const [label, context] of subjects) {
       const touch = Boolean(context.hasTouch);
@@ -168,7 +234,8 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
       for (const walk of WALKS) {
         const { ctx, page } = await open(browser, server.port, vitals, context, walk);
         const width = await page.evaluate(() => innerWidth);
-        const { found, ran } = await run(page, walk, label, touch);
+        const { found, ran, kinds } = await run(page, walk, label, touch);
+        kinds.forEach((kind) => covered.add(kind));
         findings.push(...found);
         if (ran !== walk.actions.length) findings.push(`${label} ${walk.story}: ${ran} of ${walk.actions.length} steps ran`);
         row.push(`${walk.story} ${width}px ${ran} steps ${found.length ? 'fail' : 'pass'}`);
@@ -179,6 +246,12 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
     process.stdout.write(`${table.join('\n')}\n`);
     assert.equal(table.length, SIZES.length + DEVICES.length + DUO.length, 'a size or a device was not measured');
     assert.deepEqual(findings, []);
+    assert.deepEqual(uncovered(discovered, covered), [], 'a discovered field action has no walk');
+    // The coverage mutation: without the query walk's kinds, its clear must be reported.
+    const queryKinds = new Set([...covered].filter((kind) => kind.endsWith('a query search')));
+    assert.ok(queryKinds.size > 0, 'the query walk reached no field action');
+    assert.ok(uncovered(discovered, new Set([...covered].filter((kind) => !queryKinds.has(kind)))).length > 0,
+      'a dropped walk left every discovered kind covered: the coverage check sees nothing');
 
     // The mutations: each check must see its own failure.
     const [fields, query] = WALKS;
