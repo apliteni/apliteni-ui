@@ -82,7 +82,7 @@ export function LoadMore({ shown, noun = ['row', 'rows'], hasMore, loading = fal
   // While a page loads by itself, the button shows only the busy dots, with no box.
   else action = <Button ref={more} size="sm" variant={auto && loading ? 'ghost' : 'secondary'} busy={loading} completionMessage="" onClick={onLoad} {...keep}>Load more</Button>;
   return (
-    <div ref={root} className="ui-pager ui-pager--steps ui-pager--more">
+    <div ref={root} className="ui-pager ui-pager--steps ui-pager--more" aria-busy={loading || undefined}>
       <p className="ui-sr" aria-live="polite" aria-atomic="true">{shown.toLocaleString('en-US')} {shown === 1 ? noun[0] : noun[1]}</p>
       {action}
     </div>

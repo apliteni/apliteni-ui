@@ -1790,7 +1790,7 @@ Use it when the source gives a fixed page size or no total. Give it to `DataTabl
 the table shows every row that you give.
 
 ```tsx
-<DataTable columns={columns} rows={rows} pager={
+<DataTable columns={columns} rows={rows} loading={loading} pager={
   <LoadMore shown={rows.length} noun={['request', 'requests']} hasMore={hasMore}
     loading={loading} error={error} onLoad={loadNext} />} />
 ```
@@ -1810,8 +1810,10 @@ stays the keyboard path.
 the part that has the focus goes, the part that takes its place takes the focus. When a page
 lands, its rows stand where the part stood, and nothing scrolls, so the reader keeps the place. If
 the focus was in the part, it goes to the first new row. The new rows, the error and the end line
-fade in. A polite live region that only a screen reader hears says the rows on screen, such as
-"75 requests". The busy button says no message of its own.
+fade in. While a page loads, the part and the table are busy: give the table your `loading` too. A
+polite live region that only a screen reader hears says the rows on screen, such as "75
+requests". At the start of a load, the busy button says "Load more: in progress" once. At the end
+it says nothing, and the live region says the new count.
 
 ### Stat bands
 

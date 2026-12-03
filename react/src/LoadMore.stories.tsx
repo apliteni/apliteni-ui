@@ -44,9 +44,10 @@ function Requests({ count: first = SIZE, loading: busy = false, error: failed = 
   const loads = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  // Each long table has its filter bar directly above it. why: guidelines/dense-tables.md
+  // Each long table has its filter bar directly above it, in the small size of the rows under
+  // it. why: guidelines/dense-tables.md
   const { bar, shown } = useTableFilters(REQUESTS, {
-    search: 'Search requests', placeholder: 'Request or requester', label: 'Request filters',
+    search: 'Search requests', placeholder: 'Request or requester', label: 'Request filters', size: 'sm',
     text: (r) => `${r.subject} ${r.requester}`, facets: [{ id: 'status', label: 'Status', any: 'Any status', of: (r) => r.status }],
   });
   const load = useCallback(() => {
@@ -63,7 +64,7 @@ function Requests({ count: first = SIZE, loading: busy = false, error: failed = 
   return <div className="ui-card-stack">
     {bar}
     <Card>
-      <DataTable columns={columns} rows={rows} selectable={false} caption="Support requests" scrollLabel="Support requests" empty="No requests match"
+      <DataTable columns={columns} rows={rows} loading={loading} selectable={false} caption="Support requests" scrollLabel="Support requests" empty="No requests match"
         pager={<LoadMore shown={rows.length} noun={noun} hasMore={count < shown.length} loading={loading} error={error} onLoad={load} auto={auto} />} />
     </Card>
   </div>;
