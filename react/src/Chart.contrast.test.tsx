@@ -10,8 +10,10 @@
 // Limits: the ratios are the stylesheet's values, not painted pixels, so
 // antialiasing, the ramp between the two ends, host overrides and a consumer's
 // own --ui-chart-ground are out; the browser captures on the PR carry the paint.
-// Every mark is measured at full strength, which is its strength at rest. A mark that dims while
-// another mark is active is not measured: its value is reachable at full strength. The zero
+// Every painted part is measured at the strength it draws while another mark is
+// active, read from the cascade of every chart kind, and the active mark's ring
+// against both grounds. An area's and a line's fill are washes under their line, not
+// series, and are measured as fills below. The zero
 // rule, the isolated point's rim and the line's casing are not series and are not measured
 // here. Nor is one series against another — two series are told apart by the side
 // of zero they stand on and by the legend, never by hue alone.
@@ -21,11 +23,12 @@
 // ring is measured the same way, and an area's wash is read at the line fill's
 // top strength.
 // The same list, kept current, is stories/guidelines/accessibility-coverage.json.
-import { describe, expect, it } from 'vitest';
-import { render } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { cleanup, render } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Chart, type ChartTone } from './Chart';
+import { KINDS, hover, painted, plot, strength } from './test/chart-fixtures';
 import {
   // stories/lib/contrast.js is plain JS outside this workspace's tsconfig. It is
   // imported for its arithmetic, unit-tested in stories/lib/contrast.test.js.
@@ -247,5 +250,73 @@ describe('the chart\'s tones', () => {
     const { tone } = measure('light', 'default', 'card', 'var(--no-such-token)');
     expect(tone, 'an unresolvable tone is null, never a silent black that would '
       + 'fabricate a passing ratio against a light ground').toBeNull();
+  });
+});
+
+describe('the parts while a mark is active', () => {
+  /* While a mark is active, every other part keeps the strength the cascade gives
+   * it. Each kind is rendered with the real sheet, each mark is made active in
+   * turn, and the weakest strength of each tone's painted parts is kept. Each tone
+   * at that strength is laid on each ground under every accent in both themes.
+   * The active bar, stacked part or slice takes a ring of its own, measured on
+   * both grounds too. */
+  const RING = /\.ui-chart__bar\.is-active[^{]*\{[^}]*stroke:\s*([^;}]+)/.exec(CHART_CSS)?.[1].trim();
+  const shown = () => {
+    const style = document.createElement('style');
+    style.textContent = CHART_CSS;
+    document.head.append(style);
+    // The rows looks lay out against the plot's width, which JSDOM leaves at zero.
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(600);
+    const weakest = new Map<string, number>();
+    for (const [, chart] of KINDS) {
+      render(chart);
+      for (const g of plot().querySelectorAll('[data-mark]')) {
+        hover(g.getAttribute('data-mark')!);
+        for (const el of painted()) {
+          if (el.classList.contains('is-active') || /ui-chart__(area|line-fill)\b/.test(el.getAttribute('class')!)) continue;
+          const name = /ui-chart__tone--([\w-]+)/.exec(el.getAttribute('class')!)![1];
+          weakest.set(name, Math.min(weakest.get(name) ?? 1, strength(el)));
+        }
+      }
+      cleanup();
+    }
+    width.mockRestore();
+    style.remove();
+    return weakest;
+  };
+  const dimRows = (weakest: Map<string, number>) => THEMES.flatMap((theme) => ACCENTS.flatMap((accent) =>
+    (Object.keys(GROUNDS) as (keyof typeof GROUNDS)[]).flatMap((ground) => [...weakest].map(([name, at]) => {
+      const { tone, behind } = measure(theme, accent, ground, TONES.get(name)!.strong);
+      const seen = tone!.slice(0, 3).map((c, i) => c * at + behind![i] * (1 - at));
+      return { where: `${name} at ${at} on the ${ground}, ${theme}, ${accent} accent`, value: ratio([...seen, 1], behind) as number };
+    }))));
+
+  it('clears 3:1 for every part at the strength it draws while another mark is active', () => {
+    const weakest = shown();
+    expect([...weakest.keys()].sort(), 'every tone is painted by some kind').toEqual([...TONES.keys()].sort());
+    const rows = dimRows(weakest);
+    expect(rows).toHaveLength(THEMES.length * ACCENTS.length * 2 * TONES.size);
+    expect(rows.filter((row) => row.value < AA_LARGE)
+      .map((row) => `${row.where}: ${row.value.toFixed(2)}:1`)).toEqual([]);
+  });
+
+  it('rejects a part dimmed to 40% while another mark is active', () => {
+    expect(dimRows(new Map([...TONES.keys()].map((name) => [name, 0.4])))
+      .filter((row) => row.value < AA_LARGE).length,
+      'every tone clears 3:1 at 40%, so this check rejects nothing').toBeGreaterThan(0);
+  });
+
+  it('clears 3:1 for the active mark\'s ring on both grounds, under every accent', () => {
+    expect(RING, 'the ring of an active bar was not found in src/styles/chart.css').toBeTruthy();
+    for (const theme of THEMES) {
+      for (const accent of ACCENTS) {
+        for (const ground of Object.keys(GROUNDS) as (keyof typeof GROUNDS)[]) {
+          const { tone, behind } = measure(theme, accent, ground, RING!);
+          expect(tone, `the ring does not resolve to a colour, ${theme}`).not.toBeNull();
+          expect(ratio(tone, behind), `the ring on the ${ground}, ${theme}, ${accent} accent`)
+            .toBeGreaterThanOrEqual(AA_LARGE);
+        }
+      }
+    }
   });
 });

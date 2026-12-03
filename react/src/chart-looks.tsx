@@ -656,7 +656,7 @@ function ringDrawing(g: LookGeometry, open: number | null) {
   const total = look.totals[0];
   return (
     <>
-      {look.layers.map((slice, i) => slice.to[0] > slice.from[0] && (
+      {[...look.layers.entries()].sort(([a], [b]) => +(a === open) - +(b === open)).map(([i, slice]) => slice.to[0] > slice.from[0] && (
         <path key={`slice-${slice.id}`} className={cx('ui-chart__segment', tone(slice.tone), i === open && 'is-active')}
           d={arc(ring.x, ring.y, ring.r - ring.thick, ring.r, angle(slice.from[0]), angle(slice.to[0]))} />
       ))}

@@ -1,5 +1,6 @@
-/* Rule: on every chart kind, the mark that a key, a click or a tap makes active keeps full
- * strength and every other painted mark dims. With no readout open no mark dims. Each key,
+/* Rule: on every chart kind, the mark that a key, a click or a tap makes active stands out, and
+ * every painted part keeps full strength. An active bar, stacked part or slice takes a ring of
+ * --strong. With no readout open no part has the ring. Each key,
  * click and tap keeps the focus in the chart, moves a fixed element by at most 1px, keeps the
  * cumulative layout shift under 0.1 and causes no sideways scroll. Escape closes the readout.
  *
@@ -16,12 +17,13 @@
  * Z Fold 7 and Flip 7 and their cover screens from Playwright's list, and a two-screen phone of
  * 466×678 and 890×626 at scale 3 with touch. On each chart the walk focuses the chart, presses
  * ArrowRight and End, clicks or taps the second mark and the last mark, then presses Escape.
- * After each step it reads the checks. Mutation arms then keep every mark at full strength, dim
- * every mark, blur the chart, swallow Escape, widen the page, drop the page on focus and move a
+ * After each step it reads the checks. Mutation arms then strip the active class, drop the ring,
+ * dim every mark, blur the chart, swallow Escape, widen the page, drop the page on focus and move a
  * fixed bar, and the checks must report each one.
  *
  * Its limits: one engine and the default accent. A painted mark is an SVG shape with a tone
- * class; its strength is its computed opacity, not the colour a reader sees. Which mark lights
+ * class; its strength is its computed opacity times its fill or stroke opacity, and its ring is
+ * its computed stroke, not the colour a reader sees. Which mark lights
  * for which readout is read in JSDOM, in react/src/Chart.highlight.test.tsx. The fixed check
  * reads every element the page fixes, except the readout, and the Storybook canvas has none.
  * The layout shift is web-vitals' onCLS, which does not count a shift within 500ms of an input.
@@ -51,21 +53,34 @@ const settled = () => Promise.all(document.getAnimations()
 const KIND_OF = () => [...document.querySelectorAll('#storybook-root .ui-chart')].map((chart) => [...chart.classList]
   .filter((c) => c.startsWith('ui-chart--') && c !== 'ui-chart--pick').sort().join(' '));
 
-// The walked chart's state: the focus, the open readout, the strength of each painted mark,
-// the boxes of the fixed elements, the layout shift so far and the page's sideways overflow.
+// The walked chart's state: the focus, the open readout, the active parts, the ring and the
+// strength of each painted part, the boxes of the fixed elements, the layout shift so far and
+// the page's sideways overflow.
 const READ = (index) => {
   const chart = document.querySelectorAll('#storybook-root .ui-chart')[index];
   const doc = document.scrollingElement;
-  const marks = [...chart.querySelectorAll('svg [class*="ui-chart__tone--"]:not(linearGradient)')]
-    .map((el) => Number(getComputedStyle(el).opacity));
+  const probe = document.body.appendChild(document.createElement('i'));
+  probe.style.color = 'var(--strong)';
+  const ring = getComputedStyle(probe).color;
+  probe.remove();
+  const parts = [...chart.querySelectorAll('svg [class*="ui-chart__tone--"]:not(linearGradient)')];
+  const filled = (el) => /\bui-chart__(bar|segment)\b/.test(el.getAttribute('class'));
+  const ringed = (el) => filled(el) && getComputedStyle(el).stroke === ring;
+  const strength = (el) => {
+    const style = getComputedStyle(el);
+    return Number(style.opacity) * Math.min(Number(style.fillOpacity), Number(style.strokeOpacity));
+  };
+  const active = parts.filter((el) => el.classList.contains('is-active'));
   return {
     cls: window.__cls,
     over: doc.scrollWidth - doc.clientWidth,
     focus: chart.contains(document.activeElement),
     open: Boolean(chart.querySelector('.ui-tip.is-open')),
-    lit: marks.filter((o) => o === 1).length,
-    dim: marks.filter((o) => o < 1).length,
-    active: [...chart.querySelectorAll('svg .is-active')].map((el) => getComputedStyle(el).opacity),
+    lit: active.length,
+    bare: active.filter((el) => filled(el) && !ringed(el)).length,
+    ringed: parts.filter(ringed).length,
+    stray: parts.filter((el) => !active.includes(el) && ringed(el)).length,
+    weak: parts.map(strength).filter((o) => o < 1),
     fixed: [...document.querySelectorAll('body *')]
       .filter((el) => !el.closest('.ui-tip') && getComputedStyle(el).position === 'fixed')
       .map((el) => { const b = el.getBoundingClientRect(); return [b.left, b.top]; }),
@@ -113,9 +128,11 @@ async function walk(page, label, index, touch) {
     if (s.over > 0) found.push(`${at}: the page scrolls ${s.over}px sideways`);
     if (s.cls - loaded >= 0.1) found.push(`${at}: layout shift ${(s.cls - loaded).toFixed(3)}`);
     if (name === 'key: Escape' && s.open) found.push(`${at}: Escape did not close the readout`);
-    if (s.open && (!s.lit || !s.dim)) found.push(`${at}: ${s.lit} marks at full strength and ${s.dim} dim, so no mark stands out`);
-    if (s.active.some((o) => o !== '1')) found.push(`${at}: the active mark draws at ${s.active.join(', ')}`);
-    if (!s.open && s.dim) found.push(`${at}: ${s.dim} marks stay dim with no readout`);
+    if (s.open && !s.lit) found.push(`${at}: no painted part is active, so no mark stands out`);
+    if (s.bare) found.push(`${at}: ${s.bare} active bars, parts or slices have no ring`);
+    if (s.stray) found.push(`${at}: ${s.stray} parts that are not active have the ring`);
+    if (s.weak.length) found.push(`${at}: ${s.weak.length} parts draw under full strength, at ${s.weak[0]}`);
+    if (!s.open && s.ringed) found.push(`${at}: ${s.ringed} parts keep the ring with no readout`);
     if (s.fixed.length !== before.fixed.length
       || s.fixed.some(([x, y], i) => Math.abs(x - before.fixed[i][0]) > 1 || Math.abs(y - before.fixed[i][1]) > 1)) {
       found.push(`${at}: a fixed element moved`);
@@ -125,7 +142,7 @@ async function walk(page, label, index, touch) {
   return { found, ran: steps.length };
 }
 
-test('every chart kind lights its active mark and dims the rest, through each key, click and tap', {
+test('every chart kind makes its active mark stand out at full strength, through each key, click and tap', {
   skip: process.env.CHART_HIGHLIGHT !== '1' && 'set CHART_HIGHLIGHT=1',
 }, async () => {
   const { serve, playwright } = await import('./lib/dropdown-contain.js');
@@ -190,8 +207,12 @@ test('every chart kind lights its active mark and dims the rest, through each ke
       caught.push([says, found.some((f) => f.includes(says))]);
       await ctx.close();
     };
-    await mutate((page) => page.addStyleTag({ content: '.ui-chart__svg * { opacity: 1 !important; }' }), 'no mark stands out');
-    await mutate((page) => page.addStyleTag({ content: '.ui-chart__svg * { opacity: 0.4 !important; }' }), 'the active mark draws at');
+    await mutate((page) => page.evaluate(() => new MutationObserver((records) => records.forEach(({ target }) => {
+      if (target.classList?.contains('is-active')) target.classList.remove('is-active');
+    })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true })),
+    'no mark stands out');
+    await mutate((page) => page.addStyleTag({ content: '.ui-chart__svg * { stroke: none !important; }' }), 'have no ring');
+    await mutate((page) => page.addStyleTag({ content: '.ui-chart__svg * { opacity: 0.4 !important; }' }), 'under full strength');
     await mutate((page) => page.evaluate(() => document.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight') setTimeout(() => document.activeElement.blur());
     }, true)), 'focus left');

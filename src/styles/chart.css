@@ -182,13 +182,18 @@
   fill: var(--ui-chart-tone);
   stroke: none;
 }
-/* At rest every mark draws at full strength. While the pointer, a tap or the
-   arrow keys make a mark active, the parts of that mark keep full strength and
-   every other painted mark dims, so the reader sees which mark the readout names.
-   One rule for every chart kind and every tone. The change is at once, as every
+/* Every mark draws at full strength, at rest and while another mark is active,
+   so each tone keeps its 3:1 on the card and the page. A dim cannot keep it: the
+   weakest tone, info on the dark card, is 3.15:1 at full strength. While the
+   pointer, a tap or the arrow keys make a bar, a stacked part or a slice active,
+   a ring of --strong draws round it instead. A point of a line or an area stands
+   out by the point that the active column draws. The change is at once, as every
    hover in the kit is. why: docs/components.md#chart */
-.ui-chart__svg:has(.is-active) :is(.ui-chart__bar, .ui-chart__segment, .ui-chart__area, .ui-chart__line-fill,
-  .ui-chart__line, .ui-chart__isolated, .ui-chart__dot):not(.is-active) { opacity: 0.4; }
+.ui-chart__bar.is-active, .ui-chart__segment.is-active {
+  stroke: var(--strong);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
 /* The ramp's two stops, which an area uses to fade over its own values. Each
    stop reads the tone of the gradient that holds it. */
 .ui-chart__fade-base { stop-color: var(--ui-chart-fade); }

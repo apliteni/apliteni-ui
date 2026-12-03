@@ -124,7 +124,7 @@ Report the result in the PR. CI runs only the source half, in `react/src/Chart.t
 
 ## Check the chart highlight locally
 
-Before opening a PR that changes how a chart marks its active mark, the opacity rule in
+Before opening a PR that changes how a chart marks its active mark, the ring rule in
 `src/styles/chart.css`, or the `is-active` parts that React `<Chart>` draws, walk every chart
 kind in a real browser. Run `npm run build-storybook` first, then:
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js CHART_HIGHLIGHT=1 node --test stories/chart-highlight.test.js`
