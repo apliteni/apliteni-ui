@@ -1,7 +1,7 @@
 /* Rule: the band's actions never stand on search, and with no sidebar they never cut its
  * words. The actions are one size, and each glyph is in the centre of its square. A count
  * stands above its bell's top edge, inside the band and clear of the next control. It is
- * the danger solid with a ring in the band's colour, its digits measure 4.5:1 on it and it
+ * the danger solid with no ring (#970 round 4), its digits measure 4.5:1 on it and it
  * measures 3:1 on the band, in dark and light. The phone band's title keeps its words on one line from 561px to
  * 720px, and the band causes no sideways scroll on a phone.
  * Before the fix the bell drew over search from 721px to 783px, because the actions'
@@ -100,7 +100,7 @@ function paint(id, width, m) {
   for (const c of m.counts) {
     const at = `${id} at ${width}px: the count ${c.text}`;
     if (c.fill !== c.danger) found.push(`${at} is ${c.fill}, not the danger solid ${c.danger}`);
-    if (c.ring !== m.ground || c.ringWidth < 2) found.push(`${at} has no 2px ring in the band's colour`);
+    if (c.ringWidth > 0) found.push(`${at} has a ${c.ringWidth}px ring`);
     const digits = ratio(parseColour(c.ink), parseColour(c.fill));
     if (digits < AA_TEXT) found.push(`${at}: its digits measure ${digits.toFixed(2)}:1 on it`);
     const edge = ratio(parseColour(c.fill), parseColour(m.ground));
@@ -199,14 +199,15 @@ test('the band actions stand clear of search, keep the title and cause no sidewa
       assert.ok(old.some((f) => f.includes(says)), `the old rule passed: this walk cannot see "${says}"`);
     }
 
-    // The mutations of fix round 3: the trigger's gap back, the count's neutral tint with
-    // no ring, and the count a pixel over the band's top edge. The walk must see each one.
+    // The mutations of fix round 3: the trigger's gap back, the count's neutral tint, the ring
+    // that #970 round 4 took off, and the count a pixel over the band's top edge. The walk
+    // must see each one.
     await openStory(page, many, { port: server.port, theme: 'dark' });
     await page.addStyleTag({ content: '.ui-react-app__band-actions .ui-dropdown__trigger { gap: 8px !important; }'
-      + ' .ui-react-app__band-actions .ui-badge { background: var(--chip-neutral-fill) !important; border-width: 0 !important;'
+      + ' .ui-react-app__band-actions .ui-badge { background: var(--chip-neutral-fill) !important; border: 2px solid var(--bg) !important;'
       + ' inset-block-start: -8px !important; }' });
     const round2 = await walk(page, many.id, [1280, 390]);
-    for (const says of ['off the centre', 'not the danger solid', 'no 2px ring', "leaves the band's top edge"]) {
+    for (const says of ['off the centre', 'not the danger solid', 'px ring', "leaves the band's top edge"]) {
       assert.ok(round2.some((f) => f.includes(says)), `the round 2 count passed: this walk cannot see "${says}"`);
     }
     // Digits in the count's own colour, and a count in the band's colour: both contrasts fail.
