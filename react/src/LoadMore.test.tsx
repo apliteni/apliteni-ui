@@ -188,7 +188,7 @@ describe('LoadMore after a load', () => {
 
   it('in the stories, gives the filter bar the small size and marks the table busy while a page loads', () => {
     const { unmount } = render(Default.render!({}, {} as never));
-    expect(screen.getByRole('searchbox').classList.contains('ui-input--sm')).toBe(true);
+    expect([screen.getByRole('searchbox').classList.contains('ui-input--sm'), document.querySelector('.ui-filter-bar--sm')]).toEqual([true, expect.any(HTMLElement)]);
     unmount();
     render(Loading.render!({}, {} as never));
     expect(screen.getByRole('table').getAttribute('aria-busy')).toBe('true');
