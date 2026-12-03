@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.237.4', date: '2026-12-03',
+    changes: [
+      ['fixed', 'An unread `Dropdown` row without a description now shows its time on the label line, as a row with a description does. Before, the time sat above the label. Part of #970.', ['Dropdown']],
+    ],
+  },
+  {
     v: '0.237.3', date: '2026-12-03',
     changes: [
       ['added', 'The Dropdown guideline page has three rules for the menu panel parts: Show a failed load in the panel, Put panel actions in the head and Mark unread rows. The Notifications page no longer names the two gaps of #798. Part of #970.', ['Guidelines']],
