@@ -218,11 +218,18 @@ export const iconOnlyAllowed = {
   // iconOnlyPanelHead below holds that, and stories/guidelines/iconography.test.js reads it.
   checkCheck: 'mark every item read, in a menu panel head',
   gear: 'open the preferences, in a menu panel head',
+  // A menu panel row's Archive, decided by Artur on #970 round 4: "always visible", and a
+  // wordless button in the kit. Only a row with parts may carry it; iconOnlyPanelRow holds that.
+  archive: 'archive a notification, at the end of a menu panel row',
 };
 
 // The glyphs above that only a menu panel head may carry wordless (#970). React Dropdown's
 // `head` action type names exactly these, and the gate refuses them at any other call site.
 export const iconOnlyPanelHead = ['checkCheck', 'gear'];
+
+// The glyph above that only a menu panel row with parts may carry wordless (#970): React
+// Dropdown's row draws it, and the gate refuses it at any other call site.
+export const iconOnlyPanelRow = ['archive'];
 
 // The word a wordless control's name may open with. The list above says which
 // ACTIONS may drop their text; without this, a glyph on it carries any action a
@@ -255,6 +262,7 @@ export const iconOnlyNames = {
   link: ['copy'],
   checkCheck: ['mark'],
   gear: ['preferences'],
+  archive: ['archive'],
 };
 
 // What a glyph means when a component picks it for the reader rather than a

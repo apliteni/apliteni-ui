@@ -176,6 +176,7 @@ export function PartsRow({ entry, props, draw, onArchive }: {
     children: <>{entry.label}{entry.unread && <span className="ui-sr">, unread</span>}</> };
   const Tag = props.href ? 'a' : 'div';
   const part = { role: props.role, 'data-dd-item': '', tabIndex: -1, 'aria-describedby': label.id };
+  const archive = (e: ReactMouseEvent<HTMLElement>) => onArchive(e.currentTarget.closest('.has-parts')?.querySelector<HTMLElement>('.ui-dropdown__open') ?? null);
   return (
     <div className={`${props.className} has-parts`} role="presentation">
       {entry.icon && <Glyph name={entry.icon} className="ui-dropdown__ic" />}
@@ -189,10 +190,7 @@ export function PartsRow({ entry, props, draw, onArchive }: {
         )}
       </span>
       {(entry.aside || entry.unread) && <> <PartsAside entry={entry} id={`${id}a`} /></>}
-      {entry.onArchive && (
-        <Button variant="ghost" size="sm" icon="archive" className="ui-dropdown__archive" {...part}
-          onClick={(e: ReactMouseEvent<HTMLElement>) => onArchive(e.currentTarget.closest('.has-parts')?.querySelector<HTMLElement>('.ui-dropdown__open') ?? null)}>Archive</Button>
-      )}
+      {entry.onArchive && <Button variant="ghost" size="sm" icon="archive" iconOnly className="ui-dropdown__archive" {...part} onClick={archive}>Archive</Button>}
     </div>
   );
 }

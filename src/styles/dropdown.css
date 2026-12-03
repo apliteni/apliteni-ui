@@ -607,7 +607,7 @@
 .ui-dropdown__archive {
   flex: none;
   margin-block: calc((var(--ui-dropdown-line) - var(--btn-height-sm)) / 2);
-  margin-inline-end: calc(-1 * (var(--btn-pad-x) + 1px));
+  margin-inline-end: calc(-1 * (var(--btn-pad-y) + 1px));
 }
 .ui-dropdown__archive:focus-visible { outline: var(--ring-scroll); outline-offset: var(--ring-scroll-offset); }
 

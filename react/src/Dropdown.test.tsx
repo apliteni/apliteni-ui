@@ -2047,7 +2047,7 @@ describe('a row with parts (#970)', () => {
     expect(band.tagName).toBe('DIV');
     expect(band).toHaveAttribute('role', 'presentation');
     expect(band).toHaveClass('is-unread', 'is-flush');
-    expect(screen.getAllByRole('menuitem').map((el) => el.textContent)).toEqual([
+    expect(screen.getAllByRole('menuitem').map((el) => el.getAttribute('aria-label') ?? el.textContent)).toEqual([
       'Payout run PR-204 failed, unread', 'Archive', 'Mira Kade invited you to CMP-88', 'Accept', 'Decline', 'Archive',
       'Report March totals is ready', 'Archive']);
     const title = screen.getByRole('menuitem', { name: /^Payout run PR-204 failed/ });
