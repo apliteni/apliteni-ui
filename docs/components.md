@@ -1804,9 +1804,10 @@ with no button box. An error stops the loading until the reader presses Retry. T
 stays the keyboard path.
 
 **Keyboard and screen reader.** Load more, Retry and the end line take turns in one place. When
-the part that has the focus goes, the part that takes its place takes the focus. A polite live
-region that only a screen reader hears says the rows on screen, such as "75 requests". The busy
-button says no message of its own.
+the part that has the focus goes, the part that takes its place takes the focus. When a page
+lands, its rows push the part down, so the part scrolls the control that has the focus back into
+view, 16px from the edge. A polite live region that only a screen reader hears says the rows on
+screen, such as "75 requests". The busy button says no message of its own.
 
 ### Stat bands
 

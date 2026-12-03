@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.237.3', date: '2026-12-03',
+    changes: [
+      ['fixed', '`LoadMore` now scrolls the control that has the focus back into view when a page lands. Before, the new rows pushed Load more, Retry or the end line below the view, so a keyboard reader could not see the focus, also after Retry. The control stops 16px from the edge, so its focus ring shows. Part of #969.', ['LoadMore']],
+    ],
+  },
+  {
     v: '0.237.2', date: '2026-12-03',
     changes: [
       ['added', 'The Pagination guideline page has two new rules. Add rows with Load more: when readers scan a list from the top, the next page goes under the rows. Load by itself only at the page end: a list loads by itself only in a feed with nothing under it, and Load more stays for the keyboard. Each rule has a Do and a Don\'t picture. Part of #969.', ['Guidelines', 'LoadMore']],

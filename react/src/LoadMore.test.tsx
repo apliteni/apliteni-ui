@@ -80,6 +80,19 @@ describe('LoadMore', () => {
     expect(document.activeElement).toBe(document.body);
   });
 
+  it('brings the part that has the focus back into view when a page lands, and only then', async () => {
+    // jsdom has no scrollIntoView, so the test gives it one for this test only.
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    const { rerender } = render(<LoadMore shown={25} hasMore onLoad={() => {}} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    scroll.mockClear();
+    rerender(<LoadMore shown={50} hasMore onLoad={() => {}} />);
+    rerender(<LoadMore shown={50} hasMore onLoad={() => {}} />);
+    expect([scroll.mock.calls, scroll.mock.contexts]).toEqual([[[{ block: 'nearest' }]], [screen.getByRole('button', { name: 'Load more' })]]);
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+
   it('renders nothing for an empty list with no more pages', () => {
     const { container } = render(<LoadMore shown={0} hasMore={false} onLoad={() => {}} />);
     expect(container).toBeEmptyDOMElement();
