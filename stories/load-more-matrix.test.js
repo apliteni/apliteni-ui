@@ -252,7 +252,7 @@ test('the LoadMore stories keep the focus and hold through each key, click, tap 
     // A part that scrolls the focus into view after a page lands, as the draft did, moves the
     // view past the new rows. One that puts the focus out of the view is seen too.
     await mutate(MORE, (page) => page.evaluate(() => document.addEventListener('focusin', (e) => {
-      e.target.scrollIntoView({ block: 'end' });
+      if (e.target.matches('tbody tr')) document.querySelector('.ui-pager--more').scrollIntoView({ block: 'nearest' });
     })), 'the view moved', (page, found) => walkMore(page, 'mutated', false, found, new Set()));
     await mutate(MORE, (page) => page.evaluate(() => document.addEventListener('focusin', (e) => {
       if (e.target.matches('tbody tr')) window.scrollTo(0, 0);
