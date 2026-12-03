@@ -48,12 +48,11 @@ export const Outline: StoryObj = {
   </>),
 };
 
-// One accent button and the quiet weights. A quiet button takes no accent on hover.
+// One accent button at the top, then the quiet weights. A quiet button takes no accent on hover.
 // why: guidelines/the-page.md#emphasize-one-action
-// Each row holds one quiet weight beside the primary button: rest, small, busy and not available.
+// Each row holds only its own quiet weight: rest, small, busy and not available.
 const QUIET = ['soft', 'outline', 'secondary', 'ghost'] as const;
 const weights = (title: string) => <>{QUIET.map(variant => <Fragment key={variant}>{specimen(`${title} — ${variant}`, <>
-  <Button variant="primary">Create rule</Button>
   <Button variant={variant}>Import</Button>
   <Button variant={variant} size="sm">Export</Button>
   <Button variant={variant} busy>Sync</Button>
@@ -62,6 +61,7 @@ const weights = (title: string) => <>{QUIET.map(variant => <Fragment key={varian
 export const QuietWeights: StoryObj = {
   name: 'Quiet weights',
   render: () => canvas(<>
+    {specimen('Primary, for comparison', <Button variant="primary">Create rule</Button>)}
     {weights('On the page')}
     <Card title="Payouts">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-8)' }}>{weights('On a card')}</div>
