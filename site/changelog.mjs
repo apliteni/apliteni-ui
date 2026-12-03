@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.237.0', date: '2026-12-03',
+    changes: [
+      ['added', 'A `Dropdown` menu panel takes `error={{ message, onRetry }}`. The panel then shows the message with a danger glyph and a small Retry button in place of the rows. Retry keeps the panel open, and the focus goes to the first row that loads, or to the trigger. Part of #970.', ['Dropdown']],
+    ],
+  },
+  {
     v: '0.236.24', date: '2026-12-02',
     changes: [
       ['fixed', 'A focused menu trigger of a `Dropdown`, such as a row\'s actions button, draws the accent ring 2px off its edge again, as a button does. A select trigger keeps the flush ring of a field. Part of #877.', ['Dropdown']],
