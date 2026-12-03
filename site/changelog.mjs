@@ -1,5 +1,16 @@
 export const RELEASES = [
   {
+    v: '0.238.0', date: '2026-12-03',
+    changes: [
+      ['added', '`Button` has a `soft` variant: a quiet grey fill with no edge and body ink. On a floating panel use `outline`, because the soft fill does not show there in the dark theme. Part of #979.', ['Button']],
+      ['changed', 'A `secondary` or `outline` button no longer shows the accent on hover. It takes the quiet grey fill and keeps its edge. A `ghost` button takes its fill and no edge on hover, and a `danger` button shows its own pink edge, not the accent. Clear all in a `FilterBar` darkens and underlines its words on hover, with no accent wash. Part of #979.', ['Button']],
+      ['added', '`TextField` takes `action`: `reveal` shows and hides a password with an eye, `clear` empties the field with a cross, and `copy` copies its value. `CopyButton` puts the same copy glyph after a value that the user cannot edit. Each glyph has no outline, is named by its verb and the field label, and keeps a 44px tap zone on a touch screen. Part of #979.', ['Fields']],
+      ['changed', '`SearchField` shows a cross that clears the field while it holds text. The field keeps the room of the cross while it is empty, and the placeholder can use that room. The cross is a Tab stop after the field, and in `QuerySearch` Escape on it closes the list. Part of #979.', ['SearchField', 'QuerySearch']],
+      ['changed', 'The `eye` and `eyeOff` glyphs now use the Lucide paths. `eye`, `eyeOff` and `x` are allowed without a word in or beside a field. Part of #979.', ['Icon']],
+      ['added', 'The Button labels guideline page has a new rule, "Draw a field action as a bare glyph". "Emphasize one action" now asks for one quiet weight in a group. Part of #979.', ['Guidelines']],
+    ],
+  },
+  {
     v: '0.237.6', date: '2026-12-03',
     changes: [
       ['changed', 'At the end of the list, `LoadMore` now draws a thin line across its place, in the table\'s line colour, instead of the words "No more requests". A screen reader still hears "No more" and the plural noun. The line keeps the focus handover and the kit focus ring, and it shows in forced colours. Part of #969.', ['LoadMore']],

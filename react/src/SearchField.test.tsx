@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { createRef } from 'react';
+import { createRef, useState } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach } from 'vitest';
@@ -24,7 +24,7 @@ it('is a group, a glyph slot and one native search input', () => {
   const { container } = render(<SearchField ariaLabel="Search invoices" />);
   const group = container.firstElementChild!;
   expect(group.tagName).toBe('DIV');
-  expect(group.className).toBe('ui-input-group');
+  expect(group.className).toBe('ui-input-group ui-input-action');
   const [glyph, control] = Array.from(group.children);
   expect(group.children).toHaveLength(2);
   expect(glyph.className).toBe('ui-input-group__icon');
@@ -43,14 +43,35 @@ it('is a searchbox named by ariaLabel, with no visible label', () => {
   expect(container.textContent).toBe('');
 });
 
-// The kit's recorded answer, not an omission: src/styles/input.css explains why a
-// search field draws one glyph and not two, and #517 was decided to keep it.
-it('draws no clear button and leaves the browser none to draw', () => {
-  const { container } = render(<SearchField ariaLabel="Search invoices" defaultValue="Northwind" />);
+// The kit draws one cross while the field holds text, and the browser draws none (#517, #979).
+it('draws the kit clear cross only while the field holds text, and leaves the browser none', async () => {
+  const { container } = render(<SearchField ariaLabel="Search invoices" />);
   expect(container.querySelector('button')).toBeNull();
-  expect(container.querySelectorAll('svg')).toHaveLength(1);
+  await userEvent.type(screen.getByRole('searchbox'), 'Northwind');
+  const clear = screen.getByRole('button', { name: 'Clear search' });
+  expect(clear).toHaveAttribute('title', 'Clear search');
+  expect(clear.className).toBe('ui-glyph-action');
+  await userEvent.click(clear);
+  expect(screen.getByRole('searchbox')).toHaveValue('');
+  expect(document.activeElement).toBe(screen.getByRole('searchbox'));
+  expect(container.querySelector('button')).toBeNull();
   const css = readRepo('../../src/styles/input.css');
   expect(css).toMatch(/\.ui-input\[type="search"\]::-webkit-search-cancel-button\s*\{[^}]*display:\s*none/);
+});
+
+// A controlled field hears the clear through its own onChange, as it hears typing.
+it('clears a controlled field through onChange, and shows no cross when it is off', async () => {
+  function Controlled() {
+    const [query, setQuery] = useState('Northwind');
+    return <SearchField ariaLabel="Search invoices" value={query} onChange={(e) => setQuery(e.target.value)} />;
+  }
+  render(<Controlled />);
+  await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+  expect(screen.getByRole('searchbox')).toHaveValue('');
+  expect(screen.queryByRole('button')).toBeNull();
+  cleanup();
+  render(<><SearchField ariaLabel="Off" defaultValue="Northwind" disabled /><SearchField ariaLabel="Read" defaultValue="Northwind" readOnly /></>);
+  expect(screen.queryByRole('button')).toBeNull();
 });
 
 // Nothing here paints a focus indicator, so the field has to be reaching the kit's.
