@@ -428,6 +428,9 @@ const OWN_MARKS = [
   ['.ui-dropdown__item.is-active > .ui-dropdown__badge.is-state', 'a state chip, whose muted ink steps to --dim on the fill (#852)'],
   ['.ui-dropdown__item.is-selected > .ui-dropdown__badge.is-state', 'a state chip, whose muted ink steps to --dim on the fill (#852)'],
 ];
+// A disabled or destructive entry keeps its state ink, so its rule is not an own colour.
+// Read it with :not(...) groups removed: `:not(.is-disabled)` names an ENABLED entry and
+// must not take the disabled exemption.
 const STATE_INK = /is-disabled|:disabled|\[disabled\]|is-danger/;
 const FILL = ['var(--selected-fill)', 'none', 'transparent'];
 const INK = ['var(--selected-ink)'];
@@ -450,7 +453,7 @@ const entryAt = (selector) => {
 };
 /** Each place that paints a selected entry or a box in it with a colour of its own. */
 const ownColours = (css) => css.flatMap((rule) => selectorsOf(rule.selector)
-  .filter((selector) => entryAt(selector) && !STATE_INK.test(selector) && !OWN_MARKS.some(([mark]) => mark === selector))
+  .filter((selector) => entryAt(selector) && !STATE_INK.test(withoutNot(selector)) && !OWN_MARKS.some(([mark]) => mark === selector))
   .flatMap((selector) => Object.entries(SHARED_PAIR).flatMap(([property, allowed]) => valuesOf(selector, property, [rule])
     .filter((value) => !allowed.includes(value)).map((value) => `${selector} ${property}: ${value}`))));
 const valuesOf = (selector, property, css) => css
@@ -499,6 +502,9 @@ test('the shared-style gate rejects each own colour it is written for', () => {
   // The three cases the review finding named: a background longhand on a hover state, an
   // aria-current spelling, and a new selected menu class that the fixed list did not know.
   assert.match(own('.ui-dropdown__item.is-selected:hover', 'background-color: var(--accent);').join(), /is-selected.*background-color/);
+  // A negated disabled marker still names an enabled entry: `:not(.is-disabled)` must not
+  // take the state exemption and hide a hover rule that repaints the fill.
+  assert.match(own('.ui-dropdown__item.is-selected:hover:not(:focus-visible):not(.is-disabled)', 'background-color: var(--accent);').join(), /is-selected.*background-color/);
   assert.match(own('.ui-nav__item[aria-current="page"]', 'background: var(--accent); color: var(--accent);').join(), /aria-current.*background/);
   assert.match(own('.ui-menu__item.is-selected', 'background: var(--accent);').join(), /ui-menu__item.*background/);
   assert.deepEqual(strayPair([...declaredIn, ['react/src/AccountWindow.css', '.rx-account { --selected-fill: var(--surface-3); }']]),
