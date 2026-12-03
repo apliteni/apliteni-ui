@@ -1,5 +1,12 @@
 export const RELEASES = [
   {
+    v: '0.237.0', date: '2026-12-03',
+    changes: [
+      ['changed', '`DataTable` with `pager={false}` now shows every row that it gets. Before, it drew no pager but still cut the rows at `pageSize`, so the reader had no way to reach the next page. Part of #969.', ['DataTable']],
+      ['added', 'The `pager` prop of `DataTable` also takes a node, such as a Load more part. The table puts the node where the pager goes, 16px under the table, and shows every row. Part of #969.', ['DataTable']],
+    ],
+  },
+  {
     v: '0.236.24', date: '2026-12-02',
     changes: [
       ['fixed', 'A focused menu trigger of a `Dropdown`, such as a row\'s actions button, draws the accent ring 2px off its edge again, as a button does. A select trigger keeps the flush ring of a field. Part of #877.', ['Dropdown']],

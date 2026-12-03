@@ -19,11 +19,13 @@ type PagingInput<T> = {
   controlledSort: TableSort<T> | undefined; onSortChange: ((sort: TableSort<T>) => void) | undefined;
   controlledPage: number | undefined; onPageChange: ((page: number) => void) | undefined;
   pageSize: number | undefined; onPageSizeChange: ((size: number) => void) | undefined;
+  /** No strip of the table's own pages it, so every row shows. */
+  whole?: boolean;
 };
 
 // The sort and the page of a table, owned here or by the caller.
 export function useTablePaging<T>({
-  columns, rows, controlledSort, onSortChange, controlledPage, onPageChange, pageSize, onPageSizeChange,
+  columns, rows, controlledSort, onSortChange, controlledPage, onPageChange, pageSize, onPageSizeChange, whole = false,
 }: PagingInput<T>) {
   const [localSort, setLocalSort] = useState<TableSort<T>>(
     { key: columns.find((c) => c.sortable)?.key, dir: -1 });
@@ -58,7 +60,8 @@ export function useTablePaging<T>({
     () => (owned ? sortTableRows(rows, sort) : rows), [owned, rows, sort.key, sort.dir]);
   const pages = Math.max(1, Math.ceil(ordered.length / size));
   const page = owned ? Math.min(Math.max(1, localPage), pages) : controlledPage;
-  const slice = owned ? ordered.slice((page - 1) * size, page * size) : ordered;
+  // A table with no strip of its own has no way to reach a second page, so it cuts nothing.
+  const slice = owned && !whole ? ordered.slice((page - 1) * size, page * size) : ordered;
   const goTo = (n: number) => (owned ? setLocalPage(n) : onPageChange?.(n));
   // A page the reader is no longer on has to be left, and in the controlled mode
   // only its owner can do that — so it is asked, exactly as a sort change is.
