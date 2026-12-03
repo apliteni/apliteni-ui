@@ -238,9 +238,10 @@ test('every family that carries a layer has something to hang it on', () => {
 /**
  * Every rule in the sheet that declares a clearance or opens a gap, one entry
  * per SELECTOR — a group of nine written on nine lines is nine containers, and
- * a scan that only matched single selectors skipped every one of them.
+ * a scan that only matched single selectors skipped every one of them. A compound
+ * selector, such as `.ui-dropdown__item.has-parts`, is one container too.
  */
-const containers = [...css.matchAll(/(?:^|\n)\s*((?:\.[\w-]+(?:\s+\.?[\w-]+)*)(?:\s*,\s*(?:\.[\w-]+(?:\s+\.?[\w-]+)*))*)\s*\{([^{}]*)\}/g)]
+const containers = [...css.matchAll(/(?:^|\n)\s*((?:\.[\w-]+(?:\.[\w-]+)*(?:\s+\.?[\w-]+(?:\.[\w-]+)*)*)(?:\s*,\s*(?:\.[\w-]+(?:\.[\w-]+)*(?:\s+\.?[\w-]+(?:\.[\w-]+)*)*))*)\s*\{([^{}]*)\}/g)]
   .filter((m) => /--tap-clear|(?:^|[;\s])(?:(?:row-|column-)?gap|margin(?:-[\w-]+)?)\s*:/.test(m[2]))
   .flatMap((m) => splitSelectorList(m[1]).map((sel) => ({ selector: sel, body: m[2] })));
 
