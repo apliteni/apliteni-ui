@@ -976,10 +976,10 @@ it('hides the name of a bridge column cut at the scroll edge, so a name is whole
 // A months chart prints whole names, and steps them where they do not fit.
 it('keeps every bridge step named, and steps a months chart\'s names where they do not fit', () => {
   const regions: ChartPeriod[] = [
-    { label: 'Nordic region revenue', short: 'Nordic', compare: false },
-    { label: 'Iberian region revenue', short: 'Iberia', compare: false },
-    { label: 'Alpine region revenue', short: 'Alpine', compare: false },
-    { label: 'Benelux region revenue', short: 'Benelux', compare: false },
+    { label: 'Nordic region net', short: 'Nordic', compare: false },
+    { label: 'Iberian region net', short: 'Iberia', compare: false },
+    { label: 'Alpine region net', short: 'Alpine', compare: false },
+    { label: 'Benelux region net', short: 'Benelux', compare: false },
   ];
   const { container } = render(<>
     <Chart title="Net by region" periods={regions}

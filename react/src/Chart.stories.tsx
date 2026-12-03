@@ -261,12 +261,12 @@ export const Bridge: StoryObj = {
    length. A bridge name wraps at a word break where it does not fit its
    column. All names and figures are fabricated. */
 const NARROW_REGIONS: ChartPeriod[] = [
-  { label: 'Nordic region revenue', short: 'Nordic', compare: false },
-  { label: 'Iberian region revenue', short: 'Iberia', compare: false },
-  { label: 'Alpine region revenue', short: 'Alpine', compare: false },
-  { label: 'Benelux region revenue', short: 'Benelux', compare: false },
-  { label: 'Balkan region revenue', short: 'Balkan', compare: false },
-  { label: 'British region revenue', short: 'Britain', compare: false },
+  { label: 'Nordic region net', short: 'Nordic', compare: false },
+  { label: 'Iberian region net', short: 'Iberia', compare: false },
+  { label: 'Alpine region net', short: 'Alpine', compare: false },
+  { label: 'Benelux region net', short: 'Benelux', compare: false },
+  { label: 'Balkan region net', short: 'Balkan', compare: false },
+  { label: 'British region net', short: 'Britain', compare: false },
 ];
 const NARROW_NET = [48200, 39100, -6400, -7100, 41800, 32000];
 
