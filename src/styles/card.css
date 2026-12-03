@@ -256,13 +256,14 @@
   line-height: var(--leading-snug);
   margin-bottom: var(--space-5);
 }
-/* Setting rows: label + control, divided by a hairline */
+/* Setting rows: label + control, divided by a hairline. The 2px side room is part of the
+   card's inset, so a flat card's row label starts on the column edge. #987 */
 .ui-card__row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-5);
-  padding: var(--space-4) 2px;
+  padding: var(--space-4) min(2px, var(--ui-card-inset, 2px));
 }
 /* A choice that does not fit beside its label drops under it whole, never into a column. */
 .ui-card__row:has(> .ui-seg) { flex-wrap: wrap; }
@@ -342,12 +343,11 @@
 .ui-card__glyph svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
 
 /* A soft line between blocks: a straight hairline across the column width on the
-   block's top edge, with one inner gap of air under it. A light card hangs its side inset
-   outside the column, but its own padding keeps the line on the column's width, and
-   the ::before draws straight where a border would follow the rounded corner. Dark
-   cards are boxed and already separate, so only the light rule draws.
+   block's top edge, with one inner gap of air under it. The ::before draws straight where
+   a border would follow the rounded corner. A boxed card is already separate, so the line
+   draws only on a block with no box, such as a flat card. Dark draws none. #987
    why: docs/components.md#card, guidelines/dashboards-and-reports.md */
-:root[data-theme="light"] .ui-hairline::before {
+:root[data-theme="light"] .ui-hairline:not(.ui-card:not(.ui-card--flat))::before {
   content: "";
   display: block;
   flex: none;

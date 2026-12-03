@@ -21,7 +21,9 @@
  * - a flat card paints no fill, edge or shadow, keeps no inset, and does not hang, in both
  *   themes, also with `pad-sm` or `pad-lg`,
  * - in a flat card, a row table and its frame keep the card's height and put the first
- *   column's text on the column edge, in both themes.
+ *   column's text on the column edge, in both themes, and so does a setting row's label,
+ * - the soft line of `.ui-hairline` draws only on a light block with no box, such as a
+ *   flat card, and never in a boxed card or in dark.
  *
  * Limits: JSDOM has no layout, so the gate adds computed margins, borders and paddings,
  * and measures no box. It reads the computed colours, not the pixels, so it does not
@@ -60,6 +62,9 @@ const PAGE = `<div class="ui-app"><main class="ui-app__main"><h1>Campaigns</h1>
   <section class="ui-card ui-card--flat" id="flat"><table class="ui-table ui-table--hover">${ROWS}</table></section>
   <section class="ui-card ui-card--flat" id="flat-frame"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></section>
   <section class="ui-card ui-card--flat ui-card--pad-sm" id="flat-sm"><table class="ui-table ui-table--hover">${ROWS}</table></section>
+  <section class="ui-card ui-card--flat" id="flat-row"><div class="ui-card__row"><div>Weekly summary</div></div></section>
+  <section class="ui-card ui-hairline" id="closing">Revoke access</section>
+  <section class="ui-card ui-card--flat ui-hairline" id="flat-closing">Revoke access</section>
   <section class="ui-card ui-card--flat ui-card--pad-lg" id="flat-lg"><table class="ui-table ui-table--hover">${ROWS}</table></section>
   <div class="ui-stats ui-stats--tiles"><div class="ui-stats__list"><div class="ui-stat ui-card" id="tile">12</div></div></div>
 </main></div>`;
@@ -124,6 +129,16 @@ export function checkBleed(sheets = SHEETS, widths = WIDTHS) {
         if (block.some((value) => value !== 0)) problems.push(at(`#${id}: the table hangs ${block.map((v) => -v).join('/')}px out of the card's height`));
         measured += 1;
       }
+      // A setting row's label in a flat card starts on the column edge too (#987).
+      const rowEdge = side(getComputedStyle, document.querySelector('#flat-row .ui-card__row'), 'Left');
+      if (rowEdge.padding + rowEdge.margin !== 0) problems.push(at(`#flat-row: the row label stands ${rowEdge.padding + rowEdge.margin}px off the column edge`));
+      // The soft line draws on a light block with no box, never inside a boxed card (#987).
+      const line = (id) => getComputedStyle(document.getElementById(id), '::before').borderTopWidth === '1px';
+      const wants = { closing: false, 'flat-closing': theme === 'light' };
+      for (const [id, want] of Object.entries(wants)) {
+        if (line(id) !== want) problems.push(at(`#${id}: the soft line ${want ? 'is missing' : 'draws inside the card'}`));
+      }
+      measured += 1;
     } finally { dom.window.close(); }
   }
   return { problems, measured };
@@ -132,7 +147,7 @@ export function checkBleed(sheets = SHEETS, widths = WIDTHS) {
 test('a card and its parts keep one geometry in both themes, so a theme change moves nothing', () => {
   const { problems, measured } = checkBleed();
   assert.deepEqual(problems, []);
-  assert.equal(measured, 2 * WIDTHS.length * 10, 'every theme, width and part must be measured');
+  assert.equal(measured, 2 * WIDTHS.length * 11, 'every theme, width and part must be measured');
 });
 
 test('the bleed check rejects the hangs, bleeds, insets and lost box of 0.190.0', () => {
@@ -171,6 +186,10 @@ test('the bleed check rejects the hangs, bleeds, insets and lost box of 0.190.0'
     ['the flat frame inset', swap('table', '{ --cell-edge: max(0px, var(--ui-card-inset) - var(--space-1)); }', '{ --cell-edge: calc(var(--space-6) - var(--space-1)); }'), "#flat-frame: the first column's text stands 20px", 1280],
     ['the flat frame band', swap('table', 'margin-inline: calc(-1 * max(var(--ui-card-inset), var(--space-1))); }', '}'), "#flat-frame: the first column's text stands 4px", 1280],
     ['the flat phone cell', swap('table', '{ --cell-edge: min(var(--space-4), var(--ui-card-inset)); }', '{ --cell-edge: var(--space-4); }'), "#flat: the first column's text stands 16px", 390],
+    // The row and the soft line of 7e215a8e (#987's design review).
+    ['the row side room', swap('card', 'padding: var(--space-4) min(2px, var(--ui-card-inset, 2px));', 'padding: var(--space-4) 2px;'), '#flat-row: the row label stands 2px', 390],
+    ['the boxed soft line', swap('card', '.ui-hairline:not(.ui-card:not(.ui-card--flat))::before', '.ui-hairline::before'), 'light 390px #closing: the soft line draws inside the card', 390],
+    ['the flat soft line', swap('card', '.ui-hairline:not(.ui-card:not(.ui-card--flat))::before', '.ui-hairline:not(.ui-card)::before'), 'light 390px #flat-closing: the soft line is missing', 390],
     // Padding modifiers after the flat card gave its inset back, as at df62cac9.
     ['the flat small pad', swap('card', '  padding: 0;\n}', '  padding: 0;\n}\n.ui-card--pad-sm { padding: var(--space-5) var(--space-6); }'), '#flat-sm: the text stands 24/24/20/20px off', 390],
     ['the flat large pad', swap('card', '  padding: 0;\n}', '  padding: 0;\n}\n.ui-card--pad-lg { padding: var(--space-8) var(--space-10); }'), '#flat-lg: the text stands 40/40/32/32px off', 390],
@@ -185,7 +204,7 @@ test('the bleed check rejects the hangs, bleeds, insets and lost box of 0.190.0'
 test('the docs no longer say that a plain light card draws no box', () => {
   // 0.190.0 wrote this in the elevation and card sections, and #987 put the box back.
   // Limits: the check reads the two pages for the old sentences, not for every wording.
-  const OLD = /(plain|light) card (draws|paints) no (box|fill)|a card is a\s+grouping of space/i;
+  const OLD = /(plain|light|lone) card (draws|paints) (no (box|fill)|none)|a card is a\s+grouping of space/i;
   for (const page of ['../../docs/foundations.md', '../../docs/components.md']) {
     const stale = read(page).split(/\n\s*\n/).filter((block) => OLD.test(block.replace(/\s+/g, ' ')));
     assert.deepEqual(stale, [], `${page} still says that a plain card draws no box`);

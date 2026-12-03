@@ -1236,7 +1236,8 @@ detail page: body ink at rest, underlined under the pointer.
 **A soft line between blocks.** The class `ui-hairline` draws a straight line across the column width
 on the block's top edge, with one inner gap of air under it. Use it above a closing block, such as a
 revoke or delete area, and between tight page blocks, such as a row of figures and the filter row
-under it. The line is `--border` in light and none in dark.
+under it. The line is `--border` in light, on a block that draws no box, such as a flat card. A
+boxed card is already separate, so it draws no line. Dark draws none.
 
 **A document in a card.** Wrap a `.ui-toolbar` and a `.ui-table-scroll` in `.ui-card__viewer`, and
 give the document `.ui-card__page`. The toolbar is a slim row between two lines. The page is a white
@@ -1841,7 +1842,7 @@ with no surface and a larger value. A figure has `label`, `value`, `caption`, `d
 change shows an arrow from the sign that you print, and its colour follows your `tone` only. A figure
 with nothing to compare shows no change row, never `+0%`. A figure shows at most one line under its
 value. Use a caption only for a unit, a period or a limit that the figure cannot say. A row of tiles
-keeps a soft line around each tile, also on the light page where a lone card draws none. An open
+keeps a soft line around each tile, as a lone card does. An open
 band draws no rule and no line between figures, on a page or in a card: space and the value divide
 the figures.
 
