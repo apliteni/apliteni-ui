@@ -607,6 +607,13 @@ the room before it. In a row it stands on the centre of the first text line, so 
 height. In a field the panel fits its widest row, at least the trigger and at most the room in the
 view, so a row keeps its words on one line. Without `ghost` the trigger keeps its edge.
 
+**Trigger count.** A glyph trigger shows a count as a band action does in the
+[Page shell](#page-shell). Put a `Badge` in a `<span className="ui-dropdown__count"
+aria-hidden="true">` in `triggerContent`. The count is a red pill on the trigger's top end corner.
+A 2px ring in `--ui-dropdown-count-ground`, the page ground by default, cuts it from the glyph. On
+another ground, set that property to the ground's colour, as the sidebar and the drawer do. Give
+the trigger a name that holds the count, such as "Notifications, 3 unread".
+
 **What the user sees.**
 
 - The trigger shows only the chosen value or the placeholder. Put the name of the control in a

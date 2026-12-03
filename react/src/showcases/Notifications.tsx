@@ -94,7 +94,7 @@ function Bell({ notes, load, open, onOpenChange, align = 'start', onMarkAllRead,
     description: note.sub, aside: note.time, unread: note.unread }));
   return <Dropdown variant="menu" chevron={false} ariaLabel={bellName(count)} align={align}
     panelClass="notifications__panel" scroll={480} open={open} onOpenChange={onOpenChange}
-    triggerContent={<span className="notifications__bell"><Glyph name="bell" className="ui-nav__ic" />{count > 0 && <span className="notifications__count" aria-hidden="true"><Badge>{bellCount(count)}</Badge></span>}</span>}
+    triggerContent={<><Glyph name="bell" className="ui-nav__ic" />{count > 0 && <span className="ui-dropdown__count" aria-hidden="true"><Badge>{bellCount(count)}</Badge></span>}</>}
     head={{ title: 'Notifications', actions: count > 0 ? [{ label: 'Mark all read', icon: 'checkCheck', onClick: onMarkAllRead }, preferences] : [preferences] }}
     error={load === 'error' ? { message: 'Notifications did not load.', onRetry } : undefined}
     footer={<>

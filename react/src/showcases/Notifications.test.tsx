@@ -16,7 +16,7 @@ describe('notifications showcase', () => {
     expect(bellCount(99)).toBe('99');
     const { unmount } = render(<Notifications />);
     expect(bell()).toHaveAccessibleName('Notifications, 3 unread');
-    expect(bell().querySelector('.ui-badge')).toHaveTextContent('3');
+    expect(bell().querySelector('.ui-dropdown__count[aria-hidden="true"] > .ui-badge')).toHaveTextContent('3');
     unmount();
     render(<Notifications initialLoad="read" />);
     expect(bell()).toHaveAccessibleName('Notifications');

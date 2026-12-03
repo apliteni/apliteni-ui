@@ -71,7 +71,9 @@
    src/styles/layout.css:237 `.ui-app__fold { width: var(--ui-nav-strip); gap: 0; }`. So the
    control has no border and no fill at rest, and takes the rail's hover wash and the fold's ink. */
 .ui-react-app .ui-app__fold-row:has(> .ui-react-app__head-control) { display: flex; align-items: center; gap: var(--space-1); }
-.ui-react-app__head-control { display: flex; align-items: center; flex: none; }
+/* A count on a shell control stands as high as a band action's count, so it stays under the
+   band's or the sidebar's top edge, and its ring takes the sidebar's ground (#970). */
+.ui-react-app__head-control { --ui-dropdown-count-top: calc(var(--space-3) / -2); --ui-dropdown-count-ground: var(--surface); display: flex; align-items: center; flex: none; }
 .ui-react-app__head-control > button,
 .ui-react-app__head-control > a,
 .ui-react-app__head-control > .ui-dropdown > .ui-dropdown__trigger {
@@ -104,9 +106,9 @@
 :where(.ui-app.is-collapsed) .ui-app__rail > .ui-app__head:has(.ui-react-app__head-control):not(:has(+ .ui-react-app__control)) { margin-bottom: calc(18px + 1.2 * var(--text-base) + var(--space-5)); }
 :where(.ui-app.is-collapsed) .ui-app__rail:has(.ui-react-app__head-control) > .ui-react-app__control { min-height: calc(18px + 1.2 * var(--text-base)); }
 /* In the menu panel's head a finger works it, so it is a 40px tap target. */
-.ui-drawer__actions .ui-react-app__head-control { --ui-head-control-w: 40px; --ui-head-control-h: 40px; }
+.ui-drawer__actions .ui-react-app__head-control { --ui-head-control-w: 40px; --ui-head-control-h: 40px; --ui-dropdown-count-ground: var(--drawer-surface); }
 /* The wrapper takes no box on a band, so the control sits on the band as it did without it. */
-.ui-react-app__band-control { display: contents; }
+.ui-react-app__band-control { --ui-dropdown-count-top: calc(var(--space-3) / -2); display: contents; }
 /* The page title is the phone band's words, and the h1 below keeps the page's name. */
 .ui-react-app__title { display: none; }
 /* A full-width page fills the well under the band, so its parts reach the page's foot, and
@@ -221,17 +223,25 @@
 .ui-react-app__band-actions > .ui-dropdown > .ui-dropdown__trigger { min-width: 40px; min-height: 40px; justify-content: center; }
 .ui-react-app__band-actions > .ui-btn svg,
 .ui-react-app__band-actions > .ui-dropdown > .ui-dropdown__trigger svg { flex: none; width: 17px; height: 17px; stroke-width: 2.2; }
-.ui-react-app__band-actions > .ui-dropdown > .ui-dropdown__trigger { position: relative; gap: 0; padding: 0; border-color: transparent; background: transparent; }
+.ui-react-app__band-actions > .ui-dropdown > .ui-dropdown__trigger { position: relative; gap: 0; padding: 0; border-color: transparent; background: transparent; --ui-dropdown-count-top: calc(var(--space-3) / -2); }
 /* A count sits on the bell's top end corner, out of the flow, so the glyph stays in the
    centre of its 40px square with any count. It ends at the bell's own edge, so a long count
    such as 99+ grows over the bell and never reaches the next control. It is the danger
    solid, and a 2px ring in the band's colour cuts it from the glyph, the hover fill and the
    focus ring. It stands over the focus ring, so no ring line crosses the digits. The ring's
-   top is on the band's top edge. */
-.ui-react-app__band-actions > .ui-dropdown > .ui-dropdown__trigger .ui-badge {
-  position: absolute; z-index: var(--z-base); inset-block-start: calc(var(--space-3) / -2); inset-inline-end: 0;
+   top is on the band's top edge.
+   Another menu trigger, such as a bell in the sidebar head, draws the same count when its
+   Badge is in a .ui-dropdown__count span (#970). There the pill's centre is on the trigger's
+   top edge, and the ring takes --ui-dropdown-count-ground, the ground under the trigger. */
+/* The trigger is the count's containing block. The rule paints nothing, so it names the trigger
+   in :where(), as tap-zone.css does for the same job, and is not an edge scope of its own. */
+.ui-dropdown__count { display: contents; }
+:where(.ui-dropdown__trigger):has(> .ui-dropdown__count) { position: relative; }
+.ui-react-app__band-actions > .ui-dropdown > .ui-dropdown__trigger .ui-badge,
+.ui-dropdown__trigger > .ui-dropdown__count > .ui-badge {
+  position: absolute; z-index: var(--z-base); inset-block-start: var(--ui-dropdown-count-top, calc(var(--space-5) / -2)); inset-inline-end: 0;
   min-width: var(--space-5); height: var(--space-5); padding: 0 var(--space-1); justify-content: center;
-  border: calc(var(--space-1) / 2) solid var(--bg); /* code-bg: inherit — the ring is the band's own colour. */
+  border: calc(var(--space-1) / 2) solid var(--ui-dropdown-count-ground, var(--bg)); /* code-bg: inherit — the ring is the colour of the ground under the trigger. */
   color: var(--danger-contrast); background: var(--signal-solid-danger);
 }
 .ui-react-app__band-actions > .ui-dropdown > .ui-dropdown__trigger:hover,

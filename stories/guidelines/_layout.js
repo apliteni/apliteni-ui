@@ -35,6 +35,8 @@ export const SPEC_CSS = `
     /* A table on the stage takes the stage's ground, as it does in a card. In dark the
        default table ground is the page, a darker box on the stage. why: #877 */
     .gl-stage { --table-bg: var(--surface); --table-code-bg: var(--code-chip-surface); }
+    /* The ring of a menu trigger's count takes the stage's ground too (#970). */
+    .gl-stage { --ui-dropdown-count-ground: var(--surface); }
     /* The dot sits on the first line, so a readout can wrap at phone width. */
     .gl-cursor { display: inline-flex; align-items: flex-start; gap: 7px; margin-top: var(--space-3);
       font: 500 11px/1.4 var(--font-sans); color:var(--text); }
