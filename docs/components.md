@@ -1797,9 +1797,9 @@ the table shows every row that you give.
 
 **What the user sees.** A small Load more button under the rows. While a page loads, the button
 keeps its size and its focus and shows the busy dots. After an error, a danger `Callout` with your
-words and a Retry button takes its place. `onLoad` also does the retry. At the end, the line says
-"No more" and the plural noun, such as "No more requests". An empty list with no more pages shows
-nothing. The part shows no row count.
+words and a Retry button takes its place. `onLoad` also does the retry. At the end, a thin line
+closes the list, and screen readers hear "No more" and the plural noun, such as "No more requests".
+An empty list with no more pages shows nothing. The part shows no row count.
 
 **Load by itself.** With `auto`, the part loads the next page when it comes within 200px of the
 view. Use it only for a feed with nothing under it. While a page loads, only the busy dots show,

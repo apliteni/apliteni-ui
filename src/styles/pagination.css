@@ -37,9 +37,16 @@
 /* Load more (#969): the part under a list that adds the next page. An error takes the whole
    row, so its words and its Retry button keep one line where they fit. */
 .ui-pager--more > .ui-callout { flex: 1 1 100%; }
-/* The end line takes the focus from a script, so it takes the kit ring. Without it the browser
-   drew its own outline at 2.40:1. #969 */
-.ui-pager--more .ui-pager__status:focus-visible {
+/* At the end, a thin line across the part's place closes the list, in the table's own line
+   colour. It is a border, not a fill, so forced colours keep it. Its words are for a screen
+   reader only. It takes the focus from a script, so it takes the kit ring: without it the
+   browser drew its own outline at 2.40:1. #969 */
+.ui-pager__end {
+  flex: 1 1 100%;
+  margin: 0;
+  border-top: 1px solid var(--border);
+}
+.ui-pager__end:focus-visible {
   outline: var(--ring);
   outline-offset: var(--ring-offset);
   border-radius: var(--radius-xs);

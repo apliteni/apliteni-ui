@@ -77,7 +77,8 @@ export function LoadMore({ shown, noun = ['row', 'rows'], hasMore, loading = fal
     onBlur: (e: { relatedTarget: unknown }) => { if (e.relatedTarget) hadFocus.current = false; },
   };
   let action;
-  if (!hasMore) action = <p ref={end} className="ui-pager__status" tabIndex={-1} {...keep}>No more {noun[1]}</p>;
+  // At the end, a thin line closes the list. Only a screen reader hears its words.
+  if (!hasMore) action = <p ref={end} className="ui-pager__end" tabIndex={-1} {...keep}><span className="ui-sr">No more {noun[1]}</span></p>;
   else if (error) action = <Callout variant="danger" actions={<Button ref={retry} size="sm" onClick={onLoad} {...keep}>Retry</Button>}>{error}</Callout>;
   // While a page loads by itself, the button shows only the busy dots, with no box.
   else action = <Button ref={more} size="sm" variant={auto && loading ? 'ghost' : 'secondary'} busy={loading} completionMessage="" onClick={onLoad} {...keep}>Load more</Button>;
