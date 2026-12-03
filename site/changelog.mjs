@@ -1,6 +1,6 @@
 export const RELEASES = [
   {
-    v: '0.238.2', date: '2026-12-03',
+    v: '0.238.3', date: '2026-12-03',
     changes: [
       ['added', 'A `Dropdown` menu panel takes `head={{ title, actions }}`: a title and one or two small borderless buttons, which the arrows reach before the rows. An action with `icon: \'checkCheck\'` (Mark all read) or `icon: \'gear\'` (Preferences) is wordless, and its label is its name and hover title. Part of #970.', ['Dropdown']],
       ['added', 'A `Dropdown` menu panel takes `error={{ message, onRetry }}`: the message with a danger glyph and a small Retry button in place of the rows. Retry keeps the panel open, and the focus goes to the first row that loads, or to the trigger. Part of #970.', ['Dropdown']],
@@ -11,6 +11,17 @@ export const RELEASES = [
       ['added', 'The kit ships the Lucide archive glyph as `archive`. A menu panel row\'s Archive is the one place where it can stand without its word. Part of #970.', ['Icons']],
       ['changed', 'The Notifications showcase bell uses the panel head, the error state, unread rows and rows with Archive, Retry, Accept and Decline. Archive shows Undo in a toast, and the empty panel and the foot have no extra buttons. Part of #970.', ['Showcases']],
       ['added', 'The Dropdown guideline page has four rules for the menu panel: Show a failed load in the panel, Put panel actions in the head, Mark unread rows and Give a row its own buttons. Part of #970.', ['Guidelines']],
+      ],
+    },
+    {
+    v: '0.238.0', date: '2026-12-03',
+    changes: [
+      ['added', '`Button` has a `soft` variant: a quiet grey fill with no edge and body ink. On a floating panel use `outline`, because the soft fill does not show there in the dark theme. Part of #979.', ['Button']],
+      ['changed', 'A `secondary` or `outline` button no longer shows the accent on hover. It takes the quiet grey fill and keeps its edge. A `ghost` button takes its fill and no edge on hover, and a `danger` button shows its own pink edge, not the accent. Clear all in a `FilterBar` darkens and underlines its words on hover, with no accent wash. Part of #979.', ['Button']],
+      ['added', '`TextField` takes `action`: `reveal` shows and hides a password with an eye, `clear` empties the field with a cross, and `copy` copies its value. `CopyButton` puts the same copy glyph after a value that the user cannot edit. Each glyph has no outline, is named by its verb and the field label, and keeps a 44px tap zone on a touch screen. Part of #979.', ['Fields']],
+      ['changed', '`SearchField` shows a cross that clears the field while it holds text. The field keeps the room of the cross while it is empty, and the placeholder can use that room. The cross is a Tab stop after the field, and in `QuerySearch` Escape on it closes the list. Part of #979.', ['SearchField', 'QuerySearch']],
+      ['changed', 'The `eye` and `eyeOff` glyphs now use the Lucide paths. `eye`, `eyeOff` and `x` are allowed without a word in or beside a field. Part of #979.', ['Icon']],
+      ['added', 'The Button labels guideline page has a new rule, "Draw a field action as a bare glyph". "Emphasize one action" now asks for one quiet weight in a group. Part of #979.', ['Guidelines']],
     ],
   },
   {
