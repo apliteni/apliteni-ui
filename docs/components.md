@@ -609,10 +609,10 @@ view, so a row keeps its words on one line. Without `ghost` the trigger keeps it
 
 **Trigger count.** A glyph trigger shows a count as a band action does in the
 [Page shell](#page-shell). Put a `Badge` in a `<span className="ui-dropdown__count"
-aria-hidden="true">` in `triggerContent`. The count is a red pill on the trigger's top end corner.
-A 2px ring in `--ui-dropdown-count-ground`, the page ground by default, cuts it from the glyph. On
-another ground, set that property to the ground's colour, as the sidebar and the drawer do. Give
-the trigger a name that holds the count, such as "Notifications, 3 unread".
+aria-hidden="true">` in `triggerContent`. The count is a red pill with no ring on the trigger's
+top end corner. Give the trigger a name that holds the count, such as "Notifications, 3 unread".
+A glyph trigger outside the page shell, such as a bell on a page, takes
+`triggerClass="ui-btn--ghost"`: no edge at rest, the edge under the pointer and the focus ring.
 
 **What the user sees.**
 

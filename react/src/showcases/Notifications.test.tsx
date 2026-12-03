@@ -12,11 +12,11 @@ describe('notifications showcase', () => {
     expect(bellName(0)).toBe('Notifications');
     // The name holds the count the badge shows, so a 99+ badge is not named 120.
     expect(bellName(120)).toBe('Notifications, 99+ unread');
-    expect(bellCount(120)).toBe('99+');
-    expect(bellCount(99)).toBe('99');
+    expect([bellCount(120), bellCount(99)]).toEqual(['99+', '99']);
     const { unmount } = render(<Notifications />);
     expect(bell()).toHaveAccessibleName('Notifications, 3 unread');
     expect(bell().querySelector('.ui-dropdown__count[aria-hidden="true"] > .ui-badge')).toHaveTextContent('3');
+    expect(bell()).toHaveClass('ui-btn--ghost');
     unmount();
     render(<Notifications initialLoad="read" />);
     expect(bell()).toHaveAccessibleName('Notifications');

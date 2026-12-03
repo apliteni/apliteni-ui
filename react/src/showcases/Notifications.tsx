@@ -92,7 +92,8 @@ function Bell({ notes, load, open, onOpenChange, align = 'start', onMarkAllRead,
     actions={<Button variant="secondary" size="sm" {...asItem} onClick={onSettings}>Settings</Button>} />;
   const items: DropdownItem[] = notes.map(note => ({ label: note.title, value: note.id, href: note.path, icon: note.glyph,
     description: note.sub, aside: note.time, unread: note.unread }));
-  return <Dropdown variant="menu" chevron={false} ariaLabel={bellName(count)} align={align}
+  // A ghost button's trigger: no edge at rest, the edge under the pointer (#970 round 4).
+  return <Dropdown variant="menu" chevron={false} ariaLabel={bellName(count)} align={align} triggerClass="ui-btn--ghost"
     panelClass="notifications__panel" scroll={480} open={open} onOpenChange={onOpenChange}
     triggerContent={<><Glyph name="bell" className="ui-nav__ic" />{count > 0 && <span className="ui-dropdown__count" aria-hidden="true"><Badge>{bellCount(count)}</Badge></span>}</>}
     head={{ title: 'Notifications', actions: count > 0 ? [{ label: 'Mark all read', icon: 'checkCheck', onClick: onMarkAllRead }, preferences] : [preferences] }}

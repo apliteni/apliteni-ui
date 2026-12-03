@@ -2,8 +2,9 @@ export const RELEASES = [
   {
     v: '0.237.6', date: '2026-12-03',
     changes: [
-      ['added', 'A `Dropdown` glyph trigger can show the band action\'s count: a `Badge` in a `.ui-dropdown__count` span is a red pill on the trigger\'s top end corner, with a 2px ring in `--ui-dropdown-count-ground`. Part of #970.', ['Dropdown']],
-      ['changed', 'The Notifications showcase bell and its guideline specimens show the unread count as that red pill, in place of a neutral tint on the glyph. Part of #970.', ['Showcases', 'Guidelines']],
+      ['added', 'A `Dropdown` glyph trigger can show the band action\'s count: a `Badge` in a `.ui-dropdown__count` span is a red pill with no ring on the trigger\'s top end corner. Part of #970.', ['Dropdown']],
+      ['changed', 'The count on a band action, such as the bell in the top bar, has no ring. Part of #970.', ['Page shell']],
+      ['changed', 'The Notifications showcase bell and its guideline specimens show the unread count as that red pill, in place of a neutral tint on the glyph. The bell on a page has no edge at rest and shows its edge under the pointer. Part of #970.', ['Showcases', 'Guidelines']],
     ],
   },
   {

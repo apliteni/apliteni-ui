@@ -65,7 +65,7 @@ const MEASURE = () => new Promise((ok) => requestAnimationFrame(() => requestAni
     const danger = getComputedStyle(probe).color;
     probe.remove();
     return [{ text: badge.textContent, badge: box(badge), bell: box(el), next: next && box(next),
-      fill: style.backgroundColor, ink: style.color, ring: style.borderTopColor, ringWidth: parseFloat(style.borderTopWidth), danger }];
+      fill: style.backgroundColor, ink: style.color, ringWidth: parseFloat(style.borderTopWidth), danger }];
   });
   const offCentre = controls.map((el) => {
     const glyph = el.querySelector('svg');
@@ -225,10 +225,10 @@ test('the band actions stand clear of search, keep the title and cause no sidewa
 });
 
 /* Rule: the bell of the Notifications showcase and of its guideline draws the band action's
- * count (#970): the danger solid on the trigger's top end corner, with a 2px ring in the colour
- * of the ground under the trigger, inside that ground and 2px or more over the trigger's top
- * edge. A 99+ count keeps the corner and stays clear of the controls beside the bell. Before
- * the fix the count was a neutral tint at the glyph's centre, with no ring.
+ * count (#970): the danger solid with no ring on the trigger's top end corner, 3:1 or more on the
+ * ground under the trigger, inside that ground and 2px or more over the trigger's top edge. A
+ * 99+ count keeps the corner and stays clear of the controls beside the bell. Before the fix the
+ * count was a neutral tint at the glyph's centre.
  *
  * Its limits: the places below, at one width each, in dark and light. The ground is the
  * nearest box with a painted background. The 99+ count is the showcase's own count with its
@@ -263,7 +263,7 @@ const BELL = (text) => {
   const style = getComputedStyle(badge);
   return { text: badge.textContent, badge: box(badge), bell: box(bell), end: box(bell).right - parseFloat(getComputedStyle(bell).borderRightWidth),
     ground: box(ground), groundFill: getComputedStyle(ground).backgroundColor, near, danger,
-    fill: style.backgroundColor, ink: style.color, ring: style.borderTopColor, ringWidth: parseFloat(style.borderTopWidth) };
+    fill: style.backgroundColor, ink: style.color, ringWidth: parseFloat(style.borderTopWidth) };
 };
 
 /** Every finding for one bell, at 1, 3 and 99+ unread. */
@@ -274,7 +274,7 @@ async function bellWalk(page, at) {
     if (!c) { found.push(`${at}: the bell shows no count`); break; }
     const say = `${at}: the count ${c.text}`;
     if (c.fill !== c.danger) found.push(`${say} is ${c.fill}, not the danger solid ${c.danger}`);
-    if (c.ring !== c.groundFill || c.ringWidth < 2) found.push(`${say} has no 2px ring in its ground's colour ${c.groundFill}`);
+    if (c.ringWidth > 0) found.push(`${say} has a ${c.ringWidth}px ring`);
     const digits = ratio(parseColour(c.ink), parseColour(c.fill));
     if (digits < AA_TEXT) found.push(`${say}: its digits measure ${digits.toFixed(2)}:1 on it`);
     const edge = ratio(parseColour(c.fill), parseColour(c.groundFill));
@@ -315,14 +315,14 @@ test('the Notifications bell draws the band action count on its own ground', {
     }
     assert.deepEqual(findings, []);
 
-    // The mutations: the count as it was before the fix, and a sidebar ring in the page's
-    // colour. The walk must see each one.
+    // The mutations: the count as it was before the fix, and the ring of round 3. The walk
+    // must see each one.
     await open(page, BELLS[0][0], 1280, null, 'dark');
-    await page.addStyleTag({ content: '.ui-react-app__head-control { --ui-dropdown-count-ground: var(--bg) !important; }' });
+    await page.addStyleTag({ content: '.ui-dropdown__count > .ui-badge { border: 2px solid var(--surface) !important; }' });
     const old = await bellWalk(page, 'mutated');
     await page.addStyleTag({ content: '.ui-dropdown__count > .ui-badge { position: static !important; background: var(--chip-neutral-fill) !important; border-width: 0 !important; }' });
     old.push(...await bellWalk(page, 'mutated'));
-    for (const says of ["no 2px ring in its ground's colour", 'not the danger solid', "not on the trigger's top end corner"]) {
+    for (const says of ['px ring', 'not the danger solid', "not on the trigger's top end corner"]) {
       assert.ok(old.some((f) => f.includes(says)), `the old count passed: this walk cannot see "${says}"`);
     }
   } finally {
