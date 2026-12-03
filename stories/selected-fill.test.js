@@ -402,11 +402,25 @@ test('a later rule that flattens a subject\'s fill fails this gate', () => {
 
 // #877: one selected style. Each current or selected entry of a list or menu, in every state,
 // takes the ground and the ink of the shared token pair, and a label or a glyph in it takes the
-// row's ink. Only src/tokens/tokens.css writes the values. ENTRIES names the entries, and every
-// rule about a selected entry or a box in it is found, not listed. A box with its own mark is
-// answered in OWN_MARKS with the reason. A disabled or a destructive entry keeps its state ink.
-// Limit: it reads declarations, and the PR's captures show the paint.
-const ENTRIES = ['.ui-nav__item', '.amenu a', '.ui-cmdk__item', '.ui-dropdown__item', '.vopt', '.ui-theme-choice__option'];
+// row's ink. Only src/tokens/tokens.css writes the values. Discovery, not a list: every selector
+// whose compound carries a selected marker is a selected thing, and each one is either a list or
+// menu entry, which takes the shared pair, or a non-list part answered in NON_LIST with the reason.
+// A box with its own mark is answered in OWN_MARKS with the reason. A disabled or a destructive
+// entry keeps its state ink. Limit: it reads declarations, and the PR's captures show the paint.
+const SELECTED_MARKER = /\.is-selected|\.is-active|\.is-current|\.cur\b|\[aria-pressed="true"\]|\[aria-selected="true"\]|\[aria-current|:checked/;
+const NON_LIST = [
+  [/\.ui-seg\b/, 'a segmented control choice, measured by the segmented-pill tests'],
+  [/\.ui-nav__tab\b|\.ui-tabs__tab\b/, 'a tab, which takes strong ink and its own accent or pill mark'],
+  [/\.ui-pager__page\b/, "the pager's current page, an accent mark measured by the pager tests"],
+  [/\.ui-check\b|\.ui-table__selection\b/, 'a checked box or radio, a form control, not a list row'],
+  [/\.ui-switch\b/, 'a switch, a form control, not a list row'],
+  [/\.ui-chart__period\b/, 'a chart period toggle, a chart part, not a list row'],
+  [/\.ui-wizard__step\b/, 'a wizard step, a step indicator, not a list row'],
+  [/\.ui-datepicker__opt\b/, 'a date-picker day, a calendar part, not a list row'],
+  [/\.dtsw\b/, 'the view switch, a segmented control, not a menu row'],
+  [/\.vsw__btn\b/, "the version switch trigger's current label, a button label, not a menu row"],
+  [/\.ui-split__tools\b/, "the split layout's Fit toggle, a toolbar button, not a list row"],
+];
 const OWN_MARKS = [
   ['.ui-nav__item.is-active .ui-nav__badge.is-neutral', 'a count chip, which takes the card surface to stand off the fill'],
   ['.ui-nav__item.is-active .ui-nav__badge.is-accent', 'a count chip, which takes the card surface to stand off the fill'],
@@ -415,16 +429,24 @@ const OWN_MARKS = [
   ['.ui-dropdown__item.is-selected > .ui-dropdown__badge.is-state', 'a state chip, whose muted ink steps to --dim on the fill (#852)'],
 ];
 const STATE_INK = /is-disabled|:disabled|\[disabled\]|is-danger/;
-const SHARED_PAIR = { background: ['var(--selected-fill)', 'none'], color: ['var(--selected-ink)'] };
+const FILL = ['var(--selected-fill)', 'none', 'transparent'];
+const INK = ['var(--selected-ink)'];
+const EDGE = ['var(--selected-ink)', 'transparent', 'none', 'currentColor'];
+const SHARED_PAIR = {
+  background: FILL,
+  'background-color': FILL,
+  'background-image': FILL,
+  color: INK,
+  'border-color': EDGE,
+  'outline-color': EDGE,
+};
+/** The selected compound a rule is about, when it is a list or menu entry, else null. */
 const entryAt = (selector) => {
-  const plain = withoutNot(selector);
-  for (const entry of ENTRIES) {
-    const [scope, tag] = entry.includes(' ') ? entry.split(' ') : [null, entry];
-    if (scope && !plain.includes(scope)) continue;
-    const at = new RegExp(`${tag.replace('.', '\\.')}(?![\\w-])[^\\s>+~]*`).exec(plain.replace(scope ?? '', ''));
-    if (at && SELECTED.test(at[0])) return entry;
-  }
-  return null;
+  const marked = withoutNot(selector).split(/\s+|>|\+|~/).filter(Boolean)
+    .filter((compound) => SELECTED_MARKER.test(compound));
+  if (marked.length === 0) return null;
+  if (NON_LIST.some(([pattern]) => pattern.test(selector))) return null;
+  return marked[marked.length - 1];
 };
 /** Each place that paints a selected entry or a box in it with a colour of its own. */
 const ownColours = (css) => css.flatMap((rule) => selectorsOf(rule.selector)
@@ -434,6 +456,10 @@ const ownColours = (css) => css.flatMap((rule) => selectorsOf(rule.selector)
 const valuesOf = (selector, property, css) => css
   .filter((rule) => selectorsOf(rule.selector).includes(selector))
   .flatMap((rule) => [...rule.body.matchAll(new RegExp(`(?:^|;)\\s*${property}\\s*:\\s*([^;]+)`, 'g'))].map(([, v]) => v.trim()));
+/** Every entry rule discovery found that declares one of the colours the gate checks. */
+const paintedEntries = () => [...new Set(rules.flatMap((rule) => selectorsOf(rule.selector)
+  .filter((selector) => entryAt(selector))
+  .filter((selector) => Object.keys(SHARED_PAIR).some((property) => valuesOf(selector, property, [rule]).length))))];
 // The values live in tokens.css alone: the two theme blocks and the floating panels' one rule.
 const tokenSheet = path.join('src', 'tokens', 'tokens.css');
 const pairDeclarations = (sheetsByFile) => sheetsByFile.flatMap(([file, css]) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
@@ -450,11 +476,12 @@ test('every current or selected entry takes the one shared selected style', () =
   assert.deepEqual(ownColours(rules), [], 'a place paints a selected entry with a colour of its own: point it at --selected-fill and --selected-ink');
   assert.deepEqual(strayPair(declaredIn), [], 'only src/tokens/tokens.css may write --selected-fill or --selected-ink');
   assert.equal(pairDeclarations(declaredIn).length, 3, 'tokens.css writes the pair in the two theme blocks and the floating panels\' rule');
-  // Every entry is found, so a renamed entry cannot leave this gate reading nothing.
-  for (const entry of ENTRIES) {
-    assert.ok(rules.some((rule) => selectorsOf(rule.selector).some((sel) => entryAt(sel) === entry)
-      && valuesOf(selectorsOf(rule.selector).find((sel) => entryAt(sel) === entry), 'background', [rule]).includes('var(--selected-fill)')),
-    `${entry} has no selected rule on --selected-fill`);
+  // Coverage: discovery found this many entry rules that declare a checked colour, and the
+  // gate checked each one. A new entry, a removed one or a renamed one changes the count.
+  assert.equal(paintedEntries().length, 27, 'discovery found a different set of selected or current entries');
+  for (const [pattern, reason] of NON_LIST) {
+    assert.ok(rules.some((rule) => selectorsOf(rule.selector).some((sel) => pattern.test(sel))),
+      `the non-list part ${pattern} (${reason}) no longer exists; drop it from the allow-list`);
   }
   for (const [mark] of OWN_MARKS) assert.ok(rules.some((rule) => selectorsOf(rule.selector).includes(mark)), `${mark} is answered but no longer exists`);
   // The copies that #877 removed: a rail, a drawer or the account window that repaints its current row.
@@ -469,6 +496,11 @@ test('the shared-style gate rejects each own colour it is written for', () => {
   assert.match(own('.amenu a.cur', 'color: var(--accent);').join(), /\.amenu a\.cur color/);
   assert.match(own('.ui-cmdk__item.is-active .ui-cmdk__ic', 'color: var(--accent);').join(), /cmdk__ic color/);
   assert.match(own('.ui-dropdown__item.is-selected .ui-dropdown__label', 'color: var(--text);').join(), /dropdown__label color/);
+  // The three cases the review finding named: a background longhand on a hover state, an
+  // aria-current spelling, and a new selected menu class that the fixed list did not know.
+  assert.match(own('.ui-dropdown__item.is-selected:hover', 'background-color: var(--accent);').join(), /is-selected.*background-color/);
+  assert.match(own('.ui-nav__item[aria-current="page"]', 'background: var(--accent); color: var(--accent);').join(), /aria-current.*background/);
+  assert.match(own('.ui-menu__item.is-selected', 'background: var(--accent);').join(), /ui-menu__item.*background/);
   assert.deepEqual(strayPair([...declaredIn, ['react/src/AccountWindow.css', '.rx-account { --selected-fill: var(--surface-3); }']]),
     ['react/src/AccountWindow.css: .rx-account']);
   assert.equal(copies([...rules, { selector: '.rx-account .ui-nav__item.is-active', body: 'background: var(--surface-3);' }]).length, 1);
