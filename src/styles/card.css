@@ -13,25 +13,14 @@
 .ui-card {
   --ui-card-ground: var(--surface); /* the ground a scrolling row inside covers its edge with; a tint repeats it below */
   --ui-card-inset: var(--space-6); /* the side inset, which a table or a viewer in the card bleeds through */
+  --ui-card-pad-block: var(--space-6); /* the top and bottom padding, which a table at an end of the card bleeds through */
   background: var(--surface);
   border: 1px solid var(--card-edge);
   box-shadow: var(--elev-rest);
   border-radius: var(--radius-md);
-  padding: var(--space-6);
+  padding: var(--ui-card-pad-block) var(--ui-card-inset);
   position: relative;
 }
-/* A flat card groups content with space alone, in both themes. It has no visible edge,
-   so it keeps no inset either: its text, a table and a viewer start on the column edge,
-   as the page title does. #987 why: docs/components.md#card */
-.ui-card--flat {
-  --ui-card-ground: var(--bg);
-  --ui-card-inset: 0px;
-  background: transparent;
-  border-width: 0;
-  box-shadow: none;
-  padding: 0;
-}
-
 /* A table wider than its card scrolls INSIDE the card instead of bleeding past
    the rounded corners / clipping its last column. Clipping to the card's
    border-box also keeps zebra stripes from escaping the radius. */
@@ -64,8 +53,22 @@
    different padding line up in one column. --pad-lg is the centred landing card, never
    stacked with plain ones, and keeps its own inset.
    why: docs/foundations.md#spacing-and-rhythm */
-.ui-card--pad-sm { padding: var(--space-5) var(--space-6); }
+.ui-card--pad-sm { --ui-card-pad-block: var(--space-5); }
 .ui-card--pad-lg { padding: var(--space-8) var(--space-10); }
+
+/* A flat card groups content with space alone, in both themes. It has no visible edge,
+   so it keeps no inset either: its text, a table and a viewer start on the column edge,
+   as the page title does. It comes after the padding modifiers, so it keeps no inset with
+   them either. #987 why: docs/components.md#card */
+.ui-card--flat {
+  --ui-card-ground: var(--bg);
+  --ui-card-inset: 0px;
+  --ui-card-pad-block: 0px;
+  background: transparent;
+  border-width: 0;
+  box-shadow: none;
+  padding: 0;
+}
 
 /* A card framing one content-width block ends where the block ends — a 359px table sat in
    a 1232px card (#504) — and is capped, so a wider block still fills the room and scrolls.

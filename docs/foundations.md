@@ -488,8 +488,8 @@ If you paint your own reading surface, give `--code-bg` the other surface. A tab
 draws, in both themes.
 
 **A tinted card stays above the page.** `.ui-card--accent` and `.ui-card--live` mix their
-colour into `--surface` through `--card-tint`. Dark can spend 9%. Light can spend 5%. On
-the light page, where a plain card draws no box, the tint is the one paint the card keeps.
+colour into `--surface` through `--card-tint`. Dark can spend 9%. Light can spend 5%. The
+tint takes the place of the plain card's fill, and the tinted card keeps its box in both themes.
 
 **The ladder is capped by ink.** `--muted` carries state and placeholder information. It
 clears AA on every step that the ladder raises. It is re-picked against the top of the

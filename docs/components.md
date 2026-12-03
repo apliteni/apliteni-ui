@@ -1212,8 +1212,9 @@ does not hang outside its container, so nothing moves when the theme changes. Fo
 
 **A flat card.** `variant="flat"`, or `.ui-card--flat`, groups the content with space alone, in both
 themes. It draws no fill, edge or shadow, and it has no inset. Its title, its rows and a table in it
-start on the column edge, as the page title does. Use it where a page needs no box around a
-group. A flat card is not tinted, so it does not take `accent` or `live`.
+start on the column edge, as the page title does. `pad="sm"` and `pad="lg"` do not give it an
+inset. Use it where a page needs no box around a group. A flat card is not tinted, so it does not
+take `accent` or `live`.
 
 **A table directly in a card.** A table wider than the card scrolls sideways inside the card, and
 while it overflows the card is a named keyboard stop. `scrollLabel` names it, as it names the

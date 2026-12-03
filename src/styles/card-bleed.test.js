@@ -18,8 +18,10 @@
  * - a stat tile keeps its box and does not hang, with a 24px side inset in both themes
  *   at every width,
  * - a plain card paints a fill and a 1px edge that are not transparent, in both themes,
- * - a flat card paints no fill, edge or shadow, keeps no inset, does not hang, and its
- *   table does not bleed, in both themes.
+ * - a flat card paints no fill, edge or shadow, keeps no inset, and does not hang, in both
+ *   themes, also with `pad-sm` or `pad-lg`,
+ * - in a flat card, a row table and its frame keep the card's height and put the first
+ *   column's text on the column edge, in both themes.
  *
  * Limits: JSDOM has no layout, so the gate adds computed margins, borders and paddings,
  * and measures no box. It reads the computed colours, not the pixels, so it does not
@@ -56,6 +58,9 @@ const PAGE = `<div class="ui-app"><main class="ui-app__main"><h1>Campaigns</h1>
   <section class="ui-card" id="dense"><div class="ui-table-scroll"><table class="ui-table ui-table--hover ui-table--dense">${ROWS}</table></div></section>
   <section class="ui-card" id="viewer"><div class="ui-card__viewer"><div class="ui-toolbar"></div></div></section>
   <section class="ui-card ui-card--flat" id="flat"><table class="ui-table ui-table--hover">${ROWS}</table></section>
+  <section class="ui-card ui-card--flat" id="flat-frame"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></section>
+  <section class="ui-card ui-card--flat ui-card--pad-sm" id="flat-sm"><table class="ui-table ui-table--hover">${ROWS}</table></section>
+  <section class="ui-card ui-card--flat ui-card--pad-lg" id="flat-lg"><table class="ui-table ui-table--hover">${ROWS}</table></section>
   <div class="ui-stats ui-stats--tiles"><div class="ui-stats__list"><div class="ui-stat ui-card" id="tile">12</div></div></div>
 </main></div>`;
 
@@ -102,14 +107,23 @@ export function checkBleed(sheets = SHEETS, widths = WIDTHS) {
       if (plain.borderLeftWidth !== '1px' || plain.borderLeftStyle !== 'solid' || clear(plain.borderLeftColor)) problems.push(at('#rows: the card draws no edge'));
       measured += 1;
       // A flat card has no visible edge, so it keeps no inset and its text starts on the column edge.
-      const flatCard = document.getElementById('flat');
-      const flat = getComputedStyle(flatCard);
-      if (!clear(flat.backgroundColor) || flat.boxShadow !== 'none') problems.push(at('#flat: the flat card paints a fill or a shadow'));
-      const edge = side(getComputedStyle, flatCard, 'Left');
-      if (edge.border !== 0 || edge.padding !== 0 || edge.margin !== 0) problems.push(at(`#flat: the text stands ${edge.margin + edge.border + edge.padding}px off the column edge`));
-      const flatBleed = -side(getComputedStyle, flatCard.firstElementChild, 'Left').margin;
-      if (flatBleed !== 0) problems.push(at(`#flat: the table bleeds ${flatBleed}px past the column edge`));
-      measured += 1;
+      // A padding modifier does not give the inset back (#987).
+      for (const id of ['flat', 'flat-frame', 'flat-sm', 'flat-lg']) {
+        const flatCard = document.getElementById(id);
+        const flat = getComputedStyle(flatCard);
+        if (!clear(flat.backgroundColor) || flat.boxShadow !== 'none') problems.push(at(`#${id}: the flat card paints a fill or a shadow`));
+        const ends = ['Left', 'Right', 'Top', 'Bottom'].map((end) => side(getComputedStyle, flatCard, end));
+        const off = ends.map((e) => e.margin + e.border + e.padding);
+        if (off.some((value) => value !== 0)) problems.push(at(`#${id}: the text stands ${off.join('/')}px off the card's edges`));
+        // The table, or its frame and band, starts on the column edge and keeps the card's height.
+        const part = side(getComputedStyle, flatCard.firstElementChild, 'Left');
+        const cell = side(getComputedStyle, flatCard.querySelector('th'), 'Left');
+        const text = part.margin + part.border + cell.padding;
+        if (text !== 0) problems.push(at(`#${id}: the first column's text stands ${text}px off the column edge`));
+        const block = ['Top', 'Bottom'].map((end) => side(getComputedStyle, flatCard.firstElementChild, end).margin);
+        if (block.some((value) => value !== 0)) problems.push(at(`#${id}: the table hangs ${block.map((v) => -v).join('/')}px out of the card's height`));
+        measured += 1;
+      }
     } finally { dom.window.close(); }
   }
   return { problems, measured };
@@ -118,7 +132,7 @@ export function checkBleed(sheets = SHEETS, widths = WIDTHS) {
 test('a card and its parts keep one geometry in both themes, so a theme change moves nothing', () => {
   const { problems, measured } = checkBleed();
   assert.deepEqual(problems, []);
-  assert.equal(measured, 2 * WIDTHS.length * 7, 'every theme, width and part must be measured');
+  assert.equal(measured, 2 * WIDTHS.length * 10, 'every theme, width and part must be measured');
 });
 
 test('the bleed check rejects the hangs, bleeds, insets and lost box of 0.190.0', () => {
@@ -147,13 +161,33 @@ test('the bleed check rejects the hangs, bleeds, insets and lost box of 0.190.0'
     ['the light box', swap('card', LIGHT, light('background: transparent; border: 1px solid transparent; box-shadow: none;')), 'light 390px #rows: the card draws no edge', 390],
     ['the light fill', swap('card', LIGHT, light('background: transparent;')), 'light 390px #rows: the card paints no fill', 390],
     // A flat card that keeps the plain card's inset stands its text off the column edge.
-    ['the flat inset', swap('card', '  padding: 0;\n}', '  padding: var(--space-6);\n}'), '#flat: the text stands 24px off the column edge', 390],
-    ['the flat edge', swap('card', '  border-width: 0;\n', ''), '#flat: the text stands 1px off the column edge', 390],
-    ['the flat bleed', swap('card', '--ui-card-inset: 0px;', '--ui-card-inset: var(--space-6);'), '#flat: the table bleeds 24px past the column edge', 390],
+    ['the flat inset', swap('card', '  padding: 0;\n}', '  padding: var(--space-6);\n}'), '#flat-lg: the text stands 24/24/24/24px off', 390],
+    ['the flat edge', swap('card', '  border-width: 0;\n', ''), '#flat: the text stands 1/1/1/1px off', 390],
+    ['the flat bleed', swap('card', '--ui-card-inset: 0px;', '--ui-card-inset: var(--space-6);'), "#flat: the first column's text stands -8px", 390],
+    // The flat table of #987's review: the plain card's 24px block bleed and end-cell inset.
+    ['the flat table height', swap('card', '--ui-card-pad-block: 0px;', '--ui-card-pad-block: var(--space-6);'), '#flat: the table hangs 24/24px out', 390],
+    ['the flat table margins', swap('table', 'margin-top: calc(-1 * var(--ui-card-pad-block));', 'margin-top: calc(-1 * var(--space-6));'), '#flat: the table hangs 24/0px out', 1280],
+    ['the flat cell inset', swap('table', '{ --cell-edge: var(--ui-card-inset); }', '{ --cell-edge: var(--space-6); }'), "#flat: the first column's text stands 24px", 1280],
+    ['the flat frame inset', swap('table', '{ --cell-edge: max(0px, var(--ui-card-inset) - var(--space-1)); }', '{ --cell-edge: calc(var(--space-6) - var(--space-1)); }'), "#flat-frame: the first column's text stands 20px", 1280],
+    ['the flat frame band', swap('table', 'margin-inline: calc(-1 * max(var(--ui-card-inset), var(--space-1))); }', '}'), "#flat-frame: the first column's text stands 4px", 1280],
+    ['the flat phone cell', swap('table', '{ --cell-edge: min(var(--space-4), var(--ui-card-inset)); }', '{ --cell-edge: var(--space-4); }'), "#flat: the first column's text stands 16px", 390],
+    // Padding modifiers after the flat card gave its inset back, as at df62cac9.
+    ['the flat small pad', swap('card', '  padding: 0;\n}', '  padding: 0;\n}\n.ui-card--pad-sm { padding: var(--space-5) var(--space-6); }'), '#flat-sm: the text stands 24/24/20/20px off', 390],
+    ['the flat large pad', swap('card', '  padding: 0;\n}', '  padding: 0;\n}\n.ui-card--pad-lg { padding: var(--space-8) var(--space-10); }'), '#flat-lg: the text stands 40/40/32/32px off', 390],
     ['the flat paint', swap('card', '  background: transparent;\n  border-width: 0;', '  border-width: 0;'), '#flat: the flat card paints a fill or a shadow', 390],
   ];
   for (const [name, sheets, says, width] of cases) {
     const { problems } = checkBleed(sheets, [width]);
     assert.ok(problems.some((p) => p.includes(says)), `${name} must be rejected, found: ${problems.join('; ') || 'nothing'}`);
+  }
+});
+
+test('the docs no longer say that a plain light card draws no box', () => {
+  // 0.190.0 wrote this in the elevation and card sections, and #987 put the box back.
+  // Limits: the check reads the two pages for the old sentences, not for every wording.
+  const OLD = /(plain|light) card (draws|paints) no (box|fill)|a card is a\s+grouping of space/i;
+  for (const page of ['../../docs/foundations.md', '../../docs/components.md']) {
+    const stale = read(page).split(/\n\s*\n/).filter((block) => OLD.test(block.replace(/\s+/g, ' ')));
+    assert.deepEqual(stale, [], `${page} still says that a plain card draws no box`);
   }
 });
