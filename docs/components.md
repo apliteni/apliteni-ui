@@ -689,7 +689,8 @@ its own (#970):
   `label` is its name and its hover title. Use `head` or `header`, not both. Under the pointer a
   ghost button in the panel takes a menu row's hover ground and no accent edge. The last head action
   and a ghost button in `.ui-dropdown__foot` hang their padding out, so their glyph or label lines up
-  with the panel title, and each draws the inward ring, `--ring-scroll`.
+  with the panel title, and each draws the inward ring, `--ring-scroll`. On a phone the last head
+  action does not hang out, each head action reaches 44px, and the panel does not scroll across.
 - `error={{ message, onRetry }}` shows the message with a danger glyph and a small primary Retry in
   place of the rows. Retry is a menu item, and the message is its description. Retry keeps the panel
   open.
@@ -703,12 +704,14 @@ its own (#970):
   `actions` puts one or two small buttons under the text, such as Accept and a ghost Decline.
   `onArchive` puts a wordless Archive at the row's end, on the title line. The arrows reach the
   title, the actions and Archive in that order. The band takes the hover ground while the pointer
-  is on the title, and the title's focus ring. On a phone the title takes the band as its tap zone,
-  and each button reaches 44px.
+  is on the title, and the title's focus ring. A chosen row keeps its selected fill under the
+  pointer on every part. On a phone the title takes the band as its tap zone, and each button
+  reaches 44px.
 
 When a head action or Retry removes itself, the focus goes to the first row, or to the trigger when
-no row is left. When Archive removes its row, the focus goes to the next row's title, else to the
-row before it, else to the trigger. See [Dropdown](../guidelines/dropdown.md) and
+no row is left. When a row action removes its own button, the focus goes to that row's title. When
+Archive or a row action removes its row, the focus goes to the next row's title, else to the row
+before it, else to the trigger. See [Dropdown](../guidelines/dropdown.md) and
 [Notifications](../guidelines/notifications.md).
 
 **Submenus.** For the Theme submenu of the `AppShell` account menu, see [Page shell](#page-shell).

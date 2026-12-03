@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { splitSelectorList } from '../../scripts/lib/selector-list.js';
-import { AA_TEXT, colourOf, composite, ratio, substitute, tokensFor } from '../../stories/lib/contrast.js';
+import { AA_TEXT, colourOf, composite, kitCssFor, ratio, substitute, tokensFor } from '../../stories/lib/contrast.js';
 import { sizingRules } from '../../stories/lib/field-zoom.js';
 import { markup } from '../../stories/lib/react-markup.js';
 
@@ -352,6 +352,26 @@ test('a hovered row takes --float-row-fill, a chosen row the selected fill, and 
   assert.ok(focus.every((r) => !decl(r, 'background')), 'a focused row paints no ground of its own');
   assert.ok(focus.some((r) => decl(r, 'outline') === 'var(--ring-scroll)' && decl(r, 'outline-offset') === 'var(--ring-scroll-offset)'),
     'a focused row keeps the inward ring');
+});
+
+// #970: a row with parts takes no hover ground while the pointer is off its title. A chosen row
+// with parts keeps its selected fill there too. The kit's sheets in a window, with `:hover`
+// read as the attribute desugar() writes, over the rendered rows.
+test('a chosen row with parts keeps its selected fill under the pointer, off its title too', async () => {
+  const html = await markup(({ h, kit }) => h(kit.Dropdown, { variant: 'menu', ariaLabel: 'Notifications', triggerContent: 'Notifications',
+    defaultOpen: true, selectedValue: 'payout', items: ['payout', 'report'].map((value) => ({ label: value, value, href: `#${value}`,
+      description: 'The bank refused 2 transfers.', onArchive: () => {} })) }));
+  for (const theme of ['light', 'dark']) {
+    const doc = new JSDOM(`<!doctype html><html data-theme="${theme}"><head><style>${kitCssFor(theme).css}</style></head><body>${html}</body></html>`).window.document;
+    const [chosen, plain] = [...doc.querySelectorAll('.ui-dropdown__item.has-parts')];
+    assert.ok(chosen?.classList.contains('is-selected') && !plain.classList.contains('is-selected'), 'the first row is the chosen one');
+    const fill = (row) => doc.defaultView.getComputedStyle(row).backgroundColor;
+    const atRest = fill(chosen);
+    assert.notEqual(atRest, 'rgba(0, 0, 0, 0)', `${theme}: the chosen row has a fill`);
+    for (const row of [chosen, plain]) for (const el of [row, row.querySelector('.ui-dropdown__desc')]) el.setAttribute('data-ui-state', 'hover');
+    assert.equal(fill(chosen), atRest, `${theme}: the pointer on the text takes the chosen row off its selected fill`);
+    assert.equal(fill(plain), 'rgba(0, 0, 0, 0)', `${theme}: the pointer on the text gives a plain row a hover ground`);
+  }
 });
 
 // The selected fill in all eight theme and accent cells, as the panel re-declares it in

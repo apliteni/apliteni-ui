@@ -113,9 +113,10 @@ describe('a dropdown chip is a soft badge', () => {
           const label = row.querySelector('.ui-dropdown__label');
           if (label && !state) expect(getComputedStyle(label).color, `${name}: the chosen label takes the selected ink`).toBe(selectedInk);
           // Every glyph in the row, leading or trailing, found by its svg. The check keeps --text
-          // and an avatar keeps its own disc, as stories/selected-fill.test.js answers them.
+          // and an avatar keeps its own disc, as stories/selected-fill.test.js answers them. A
+          // button in a row with parts, such as Archive, keeps its own ink.
           const glyphs = [...row.querySelectorAll('svg')].map((svg) => svg.parentElement!)
-            .filter((holder) => !holder.closest('.ui-dropdown__tick, .ui-avatar'));
+            .filter((holder) => !holder.closest('.ui-dropdown__tick, .ui-avatar, .ui-btn'));
           for (const glyph of glyphs) {
             expect(getComputedStyle(glyph).color, `${name}: the chosen ${glyph.className} takes ${state ? 'its own' : 'the selected'} ink`).toBe(state ? glyphInk : selectedInk);
           }

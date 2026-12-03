@@ -537,14 +537,15 @@ export function Dropdown({
     const view = el.ownerDocument?.defaultView ?? window;
     view.addEventListener('scroll', follow, true);
     view.addEventListener('resize', resize);
-    // A late font moves the trigger and nothing resizes or scrolls, so a lifted panel
-    // follows it when a font is loaded. #924
+    // A late font moves the trigger and nothing resizes or scrolls, so a loaded font places
+    // the panel again, as a resize does: a lifted panel follows the trigger, and the room is
+    // measured from where the trigger now stands. #924, #970
     const fonts = el.ownerDocument?.fonts;
-    fonts?.addEventListener?.('loadingdone', follow);
+    fonts?.addEventListener?.('loadingdone', resize);
     return () => {
       view.removeEventListener('scroll', follow, true);
       view.removeEventListener('resize', resize);
-      fonts?.removeEventListener?.('loadingdone', follow);
+      fonts?.removeEventListener?.('loadingdone', resize);
     };
   }, [open, direction, flipped]);
 
@@ -829,7 +830,7 @@ export function Dropdown({
     };
     if (entry.actions || entry.onArchive) {
       // Keyed by the row, so the parts of a row that goes go with it, and the focus with them.
-      return <PartsRow key={keyOf(entry)} entry={entry} props={props} draw={row} onArchive={(at) => { refocus(at); entry.onArchive?.(); }} />;
+      return <PartsRow key={keyOf(entry)} entry={entry} props={props} draw={row} refocus={refocus} />;
     }
     if (row) return <Fragment key={key}>{row(entry, props)}</Fragment>;
     const Tag = asLink ? 'a' : 'div';

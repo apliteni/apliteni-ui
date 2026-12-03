@@ -2025,11 +2025,14 @@ describe('a row with parts (#970)', () => {
     { label: 'Mira Kade invited you to CMP-88', value: 'invite', href: '/campaigns/cmp-88', aside: '1 h', unread: false },
     { label: 'Report March totals is ready', value: 'report', href: '/reports/march-totals', aside: '2 d', unread: false },
   ];
-  // The parent that owns the rows: Archive removes its row.
+  // The parent that owns the rows: Archive and Decline remove their row, Accept removes its buttons.
   const Inbox = ({ onPick = () => {}, onAccept = () => {} }: { onPick?: () => void; onAccept?: () => void }) => {
     const [gone, setGone] = useState<string[]>([]);
-    const items = NOTES.filter((n) => !gone.includes(n.value)).map((n) => ({ ...n, onArchive: () => setGone((g) => [...g, n.value]),
-      actions: n.value === 'invite' ? [{ label: 'Accept', onClick: onAccept }, { label: 'Decline', variant: 'ghost' as const, onClick: () => {} }] as [never, never] : undefined }));
+    const [accepted, setAccepted] = useState(false);
+    const drop = (value: string) => () => setGone((g) => [...g, value]);
+    const items = NOTES.filter((n) => !gone.includes(n.value)).map((n) => ({ ...n, onArchive: drop(n.value),
+      actions: n.value === 'invite' && !accepted ? [{ label: 'Accept', onClick: () => { onAccept(); setAccepted(true); } },
+        { label: 'Decline', variant: 'ghost' as const, onClick: drop(n.value) }] as [never, never] : undefined }));
     return <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Bell" items={items} onSelect={onPick} />;
   };
   const open = async () => {
@@ -2072,5 +2075,26 @@ describe('a row with parts (#970)', () => {
     expect(document.activeElement).toHaveAccessibleName('Mira Kade invited you to CMP-88');
     await archive(0);
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Notifications' }));
+  });
+
+  it('keeps the keyboard in the panel when a row action takes its button or its row away', async () => {
+    render(<Inbox />);
+    const user = await open();
+    screen.getByRole('menuitem', { name: 'Accept' }).focus();
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('menuitem', { name: 'Accept' })).toBeNull();
+    expect(document.activeElement).toHaveAccessibleName('Mira Kade invited you to CMP-88');
+    await user.keyboard('{ArrowDown}');
+    expect(document.activeElement).toBe(screen.getAllByRole('menuitem', { name: 'Archive' })[1]);
+  });
+
+  it('gives a declined row\'s place to the next row', async () => {
+    render(<Inbox />);
+    const user = await open();
+    screen.getByRole('menuitem', { name: 'Decline' }).focus();
+    await user.keyboard('{Enter}');
+    expect(document.activeElement).toHaveAccessibleName('Report March totals is ready');
+    await user.keyboard('{ArrowDown}');
+    expect(document.activeElement).toBe(screen.getAllByRole('menuitem', { name: 'Archive' })[1]);
   });
 });
