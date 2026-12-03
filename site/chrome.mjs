@@ -150,7 +150,7 @@ export const CHROME_JS = `
     changeColors(function(){ applyAccent(a); });
   }); });
 
-  // Segmented controls (.ui-seg) — a toolbar of toggle buttons. This is the
+  // Segmented controls (.ui-seg) — a radio group of tiles (#979). This is the
   // site's copy of what wireTopbar() does for the kit (see the .ui-seg block in
   // src/components/topbar.js): click selects, ArrowLeft/ArrowRight move and wrap,
   // Home/End jump to the ends, and the strip keeps ONE Tab stop — selecting an
@@ -165,6 +165,7 @@ export const CHROME_JS = `
         x.classList.toggle('is-active', on);
         // Mirror whichever the button declares and never invent the other, the
         // same rule the kit follows for older hand-written .ui-seg markup.
+        if (x.hasAttribute('aria-checked')) x.setAttribute('aria-checked', on ? 'true' : 'false');
         if (x.hasAttribute('aria-pressed')) x.setAttribute('aria-pressed', on ? 'true' : 'false');
         if (x.hasAttribute('aria-selected')) x.setAttribute('aria-selected', on ? 'true' : 'false');
         x.tabIndex = on ? 0 : -1;

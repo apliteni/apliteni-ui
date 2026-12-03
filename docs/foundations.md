@@ -95,7 +95,8 @@ edge, the `--radius-xs` inset, and has a 12px corner, so its curve follows the p
 
 These parts keep another corner:
 
-- A segmented strip keeps its own rounded track.
+- A choice tile and a choice block are boxes with the 6px `--radius-xs` corner. A pill starts an
+  action, and a box holds an option, so the shape tells the two apart.
 - A palette row and a date picker's day cell keep their small corner. They are rows and cells in
   a panel, not controls on the page.
 - The account row in the side rail keeps the corner of the rail rows.
@@ -405,7 +406,7 @@ measures 1.60:1 to 1.51:1 in light and 1.08:1 to 1.04:1 in dark against the card
 3:1 floor, and the owner chose C with those figures.
 
 **Text sits on the page, card or floating panel surface, never on a grey inset.** In both
-themes, fields, code blocks, navigation labels and segmented controls use those reading
+themes, fields, code blocks, navigation labels and choice tiles use those reading
 surfaces. `--surface-2` and `--surface-3` are for non-text fills and tracks. A status chip
 is the named exception. It uses a soft fill, and neutral chip tones use
 `--chip-neutral-fill`, which stays visible on a card and on a floating panel in both themes.
@@ -414,14 +415,21 @@ fill, because a reader never writes in one. Its ink clears 4.5:1 on that fill, w
 lowest value 5.22:1.
 
 **A selected item is the one exception.** Selection is marked by a background highlight. An
-enabled chosen segmented pill marks its choice with the strong ink on the surface, `--strong`
-with `--surface` text — the neutral form is the default, so a view switch, a filter and a setting
-all stay off the page's accent button. Only a product that asks for the accent form takes the
-primary button's pair, `--accent-strong` with `--accent-contrast` ink, and a 1px `--accent` edge.
-Where the fill is under 3:1 on the track, as
-under the default accent in dark, the edge is the mark. A disabled chosen pill and an underline tab
-take no edge. A disabled chosen pill keeps `--surface-3` and the disabled
+enabled chosen tile or block takes `--selected-fill` with `--selected-ink`, drops its edge, and a
+chosen tile shows a small check before its label. The fill is 1.14:1 light and 1.38:1 dark against
+the page, so the check and the missing edge carry the state. The label reads 16.93:1 light and
+14.06:1 dark. The neutral form is the default, so a view switch, a filter and a setting all stay off
+the page's accent button. Only a product that asks for the accent form takes the primary button's
+pair, `--accent-strong` with `--accent-contrast` ink, and a 1px `--accent` edge. A disabled chosen
+tile and an underline tab take no edge. A disabled chosen tile keeps `--surface-3` and the disabled
 ink.
+
+**A checkbox or radio mark is quiet ink.** A box or a circle has a 1px `--muted` edge, 6.11:1 light
+and 6.24:1 dark on a card. A checked box keeps the field fill, and its edge and its mark take
+`--strong`. The mark reads 19.30:1 light and 16.30:1 dark on that fill. No mark takes the accent.
+
+**A new item takes an 8px accent dot after its word.** The dot reads 7.34:1 light and 5.53:1 dark.
+It marks news, not selection. When the reader opens the item, the dot goes and its room stays.
 
 **What floats depends on the surface's job, not on its rung.** A floating surface has the
 whole purpose of being temporarily above something else. It writes both devices as one

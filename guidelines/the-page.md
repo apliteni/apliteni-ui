@@ -122,6 +122,8 @@
 
 **Don't:** Put a card inside another card.
 
+**Except:** A choice block in a card is a control: one option and its mark, with no heading.
+
 ## Leave pages closed
 
 <!-- rule: at-rest -->

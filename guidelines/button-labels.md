@@ -50,12 +50,12 @@
 
 <!-- rule: one-shape -->
 
-**Rule:** Draw buttons, dropdowns, filter chips and selects as pills, and a wordless button as a circle.
+**Rule:** Draw buttons, dropdowns, filter chips and selects as pills, a wordless button as a circle, and a tile or block as a box.
 
-**Why:** One shape marks what a reader can use.
+**Why:** A pill starts an action and a box holds an option.
 
-**Except:** A typed field has its field corner because it holds text.
+**Except:** A typed field keeps its field corner.
 
-**Do:** A search field with the field corner beside pill buttons.
+**Do:** A field and tiles beside pill buttons.
 
-**Don't:** Square buttons and a pill search field.
+**Don't:** Square buttons and pill tiles.

@@ -214,7 +214,7 @@
                toolbar, aria-pressed per option, one Tab stop. Mirrors what
                segmented() emits; the keys are wired in site/chrome.mjs, and
                site/segmented.test.js holds the two in step. -->
-          <div class="ui-seg" role="toolbar" aria-label="Deploy notices"><button type="button" class="is-active" aria-pressed="true" tabindex="0">All</button><button type="button" aria-pressed="false" tabindex="-1">Failures only</button></div>
+          <div class="ui-seg" role="radiogroup" aria-label="Deploy notices"><button type="button" role="radio" class="is-active" aria-checked="true" tabindex="0">All</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Failures only</button></div>
         </div>
         <div class="screen__row">
           <label class="ui-switch"><input type="checkbox" checked aria-label="Mail me when a token is revoked, on"><span class="ui-switch__track"></span></label>

@@ -52,7 +52,7 @@ const settled = () => Promise.all(document.getAnimations()
 const MARK = (menu) => {
   const cards = [...new Set([...document.querySelectorAll(menu)].map((el) => el.closest('.ui-card')))];
   cards.forEach((card, i) => card.setAttribute('data-walk', String(i)));
-  return cards.map((card) => ({ switch: Boolean(card.querySelector('[role="toolbar"][aria-label$=", view"]')) }));
+  return cards.map((card) => ({ switch: Boolean(card.querySelector('[role="radiogroup"][aria-label$=", view"]')) }));
 };
 
 // The walked card's state: the focus, the menu, the fixed boxes, the shift and the overflow.

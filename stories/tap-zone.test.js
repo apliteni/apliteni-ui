@@ -1040,19 +1040,20 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
     });
 
     await t.test('each wordless option owns a 44px target without crossing the shared middle', () => {
-      // The chart/table switch in a card's tools: two 24px glyph pills in a 32px
-      // track. The symmetric clamp left each at 28 across, so a tap at the pill's
-      // edge ran the neighbour; the fix opens the LEFT option left and the RIGHT
-      // option right, past the pill's outer edge, never into the shared middle.
+      // The chart/table switch in a card's tools: two 32px glyph tiles 8px apart
+      // (#979). A symmetric clamp ran a tap at the tile's edge into the neighbour;
+      // the fix opens the LEFT option left and the RIGHT option right, past the
+      // tile's outer edge, and each takes only half the gap toward the middle.
       const wordless = B.filter((b) => b.story === 'fixture:wordless-switch' && b.cls.split(/\s+/).includes('ui-seg--icon'));
       assert.equal(wordless.length, 2, `expected 2 wordless options, found ${wordless.length}`);
       const [left, right] = wordless;
       for (const b of wordless) {
         assert.ok(b.reach[0] >= 44 - 0.5 && b.reach[1] >= 44 - 0.5, `${name(b)} reaches ${b.reach.join('x')}, not 44x44`);
       }
-      // The outer side opens past the pill's edge, not by centring into the gap.
-      assert.ok(left.sides[0] >= 13, `the left option opens ${left.sides[0]}px left, not past the pill's edge`);
-      assert.ok(right.sides[1] >= 13, `the right option opens ${right.sides[1]}px right, not past the pill's edge`);
+      // The outer side opens past the tile's edge, not by centring into the gap:
+      // 32 + 4 inward + 8 outward is the 44px floor.
+      assert.ok(left.sides[0] >= 7.5, `the left option opens ${left.sides[0]}px left, not past the tile's edge`);
+      assert.ok(right.sides[1] >= 7.5, `the right option opens ${right.sides[1]}px right, not past the tile's edge`);
       // The shared middle is respected: neither option crosses the gap's midpoint.
       assert.ok(left.sides[1] <= 4, `the left option reaches ${left.sides[1]}px into the gap, crossing the shared middle`);
       assert.ok(right.sides[0] <= 4, `the right option reaches ${right.sides[0]}px into the gap, crossing the shared middle`);

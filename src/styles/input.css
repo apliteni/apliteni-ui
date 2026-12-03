@@ -154,8 +154,9 @@
   flex: none;
   margin-top: 1px;
   /* A field's fill and a --muted edge: the edge clears the 3:1 control floor on every ground a box
-     stands on, and a grey fill read as disabled. Decided on #814 (rev_136bd26bc559/d21). */
-  border: 1.5px solid var(--muted);
+     stands on, and a grey fill read as disabled. Decided on #814 (rev_136bd26bc559/d21). The quiet
+     mark of #979 keeps that colour at 1px: 6.11:1 light, 6.24:1 dark on a card. */
+  border: 1px solid var(--muted);
   border-radius: var(--radius-xs);
   background: var(--field-bg); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */
   cursor: pointer;
@@ -184,26 +185,26 @@
   transform: translate(-50%, -50%);
 }
 .ui-check input[type="radio"] { border-radius: 50%; }
-/* :enabled, or the accent lights the border of a box that cannot be clicked —
-   the same "press me" a disabled control has to stop making. #429 */
-/* The hover edge steps aside under the band: an accent edge one pixel inside an
-   accent band is the second band #578 round r34 took off the focus rules, and a
-   pointer resting on a focused control would put it back. One indicator, which is
-   what the kit's rows already chose. why: docs/foundations.md#the-focus-ring */
+/* :enabled, or the hover edge lights a box that cannot be clicked — the same "press me" a
+   disabled control has to stop making. #429 */
+/* The hover edge steps aside under the band: a dark edge one pixel inside the band is the
+   second band #578 round r34 took off the focus rules. One indicator, which is what the kit's
+   rows already chose. The edge is ink, not accent: the accent stays on the main button. #979
+   why: docs/foundations.md#the-focus-ring */
 .ui-check input:enabled:hover:not(:focus-visible),
-.ui-table__selection input[type="checkbox"]:enabled:hover:not(:focus-visible) { border-color: var(--accent); }
-/* On: a tint of the accent with an accent edge and mark, not a solid accent block, so a
-   column of checked rows stays quiet. The mark reads 3:1 on the tint under every accent in
-   both themes, so neither theme needs its own ink. Decision rev_813ccb2322b5/d27. #814 */
+.ui-table__selection input[type="checkbox"]:enabled:hover:not(:focus-visible) { border-color: var(--strong); }
+/* On: the quiet mark of #979. The box keeps the field fill, and its edge and mark take the
+   strong ink, so a column of checked rows carries no accent. It replaces the accent tint of
+   rev_813ccb2322b5/d27. */
 .ui-check input:checked,
-.ui-table__selection input[type="checkbox"]:checked { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border-color: var(--accent); /* code-bg: inherit — control paint inside the box; no chip is written in it. */ }
+.ui-table__selection input[type="checkbox"]:checked { background: var(--field-bg); border-color: var(--strong); /* code-bg: inherit — control paint inside the box; no chip is written in it. */ }
 .ui-check input[type="checkbox"]:checked::after,
 .ui-table__selection input[type="checkbox"]:checked::after {
   content: "";
   position: absolute;
-  left: 5px; top: 1.5px;
+  left: 5.5px; top: 2px;
   width: 5px; height: 10px;
-  border: solid var(--accent);
+  border: solid var(--strong);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg); /* motion: still — the turn is the tick's shape, not travel; it lands at once with the box's fill */
 }
@@ -212,7 +213,7 @@
   position: absolute;
   inset: 4px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--strong);
 }
 .ui-check input:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
 
@@ -235,13 +236,13 @@
 .ui-check input[type="checkbox"]:disabled:checked::after,
 .ui-table__selection input[type="checkbox"]:disabled:checked::after { border-color: var(--disabled-surface); }
 .ui-check input[type="radio"]:disabled:checked::after { background: var(--disabled-surface); /* code-bg: inherit — the mark inside the box; the box carries the focus indicator. */ }
-/* Partial: some of a group is on, not all. The checked box's tint with a level
+/* Partial: some of a group is on, not all. The checked box's paint with a level
    dash where the tick would be, so the box still reads as "on" from across a table
    and the dash alone says "not all". It wins over a tick when both are set, as the
    browser's own box does. Drawn with a border, not a background, so forced colours
    keeps the dash. #619 */
 .ui-check input[type="checkbox"]:indeterminate,
-.ui-table__selection input[type="checkbox"]:indeterminate { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border-color: var(--accent); /* code-bg: inherit — control paint inside the box; no chip is written in it. */ }
+.ui-table__selection input[type="checkbox"]:indeterminate { background: var(--field-bg); border-color: var(--strong); /* code-bg: inherit — control paint inside the box; no chip is written in it. */ }
 .ui-check input[type="checkbox"]:indeterminate::after,
 .ui-table__selection input[type="checkbox"]:indeterminate::after {
   content: "";
@@ -249,7 +250,7 @@
   inset: 0;
   margin: auto;
   width: 11px; height: 0; /* odd, so the 17px padding box splits into equal gaps */
-  border: solid var(--accent);
+  border: solid var(--strong);
   border-width: 2px 0 0;
   transform: none;
 }
@@ -301,6 +302,37 @@
   padding: 0;
   border: 0;
 }
+
+/* Blocks: each option is a box with the tile's corner and edge, and its hint is the second
+   line inside it. The chosen block takes the one selected style and drops its edge, and its
+   mark says the state, so a block needs no check of its own. The focus ring moves from the
+   mark to the block. The label's ::after covers the whole block, so the hint line also
+   toggles the box. #979 why: docs/components.md#checkbox-and-switch */
+.ui-check-list--blocks { align-items: stretch; gap: var(--space-2); }
+.ui-check-list--blocks > .ui-check,
+.ui-check-list--blocks > .ui-check-item {
+  position: relative;
+  min-height: var(--tap-min);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-xs);
+}
+.ui-check-list--blocks > .ui-check-item > .ui-check > span::after { content: ""; position: absolute; inset: 0; }
+.ui-check-list--blocks > .ui-check:has(input:enabled):hover:not(:has(input:checked)),
+.ui-check-list--blocks > .ui-check-item:has(input:enabled):hover:not(:has(input:checked)) {
+  background: color-mix(in srgb, var(--selected-fill) 50%, transparent);
+}
+.ui-check-list--blocks > .ui-check:has(input:checked),
+.ui-check-list--blocks > .ui-check-item:has(input:checked) {
+  color: var(--selected-ink);
+  background: var(--selected-fill); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */
+  border-color: transparent;
+}
+.ui-check-list--blocks > .ui-check:has(input:disabled),
+.ui-check-list--blocks > .ui-check-item:has(input:disabled) { border-color: var(--disabled-border); cursor: not-allowed; }
+.ui-check-list--blocks > .ui-check:has(> input:focus-visible),
+.ui-check-list--blocks > .ui-check-item:has(> .ui-check > input:focus-visible) { outline: var(--ring); outline-offset: var(--ring-offset); }
+.ui-check-list--blocks .ui-check input:focus-visible { outline: none; }
 
 /* Toggle switch */
 .ui-switch {

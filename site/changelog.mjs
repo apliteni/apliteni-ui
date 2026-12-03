@@ -1,5 +1,17 @@
 export const RELEASES = [
   {
+    v: '0.239.0', date: '2026-12-03',
+    changes: [
+      ['changed', '`Segmented` draws square-cornered tiles with a 1px edge in place of the pill strip. The chosen tile has the grey selected fill, no edge and a small check before its label. A strip is now a radio group, so a test that looks for a pressed button must look for a checked radio. Part of #979.', ['Segmented']],
+      ['added', '`Segmented` takes `multiple`: each tile is a checkbox, `value` is a list, and `onChange` gets the new list. An option\'s `isNew` puts an 8px accent dot after its label. Part of #979.', ['Segmented']],
+      ['changed', 'A checked checkbox or radio keeps the field fill and takes a strong edge and mark, with no accent. Its resting edge is 1px. Part of #979.', ['Checkbox']],
+      ['added', '`CheckList` takes `appearance="blocks"`: each option is a box with its hint as a second line, and a chosen block has the grey selected fill. Part of #979.', ['Checkbox']],
+      ['added', '`Tabs` items take `isNew`, which puts the new-item dot after the label. Set it to `false` when the user opens the tab, and the dot goes without moving the tabs. Part of #979.', ['Tabs']],
+      ['changed', 'In a setting row on a phone, the tiles wrap under the label and the first tile stands on the row\'s text edge. `ui-card__row--tight-choice` has no effect now. Part of #979.', ['Card']],
+      ['added', 'The Component choice guideline page has a new rule, "Choose the form of a choice". Selection and corner rules on the Colour and theming and Button labels pages now name tiles and blocks. Part of #979.', ['Guidelines']],
+    ],
+  },
+  {
     v: '0.237.6', date: '2026-12-03',
     changes: [
       ['changed', 'At the end of the list, `LoadMore` now draws a thin line across its place, in the table\'s line colour, instead of the words "No more requests". A screen reader still hears "No more" and the plural noun. The line keeps the focus handover and the kit focus ring, and it shows in forced colours. Part of #969.', ['LoadMore']],

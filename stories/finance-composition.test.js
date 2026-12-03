@@ -96,7 +96,7 @@ async function walkView(page, label, touch, found, seen) {
     if (how === 'key') { await overview.focus(); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter'); } else await press(touch, how, performance);
     before = await check(page, at, before, found);
     const s = await page.evaluate(() => ({
-      pressed: document.querySelector('.ui-seg [data-value="performance"]')?.getAttribute('aria-pressed'),
+      pressed: document.querySelector('.ui-seg [data-value="performance"]')?.getAttribute('aria-checked'),
       focus: document.activeElement?.dataset.value ?? null,
       price: [...document.querySelectorAll('thead th')].some((th) => th.textContent.includes('Price')),
     }));

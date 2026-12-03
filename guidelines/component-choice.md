@@ -44,15 +44,29 @@
 
 <!-- rule: panels -->
 
-**Rule:** Use `tabs()` to switch panels and `segmented()` for a choice that owns no panel.
+**Rule:** Use tabs to switch panels and tiles for a choice that owns no panel.
 
 **Why:** A tablist promises a panel and arrow keys.
 
 **Except:** Links between locations are neither; the kit’s nav uses aria-current, not a tablist.
 
-**Do:** Use a segmented control to filter one list by Any, Verified or Pending.
+**Do:** Use tiles to filter one list by Any, Verified or Pending.
 
 **Don't:** Give those filters tab roles.
+
+## Choose the form of a choice
+
+<!-- rule: choice-form -->
+
+**Rule:** Draw two to five short options as tiles, and other choices as radio buttons or checkboxes.
+
+**Why:** Tiles show every option at a glance, and long labels wrap and hide their order.
+
+**Do:** Month, Quarter and Year as tiles.
+
+**Don't:** Four sentences in four tiles.
+
+**Except:** A second line needs a block. Above five, one choice takes a dropdown.
 
 ## Open a panel at its control
 

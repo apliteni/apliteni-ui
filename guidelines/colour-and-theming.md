@@ -46,7 +46,7 @@
 
 <!-- rule: selection-accent -->
 
-**Rule:** Give selected navigation one accent signal: an accent-form Segmented pill's fill or an underline tab's bar.
+**Rule:** Give selected navigation one accent signal: an underline tab's bar or an accent tile's fill.
 
 **Why:** A tinted count beside the bar is a number, not a second state.
 
@@ -54,17 +54,17 @@
 
 **Don't:** An accent fill on the period under the selected tab.
 
-**Except:** NavTabs pills keep accent ink on soft fill, as fill alone is too faint (#429). A Segmented pill's edge belongs to its fill.
+**Except:** NavTabs pills keep accent ink on soft fill, as fill alone is too faint (#429). An accent tile's edge belongs to its fill. A new item's dot is accent: it marks news.
 
 ## Draw Segmented controls in the neutral form
 
 <!-- rule: neutral-selection -->
 
-**Rule:** Draw a Segmented control in the neutral form unless the screen needs the accent form.
+**Rule:** Give a chosen tile, block or mark quiet fill and ink, not accent.
 
 **Why:** An accent fill competes with the page's main button.
 
-**Do:** Switch chart and table, or filter a ledger, in the neutral form.
+**Do:** Switch chart and table, or filter a ledger, with grey chosen tiles.
 
 **Don't:** Give a view switch, a filter or a setting the accent fill.
 
@@ -80,7 +80,7 @@
 
 **Don't:** Put text on grey fields, chips, headers or footers.
 
-**Except:** The SidebarNav rail is the card surface. A current or chosen list or menu entry takes a quiet fill one rung off its ground, without accent or edge, because an outline means focus (Artur r34 #475, #877). Neutral status chips take a muted ink tint per theme. A code block keeps a grey fill in light, because nobody writes in it.
+**Except:** The SidebarNav rail is the card surface. A chosen entry, tile or block takes the quiet fill without accent or edge, because an outline means focus (Artur r34 #475, #877, #979). Neutral status chips take a muted ink tint per theme. A code block keeps a grey fill in light, because nobody writes in it.
 
 ## Mark selection in forced colours
 
