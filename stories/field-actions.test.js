@@ -30,6 +30,17 @@
  * The layout shift is web-vitals' onCLS, which does not count a shift within 500ms of an input.
  * stories/tap-zone.test.js measures the 44px tap floor, and react/src/focus-ring.test.tsx the
  * ring. why: docs/components.md#fields
+ *
+ * It also measures the place of a glyph (#979 design review). A glyph after a value, outside a
+ * field, starts 8px after the last word and stands on the centre line of that word's line, and
+ * on a touch screen no two such glyphs stand closer than the 44px floor, so their tap layers do
+ * not meet. A field keeps the room of its action while none shows, so it never changes width,
+ * and its placeholder runs into that room: the placeholder's end stands 16px or less inside
+ * the field. A field with no placeholder has nothing to measure. The glyphs are discovered with the field actions and measured on every subject; the room
+ * is read at 1280×800 in the discovery. Limits: the centre is the centre of the text's line box
+ * as Chromium reports it, within 1.5px. The placeholder's room is Chromium's: Firefox does not
+ * apply a margin to a placeholder, so there it stops at the action's room. A glyph that wraps to a line of its own has no word on
+ * its line, so it is measured for its layers only.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -62,6 +73,38 @@ const READ = () => {
     cls: window.__cls, over: doc.scrollWidth - doc.clientWidth,
   };
 };
+// The place of each glyph after a value, and each field that keeps end room for an action it
+// does not draw. Evaluated in the page.
+const PLACE = () => {
+  const story = document.querySelector('#storybook-root');
+  const tap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tap-min')) || 44;
+  const glyphs = [...story.querySelectorAll('.ui-glyph-action')].filter((el) => !el.parentElement.classList.contains('ui-input-action')).map((el) => {
+    const r = el.getBoundingClientRect();
+    const place = { name: el.getAttribute('aria-label'), x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    let node = el.previousSibling;
+    while (node && !(node.nodeType === Node.TEXT_NODE && node.textContent.trim())) node = node.previousSibling;
+    if (!node) return place;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const line = [...range.getClientRects()].at(-1);
+    if (line.bottom <= r.top) return place;
+    return { ...place, gap: r.left - line.right, off: place.y - (line.top + line.height / 2) };
+  });
+  // The placeholder's end: the field's end padding less what its placeholder reaches into it.
+  const end = (el) => parseFloat(getComputedStyle(el).paddingInlineEnd) + parseFloat(getComputedStyle(el, '::placeholder').marginInlineEnd || 0);
+  const roomy = [...story.querySelectorAll('.ui-input-action > .ui-input')]
+    .filter((el) => el.placeholder && !el.parentElement.querySelector(':scope > .ui-glyph-action') && end(el) > 16)
+    .map((el) => el.getAttribute('aria-label') || el.id);
+  return { glyphs, roomy, tap };
+};
+// The findings of a PLACE reading. Two glyphs meet when their 44px squares overlap.
+const PLACED = ({ glyphs, tap }, touch) => [
+  ...glyphs.filter((g) => 'gap' in g && Math.abs(g.gap - 8) > 1).map((g) => `${g.name} stands ${Math.round(g.gap)}px after its value, not 8px: the gap`),
+  ...glyphs.filter((g) => 'off' in g && Math.abs(g.off) > 1.5).map((g) => `${g.name} stands ${g.off.toFixed(1)}px off the centre of its line: the centre`),
+  ...(touch ? glyphs.flatMap((a, i) => glyphs.slice(i + 1).filter((b) => Math.abs(a.x - b.x) < tap && Math.abs(a.y - b.y) < tap)
+    .map((b) => `${a.name} and ${b.name} are ${Math.round(Math.hypot(a.x - b.x, a.y - b.y))}px apart: the layers meet`)) : []),
+];
+
 // The kind of a field action: the first word of its name and its host. Evaluated in the page.
 const KIND = (el) => `${(el.getAttribute('aria-label') || '').split(' ')[0]} in ${el.closest('.ui-query') ? 'a query search'
   : el.closest('.ui-input-group')?.querySelector('.ui-input-group__icon') ? 'a field with an icon' : 'a field'}`;
@@ -211,6 +254,9 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
   try {
     const findings = [];
     const discovered = new Map();
+    const placed = [];
+    const roomy = [];
+    const plain = [];
     const looker = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     for (const id of candidates) {
       await looker.goto(`http://127.0.0.1:${server.port}/iframe.html?id=${id}&viewMode=story&globals=theme:light`);
@@ -220,12 +266,20 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
       const kinds = await looker.evaluate((kind) => [...document.querySelectorAll('#storybook-root .ui-glyph-action')]
         .map((el) => (0, eval)(`(${kind})`)(el)), KIND.toString());
       for (const kind of new Set(kinds)) discovered.set(kind, [...(discovered.get(kind) ?? []), id]);
+      const place = await looker.evaluate(PLACE);
+      if (place.glyphs.length) placed.push(id);
+      roomy.push(...place.roomy.map((field) => `${id}: the empty field ${field} keeps end room for an action it does not draw: the room`));
+      if (await looker.locator('#storybook-root .ui-input-action > .ui-input[placeholder]:not([placeholder=""]):not(:has(~ .ui-glyph-action))').count()) plain.push(id);
     }
     await looker.close();
     process.stdout.write(`discovery: ${candidates.length} stories opened, ${discovered.size} kinds: ${[...discovered.keys()].join('; ')}\n`);
     // Coverage: the kit draws at least a show, a clear and a copy on a field, a clear on a field
     // with an icon, and a clear on a query search.
     assert.ok(discovered.size >= 5, `only ${discovered.size} field action kinds were discovered`);
+    process.stdout.write(`place: ${placed.length} stories with a glyph after a value (${placed.join(', ')}), ${plain.length} with a field that draws no action\n`);
+    assert.ok(placed.includes('react-fields--copy-after-value'), 'the discovery found no glyph after a value');
+    assert.ok(plain.length > 0, 'the discovery found no field that draws no action');
+    findings.push(...roomy);
     const covered = new Set();
     const table = [];
     for (const [label, context] of subjects) {
@@ -241,6 +295,12 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
         row.push(`${walk.story} ${width}px ${ran} steps ${found.length ? 'fail' : 'pass'}`);
         await ctx.close();
       }
+      for (const id of placed) {
+        const { ctx, page } = await open(browser, server.port, vitals, context, { story: id, ready: '.ui-glyph-action' });
+        findings.push(...PLACED(await page.evaluate(PLACE), touch).map((f) => `${label} ${id}: ${f}`));
+        await ctx.close();
+      }
+      row.push(`place ${placed.length} ${placed.length === 1 ? 'story' : 'stories'}`);
       table.push(`${label} ${touch ? 'touch' : 'mouse'}: ${row.join(', ')}`);
     }
     process.stdout.write(`${table.join('\n')}\n`);
@@ -283,6 +343,28 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
       await setup(page);
       const { found } = await run(page, walk, 'mutated', false);
       caught.push([says, found.some((f) => f.includes(says)), found]);
+      await ctx.close();
+    }
+    // The place mutations, one for each defect of the design review.
+    const touchPhone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+    const after = { story: 'react-fields--copy-after-value', ready: '.ui-glyph-action' };
+    for (const [says, context, css] of [
+      ['the gap', { viewport: { width: 1280, height: 800 } }, '.ui-glyph-action { margin-inline-start: 0 !important; }'],
+      ['the centre', { viewport: { width: 1280, height: 800 } }, '.ui-glyph-action { vertical-align: baseline !important; }'],
+      ['the layers meet', touchPhone, '.ui-glyph-action { margin-block: 0 !important; }'],
+    ]) {
+      const { ctx, page } = await open(browser, server.port, vitals, context, after);
+      await page.addStyleTag({ content: css });
+      await page.evaluate(frames);
+      const found = PLACED(await page.evaluate(PLACE), Boolean(context.hasTouch));
+      caught.push([says, found.some((f) => f.includes(says)), found]);
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await open(browser, server.port, vitals, { viewport: { width: 1280, height: 800 } }, { story: plain[0], ready: '.ui-input-action' });
+      await page.addStyleTag({ content: '.ui-input-action > .ui-input::placeholder { margin-inline-end: 0 !important; }' });
+      const { roomy: found } = await page.evaluate(PLACE);
+      caught.push(['the room', found.length > 0, found]);
       await ctx.close();
     }
     assert.deepEqual(caught.filter(([, seen]) => !seen).map(([says, , found]) => `${says}: ${JSON.stringify(found)}`), [], 'a mutation passed or failed for another reason: this walk cannot see it');

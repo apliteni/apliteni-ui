@@ -100,7 +100,8 @@ test('an sm button is 32px tall with or without a glyph, level with a pill trigg
 });
 
 // A secondary, outline or soft button answers a pointer with a grey fill and keeps its own edge:
-// no accent at rest, on hover or when pressed. The ghost and danger buttons keep the accent edge.
+// no accent at rest, on hover or when pressed. A ghost button takes no edge on hover. Only
+// primary takes the accent edge, and danger its own.
 // Keyboard focus draws the kit ring, as on every control; the approved prototype does the same. #979
 // Limit: :hover is read as a class, and the colours are the substituted tokens, not a paint.
 const quietHover = async (theme, variant, sheet = readFileSync(new URL('./button.css', import.meta.url), 'utf8')) => {
@@ -141,16 +142,19 @@ for (const theme of ['light', 'dark']) {
     assert.equal(soft.border, 'rgba(0, 0, 0, 0)', 'soft has no edge on hover');
     assert.equal(soft.color, rgbOf(substitute('var(--strong)', vars)));
     const ghost = await quietHover(theme, 'ghost');
-    assert.equal(ghost.border, rgbOf(substitute('var(--accent)', vars)), 'ghost keeps its accent hover edge');
+    assert.equal(ghost.border, 'rgba(0, 0, 0, 0)', 'ghost takes an edge on hover');
   });
 }
 
 test('the check reports the accent hover edge back on a quiet button', async () => {
   const sheet = readFileSync(new URL('./button.css', import.meta.url), 'utf8');
-  const broken = sheet.replace('.ui-btn:is(.ui-btn--primary, .ui-btn--ghost):hover:not(:focus-visible)', '.ui-btn:hover:not(:focus-visible)');
-  assert.notEqual(broken, sheet, 'no ghost and danger hover edge found to widen');
+  const broken = sheet.replace('.ui-btn.ui-btn--primary:hover:not(:focus-visible)', '.ui-btn:hover:not(:focus-visible)');
+  assert.notEqual(broken, sheet, 'no primary hover edge found to widen');
   const vars = tokensFor('light', 'default');
   assert.equal((await quietHover('light', 'outline', broken)).border, rgbOf(substitute('var(--accent)', vars)));
+  // The review's case (#979): the edge rule listing ghost again.
+  const ghosted = sheet.replace('.ui-btn.ui-btn--primary:hover:not(:focus-visible)', '.ui-btn:is(.ui-btn--primary, .ui-btn--ghost):hover:not(:focus-visible)');
+  assert.equal((await quietHover('light', 'ghost', ghosted)).border, rgbOf(substitute('var(--accent)', vars)));
 });
 
 // Keyboard focus on a quiet button: the kit ring is the one indicator, and the paint under it stays

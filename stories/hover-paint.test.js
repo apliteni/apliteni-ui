@@ -203,7 +203,7 @@ for (const dir of ['src', 'react/src']) {
 // and its ghost select trigger. The owner felt a lag on these three in the #912 prototype.
 // The test fails if one of their hover rules leaves the gate or fades. #888
 const PROPOSED_VALUE_HOVERS = [
-  '.ui-btn:hover', '.ui-btn:is(.ui-btn--primary, .ui-btn--ghost):hover:not(:focus-visible)', '.ui-btn--ghost:hover',
+  '.ui-btn:hover', '.ui-btn.ui-btn--primary:hover:not(:focus-visible)', '.ui-btn--ghost:hover',
   '.ui-dropdown__trigger:enabled:hover:not(:focus-visible)', '.ui-dropdown__trigger--ghost:enabled:hover:not(:focus-visible)',
 ];
 test('a proposed value\'s check, dismiss mark and ghost select trigger paint their hover at once', () => {

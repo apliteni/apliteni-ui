@@ -530,7 +530,7 @@ quiet grey fill with no edge and body ink. `outline` draws an edge and no fill, 
 control keeps a boundary on a flat ground. On hover, `secondary` and `outline` take the quiet grey
 fill and keep their edge, and `soft` goes one grey step darker. None of the three shows the accent
 at rest, on hover or when pressed. Keyboard focus draws the kit's focus ring, as on every control.
-`primary` and `ghost` take the accent edge on hover, and `danger` takes its pink edge. A floating
+`ghost` takes a fill and no edge on hover. `primary` takes the accent edge on hover, and `danger` takes its pink edge. A floating
 dark panel takes `outline`, not `soft`, because the soft fill measures 1.04:1 on it. `size` is `xs`, `sm`, `md` or
 `lg`. `icon` puts a glyph before the label and `iconRight` after it. `leading` puts your own
 decorative content before the label, and it wins over `icon`. `block` fills the row.
@@ -755,12 +755,16 @@ field. Its name is the verb and the label, such as "Show password", and it is al
 title. The clear cross shows only while the field holds text, and a clear sends `onChange` and
 puts the focus back in the field. The copy glyph turns to a check for 2 seconds, and a status
 region says "Copied" or "Copy failed". A disabled field turns its action off. A field with a `unit`
-takes no action. On a touch screen the glyph has a 44px tap zone inside the field. Every other
-action next to a field keeps a worded button.
+takes no action. On a touch screen the glyph has a 44px tap zone inside the field. The field keeps
+the room of its action while no action shows, so it never changes width, and a placeholder runs into
+that room. In Firefox a placeholder stops at the room. Every other action next to a field keeps a
+worded button.
 
 **Copy after a value.** `CopyButton` puts the same copy glyph right after a value that the user
 cannot edit, such as an account number in a details list. `label` names what it copies, so
-`label="Account"` gives "Copy account".
+`label="Account"` gives "Copy account". The glyph stands 8px after the last word, on the centre line
+of the text. On a touch screen its line is 44px high, so two rows of copy glyphs keep their tap
+zones apart.
 
 ```tsx
 <TextField label="Password" type="password" action="reveal" />

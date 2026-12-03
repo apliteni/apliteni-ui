@@ -138,14 +138,18 @@
   /* muted-ink: state — unavailable field action */ color: var(--disabled-ink-bare);
   cursor: not-allowed;
 }
-/* In the field the action stands 6px from the end, and the value stops before its tap zone. */
+/* In the field the action stands 6px from the end, and the value stops before its tap zone.
+   The room stays while no action shows, so a field never changes width as the cross comes
+   and goes. Its placeholder runs into that room up to the field's own 15px end. #979 */
 .ui-input-action { position: relative; display: flex; align-items: center; min-width: 0; }
 .ui-input-action > .ui-input { padding-inline-end: calc(var(--tap-min, 44px) + var(--space-1)); }
+.ui-input-action > .ui-input:not(:has(~ .ui-glyph-action))::placeholder { margin-inline-end: calc(15px - var(--tap-min, 44px) - var(--space-1)); }
 .ui-input-action > .ui-glyph-action { position: absolute; inset-inline-end: var(--radius-xs); }
 /* A small field is 32px high with a mouse, so its disc is 24px and stands 4px from the end. */
 @media not (pointer: coarse) {
   .ui-input-action > .ui-input--sm ~ .ui-glyph-action { --ui-glyph-action: var(--space-6); inset-inline-end: var(--space-1); }
   .ui-input-action > .ui-input.ui-input--sm { padding-inline-end: calc(var(--space-6) + var(--space-2)); }
+  .ui-input-action > .ui-input.ui-input--sm:not(:has(~ .ui-glyph-action))::placeholder { margin-inline-end: calc(var(--space-3) - var(--space-6) - var(--space-2)); }
 }
 /* On each touch screen a clear 44px layer sits on the disc. It stays inside the field, which
    is 44px or more high there. why: guidelines/accessibility-floor.md#tap-target-on-a-phone */
@@ -155,6 +159,12 @@
     position: absolute;
     inset: calc((var(--space-8) - var(--tap-min, 44px)) / 2);
   }
+}
+/* After a value the glyph stands 8px from the last word, on the centre line of the text. #979 */
+:not(.ui-input-action) > .ui-glyph-action { margin-inline-start: var(--space-2); vertical-align: middle; translate: 0 -0.12em; font-size: inherit; }
+/* On a touch screen its line is 44px high, so the layers of two rows do not meet. */
+@media (pointer: coarse) {
+  :not(.ui-input-action) > .ui-glyph-action { margin-block: calc((var(--tap-min, 44px) - var(--space-8)) / 2); }
 }
 
 /* The chevron is a data URI, and a data URI cannot read a token: `var()` does not

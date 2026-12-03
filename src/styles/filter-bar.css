@@ -88,9 +88,9 @@
 .ui-filter-bar [data-filter-clear] button[aria-busy="true"],
 .ui-filter-bar [data-filter-clear] button[aria-busy="true"]:hover,
 .ui-filter-bar [data-filter-clear] button[aria-busy="true"]:active { border-color: transparent; }
-/* The kit's own pointer answer, `.ui-btn:hover`: --accent at 14% and --strong ink, over the page
-   ground rather than --surface, which would be a grey block under words. Busy restated after. */
-.ui-filter-bar [data-filter-clear] button:enabled:hover { border-color: transparent; background: color-mix(in srgb, var(--accent) 14%, transparent); /* code-bg: inherit — a translucent wash moves the ground, not the chip on it. */ }
+/* A pointer on Clear all darkens and underlines its words. It takes no fill, so no grey block and
+   no accent stands under them; the kit's hover fills are answered here. Busy restated after. #979 */
+.ui-filter-bar [data-filter-clear] button:enabled:hover { border-color: transparent; background: transparent; color: var(--strong); text-decoration: underline; text-underline-offset: 3px; }
 .ui-filter-bar [data-filter-clear] button[aria-busy="true"]:hover { background: transparent; }
 .ui-filter-bar [data-filter-clear] button:disabled,
 .ui-filter-bar [data-filter-clear] button[aria-disabled="true"],

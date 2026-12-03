@@ -60,8 +60,9 @@
 /* The hover edge steps aside under the band: an accent edge one pixel inside an
    accent band is the second band #578 round r34 took off the focus rules, and a
    pointer resting on a focused button would put it back. The fill is not an
-   edge and stays. why: docs/foundations.md#the-focus-ring */
-.ui-btn:is(.ui-btn--primary, .ui-btn--ghost):hover:not(:focus-visible) { border-color: var(--accent); }
+   edge and stays. A ghost button is quiet, so only primary takes the edge. #979
+   why: docs/foundations.md#the-focus-ring */
+.ui-btn.ui-btn--primary:hover:not(:focus-visible) { border-color: var(--accent); }
 .ui-btn:active { transform: translateY(1px); }
 
 .ui-btn svg { width: 16px; height: 16px; flex: none; stroke-width: 2.4; }
