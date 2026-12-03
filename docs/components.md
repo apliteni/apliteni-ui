@@ -1766,9 +1766,12 @@ draws the ring inside its edge, so the arrow keys, a trackpad and a finger reach
 When the content fits, also after a resize, the region is not a Tab stop. A control in the region
 that takes the focus by keyboard or by script scrolls fully into view.
 
-**In a card.** The table reaches the card's edges, and its end cells keep the card's text edge. At
-560px and narrower, a row table's end cells pad by 16px, so its first column starts 8px outside the
-card's text edge. To end the card at the table's content, see [Card](#card).
+**In a card.** The first column starts on the card's text edge, and the last column ends on it, at
+every width. A row's hover band and a selected row's band reach past the columns by the cell
+padding, 16px, or 12px at 560px and narrower, and stop inside the card's padding. The band's ends
+take the card's 12px corner. The card keeps its 12px corners at the top too. On a screen that
+hovers, the table's scroll bar hides while the table is idle, and shows under the pointer and while
+focus is inside. To end the card at the table's content, see [Card](#card).
 
 ### Pagination
 

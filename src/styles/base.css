@@ -37,6 +37,20 @@ html {
 @supports not selector(::-webkit-scrollbar) {
   :where(body, body *) { scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
 }
+/* A table scroll area hides its thumb while it is idle, on a screen that hovers. The thumb
+   shows under the pointer and while focus is inside, so a wheel, a pad or the keys show it as
+   they scroll. The bar keeps its width, so no column moves. It shows at once, with no fade.
+   A touch screen keeps its own bar. Forced colours drop the bar styles, so they keep theirs too. Owner, rev_28a53ddfc255/d7 (#1009)
+   why: docs/foundations.md#scroll-bars */
+@media (hover: hover) {
+  :is(.ui-table-scroll, .ui-card:has(> .ui-table)):not(:hover, :focus-within)::-webkit-scrollbar-thumb { background-color: transparent; }
+  /* Chromium repaints a bar part only when a state rule matches the area itself. Without this
+     the thumb stays hidden under the pointer until the area scrolls. */
+  :is(.ui-table-scroll, .ui-card:has(> .ui-table)):is(:hover, :focus-within) { --ui-scroll-awake: 1; }
+  @supports not selector(::-webkit-scrollbar) {
+    :is(.ui-table-scroll, .ui-card:has(> .ui-table)):not(:hover, :focus-within) { scrollbar-color: transparent transparent; }
+  }
+}
 
 body {
   scrollbar-color: auto;

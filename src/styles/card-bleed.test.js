@@ -4,15 +4,18 @@
  *
  * Before #900 the light card hung its side inset outside the column and sat its table flush
  * on the column edges, so every box moved when the theme changed. The light card now keeps
- * the dark card's 24px inset and no hang, and a row table, its frame and a viewer bleed by
- * that inset in both themes alike.
+ * the dark card's 24px inset and no hang. A viewer bleeds by that inset. A row table and
+ * its frame bleed by the cell padding, so a row's band reaches into the card's padding and
+ * stays clear of its frame, and their end cells give the bleed back, so the columns keep the
+ * card's text edge (#1009). Both themes alike.
  *
  * This gate builds the cascade of the shell, card, table and stat sheets at each width
  * and theme in JSDOM, with the shared reader of stories/lib/css-at-width.js, and lets JSDOM
  * resolve each custom property per element. It checks:
  * - a card's side inset is 24px in both themes at every width,
  * - a card never hangs past the column, in either theme,
- * - a row table and its frame bleed by the card's side inset in both themes,
+ * - a row table and its frame bleed into the card's padding and not to its frame, and their
+ *   first column starts on the card's text edge, in both themes,
  * - a viewer bleeds by the card's side inset in both themes,
  * - a stat tile keeps its box and does not hang, with a 24px side inset in both themes
  *   at every width.
@@ -79,7 +82,13 @@ export function checkBleed(sheets = SHEETS, widths = WIDTHS) {
         // The one geometry in both themes, so nothing moves when the theme changes (#900).
         if (c.padding !== SPACE_6) problems.push(at(`#${id}: the side inset moved to ${c.padding}px`));
         if (hang !== 0) problems.push(at(`#${id}: the card hangs ${hang}px past the column`));
-        if (['rows', 'frame'].includes(id) && bleed !== c.padding) problems.push(at(`#${id}: the part bleeds ${bleed}px through a ${c.padding}px side inset`));
+        if (['rows', 'frame'].includes(id)) {
+          // The band reaches into the padding and stops short of the frame (#1009).
+          if (!(bleed > 0 && bleed < c.padding)) problems.push(at(`#${id}: the part bleeds ${bleed}px through a ${c.padding}px side inset`));
+          // The end cell, and the frame's side band, give the bleed back to the text edge.
+          const given = side(getComputedStyle, card.querySelector('th'), 'Left').padding + (id === 'frame' ? side(getComputedStyle, part, 'Left').border : 0);
+          if (given !== bleed) problems.push(at(`#${id}: the first column sits ${bleed - given}px off the card's text edge`));
+        }
         if (id === 'viewer' && bleed !== c.padding) problems.push(at(`#viewer: the viewer bleeds ${bleed}px through a ${c.padding}px side inset`));
         measured += 1;
       }
@@ -110,7 +119,11 @@ test('the bleed check rejects the hangs, bleeds and insets of 0.190.0', () => {
     // A light card whose side inset shrinks moves the text off the dark theme's edge.
     ['the light inset', swap('card', 'box-shadow: none;\n}', 'box-shadow: none;\n  padding-inline: var(--space-4);\n}'), 'light 390px #rows: the side inset moved to 16px', 390],
     // A table that stops bleeding leaves the card's side band empty in both themes.
-    ['the table bleed', swap('table', 'margin-inline: calc(-1 * var(--ui-card-inset));', 'margin-inline: 0;'), '#rows: the part bleeds 0px', 390],
+    ['the table bleed', swap('table', 'margin-inline: calc(-1 * var(--ui-table-reach));', 'margin-inline: 0;'), '#rows: the part bleeds 0px', 390],
+    // A band that reaches the card's frame again, as before #1009.
+    ['the band at the frame', swap('table', '{ --ui-table-reach: var(--cell-gap); }', '{ --ui-table-reach: var(--space-6); }'), '#rows: the part bleeds 24px', 1280],
+    // End cells that keep the old 24px push the columns off the card's text edge.
+    ['the end cell', swap('table', '{ --cell-edge: var(--cell-gap); }', '{ --cell-edge: var(--space-6); }'), "#rows: the first column sits -8px off the card's text edge", 1280],
     // A viewer that stops bleeding does the same.
     ['the viewer bleed', swap('card', 'margin: var(--space-4) calc(-1 * var(--ui-card-inset)) 0;', 'margin: var(--space-4) 0 0;'), '#viewer: the viewer bleeds 0px', 390],
     // A light tile that narrows moves its text off the tile's 24px box.

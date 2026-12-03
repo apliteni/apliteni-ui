@@ -1,5 +1,13 @@
 export const RELEASES = [
   {
+    v: '0.245.0', date: '2026-12-04',
+    changes: [
+      ['changed', 'A card that holds a table keeps its 12px corners at the top too. Part of #1009.', ['Card', 'Table']],
+      ['changed', 'In a card, a row table keeps its first and last columns on the card\'s text edge at every width. A hovered or selected row\'s band reaches past them by the cell padding, stops inside the card\'s padding, and has rounded ends. On a phone the first column moves 8px in, onto the text edge. Part of #1009.', ['Table', 'DataTable']],
+      ['changed', 'On a screen that hovers, a table frame and a table card hide the scroll bar thumb while idle. It shows under the pointer and while focus is inside, and the bar keeps its width. Part of #1009.', ['Table', 'DataTable']],
+    ],
+  },
+  {
     v: '0.238.0', date: '2026-12-03',
     changes: [
       ['added', '`Button` has a `soft` variant: a quiet grey fill with no edge and body ink. On a floating panel use `outline`, because the soft fill does not show there in the dark theme. Part of #979.', ['Button']],
