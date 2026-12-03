@@ -2,7 +2,8 @@
  * by click or tap. The view does not move, the focus goes to the first new row, and that row is
  * in the view. A failed load puts Retry in the part's place with the focus. The new rows, the
  * error and the end line fade in. The infinite list loads when its end comes near the view,
- * shows only the busy dots while it loads, and stops after an error until Retry. Each step moves a fixed element by at most 1px, keeps the cumulative layout
+ * shows only the busy dots on the text edge while it loads, and stops after an error until
+ * Retry. The end line takes the kit ring. Each step moves a fixed element by at most 1px, keeps the cumulative layout
  * shift under 0.1 and causes no sideways scroll. LoadMore opens no part, so no step has an
  * Escape to check.
  *
@@ -41,6 +42,7 @@ const DUO = [[466, 678], [890, 626]];
 const THEMES = ['light', 'dark'];
 const MORE = 'react-loadmore--default';
 const AUTO = 'react-loadmore--infinite';
+const END = 'react-loadmore--end';
 
 const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
 
@@ -150,10 +152,11 @@ async function walkAuto(page, label, touch, found, seen) {
     const b = document.querySelector('.ui-pager--more [aria-busy="true"]');
     if (!b) return null;
     const s = getComputedStyle(b);
-    return { border: s.borderTopColor, ground: s.backgroundColor };
+    return { border: s.borderTopColor, ground: s.backgroundColor, dots: b.querySelector('.ui-btn__dots i').getBoundingClientRect().left - b.getBoundingClientRect().left };
   }, null, { timeout: 5000 }).then((h) => h.jsonValue()).catch(() => null);
   if (!box) found.push(`${at}: the scroll to the end did not load`);
   else if (![box.border, box.ground].every((c) => c === 'rgba(0, 0, 0, 0)' || c === 'transparent')) found.push(`${at}: the busy button draws a box ${JSON.stringify(box)}`);
+  else if (box.dots > 1) found.push(`${at}: the busy dots stand ${box.dots.toFixed(1)}px off the text edge`);
   await settle(page);
   before = await check(page, `${at} scroll`, before, found, y);
   if (before.rows !== 50) found.push(`${at} scroll: ${before.rows} rows, 50 expected`);
@@ -170,13 +173,22 @@ async function walkAuto(page, label, touch, found, seen) {
   seen.add(at);
 }
 
+// The end line takes the focus from a script after a key, and shows the kit ring, not the
+// browser's own outline.
+async function walkEnd(page, label, found) {
+  await page.keyboard.press('Shift');
+  await page.focus('.ui-pager--more .ui-pager__status');
+  const ring = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
+  if (ring !== 'solid') found.push(`${label} end line: the focus shows a "${ring}" outline, not the kit ring`);
+}
+
 function setup(pw) {
   assert.ok(pw, 'LOAD_MORE_MATRIX=1 was set and no Playwright could be resolved. Point UI_PLAYWRIGHT at one.');
   assert.ok(process.env.UI_WEB_VITALS && existsSync(process.env.UI_WEB_VITALS), 'point UI_WEB_VITALS at web-vitals/dist/web-vitals.iife.js');
   const build = path.join(root, 'storybook-static');
   assert.ok(existsSync(path.join(build, 'index.json')), `no Storybook build at ${build} — run: npm run build-storybook`);
   const ids = Object.keys(JSON.parse(readFileSync(path.join(build, 'index.json'), 'utf8')).entries);
-  for (const id of [MORE, AUTO]) assert.ok(ids.includes(id), `the Storybook build has no ${id}`);
+  for (const id of [MORE, AUTO, END]) assert.ok(ids.includes(id), `the Storybook build has no ${id}`);
   return { build, vitals: readFileSync(process.env.UI_WEB_VITALS, 'utf8') };
 }
 
@@ -211,6 +223,7 @@ test('the LoadMore stories keep the focus and hold through each key, click, tap 
         await run(context, MORE, theme, (page) => walkMore(page, at, touch, mine, seen));
         await run(context, AUTO, theme, (page) => walkAuto(page, at, touch, mine, seen));
       }
+      if (label === '1280×800') for (const theme of THEMES) await run(context, END, theme, (page) => walkEnd(page, `${label} ${theme}`, mine));
       findings.push(...mine);
       table.push(`| ${label} | ${context.viewport.width}×${context.viewport.height} | ${touch ? 'touch' : 'mouse'} | ${mine.length ? 'fail' : 'pass'} |`);
     }
@@ -246,6 +259,10 @@ test('the LoadMore stories keep the focus and hold through each key, click, tap 
     })), 'out of the view', (page, found) => walkMore(page, 'mutated', false, found, new Set()));
     await mutate(MORE, (page) => page.addStyleTag({ content: '[data-arrived] { animation: none !important; }' }),
       'does not fade in', (page, found) => walkMore(page, 'mutated', false, found, new Set()));
+    await mutate(AUTO, (page) => page.addStyleTag({ content: '.ui-pager--more .ui-btn__dots { justify-content: center !important; }' }),
+      'off the text edge', (page, found) => walkAuto(page, 'mutated', false, found, new Set()));
+    await mutate(END, (page) => page.addStyleTag({ content: '.ui-pager--more .ui-pager__status:focus-visible { outline-style: auto !important; }' }),
+      'not the kit ring', (page, found) => walkEnd(page, 'mutated', found));
     await mutate(AUTO, (page) => page.addStyleTag({ content: '.ui-pager--more .ui-btn[aria-busy="true"] { border-color: red !important; }' }),
       'draws a box', (page, found) => walkAuto(page, 'mutated', false, found, new Set()));
     await mutate(MORE, async (page) => {
