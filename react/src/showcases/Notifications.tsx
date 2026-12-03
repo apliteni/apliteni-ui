@@ -58,10 +58,6 @@ export const bellCount = (count: number) => count > 99 ? '99+' : String(count);
 /** The bell's accessible name: the count is in the sentence, never only in the badge, and it
  *  is the count the badge shows, so a name heard and a count seen agree. */
 export const bellName = (count: number) => count > 0 ? `Notifications, ${bellCount(count)} unread` : 'Notifications';
-/* A control in the head or foot of a role=menu panel is one of its items, so the arrows reach it.
-   A Button with href is always a link, so a panel control is a button that opens the page.
-   why: docs/components.md, "A dropdown row you write yourself" */
-const asItem = { role: 'menuitem', 'data-dd-item': '', tabIndex: -1 } as const;
 
 /* The unread set, shared by the showcase and the Notifications guideline. Opening a notification
    marks it read. Mark all read says so in a toast with Undo, and leaves the opened set alone. */
@@ -80,16 +76,16 @@ function useNotes(initialLoad: NotificationsLoad, initialSeen: string[]) {
 const title = (note: Note) => <>{note.title}{note.unread && <span className="ui-sr">, unread</span>}</>;
 
 type BellProps = { notes: Note[]; load: NotificationsLoad; open: boolean; onOpenChange: (open: boolean) => void; align?: 'start' | 'end';
-  onMarkAllRead: () => void; onRetry: () => void; onOpen: (note: Note) => void; onAll: () => void; onSettings: () => void };
+  onMarkAllRead: () => void; onRetry: () => void; onOpen: (note: Note) => void; onSettings: () => void };
 
 /* The bell and its panel of the latest notifications, the same in the showcase and the guideline.
    The panel's own head, error and unread rows keep the focus in the panel when Mark all read or
    Retry leaves. */
-function Bell({ notes, load, open, onOpenChange, align = 'start', onMarkAllRead, onRetry, onOpen, onAll, onSettings }: BellProps) {
+function Bell({ notes, load, open, onOpenChange, align = 'start', onMarkAllRead, onRetry, onOpen, onSettings }: BellProps) {
   const count = notes.filter(note => note.unread).length;
   const preferences = { label: 'Preferences', icon: 'gear' as const, onClick: onSettings };
-  const nothing = <EmptyState level={0} icon="bell" title="No notifications" sub="Mentions, assignments and failed runs show here."
-    actions={<Button variant="secondary" size="sm" {...asItem} onClick={onSettings}>Settings</Button>} />;
+  // The head's Preferences is the empty panel's one way on, so the empty state has no button (#970 round 4).
+  const nothing = <EmptyState level={0} icon="bell" title="No notifications" sub="Mentions, assignments and failed runs show here." />;
   const items: DropdownItem[] = notes.map(note => ({ label: note.title, value: note.id, href: note.path, icon: note.glyph,
     description: note.sub, aside: note.time, unread: note.unread }));
   // A ghost button's trigger: no edge at rest, the edge under the pointer (#970 round 4).
@@ -101,8 +97,6 @@ function Bell({ notes, load, open, onOpenChange, align = 'start', onMarkAllRead,
     footer={<>
       {load === 'loading' && <div className="ui-dropdown__foot"><Skeleton lines={3} /></div>}
       {load === 'empty' && nothing}
-      {/* A menu needs an item, so a loading panel keeps the way to the page. */}
-      {(notes.length > 0 || load === 'loading') && <div className="ui-dropdown__foot"><Button variant="ghost" size="sm" {...asItem} onClick={onAll}>All notifications</Button></div>}
     </>}
     items={items}
     onSelect={value => onOpen(notes.find(note => note.id === value)!)}
@@ -126,7 +120,7 @@ function BellOnly({ initialLoad, pinned }: { initialLoad: NotificationsLoad; pin
   const setOpen = (next: boolean) => { if (!pinned) setShown(next); };
   return <>
     <Bell notes={notes} load={load} open={shown} onOpenChange={setOpen} onMarkAllRead={markAllRead} onRetry={() => setLoad('unread')}
-      onOpen={note => { see(note); setOpened(note); setOpen(false); }} onAll={() => setOpen(false)} onSettings={() => setOpen(false)} />
+      onOpen={note => { see(note); setOpened(note); setOpen(false); }} onSettings={() => setOpen(false)} />
     {opened && <section className="notifications__record" aria-label={opened.record}><b>{opened.record}</b><p>{opened.text}</p></section>}
   </>;
 }
@@ -166,7 +160,7 @@ function Screen({ layout = 'side', initialPage = 'campaigns', initialLoad = 'unr
   const nothing = <EmptyState level={2} icon="bell" title="No notifications" sub="Mentions, assignments and failed runs show here."
     actions={<Button variant="secondary" size="sm" href="/settings" onClick={follow('/settings')}>Settings</Button>} />;
   const bell = <Bell notes={notes} load={load} open={open} onOpenChange={setOpen} align={layout === 'top' ? 'end' : 'start'}
-    onMarkAllRead={markAllRead} onRetry={() => setLoad('unread')} onOpen={openNote} onAll={() => go('/notifications')} onSettings={() => go('/settings')} />;
+    onMarkAllRead={markAllRead} onRetry={() => setLoad('unread')} onOpen={openNote} onSettings={() => go('/settings')} />;
 
   const record = NOTES.find(note => note.path === path);
   const section = SECTIONS.find(s => s.href === (record?.section ?? path));

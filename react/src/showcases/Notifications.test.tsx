@@ -38,9 +38,9 @@ describe('notifications showcase', () => {
   });
   it('opens a record from a row of the page', async () => {
     const user = userEvent.setup();
-    render(<Notifications layout="top" defaultOpen />);
-    await user.click(within(panel()).getByRole('menuitem', { name: 'All notifications' }));
-    expect(screen.getByRole('heading', { level: 1, name: 'Notifications' })).toBeInTheDocument();
+    render(<Notifications layout="top" initialPage="notifications" defaultOpen />);
+    // The owner removed the panel's All notifications foot in round 3 of #970.
+    expect(within(panel()).queryByRole('menuitem', { name: 'All notifications' })).toBeNull();
     await user.click(screen.getByRole('link', { name: /^Jon Avery commented/ }));
     expect(screen.getByRole('heading', { level: 1, name: 'Spring offer' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to Campaigns' })).toBeInTheDocument();
@@ -150,6 +150,8 @@ describe('notifications guideline bell', () => {
     const bells = screen.getAllByRole('button', { name: /^Notifications/ });
     for (const one of bells) expect(one).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('No notifications')).toBeInTheDocument();
+    // The empty panel's one item is the head's Preferences (#970 round 4).
+    expect(within(screen.getAllByRole('menu')[2]).getAllByRole('menuitem').map(item => item.getAttribute('aria-label') ?? item.textContent)).toEqual(['Preferences']);
     await user.click(screen.getByRole('menuitem', { name: 'Retry' }));
     expect(bells[1]).toHaveAccessibleName('Notifications, 3 unread');
     await user.keyboard('{Escape}');

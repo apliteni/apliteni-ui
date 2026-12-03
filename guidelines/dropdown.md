@@ -54,8 +54,8 @@
 
 **Rule:** In a panel that tracks read state, set `unread` on every row and give each row its time in `aside`.
 
-**Why:** An unread row then has a semibold title, the accent dot and a tint, and a screen reader hears “unread”.
+**Why:** An unread row then has a semibold title and the accent dot, and a screen reader hears “unread”.
 
-**Do:** Tint the two new events, each with its dot under its time.
+**Do:** Set the two new events in semibold, each with its dot under its time.
 
 **Don't:** Show unread rows like read rows.

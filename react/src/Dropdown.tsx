@@ -404,8 +404,8 @@ export function Dropdown({
     placeholder: given_.placeholder || counted || SEARCH_DEFAULTS.placeholder,
     label: given_.label || counted,
   } : null;
-  // A panel that marks read state runs every row from edge to edge, so a tinted row is one
-  // band. A search list scrolls inside its own box, so its rows keep their inset.
+  // A panel that marks read state runs every row from edge to edge, so a row under the pointer
+  // is one band. A search list scrolls inside its own box, so its rows keep their inset.
   const flush = !sx && flushOf(rows);
   const isSelect = variant === 'select'
     || (variant == null && rows.some((it) => it.selected || it.value != null));

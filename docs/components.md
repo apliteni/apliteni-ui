@@ -689,11 +689,11 @@ its own (#970):
 - `error={{ message, onRetry }}` shows the message with a danger glyph and a small primary Retry in
   place of the rows. Retry is a menu item, and the message is its description. Retry keeps the panel
   open.
-- A row with `unread: true` has a semibold title, the accent dot under its `aside`, the chosen row's
-  tint and the hidden words ", unread". `aside` is a short fact at the row's end, such as a time.
+- A row with `unread: true` has a semibold title, the accent dot under its `aside` and the hidden
+  words ", unread". It has no tint. `aside` is a short fact at the row's end, such as a time.
   When any row sets `unread`, `true` or `false`, every row runs the full panel width with square
-  corners, so a tinted row is one band. A panel with `search` keeps its rows inset. In forced
-  colours the dot stays in the text colour.
+  corners, so a row under the pointer or the focus ring is one band. A panel with `search` keeps its
+  rows inset. In forced colours the dot stays in the text colour.
 
 When a head action or Retry removes itself, the focus goes to the first row, or to the trigger when
 no row is left. See [Dropdown](../guidelines/dropdown.md) and
