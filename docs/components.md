@@ -689,8 +689,8 @@ its own (#970):
   `label` is its name and its hover title. Use `head` or `header`, not both. Under the pointer a
   ghost button in the panel takes a menu row's hover ground and no accent edge. The last head action
   and a ghost button in `.ui-dropdown__foot` hang their padding out, so their glyph or label lines up
-  with the panel title, and each draws the inward ring, `--ring-scroll`. On a phone each head
-  action reaches 44px, and the panel does not scroll across.
+  with the panel title, and each draws the inward ring, `--ring-scroll`. On a phone the last head
+  action does not hang out, each head action reaches 44px, and the panel does not scroll across.
 - `error={{ message, onRetry }}` shows the message with a danger glyph and a small primary Retry in
   place of the rows. Retry is a menu item, and the message is its description. Retry keeps the panel
   open.
