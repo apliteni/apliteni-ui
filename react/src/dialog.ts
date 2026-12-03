@@ -23,6 +23,16 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 // The vanilla overlay asked a narrower version of the same question, and the
 // React layer could not reuse it in any case: it was internal to the kit and no
 // export reached it.
+// A radio group is one stop: its checked radio, or its first one while none is checked.
+// The tag and not `instanceof`: some gates load this file with no DOM globals.
+function radioStop(el: HTMLElement) {
+  const input = el as HTMLInputElement;
+  if (el.tagName !== 'INPUT' || input.type !== 'radio' || !input.name || input.checked) return true;
+  const group = [...(input.form ?? el.ownerDocument).querySelectorAll<HTMLInputElement>('input[type="radio"]')]
+    .filter((radio) => radio.name === input.name && radio.form === input.form && !radio.disabled);
+  return !group.some((radio) => radio.checked) && group[0] === el;
+}
+
 function tabbable(el: HTMLElement) {
   // A negative tabindex is focusable to a script and skipped by Tab, whatever the element,
   // and `disabled` on an ancestor fieldset disables a control without the attribute ever
@@ -31,6 +41,7 @@ function tabbable(el: HTMLElement) {
   const tabindex = el.getAttribute('tabindex');
   if (tabindex !== null && Number(tabindex) < 0) return false;
   if (el.matches(':disabled')) return false;
+  if (!radioStop(el)) return false;
   for (let node: HTMLElement | null = el; node; node = node.parentElement) {
     if (node.inert || node.hasAttribute('inert') || node.hasAttribute('hidden')) return false;
     const holder: HTMLElement | null = node.parentElement;
