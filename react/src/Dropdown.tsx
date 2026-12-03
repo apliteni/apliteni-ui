@@ -829,7 +829,7 @@ export function Dropdown({
     };
     if (entry.actions || entry.onArchive) {
       // Keyed by the row, so the parts of a row that goes go with it, and the focus with them.
-      return <PartsRow key={keyOf(entry)} entry={entry} props={props} draw={row} onArchive={(at) => { refocus(at); entry.onArchive?.(); }} />;
+      return <PartsRow key={keyOf(entry)} entry={entry} props={props} draw={row} refocus={refocus} />;
     }
     if (row) return <Fragment key={key}>{row(entry, props)}</Fragment>;
     const Tag = asLink ? 'a' : 'div';

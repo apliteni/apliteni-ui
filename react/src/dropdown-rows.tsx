@@ -166,8 +166,8 @@ export function RowContent({ entry, asOption, sign }: { entry: DropdownItem; asO
  *  A link cannot hold a button, so the band is no link and shows no hand: the label is the link
  *  or the item that picks the row. Each part is a menu item, so the arrows reach them in order.
  *  why: docs/components.md#dropdown */
-export function PartsRow({ entry, props, draw, onArchive }: {
-  entry: DropdownItem; props: DropdownRowProps; onArchive: (label: HTMLElement | null) => void;
+export function PartsRow({ entry, props, draw, refocus }: {
+  entry: DropdownItem; props: DropdownRowProps; refocus: (label: HTMLElement | null) => void;
   draw?: (item: DropdownItem, props: DropdownRowProps) => ReactNode;
 }) {
   const id = useId();
@@ -176,7 +176,12 @@ export function PartsRow({ entry, props, draw, onArchive }: {
     children: <>{entry.label}{entry.unread && <span className="ui-sr">, unread</span>}</> };
   const Tag = props.href ? 'a' : 'div';
   const part = { role: props.role, 'data-dd-item': '', tabIndex: -1, 'aria-describedby': label.id };
-  const archive = (e: ReactMouseEvent<HTMLElement>) => onArchive(e.currentTarget.closest('.has-parts')?.querySelector<HTMLElement>('.ui-dropdown__open') ?? null);
+  // An action or Archive can take its own button or the whole row away: focus goes back
+  // to the row's title, or to the row in its place.
+  const act = (run?: () => void) => (e: ReactMouseEvent<HTMLElement>) => {
+    refocus(e.currentTarget.closest('.has-parts')?.querySelector<HTMLElement>('.ui-dropdown__open') ?? null);
+    run?.();
+  };
   return (
     <div className={`${props.className} has-parts`} role="presentation">
       {entry.icon && <Glyph name={entry.icon} className="ui-dropdown__ic" />}
@@ -185,12 +190,12 @@ export function PartsRow({ entry, props, draw, onArchive }: {
         {entry.description && <span className="ui-dropdown__desc" id={`${id}d`}>{entry.description}</span>}
         {entry.actions && (
           <span className="ui-dropdown__actions" role="presentation">
-            {entry.actions.map((a) => <Button key={a.label} variant={a.variant ?? 'secondary'} size="sm" {...part} onClick={a.onClick}>{a.label}</Button>)}
+            {entry.actions.map((a) => <Button key={a.label} variant={a.variant ?? 'secondary'} size="sm" {...part} onClick={act(a.onClick)}>{a.label}</Button>)}
           </span>
         )}
       </span>
       {(entry.aside || entry.unread) && <> <PartsAside entry={entry} id={`${id}a`} /></>}
-      {entry.onArchive && <Button variant="ghost" size="sm" icon="archive" iconOnly className="ui-dropdown__archive" {...part} onClick={archive}>Archive</Button>}
+      {entry.onArchive && <Button variant="ghost" size="sm" icon="archive" iconOnly className="ui-dropdown__archive" {...part} onClick={act(entry.onArchive)}>Archive</Button>}
     </div>
   );
 }
