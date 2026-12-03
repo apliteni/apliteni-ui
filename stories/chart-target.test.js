@@ -20,6 +20,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { env } from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { splitSelectorList } from '../scripts/lib/selector-list.js';
 import { TAP_MIN, TARGET_MIN } from './guidelines/_accessibility-floor.js';
@@ -639,14 +640,14 @@ test(
 test('the point on a spark’s active value lies inside the chart’s scroller', {
   skip: !RUN && 'set CHART_TARGETS=1',
 }, async (t) => {
-  const pw = await import(process.env.UI_PLAYWRIGHT || 'playwright');
+  const pw = await import(env.UI_PLAYWRIGHT || 'playwright');
   assert.ok(existsSync(path.join(BUILT, 'iframe.html')), `${BUILT} holds no built Storybook. Run "npm run build-storybook" first.`);
   const served = await new Promise((resolve, reject) => {
     const proc = spawn(process.execPath, [path.join(root, 'scripts/evidence/serve.mjs'), BUILT, path.join(BUILT, 'iframe.html')]);
     proc.stdout.once('data', (d) => resolve({ port: Number(String(d).trim()), proc }));
     proc.once('error', reject);
   });
-  const browser = await pw.chromium.launch({ executablePath: process.env.UI_CHROME })
+  const browser = await pw.chromium.launch({ executablePath: env.UI_CHROME })
     .catch((e) => { served.proc.kill(); throw e; });
   try {
     const sparks = storySubjects().filter((s) => s.spark);
