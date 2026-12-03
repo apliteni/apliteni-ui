@@ -191,9 +191,9 @@ test('the arithmetic refuses a padding that only reaches the offset', () => {
 // ---- 3. a glyph step hovers with the quiet fill (#953) ---------------------
 
 /**
- * The steps pager's glyphs are ghost buttons in a card. The ghost hover fill is --surface, the
- * card's own ground, and the primary hover rule draws the accent edge (#979). So the
- * pager needs a hover rule of its own that paints the quiet fill, clears the edge, outweighs the
+ * The steps pager's glyphs are ghost buttons in a card. The ghost hover fill was --surface, the
+ * card's own ground, before #979 gave it --surface-3, and the primary hover rule draws the accent
+ * edge. The pager keeps a hover rule of its own that paints the quiet fill, clears the edge, outweighs the
  * button rule and leaves a disabled step alone. Its limit: it reads selectors, and counts a
  * `:not()` or an `:is()` as one class, which holds for the one-class arguments that both rules use.
  */

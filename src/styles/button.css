@@ -87,7 +87,8 @@
   color: var(--text);
 }
 .ui-btn--ghost:hover {
-  background: var(--surface); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */
+  /* The quiet fill, as on a field action's hover disc: --surface is the ground of most pages, so it showed nothing. #979 */
+  background: var(--surface-3); /* code-bg: inherit — the quiet fill of a control. */
   border-color: transparent;
   color: var(--strong);
 }
