@@ -68,7 +68,7 @@ export function PanelHead({ head, role, onAction }: { head: DropdownHead; role?:
       {head.actions && (
         <div className="ui-dropdown__head-actions" role="presentation">
           {head.actions.map((a) => (
-            <Button key={a.label} size="sm" icon={a.icon} iconOnly={Boolean(a.icon)} role={role} data-dd-item="" tabIndex={-1}
+            <Button key={a.label} variant="ghost" size="sm" icon={a.icon} iconOnly={Boolean(a.icon)} role={role} data-dd-item="" tabIndex={-1}
               onClick={() => onAction(a)}>{a.label}</Button>
           ))}
         </div>
