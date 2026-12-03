@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.242.0', date: '2026-12-03',
+    changes: [
+      ['added', 'Type ladder B starts. Six line lengths give each text role a line on the 4px grid: `--line-detail` 16px, `--line-compact` 20px, `--line-body` 24px, `--line-section` 28px, `--line-page` 36px and `--line-display` 56px, in `rem`. The `--leading-*` ratios stay. Part of #987.', ['Tokens']],
+    ],
+  },
+  {
     v: '0.238.0', date: '2026-12-03',
     changes: [
       ['added', '`Button` has a `soft` variant: a quiet grey fill with no edge and body ink. On a floating panel use `outline`, because the soft fill does not show there in the dark theme. Part of #979.', ['Button']],
