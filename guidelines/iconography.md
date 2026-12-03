@@ -8,7 +8,7 @@
 
 **Why:** Without a legend, readers need labels for unfamiliar glyphs.
 
-**Except:** New entries require a decision and pass Earn a wordless button on Button labels. Allowed: close, copy, overflow, expand, collapse and export. Theme and sidebar toggles and collapsed-rail links have separate approval. Owner additions: Table beside Chart or Board ([#742](https://github.com/apliteni/apliteni-ui/issues/742), [#832](https://github.com/apliteni/apliteni-ui/issues/832)), the account avatar ([#834](https://github.com/apliteni/apliteni-ui/issues/834)), steps ([#736](https://github.com/apliteni/apliteni-ui/issues/736), [#953](https://github.com/apliteni/apliteni-ui/pull/953)), a proposed-value check, a rule link ([#877](https://github.com/apliteni/apliteni-ui/issues/877)), a menu panel's Mark all read, Preferences and row Archive ([#970](https://github.com/apliteni/apliteni-ui/issues/970)), an AppShell search trigger below 560px for one light icon row ([#729](https://github.com/apliteni/apliteni-ui/issues/729)), and a notifications bell and count ([#798](https://github.com/apliteni/apliteni-ui/issues/798)). Phones show no title, so their sentence names the last two.
+**Except:** New entries require a decision and pass Earn a wordless button on Button labels. Allowed: close, copy, overflow, expand, collapse and export, and in a field show, hide and clear ([#979](https://github.com/apliteni/apliteni-ui/issues/979)). Theme and sidebar toggles and collapsed-rail links have separate approval. Owner additions: Table beside Chart or Board ([#742](https://github.com/apliteni/apliteni-ui/issues/742), [#832](https://github.com/apliteni/apliteni-ui/issues/832)), the account avatar ([#834](https://github.com/apliteni/apliteni-ui/issues/834)), steps ([#736](https://github.com/apliteni/apliteni-ui/issues/736), [#953](https://github.com/apliteni/apliteni-ui/pull/953)), a proposed-value check, a rule link ([#877](https://github.com/apliteni/apliteni-ui/issues/877)), menu panel Mark all read, Preferences and Archive ([#970](https://github.com/apliteni/apliteni-ui/issues/970)), an AppShell search trigger below 560px for one light icon row ([#729](https://github.com/apliteni/apliteni-ui/issues/729)), and a notifications bell and count ([#798](https://github.com/apliteni/apliteni-ui/issues/798)). Phones show no title, so their sentence names the last two.
 
 **Do:** A wordless overflow and a labelled Settings.
 
@@ -48,7 +48,7 @@
 
 **Rule:** Stroke a status glyph at 1.5 CSS px or wider, or use 4.5:1 text contrast, not 3:1.
 
-**Why:** Visible width is `stroke-width × box ÷ 24`. A thinner stroke reads as a text stem. A wider one gets WCAG 1.4.11’s 3:1 graphic bar.
+**Why:** Visible width is `stroke-width × box ÷ 24`, and a thinner stroke reads as a text stem.
 
 **Except:** Non-status glyphs, such as chevrons, have no five-status pair, so their control owns the contrast.
 

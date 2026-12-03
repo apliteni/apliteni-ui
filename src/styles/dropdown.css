@@ -581,9 +581,9 @@
 }
 .ui-dropdown__head-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 /* The head actions and a foot button are ghost buttons, by the owner's decision (#970). Under the
-   pointer they take a menu row's hover ground and no accent edge, as the pager step does on a
-   card (#953): the ghost hover fill --surface is the light panel's own ground. */
-.ui-dropdown__panel .ui-btn--ghost:hover:not(:disabled):not(:focus-visible) { background: var(--float-row-fill); border-color: transparent; /* code-bg: inherit — control paint under the pointer; the panel is the ground. */ }
+   pointer they take a menu row's hover ground, as the pager step does on a card (#953): the
+   kit's quiet ghost fill, --surface-3, measures 1.04:1 on a dark floating panel (#979). */
+.ui-dropdown__panel .ui-btn--ghost:hover:not(:disabled):not(:focus-visible) { background: var(--float-row-fill); /* code-bg: inherit — control paint under the pointer; the panel is the ground. */ }
 /* A borderless button hangs its padding out, so its glyph or its label meets the text edge of the
    head or the foot, as a ghost select does in a form (#888). */
 .ui-dropdown__head-actions > .ui-btn--ghost:last-child { margin-inline-end: calc(-1 * (var(--btn-pad-y) + 1px)); }

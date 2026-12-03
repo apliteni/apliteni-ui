@@ -414,6 +414,16 @@ the steps' keys, clicks and taps in a real browser. Run `npm run build-storybook
 It walks 10 sizes and 6 devices. Report the result in the PR. CI runs only the source half, in
 `react/src/Pagination.test.tsx`.
 
+## Check the field actions locally
+
+Before opening a PR that changes a field action in React `<TextField>`, `<SearchField>` or
+`<QuerySearch>`, or the `.ui-glyph-action` rules in `src/styles/input.css`, walk the actions' keys,
+clicks and taps in a real browser. Run `npm run build-storybook` first, then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js FIELD_ACTIONS=1 node --test stories/field-actions.test.js`
+It finds each kind of field action that a story draws, and fails a kind that no walk reaches.
+It walks 10 sizes and 6 devices. Report the result in the PR. CI runs only the source half, in
+`react/src/Field.test.tsx`.
+
 ## Check the guideline specimens locally
 
 Before opening a PR that changes the Drawers spaced rows, the File drop on-drag pair, the Going back
