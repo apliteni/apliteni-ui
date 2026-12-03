@@ -39,7 +39,8 @@
 .ui-pager--more > .ui-callout { flex: 1 1 100%; }
 /* LoadMore scrolls the control that has the focus back into view when a page lands. The
    margin keeps its focus ring inside the view, not on the edge. #969 */
-.ui-pager--more :is(.ui-btn, .ui-pager__status) { scroll-margin-block: var(--space-4); }
+.ui-pager--more .ui-btn,
+.ui-pager--more .ui-pager__status { scroll-margin-block: var(--space-4); }
 
 .ui-pager__size {
   display: flex;
