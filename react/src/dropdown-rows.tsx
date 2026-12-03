@@ -47,8 +47,10 @@ export const Glyph = ({ name, className, hidden }: { name: string; className: st
   />
 );
 
-/** One action in the panel head, such as Mark all read. */
-export type DropdownHeadAction = { label: string; onClick: () => void };
+/** One action in the panel head, such as Mark all read. With `icon` the button is wordless, and
+ *  `label` is its name and its hover title. Only these glyphs may go wordless here: iconOnlyPanelHead
+ *  in src/assets/icons.js. */
+export type DropdownHeadAction = { label: string; icon?: 'checkCheck' | 'gear'; onClick: () => void };
 /** The panel head: the title at the start, and one or two small actions at the end. */
 export type DropdownHead = { title: string; actions?: [DropdownHeadAction] | [DropdownHeadAction, DropdownHeadAction] };
 
@@ -61,7 +63,8 @@ export function PanelHead({ head, role, onAction }: { head: DropdownHead; role?:
       {head.actions && (
         <div className="ui-dropdown__head-actions" role="presentation">
           {head.actions.map((a) => (
-            <Button key={a.label} size="sm" role={role} data-dd-item="" tabIndex={-1} onClick={() => onAction(a)}>{a.label}</Button>
+            <Button key={a.label} size="sm" icon={a.icon} iconOnly={Boolean(a.icon)} role={role} data-dd-item="" tabIndex={-1}
+              onClick={() => onAction(a)}>{a.label}</Button>
           ))}
         </div>
       )}

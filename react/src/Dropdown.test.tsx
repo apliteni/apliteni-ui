@@ -1976,4 +1976,14 @@ describe('the menu panel head (#970)', () => {
     expect(within(dd as HTMLElement).queryByRole('menuitem', { name: 'Mark all read' })).toBeNull();
     expect(document.activeElement).toBe(dd.querySelector('.ui-dropdown__item'));
   });
+  it('a head action with a glyph is wordless, and its label is its name and its hover title', () => {
+    const { container } = render(<Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Bell" items={EVENTS} defaultOpen
+      head={{ title: 'Notifications', actions: [{ label: 'Mark all read', icon: 'checkCheck', onClick: () => {} }, { label: 'Preferences', icon: 'gear', onClick: () => {} }] }} />);
+    const actions = within(container.querySelector('.ui-dropdown__head') as HTMLElement).getAllByRole('menuitem');
+    expect(actions.map((b) => [b.getAttribute('aria-label'), b.getAttribute('title')])).toEqual([['Mark all read', 'Mark all read'], ['Preferences', 'Preferences']]);
+    for (const b of actions) {
+      expect(b).toHaveClass('ui-btn--icon', 'ui-btn--sm', 'ui-btn--secondary');
+      expect(b.querySelector('svg')).not.toBeNull();
+    }
+  });
 });

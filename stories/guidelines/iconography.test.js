@@ -20,7 +20,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-import { iconOnlyAllowed, iconOnlyNames, iconNames } from '../../src/assets/icons.js';
+import { iconOnlyAllowed, iconOnlyNames, iconOnlyPanelHead, iconNames } from '../../src/assets/icons.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
@@ -300,4 +300,22 @@ test('a template name is read by its opening words, and a wrong one is refused',
   assert.equal(listProblems([read('{`${label}`}')]).length, 1, 'a name with no words before it stays unread');
   assert.ok(callSites.some((c) => c.nameFrom === 'template' && c.file === 'react/src/ProposedValue.tsx'),
     'the proposed value check and dismiss mark dropped out of the walk');
+});
+
+// #970 lets a menu panel head carry `checkCheck` and `gear` wordless, and nothing else. The head
+// takes its glyph from a typed field, so it names none at a call site: React Dropdown's action
+// type is the one place that offers them, and a call site that names one is refused.
+const outsideHead = (sites) => sites.filter((c) => iconOnlyPanelHead.includes(c.glyph))
+  .map((c) => `${c.file}:${c.line} — wordless “${c.glyph}” outside a menu panel head`);
+
+test('a head-only glyph goes wordless in a menu panel head and nowhere else', () => {
+  assert.deepEqual(outsideHead(callSites), []);
+  assert.ok(iconOnlyPanelHead.every((g) => Object.hasOwn(iconOnlyAllowed, g) && GLYPHS.has(g)),
+    'a head-only glyph must be a kit glyph on the closed list');
+  const rows = readFileSync(path.join(root, 'react/src/dropdown-rows.tsx'), 'utf8');
+  const offered = /export type DropdownHeadAction = \{[^}]*\bicon\?: ([^;]+);/.exec(rows)?.[1];
+  assert.deepEqual(offered?.split('|').map((g) => g.trim().replace(/'/g, '')).sort(), [...iconOnlyPanelHead].sort(),
+    'the head action type must offer exactly the head-only glyphs');
+  assert.equal(outsideHead([{ file: 'fixture', line: 1, how: 'iconOnly', glyph: 'gear', name: 'Preferences' }]).length, 1,
+    'a wordless gear outside the head must be refused');
 });

@@ -71,7 +71,7 @@ export const RECORDED = {
   'empty-states.md': 91,
   'file-drop.md': 525,
   'going-back.md': 363,
-  'iconography.md': 304,
+  'iconography.md': 303,
   'layout-and-density.md': 318,
   'state-set.md': 299,
 };
