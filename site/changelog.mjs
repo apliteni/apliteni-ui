@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.236.30', date: '2026-12-03',
+    changes: [
+      ['fixed', 'Every Chart now has the same hover highlight. While a hover, a tap or the arrow keys make a mark active, that mark keeps full strength and every other mark dims, in every variant, look and tone. Before, only bars in the `accent`, `bad` and `neutral` tones changed. A line series and a spark now draw a point on the active value. At rest every mark is at full strength, so a bar in `accent`, `bad` or `neutral` no longer rests at 85%. Part of #988.', ['Chart']],
+    ],
+  },
+  {
     v: '0.237.6', date: '2026-12-03',
     changes: [
       ['changed', 'At the end of the list, `LoadMore` now draws a thin line across its place, in the table\'s line colour, instead of the words "No more requests". A screen reader still hears "No more" and the plural noun. The line keeps the focus handover and the kit focus ring, and it shows in forced colours. Part of #969.', ['LoadMore']],

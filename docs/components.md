@@ -1935,13 +1935,17 @@ card and the page in both themes.
 **Bars and lines.** A `bars` chart fits its card, does not scroll and draws every bar. A bar is one
 flat tone, the full tone of its series, with a small corner at its measured end: `--radius-xs` or a
 quarter of the bar's width, whichever is smaller. Its foot stays square on the zero line. It takes
-two thirds of its column, and at most 48px. A bar in `accent`, `bad` or `neutral` draws at 85% at
-rest, and still clears 3:1 on the card and the page. The bar that a hover, a tap or the arrow keys
-make active draws at full strength, at once, with no transition. The other tones stay at full
-strength, because at 85% they fall under 3:1. A `line` chart fills under each line with its tone, at
+two thirds of its column, and at most 48px. A `line` chart fills under each line with its tone, at
 20% at the line's highest value and fading to nothing at the plot's floor. A 1px band of the chart's
 ground runs along each side of each line, so the line keeps 3:1 where it crosses a fill. An `area`
 keeps its own fill.
+
+**The highlight.** Every mark draws at full strength at rest. A hover, a tap or the arrow keys make
+one mark active: a bar, a slice, a point of a line, or a column of a `line`, `area` or `stacked`
+chart. The active mark keeps full strength, and every other bar, line, fill, part and slice dims to
+40%. The change is at once, with no transition. It is the same in every variant, look and tone, in
+both themes. In a `line` or `area` chart, the points of the active column stand out. A `line` series
+in `bars`, and a `spark`, draw a point on the active value.
 
 **Labels.** In `bridge`, the chart prints every step's `short` name under its step, and a name that
 does not fit its column wraps at a word break. A bridge column is as wide as its widest word, so a

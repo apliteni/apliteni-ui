@@ -21,8 +21,8 @@
  * look of react-chart--long-category-names, which is taller than a landscape phone's view.
  * After each key, the open readout lies inside the view. After End and Home on a rows look,
  * the last or the first row lies inside the view too. While a readout is open, at most one bar
- * is active, and it draws at full strength. On a rows look the open row's bar is that bar.
- * After Escape no bar is active.
+ * is active, and it draws at full strength, and every other painted mark dims. On a rows look
+ * the open row's bar is that bar. After Escape no bar is active and no mark dims.
  *
  * The second test enters the rows look of react-chart--long-category-names at 844×390, in
  * light and dark, with the page's smooth scroll on. It taps the first row, taps the last row,
@@ -111,6 +111,9 @@ const READ = (index) => {
     // The strength of each active bar, and whether the chart is a rows look.
     active: [...chart.querySelectorAll('path.ui-chart__bar.is-active')].map((el) => getComputedStyle(el).opacity),
     bar: span(chart.querySelector('path.ui-chart__bar.is-active')),
+    // How many painted marks draw under full strength: every mark but the active one, or none.
+    dim: [...chart.querySelectorAll('svg [class*="ui-chart__tone--"]:not(linearGradient)')]
+      .filter((el) => getComputedStyle(el).opacity !== '1').length,
     // The boxes of the open readout and of the active bar, left, top, right and bottom.
     tipBox: box(chart.querySelector('.ui-tip.is-open')),
     barBox: box(chart.querySelector('path.ui-chart__bar.is-active')),
@@ -179,6 +182,8 @@ async function walk(page, label, index, touch) {
     if (s.active.some((o) => o !== '1')) found.push(`${at}: the active bar draws at ${s.active.join(', ')}`);
     if (s.open && s.rows && s.active.length !== 1) found.push(`${at}: the open row has no active bar`);
     if (!s.open && s.active.length) found.push(`${at}: a bar stays active with no readout`);
+    if (s.active.length === 1 && !s.dim) found.push(`${at}: the other marks do not dim`);
+    if (!s.open && s.dim) found.push(`${at}: ${s.dim} marks stay dim with no readout`);
     const row = rows && (name === 'key: End' ? s.last : name === 'key: Home' ? s.first : null);
     if (outside(row)) found.push(`${at}: the row is out of view, ${row.map(Math.round).join(' to ')} in a ${s.view}px view`);
     if (s.fixed.length !== before.fixed.length
@@ -309,9 +314,12 @@ test('a months chart, its rows look and a short bridge fit their card, and hold 
     // A key that leaves its row where it is, as dad8e4f9 did: End at 844×390 steps under the view.
     await mutateWalk((page) => page.evaluate(() => { Element.prototype.scrollIntoView = () => {}; }),
       'out of view', TALL, { viewport: { width: 844, height: 390 } });
-    // A row bar that keeps its rest strength while its readout is open, as 2a4b3d22 drew it.
-    await mutateWalk((page) => page.addStyleTag({ content: '.ui-chart__bar.is-active { opacity: 0.85 !important; }' }),
+    // A row bar that stays dim while its readout is open, as 2a4b3d22 drew it.
+    await mutateWalk((page) => page.addStyleTag({ content: '.ui-chart__bar.is-active { opacity: 0.4 !important; }' }),
       'the active bar draws at', TALL);
+    // A chart whose other bars keep full strength while one is active, as #988 found it.
+    await mutateWalk((page) => page.addStyleTag({ content: '.ui-chart__svg * { opacity: 1 !important; }' }),
+      'the other marks do not dim');
     await mutateWalk((page) => page.evaluate(() => new MutationObserver((list) => list.forEach(({ target }) => {
       if (target.classList?.contains('is-active') && target.matches('path')) target.classList.remove('is-active');
     })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] })),

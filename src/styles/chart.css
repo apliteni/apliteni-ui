@@ -182,12 +182,13 @@
   fill: var(--ui-chart-tone);
   stroke: none;
 }
-/* A bar at rest draws at 85% strength. The bar that the pointer, a tap or the
-   arrow keys make active draws at full strength, so the reader sees which bar the
-   readout names. The change is at once, as every hover in the kit is. Only the
-   tones that keep 3:1 at 85% on the card and the page take it. This rule is the
-   one place the rest strength is set. why: docs/components.md#chart */
-:is(.ui-chart__tone--accent, .ui-chart__tone--bad, .ui-chart__tone--neutral).ui-chart__bar:not(.is-active) { opacity: 0.85; }
+/* At rest every mark draws at full strength. While the pointer, a tap or the
+   arrow keys make a mark active, the parts of that mark keep full strength and
+   every other painted mark dims, so the reader sees which mark the readout names.
+   One rule for every chart kind and every tone. The change is at once, as every
+   hover in the kit is. why: docs/components.md#chart */
+.ui-chart__svg:has(.is-active) :is(.ui-chart__bar, .ui-chart__segment, .ui-chart__area, .ui-chart__line-fill,
+  .ui-chart__line, .ui-chart__isolated, .ui-chart__dot):not(.is-active) { opacity: 0.4; }
 /* The ramp's two stops, which an area uses to fade over its own values. Each
    stop reads the tone of the gradient that holds it. */
 .ui-chart__fade-base { stop-color: var(--ui-chart-fade); }

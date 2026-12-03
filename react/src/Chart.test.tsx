@@ -18,10 +18,12 @@ import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { Chart, placeChartTip, type ChartLookSeries, type ChartPeriod, type ChartSeries } from './Chart';
+import { Chart, placeChartTip, type ChartPeriod, type ChartSeries } from './Chart';
 import { Card } from './primitives/Card';
-import type { ChartSlice } from './chart-looks';
 import { stubPopover } from './test/popover';
+import {
+  INCOME, LOOKS, MONTHS, NET, SPEND, costs, eur, frame, hover, markEl, periods, plot, series, slices,
+} from './test/chart-fixtures';
 // Plain JS outside this workspace's tsconfig, imported for its arithmetic the
 // way react/src/contrast.test.tsx imports it.
 // @ts-expect-error -- untyped JS module, deliberately shared across the gates.
@@ -32,26 +34,10 @@ const readRepo = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import
 
 afterEach(cleanup);
 
-const MONTHS = ['Jan 2026', 'Feb 2026', 'Mar 2026', 'Apr 2026'];
-const INCOME = [1200, 1500, 1400, 900];
-const SPEND = [800, 900, 850, 500];
-const NET = INCOME.map((v, i) => v - SPEND[i]);
-
-const periods: ChartPeriod[] = MONTHS.map((label, i) => (i === 3
-  ? { label, estimated: true, note: 'April is still running' }
-  : { label }));
-const series: ChartSeries[] = [
-  { id: 'income', name: 'Income', values: INCOME, shape: 'bars', tone: 'good' },
-  { id: 'spend', name: 'Spend', values: SPEND, shape: 'bars-below', tone: 'bad' },
-  { id: 'net', name: 'Net', values: NET, shape: 'line' },
-];
-const eur = (n: number) => `${n < 0 ? '−' : ''}€${Math.abs(n).toLocaleString('en-US')}`;
-
 const months = (extra: Partial<React.ComponentProps<typeof Chart>> = {}) => render(
   <Chart title="Income and spend by month" periods={periods} series={series} format={eur}
     {...extra as object} />,
 );
-const frame = () => screen.getByRole('group', { name: /Arrow keys/ });
 /** The view switch in the corner is the first stop, so the frame is the second. */
 const tabToFrame = async (user: ReturnType<typeof userEvent.setup>) => { await user.tab(); await user.tab(); };
 /** Waits for a number of animation frames. */
@@ -87,10 +73,6 @@ const heldFrames = () => {
   };
 };
 const showTable = () => fireEvent.click(screen.getByRole('button', { name: 'Table' }));
-const plot = () => screen.getByRole('img');
-const markEl = (id: string) => plot().querySelector(`[data-mark="${id}"] .ui-chart__hit`) as Element;
-/** A pointer resting on one mark: the event is fired on the mark and bubbles. */
-const hover = (id: string) => fireEvent.mouseMove(markEl(id));
 const classOf = (el: Element) => el.getAttribute('class') ?? '';
 /**
  * The box a bar draws, read back off the path the component wrote. A bar is a
@@ -126,21 +108,6 @@ const arcsOf = (el: Element) => {
 };
 const toneOf = (el: Element) => /ui-chart__tone--(\w+)/.exec(classOf(el))?.[1];
 
-/* Spend split two ways, for the line, area, stacked and donut looks. */
-const costs: ChartLookSeries[] = [
-  { id: 'payroll', name: 'Payroll', values: [600, 600, 650, 400], tone: 'accent' },
-  { id: 'hosting', name: 'Hosting', values: [200, 300, 200, 100], tone: 'info' },
-];
-const slices: ChartSlice[] = [
-  { id: 'payroll', name: 'Payroll', value: 600, tone: 'accent' },
-  { id: 'hosting', name: 'Hosting', value: 200, tone: 'info' },
-];
-const LOOKS = [
-  ['line', 'thin'], ['line', 'points'], ['line', 'labels'],
-  ['area', 'flat'], ['area', 'curves'], ['area', 'stacked'], ['area', 'share'],
-  ['stacked', 'columns'], ['stacked', 'share'], ['stacked', 'rows'],
-  ['donut', 'thin'], ['donut', 'table'], ['donut', 'labels'],
-] as const;
 const lookChart = (variant: 'line' | 'area' | 'stacked', look?: string) => render(
   <Chart variant={variant} look={look as 'thin'} title="Spend by cost" periods={periods} series={costs} format={eur} />,
 );
@@ -2859,17 +2826,6 @@ it('makes the hovered or tapped bar the one active bar, and none when the pointe
   fireEvent.mouseLeave(plot());
   tap('margin-4');
   expect(active(), 'a tapped row bar too').toEqual([rowBar(4)]);
-});
-
-it('keeps the active bar at full strength with no transition, and the rest at the sheet\'s one rest rule', () => {
-  const css = readRepo('../../src/styles/chart.css');
-  const barRules = [...css.matchAll(/([^{}]*\.ui-chart__bar[^{}]*)\{([^}]*)\}/g)];
-  const rest = barRules.filter(([, , body]) => /opacity/.test(body));
-  expect(rest, 'one rule sets a bar\'s rest strength').toHaveLength(1);
-  expect(rest[0][1], 'the active bar is left out of it').toContain(':not(.is-active)');
-  expect(rest[0][2]).toMatch(/opacity:\s*0\.85/);
-  expect(barRules.filter(([, , body]) => /transition|animation/.test(body)),
-    'a hover changes the bar at once').toEqual([]);
 });
 
 it('fills under each line, from its tone at 20% to nothing at the floor', () => {
