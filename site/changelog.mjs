@@ -1,5 +1,13 @@
 export const RELEASES = [
   {
+    v: '0.237.5', date: '2026-12-03',
+    changes: [
+      ['fixed', '`LoadMore` no longer scrolls when a page lands. Before, it scrolled the focused control back into view, so the view jumped past the new rows, and with `auto` the list loaded page after page by itself. Now the view stays, and if the focus was in the part, it goes to the first new row, where the part stood. Part of #969.', ['LoadMore']],
+      ['changed', 'With `LoadMore`, the new rows, the error and the end line fade in. While a page loads, the part is marked busy. Give `DataTable` your `loading` too, so the table is marked busy. Part of #969.', ['LoadMore', 'DataTable']],
+      ['fixed', 'The `LoadMore` end line shows the kit focus ring. Before, it showed the browser outline at 2.40:1. While the infinite list loads, the busy dots start on the text edge. Part of #969.', ['LoadMore']],
+    ],
+  },
+  {
     v: '0.237.4', date: '2026-12-03',
     changes: [
       ['changed', 'Includes the changes of 0.236.26 to 0.236.28: one selected style for every current or selected entry, and the Dashboards and reports rules for card parts and chart kinds. Part of #969.'],
