@@ -2,7 +2,7 @@ export const RELEASES = [
   {
     v: '0.236.30', date: '2026-12-03',
     changes: [
-      ['fixed', 'Every Chart now has the same hover highlight. While a hover, a tap or the arrow keys make a mark active, an active bar, stacked part or slice takes a 2px ring of `--strong`, in every variant, look and tone. Before, only bars in the `accent`, `bad` and `neutral` tones changed. A line series and a spark now draw a point on the active value. No mark dims, so every tone keeps 3:1 on the card and the page. A bar in `accent`, `bad` or `neutral` no longer rests at 85%. Part of #988.', ['Chart']],
+      ['fixed', 'Every Chart now has the same hover highlight. While a hover, a tap or the arrow keys make a mark active, an active bar, stacked part or slice takes a 2px ring of `--strong`, in every variant, look and tone. Before, only bars in the `accent`, `bad` and `neutral` tones changed. A line series and a spark now draw a point on the active value, and a spark keeps room for that point at its top and its floor. No mark dims, so every tone keeps 3:1 on the card and the page. A bar in `accent`, `bad` or `neutral` no longer rests at 85%. Part of #988.', ['Chart']],
     ],
   },
   {
