@@ -29,9 +29,16 @@ export type CopyButtonProps = {
 
 /**
  * Copies one value. The glyph turns to a check for 2 seconds and the status region says
- * Copied, or Copy failed. The name stays the action, as on Snippet.
+ * Copied, or Copy failed. The name stays the action, as on Snippet. After a value it keeps
+ * the glyph on the line of the value's last word.
  */
-export function CopyButton({ value, label, disabled, onCopy }: CopyButtonProps) {
+export function CopyButton(props: CopyButtonProps) {
+  // Chromium breaks before a button even after a word joiner, unless both sit in a nowrap box.
+  return <span className="ui-glyph-after">{'\u2060'}<CopyGlyph {...props} /></span>;
+}
+
+/** The copy glyph and its status region, bare, for the end of a field. */
+export function CopyGlyph({ value, label, disabled, onCopy }: CopyButtonProps) {
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const request = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

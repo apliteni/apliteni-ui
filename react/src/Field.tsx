@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useId, useRef, useState, type ForwardedRef, type
 import { esc, icon } from '@apliteni/apliteni-ui';
 import { Icon } from './primitives/Icon';
 import { FieldContext } from './fieldContext';
-import { actionName, clearInput, CopyButton, GlyphAction, useHasText } from './FieldAction';
+import { actionName, clearInput, CopyGlyph, GlyphAction, useHasText } from './FieldAction';
 import './Field.css';
 
 type FieldMessage = { label: string; hint?: string; error?: string };
@@ -78,7 +78,7 @@ type ActionEndProps = {
 function ActionEnd({ action, id, label, input, shown, onToggle, hasText, disabled, readOnly }: ActionEndProps) {
   if (action === 'reveal') return <GlyphAction glyph={!shown ? 'eye' : 'eyeOff'} name={actionName(!shown ? 'Show' : 'Hide', label)}
     aria-controls={id} disabled={disabled} onClick={onToggle} />;
-  if (action === 'copy') return <CopyButton label={label} disabled={disabled} value={() => input.current?.value ?? ''} />;
+  if (action === 'copy') return <CopyGlyph label={label} disabled={disabled} value={() => input.current?.value ?? ''} />;
   if (action !== 'clear' || !hasText || disabled || readOnly) return null;
   return <GlyphAction glyph="x" name={actionName('Clear', label)} aria-controls={id}
     onClick={() => { if (input.current) clearInput(input.current); }} />;

@@ -763,8 +763,9 @@ worded button.
 **Copy after a value.** `CopyButton` puts the same copy glyph right after a value that the user
 cannot edit, such as an account number in a details list. `label` names what it copies, so
 `label="Account"` gives "Copy account". The glyph stands 8px after the last word, on the centre line
-of the text. On a touch screen its line is 44px high, so two rows of copy glyphs keep their tap
-zones apart.
+of the text, and it never wraps to a line of its own. It adds no height to the value's line, so
+the label stays on the value's first line. On a touch screen a details row with a copy glyph is
+44px high, so two rows of copy glyphs keep their tap zones apart.
 
 ```tsx
 <TextField label="Password" type="password" action="reveal" />

@@ -34,13 +34,16 @@
  * It also measures the place of a glyph (#979 design review). A glyph after a value, outside a
  * field, starts 8px after the last word and stands on the centre line of that word's line, and
  * on a touch screen no two such glyphs stand closer than the 44px floor, so their tap layers do
- * not meet. A field keeps the room of its action while none shows, so it never changes width,
+ * not meet. In a list of values the value's first line stands on the baseline of its label's,
+ * and the glyph never wraps to a line of its own: each story with a glyph after a value is
+ * walked at every second width from 320px to 560px, with a mouse and with touch. A field keeps the room of its action while none shows, so it never changes width,
  * and its placeholder runs into that room: the placeholder's end stands 16px or less inside
  * the field. A field with no placeholder has nothing to measure. The glyphs are discovered with the field actions and measured on every subject; the room
  * is read at 1280×800 in the discovery. Limits: the centre is the centre of the text's line box
  * as Chromium reports it, within 1.5px. The placeholder's room is Chromium's: Firefox does not
- * apply a margin to a placeholder, so there it stops at the action's room. A glyph that wraps to a line of its own has no word on
- * its line, so it is measured for its layers only.
+ * apply a margin to a placeholder, so there it stops at the action's room. The baseline is
+ * the bottom of each cell's first text line, which is the same font in both, within 1px. Two
+ * layers may come 0.5px closer than 44px, the rounding of a 1.5 line height.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -81,14 +84,33 @@ const PLACE = () => {
   const glyphs = [...story.querySelectorAll('.ui-glyph-action')].filter((el) => !el.parentElement.classList.contains('ui-input-action')).map((el) => {
     const r = el.getBoundingClientRect();
     const place = { name: el.getAttribute('aria-label'), x: r.left + r.width / 2, y: r.top + r.height / 2 };
-    let node = el.previousSibling;
-    while (node && !(node.nodeType === Node.TEXT_NODE && node.textContent.trim())) node = node.previousSibling;
+    // The value's last word: the last text before the glyph in its cell. The word joiner before
+    // the glyph is no word, and Chromium reports its box on the line before.
+    const host = (el.closest('.ui-glyph-after') ?? el).parentElement;
+    const texts = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+    let node = null;
+    while (texts.nextNode()) {
+      const text = texts.currentNode;
+      if (text.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING && text.textContent.replaceAll('\u2060', '').trim()) node = text;
+    }
     if (!node) return place;
     const range = document.createRange();
     range.selectNodeContents(node);
     const line = [...range.getClientRects()].at(-1);
-    if (line.bottom <= r.top) return place;
-    return { ...place, gap: r.left - line.right, off: place.y - (line.top + line.height / 2) };
+    // The bottom of a cell's first text line: the label's and the value's must agree.
+    const first = (cell) => {
+      const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? 1 : 3) });
+      const text = walker.nextNode();
+      if (!text) return null;
+      const lines = document.createRange();
+      lines.selectNodeContents(text);
+      return lines.getClientRects()[0]?.bottom ?? null;
+    };
+    const cell = el.closest('dd');
+    const label = cell?.previousElementSibling?.tagName === 'DT' ? first(cell.previousElementSibling) : null;
+    const drop = label === null ? {} : { drop: first(cell) - label };
+    if (place.y > line.bottom) return { ...place, ...drop, lone: true };
+    return { ...place, ...drop, gap: r.left - line.right, off: place.y - (line.top + line.height / 2) };
   });
   // The placeholder's end: the field's end padding less what its placeholder reaches into it.
   const end = (el) => parseFloat(getComputedStyle(el).paddingInlineEnd) + parseFloat(getComputedStyle(el, '::placeholder').marginInlineEnd || 0);
@@ -99,9 +121,11 @@ const PLACE = () => {
 };
 // The findings of a PLACE reading. Two glyphs meet when their 44px squares overlap.
 const PLACED = ({ glyphs, tap }, touch) => [
+  ...glyphs.filter((g) => g.lone).map((g) => `${g.name} stands on a line of its own below its value: the lone glyph`),
+  ...glyphs.filter((g) => 'drop' in g && Math.abs(g.drop) > 1).map((g) => `${g.name}'s value stands ${g.drop.toFixed(2)}px off its label's baseline: the baseline`),
   ...glyphs.filter((g) => 'gap' in g && Math.abs(g.gap - 8) > 1).map((g) => `${g.name} stands ${Math.round(g.gap)}px after its value, not 8px: the gap`),
   ...glyphs.filter((g) => 'off' in g && Math.abs(g.off) > 1.5).map((g) => `${g.name} stands ${g.off.toFixed(1)}px off the centre of its line: the centre`),
-  ...(touch ? glyphs.flatMap((a, i) => glyphs.slice(i + 1).filter((b) => Math.abs(a.x - b.x) < tap && Math.abs(a.y - b.y) < tap)
+  ...(touch ? glyphs.flatMap((a, i) => glyphs.slice(i + 1).filter((b) => Math.abs(a.x - b.x) < tap - 0.5 && Math.abs(a.y - b.y) < tap - 0.5)
     .map((b) => `${a.name} and ${b.name} are ${Math.round(Math.hypot(a.x - b.x, a.y - b.y))}px apart: the layers meet`)) : []),
 ];
 
@@ -187,6 +211,19 @@ for (const type of ['click', 'focusin']) document.addEventListener(type, (e) => 
   await page.locator(walk.ready).first().waitFor();
   await page.waitForFunction(() => document.fonts.status === 'loaded');
   return { ctx, page };
+}
+
+// Walks a story from 320px to 560px in steps of 2px and reads the place of its glyphs at each.
+async function narrow(page, touch) {
+  const findings = [];
+  let widths = 0;
+  for (let width = 320; width <= 560; width += 2) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(frames);
+    findings.push(...PLACED(await page.evaluate(PLACE), touch).map((f) => `${width}px: ${f}`));
+    widths++;
+  }
+  return { findings, widths };
 }
 
 async function run(page, walk, label, touch) {
@@ -304,6 +341,18 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
       table.push(`${label} ${touch ? 'touch' : 'mouse'}: ${row.join(', ')}`);
     }
     process.stdout.write(`${table.join('\n')}\n`);
+    let widths = 0;
+    for (const touch of [false, true]) {
+      for (const id of placed) {
+        const { ctx, page } = await open(browser, server.port, vitals, { viewport: { width: 560, height: 844 }, hasTouch: touch, isMobile: touch }, { story: id, ready: '.ui-glyph-action' });
+        const found = await narrow(page, touch);
+        widths += found.widths;
+        findings.push(...found.findings.map((f) => `${id} ${touch ? 'touch' : 'mouse'}: ${f}`));
+        await ctx.close();
+      }
+    }
+    process.stdout.write(`narrow: ${widths} widths from 320px to 560px measured\n`);
+    assert.equal(widths, placed.length * 2 * 121, 'a width from 320px to 560px was not measured');
     assert.equal(table.length, SIZES.length + DEVICES.length + DUO.length, 'a size or a device was not measured');
     assert.deepEqual(findings, []);
     assert.deepEqual(uncovered(discovered, covered), [], 'a discovered field action has no walk');
@@ -351,13 +400,22 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
     for (const [says, context, css] of [
       ['the gap', { viewport: { width: 1280, height: 800 } }, '.ui-glyph-action { margin-inline-start: 0 !important; }'],
       ['the centre', { viewport: { width: 1280, height: 800 } }, '.ui-glyph-action { vertical-align: baseline !important; }'],
-      ['the layers meet', touchPhone, '.ui-glyph-action { margin-block: 0 !important; }'],
+      ['the layers meet', touchPhone, '.ui-drawer__row > :is(dt, dd) { padding-block: 4px !important; }'],
+      ['the baseline', touchPhone, '.ui-glyph-action { margin-block: 6px !important; }'],
     ]) {
       const { ctx, page } = await open(browser, server.port, vitals, context, after);
       await page.addStyleTag({ content: css });
       await page.evaluate(frames);
       const found = PLACED(await page.evaluate(PLACE), Boolean(context.hasTouch));
       caught.push([says, found.some((f) => f.includes(says)), found]);
+      await ctx.close();
+    }
+    {
+      // Without the nowrap box the glyph wraps alone at some width from 320px to 560px.
+      const { ctx, page } = await open(browser, server.port, vitals, { viewport: { width: 560, height: 844 } }, after);
+      await page.addStyleTag({ content: '.ui-glyph-after { white-space: normal !important; }' });
+      const { findings: found } = await narrow(page, false);
+      caught.push(['the lone glyph', found.some((f) => f.includes('the lone glyph')), found.slice(0, 3)]);
       await ctx.close();
     }
     {
