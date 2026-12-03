@@ -10,7 +10,7 @@ const options = [
   { label: 'RU', value: 'ru', disabled: true },
   { label: 'ES', value: 'es', ariaLabel: 'Spanish' },
 ];
-const props: SegmentedProps = { label: 'Language', options, value: 'en', onChange: () => {} };
+const props = { label: 'Language', options, value: 'en', onChange: () => {} } satisfies SegmentedProps;
 // DOM semantics and interaction only; browser captures measure shared CSS sizing and colour.
 it('draws the neutral form by default and exposes size, width and the accent form', () => {
   const { rerender } = render(<Segmented {...props} />);
@@ -33,7 +33,7 @@ it('ignores the deprecated neutral prop — the neutral form is the default', ()
 it.each([
   {}, { size: 'sm' }, { block: true }, { size: 'sm', block: true },
   { appearance: 'underline', size: 'sm', block: true },
-] satisfies Partial<SegmentedProps>[])('keeps controlled selection, keyboard focus and disabled skipping with %j', async presentation => {
+] satisfies Partial<Pick<SegmentedProps, 'size' | 'block' | 'appearance'>>[])('keeps controlled selection, keyboard focus and disabled skipping with %j', async presentation => {
   function Example() {
     const [value, onChange] = useState('en');
     return <Segmented {...props} {...presentation} value={value} onChange={onChange} />;

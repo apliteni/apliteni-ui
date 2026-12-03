@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react';
 import { segmentedNextIndex } from '@apliteni/apliteni-ui';
 import { Icon } from './primitives/Icon';
 import { NewDot } from './primitives/StatusDot';
@@ -20,17 +21,24 @@ export function Segmented(props: SegmentedProps) {
     else props.onChange(value);
   };
   return <div className={`ui-seg${size === 'sm' ? ' ui-seg--sm' : ''}${block ? ' ui-seg--block' : ''}${appearance === 'underline' ? ' ui-seg--underline' : ''}${accent ? ' ui-seg--accent' : ''}`} role={props.multiple ? 'group' : 'radiogroup'} aria-label={label}>
-    {options.map(option => <button type="button" key={option.value} data-value={option.value} disabled={disabled || option.disabled}
-      role={props.multiple ? 'checkbox' : 'radio'} aria-checked={chosen(option.value)}
-      className={[(chosen(option.value) ? 'is-active' : null), option.icon && option.iconOnly ? 'ui-seg--icon' : null].filter(Boolean).join(' ') || undefined} aria-label={option.ariaLabel ?? (option.icon && option.iconOnly ? option.label : undefined)} title={option.icon && option.iconOnly ? option.label : undefined}
-      tabIndex={props.multiple || option.value === tabValue ? 0 : -1}
-      onClick={() => choose(option.value)} onKeyDown={e => {
+    {options.map(option => <SegmentTile key={option.value} option={option} role={props.multiple ? 'checkbox' : 'radio'} checked={chosen(option.value)}
+      disabled={disabled || option.disabled} tabbable={props.multiple || option.value === tabValue} onChoose={() => choose(option.value)}
+      onKeyDown={e => {
         if (props.multiple) return;
         const next = segmentedNextIndex(e.key, enabled.indexOf(option), enabled.length);
         if (next == null) return;
         e.preventDefault();
         const buttons = [...e.currentTarget.parentElement!.querySelectorAll('button:not(:disabled)')];
         (buttons[next] as HTMLButtonElement)?.focus(); choose(enabled[next].value);
-      }}>{option.icon && <Icon name={option.icon} />}{!(option.icon && option.iconOnly) && option.label}<NewDot isNew={option.isNew} /></button>)}
+      }} />)}
   </div>;
+}
+
+type TileProps = { option: SegmentOption; role: 'radio' | 'checkbox'; checked: boolean; disabled?: boolean; tabbable: boolean; onChoose: () => void; onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => void };
+/** One tile. A wordless tile takes its label as its name and its tooltip. */
+function SegmentTile({ option, role, checked, disabled, tabbable, onChoose, onKeyDown }: TileProps) {
+  const wordless = Boolean(option.icon && option.iconOnly);
+  return <button type="button" data-value={option.value} disabled={disabled} role={role} aria-checked={checked}
+    className={[(checked ? 'is-active' : null), wordless ? 'ui-seg--icon' : null].filter(Boolean).join(' ') || undefined} aria-label={option.ariaLabel ?? (wordless ? option.label : undefined)} title={wordless ? option.label : undefined}
+    tabIndex={tabbable ? 0 : -1} onClick={onChoose} onKeyDown={onKeyDown}>{option.icon && <Icon name={option.icon} />}{!wordless && option.label}<NewDot isNew={option.isNew} /></button>;
 }

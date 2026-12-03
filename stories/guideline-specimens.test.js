@@ -150,7 +150,7 @@ const PAGES = [
   { key: 'drawers', id: 'guidelines-drawers--drawers', actions: [] },
   { key: 'file-drop', id: 'guidelines-file-drop--file-drop', actions: [
     ['click: No file', DROP, async (page) => {
-      await page.locator(DROP).getByRole('button', { name: 'No file' }).click();
+      await page.locator(DROP).getByRole('radio', { name: 'No file' }).click();
       await page.locator(TARGET).first().waitFor({ state: 'detached' });
     }],
     ['key: ArrowLeft', DROP, async (page) => {

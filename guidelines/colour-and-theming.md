@@ -56,7 +56,7 @@
 
 **Except:** NavTabs pills keep accent ink on soft fill, as fill alone is too faint (#429). An accent tile's edge belongs to its fill. A new item's dot is accent: it marks news.
 
-## Draw Segmented controls in the neutral form
+## Keep a chosen option quiet
 
 <!-- rule: neutral-selection -->
 

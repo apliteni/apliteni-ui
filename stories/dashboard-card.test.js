@@ -102,7 +102,7 @@ async function walk(page, label, index, subject, touch) {
   const card = page.locator(`[data-walk="${index}"]`);
   const menu = card.locator(MENU);
   const press = (key) => () => page.keyboard.press(key);
-  const hit = (name) => () => { const b = card.getByRole('button', { name, exact: true }); return touch ? b.tap() : b.click(); };
+  const hit = (name) => () => { const b = card.getByRole('radio', { name, exact: true }); return touch ? b.tap() : b.click(); };
   const steps = [
     ['key: focus', () => menu.focus(), {}],
     ['key: Enter opens', press('Enter'), { open: true }],

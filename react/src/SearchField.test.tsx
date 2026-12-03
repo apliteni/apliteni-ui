@@ -245,9 +245,10 @@ function floors(coarse: boolean, wrapped: boolean) {
 }
 
 // The touch height is the 44px tap floor, which a field reaches by its own height. #938
+// A wordless tile is a square of that height, because the strip has no track since #979.
 for (const [mode, coarse, height] of [['a mouse', false, 32], ['a touch screen', true, 44]] as const) {
   it(`stands the small field, chip, trigger, wordless button and switch at ${height}px with ${mode}, in any structure`, () => {
-    const small = { field: height, chip: height, trigger: height, button: height, ...coarse && { buttonWidth: height, view: height }, viewOption: height - 8 };
+    const small = { field: height, chip: height, trigger: height, button: height, ...coarse && { buttonWidth: height, view: height }, viewOption: height };
     expect({ oneToolbar: floors(coarse, false), wrapped: floors(coarse, true) }).toEqual({ oneToolbar: small, wrapped: small });
   });
 }
