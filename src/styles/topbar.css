@@ -425,6 +425,7 @@
 /* The SVG takes the row's height; its React wrapper adds no line box. */
 .amenu a > span[aria-hidden="true"] { display: contents; }
 .amenu a svg { width: 19px; height: 19px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; opacity: 0.85; }
+.amenu a.cur svg { opacity: 1; } /* motion: still — the glyph takes its row's ink at once, as a nav row's does */
 .amenu .asep { height: 1px; background: var(--border); margin: 5px 0; }
 .amenu a.aout { color: var(--text); }
 .amenu a.aout:hover { color: var(--pink); }

@@ -451,7 +451,10 @@ itself lighter than a card in dark, so the card surface is the darker step there
 `--selected-fill`, with no accent and no edge. This covers the sidebar row, the account window
 section, the TopBar account menu's current page, the command palette's active row, a dropdown's
 chosen row and search cursor row, the TopBar version menu's chosen row and the chosen ThemeChoice
-card. A glyph in the row takes the row's ink. A hovered row takes half of the fill, and
+card. A glyph in the row takes the row's ink at full opacity, and so does a group's caret. Two
+glyphs keep their own ink: the check keeps `--text`, and a sidebar status sign keeps its status
+ink. A disabled or destructive row keeps its state ink. `stories/selected-fill.test.js` renders
+each entry kind and reads each glyph in it. A hovered row takes half of the fill, and
 the focus ring still marks focus. The fill is `--surface-3`, 1.16:1 on the dark card and 1.14:1 on
 white. A floating panel re-declares it as `--surface-2`, because `--surface-3` is 1.04:1 on the
 dark `--bg-elevated`. That is 1.23:1 in dark and 1.18:1 in light. Use the two tokens for a list of

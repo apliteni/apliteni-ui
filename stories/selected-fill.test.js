@@ -70,7 +70,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
-import { AA_TEXT, colourOf, parseColour, ratio, substitute, tokensFor } from './lib/contrast.js';
+import { AA_TEXT, colourOf, kitCssFor, parseColour, ratio, rgbOf, substitute, tokensFor } from './lib/contrast.js';
 import { icon } from '../src/assets/icons.js';
 import { reactKit } from './lib/react-markup.js';
 
@@ -481,7 +481,7 @@ test('every current or selected entry takes the one shared selected style', () =
   assert.equal(pairDeclarations(declaredIn).length, 3, 'tokens.css writes the pair in the two theme blocks and the floating panels\' rule');
   // Coverage: discovery found this many entry rules that declare a checked colour, and the
   // gate checked each one. A new entry, a removed one or a renamed one changes the count.
-  assert.equal(paintedEntries().length, 27, 'discovery found a different set of selected or current entries');
+  assert.equal(paintedEntries().length, 30, 'discovery found a different set of selected or current entries');
   for (const [pattern, reason] of NON_LIST) {
     assert.ok(rules.some((rule) => selectorsOf(rule.selector).some((sel) => pattern.test(sel))),
       `the non-list part ${pattern} (${reason}) no longer exists; drop it from the allow-list`);
@@ -1103,4 +1103,122 @@ test('a filled rail row rings in the page text colour in forced colours', () => 
   const block = nav.match(/\.ui-nav__item\.is-current:not\(\.is-disabled\),[^{]*\{[^}]*\}/)?.[0] ?? '';
   assert.match(block, /--ring: var\(--ring-width\) solid CanvasText;/);
   assert.match(block, /--ring-scroll: var\(--ring\)/, 'the filled row must re-take --ring-scroll');
+});
+
+// #877: a glyph in a current or selected entry takes the row's ink. The test above reads
+// declarations, and a glyph's ink comes from a rule about the glyph, so a chosen dropdown
+// row kept its --muted icon (#981 review). This renders each entry kind that discovery finds
+// with the kit's sheets in JSDOM, in both themes, and reads each glyph in the entry: an `svg`
+// or a caret drawn by its borders. Its ink, `currentColor` resolved, must be --selected-ink,
+// and each box from the glyph up to the entry must be fully opaque. A glyph that is not
+// drawn, at opacity 0 or not displayed, is skipped. GLYPH_MARKS answers a glyph that keeps
+// its own ink. A disabled or destructive entry keeps its state ink and is not rendered here.
+// Limits: the resting state only, and JSDOM applies no width query. The PR's captures show the paint.
+const reactCss = files.filter((file) => file.startsWith('react/')).map((file) => readFileSync(path.join(root, file), 'utf8')).join('\n');
+const glyphSheet = (theme) => {
+  const { vars, css } = kitCssFor(theme);
+  return { vars, css: `${css}\n${substitute(decomment(reactCss), vars)}` };
+};
+/** The entry kind of a selected selector: its marked compound without markers and pseudo-classes. */
+const entryKind = (selector) => {
+  const compounds = withoutNot(selector).split(/\s+|>|\+|~/).filter(Boolean);
+  const at = compounds.findLastIndex((compound) => SELECTED_MARKER.test(compound));
+  const bare = (compound) => compound.replace(/:has\([^)]*\)/g, '').replace(new RegExp(SELECTED_MARKER, 'g'), '').replace(/::?[\w-]+/g, '');
+  const kind = bare(compounds[at]);
+  return /^[a-z]+$/.test(kind) ? `${bare(compounds[at - 1])} ${kind}` : kind;
+};
+const GLYPH_MARKS = [
+  ['.ui-dropdown__tick', 'the check in neutral --text ink, never the accent (rev_32e9894c9f71/d76)'],
+  ['.vtick', "the version menu's check, the same neutral --text ink (rev_32e9894c9f71/d76)"],
+  ['.ui-nav__sign', 'a status sign, which keeps its status ink so the row still says what is wrong (#965)'],
+];
+const NO_GLYPH = [
+  ['.ui-theme-choice__option', 'the card shows a picture of its theme in that theme\'s own colours, and no glyph'],
+];
+const themeRow = `<div class="ui-dropdown__panel ui-dropdown__panel--portal ui-dropdown__panel--sub is-open"><div role="menu" class="ui-dropdown__sub">`
+  + `<div role="menuitemradio" aria-checked="true" class="ui-dropdown__item is-selected"><span class="ui-dropdown__ic" aria-hidden="true">${icon('moon')}</span>`
+  + `<span class="ui-dropdown__main"><span class="ui-dropdown__label">Dark</span></span><span class="ui-dropdown__tick" aria-hidden="true">${icon('check')}</span></div></div></div>`;
+const signRow = rowOf({ status: { text: '2 failed syncs' } });
+const GLYPH_FIXTURES = [
+  { name: 'dropdown chosen row', entry: '.ui-dropdown__item.is-selected',
+    html: render(h(kit.Dropdown, { defaultOpen: true, ariaLabel: 'Theme', items: [{ label: 'Light', value: 'l', icon: 'sun', selected: true }, { label: 'Dark', value: 'd', icon: 'moon' }] })) },
+  { name: 'dropdown search cursor row', entry: '.ui-dropdown__item.is-active',
+    html: `<div class="ui-dropdown__panel is-open"><div class="ui-dropdown__item is-active"><span class="ui-dropdown__ic" aria-hidden="true">${icon('home')}</span><span class="ui-dropdown__main"><span class="ui-dropdown__label">Home</span></span></div></div>` },
+  { name: 'app sidebar account menu, chosen theme', entry: '.ui-dropdown__item.is-selected', html: `<div class="ui-app__user-panel">${themeRow}</div>` },
+  { name: 'TopBar account menu current page', entry: '.amenu a.cur', html: render(h(kit.AccountMenu, { name: 'Mira Dane', email: 'mira@example.com', defaultOpen: true })) },
+  { name: 'version menu chosen row', entry: '.vopt[aria-selected="true"]',
+    html: render(h(kit.VersionSwitcher, { versions: [{ label: 'v2', value: '2', badge: 'live' }, { label: 'v1', value: '1' }], value: '2', defaultOpen: true })) },
+  { name: 'command palette active row', entry: '.ui-cmdk__item.is-active', html: palette({}) },
+  { name: 'nav row', entry: '.ui-nav__item.is-active', html: signRow },
+  { name: 'app sidebar row', entry: '.ui-nav__item.is-active', html: shellOf(false, signRow) },
+  { name: 'folded app sidebar row', entry: '.ui-nav__item.is-active', html: shellOf(true, signRow) },
+  { name: 'phone drawer row', entry: '.ui-nav__item.is-active', html: atWidth(shellOf(false, signRow), 390) },
+  { name: 'account window section', entry: '.ui-nav__item.is-active', html: `<div class="rx-modal rx-account"><div class="rx-account__rail">${signRow}</div></div>` },
+  { name: 'current nav group', entry: '.ui-nav__toggle.is-current', html: shellOf(false, group(false)) },
+];
+/** Each glyph in each fixture's entry, read in one theme: what it draws and where it is not the row's ink. */
+function readGlyphs(theme, change = (css) => css) {
+  const { vars, css } = glyphSheet(theme);
+  const ink = rgbOf(substitute(vars.get('--selected-ink'), vars));
+  const { window } = new JSDOM(`<!doctype html><html data-theme="${theme}"><head><style>${change(css)}</style></head><body></body></html>`);
+  const failures = [];
+  let read = 0;
+  for (const fixture of GLYPH_FIXTURES) {
+    window.document.body.innerHTML = fixture.html;
+    const entry = window.document.querySelector(fixture.entry);
+    if (!entry) { failures.push(`${fixture.name}: no ${fixture.entry}`); continue; }
+    for (const glyph of entry.querySelectorAll('svg, .ui-nav__caret')) {
+      if (glyph.parentElement.closest('svg')) continue;
+      const chain = [];
+      for (let el = glyph; el !== entry; el = el.parentElement) chain.push(window.getComputedStyle(el));
+      if (chain.some((style) => style.display === 'none' || Number(style.opacity) === 0)) continue;
+      if (GLYPH_MARKS.some(([mark]) => glyph.closest(mark))) continue;
+      read += 1;
+      const style = chain[0];
+      const drawn = glyph.matches('svg') ? style.stroke : style.borderRightColor;
+      const colour = /^currentcolor$/i.test(drawn) ? style.color : drawn;
+      const opacity = chain.reduce((product, s) => product * Number(s.opacity || 1), 1);
+      const at = `${fixture.name}, ${theme}: ${glyph.matches('svg') ? glyph.parentElement.className || 'svg' : glyph.className}`;
+      if (colour !== ink) failures.push(`${at} draws ${colour}, not the row's ink ${ink}`);
+      if (opacity !== 1) failures.push(`${at} is at opacity ${opacity}`);
+    }
+  }
+  window.close();
+  return { failures, read };
+}
+
+test('a glyph in a current or selected entry takes the row\'s ink', () => {
+  const kinds = [...new Set(paintedEntries().filter((selector) => !STATE_INK.test(withoutNot(selector))).map(entryKind))].sort();
+  const covered = new Set([...GLYPH_FIXTURES.map((f) => entryKind(f.entry)), ...NO_GLYPH.map(([kind]) => kind)]);
+  assert.deepEqual(kinds.filter((kind) => !covered.has(kind)), [], 'an entry kind has no glyph fixture and no answer in NO_GLYPH');
+  assert.deepEqual(kinds, ['.amenu a', '.ui-cmdk__item', '.ui-dropdown__item', '.ui-nav__item', '.ui-nav__toggle', '.ui-theme-choice__option', '.vopt'],
+    'discovery found a different set of entry kinds');
+  for (const theme of ['light', 'dark']) {
+    const { failures, read } = readGlyphs(theme);
+    assert.deepEqual(failures, [], `${theme}: a glyph keeps another ink`);
+    // Coverage: 3 dropdown icons, 1 account menu glyph, 1 palette icon, 4 nav row icons and
+    // the folded row's icon, which its sign hides, and the group's icon and caret.
+    assert.equal(read, 11, `${theme}: read a different number of glyphs`);
+  }
+});
+
+test('the glyph-ink gate rejects a glyph that keeps another ink', () => {
+  // Each defect takes out a fix of #877, or puts back what the fix replaced.
+  const without = (pattern) => (css) => {
+    assert.match(css, pattern, `the mutation lost its target: ${pattern}`);
+    return css.replace(pattern, '');
+  };
+  const plus = (rule) => (css) => `${css}\n${rule}`;
+  const defects = [
+    ['the chosen row icon keeps --muted', without(/\.ui-dropdown__item\.is-selected:not\(\.is-disabled, \.is-danger\) > \.ui-dropdown__ic,\s*/), /dropdown chosen row.*ui-dropdown__ic draws/],
+    ['the search cursor icon keeps --muted', without(/,\s*\.ui-dropdown__item\.is-active:not\(\.is-disabled, \.is-danger\) > \.ui-dropdown__ic(?= \{)/), /dropdown search cursor row.*draws/],
+    ['the account menu glyph stays dimmed', without(/\.amenu a\.cur svg \{ opacity: 1; \}/), /TopBar account menu current page.*opacity 0\.85/],
+    ['the group caret keeps --muted', without(/\.ui-nav__toggle\.is-current:not\(\.is-disabled\) \.ui-nav__caret \{ border-color: currentColor; \}/), /current nav group.*ui-nav__caret draws/],
+    ['a palette icon in the accent', plus('.ui-cmdk .ui-cmdk__item.is-active .ui-cmdk__ic { color: rgb(120, 80, 255); }'), /command palette active row.*draws/],
+    ['a nav icon dimmed in the rail', plus('.ui-app .ui-app__rail .ui-nav__item.is-active .ui-nav__ic svg { opacity: 0.66; }'), /app sidebar row.*opacity 0\.66/],
+  ];
+  for (const [label, change, expected] of defects) {
+    const { failures } = readGlyphs('light', change);
+    assert.ok(failures.some((failure) => expected.test(failure)), `${label}: the gate did not fail on it`);
+  }
 });

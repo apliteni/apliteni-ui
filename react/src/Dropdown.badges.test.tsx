@@ -1,6 +1,6 @@
 // A dropdown row's status chip: the badge's own size, a soft fill told apart from the
 // panel without an edge, text that clears 4.5:1, body ink on the accent and neutral
-// chips, and the selected ink on the chosen label (#877). #429 moved this from stories/dropdown-state-contrast.test.js, which walked
+// chips, and the selected ink on the chosen label and its glyph (#877). #429 moved this from stories/dropdown-state-contrast.test.js, which walked
 // the vanilla Dropdown stories, to the React ones.
 //
 // Subjects: every React Dropdown story, plus one fixture that draws every tone, because
@@ -24,11 +24,14 @@ const SUBJECTS: [string, () => ReactElement][] = [
     .filter(([name, story]) => name !== 'default' && typeof story?.render === 'function')
     .map(([name, story]) => [name, () => { const Story = () => story.render!({}, {}); return <Story />; }] as [string, () => ReactElement]),
   ['every tone', () => <Dropdown defaultOpen ariaLabel="Channels" items={[
-    { label: 'In-app', value: 'app', badge: { text: 'On', tone: 'live' }, selected: true },
+    { label: 'In-app', value: 'app', icon: 'bell', badge: { text: 'On', tone: 'live' }, selected: true },
     { label: 'Email', value: 'mail', badge: { text: 'Off', tone: 'state' } },
     { label: 'Webhook', value: 'hook', badge: { text: 'Beta', tone: 'accent' } },
     { label: 'Digest', value: 'digest', badge: 'Archive' },
     { label: 'Slack', value: 'slack', badge: 'New' },
+    // A chosen row that is disabled or destructive keeps its state ink on its glyph. #877
+    { label: 'Pager', value: 'pager', icon: 'lock', disabled: true, selected: true },
+    { label: 'Delete feed', value: 'feed', icon: 'trash', danger: true, selected: true },
   ]} />],
   // A muted row as the row Enter would pick: its chip sits on the search highlight,
   // where --muted read 4.37:1 in light (#852).
@@ -95,10 +98,16 @@ describe('a dropdown chip is a soft badge', () => {
         for (const label of container.querySelectorAll('.ui-dropdown__badge.is-accent, .ui-dropdown__badge.is-neutral')) {
           expect(getComputedStyle(label).color, `${name}: body ink outside status and tick`).toBe(bodyInk);
         }
-        // The chosen row takes the shared selected pair, so its label takes the selected ink. #877
+        // The chosen row takes the shared selected pair, so its label and its glyph take the
+        // selected ink. A disabled or destructive chosen row keeps its state ink. #877
         const selectedInk = rgbOf(substitute(vars.get('--selected-ink'), vars));
-        for (const label of container.querySelectorAll('.ui-dropdown__item.is-selected .ui-dropdown__label')) {
-          expect(getComputedStyle(label).color, `${name}: the chosen label takes the selected ink`).toBe(selectedInk);
+        const glyphInk = rgbOf(substitute(vars.get('--muted'), vars));
+        for (const row of container.querySelectorAll('.ui-dropdown__item.is-selected')) {
+          const state = row.matches('.is-disabled, .is-danger');
+          const label = row.querySelector('.ui-dropdown__label');
+          if (label && !state) expect(getComputedStyle(label).color, `${name}: the chosen label takes the selected ink`).toBe(selectedInk);
+          const glyph = row.querySelector(':scope > .ui-dropdown__ic');
+          if (glyph) expect(getComputedStyle(glyph).color, `${name}: the chosen glyph takes ${state ? 'its own' : 'the selected'} ink`).toBe(state ? glyphInk : selectedInk);
         }
       });
     }
