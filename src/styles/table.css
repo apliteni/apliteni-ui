@@ -639,6 +639,8 @@ a.ui-identity:hover { color: var(--strong); }
 .ui-card > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))):first-child { margin-top: calc(-1 * var(--ui-card-pad-block)); }
 .ui-card > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))):last-child { margin-bottom: calc(-1 * var(--ui-card-pad-block)); }
 .ui-card--fit > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))) { width: auto; max-width: calc(100% + 2 * var(--ui-card-inset)); }
+/* A frame's cap also holds its two bands, so a flat fit card does not scroll its short table. #987 */
+.ui-card--fit > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) { max-width: calc(100% + 2 * max(var(--ui-card-inset), var(--space-1))); }
 /* #900: a table in a light card keeps the dark theme's width, margins and end-cell padding,
    so the card's rows and their bleed stay put when the theme changes. The paint above is the
    only difference. #850 */
