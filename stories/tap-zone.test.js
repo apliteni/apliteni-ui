@@ -1434,7 +1434,18 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
       const which820 = subjects.filter((s2) => s2.html.includes('ui-pager--steps'));
       const lost820 = shortIn(flatten((await at(820, true, noPager, which820)).rows));
       assert.ok(lost820.some((l) => l.includes('ui-pager--steps')), 'The gate passed the pager steps at 32x32 on a touch tablet.');
-      t.diagnostic(`mutations: ${lostAccount.length} account, ${lostPager.length} pager at 390, ${lost820.length} pager at 820 short`);
+      // A menu panel's last head action hung 5px from the panel's edge, and two lines of row
+      // actions stood 8px apart, as the round-1 review of #1005 measured (#970). Each comes back short.
+      const noHead = withCss.replace(/\.ui-dropdown__head-actions > \.ui-btn--ghost:last-child \{ margin-inline-end: 0 !important; \}/, '');
+      const noRows = withCss.replace(/\.ui-dropdown__actions \{ row-gap:[^}]*\}/, '');
+      assert.notEqual(noHead, withCss, 'the head mutation did not apply');
+      assert.notEqual(noRows, withCss, 'the row actions mutation did not apply');
+      const panels = subjects.filter((s2) => s2.html.includes('ui-dropdown__head-actions'));
+      const lostHead = shortIn(flatten((await at(390, true, noHead, panels)).rows));
+      assert.ok(lostHead.some((l) => l.includes('in .ui-dropdown__head-actions')), 'The gate passed a head action that the panel edge cuts.');
+      const lostRows = shortIn(flatten((await at(390, true, noRows, panels)).rows));
+      assert.ok(lostRows.some((l) => l.includes('“Accept”')), 'The gate passed two lines of row actions 8px apart.');
+      t.diagnostic(`mutations: ${lostAccount.length} account, ${lostPager.length} pager at 390, ${lost820.length} pager at 820, ${lostHead.length} head, ${lostRows.length} row actions short`);
     });
 
     await t.test('every control in the Button gallery reaches the floor', async () => {
