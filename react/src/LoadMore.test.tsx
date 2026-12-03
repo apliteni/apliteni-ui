@@ -1,9 +1,13 @@
 // LoadMore (#969): the part under a list that adds the next page under the rows.
-import { act, render, screen, cleanup } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { act, render, screen, cleanup, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LoadMore } from './LoadMore';
+import { LoadMore, type LoadMoreProps } from './LoadMore';
 import { DataTable } from './DataTable';
+import { Default, Loading } from './LoadMore.stories';
 
 const noun = ['request', 'requests'] as const;
 
@@ -46,10 +50,13 @@ describe('LoadMore', () => {
     await userEvent.click(more);
     rerender(<LoadMore shown={25} hasMore loading onLoad={() => {}} />);
     expect([document.activeElement, more.getAttribute('aria-busy'), more.classList.contains('ui-btn--secondary')]).toEqual([more, 'true', true]);
+    // The whole part is busy too, not only its button.
+    expect(more.closest('.ui-pager--more')!.getAttribute('aria-busy')).toBe('true');
     rerender(<LoadMore shown={25} hasMore loading auto onLoad={() => {}} />);
     expect([document.activeElement, more.classList.contains('ui-btn--ghost')]).toEqual([more, true]);
     rerender(<LoadMore shown={50} hasMore auto onLoad={() => {}} />);
     expect([more.isConnected, more.classList.contains('ui-btn--secondary'), more.getAttribute('aria-busy')]).toEqual([true, true, null]);
+    expect(more.closest('.ui-pager--more')!.hasAttribute('aria-busy')).toBe(false);
   });
 
   it('shows the error with Retry, and moves the focus from Load more to Retry and back', async () => {
@@ -78,19 +85,6 @@ describe('LoadMore', () => {
     const { rerender } = render(<LoadMore shown={25} hasMore onLoad={() => {}} />);
     rerender(<LoadMore shown={25} hasMore error="Failed." onLoad={() => {}} />);
     expect(document.activeElement).toBe(document.body);
-  });
-
-  it('brings the part that has the focus back into view when a page lands, and only then', async () => {
-    // jsdom has no scrollIntoView, so the test gives it one for this test only.
-    const scroll = vi.fn();
-    Element.prototype.scrollIntoView = scroll;
-    const { rerender } = render(<LoadMore shown={25} hasMore onLoad={() => {}} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
-    scroll.mockClear();
-    rerender(<LoadMore shown={50} hasMore onLoad={() => {}} />);
-    rerender(<LoadMore shown={50} hasMore onLoad={() => {}} />);
-    expect([scroll.mock.calls, scroll.mock.contexts]).toEqual([[[{ block: 'nearest' }]], [screen.getByRole('button', { name: 'Load more' })]]);
-    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
   });
 
   it('renders nothing for an empty list with no more pages', () => {
@@ -127,5 +121,76 @@ describe('LoadMore with auto, and in a DataTable', () => {
       pager={<LoadMore shown={rows.length} noun={noun} hasMore onLoad={() => {}} />} />);
     expect(screen.getAllByRole('row')).toHaveLength(4);
     expect(container.querySelector('table + .rx-table-pager--part > .ui-pager--more')).not.toBeNull();
+  });
+});
+
+// A table of n rows with the part under it, as a consumer wires it.
+const List = ({ n, ...part }: { n: number } & Partial<LoadMoreProps>) => (
+  <DataTable columns={[{ key: 'name', label: 'Request' }]} rows={Array.from({ length: n }, (_, i) => ({ name: `REQ-${i + 1}` }))}
+    selectable={false} pager={<LoadMore shown={n} hasMore onLoad={() => {}} {...part} />} />
+);
+const row = (n: number) => screen.getByRole('row', { name: `REQ-${n}` });
+const arrived = () => [...document.querySelectorAll('[data-arrived]')].map((el) => el.textContent);
+
+describe('LoadMore after a load', () => {
+  it('moves the focus to the first new row after a click, Enter or Retry, with no scroll', async () => {
+    // jsdom has no scrollIntoView, so the test gives it one to see that nothing calls it.
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    const more = () => screen.getByRole('button', { name: 'Load more' });
+    const { rerender } = render(<List n={2} />);
+    await userEvent.click(more());
+    rerender(<List n={2} loading />);
+    rerender(<List n={4} />);
+    expect([document.activeElement, row(3).tabIndex, focus.mock.lastCall]).toEqual([row(3), -1, [{ preventScroll: true }]]);
+    expect(arrived()).toEqual(['REQ-3', 'REQ-4']);
+    more().focus();
+    await userEvent.keyboard('{Enter}');
+    rerender(<List n={4} loading />);
+    rerender(<List n={6} />);
+    expect(document.activeElement).toBe(row(5));
+    more().focus();
+    rerender(<List n={6} loading />);
+    rerender(<List n={6} error="Failed." />);
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    rerender(<List n={6} loading />);
+    rerender(<List n={8} />);
+    expect([document.activeElement, scroll.mock.calls]).toEqual([row(7), []]);
+    focus.mockRestore();
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+
+  it('fades in the error and the end line that a load brings, and nothing on first render', () => {
+    const { rerender } = render(<List n={2} hasMore={false} />);
+    expect(arrived()).toEqual([]);
+    rerender(<List n={2} loading />);
+    rerender(<List n={2} error="Failed." />);
+    expect(screen.getByRole('alert').hasAttribute('data-arrived')).toBe(true);
+    rerender(<List n={2} loading />);
+    rerender(<List n={3} hasMore={false} />);
+    expect(arrived()).toEqual(['REQ-3', 'No more rows']);
+    // The reader was not in the part, so the focus stays where it was.
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('says "Load more: in progress" at the start of a load and nothing at its end, as the docs say', async () => {
+    const { rerender } = render(<LoadMore shown={25} hasMore onLoad={() => {}} />);
+    rerender(<LoadMore shown={25} hasMore loading onLoad={() => {}} />);
+    const status = screen.getByRole('status');
+    await waitFor(() => expect(status).toHaveTextContent('Load more: in progress'));
+    rerender(<LoadMore shown={50} hasMore onLoad={() => {}} />);
+    await waitFor(() => expect(status).toHaveTextContent(/^$/));
+    const docs = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../docs/components.md'), 'utf8');
+    const section = docs.slice(docs.indexOf('### Load more'), docs.indexOf('### Stat bands'));
+    expect(section.replace(/\s+/g, ' ')).toContain('the busy button says "Load more: in progress" once. At the end it says nothing');
+  });
+
+  it('in the stories, gives the filter bar the small size and marks the table busy while a page loads', () => {
+    const { unmount } = render(Default.render!({}, {} as never));
+    expect([screen.getByRole('searchbox').classList.contains('ui-input--sm'), document.querySelector('.ui-filter-bar--sm')]).toEqual([true, expect.any(HTMLElement)]);
+    unmount();
+    render(Loading.render!({}, {} as never));
+    expect(screen.getByRole('table').getAttribute('aria-busy')).toBe('true');
   });
 });

@@ -37,10 +37,21 @@
 /* Load more (#969): the part under a list that adds the next page. An error takes the whole
    row, so its words and its Retry button keep one line where they fit. */
 .ui-pager--more > .ui-callout { flex: 1 1 100%; }
-/* LoadMore scrolls the control that has the focus back into view when a page lands. The
-   margin keeps its focus ring inside the view, not on the edge. #969 */
-.ui-pager--more .ui-btn,
-.ui-pager--more .ui-pager__status { scroll-margin-block: var(--space-4); }
+/* The end line takes the focus from a script, so it takes the kit ring. Without it the browser
+   drew its own outline at 2.40:1. #969 */
+.ui-pager--more .ui-pager__status:focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
+  border-radius: var(--radius-xs);
+}
+/* While the infinite list loads, the button draws no box, so its dots start on the text edge
+   where its label stood. #969 */
+.ui-pager--more .ui-btn--ghost .ui-btn__dots { justify-content: flex-start; }
+/* The rows, the error and the end line that a load brings fade in. LoadMore marks them when the
+   load ends, so nothing fades on first render. Only the opacity moves, so nothing shifts. #969 */
+.ui-table tbody tr[data-arrived],
+.ui-pager--more > [data-arrived] { animation: ui-arrive var(--dur-med) var(--ease-out) both; }
+@keyframes ui-arrive { from { opacity: 0; } }
 
 .ui-pager__size {
   display: flex;

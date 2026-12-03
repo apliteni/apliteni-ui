@@ -1,9 +1,9 @@
 /* Rule: the LoadMore stories hold at every size (#969). Load more adds the next page by key and
- * by click or tap, and keeps the focus. A failed load puts Retry in its place with the focus,
- * and the last page puts the end line there with the focus. The part that has the focus is in
- * the view after each step. The infinite list loads when its
- * end comes near the view, shows only the busy dots while it loads, and stops after an error
- * until Retry. Each step moves a fixed element by at most 1px, keeps the cumulative layout
+ * by click or tap. The view does not move, the focus goes to the first new row, and that row is
+ * in the view. A failed load puts Retry in the part's place with the focus. The new rows, the
+ * error and the end line fade in. The infinite list loads when its end comes near the view,
+ * shows only the busy dots on the text edge while it loads, and stops after an error until
+ * Retry. The end line takes the kit ring. Each step moves a fixed element by at most 1px, keeps the cumulative layout
  * shift under 0.1 and causes no sideways scroll. LoadMore opens no part, so no step has an
  * Escape to check.
  *
@@ -42,11 +42,12 @@ const DUO = [[466, 678], [890, 626]];
 const THEMES = ['light', 'dark'];
 const MORE = 'react-loadmore--default';
 const AUTO = 'react-loadmore--infinite';
+const END = 'react-loadmore--end';
 
 const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
 
 // The page's state: the layout shift so far, the sideways overflow, the fixed boxes, the rows
-// on screen and the part that has the focus.
+// on screen, the scroll and the row or the part that has the focus.
 const READ = () => {
   const doc = document.scrollingElement;
   const fixed = [...document.querySelectorAll('body *')]
@@ -54,9 +55,10 @@ const READ = () => {
     .map((el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; });
   const rows = [...document.querySelectorAll('tbody tr')].filter((tr) => /REQ-\d/.test(tr.textContent)).length;
   const focus = document.activeElement;
-  const part = focus?.closest('.ui-pager--more') ? focus.getBoundingClientRect() : null;
-  return { cls: window.__cls, over: doc.scrollWidth - doc.clientWidth, fixed, rows,
-    focus: part ? focus.textContent.trim() : null,
+  const row = focus?.matches('tbody tr') ? [...focus.parentElement.children].indexOf(focus) + 1 : 0;
+  const part = row || focus?.closest('.ui-pager--more') ? focus.getBoundingClientRect() : null;
+  return { cls: window.__cls, over: doc.scrollWidth - doc.clientWidth, fixed, rows, y: scrollY,
+    focus: row ? `row ${row}` : part ? focus.textContent.trim() : null,
     hidden: part && (part.top < -1 || part.bottom > innerHeight + 1) ? `${Math.round(part.top)} to ${Math.round(part.bottom)}` : null };
 };
 
@@ -78,10 +80,12 @@ async function open(browser, port, vitals, context, story, theme) {
 /** Every case that the gate must measure for one subject. It is built apart from the walk. */
 const census = (label) => THEMES.flatMap((theme) => [`${label} ${theme} load more`, `${label} ${theme} infinite`]);
 
-/** Reads the three page checks after a step, against the state before it. */
-async function check(page, at, before, found) {
+/** Reads the page checks after a step, against the state before it. A step that brings rows
+ *  also gives the scroll at the press: the rows must not move the view. */
+async function check(page, at, before, found, y = null) {
   await page.evaluate(frames);
   const s = await page.evaluate(READ);
+  if (y !== null && Math.abs(s.y - y) > 1) found.push(`${at}: the view moved from ${Math.round(y)}px to ${Math.round(s.y)}px`);
   if (s.over > 0) found.push(`${at}: the page scrolls ${s.over}px sideways`);
   if (s.cls >= 0.1) found.push(`${at}: layout shift ${s.cls.toFixed(3)}`);
   if (s.hidden) found.push(`${at}: the focused part is out of the view, at ${s.hidden}px of ${await page.evaluate(() => innerHeight)}px`);
@@ -95,10 +99,22 @@ async function check(page, at, before, found) {
 /** Waits for the load in flight to end: no busy button, and the rows or the error are in. */
 const settle = (page) => page.waitForFunction(() => !document.querySelector('.ui-pager--more [aria-busy="true"]'), null, { timeout: 5000 });
 
+/** Presses the control, and returns the scroll at the press. */
 const press = async (page, touch, how, name) => {
   const control = page.getByRole('button', { name });
   if (how === 'key') { await control.focus(); await page.keyboard.press('Enter'); } else if (touch) await control.tap({ timeout: 5000 }); else await control.click({ timeout: 5000 });
+  return page.evaluate(() => scrollY);
 };
+
+/** What a step brings fades in: the first new row, and the error or the end line. */
+async function fades(page, step, from, found) {
+  const names = await page.evaluate((n) => {
+    const action = document.querySelector('.ui-pager--more > :last-child');
+    return [n === null ? null : document.querySelectorAll('.ui-table tbody tr')[n], action.matches('.ui-btn') ? null : action]
+      .filter(Boolean).map((el) => [el.textContent.trim().slice(0, 20), getComputedStyle(el).animationName]);
+  }, from);
+  for (const [what, name] of names) if (name !== 'ui-arrive') found.push(`${step}: "${what}" does not fade in`);
+}
 
 // Load more by key, then by click or tap: the story's second load fails, so Retry takes the
 // place and the focus. Retry by click or tap, then Load more by key to the end line.
@@ -106,14 +122,16 @@ async function walkMore(page, label, touch, found, seen) {
   const at = `${label} load more`;
   const pointer = touch ? 'tap' : 'click';
   let before = await page.evaluate(READ);
-  const steps = [['key', 'Load more', 50, 'Load more'], [pointer, 'Load more', 50, 'Retry'], [pointer, 'Retry', 75, 'Load more'], ['key', 'Load more', 87, 'No more requests']];
+  const steps = [['key', 'Load more', 50, 'row 26'], [pointer, 'Load more', 50, 'Retry'], [pointer, 'Retry', 75, 'row 51'], ['key', 'Load more', 87, 'row 76']];
   for (const [how, name, rows, focus] of steps) {
     const step = `${at} ${name} ${how}`;
-    await press(page, touch, how, name);
+    const from = before.rows;
+    const y = await press(page, touch, how, name);
     const busy = await page.evaluate(() => document.querySelector('.ui-pager--more .ui-btn')?.textContent.trim());
     if (busy !== 'Load more') found.push(`${step}: the busy button changed to "${busy}"`);
     await settle(page);
-    before = await check(page, step, before, found);
+    before = await check(page, step, before, found, rows > from ? y : null);
+    await fades(page, step, rows > from ? from : null, found);
     if (before.rows !== rows) found.push(`${step}: ${before.rows} rows, ${rows} expected`);
     if (before.focus !== focus) found.push(`${step}: the focus is on "${before.focus}", "${focus}" expected`);
     // A reader reads the new rows before the next press: the accepted limit below.
@@ -129,16 +147,18 @@ async function walkAuto(page, label, touch, found, seen) {
   let before = await page.evaluate(READ);
   const toEnd = () => page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight));
   await toEnd();
+  const y = await page.evaluate(() => scrollY);
   const box = await page.waitForFunction(() => {
     const b = document.querySelector('.ui-pager--more [aria-busy="true"]');
     if (!b) return null;
     const s = getComputedStyle(b);
-    return { border: s.borderTopColor, ground: s.backgroundColor };
+    return { border: s.borderTopColor, ground: s.backgroundColor, dots: b.querySelector('.ui-btn__dots i').getBoundingClientRect().left - b.getBoundingClientRect().left };
   }, null, { timeout: 5000 }).then((h) => h.jsonValue()).catch(() => null);
   if (!box) found.push(`${at}: the scroll to the end did not load`);
   else if (![box.border, box.ground].every((c) => c === 'rgba(0, 0, 0, 0)' || c === 'transparent')) found.push(`${at}: the busy button draws a box ${JSON.stringify(box)}`);
+  else if (box.dots > 1) found.push(`${at}: the busy dots stand ${box.dots.toFixed(1)}px off the text edge`);
   await settle(page);
-  before = await check(page, `${at} scroll`, before, found);
+  before = await check(page, `${at} scroll`, before, found, y);
   if (before.rows !== 50) found.push(`${at} scroll: ${before.rows} rows, 50 expected`);
   await toEnd();
   await page.waitForSelector('.ui-pager--more [role="alert"]', { timeout: 5000 }).catch(() => found.push(`${at}: the second load did not fail`));
@@ -146,11 +166,20 @@ async function walkAuto(page, label, touch, found, seen) {
   await page.waitForTimeout(1200);
   before = await check(page, `${at} error`, before, found);
   if (before.rows !== 50) found.push(`${at} error: the list loaded by itself after the error`);
-  await press(page, touch, touch ? 'tap' : 'click', 'Retry');
+  const retried = await press(page, touch, touch ? 'tap' : 'click', 'Retry');
   await settle(page);
-  before = await check(page, `${at} Retry`, before, found);
+  before = await check(page, `${at} Retry`, before, found, retried);
   if (before.rows < 75) found.push(`${at} Retry: ${before.rows} rows, at least 75 expected`);
   seen.add(at);
+}
+
+// The end line takes the focus from a script after a key, and shows the kit ring, not the
+// browser's own outline.
+async function walkEnd(page, label, found) {
+  await page.keyboard.press('Shift');
+  await page.focus('.ui-pager--more .ui-pager__status');
+  const ring = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
+  if (ring !== 'solid') found.push(`${label} end line: the focus shows a "${ring}" outline, not the kit ring`);
 }
 
 function setup(pw) {
@@ -159,7 +188,7 @@ function setup(pw) {
   const build = path.join(root, 'storybook-static');
   assert.ok(existsSync(path.join(build, 'index.json')), `no Storybook build at ${build} — run: npm run build-storybook`);
   const ids = Object.keys(JSON.parse(readFileSync(path.join(build, 'index.json'), 'utf8')).entries);
-  for (const id of [MORE, AUTO]) assert.ok(ids.includes(id), `the Storybook build has no ${id}`);
+  for (const id of [MORE, AUTO, END]) assert.ok(ids.includes(id), `the Storybook build has no ${id}`);
   return { build, vitals: readFileSync(process.env.UI_WEB_VITALS, 'utf8') };
 }
 
@@ -194,6 +223,7 @@ test('the LoadMore stories keep the focus and hold through each key, click, tap 
         await run(context, MORE, theme, (page) => walkMore(page, at, touch, mine, seen));
         await run(context, AUTO, theme, (page) => walkAuto(page, at, touch, mine, seen));
       }
+      if (label === '1280×800') for (const theme of THEMES) await run(context, END, theme, (page) => walkEnd(page, `${label} ${theme}`, mine));
       findings.push(...mine);
       table.push(`| ${label} | ${context.viewport.width}×${context.viewport.height} | ${touch ? 'touch' : 'mouse'} | ${mine.length ? 'fail' : 'pass'} |`);
     }
@@ -219,9 +249,20 @@ test('the LoadMore stories keep the focus and hold through each key, click, tap 
     await mutate(MORE, (page) => page.evaluate(() => document.addEventListener('click', () => {
       document.querySelector('#storybook-root').style.minWidth = '200vw';
     }, true)), 'sideways', (page, found) => walkMore(page, 'mutated', false, found, new Set()));
-    // A part that does not bring the focused control back into view after a page lands.
-    await mutate(MORE, (page) => page.evaluate(() => { Element.prototype.scrollIntoView = () => {}; }),
-      'out of the view', (page, found) => walkMore(page, 'mutated', false, found, new Set()));
+    // A part that scrolls the focus into view after a page lands, as the draft did, moves the
+    // view past the new rows. One that puts the focus out of the view is seen too.
+    await mutate(MORE, (page) => page.evaluate(() => document.addEventListener('focusin', (e) => {
+      if (e.target.matches('tbody tr')) document.querySelector('.ui-pager--more').scrollIntoView({ block: 'nearest' });
+    })), 'the view moved', (page, found) => walkMore(page, 'mutated', false, found, new Set()));
+    await mutate(MORE, (page) => page.evaluate(() => document.addEventListener('focusin', (e) => {
+      if (e.target.matches('tbody tr')) window.scrollTo(0, 0);
+    })), 'out of the view', (page, found) => walkMore(page, 'mutated', false, found, new Set()));
+    await mutate(MORE, (page) => page.addStyleTag({ content: '[data-arrived] { animation: none !important; }' }),
+      'does not fade in', (page, found) => walkMore(page, 'mutated', false, found, new Set()));
+    await mutate(AUTO, (page) => page.addStyleTag({ content: '.ui-pager--more .ui-btn__dots { justify-content: center !important; }' }),
+      'off the text edge', (page, found) => walkAuto(page, 'mutated', false, found, new Set()));
+    await mutate(END, (page) => page.addStyleTag({ content: '.ui-pager--more .ui-pager__status:focus-visible { outline-style: auto !important; }' }),
+      'not the kit ring', (page, found) => walkEnd(page, 'mutated', found));
     await mutate(AUTO, (page) => page.addStyleTag({ content: '.ui-pager--more .ui-btn[aria-busy="true"] { border-color: red !important; }' }),
       'draws a box', (page, found) => walkAuto(page, 'mutated', false, found, new Set()));
     await mutate(MORE, async (page) => {
