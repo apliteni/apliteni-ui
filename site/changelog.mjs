@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.237.2', date: '2026-12-03',
+    changes: [
+      ['added', 'A `Dropdown` row takes `aside`, a short fact at its end such as a time, and `unread`. An unread row has a semibold label, the accent dot under its time, the chosen row\'s tint and the hidden words ", unread". When any row sets `unread`, `true` or `false`, every row of the panel runs the full width with square corners. Part of #970.', ['Dropdown']],
+    ],
+  },
+  {
     v: '0.237.1', date: '2026-12-03',
     changes: [
       ['added', 'A `Dropdown` menu panel takes `head={{ title, actions }}`: the title at the start of the head and one or two small buttons at its end. The arrows reach the buttons before the rows. An action with `icon: \'checkCheck\'` (Mark all read) or `icon: \'gear\'` (Preferences) is wordless, and its label is its name and hover title. Part of #970.', ['Dropdown']],
