@@ -425,8 +425,8 @@ export const HeadActions: StoryObj<typeof Dropdown> = {
   },
 };
 
-// Rows the reader has not read: a semibold label, the accent dot under the time and a tinted
-// ground. Every row then runs the full panel width. Mark all read clears the marks.
+// Rows the reader has not read: a semibold label and the accent dot under the time, with no
+// tint. Every row then runs the full panel width. Mark all read clears the marks.
 export const UnreadRows: StoryObj<typeof Dropdown> = {
   render: () => {
     const [unread, setUnread] = useState(true);

@@ -33,8 +33,8 @@ export type DropdownItem = {
   external?: boolean;
   /** A short fact at the row's end, such as a time: '4 min'. */
   aside?: string;
-  /** A row the reader has not read: a semibold label, the accent dot at the end and a tinted
-   *  ground. When any row sets it, `true` or `false`, every row runs the full panel width. */
+  /** A row the reader has not read: a semibold label and the accent dot at the end, with no
+   *  tint. When any row sets it, `true` or `false`, every row runs the full panel width. */
   unread?: boolean;
 };
 

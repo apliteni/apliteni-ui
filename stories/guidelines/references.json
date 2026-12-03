@@ -1453,7 +1453,7 @@
    },
    {
     "file": "src/styles/dropdown.css",
-    "pattern": ".ui-dropdown__item.is-unread { background: var(--float-row-selected);"
+    "pattern": ".ui-dropdown__item.is-unread .ui-dropdown__label { font-weight: var(--weight-semibold); }"
    }
   ]
  },

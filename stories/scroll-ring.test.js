@@ -343,7 +343,7 @@ const PERMITTED_FORCED = {
     props: ['padding'],
   },
   '.ui-dropdown__unread.ui-dot': {
-    why: 'forced colours drop the unread row\'s tint, so the dot is the mark the eye has left. '
+    why: 'forced colours drop the accent of the unread row\'s dot, the mark beside its weight. '
       + 'It keeps its paint in the text colour. It takes no focus. #970',
     props: ['forced-color-adjust', 'background'],
   },
