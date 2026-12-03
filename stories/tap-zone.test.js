@@ -390,6 +390,8 @@ const FLOOR_ROWS = [
   { within: '.ui-pager--steps .ui-pager__steps', part: 'ui-pager__step', widths: [390, 820], why: 'docs/components.md#pagination' },
   { within: '.topbar__in .acct', part: 'avatar', widths: [390], why: 'docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step' },
   { within: '.topbar__in', part: 'toggle', widths: [390], why: 'docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step' },
+  { within: '.ui-dropdown__head-actions', part: 'ui-btn', widths: [390], why: 'docs/components.md#dropdown' },
+  { within: '.ui-dropdown__item.has-parts', part: 'ui-btn', widths: [390], why: 'docs/components.md#dropdown' },
 ];
 
 test('each kit row that promises the floor is a container this sheet declares', () => {

@@ -215,18 +215,23 @@
      bordered small button needs, and across, its words already pass the floor. #970 */
   .ui-dropdown__error { --tap-clear-y: var(--tap-gap-bordered); }
   /* A panel head's one or two small buttons stand 12px apart, which is the floor less
-     their bordered 32px, so each zone takes half of it on each side. #970 */
+     their bordered 32px, so each zone takes half of it on each side. The last button hangs
+     to the panel's edge, so its zone stops 1px short there and takes that pixel from the
+     gap, which opens by 1px. The panel then does not scroll across. #970 */
   .ui-dropdown__head-actions {
+    gap: calc(var(--space-3) + 1px) !important;
     --tap-clear-x: calc(var(--tap-min) - var(--btn-height-sm) + 2px);
     --tap-clear-y: calc(var(--tap-min) - var(--btn-height-sm) + 2px);
   }
+  .ui-dropdown__head-actions > .ui-btn:last-child::after { transform: translate(calc(-50% - 1px), -50%); }
   /* A row with parts: its title link takes the whole band as its zone, and its small buttons stand
-     over it. Each button opens 6px each way, into the row's 9px padding, the text above it and
-     the 12px between two actions, so it reaches the floor. #970 */
+     over it. Each bordered button opens 6px each way past its edge, as a head action does, into
+     the row's 9px padding, the text above it and the 12px between two actions, so it reaches
+     the floor. #970 */
   .ui-dropdown__item.has-parts {
     position: relative;
-    --tap-clear-x: calc(var(--tap-min) - var(--btn-height-sm));
-    --tap-clear-y: calc(var(--tap-min) - var(--btn-height-sm));
+    --tap-clear-x: calc(var(--tap-min) - var(--btn-height-sm) + 2px);
+    --tap-clear-y: calc(var(--tap-min) - var(--btn-height-sm) + 2px);
   }
   .ui-dropdown__item.has-parts .ui-dropdown__open::after { content: ""; position: absolute; inset: 0; }
   .ui-dropdown__item.has-parts .ui-btn { z-index: var(--z-base); }
