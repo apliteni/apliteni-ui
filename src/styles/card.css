@@ -275,26 +275,30 @@
    card's inset, so a flat card's row label starts on the column edge. #987 */
 .ui-card__row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-5);
+  gap: var(--space-1) var(--space-5);
   padding: var(--ui-card-row-pad, var(--space-4)) min(2px, var(--ui-card-inset, 2px));
 }
+/* A label keeps 8rem beside its value. In a narrower row the value drops whole under the
+   label, 4px under it, so the label does not wrap word by word. #987 */
+.ui-card__row > :where(:first-child:not(:last-child)) { flex: 1 1 8rem; min-width: 0; }
 /* A row with a control keeps one height, so a row with a switch and a row with a link
-   button line up in a list with space between rows. */
-.ui-card__row:has(.ui-btn, .ui-switch) { min-height: calc(var(--tap-min, 44px) - var(--space-3)); }
+   button line up in a list with space between rows. A control under its label keeps 20px. */
+.ui-card__row:has(.ui-btn, .ui-switch) { min-height: calc(var(--tap-min, 44px) - var(--space-3)); row-gap: var(--space-5); }
 /* A link button in a row takes no more height than the row's line of text. */
 .ui-card__row .ui-btn--link { margin-block: calc((var(--btn-height-sm) - 1lh) / -2); }
 /* The end of a row: a value and its actions, side by side. */
 .ui-card__end { display: flex; flex: none; align-items: center; gap: var(--space-4); min-width: 0; }
 /* A choice that does not fit beside its label drops under it whole, never into a column. */
-.ui-card__row:has(> .ui-seg) { flex-wrap: wrap; }
+.ui-card__row:has(> .ui-seg) { row-gap: var(--space-5); }
 .ui-card__row:has(> .ui-seg) > :first-child { flex: 1 1 10rem; min-width: 0; }
 .ui-card__row > .ui-seg { flex: none; flex-wrap: nowrap; }
 .ui-card__row > .ui-seg button { white-space: nowrap; }
 @media (max-width: 560px) {
   .ui-card__row { flex-direction: column; align-items: flex-start; }
-  .ui-card__row > :first-child { width: 100%; }
+  .ui-card__row > :first-child { width: 100%; flex: none; }
   .ui-card__row:has(> .ui-seg) > :first-child { flex: none; }
 }
 /* The Theme choice needs 195px and the narrowest settings row gives it 160. Its pills
@@ -332,6 +336,8 @@
    why: docs/foundations.md#spacing-and-rhythm */
 .ui-card__row:has(> .ui-badge:last-child),
 .ui-card__row:has(> .ui-card__glyph:last-child) { justify-content: flex-start; gap: var(--space-4); }
+.ui-card__row:has(> .ui-badge:last-child) > :first-child,
+.ui-card__row:has(> .ui-card__glyph:last-child) > :first-child { flex: 0 1 auto; }
 /* On a phone the row-end glyph keeps its place on the row's first line, at the
    row's right end and vertically centred, instead of dropping under the content. */
 @media (max-width: 560px) {

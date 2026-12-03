@@ -6,6 +6,8 @@
  *    line. Show brings the body back 24px under the line. The focus stays on the button, and
  *    aria-expanded follows the body.
  * No step makes the page scroll sideways.
+ * On the Cards page, a label keeps 8rem beside its value or does not wrap, and a value under its
+ * label stands 4px under it.
  *
  * Off unless CARD_TOOLS=1: Playwright is not a dependency of this package, CI does not run it,
  * and the result is reported by hand in the pull request.
@@ -33,6 +35,7 @@ const DEVICES = ['Galaxy Z Fold 7', 'Galaxy Z Fold 7 Cover', 'Galaxy Z Flip 7', 
 const DUO = [[466, 678], [890, 626]];
 const THEMES = ['light', 'dark'];
 const STORY = 'react-card-layouts--header-line';
+const CARDS = 'guidelines-cards--cards-page';
 
 const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
 
@@ -66,15 +69,34 @@ const SETUP = () => {
 };
 const clear = (colour) => colour === 'transparent' || /rgba\(.*,\s*0\)$/.test(colour);
 
-async function open(browser, port, context, theme) {
+async function open(browser, port, context, theme, story = STORY) {
   const ctx = await browser.newContext({ ...context, timezoneId: 'UTC', reducedMotion: 'reduce' });
   const page = await ctx.newPage();
-  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${STORY}&viewMode=story&globals=theme:${theme}`);
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${story}&viewMode=story&globals=theme:${theme}`);
   await page.waitForFunction((id) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
-    && window.__STORYBOOK_PREVIEW__.currentRender.id === id, STORY);
+    && window.__STORYBOOK_PREVIEW__.currentRender.id === id, story);
   await page.waitForFunction(() => document.fonts.status === 'loaded');
   await page.evaluate(frames);
   return { ctx, page };
+}
+
+// Every row of a label and a text value: a label that wraps beside its value has 8rem, and a
+// value under its label stands 4px under it.
+const ROWS = () => [...document.querySelectorAll('.ui-card__row')].filter((r) => r.children.length === 2
+  && !r.lastElementChild.matches('.ui-btn, .ui-switch, .ui-seg, .ui-badge, .ui-card__glyph, .ui-card__end'))
+  .map((r) => {
+    const [l, v] = [...r.children].map((c) => c.getBoundingClientRect());
+    const line = parseFloat(getComputedStyle(r.firstElementChild).lineHeight);
+    return { text: r.textContent.trim(), under: v.top >= l.bottom - 1 ? v.top - l.bottom : null, wraps: l.height > line * 1.5, width: l.width };
+  });
+
+async function rows(page, at, found) {
+  const all = await page.evaluate(ROWS);
+  if (all.length < 6) found.push(`${at}: found ${all.length} label rows, not 6 or more`);
+  for (const r of all) {
+    if (r.under !== null && Math.abs(r.under - 4) > 1) found.push(`${at} "${r.text}": the value stands ${r.under.toFixed(1)}px under its label, not 4px`);
+    if (r.under === null && r.wraps && r.width < 127) found.push(`${at} "${r.text}": the label wraps in ${r.width.toFixed(0)}px beside its value`);
+  }
 }
 
 // The + button by its name, by key, then Hide by click or tap and Show by key.
@@ -164,6 +186,44 @@ test('the + button and Hide hold at every size and device, and answer each key, 
     await mutate('.ui-card__head .ui-btn--icon { border-radius: 4px !important; }', 'not a circle');
     await mutate('.ui-card__head .ui-btn--icon { margin-right: 8px !important; }', 'text edge');
     await mutate('.ui-card__head { align-items: flex-start !important; min-height: 80px; }', 'centre line');
+    assert.deepEqual(caught.filter(([, ok]) => !ok).map(([says]) => says), [], 'a check did not see its own failure');
+  } finally {
+    await browser.close();
+    server.proc.kill();
+  }
+});
+
+test('a label and its value on the Cards page hold at every size, in light and dark', {
+  skip: process.env.CARD_TOOLS !== '1' && 'set CARD_TOOLS=1',
+}, async () => {
+  const { serve, playwright } = await import('./lib/dropdown-contain.js');
+  const pw = await playwright();
+  assert.ok(pw, 'CARD_TOOLS=1 was set and no Playwright could be resolved. Point UI_PLAYWRIGHT at one.');
+  const build = path.join(root, 'storybook-static');
+  assert.ok(Object.keys(JSON.parse(readFileSync(path.join(build, 'index.json'), 'utf8')).entries).includes(CARDS), `the Storybook build has no ${CARDS}`);
+  const browser = await pw.chromium.launch({ executablePath: process.env.UI_CHROME });
+  const server = await serve(build, path.join(build, 'iframe.html'));
+  const run = async (width, height, theme, fn) => {
+    const { ctx, page } = await open(browser, server.port, { viewport: { width, height } }, theme, CARDS);
+    try { await fn(page); } finally { await ctx.close(); }
+  };
+  try {
+    const findings = [];
+    for (const [width, height] of SIZES) for (const theme of THEMES) await run(width, height, theme, (page) => rows(page, `${width}×${height} ${theme}`, findings));
+    assert.deepEqual(findings, []);
+
+    // The mutations: the label shrinks beside its value, and the stacked value takes the 20px row gap.
+    const caught = [];
+    for (const [width, css, says] of [[1280, '.ui-card__row > * { flex: 0 1 auto !important; }', 'wraps in'],
+      [390, '.ui-card__row { row-gap: var(--space-5) !important; }', 'not 4px']]) {
+      await run(width, 800, 'light', async (page) => {
+        await page.addStyleTag({ content: css });
+        await page.evaluate(frames);
+        const found = [];
+        await rows(page, 'mutated', found);
+        caught.push([says, found.some((f) => f.includes(says))]);
+      });
+    }
     assert.deepEqual(caught.filter(([, ok]) => !ok).map(([says]) => says), [], 'a check did not see its own failure');
   } finally {
     await browser.close();
