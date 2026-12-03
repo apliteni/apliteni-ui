@@ -41,6 +41,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
+import { splitSelectorList } from '../../scripts/lib/selector-list.js';
 import type { ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { act } from 'react';
@@ -195,7 +196,7 @@ const sameGround = (a, b) => a !== 'IMAGE' && b !== 'IMAGE' && [0, 1, 2, 3].ever
 const TOKENS = readFileSync(path.resolve(process.cwd(), process.cwd().endsWith('react') ? '..' : '.', 'src/tokens/tokens.css'), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '');
 const PANEL_FILL = [...TOKENS.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-  .filter(([, selector]) => selector.split(',').some((part) => part.trim() === '.ui-dropdown__panel'))
+  .filter(([, selector]) => splitSelectorList(selector).includes('.ui-dropdown__panel'))
   .map(([, , body]) => /--selected-fill\s*:\s*([^;]+)/.exec(body)?.[1].trim()).find(Boolean);
 
 /** The ground the sheet promises this row, composited onto the panel under it.

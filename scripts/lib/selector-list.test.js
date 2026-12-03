@@ -206,8 +206,8 @@ test('the shared splitter is read by every gate that was reading a selector list
   const callers = tracked.filter((file) => SOURCE.test(file) && !self.includes(file)
     && /splitSelectorList\s*\(/.test(readFileSync(path.join(root, file), 'utf8')));
   assert.equal(
-    callers.length, 51,
+    callers.length, 52,
     'the set of gates reading a selector list changed; the scroll-ring and story CSS gates share this splitter '
-    + 'with the React date-picker, chart-target, tap-zone, table-edge, card-fit, table, guideline page, dropdown panel, dropdown row, field focus, tooltip, document sheet, split toolbar, code block shade, field trigger, control shape, back link, selection bar, hover census, menu trigger press, ring carrier, scroll bar and other style gates',
+    + 'with the React date-picker, chart-target, tap-zone, table-edge, card-fit, table, guideline page, dropdown panel, dropdown row, field focus, tooltip, document sheet, split toolbar, code block shade, field trigger, control shape, back link, selection bar, hover census, menu trigger press, ring carrier, scroll bar, filter selected mark and other style gates',
   );
 });
