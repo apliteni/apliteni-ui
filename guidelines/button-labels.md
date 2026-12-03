@@ -34,6 +34,20 @@
 
 **Don't:** A funnel could filter, sort or export; the cog lost the word that said which.
 
+## Draw a field action as a bare glyph
+
+<!-- rule: field-action -->
+
+**Rule:** Draw an action on one value as a bare glyph at its field's end or after a read-only value.
+
+**Why:** A button beside each field doubles a form's boxes.
+
+**Do:** A copy glyph after each value.
+
+**Don't:** A Copy button beside each value.
+
+**Except:** An action off that list keeps its word on a soft button, such as Max.
+
 ## Put no action on a text selection
 
 <!-- rule: no-action-on-selection -->

@@ -1,6 +1,6 @@
 export const RELEASES = [
   {
-    v: '0.239.0', date: '2026-12-03',
+    v: '0.241.0', date: '2026-12-03',
     changes: [
       ['changed', '`Segmented` draws square-cornered tiles with a 1px edge in place of the pill strip. The chosen tile has the grey selected fill, no edge and a small check before its label. A strip is now a radio group, so a test that looks for a pressed button must look for a checked radio. A wordless tile on a toolbar is a square of the row\'s height: 32px with a mouse and 44px on a touch screen. Part of #979.', ['Segmented']],
       ['added', '`Segmented` takes `multiple`: each tile is a checkbox, `value` is a list, and `onChange` gets the new list. An option\'s `isNew` puts an 8px accent dot after its label. Part of #979.', ['Segmented']],
@@ -10,6 +10,17 @@ export const RELEASES = [
       ['added', '`Tabs` items take `isNew`, which puts the new-item dot after the label. Set it to `false` when the user opens the tab, and the dot goes without moving the tabs. Part of #979.', ['Tabs']],
       ['changed', 'In a setting row on a phone, the tiles wrap under the label and the first tile stands on the row\'s text edge. `ui-card__row--tight-choice` has no effect now. Part of #979.', ['Card']],
       ['added', 'The Component choice guideline page has a new rule, "Choose the form of a choice". Selection and corner rules on the Colour and theming and Button labels pages now name tiles and blocks. Part of #979.', ['Guidelines']],
+    ],
+  },
+  {
+    v: '0.238.0', date: '2026-12-03',
+    changes: [
+      ['added', '`Button` has a `soft` variant: a quiet grey fill with no edge and body ink. On a floating panel use `outline`, because the soft fill does not show there in the dark theme. Part of #979.', ['Button']],
+      ['changed', 'A `secondary` or `outline` button no longer shows the accent on hover. It takes the quiet grey fill and keeps its edge. A `ghost` button takes its fill and no edge on hover, and a `danger` button shows its own pink edge, not the accent. Clear all in a `FilterBar` darkens and underlines its words on hover, with no accent wash. Part of #979.', ['Button']],
+      ['added', '`TextField` takes `action`: `reveal` shows and hides a password with an eye, `clear` empties the field with a cross, and `copy` copies its value. `CopyButton` puts the same copy glyph after a value that the user cannot edit. Each glyph has no outline, is named by its verb and the field label, and keeps a 44px tap zone on a touch screen. Part of #979.', ['Fields']],
+      ['changed', '`SearchField` shows a cross that clears the field while it holds text. The field keeps the room of the cross while it is empty, and the placeholder can use that room. The cross is a Tab stop after the field, and in `QuerySearch` Escape on it closes the list. Part of #979.', ['SearchField', 'QuerySearch']],
+      ['changed', 'The `eye` and `eyeOff` glyphs now use the Lucide paths. `eye`, `eyeOff` and `x` are allowed without a word in or beside a field. Part of #979.', ['Icon']],
+      ['added', 'The Button labels guideline page has a new rule, "Draw a field action as a bare glyph". "Emphasize one action" now asks for one quiet weight in a group. Part of #979.', ['Guidelines']],
     ],
   },
   {

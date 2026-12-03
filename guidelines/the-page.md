@@ -16,9 +16,9 @@
 
 <!-- rule: sidebar -->
 
-**Rule:** Give the sidebar group labels with no sub-items, or sub-items with no group labels, and never both.
+**Rule:** Give the sidebar group labels with no sub-items, or sub-items with no group labels, never both.
 
-**Why:** Both together make a long sidebar that scrolls, so the reader cannot see all the sections at once.
+**Why:** Both together make a long sidebar that scrolls, so the reader cannot see all sections at once.
 
 **Do:** Put Pending and History under Payouts, with no group labels.
 
@@ -42,7 +42,7 @@
 
 **Rule:** Put only glyph controls that serve every page, such as the notification bell, at the right end of the bar.
 
-**Why:** The reader looks for the bell in the same place on every page, and a phone bar has room for two glyphs at most.
+**Why:** The reader looks for the bell in one place on every page, and a phone bar has room for two glyphs at most.
 
 **Do:** Put the bell at the bar’s end, after search.
 
@@ -72,7 +72,7 @@
 
 **Don't:** Put filters above the title.
 
-**Except:** Small tools for the whole page, such as a version badge, a period picker or a view action, stand at the end of the title row.
+**Except:** Small page-wide tools, such as a version badge, a period picker or a view action, stand at the end of the title row.
 
 ## Use one page title
 
@@ -96,19 +96,21 @@
 
 **Do:** Use a page heading, then section headings, then group headings.
 
-**Don't:** Skip from the page heading to a group heading, or add a fourth heading level.
+**Don't:** Skip from the page heading to a group heading, or add a fourth level.
 
 ## Emphasize one action
 
 <!-- rule: one-primary -->
 
-**Rule:** Use one filled button for the main action and give all other actions less emphasis.
+**Rule:** Use one accent button for the main action and a quiet weight for each other action.
 
 **Why:** Equal emphasis makes the main action unclear.
 
-**Do:** Make Create token primary, with Import agents and Export less prominent.
+**Do:** Make Create token primary, with Import agents and Export as soft buttons. A quiet button takes no accent on hover or when pressed.
 
 **Don't:** Give all three actions equal emphasis.
+
+**Except:** Give a group one quiet weight. On a floating panel, use outline, not soft.
 
 ## Never nest cards
 
@@ -136,13 +138,13 @@
 
 **Don't:** Open one automatically when the page loads.
 
-**Except:** When a session ends while the reader works, open a sign-in dialog over the page, keep its shell and title, and replace its data with skeleton shapes until sign-in.
+**Except:** When a session ends while the reader works, open a sign-in dialog over the page, keep its shell and title, and replace its data with skeletons until sign-in.
 
 ## Keep table density consistent
 
 <!-- rule: density -->
 
-**Rule:** Use compact rows in every table on the page, or use compact rows in none of them.
+**Rule:** Use compact rows in every table on the page, or in none of them.
 
 **Why:** Consistent row heights make tables feel like one page.
 
@@ -188,4 +190,4 @@
 
 **Do:** Below “Payouts”, say “Payouts arrive within three business days.”
 
-**Don't:** Write “This is the payouts page” below “Payouts,” or keep a line there because the page looks bare without one.
+**Don't:** Write “This is the payouts page” below “Payouts,” or keep a line there because the page looks bare.

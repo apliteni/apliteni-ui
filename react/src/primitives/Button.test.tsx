@@ -16,9 +16,9 @@ it.each([
   expect(classesOfEl(getByRole('button'))).toEqual(expected);
 });
 
-it('writes the outline variant class list', () => {
-  const { getByRole } = render(<Button variant="outline">Details</Button>);
-  expect(classesOfEl(getByRole('button'))).toEqual(['ui-btn', 'ui-btn--outline']);
+it.each(['outline', 'soft'] as const)('writes the %s variant class list', (variant) => {
+  const { getByRole } = render(<Button variant={variant}>Details</Button>);
+  expect(classesOfEl(getByRole('button'))).toEqual(['ui-btn', `ui-btn--${variant}`]);
 });
 
 // A hold button confirms only through onConfirm, so a plain click calls neither.

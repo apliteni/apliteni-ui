@@ -149,16 +149,14 @@ test('every neutral fill the kit can paint on this control is discovered', () =>
     '.ui-btn',
     '.ui-btn--ghost:hover',
     '.ui-btn:disabled',
+    '.ui-btn:hover',
     '.ui-btn[aria-busy="true"]',
     '.ui-btn[aria-busy="true"]:active',
     '.ui-btn[aria-busy="true"]:hover',
     '.ui-btn[aria-busy="true"][data-btn-disabled]',
     '.ui-btn[aria-disabled="true"]',
   ], 'button.css paints a different set of neutral fills now — answer the new ones in filter-bar.css');
-  // And the one fill that is NOT a grey block stays out of it, so the hover wash
-  // is never frozen into this sheet.
-  assert.equal(states.includes('.ui-btn:hover'), false,
-    'the accent hover wash is being treated as a neutral fill');
+  // The plain hover is the quiet grey fill since #979, so it is one of the greys to answer.
 });
 
 test('the clear action answers every one of them with no grey block', () => {
@@ -168,12 +166,25 @@ test('the clear action answers every one of them with no grey block', () => {
   );
 });
 
+/* Clear all is a quiet action, so no rule of the row paints the accent on it under a pointer or
+   when it is pressed (#979). Limit: it reads the declarations of the rules that name it. */
+const accentedPointer = (css) => rules(css).filter(({ selector, body }) => selector.includes('[data-filter-clear]')
+  && /:hover|:active/.test(selector) && /var\(--accent\b/.test(body)).map(({ selector }) => selector);
+
+test('Clear all takes no accent under the pointer', () => {
+  assert.deepEqual(accentedPointer(BAR), [], 'Clear all paints the accent under a pointer');
+  const wash = BAR.replace('button:enabled:hover { border-color: transparent; background: transparent;',
+    'button:enabled:hover { border-color: transparent; background: color-mix(in srgb, var(--accent) 14%, transparent);');
+  assert.notEqual(wash, BAR, 'the mutation changed nothing, so it proves nothing');
+  assert.equal(accentedPointer(wash).length, 1, 'the accent wash of the review went unseen');
+});
+
 test('the sweep refuses a grey fill written into the clear action\'s pointer answer', () => {
-  // The mutation for the answer this gate learned to accept: the row\'s own hover wash. Swapped
-  // for the kit\'s grey surface it stops being an answer, and .ui-btn--ghost:hover is uncovered.
-  const grey = BAR.replace('background: color-mix(in srgb, var(--accent) 14%, transparent)', 'background: var(--surface)');
+  // The mutation for the answer this gate learned to accept: the pointer answer\'s clear ground
+  // (#979). Swapped for the kit\'s grey surface it stops being an answer, and both pointer greys are uncovered.
+  const grey = BAR.replace('button:enabled:hover { border-color: transparent; background: transparent;', 'button:enabled:hover { border-color: transparent; background: var(--surface);');
   assert.notEqual(grey, BAR, 'the mutation changed nothing, so it proves nothing');
-  assert.deepEqual(unanswered(kitFills, answersFor('data-filter-clear', grey)), ['.ui-btn--ghost:hover'],
+  assert.deepEqual(unanswered(kitFills, answersFor('data-filter-clear', grey)).sort(), ['.ui-btn--ghost:hover', '.ui-btn:hover'],
     'a grey hover fill on the clear action is being read as an answer');
 });
 
@@ -186,7 +197,7 @@ test('the sweep refuses a sheet that answers only the half a pointer is in', () 
   const live = BAR.replace(group, group.split('\n').slice(1).join('\n'));
   assert.notEqual(live, BAR, 'the mutation changed nothing, so it proves nothing');
   assert.deepEqual(unanswered(kitFills, answersFor('data-filter-clear', live)).sort(),
-    ['.ui-btn--ghost:hover', '.ui-btn:disabled'],
+    ['.ui-btn--ghost:hover', '.ui-btn:disabled', '.ui-btn:hover'],
     'the enabled half alone is being read as answering a kit fill');
 });
 
@@ -199,6 +210,7 @@ test('the sweep refuses a sheet that answers only the resting fill', () => {
   assert.deepEqual(unanswered(kitFills, restOnly).sort(), [
     '.ui-btn--ghost:hover',
     '.ui-btn:disabled',
+    '.ui-btn:hover',
     '.ui-btn[aria-busy="true"]',
     '.ui-btn[aria-busy="true"]:active',
     '.ui-btn[aria-busy="true"]:hover',

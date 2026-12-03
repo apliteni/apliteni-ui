@@ -72,11 +72,11 @@
 
 <!-- rule: text-surface -->
 
-**Rule:** Keep text on page or card surfaces, never grey fills.
+**Rule:** Keep text on page or card surfaces, never grey fills, except a control's label.
 
 **Why:** Grey reading areas appear disabled.
 
-**Do:** Give inputs edges. Keep grey fills for states with no text, such as disabled tracks and dividers.
+**Do:** Give inputs edges. Put a grey fill only under a soft button's label.
 
 **Don't:** Put text on grey fields, chips, headers or footers.
 

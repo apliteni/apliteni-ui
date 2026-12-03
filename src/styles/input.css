@@ -106,6 +106,73 @@
 }
 .ui-input-group__icon svg { display: block; width: 100%; height: 100%; stroke: currentColor; fill: none; stroke-width: 2.2; } /* block: inline, it sat on the slot's baseline, 2px low, at every size. #822 #826 */
 
+/* A field action: one glyph with no outline, at the end of a field or right after a value the
+   reader cannot edit. A 32px disc of the quiet fill shows on hover. The field's own edge frames
+   it, so it draws none. #979 why: docs/components.md#fields */
+.ui-glyph-action {
+  appearance: none;
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ui-glyph-action, var(--space-8));
+  height: var(--ui-glyph-action, var(--space-8));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill); /* why: docs/foundations.md#control-corners */
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  /* The press moves at 80ms. The hover paint changes at once. why: docs/foundations.md#motion */
+  transition: transform var(--dur-instant) var(--ease);
+}
+.ui-glyph-action svg { display: block; width: 17px; height: 17px; stroke-width: 2.2; }
+.ui-glyph-action:hover:enabled {
+  background: var(--surface-3); /* code-bg: inherit — the quiet fill of a control. */
+  color: var(--strong);
+}
+.ui-glyph-action:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
+.ui-glyph-action:active:enabled { transform: translateY(1px); }
+.ui-glyph-action:disabled {
+  /* muted-ink: state — unavailable field action */ color: var(--disabled-ink-bare);
+  cursor: not-allowed;
+}
+/* In the field the action stands 6px from the end, and the value stops before its tap zone.
+   The room stays while no action shows, so a field never changes width as the cross comes
+   and goes. Its placeholder runs into that room up to the field's own 15px end. #979 */
+.ui-input-action { position: relative; display: flex; align-items: center; min-width: 0; }
+.ui-input-action > .ui-input { padding-inline-end: calc(var(--tap-min, 44px) + var(--space-1)); }
+.ui-input-action > .ui-input:not(:has(~ .ui-glyph-action))::placeholder { margin-inline-end: calc(15px - var(--tap-min, 44px) - var(--space-1)); }
+.ui-input-action > .ui-glyph-action { position: absolute; inset-inline-end: var(--radius-xs); }
+/* A small field is 32px high with a mouse, so its disc is 24px and stands 4px from the end. */
+@media not (pointer: coarse) {
+  .ui-input-action > .ui-input--sm ~ .ui-glyph-action { --ui-glyph-action: var(--space-6); inset-inline-end: var(--space-1); }
+  .ui-input-action > .ui-input.ui-input--sm { padding-inline-end: calc(var(--space-6) + var(--space-2)); }
+  .ui-input-action > .ui-input.ui-input--sm:not(:has(~ .ui-glyph-action))::placeholder { margin-inline-end: calc(var(--space-3) - var(--space-6) - var(--space-2)); }
+}
+/* On each touch screen a clear 44px layer sits on the disc. It stays inside the field, which
+   is 44px or more high there. why: guidelines/accessibility-floor.md#tap-target-on-a-phone */
+@media (pointer: coarse) {
+  .ui-glyph-action::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--space-8) - var(--tap-min, 44px)) / 2);
+  }
+}
+/* After a value the glyph stands 8px from the last word, on the centre line of the text. It
+   takes no height in the line, so the value's line keeps a text line's height. A word joiner
+   in a nowrap box keeps it on the line of the last word. #979 */
+.ui-glyph-after { white-space: nowrap; }
+:not(.ui-input-action) > .ui-glyph-action {
+  margin-inline-start: var(--space-2);
+  margin-block: calc(var(--space-8) / -2);
+  vertical-align: middle;
+  translate: 0 -0.12em;
+  font-size: inherit;
+  line-height: inherit;
+}
+
 /* The chevron is a data URI, and a data URI cannot read a token: `var()` does not
    substitute inside url() and `currentColor` does not cross into the image's own
    document. So the ink is written twice, once per theme, each the theme's --muted —
