@@ -122,7 +122,8 @@ test('the packaged Overview links every Markdown page and Storybook reads that i
   // 190: Toast added two rules (#907).
   // 193: Task list added task-board and task-head, and Notification email added task-mail (#866).
   // 192: Colour and theming lost both-themes, a contributor's step before a PR (#877).
-  assert.equal(rules, 192);
+  // 194: Pagination added load-more and infinite-list (#969).
+  assert.equal(rules, 194);
   // Each is named. The kit has no unread row weight and no dropdown error part
   // (#798). This list empties as each lands.
   const gaps = PAGES.flatMap(page => page.gaps);

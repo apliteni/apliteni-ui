@@ -1,5 +1,12 @@
 export const RELEASES = [
   {
+    v: '0.237.2', date: '2026-12-03',
+    changes: [
+      ['added', 'The Pagination guideline page has two new rules. Add rows with Load more: when readers scan a list from the top, the next page goes under the rows, and a ledger keeps the page steps. Load by itself only at the page end: a list loads by itself only in a feed with nothing under it, and Load more stays for the keyboard. Each rule has a Do and a Don\'t picture. Part of #969.', ['Guidelines', 'LoadMore']],
+      ['changed', 'The Pagination rule Offer consumer page sizes now says that a source which sets the size or gives no total keeps one fixed size and no rows control. Part of #969.', ['Guidelines']],
+    ],
+  },
+  {
     v: '0.237.1', date: '2026-12-03',
     changes: [
       ['added', 'A new `LoadMore` part adds the next page under the rows of a list. It shows a small Load more button, which keeps its size and focus while a page loads. After an error it shows your words with Retry, and at the end it says "No more" and the plural noun, such as "No more requests". With `auto` it loads when it comes within 200px of the view, shows only the busy dots while it loads, and stops after an error until Retry. A screen reader hears the rows on screen. Give it to `DataTable` as `pager`. Part of #969.', ['LoadMore', 'DataTable']],
