@@ -25,4 +25,7 @@ export const SPEC_CSS = `
     .gp-hand__status { margin: 0; color: var(--text);
       font-variant-numeric: tabular-nums; }
     .gp-hand__steps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+    /* A Load more specimen: the feed, then the part under it, with the step a table gives
+       its pager. #969 */
+    .gp-feed { display: grid; gap: var(--space-4); }
   </style>`;

@@ -194,28 +194,37 @@ function substituteOnce(css, vars) {
 
 /**
  * Emit a variant-scoped copy of every declaration that consumes a custom
- * property with distinct values outside :root. See the header.
+ * property with distinct values outside :root, or with one value outside :root
+ * that differs from its :root value. See the header.
  */
 export function specialiseContextual(css) {
   const decls = new Map(); // prop -> [[declaring selector, value], …]
+  const rooted = new Map(); // prop -> the values the root and theme blocks give it
   for (const [, sel, body] of css.matchAll(RULE)) {
     if (sel.trimStart().startsWith('@')) continue;
     const s = sel.trim().replace(/\s+/g, ' ');
-    // Root and theme blocks are excluded: tokensFor already picked the right
+    if (/^(from|to|\d+%)$/.test(s)) continue;
+    // Root and theme blocks are not specialised: tokensFor already picked the right
     // theme, and specialising them would re-inject the other theme's literal
     // and put a bare :root at the head of a selector list.
-    if (/(^|,\s*):root/.test(s) || /^(from|to|\d+%)$/.test(s)) continue;
+    const root = /(^|,\s*):root/.test(s);
     for (const d of body.split(';')) {
       const i = d.indexOf(':');
       if (i < 0) continue;
       const n = d.slice(0, i).trim();
       if (!n.startsWith('--')) continue;
-      if (!decls.has(n)) decls.set(n, []);
-      decls.get(n).push([s, d.slice(i + 1).trim()]);
+      const into = root ? rooted : decls;
+      if (!into.has(n)) into.set(n, []);
+      into.get(n).push(root ? d.slice(i + 1).trim() : [s, d.slice(i + 1).trim()]);
     }
   }
   // Identical surface ring recipes are not variants; duplicating them adds specificity and work.
-  const contextual = [...decls].filter(([, ds]) => new Set(ds.map(([, value]) => value)).size > 1);
+  // One container that re-declares a root token with another value is a variant: a floating
+  // panel's --selected-fill (#877).
+  const contextual = [...decls].filter(([prop, ds]) => {
+    const values = new Set(ds.map(([, value]) => value));
+    return values.size > 1 || [...values].some((value) => rooted.has(prop) && !rooted.get(prop).includes(value));
+  });
   if (!contextual.length) return css;
 
   // Insert beside the source rule so later overrides keep their cascade order.

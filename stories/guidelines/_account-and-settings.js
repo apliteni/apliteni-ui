@@ -81,8 +81,6 @@ export const SPEC_CSS = `
     .gas-modal__main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
     .gas-modal__nav { flex: 0 1 auto; min-width: 0; padding: var(--space-4) var(--space-2);
       border-right: 1px solid var(--rail-edge); background: var(--surface); }
-    .gas-modal__nav .ui-nav__item:not(.is-active):hover { background: color-mix(in srgb, var(--surface-3) 50%, transparent); }
-    .gas-modal__nav .ui-nav__item.is-active { background: var(--surface-3); }
     .gas-modal__pane { flex: 1 1 0; min-width: 0; padding: var(--space-4);
       display: flex; flex-direction: column; gap: var(--space-3); overflow: hidden; }
 

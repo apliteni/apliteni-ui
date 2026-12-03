@@ -1,5 +1,5 @@
-/* Rule: seven guideline specimens from #877 hold their layout at every size, and their controls
- * answer the keys and clicks a reader uses.
+/* Rule: seven guideline specimens from #877 and the Pagination page from #969 hold their layout
+ * at every size, and their controls answer the keys and clicks a reader uses.
  *  - Drawers, Spaced label rows: each value stays beside its label, with 16px between rows.
  *  - File drop, Paint the target only while a file is over it: the target's edge is the
  *    accepting panel's edge, and the notes panel beside it stays out of the target. The
@@ -11,6 +11,7 @@
  *  - Spacing, in the dark theme: a table on a stage has the stage's ground.
  *  - Notifications: Mark all read with Undo, a row that opens its record, Escape, and Retry.
  *  - Microcopy: the good switch renames itself, and Dismiss answers its press.
+ *  - Pagination: each Load more part stands under the rows of its feed, inside its width.
  * After each action the focus stays where the reader left it, Escape closes the bell, no fixed
  * element moves by more than 1px, the cumulative layout shift stays under 0.1, and the page
  * does not scroll sideways.
@@ -121,6 +122,17 @@ const LAYOUT = {
       return table === ground ? [] : [`table ${i + 1}: the table ground ${table} is not the stage's ${ground}`];
     });
   },
+  pagination: () => {
+    const feeds = [...document.querySelectorAll('.gp-feed')];
+    if (!feeds.length) return ['no feed: the check measured nothing'];
+    return feeds.flatMap((feed, i) => {
+      const rows = feed.firstElementChild.getBoundingClientRect();
+      const part = feed.querySelector('.ui-pager').getBoundingClientRect();
+      const box = feed.getBoundingClientRect();
+      if (part.top < rows.bottom - 1) return [`feed ${i + 1}: the part is not under the rows`];
+      return part.left < box.left - 1 || part.right > box.right + 1 ? [`feed ${i + 1}: the part leaves the feed`] : [];
+    });
+  },
 };
 
 const BELL = '[data-rule="bell-toast-callout"] [data-specimen="do"] .ui-dropdown';
@@ -177,6 +189,7 @@ const PAGES = [
       await page.locator(RETRY).getByRole('menuitem', { name: /Payout run PR-204 failed/ }).waitFor();
     }],
   ] },
+  { key: 'pagination', id: 'guidelines-pagination--pagination', actions: [] },
   { key: 'microcopy', id: 'guidelines-microcopy-and-tone--microcopy', actions: [
     ['click: the switch', SWITCH, async (page) => {
       // The input is a 0x0 box, so the reader presses the switch's label.
@@ -247,7 +260,7 @@ async function walk(page, label, subject) {
   return { found, ran };
 }
 
-test('seven #877 guideline specimens hold their layout and answer each key and click', {
+test('eight guideline specimens hold their layout and answer each key and click', {
   skip: process.env.GUIDELINE_SPECIMENS !== '1' && 'set GUIDELINE_SPECIMENS=1',
 }, async () => {
   const { serve, playwright } = await import('./lib/dropdown-contain.js');

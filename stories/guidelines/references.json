@@ -245,9 +245,9 @@
     "after": "color: var(--accent);"
    },
    {
-    "file": "src/styles/layout.css",
-    "pattern": ".ui-app__rail .ui-nav__item.is-active",
-    "after": ".ui-app__rail .ui-nav__item.is-active { background: var(--surface-3); /* code-bg: inherit — The control keeps the containing ground. */ }"
+    "file": "src/styles/nav.css",
+    "pattern": "background: var(--selected-fill);",
+    "after": ".ui-nav__item.is-active {"
    }
   ],
   "neutral-selection": [

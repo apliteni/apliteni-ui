@@ -1,66 +1,76 @@
 export const RELEASES = [
   {
-    v: '0.237.8', date: '2026-12-03',
+    v: '0.238.1', date: '2026-12-03',
     changes: [
-      ['added', 'A `Dropdown` row takes `actions`, one or two small buttons under its text, and `onArchive`, Archive at its end. Such a row is a band of parts with no hand: its title is the link that picks it, and the arrows reach the title, the actions and Archive in order. After Archive removes its row, the focus goes to the next row\'s title. Part of #970.', ['Dropdown']],
-      ['added', 'The kit ships the Lucide archive glyph as `archive`. Part of #970.', ['Icons']],
-      ['added', 'Archive at a menu panel row\'s end is a wordless ghost button, the one place the closed list allows `archive` without its word. The word stays as its accessible name. Part of #970.', ['Icons', 'Dropdown']],
-      ['changed', 'The Notifications showcase rows have Archive with Undo in a toast, Retry on the failed payout run and Accept and Decline on an invite. Two titles are shorter, so each title takes one line beside Archive on a phone. Part of #970.', ['Showcases']],
-      ['added', 'The Dropdown guideline page has the rule Give a row its own buttons. Part of #970.', ['Guidelines']],
-    ],
-  },
-  {
-    v: '0.237.7', date: '2026-12-03',
-    changes: [
-      ['changed', 'The Notifications showcase bell and its guideline specimens no longer have the All notifications button and its divider at the foot of the panel. The `Dropdown` `footer` prop does not change. Part of #970.', ['Showcases', 'Guidelines']],
-      ['changed', 'An unread `Dropdown` row has no tint. It keeps its semibold title, the accent dot and the full panel width. Part of #970.', ['Dropdown']],
-      ['changed', 'The empty Notifications panel has no Settings button. Its head keeps Preferences. Part of #970.', ['Showcases', 'Guidelines']],
+      ['added', 'A `Dropdown` menu panel takes `head={{ title, actions }}`: a title and one or two small borderless buttons, which the arrows reach before the rows. An action with `icon: \'checkCheck\'` (Mark all read) or `icon: \'gear\'` (Preferences) is wordless, and its label is its name and hover title. Part of #970.', ['Dropdown']],
+      ['added', 'A `Dropdown` menu panel takes `error={{ message, onRetry }}`: the message with a danger glyph and a small Retry button in place of the rows. Retry keeps the panel open, and the focus goes to the first row that loads, or to the trigger. Part of #970.', ['Dropdown']],
+      ['added', 'A `Dropdown` row takes `aside`, a short fact at its end such as a time, and `unread`: a semibold label, the accent dot under the time and the hidden words ", unread". When any row sets `unread`, every row of the panel runs the full width with square corners. Part of #970.', ['Dropdown']],
+      ['added', 'A `Dropdown` row takes `actions`, one or two small buttons under its text, and `onArchive`, a wordless Archive button at its end. The title is then the link that picks the row, and the arrows reach the title, the actions and Archive in order. After Archive, the focus goes to the next row\'s title. Part of #970.', ['Dropdown']],
+      ['added', 'A `Dropdown` glyph trigger can show a count: put a `Badge` in a `.ui-dropdown__count` span for a red pill on the trigger\'s top end corner. The count on a band action, such as the bell in the top bar, has no ring. Part of #970.', ['Dropdown', 'Page shell']],
+      ['changed', 'A ghost button in a `Dropdown` panel foot has no edge. Under the pointer it takes a menu row\'s hover ground, and its label lines up with the panel title. Part of #970.', ['Dropdown']],
+      ['added', 'The kit ships the Lucide archive glyph as `archive`. A menu panel row\'s Archive is the one place where it can stand without its word. Part of #970.', ['Icons']],
+      ['changed', 'The Notifications showcase bell uses the panel head, the error state, unread rows and rows with Archive, Retry, Accept and Decline. Archive shows Undo in a toast, and the empty panel and the foot have no extra buttons. Part of #970.', ['Showcases']],
+      ['added', 'The Dropdown guideline page has four rules for the menu panel: Show a failed load in the panel, Put panel actions in the head, Mark unread rows and Give a row its own buttons. Part of #970.', ['Guidelines']],
     ],
   },
   {
     v: '0.237.6', date: '2026-12-03',
     changes: [
-      ['added', 'A `Dropdown` glyph trigger can show the band action\'s count: a `Badge` in a `.ui-dropdown__count` span is a red pill with no ring on the trigger\'s top end corner. Part of #970.', ['Dropdown']],
-      ['changed', 'The count on a band action, such as the bell in the top bar, has no ring. Part of #970.', ['Page shell']],
-      ['changed', 'The Notifications showcase bell and its guideline specimens show the unread count as that red pill, in place of a neutral tint on the glyph. The bell on a page has no edge at rest and shows its edge under the pointer. Part of #970.', ['Showcases', 'Guidelines']],
+      ['changed', 'At the end of the list, `LoadMore` now draws a thin line across its place, in the table\'s line colour, instead of the words "No more requests". A screen reader still hears "No more" and the plural noun. The line keeps the focus handover and the kit focus ring, and it shows in forced colours. Part of #969.', ['LoadMore']],
     ],
   },
   {
     v: '0.237.5', date: '2026-12-03',
     changes: [
-      ['changed', 'The actions in a `Dropdown` panel head and a ghost button in its foot have no edge. Under the pointer they take a menu row\'s hover ground, with no accent edge. The last head action and the foot button hang their padding out, so their glyph or label lines up with the panel title, and they draw the focus ring inside the panel. Part of #970.', ['Dropdown']],
-      ['changed', 'The Notifications showcase bell shows All notifications as a ghost button, and the Dropdown guideline page shows its panel buttons the same way. Part of #970.', ['Showcases', 'Guidelines']],
+      ['fixed', '`LoadMore` no longer scrolls when a page lands. Before, it scrolled the focused control back into view, so the view jumped past the new rows, and with `auto` the list loaded page after page by itself. Now the view stays, and if the focus was in the part, it goes to the first new row, where the part stood. Part of #969.', ['LoadMore']],
+      ['changed', 'With `LoadMore`, the new rows, the error and the end line fade in. While a page loads, the part is marked busy. Give `DataTable` your `loading` too, so the table is marked busy. Part of #969.', ['LoadMore', 'DataTable']],
+      ['fixed', 'The `LoadMore` end line shows the kit focus ring. Before, it showed the browser outline at 2.40:1. While the infinite list loads, the busy dots start on the text edge. Part of #969.', ['LoadMore']],
     ],
   },
   {
     v: '0.237.4', date: '2026-12-03',
     changes: [
-      ['fixed', 'An unread `Dropdown` row without a description now shows its time on the label line, as a row with a description does. Before, the time sat above the label. Part of #970.', ['Dropdown']],
+      ['changed', 'Includes the changes of 0.236.26 to 0.236.28: one selected style for every current or selected entry, and the Dashboards and reports rules for card parts and chart kinds. Part of #969.'],
     ],
   },
   {
     v: '0.237.3', date: '2026-12-03',
     changes: [
-      ['added', 'The Dropdown guideline page has three rules for the menu panel parts: Show a failed load in the panel, Put panel actions in the head and Mark unread rows. The Notifications page no longer names the two gaps of #798. Part of #970.', ['Guidelines']],
-      ['changed', 'The Notifications showcase bell uses the menu panel\'s own head, error and unread rows in place of its hand-made head, its empty state for a failed load and its hand-made rows. Part of #970.', ['Showcases']],
+      ['fixed', '`LoadMore` now scrolls the control that has the focus back into view when a page lands. Before, the new rows pushed Load more, Retry or the end line below the view, so a keyboard reader could not see the focus, also after Retry. The control stops 16px from the edge, so its focus ring shows. Part of #969.', ['LoadMore']],
     ],
   },
   {
     v: '0.237.2', date: '2026-12-03',
     changes: [
-      ['added', 'A `Dropdown` row takes `aside`, a short fact at its end such as a time, and `unread`. An unread row has a semibold label, the accent dot under its time, the chosen row\'s tint and the hidden words ", unread". When any row sets `unread`, `true` or `false`, every row of the panel runs the full width with square corners. Part of #970.', ['Dropdown']],
+      ['added', 'The Pagination guideline page has two new rules. Add rows with Load more: when readers scan a list from the top, the next page goes under the rows. Load by itself only at the page end: a list loads by itself only in a feed with nothing under it, and Load more stays for the keyboard. Each rule has a Do and a Don\'t picture. Part of #969.', ['Guidelines', 'LoadMore']],
+      ['changed', 'The Pagination rule Offer consumer page sizes now says that a source which sets the size or gives no total keeps one fixed size and no rows control. Part of #969.', ['Guidelines']],
     ],
   },
   {
     v: '0.237.1', date: '2026-12-03',
     changes: [
-      ['added', 'A `Dropdown` menu panel takes `head={{ title, actions }}`: the title at the start of the head and one or two small buttons at its end. The arrows reach the buttons before the rows. An action with `icon: \'checkCheck\'` (Mark all read) or `icon: \'gear\'` (Preferences) is wordless, and its label is its name and hover title. Part of #970.', ['Dropdown']],
+      ['added', 'A new `LoadMore` part adds the next page under the rows of a list. It shows a small Load more button, which keeps its size and focus while a page loads. After an error it shows your words with Retry, and at the end it says "No more" and the plural noun, such as "No more requests". With `auto` it loads when it comes within 200px of the view, shows only the busy dots while it loads, and stops after an error until Retry. A screen reader hears the rows on screen. Give it to `DataTable` as `pager`. Part of #969.', ['LoadMore', 'DataTable']],
     ],
   },
   {
     v: '0.237.0', date: '2026-12-03',
     changes: [
-      ['added', 'A `Dropdown` menu panel takes `error={{ message, onRetry }}`. The panel then shows the message with a danger glyph and a small Retry button in place of the rows. Retry keeps the panel open, and the focus goes to the first row that loads, or to the trigger. Part of #970.', ['Dropdown']],
+      ['changed', '`DataTable` with `pager={false}` now shows every row that it gets. Before, it drew no pager but still cut the rows at `pageSize`, so the reader had no way to reach the next page. Part of #969.', ['DataTable']],
+      ['added', 'The `pager` prop of `DataTable` also takes a node, such as a Load more part. The table puts the node where the pager goes, 16px under the table, and shows every row. Part of #969.', ['DataTable']],
+    ],
+  },
+  {
+    v: '0.236.28', date: '2026-12-03',
+    changes: [
+      ['changed', 'Every current or selected entry of a list or menu now has one look: strong ink on a quiet grey ground, as in `AccountWindow`. This covers the side navigation and the shell rail, the phone menu, the current page in the `AccountMenu` (no longer accent ink), the active row of `CommandPalette` and its icon (no longer accent), the chosen row of `Dropdown` and `FilterBar` (no longer a soft accent tint), the chosen version in `VersionSwitcher` (no longer a soft accent tint), and the chosen `ThemeChoice` card. A glyph in the row takes the row\'s ink, such as the icon and the external-link sign of a chosen `Dropdown` row, the icon of the current `AccountMenu` page, the caret of the current group in the side navigation and the dot of a current row with no icon on a folded rail. A chosen row keeps its check, and keeps its ground under the pointer. In a floating menu or panel the ground is one step darker, so it stays visible. Hover, focus and disabled keep their own look. In forced colours the current page of `AccountMenu` takes the system highlight. Part of #877.', ['AccountMenu', 'CommandPalette', 'Dropdown', 'FilterBar', 'VersionSwitcher', 'ThemeChoice', 'AppShell']],
+      ['added', 'The custom properties `--selected-fill` and `--selected-ink` give the ground and the ink of a current or selected entry. Part of #877.', ['Foundations']],
+      ['removed', 'The custom properties `--nav-active-fill`, `--float-row-selected` and `--float-row-selected-hover` are removed. Use `--selected-fill`. Part of #877.', ['Foundations']],
+    ],
+  },
+  {
+    v: '0.236.26', date: '2026-12-02',
+    changes: [
+      ['added', 'The Dashboards and reports guideline page has two new rules. "Add each card part only for a job" shows a chart card with its period menu, its Chart and Table switch and its chart, and then without each part. "Choose the chart for the question" shows a card for each chart kind of the kit, and says that a spark takes no period menu and no switch. Part of #870.', ['Guidelines']],
     ],
   },
   {

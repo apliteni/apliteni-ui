@@ -246,10 +246,12 @@ it.each([['compact', 'ui-table--compact'], ['comfortable', 'ui-table--comfortabl
   expect(screen.getByRole('table')).toHaveClass('ui-table', 'ui-table--hover', name);
 });
 
-it('renders no pager at all when the consumer supplies its own', () => {
-  render(<DataTable columns={columns} rows={rows} pageSize={2} selectable={false} pager={false} />);
-  expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
-  expect(screen.getAllByRole('row')).toHaveLength(3);   // still paginated: header + 2
+it('shows every row, and a node of the consumer where the pager goes, when it draws no pager (#969)', () => {
+  const { container, rerender } = render(<DataTable columns={columns} rows={rows} pageSize={2} selectable={false} pager={false} />);
+  expect([screen.getAllByRole('row').length, container.querySelector('.rx-table-pager')]).toEqual([4, null]);   // header + all 3
+  rerender(<DataTable columns={columns} rows={rows} pageSize={2} selectable={false} pager={<button type="button">Load more</button>} />);
+  expect([screen.getAllByRole('row').length, screen.queryByRole('navigation')]).toEqual([4, null]);
+  expect(container.querySelector('table + .rx-table-pager--part')).toContainElement(screen.getByRole('button', { name: 'Load more' }));
 });
 
 it('draws no pager for one page of content, and keeps one that still offers a size', () => {
@@ -257,9 +259,7 @@ it('draws no pager for one page of content, and keeps one that still offers a si
   const one = render(<DataTable columns={columns} rows={rows} pageSize={100} selectable={false} />);
   expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
   one.unmount();
-
-  render(<DataTable columns={columns} rows={rows} pageSize={100} selectable={false}
-    pageSizes={[25, 100]} />);
+  render(<DataTable columns={columns} rows={rows} pageSize={100} selectable={false} pageSizes={[25, 100]} />);
   expect(screen.getByRole('navigation')).toHaveClass('ui-pager--single');
   expect(screen.getByLabelText('Rows')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Next page' })).not.toBeInTheDocument();
@@ -986,6 +986,7 @@ it('stands its pager off the table by the step the vanilla sheet uses', () => {
   // The vanilla sheet hangs the step off the strip itself, which is never there when it is
   // empty. This one hangs it off a wrapper that is, so the step asks for the strip.
   expect(mine).toContain('.rx-table-pager:has(.ui-pager)');
+  expect([rule(react, '.rx-table-pager--part {'), rule(react, '.rx-table-pager--part:empty')]).toEqual([expect.stringMatching(step), expect.stringMatching(/display:\s*none/)]);
 });
 
 /**
@@ -1012,9 +1013,7 @@ it('reserves no space under a table whose pager renders nothing', () => {
 it('leaves the pager alone when there is no width to read', () => {
   const { container } = render(
     <DataTable columns={columns} rows={rows} pageSize={2} selectable={false} />);
-  const box = container.querySelector<HTMLElement>('.rx-table-pager')!;
-  expect(box).not.toBeNull();
-  expect(box.style.maxWidth).toBe('');
+  expect(container.querySelector<HTMLElement>('.rx-table-pager')!.style.maxWidth).toBe('');
 });
 
 /**

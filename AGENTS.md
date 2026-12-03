@@ -124,8 +124,9 @@ Report the result in the PR. CI runs only the source half, in `react/src/Chart.t
 
 ## Check the dashboard card locally
 
-Before opening a PR that changes the Balance cards on the Dashboards and reports guideline,
-walk their period menus and switches in a real browser. Run `npm run build-storybook` first, then:
+Before opening a PR that changes a chart card with a period menu on the Charts or the Dashboards
+and reports guideline, or `stories/guidelines/_chart-cards.tsx`, walk the period menus and switches
+in a real browser. Run `npm run build-storybook` first, then:
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js DASHBOARD_CARD=1 node --test stories/dashboard-card.test.js`
 It walks the keys, clicks and taps at 10 sizes and on 6 devices. Report the result in the PR.
 CI runs only the source half, in `react/src/dashboard-cards.test.tsx`.
@@ -489,6 +490,11 @@ and a kit class named only with a reason in the allow-list beside the gate.
 Paint, type, motion or a re-declared token is a shadow kit — fix it, or file the part the kit is
 missing. Treat local CSS in a showcase as a defect to justify in review, not a style choice.
 Foundations and guideline pages are outside this rule. See #601.
+
+Write the colour values of `--selected-fill` and `--selected-ink` only in `src/tokens/tokens.css`.
+A rule for a current or selected entry, or for a part in it, points at the two tokens and sets no
+colour value of its own. `stories/selected-fill.test.js` holds both rules, and lists each part of
+an entry with the ink that it takes.
 
 Change generated brand tokens and marks in `apliteni/design-system`, then sync them here. Use
 unmodified Lucide paths for glyphs, recording the Lucide source name when it differs from the kit

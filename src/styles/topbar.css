@@ -211,12 +211,12 @@
   text-align: left;
   font: inherit;
 }
-/* The hovered row takes the dropdown row's quiet ground, and the chosen version its soft tint,
-   one step more under the pointer. Only keyboard focus draws its outline.
-   rev_32e9894c9f71/d76, rev_550b6502339f/d86 */
+/* The hovered row takes the dropdown row's quiet ground, and the chosen version the shared
+   selected pair, also under the pointer. Only keyboard focus draws its outline.
+   rev_32e9894c9f71/d76, #877 */
 .vopt:hover:not(:focus-visible) { background: var(--float-row-fill); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ }
-.vopt[aria-selected="true"] { background: var(--float-row-selected); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ }
-.vopt[aria-selected="true"]:hover:not(:focus-visible) { background: var(--float-row-selected-hover); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ }
+.vopt[aria-selected="true"],
+.vopt[aria-selected="true"]:hover:not(:focus-visible) { background: var(--selected-fill); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ }
 @media (forced-colors: active) {
   .vopt:hover { border: 1px solid Highlight; padding: 9px 12px; }
 }
@@ -228,6 +228,7 @@
 .vopt .vtick svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.4; }
 .vopt[aria-selected="true"] .vtick { display: inline-flex; }
 .vopt .vname { font-family: var(--font-sans); font-size: var(--text-sm); color: var(--strong); font-weight: 600; letter-spacing: 0.01em; }
+.vopt[aria-selected="true"] .vname { color: var(--selected-ink); }
 .vopt .vbadge {
   /* rank: chip */
   font-size: var(--text-xs);
@@ -410,12 +411,21 @@
   /* The kit's hover border is 1px; this padding keeps the row's text still under it. */
   .amenu a:hover { padding: 9px 14px; }
 }
-.amenu a.cur { color: var(--accent); }
+/* The current page's row takes the shared selected ground and ink, and keeps them under the
+   pointer. Its glyph takes the row's ink. The row's inward ring still marks focus. #877 */
+.amenu a.cur,
+.amenu a.cur:hover:not(:focus-visible) { background: var(--selected-fill); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ color: var(--selected-ink); }
+/* Forced colours drop the fill, so the current row takes the system highlight, as a nav row does. */
+@media (forced-colors: active) {
+  .amenu a.cur,
+  .amenu a.cur:hover:not(:focus-visible) { forced-color-adjust: none; background: Highlight; color: HighlightText; --ring: var(--ring-width) solid CanvasText; }
+}
 /* A custom account row keeps the Dropdown's disabled state without its row shape. */
 .amenu a.is-disabled { /* muted-ink: state — unavailable account page */ color: var(--disabled-ink); cursor: not-allowed; pointer-events: none; }
 /* The SVG takes the row's height; its React wrapper adds no line box. */
 .amenu a > span[aria-hidden="true"] { display: contents; }
 .amenu a svg { width: 19px; height: 19px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; opacity: 0.85; }
+.amenu a.cur svg { opacity: 1; }
 .amenu .asep { height: 1px; background: var(--border); margin: 5px 0; }
 .amenu a.aout { color: var(--text); }
 .amenu a.aout:hover { color: var(--pink); }
