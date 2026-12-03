@@ -75,6 +75,16 @@
   --leading-snug: 1.4;
   --leading-normal: 1.62;
 
+  /* The line of each text role, as a length on the 4px grid. The ratios above stay
+   * for callers that read them; a role rule takes one of these. #987
+   * why: docs/foundations.md#typefaces */
+  --line-detail: 1rem;       /* 16px: detail, menu, button, badge and axis lines */
+  --line-compact: 1.25rem;   /* 20px: dense table, code and timeline lines */
+  --line-body: 1.5rem;       /* 24px: body, and the 19px compact heading */
+  --line-section: 1.75rem;   /* 28px: section title, display supporting line */
+  --line-page: 2.25rem;      /* 36px: page title, standard figure */
+  --line-display: 3.5rem;    /* 56px: hero, leading figure */
+
   --tracking-tight: -0.01em;
   --tracking-normal: 0;
   --tracking-wide: 0.04em;
