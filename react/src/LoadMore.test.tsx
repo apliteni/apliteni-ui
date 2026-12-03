@@ -84,7 +84,9 @@ describe('LoadMore', () => {
     const { container } = render(<LoadMore shown={0} hasMore={false} onLoad={() => {}} />);
     expect(container).toBeEmptyDOMElement();
   });
+});
 
+describe('LoadMore with auto, and in a DataTable', () => {
   it('with auto, loads when the part comes near the view, and stops while loading, after an error and at the end', () => {
     vi.stubGlobal('IntersectionObserver', Seen);
     const onLoad = vi.fn();
