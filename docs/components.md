@@ -1089,7 +1089,8 @@ A `maxWidth` that is not a positive number keeps the default. To change the cap 
 row is narrower. It stays inside the row and never makes the page wider. The menu marks the chip's
 value as every dropdown does, with the shared selected fill and a neutral check. Clear all clears every filter, and shows only when there
 is a value to clear. It keeps its room while it does not show, so the content under the bar does
-not move. A disabled or busy bar answers nothing. A menu of your own in the bar that needs more than
+not move. Clear all draws no edge and no fill. On hover its words darken and take an underline,
+with no accent. A disabled or busy bar answers nothing. A menu of your own in the bar that needs more than
 240px, such as a catalogue with a search field, declares `--ui-filter-panel-ask` in your stylesheet.
 It is then 320px wide where the row has the room, and the width of the row where it does not.
 

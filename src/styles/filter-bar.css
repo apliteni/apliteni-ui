@@ -72,7 +72,8 @@
    dropdown gets: it is laid out while hidden, so a wider one widened the page
    (#467). why: docs/components.md#filter-bar */
 .ui-filter-bar .ui-dropdown__panel { min-width: 100%; max-width: 100%; overflow-wrap: anywhere; }
-/* Clear is a quiet text button: no edge in any state, and no fill but the pointer's wash below.
+/* Clear is a quiet text button: no edge and no fill in any state. The hover rule below darkens
+   and underlines its words.
    why: docs/components.md#filter-bar */
 [data-filter-clear] button { background: transparent; }
 .ui-filter-bar [data-filter-clear] button:disabled,
