@@ -163,7 +163,10 @@
   --bg-elevated: #2a2639;   /* FLOATING — menus, panels, drawer, modal, toasts */
   --surface-3: #2d293c;     /* non-text quiet fills */
   --seg-active-bg: #383350; /* raised pill — clearly above the inset track in dark */
-  --nav-active-fill: var(--surface); /* one rung off the page the open rail stands on */
+  /* The current or selected entry of a list or menu, #877. Each theme block declares the pair,
+     so a sheet that takes the other palette resolves it in its own. */
+  --selected-fill: var(--surface-3);
+  --selected-ink: var(--strong);
   /* The raised handle on a control track (switch knob). White in both themes and under
      every accent: it reads on the plain track AND on the accent fill of an on control. */
   --control-knob: #ffffff;
@@ -178,18 +181,12 @@
   --rail-edge: var(--border);          /* the shell's rail */
   --float-edge: var(--border-strong);  /* a floating surface, outer line */
   --float-edge-inner: var(--border);   /* a floating surface, inner line */
-  /* A row in a floating panel: the hovered row and the chosen row share this quiet ground,
-     and a neutral check marks the chosen one. Dark sits one step under the panel, because a
+  /* A hovered row in a floating panel takes this quiet ground. A chosen row takes the
+     selected pair, and a neutral check marks it. Dark sits one step under the panel, because a
      lighter ground drops the muted badge to 3.95:1 and the accent link to 4.34:1. Light is
      the neutral grey of rev_92b7f8a56703/d79.
      why: docs/foundations.md#elevation */
   --float-row-fill: color-mix(in srgb, var(--surface) 88%, var(--bg-elevated));
-  /* The chosen row takes the soft tint of rev_550b6502339f/d86: the table's selected tint one
-     step up, which clears the 1.1:1 floor of a selected fill, and one step more under the
-     pointer. The check stays in the text ink. why: docs/foundations.md#elevation */
-  --float-row-selected: color-mix(in srgb, var(--accent) var(--card-tint-hover), var(--bg-elevated));
-  /* One tint step, 3 points, above the chosen row: 12% + 3%. */
-  --float-row-selected-hover: color-mix(in srgb, var(--accent) 15%, var(--bg-elevated));
   --modal-edge: transparent;           /* the modal: the deep scrim is its edge */
 
   /* Fields use the card surface and an edge in both themes. why: docs/foundations.md#elevation */
@@ -450,7 +447,8 @@
   --bg-elevated: #ffffff;   /* FLOATING — menus, panels, drawer, modal, toasts */
   --surface-3: #eef0f5;     /* non-text quiet fills */
   --seg-active-bg: #ffffff; /* white pill raised above the grey track in light */
-  --nav-active-fill: var(--surface-3); /* one rung off the white page, #850 */
+  --selected-fill: var(--surface-3);
+  --selected-ink: var(--strong);
   --control-knob: #ffffff;
   --border: #e4e7ee;
   --border-strong: #cdd2dc;
@@ -465,10 +463,6 @@
   --float-edge-inner: transparent;
   /* The neutral grey of rev_92b7f8a56703/d79. */
   --float-row-fill: color-mix(in srgb, var(--text) 5%, var(--bg-elevated));
-  /* The soft tint of rev_550b6502339f/d86, on the light tint steps. */
-  --float-row-selected: color-mix(in srgb, var(--accent) var(--card-tint-hover), var(--bg-elevated));
-  /* One tint step, 3 points, above the chosen row: 8% + 3%. */
-  --float-row-selected-hover: color-mix(in srgb, var(--accent) 11%, var(--bg-elevated));
   --modal-edge: var(--float-edge);
 
   /* Light draws a field with its EDGE, because since #448 it has no well left to draw it
@@ -720,6 +714,20 @@
  * keeps the plain card as its step. */
 .ui-card {
   --code-bg: var(--code-chip-surface);
+}
+
+/* The current or selected entry of a list or menu takes --selected-fill and --selected-ink, the
+ * account window's style (#877). A floating panel hands its rows the sunken rung instead:
+ * --surface-3 measures 1.04:1 on the dark --bg-elevated, and a hovered row there takes the quiet
+ * grey, so the current row needs the step below it. A hover takes half of the ground.
+ * why: docs/foundations.md#elevation */
+.amenu,
+.ui-app__drawer,
+.ui-cmdk__panel,
+.ui-dropdown__panel,
+.ui-react-app__menu,
+.vsw__menu {
+  --selected-fill: var(--surface-2);
 }
 .ui-card--accent,
 .ui-card--live,

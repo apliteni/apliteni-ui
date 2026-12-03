@@ -1,6 +1,6 @@
 // Browser only: Chromium paints forced system colours that JSDOM cannot measure.
-// This fixture covers the shared Dropdown, its separator, chosen row, version row, and table
-// scroll rules in both themes. It does not measure every menu or table composition. The
+// This fixture covers the shared Dropdown, its separator, chosen row, version row, the account
+// menu's current row, and table scroll rules in both themes. It does not measure every menu or table composition. The
 // chosen row is measured at rest, under the pointer and as the search cursor, on a fixture
 // row and not on a story.
 import test from 'node:test';
@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { cssText } from '../src/inline.js';
 
 const enabled = process.env.FORCED_REGRESSION === '1';
-const subjects = ['chevron', 'dropdown', 'chosen at rest', 'chosen under hover', 'chosen as search cursor', 'separator', 'version', 'scroll'];
+const subjects = ['chevron', 'dropdown', 'chosen at rest', 'chosen under hover', 'chosen as search cursor', 'separator', 'version', 'account current', 'scroll'];
 const hasChevron = widths => { assert.notEqual(widths[0], '0px'); assert.notEqual(widths[1], '0px'); };
 // The chosen row keeps the system highlight, so its HighlightText tick stays visible (#888).
 const keepsHighlight = (row, system, state) => {
@@ -29,6 +29,7 @@ test('forced colours keep the chevron, hover rows, and table focus band', { skip
         <div class="ui-dropdown open"><button class="ui-dropdown__trigger">Choose <span class="ui-dropdown__chevron"></span></button>
         <div class="ui-dropdown__panel" style="position:static;visibility:visible;opacity:1"><button class="ui-dropdown__item">Choice</button><button class="ui-dropdown__item is-selected" data-chosen><span class="ui-dropdown__main"><span class="ui-dropdown__label">Chosen</span></span><span class="ui-dropdown__tick"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span></button><div class="ui-dropdown__sep"></div></div></div>
         <button class="vopt">Version</button>
+        <div class="ui-dropdown open"><div class="ui-dropdown__panel amenu" style="position:static;visibility:visible;opacity:1"><a class="ui-dropdown__item cur" href="#" data-current>Preferences</a></div></div>
         <div class="ui-table-scroll" tabindex="0"><table class="ui-table"><thead><tr><th>Invoice</th></tr></thead><tbody><tr><td>1162</td></tr></tbody></table></div>
       </body></html>`);
       const system = await page.evaluate(() => {
@@ -53,7 +54,7 @@ test('forced colours keep the chevron, hover rows, and table focus band', { skip
       assert.equal(chevron[0], system.buttonText);
       assert.equal(chevron[1], system.buttonText);
       measured++;
-      for (const selector of ['.ui-dropdown__item:not(.is-selected)', '.vopt']) {
+      for (const selector of ['.ui-dropdown__panel > .ui-dropdown__item:not(.is-selected, .cur)', '.vopt']) {
         await page.locator(selector).hover();
         const border = await page.locator(selector).evaluate(el => {
           const css = getComputedStyle(el);
@@ -87,6 +88,17 @@ test('forced colours keep the chevron, hover rows, and table focus band', { skip
       assert.notEqual(sep.ink, system.canvas, `${theme} separator line differs from the canvas`);
       assert.equal(sep.box, 1, `${theme} separator keeps its 1px height`);
       measured++;
+      // The account menu's current row is marked by a fill alone, which forced colours drop (#877).
+      const current = page.locator('[data-current]');
+      const currentPaint = () => current.evaluate(el => ({ ground: getComputedStyle(el).backgroundColor, ink: getComputedStyle(el).color }));
+      for (const state of ['at rest', 'under hover']) {
+        if (state === 'under hover') await current.hover(); else await page.mouse.move(0, 0);
+        const paint = await currentPaint();
+        assert.equal(paint.ground, system.highlight, `${theme} account current row ${state} keeps Highlight`);
+        assert.equal(paint.ink, system.highlightText, `${theme} account current row ${state} keeps HighlightText`);
+      }
+      measured++;
+      await page.mouse.move(0, 0);
       const scroll = page.locator('.ui-table-scroll');
       assert.equal(await scroll.evaluate(el => getComputedStyle(el).borderLeftColor), system.canvas);
       await scroll.focus();

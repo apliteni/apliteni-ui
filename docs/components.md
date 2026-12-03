@@ -344,8 +344,10 @@ Each slot is optional. A bar with no account is the signed-out bar. On a phone t
 The current view in `ViewSwitch` has the neutral selected fill: the strong ink on the surface, never
 the accent. The version button shows only the chosen name. Its menu shows each name with its badge
 and a tick on the chosen one. They follow `value` until you change it. `AccountMenu` marks the page
-named by `current` in accent ink. Its button's name is "Account". The initials on the button are
-hidden from assistive technology, as the [Avatar](#avatar) mark is.
+named by `current` with the selected style: the strong ink on a quiet fill. Its glyph takes the
+same ink, and the row keeps the fill under the pointer. In forced colours the row takes the
+system highlight. Its button's name is "Account". The
+initials on the button are hidden from assistive technology, as the [Avatar](#avatar) mark is.
 
 ### Auth shell
 
@@ -643,8 +645,9 @@ view, so a row keeps its words on one line. Without `ghost` the trigger keeps it
   in muted ink, at 5.60:1 on the panel in dark and 6.11:1 in light under every accent. The options
   under it are not indented.
 - The panel has an 18px corner, and each row has a 12px corner 6px inside its edge. A hovered
-  row takes a quiet grey ground and draws no edge. The chosen row takes a soft accent tint, one
-  step deeper under the pointer, and a neutral check marks it. A focused row has the focus ring
+  row takes a quiet grey ground and draws no edge. The chosen row takes the shared selected fill
+  and ink, also under the pointer, and a neutral check marks it (see the one selected style in
+  [foundations](foundations.md#elevation)). A focused row has the focus ring
   and no ground of its own. A destructive row turns `--pink` on hover and focus. In forced colours
   a separator stays a visible line, and the chosen row keeps the system highlight colours at rest,
   under the pointer and as the search cursor.
@@ -1054,7 +1057,7 @@ A `maxWidth` that is not a positive number keeps the default. To change the cap 
 
 **The menu and Clear all.** The open menu is at least 240px wide, or the width of the row when the
 row is narrower. It stays inside the row and never makes the page wider. The menu marks the chip's
-value as every dropdown does, with the soft accent tint and a neutral check. Clear all clears every filter, and shows only when there
+value as every dropdown does, with the shared selected fill and a neutral check. Clear all clears every filter, and shows only when there
 is a value to clear. It keeps its room while it does not show, so the content under the bar does
 not move. A disabled or busy bar answers nothing. A menu of your own in the bar that needs more than
 240px, such as a catalogue with a search field, declares `--ui-filter-panel-ask` in your stylesheet.

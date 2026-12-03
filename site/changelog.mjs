@@ -1,5 +1,13 @@
 export const RELEASES = [
   {
+    v: '0.236.28', date: '2026-12-03',
+    changes: [
+      ['changed', 'Every current or selected entry of a list or menu now has one look: strong ink on a quiet grey ground, as in `AccountWindow`. This covers the side navigation and the shell rail, the phone menu, the current page in the `AccountMenu` (no longer accent ink), the active row of `CommandPalette` and its icon (no longer accent), the chosen row of `Dropdown` and `FilterBar` (no longer a soft accent tint), the chosen version in `VersionSwitcher` (no longer a soft accent tint), and the chosen `ThemeChoice` card. A glyph in the row takes the row\'s ink, such as the icon and the external-link sign of a chosen `Dropdown` row, the icon of the current `AccountMenu` page, the caret of the current group in the side navigation and the dot of a current row with no icon on a folded rail. A chosen row keeps its check, and keeps its ground under the pointer. In a floating menu or panel the ground is one step darker, so it stays visible. Hover, focus and disabled keep their own look. In forced colours the current page of `AccountMenu` takes the system highlight. Part of #877.', ['AccountMenu', 'CommandPalette', 'Dropdown', 'FilterBar', 'VersionSwitcher', 'ThemeChoice', 'AppShell']],
+      ['added', 'The custom properties `--selected-fill` and `--selected-ink` give the ground and the ink of a current or selected entry. Part of #877.', ['Foundations']],
+      ['removed', 'The custom properties `--nav-active-fill`, `--float-row-selected` and `--float-row-selected-hover` are removed. Use `--selected-fill`. Part of #877.', ['Foundations']],
+    ],
+  },
+  {
     v: '0.236.26', date: '2026-12-02',
     changes: [
       ['added', 'The Dashboards and reports guideline page has two new rules. "Add each card part only for a job" shows a chart card with its period menu, its Chart and Table switch and its chart, and then without each part. "Choose the chart for the question" shows a card for each chart kind of the kit, and says that a spark takes no period menu and no switch. Part of #870.', ['Guidelines']],

@@ -491,6 +491,11 @@ Paint, type, motion or a re-declared token is a shadow kit — fix it, or file t
 missing. Treat local CSS in a showcase as a defect to justify in review, not a style choice.
 Foundations and guideline pages are outside this rule. See #601.
 
+Write the colour values of `--selected-fill` and `--selected-ink` only in `src/tokens/tokens.css`.
+A rule for a current or selected entry, or for a part in it, points at the two tokens and sets no
+colour value of its own. `stories/selected-fill.test.js` holds both rules, and lists each part of
+an entry with the ink that it takes.
+
 Change generated brand tokens and marks in `apliteni/design-system`, then sync them here. Use
 unmodified Lucide paths for glyphs, recording the Lucide source name when it differs from the kit
 name and explaining any hand-drawn path. Name and group glyphs by what they depict, and use the
