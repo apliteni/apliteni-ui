@@ -593,7 +593,7 @@ list of actions. When all the choices fit on one row and must stay visible, use
 ```
 
 `items` is a list of rows. A row has `label`, and can have `value`, `description`, `icon`, `avatar`,
-`badge`, `muted`, `selected` and `disabled`. `'---'` is a separator. `sections` groups rows under
+`badge`, `muted`, `selected`, `disabled`, `aside` and `unread`. `'---'` is a separator. `sections` groups rows under
 group labels, with space before each next group. `header` and `footer` add content above and below
 the rows. `onSelect` gets the value and the row. `open`, `defaultOpen` and `onOpenChange` control
 the panel. `disabled` turns the trigger off: no keyboard stop, no panel and the disabled paint.
@@ -639,7 +639,8 @@ view, so a row keeps its words on one line. Without `ghost` the trigger keeps it
   the field while the user is still scrolled into the room that the panel needed.
 - The panel follows its trigger when the page moves the trigger: a new layout, a sideways scroll, a
   transition or a font that loads late.
-- A row names its item in the body weight, as a native list does. A group label is 13px, bold and
+- A row names its item in the body weight, as a native list does. An unread row is the one
+  exception: its title is semibold (see Menu panel parts below). A group label is 13px, bold and
   in muted ink, at 5.60:1 on the panel in dark and 6.11:1 in light under every accent. The options
   under it are not indented.
 - The panel has an 18px corner, and each row has a 12px corner 6px inside its edge. A hovered
@@ -668,6 +669,26 @@ matches says so. A panel with a search field is at least 280px wide, also inside
 than the view less 8px at each side. In a `Modal` or a `Drawer` it is as wide as its trigger, or
 280px when the trigger is narrower.
 
+**Menu panel parts.** A `variant="menu"` panel, such as a notifications bell, has three parts of
+its own (#970):
+
+- `head={{ title, actions }}` puts the title at the start of the head and one or two small buttons
+  at its end. The arrows reach the buttons before the rows. An action with `icon: 'checkCheck'`
+  (Mark all read) or `icon: 'gear'` (Preferences) is wordless, and its `label` is its name and its
+  hover title. Use `head` or `header`, not both.
+- `error={{ message, onRetry }}` shows the message with a danger glyph and a small primary Retry in
+  place of the rows. Retry is a menu item, and the message is its description. Retry keeps the panel
+  open.
+- A row with `unread: true` has a semibold title, the accent dot under its `aside`, the chosen row's
+  tint and the hidden words ", unread". `aside` is a short fact at the row's end, such as a time.
+  When any row sets `unread`, `true` or `false`, every row runs the full panel width with square
+  corners, so a tinted row is one band. A panel with `search` keeps its rows inset. In forced
+  colours the dot stays in the text colour.
+
+When a head action or Retry removes itself, the focus goes to the first row, or to the trigger when
+no row is left. See [Dropdown](../guidelines/dropdown.md) and
+[Notifications](../guidelines/notifications.md).
+
 **Submenus.** For the Theme submenu of the `AppShell` account menu, see [Page shell](#page-shell).
 
 **Text trigger.** `triggerClass="ui-dropdown__trigger--text"` draws the trigger as its words and the
@@ -677,7 +698,8 @@ edge, the focus ring and the disabled paint are the same as on every trigger.
 
 **Your own rows.** `row` lets you draw each row, for example as a native `<button>` or a router
 link. It gets the row and the props that the row must spread: the class, the role, `tabIndex`,
-`data-dd-item`, the selected and disabled state and the click handler.
+`data-dd-item`, the selected and disabled state, the click handler and `children`, the kit's own
+row content.
 
 **Keyboard and screen reader.** The arrow keys move between rows. Escape closes only the panel and
 sends the focus to the trigger. A click outside also closes it. A select panel is a `listbox` of

@@ -122,12 +122,13 @@ test('the packaged Overview links every Markdown page and Storybook reads that i
   // 190: Toast added two rules (#907).
   // 193: Task list added task-board and task-head, and Notification email added task-mail (#866).
   // 192: Colour and theming lost both-themes, a contributor's step before a PR (#877).
-  assert.equal(rules, 192);
-  // Each is named. The kit has no unread row weight and no dropdown error part
-  // (#798). This list empties as each lands.
+  // 195: Dropdown added panel-error, panel-head and unread-rows (#970).
+  assert.equal(rules, 195);
+  // Each is named. The unread row weight and the dropdown error part landed in #970, so
+  // no rule waits on the kit now.
   const gaps = PAGES.flatMap(page => page.gaps);
   assert.deepEqual(gaps.map(rule => `${rule.id} #${rule.unmet.issue}`),
-    ['read-state #798', 'failed-load #798'],
+    [],
     'update the Overview when a rule becomes unmet or its gap closes');
 });
 
