@@ -710,7 +710,8 @@ its own (#970):
   `onArchive` puts a wordless Archive at the row's end, on the title line. The arrows reach the
   title, the actions and Archive in that order. The band takes the hover ground while the pointer
   is on the title, and the title's focus ring. A chosen row keeps its selected fill under the
-  pointer on every part. On a phone the title takes the band as its tap zone, and each button
+  pointer on every part. In forced colours its title, its glyph, Archive and Archive's focus ring
+  take the highlight text colour. On a phone the title takes the band as its tap zone, and each button
   reaches 44px.
 
 When a head action or Retry removes itself, the focus goes to the first row, or to the trigger when
