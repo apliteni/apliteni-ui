@@ -958,6 +958,14 @@ const PART_WALKS = [
     focusing(hit('tap: Preferences', (page) => page.getByRole('menuitem', { name: 'Preferences' }), true), 'head'),
     focusing(press('Escape', false), 'trigger'),
   ]],
+  ['react-dropdown--unread-rows', [
+    hit('click: trigger', (page) => page.locator('.ui-dropdown [data-dropdown-trigger]'), false),
+    focusing(press('ArrowDown', true), 'head'),
+    focusing(press('ArrowDown', true), 'row'),
+    focusing(press('ArrowUp', true), 'head'),
+    focusing(press('Enter', true), 'row'),
+    focusing(press('Escape', false), 'trigger'),
+  ]],
 ];
 
 // Takes the focus off the panel after Retry or a head action: the page body had it before #970.

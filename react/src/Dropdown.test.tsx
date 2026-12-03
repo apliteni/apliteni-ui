@@ -1987,3 +1987,33 @@ describe('the menu panel head (#970)', () => {
     }
   });
 });
+
+describe('the unread rows (#970)', () => {
+  const open = (items: DropdownEntry[], props: Partial<DropdownProps> = {}) => {
+    render(<Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Bell" items={items} {...props} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
+    return [...document.querySelectorAll('.ui-dropdown__item')];
+  };
+
+  it('an unread row is marked by its class, its hidden words and a hidden dot after its time', () => {
+    const rows = open([{ ...EVENTS[0], aside: '4 min', unread: true }, { ...EVENTS[1], aside: '1 h', unread: false }]);
+    const [first, second] = screen.getAllByRole('menuitem');
+    expect(first).toHaveClass('is-unread');
+    expect(first).toHaveAccessibleName('Payout run PR-204 failed, unread 4 min');
+    expect(first.querySelector('.ui-dropdown__aside > .ui-dropdown__unread')).toHaveAttribute('aria-hidden', 'true');
+    expect(second).not.toHaveClass('is-unread');
+    expect(second).toHaveAccessibleName('Report March totals is ready 1 h');
+    expect(second.querySelector('.ui-dropdown__unread')).toBeNull();
+    for (const row of rows) expect(row).toHaveClass('is-flush');
+  });
+
+  it('rows run full width only when a row states its read state, and never in a search list', () => {
+    const rows = open([{ ...EVENTS[0], aside: '4 min' }, EVENTS[1]]);
+    for (const row of rows) expect(row).not.toHaveClass('is-flush');
+    expect(rows[0].querySelector('.ui-dropdown__aside')).toHaveTextContent(/^4 min$/);
+    cleanup();
+    for (const row of open([EVENTS[0], { ...EVENTS[1], unread: false }])) expect(row).toHaveClass('is-flush');
+    cleanup();
+    for (const row of open([EVENTS[0], { ...EVENTS[1], unread: true }], { search: true })) expect(row).not.toHaveClass('is-flush');
+  });
+});

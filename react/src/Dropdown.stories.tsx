@@ -424,3 +424,19 @@ export const HeadActions: StoryObj<typeof Dropdown> = {
     );
   },
 };
+
+// Rows the reader has not read: a semibold label, the accent dot under the time and a tinted
+// ground. Every row then runs the full panel width. Mark all read clears the marks.
+export const UnreadRows: StoryObj<typeof Dropdown> = {
+  render: () => {
+    const [unread, setUnread] = useState(true);
+    const times = ['4 min', '1 h', 'Yesterday'];
+    const rows = EVENTS.map((e, i) => ({ ...e, aside: times[i], unread: unread && i < 2 }));
+    return (
+      <Stage>
+        <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Notifications" defaultOpen items={rows}
+          head={{ title: 'Notifications', actions: unread ? [{ label: 'Mark all read', icon: 'checkCheck', onClick: () => setUnread(false) }] : undefined }} />
+      </Stage>
+    );
+  },
+};

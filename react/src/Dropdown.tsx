@@ -11,7 +11,7 @@ import { useIsoLayoutEffect } from './dialog';
 import { Avatar } from './primitives/Avatar';
 import { FieldContext } from './fieldContext';
 import {
-  FitRows, Glyph, PanelError, PanelHead, RowBadge, mutedOf, shownOf, type DropdownError, type DropdownHead, type DropdownItem,
+  FitRows, Glyph, PanelError, PanelHead, RowContent, flushOf, shownOf, type DropdownError, type DropdownHead, type DropdownItem,
 } from './dropdown-rows';
 
 // A few frames past the stylesheet's own end, so the backstop timer never cuts the last
@@ -404,6 +404,9 @@ export function Dropdown({
     placeholder: given_.placeholder || counted || SEARCH_DEFAULTS.placeholder,
     label: given_.label || counted,
   } : null;
+  // A panel that marks read state runs every row from edge to edge, so a tinted row is one
+  // band. A search list scrolls inside its own box, so its rows keep their inset.
+  const flush = !sx && flushOf(rows);
   const isSelect = variant === 'select'
     || (variant == null && rows.some((it) => it.selected || it.value != null));
   const listRole = isSelect ? 'listbox' : 'menu';
@@ -823,7 +826,7 @@ export function Dropdown({
     const away = outward(entry, asLink);
     const props: DropdownRowProps = {
       className: cx('ui-dropdown__item', selected && 'is-selected',
-        disabled && 'is-disabled', entry.danger && 'is-danger',
+        disabled && 'is-disabled', entry.danger && 'is-danger', entry.unread && 'is-unread', flush && 'is-flush',
         Boolean(sx) && open && entry === active && 'is-active'),
       'data-dd-item': '',
       role: asOption ? 'option' : 'menuitem',
@@ -835,21 +838,7 @@ export function Dropdown({
       ...away.props,
       ...(sx ? { id: rowIds.get(entry), hidden: hiddenBy(entry) || undefined } : null),
       onClick: (e: ReactMouseEvent) => choose(entry, e),
-      children: (
-        <>
-          {entry.avatar
-            ? <Avatar personKey={entry.avatar.key} name={entry.avatar.name} src={entry.avatar.src} empty={entry.avatar.empty} />
-            : entry.icon && <Glyph name={entry.icon} className="ui-dropdown__ic" />}
-          <span className="ui-dropdown__main">
-            <span className="ui-dropdown__label">{entry.label}</span>
-            {entry.description && <span className="ui-dropdown__desc">{entry.description}</span>}
-          </span>
-          {mutedOf(entry) ? <RowBadge badge={{ text: mutedOf(entry), tone: 'state' }} />
-            : entry.badge ? <RowBadge badge={entry.badge} /> : null}
-          {asOption && <Glyph name="check" className="ui-dropdown__tick" hidden />}
-          {away.sign}
-        </>
-      ),
+      children: <RowContent entry={entry} asOption={asOption} sign={away.sign} />,
     };
     if (row) return <Fragment key={key}>{row(entry, props)}</Fragment>;
     const Tag = asLink ? 'a' : 'div';
