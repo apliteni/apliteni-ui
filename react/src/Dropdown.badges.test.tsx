@@ -1,6 +1,6 @@
 // A dropdown row's status chip: the badge's own size, a soft fill told apart from the
-// panel without an edge, text that clears 4.5:1, and body ink outside the status and
-// the tick. #429 moved this from stories/dropdown-state-contrast.test.js, which walked
+// panel without an edge, text that clears 4.5:1, body ink on the accent and neutral
+// chips, and the selected ink on the chosen label (#877). #429 moved this from stories/dropdown-state-contrast.test.js, which walked
 // the vanilla Dropdown stories, to the React ones.
 //
 // Subjects: every React Dropdown story, plus one fixture that draws every tone, because
@@ -92,8 +92,13 @@ describe('a dropdown chip is a soft badge', () => {
           }
         }
         const bodyInk = rgbOf(substitute(vars.get('--text'), vars));
-        for (const label of container.querySelectorAll('.ui-dropdown__item.is-selected .ui-dropdown__label, .ui-dropdown__badge.is-accent, .ui-dropdown__badge.is-neutral')) {
+        for (const label of container.querySelectorAll('.ui-dropdown__badge.is-accent, .ui-dropdown__badge.is-neutral')) {
           expect(getComputedStyle(label).color, `${name}: body ink outside status and tick`).toBe(bodyInk);
+        }
+        // The chosen row takes the shared selected pair, so its label takes the selected ink. #877
+        const selectedInk = rgbOf(substitute(vars.get('--selected-ink'), vars));
+        for (const label of container.querySelectorAll('.ui-dropdown__item.is-selected .ui-dropdown__label')) {
+          expect(getComputedStyle(label).color, `${name}: the chosen label takes the selected ink`).toBe(selectedInk);
         }
       });
     }
