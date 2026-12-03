@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.237.6', date: '2026-12-03',
+    changes: [
+      ['changed', 'At the end of the list, `LoadMore` now draws a thin line across its place, in the table\'s line colour, instead of the words "No more requests". A screen reader still hears "No more" and the plural noun. The line keeps the focus handover and the kit focus ring, and it shows in forced colours. Part of #969.', ['LoadMore']],
+    ],
+  },
+  {
     v: '0.237.5', date: '2026-12-03',
     changes: [
       ['fixed', '`LoadMore` no longer scrolls when a page lands. Before, it scrolled the focused control back into view, so the view jumped past the new rows, and with `auto` the list loaded page after page by itself. Now the view stays, and if the focus was in the part, it goes to the first new row, where the part stood. Part of #969.', ['LoadMore']],

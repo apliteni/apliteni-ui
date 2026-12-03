@@ -73,12 +73,14 @@ describe('LoadMore', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Load more' }));
   });
 
-  it('ends with "No more" and the plural noun, and the end line takes the focus', async () => {
+  it('ends with a line, says "No more" and the plural noun to a screen reader only, and the line takes the focus', async () => {
     const { rerender } = render(<LoadMore shown={75} noun={noun} hasMore onLoad={() => {}} />);
     await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
     rerender(<LoadMore shown={87} noun={noun} hasMore={false} onLoad={() => {}} />);
-    const end = screen.getByText('No more requests');
-    expect([document.activeElement, end.className, screen.queryByRole('button')]).toEqual([end, 'ui-pager__status', null]);
+    const words = screen.getByText('No more requests');
+    const end = words.parentElement!;
+    expect([document.activeElement, end.className, end.tabIndex, words.className, screen.queryByRole('button')])
+      .toEqual([end, 'ui-pager__end', -1, 'ui-sr', null]);
   });
 
   it('does not take the focus when the reader was not on it', () => {

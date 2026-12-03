@@ -3,7 +3,7 @@
  * in the view. A failed load puts Retry in the part's place with the focus. The new rows, the
  * error and the end line fade in. The infinite list loads when its end comes near the view,
  * shows only the busy dots on the text edge while it loads, and stops after an error until
- * Retry. The end line takes the kit ring. Each step moves a fixed element by at most 1px, keeps the cumulative layout
+ * Retry. The end line is a thin line across the part, with no visible words, and takes the kit ring. Each step moves a fixed element by at most 1px, keeps the cumulative layout
  * shift under 0.1 and causes no sideways scroll. LoadMore opens no part, so no step has an
  * Escape to check.
  *
@@ -173,11 +173,20 @@ async function walkAuto(page, label, touch, found, seen) {
   seen.add(at);
 }
 
-// The end line takes the focus from a script after a key, and shows the kit ring, not the
-// browser's own outline.
+// The end line is a border across the part, with its words for a screen reader only. It
+// takes the focus from a script after a key, and shows the kit ring, not the browser's outline.
 async function walkEnd(page, label, found) {
+  const line = await page.evaluate(() => {
+    const end = document.querySelector('.ui-pager--more .ui-pager__end');
+    const s = getComputedStyle(end);
+    const words = end.querySelector('.ui-sr').getBoundingClientRect();
+    return { style: s.borderTopStyle, width: end.getBoundingClientRect().width, part: end.parentElement.getBoundingClientRect().width,
+      text: end.textContent, seen: words.width * words.height > 1 };
+  });
+  if (line.style !== 'solid' || line.width < line.part - 1) found.push(`${label} end line: no line across the part ${JSON.stringify(line)}`);
+  if (line.seen || !/^No more requests$/.test(line.text)) found.push(`${label} end line: the words are not for a screen reader only ${JSON.stringify(line)}`);
   await page.keyboard.press('Shift');
-  await page.focus('.ui-pager--more .ui-pager__status');
+  await page.focus('.ui-pager--more .ui-pager__end');
   const ring = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
   if (ring !== 'solid') found.push(`${label} end line: the focus shows a "${ring}" outline, not the kit ring`);
 }
@@ -261,8 +270,10 @@ test('the LoadMore stories keep the focus and hold through each key, click, tap 
       'does not fade in', (page, found) => walkMore(page, 'mutated', false, found, new Set()));
     await mutate(AUTO, (page) => page.addStyleTag({ content: '.ui-pager--more .ui-btn__dots { justify-content: center !important; }' }),
       'off the text edge', (page, found) => walkAuto(page, 'mutated', false, found, new Set()));
-    await mutate(END, (page) => page.addStyleTag({ content: '.ui-pager--more .ui-pager__status:focus-visible { outline-style: auto !important; }' }),
+    await mutate(END, (page) => page.addStyleTag({ content: '.ui-pager--more .ui-pager__end:focus-visible { outline-style: auto !important; }' }),
       'not the kit ring', (page, found) => walkEnd(page, 'mutated', found));
+    await mutate(END, (page) => page.addStyleTag({ content: '.ui-pager--more .ui-pager__end { border-top-style: none !important; }' }),
+      'no line across', (page, found) => walkEnd(page, 'mutated', found));
     await mutate(AUTO, (page) => page.addStyleTag({ content: '.ui-pager--more .ui-btn[aria-busy="true"] { border-color: red !important; }' }),
       'draws a box', (page, found) => walkAuto(page, 'mutated', false, found, new Set()));
     await mutate(MORE, async (page) => {
