@@ -187,7 +187,9 @@ test('every scroll region that takes the inward band takes its offset too', () =
   // 19 -> 20: #907 rings a toast stack inward while it is taller than the view and scrolls.
   // 20 -> 21: #903 rings the split layout's two panes inward, because each scrolls alone.
   // 21 -> 22: #866 rings the card board inward, because its columns scroll sideways in it.
-  assert.equal(scrollRules.length, 22,
+  // 22 -> 23: #970 rings a menu panel's hung ghost buttons inward, because the panel edge
+  // 1px away would cut an outward band.
+  assert.equal(scrollRules.length, 23,
     'scroll-ring consumer discovery changed; name the scroll region that was added or removed');
   assert.equal(scrollRules.filter((r) => r.file.startsWith('react/')).length, 6,
     'React\'s modal body, the picker\'s shortcut row, the account rail, the three-column page\'s columns, '
@@ -326,7 +328,8 @@ test('a focus rule draws the band and no second accent edge', () => {
   // 19 -> 20: #907 adds the scrolling toast stack.
   // 20 -> 21: #903 adds the split layout's panes.
   // 21 -> 22: #866 adds the card board.
-  assert.equal(scrollRules.length, 22, 'scroll-ring consumer discovery changed');
+  // 22 -> 23: #970 adds a menu panel's hung ghost buttons.
+  assert.equal(scrollRules.length, 23, 'scroll-ring consumer discovery changed');
   assert.deepEqual(secondBands([...consumers, ...scrollRules]), []);
 });
 

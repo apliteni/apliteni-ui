@@ -62,7 +62,7 @@ const FailedAsEmpty = () => <Panel items={[]} footer={<EmptyState level={0} icon
   actions={<Button variant="secondary" size="sm" {...asItem}>Settings</Button>} />} />;
 const Head = () => <Panel items={EVENTS} head={{ title: 'Notifications', actions: [MARK, PREFERENCES] }} />;
 const ActionBelow = () => <Panel items={EVENTS} head={{ title: 'Notifications' }}
-  footer={<div className="ui-dropdown__foot"><Button variant="secondary" size="sm" {...asItem}>Mark all read</Button></div>} />;
+  footer={<div className="ui-dropdown__foot"><Button variant="ghost" size="sm" {...asItem}>Mark all read</Button></div>} />;
 const Unread = ({ marked = true }: { marked?: boolean }) =>
   <Panel items={EVENTS.map((e, i) => (marked ? { ...e, unread: i < 2 } : e))} head={{ title: 'Notifications', actions: [MARK] }} />;
 

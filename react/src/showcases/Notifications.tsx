@@ -101,7 +101,7 @@ function Bell({ notes, load, open, onOpenChange, align = 'start', onMarkAllRead,
       {load === 'loading' && <div className="ui-dropdown__foot"><Skeleton lines={3} /></div>}
       {load === 'empty' && nothing}
       {/* A menu needs an item, so a loading panel keeps the way to the page. */}
-      {(notes.length > 0 || load === 'loading') && <div className="ui-dropdown__foot"><Button variant="secondary" size="sm" {...asItem} onClick={onAll}>All notifications</Button></div>}
+      {(notes.length > 0 || load === 'loading') && <div className="ui-dropdown__foot"><Button variant="ghost" size="sm" {...asItem} onClick={onAll}>All notifications</Button></div>}
     </>}
     items={items}
     onSelect={value => onOpen(notes.find(note => note.id === value)!)}

@@ -672,10 +672,13 @@ than the view less 8px at each side. In a `Modal` or a `Drawer` it is as wide as
 **Menu panel parts.** A `variant="menu"` panel, such as a notifications bell, has three parts of
 its own (#970):
 
-- `head={{ title, actions }}` puts the title at the start of the head and one or two small buttons
-  at its end. The arrows reach the buttons before the rows. An action with `icon: 'checkCheck'`
-  (Mark all read) or `icon: 'gear'` (Preferences) is wordless, and its `label` is its name and its
-  hover title. Use `head` or `header`, not both.
+- `head={{ title, actions }}` puts the title at the start of the head and one or two small ghost
+  buttons, with no edge at rest, at its end. The arrows reach the buttons before the rows. An action
+  with `icon: 'checkCheck'` (Mark all read) or `icon: 'gear'` (Preferences) is wordless, and its
+  `label` is its name and its hover title. Use `head` or `header`, not both. Under the pointer a
+  ghost button in the panel takes a menu row's hover ground and no accent edge. The last head action
+  and a ghost button in `.ui-dropdown__foot` hang their padding out, so their glyph or label lines up
+  with the panel title, and each draws the inward ring, `--ring-scroll`.
 - `error={{ message, onRetry }}` shows the message with a danger glyph and a small primary Retry in
   place of the rows. Retry is a menu item, and the message is its description. Retry keeps the panel
   open.
