@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.236.26', date: '2026-12-02',
+    changes: [
+      ['added', 'The Dashboards and reports guideline page has two new rules. "Add each card part only for a job" shows a chart card with its period menu, its Chart and Table switch and its chart, and then without each part. "Choose the chart for the question" shows a card for each chart kind of the kit, and says that a spark takes no period menu and no switch. Part of #870.', ['Guidelines']],
+    ],
+  },
+  {
     v: '0.236.24', date: '2026-12-02',
     changes: [
       ['fixed', 'A focused menu trigger of a `Dropdown`, such as a row\'s actions button, draws the accent ring 2px off its edge again, as a button does. A select trigger keeps the flush ring of a field. Part of #877.', ['Dropdown']],
