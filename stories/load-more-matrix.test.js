@@ -1,0 +1,216 @@
+/* Rule: the LoadMore stories hold at every size (#969). Load more adds the next page by key and
+ * by click or tap, and keeps the focus. A failed load puts Retry in its place with the focus,
+ * and the last page puts the end line there with the focus. The infinite list loads when its
+ * end comes near the view, shows only the busy dots while it loads, and stops after an error
+ * until Retry. Each step moves a fixed element by at most 1px, keeps the cumulative layout
+ * shift under 0.1 and causes no sideways scroll. LoadMore opens no part, so no step has an
+ * Escape to check.
+ *
+ * Off unless LOAD_MORE_MATRIX=1: Playwright and web-vitals are not dependencies of this package,
+ * CI does not run it, and the result is reported by hand in the pull request.
+ *
+ *   npm run build-storybook
+ *   UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals/dist/web-vitals.iife.js LOAD_MORE_MATRIX=1 \
+ *     node --test stories/load-more-matrix.test.js
+ *
+ * Chromium opens each story at ten window sizes and on six devices, in light and dark: the
+ * Galaxy Z Fold 7 and Flip 7 and their cover screens from Playwright's list, and a two-screen
+ * phone of 466×678 and 890×626 at scale 3 with touch.
+ *
+ * Its limits: the default accent. Chromium touch is sent through the DevTools protocol, so it is
+ * not a finger on glass. The layout shift is web-vitals' onCLS, which does not count a shift
+ * within 500ms of an input. The source half is in react/src/LoadMore.test.tsx.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SIZES = [[390, 844], [844, 390], [820, 1180], [1280, 800], [1920, 1080], [360, 800], [466, 678], [984, 1016], [1536, 864], [2560, 1440]];
+const DEVICES = ['Galaxy Z Fold 7', 'Galaxy Z Fold 7 Cover', 'Galaxy Z Flip 7', 'Galaxy Z Flip 7 Cover'];
+const DUO = [[466, 678], [890, 626]];
+const THEMES = ['light', 'dark'];
+const MORE = 'react-loadmore--default';
+const AUTO = 'react-loadmore--infinite';
+
+const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
+
+// The page's state: the layout shift so far, the sideways overflow, the fixed boxes, the rows
+// on screen and the part that has the focus.
+const READ = () => {
+  const doc = document.scrollingElement;
+  const fixed = [...document.querySelectorAll('body *')]
+    .filter((el) => getComputedStyle(el).position === 'fixed')
+    .map((el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; });
+  const rows = [...document.querySelectorAll('tbody tr')].filter((tr) => /REQ-\d/.test(tr.textContent)).length;
+  const focus = document.activeElement;
+  return { cls: window.__cls, over: doc.scrollWidth - doc.clientWidth, fixed, rows,
+    focus: focus?.closest('.ui-pager--more') ? focus.textContent.trim() : null };
+};
+
+async function open(browser, port, vitals, context, story, theme) {
+  const ctx = await browser.newContext({ ...context, timezoneId: 'UTC', reducedMotion: 'reduce' });
+  await ctx.addInitScript({ content: `${vitals}\nwindow.__cls = 0; webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true });` });
+  const page = await ctx.newPage();
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${story}&viewMode=story&globals=theme:${theme}`);
+  await page.waitForFunction((id) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
+    && window.__STORYBOOK_PREVIEW__.currentRender.id === id, story);
+  await page.waitForFunction(() => document.fonts.status === 'loaded');
+  await page.evaluate(frames);
+  return { ctx, page };
+}
+
+/** Every case that the gate must measure for one subject. It is built apart from the walk. */
+const census = (label) => THEMES.flatMap((theme) => [`${label} ${theme} load more`, `${label} ${theme} infinite`]);
+
+/** Reads the three page checks after a step, against the state before it. */
+async function check(page, at, before, found) {
+  await page.evaluate(frames);
+  const s = await page.evaluate(READ);
+  if (s.over > 0) found.push(`${at}: the page scrolls ${s.over}px sideways`);
+  if (s.cls >= 0.1) found.push(`${at}: layout shift ${s.cls.toFixed(3)}`);
+  const moved = (a, b) => a.some((v, i) => Math.abs(v - b[i]) > 1);
+  if (s.fixed.length !== before.fixed.length || s.fixed.some((box, i) => moved(box, before.fixed[i]))) {
+    found.push(`${at}: a fixed element moved`);
+  }
+  return s;
+}
+
+/** Waits for the load in flight to end: no busy button, and the rows or the error are in. */
+const settle = (page) => page.waitForFunction(() => !document.querySelector('.ui-pager--more [aria-busy="true"]'), null, { timeout: 5000 });
+
+const press = async (page, touch, how, name) => {
+  const control = page.getByRole('button', { name });
+  if (how === 'key') { await control.focus(); await page.keyboard.press('Enter'); } else if (touch) await control.tap({ timeout: 5000 }); else await control.click({ timeout: 5000 });
+};
+
+// Load more by key, then by click or tap: the story's second load fails, so Retry takes the
+// place and the focus. Retry by click or tap, then Load more by key to the end line.
+async function walkMore(page, label, touch, found, seen) {
+  const at = `${label} load more`;
+  const pointer = touch ? 'tap' : 'click';
+  let before = await page.evaluate(READ);
+  const steps = [['key', 'Load more', 50, 'Load more'], [pointer, 'Load more', 50, 'Retry'], [pointer, 'Retry', 75, 'Load more'], ['key', 'Load more', 87, 'No more requests']];
+  for (const [how, name, rows, focus] of steps) {
+    const step = `${at} ${name} ${how}`;
+    await press(page, touch, how, name);
+    const busy = await page.evaluate(() => document.querySelector('.ui-pager--more .ui-btn')?.textContent.trim());
+    if (busy !== 'Load more') found.push(`${step}: the busy button changed to "${busy}"`);
+    await settle(page);
+    before = await check(page, step, before, found);
+    if (before.rows !== rows) found.push(`${step}: ${before.rows} rows, ${rows} expected`);
+    if (before.focus !== focus) found.push(`${step}: the focus is on "${before.focus}", "${focus}" expected`);
+  }
+  seen.add(at);
+}
+
+// The infinite list: a scroll to the end loads the next page, and the busy button draws no
+// box. The second load fails and the list stops until Retry, which loads the page.
+async function walkAuto(page, label, touch, found, seen) {
+  const at = `${label} infinite`;
+  let before = await page.evaluate(READ);
+  const toEnd = () => page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight));
+  await toEnd();
+  const box = await page.waitForFunction(() => {
+    const b = document.querySelector('.ui-pager--more [aria-busy="true"]');
+    if (!b) return null;
+    const s = getComputedStyle(b);
+    return { border: s.borderTopColor, ground: s.backgroundColor };
+  }, null, { timeout: 5000 }).then((h) => h.jsonValue()).catch(() => null);
+  if (!box) found.push(`${at}: the scroll to the end did not load`);
+  else if (![box.border, box.ground].every((c) => c === 'rgba(0, 0, 0, 0)' || c === 'transparent')) found.push(`${at}: the busy button draws a box ${JSON.stringify(box)}`);
+  await settle(page);
+  before = await check(page, `${at} scroll`, before, found);
+  if (before.rows !== 50) found.push(`${at} scroll: ${before.rows} rows, 50 expected`);
+  await toEnd();
+  await page.waitForSelector('.ui-pager--more [role="alert"]', { timeout: 5000 }).catch(() => found.push(`${at}: the second load did not fail`));
+  await toEnd();
+  await page.waitForTimeout(1200);
+  before = await check(page, `${at} error`, before, found);
+  if (before.rows !== 50) found.push(`${at} error: the list loaded by itself after the error`);
+  await press(page, touch, touch ? 'tap' : 'click', 'Retry');
+  await settle(page);
+  before = await check(page, `${at} Retry`, before, found);
+  if (before.rows < 75) found.push(`${at} Retry: ${before.rows} rows, at least 75 expected`);
+  seen.add(at);
+}
+
+function setup(pw) {
+  assert.ok(pw, 'LOAD_MORE_MATRIX=1 was set and no Playwright could be resolved. Point UI_PLAYWRIGHT at one.');
+  assert.ok(process.env.UI_WEB_VITALS && existsSync(process.env.UI_WEB_VITALS), 'point UI_WEB_VITALS at web-vitals/dist/web-vitals.iife.js');
+  const build = path.join(root, 'storybook-static');
+  assert.ok(existsSync(path.join(build, 'index.json')), `no Storybook build at ${build} — run: npm run build-storybook`);
+  const ids = Object.keys(JSON.parse(readFileSync(path.join(build, 'index.json'), 'utf8')).entries);
+  for (const id of [MORE, AUTO]) assert.ok(ids.includes(id), `the Storybook build has no ${id}`);
+  return { build, vitals: readFileSync(process.env.UI_WEB_VITALS, 'utf8') };
+}
+
+test('the LoadMore stories keep the focus and hold through each key, click, tap and scroll', {
+  skip: process.env.LOAD_MORE_MATRIX !== '1' && 'set LOAD_MORE_MATRIX=1',
+}, async () => {
+  const { serve, playwright } = await import('./lib/dropdown-contain.js');
+  const pw = await playwright();
+  const { build, vitals } = setup(pw);
+  const subjects = [
+    ...SIZES.map(([width, height]) => [`${width}×${height}`, { viewport: { width, height } }]),
+    ...DEVICES.map((name) => { assert.ok(pw.devices[name], `Playwright has no device "${name}"`); return [name, pw.devices[name]]; }),
+    ...DUO.map(([width, height]) => [`two-screen ${width}×${height}`, { viewport: { width, height }, deviceScaleFactor: 3, hasTouch: true, isMobile: true }]),
+  ];
+  const browser = await pw.chromium.launch({ executablePath: process.env.UI_CHROME });
+  const server = await serve(build, path.join(build, 'iframe.html'));
+  const run = async (context, story, theme, walk) => {
+    const { ctx, page } = await open(browser, server.port, vitals, context, story, theme);
+    try { await walk(page); } finally { await ctx.close(); }
+  };
+  try {
+    const findings = [];
+    const table = [];
+    const seen = new Set();
+    const expected = [];
+    for (const [label, context] of subjects) {
+      const touch = Boolean(context.hasTouch);
+      const mine = [];
+      expected.push(...census(label));
+      for (const theme of THEMES) {
+        const at = `${label} ${theme}`;
+        await run(context, MORE, theme, (page) => walkMore(page, at, touch, mine, seen));
+        await run(context, AUTO, theme, (page) => walkAuto(page, at, touch, mine, seen));
+      }
+      findings.push(...mine);
+      table.push(`| ${label} | ${context.viewport.width}×${context.viewport.height} | ${touch ? 'touch' : 'mouse'} | ${mine.length ? 'fail' : 'pass'} |`);
+    }
+    process.stdout.write(`| Size or device | Viewport | Input | Result |\n| --- | --- | --- | --- |\n${table.join('\n')}\n`);
+    assert.equal(expected.length, subjects.length * THEMES.length * 2, 'the census lost a subject');
+    assert.deepEqual(expected.filter((c) => !seen.has(c)), [], 'a case of the census was not measured');
+    assert.deepEqual(findings, []);
+
+    // The mutations: each check must see its own failure.
+    const caught = [];
+    const desk = { viewport: { width: 1280, height: 800 } };
+    const mutate = (story, setupPage, says, walk) => run(desk, story, 'light', async (page) => {
+      await setupPage(page);
+      const found = [];
+      await walk(page, found);
+      caught.push([says, found.some((f) => f.includes(says))]);
+    });
+    // A Retry that does not take the focus, as the draft did before the focus handover.
+    await mutate(MORE, (page) => page.evaluate(() => new MutationObserver(() => {
+      if (document.activeElement?.textContent === 'Retry') document.activeElement.blur();
+    }).observe(document.body, { subtree: true, childList: true })), 'the focus is on', (page, found) => walkMore(page, 'mutated', false, found, new Set()));
+    await mutate(MORE, (page) => page.evaluate(() => document.addEventListener('click', () => {
+      document.querySelector('#storybook-root').style.minWidth = '200vw';
+    }, true)), 'sideways', (page, found) => walkMore(page, 'mutated', false, found, new Set()));
+    await mutate(AUTO, (page) => page.addStyleTag({ content: '.ui-pager--more .ui-btn[aria-busy="true"] { border-color: red !important; }' }),
+      'draws a box', (page, found) => walkAuto(page, 'mutated', false, found, new Set()));
+    await mutate(MORE, async (page) => {
+      await page.evaluate(() => { document.querySelector('#storybook-root').style.marginTop = '400px'; });
+      await page.waitForFunction(() => window.__cls >= 0.1);
+    }, 'layout shift', (page, found) => walkMore(page, 'mutated', false, found, new Set()));
+    assert.deepEqual(caught.filter(([, ok]) => !ok).map(([says]) => says), [], 'a check did not see its own failure');
+  } finally {
+    await browser.close();
+    server.proc.kill();
+  }
+});
