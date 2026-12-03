@@ -124,6 +124,7 @@ what the user sees.
 | Feedback on a selected passage | `Feedback` | [Feedback](#feedback) |
 | Rows of records | `DataTable` | [Data table](#data-table) |
 | Pages of a long list | `Pagination` | [Pagination](#pagination) |
+| More rows under a list | `LoadMore` | [Load more](#load-more) |
 | A row of key figures | `StatBand` | [Stat bands](#stat-bands) |
 | Numbers over time, or parts of a whole | `Chart` | [Chart](#chart) |
 | A number or a change in a cell | `NumericValue`, `DeltaValue`, `RowIdentity` | [Table values](#table-values) |
@@ -1716,7 +1717,9 @@ need to remove `pinnedIdentity` for a phone.
 **Sorting and paging.** A table either controls its sort with `sort` and `onSortChange`, or leaves
 the sort to the table, and keeps that mode while it is on the page. The default sort is the first
 sortable column, descending. Equal values keep your order, and your array is never reordered. A
-controlled pager (`page`, `onPageChange`, `total` or `hasMore`) shows all the rows that you give. A
+controlled pager (`page`, `onPageChange`, `total` or `hasMore`) shows all the rows that you give. With
+`pager={false}` the table draws no pager and shows every row that you give. `pager` also takes a
+node, such as a Load more part, and puts it where the pager goes, 16px under the table. A
 sortable header label is cut with an ellipsis before its sort mark is.
 
 **Selection.** Pass `selected`, `onToggle` and `onTogglePage`, or `selectable={false}`. The selection
@@ -1779,6 +1782,38 @@ bar and band. With reduced motion the page jumps and does not glide.
 **Keyboard and screen reader.** The status is announced politely, as one message. It is the only
 part of the pager that announces. In the `steps` pager a screen reader also hears the page, as
 "4,812 Transactions, page 24 of 49", so a page turn still says where the reader is.
+
+### Load more
+
+`LoadMore` stands under a list and adds the next page under the rows that the reader already has.
+Use it when the source gives a fixed page size or no total. Give it to `DataTable` as `pager`, and
+the table shows every row that you give.
+
+```tsx
+<DataTable columns={columns} rows={rows} loading={loading} pager={
+  <LoadMore shown={rows.length} noun={['request', 'requests']} hasMore={hasMore}
+    loading={loading} error={error} onLoad={loadNext} />} />
+```
+
+**What the user sees.** A small Load more button under the rows. While a page loads, the button
+keeps its size and its focus and shows the busy dots. After an error, a danger `Callout` with your
+words and a Retry button takes its place. `onLoad` also does the retry. At the end, a thin line
+closes the list, and screen readers hear "No more" and the plural noun, such as "No more requests".
+An empty list with no more pages shows nothing. The part shows no row count.
+
+**Load by itself.** With `auto`, the part loads the next page when it comes within 200px of the
+view. Use it only for a feed with nothing under it. While a page loads, only the busy dots show,
+with no button box. An error stops the loading until the reader presses Retry. The Load more button
+stays the keyboard path.
+
+**Keyboard and screen reader.** Load more, Retry and the end line take turns in one place. When
+the part that has the focus goes, the part that takes its place takes the focus. When a page
+lands, its rows stand where the part stood, and nothing scrolls, so the reader keeps the place. If
+the focus was in the part, it goes to the first new row. The new rows, the error and the end line
+fade in. While a page loads, the part and the table are busy: give the table your `loading` too. A
+polite live region that only a screen reader hears says the rows on screen, such as "75
+requests". At the start of a load, the busy button says "Load more: in progress" once. At the end
+it says nothing, and the live region says the new count.
 
 ### Stat bands
 

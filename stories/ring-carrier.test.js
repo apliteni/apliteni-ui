@@ -132,7 +132,8 @@ test('every control that takes the ring takes the offset that places it', () => 
   // 51 -> 52: #866 adds the query chip's remove mark, which kept its ring when #885 took
   // the filter chip's mark away.
   // 52 -> 53: #877 gives the filter chip the field's flush band for its trigger.
-  assert.equal(consumers.length, 53, 'ring consumer discovery changed');
+  // 53 -> 54: #969 rings the LoadMore end line, the focus target after the last page.
+  assert.equal(consumers.length, 54, 'ring consumer discovery changed');
   assert.deepEqual(flushProblems(consumers), []);
   assert.ok(consumers.filter((r) => r.file.startsWith('react/')).length >= 3,
     'the walk stopped reading react/src: the sort header, the row-selection checkbox, '
@@ -321,7 +322,8 @@ test('a focus rule draws the band and no second accent edge', () => {
   // 50 -> 51: #866 adds a movable card.
   // 51 -> 52: #866 adds the query chip's remove mark.
   // 52 -> 53: #877 adds the filter chip.
-  assert.equal(consumers.length, 53, 'ring consumer discovery changed');
+  // 53 -> 54: #969 adds the LoadMore end line.
+  assert.equal(consumers.length, 54, 'ring consumer discovery changed');
   // 18 -> 19: #871 adds the three-column page's columns.
   // 19 -> 20: #907 adds the scrolling toast stack.
   // 20 -> 21: #903 adds the split layout's panes.

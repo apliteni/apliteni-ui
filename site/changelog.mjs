@@ -1,5 +1,51 @@
 export const RELEASES = [
   {
+    v: '0.237.6', date: '2026-12-03',
+    changes: [
+      ['changed', 'At the end of the list, `LoadMore` now draws a thin line across its place, in the table\'s line colour, instead of the words "No more requests". A screen reader still hears "No more" and the plural noun. The line keeps the focus handover and the kit focus ring, and it shows in forced colours. Part of #969.', ['LoadMore']],
+    ],
+  },
+  {
+    v: '0.237.5', date: '2026-12-03',
+    changes: [
+      ['fixed', '`LoadMore` no longer scrolls when a page lands. Before, it scrolled the focused control back into view, so the view jumped past the new rows, and with `auto` the list loaded page after page by itself. Now the view stays, and if the focus was in the part, it goes to the first new row, where the part stood. Part of #969.', ['LoadMore']],
+      ['changed', 'With `LoadMore`, the new rows, the error and the end line fade in. While a page loads, the part is marked busy. Give `DataTable` your `loading` too, so the table is marked busy. Part of #969.', ['LoadMore', 'DataTable']],
+      ['fixed', 'The `LoadMore` end line shows the kit focus ring. Before, it showed the browser outline at 2.40:1. While the infinite list loads, the busy dots start on the text edge. Part of #969.', ['LoadMore']],
+    ],
+  },
+  {
+    v: '0.237.4', date: '2026-12-03',
+    changes: [
+      ['changed', 'Includes the changes of 0.236.26 to 0.236.28: one selected style for every current or selected entry, and the Dashboards and reports rules for card parts and chart kinds. Part of #969.'],
+    ],
+  },
+  {
+    v: '0.237.3', date: '2026-12-03',
+    changes: [
+      ['fixed', '`LoadMore` now scrolls the control that has the focus back into view when a page lands. Before, the new rows pushed Load more, Retry or the end line below the view, so a keyboard reader could not see the focus, also after Retry. The control stops 16px from the edge, so its focus ring shows. Part of #969.', ['LoadMore']],
+    ],
+  },
+  {
+    v: '0.237.2', date: '2026-12-03',
+    changes: [
+      ['added', 'The Pagination guideline page has two new rules. Add rows with Load more: when readers scan a list from the top, the next page goes under the rows. Load by itself only at the page end: a list loads by itself only in a feed with nothing under it, and Load more stays for the keyboard. Each rule has a Do and a Don\'t picture. Part of #969.', ['Guidelines', 'LoadMore']],
+      ['changed', 'The Pagination rule Offer consumer page sizes now says that a source which sets the size or gives no total keeps one fixed size and no rows control. Part of #969.', ['Guidelines']],
+    ],
+  },
+  {
+    v: '0.237.1', date: '2026-12-03',
+    changes: [
+      ['added', 'A new `LoadMore` part adds the next page under the rows of a list. It shows a small Load more button, which keeps its size and focus while a page loads. After an error it shows your words with Retry, and at the end it says "No more" and the plural noun, such as "No more requests". With `auto` it loads when it comes within 200px of the view, shows only the busy dots while it loads, and stops after an error until Retry. A screen reader hears the rows on screen. Give it to `DataTable` as `pager`. Part of #969.', ['LoadMore', 'DataTable']],
+    ],
+  },
+  {
+    v: '0.237.0', date: '2026-12-03',
+    changes: [
+      ['changed', '`DataTable` with `pager={false}` now shows every row that it gets. Before, it drew no pager but still cut the rows at `pageSize`, so the reader had no way to reach the next page. Part of #969.', ['DataTable']],
+      ['added', 'The `pager` prop of `DataTable` also takes a node, such as a Load more part. The table puts the node where the pager goes, 16px under the table, and shows every row. Part of #969.', ['DataTable']],
+    ],
+  },
+  {
     v: '0.236.28', date: '2026-12-03',
     changes: [
       ['changed', 'Every current or selected entry of a list or menu now has one look: strong ink on a quiet grey ground, as in `AccountWindow`. This covers the side navigation and the shell rail, the phone menu, the current page in the `AccountMenu` (no longer accent ink), the active row of `CommandPalette` and its icon (no longer accent), the chosen row of `Dropdown` and `FilterBar` (no longer a soft accent tint), the chosen version in `VersionSwitcher` (no longer a soft accent tint), and the chosen `ThemeChoice` card. A glyph in the row takes the row\'s ink, such as the icon and the external-link sign of a chosen `Dropdown` row, the icon of the current `AccountMenu` page, the caret of the current group in the side navigation and the dot of a current row with no icon on a folded rail. A chosen row keeps its check, and keeps its ground under the pointer. In a floating menu or panel the ground is one step darker, so it stays visible. Hover, focus and disabled keep their own look. In forced colours the current page of `AccountMenu` takes the system highlight. Part of #877.', ['AccountMenu', 'CommandPalette', 'Dropdown', 'FilterBar', 'VersionSwitcher', 'ThemeChoice', 'AppShell']],
