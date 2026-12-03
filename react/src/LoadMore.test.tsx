@@ -2,7 +2,7 @@
 import { act, render, screen, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LoadMore } from './LoadMore';
+import { LoadMore, type LoadMoreProps } from './LoadMore';
 import { DataTable } from './DataTable';
 
 const noun = ['request', 'requests'] as const;
@@ -80,19 +80,6 @@ describe('LoadMore', () => {
     expect(document.activeElement).toBe(document.body);
   });
 
-  it('brings the part that has the focus back into view when a page lands, and only then', async () => {
-    // jsdom has no scrollIntoView, so the test gives it one for this test only.
-    const scroll = vi.fn();
-    Element.prototype.scrollIntoView = scroll;
-    const { rerender } = render(<LoadMore shown={25} hasMore onLoad={() => {}} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
-    scroll.mockClear();
-    rerender(<LoadMore shown={50} hasMore onLoad={() => {}} />);
-    rerender(<LoadMore shown={50} hasMore onLoad={() => {}} />);
-    expect([scroll.mock.calls, scroll.mock.contexts]).toEqual([[[{ block: 'nearest' }]], [screen.getByRole('button', { name: 'Load more' })]]);
-    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
-  });
-
   it('renders nothing for an empty list with no more pages', () => {
     const { container } = render(<LoadMore shown={0} hasMore={false} onLoad={() => {}} />);
     expect(container).toBeEmptyDOMElement();
@@ -127,5 +114,56 @@ describe('LoadMore with auto, and in a DataTable', () => {
       pager={<LoadMore shown={rows.length} noun={noun} hasMore onLoad={() => {}} />} />);
     expect(screen.getAllByRole('row')).toHaveLength(4);
     expect(container.querySelector('table + .rx-table-pager--part > .ui-pager--more')).not.toBeNull();
+  });
+});
+
+// A table of n rows with the part under it, as a consumer wires it.
+const List = ({ n, ...part }: { n: number } & Partial<LoadMoreProps>) => (
+  <DataTable columns={[{ key: 'name', label: 'Request' }]} rows={Array.from({ length: n }, (_, i) => ({ name: `REQ-${i + 1}` }))}
+    selectable={false} pager={<LoadMore shown={n} hasMore onLoad={() => {}} {...part} />} />
+);
+const row = (n: number) => screen.getByRole('row', { name: `REQ-${n}` });
+const arrived = () => [...document.querySelectorAll('[data-arrived]')].map((el) => el.textContent);
+
+describe('LoadMore after a load', () => {
+  it('moves the focus to the first new row after a click, Enter or Retry, with no scroll', async () => {
+    // jsdom has no scrollIntoView, so the test gives it one to see that nothing calls it.
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    const more = () => screen.getByRole('button', { name: 'Load more' });
+    const { rerender } = render(<List n={2} />);
+    await userEvent.click(more());
+    rerender(<List n={2} loading />);
+    rerender(<List n={4} />);
+    expect([document.activeElement, row(3).tabIndex, focus.mock.lastCall]).toEqual([row(3), -1, [{ preventScroll: true }]]);
+    expect(arrived()).toEqual(['REQ-3', 'REQ-4']);
+    more().focus();
+    await userEvent.keyboard('{Enter}');
+    rerender(<List n={4} loading />);
+    rerender(<List n={6} />);
+    expect(document.activeElement).toBe(row(5));
+    more().focus();
+    rerender(<List n={6} loading />);
+    rerender(<List n={6} error="Failed." />);
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    rerender(<List n={6} loading />);
+    rerender(<List n={8} />);
+    expect([document.activeElement, scroll.mock.calls]).toEqual([row(7), []]);
+    focus.mockRestore();
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+
+  it('fades in the error and the end line that a load brings, and nothing on first render', () => {
+    const { rerender } = render(<List n={2} hasMore={false} />);
+    expect(arrived()).toEqual([]);
+    rerender(<List n={2} loading />);
+    rerender(<List n={2} error="Failed." />);
+    expect(screen.getByRole('alert').hasAttribute('data-arrived')).toBe(true);
+    rerender(<List n={2} loading />);
+    rerender(<List n={3} hasMore={false} />);
+    expect(arrived()).toEqual(['REQ-3', 'No more rows']);
+    // The reader was not in the part, so the focus stays where it was.
+    expect(document.activeElement).toBe(document.body);
   });
 });

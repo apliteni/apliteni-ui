@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Button } from './primitives/Button';
 import { Callout } from './primitives/Callout';
 
@@ -50,12 +50,25 @@ export function LoadMore({ shown, noun = ['row', 'rows'], hasMore, loading = fal
     (retry.current ?? more.current ?? end.current)?.focus();
   });
 
-  // A landed page puts its rows above the part, so the part that has the focus moves down,
-  // out of the view on a short screen. Scroll it back to the nearest edge, so the reader
-  // sees it. A render with no new page does not scroll, so the reader can scroll away.
-  useEffect(() => {
+  // A load that ends brings rows, an error or the end. What it brings fades in, so nothing fades
+  // on first render. Its rows go above the part, where the part stood. If the focus was in the
+  // part, it goes to the first new row without a scroll, so the reader keeps the place and reads
+  // on from there. The focus does not follow the part down. The rows are the table's, the
+  // sibling before the part's box.
+  const last = useRef({ shown, loading });
+  useLayoutEffect(() => {
+    const was = last.current;
+    last.current = { shown, loading };
+    if (!was.loading || loading || !root.current) return;
+    const list = root.current.parentElement?.previousElementSibling;
+    const rows = [...(list?.querySelectorAll<HTMLElement>('tbody > tr') ?? [])].slice(was.shown, shown);
+    for (const row of rows) row.dataset.arrived = '';
+    if (error || !hasMore) (root.current.lastElementChild as HTMLElement).dataset.arrived = '';
     const focused = document.activeElement;
-    if (focused instanceof HTMLElement && root.current?.contains(focused)) focused.scrollIntoView?.({ block: 'nearest' });
+    if (!rows[0] || !(root.current.contains(focused) || (hadFocus.current && focused === document.body))) return;
+    hadFocus.current = false;
+    rows[0].tabIndex = -1;
+    rows[0].focus({ preventScroll: true });
   }, [shown, loading, error, hasMore]);
 
   if (!hasMore && shown === 0) return null;

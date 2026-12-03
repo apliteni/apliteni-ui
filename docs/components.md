@@ -1808,9 +1808,10 @@ stays the keyboard path.
 
 **Keyboard and screen reader.** Load more, Retry and the end line take turns in one place. When
 the part that has the focus goes, the part that takes its place takes the focus. When a page
-lands, its rows push the part down, so the part scrolls the control that has the focus back into
-view, 16px from the edge. A polite live region that only a screen reader hears says the rows on
-screen, such as "75 requests". The busy button says no message of its own.
+lands, its rows stand where the part stood, and nothing scrolls, so the reader keeps the place. If
+the focus was in the part, it goes to the first new row. The new rows, the error and the end line
+fade in. A polite live region that only a screen reader hears says the rows on screen, such as
+"75 requests". The busy button says no message of its own.
 
 ### Stat bands
 
