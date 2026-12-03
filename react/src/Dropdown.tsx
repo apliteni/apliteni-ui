@@ -537,14 +537,15 @@ export function Dropdown({
     const view = el.ownerDocument?.defaultView ?? window;
     view.addEventListener('scroll', follow, true);
     view.addEventListener('resize', resize);
-    // A late font moves the trigger and nothing resizes or scrolls, so a lifted panel
-    // follows it when a font is loaded. #924
+    // A late font moves the trigger and nothing resizes or scrolls, so a loaded font places
+    // the panel again, as a resize does: a lifted panel follows the trigger, and the room is
+    // measured from where the trigger now stands. #924, #970
     const fonts = el.ownerDocument?.fonts;
-    fonts?.addEventListener?.('loadingdone', follow);
+    fonts?.addEventListener?.('loadingdone', resize);
     return () => {
       view.removeEventListener('scroll', follow, true);
       view.removeEventListener('resize', resize);
-      fonts?.removeEventListener?.('loadingdone', follow);
+      fonts?.removeEventListener?.('loadingdone', resize);
     };
   }, [open, direction, flipped]);
 
