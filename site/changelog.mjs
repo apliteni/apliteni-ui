@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.237.4', date: '2026-12-03',
+    changes: [
+      ['changed', 'Includes the changes of 0.236.26 to 0.236.28: one selected style for every current or selected entry, and the Dashboards and reports rules for card parts and chart kinds. Part of #969.'],
+    ],
+  },
+  {
     v: '0.237.3', date: '2026-12-03',
     changes: [
       ['fixed', '`LoadMore` now scrolls the control that has the focus back into view when a page lands. Before, the new rows pushed Load more, Retry or the end line below the view, so a keyboard reader could not see the focus, also after Retry. The control stops 16px from the edge, so its focus ring shows. Part of #969.', ['LoadMore']],
