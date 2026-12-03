@@ -671,8 +671,6 @@ const forcedSubjects = [...new Set(readRules(dropForcedColours(forcedSource))
     const selected = parts.findLastIndex((part) => SELECTED.test(withoutNot(part)));
     return parts.slice(0, selected + 1).join(' ');
   })
-  // Accent swatches keep a border tick, covered by accent-mark.test.js.
-  .filter((selector) => !selector.startsWith('.ui-accent-picker'))
   .map((selector) => selector.replace(/::(?:before|after)$/, '')))];
 const row = '<a href="#" class="ui-nav__item is-active">Selected</a>';
 const forcedFixtures = [

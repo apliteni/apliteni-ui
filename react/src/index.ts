@@ -34,8 +34,6 @@ export { StatBand } from './primitives/StatBand';
 export type { StatBandProps, StatFigure, StatDelta, StatTone, StatVariant } from './primitives/StatBand';
 export { Confirm } from './Confirm';
 export type { ConfirmProps } from './Confirm';
-export { Feedback } from './Feedback';
-export type { FeedbackProps, FeedbackPayload, FeedbackResult, FeedbackSection } from './Feedback';
 export { Modal } from './Modal';
 export type { ModalProps } from './Modal';
 export { AccountWindow } from './AccountWindow';
@@ -146,8 +144,6 @@ export type {
 
 export { SidebarNav } from './SidebarNav';
 export type { SidebarNavProps, SidebarNavItem, SidebarNavLeaf, SidebarNavRow, SidebarNavSection, SidebarNavGroup, SidebarNavBlock, SidebarNavSections, SidebarNavBadge, SidebarNavStatus } from './SidebarNav';
-export { AccentPicker } from './AccentPicker';
-export type { Accent, AccentPickerProps } from './AccentPicker';
 export { TopBar, ViewSwitch, VersionSwitcher, AccountMenu } from './TopBar';
 export type { TopBarProps, ViewSwitchProps, ViewSwitchItem, VersionSwitcherProps, Version, AccountMenuProps } from './TopBar';
 export { NavTabs } from './NavTabs';

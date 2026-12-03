@@ -10,8 +10,8 @@
 // composed from kit parts, so its sheet is read even when its own module imports it.
 // A sheet a shipped component imports is that component's own CSS and is not read here:
 // the React components are the kit in this workspace, and their paint is theirs to
-// write. FeedbackShowcase is a showcase with no component behind it, so its sheet is
-// story CSS and is read.
+// write. FinanceComposition.css is a showcase sheet with no component behind it, so it
+// is story CSS and is read.
 //
 // The limits of the reading are stated in scripts/lib/story-css.js. The one that bites
 // hardest in JSX: a `style={{…}}` whose `className` is built by an expression reads as
@@ -35,8 +35,9 @@ import { files, importsSheet, isModule, isShowcaseSheet, read, SERVED, storyOnly
 // showcase's type, colour, opacity and motion became kit classes (#907). The Document
 // review's forty-five declarations, in two showcase files, left when it moved onto
 // SplitLayout (#903).
-// The task page and the task mail showcases add two sheets (#866).
-const FOUND = { subjects: 75, declarations: 480, carriers: 49, sheets: 7 };
+// The task page and the task mail showcases add two sheets (#866). The Feedback and
+// AccentPicker stories and the Feedback showcase left the kit with their sheet (#1009).
+const FOUND = { subjects: 75, declarations: 480, carriers: 49, sheets: 6 };
 
 const tokens: Set<string> = kitTokenNames(
   read('src/tokens/tokens.css'),
@@ -90,14 +91,13 @@ const GLUE_CEILING = 22;
 //
 // Three figures rose without their story changing, each because the reader stopped
 // dropping source: BadgeStatus's glue, 27 to 39, for three `style={row}` rows;
-// FeedbackShowcase's shadow, 1 to 2, for a `transition` inherited through a spread; and
-// SwitchCheckbox's glue, newly 26, for the three properties each of two rows inherits
+// FeedbackShowcase's shadow, 1 to 2, for a `transition` inherited through a spread, a
+// showcase that left with Feedback (#1009); and SwitchCheckbox's glue, newly 26, for the three properties each of two rows inherits
 // from the object it spreads. The follow-ups and the reasons are on #601.
 const RECORDED: Record<string, { shadow?: number; glue?: number }> = {
   // The bento grid and phone stack place six kit cards with demos at their feet.
   // The closing card has a page width of its own.
   'react/src/Landing.stories.tsx': { glue: 23 },
-  'react/src/AccentPicker.stories.tsx': { shadow: 2 },
   'react/src/BadgeStatus.stories.tsx': { shadow: 2, glue: 39 },
   'react/src/DatePicker.stories.tsx': { shadow: 2 },
   // The phone ground and one-row viewer toolbar need five more placements than the
@@ -120,7 +120,7 @@ describe('story CSS', () => {
   it('finds every story and every story-only stylesheet', () => {
     expect(subjects.length).toBeGreaterThanOrEqual(FOUND.subjects);
     expect(subjects.filter((f) => f.endsWith('.css'))).toEqual([
-      'react/src/FeedbackShowcase.css', 'react/src/FinanceComposition.css',
+      'react/src/FinanceComposition.css',
       'react/src/showcases/Auth.css', 'react/src/showcases/Notifications.css',
       'react/src/showcases/SplitLayout.css', 'react/src/showcases/TaskMail.css', 'react/src/showcases/Tasks.css',
     ]);
@@ -219,16 +219,16 @@ describe('story CSS', () => {
   });
 
   it('reports a recorded story that grows, shrinks, or comes clean', () => {
-    const file = 'react/src/AccentPicker.stories.tsx';
+    const file = 'react/src/DatePicker.stories.tsx';
     expect(measured.find((s) => s.file === file)!.shadows.length).toBe(2);
 
     const grown = withEdit(file, (src) => `${src}\nconst MUTANT = <div style={{ color: '#f00' }} />;\n`);
     expect(grown.join('\n')).toContain('more than the 2 recorded');
 
-    const shrunk = withEdit(file, (src) => src.replace("background: 'var(--surface)'", 'marginTop: 0'));
+    const shrunk = withEdit(file, (src) => src.replace("fontSize: 'var(--text-sm)'", 'order: 0'));
     expect(shrunk.join('\n')).toContain('down from the 2 recorded');
 
-    const cleared = withEdit(file, (src) => src.replaceAll("background: 'var(--surface)'", 'marginTop: 0'));
+    const cleared = withEdit(file, (src) => src.replaceAll("fontSize: 'var(--text-sm)'", 'order: 0'));
     expect(cleared.join('\n')).toContain('writes no paint');
   });
 
@@ -478,7 +478,7 @@ describe('story CSS', () => {
     // showcase's sheet stays story CSS because only its story imports it.
     expect(importsSheet('react/src/DataTable.tsx', 'react/src/DataTable.css')).toBe(true);
     expect(storyOnlySheet('react/src/DataTable.css')).toBe(false);
-    expect(storyOnlySheet('react/src/FeedbackShowcase.css')).toBe(true);
+    expect(storyOnlySheet('react/src/FinanceComposition.css')).toBe(true);
     expect(files.filter(isModule).some((f) => f.startsWith('react/src/primitives/'))).toBe(true);
   });
 });

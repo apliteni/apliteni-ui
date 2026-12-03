@@ -6,7 +6,7 @@ export * from './assets/illustrations.js';
 export * from './motion.js';
 export { esc, safeUrl } from './html.js';
 
-export { ACCENTS, accentSwatchStyle } from './logic/accents.js';
+export { ACCENTS } from './logic/accents.js';
 export { ACCOUNT_NAV } from './logic/account-nav.js';
 export { AVATAR_HUES, avatarHue, avatarInitials } from './logic/avatar.js';
 export { calloutIcons } from './logic/callout.js';
@@ -18,7 +18,6 @@ export {
   DD_MENU_FLOOR, filterPanelRow, filterPanelFit, dropdownHeightFit, dropdownLift, dropdownSide,
   dropdownReveal, dropdownRest, dropdownSnap, dropdownViewportFit,
 } from './logic/dropdown-placement.js';
-export { nearestSection } from './logic/feedback.js';
 export { filterChipText, filterChipName, filterChipUnset, filterChipItems, nextFocusStop, focusNextStop } from './logic/filter-bar.js';
 export { observeNavFit, revealCurrentNav, revealFocusedNav } from './logic/nav.js';
 export { PAGE_SIZES, DEFAULT_PAGE_SIZE } from './logic/pagination.js';

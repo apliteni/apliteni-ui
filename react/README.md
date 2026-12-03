@@ -32,7 +32,7 @@ import { DataTable, Modal, Button } from '@apliteni/apliteni-ui/react';
 Both stylesheets. The React one adds what React's own components need — it carries no tokens, no
 reset and none of the kit's control CSS, so it cannot stand in for the first import.
 
-Components: `Success`, `SuccessPanel`, `SuccessCheck`, `Checkbox`, `Switch`, `SearchField`, `EmptyState`, `DataTable`, `Pagination`, `StatBand`, `Chart`, `Modal`, `Confirm`, `Feedback`, `Drawer`, `CommandPalette`, `Dropdown`, `SelectionBar`, `BackLink`, `Tooltip`, `Snippet`, `Segmented`, `Tabs`, `Button`, `Badge`, `Pill`, `StatusDot`, `Card`, `Callout`, `Icon`.
+Components: `Success`, `SuccessPanel`, `SuccessCheck`, `Checkbox`, `Switch`, `SearchField`, `EmptyState`, `DataTable`, `Pagination`, `StatBand`, `Chart`, `Modal`, `Confirm`, `Drawer`, `CommandPalette`, `Dropdown`, `SelectionBar`, `BackLink`, `Tooltip`, `Snippet`, `Segmented`, `Tabs`, `Button`, `Badge`, `Pill`, `StatusDot`, `Card`, `Callout`, `Icon`.
 
 `Card` accepts `title`, `sub`, children, `level`, `variant`, `pad`, `icon`, `href`, and `className`. `variant` is `accent` or `live`; omit it for the default surface. `pad` is `sm` or `lg`. A title is a heading unless `href` makes the whole card a link. Compose setting rows with `ui-card__row` and kit controls.
 Three-option setting rows use `ui-card__row--tight-choice` to narrow pills below 360 px and stay on one line, while other rows keep full tap width.
@@ -525,30 +525,6 @@ and described by its body. Modal also accepts
 `initialFocusRef` for a mounted, focusable element inside its panel. Without it, Modal
 uses its normal opening focus.
 
-## Feedback
-
-`Feedback` lets a reader select a passage and send a note about it. Pass `container`, a ref to
-the element whose text can be selected, and `onSend`. A "Give feedback" pill appears above a
-selection of `minChars` (3) or more. The pill opens a form with a chip for the nearest heading,
-the quoted passage, a note field, Cancel and Send. The quoted passage stays highlighted until the
-form closes. The container may mount after `Feedback`. On close, focus returns to the visible
-control that had it before opening. If that control is gone, hidden, or disabled, focus returns to the pill.
-
-```tsx
-<Feedback container={articleRef}
-  onSend={async ({ note, excerpt, anchor }) => ({ ok: await file(note, excerpt, anchor) })} />
-```
-
-`onSend` receives `note`, `excerpt`, `anchor`, `sectionLabel` and `sectionTitle`. Resolve
-`{ ok: true }` when the note is filed. Resolve `{ ok: false, error }`, or throw, to keep the form
-open with the note intact and the error shown in place. `section` reshapes the chip and the
-payload from the heading. Send stays off until the note has text and shows progress while the
-request runs.
-
-A sent note shows one line, `sentMessage`, and a Close button. Cancel, Escape, the close button
-and the scrim dismiss the form without sending. `Feedback` uses the shared dialog stack and the
-kit's buttons.
-
 ## Timeline
 
 `Timeline` displays a record’s events in the order provided. Pass events from oldest
@@ -946,7 +922,7 @@ placeholder. The popover stays mounted while closed, and is `inert` while it is.
 `Footer` draws the kit's `full`, `slim` and `app` versions. The full version takes
 brand text, a tagline, social links and link columns. The columns sit side by side
 on an iPad or desktop and stack on a phone. Supply legal text and links for every
-version. Pass `AccentPicker` and `ThemeToggle` through `switcher` when needed.
+version. Pass a control such as `ThemeToggle` through `switcher` when needed.
 
 ```tsx
 <Footer variant="full" tagline="A short product line"
@@ -958,39 +934,6 @@ Use `brand` to replace the lockup with React content. Set `brand={false}` to hid
 the brand block. Use `links` for React link columns in place of `columns`.
 Use `legal` for text or React content. The component uses the kit's footer classes
 and stylesheet.
-
-## AccentPicker
-
-`AccentPicker` is a controlled group of the kit’s four accent swatches. Pass `value`
-and `onChange`; optionally pass `options` to choose a subset or its order. Values are
-`default`, `phoenix`, `ocean`, and `emerald` (`Accent`). Import the kit CSS.
-
-```tsx
-<AccentPicker value={accent} onChange={setAccent} />
-```
-
-Each button has an accessible name and a pressed state. Tab visits each choice;
-Enter and Space request a change without submitting a surrounding form. The host
-owns setting `data-accent` on the page and persisting the choice. The component does
-neither. A value outside `options` leaves every button unpressed; an empty list
-renders an empty group. Supply unique options.
-
-The group accepts native div attributes, an additional `className`, and a forwarded
-ref. Its default accessible name is “Accent”; override it with `aria-label` or
-`aria-labelledby` when multiple pickers need distinct names.
-
-It emits no `data-accent-pick` on its buttons, so a page that calls
-`wireTopbar(document)` — which a half-migrated page must, to wire its vanilla
-`footer({ switcher: accentPicker() })` — cannot adopt a picker React owns, apply the
-accent and persist it behind your `onChange`. This is the same decision `Dropdown`,
-`Drawer` and `ThemeToggle` make with their own wiring hooks.
-
-The selected swatch is marked by a tick inside the circle, in the kit's ink for a
-saturated fill. Focus is the kit ring (`--ring`) and it is the only accent edge the
-control ever draws: selection and focus are one signal each, and only focus is an
-accent. Accent names and swatch paints come from the kit's `ACCENTS` and
-`accentSwatchStyle`, which the vanilla factory also reads, so the two pickers cannot
-drift.
 
 ## Chart
 

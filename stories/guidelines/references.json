@@ -313,7 +313,7 @@
    },
    {
     "file": "react/src/dialog.ts",
-    "pattern": "function returnFocus(opener: Element | null, fallback: Element | null)"
+    "pattern": "function returnFocus(opener: Element | null)"
    }
   ],
   "ask-first": [

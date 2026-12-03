@@ -1,5 +1,12 @@
 export const RELEASES = [
   {
+    v: '0.243.0', date: '2026-12-04',
+    changes: [
+      ['breaking', 'React `Feedback` and its types `FeedbackProps`, `FeedbackPayload`, `FeedbackResult` and `FeedbackSection` are removed, with the root helper `nearestSection` and the feedback styles: the `.ui-fb*` classes and the `--ui-fb-pill-grad` and `--ui-fb-sel` properties. To ask for a note on a passage, put a button beside it that opens a `Modal`, as the Button labels rule "Put no action on a text selection" says. Part of #1009.', ['Feedback']],
+      ['breaking', 'React `AccentPicker` and its types `Accent` and `AccentPickerProps` are removed, with the root helper `accentSwatchStyle` and the `.ui-accent-picker` styles. `ACCENTS` stays. If your app offers an accent choice, draw your own control and set `data-accent` from it. Part of #1009.', ['AccentPicker']],
+    ],
+  },
+  {
     v: '0.238.0', date: '2026-12-03',
     changes: [
       ['added', '`Button` has a `soft` variant: a quiet grey fill with no edge and body ink. On a floating panel use `outline`, because the soft fill does not show there in the dark theme. Part of #979.', ['Button']],

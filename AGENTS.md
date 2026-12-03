@@ -142,11 +142,11 @@ how Chromium fades a disabled select. `react/src/field-ground.test.tsx` reads th
 ## Check the field focus locally
 
 Before opening a PR that changes a field's `:focus-visible` rule in `src/styles/input.css`,
-`src/styles/dropdown.css`, `src/styles/filter-bar.css` or `src/styles/feedback.css`, walk the
+`src/styles/dropdown.css` or `src/styles/filter-bar.css`, walk the
 fields' Tab stops in a real browser. Run `npm run build-storybook` first, then:
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js FIELD_FOCUS=1 node --test stories/field-focus.test.js`
 It walks every story of a field component at 1280 and 390, and must measure each field it marks.
-It opens each search Dropdown and the feedback box. Report the result in the PR. CI runs only the
+It opens each search Dropdown. Report the result in the PR. CI runs only the
 source half, in `src/styles/focus-ring.test.js`.
 
 ## Check the form select fit locally

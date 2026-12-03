@@ -156,7 +156,6 @@ const GATED = [
   // reaches it in is read here rather than left to the hover above it.
   { file: '../src/styles/dropdown.css', selector: '.ui-dropdown__item.is-danger:focus-visible .ui-dropdown__label', on: 'var(--surface)' },
   { file: '../src/styles/topbar.css', selector: '.amenu a.aout:hover', on: 'var(--surface)' },
-  { file: '../src/styles/feedback.css', selector: '.ui-fbc__err', on: 'var(--bg-elevated)' },
   { file: '../site/changelog.html', selector: '.tag--removed', on: 'var(--bg)' },
   { file: '../site/changelog.html', selector: '.ui-badge--breaking', on: 'var(--bg)' },
 ];
@@ -848,13 +847,13 @@ test('every toast style leaves the status glyph unfilled', () => {
  * the list emptied, a selector were renamed, or a parse silently returned
  * nothing, the gate would pass by measuring nothing at all. */
 test('the contrast gate actually measures something', () => {
-  assert.strictEqual(GATED.length, 19, 'the gated-rule list changed size unexpectedly');
+  assert.strictEqual(GATED.length, 18, 'the gated-rule list changed size unexpectedly');
 
   // Every file in the list must really be contributing rules — an .html page
   // whose <style> block moved, or a stylesheet that was split, would otherwise
   // just stop being checked.
   const files = new Set(GATED.map((r) => r.file));
-  assert.strictEqual(files.size, 8, 'the gate stopped reading one of its source files');
+  assert.strictEqual(files.size, 7, 'the gate stopped reading one of its source files');
   for (const file of files) {
     assert.ok([...sourceOf(file).matchAll(RULE)].length > 3, `${file} parsed to almost no rules`);
   }

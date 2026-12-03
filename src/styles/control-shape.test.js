@@ -36,7 +36,7 @@ const SHEETS = ['src/styles', 'react/src'].flatMap((dir) => readdirSync(path.joi
 
 // The classes a reader presses: a button, a dropdown trigger, a filter chip, a select, the
 // back link, and a notice's action and dismiss control. #888
-const CONTROLS = ['ui-btn', 'ui-fbbtn', 'toggle', 'ui-dropdown__trigger', 'ui-filter-bar__chip',
+const CONTROLS = ['ui-btn', 'toggle', 'ui-dropdown__trigger', 'ui-filter-bar__chip',
   'ui-select', 'ui-pager__size-select', 'ui-app__search', 'ui-app__menu', 'ui-back',
   'ui-toast__action', 'ui-toast__close'];
 // The fields a reader types into. They take the field corner. #836
@@ -45,7 +45,7 @@ const FIELDS = ['ui-input', 'ui-textarea', 'ui-dropdown__search-input', 'ui-page
 // surfaces, code blocks and hover readouts. They take the round corner. #874
 const SURFACES = ['ui-card', 'ui-auth__card', 'rx-modal', 'ui-cmdk__panel',
   'ui-confirm__panel', 'ui-callout', 'ui-toast', 'ui-success', 'ui-sx',
-  'ui-snippet', 'ui-tip', 'ui-fbcomposer'];
+  'ui-snippet', 'ui-tip'];
 // The dropdown panels: the rounded popover, with round corners. rev_32e9894c9f71/d76
 const POPOVERS = ['ui-dropdown__panel', 'vsw__menu', 'amenu'];
 // The controls that keep another corner, each with its reason.
@@ -178,14 +178,17 @@ test('every control is a pill, every field and surface has its corner, and every
   // 18 since #847: a band action's Button and dropdown trigger take the band's 40px pill on a phone.
   // 19 since #885 and #888: a filter chip has no remove mark (one less), and a notice's action
   // and its dismiss control (two more).
-  assert.equal(allCorners.filter((c) => c.value === PILL).length, 19, 'pill corners read');
+  // 18 since #1009: the feedback button left the kit.
+  assert.equal(allCorners.filter((c) => c.value === PILL).length, 18, 'pill corners read');
   assert.equal(allCorners.filter((c) => c.value === FIELD).length, 4, 'one-line field corners read');
   assert.equal(allCorners.filter((c) => c.value === MESSAGE).length, 1, 'message box corners read');
   // 12, 3 and 21 since rev_32e9894c9f71/d76: the three dropdown panels left the card corner,
   // and they, the two pinned blocks and the account head left the squircle.
-  assert.equal(allCorners.filter((c) => c.value === SURFACE).length, 12, 'card and panel corners read');
+  // 11 since #1009: the feedback composer left the kit.
+  assert.equal(allCorners.filter((c) => c.value === SURFACE).length, 11, 'card and panel corners read');
   assert.equal(allCorners.filter((c) => c.value === POPOVER).length, 3, 'dropdown panel corners read');
-  assert.equal(squircles.filter((s) => s.guarded).length, 21, 'guarded squircle corners read');
+  // 17 since #1009: the feedback composer's four squircles left the kit.
+  assert.equal(squircles.filter((s) => s.guarded).length, 17, 'guarded squircle corners read');
   assert.equal(squircles.filter((s) => !s.guarded).length, 0, 'no unguarded squircle corner');
   assert.ok(SHEETS.length >= 45, `${SHEETS.length} style sheets read`);
 });

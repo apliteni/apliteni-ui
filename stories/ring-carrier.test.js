@@ -98,7 +98,6 @@ const FLUSH = [
   ['src/styles/dropdown.css', '.ui-dropdown__search-input:focus-visible'],
   ['src/styles/dropdown.css', '.ui-dropdown__trigger:focus-visible'],
   ['src/styles/filter-bar.css', '.ui-filter-bar__chip:has('],
-  ['src/styles/feedback.css', '.ui-fbcomposer textarea:focus-visible'],
 ];
 function flush(rule) { return FLUSH.some(([file, part]) => rule.file === file && rule.selector.includes(part)); }
 const flushProblems = (subjects) => FLUSH.flatMap(([file, part]) => {
@@ -134,7 +133,8 @@ test('every control that takes the ring takes the offset that places it', () => 
   // 52 -> 53: #877 gives the filter chip the field's flush band for its trigger.
   // 53 -> 54: #969 rings the LoadMore end line, the focus target after the last page.
   // 54 -> 55: #979 adds the field action, a glyph at the end of a field.
-  assert.equal(consumers.length, 55, 'ring consumer discovery changed');
+  // 55 -> 50: #1009 removes the feedback widget's four rings and the accent swatch.
+  assert.equal(consumers.length, 50, 'ring consumer discovery changed');
   assert.deepEqual(flushProblems(consumers), []);
   assert.ok(consumers.filter((r) => r.file.startsWith('react/')).length >= 3,
     'the walk stopped reading react/src: the sort header, the row-selection checkbox, '
@@ -325,7 +325,8 @@ test('a focus rule draws the band and no second accent edge', () => {
   // 52 -> 53: #877 adds the filter chip.
   // 53 -> 54: #969 adds the LoadMore end line.
   // 54 -> 55: #979 adds the field action.
-  assert.equal(consumers.length, 55, 'ring consumer discovery changed');
+  // 55 -> 50: #1009 removes the feedback widget and the accent swatch.
+  assert.equal(consumers.length, 50, 'ring consumer discovery changed');
   // 18 -> 19: #871 adds the three-column page's columns.
   // 19 -> 20: #907 adds the scrolling toast stack.
   // 20 -> 21: #903 adds the split layout's panes.
