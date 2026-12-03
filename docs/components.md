@@ -1944,14 +1944,11 @@ keeps its own fill.
 a line, or a column of a `line`, `area` or `stacked` chart. An active bar, stacked part or slice
 takes a 2px ring of `--strong`, and the active slice draws over the slice after it. In a `line` or
 `area` chart, the points of the active column stand out. A `line` series in `bars`, and a `spark`,
-draw a point on the active value. A `spark` with a line keeps 5px free at its top and its floor, the
-reach of that point with its casing, so the scroller does not cut it (`insetOf` in `react/src/Chart.tsx`). No mark dims: every mark draws at full strength at rest and while
-another mark is active, so every tone keeps 3:1 on the card and the page. A dim cannot keep it,
-because `info` on the dark card is 3.15:1 at full strength. The change is at once, with no
-transition. It is the same in every variant, look and tone, in both themes. The rule is
-`.ui-chart__bar.is-active, .ui-chart__segment.is-active` in `src/styles/chart.css`, and
-`react/src/Chart.contrast.test.tsx` measures each part at the strength it draws while a mark is
-active, and the ring, under every accent.
+draw a point on the active value. A `bars` chart or a `spark` with a line keeps 5px free at the top
+and the floor of its plot, so the plot does not cut that point. No mark dims: every mark draws at
+full strength at rest and while another mark is active, so every tone keeps 3:1 on the card and the
+page. A dim cannot keep it, because `info` on the dark card is 3.15:1 at full strength. The change
+is at once, with no transition. It is the same in every variant, look and tone, in both themes.
 
 **Labels.** In `bridge`, the chart prints every step's `short` name under its step, and a name that
 does not fit its column wraps at a word break. A bridge column is as wide as its widest word, so a

@@ -294,9 +294,9 @@ type Frame = {
 const HEIGHT = { bars: 216, bridge: 216, spark: 32, line: 216, area: 216, stacked: 216, donut: 216 };
 /** Room for a stroke at the band's edges, so a full-height bar is not shaved. */
 const PAD = 2;
-/** The point on the active value of a line series or a spark, and the inset a spark line keeps for its reach. */
+/** The point on the active value of a line series or a spark, and the inset a chart with a line keeps for its reach. */
 const OPEN_R = 4;
-const insetOf = (spark: boolean, lines: readonly Line[]) => (spark && lines.length ? OPEN_R + 1 : PAD);
+const insetOf = (lines: readonly Line[]) => (lines.length ? OPEN_R + 1 : PAD);
 const openPoint = (m: Mark | undefined, x: (column: number) => number, y: (value: number) => number) =>
   m?.kind === 'dot' && point('open', m.tone, x(m.column), y(m.value), OPEN_R, true);
 /**
@@ -896,7 +896,7 @@ export function Chart(props: ChartProps) {
   // gives that room back to its bars.
   const roomTop = (groupFrom >= 0 ? GROUP_ROOM : 0) + ([...printed].some((id) => !under.has(id)) ? VALUE_ROOM : 0);
   const roomBottom = [...printed].some((id) => under.has(id)) ? VALUE_ROOM : 0;
-  const inset = insetOf(spark, lines);
+  const inset = insetOf(lines);
   const y = useCallback((value: number) => inset + roomTop + ((scale.max - value) / span)
     * (plotHeight - inset * 2 - roomTop - roomBottom), [inset, scale.max, span, plotHeight, roomTop, roomBottom]);
   const zero = y(Math.min(Math.max(0, scale.min), scale.max));

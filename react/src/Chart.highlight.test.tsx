@@ -13,7 +13,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { KINDS, frame, hover, painted, plot, strength } from './test/chart-fixtures';
+import { Chart } from './Chart';
+import { KINDS, eur, frame, hover, painted, periods, plot, series, strength } from './test/chart-fixtures';
 
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 const sheet = read('../../src/styles/chart.css');
@@ -69,4 +70,38 @@ it('sets no strength on a mark, and rings it at once, with no transition', () =>
     'a mark draws at full strength in every state').toEqual([]);
   expect(rules.filter(([, head, body]) => /ui-chart__(bar|segment|area|line|dot)/.test(head)
     && /transition|animation/.test(body)), 'a hover changes the marks at once').toEqual([]);
+});
+
+/* #993: the point on the active value of a line series in bars, or of a spark, is a ring on a
+   casing of the ground, and the plot cuts what reaches past its height. A line at the scale's
+   floor or top is the case that reaches furthest. Limits: this reads the casing's attributes
+   and its stroke in the cascade, not a painted box. stories/chart-target.test.js measures the
+   spark stories in Chromium. The points of a line or an area look are not in this check. */
+const reach: [string, React.ReactElement][] = [
+  ['months: final bars [50, 50] and a line [100, 0]', <Chart title="K" periods={[{ label: 'Jan' }, { label: 'Feb' }]}
+    series={[{ id: 'b', name: 'B', values: [50, 50], shape: 'bars' }, { id: 'l', name: 'L', values: [100, 0], shape: 'line' }]}
+    format={eur} />],
+  ['months: two bar series, a line and a not-final period', <Chart title="K" periods={periods} series={series} format={eur} />],
+  ['spark: line', <Chart variant="spark" title="K" periods={periods} series={[{ ...series[0], shape: 'line' }]} format={eur} />],
+];
+it.each(reach)('keeps the point on the active value inside the plot: %s', (_, chart) => {
+  const style = document.createElement('style');
+  style.textContent = sheet;
+  document.head.append(style);
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(600);
+  const { container } = render(chart);
+  const height = Number.parseFloat((container.querySelector('.ui-chart') as HTMLElement).style.getPropertyValue('--ui-chart-h'));
+  let measured = 0;
+  const cut = [...plot().querySelectorAll('[data-mark]')].flatMap((g) => {
+    const id = g.getAttribute('data-mark')!;
+    hover(id);
+    const casing = plot().querySelector('.ui-chart__dot.is-active')?.previousElementSibling;
+    if (!casing) return plot().querySelector('.ui-chart__bar.is-active') ? [] : [`${id}: no point`];
+    measured += 1;
+    const [cy, r] = ['cy', 'r'].map((a) => Number(casing.getAttribute(a)));
+    const edge = r + Number.parseFloat(getComputedStyle(casing).getPropertyValue('stroke-width')) / 2;
+    return cy - edge < 0 || cy + edge > height ? [`${id}: ${cy - edge} to ${cy + edge} in ${height}px`] : [];
+  });
+  expect(measured, 'each value of the line is measured').toBeGreaterThanOrEqual(2);
+  expect(cut, 'the plot cuts no active point').toEqual([]);
 });
