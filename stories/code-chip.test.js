@@ -162,8 +162,9 @@ const paintedAliases = new Set(sheets
   .filter((paint) => paint && /^var\(\s*--[\w-]+\s*\)$/.test(paint))
   .map((paint) => /^var\(\s*(--[\w-]+)/.exec(paint)[1])
   // A code block paints the chip's hand-off (#800). A rule that declares --code-bg hands a
-  // chip a surface and paints nothing, so it is not a variant of the block.
-  .filter((name) => name !== '--code-bg'));
+  // chip a surface and paints nothing, so it is not a variant of the block. A floating panel
+  // that declares --selected-fill hands its current row a fill and paints nothing itself (#877).
+  .filter((name) => name !== '--code-bg' && name !== '--selected-fill'));
 const aliased = sheets.flatMap((rule) => {
   if (isRoot(rule) || paintOf(rule.body)) return [];
   return [...own(rule)]

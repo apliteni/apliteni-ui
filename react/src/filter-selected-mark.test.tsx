@@ -3,12 +3,12 @@
 // kit's sheets, over the same measurements.
 /* Rule: the chosen value in a filter menu is never marked by colour alone.
  *
- * Since #888 the chosen row takes the soft accent tint, `--float-row-selected`, a
- * step of about 1.1:1 on the panel, so on its own it is what WCAG 2.2
+ * Since #877 the chosen row takes the shared selected fill, `--selected-fill`, which the
+ * panel re-declares in tokens.css, a step of about 1.2:1 on the panel, so on its own it is what WCAG 2.2
  * SC 1.4.1 forbids; the kit's 16px check, in neutral ink, is the non-colour cue, and
  * SC 1.4.11 asks 3:1 of it. This measures the pair, and what hover and focus may not
- * take away. Hover takes the tint one step up, `--float-row-selected-hover`
- * (rev_550b6502339f/d86), and draws no outline, and focus keeps the tint under the kit's band in the accent, an `outline` since #578,
+ * take away. Hover keeps the selected fill and draws no outline, and focus keeps the
+ * fill under the kit's band in the accent, an `outline` since #578,
  * rather than a native one (#457). Subjects are swept from the stories, not listed,
  * and a sweep that finds none fails.
  * why: docs/components.md#filter-bar,
@@ -37,8 +37,11 @@
  *     everything in it and the mark has nothing to say there.
  */
 import { test } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
+import { splitSelectorList } from '../../scripts/lib/selector-list.js';
 import type { ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { act } from 'react';
@@ -154,6 +157,7 @@ function readRow({ row, win, vars }) {
     tickInk: parseColour(tickStyle.color),
     labelInk: win.getComputedStyle(label).color,
     text: rgbOf(substitute(vars.get('--text'), vars)),
+    ink: rgbOf(substitute(vars.get('--selected-ink'), vars)),
     labelRatio: ground === 'IMAGE' ? null : ratio(parseColour(win.getComputedStyle(label).color), ground),
   };
 }
@@ -168,7 +172,7 @@ function measureMark(subject) {
   const tickRatio = ratio(r.tickInk, r.ground);
   assert.ok(tickRatio >= AA_LARGE, `${subject.id}: the check is ${tickRatio.toFixed(2)}:1 over the ground, under 1.4.11's 3:1`);
   assert.deepEqual(r.tickInk.slice(0, 3), parseColour(r.text).slice(0, 3), `${subject.id}: the check is not the neutral --text ink`);
-  assert.equal(r.labelInk, r.text, `${subject.id}: the chosen label is not --text`);
+  assert.equal(r.labelInk, r.ink, `${subject.id}: the chosen label is not --selected-ink`);
   assert.ok(r.labelRatio >= AA_TEXT, `${subject.id}: the chosen label is ${r.labelRatio.toFixed(2)}:1 on the ground`);
   return { step: r.step, tick: tickRatio, label: r.labelRatio };
 }
@@ -188,14 +192,22 @@ function outlineOf(cs) {
  *  mix and the cascade's mix round apart in the fifth decimal. */
 const sameGround = (a, b) => a !== 'IMAGE' && b !== 'IMAGE' && [0, 1, 2, 3].every((i) => Math.abs(a[i] - b[i]) < 0.5);
 
+/* The selected fill a floating panel hands its rows, as the one rule in tokens.css declares it. */
+const TOKENS = readFileSync(path.resolve(process.cwd(), process.cwd().endsWith('react') ? '..' : '.', 'src/tokens/tokens.css'), 'utf8')
+  .replace(/\/\*[\s\S]*?\*\//g, '');
+const PANEL_FILL = [...TOKENS.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  .filter(([, selector]) => splitSelectorList(selector).includes('.ui-dropdown__panel'))
+  .map(([, , body]) => /--selected-fill\s*:\s*([^;]+)/.exec(body)?.[1].trim()).find(Boolean);
+
 /** The ground the sheet promises this row, composited onto the panel under it.
  *
  *  Read from the tokens rather than from the row as it stands, so a mutation that
  *  repaints the row cannot also move the expectation it is measured against. */
-function rowGround(subject, token = '--float-row-selected') {
+function rowGround(subject) {
   const panel = subject.row.closest('.ui-dropdown__panel');
-  const fill = colourOf(`var(${token})`, subject.vars);
-  assert.ok(fill, `${subject.id}: ${token} does not resolve to a colour`);
+  assert.ok(PANEL_FILL, 'tokens.css does not hand .ui-dropdown__panel its --selected-fill');
+  const fill = colourOf(PANEL_FILL, subject.vars);
+  assert.ok(fill, `${subject.id}: ${PANEL_FILL} does not resolve to a colour`);
   return composite(fill, effectiveBackground(panel, subject.win));
 }
 
@@ -214,7 +226,7 @@ function measureStates(subject) {
   const { row, win } = subject;
   const rest = rowGround(subject);
   const accent = substitute(subject.vars.get('--accent'), subject.vars).trim();
-  assert.ok(sameGround(effectiveBackground(row, win), rest), `${subject.id}: at rest the chosen row is not the soft tint on the panel`);
+  assert.ok(sameGround(effectiveBackground(row, win), rest), `${subject.id}: at rest the chosen row is not the selected fill on the panel`);
   const out = {};
   try {
     for (const state of ['hover', 'focus-visible']) {
@@ -244,17 +256,15 @@ function measureStates(subject) {
 
 /** Hover on the chosen row, measured rather than declared.
  *
- *  The hovered row and the chosen row share one ground (rev_92b7f8a56703/d79), so
- *  hovering the chosen row changes nothing: the ground stays, and the check and the
- *  label keep their contrast on it. Hover draws no outline since #595, because an
+ *  The chosen row keeps the selected fill under the pointer (#877), so hovering it
+ *  changes nothing: the ground stays, and the check and the label keep their contrast on it. Hover draws no outline since #595, because an
  *  outline belongs to focus. The outline is read as its parsed parts, because
  *  `cs.outline` is the truthy string `none` when nothing draws one. */
 function measureHover(subject, { rest, edge, cs }) {
   const { row, win } = subject;
   const ground = effectiveBackground(row, win);
   assert.notEqual(ground, 'IMAGE', `${subject.id}: hover's ground must be measurable`);
-  assert.ok(sameGround(ground, rowGround(subject, '--float-row-selected-hover')), `${subject.id}: hover does not take the chosen row one tint step up`);
-  assert.ok(!sameGround(ground, rest), `${subject.id}: hover leaves the chosen row's ground as it is`);
+  assert.ok(sameGround(ground, rest), `${subject.id}: hover takes the chosen row off the selected fill`);
   const tick = ratio(parseColour(win.getComputedStyle(row.querySelector('.ui-dropdown__tick')).color), ground);
   assert.ok(tick >= AA_LARGE, `${subject.id}: hovered, the check is ${tick.toFixed(2)}:1, under 1.4.11's 3:1`);
   const label = ratio(parseColour(win.getComputedStyle(row.querySelector('.ui-dropdown__label')).color), ground);
@@ -357,7 +367,7 @@ for (const theme of THEMES) {
 }
 
 for (const theme of THEMES) {
-  test(`a chosen filter-menu row carries the soft tint and a neutral check in ${theme}`, async () => {
+  test(`a chosen filter-menu row carries the selected fill and a neutral check in ${theme}`, async () => {
     const { found } = await subjects(theme);
     assert.ok(found.length >= ROW_FLOOR,
       `swept ${found.length} chosen filter-menu rows, floor ${ROW_FLOOR}: a story stopped drawing one`);
@@ -390,11 +400,11 @@ const MUTATIONS = [
   ['the check hidden', (row) => { row.querySelector('.ui-dropdown__tick').style.display = 'none'; }, /check may not be hidden/],
   ['the check painted the ground it sits on', (row, ctx) => { row.querySelector('.ui-dropdown__tick').style.color = asOpaque(ctx.ground); }, /under 1\.4\.11's 3:1/],
   ['the check painted in the accent', (row, ctx) => { row.querySelector('.ui-dropdown__tick').style.color = ctx.accent; }, /not the neutral --text ink/],
-  ['the chosen label painted the ground it sits on', (row, ctx) => { row.querySelector('.ui-dropdown__label').style.color = asOpaque(ctx.ground); }, /is not --text/],
+  ['the chosen label painted the ground it sits on', (row, ctx) => { row.querySelector('.ui-dropdown__label').style.color = asOpaque(ctx.ground); }, /is not --selected-ink/],
 ];
 
 const STATE_MUTATIONS = [
-  ['the chosen row repainted off the ground', (row, ctx) => { row.setAttribute('style', `background: ${HARD_FILL[ctx.theme]}`); }, /the chosen row is not the soft tint/],
+  ['the chosen row repainted off the ground', (row, ctx) => { row.setAttribute('style', `background: ${HARD_FILL[ctx.theme]}`); }, /the chosen row is not the selected fill/],
 ];
 
 /* Hover is driven by the attribute `desugar()` rewrites `:hover` to, so an inline
@@ -404,8 +414,8 @@ const STATE_MUTATIONS = [
  * back on hover, which #595 removed; it is read as parsed parts because
  * `cs.outline` as a string is truthy even when it resolves to `none`. #595, #888 */
 const HOVER_MUTATIONS = [
-  ['hover painting the panel', (ctx) => `background: ${asOpaque(ctx.panel)}`, /hover does not take the chosen row one tint step up/],
-  ['hover deepened into a hard fill', (ctx) => `background: ${HARD_FILL[ctx.theme]}`, /hover does not take the chosen row one tint step up/],
+  ['hover painting the panel', (ctx) => `background: ${asOpaque(ctx.panel)}`, /hover takes the chosen row off the selected fill/],
+  ['hover deepened into a hard fill', (ctx) => `background: ${HARD_FILL[ctx.theme]}`, /hover takes the chosen row off the selected fill/],
   ['an outline put back on the hovered row', () => 'outline: 1px solid rgb(120, 120, 120)', /hover draws an outline/],
 ];
 
@@ -430,7 +440,7 @@ for (const theme of THEMES) {
     assert.ok(found.length >= ROW_FLOOR, 'the hover mutation pass needs the same subjects');
     const subject = materialize(found[0]);
     const panel = effectiveBackground(subject.row.closest('.ui-dropdown__panel'), subject.win);
-    for (const [match, mutations] of [['[data-ui-state~="hover"]', HOVER_MUTATIONS], ['[data-ui-state~="focus-visible"]', FOCUS_MUTATIONS]]) {
+    for (const [match, mutations] of [['[data-ui-state~="hover"]:not([data-ui-state~="focus-visible"])', HOVER_MUTATIONS], ['[data-ui-state~="focus-visible"]', FOCUS_MUTATIONS]]) {
       for (const [what, declare, rejects] of mutations) {
         const off = overrideState(subject, match, declare({ theme, ground: rowGround(subject), panel }));
         try {

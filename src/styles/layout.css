@@ -66,13 +66,6 @@
    why: docs/components.md#page-shell */
 .ui-app__rail > .ui-app__head,
 .ui-app__rail > .ui-app__user { width: var(--ui-nav-col); flex: none; }
-/* The rail is itself --surface, so nav.css's plate has no step here: 1.000:1, with a
-   hairline as the whole resting mark. Both marks go a rung further — the current row
-   to the --surface-3 the folded rail already paints, a hovered row to half of it, so
-   the pointer stays quieter than the reader's own row in both themes (#475 r34). The
-   danger and current rows are named out: this rule outranks nav.css's states. */
-.ui-app__rail .ui-nav__item:not(.is-danger):not(.is-active):hover { background: color-mix(in srgb, var(--surface-3) 50%, transparent); /* code-bg: inherit — The wash keeps the containing ground. */ }
-.ui-app__rail .ui-nav__item.is-active { background: var(--surface-3); /* code-bg: inherit — The control keeps the containing ground. */ }
 .ui-app__brand {
   display: flex;
   align-items: center;
@@ -288,6 +281,7 @@
 :where(.ui-app.is-collapsed) .ui-app__rail .ui-app__brand { opacity: 0; visibility: hidden; pointer-events: none; }
 :where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__sub { margin-inline-start: 0; padding-inline-start: 0; border-inline-start-width: 0; }
 :where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__item:not(:has(.ui-nav__ic))::after { opacity: 0.62; }
+:where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__item:is(.is-active, .is-current):not(:has(.ui-nav__ic))::after { opacity: 1; } /* The current row's dot takes the row's ink, as in nav.css. #877 */
 /* The sign takes the place of the row's glyph, as on a folded SidebarNav (#965). */
 :where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__sign { position: absolute; inset: 0; }
 :where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__item:has(> .ui-nav__sign:not(.is-hidden)) > .ui-nav__ic { opacity: 0; }
@@ -295,7 +289,7 @@
    does not do: an ordinary row drops its wash here, answered by the floating name below.
    nav.css's folded rules, a rung further. why: docs/components.md#page-shell */
 :where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__item.is-active { isolation: isolate; background: none; }
-:where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__item.is-active::before { content: ""; position: absolute; left: 0; top: 50%; width: var(--ui-nav-strip); height: 100%; border-radius: 10px; transform: translateY(-50%); /* motion: still — a mark on the current row, whose highlight changes at once; this centres it, it does not travel */ background: var(--surface-3); /* code-bg: inherit — The plate contains no focus target. */ z-index: -1; }
+:where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__item.is-active::before { content: ""; position: absolute; left: 0; top: 50%; width: var(--ui-nav-strip); height: 100%; border-radius: 10px; transform: translateY(-50%); /* motion: still — a mark on the current row, whose highlight changes at once; this centres it, it does not travel */ background: var(--selected-fill); /* code-bg: inherit — The plate contains no focus target. */ z-index: -1; }
 :where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__item:not(.is-danger):not(.is-active):hover { background: none; }
 /* A row closes to the glyph column, so the rail's clip does not cut the right side of its
    focus ring. why: docs/components.md#page-shell */
@@ -584,12 +578,6 @@
 .ui-btn.ui-app__menu { display: none; }
 .ui-app__brand--band { display: none; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; /* a finger's box around a 24px mark */ }
 .ui-app__drawer { display: none; }
-/* The drawer panel is --bg-elevated, which --surface matches exactly in light, so nav.css's
-   plate measures 1.00:1 there. The current row and the hover wash take the rung the rail
-   takes (--surface-3), and the count keeps its --surface pill on that plate. Dark already
-   has a step and keeps it. why: docs/components.md#page-shell */
-:where(:root[data-theme="light"]) .ui-app__drawer .ui-nav__item:not(.is-danger):not(.is-active):hover { background: color-mix(in srgb, var(--surface-3) 50%, transparent); /* code-bg: inherit — The wash keeps the containing ground. */ }
-:where(:root[data-theme="light"]) .ui-app__drawer .ui-nav__item.is-active { background: var(--surface-3); /* code-bg: inherit — The control keeps the containing ground. */ }
 @media (max-width: 720px) {
   /* A column, not a grid: the band sticks to the top of the shell, and a sticky grid
      item sticks only inside its own row. */

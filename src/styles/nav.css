@@ -74,10 +74,10 @@
   font-family: inherit;
 }
 .ui-nav .ui-nav__item { color: var(--text); } /* (0,2,0): a host sheet's a:link is (0,1,1) — why: docs/components.md#page-shell */
-.ui-nav__item:hover { background: color-mix(in srgb, var(--nav-active-fill) 50%, transparent); /* code-bg: inherit — The wash keeps the containing ground. */ color: var(--strong); }
+.ui-nav__item:hover { background: color-mix(in srgb, var(--selected-fill) 50%, transparent); /* code-bg: inherit — The wash keeps the containing ground. */ color: var(--strong); }
 .ui-nav__item.is-active {
-  background: var(--nav-active-fill); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */
-  color: var(--strong);
+  background: var(--selected-fill); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */
+  color: var(--selected-ink);
   font-weight: 500;
 }
 /* The current row's one mark is a plate, and nothing closes it: on a rail row an
@@ -273,6 +273,8 @@
   margin-inline-start: 0; padding-inline-start: 0; border-inline-start-width: 0;
 }
 .ui-nav--side.is-collapsed .ui-nav__item:not(:has(.ui-nav__ic))::after { opacity: 0.62; }
+/* The dot stands in for the glyph, so on the current row or group it takes the row's ink at full opacity. #877 */
+.ui-nav--side.is-collapsed .ui-nav__item:is(.is-active, .is-current):not(:has(.ui-nav__ic))::after { opacity: 1; }
 /* On the folded rail the sign takes the place of the row's glyph, on the glyph column. */
 .ui-nav--side.is-collapsed .ui-nav__sign { position: absolute; inset: 0; }
 .ui-nav--side.is-collapsed .ui-nav__item:has(> .ui-nav__sign:not(.is-hidden)) > .ui-nav__ic { opacity: 0; }
@@ -297,7 +299,7 @@
   height: 100%;
   border-radius: 10px;
   transform: translateY(-50%); /* motion: still — a mark on the current row, whose highlight changes at once; this centres it, it does not travel */
-  background: var(--nav-active-fill); /* code-bg: inherit — The plate contains no focus target. */
+  background: var(--selected-fill); /* code-bg: inherit — The plate contains no focus target. */
   z-index: -1;
 }
 /* Nothing switches the hover wash off here: since #588 a folded row is only as wide
@@ -479,7 +481,9 @@
 
 /* The parent of the current sub-item takes the current row's ink and weight, so the place
    shows while its list is closed. In the folded rail its full-ink glyph is the mark (#843). */
-.ui-nav__toggle.is-current { color: var(--strong); font-weight: 500; }
+.ui-nav__toggle.is-current { color: var(--selected-ink); font-weight: 500; }
+/* Its caret is a glyph, so it takes the row's ink. #877 */
+.ui-nav__toggle.is-current:not(.is-disabled) .ui-nav__caret { border-color: currentColor; }
 
 /* In forced colours a background becomes the canvas, so a folded sub-row's dot vanished.
    A border keeps it: the engine paints it in the text colour, and a filled current row,
