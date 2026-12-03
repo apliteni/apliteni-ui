@@ -441,20 +441,26 @@ export const UnreadRows: StoryObj<typeof Dropdown> = {
   },
 };
 
-// Rows with parts: the title is the link, an invite holds Accept and Decline, and each row
-// ends with Archive. Archive removes its row, and the focus takes the next row's title.
-export const RowParts: StoryObj<typeof Dropdown> = {
-  render: () => {
-    const [gone, setGone] = useState<string[]>([]);
-    const times = ['4 min', '1 h', 'Yesterday'];
-    const rows: DropdownItem[] = (EVENTS as DropdownItem[]).filter((e) => !gone.includes(String(e.value))).map((e, i) => ({ ...e, href: `#${e.value}`,
-      aside: times[i], unread: i < 2, onArchive: () => setGone((g) => [...g, String(e.value)]),
-      actions: e.value === 'payout' ? [{ label: 'Retry', onClick: () => {} }] : undefined }));
-    return (
-      <Stage>
-        <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Notifications" defaultOpen items={rows}
-          head={{ title: 'Notifications' }} />
-      </Stage>
-    );
-  },
-};
+// Rows with parts: the title is the link, the failed payout holds Retry, and each row ends with
+// Archive. Each event keeps its own time and unread mark, so Archive changes no other row.
+const PART_EVENTS: DropdownItem[] = (EVENTS as DropdownItem[]).map((e, i) => ({ ...e, href: `#${e.value}`,
+  aside: ['4 min', '1 h', 'Yesterday'][i], unread: i < 2,
+  actions: e.value === 'payout' ? [{ label: 'Retry', onClick: () => {} }] : undefined }));
+
+function PartsPanel({ selectedValue }: { selectedValue?: string }) {
+  const [gone, setGone] = useState<string[]>([]);
+  const rows = PART_EVENTS.filter((e) => !gone.includes(String(e.value)))
+    .map((e) => ({ ...e, onArchive: () => setGone((g) => [...g, String(e.value)]) }));
+  return (
+    <Stage>
+      <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Notifications" defaultOpen items={rows}
+        selectedValue={selectedValue} head={{ title: 'Notifications' }} />
+    </Stage>
+  );
+}
+
+// Archive removes its row, and the focus takes the next row's title.
+export const RowParts: StoryObj<typeof Dropdown> = { render: () => <PartsPanel /> };
+
+// A chosen row with parts keeps its selected fill over every part, also under the pointer.
+export const RowPartsSelected: StoryObj<typeof Dropdown> = { render: () => <PartsPanel selectedValue="report" /> };
