@@ -19,7 +19,11 @@
  *
  * Its limits: the default accent. Chromium touch is sent through the DevTools protocol, so it is
  * not a finger on glass. The layout shift is web-vitals' onCLS, which does not count a shift
- * within 500ms of an input. The source half is in react/src/LoadMore.test.tsx.
+ * within 500ms of an input. A story load takes 900ms, so the rows that it adds move the part and
+ * count: 0.076 at 844×390. Two loads that land less than 1s apart join one window: 0.109 on the
+ * Flip 7 Cover. The walk starts 1.1s after the page settles. A press within 1s of the font swap
+ * adds its shifts to the same window, 0.116 at 844×390. The source half is in
+ * react/src/LoadMore.test.tsx.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -59,6 +63,9 @@ async function open(browser, port, vitals, context, story, theme) {
     && window.__STORYBOOK_PREVIEW__.currentRender.id === id, story);
   await page.waitForFunction(() => document.fonts.status === 'loaded');
   await page.evaluate(frames);
+  // The walk starts after the session window of the page load has closed (1s with no shift),
+  // so a step's shift is not added to the shifts of the font swap.
+  await page.waitForTimeout(1100);
   return { ctx, page };
 }
 
