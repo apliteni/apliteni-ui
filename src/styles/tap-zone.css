@@ -220,6 +220,19 @@
     --tap-clear-x: calc(var(--tap-min) - var(--btn-height-sm) + 2px);
     --tap-clear-y: calc(var(--tap-min) - var(--btn-height-sm) + 2px);
   }
+  /* A row with parts: its title link takes the whole band as its zone, and its small buttons stand
+     over it. Each button opens 6px each way, into the row's 9px padding, the text above it and
+     the 12px between two actions, so it reaches the floor. #970 */
+  .ui-dropdown__item.has-parts {
+    position: relative;
+    --tap-clear-x: calc(var(--tap-min) - var(--btn-height-sm));
+    --tap-clear-y: calc(var(--tap-min) - var(--btn-height-sm));
+  }
+  .ui-dropdown__item.has-parts .ui-dropdown__open::after { content: ""; position: absolute; inset: 0; }
+  .ui-dropdown__item.has-parts .ui-btn { z-index: var(--z-base); }
+  /* A bordered button's layer measures from its padding box, 2px short across, so the title's
+     zone took the edge pixels that the round corners leave out. */
+  .ui-dropdown__item.has-parts .ui-btn::after { min-width: calc(100% + 2px); }
   .ui-drop__actions {
     gap: var(--tap-gap) !important;
     --tap-clear-x: var(--tap-gap);

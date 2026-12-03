@@ -65,6 +65,12 @@ const ActionBelow = () => <Panel items={EVENTS} head={{ title: 'Notifications' }
   footer={<div className="ui-dropdown__foot"><Button variant="ghost" size="sm" {...asItem}>Mark all read</Button></div>} />;
 const Unread = ({ marked = true }: { marked?: boolean }) =>
   <Panel items={EVENTS.map((e, i) => (marked ? { ...e, unread: i < 2 } : e))} head={{ title: 'Notifications', actions: [MARK] }} />;
+// The don't sends the reader to the record for a one-press answer.
+const INVITE: DropdownItem = { label: 'Mira Kade invited you to CMP-88', value: 'invite', icon: 'user', aside: '1 h', unread: true };
+const Parts = ({ parts = true }: { parts?: boolean }) => <Panel head={{ title: 'Notifications' }} items={parts
+  ? [{ ...INVITE, description: 'Editor role', onArchive: noop,
+    actions: [{ label: 'Accept', onClick: noop }, { label: 'Decline', variant: 'ghost', onClick: noop }] }, { ...EVENTS[2], unread: false, onArchive: noop }]
+  : [{ ...INVITE, description: 'Open it to accept or decline.' }, { ...EVENTS[2], unread: false }]} />;
 
 const specimens = [
   { id: 'group-labels', do: () => <Picker />, dont: () => <Picker flat /> },
@@ -72,6 +78,7 @@ const specimens = [
   { id: 'panel-error', do: () => <Failed />, dont: () => <FailedAsEmpty /> },
   { id: 'panel-head', do: () => <Head />, dont: () => <ActionBelow /> },
   { id: 'unread-rows', do: () => <Unread />, dont: () => <Unread marked={false} /> },
+  { id: 'row-parts', do: () => <Parts />, dont: () => <Parts parts={false} /> },
 ];
 
 const meta: Meta = { title: 'Guidelines/Dropdown', parameters: { layout: 'fullscreen' } };

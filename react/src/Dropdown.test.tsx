@@ -2018,3 +2018,59 @@ describe('the unread rows (#970)', () => {
     for (const row of open([EVENTS[0], { ...EVENTS[1], unread: true }], { search: true })) expect(row).not.toHaveClass('is-flush');
   });
 });
+
+describe('a row with parts (#970)', () => {
+  const NOTES = [
+    { label: 'Payout run PR-204 failed', value: 'payout', href: '/payouts/pr-204', description: 'The bank refused 2 transfers.', aside: '4 min', unread: true },
+    { label: 'Mira Kade invited you to CMP-88', value: 'invite', href: '/campaigns/cmp-88', aside: '1 h', unread: false },
+    { label: 'Report March totals is ready', value: 'report', href: '/reports/march-totals', aside: '2 d', unread: false },
+  ];
+  // The parent that owns the rows: Archive removes its row.
+  const Inbox = ({ onPick = () => {}, onAccept = () => {} }: { onPick?: () => void; onAccept?: () => void }) => {
+    const [gone, setGone] = useState<string[]>([]);
+    const items = NOTES.filter((n) => !gone.includes(n.value)).map((n) => ({ ...n, onArchive: () => setGone((g) => [...g, n.value]),
+      actions: n.value === 'invite' ? [{ label: 'Accept', onClick: onAccept }, { label: 'Decline', variant: 'ghost' as const, onClick: () => {} }] as [never, never] : undefined }));
+    return <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Bell" items={items} onSelect={onPick} />;
+  };
+  const open = async () => {
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Notifications' }));
+    return user;
+  };
+
+  it('is a band, not a link: its title is the link, and each part is a menu item in order', async () => {
+    const onPick = vi.fn();
+    const onAccept = vi.fn();
+    render(<Inbox onPick={onPick} onAccept={onAccept} />);
+    const user = await open();
+    const band = document.querySelector('.ui-dropdown__item.has-parts')!;
+    expect(band.tagName).toBe('DIV');
+    expect(band).toHaveAttribute('role', 'presentation');
+    expect(band).toHaveClass('is-unread', 'is-flush');
+    expect(screen.getAllByRole('menuitem').map((el) => el.textContent)).toEqual([
+      'Payout run PR-204 failed, unread', 'Archive', 'Mira Kade invited you to CMP-88', 'Accept', 'Decline', 'Archive',
+      'Report March totals is ready', 'Archive']);
+    const title = screen.getByRole('menuitem', { name: /^Payout run PR-204 failed/ });
+    expect(title.tagName).toBe('A');
+    expect(title).toHaveAttribute('href', '/payouts/pr-204');
+    expect(title).toHaveAccessibleDescription('The bank refused 2 transfers. 4 min');
+    expect(screen.getAllByRole('menuitem', { name: 'Archive' })[0]).toHaveAccessibleDescription('Payout run PR-204 failed, unread');
+    await user.click(screen.getByRole('menuitem', { name: 'Accept' }));
+    expect(onAccept).toHaveBeenCalledTimes(1);
+    expect(onPick).not.toHaveBeenCalled();
+    fireEvent.click(title);
+    expect(onPick).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives an archived row\'s place to the next row, then the one before it, then the trigger', async () => {
+    render(<Inbox />);
+    const user = await open();
+    const archive = (i: number) => { screen.getAllByRole('menuitem', { name: 'Archive' })[i].focus(); return user.keyboard('{Enter}'); };
+    await archive(0);
+    expect(document.activeElement).toHaveAccessibleName('Mira Kade invited you to CMP-88');
+    await archive(1);
+    expect(document.activeElement).toHaveAccessibleName('Mira Kade invited you to CMP-88');
+    await archive(0);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Notifications' }));
+  });
+});

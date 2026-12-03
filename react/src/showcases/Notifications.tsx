@@ -11,25 +11,29 @@ import { Callout } from '../primitives/Callout';
 import { Toast, useToast } from '../Toast';
 import './Notifications.css';
 
+/* An action is a small button in the panel row, and `done` is its toast. */
+type Action = { label: string; variant?: 'ghost'; done: string };
 type Note = { id: string; glyph: string; title: string; sub: string; time: string; unread: boolean; text: string;
-  path: string; record: string; section: string };
+  path: string; record: string; section: string; actions?: Action[] };
 export type NotificationsLoad = 'loading' | 'unread' | 'read' | 'empty' | 'error';
 export type NotificationsPage = 'campaigns' | 'notifications' | 'record';
 
 /* Fabricated demo notifications. The first three are unread, so the bell counts 3.
    A circled glyph is a state, so a failed run and a finished export take one. Each opens its record's own page,
-   where the title names the record and the text says what happened, so no fact shows twice. */
+   where the title names the record and the text says what happened, so no fact shows twice.
+   Each has one title line and one short line of text (#970 round 4). */
 const NOTES: Note[] = [
   { id: 'payout', glyph: 'circleX', title: 'Payout run PR-204 failed', sub: 'The bank refused 2 transfers.', time: '4 min', unread: true,
     path: '/payouts/pr-204', record: 'Payout run PR-204', section: '/payouts',
-    text: 'The bank refused 2 of 18 transfers.' },
-  { id: 'assign', glyph: 'user', title: 'Mira Kade assigned you CMP-88', sub: 'Spring offer landing page', time: '1 h', unread: true,
+    text: 'The bank refused 2 of 18 transfers.', actions: [{ label: 'Retry', done: 'Payout run PR-204 sent again' }] },
+  { id: 'invite', glyph: 'user', title: 'Mira Kade invited you', sub: 'CMP-88, editor role', time: '1 h', unread: true,
     path: '/campaigns/cmp-88', record: 'CMP-88 landing page', section: '/campaigns',
-    text: 'Mira Kade assigned this campaign to you.' },
-  { id: 'comment', glyph: 'chat', title: 'Jon Avery commented on Spring offer', sub: 'Can we move the start date?', time: '3 h', unread: true,
+    text: 'Mira Kade invited you to edit this campaign.',
+    actions: [{ label: 'Accept', done: 'Invite accepted' }, { label: 'Decline', variant: 'ghost', done: 'Invite declined' }] },
+  { id: 'comment', glyph: 'chat', title: 'Jon Avery on Spring offer', sub: 'Can we move the start date?', time: '3 h', unread: true,
     path: '/campaigns/spring-offer', record: 'Spring offer', section: '/campaigns',
     text: 'Jon Avery asked: Can we move the start date?' },
-  { id: 'report', glyph: 'download', title: 'Report March totals is ready', sub: 'CSV, 412 rows', time: 'Yesterday', unread: false,
+  { id: 'report', glyph: 'download', title: 'Report March totals is ready', sub: 'CSV, 412 rows', time: '1 d', unread: false,
     path: '/reports/march-totals', record: 'March totals', section: '/reports',
     text: 'The report is ready to download as a CSV file of 412 rows.' },
   { id: 'export', glyph: 'circleCheck', title: 'Export of campaign stats finished', sub: 'CSV, 96 rows', time: '2 d', unread: false,
@@ -65,29 +69,40 @@ function useNotes(initialLoad: NotificationsLoad, initialSeen: string[]) {
   const toast = useToast();
   const [load, setLoad] = useState(initialLoad);
   const [seen, setSeen] = useState(initialSeen);
-  const notes = load === 'unread' || load === 'read' ? NOTES.map(note => ({ ...note, unread: load === 'unread' && note.unread && !seen.includes(note.id) })) : [];
+  const [archived, setArchived] = useState<string[]>([]);
+  const [acted, setActed] = useState<string[]>([]);
+  const notes = load === 'unread' || load === 'read' ? NOTES.filter(note => !archived.includes(note.id)).map(note => ({ ...note,
+    unread: load === 'unread' && note.unread && !seen.includes(note.id), actions: acted.includes(note.id) ? undefined : note.actions })) : [];
   const count = notes.filter(note => note.unread).length;
   const see = (note: Note) => setSeen(ids => ids.includes(note.id) ? ids : [...ids, note.id]);
   const announce = (marked: number) => toast({ title: `${marked} notifications marked read`, action: { label: 'Undo', onClick: () => setLoad('unread') } });
   const markAllRead = () => { setLoad('read'); announce(count); };
-  return { load, setLoad, notes, count, see, announce, markAllRead };
+  /* Archive removes the row, and its toast holds Undo for 8 seconds. An action marks its row read and leaves it. */
+  const archive = (note: Note) => {
+    setArchived(ids => [...ids, note.id]);
+    toast({ title: 'Notification archived', timer: 8, action: { label: 'Undo', onClick: () => setArchived(ids => ids.filter(id => id !== note.id)) } });
+  };
+  const act = (note: Note, action: Action) => { see(note); setActed(ids => [...ids, note.id]); toast({ title: action.done }); };
+  return { load, setLoad, notes, count, see, announce, markAllRead, archive, act };
 }
 
 const title = (note: Note) => <>{note.title}{note.unread && <span className="ui-sr">, unread</span>}</>;
 
 type BellProps = { notes: Note[]; load: NotificationsLoad; open: boolean; onOpenChange: (open: boolean) => void; align?: 'start' | 'end';
-  onMarkAllRead: () => void; onRetry: () => void; onOpen: (note: Note) => void; onSettings: () => void };
+  onMarkAllRead: () => void; onRetry: () => void; onOpen: (note: Note) => void; onSettings: () => void;
+  onArchive: (note: Note) => void; onAct: (note: Note, action: Action) => void };
 
 /* The bell and its panel of the latest notifications, the same in the showcase and the guideline.
    The panel's own head, error and unread rows keep the focus in the panel when Mark all read or
    Retry leaves. */
-function Bell({ notes, load, open, onOpenChange, align = 'start', onMarkAllRead, onRetry, onOpen, onSettings }: BellProps) {
+function Bell({ notes, load, open, onOpenChange, align = 'start', onMarkAllRead, onRetry, onOpen, onSettings, onArchive, onAct }: BellProps) {
   const count = notes.filter(note => note.unread).length;
   const preferences = { label: 'Preferences', icon: 'gear' as const, onClick: onSettings };
   // The head's Preferences is the empty panel's one way on, so the empty state has no button (#970 round 4).
   const nothing = <EmptyState level={0} icon="bell" title="No notifications" sub="Mentions, assignments and failed runs show here." />;
   const items: DropdownItem[] = notes.map(note => ({ label: note.title, value: note.id, href: note.path, icon: note.glyph,
-    description: note.sub, aside: note.time, unread: note.unread }));
+    description: note.sub, aside: note.time, unread: note.unread, onArchive: () => onArchive(note),
+    actions: note.actions?.map(a => ({ label: a.label, variant: a.variant, onClick: () => onAct(note, a) })) as DropdownItem['actions'] }));
   // A ghost button's trigger: no edge at rest, the edge under the pointer (#970 round 4).
   return <Dropdown variant="menu" chevron={false} ariaLabel={bellName(count)} align={align} triggerClass="ui-btn--ghost"
     panelClass="notifications__panel" scroll={480} open={open} onOpenChange={onOpenChange}
@@ -96,7 +111,7 @@ function Bell({ notes, load, open, onOpenChange, align = 'start', onMarkAllRead,
     error={load === 'error' ? { message: 'Notifications did not load.', onRetry } : undefined}
     footer={<>
       {load === 'loading' && <div className="ui-dropdown__foot"><Skeleton lines={3} /></div>}
-      {load === 'empty' && nothing}
+      {(load === 'empty' || (load !== 'loading' && load !== 'error' && !notes.length)) && nothing}
     </>}
     items={items}
     onSelect={value => onOpen(notes.find(note => note.id === value)!)}
@@ -113,14 +128,14 @@ export function NotificationsBell({ initialLoad = 'unread', pinned = false }: { 
 }
 
 function BellOnly({ initialLoad, pinned }: { initialLoad: NotificationsLoad; pinned: boolean }) {
-  const { load, setLoad, notes, see, markAllRead } = useNotes(initialLoad, []);
+  const { load, setLoad, notes, see, markAllRead, archive, act } = useNotes(initialLoad, []);
   const [shown, setShown] = useState(pinned);
   const [opened, setOpened] = useState<Note | null>(null);
   useEffect(() => { setShown(true); }, []);
   const setOpen = (next: boolean) => { if (!pinned) setShown(next); };
   return <>
     <Bell notes={notes} load={load} open={shown} onOpenChange={setOpen} onMarkAllRead={markAllRead} onRetry={() => setLoad('unread')}
-      onOpen={note => { see(note); setOpened(note); setOpen(false); }} onSettings={() => setOpen(false)} />
+      onOpen={note => { see(note); setOpened(note); setOpen(false); }} onSettings={() => setOpen(false)} onArchive={archive} onAct={act} />
     {opened && <section className="notifications__record" aria-label={opened.record}><b>{opened.record}</b><p>{opened.text}</p></section>}
   </>;
 }
@@ -135,7 +150,7 @@ export function Notifications(props: Props) {
 
 function Screen({ layout = 'side', initialPage = 'campaigns', initialLoad = 'unread', defaultOpen = false, markedAllRead = false }: Props) {
   const [path, setPath] = useState(START[initialPage]);
-  const { load, setLoad, notes, count, see, announce, markAllRead } = useNotes(markedAllRead ? 'read' : initialLoad, initialPage === 'record' ? [NOTES[0].id] : []);
+  const { load, setLoad, notes, count, see, announce, markAllRead, archive, act } = useNotes(markedAllRead ? 'read' : initialLoad, initialPage === 'record' ? [NOTES[0].id] : []);
   const [open, setOpen] = useState(defaultOpen);
   const go = (next: string) => { setOpen(false); setPath(next); };
   const openNote = (note: Note) => { see(note); go(note.path); };
@@ -160,7 +175,7 @@ function Screen({ layout = 'side', initialPage = 'campaigns', initialLoad = 'unr
   const nothing = <EmptyState level={2} icon="bell" title="No notifications" sub="Mentions, assignments and failed runs show here."
     actions={<Button variant="secondary" size="sm" href="/settings" onClick={follow('/settings')}>Settings</Button>} />;
   const bell = <Bell notes={notes} load={load} open={open} onOpenChange={setOpen} align={layout === 'top' ? 'end' : 'start'}
-    onMarkAllRead={markAllRead} onRetry={() => setLoad('unread')} onOpen={openNote} onSettings={() => go('/settings')} />;
+    onMarkAllRead={markAllRead} onRetry={() => setLoad('unread')} onOpen={openNote} onSettings={() => go('/settings')} onArchive={archive} onAct={act} />;
 
   const record = NOTES.find(note => note.path === path);
   const section = SECTIONS.find(s => s.href === (record?.section ?? path));
@@ -174,7 +189,7 @@ function Screen({ layout = 'side', initialPage = 'campaigns', initialLoad = 'unr
   ]} />;
   const body = record ? <p>{record.text}</p>
     : onNotes ? load === 'loading' ? <BusyRegion busy label="Loading notifications" placeholder={<SkeletonTable rows={5} cols={2} />} />
-      : load === 'error' ? failed : load === 'empty' ? nothing : list
+      : load === 'error' ? failed : !notes.length ? nothing : list
     : path === '/campaigns' ? <DataTable selectable={false} pager={false} scrollLabel="Campaigns" rows={CAMPAIGNS} columns={[
       { key: 'name', label: 'Campaign' },
       { key: 'status', label: 'Status', render: row => <Badge variant={row.tone}>{row.status}</Badge> },

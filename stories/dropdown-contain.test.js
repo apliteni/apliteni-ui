@@ -932,7 +932,8 @@ const PART_READ = () => {
   const doc = document.scrollingElement;
   return {
     open: dd.classList.contains('open'),
-    focus: !dd.contains(el) ? null : el === trigger ? 'trigger' : el.matches('.ui-dropdown__item') ? 'row'
+    // A row with parts takes the focus on its title link or on one of its buttons.
+    focus: !dd.contains(el) ? null : el === trigger ? 'trigger' : el.closest('.ui-dropdown__item') ? 'row'
       : el.closest('.ui-dropdown__head') ? 'head' : 'panel',
     trigger: { x: t.left, y: t.top },
     // An empty fixed element, such as the toast stack before its first toast, has no place yet.

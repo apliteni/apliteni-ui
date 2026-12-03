@@ -59,3 +59,15 @@
 **Do:** Set the two new events in semibold, each with its dot under its time.
 
 **Don't:** Show unread rows like read rows.
+
+## Give a row its own buttons
+
+<!-- rule: row-parts -->
+
+**Rule:** Put a row's answer in `actions` and its Archive in `onArchive`. Keep the title the one link.
+
+**Why:** Each button is its own menu item, the description stays plain text, and the reader answers in the panel.
+
+**Do:** Show Accept and Decline under an invite, and Archive at each row's end.
+
+**Don't:** Tell the reader to open the record to answer.
