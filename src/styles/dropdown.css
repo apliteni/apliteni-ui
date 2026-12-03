@@ -540,6 +540,12 @@
   border-radius: 0 0 var(--radius-xl) var(--radius-xl);
 }
 
+/* A failed load, in place of the rows: one line on the row's grid, with its padding and gap.
+   The danger glyph leads, and Retry stands at the end. #970 why: docs/components.md#dropdown */
+.ui-dropdown__error { display: flex; align-items: center; gap: 11px; padding: 9px 12px; }
+.ui-dropdown__error > .ui-dropdown__ic { color: var(--status-danger-ink); }
+.ui-dropdown__error > .ui-btn { margin-inline-start: auto; flex: none; }
+
 /* Search — `search: true` pins a field above the rows and filters them as the
    reader types. The rows move into a list of their own, so the field stays put
    while the list scrolls. Every rule below keys on a class only the search

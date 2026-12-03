@@ -1,5 +1,7 @@
 import { Fragment } from 'react';
+import { icon } from '@apliteni/apliteni-ui';
 import { Avatar } from './primitives/Avatar';
+import { Button } from './primitives/Button';
 
 export type DropdownBadge = string | { text: string; tone?: string };
 
@@ -30,6 +32,33 @@ export type DropdownItem = {
    *  glyph, and tells a screen reader that it opens in a new tab. Only with `href`. */
   external?: boolean;
 };
+
+/** A failed load, shown in place of the rows. `onRetry` is the Retry button's action. */
+export type DropdownError = { message: string; onRetry: () => void };
+
+// The glyph goes straight inside the slot the panel already draws, rather than
+// through <Icon>, which brings a wrapper span of its own: `.ui-dropdown__ic` and
+// `.ui-dropdown__tick` ARE that wrapper. <BackLink> has no such slot and uses <Icon>.
+export const Glyph = ({ name, className, hidden }: { name: string; className: string; hidden?: boolean }) => (
+  <span
+    className={className}
+    aria-hidden={hidden ? 'true' : undefined}
+    dangerouslySetInnerHTML={{ __html: icon(name) }}
+  />
+);
+
+/** The failed load on one line: the danger glyph, the message and Retry. A menu may own
+ *  only its items, so the line is no alert: Retry is the item, and the message describes it.
+ *  why: docs/components.md#dropdown */
+export function PanelError({ error, id, role, onRetry }: { error: DropdownError; id: string; role?: 'menuitem'; onRetry: () => void }) {
+  return (
+    <div className="ui-dropdown__error" role="presentation">
+      <Glyph name="circleX" className="ui-dropdown__ic" hidden />
+      <span className="ui-dropdown__label" id={id}><span className="ui-sr">Error:</span> {error.message}</span>
+      <Button variant="primary" size="sm" role={role} data-dd-item="" tabIndex={-1} aria-describedby={id} onClick={onRetry}>Retry</Button>
+    </div>
+  );
+}
 
 // A trailing status badge. A string reading "live" in any case takes the live tone.
 export function RowBadge({ badge }: { badge: DropdownBadge }) {
