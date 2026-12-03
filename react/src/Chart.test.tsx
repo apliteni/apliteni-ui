@@ -976,10 +976,10 @@ it('hides the name of a bridge column cut at the scroll edge, so a name is whole
 // A months chart prints whole names, and steps them where they do not fit.
 it('keeps every bridge step named, and steps a months chart\'s names where they do not fit', () => {
   const regions: ChartPeriod[] = [
-    { label: 'North region revenue', short: 'North rev', compare: false },
-    { label: 'South region revenue', short: 'South rev', compare: false },
-    { label: 'North region refunds', short: 'North ref', compare: false },
-    { label: 'South region refunds', short: 'South ref', compare: false },
+    { label: 'Nordic region revenue', short: 'Nordic', compare: false },
+    { label: 'Iberian region revenue', short: 'Iberia', compare: false },
+    { label: 'Alpine region revenue', short: 'Alpine', compare: false },
+    { label: 'Benelux region revenue', short: 'Benelux', compare: false },
   ];
   const { container } = render(<>
     <Chart title="Net by region" periods={regions}
@@ -994,11 +994,11 @@ it('keeps every bridge step named, and steps a months chart\'s names where they 
   </>);
   const rows = [...container.querySelectorAll('.ui-chart__periods')];
   expect(rows, 'one period row per chart').toHaveLength(2);
-  // The unmeasured plot is four 48px columns, and "North rev" with its gap is
-  // 74.96px, so the months chart prints every second name.
+  // The unmeasured plot is four 48px columns, and "Benelux" with its gap is
+  // 60.08px, so the months chart prints every second name.
   expect(classOf(rows[0]), 'the months names step').toContain('ui-chart__periods--step');
   expect([...rows[0].children].map((c) => c.textContent), 'counted from the latest period')
-    .toEqual(['', 'South rev', '', 'South ref']);
+    .toEqual(['', 'Iberia', '', 'Benelux']);
   expect(classOf(rows[1]), 'every bridge name wraps in its column').not.toContain('ui-chart__periods--step');
   expect([...rows[1].children].map((c) => c.textContent), 'the bridge keeps every short name')
     .toEqual(['Open cash', 'Cash in', 'Cash out', 'Close cash']);

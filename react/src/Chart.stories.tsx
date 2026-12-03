@@ -244,7 +244,7 @@ export const Bridge: StoryObj = {
         format={eur} formatAxis={eurAxis} legend
         steps={[
           { label: 'Opening', short: 'Opening', value: 120000 },
-          { label: 'Subscriptions', short: 'Subs', value: 42600 },
+          { label: 'Subscriptions', value: 42600 },
           { label: 'Services', value: 11400 },
           { label: 'Refunds', value: -6800 },
           { label: 'Payroll', value: -58200 },
@@ -255,17 +255,18 @@ export const Bridge: StoryObj = {
   ),
 };
 
-/* The narrow-card fixtures from #863: a four-step bridge and a six-bar months
-   chart, each with a 20-character full name per bar and a distinct short name
-   under it. A bridge name wraps at a word break where it does not fit its
+/* The narrow-card fixtures from #863: a four-step bridge and a six-bar region
+   chart, each with a near-20-character full name per bar and a distinct short
+   name under it. The short names are whole region words, never cut to a fixed
+   length. A bridge name wraps at a word break where it does not fit its
    column. All names and figures are fabricated. */
 const NARROW_REGIONS: ChartPeriod[] = [
-  { label: 'North region revenue', short: 'N rev', compare: false },
-  { label: 'South region revenue', short: 'S rev', compare: false },
-  { label: 'North region refunds', short: 'N ref', compare: false },
-  { label: 'South region refunds', short: 'S ref', compare: false },
-  { label: 'North region balance', short: 'N bal', compare: false },
-  { label: 'South region balance', short: 'S bal', compare: false },
+  { label: 'Nordic region revenue', short: 'Nordic', compare: false },
+  { label: 'Iberian region revenue', short: 'Iberia', compare: false },
+  { label: 'Alpine region revenue', short: 'Alpine', compare: false },
+  { label: 'Benelux region revenue', short: 'Benelux', compare: false },
+  { label: 'Balkan region revenue', short: 'Balkan', compare: false },
+  { label: 'British region revenue', short: 'Britain', compare: false },
 ];
 const NARROW_NET = [48200, 39100, -6400, -7100, 41800, 32000];
 
