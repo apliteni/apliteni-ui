@@ -907,6 +907,186 @@ test('in a Modal or a Drawer, a late font moves the trigger and the open panel f
   }
 });
 
+/* Rule: a DatePicker near the end of a Drawer body opens its calendar over the body and its
+ * footer, as a dropdown panel does, and the calendar shows in full inside the view. After each
+ * key and click the trigger stays under the pointer, the focus stays in the open calendar or
+ * its trigger, Escape closes it and gives the focus back to the trigger, no fixed element moves
+ * by more than 1px, no box scrolls, the cumulative layout shift stays under 0.1 and the page
+ * does not scroll sideways. On a phone the calendar is a sheet, and the same walk holds in the
+ * sheet. #1006
+ *
+ * Off unless DROPDOWN_EDGES=1, as the walks above are, and it needs web-vitals too.
+ *
+ * It opens react-date-picker--in-drawer with 16 fields before the picker, so the body scrolls
+ * and the field ends the body at every size, at the ten window sizes and on the six devices of
+ * the walk above. An open popover must be lifted, inside the view, on top at the middle of its four edges,
+ * clear of its trigger and with no part of the month grid scrolled out of it. One more run
+ * puts the lifted panel back in the body, and the walk must report it.
+ *
+ * Its limits: one engine, the light theme, the default accent and the month grid, which is
+ * 214px tall. The layout shift is web-vitals' onCLS, which does not count a shift within
+ * 500ms of an input.
+ * why: docs/components.md#date-picker
+ */
+const DP_STORY = 'react-date-picker--in-drawer';
+
+// The state after one action, as FLOAT_READ reads a dropdown, plus where the calendar is.
+const DP_READ = () => {
+  const dd = document.querySelector('.ui-datepicker');
+  const trigger = dd.querySelector('.ui-datepicker__trigger');
+  const sheet = document.querySelector('.ui-datepicker__body.is-sheet')?.closest('.ui-drawer') ?? null;
+  // A phone draws no popover, and a shut one draws no sheet.
+  const panel = sheet?.querySelector('.ui-drawer__panel') ?? dd.querySelector('.ui-datepicker__panel');
+  const t = trigger.getBoundingClientRect();
+  const p = panel?.getBoundingClientRect() ?? new DOMRect();
+  const mine = (e) => dd.contains(e) || !!sheet?.contains(e);
+  const all = [...document.querySelectorAll('body *')].filter((e) => !mine(e));
+  const el = document.activeElement;
+  const doc = document.scrollingElement;
+  // The middle of each edge, 4px in: a hit test follows the rounded corners.
+  const x = (p.left + p.right) / 2;
+  const y = (p.top + p.bottom) / 2;
+  const edges = [[x, p.top + 4], [x, p.bottom - 4], [p.left + 4, y], [p.right - 4, y]];
+  return {
+    open: dd.classList.contains('open'),
+    sheet: !!sheet,
+    side: sheet ? 'sheet' : panel?.getAttribute('data-dd-lifted'),
+    trigger: { x: t.left, top: t.top, bottom: t.bottom },
+    panel: { top: p.top, bottom: p.bottom, left: p.left, right: p.right },
+    covered: panel ? edges.filter(([x, y]) => !panel.contains(document.elementFromPoint(x, y))).length : 0,
+    cut: sheet || !panel ? 0 : panel.scrollHeight - panel.clientHeight,
+    focus: mine(el) ? (el === trigger ? 'trigger' : 'calendar') : null,
+    fixed: all.filter((e) => getComputedStyle(e).position === 'fixed')
+      .map((e) => { const r = e.getBoundingClientRect(); return { name: `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`, x: r.left, y: r.top }; }),
+    scrolled: [...all, doc].filter((e) => e.scrollHeight > e.clientHeight).map((e) => e.scrollTop),
+    cls: window.__cls,
+    over: doc.scrollWidth - doc.clientWidth,
+    view: [innerWidth, innerHeight],
+  };
+};
+const dpSettle = (page, open) => page.waitForFunction((want) => document.querySelector('.ui-datepicker').classList.contains('open') === want
+  && document.getAnimations().every((a) => a.playState !== 'running'), open);
+const dpPress = (key, open) => [`key: ${key}`, async (page) => { await page.keyboard.press(key); await dpSettle(page, open); }];
+const dpHit = (name, locate, open) => [name, async (page, touch) => {
+  const at = locate(page);
+  await (touch ? at.tap() : at.click());
+  await dpSettle(page, open);
+}];
+const DP_ACTIONS = [
+  dpHit('click: trigger', (page) => page.locator('.ui-datepicker__trigger'), true),
+  dpPress('Tab', true),
+  dpPress('ArrowRight', true),
+  dpPress('Escape', false),
+  dpPress('Enter', true),
+  dpHit('click: Oct', (page) => page.locator('[data-dp-cell]', { hasText: 'Oct' }), false),
+  dpPress('Enter', true),
+  dpPress('Escape', false),
+];
+
+async function dpWalk(page, label, touch) {
+  const found = [];
+  const sides = [];
+  let before = await page.evaluate(DP_READ);
+  if (before.fixed.length === 0) found.push(`${label}: no fixed element found to hold still`);
+  for (const [name, run] of DP_ACTIONS) {
+    await run(page, touch);
+    const after = await page.evaluate(DP_READ);
+    const at = `${label} ${name}`;
+    const moved = Math.max(Math.abs(after.trigger.x - before.trigger.x), Math.abs(after.trigger.top - before.trigger.top));
+    if (moved > 1) found.push(`${at}: the trigger moved ${Math.round(after.trigger.top - before.trigger.top)}px`);
+    for (const f of after.fixed) {
+      const was = before.fixed.find((b) => b.name === f.name);
+      if (was && Math.max(Math.abs(f.x - was.x), Math.abs(f.y - was.y)) > 1) found.push(`${at}: ${f.name} moved ${Math.round(f.x - was.x)},${Math.round(f.y - was.y)}px`);
+    }
+    if (after.scrolled.join() !== before.scrolled.join()) found.push(`${at}: a box scrolled from ${before.scrolled} to ${after.scrolled}`);
+    if (!(after.cls < 0.1)) found.push(`${at}: the layout shift is ${after.cls}`);
+    if (after.over > 0) found.push(`${at}: the page scrolls ${after.over}px sideways`);
+    if (after.open) {
+      if (!after.focus) found.push(`${at}: the focus left the open calendar`);
+      if (!after.side) found.push(`${at}: the calendar opens in the body`);
+      if (after.side === 'down' && after.panel.top < after.trigger.bottom) found.push(`${at}: the calendar covers its trigger`);
+      if (after.side === 'up' && after.panel.bottom > after.trigger.top) found.push(`${at}: the calendar covers its trigger`);
+      if (after.panel.top < 0 || after.panel.bottom > after.view[1] || after.panel.left < 0 || after.panel.right > after.view[0]) found.push(`${at}: the calendar leaves the view`);
+      if (after.covered) found.push(`${at}: something covers ${after.covered} edges of the calendar`);
+      if (after.cut > 1) found.push(`${at}: the calendar scrolls ${after.cut}px of its grid out of view`);
+      sides.push(after.side);
+    } else if (name === 'key: Escape' && after.focus !== 'trigger') found.push(`${at}: Escape did not give the focus back to the trigger`);
+    before = after;
+  }
+  return { found, sides };
+}
+
+// The fault of #1006: the lifted panel back in the body, which cuts it at the footer.
+const IN_BODY = `document.addEventListener('DOMContentLoaded', () => {
+  const style = document.head.appendChild(document.createElement('style'));
+  style.textContent = '.ui-dropdown__panel[data-dd-lifted] { position: absolute !important;'
+    + ' top: calc(100% + var(--ui-dropdown-gap)) !important; bottom: auto !important; left: 0 !important; }';
+});`;
+
+test('a DatePicker near the end of a Drawer opens its calendar in full, over the body and its footer', {
+  skip: !RUN && 'set DROPDOWN_EDGES=1',
+}, async () => {
+  const { serve, playwright } = await import('./lib/dropdown-contain.js');
+  const { readFileSync } = await import('node:fs');
+  const pw = await playwright();
+  assert.ok(pw, 'DROPDOWN_EDGES=1 was set and no Playwright could be resolved. Point UI_PLAYWRIGHT at one.');
+  assert.ok(process.env.UI_WEB_VITALS && existsSync(process.env.UI_WEB_VITALS), 'point UI_WEB_VITALS at web-vitals/dist/web-vitals.iife.js');
+  const vitals = readFileSync(process.env.UI_WEB_VITALS, 'utf8');
+  const build = path.join(root, 'storybook-static');
+  assert.ok(existsSync(path.join(build, 'index.json')), `no Storybook build at ${build} — run: npm run build-storybook`);
+  const ids = Object.keys(JSON.parse(readFileSync(path.join(build, 'index.json'), 'utf8')).entries);
+  assert.ok(ids.includes(DP_STORY), `the Storybook build has no ${DP_STORY}`);
+
+  const subjects = [
+    ...FLOAT_SIZES.map(([width, height]) => [`${width}×${height}`, { viewport: { width, height } }]),
+    ...FLOAT_DEVICES.map((name) => { assert.ok(pw.devices[name], `Playwright has no device "${name}"`); return [name, pw.devices[name]]; }),
+    ...FLOAT_DUO.map(([width, height]) => [`two-screen ${width}×${height}`, { viewport: { width, height }, deviceScaleFactor: 3, hasTouch: true, isMobile: true }]),
+  ];
+  const browser = await pw.chromium.launch({ executablePath: process.env.UI_CHROME });
+  const server = await serve(build, path.join(build, 'iframe.html'));
+  const open = async (context, script = '') => {
+    const ctx = await browser.newContext({ ...context, timezoneId: 'UTC' });
+    await ctx.addInitScript({ content: `${vitals}\nwindow.__cls = 0; webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true });\n${script}` });
+    const page = await ctx.newPage();
+    await page.goto(`http://127.0.0.1:${server.port}/iframe.html?id=${DP_STORY}&viewMode=story&globals=theme:light&args=fields:16`);
+    await page.waitForFunction((id) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
+      && window.__STORYBOOK_PREVIEW__.currentRender.id === id, DP_STORY);
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await dpSettle(page, false);
+    // A person scrolls the field into view before they use it: to the end of the body.
+    await page.locator('.ui-datepicker__trigger').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+    return { ctx, page };
+  };
+  try {
+    const findings = [];
+    const table = [];
+    const seen = new Set();
+    for (const [label, context] of subjects) {
+      const { ctx, page } = await open(context);
+      const { found, sides } = await dpWalk(page, label, !!context.hasTouch);
+      await ctx.close();
+      findings.push(...found);
+      sides.forEach((s) => seen.add(s));
+      table.push(`${label}: ${DP_ACTIONS.length} actions, opens ${[...new Set(sides)].join(' and ') || 'nothing'}, ${found.length ? 'fail' : 'pass'}`);
+    }
+    process.stdout.write(`${table.join('\n')}\n`);
+    assert.equal(table.length, FLOAT_SIZES.length + FLOAT_DEVICES.length + FLOAT_DUO.length, 'a size or a device was not measured');
+    assert.deepEqual(findings, []);
+    // The field ends the body, so a popover opens above it, and a phone opens the sheet.
+    assert.deepEqual([...seen].sort(), ['sheet', 'up'], `the calendars opened only ${[...seen]}`);
+
+    // The mutation: a panel left in the body must be caught.
+    const { ctx, page } = await open({ viewport: { width: 1280, height: 800 } }, IN_BODY);
+    const { found } = await dpWalk(page, 'mutated', false);
+    await ctx.close();
+    assert.ok(found.some((f) => /covers \d edges|leaves the view/.test(f)), `a panel stayed in the body and the walk found: ${found.join('; ') || 'nothing'}`);
+  } finally {
+    await browser.close();
+    server.proc.kill();
+  }
+});
+
 /* Rule: an off trigger keeps its off edge while it is pressed, also when the pointer leaves it
  * while the button is held, and also when a Field marks it invalid. The menu stays shut. No
  * fixed element moves by more than 1px, the layout shift stays under 0.1 and the page does not

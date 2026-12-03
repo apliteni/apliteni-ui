@@ -2,7 +2,7 @@ import {
   useCallback, useContext, useEffect, useMemo, useRef, useState,
   type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent,
 } from 'react';
-import { dropdownRest, dropdownViewportFit } from '@apliteni/apliteni-ui';
+import { dropdownHeightFit, dropdownLift, dropdownRest, dropdownViewportFit } from '@apliteni/apliteni-ui';
 import { Icon } from './primitives/Icon';
 import { Drawer } from './Drawer';
 import { useIsoLayoutEffect } from './dialog';
@@ -321,40 +321,28 @@ export function DatePicker({
 
   // The popover hangs from its trigger, so on a phone it ran off the screen's
   // edge. The kit's own fit moves it back inside the view, as <Dropdown> does.
-  // Asked on open, on resize and when either box resizes; a trigger that moves
-  // while the panel is up and resizes nothing is not followed.
+  // Asked on open, on resize and when either box resizes. On a page, a trigger that
+  // moves while the panel is up and resizes nothing is not followed.
   useIsoLayoutEffect(() => {
     const el = panel.current;
+    const dd = root.current;
     const view = el?.ownerDocument?.defaultView;
-    if (!el || !view || !open) return;
-    // A dialog scrolls its body and clips at its edge, so there the panel stands
-    // fixed beside its field and draws over the dialog's edge. The open dialog has
-    // no transform, so fixed is the screen's frame. #832
-    const lifted = !asSheet && !!el.closest('.rx-modal');
+    if (!el || !dd || !view || !open) return;
+    // A Modal or Drawer body, or any other box that scrolls, clips at its edge, so there
+    // the panel is lifted over it, opens on the side with room and takes the room it has,
+    // as a <Dropdown> panel does. #832, #1006 why: docs/components.md#date-picker
     const lift = () => {
-      const root = el.parentElement;
-      if (!lifted || !root) return;
-      const r = root.getBoundingClientRect();
-      const gap = parseFloat(view.getComputedStyle(el).getPropertyValue('--ui-dropdown-gap')) || 0;
-      // In a field the panel is the field's width, which fixed would read off the screen.
-      if (root.parentElement?.classList.contains('ui-field')) el.style.width = `${r.width}px`;
-      el.style.position = 'fixed';
+      if (!dropdownLift(dd, el)) { el.style.removeProperty('--ui-dropdown-avail'); return false; }
       // A moving dialog is the frame of a fixed child and clips it, so the panel waits unseen.
-      const moving = view.getComputedStyle(el.closest('.rx-modal')!).transform !== 'none';
-      el.style.visibility = moving ? 'hidden' : '';
-      // A fixed panel cannot be scrolled to, so it opens above where the room is
-      // there, and otherwise scrolls inside the room below.
-      const tall = el.scrollHeight + el.offsetHeight - el.clientHeight;
-      const below = view.innerHeight - r.bottom - gap * 2;
-      const up = tall > below && r.top - gap * 2 > below;
-      el.style.top = up ? `${Math.max(gap, r.top - gap - Math.min(tall, r.top - gap * 2))}px` : `${r.bottom + gap}px`;
-      el.style.maxHeight = `${up ? r.top - gap * 2 : below}px`;
-      el.style.overflowY = 'auto';
-      el.style.left = align === 'end' ? 'auto' : `${r.left}px`;
-      el.style.right = align === 'end' ? `${el.ownerDocument.documentElement.clientWidth - r.right}px` : 'auto';
+      const frame = dd.closest('[aria-modal="true"]');
+      el.style.visibility = frame && view.getComputedStyle(frame).transform !== 'none' ? 'hidden' : '';
+      const avail = dropdownHeightFit(dd, el);
+      if (avail != null && Number.isFinite(avail)) el.style.setProperty('--ui-dropdown-avail', `${avail}px`);
+      else el.style.removeProperty('--ui-dropdown-avail');
+      return true;
     };
-    const fit = () => {
-      lift();
+    // A panel in the page flow hangs from its trigger and moves back inside the view.
+    const inView = () => {
       let got = dropdownViewportFit(el);
       if (!got) return;
       el.style.setProperty('--ui-dropdown-ceiling', got.max > 0 ? `${got.max}px` : '');
@@ -362,24 +350,30 @@ export function DatePicker({
       el.style.marginLeft = got.shift ? `${got.shift}px` : '';
       el.style.marginRight = got.shift ? `${-got.shift}px` : '';
     };
+    const fit = () => { if (!lift()) inView(); };
     fit();
+    // A lifted panel follows its trigger while the body scrolls, and when a late font moves it.
+    const follow = () => { if (el.hasAttribute('data-dd-lifted')) dropdownLift(dd, el); };
     const ro = typeof view.ResizeObserver === 'function' ? new view.ResizeObserver(fit) : null;
     if (trigger.current) ro?.observe(trigger.current);
     ro?.observe(el);
     view.addEventListener('resize', fit);
-    // The dialog slides in, so a panel that opens with it is placed again when it comes to rest.
+    view.addEventListener('scroll', follow, true);
+    const fonts = el.ownerDocument.fonts;
+    fonts?.addEventListener?.('loadingdone', follow);
+    // A dialog slides in, so a panel that opens with it is placed again when it comes to rest.
     // The timer is the way out when no transition runs, as under reduced motion.
-    const dialog = lifted ? el.closest('.rx-modal') : null;
+    const dialog = el.hasAttribute('data-dd-lifted') ? dd.closest('[aria-modal="true"]') : null;
     dialog?.addEventListener('transitionend', fit);
-    const rest = lifted ? setTimeout(fit, 400) : undefined;
-    if (lifted) view.addEventListener('scroll', fit, true);
+    const rest = dialog ? setTimeout(fit, 400) : undefined;
     return () => {
       ro?.disconnect();
       view.removeEventListener('resize', fit);
-      view.removeEventListener('scroll', fit, true);
+      view.removeEventListener('scroll', follow, true);
+      fonts?.removeEventListener?.('loadingdone', follow);
       dialog?.removeEventListener('transitionend', fit);
       clearTimeout(rest);
-      if (lifted) for (const k of ['position', 'top', 'left', 'right', 'width', 'max-height', 'overflow-y', 'visibility']) el.style.removeProperty(k);
+      el.style.removeProperty('visibility');
     };
   }, [open, asSheet, align]);
 
@@ -811,6 +805,7 @@ export function DatePicker({
       <button
         type="button"
         className="ui-dropdown__trigger ui-datepicker__trigger"
+        data-dropdown-trigger=""
         id={id}
         aria-haspopup="dialog"
         aria-expanded={open}

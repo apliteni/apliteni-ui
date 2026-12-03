@@ -915,7 +915,10 @@ the placeholder is the sheet title.
 label and refuses a press, but the keyboard can still reach it. A range covers everything between
 its ends, also blocked periods. The current period has an accent hairline. Below 560px the panel is
 a sheet from the bottom of the screen, which opens with the chosen period in view and the focus on
-it. In a Modal, the panel opens over the edge of the dialog.
+it. In a Modal, a Drawer or another body that scrolls, the panel opens over the body, its footer
+and the edge of the dialog, as a [Dropdown](#dropdown) panel does. It opens above its trigger when
+the view has less than 120px below the trigger and more above it. When the view is too short for the whole calendar,
+the calendar scrolls inside the panel.
 
 **Keyboard and screen reader.** The grid has one Tab stop. The arrow keys move between cells, and
 Home and End go to the ends of the row. Each cell says what it is in its own name. Escape closes only

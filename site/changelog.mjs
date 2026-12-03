@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.237.7', date: '2026-12-03',
+    changes: [
+      ['fixed', 'The `DatePicker` calendar in a Drawer, or in another body that scrolls, now opens over the body and its footer, as a `Dropdown` panel does. Before, only a Modal did this, and the Drawer body cut the calendar off at the footer. It opens above its trigger when the view has less than 120px below the trigger, and the calendar scrolls inside the panel when the view is too short for all of it. Part of #1006.', ['DatePicker']],
+    ],
+  },
+  {
     v: '0.237.6', date: '2026-12-03',
     changes: [
       ['changed', 'At the end of the list, `LoadMore` now draws a thin line across its place, in the table\'s line colour, instead of the words "No more requests". A screen reader still hears "No more" and the plural noun. The line keeps the focus handover and the kit focus ring, and it shows in forced colours. Part of #969.', ['LoadMore']],
