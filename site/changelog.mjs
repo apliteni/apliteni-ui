@@ -1,5 +1,12 @@
 export const RELEASES = [
   {
+    v: '0.237.5', date: '2026-12-03',
+    changes: [
+      ['changed', 'The actions in a `Dropdown` panel head and a ghost button in its foot have no edge. Under the pointer they take a menu row\'s hover ground, with no accent edge. The last head action and the foot button hang their padding out, so their glyph or label lines up with the panel title, and they draw the focus ring inside the panel. Part of #970.', ['Dropdown']],
+      ['changed', 'The Notifications showcase bell shows All notifications as a ghost button, and the Dropdown guideline page shows its panel buttons the same way. Part of #970.', ['Showcases', 'Guidelines']],
+    ],
+  },
+  {
     v: '0.237.4', date: '2026-12-03',
     changes: [
       ['fixed', 'An unread `Dropdown` row without a description now shows its time on the label line, as a row with a description does. Before, the time sat above the label. Part of #970.', ['Dropdown']],
