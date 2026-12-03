@@ -140,6 +140,21 @@ changes a step moves every part on it. Three kinds of size stay off the scale:
 
 The smallest step, `--text-xs`, is 12px. No kit text is smaller.
 
+**Each text role has a line length.** The kit exports six line tokens in `rem`. Each one is a
+multiple of 4px at a 16px root.
+
+| token            | value     | at a 16px root | what takes it |
+| ---------------- | --------- | -------------- | ------------- |
+| `--line-detail`  | `1rem`    | 16px           | a detail, menu, button, badge or chart axis line |
+| `--line-compact` | `1.25rem` | 20px           | a dense table, code or timeline line |
+| `--line-body`    | `1.5rem`  | 24px           | body text, and a 19px compact heading |
+| `--line-section` | `1.75rem` | 28px           | a section title, a display supporting line |
+| `--line-page`    | `2.25rem` | 36px           | a page title, a standard figure |
+| `--line-display` | `3.5rem`  | 56px           | a hero title, the leading figure |
+
+The ratios `--leading-tight`, `--leading-snug` and `--leading-normal` stay for the callers that
+read them.
+
 ## Labels and titles
 
 **Text is never set in capitals by style.** No stylesheet in the kit changes the case of the
