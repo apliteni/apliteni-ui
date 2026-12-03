@@ -45,6 +45,25 @@ export const Padding: StoryObj = {
   </div>,
 };
 
+// A flat card groups its content with space alone. It draws no box and keeps no inset,
+// so its title and rows start on the same edge as the plain card's box.
+export const Flat: StoryObj = {
+  render: function Render() {
+    const [summary, setSummary] = useState(false);
+    return <div style={page}>
+    <div className="ui-card-stack">
+      <Card title="Default card" sub="Draws its fill and its edge in both themes, and keeps its inset." />
+      <Card variant="flat" title="Flat card" sub="Draws no box and keeps no inset, so its text starts on the column edge.">
+        <div className="ui-card__row">
+          <div><div className="lab">Weekly summary</div><div className="hint">Send a short report every Monday.</div></div>
+          <Switch label="Weekly summary" checked={summary} onChange={event => setSummary(event.currentTarget.checked)} />
+        </div>
+      </Card>
+    </div>
+  </div>;
+  },
+};
+
 export const LargePadding: StoryObj = {
   render: () => <div style={page}>
     <div style={{ maxWidth: 'var(--panel-lg)', margin: '0 auto' }}>

@@ -706,10 +706,9 @@
   --code-bg: var(--code-chip-surface);
 }
 
-/* #850: a card on the page draws no box, so a chip inside one sits on the page and takes
- * the same surface a chip on the page takes. #850's review keeps the dark card's own
- * paint, so a chip inside one takes the page, the rung below it — --code-chip-surface is
- * the page's chip in dark and the page's chip in light, where the two agree. The split
+/* A card paints the card surface, so a chip inside one takes --code-chip-surface: the
+ * page in dark, the quiet fill in light. A flat card paints nothing, so a chip inside one
+ * sits on the page and takes the page's chip, #987. The split
  * auth's plain half and its shell paint the page for the same reason, and a tinted card
  * keeps the plain card as its step. */
 .ui-card {
@@ -731,6 +730,7 @@
 }
 .ui-card--accent,
 .ui-card--live,
+.ui-card--flat,
 .ui-auth--split,
 .ui-auth--split .ui-auth__pane {
   --code-bg: var(--code-chip-page);

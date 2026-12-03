@@ -7,8 +7,9 @@ export type CardProps = {
   title?: ReactNode;
   sub?: ReactNode;
   level?: Level;
-  /** `accent` tints the card with the accent and `live` with green. */
-  variant?: 'accent' | 'live';
+  /** `accent` tints the card with the accent and `live` with green. `flat` draws no box
+   *  and keeps no inset, so its text starts on the column edge. */
+  variant?: 'accent' | 'live' | 'flat';
   /** `sm` trims the vertical padding. `lg` is the centred landing card. */
   pad?: 'sm' | 'lg';
   /** Glyph name for the chip before the title. Needs a `title`. */

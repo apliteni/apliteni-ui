@@ -107,7 +107,8 @@ const THEMES = ['dark', 'light'] as const;
 // Then the payouts search of the two AppShell Account menu words stories (#877).
 // Then the Pagination story of #961.
 // Then the payouts search of the three AppShell group status stories (#965), and the requests search of the six Load more stories (#969).
-const FIELD_COUNT = 243;
+// Then the switch of the flat Card story (#987).
+const FIELD_COUNT = 244;
 
 // Measured in this workspace by the test at the foot of this file, not borrowed
 // from the vanilla gate's table. The two agree, which is what says both halves read

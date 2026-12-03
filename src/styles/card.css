@@ -1,13 +1,15 @@
 /* ============================================================================
- * Card — .ui-card  (a grouping of space, not a box: no fill, edge or shadow on the page)
+ * Card — .ui-card  (a filled surface one step off the page: edged in both themes)
  * Rows: .ui-card__row  /  headers: .ui-card__title / .ui-card__sub
  * Title row: .ui-card__head holds the title and .ui-card__tools at its end
+ * Flat: .ui-card--flat draws no box and no inset, so its text starts on the column edge
  * ========================================================================== */
 
 /* The surface is the step; the line makes it legible. Both themes edge the card with
    --card-edge: the hairline in dark, --level-line in light. Light also casts --elev-rest,
-   a faint short shadow. Dark casts nothing. Decided on #730.
-   why: docs/foundations.md#elevation */
+   a faint short shadow. Dark casts nothing. Decided on #730. 0.190.0 took the light
+   card's box away and kept its inset, so text stood inset with no edge; #987 put the box
+   back as the default. why: docs/foundations.md#elevation */
 .ui-card {
   --ui-card-ground: var(--surface); /* the ground a scrolling row inside covers its edge with; a tint repeats it below */
   --ui-card-inset: var(--space-6); /* the side inset, which a table or a viewer in the card bleeds through */
@@ -18,19 +20,17 @@
   padding: var(--space-6);
   position: relative;
 }
-/* #850: the light page takes the card's white, so a light card on the page is a grouping
-   of space, not a box. It draws no fill, edge or shadow. Dark keeps its card.
-   Floating panels keep their box; the card does not float, it is the page.
-   why: docs/foundations.md#elevation */
-:root[data-theme="light"] .ui-card {
+/* A flat card groups content with space alone, in both themes. It has no visible edge,
+   so it keeps no inset either: its text, a table and a viewer start on the column edge,
+   as the page title does. #987 why: docs/components.md#card */
+.ui-card--flat {
   --ui-card-ground: var(--bg);
+  --ui-card-inset: 0px;
   background: transparent;
-  border: 1px solid transparent;
+  border-width: 0;
   box-shadow: none;
+  padding: 0;
 }
-/* #900: the light card keeps the dark theme's spacing — the same 24px inset and no hang —
-   so no box changes place or size when the theme changes. The paint above is the only
-   difference. */
 
 /* A table wider than its card scrolls INSIDE the card instead of bleeding past
    the rounded corners / clipping its last column. Clipping to the card's
@@ -86,22 +86,11 @@
   background: color-mix(in srgb, var(--green) var(--card-tint), var(--surface));
   border-color: color-mix(in srgb, var(--green) 22%, transparent);
 }
-/* #850: the light page takes a plain card's white, but a tinted card keeps its tint,
-   so the accent or live signal stays above the page. Dark keeps its own tint. */
-:root[data-theme="light"] .ui-card--accent {
-  --ui-card-ground: color-mix(in srgb, var(--accent) var(--card-tint), var(--surface));
-  background: color-mix(in srgb, var(--accent) var(--card-tint), var(--surface));
-}
-:root[data-theme="light"] .ui-card--live {
-  --ui-card-ground: color-mix(in srgb, var(--green) var(--card-tint), var(--surface));
-  background: color-mix(in srgb, var(--green) var(--card-tint), var(--surface));
-}
-
 /* A movable card: one record that a person drags to another column, such as a task on a
    board. It keeps its fill, edge and shadow in both themes, because a card that moves
    must show its own box. The edge answers the pointer, and the card never lifts, because
-   a transform would move the fixed menu that it opens. The selector outranks the light
-   card's open grouping of space, and it leaves out the padded, accent and live cards.
+   a transform would move the fixed menu that it opens. The selector outranks a flat
+   card, and it leaves out the padded, accent and live cards.
    #866, rev_c072f0f9bb83/d6. why: docs/components.md#movable-card */
 :root[data-theme] .ui-card.ui-card--movable:not(.ui-card--pad-lg):not(.ui-card--accent):not(.ui-card--live) {
   --ui-card-ground: var(--surface);

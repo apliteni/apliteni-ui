@@ -1198,16 +1198,22 @@ not put a card in a card, and do not use a card only to add space.
 ```
 
 `title` is a heading one level under the page's: an `h2` by default, and `level` moves it to
-`h3`–`h6`. `variant` is `accent` or `live`, a tinted surface without a coloured edge. `pad="sm"` gives
+`h3`–`h6`. `variant` is `accent` or `live`, a tinted surface without a coloured edge, or `flat`.
+`pad="sm"` gives
 less vertical space, and `pad="lg"` makes a centred landing card. `icon` adds a title chip. `href`
 makes the whole card a link. `tools` puts small controls at the end of the title row, centred on the
 title line. On a touch phone the tools stand `--tap-gap` apart. [Chart](#chart) says which of its
 controls stands there.
 
-**A card on the light page.** A light card draws no fill, edge or shadow, and it keeps the dark
-card's spacing: a 24px side inset and no hang outside its container. Its text and its table text
-start 24px in from the page title's edge, in both themes, so nothing moves when the theme changes. A
-tinted card and a landing card keep their box. For a stat tile, see [Stat bands](#stat-bands).
+**The card's box.** By default a card draws its fill and its edge in both themes. Light also casts
+a faint short shadow. Its text and its table text start 24px in from the card's edge, and the card
+does not hang outside its container, so nothing moves when the theme changes. For a stat tile, see
+[Stat bands](#stat-bands).
+
+**A flat card.** `variant="flat"`, or `.ui-card--flat`, groups the content with space alone, in both
+themes. It draws no fill, edge or shadow, and it has no inset. Its title, its rows and a table in it
+start on the column edge, as the page title does. Use it where a page needs no box around a
+group. A flat card is not tinted, so it does not take `accent` or `live`.
 
 **A table directly in a card.** A table wider than the card scrolls sideways inside the card, and
 while it overflows the card is a named keyboard stop. `scrollLabel` names it, as it names the

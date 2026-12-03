@@ -368,18 +368,18 @@ where columns scroll under its frame or its pinned column, in both themes. A ste
 | Level | Light line | Light shadow | Dark line | Dark shadow |
 | --- | --- | --- | --- | --- |
 | page | none | none | none | none |
-| card | none | none | `--border` | none |
+| card | `--level-line`, one line | `--elev-rest` | `--border` | none |
 | rail | `--level-line`, right side | `--elev-rail` | `--border` | none |
 | menu, popover, drawer, toast | `--level-line`, one line | `--elev-drop` | `--border-strong` outside, `--border` inside | `--elev-drop` |
 | modal | `--level-line`, one line | `--elev-drop` | none, the deep scrim separates it | `--elev-drop` |
 
 Each level reads its line from one token in both themes: `--card-edge`, `--rail-edge`,
 `--float-edge`, `--float-edge-inner` and `--modal-edge`. Re-point the token to change the line
-of a level. The modal draws `--modal-edge` as an inset line. On the light page, a card is a
-grouping of space, so it draws no line and no shadow; dark keeps the card's line. #850
+of a level. The modal draws `--modal-edge` as an inset line. A flat card is not a level: it
+draws no fill, line or shadow in either theme, and it has no inset.
 
 The light card keeps the dark card's spacing, so no box changes place or size when the theme
-changes. Only the paint differs: no fill, edge or shadow. #900
+changes.
 
 The ladder, from bottom to top:
 

@@ -1,6 +1,7 @@
 /* Rule: a card and the parts in it keep one geometry in both themes, so nothing moves or
- * changes size when the theme changes (#900). The light theme keeps the dark theme's
- * spacing; only the paint differs — a light card draws no fill, edge or shadow.
+ * changes size when the theme changes (#900). A plain card draws its fill and its edge in
+ * both themes. 0.190.0 took the light card's box away and kept its inset (#987). A flat
+ * card draws no box and keeps no inset, so its text and its table start on the column edge.
  *
  * Before #900 the light card hung its side inset outside the column and sat its table flush
  * on the column edges, so every box moved when the theme changed. The light card now keeps
@@ -15,10 +16,14 @@
  * - a row table and its frame bleed by the card's side inset in both themes,
  * - a viewer bleeds by the card's side inset in both themes,
  * - a stat tile keeps its box and does not hang, with a 24px side inset in both themes
- *   at every width.
+ *   at every width,
+ * - a plain card paints a fill and a 1px edge that are not transparent, in both themes,
+ * - a flat card paints no fill, edge or shadow, keeps no inset, does not hang, and its
+ *   table does not bleed, in both themes.
  *
  * Limits: JSDOM has no layout, so the gate adds computed margins, borders and paddings,
- * and measures no box. The pointer queries are left out. The card is placed in the shell's
+ * and measures no box. It reads the computed colours, not the pixels, so it does not
+ * measure the edge's contrast against the page. The pointer queries are left out. The card is placed in the shell's
  * main area only. The boxes and the scroll width are measured in Chromium and recorded on
  * the pull request.
  *
@@ -50,6 +55,7 @@ const PAGE = `<div class="ui-app"><main class="ui-app__main"><h1>Campaigns</h1>
   <section class="ui-card" id="frame"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></section>
   <section class="ui-card" id="dense"><div class="ui-table-scroll"><table class="ui-table ui-table--hover ui-table--dense">${ROWS}</table></div></section>
   <section class="ui-card" id="viewer"><div class="ui-card__viewer"><div class="ui-toolbar"></div></div></section>
+  <section class="ui-card ui-card--flat" id="flat"><table class="ui-table ui-table--hover">${ROWS}</table></section>
   <div class="ui-stats ui-stats--tiles"><div class="ui-stats__list"><div class="ui-stat ui-card" id="tile">12</div></div></div>
 </main></div>`;
 
@@ -58,6 +64,9 @@ function side(getComputedStyle, el, end) {
   const s = getComputedStyle(el);
   return { margin: px(s[`margin${end}`]), border: px(s[`border${end}Width`]), padding: px(s[`padding${end}`]) };
 }
+
+/** True when a computed colour paints nothing: transparent, or an alpha of 0. */
+const clear = (colour) => /^rgba\(0, 0, 0, 0\)$|^transparent$|\/\s*0\)$/.test(colour);
 
 /** Every finding for the sheets in both themes at each width, and the count of cases read. */
 export function checkBleed(sheets = SHEETS, widths = WIDTHS) {
@@ -87,6 +96,20 @@ export function checkBleed(sheets = SHEETS, widths = WIDTHS) {
       const tile = side(getComputedStyle, document.getElementById('tile'), 'Left');
       if (tile.padding !== SPACE_6 || tile.margin !== 0) problems.push(at(`#tile: the tile pads ${tile.padding}px and hangs ${-tile.margin}px`));
       measured += 1;
+      // A plain card keeps its box as the default in both themes. 0.190.0 dropped it in light (#987).
+      const plain = getComputedStyle(document.getElementById('rows'));
+      if (clear(plain.backgroundColor)) problems.push(at('#rows: the card paints no fill'));
+      if (plain.borderLeftWidth !== '1px' || plain.borderLeftStyle !== 'solid' || clear(plain.borderLeftColor)) problems.push(at('#rows: the card draws no edge'));
+      measured += 1;
+      // A flat card has no visible edge, so it keeps no inset and its text starts on the column edge.
+      const flatCard = document.getElementById('flat');
+      const flat = getComputedStyle(flatCard);
+      if (!clear(flat.backgroundColor) || flat.boxShadow !== 'none') problems.push(at('#flat: the flat card paints a fill or a shadow'));
+      const edge = side(getComputedStyle, flatCard, 'Left');
+      if (edge.border !== 0 || edge.padding !== 0 || edge.margin !== 0) problems.push(at(`#flat: the text stands ${edge.margin + edge.border + edge.padding}px off the column edge`));
+      const flatBleed = -side(getComputedStyle, flatCard.firstElementChild, 'Left').margin;
+      if (flatBleed !== 0) problems.push(at(`#flat: the table bleeds ${flatBleed}px past the column edge`));
+      measured += 1;
     } finally { dom.window.close(); }
   }
   return { problems, measured };
@@ -95,10 +118,13 @@ export function checkBleed(sheets = SHEETS, widths = WIDTHS) {
 test('a card and its parts keep one geometry in both themes, so a theme change moves nothing', () => {
   const { problems, measured } = checkBleed();
   assert.deepEqual(problems, []);
-  assert.equal(measured, 2 * WIDTHS.length * 5, 'every theme, width and part must be measured');
+  assert.equal(measured, 2 * WIDTHS.length * 7, 'every theme, width and part must be measured');
 });
 
-test('the bleed check rejects the hangs, bleeds and insets of 0.190.0', () => {
+test('the bleed check rejects the hangs, bleeds, insets and lost box of 0.190.0', () => {
+  // The light theme has no card rule of its own now, so a mutation adds one before the flat card.
+  const LIGHT = '.ui-card--flat {';
+  const light = (body) => `:root[data-theme="light"] .ui-card { ${body} }\n${LIGHT}`;
   const swap = (sheet, from, to) => {
     const next = SHEETS[sheet].replaceAll(from, to);
     assert.notEqual(next, SHEETS[sheet], `the mutation edits ${sheet}.css: ${from}`);
@@ -106,9 +132,9 @@ test('the bleed check rejects the hangs, bleeds and insets of 0.190.0', () => {
   };
   const cases = [
     // A light card that hangs again steals the column and moves its box off the dark theme's.
-    ['the light hang', swap('card', 'box-shadow: none;\n}', 'box-shadow: none;\n  margin-inline: calc(-1 * var(--ui-card-inset));\n}'), 'light 390px #rows: the card hangs', 390],
+    ['the light hang', swap('card', LIGHT, light('margin-inline: calc(-1 * var(--ui-card-inset));')), 'light 390px #rows: the card hangs', 390],
     // A light card whose side inset shrinks moves the text off the dark theme's edge.
-    ['the light inset', swap('card', 'box-shadow: none;\n}', 'box-shadow: none;\n  padding-inline: var(--space-4);\n}'), 'light 390px #rows: the side inset moved to 16px', 390],
+    ['the light inset', swap('card', LIGHT, light('padding-inline: var(--space-4);')), 'light 390px #rows: the side inset moved to 16px', 390],
     // A table that stops bleeding leaves the card's side band empty in both themes.
     ['the table bleed', swap('table', 'margin-inline: calc(-1 * var(--ui-card-inset));', 'margin-inline: 0;'), '#rows: the part bleeds 0px', 390],
     // A viewer that stops bleeding does the same.
@@ -116,7 +142,15 @@ test('the bleed check rejects the hangs, bleeds and insets of 0.190.0', () => {
     // A light tile that narrows moves its text off the tile's 24px box.
     ['the tile inset', swap('stat', '--ui-card-inset: var(--ui-tile-inset, var(--space-6));', '--ui-card-inset: var(--ui-tile-inset, var(--space-4));'), '#tile: the tile pads 16px', 640],
     // A phone tile that pads 16px again moves its label 8px off the dark theme's box.
-    ['the phone tile inset', swap('card', 'difference. */', 'difference. */\n@media (max-width: 560px) {\n  :root[data-theme="light"] .ui-stats--tiles { --ui-tile-inset: var(--space-4); }\n}'), '#tile: the tile pads 16px', 390],
+    ['the phone tile inset', swap('card', LIGHT, '@media (max-width: 560px) {\n  :root[data-theme="light"] .ui-stats--tiles { --ui-tile-inset: var(--space-4); }\n}\n' + LIGHT), '#tile: the tile pads 16px', 390],
+    // The 0.190.0 light card: no fill, no edge and no shadow, with its inset kept (#987).
+    ['the light box', swap('card', LIGHT, light('background: transparent; border: 1px solid transparent; box-shadow: none;')), 'light 390px #rows: the card draws no edge', 390],
+    ['the light fill', swap('card', LIGHT, light('background: transparent;')), 'light 390px #rows: the card paints no fill', 390],
+    // A flat card that keeps the plain card's inset stands its text off the column edge.
+    ['the flat inset', swap('card', '  padding: 0;\n}', '  padding: var(--space-6);\n}'), '#flat: the text stands 24px off the column edge', 390],
+    ['the flat edge', swap('card', '  border-width: 0;\n', ''), '#flat: the text stands 1px off the column edge', 390],
+    ['the flat bleed', swap('card', '--ui-card-inset: 0px;', '--ui-card-inset: var(--space-6);'), '#flat: the table bleeds 24px past the column edge', 390],
+    ['the flat paint', swap('card', '  background: transparent;\n  border-width: 0;', '  border-width: 0;'), '#flat: the flat card paints a fill or a shadow', 390],
   ];
   for (const [name, sheets, says, width] of cases) {
     const { problems } = checkBleed(sheets, [width]);

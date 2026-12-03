@@ -1214,8 +1214,9 @@
   ],
   "soft-lines-between-blocks": [
    {
-    "file": "src/styles/stat.css",
-    "pattern": "border: 1px solid var(--card-edge);"
+    "file": "src/styles/card.css",
+    "pattern": "border: 1px solid var(--card-edge);",
+    "after": ".ui-card {"
    }
   ],
   "link-to-the-report": [

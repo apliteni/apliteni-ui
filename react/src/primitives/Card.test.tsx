@@ -47,6 +47,8 @@ it('adds the variant and padding classes and leaves a plain card with only ui-ca
   expect(container.firstElementChild?.className).toBe('ui-card ui-card--accent ui-card--pad-lg');
   rerender(<Card variant="live" pad="sm" />);
   expect(container.firstElementChild?.className).toBe('ui-card ui-card--live ui-card--pad-sm');
+  rerender(<Card variant="flat" />);
+  expect(container.firstElementChild?.className).toBe('ui-card ui-card--flat');
 });
 
 it('leads the title with a hidden icon chip', () => {
