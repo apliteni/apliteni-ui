@@ -1,7 +1,32 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useId, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { icon } from '@apliteni/apliteni-ui';
 import { Avatar } from './primitives/Avatar';
 import { Button } from './primitives/Button';
+
+/**
+ * What a row has to carry to be a row: the classes, the role, the tab stop the
+ * panel moves itself, the pick and the click. Spread it onto whatever element the
+ * row should be — a router `<Link>`, a `<button>`, anything.
+ */
+export type DropdownRowProps = {
+  className: string;
+  role: 'option' | 'menuitem';
+  tabIndex: -1;
+  'data-dd-item': string;
+  'data-value'?: string;
+  'aria-selected'?: boolean;
+  'aria-disabled'?: true;
+  href?: string;
+  target?: string;
+  rel?: string;
+  /** A row with parts names its text and its time as its label's description. */
+  'aria-describedby'?: string;
+  /** Only with `search`: the field names the row Enter would pick. */
+  id?: string;
+  hidden?: boolean;
+  onClick: (e: ReactMouseEvent) => void;
+  children: ReactNode;
+};
 
 export type DropdownBadge = string | { text: string; tone?: string };
 
@@ -33,10 +58,17 @@ export type DropdownItem = {
   external?: boolean;
   /** A short fact at the row's end, such as a time: '4 min'. */
   aside?: string;
+  /** One or two small buttons under the row's text, such as Accept and Decline. */
+  actions?: [DropdownRowAction] | [DropdownRowAction, DropdownRowAction];
+  /** Archive at the row's end. After the row goes, the focus takes the next row's label. */
+  onArchive?: () => void;
   /** A row the reader has not read: a semibold label and the accent dot at the end, with no
    *  tint. When any row sets it, `true` or `false`, every row runs the full panel width. */
   unread?: boolean;
 };
+
+/** A small button under a row's text. `secondary` by default; a second, quieter one is `ghost`. */
+export type DropdownRowAction = { label: string; variant?: 'secondary' | 'ghost'; onClick: () => void };
 
 /** A failed load, shown in place of the rows. `onRetry` is the Retry button's action. */
 export type DropdownError = { message: string; onRetry: () => void };
@@ -127,6 +159,49 @@ export function RowContent({ entry, asOption, sign }: { entry: DropdownItem; asO
       {asOption && <Glyph name="check" className="ui-dropdown__tick" hidden />}
       {sign}
     </>
+  );
+}
+
+/** A row with parts: a band that holds its label, its text, one or two actions and Archive.
+ *  A link cannot hold a button, so the band is no link and shows no hand: the label is the link
+ *  or the item that picks the row. Each part is a menu item, so the arrows reach them in order.
+ *  why: docs/components.md#dropdown */
+export function PartsRow({ entry, props, draw, onArchive }: {
+  entry: DropdownItem; props: DropdownRowProps; onArchive: (label: HTMLElement | null) => void;
+  draw?: (item: DropdownItem, props: DropdownRowProps) => ReactNode;
+}) {
+  const id = useId();
+  const label: DropdownRowProps = { ...props, id: `${id}l`, className: 'ui-dropdown__label ui-dropdown__open',
+    'aria-describedby': [entry.description && `${id}d`, entry.aside && `${id}a`].filter(Boolean).join(' ') || undefined,
+    children: <>{entry.label}{entry.unread && <span className="ui-sr">, unread</span>}</> };
+  const Tag = props.href ? 'a' : 'div';
+  const part = { role: props.role, 'data-dd-item': '', tabIndex: -1, 'aria-describedby': label.id };
+  const archive = (e: ReactMouseEvent<HTMLElement>) => onArchive(e.currentTarget.closest('.has-parts')?.querySelector<HTMLElement>('.ui-dropdown__open') ?? null);
+  return (
+    <div className={`${props.className} has-parts`} role="presentation">
+      {entry.icon && <Glyph name={entry.icon} className="ui-dropdown__ic" />}
+      <span className="ui-dropdown__main" role="presentation">
+        {draw ? draw(entry, label) : <Tag {...label} />}
+        {entry.description && <span className="ui-dropdown__desc" id={`${id}d`}>{entry.description}</span>}
+        {entry.actions && (
+          <span className="ui-dropdown__actions" role="presentation">
+            {entry.actions.map((a) => <Button key={a.label} variant={a.variant ?? 'secondary'} size="sm" {...part} onClick={a.onClick}>{a.label}</Button>)}
+          </span>
+        )}
+      </span>
+      {(entry.aside || entry.unread) && <> <PartsAside entry={entry} id={`${id}a`} /></>}
+      {entry.onArchive && <Button variant="ghost" size="sm" icon="archive" iconOnly className="ui-dropdown__archive" {...part} onClick={archive}>Archive</Button>}
+    </div>
+  );
+}
+
+/** A row with parts: its time and its unread dot, at the end of the title line. */
+function PartsAside({ entry, id }: { entry: DropdownItem; id: string }) {
+  return (
+    <span className="ui-dropdown__aside">
+      {entry.aside && <span id={id}>{entry.aside}</span>}
+      {entry.unread && <span className="ui-dot ui-dropdown__unread" aria-hidden="true" />}
+    </span>
   );
 }
 

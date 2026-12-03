@@ -11,7 +11,8 @@ import { useIsoLayoutEffect } from './dialog';
 import { Avatar } from './primitives/Avatar';
 import { FieldContext } from './fieldContext';
 import {
-  FitRows, Glyph, PanelError, PanelHead, RowContent, flushOf, shownOf, type DropdownError, type DropdownHead, type DropdownItem,
+  FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, flushOf, shownOf, type DropdownError, type DropdownHead, type DropdownItem,
+  type DropdownRowProps,
 } from './dropdown-rows';
 
 // A few frames past the stylesheet's own end, so the backstop timer never cuts the last
@@ -43,7 +44,7 @@ const inPanel = (node: Node | null) => {
 // why: docs/components.md#dropdown
 // why: docs/components.md#dropdown
 
-export type { DropdownAvatar, DropdownBadge, DropdownError, DropdownHead, DropdownHeadAction, DropdownItem } from './dropdown-rows';
+export type { DropdownAvatar, DropdownBadge, DropdownError, DropdownHead, DropdownHeadAction, DropdownItem, DropdownRowAction } from './dropdown-rows';
 
 /** A rule between rows. `'---'` is the factory's shorthand for the same thing. */
 export type DropdownSeparator = '---' | { separator: true };
@@ -68,28 +69,7 @@ export type DropdownSearch = {
   noun?: string;
 };
 
-/**
- * What a row has to carry to be a row: the classes, the role, the tab stop the
- * panel moves itself, the pick and the click. Spread it onto whatever element the
- * row should be — a router `<Link>`, a `<button>`, anything.
- */
-export type DropdownRowProps = {
-  className: string;
-  role: 'option' | 'menuitem';
-  tabIndex: -1;
-  'data-dd-item': string;
-  'data-value'?: string;
-  'aria-selected'?: boolean;
-  'aria-disabled'?: true;
-  href?: string;
-  target?: string;
-  rel?: string;
-  /** Only with `search`: the field names the row Enter would pick. */
-  id?: string;
-  hidden?: boolean;
-  onClick: (e: ReactMouseEvent) => void;
-  children: ReactNode;
-};
+export type { DropdownRowProps } from './dropdown-rows';
 
 export type DropdownProps = {
   /** What the trigger shows. Given one, the trigger is yours to update. */
@@ -170,20 +150,27 @@ const itemsIn = (panel: HTMLElement | null) =>
   Array.from(panel?.querySelectorAll<HTMLElement>('[data-dd-item]') ?? [])
     .filter((el) => el.getAttribute('aria-disabled') !== 'true' && !el.hidden);
 
+/** The first item of each row: a row, or the label of a row with parts. */
+const rowsIn = (panel: HTMLElement | null) => itemsIn(panel).filter((el) => el.matches('.ui-dropdown__item, .ui-dropdown__open'));
+
 /* A panel control that removes itself, such as Retry or Mark all read, leaves the focus on
  * the page body. After the render that removes it, the focus goes to the panel's first row,
  * else to its first item, such as a head action, else to the trigger, so the keys still
- * reach the open panel. */
+ * reach the open panel. A row that Archive removes gives its place to the next row, else to
+ * the one before it, else to the trigger. */
 function useRefocus(open: boolean, panel: RefObject<HTMLElement | null>, trigger: RefObject<HTMLElement | null>) {
-  const lost = useRef(false);
+  const lost = useRef<number | null>(null);
   useIsoLayoutEffect(() => {
     const el = panel.current;
-    if (!lost.current || (open && el?.contains(el.ownerDocument.activeElement))) return;
-    lost.current = false;
+    const at = lost.current;
+    if (at == null || (open && el?.contains(el.ownerDocument.activeElement))) return;
+    lost.current = null;
     const items = itemsIn(el);
-    if (open) (items.find((i) => !i.closest('.ui-dropdown__head')) ?? items[0] ?? trigger.current)?.focus();
+    const rows = rowsIn(el);
+    const next = at >= 0 ? rows[at] ?? rows[at - 1] : items.find((i) => !i.closest('.ui-dropdown__head')) ?? items[0];
+    if (open) (next ?? trigger.current)?.focus();
   });
-  return () => { lost.current = true; };
+  return (row?: HTMLElement | null) => { lost.current = row ? rowsIn(panel.current).indexOf(row) : -1; };
 }
 
 // One open dropdown at a time on the page, the way wireDropdown()'s closeAllDropdowns
@@ -840,6 +827,10 @@ export function Dropdown({
       onClick: (e: ReactMouseEvent) => choose(entry, e),
       children: <RowContent entry={entry} asOption={asOption} sign={away.sign} />,
     };
+    if (entry.actions || entry.onArchive) {
+      // Keyed by the row, so the parts of a row that goes go with it, and the focus with them.
+      return <PartsRow key={keyOf(entry)} entry={entry} props={props} draw={row} onArchive={(at) => { refocus(at); entry.onArchive?.(); }} />;
+    }
     if (row) return <Fragment key={key}>{row(entry, props)}</Fragment>;
     const Tag = asLink ? 'a' : 'div';
     return <Tag key={key} {...props} />;

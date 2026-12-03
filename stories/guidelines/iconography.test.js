@@ -20,7 +20,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-import { iconOnlyAllowed, iconOnlyNames, iconOnlyPanelHead, iconNames } from '../../src/assets/icons.js';
+import { iconOnlyAllowed, iconOnlyNames, iconOnlyPanelHead, iconOnlyPanelRow, iconNames } from '../../src/assets/icons.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
@@ -318,4 +318,20 @@ test('a head-only glyph goes wordless in a menu panel head and nowhere else', ()
     'the head action type must offer exactly the head-only glyphs');
   assert.equal(outsideHead([{ file: 'fixture', line: 1, how: 'iconOnly', glyph: 'gear', name: 'Preferences' }]).length, 1,
     'a wordless gear outside the head must be refused');
+});
+
+// #970 round 4 lets a menu panel row with parts carry `archive` wordless, and nothing else does.
+// React Dropdown's row draws it, so its one call site is that row.
+const ROW = 'react/src/dropdown-rows.tsx';
+const outsideRow = (sites) => sites.filter((c) => iconOnlyPanelRow.includes(c.glyph) && c.file !== ROW)
+  .map((c) => `${c.file}:${c.line} — wordless “${c.glyph}” outside a menu panel row`);
+
+test('a row-only glyph goes wordless in a menu panel row and nowhere else', () => {
+  assert.deepEqual(outsideRow(callSites), []);
+  assert.ok(callSites.some((c) => c.file === ROW && c.glyph === 'archive' && c.name === 'Archive'),
+    'the row\'s wordless Archive dropped out of the walk');
+  assert.ok(iconOnlyPanelRow.every((g) => Object.hasOwn(iconOnlyAllowed, g) && GLYPHS.has(g)),
+    'a row-only glyph must be a kit glyph on the closed list');
+  assert.equal(outsideRow([{ file: 'fixture', line: 1, how: 'iconOnly', glyph: 'archive', name: 'Archive' }]).length, 1,
+    'a wordless archive outside the row must be refused');
 });

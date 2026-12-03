@@ -694,9 +694,17 @@ its own (#970):
   When any row sets `unread`, `true` or `false`, every row runs the full panel width with square
   corners, so a row under the pointer or the focus ring is one band. A panel with `search` keeps its
   rows inset. In forced colours the dot stays in the text colour.
+- A row with `actions` or `onArchive` is a row with parts. Its band is no link and shows no hand.
+  Its title is the link or the item that picks it, and its `description` stays plain text.
+  `actions` puts one or two small buttons under the text, such as Accept and a ghost Decline.
+  `onArchive` puts a wordless Archive at the row's end, on the title line. The arrows reach the
+  title, the actions and Archive in that order. The band takes the hover ground while the pointer
+  is on the title, and the title's focus ring. On a phone the title takes the band as its tap zone,
+  and each button reaches 44px.
 
 When a head action or Retry removes itself, the focus goes to the first row, or to the trigger when
-no row is left. See [Dropdown](../guidelines/dropdown.md) and
+no row is left. When Archive removes its row, the focus goes to the next row's title, else to the
+row before it, else to the trigger. See [Dropdown](../guidelines/dropdown.md) and
 [Notifications](../guidelines/notifications.md).
 
 **Submenus.** For the Theme submenu of the `AppShell` account menu, see [Page shell](#page-shell).

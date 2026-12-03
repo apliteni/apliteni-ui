@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
-import { Dropdown, type DropdownEntry } from './Dropdown';
+import { Dropdown, type DropdownEntry, type DropdownItem } from './Dropdown';
 import { Field, SelectField } from './Field';
 import { Card } from './primitives/Card';
 import person from '../../stories/assets/demo-person.png';
@@ -436,6 +436,24 @@ export const UnreadRows: StoryObj<typeof Dropdown> = {
       <Stage>
         <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Notifications" defaultOpen items={rows}
           head={{ title: 'Notifications', actions: unread ? [{ label: 'Mark all read', icon: 'checkCheck', onClick: () => setUnread(false) }] : undefined }} />
+      </Stage>
+    );
+  },
+};
+
+// Rows with parts: the title is the link, an invite holds Accept and Decline, and each row
+// ends with Archive. Archive removes its row, and the focus takes the next row's title.
+export const RowParts: StoryObj<typeof Dropdown> = {
+  render: () => {
+    const [gone, setGone] = useState<string[]>([]);
+    const times = ['4 min', '1 h', 'Yesterday'];
+    const rows: DropdownItem[] = (EVENTS as DropdownItem[]).filter((e) => !gone.includes(String(e.value))).map((e, i) => ({ ...e, href: `#${e.value}`,
+      aside: times[i], unread: i < 2, onArchive: () => setGone((g) => [...g, String(e.value)]),
+      actions: e.value === 'payout' ? [{ label: 'Retry', onClick: () => {} }] : undefined }));
+    return (
+      <Stage>
+        <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Notifications" defaultOpen items={rows}
+          head={{ title: 'Notifications' }} />
       </Stage>
     );
   },

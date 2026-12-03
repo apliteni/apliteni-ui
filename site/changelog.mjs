@@ -1,5 +1,15 @@
 export const RELEASES = [
   {
+    v: '0.237.8', date: '2026-12-03',
+    changes: [
+      ['added', 'A `Dropdown` row takes `actions`, one or two small buttons under its text, and `onArchive`, Archive at its end. Such a row is a band of parts with no hand: its title is the link that picks it, and the arrows reach the title, the actions and Archive in order. After Archive removes its row, the focus goes to the next row\'s title. Part of #970.', ['Dropdown']],
+      ['added', 'The kit ships the Lucide archive glyph as `archive`. Part of #970.', ['Icons']],
+      ['added', 'Archive at a menu panel row\'s end is a wordless ghost button, the one place the closed list allows `archive` without its word. The word stays as its accessible name. Part of #970.', ['Icons', 'Dropdown']],
+      ['changed', 'The Notifications showcase rows have Archive with Undo in a toast, Retry on the failed payout run and Accept and Decline on an invite. Two titles are shorter, so each title takes one line beside Archive on a phone. Part of #970.', ['Showcases']],
+      ['added', 'The Dropdown guideline page has the rule Give a row its own buttons. Part of #970.', ['Guidelines']],
+    ],
+  },
+  {
     v: '0.237.7', date: '2026-12-03',
     changes: [
       ['changed', 'The Notifications showcase bell and its guideline specimens no longer have the All notifications button and its divider at the foot of the panel. The `Dropdown` `footer` prop does not change. Part of #970.', ['Showcases', 'Guidelines']],
