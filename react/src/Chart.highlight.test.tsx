@@ -1,19 +1,24 @@
 // #988: the hover highlight on every chart kind, series tone and bar variant. While
-// a pointer or the keyboard makes a mark active, its parts stand out: a bar, a
-// stacked part or a slice takes a ring of --strong, and a line or an area draws
-// the active point. Every painted part keeps full strength, at rest and while a
-// mark is active, so each tone keeps its 3:1. Chart.contrast.test.tsx measures it.
+// a pointer, a tap or the keyboard makes a mark active, it takes its tone's hover
+// step: a bar, a stacked part, a slice and a point of a line, an area or a spark.
+// No mark takes a ring under the pointer. While keyboard focus is in the chart, the
+// active bar, stacked part or slice also takes a ring of --strong. Every painted
+// part keeps full strength, at rest and while a mark is active, so each tone keeps
+// its 3:1. Chart.contrast.test.tsx measures the tones and the hover steps.
 //
 // Limits. JSDOM reads the cascade of src/styles/chart.css but paints nothing, so
-// this reads each painted part's computed ring and strength and not the colour a
-// reader sees. The browser half, stories/chart-highlight.test.js, walks each kind in
-// Chromium, and the captures on the pull request carry the paint. A painted part is
-// an SVG shape with a tone class, so a new kind of mark joins the walk by its tone.
+// this reads each painted part's computed paint, ring and strength and not the
+// colour a reader sees. The browser half, stories/chart-highlight.test.js, walks
+// each kind in Chromium, and the captures on the pull request carry the paint. A
+// painted part is an SVG shape with a tone class, so a new kind of mark joins the
+// walk by its tone. JSDOM matches :focus-visible on every focus, so the pointer
+// half here holds no focus. The browser half checks that a click shows no ring.
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Chart } from './Chart';
+import { TONE_CYCLE } from './chart-looks';
 import { KINDS, eur, frame, hover, painted, periods, plot, series, strength } from './test/chart-fixtures';
 
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
@@ -21,49 +26,63 @@ const sheet = read('../../src/styles/chart.css');
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); document.head.replaceChildren(); });
 
-/* JSDOM resolves a var() only when the token is set, so the ring's token gets a
-   colour that no other part paints. */
+/* JSDOM resolves a var() only when its value is set, so each tone, each hover step
+   and the ring get a colour that nothing else takes. */
 const RING = 'rgb(1, 2, 3)';
+const TONES: readonly string[] = TONE_CYCLE;
+const TONE = (i: number) => `rgb(10, 20, ${i})`;
+const HOVER = (i: number) => `rgb(30, 40, ${i})`;
+const PALETTE = `:root { --strong: ${RING}; ${TONES.map((t, i) => `--chart-${t}: ${TONE(i)}; --chart-${t}-hover: ${HOVER(i)};`).join(' ')} }`;
 const ringed = (el: Element) => getComputedStyle(el).getPropertyValue('stroke') === RING;
 const FILLED = /\bui-chart__(bar|segment)\b/;
+/** The colour a part paints with: a bar, a part or a slice fills, a point's ring strokes. */
+const paint = (el: Element) => getComputedStyle(el).getPropertyValue(FILLED.test(el.getAttribute('class')!) ? 'fill' : 'stroke');
+const toneOf = (el: Element) => TONES.indexOf(/ui-chart__tone--([\w-]+)/.exec(el.getAttribute('class')!)![1]);
+/** The parts that do not paint the hover step of their own tone, or the parts that do. */
+const wrong = (els: Element[], hovered: boolean) => els
+  .filter((el) => (paint(el) === HOVER(toneOf(el))) !== hovered).map((el) => `${paint(el)} ${el.outerHTML}`);
 
-it.each(KINDS)('rings the active mark and keeps every part at full strength, by hover and by key: %s', (_, chart) => {
+it.each(KINDS)('darkens the active mark by hover and by key, and rings it only under focus: %s', (_, chart) => {
   const style = document.createElement('style');
-  style.textContent = `:root { --strong: ${RING}; }\n${sheet}`;
+  style.textContent = `${PALETTE}\n${sheet}`;
   document.head.append(style);
   // The rows looks lay out against the plot's width, which JSDOM leaves at zero.
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(600);
   render(chart);
   const weak = () => painted().filter((el) => strength(el) !== 1).map((el) => el.outerHTML);
-  /** The active parts, once the checks that they stand out and that nothing dims pass. */
-  const lit = () => {
+  /** The active parts, once the checks that they take the hover step and that nothing else changes pass. */
+  const lit = (focus: boolean) => {
     const active = painted().filter((el) => el.classList.contains('is-active'));
     expect(active.length, 'the active mark has a painted part').toBeGreaterThan(0);
-    expect(active.filter((el) => FILLED.test(el.getAttribute('class')!) && !ringed(el)).map((el) => el.outerHTML),
-      'each active bar, stacked part and slice takes the ring').toEqual([]);
-    expect(painted().filter((el) => !el.classList.contains('is-active') && ringed(el)).map((el) => el.outerHTML),
+    expect(wrong(active, true), 'each active part takes the hover step of its own tone').toEqual([]);
+    expect(wrong(painted().filter((el) => !el.classList.contains('is-active')), false),
       'and no other part does').toEqual([]);
+    expect(active.filter((el) => FILLED.test(el.getAttribute('class')!) && ringed(el) !== focus).map((el) => el.outerHTML),
+      focus ? 'under keyboard focus each active bar, stacked part and slice takes the ring' : 'a hover draws no ring').toEqual([]);
+    expect(painted().filter((el) => !el.classList.contains('is-active') && ringed(el)).map((el) => el.outerHTML),
+      'no other part takes the ring').toEqual([]);
     expect(weak(), 'every part keeps full strength while a mark is active').toEqual([]);
     if (plot().closest('.ui-chart--donut')) {
       expect(painted().at(-1)!.classList.contains('is-active'), 'the active slice draws last, so the slice '
-        + 'after it does not cover its ring').toBe(true);
+        + 'after it does not cover its edge').toBe(true);
     }
     return active.map((el) => el.outerHTML).join();
   };
+  expect(wrong(painted(), false), 'every part paints its own tone at rest').toEqual([]);
   expect(painted().filter(ringed).map((el) => el.outerHTML), 'no part has the ring at rest').toEqual([]);
   expect(weak(), 'every part is at full strength at rest').toEqual([]);
   const ids = [...plot().querySelectorAll('[data-mark]')].map((g) => g.getAttribute('data-mark')!);
-  const seen = ids.map((id) => { hover(id); return lit(); });
+  const seen = ids.map((id) => { hover(id); return lit(false); });
   expect(new Set(seen).size, 'each mark lights its own parts').toBe(ids.length);
   fireEvent.mouseLeave(plot());
-  expect(painted().filter(ringed).map((el) => el.outerHTML), 'none once the pointer leaves').toEqual([]);
+  expect(wrong(painted(), false), 'every part paints its own tone once the pointer leaves').toEqual([]);
   act(() => frame().focus());
-  lit();
+  lit(true);
   fireEvent.keyDown(frame(), { key: 'End' });
-  lit();
+  lit(true);
 });
 
-it('sets no strength on a mark, and rings it at once, with no transition', () => {
+it('sets no strength on a mark, and darkens it at once, with no transition', () => {
   const rules = [...sheet.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]*)\{([^}]*)\}/g)];
   expect(rules.filter(([, head, body]) => /ui-chart__(bar|segment|area|line|isolated|dot)/.test(head)
     && /(^|[\s;-])opacity:|filter:/.test(body)).map(([head]) => head.trim()),

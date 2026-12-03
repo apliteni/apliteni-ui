@@ -1,6 +1,7 @@
-/* Rule: on every chart kind, the mark that a key, a click or a tap makes active stands out, and
- * every painted part keeps full strength. An active bar, stacked part or slice takes a ring of
- * --strong. With no readout open no part has the ring. Each key,
+/* Rule: on every chart kind, the mark that a hover, a key, a click or a tap makes active takes
+ * its tone's hover step, the other parts keep their tone, and every painted part keeps full
+ * strength. A hover, a click or a tap draws no ring. While the chart has keyboard focus, an
+ * active bar, stacked part or slice also takes a ring of --strong. Each key,
  * click and tap keeps the focus in the chart, moves a fixed element by at most 1px, keeps the
  * cumulative layout shift under 0.1 and causes no sideways scroll. Escape closes the readout.
  *
@@ -15,15 +16,17 @@
  * where a kind is the chart's variant and look classes. A sweep that finds fewer than 17 kinds
  * fails. Each kind opens at ten window sizes and on six devices, in light and dark: the Galaxy
  * Z Fold 7 and Flip 7 and their cover screens from Playwright's list, and a two-screen phone of
- * 466×678 and 890×626 at scale 3 with touch. On each chart the walk focuses the chart, presses
- * ArrowRight and End, clicks or taps the second mark and the last mark, then presses Escape.
- * After each step it reads the checks. Mutation arms then strip the active class, drop the ring,
- * dim every mark, blur the chart, swallow Escape, widen the page, drop the page on focus and move a
- * fixed bar, and the checks must report each one.
+ * 466×678 and 890×626 at scale 3 with touch. On each chart the walk hovers the second mark with
+ * a mouse, focuses the chart, presses ArrowRight and End, clicks or taps the second mark and the
+ * last mark, then presses Escape. After each step it reads the checks. Mutation arms then strip
+ * the active class, paint the active mark in another colour, give every part the hover step, drop
+ * the focus ring, ring a clicked mark, dim every mark, blur the chart, swallow Escape, widen the
+ * page, drop the page on focus and move a fixed bar, and the checks must report each one.
  *
  * Its limits: one engine and the default accent. A painted mark is an SVG shape with a tone
- * class; its strength is its computed opacity times its fill or stroke opacity, and its ring is
- * its computed stroke, not the colour a reader sees. Which mark lights
+ * class; its strength is its computed opacity times its fill or stroke opacity, its paint is its
+ * computed fill, or the stroke of a point, and its ring is its computed stroke, not the colour a
+ * reader sees. The hover step is the part's own computed --ui-chart-hover. Which mark lights
  * for which readout is read in JSDOM, in react/src/Chart.highlight.test.tsx. The fixed check
  * reads every element the page fixes, except the readout, and the Storybook canvas has none.
  * The layout shift is web-vitals' onCLS, which does not count a shift within 500ms of an input.
@@ -53,31 +56,40 @@ const settled = () => Promise.all(document.getAnimations()
 const KIND_OF = () => [...document.querySelectorAll('#storybook-root .ui-chart')].map((chart) => [...chart.classList]
   .filter((c) => c.startsWith('ui-chart--') && c !== 'ui-chart--pick').sort().join(' '));
 
-// The walked chart's state: the focus, the open readout, the active parts, the ring and the
-// strength of each painted part, the boxes of the fixed elements, the layout shift so far and
-// the page's sideways overflow.
+// The walked chart's state: the focus, the open readout, the active parts, the paint, the ring
+// and the strength of each painted part, the boxes of the fixed elements, the layout shift so far
+// and the page's sideways overflow.
 const READ = (index) => {
   const chart = document.querySelectorAll('#storybook-root .ui-chart')[index];
   const doc = document.scrollingElement;
+  // The probe takes no transition, so a colour reads at once and not at its start.
   const probe = document.body.appendChild(document.createElement('i'));
-  probe.style.color = 'var(--strong)';
-  const ring = getComputedStyle(probe).color;
-  probe.remove();
+  probe.style.transition = 'none';
+  const rgb = (value) => { probe.style.color = value; return getComputedStyle(probe).color; };
+  const ring = rgb('var(--strong)');
   const parts = [...chart.querySelectorAll('svg [class*="ui-chart__tone--"]:not(linearGradient)')];
   const filled = (el) => /\bui-chart__(bar|segment)\b/.test(el.getAttribute('class'));
   const ringed = (el) => filled(el) && getComputedStyle(el).stroke === ring;
+  const stepped = (el) => {
+    const style = getComputedStyle(el);
+    return (filled(el) ? style.fill : style.stroke) === rgb(style.getPropertyValue('--ui-chart-hover').trim());
+  };
   const strength = (el) => {
     const style = getComputedStyle(el);
     return Number(style.opacity) * Math.min(Number(style.fillOpacity), Number(style.strokeOpacity));
   };
   const active = parts.filter((el) => el.classList.contains('is-active'));
-  return {
+  const keyed = chart.querySelector('.ui-chart__frame').matches(':focus-visible');
+  const state = {
     cls: window.__cls,
     over: doc.scrollWidth - doc.clientWidth,
     focus: chart.contains(document.activeElement),
     open: Boolean(chart.querySelector('.ui-tip.is-open')),
     lit: active.length,
-    bare: active.filter((el) => filled(el) && !ringed(el)).length,
+    keyed,
+    dull: active.filter((el) => !stepped(el)).length,
+    changed: parts.filter((el) => !active.includes(el) && stepped(el)).length,
+    bare: keyed ? active.filter((el) => filled(el) && !ringed(el)).length : 0,
     ringed: parts.filter(ringed).length,
     stray: parts.filter((el) => !active.includes(el) && ringed(el)).length,
     weak: parts.map(strength).filter((o) => o < 1),
@@ -85,6 +97,8 @@ const READ = (index) => {
       .filter((el) => !el.closest('.ui-tip') && getComputedStyle(el).position === 'fixed')
       .map((el) => { const b = el.getBoundingClientRect(); return [b.left, b.top]; }),
   };
+  probe.remove();
+  return state;
 };
 
 async function open(browser, port, vitals, context, story, theme) {
@@ -109,6 +123,7 @@ async function walk(page, label, index, touch) {
   await frame.scrollIntoViewIfNeeded();
   const how = touch ? 'tap' : 'click';
   const steps = [
+    ...touch ? [] : [['hover: the second mark', () => hits.nth(1).hover()]],
     ['key: focus', () => frame.focus()],
     ['key: ArrowRight', () => page.keyboard.press('ArrowRight')],
     ['key: End', () => page.keyboard.press('End')],
@@ -124,13 +139,17 @@ async function walk(page, label, index, touch) {
     await page.evaluate(settled);
     const s = await page.evaluate(READ, index);
     const at = `${label} ${name}`;
-    if (!s.focus) found.push(`${at}: the focus left the chart`);
+    // A hover moves no focus, so the focus checks start with the key that focuses the chart.
+    if (!s.focus && !name.startsWith('hover')) found.push(`${at}: the focus left the chart`);
     if (s.over > 0) found.push(`${at}: the page scrolls ${s.over}px sideways`);
     if (s.cls - loaded >= 0.1) found.push(`${at}: layout shift ${(s.cls - loaded).toFixed(3)}`);
     if (name === 'key: Escape' && s.open) found.push(`${at}: Escape did not close the readout`);
     if (s.open && !s.lit) found.push(`${at}: no painted part is active, so no mark stands out`);
-    if (s.bare) found.push(`${at}: ${s.bare} active bars, parts or slices have no ring`);
+    if (s.dull) found.push(`${at}: ${s.dull} active parts do not take their hover step`);
+    if (s.changed) found.push(`${at}: ${s.changed} parts that are not active take the hover step`);
+    if (s.bare) found.push(`${at}: ${s.bare} active bars, parts or slices have no focus ring`);
     if (s.stray) found.push(`${at}: ${s.stray} parts that are not active have the ring`);
+    if (!s.keyed && s.ringed) found.push(`${at}: ${s.ringed} parts have the ring with no keyboard focus`);
     if (s.weak.length) found.push(`${at}: ${s.weak.length} parts draw under full strength, at ${s.weak[0]}`);
     if (!s.open && s.ringed) found.push(`${at}: ${s.ringed} parts keep the ring with no readout`);
     if (s.fixed.length !== before.fixed.length
@@ -142,7 +161,7 @@ async function walk(page, label, index, touch) {
   return { found, ran: steps.length };
 }
 
-test('every chart kind makes its active mark stand out at full strength, through each key, click and tap', {
+test('every chart kind gives its active mark the hover step at full strength, through each hover, key, click and tap', {
   skip: process.env.CHART_HIGHLIGHT !== '1' && 'set CHART_HIGHLIGHT=1',
 }, async () => {
   const { serve, playwright } = await import('./lib/dropdown-contain.js');
@@ -211,7 +230,13 @@ test('every chart kind makes its active mark stand out at full strength, through
       if (target.classList?.contains('is-active')) target.classList.remove('is-active');
     })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true })),
     'no mark stands out');
-    await mutate((page) => page.addStyleTag({ content: '.ui-chart__svg * { stroke: none !important; }' }), 'have no ring');
+    await mutate((page) => page.addStyleTag({ content: '.ui-chart__svg .is-active { fill: rgb(1, 2, 3) !important; stroke: rgb(1, 2, 3) !important; }' }),
+      'do not take their hover step');
+    await mutate((page) => page.addStyleTag({ content: '.ui-chart__svg [class*="ui-chart__tone--"] { --ui-chart-tone: var(--ui-chart-hover) !important; }' }),
+      'not active take the hover step');
+    await mutate((page) => page.addStyleTag({ content: '.ui-chart__svg * { stroke: none !important; }' }), 'have no focus ring');
+    await mutate((page) => page.addStyleTag({ content: '.ui-chart__frame:focus :is(.ui-chart__bar, .ui-chart__segment).is-active { stroke: var(--strong) !important; }' }),
+      'with no keyboard focus');
     await mutate((page) => page.addStyleTag({ content: '.ui-chart__svg * { opacity: 0.4 !important; }' }), 'under full strength');
     await mutate((page) => page.evaluate(() => document.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight') setTimeout(() => document.activeElement.blur());

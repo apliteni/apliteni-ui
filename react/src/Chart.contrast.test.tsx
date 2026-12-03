@@ -1,7 +1,8 @@
-// Contrast gate for the chart's series colours. Each tone is a fixed pair of
+// Contrast gate for the chart's series colours. Each tone is three fixed
 // tokens: the strong tone, which every bar, line, legend key and dot is painted
-// in, and the fade that fills an area. The strong tone holds the 3:1 floor; the
-// fade does not and is not meant to.
+// in, the fade that fills an area, and the hover step that the active mark takes.
+// The strong tone and the hover step hold the 3:1 floor; the fade does not and is
+// not meant to.
 // Tones are discovered from the stylesheet and their names from the component's
 // own union, so a tone added to one and not the other fails before it can ship a
 // colour nobody measured.
@@ -11,8 +12,8 @@
 // antialiasing, the ramp between the two ends, host overrides and a consumer's
 // own --ui-chart-ground are out; the browser captures on the PR carry the paint.
 // Every painted part is measured at the strength it draws while another mark is
-// active, read from the cascade of every chart kind, and the active mark's ring
-// against both grounds. An area's and a line's fill are washes under their line, not
+// active, read from the cascade of every chart kind, the active mark's hover step
+// and the focus ring against both grounds. An area's and a line's fill are washes under their line, not
 // series, and are measured as fills below. The zero
 // rule, the isolated point's rim and the line's casing are not series and are not measured
 // here. Nor is one series against another — two series are told apart by the side
@@ -43,12 +44,12 @@ const CHART_TSX = read('./Chart.tsx');
 
 type Rgba = [number, number, number, number];
 
-/** Every tone the stylesheet declares, as
- *  `.ui-chart__tone--NAME { --ui-chart-tone: STRONG; --ui-chart-fade: FADE; }`. */
-const TONES = new Map<string, { strong: string; fade: string }>(
+/** Every tone the stylesheet declares, as `.ui-chart__tone--NAME { --ui-chart-tone: STRONG;
+ *  --ui-chart-fade: FADE; --ui-chart-hover: HOVER; }`. */
+const TONES = new Map<string, { strong: string; fade: string; hover: string }>(
   [...CHART_CSS.matchAll(
-    /\.ui-chart__tone--([\w-]+)\s*\{\s*--ui-chart-tone:\s*([^;}]+);\s*--ui-chart-fade:\s*([^;}]+)[;\s]*\}/g,
-  )].map(([, name, strong, fade]) => [name, { strong: strong.trim(), fade: fade.trim() }]),
+    /\.ui-chart__tone--([\w-]+)\s*\{\s*--ui-chart-tone:\s*([^;}]+);\s*--ui-chart-fade:\s*([^;}]+);\s*--ui-chart-hover:\s*([^;}]+)[;\s]*\}/g,
+  )].map(([, name, strong, fade, hover]) => [name, { strong: strong.trim(), fade: fade.trim(), hover: hover.trim() }]),
 );
 
 /** The same names as the component's own union, which is what a caller may pass. */
@@ -98,8 +99,8 @@ describe('the chart\'s tones', () => {
     expect(ACCENTS.length, 'only the default accent was derived from src/tokens/accents.css. A '
       + 'renamed attribute would silently shrink the check').toBeGreaterThanOrEqual(4);
     for (const theme of THEMES) {
-      for (const [name, { strong, fade }] of TONES) {
-        const at = (accent: string) => [strong, fade]
+      for (const [name, { strong, fade, hover: step }] of TONES) {
+        const at = (accent: string) => [strong, fade, step]
           .map((value) => measure(theme, accent, 'card', value).tone);
         for (const accent of ACCENTS) {
           expect(at(accent), `${name} in ${theme} moved with the ${accent} accent. A chart's `
@@ -253,14 +254,15 @@ describe('the chart\'s tones', () => {
   });
 });
 
+/** The least contrast between a hover step and its tone. The weakest pair, dark neutral and dark
+ *  accent-soft, measures 1.32:1. */
+const HOVER_APART = 1.25;
+
 describe('the parts while a mark is active', () => {
   /* While a mark is active, every other part keeps the strength the cascade gives
    * it. Each kind is rendered with the real sheet, each mark is made active in
    * turn, and the weakest strength of each tone's painted parts is kept. Each tone
-   * at that strength is laid on each ground under every accent in both themes.
-   * The active bar, stacked part or slice takes a ring of its own, measured on
-   * both grounds too. */
-  const RING = /\.ui-chart__bar\.is-active[^{]*\{[^}]*stroke:\s*([^;}]+)/.exec(CHART_CSS)?.[1].trim();
+   * at that strength is laid on each ground under every accent in both themes. */
   const shown = () => {
     const style = document.createElement('style');
     style.textContent = CHART_CSS;
@@ -305,9 +307,53 @@ describe('the parts while a mark is active', () => {
       .filter((row) => row.value < AA_LARGE).length,
       'every tone clears 3:1 at 40%, so this check rejects nothing').toBeGreaterThan(0);
   });
+});
 
-  it('clears 3:1 for the active mark\'s ring on both grounds, under every accent', () => {
-    expect(RING, 'the ring of an active bar was not found in src/styles/chart.css').toBeTruthy();
+describe('the active mark', () => {
+  /* The active mark takes its tone's hover step, and under keyboard focus the
+   * active bar, stacked part or slice takes a ring. Both are measured on both
+   * grounds under every accent in both themes. */
+  const RING = /:focus-visible[^{]*\.is-active[^{]*\{[^}]*stroke:\s*([^;}]+)/.exec(CHART_CSS)?.[1].trim();
+  const SWAP = /\.is-active\s*\{[^}]*--ui-chart-tone:\s*var\(--ui-chart-hover\)/.test(CHART_CSS);
+  /** The hover step of each tone on each ground, beside the tone it replaces. */
+  const hoverRows = (tones: Map<string, { strong: string; hover: string }>) => THEMES.flatMap((theme) =>
+    ACCENTS.flatMap((accent) => (Object.keys(GROUNDS) as (keyof typeof GROUNDS)[]).flatMap((ground) =>
+      [...tones].map(([name, { strong, hover: step }]) => {
+        const { tone, behind } = measure(theme, accent, ground, step);
+        const rest = measure(theme, accent, ground, strong).tone;
+        expect(tone, `${name} hover step, ${theme}: it does not resolve to a colour`).not.toBeNull();
+        expect(tone![3], `${name} hover step, ${theme}: a mark is opaque`).toBe(1);
+        return {
+          where: `${name} hover step on the ${ground}, ${theme}, ${accent} accent`,
+          value: ratio(tone, behind) as number, rest: ratio(rest, behind) as number, apart: ratio(tone, rest) as number,
+        };
+      }))));
+
+  it('clears 3:1 for the active mark\'s hover step, stronger than its tone, on both grounds, under every accent', () => {
+    expect(SWAP, 'the active mark does not take the hover step in src/styles/chart.css').toBe(true);
+    const rows = hoverRows(TONES);
+    expect(rows).toHaveLength(THEMES.length * ACCENTS.length * 2 * TONES.size);
+    expect(rows.filter((row) => row.value < AA_LARGE)
+      .map((row) => `${row.where}: ${row.value.toFixed(2)}:1`), 'a hover step under the graphic bar').toEqual([]);
+    // Darker on the light card and lighter on the dark one: the step always reads as stronger.
+    expect(rows.filter((row) => row.value <= row.rest)
+      .map((row) => `${row.where}: ${row.value.toFixed(2)}:1, the tone ${row.rest.toFixed(2)}:1`),
+      'a hover step that reads weaker than its tone').toEqual([]);
+    expect(rows.filter((row) => row.apart < HOVER_APART)
+      .map((row) => `${row.where}: ${row.apart.toFixed(2)}:1 against its tone`),
+      `a hover step closer than ${HOVER_APART}:1 to its tone, which a reader does not see`).toEqual([]);
+  });
+
+  /* Rejection: the hover step of each tone set to its fade, which is weaker than the
+   * tone in both themes, fails the same rows that pass the real steps. */
+  it('rejects a hover step set to the fade', () => {
+    const faded = new Map([...TONES].map(([name, { strong, fade }]) => [name, { strong, hover: fade }]));
+    expect(hoverRows(faded).filter((row) => row.value < AA_LARGE || row.value <= row.rest).length,
+      'every fade passes as a hover step, so this check rejects nothing').toBe(THEMES.length * ACCENTS.length * 2 * TONES.size);
+  });
+
+  it('clears 3:1 for the focus ring on both grounds, under every accent', () => {
+    expect(RING, 'the focus ring of an active bar was not found in src/styles/chart.css').toBeTruthy();
     for (const theme of THEMES) {
       for (const accent of ACCENTS) {
         for (const ground of Object.keys(GROUNDS) as (keyof typeof GROUNDS)[]) {

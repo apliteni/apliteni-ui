@@ -1930,7 +1930,10 @@ hangs them under the line.
 
 **Tones.** A series without `tone` takes the next of `accent`, `accent-soft`, `info`, `warn`, `good`,
 `bad` and `neutral`. The product accent does not change them. Each full tone is at least 3:1 on the
-card and the page in both themes.
+card and the page in both themes. Each tone has a hover step, `--chart-<tone>-hover`: the tone mixed
+25% towards black in light, and 25% towards white in dark, where a lighter shade reads as stronger on
+the dark card. Each hover step is at least 3:1 on the card and the page in both themes, and more than
+its tone.
 
 **Bars and lines.** A `bars` chart fits its card, does not scroll and draws every bar. A bar is one
 flat tone, the full tone of its series, with a small corner at its measured end: `--radius-xs` or a
@@ -1941,11 +1944,13 @@ ground runs along each side of each line, so the line keeps 3:1 where it crosses
 keeps its own fill.
 
 **The highlight.** A hover, a tap or the arrow keys make one mark active: a bar, a slice, a point of
-a line, or a column of a `line`, `area` or `stacked` chart. An active bar, stacked part or slice
-takes a 2px ring of `--strong`, and the active slice draws over the slice after it. In a `line` or
-`area` chart, the points of the active column stand out. A `line` series in `bars`, and a `spark`,
-draw a point on the active value. A `bars` chart or a `spark` with a line keeps 5px free at the top
-and the floor of its plot, so the plot does not cut that point. No mark dims: every mark draws at
+a line, or a column of a `line`, `area` or `stacked` chart. The active bar, stacked part, slice or
+point takes the hover step of its own tone, and draws no ring. The active slice draws over the slice
+after it. In a `line` or `area` chart, the points of the active column take the hover step. A `line`
+series in `bars`, and a `spark`, draw a point on the active value. A `bars` chart or a `spark` with a
+line keeps 5px free at the top and the floor of its plot, so the plot does not cut that point. While
+keyboard focus is in the chart, the active bar, stacked part or slice also takes a 2px ring of
+`--strong`, so the focus has a mark of its own. No other mark changes or dims: every mark draws at
 full strength at rest and while another mark is active, so every tone keeps 3:1 on the card and the
 page. A dim cannot keep it, because `info` on the dark card is 3.15:1 at full strength. The change
 is at once, with no transition. It is the same in every variant, look and tone, in both themes.

@@ -21,7 +21,7 @@
  * look of react-chart--long-category-names, which is taller than a landscape phone's view.
  * After each key, the open readout lies inside the view. After End and Home on a rows look,
  * the last or the first row lies inside the view too. While a readout is open, at most one bar
- * is active, and it draws at full strength with a ring of --strong, and no painted mark dims. On
+ * is active, and it draws at full strength in its tone's hover step, and no painted mark dims. On
  * a rows look the open row's bar is that bar. After Escape no bar is active.
  *
  * The second test enters the rows look of react-chart--long-category-names at 844×390, in
@@ -114,14 +114,16 @@ const READ = (index) => {
     // How many painted marks draw under full strength, which is none.
     dim: [...chart.querySelectorAll('svg [class*="ui-chart__tone--"]:not(linearGradient)')]
       .filter((el) => getComputedStyle(el).opacity !== '1').length,
-    // Whether the active bar's stroke is the ring of --strong.
-    ring: (() => {
+    // Whether the active bar's fill is its tone's hover step.
+    stepped: (() => {
       const bar = chart.querySelector('path.ui-chart__bar.is-active');
+      if (!bar) return false;
       const probe = document.body.appendChild(document.createElement('i'));
-      probe.style.color = 'var(--strong)';
-      const strong = getComputedStyle(probe).color;
+      probe.style.transition = 'none';
+      probe.style.color = getComputedStyle(bar).getPropertyValue('--ui-chart-hover').trim();
+      const step = getComputedStyle(probe).color;
       probe.remove();
-      return Boolean(bar) && getComputedStyle(bar).stroke === strong;
+      return getComputedStyle(bar).fill === step;
     })(),
     // The boxes of the open readout and of the active bar, left, top, right and bottom.
     tipBox: box(chart.querySelector('.ui-tip.is-open')),
@@ -191,7 +193,7 @@ async function walk(page, label, index, touch) {
     if (s.active.some((o) => o !== '1')) found.push(`${at}: the active bar draws at ${s.active.join(', ')}`);
     if (s.open && s.rows && s.active.length !== 1) found.push(`${at}: the open row has no active bar`);
     if (!s.open && s.active.length) found.push(`${at}: a bar stays active with no readout`);
-    if (s.active.length === 1 && !s.ring) found.push(`${at}: the active bar has no ring`);
+    if (s.active.length === 1 && !s.stepped) found.push(`${at}: the active bar does not take its hover step`);
     if (s.dim) found.push(`${at}: ${s.dim} marks draw under full strength`);
     const row = rows && (name === 'key: End' ? s.last : name === 'key: Home' ? s.first : null);
     if (outside(row)) found.push(`${at}: the row is out of view, ${row.map(Math.round).join(' to ')} in a ${s.view}px view`);
@@ -327,8 +329,8 @@ test('a months chart, its rows look and a short bridge fit their card, and hold 
     await mutateWalk((page) => page.addStyleTag({ content: '.ui-chart__bar.is-active { opacity: 0.4 !important; }' }),
       'the active bar draws at', TALL);
     // A chart whose active bar looks like every other bar, as #988 found it.
-    await mutateWalk((page) => page.addStyleTag({ content: '.ui-chart__svg * { stroke: none !important; }' }),
-      'the active bar has no ring');
+    await mutateWalk((page) => page.addStyleTag({ content: '.ui-chart__bar.is-active { fill: rgb(1, 2, 3) !important; }' }),
+      'the active bar does not take its hover step');
     await mutateWalk((page) => page.evaluate(() => new MutationObserver((list) => list.forEach(({ target }) => {
       if (target.classList?.contains('is-active') && target.matches('path')) target.classList.remove('is-active');
     })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] })),
