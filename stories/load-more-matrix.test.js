@@ -208,9 +208,10 @@ test('the LoadMore stories keep the focus and hold through each key, click, tap 
       caught.push([says, found.some((f) => f.includes(says))]);
     });
     // A Retry that does not take the focus, as the draft did before the focus handover.
-    await mutate(MORE, (page) => page.evaluate(() => new MutationObserver(() => {
-      if (document.activeElement?.textContent === 'Retry') document.activeElement.blur();
-    }).observe(document.body, { subtree: true, childList: true })), 'the focus is on', (page, found) => walkMore(page, 'mutated', false, found, new Set()));
+    // It blurs Retry when the focus arrives, so it runs after the part's own focus call.
+    await mutate(MORE, (page) => page.evaluate(() => document.addEventListener('focusin', (e) => {
+      if (e.target.textContent === 'Retry') e.target.blur();
+    })), 'the focus is on', (page, found) => walkMore(page, 'mutated', false, found, new Set()));
     await mutate(MORE, (page) => page.evaluate(() => document.addEventListener('click', () => {
       document.querySelector('#storybook-root').style.minWidth = '200vw';
     }, true)), 'sideways', (page, found) => walkMore(page, 'mutated', false, found, new Set()));
