@@ -178,6 +178,11 @@
      on a near-black page reaches 1.20 at its core and has nowhere else to go.
      Light draws one line and adds a faint short drop. why: docs/foundations.md#elevation */
   --card-edge: var(--border);          /* a card */
+  /* A card that names its level. Soft is the grouping box, raised a card that stands
+     off the page. Dark draws both with the strong hairline, so a soft card still shows
+     its edge on the near-black page. #987 */
+  --card-edge-soft: var(--border-strong);
+  --card-edge-raised: var(--border-strong);
   --rail-edge: var(--border);          /* the shell's rail */
   --float-edge: var(--border-strong);  /* a floating surface, outer line */
   --float-edge-inner: var(--border);   /* a floating surface, inner line */
@@ -458,6 +463,8 @@
      why: docs/foundations.md#elevation */
   --level-line: color-mix(in srgb, var(--border) 50%, var(--border-strong));
   --card-edge: var(--level-line);
+  --card-edge-soft: var(--border);
+  --card-edge-raised: var(--level-line);
   --rail-edge: var(--level-line);
   --float-edge: var(--level-line);
   --float-edge-inner: transparent;

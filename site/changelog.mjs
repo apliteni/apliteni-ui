@@ -1,5 +1,16 @@
 export const RELEASES = [
   {
+    v: '0.240.0', date: '2026-12-03',
+    changes: [
+      ['fixed', 'Breaking change fixed: 0.190.0 removed the light card\'s fill, edge and faint shadow with no opt-in, and since 0.228.0 a light card kept its 24px inset with no visible edge. In the light theme a card now draws its fill, its edge and its faint shadow again. This applies to `Card` and to each screen built on a card, such as a settings section. In light, `.ui-hairline` draws its line only on a block with no box, such as a flat card. The dark theme is unchanged. Part of #987.', ['Card']],
+      ['added', '`Card` takes `elevation`: `soft` draws an edge and no shadow, for a block of an overview, `raised` draws the stronger edge and, in light, the faint shadow, for the head of a detail page, and `flat` draws no fill, edge, shadow or inset, so its text starts on the column edge. The classes are `.ui-card--soft`, `.ui-card--raised` and `.ui-card--flat`, and the new tokens are `--card-edge-soft` and `--card-edge-raised`. A card that names no level is unchanged. A flat group\'s title has a line under it, its first row stands 12px under the line, and two flat groups stand 32px apart. Part of #987.', ['Card', 'Foundations']],
+      ['added', '`Card` takes `rows="lines"` for a line between rows, or `rows="space"` for 12px of space and no line, in both themes. `headLine` puts the title row on a band with a line under it. The new `CardSection` splits a card into parts with a line across the card, and cards with sections in one row take one height, with the last section at each card\'s end. `.ui-card__end` holds a row\'s value and its actions. Part of #987.', ['Card', 'CardSection']],
+      ['changed', 'A boxed card\'s title stands 8px over its first row, also when the rows have lines. A title row with tools stands 24px over what follows, also on a touch phone, where it stood 12px before. The second line of a card row is 14.5px in body ink, not 13px. Part of #987.', ['Card']],
+      ['changed', 'A flat card\'s title, a card section\'s title and a drawer\'s group title share one quiet title: 18px, regular, in body ink, the new `group-title` rank. The light drawer now draws the line under each group title. Part of #987.', ['Card', 'Drawer', 'Foundations']],
+      ['added', 'The new Cards guideline page has nine rules for card levels, row layouts, sections, the header line and a flat group\'s title. The Spacing page gains Give a flat group the group gap. The Button labels rule Match the shape to the task and the Button docs now say: link buttons for small row actions, and pills for commitments and the main action. The `plus` glyph may stand alone as Add beside a group title. Part of #987.', ['Guidelines', 'Button']],
+    ],
+  },
+  {
     v: '0.237.6', date: '2026-12-03',
     changes: [
       ['changed', 'At the end of the list, `LoadMore` now draws a thin line across its place, in the table\'s line colour, instead of the words "No more requests". A screen reader still hears "No more" and the plural noun. The line keeps the focus handover and the kit focus ring, and it shows in forced colours. Part of #969.', ['LoadMore']],

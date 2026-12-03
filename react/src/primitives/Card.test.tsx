@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { Card } from './Card';
+import { Card, CardSection } from './Card';
 
 it('renders title, sub and body', () => {
   const { getByText, container } = render(<Card title="Top" sub="last 7d"><p>body</p></Card>);
@@ -47,8 +47,37 @@ it('adds the variant and padding classes and leaves a plain card with only ui-ca
   expect(container.firstElementChild?.className).toBe('ui-card ui-card--accent ui-card--pad-lg');
   rerender(<Card variant="live" pad="sm" />);
   expect(container.firstElementChild?.className).toBe('ui-card ui-card--live ui-card--pad-sm');
-  rerender(<Card variant="flat" />);
+});
+
+// #987: a card names its level and its row layout.
+it('adds the level and row layout classes', () => {
+  const { container, rerender } = render(<Card elevation="soft" rows="space" />);
+  expect(container.firstElementChild?.className).toBe('ui-card ui-card--soft ui-card--rows-space');
+  rerender(<Card elevation="raised" rows="lines" />);
+  expect(container.firstElementChild?.className).toBe('ui-card ui-card--raised ui-card--rows-lines');
+  rerender(<Card elevation="flat" />);
   expect(container.firstElementChild?.className).toBe('ui-card ui-card--flat');
+});
+
+it('puts the title row on its own band with headLine, also without tools', () => {
+  const { container, rerender } = render(<Card title="Accounts" headLine />);
+  const head = container.querySelector('.ui-card > .ui-card__head')!;
+  expect(head).toHaveClass('ui-card__head--line');
+  expect(head.querySelector('.ui-card__title')).toHaveTextContent('Accounts');
+  rerender(<Card title="Accounts" />);
+  expect(container.querySelector('.ui-card__head')).toBeNull();
+});
+
+it('renders a card section with a quiet title one level under the card title', () => {
+  const { getByRole, container, rerender } = render(
+    <Card title="Money in"><CardSection title="Top sources" rows="space"><p>row</p></CardSection></Card>,
+  );
+  const section = container.querySelector('.ui-card > .ui-card__section')!;
+  expect(section).toHaveClass('ui-card__section--rows-space');
+  expect(getByRole('heading', { level: 3, name: 'Top sources' })).toHaveClass('ui-card__section-title');
+  rerender(<Card title="Money in"><CardSection><p>row</p></CardSection></Card>);
+  expect(container.querySelector('.ui-card__section')?.className).toBe('ui-card__section');
+  expect(container.querySelector('.ui-card__section-title')).toBeNull();
 });
 
 it('leads the title with a hidden icon chip', () => {

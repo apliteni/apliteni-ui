@@ -53,7 +53,7 @@ export const Flat: StoryObj = {
     return <div style={page}>
     <div className="ui-card-stack">
       <Card title="Default card" sub="Draws its fill and its edge in both themes, and keeps its inset." />
-      <Card variant="flat" title="Flat card" sub="Draws no box and keeps no inset, so its text starts on the column edge.">
+      <Card elevation="flat" title="Flat card" sub="Draws no box and keeps no inset, so its text starts on the column edge.">
         <div className="ui-card__row">
           <div><div className="lab">Weekly summary</div><div className="hint">Send a short report every Monday.</div></div>
           <Switch label="Weekly summary" checked={summary} onChange={event => setSummary(event.currentTarget.checked)} />

@@ -106,8 +106,7 @@ const THEMES = ['dark', 'light'] as const;
 // Less the company search of the Finance Pinned selection story (#877) and the Dashboard exception search (#870). Move this count with the specimens.
 // Then the payouts search of the two AppShell Account menu words stories (#877).
 // Then the Pagination story of #961.
-// Then the payouts search of the three AppShell group status stories (#965), and the requests search of the six Load more stories (#969).
-// Then the switch of the flat Card story (#987).
+// Then the payouts search of the three AppShell group status stories (#965), and the requests search of the six Load more stories (#969). Then the flat Card story's switch (#987).
 const FIELD_COUNT = 244;
 
 // Measured in this workspace by the test at the foot of this file, not borrowed

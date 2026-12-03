@@ -32,6 +32,7 @@ import * as dropdownContent from './_dropdown.js';
 import * as taskListContent from './_task-list.js';
 import * as notificationEmailContent from './_notification-email.js';
 import * as selectionBarContent from './_selection-bar.js';
+import * as cardsContent from './_cards.js';
 import * as toastContent from './_toast.js';
 import * as kindContent from './_dashboards-and-reports.js';
 import * as chartsContent from './_charts.js';
@@ -81,6 +82,7 @@ const ENTRIES = [
   [notificationEmailContent, 'Guidelines/Notification email', 'NotificationEmailPage', 'Words', 'The task event, task links, plain text and the settings link'],
   [selectionBarContent, 'Guidelines/Selection bar', 'SelectionBarPage', 'Controls and states', 'The bar for selected rows, its theme, its picks and More'],
   [toastContent, 'Guidelines/Toast', 'ToastPage', 'Controls and states', 'The stack above a bottom bar, and the ring on a timed Undo'],
+  [cardsContent, 'Guidelines/Cards', 'CardsPage', 'Pages', 'Card levels, row layouts, sections and the header line'],
 ];
 
 // Storybook's two-step id rule, reproduced rather than imported so the page

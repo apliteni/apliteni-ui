@@ -195,7 +195,10 @@ export const iconOnlyAllowed = {
   // The steps pager's First step, decided by Artur on #953: the photo of the finance2 pager.
   chevronsLeft: 'step to the first page',
   minus: 'zoom out',
-  plus: 'zoom in',
+  // Add beside a named group title, decided by Artur on #987: a round button at the end
+  // of the title row adds one item to that group, such as Add account beside Accounts.
+  // Only there: the title names what it adds. Its name and hover title say it in full.
+  plus: 'zoom in, or add an item to the named group beside it',
   // A chart card's view switch, decided by Artur on #742: the bars and the grid
   // are the two views themselves, side by side in one toolbar at the card's corner.
   chart: 'show the values as a chart',
@@ -234,7 +237,7 @@ export const iconOnlyNames = {
   chevronRight: ['next'],
   chevronsLeft: ['first'],
   minus: ['zoom'],
-  plus: ['zoom'],
+  plus: ['zoom', 'add'],
   chart: ['chart'],
   table: ['table'],
   grid: ['board'],

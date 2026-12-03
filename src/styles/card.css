@@ -2,7 +2,8 @@
  * Card — .ui-card  (a filled surface one step off the page: edged in both themes)
  * Rows: .ui-card__row  /  headers: .ui-card__title / .ui-card__sub
  * Title row: .ui-card__head holds the title and .ui-card__tools at its end
- * Flat: .ui-card--flat draws no box and no inset, so its text starts on the column edge
+ * Levels: .ui-card--soft / --raised / --flat (flat draws no box and no inset)
+ * Row layouts: .ui-card--rows-lines / --rows-space  /  sections: .ui-card__section
  * ========================================================================== */
 
 /* The surface is the step; the line makes it legible. Both themes edge the card with
@@ -14,6 +15,11 @@
   --ui-card-ground: var(--surface); /* the ground a scrolling row inside covers its edge with; a tint repeats it below */
   --ui-card-inset: var(--space-6); /* the side inset, which a table or a viewer in the card bleeds through */
   --ui-card-pad-block: var(--space-6); /* the top and bottom padding, which a table at an end of the card bleeds through */
+  /* The row layout: the line between two rows, a row's own top and bottom padding, and
+     the space between two rows. Lines is the default. */
+  --ui-card-row-line: 1px;
+  --ui-card-row-pad: var(--space-4);
+  --ui-card-row-gap: 0px;
   background: var(--surface);
   border: 1px solid var(--card-edge);
   box-shadow: var(--elev-rest);
@@ -55,6 +61,13 @@
    why: docs/foundations.md#spacing-and-rhythm */
 .ui-card--pad-sm { --ui-card-pad-block: var(--space-5); }
 .ui-card--pad-lg { padding: var(--space-8) var(--space-10); }
+
+/* A card that names its level. Soft is a box of an overview that stands beside other
+   boxes: an edge and no shadow. Raised stands off the page, such as the head of a detail
+   page or the one prompt of a page: the stronger edge and the faint short shadow. A card
+   that names no level keeps the plain card above. #987 why: docs/foundations.md#elevation */
+.ui-card--soft { border-color: var(--card-edge-soft); box-shadow: none; }
+.ui-card--raised { border-color: var(--card-edge-raised); box-shadow: var(--elev-rest); }
 
 /* A flat card groups content with space alone, in both themes. It has no visible edge,
    so it keeps no inset either: its text, a table and a viewer start on the column edge,
@@ -237,11 +250,13 @@
 }
 /* The title row: the title, then the card's tools centred on its line, in the
    title's step. why: docs/components.md#choose-a-component */
+/* The row holds actions taller than the title line, so it stands 24px over what follows.
+   The owner chose the step in #987, round r51 (rev_ab1c3e5ec57c/d2). */
 .ui-card__head {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-6);
 }
 .ui-card__head > .ui-card__title { flex: 1 1 auto; min-width: 0; margin: 0; }
 .ui-card__tools { display: flex; flex: none; align-items: center; gap: var(--space-1); margin-inline-start: auto; }
@@ -263,8 +278,15 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-5);
-  padding: var(--space-4) min(2px, var(--ui-card-inset, 2px));
+  padding: var(--ui-card-row-pad, var(--space-4)) min(2px, var(--ui-card-inset, 2px));
 }
+/* A row with a control keeps one height, so a row with a switch and a row with a link
+   button line up in a list with space between rows. */
+.ui-card__row:has(.ui-btn, .ui-switch) { min-height: calc(var(--tap-min, 44px) - var(--space-3)); }
+/* A link button in a row takes no more height than the row's line of text. */
+.ui-card__row .ui-btn--link { margin-block: calc((var(--btn-height-sm) - 1lh) / -2); }
+/* The end of a row: a value and its actions, side by side. */
+.ui-card__end { display: flex; flex: none; align-items: center; gap: var(--space-4); min-width: 0; }
 /* A choice that does not fit beside its label drops under it whole, never into a column. */
 .ui-card__row:has(> .ui-seg) { flex-wrap: wrap; }
 .ui-card__row:has(> .ui-seg) > :first-child { flex: 1 1 10rem; min-width: 0; }
@@ -291,10 +313,20 @@
     margin-inline-start: calc(-1 * (var(--space-1) + var(--ui-row-choice-pad, var(--space-3))));
   }
 }
-.ui-card__row + .ui-card__row { border-top: 1px solid var(--border); }
+.ui-card__row + .ui-card__row {
+  margin-top: var(--ui-card-row-gap, 0px);
+  border-top: var(--ui-card-row-line, 1px) solid var(--border);
+}
 /* #850: on the light page no hairline between rows of one list; the rows separate by
-   their padding. */
-:root[data-theme="light"] .ui-card__row + .ui-card__row { border-top: 0; }
+   their padding. A card or a section that names its row layout overrides it. */
+:where(:root[data-theme="light"]),
+:where(:root[data-theme="light"]) .ui-card { --ui-card-row-line: 0px; }
+/* Lines: a hairline and the row padding between rows. Space: no line and no padding,
+   and one step of space between rows. #987 why: docs/components.md#card */
+.ui-card--rows-lines,
+.ui-card__section--rows-lines { --ui-card-row-line: 1px; --ui-card-row-pad: var(--space-4); --ui-card-row-gap: 0px; }
+.ui-card--rows-space,
+.ui-card__section--rows-space { --ui-card-row-line: 0px; --ui-card-row-pad: 0px; --ui-card-row-gap: var(--space-3); }
 /* A role badge or a row-end glyph follows the content it marks at --space-4, on the
    same line, instead of standing at the far end of the row.
    why: docs/foundations.md#spacing-and-rhythm */
@@ -314,7 +346,73 @@
   }
 }
 .ui-card__row .lab { color: var(--strong); font-size: var(--text-md); font-weight: var(--weight-medium); }
-.ui-card__row .hint { color: var(--text); font-size: var(--text-sm); margin-top: 3px; }
+/* The second line of a row is body text in body ink. A caption under a figure stays at
+   its own size. #987 */
+.ui-card__row .hint { color: var(--text); font-size: var(--text-base); margin-top: 3px; }
+
+/* A boxed card's title stands one step, 8px, over what it names, also when its rows have
+   lines: the first row gives up its top padding. A flat card's title has its own line. #987 */
+.ui-card:not(.ui-card--flat) > :is(.ui-card__title, .ui-card__sub, .ui-card__head) + .ui-card__row,
+.ui-card__head--line + .ui-card__row { padding-top: 0; }
+
+/* A card section: one part of a card, such as a figure and the closing figures under it.
+   It runs to the card's sides, so the line between two sections crosses the whole card.
+   why: docs/components.md#card */
+.ui-card__section { margin-inline: calc(-1 * var(--ui-card-inset)); padding-inline: var(--ui-card-inset); }
+.ui-card__section + .ui-card__section {
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+}
+.ui-card__section > .ui-card__row:first-child,
+.ui-card__section > .ui-card__section-title + .ui-card__row { padding-top: 0; }
+.ui-card__section > .ui-card__row:last-child { padding-bottom: 0; }
+.ui-card__section-title { margin: 0 0 var(--space-2); }
+/* Cards in one row take one height. A card with sections lets the section above its last
+   one take the free space, so the closing section stands at the card's end. #987 */
+.ui-card:has(> .ui-card__section ~ .ui-card__section) { display: flex; flex-direction: column; }
+.ui-card > .ui-card__section:nth-last-child(2) { flex-grow: 1; }
+
+/* One quiet title for a group: a flat card's title, a section title and a drawer's group
+   title (src/styles/drawer.css). The card title's size in the regular weight and body ink,
+   so the group reads under the boxed card titles. #987 why: docs/foundations.md#labels-and-titles */
+.ui-card--flat > .ui-card__title,
+.ui-card--flat > .ui-card__head > .ui-card__title,
+.ui-card__section-title {
+  color: var(--text);
+  font-family: var(--font-sans);
+  /* rank: group-title */
+  font-size: var(--text-lg);
+  font-weight: var(--weight-normal);
+  line-height: var(--leading-snug);
+}
+/* A flat group draws one line under its title, and its first row stands one step under
+   the line. A description under the title takes the line instead. #987 */
+.ui-card--flat > .ui-card__title:not(:has(+ .ui-card__sub)),
+.ui-card--flat > .ui-card__head:not(.ui-card__head--line):not(:has(+ .ui-card__sub)),
+.ui-card--flat > .ui-card__sub {
+  margin-bottom: 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+.ui-card--flat > :is(.ui-card__title, .ui-card__head):has(+ .ui-card__sub) { margin-bottom: var(--space-1); }
+.ui-card--flat > :is(.ui-card__title, .ui-card__head, .ui-card__sub) + .ui-card__row { margin-top: var(--space-3); padding-top: 0; }
+.ui-card--flat > :is(.ui-card__title, .ui-card__head, .ui-card__sub) + .ui-card__section { margin-top: var(--space-4); }
+/* Flat groups stand apart by space alone, so they take the larger group gap. */
+:is(.ui-card-stack, .ui-app__body) > .ui-card--flat:not(:first-child),
+:is(.ui-card-stack, .ui-app__body) > .ui-card--flat + * { margin-top: calc(var(--space-8) - var(--ui-block-gap)); }
+
+/* A header line: the title row on a band of its own across the card, with a line under it.
+   The band ends the card when nothing follows it. #987 */
+.ui-card__head--line {
+  min-height: calc(var(--space-8) + 2 * var(--space-3));
+  padding: var(--space-3) var(--ui-card-inset);
+  margin: calc(-1 * var(--ui-card-pad-block)) calc(-1 * var(--ui-card-inset)) var(--space-6);
+  border-bottom: 1px solid var(--border);
+}
+.ui-card--flat > .ui-card__head--line { margin-top: 0; padding-top: 0; }
+.ui-card__head--line:last-child,
+.ui-card__head--line:has(+ [hidden]) { margin-bottom: calc(-1 * var(--ui-card-pad-block)); border-bottom-color: transparent; }
 
 /* Icon chip that leads a card header */
 .ui-card__icon {

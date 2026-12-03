@@ -517,9 +517,23 @@ block. Set `word` and `legal`, because their defaults are `Strategy` and "© <ye
 
 ### Button
 
-`Button` runs an action. Use `variant="link"`, or pass `href`, for an action that goes to another
-page. A list of actions takes a [`Dropdown`](#dropdown), and an action that the user cannot undo
-takes [hold to confirm](#hold-to-confirm).
+`Button` runs an action. A list of actions takes a [`Dropdown`](#dropdown), and an action that the
+user cannot undo takes [hold to confirm](#hold-to-confirm).
+
+#### Choose the button for its task
+
+<!-- rule: button-task -->
+
+**Rule:** Use link buttons for secondary navigation or small row actions, and pills for commitments and primary actions.
+
+**Why:** A row gives a small action its context. A visible boundary helps a reader find the action that commits a change.
+
+**Do:** Use Edit, Add, or Connect to open a reversible step for one row. Use a pill for its final Save or Create. Use a link element for navigation and a button element for a local action.
+
+**Don't:** Use a link button for the main action, a payment, deletion, or another disruptive change. Do not mix forms among peer actions.
+
+**Except:** Put several actions for one object in a menu. Use hold to confirm when the user cannot undo an action.
+
 
 ```tsx
 <Button variant="primary" icon="download" busy={exporting} onClick={exportRows}>Export</Button>
@@ -1198,23 +1212,83 @@ not put a card in a card, and do not use a card only to add space.
 ```
 
 `title` is a heading one level under the page's: an `h2` by default, and `level` moves it to
-`h3`–`h6`. `variant` is `accent` or `live`, a tinted surface without a coloured edge, or `flat`.
-`pad="sm"` gives
+`h3`–`h6`. `elevation` is `soft`, `raised` or `flat`, and it sets the card's box. `variant` is
+`accent` or `live`, a tinted surface without a coloured edge. `rows` is `lines` or `space`, and
+it sets what separates two rows. `headLine` draws a line under the title row. `pad="sm"` gives
 less vertical space, and `pad="lg"` makes a centred landing card. `icon` adds a title chip. `href`
-makes the whole card a link. `tools` puts small controls at the end of the title row, centred on the
-title line. On a touch phone the tools stand `--tap-gap` apart. [Chart](#chart) says which of its
-controls stands there.
+makes the whole card a link. `tools` puts small controls at the end of the title row, centred on
+the title line. On a touch phone the tools stand `--tap-gap` apart. [Chart](#chart) says which of
+its controls stands there.
 
-**The card's box.** By default a card draws its fill and its edge in both themes. Light also casts
-a faint short shadow. Its text and its table text start 24px in from the card's edge, and the card
-does not hang outside its container, so nothing moves when the theme changes. For a stat tile, see
-[Stat bands](#stat-bands).
+**Card levels.** Name the level of each card. Each level looks the same in both themes, except
+the shadow, which only light casts.
 
-**A flat card.** `variant="flat"`, or `.ui-card--flat`, groups the content with space alone, in both
-themes. It draws no fill, edge or shadow, and it has no inset. Its title, its rows and a table in it
-start on the column edge, as the page title does. `pad="sm"` and `pad="lg"` do not give it an
-inset. Use it where a page needs no box around a group. A flat card is not tinted, so it does not
+| `elevation` | Class | What the user sees | Use it for | Do not use it for |
+| --- | --- | --- | --- | --- |
+| `soft` | `.ui-card--soft` | The fill and one soft line. No shadow. | A block of an overview that stands beside other blocks: a chart, a short list, a summary. | The list or the form that is the page itself. |
+| `raised` | `.ui-card--raised` | The fill and the line. Light adds a faint short shadow. Dark draws a stronger line. | The head of a detail page above its list, or the one prompt of a page. | Each card of a page, or a list. |
+| `flat` | `.ui-card--flat` | No fill, edge or shadow, and no inset. | Content that is the page itself: the groups of a settings page, the main list or table. | A group beside a boxed card in one row. |
+
+The text of a soft card and of a raised card starts 24px in from the card's edge, and the card
+does not hang outside its container. So nothing moves when the theme changes, or when a card
+changes between the two levels. A tinted card takes `soft` or `raised`. A card that names no
+level keeps its box from before the levels: its fill and its edge in both themes, and a faint
+short shadow in light. For a stat tile, see [Stat bands](#stat-bands).
+
+**The title's step.** The title of a soft or raised card stands 8px, `--space-2`, over what it
+names, also when its rows have lines. A title row with tools stands 24px, `--space-6`, over it.
+
+**A flat card.** `elevation="flat"`, or `.ui-card--flat`, groups the content with space alone, in
+both themes. Its title, its rows and a table in it start on the column edge, as the page title
+does. `pad="sm"` and `pad="lg"` do not give it an inset. A flat card is not tinted, so it does not
 take `accent` or `live`.
+
+**Flat groups on a page.** A flat group stands 32px, `--space-8`, from the block above it and
+from the block below it. Its title is the quiet group title, the `group-title` rank, with a 1px
+`--border` line under it. Its first row stands 12px, `--space-3`, under the line. A description
+under the title takes the line instead. Put a flat group above or below a boxed card, not beside
+it. Two boxed cards keep 20px between them.
+
+**The header line.** `headLine`, or `.ui-card__head--line` on the title row, draws a line under
+the title row from card edge to card edge. The title row is then 56px high, and the body starts
+24px under the line. Use it when the title row holds a tool for the whole card, such as Hide. A
+card with no body draws no line. In a flat card, the line runs the column width.
+
+**Rows.** `.ui-card__row` holds a label and its value or control. `rows` sets what separates two
+rows, in both themes.
+
+| `rows` | Class | What the user sees | Use it for | Do not use it for |
+| --- | --- | --- | --- | --- |
+| `lines` | `.ui-card--rows-lines` | A line between two rows, from text edge to text edge. | Rows that a reader compares down a column: records, or labels with a value at the far end. | A short list that a reader takes in at one look. |
+| `space` | `.ui-card--rows-space` | No line and no row padding. 12px, `--space-3`, separates two rows. A row with a control is at least 32px high. | A list of 5 rows or fewer: labels with their values, or rows that each hold a control. | A long list of records. |
+
+Rows that name no `rows` keep their look from before the layouts: a line in dark and no line in
+light. The second line of a row, `.hint`, is body text, `--text-base` in body ink. The caption
+under a figure stays 13px. `.ui-card__end` holds a row's value and its actions side by side, 16px
+apart.
+
+**Row actions.** A small row action, such as Edit, Add or Connect, is a link button:
+`variant="link"` with `size="sm"`. A commit, the main action and a disruptive action are pills.
+See [Choose the button for its task](#choose-the-button-for-its-task).
+
+**Add to a group.** A round icon-only `plus` button at the end of a group's title row adds one
+item to that group. Use it only beside a group title that names what it adds. Name it in full,
+such as "Add account", in `aria-label` and `title`.
+
+**Sections.** `CardSection`, or `.ui-card__section`, splits the body of a boxed card into parts
+of different kinds, such as a figure, a list and a footer. A line from card edge to card edge
+divides two sections, with 24px above it and below it. `title` gives a section the quiet group
+title, an `h3`. A section follows the `rows` of its card, or it takes its own `rows`. Cards with
+sections in one row take one height, and the last section of each stands at the card's end. Do
+not split a flat card into sections. Make two flat cards.
+
+```tsx
+<Card title="Money in" elevation="soft" rows="space">
+  <CardSection><Figure /></CardSection>
+  <CardSection title="Top sources"><TopSources /></CardSection>
+  <CardSection title="Last 3 months average"><Average /></CardSection>
+</Card>
+```
 
 **A table directly in a card.** A table wider than the card scrolls sideways inside the card, and
 while it overflows the card is a named keyboard stop. `scrollLabel` names it, as it names the

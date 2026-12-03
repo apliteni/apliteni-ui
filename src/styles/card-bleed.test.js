@@ -187,7 +187,7 @@ test('the bleed check rejects the hangs, bleeds, insets and lost box of 0.190.0'
     ['the flat frame band', swap('table', 'margin-inline: calc(-1 * max(var(--ui-card-inset), var(--space-1))); }', '}'), "#flat-frame: the first column's text stands 4px", 1280],
     ['the flat phone cell', swap('table', '{ --cell-edge: min(var(--space-4), var(--ui-card-inset)); }', '{ --cell-edge: var(--space-4); }'), "#flat: the first column's text stands 16px", 390],
     // The row and the soft line of 7e215a8e (#987's design review).
-    ['the row side room', swap('card', 'padding: var(--space-4) min(2px, var(--ui-card-inset, 2px));', 'padding: var(--space-4) 2px;'), '#flat-row: the row label stands 2px', 390],
+    ['the row side room', swap('card', 'padding: var(--ui-card-row-pad, var(--space-4)) min(2px, var(--ui-card-inset, 2px));', 'padding: var(--ui-card-row-pad, var(--space-4)) 2px;'), '#flat-row: the row label stands 2px', 390],
     ['the boxed soft line', swap('card', '.ui-hairline:not(.ui-card:not(.ui-card--flat))::before', '.ui-hairline::before'), 'light 390px #closing: the soft line draws inside the card', 390],
     ['the flat soft line', swap('card', '.ui-hairline:not(.ui-card:not(.ui-card--flat))::before', '.ui-hairline:not(.ui-card)::before'), 'light 390px #flat-closing: the soft line is missing', 390],
     // Padding modifiers after the flat card gave its inset back, as at df62cac9.

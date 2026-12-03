@@ -63,6 +63,9 @@ export const WORDS_PER_RULE = 60;
 export const RECORDED = {
   'accessibility-floor.md': 788,
   'account-and-settings.md': 351,
+  // The owner's replacement text of Match the shape to the task, taken word for word from
+  // the design round of #987. The other four rules are under their share.
+  'button-labels.md': 349,
   // The Stat bands (216) and Hover readouts (333) pages and six chart rules of Dashboards
   // and reports, moved unchanged onto one page by #877.
   'charts.md': 944,
@@ -71,7 +74,8 @@ export const RECORDED = {
   'empty-states.md': 91,
   'file-drop.md': 525,
   'going-back.md': 363,
-  'iconography.md': 304,
+  // 304, then 310 for the owner's addition of Add beside a group title, #987.
+  'iconography.md': 310,
   'layout-and-density.md': 318,
   'state-set.md': 299,
 };

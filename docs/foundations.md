@@ -146,19 +146,20 @@ The smallest step, `--text-xs`, is 12px. No kit text is smaller.
 text it receives. It does not use `text-transform` or small capitals. A label is written in
 sentence case and renders as written. A word that is capitalised in itself stays that way.
 
-**Six ranks, each under the one above it.**
+**Seven ranks, each under the one above it.**
 
 | rank         | size          | weight              | line-height        | what takes it |
 | ------------ | ------------- | ------------------- | ------------------ | ------------- |
 | `page-title` | `--text-2xl`  | `--weight-bold`     | `1.1`              | the page's `h1` inside `AppShell` |
 | `card-title` | `--text-lg`   | `--weight-semibold` | `--leading-snug`   | a card's title |
+| `group-title` | `--text-lg`  | `--weight-normal`   | `--leading-snug`   | a flat card's title, a card section's title, a drawer's group title |
 | `body`       | `--text-base` | `--weight-normal`   | `--leading-normal` | running text |
 | `label`      | `--text-sm`   | `--weight-medium`   | inherited          | an eyebrow, a table head, a footer column title |
 | `caption`    | `--text-sm`   | `--weight-normal`   | inherited          | a sentence under a specimen, figure or screenshot; a code block's title |
 | `chip`       | `--text-xs`   | `--weight-semibold` | inherited          | a badge, a pill, a menu row's badge, a version badge |
 
-On the kit's scale, these are 30, 18, 14.5, 13, 13 and 12px. When two ranks share a size,
-their weight separates them. `label` and `caption` are both 13px. Words use body ink, including
+On the kit's scale, these are 30, 18, 18, 14.5, 13, 13 and 12px. When two ranks share a size,
+their weight separates them. `card-title` and `group-title` are both 18px, and `label` and `caption` are both 13px. Words use body ink, including
 labels and captions. See [Text ink](#text-ink). A group label is outside the ranks: a dropdown's
 group label, a sidebar's section caption and a command palette's group heading. Each is 13px, bold
 and in muted ink, so it stands apart from the rows under it.
@@ -355,15 +356,25 @@ colours. A native select menu belongs to the browser.
 ## Elevation
 
 **A surface casts a shadow only to show that it is higher.** A level keeps its step on a
-ladder of lightness in both themes. **Each raised level draws a line. Light adds a faint short
-shadow. Dark draws the line only.** In light, the line is `--level-line`, half way between
-`--border` and `--border-strong`. A floating surface in dark draws the outer line and an
-inner line, and it keeps `--elev-drop`. A line that divides two regions of one surface is not
-a level. It stays a line in both themes. Examples include a card's row dividers, a table's
-row rules, the rail's head band and the topbar's bottom rule. A field is not a level either
-because its edge says "type here". A scroll shade is not a level. A table shades the edge
-where columns scroll under its frame or its pinned column, in both themes. A step of lightness on its own has a contrast of about
-1.1, so a level never has only its step.
+ladder of lightness in both themes. **A card names its level, and each level has its own use.**
+
+| Card level | Light line | Light shadow | Dark line | Dark shadow | Use it for |
+| --- | --- | --- | --- | --- | --- |
+| soft | `--border`, one line | none | `--border-strong` | none | A block of an overview that stands beside other blocks. |
+| raised | `--level-line`, one line | `--elev-rest` | `--border-strong` | none | The head of a detail page above its list, or the one prompt of a page. |
+| flat | none | none | none | none | Content that is the page itself: the groups of a settings page, the main list or table. |
+
+A soft card and a raised card have the same fill, inset, corner and line width. So no box
+changes place or size when the theme changes, or when a card changes between the two levels.
+Dark casts no shadow, so a raised card draws a stronger line there. A flat card is not a level:
+it draws no fill, line or shadow in either theme, and it has no inset.
+
+A card that names no level keeps its box from before the levels: `--card-edge`, which is
+`--level-line` in light and `--border` in dark, and `--elev-rest`. Name a level on each new card.
+
+**Each level above the card draws a line. Light adds a shadow. Dark draws the line only.** In
+light, the line is `--level-line`, half way between `--border` and `--border-strong`. A floating
+surface in dark draws the outer line and an inner line, and it keeps `--elev-drop`.
 
 | Level | Light line | Light shadow | Dark line | Dark shadow |
 | --- | --- | --- | --- | --- |
@@ -373,13 +384,18 @@ where columns scroll under its frame or its pinned column, in both themes. A ste
 | menu, popover, drawer, toast | `--level-line`, one line | `--elev-drop` | `--border-strong` outside, `--border` inside | `--elev-drop` |
 | modal | `--level-line`, one line | `--elev-drop` | none, the deep scrim separates it | `--elev-drop` |
 
-Each level reads its line from one token in both themes: `--card-edge`, `--rail-edge`,
-`--float-edge`, `--float-edge-inner` and `--modal-edge`. Re-point the token to change the line
-of a level. The modal draws `--modal-edge` as an inset line. A flat card is not a level: it
-draws no fill, line or shadow in either theme, and it has no inset.
+Each level reads its line from one token in both themes: `--card-edge`, `--card-edge-soft`,
+`--card-edge-raised`, `--rail-edge`, `--float-edge`, `--float-edge-inner` and `--modal-edge`.
+Re-point the token to change the line of a level. The modal draws `--modal-edge` as an inset
+line.
 
-The light card keeps the dark card's spacing, so no box changes place or size when the theme
-changes.
+**A line inside a surface is not a level.** It is `--border` in both themes. Examples include
+the line between two sections of a card, a card's header line, a flat group's title line, a
+table's row rules, the rail's head band and the topbar's bottom rule. The rows of a card take a
+line or space, as the card states. A field is not a level either because its edge says "type
+here". A scroll shade is not a level. A table shades the edge where columns scroll under its
+frame or its pinned column, in both themes. A step of lightness on its own has a contrast of
+about 1.1, so a level never has only its step.
 
 The ladder, from bottom to top:
 
