@@ -2,7 +2,7 @@ export const RELEASES = [
   {
     v: '0.237.2', date: '2026-12-03',
     changes: [
-      ['added', 'The Pagination guideline page has two new rules. Add rows with Load more: when readers scan a list from the top, the next page goes under the rows, and a ledger keeps the page steps. Load by itself only at the page end: a list loads by itself only in a feed with nothing under it, and Load more stays for the keyboard. Each rule has a Do and a Don\'t picture. Part of #969.', ['Guidelines', 'LoadMore']],
+      ['added', 'The Pagination guideline page has two new rules. Add rows with Load more: when readers scan a list from the top, the next page goes under the rows. Load by itself only at the page end: a list loads by itself only in a feed with nothing under it, and Load more stays for the keyboard. Each rule has a Do and a Don\'t picture. Part of #969.', ['Guidelines', 'LoadMore']],
       ['changed', 'The Pagination rule Offer consumer page sizes now says that a source which sets the size or gives no total keeps one fixed size and no rows control. Part of #969.', ['Guidelines']],
     ],
   },

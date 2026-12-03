@@ -98,8 +98,6 @@
 
 **Why:** Readers keep the rows that they already read.
 
-**Except:** A ledger, or another table that readers jump through by page, keeps the page steps.
-
 **Do:** Put Load more under the rows, and show Retry after an error.
 
 **Don't:** Replace the rows on screen with the next 25.
