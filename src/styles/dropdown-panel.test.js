@@ -64,11 +64,15 @@ test('a panel rule that pins `bottom` releases `top` in the same rule', () => {
 
 /* A row names its item in the body weight, as the browser's own list does; the closed
    field's value keeps its own rule (#852). Every rule that weighs a row label is a subject.
+   The one exception is an unread row's label, which is semibold by the owner's decision (#970).
    Limit: this reads this sheet only; a consumer rule or an inline style is outside it. */
+const UNREAD_LABEL = '.ui-dropdown__item.is-unread .ui-dropdown__label';
 test('a row label takes the body weight in every rule that weighs it', () => {
   const subjects = RULES.filter((r) => /\.ui-dropdown__label$/.test(r.selector) && decl(r, 'font-weight'));
   assert.ok(subjects.some((r) => r.selector === '.ui-dropdown__label'), 'the sheet must weigh the row label itself');
-  for (const rule of subjects) {
+  const unread = subjects.find((r) => r.selector === UNREAD_LABEL);
+  assert.equal(unread && decl(unread, 'font-weight'), 'var(--weight-semibold)', `${UNREAD_LABEL} must be semibold (#970)`);
+  for (const rule of subjects.filter((r) => r !== unread)) {
     assert.match(decl(rule, 'font-weight'), /^(var\(--weight-normal\)|400|normal)$/, `${rule.selector} sets a heavier row label`);
   }
 });

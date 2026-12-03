@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { icon } from '@apliteni/apliteni-ui';
 import { Avatar } from './primitives/Avatar';
 import { Button } from './primitives/Button';
@@ -31,6 +31,11 @@ export type DropdownItem = {
   /** A link to another site. The row opens it in a new tab, ends with the external-link
    *  glyph, and tells a screen reader that it opens in a new tab. Only with `href`. */
   external?: boolean;
+  /** A short fact at the row's end, such as a time: '4 min'. */
+  aside?: string;
+  /** A row the reader has not read: a semibold label, the accent dot at the end and a tinted
+   *  ground. When any row sets it, `true` or `false`, every row runs the full panel width. */
+  unread?: boolean;
 };
 
 /** A failed load, shown in place of the rows. `onRetry` is the Retry button's action. */
@@ -92,6 +97,37 @@ export function RowBadge({ badge }: { badge: DropdownBadge }) {
   let tone = given || (/^live$/i.test(String(text)) ? 'live' : 'neutral');
   if (!given && tone === 'neutral' && /^(?:off|unset|disabled|archive|archived)$/i.test(text)) tone = 'state';
   return <span className={`ui-dropdown__badge is-${tone}`}>{text}</span>;
+}
+
+/** Whether any row states its read state, `true` or `false`. */
+export const flushOf = (rows: DropdownItem[]) => rows.some((it) => typeof it.unread === 'boolean');
+
+/** What a row draws inside itself: the mark, the label and its description, the trailing parts.
+ *  An unread row says so to a screen reader in its label; the dot is for the eye. */
+export function RowContent({ entry, asOption, sign }: { entry: DropdownItem; asOption: boolean; sign: ReactNode }) {
+  return (
+    <>
+      {entry.avatar
+        ? <Avatar personKey={entry.avatar.key} name={entry.avatar.name} src={entry.avatar.src} empty={entry.avatar.empty} />
+        : entry.icon && <Glyph name={entry.icon} className="ui-dropdown__ic" />}
+      <span className="ui-dropdown__main">
+        <span className="ui-dropdown__label">{entry.label}{entry.unread && <span className="ui-sr">, unread</span>}</span>
+        {entry.description && <span className="ui-dropdown__desc">{entry.description}</span>}
+      </span>
+      {/* The space keeps the time apart from the label in the row's name; the flex row drops it. */}
+      {(entry.aside || entry.unread) && ' '}
+      {(entry.aside || entry.unread) && (
+        <span className="ui-dropdown__aside">
+          {entry.aside && <span>{entry.aside}</span>}
+          {entry.unread && <span className="ui-dot ui-dropdown__unread" aria-hidden="true" />}
+        </span>
+      )}
+      {mutedOf(entry) ? <RowBadge badge={{ text: mutedOf(entry), tone: 'state' }} />
+        : entry.badge ? <RowBadge badge={entry.badge} /> : null}
+      {asOption && <Glyph name="check" className="ui-dropdown__tick" hidden />}
+      {sign}
+    </>
+  );
 }
 
 /** A muted row's state word, or nothing for a blank one. */

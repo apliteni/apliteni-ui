@@ -422,6 +422,28 @@
   .ui-dropdown__item.is-selected.is-active { background: Highlight; color: HighlightText; }
   .ui-dropdown__item.is-selected :is(.ui-dropdown__label, .ui-dropdown__tick) { color: HighlightText; }
 }
+/* A panel that marks read state (#970): each row, marked is-flush, runs from edge to edge
+   with square corners, so a tinted row is one band. The row gives back the panel padding
+   as its own, so its content stays in place. why: docs/components.md#dropdown */
+.ui-dropdown__item.is-flush {
+  width: auto;
+  margin-inline: calc(var(--ui-dropdown-pad) * -1);
+  padding-inline: calc(12px + var(--ui-dropdown-pad));
+  border-radius: 0;
+}
+/* An unread row takes the chosen row's tint, one step more under the pointer, a semibold
+   label and the accent dot under its time. A focused row keeps its ground under the ring. */
+.ui-dropdown__item.is-unread { background: var(--float-row-selected); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ }
+.ui-dropdown__item.is-unread:hover:not(:focus-visible) { background: var(--float-row-selected-hover); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ }
+.ui-dropdown__item.is-unread .ui-dropdown__label { font-weight: var(--weight-semibold); }
+.ui-dropdown__aside:has(> .ui-dropdown__unread) { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.ui-dropdown__unread.ui-dot { background: var(--accent); margin-block: calc((var(--text-xs) * 1.35 - var(--space-2)) / 2); }
+@media (forced-colors: active) {
+  /* The tint is gone in forced colours, so the dot alone marks the row: it keeps a system ink. */
+  .ui-dropdown__unread.ui-dot { forced-color-adjust: none; background: CanvasText; }
+  /* The hover border takes 1px of the flush row's padding, so its text stays in place. */
+  .ui-dropdown__item.is-flush:hover { padding-inline: calc(11px + var(--ui-dropdown-pad)); }
+}
 /* The row draws its ring inward, so a row scrolled flush with the list's edge cannot have it
    clipped and the list scrolls as it did. A focused row takes no ground of its own, so the
    ring tells it from a hovered row, and a chosen row keeps its ground under the ring.
