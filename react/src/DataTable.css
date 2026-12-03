@@ -46,4 +46,9 @@
 .rx-table-pager:has(.ui-pager) { margin-top: var(--space-4); }
 
 /* An empty pager must not reserve a flex gap in a composed card. */
-.rx-table-pager:not(:has(.ui-pager)) { display: none; }
+.rx-table-pager:not(.rx-table-pager--part):not(:has(.ui-pager)) { display: none; }
+
+/* The caller's own part in the pager's place, such as LoadMore, takes the same step. A part
+   that renders nothing leaves no box. */
+.rx-table-pager--part { margin-top: var(--space-4); }
+.rx-table-pager--part:empty { display: none; }

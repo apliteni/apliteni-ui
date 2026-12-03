@@ -1713,7 +1713,9 @@ need to remove `pinnedIdentity` for a phone.
 **Sorting and paging.** A table either controls its sort with `sort` and `onSortChange`, or leaves
 the sort to the table, and keeps that mode while it is on the page. The default sort is the first
 sortable column, descending. Equal values keep your order, and your array is never reordered. A
-controlled pager (`page`, `onPageChange`, `total` or `hasMore`) shows all the rows that you give. A
+controlled pager (`page`, `onPageChange`, `total` or `hasMore`) shows all the rows that you give. With
+`pager={false}` the table draws no pager and shows every row that you give. `pager` also takes a
+node, such as a Load more part, and puts it where the pager goes, 16px under the table. A
 sortable header label is cut with an ellipsis before its sort mark is.
 
 **Selection.** Pass `selected`, `onToggle` and `onTogglePage`, or `selectable={false}`. The selection

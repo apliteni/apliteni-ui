@@ -132,10 +132,9 @@ export const NoPager: StoryObj = {
   parameters: FULL_WIDTH,
   render: function Render() {
     const { bar, shown } = useCampaignFilters(rows);
-    // A surface that pages elsewhere on the screen asks for no pager at all.
-    // pageSize={2} is load-bearing: at the default of 100 these five rows are one
-    // page, the pager would be absent anyway, and the story would demonstrate
-    // nothing. Take pager={false} off and a three-page strip appears.
+    // A surface that pages elsewhere on the screen asks for no pager at all. The
+    // table then shows every row that it gets, so pageSize={2} cuts nothing here
+    // (#969). Take pager={false} off and a three-page strip appears.
     return <div className="ui-card-stack">
       {bar}
       <Card><DataTable columns={columns} rows={shown} pageSize={2} selectable={false} pager={false} empty="No campaigns match" /></Card>
