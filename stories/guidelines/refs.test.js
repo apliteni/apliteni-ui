@@ -408,7 +408,8 @@ test('every guideline has packaged Markdown and renders its rule text from it', 
   // 190: Toast added two rules (#907).
   // 193: Task list added task-board and task-head, and Notification email added task-mail (#866).
   // 192: Colour and theming lost both-themes, a contributor's step before a PR (#877).
-  assert.equal(count, 192, 'update the rule count when adding or removing a rule');
+  // 195: Dropdown added panel-error, panel-head and unread-rows (#970).
+  assert.equal(count, 195, 'update the rule count when adding or removing a rule');
 });
 
 test('Markdown changes reach the renderer, and mismatched specimen ids fail', () => {

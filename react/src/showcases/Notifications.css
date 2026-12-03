@@ -9,9 +9,6 @@
    wrapped. Its content's width is the width it takes beside the side nav. */
 .notifications__panel { inline-size: max-content; }
 
-/* The panel's title and its one action share the head row. */
-.notifications__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-
 /* The page's glyph leads its row, as the panel's glyph leads its row. */
 .notifications__entry { display: flex; align-items: flex-start; gap: var(--space-3); }
 

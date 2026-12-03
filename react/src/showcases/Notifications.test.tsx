@@ -112,9 +112,11 @@ describe('notifications showcase', () => {
   it('shows the error with Retry in the panel and on the page, the empty state and the loading state', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<Notifications defaultOpen initialLoad="error" />);
-    expect(within(panel()).getByText('Notifications did not load')).toBeInTheDocument();
-    await user.click(within(panel()).getByRole('menuitem', { name: 'Retry' }));
+    const retry = within(panel()).getByRole('menuitem', { name: 'Retry' });
+    expect(retry).toHaveAccessibleDescription('Error: Notifications did not load.');
+    await user.click(retry);
     expect(bell()).toHaveAccessibleName('Notifications, 3 unread');
+    expect(document.activeElement).toBe(within(panel()).getByRole('menuitem', { name: /^Payout run PR-204 failed, unread/ }));
     unmount();
     const page = render(<Notifications initialPage="notifications" initialLoad="error" />);
     expect(within(screen.getByRole('main')).getByRole('alert')).toHaveTextContent('Check the connection, then try again.');

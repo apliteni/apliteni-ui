@@ -82,47 +82,31 @@ const title = (note: Note) => <>{note.title}{note.unread && <span className="ui-
 type BellProps = { notes: Note[]; load: NotificationsLoad; open: boolean; onOpenChange: (open: boolean) => void; align?: 'start' | 'end';
   onMarkAllRead: () => void; onRetry: () => void; onOpen: (note: Note) => void; onAll: () => void; onSettings: () => void };
 
-/* The bell and its panel of the latest notifications, the same in the showcase and the guideline. */
+/* The bell and its panel of the latest notifications, the same in the showcase and the guideline.
+   The panel's own head, error and unread rows keep the focus in the panel when Mark all read or
+   Retry leaves. */
 function Bell({ notes, load, open, onOpenChange, align = 'start', onMarkAllRead, onRetry, onOpen, onAll, onSettings }: BellProps) {
   const count = notes.filter(note => note.unread).length;
-  /* Mark all read and Retry remove the focused control, so focus goes to the panel's first row
-     after the render, or it falls to the page body. */
-  const refocus = useRef<Element | null>(null);
-  const from = (run: () => void) => (event: MouseEvent) => { refocus.current = (event.currentTarget as Element).closest('.notifications__panel'); run(); };
-  useEffect(() => {
-    const panel = refocus.current;
-    refocus.current = null;
-    panel?.querySelector<HTMLElement>('a[data-dd-item]')?.focus();
-  }, [load]);
-  /* A menu may own only its items, so the danger callout, an alert, cannot stand in the panel.
-     The panel says it with the empty state. The PR names the kit gap. */
-  const failed = <EmptyState level={0} icon="circleAlert" title="Notifications did not load" sub="Check the connection, then try again."
-    actions={<Button variant="primary" size="sm" {...asItem} onClick={from(onRetry)}>Retry</Button>} />;
+  const preferences = { label: 'Preferences', icon: 'gear' as const, onClick: onSettings };
   const nothing = <EmptyState level={0} icon="bell" title="No notifications" sub="Mentions, assignments and failed runs show here."
     actions={<Button variant="secondary" size="sm" {...asItem} onClick={onSettings}>Settings</Button>} />;
-  const items: DropdownItem[] = notes.map(note => ({ label: note.title, value: note.id, href: note.path }));
+  const items: DropdownItem[] = notes.map(note => ({ label: note.title, value: note.id, href: note.path, icon: note.glyph,
+    description: note.sub, aside: note.time, unread: note.unread }));
   return <Dropdown variant="menu" chevron={false} ariaLabel={bellName(count)} align={align}
     panelClass="notifications__panel" scroll={480} open={open} onOpenChange={onOpenChange}
     triggerContent={<span className="notifications__bell"><Glyph name="bell" className="ui-nav__ic" />{count > 0 && <span className="notifications__count" aria-hidden="true"><Badge>{bellCount(count)}</Badge></span>}</span>}
-    header={<div className="ui-dropdown__head notifications__head"><b>Notifications</b>
-      {count > 0 && <Button variant="secondary" size="sm" {...asItem} onClick={from(onMarkAllRead)}>Mark all read</Button>}</div>}
+    head={{ title: 'Notifications', actions: count > 0 ? [{ label: 'Mark all read', icon: 'checkCheck', onClick: onMarkAllRead }, preferences] : [preferences] }}
+    error={load === 'error' ? { message: 'Notifications did not load.', onRetry } : undefined}
     footer={<>
       {load === 'loading' && <div className="ui-dropdown__foot"><Skeleton lines={3} /></div>}
-      {load === 'error' && failed}
       {load === 'empty' && nothing}
       {/* A menu needs an item, so a loading panel keeps the way to the page. */}
       {(notes.length > 0 || load === 'loading') && <div className="ui-dropdown__foot"><Button variant="secondary" size="sm" {...asItem} onClick={onAll}>All notifications</Button></div>}
     </>}
     items={items}
     onSelect={value => onOpen(notes.find(note => note.id === value)!)}
-    row={(item, props) => {
-      const note = notes.find(n => n.id === item.value)!;
-      return <a {...props} onClick={event => { event.preventDefault(); props.onClick(event); }}>
-        <Glyph name={note.glyph} className="ui-dropdown__ic" />
-        <span className="ui-dropdown__main"><span className="ui-dropdown__label">{title(note)}</span><span className="ui-dropdown__desc">{note.sub}</span></span>
-        <span className="ui-dropdown__aside">{note.time}</span>
-      </a>;
-    }} />;
+    // The row opens its record in this showcase, not at its href.
+    row={(_, props) => <a {...props} onClick={event => { event.preventDefault(); props.onClick(event); }} />} />;
 }
 
 /* The bell alone, as the Notifications guideline shows it: the showcase's panel and rows, open

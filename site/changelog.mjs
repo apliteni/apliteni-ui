@@ -1,5 +1,12 @@
 export const RELEASES = [
   {
+    v: '0.237.3', date: '2026-12-03',
+    changes: [
+      ['added', 'The Dropdown guideline page has three rules for the menu panel parts: Show a failed load in the panel, Put panel actions in the head and Mark unread rows. The Notifications page no longer names the two gaps of #798. Part of #970.', ['Guidelines']],
+      ['changed', 'The Notifications showcase bell uses the menu panel\'s own head, error and unread rows in place of its hand-made head, its empty state for a failed load and its hand-made rows. Part of #970.', ['Showcases']],
+    ],
+  },
+  {
     v: '0.237.2', date: '2026-12-03',
     changes: [
       ['added', 'A `Dropdown` row takes `aside`, a short fact at its end such as a time, and `unread`. An unread row has a semibold label, the accent dot under its time, the chosen row\'s tint and the hidden words ", unread". When any row sets `unread`, `true` or `false`, every row of the panel runs the full width with square corners. Part of #970.', ['Dropdown']],

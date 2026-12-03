@@ -935,7 +935,9 @@ const PART_READ = () => {
     focus: !dd.contains(el) ? null : el === trigger ? 'trigger' : el.matches('.ui-dropdown__item') ? 'row'
       : el.closest('.ui-dropdown__head') ? 'head' : 'panel',
     trigger: { x: t.left, y: t.top },
-    fixed: [...document.querySelectorAll('body *')].filter((e) => !dd.contains(e) && getComputedStyle(e).position === 'fixed')
+    // An empty fixed element, such as the toast stack before its first toast, has no place yet.
+    fixed: [...document.querySelectorAll('body *')].filter((e) => !dd.contains(e) && getComputedStyle(e).position === 'fixed'
+      && e.getBoundingClientRect().height > 0)
       .map((e) => { const r = e.getBoundingClientRect(); return { name: `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`, x: r.left, y: r.top }; }),
     cls: window.__cls,
     over: doc.scrollWidth - doc.clientWidth,
@@ -966,6 +968,17 @@ const PART_WALKS = [
     focusing(press('Enter', true), 'row'),
     focusing(press('Escape', false), 'trigger'),
   ]],
+  // The showcase bell, the first dropdown on its page, with the kit's head, error and rows.
+  // It loads closed, so the entry names that first state.
+  ['apps-notifications--top-bar-page', [
+    hit('click: trigger', (page) => page.getByRole('button', { name: /^Notifications/ }), true),
+    focusing(press('ArrowDown', true), 'head'),
+    focusing(press('ArrowDown', true), 'head'),
+    focusing(press('ArrowDown', true), 'row'),
+    focusing(press('Home', true), 'head'),
+    focusing(press('Enter', true), 'row'),
+    focusing(press('Escape', false), 'trigger'),
+  ], false],
 ];
 
 // Takes the focus off the panel after Retry or a head action: the page body had it before #970.
@@ -1015,7 +1028,7 @@ test('the menu panel parts keep the keys in the open panel at ten sizes and on s
   ];
   const browser = await pw.chromium.launch({ executablePath: process.env.UI_CHROME });
   const server = await serve(build, path.join(build, 'iframe.html'));
-  const walk = async (context, id, steps, label, script = '') => {
+  const walk = async (context, id, steps, label, script = '', open = true) => {
     const ctx = await browser.newContext({ ...context, timezoneId: 'UTC' });
     await ctx.addInitScript({ content: `${vitals}\nwindow.__cls = 0; webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true });\n${script}` });
     const page = await ctx.newPage();
@@ -1023,15 +1036,15 @@ test('the menu panel parts keep the keys in the open panel at ten sizes and on s
     await page.waitForFunction((story) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
       && window.__STORYBOOK_PREVIEW__.currentRender.id === story, id);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    await settle(page, true);
+    await settle(page, open);
     try { return await partWalk(page, label, steps, !!context.hasTouch); } finally { await ctx.close(); }
   };
   try {
     const findings = [];
     const table = [];
     for (const [label, context] of subjects) {
-      for (const [id, steps] of PART_WALKS) {
-        const found = await walk(context, id, steps, `${label} ${id}`);
+      for (const [id, steps, open] of PART_WALKS) {
+        const found = await walk(context, id, steps, `${label} ${id}`, '', open);
         findings.push(...found);
         table.push(`${label} ${id}: ${steps.length} steps, ${found.length ? 'fail' : 'pass'}`);
       }
@@ -1040,8 +1053,8 @@ test('the menu panel parts keep the keys in the open panel at ten sizes and on s
     assert.equal(table.length, (FLOAT_SIZES.length + FLOAT_DEVICES.length + FLOAT_DUO.length) * PART_WALKS.length, 'a size or a device was not measured');
     assert.deepEqual(findings, []);
     // The mutation: the focus that falls to the page after Retry or a head action must be caught.
-    for (const [id, steps] of PART_WALKS) {
-      const dropped = await walk({ viewport: { width: 1280, height: 800 } }, id, steps, 'mutated', PART_DROPS_FOCUS);
+    for (const [id, steps, open] of PART_WALKS) {
+      const dropped = await walk({ viewport: { width: 1280, height: 800 } }, id, steps, 'mutated', PART_DROPS_FOCUS, open);
       assert.ok(dropped.some((f) => f.includes('focus left the open dropdown')), `${id}: the focus fell to the page and the walk found: ${dropped.join('; ') || 'nothing'}`);
     }
   } finally {
