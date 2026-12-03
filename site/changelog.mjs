@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.237.1', date: '2026-12-03',
+    changes: [
+      ['added', 'A new `LoadMore` part adds the next page under the rows of a list. It shows a small Load more button, which keeps its size and focus while a page loads. After an error it shows your words with Retry, and at the end it says "No more" and the plural noun, such as "No more requests". With `auto` it loads when it comes within 200px of the view, shows only the busy dots while it loads, and stops after an error until Retry. A screen reader hears the rows on screen. Give it to `DataTable` as `pager`. Part of #969.', ['LoadMore', 'DataTable']],
+    ],
+  },
+  {
     v: '0.237.0', date: '2026-12-03',
     changes: [
       ['changed', '`DataTable` with `pager={false}` now shows every row that it gets. Before, it drew no pager but still cut the rows at `pageSize`, so the reader had no way to reach the next page. Part of #969.', ['DataTable']],

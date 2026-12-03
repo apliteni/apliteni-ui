@@ -48,6 +48,8 @@ export { DataTable, sortTableRows } from './DataTable';
 export type { Column, DataTableProps, TableSort } from './DataTable';
 export { Pagination } from './Pagination';
 export type { PaginationProps } from './Pagination';
+export { LoadMore } from './LoadMore';
+export type { LoadMoreProps } from './LoadMore';
 // The page-size scale is the kit's, not this workspace's: taken from the vanilla
 // component so no call site writes either number.
 //

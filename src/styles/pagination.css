@@ -34,6 +34,10 @@
 .ui-pager--steps .ui-pager__status { margin-inline-end: 0; }
 .ui-pager--steps .ui-pager__size { margin-inline-start: auto; }
 
+/* Load more (#969): the part under a list that adds the next page. An error takes the whole
+   row, so its words and its Retry button keep one line where they fit. */
+.ui-pager--more > .ui-callout { flex: 1 1 100%; }
+
 .ui-pager__size {
   display: flex;
   align-items: center;

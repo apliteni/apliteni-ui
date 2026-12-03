@@ -124,6 +124,7 @@ what the user sees.
 | Feedback on a selected passage | `Feedback` | [Feedback](#feedback) |
 | Rows of records | `DataTable` | [Data table](#data-table) |
 | Pages of a long list | `Pagination` | [Pagination](#pagination) |
+| More rows under a list | `LoadMore` | [Load more](#load-more) |
 | A row of key figures | `StatBand` | [Stat bands](#stat-bands) |
 | Numbers over time, or parts of a whole | `Chart` | [Chart](#chart) |
 | A number or a change in a cell | `NumericValue`, `DeltaValue`, `RowIdentity` | [Table values](#table-values) |
@@ -1778,6 +1779,34 @@ bar and band. With reduced motion the page jumps and does not glide.
 **Keyboard and screen reader.** The status is announced politely, as one message. It is the only
 part of the pager that announces. In the `steps` pager a screen reader also hears the page, as
 "4,812 Transactions, page 24 of 49", so a page turn still says where the reader is.
+
+### Load more
+
+`LoadMore` stands under a list and adds the next page under the rows that the reader already has.
+Use it when the source gives a fixed page size or no total. Give it to `DataTable` as `pager`, and
+the table shows every row that you give.
+
+```tsx
+<DataTable columns={columns} rows={rows} pager={
+  <LoadMore shown={rows.length} noun={['request', 'requests']} hasMore={hasMore}
+    loading={loading} error={error} onLoad={loadNext} />} />
+```
+
+**What the user sees.** A small Load more button under the rows. While a page loads, the button
+keeps its size and its focus and shows the busy dots. After an error, a danger `Callout` with your
+words and a Retry button takes its place. `onLoad` also does the retry. At the end, the line says
+"No more" and the plural noun, such as "No more requests". An empty list with no more pages shows
+nothing. The part shows no row count.
+
+**Load by itself.** With `auto`, the part loads the next page when it comes within 200px of the
+view. Use it only for a feed with nothing under it. While a page loads, only the busy dots show,
+with no button box. An error stops the loading until the reader presses Retry. The Load more button
+stays the keyboard path.
+
+**Keyboard and screen reader.** Load more, Retry and the end line take turns in one place. When
+the part that has the focus goes, the part that takes its place takes the focus. A polite live
+region that only a screen reader hears says the rows on screen, such as "75 requests". The busy
+button says no message of its own.
 
 ### Stat bands
 
