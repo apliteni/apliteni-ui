@@ -226,8 +226,11 @@ for (const file of sources) {
  * A copy action shows the check for a moment after a copy, under the copy name, so that
  * check is judged by the copy action's names.
  * The tag must close itself, because an arrow function's `>` ends a tag that a regex reads.
+ * The walk reads from every opening tag, so a tag with a closing tag, or one whose attributes
+ * hold a `<`, is reported as unreadable, not skipped.
  */
-const FIELD_ACTION = /<GlyphAction\b([\s\S]*?)\/>/g;
+const OPENING = /<GlyphAction\b/g;
+const SELF_CLOSED = /<GlyphAction\b([^<]*?)\/>/y;
 const AFTER = { check: 'copy' };
 const literal = (raw) => /^\{?\s*(['"])([A-Za-z][A-Za-z0-9]*)\1\s*\}?$/.exec(raw)?.[2];
 const ternary = (raw) => /^\{\s*([^?{}]+?)\s*\?\s*(['"])([A-Za-z][A-Za-z0-9]*)\2\s*:\s*(['"])([A-Za-z][A-Za-z0-9]*)\4\s*\}$/.exec(raw);
@@ -236,7 +239,13 @@ const ternary = (raw) => /^\{\s*([^?{}]+?)\s*\?\s*(['"])([A-Za-z][A-Za-z0-9]*)\2
 export function fieldActionSites(text, file) {
   const sites = [];
   const unreadable = [];
-  for (const tag of text.matchAll(FIELD_ACTION)) {
+  for (const opening of text.matchAll(OPENING)) {
+    SELF_CLOSED.lastIndex = opening.index;
+    const tag = SELF_CLOSED.exec(text);
+    if (!tag) {
+      unreadable.push(`${file}:${text.slice(0, opening.index).split('\n').length} — a field action that does not close itself`);
+      continue;
+    }
     const attr = (key) => new RegExp(`\\b${key}=(\\{[^}]*\\}|"[^"]*"|'[^']*')`).exec(tag[1])?.[1] ?? '';
     const line = text.slice(0, tag.index).split('\n').length;
     const glyphRaw = attr('glyph');
@@ -331,6 +340,10 @@ test('a wrong state or an unreadable field action turns the gate red', () => {
     'a glyph from a call passed unread');
   assert.equal(run(field.replace(tag, tag.replace('actionName(!shown', 'actionName(shown'))).length, 1,
     'a name ternary on another condition passed unpaired');
+  const closing = field.replace('onClick={onToggle} />;', 'onClick={onToggle}></GlyphAction>;');
+  assert.notEqual(closing, field, 'the reveal tag no longer closes itself the way this mutation reads');
+  assert.deepEqual(run(closing).map((p) => p.split(' — ')[1]), ['a field action that does not close itself'],
+    'a field action with a closing tag passed unread');
 });
 
 /** The problems a set of call sites has against the closed list. Exported shape
