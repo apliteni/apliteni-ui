@@ -624,6 +624,27 @@ test('the shrink check reads an edge-stopped side as a lower bound', async () =>
     'An edge in the pass without the sheet hid the reach a control took in the pass with it.');
 });
 
+test('the shrink check reads a side on a half pixel as one sample either way', async () => {
+  // #979: an input whose top landed on y 13479.5 with the sheet gave the point above it to
+  // its own positioned group, and read 45 against 46 with no pixel taken. The same cut
+  // pixel is shared in the lost-pixel rule. Limit: one pixel on such a side is not seen.
+  const { shrinks } = await import('./lib/tap-zone.js');
+  const free = [false, false, false, false];
+  const t = (sides, offGrid) => ({ drawn: [40, 30], sides, edges: free, offGrid });
+  const A = t([2, 2, 1, 1], free);
+  const top = [false, false, true, false];
+  assert.equal(shrinks(t([2, 2, 0, 1], top), A, TAP_MIN), false,
+    'A top on a half pixel read one sample less and was failed for it.');
+  assert.equal(shrinks(t([2, 2, 1, 1], free), t([2, 2, 2, 1], top), TAP_MIN), false,
+    'A top on a half pixel in the pass without the sheet was not read as shared.');
+  assert.equal(shrinks(t([2, 2, 0, 1], top), t([2, 2, 2, 1], free), TAP_MIN), true,
+    'Two pixels lost on a half-pixel top passed: the slack is one sample.');
+  assert.equal(shrinks(t([2, 2, 0, 1], [false, false, false, true]), A, TAP_MIN), true,
+    'A half pixel on the bottom excused a loss on the top.');
+  assert.equal(shrinks(t([2, 2, 0, 1], free), A, TAP_MIN), true,
+    'A loss of one pixel on a whole-pixel top passed.');
+});
+
 /* A filter chip has no remove mark, so its trigger is the chip's one control and reads the
  * bar's clearance. A chip that zeroed it kept the trigger at its 30px box on a phone. Limit:
  * this reads the sheet's declarations only; the browser half below measures the reach. #885 */
@@ -1281,8 +1302,8 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
       // — under the kit's own 2.5.8 minimum — and the count still rose, because
       // the checkbox is not on the per-family list and nothing printed its
       // number. A per-target floor catches that whoever is looking.
-      // Half a pixel of slack: a reach is sampled on the integer grid, so a box
-      // whose edge moves within one pixel can read one either way. A side the
+      // Half a pixel of slack: a reach is sampled on the integer grid. A side whose
+      // edge lies off that grid reads one sample either way (#979). A side the
       // viewport edge stops is not counted: a gap that wraps a control to x=0
       // takes no reach from it there.
       const shrunk = [];

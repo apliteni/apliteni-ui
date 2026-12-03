@@ -532,6 +532,8 @@ export const PROBE = ({ html, size, interior, families, within }) => {
       reach: [Math.round(reachX * 100) / 100, Math.round(reachY * 100) / 100],
       sides,
       edges,
+      // Each side whose edge lies off the whole-pixel grid, in the order of `sides`.
+      offGrid: [b.x, b.right, b.y, b.bottom].map((v) => Math.abs(v - Math.round(v)) > 0.01),
       floorMiss: missing.length,
       blockers: [...blockers].sort((a, b2) => b2[1] - a[1]).slice(0, 4),
       box: [Math.round(b.x), Math.round(b.y)],
@@ -696,9 +698,15 @@ export const flatten = (rows) =>
  * where the viewport edge stopped `b`, that side loses nothing to `a`. Where it
  * stopped only `a`, `b` must still reach what `a` measured. Limit: a loss past
  * the edge of `a` is not seen.
+ * A side whose edge lies off the pixel grid in either pass reads one sample
+ * either way: the pixel it cuts is shared, as it is for a lost pixel, and its
+ * owner flips with the fraction (#979, an input group at y 13479.5). Limit: a
+ * real loss of one pixel on such a side is not seen. Two pixels are.
  */
 export const shrinks = (b, a, size) => {
-  const side = (k) => (b.edges[k] ? Math.max(b.sides[k], a.sides[k]) : b.sides[k]);
+  const slack = (k) => (b.offGrid?.[k] || a.offGrid?.[k] ? 1 : 0);
+  const side = (k) => (b.edges[k] ? Math.max(b.sides[k], a.sides[k])
+    : Math.max(b.sides[k], Math.min(a.sides[k], b.sides[k] + slack(k))));
   const axis = (k) => b.drawn[k / 2] + side(k) + side(k + 1) - (a.drawn[k / 2] + a.sides[k] + a.sides[k + 1]);
   return [0, 2].some((k) => axis(k) < -0.5);
 };
