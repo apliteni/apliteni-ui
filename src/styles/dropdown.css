@@ -409,10 +409,10 @@
    so a hovered row draws no edge. rev_32e9894c9f71/d76 why: docs/foundations.md#elevation */
 .ui-dropdown__item[aria-expanded="true"],
 .ui-dropdown__item:hover:not(:focus-visible) { background: var(--float-row-fill); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ }
-/* The chosen row takes the soft accent tint and the neutral check, and one tint step more
-   under the pointer. rev_550b6502339f/d86 why: docs/foundations.md#elevation */
-.ui-dropdown__item.is-selected { background: var(--float-row-selected); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ }
-.ui-dropdown__item.is-selected:hover:not(:focus-visible) { background: var(--float-row-selected-hover); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ }
+/* The chosen row takes the shared selected pair and the neutral check, and keeps them under the
+   pointer. The panel re-declares the fill in tokens.css. #877 why: docs/foundations.md#elevation */
+.ui-dropdown__item.is-selected,
+.ui-dropdown__item.is-selected:hover:not(:focus-visible) { background: var(--selected-fill); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ }
 @media (forced-colors: active) {
   .ui-dropdown__item:hover { border: 1px solid Highlight; padding: 8px 11px; }
   /* The tint is gone in forced colours, so the chosen row takes the system highlight. It
@@ -437,7 +437,7 @@
 .ui-dropdown__tick { margin-left: auto; flex: none; display: none; color: var(--text); } /* The check is neutral ink, never the accent. rev_32e9894c9f71/d76 */
 .ui-dropdown__tick svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.4; }
 .ui-dropdown__item.is-selected .ui-dropdown__tick { display: inline-flex; } /* motion: still — a mark inside a row whose highlight changes at once; picking it closes the panel, which fades out over --dur-med */
-.ui-dropdown__item.is-selected .ui-dropdown__label { color: var(--text); }
+.ui-dropdown__item.is-selected .ui-dropdown__label { color: var(--selected-ink); }
 
 /* A row that opens a submenu (#736): the current value at the trailing edge in body ink,
    then a chevron. The submenu is a second panel beside this one, or, in a panel marked
@@ -603,11 +603,9 @@
 .ui-dropdown__list [hidden] { display: none; } /* motion: still — a row the query no longer matches is gone on the next keystroke */
 
 /* The row Enter would pick. Focus stays in the field, which carries the ring, so this
-   row is marked by its fill alone — the inset accent bar beside it was an edge on a
-   selected row, which #578 round r34 took off every selected state. --surface-2, not
-   --surface: the panel is --bg-elevated, which --surface matches exactly in light, so
-   the bar had been the whole mark there. 1.183:1 in light, 1.234:1 in dark. */
-.ui-dropdown__item.is-active { background: var(--surface-2); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ }
+   row is marked by its fill alone, the shared selected fill, as the command palette's row
+   Enter would run. The panel hands it --surface-2: 1.183:1 in light, 1.234:1 in dark. #877 */
+.ui-dropdown__item.is-active { background: var(--selected-fill); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ }
 
 /* No match — a nudge and no action, per Guidelines / Microcopy. Empty while
    anything matches, so it takes no room. */
@@ -621,8 +619,8 @@
   color: var(--muted);
 }
 /* On the row Enter would pick, the chip sits on --surface-2, where --muted reads 4.37:1 in
-   light. --dim keeps the state ink and clears 4.5:1 (#852). The chosen row's soft tint drops
-   --muted under 4.5:1 in dark, so the chip takes --dim there too. #888 */
+   light. --dim keeps the state ink and clears 4.5:1 (#852). The chosen row takes the same
+   ground, so the chip takes --dim there too. #877 */
 .ui-dropdown__item.is-active > .ui-dropdown__badge.is-state,
 .ui-dropdown__item.is-selected > .ui-dropdown__badge.is-state { /* muted-ink: state — archived badge on the search pick or the chosen row */ color: var(--dim); }
 

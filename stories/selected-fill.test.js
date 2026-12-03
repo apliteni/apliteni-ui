@@ -34,7 +34,7 @@
 //
 // DISCOVERY, so a new selected fill cannot ship unmeasured. Every rule in src/**.css and
 // react/src/**.css whose own last compound carries a selected marker — `.is-active`,
-// `.is-current`, `.is-selected`, `.cur`, `aria-pressed`, `aria-selected` — and which declares a
+// `.is-current`, `.is-selected`, `.cur`, `aria-pressed`, `aria-selected`, `:has(:checked)` — and which declares a
 // background, has to land in one of four buckets or this gate fails naming it:
 //
 //  - a SUBJECT, measured below;
@@ -221,18 +221,23 @@ const SUBJECTS = [
   },
   {
     name: 'the row a menu would pick',
-    rule: '.ui-dropdown__item.is-active', ground: '--bg-elevated',
+    rule: '.ui-dropdown__item.is-active', ground: '--bg-elevated', panel: '.ui-dropdown__panel',
     paintedBy: '.ui-dropdown__panel, which dropdown.css paints --bg-elevated',
   },
   {
     name: 'the chosen row of a dropdown panel',
-    rule: '.ui-dropdown__item.is-selected', ground: '--bg-elevated',
+    rule: '.ui-dropdown__item.is-selected', ground: '--bg-elevated', panel: '.ui-dropdown__panel',
     paintedBy: '.ui-dropdown__panel, which dropdown.css paints --bg-elevated',
   },
   {
     name: 'the chosen row of the version switch',
-    rule: '.vopt[aria-selected="true"]', ground: '--bg-elevated',
+    rule: '.vopt[aria-selected="true"]', ground: '--bg-elevated', panel: '.vsw__menu',
     paintedBy: '.vsw__menu, which topbar.css paints --bg-elevated',
+  },
+  {
+    name: 'the chosen ThemeChoice card',
+    rule: '.ui-theme-choice__option:has(:checked)', ground: '--surface',
+    paintedBy: 'the card that holds it, which card.css paints --surface',
   },
   {
     name: 'the row the command palette would run',
@@ -276,13 +281,18 @@ const against = (fill, ground, theme, panel) => ratio(paint(fill, theme, panel),
 /** `:not(...)` groups removed, so a rule ABOUT a row that is not selected is not one. */
 const withoutNot = (selector) => {
   let out = selector;
-  for (;;) {
-    const next = out.replace(/:not\([^()]*\)/g, '');
-    if (next === out) return out;
-    out = next;
+  for (let at = out.indexOf(':not('); at >= 0; at = out.indexOf(':not(')) {
+    let depth = 0;
+    let end = at + 4;
+    for (; end < out.length; end += 1) {
+      if (out[end] === '(') depth += 1;
+      if (out[end] === ')' && --depth === 0) break;
+    }
+    out = out.slice(0, at) + out.slice(end + 1);
   }
+  return out;
 };
-const SELECTED = /\.is-active|\.is-current|\.is-selected|\.cur\b|\[aria-pressed="true"\]|\[aria-selected="true"\]/;
+const SELECTED = /\.is-active|\.is-current|\.is-selected|\.cur\b|\[aria-pressed="true"\]|\[aria-selected="true"\]|:has\(:checked\)/;
 const INTERACTION = /:hover|:focus|:active\b/;
 /** The compound the rule is ABOUT: the one after the last combinator. */
 const subjectCompound = (selector) => withoutNot(selector).split(/\s+|>|\+|~/).filter(Boolean).at(-1) ?? '';
@@ -390,38 +400,77 @@ test('a later rule that flattens a subject\'s fill fails this gate', () => {
   }
 });
 
-// #877: one selected style. Each current or selected entry of a list or menu takes the ground
-// and the ink of the shared token pair, and a glyph in it takes the row's ink. No place keeps a
-// copy of the values. Limit: it reads declarations; the PR's captures show the paint.
-const SHARED = [
-  ['.ui-nav__item.is-active', 'background', 'var(--selected-fill)'],
-  ['.ui-nav__item.is-active', 'color', 'var(--selected-ink)'],
-  ['.amenu a.cur', 'background', 'var(--selected-fill)'],
-  ['.amenu a.cur', 'color', 'var(--selected-ink)'],
-  ['.amenu a.cur:hover:not(:focus-visible)', 'background', 'var(--selected-fill)'],
-  ['.ui-cmdk__item.is-active', 'background', 'var(--selected-fill)'],
-  ['.ui-cmdk__item.is-active .ui-cmdk__label', 'color', 'var(--selected-ink)'],
-  ['.ui-cmdk__item.is-active .ui-cmdk__ic', 'color', 'var(--selected-ink)'],
-  ['.ui-theme-choice__option:has(:checked)', 'background', 'var(--selected-fill)'],
-  ['.ui-theme-choice__option:has(:checked)', 'color', 'var(--selected-ink)'],
+// #877: one selected style. Each current or selected entry of a list or menu, in every state,
+// takes the ground and the ink of the shared token pair, and a label or a glyph in it takes the
+// row's ink. Only src/tokens/tokens.css writes the values. ENTRIES names the entries, and every
+// rule about a selected entry or a box in it is found, not listed. A box with its own mark is
+// answered in OWN_MARKS with the reason. A disabled or a destructive entry keeps its state ink.
+// Limit: it reads declarations, and the PR's captures show the paint.
+const ENTRIES = ['.ui-nav__item', '.amenu a', '.ui-cmdk__item', '.ui-dropdown__item', '.vopt', '.ui-theme-choice__option'];
+const OWN_MARKS = [
+  ['.ui-nav__item.is-active .ui-nav__badge.is-neutral', 'a count chip, which takes the card surface to stand off the fill'],
+  ['.ui-nav__item.is-active .ui-nav__badge.is-accent', 'a count chip, which takes the card surface to stand off the fill'],
+  ['.ui-cmdk--roomy .ui-cmdk__item.is-active .ui-cmdk__ic', 'an icon tile, which takes the card surface to stand off the fill'],
+  ['.ui-dropdown__item.is-active > .ui-dropdown__badge.is-state', 'a state chip, whose muted ink steps to --dim on the fill (#852)'],
+  ['.ui-dropdown__item.is-selected > .ui-dropdown__badge.is-state', 'a state chip, whose muted ink steps to --dim on the fill (#852)'],
 ];
+const STATE_INK = /is-disabled|:disabled|\[disabled\]|is-danger/;
+const SHARED_PAIR = { background: ['var(--selected-fill)', 'none'], color: ['var(--selected-ink)'] };
+const entryAt = (selector) => {
+  const plain = withoutNot(selector);
+  for (const entry of ENTRIES) {
+    const [scope, tag] = entry.includes(' ') ? entry.split(' ') : [null, entry];
+    if (scope && !plain.includes(scope)) continue;
+    const at = new RegExp(`${tag.replace('.', '\\.')}(?![\\w-])[^\\s>+~]*`).exec(plain.replace(scope ?? '', ''));
+    if (at && SELECTED.test(at[0])) return entry;
+  }
+  return null;
+};
+/** Each place that paints a selected entry or a box in it with a colour of its own. */
+const ownColours = (css) => css.flatMap((rule) => selectorsOf(rule.selector)
+  .filter((selector) => entryAt(selector) && !STATE_INK.test(selector) && !OWN_MARKS.some(([mark]) => mark === selector))
+  .flatMap((selector) => Object.entries(SHARED_PAIR).flatMap(([property, allowed]) => valuesOf(selector, property, [rule])
+    .filter((value) => !allowed.includes(value)).map((value) => `${selector} ${property}: ${value}`))));
 const valuesOf = (selector, property, css) => css
   .filter((rule) => selectorsOf(rule.selector).includes(selector))
   .flatMap((rule) => [...rule.body.matchAll(new RegExp(`(?:^|;)\\s*${property}\\s*:\\s*([^;]+)`, 'g'))].map(([, v]) => v.trim()));
-const sharedProblems = (css) => SHARED.flatMap(([selector, property, want]) => {
-  const got = valuesOf(selector, property, css);
-  return got.length && got.every((v) => v === want) ? [] : [`${selector} ${property}: ${got.join(', ') || 'none'}, not ${want}`];
-});
+// The values live in tokens.css alone: the two theme blocks and the floating panels' one rule.
+const tokenSheet = path.join('src', 'tokens', 'tokens.css');
+const pairDeclarations = (sheetsByFile) => sheetsByFile.flatMap(([file, css]) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  .filter(([, , body]) => /--selected-(?:fill|ink)\s*:/.test(body))
+  .map(([, selector]) => `${file}: ${selector.trim().replace(/\s+/g, ' ')}`));
+const declaredIn = files.map((file) => [file, dropForcedColours(decomment(readFileSync(path.join(root, file), 'utf8')))]);
 // The copies that #877 removed: a rail, a drawer or the account window that repaints its current row.
 const copies = (css) => css.filter((rule) => selectorsOf(rule.selector)
   .some((sel) => /\S \.ui-nav__item\.is-active$/.test(sel) && !/is-collapsed/.test(sel)) && backgroundIn(rule.body));
 
+const strayPair = (sheetsByFile) => pairDeclarations(sheetsByFile).filter((at) => !at.startsWith(`${tokenSheet}: `));
+
 test('every current or selected entry takes the one shared selected style', () => {
-  assert.deepEqual(sharedProblems(rules), []);
+  assert.deepEqual(ownColours(rules), [], 'a place paints a selected entry with a colour of its own: point it at --selected-fill and --selected-ink');
+  assert.deepEqual(strayPair(declaredIn), [], 'only src/tokens/tokens.css may write --selected-fill or --selected-ink');
+  assert.equal(pairDeclarations(declaredIn).length, 3, 'tokens.css writes the pair in the two theme blocks and the floating panels\' rule');
+  // Every entry is found, so a renamed entry cannot leave this gate reading nothing.
+  for (const entry of ENTRIES) {
+    assert.ok(rules.some((rule) => selectorsOf(rule.selector).some((sel) => entryAt(sel) === entry)
+      && valuesOf(selectorsOf(rule.selector).find((sel) => entryAt(sel) === entry), 'background', [rule]).includes('var(--selected-fill)')),
+    `${entry} has no selected rule on --selected-fill`);
+  }
+  for (const [mark] of OWN_MARKS) assert.ok(rules.some((rule) => selectorsOf(rule.selector).includes(mark)), `${mark} is answered but no longer exists`);
+  // The copies that #877 removed: a rail, a drawer or the account window that repaints its current row.
   assert.deepEqual(copies(rules).map((r) => r.selector), [], 'a container repaints its current row instead of handing down the shared fill');
-  // The mutations: the account menu's accent ink back, the palette glyph's accent back, and a copy.
-  assert.match(sharedProblems([...rules, { selector: '.amenu a.cur', body: 'color: var(--accent);' }]).join(), /\.amenu a\.cur color/);
-  assert.match(sharedProblems([...rules, { selector: '.ui-cmdk__item.is-active .ui-cmdk__ic', body: 'color: var(--accent);' }]).join(), /cmdk__ic color/);
+});
+
+test('the shared-style gate rejects each own colour it is written for', () => {
+  const own = (selector, body) => ownColours([...rules, { selector, body }]);
+  assert.match(own('.ui-dropdown__item.is-selected', 'background: color-mix(in srgb, var(--accent) 12%, var(--bg-elevated));').join(), /is-selected background/);
+  assert.match(own('.vopt[aria-selected="true"]:hover:not(:focus-visible)', 'background: var(--surface-2);').join(), /vopt.*background/);
+  assert.match(own('.ui-theme-choice__option:has(:checked)', 'background: var(--surface-3);').join(), /theme-choice.*background/);
+  assert.match(own('.amenu a.cur', 'color: var(--accent);').join(), /\.amenu a\.cur color/);
+  assert.match(own('.ui-cmdk__item.is-active .ui-cmdk__ic', 'color: var(--accent);').join(), /cmdk__ic color/);
+  assert.match(own('.ui-dropdown__item.is-selected .ui-dropdown__label', 'color: var(--text);').join(), /dropdown__label color/);
+  assert.deepEqual(strayPair([...declaredIn, ['react/src/AccountWindow.css', '.rx-account { --selected-fill: var(--surface-3); }']]),
+    ['react/src/AccountWindow.css: .rx-account']);
   assert.equal(copies([...rules, { selector: '.rx-account .ui-nav__item.is-active', body: 'background: var(--surface-3);' }]).length, 1);
 });
 

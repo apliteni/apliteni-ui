@@ -391,10 +391,8 @@ The ladder, from bottom to top:
 | `--bg-elevated` | floating — a menu, a panel, the drawer, a modal, a toast | `#2a2639` | `#ffffff` |
 | `--surface-3` | non-text quiet fills | `#2d293c` | `#eef0f5` |
 | `--float-row-fill` | a hovered row in a dropdown panel | `#221f2e` | `#f4f4f4` |
-| `--float-row-selected` | the chosen row in a dropdown panel, default accent | `#3b3051` | `#f3eefb` |
-| `--float-row-selected-hover` | the chosen row under the pointer, default accent | `#3f3257` | `#efe8f9` |
 | `--selected-fill` | the current or selected entry of a list or menu | `#2d293c` | `#eef0f5` |
-| `--selected-fill` in a floating panel | the same entry in a menu, the command palette or the phone menu | `#161520` | `#e9ecf3` |
+| `--selected-fill` in a floating panel | the same entry in a dropdown panel, the account menu, the version menu, the command palette or the phone menu | `#161520` | `#e9ecf3` |
 | `--selected-ink` | the ink of that entry | `#ffffff` | `#0c0e13` |
 
 `--ui-document-ground` names the bare backdrop behind a document sheet, and aliases
@@ -441,23 +439,25 @@ the edge and the drop it rests on without restating them.
 Inside a floating panel, rows keep a reading surface. In a dropdown panel, a hovered row takes one
 quiet ground, `--float-row-fill`, and draws no outline. In light it is a neutral grey. In dark it
 is one step darker than the panel, so a muted badge and an accent link on the row keep 4.5:1. It
-is 1.10:1 on the panel in both themes. The chosen row takes a soft accent tint,
-`--float-row-selected`, one step over the selected row of a table. It is 1.13:1 to 1.23:1 on the
-panel in every theme and accent, so it clears the 1.1:1 floor of a selected fill. Under the
-pointer it takes one more step, `--float-row-selected-hover`. A check in the text ink marks the
-chosen row, never the accent, so the choice is never colour alone. The text and every badge keep
-4.5:1 on both tints. A focused row takes no ground of its own, and the focus ring marks it. Fields use the same field tokens as
+is 1.10:1 on the panel in both themes. The chosen row and the row Enter would pick take the shared
+selected pair, `--selected-fill` and `--selected-ink`, and the chosen row keeps them under the
+pointer. The panel re-declares the fill as `--surface-2`, 1.18:1 in light and 1.23:1 in dark, so
+it clears the 1.1:1 floor of a selected fill. A check in the text ink marks the chosen row, never
+the accent, so the choice is never colour alone. The text and every badge keep 4.5:1 on the fill. A focused row takes no ground of its own, and the focus ring marks it. Fields use the same field tokens as
 elsewhere. A chip uses `--chip-neutral-fill` rather than the card surface. The floating panel is
 itself lighter than a card in dark, so the card surface is the darker step there.
 
 **A current or selected entry of a list or menu takes one style:** `--selected-ink` on
 `--selected-fill`, with no accent and no edge. This covers the sidebar row, the account window
-section, the TopBar account menu's current page, the command palette's active row and the chosen
-ThemeChoice card. A glyph in the row takes the row's ink. A hovered row takes half of the fill, and
+section, the TopBar account menu's current page, the command palette's active row, a dropdown's
+chosen row and search cursor row, the TopBar version menu's chosen row and the chosen ThemeChoice
+card. A glyph in the row takes the row's ink. A hovered row takes half of the fill, and
 the focus ring still marks focus. The fill is `--surface-3`, 1.16:1 on the dark card and 1.14:1 on
 white. A floating panel re-declares it as `--surface-2`, because `--surface-3` is 1.04:1 on the
 dark `--bg-elevated`. That is 1.23:1 in dark and 1.18:1 in light. Use the two tokens for a list of
-your own. A dropdown's chosen value, a wizard step and a tab keep their own marks.
+your own. Write the colour values only in `src/tokens/tokens.css`. A rule for an entry points at
+the two tokens and sets no colour value of its own. A segmented control, the TopBar view switch,
+a wizard step, a pager page, a date picker day and a tab keep their own marks.
 
 `--shadow-sm`, `--shadow-md`, `--shadow-lg`, `--shadow-seg` and `--shadow-card` are still
 published. All five are the transparent shadow `0 0 #0000` in both themes. They are

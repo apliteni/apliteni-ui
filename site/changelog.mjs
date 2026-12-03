@@ -1,10 +1,10 @@
 export const RELEASES = [
   {
-    v: '0.236.25', date: '2026-12-02',
+    v: '0.236.25', date: '2026-12-03',
     changes: [
-      ['changed', 'Every current or selected entry of a list or menu now has one look: strong ink on a quiet grey ground, as in `AccountWindow`. This covers the side navigation and the shell rail, the phone menu, the current page in the `AccountMenu` (no longer accent ink), the active row of `CommandPalette` and its icon (no longer accent), and the chosen `ThemeChoice` card. In a floating menu or panel the ground is one step darker, so it stays visible. Hover, focus and disabled keep their own look. In forced colours the current page of `AccountMenu` takes the system highlight. Part of #877.', ['AccountMenu', 'CommandPalette', 'ThemeChoice', 'AppShell']],
+      ['changed', 'Every current or selected entry of a list or menu now has one look: strong ink on a quiet grey ground, as in `AccountWindow`. This covers the side navigation and the shell rail, the phone menu, the current page in the `AccountMenu` (no longer accent ink), the active row of `CommandPalette` and its icon (no longer accent), the chosen row and the search cursor row of `Dropdown` and `FilterBar` (no longer a soft accent tint), the chosen version in `VersionSwitcher` (no longer a soft accent tint), and the chosen `ThemeChoice` card. A chosen row keeps its check, and keeps its ground under the pointer. In a floating menu or panel the ground is one step darker, so it stays visible. Hover, focus and disabled keep their own look. In forced colours the current page of `AccountMenu` takes the system highlight. Part of #877.', ['AccountMenu', 'CommandPalette', 'Dropdown', 'FilterBar', 'VersionSwitcher', 'ThemeChoice', 'AppShell']],
       ['added', 'The custom properties `--selected-fill` and `--selected-ink` give the ground and the ink of a current or selected entry. Part of #877.', ['Foundations']],
-      ['removed', 'The custom property `--nav-active-fill` is removed. Use `--selected-fill`. Part of #877.', ['Foundations']],
+      ['removed', 'The custom properties `--nav-active-fill`, `--float-row-selected` and `--float-row-selected-hover` are removed. Use `--selected-fill`. Part of #877.', ['Foundations']],
       ['fixed', 'A focused file field, the label of a query chip in `QuerySearch`, and the search row of `CommandPalette` now keep their border and draw the accent ring flush on it, as a text field does. Before, the file field ring had a 2px gap, the query chip label had no ring, and the palette search row hid its divider. Part of #877.', ['Fields', 'QuerySearch', 'CommandPalette']],
     ],
   },
