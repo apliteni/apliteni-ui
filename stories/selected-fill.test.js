@@ -1107,12 +1107,37 @@ test('a filled rail row rings in the page text colour in forced colours', () => 
 
 // #877: a glyph in a current or selected entry takes the row's ink. The test above reads
 // declarations, and a glyph's ink comes from a rule about the glyph, so a chosen dropdown
-// row kept its --muted icon (#981 review). This renders each entry kind that discovery finds
-// with the kit's sheets in JSDOM, in both themes, and reads each glyph in the entry: an `svg`
-// or a caret drawn by its borders. Its ink, `currentColor` resolved, must be --selected-ink,
-// and each box from the glyph up to the entry must be fully opaque. A glyph that is not
-// drawn, at opacity 0 or not displayed, is skipped. GLYPH_MARKS answers a glyph that keeps
-// its own ink. A disabled or destructive entry keeps its state ink and is not rendered here.
+// row kept its --muted icon (#981 review) and then its --muted external-link sign (#981
+// round 5). So this finds the glyphs in two places and reads each one it finds:
+//
+// - The CSS. In the block of each entry kind that discovery finds, a glyph part is a box
+//   that holds an `svg`, a mark drawn by two solid borders (a caret), or a generated box
+//   painted in currentColor (the dot that stands for a missing icon on a folded rail).
+//   Each part is read in a fixture, or answered in GLYPH_MARKS or OUTSIDE_ENTRY.
+// - The React markup. Each fixture renders an entry with every optional part its
+//   component draws, and each `svg`, caret and dot in the entry is read.
+//
+// Each glyph is read in JSDOM with the kit's sheets, in both themes. Its ink, `currentColor`
+// resolved, must be --selected-ink, and each box from the glyph up to the entry must be
+// fully opaque. A glyph that is not drawn, at opacity 0 or not displayed, is skipped. A text
+// part reads the same way: the entry's text takes the row's ink, and TEXT_MARKS answers a
+// part that keeps its own. A disabled or destructive entry keeps its state ink and is not
+// rendered here.
+//
+// The rule for each part that can sit in a current or selected entry:
+//
+// | Part                                              | Ink                     |
+// | ------------------------------------------------- | ----------------------- |
+// | leading icon: dropdown, palette, nav, account row | the row's ink           |
+// | trailing sign: external link or submenu chevron   | the row's ink           |
+// | a group's caret                                   | the row's ink           |
+// | the dot of a folded row with no icon              | the row's ink           |
+// | the check                                         | --text (GLYPH_MARKS)    |
+// | a sidebar status sign                             | its status ink          |
+// | an avatar: initials or the anonymous glyph        | its own disc and ink    |
+// | a description, a current value, a shortcut key    | its own ink, TEXT_MARKS |
+// | a badge or a count                                | its own ink, TEXT_MARKS |
+//
 // Limits: the resting state only, and JSDOM applies no width query. The PR's captures show the paint.
 const reactCss = files.filter((file) => file.startsWith('react/')).map((file) => readFileSync(path.join(root, file), 'utf8')).join('\n');
 const glyphSheet = (theme) => {
@@ -1127,10 +1152,92 @@ const entryKind = (selector) => {
   const kind = bare(compounds[at]);
   return /^[a-z]+$/.test(kind) ? `${bare(compounds[at - 1])} ${kind}` : kind;
 };
+/** The block of an entry kind, the text each of its parts' selectors carries: `.ui-nav__` or `.vopt`. */
+const blockOf = (kind) => kind.split(' ')[0].replace(/__.*$/, '__');
+
+/** A selector cut at its top-level combinators, so `:is(a, b)` and `:has(> c)` stay whole. */
+const compoundsOf = (selector) => {
+  const out = [];
+  let depth = 0;
+  let current = '';
+  for (const char of selector) {
+    if (char === '(') depth += 1;
+    if (char === ')') depth -= 1;
+    if (depth === 0 && /[\s>+~]/.test(char)) { if (current) out.push(current); current = ''; continue; }
+    current += char;
+  }
+  if (current) out.push(current);
+  return out;
+};
+/** `:x(...)` groups removed, so a state or a condition on a part does not rename it. `:is()` and `:where()` stay when `keepLists`. */
+const withoutGroups = (compound, keepLists = false) => {
+  let out = '';
+  for (let i = 0; i < compound.length;) {
+    const group = /^:([\w-]+)\(/.exec(compound.slice(i));
+    if (!group) { out += compound[i]; i += 1; continue; }
+    let depth = 0;
+    let end = i + group[0].length - 1;
+    for (; end < compound.length; end += 1) {
+      if (compound[end] === '(') depth += 1;
+      if (compound[end] === ')' && --depth === 0) break;
+    }
+    if (keepLists && /^(?:is|where)$/.test(group[1])) out += compound.slice(i, end + 1);
+    i = end + 1;
+  }
+  return out;
+};
+/** The names a compound gives a part: `.ui-dropdown__ic`, or each name in `:is(.a, .b)`. */
+const namesOf = (compound) => {
+  const kept = withoutGroups(compound, true);
+  const list = /:(?:is|where)\((.*)\)/.exec(kept);
+  if (list) return selectorsOf(list[1]).flatMap(namesOf);
+  const name = kept.replace(/\[[^\]]*\]/g, '').replace(new RegExp(SELECTED_MARKER.source, 'g'), '').replace(/::?[\w-]+/g, '');
+  return name ? [name] : [];
+};
+const CARET = /(?:^|;)\s*border-right\s*:[^;]*solid[\s\S]*(?:^|;)\s*border-bottom\s*:[^;]*solid|(?:^|;)\s*border-bottom\s*:[^;]*solid[\s\S]*(?:^|;)\s*border-right\s*:[^;]*solid/;
+const DOT = /(?:^|;)\s*background\s*:\s*currentColor\s*(?:;|$)/;
+/** Every glyph part the sheets draw in a block: `[part, how it is drawn]`, the part named as a selector. */
+const glyphParts = (block, css = rules) => {
+  const parts = new Map();
+  for (const rule of css) {
+    for (const selector of selectorsOf(rule.selector).filter((sel) => sel.includes(block))) {
+      const compounds = compoundsOf(selector);
+      const last = compounds.at(-1);
+      const scoped = (name) => (name.startsWith(block) ? name : `${block} ${name}`);
+      if (/^svg\b/.test(last) && compounds.length > 1) for (const name of namesOf(compounds.at(-2))) parts.set(scoped(name), 'svg');
+      if (CARET.test(rule.body)) for (const name of namesOf(last)) parts.set(scoped(name), 'caret');
+      if (/::(?:before|after)$/.test(last) && DOT.test(rule.body)) {
+        for (const name of namesOf(last)) parts.set(`${scoped(name)}::${/::(before|after)$/.exec(last)[1]}`, 'dot');
+      }
+    }
+  }
+  return parts;
+};
+
 const GLYPH_MARKS = [
   ['.ui-dropdown__tick', 'the check in neutral --text ink, never the accent (rev_32e9894c9f71/d76)'],
-  ['.vtick', "the version menu's check, the same neutral --text ink (rev_32e9894c9f71/d76)"],
+  ['.vopt .vtick', "the version menu's check, the same neutral --text ink (rev_32e9894c9f71/d76)"],
   ['.ui-nav__sign', 'a status sign, which keeps its status ink so the row still says what is wrong (#965)'],
+  ['.ui-avatar', "a person's avatar, drawn on its own disc in its own ink"],
+];
+/** Parts of an entry kind's block that the CSS draws outside any entry. */
+const OUTSIDE_ENTRY = [
+  ['.ui-dropdown__trigger', 'the trigger button, which opens the panel'],
+  ['.ui-dropdown__search-ic', "the search field's glyph, at the head of the panel"],
+  ['.ui-cmdk__search-ic', "the search field's glyph, at the head of the palette"],
+];
+// A text part with its own meaning keeps its own ink. docs/foundations.md#elevation says
+// which: a description, a current value, a shortcut key, a badge or a count, and an avatar.
+const TEXT_MARKS = [
+  ['.ui-dropdown__desc', 'a description, which tells two rows apart'],
+  ['.ui-dropdown__aside', "a submenu row's current value"],
+  ['.ui-dropdown__badge', 'a badge, a chip with its own ink on its own fill'],
+  ['.ui-cmdk__desc', 'a description, which tells two rows apart'],
+  ['.ui-cmdk__badge', 'a badge, a chip with its own ink and edge'],
+  ['.ui-cmdk__key', 'a shortcut key, a key cap with its own ink and edge'],
+  ['.vbadge', 'a version badge, a chip with its own ink on its own fill'],
+  ['.ui-nav__badge', 'a count chip, which takes the card surface to stand off the fill'],
+  ['.ui-avatar', "a person's initials, on the avatar's own disc"],
 ];
 const NO_GLYPH = [
   ['.ui-theme-choice__option', 'the card shows a picture of its theme in that theme\'s own colours, and no glyph'],
@@ -1138,67 +1245,133 @@ const NO_GLYPH = [
 const themeRow = `<div class="ui-dropdown__panel ui-dropdown__panel--portal ui-dropdown__panel--sub is-open"><div role="menu" class="ui-dropdown__sub">`
   + `<div role="menuitemradio" aria-checked="true" class="ui-dropdown__item is-selected"><span class="ui-dropdown__ic" aria-hidden="true">${icon('moon')}</span>`
   + `<span class="ui-dropdown__main"><span class="ui-dropdown__label">Dark</span></span><span class="ui-dropdown__tick" aria-hidden="true">${icon('check')}</span></div></div></div>`;
-const signRow = rowOf({ status: { text: '2 failed syncs' } });
+const signRow = rowOf({ status: { text: '2 failed syncs' }, badge: 3 });
+const bareRow = (collapsed) => rowOf({ icon: undefined }, { collapsed });
+const dropdown = (props, items) => render(h(kit.Dropdown, { defaultOpen: true, ariaLabel: 'Pick', ...props, items }));
 const GLYPH_FIXTURES = [
   { name: 'dropdown chosen row', entry: '.ui-dropdown__item.is-selected',
-    html: render(h(kit.Dropdown, { defaultOpen: true, ariaLabel: 'Theme', items: [{ label: 'Light', value: 'l', icon: 'sun', selected: true }, { label: 'Dark', value: 'd', icon: 'moon' }] })) },
+    html: dropdown({}, [{ label: 'Light', value: 'l', icon: 'sun', description: 'Bright ground', badge: 'New', selected: true }, { label: 'Dark', value: 'd', icon: 'moon' }]) },
+  { name: 'dropdown chosen external link', entry: '.ui-dropdown__item.is-selected',
+    html: dropdown({ variant: 'menu' }, [{ label: 'Docs', href: 'https://example.com/docs', external: true, icon: 'doc', description: 'Guides', badge: 'New', selected: true }]) },
+  { name: 'dropdown chosen person', entry: '.ui-dropdown__item.is-selected',
+    html: dropdown({ search: true }, [{ label: 'Rows', value: 'r' }, { label: 'Guest', value: 'g', avatar: { key: 'g', name: '' }, selected: true }, { label: 'Ann Lee', value: 'a', avatar: { key: 'a', name: 'Ann Lee' }, selected: true }]) },
   { name: 'dropdown search cursor row', entry: '.ui-dropdown__item.is-active',
-    html: `<div class="ui-dropdown__panel is-open"><div class="ui-dropdown__item is-active"><span class="ui-dropdown__ic" aria-hidden="true">${icon('home')}</span><span class="ui-dropdown__main"><span class="ui-dropdown__label">Home</span></span></div></div>` },
+    html: dropdown({ search: true }, [{ label: 'Home', value: 'h', icon: 'home', description: 'Start page', badge: 'New' }]) },
   { name: 'app sidebar account menu, chosen theme', entry: '.ui-dropdown__item.is-selected', html: `<div class="ui-app__user-panel">${themeRow}</div>` },
   { name: 'TopBar account menu current page', entry: '.amenu a.cur', html: render(h(kit.AccountMenu, { name: 'Mira Dane', email: 'mira@example.com', defaultOpen: true })) },
   { name: 'version menu chosen row', entry: '.vopt[aria-selected="true"]',
     html: render(h(kit.VersionSwitcher, { versions: [{ label: 'v2', value: '2', badge: 'live' }, { label: 'v1', value: '1' }], value: '2', defaultOpen: true })) },
   { name: 'command palette active row', entry: '.ui-cmdk__item.is-active', html: palette({}) },
+  { name: 'roomy command palette active row', entry: '.ui-cmdk__item.is-active', html: palette({}).replace('class="ui-cmdk is-open"', 'class="ui-cmdk ui-cmdk--roomy is-open"') },
   { name: 'nav row', entry: '.ui-nav__item.is-active', html: signRow },
   { name: 'app sidebar row', entry: '.ui-nav__item.is-active', html: shellOf(false, signRow) },
   { name: 'folded app sidebar row', entry: '.ui-nav__item.is-active', html: shellOf(true, signRow) },
+  { name: 'folded nav row with no icon', entry: '.ui-nav__item.is-active', html: bareRow(true) },
+  { name: 'folded app sidebar row with no icon', entry: '.ui-nav__item.is-active', html: shellOf(true, bareRow(false)) },
   { name: 'phone drawer row', entry: '.ui-nav__item.is-active', html: atWidth(shellOf(false, signRow), 390) },
   { name: 'account window section', entry: '.ui-nav__item.is-active', html: `<div class="rx-modal rx-account"><div class="rx-account__rail">${signRow}</div></div>` },
   { name: 'current nav group', entry: '.ui-nav__toggle.is-current', html: shellOf(false, group(false)) },
+  { name: 'folded current nav group with no icon', entry: '.ui-nav__toggle.is-current', html: shellOf(true, sidebarNav({ items: [{ id: 'g', label: 'Settings', defaultOpen: true, items: [{ id: 'c', label: 'Profile', href: '#' }] }], active: 'c' })) },
 ];
-/** Each glyph in each fixture's entry, read in one theme: what it draws and where it is not the row's ink. */
-function readGlyphs(theme, change = (css) => css) {
+/** The element of `part` that holds `el`, inside the entry or the entry itself, or null. */
+const holderOf = (el, part, entry) => {
+  const held = el.closest(part);
+  return held && entry.contains(held) ? held : null;
+};
+/** Each glyph and text part in each fixture's entries, read in one theme. */
+function readGlyphs(theme, change = (css) => css, parts = allParts()) {
   const { vars, css } = glyphSheet(theme);
   const ink = rgbOf(substitute(vars.get('--selected-ink'), vars));
   const { window } = new JSDOM(`<!doctype html><html data-theme="${theme}"><head><style>${change(css)}</style></head><body></body></html>`);
   const failures = [];
+  const seen = new Set();
   let read = 0;
+  let texts = 0;
+  const drawnChain = (el, entry) => {
+    const chain = [];
+    for (let at = el; at !== entry; at = at.parentElement) chain.push(window.getComputedStyle(at));
+    return chain.some((style) => style.display === 'none' || Number(style.opacity) === 0) ? null : chain;
+  };
+  const check = (at, colour, opacity) => {
+    if (colour !== ink) failures.push(`${at} draws ${colour}, not the row's ink ${ink}`);
+    if (opacity !== 1) failures.push(`${at} is at opacity ${opacity}`);
+  };
   for (const fixture of GLYPH_FIXTURES) {
     window.document.body.innerHTML = fixture.html;
-    const entry = window.document.querySelector(fixture.entry);
-    if (!entry) { failures.push(`${fixture.name}: no ${fixture.entry}`); continue; }
-    for (const glyph of entry.querySelectorAll('svg, .ui-nav__caret')) {
-      if (glyph.parentElement.closest('svg')) continue;
-      const chain = [];
-      for (let el = glyph; el !== entry; el = el.parentElement) chain.push(window.getComputedStyle(el));
-      if (chain.some((style) => style.display === 'none' || Number(style.opacity) === 0)) continue;
-      if (GLYPH_MARKS.some(([mark]) => glyph.closest(mark))) continue;
-      read += 1;
-      const style = chain[0];
-      const drawn = glyph.matches('svg') ? style.stroke : style.borderRightColor;
-      const colour = /^currentcolor$/i.test(drawn) ? style.color : drawn;
-      const opacity = chain.reduce((product, s) => product * Number(s.opacity || 1), 1);
-      const at = `${fixture.name}, ${theme}: ${glyph.matches('svg') ? glyph.parentElement.className || 'svg' : glyph.className}`;
-      if (colour !== ink) failures.push(`${at} draws ${colour}, not the row's ink ${ink}`);
-      if (opacity !== 1) failures.push(`${at} is at opacity ${opacity}`);
+    const entries = [...window.document.querySelectorAll(fixture.entry)];
+    if (entries.length === 0) failures.push(`${fixture.name}: no ${fixture.entry}`);
+    for (const entry of entries) {
+      const glyphs = [...entry.querySelectorAll('svg')].filter((svg) => !svg.parentElement.closest('svg'));
+      for (const [part, how] of parts) if (how === 'caret') glyphs.push(...entry.querySelectorAll(part));
+      for (const glyph of glyphs) {
+        const named = [...parts.keys()].filter((part) => !part.includes('::') && holderOf(glyph, part, entry));
+        const chain = drawnChain(glyph, entry);
+        if (!chain) continue;
+        named.forEach((part) => seen.add(part));
+        const marked = GLYPH_MARKS.find(([mark]) => holderOf(glyph, mark, entry));
+        if (marked) { seen.add(marked[0]); continue; }
+        read += 1;
+        const style = chain[0];
+        const drawn = glyph.matches('svg') ? style.stroke : style.borderRightColor;
+        const colour = /^currentcolor$/i.test(drawn) ? style.color : drawn;
+        const opacity = chain.reduce((product, s) => product * Number(s.opacity || 1), 1);
+        check(`${fixture.name}, ${theme}: ${named.join(' ') || (glyph.matches('svg') ? glyph.parentElement.className || 'svg' : glyph.className)}`, colour, opacity);
+      }
+      for (const [part, how] of parts) {
+        if (how !== 'dot') continue;
+        const [base, pseudo] = part.split('::');
+        if (!entry.matches(compoundsOf(base).at(-1))) continue;
+        const style = window.getComputedStyle(entry, `::${pseudo}`);
+        if (/^(?:none|normal)?$/.test(style.content) || style.display === 'none' || Number(style.opacity) === 0) continue;
+        seen.add(part);
+        read += 1;
+        check(`${fixture.name}, ${theme}: ${part}`, style.backgroundColor, Number(style.opacity || 1));
+      }
+      const walker = window.document.createTreeWalker(entry, window.NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const box = node.parentElement;
+        if (!node.textContent.trim() || box.closest('svg, .ui-sr') || !drawnChain(box, entry)) continue;
+        if (TEXT_MARKS.some(([mark]) => holderOf(box, mark, entry))) continue;
+        texts += 1;
+        check(`${fixture.name}, ${theme}: text "${node.textContent.trim()}"`, window.getComputedStyle(box).color, 1);
+      }
     }
   }
   window.close();
-  return { failures, read };
+  return { failures, read, texts, seen };
+}
+/** The entry kinds discovery finds, and every glyph part of their blocks. */
+const entryKinds = () => [...new Set(paintedEntries().filter((selector) => !STATE_INK.test(withoutNot(selector))).map(entryKind))].sort();
+function allParts(css = rules) {
+  return new Map(entryKinds().flatMap((kind) => [...glyphParts(blockOf(kind), css)]));
 }
 
 test('a glyph in a current or selected entry takes the row\'s ink', () => {
-  const kinds = [...new Set(paintedEntries().filter((selector) => !STATE_INK.test(withoutNot(selector))).map(entryKind))].sort();
+  const kinds = entryKinds();
   const covered = new Set([...GLYPH_FIXTURES.map((f) => entryKind(f.entry)), ...NO_GLYPH.map(([kind]) => kind)]);
   assert.deepEqual(kinds.filter((kind) => !covered.has(kind)), [], 'an entry kind has no glyph fixture and no answer in NO_GLYPH');
   assert.deepEqual(kinds, ['.amenu a', '.ui-cmdk__item', '.ui-dropdown__item', '.ui-nav__item', '.ui-nav__toggle', '.ui-theme-choice__option', '.vopt'],
     'discovery found a different set of entry kinds');
+  const parts = allParts();
+  // Coverage: the parts the CSS draws in the blocks of the entry kinds.
+  assert.deepEqual([...parts.keys()].sort(), ['.amenu a', '.ui-cmdk__ic', '.ui-cmdk__search-ic', '.ui-dropdown__ic',
+    '.ui-dropdown__more', '.ui-dropdown__search-ic', '.ui-dropdown__tick', '.ui-dropdown__trigger', '.ui-nav__caret', '.ui-nav__ic',
+    '.ui-nav__item::after', '.ui-nav__sign', '.vopt .vtick'], 'discovery found a different set of glyph parts');
+  const answered = new Set(OUTSIDE_ENTRY.map(([part]) => part));
+  for (const [part] of OUTSIDE_ENTRY) assert.ok(parts.has(part), `${part} is answered, but the CSS no longer draws it`);
   for (const theme of ['light', 'dark']) {
-    const { failures, read } = readGlyphs(theme);
-    assert.deepEqual(failures, [], `${theme}: a glyph keeps another ink`);
-    // Coverage: 3 dropdown icons, 1 account menu glyph, 1 palette icon, 4 nav row icons and
-    // the folded row's icon, which its sign hides, and the group's icon and caret.
-    assert.equal(read, 11, `${theme}: read a different number of glyphs`);
+    const { failures, read, texts, seen } = readGlyphs(theme, undefined, parts);
+    assert.deepEqual(failures, [], `${theme}: a glyph or a text keeps another ink`);
+    assert.deepEqual([...parts.keys()].filter((part) => !seen.has(part) && !answered.has(part)), [],
+      `${theme}: a glyph part of an entry is never read in a fixture: add an entry that draws it, or answer it`);
+    for (const [mark] of GLYPH_MARKS) assert.ok(seen.has(mark), `${theme}: ${mark} is answered, but no fixture draws it`);
+    // Coverage: 4 dropdown leading icons, 1 external-link sign, 1 account menu glyph, 2 palette
+    // icons, 4 nav row icons (the folded row's icon is hidden by its sign), 3 folded dots, and
+    // the group's icon and caret.
+    assert.equal(read, 17, `${theme}: read a different number of glyphs`);
+    // 15 labels: 6 dropdown rows, the account menu page, the version, 2 palette rows, 4 nav
+    // rows that show their words and the group. A folded row hides its words.
+    assert.equal(texts, 15, `${theme}: read a different number of texts`);
   }
 });
 
@@ -1210,15 +1383,25 @@ test('the glyph-ink gate rejects a glyph that keeps another ink', () => {
   };
   const plus = (rule) => (css) => `${css}\n${rule}`;
   const defects = [
-    ['the chosen row icon keeps --muted', without(/\.ui-dropdown__item\.is-selected:not\(\.is-disabled, \.is-danger\) > \.ui-dropdown__ic,\s*/), /dropdown chosen row.*ui-dropdown__ic draws/],
-    ['the search cursor icon keeps --muted', without(/,\s*\.ui-dropdown__item\.is-active:not\(\.is-disabled, \.is-danger\) > \.ui-dropdown__ic(?= \{)/), /dropdown search cursor row.*draws/],
+    ['a leading glyph: the chosen row icon keeps --muted', without(/\.ui-dropdown__item\.is-selected:not\(\.is-disabled, \.is-danger\) > :is\(\.ui-dropdown__ic, \.ui-dropdown__more\),\s*/), /dropdown chosen row.*ui-dropdown__ic draws/],
+    ['a trailing glyph: the external-link sign keeps --muted', (css) => {
+      assert.match(css, /:is\(\.ui-dropdown__ic, \.ui-dropdown__more\)/, 'the mutation lost its target');
+      return css.replaceAll(':is(.ui-dropdown__ic, .ui-dropdown__more)', '.ui-dropdown__ic');
+    }, /dropdown chosen external link.*ui-dropdown__more draws/],
+    ['the search cursor icon keeps --muted', without(/,\s*\.ui-dropdown__item\.is-active:not\(\.is-disabled, \.is-danger\) > :is\(\.ui-dropdown__ic, \.ui-dropdown__more\)(?= \{)/), /dropdown search cursor row.*draws/],
     ['the account menu glyph stays dimmed', without(/\.amenu a\.cur svg \{ opacity: 1; \}/), /TopBar account menu current page.*opacity 0\.85/],
     ['the group caret keeps --muted', without(/\.ui-nav__toggle\.is-current:not\(\.is-disabled\) \.ui-nav__caret \{ border-color: currentColor; \}/), /current nav group.*ui-nav__caret draws/],
+    ['the folded dot stays dimmed', without(/\.ui-nav--side\.is-collapsed \.ui-nav__item:is\(\.is-active, \.is-current\):not\(:has\(\.ui-nav__ic\)\)::after \{ opacity: 1; \}/), /folded nav row with no icon.*::after is at opacity 0\.62/],
     ['a palette icon in the accent', plus('.ui-cmdk .ui-cmdk__item.is-active .ui-cmdk__ic { color: rgb(120, 80, 255); }'), /command palette active row.*draws/],
     ['a nav icon dimmed in the rail', plus('.ui-app .ui-app__rail .ui-nav__item.is-active .ui-nav__ic svg { opacity: 0.66; }'), /app sidebar row.*opacity 0\.66/],
+    ['a chosen label in the accent', plus('.ui-dropdown__item.is-selected .ui-dropdown__label { color: rgb(120, 80, 255); }'), /dropdown chosen row.*text "Light" draws/],
   ];
   for (const [label, change, expected] of defects) {
     const { failures } = readGlyphs('light', change);
     assert.ok(failures.some((failure) => expected.test(failure)), `${label}: the gate did not fail on it`);
   }
+  // A new glyph part in an entry's block, which no fixture draws and nothing answers, fails coverage.
+  const parts = allParts([...rules, { selector: '.ui-dropdown__lead svg', body: 'width: 16px;' }]);
+  const { seen } = readGlyphs('light', undefined, parts);
+  assert.ok(parts.has('.ui-dropdown__lead') && !seen.has('.ui-dropdown__lead'), 'a new glyph part was not found, or was read');
 });

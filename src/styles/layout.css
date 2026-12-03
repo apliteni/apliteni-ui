@@ -281,6 +281,7 @@
 :where(.ui-app.is-collapsed) .ui-app__rail .ui-app__brand { opacity: 0; visibility: hidden; pointer-events: none; }
 :where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__sub { margin-inline-start: 0; padding-inline-start: 0; border-inline-start-width: 0; }
 :where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__item:not(:has(.ui-nav__ic))::after { opacity: 0.62; }
+:where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__item:is(.is-active, .is-current):not(:has(.ui-nav__ic))::after { opacity: 1; } /* The current row's dot takes the row's ink, as in nav.css. #877 */
 /* The sign takes the place of the row's glyph, as on a folded SidebarNav (#965). */
 :where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__sign { position: absolute; inset: 0; }
 :where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__item:has(> .ui-nav__sign:not(.is-hidden)) > .ui-nav__ic { opacity: 0; }

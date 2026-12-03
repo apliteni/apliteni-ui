@@ -273,6 +273,8 @@
   margin-inline-start: 0; padding-inline-start: 0; border-inline-start-width: 0;
 }
 .ui-nav--side.is-collapsed .ui-nav__item:not(:has(.ui-nav__ic))::after { opacity: 0.62; }
+/* The dot stands in for the glyph, so on the current row or group it takes the row's ink at full opacity. #877 */
+.ui-nav--side.is-collapsed .ui-nav__item:is(.is-active, .is-current):not(:has(.ui-nav__ic))::after { opacity: 1; }
 /* On the folded rail the sign takes the place of the row's glyph, on the glyph column. */
 .ui-nav--side.is-collapsed .ui-nav__sign { position: absolute; inset: 0; }
 .ui-nav--side.is-collapsed .ui-nav__item:has(> .ui-nav__sign:not(.is-hidden)) > .ui-nav__ic { opacity: 0; }

@@ -438,9 +438,10 @@
 .ui-dropdown__tick svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.4; }
 .ui-dropdown__item.is-selected .ui-dropdown__tick { display: inline-flex; } /* motion: still — a mark inside a row whose highlight changes at once; picking it closes the panel, which fades out over --dur-med */
 .ui-dropdown__item.is-selected .ui-dropdown__label { color: var(--selected-ink); }
-/* The glyph takes the row's ink. A disabled or destructive row keeps its state ink. #877 */
-.ui-dropdown__item.is-selected:not(.is-disabled, .is-danger) > .ui-dropdown__ic,
-.ui-dropdown__item.is-active:not(.is-disabled, .is-danger) > .ui-dropdown__ic { color: var(--selected-ink); }
+/* A leading or a trailing glyph takes the row's ink. The check keeps --text. A disabled or
+   destructive row keeps its state ink. #877 */
+.ui-dropdown__item.is-selected:not(.is-disabled, .is-danger) > :is(.ui-dropdown__ic, .ui-dropdown__more),
+.ui-dropdown__item.is-active:not(.is-disabled, .is-danger) > :is(.ui-dropdown__ic, .ui-dropdown__more) { color: var(--selected-ink); }
 
 /* A row that opens a submenu (#736): the current value at the trailing edge in body ink,
    then a chevron. The submenu is a second panel beside this one, or, in a panel marked
