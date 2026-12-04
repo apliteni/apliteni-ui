@@ -27,15 +27,14 @@ export { Pill } from './primitives/Pill';
 export type { PillProps } from './primitives/Pill';
 export { StatusDot } from './primitives/StatusDot';
 export type { StatusDotProps } from './primitives/StatusDot';
-export { Card } from './primitives/Card';
+export { Card, CardSection } from './primitives/Card';
+export type { CardProps, CardSectionProps } from './primitives/Card';
 export { Callout } from './primitives/Callout';
 export type { CalloutProps, CalloutVariant } from './primitives/Callout';
 export { StatBand } from './primitives/StatBand';
 export type { StatBandProps, StatFigure, StatDelta, StatTone, StatVariant } from './primitives/StatBand';
 export { Confirm } from './Confirm';
 export type { ConfirmProps } from './Confirm';
-export { Feedback } from './Feedback';
-export type { FeedbackProps, FeedbackPayload, FeedbackResult, FeedbackSection } from './Feedback';
 export { Modal } from './Modal';
 export type { ModalProps } from './Modal';
 export { AccountWindow } from './AccountWindow';
@@ -77,6 +76,7 @@ export type { ProposedValueProps } from './ProposedValue';
 export type {
   DropdownProps, DropdownItem, DropdownEntry, DropdownSection, DropdownSeparator,
   DropdownBadge, DropdownRowProps, DropdownSearch, DropdownAvatar,
+  DropdownError, DropdownHead, DropdownHeadAction, DropdownRowAction,
 } from './Dropdown';
 export { BackLink } from './BackLink';
 export type { BackLinkProps, BackLinkOwnProps } from './BackLink';
@@ -133,8 +133,8 @@ export { ThemeChoice } from './ThemeChoice';
 export type { ThemeChoiceProps } from './ThemeChoice';
 export { Tooltip } from './Tooltip';
 export type { TooltipProps } from './Tooltip';
-export { Success, SuccessPanel, SuccessCheck } from './Success';
-export type { SuccessProps, SuccessPanelProps, SuccessCheckProps, SuccessCountdown } from './Success';
+export { Success, SuccessCheck } from './Success';
+export type { SuccessProps, SuccessCheckProps, SuccessCountdown } from './Success';
 
 export { Chart } from './Chart';
 export type {
@@ -146,8 +146,6 @@ export type {
 
 export { SidebarNav } from './SidebarNav';
 export type { SidebarNavProps, SidebarNavItem, SidebarNavLeaf, SidebarNavRow, SidebarNavSection, SidebarNavGroup, SidebarNavBlock, SidebarNavSections, SidebarNavBadge, SidebarNavStatus } from './SidebarNav';
-export { AccentPicker } from './AccentPicker';
-export type { Accent, AccentPickerProps } from './AccentPicker';
 export { TopBar, ViewSwitch, VersionSwitcher, AccountMenu } from './TopBar';
 export type { TopBarProps, ViewSwitchProps, ViewSwitchItem, VersionSwitcherProps, Version, AccountMenuProps } from './TopBar';
 export { NavTabs } from './NavTabs';

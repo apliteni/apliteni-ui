@@ -44,15 +44,29 @@
 
 <!-- rule: panels -->
 
-**Rule:** Use `tabs()` to switch panels and `segmented()` for a choice that owns no panel.
+**Rule:** Use tabs to switch panels and tiles for a choice that owns no panel.
 
 **Why:** A tablist promises a panel and arrow keys.
 
-**Except:** Links between locations are neither; the kit’s nav uses aria-current, not a tablist.
+**Except:** Nav links are neither, and use aria-current.
 
-**Do:** Use a segmented control to filter one list by Any, Verified or Pending.
+**Do:** Use tiles to filter one list by Any, Verified or Pending.
 
 **Don't:** Give those filters tab roles.
+
+## Choose the form of a choice
+
+<!-- rule: choice-form -->
+
+**Rule:** Use tiles alone on their row, or as a filter with a separator before the next control, and otherwise a quiet dropdown.
+
+**Why:** Without a line, tiles read as more buttons.
+
+**Do:** Team and Personal as filter tiles, a separator, then All filters.
+
+**Don't:** No separator between them.
+
+**Except:** A 2-option wordless view switch may stand beside a search, dropdown or filter bar. Long labels take radio buttons or checkboxes.
 
 ## Open a panel at its control
 
@@ -67,20 +81,6 @@
 **Do:** Open a drawer, menu or popover beside its button.
 
 **Don't:** Open that drawer across the page from its button.
-
-## Match confirmation scale
-
-<!-- rule: scale -->
-
-**Rule:** Use `successPanel()` for a confirmation inside a page and `success()` for a full-page confirmation or a next action.
-
-**Why:** success() is a whole page that says where to go next.
-
-**Except:** A block that needs somewhere to go next still uses success(); successPanel() takes two strings.
-
-**Do:** Use `successPanel()` to confirm sent feedback inside a card.
-
-**Don't:** Put the full-page `success()` layout inside that card.
 
 ## Add dropdown search
 

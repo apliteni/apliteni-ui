@@ -4,7 +4,7 @@
 
 <!-- rule: surface -->
 
-**Why:** Grey or tinted table backgrounds make dense rows harder to separate from the surrounding interface.
+**Why:** Grey or tinted backgrounds make dense rows harder to separate.
 
 **Rule:** Put tables on a white surface in light mode and the base canvas in dark mode.
 
@@ -12,7 +12,7 @@
 
 **Don't:** Add a grey zebra.
 
-**Except:** A table in a card or drawer group stands on that surface.
+**Except:** A table in a card or drawer group stands on that surface. In a plain card, a table that is not dense, and its row band, reach the card's edges.
 
 ## Choose density without shrinking type
 
@@ -46,7 +46,7 @@
 
 **Rule:** Print the sign and name the comparison.
 
-**Do:** Print the sign, name the comparison, and let the caller choose whether the change is good or bad.
+**Do:** Let the caller choose whether the change is good or bad.
 
 **Don't:** Use colour alone or treat a missing comparison as zero.
 
@@ -80,7 +80,7 @@
 
 <!-- rule: overflow -->
 
-**Why:** There is no universal column limit that keeps every dataset readable.
+**Why:** No column limit keeps every dataset readable.
 
 **Rule:** Scroll columns instead of squeezing them.
 
@@ -118,7 +118,7 @@
 
 <!-- rule: states -->
 
-**Why:** Stable rows and clear states help readers keep their place while results change.
+**Why:** Stable rows and clear states keep readers in place while results change.
 
 **Rule:** Keep the table stable while results update.
 
@@ -148,7 +148,7 @@
 
 **Rule:** Use small controls above a dense table, and full-size controls in a form.
 
-**Do:** Put a small search field, segmented control, chips and button above dense rows.
+**Do:** Put a small search field, chips and a button above dense rows.
 
 **Don't:** Put a full-size field above dense rows.
 

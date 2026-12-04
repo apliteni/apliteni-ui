@@ -47,7 +47,8 @@ test('the source half finds the story files that render a readout', () => {
   const files = tipStoryFiles();
   assert.ok(files.includes('./react/src/Tooltip.stories.tsx'), `the Tooltip stories are not found: ${files}`);
   // A count that falls means a subject was lost. Raise it when a story file adds a readout.
-  assert.ok(files.length >= 3, `only ${files.length} story files render a Tooltip: ${files}`);
+  // The Period picker showcase was the third, and it went at the owner's word (#987).
+  assert.ok(files.length >= 2, `only ${files.length} story files render a Tooltip: ${files}`);
 });
 
 /* Runs in the page: the visible marks, as indexes into the hosts. */

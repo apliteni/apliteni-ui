@@ -13,12 +13,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  assessShippedSurface, diffSurface, packedFilePaths, surfaceHash,
+  assessShippedSurface, diffSurface, packDryRunArgs, packedFilePaths, surfaceHash,
 } from './shipped-surface.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -328,6 +328,22 @@ test('a version bump with a changelog entry is the whole point and passes', () =
   assert.equal(verdict.ok, true);
 });
 
+test('a version bump with an over-long changelog line fails with its own reason', () => {
+  const long = Array(31).fill('word').join(' ');
+  const verdict = assessShippedSurface({
+    ...base,
+    headVersion: '0.250.0',
+    releases: [{ v: '0.250.0', date: '2026-12-05', changes: [['fixed', long]] }],
+    base: files,
+    head: files,
+  });
+
+  assert.equal(verdict.ok, false);
+  assert.equal(verdict.reason, 'changelog-line-too-long');
+  assert.match(verdict.title, /30 words/);
+  assert.match(verdict.report, /0\.250\.0/);
+});
+
 test('a version that goes backwards fails, because nothing would ship', () => {
   // "Different" is not "greater", and only greater releases anything. Set the
   // version to one already tagged and published and this gate would wave the
@@ -478,8 +494,8 @@ test('a bump and nothing else, hashed for real, is not a surface change', () => 
 // ---------------------------------------------------------------------------
 
 test('the pack list is read from the first bare `[`, not from byte 0', () => {
-  // `prepare` builds react/dist with tsup on the way through and writes its own
-  // progress to the same stdout, so the JSON document does not start the output.
+  // npm prints notices, and a pack that runs `prepare` prints tsup's build
+  // progress too, so the JSON document does not start the output.
   const stdout = [
     '> @apliteni/apliteni-ui@0.9.0 prepare',
     'CLI Building entry: react/src/index.ts',
@@ -501,6 +517,13 @@ test('a pack that printed no JSON document is an error naming where it ran', () 
   );
 });
 
+test('the fingerprinting pack lists the npm-ci build instead of rebuilding it', () => {
+  // `--ignore-scripts` is load-bearing: it skips `prepare`, so the pack reads
+  // the react/dist that `npm ci` built instead of running tsup a second time
+  // for each tree the job compares.
+  assert.deepEqual(packDryRunArgs, ['pack', '--dry-run', '--json', '--ignore-scripts']);
+});
+
 // ---------------------------------------------------------------------------
 // The main-check — the one failure that would make this whole file pointless
 // ---------------------------------------------------------------------------
@@ -517,11 +540,15 @@ test('the script actually runs when its own path contains a space', () => {
   // which is exactly what this has to be able to tell apart.
   const dir = mkdtempSync(path.join(realpathSync(os.tmpdir()), 'shipped surface '));
   try {
-    for (const file of ['shipped-surface.mjs', 'release-notes.mjs']) {
-      copyFileSync(path.join(here, file), path.join(dir, file));
-    }
+    // Mirror the repo layout so release-notes.mjs's `../site/changelog.mjs`
+    // import resolves, as it does in the checkout.
+    mkdirSync(path.join(dir, 'scripts'), { recursive: true });
+    mkdirSync(path.join(dir, 'site'), { recursive: true });
+    copyFileSync(path.join(here, 'shipped-surface.mjs'), path.join(dir, 'scripts', 'shipped-surface.mjs'));
+    copyFileSync(path.join(here, 'release-notes.mjs'), path.join(dir, 'scripts', 'release-notes.mjs'));
+    copyFileSync(path.join(here, '..', 'site', 'changelog.mjs'), path.join(dir, 'site', 'changelog.mjs'));
 
-    const result = spawnSync(process.execPath, [path.join(dir, 'shipped-surface.mjs')], {
+    const result = spawnSync(process.execPath, [path.join(dir, 'scripts', 'shipped-surface.mjs')], {
       encoding: 'utf8',
     });
 

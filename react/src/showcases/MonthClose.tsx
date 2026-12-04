@@ -95,6 +95,8 @@ export function MonthClose({ stage: start = 'sources', depth: startDepth = 2 }: 
       { title: open, children: <div className="ui-columns__body">
         <div className="ui-toolbar">
           <SearchField ref={searchField} ariaLabel="Search rows" size="sm" value={search} onChange={event => setSearch(event.target.value)} />
+          {/* Filter tiles beside a control stand after a toolbar separator. #987 */}
+          <span className="ui-toolbar__sep" aria-hidden="true" />
           <Segmented label="Document" size="sm" value={filter} onChange={setFilter}
             options={[{ value: 'all', label: 'All' }, { value: 'Ready', label: 'Ready' }, { value: 'Missing', label: 'Missing' }]} />
         </div>

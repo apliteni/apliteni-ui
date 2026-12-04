@@ -166,21 +166,15 @@ const fillsOf = (selector, css = rules) => css
  */
 const SUBJECTS = [
   ...['.is-active', '[aria-pressed="true"]', '[aria-selected="true"]'].map((state) => ({
-    name: `the disabled selected segmented pill (${state})`,
+    name: `the disabled chosen segmented tile (${state})`,
     rule: `.ui-seg button${state}:where(:disabled)`, ground: '--surface',
-    paintedBy: '.ui-seg, which paints --surface',
+    paintedBy: 'the card under the tiles; the strip paints no track since #979',
   })),
   ...['.is-active', '[aria-pressed="true"]', '[aria-selected="true"]'].map((state) => ({
-    name: `the chosen segmented pill (${state})`,
+    name: `the chosen segmented tile (${state})`,
     rule: `.ui-seg button${state}`, ground: '--surface',
-    paintedBy: '.ui-seg, which paints --surface',
+    paintedBy: 'the card under the tiles; the strip paints no track since #979',
   })),
-  {
-    name: 'the chosen wordless segmented option',
-    rule: '.ui-seg:where(:not(.ui-seg--accent, .ui-seg--underline)) button.ui-seg--icon:where(.is-active, [aria-pressed="true"], [aria-selected="true"]):where(:enabled)',
-    ground: '--surface',
-    paintedBy: '.ui-seg, which paints --surface',
-  },
   {
     name: 'the disabled current page of a busy pager',
     rule: '.ui-pager__page.is-current[disabled]', ground: '--surface',
@@ -522,19 +516,21 @@ test('a later rule that removes a selected fill fails this gate', () => {
   }
 });
 
-/** The colour of each 1px inset edge a selector is given: `box-shadow: inset 0 0 0 1px <colour>`. */
+/** The colour of each 1px edge a selector is given: an inset `box-shadow: inset 0 0 0 1px
+ *  <colour>`, or the `border-color` of a tile that draws its 1px border (#979). */
+const INSET_EDGE = /(?:^|;)\s*(?:box-shadow\s*:\s*inset 0 0 0 1px|border-color\s*:)\s*([^;,]+)\s*(?:;|$)/;
 const edgesOf = (selector, css = rules) => css
   .filter((rule) => selectorsOf(rule.selector).includes(selector))
   .flatMap((rule) => {
-    const edge = /(?:^|;)\s*box-shadow\s*:\s*inset 0 0 0 1px ([^;,]+)\s*(?:;|$)/.exec(rule.body);
-    return edge ? [edge[1].trim()] : [];
+    const edge = INSET_EDGE.exec(rule.body.replace(/\/\*[\s\S]*?\*\//g, ''));
+    return edge && edge[1].trim() !== 'transparent' ? [edge[1].trim()] : [];
   });
 
 // Without the edge, the dark theme's strong fill alone is under 3:1 on its track. #832
-test('a selected pill without its inset edge falls under 3:1 in the dark theme', () => {
+test('a selected tile without its accent edge falls under 3:1 in the dark theme', () => {
   const selector = '.ui-seg--accent button[aria-pressed="true"]';
-  assert.ok(edgesOf(selector).length > 0, 'the selected pill has no inset edge to remove');
-  const bare = rules.map((rule) => ({ ...rule, body: rule.body.replace(/box-shadow\s*:\s*inset 0 0 0 1px [^;]+;?/, '') }));
+  assert.ok(edgesOf(selector).length > 0, 'the selected tile has no edge to remove');
+  const bare = rules.map((rule) => ({ ...rule, body: rule.body.replace(/(?:box-shadow\s*:\s*inset 0 0 0 1px|border-color\s*:)[^;]+;?/, '') }));
   assert.deepEqual(edgesOf(selector, bare), []);
   const vars = tokensFor('dark', 'default');
   const fill = discovered.find((found) => found.selector === selector).fill;
@@ -542,13 +538,14 @@ test('a selected pill without its inset edge falls under 3:1 in the dark theme',
     'the dark fill passes alone, so the edge proves nothing');
 });
 
-/** Every box-shadow a selector is given, as written, in document order. */
+/** Every edge declaration a selector is given, as written, in document order: a box-shadow,
+ *  a border-color, or a border that a tile writes (#979). An edge is off at `none`,
+ *  `transparent` or `0`. */
 const shadowsOf = (selector, css = rules) => css
   .filter((rule) => selectorsOf(rule.selector).includes(selector))
-  .flatMap((rule) => {
-    const shadow = /(?:^|;)\s*box-shadow\s*:\s*([^;]+)/.exec(rule.body.replace(/\/\*[\s\S]*?\*\//g, ''));
-    return shadow ? [shadow[1].trim()] : [];
-  });
+  .flatMap((rule) => [...rule.body.replace(/\/\*[\s\S]*?\*\//g, '')
+    .matchAll(/(?:^|;)\s*(?:box-shadow|border-color|border)\s*:\s*([^;]+)/g)].map((m) => m[1].trim()));
+const EDGE_OFF = new Set(['none', 'transparent', '0']);
 
 // The edge belongs to the enabled pill's fill. A disabled pill takes no focus and an
 // underline tab has its bar, so on each the edge would be a second mark. #832
@@ -559,8 +556,8 @@ const EDGELESS = [
   ...['.is-active', '[aria-pressed="true"]'].map((state) => `.ui-seg--underline button${state}`),
 ];
 test('a disabled selected pill and a selected underline tab take the edge off', () => {
-  for (const selector of EDGELESS) assert.equal(shadowsOf(selector).at(-1), 'none', `${selector} keeps the pill's edge`);
-  const bare = rules.map((rule) => ({ ...rule, body: rule.body.replace(/box-shadow\s*:\s*none\s*;?/g, '') }));
+  for (const selector of EDGELESS) assert.ok(EDGE_OFF.has(shadowsOf(selector).at(-1)), `${selector} keeps the tile's edge`);
+  const bare = rules.map((rule) => ({ ...rule, body: rule.body.replace(/(?:box-shadow\s*:\s*none|border-color\s*:\s*transparent|border\s*:\s*0)\s*;?/g, '') }));
   assert.ok(EDGELESS.every((selector) => shadowsOf(selector, bare).length === 0), 'the mutation did not reach the reading');
 });
 
@@ -671,8 +668,6 @@ const forcedSubjects = [...new Set(readRules(dropForcedColours(forcedSource))
     const selected = parts.findLastIndex((part) => SELECTED.test(withoutNot(part)));
     return parts.slice(0, selected + 1).join(' ');
   })
-  // Accent swatches keep a border tick, covered by accent-mark.test.js.
-  .filter((selector) => !selector.startsWith('.ui-accent-picker'))
   .map((selector) => selector.replace(/::(?:before|after)$/, '')))];
 const row = '<a href="#" class="ui-nav__item is-active">Selected</a>';
 const forcedFixtures = [

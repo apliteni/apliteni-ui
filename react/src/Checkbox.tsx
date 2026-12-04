@@ -26,11 +26,13 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
 export type CheckListProps = Omit<FieldsetHTMLAttributes<HTMLFieldSetElement>, 'children'> & {
   legend: ReactNode;
   children: ReactNode;
+  /** `blocks` draws each option as a box, with its hint as a second line inside. #979 */
+  appearance?: 'list' | 'blocks';
 };
 
 /** A group of `Checkbox` children under a legend. */
-export function CheckList({ legend, children, className = '', ...props }: CheckListProps) {
-  return <fieldset {...props} className={`ui-check-list ${className}`.trim()}>
+export function CheckList({ legend, children, appearance = 'list', className = '', ...props }: CheckListProps) {
+  return <fieldset {...props} className={`ui-check-list${appearance === 'blocks' ? ' ui-check-list--blocks' : ''} ${className}`.trim()}>
     <legend className="ui-field__label">{legend}</legend>
     {children}
   </fieldset>;

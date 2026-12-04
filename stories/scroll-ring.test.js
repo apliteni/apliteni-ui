@@ -332,6 +332,13 @@ const PERMITTED_FORCED = {
       + 'shadow, and the focused row keeps its ring. #888',
     props: ['background', 'color'],
   },
+  '.ui-dropdown__item.is-selected:focus-visible': {
+    why: 'the chosen row stands on Highlight, so the system Highlight ring would meet its ground. '
+      + 'The focused row sets its ring to HighlightText, the pair\'s other half. Only the '
+      + 'focused row sets them, so a control inside the row keeps its own ring. The row is in no '
+      + 'scroll region of its own. #1018',
+    props: ['--ring', '--ring-scroll'],
+  },
   '.vopt:hover': {
     why: 'forced colours remove the quiet hover fill. A Highlight border restores pointer feedback, while reduced padding keeps the row and text in place.',
     props: ['border', 'padding'],
@@ -341,6 +348,11 @@ const PERMITTED_FORCED = {
       + 'padding would outrank the dropdown row\'s reduced padding, so this padding keeps the '
       + 'row and text in place. It draws no outline. #824',
     props: ['padding'],
+  },
+  '.ui-dropdown__unread.ui-dot': {
+    why: 'forced colours drop the accent of the unread row\'s dot, the mark beside its weight. '
+      + 'It keeps its paint in the text colour. It takes no focus. #970',
+    props: ['forced-color-adjust', 'background'],
   },
   '.amenu a.cur, .amenu a.cur:hover:not(:focus-visible)': {
     why: 'the account menu marks its current page with the shared selected fill alone, so '
@@ -353,6 +365,12 @@ const PERMITTED_FORCED = {
     why: 'forced colours paint a background as the canvas, so a folded sub-row\'s dot vanished. '
       + 'Its fill comes back as a border in the text colour. It takes no focus. #843',
     props: ['box-sizing', 'background', 'border'],
+  },
+  '.ui-dropdown__item.is-flush:hover': {
+    why: 'a flush row takes the dropdown row\'s 1px Highlight hover border. Its own wider '
+      + 'padding would outrank the row\'s reduced padding, so this padding keeps the text in '
+      + 'place. It draws no outline. #970',
+    props: ['padding-inline'],
   },
   '.ui-dropdown__sep': {
     why: 'forced colours remove the separator\'s background, so its 1px line comes back as a '

@@ -92,7 +92,9 @@ export const AsTable: StoryObj = {
   ...Months,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Table' }));
+    const table = canvas.getByRole('radio', { name: 'Table' });
+    await userEvent.click(table);
+    await expect(table).toBeChecked();
     await expect(canvas.getByRole('table', { name: 'Income and spend by month, last 12 months, with net' })).toBeVisible();
   },
 };
@@ -244,7 +246,7 @@ export const Bridge: StoryObj = {
         format={eur} formatAxis={eurAxis} legend
         steps={[
           { label: 'Opening', short: 'Opening', value: 120000 },
-          { label: 'Subscriptions', short: 'Subs', value: 42600 },
+          { label: 'Subscriptions', value: 42600 },
           { label: 'Services', value: 11400 },
           { label: 'Refunds', value: -6800 },
           { label: 'Payroll', value: -58200 },
@@ -255,17 +257,18 @@ export const Bridge: StoryObj = {
   ),
 };
 
-/* The narrow-card fixtures from #863: a four-step bridge and a six-bar months
-   chart, each with a 20-character full name per bar and a distinct short name
-   under it. A bridge name wraps at a word break where it does not fit its
-   column. All names and figures are fabricated. */
+/* The narrow-card fixtures from #863: a four-step bridge whose names wrap at a
+   word break, and a six-bar office chart. Each office's full name names its
+   city, and its short name is the city alone, short enough to fit its column
+   whole, so every bar keeps its name and none steps away. All names and
+   figures are fabricated. */
 const NARROW_REGIONS: ChartPeriod[] = [
-  { label: 'North region revenue', short: 'N rev', compare: false },
-  { label: 'South region revenue', short: 'S rev', compare: false },
-  { label: 'North region refunds', short: 'N ref', compare: false },
-  { label: 'South region refunds', short: 'S ref', compare: false },
-  { label: 'North region balance', short: 'N bal', compare: false },
-  { label: 'South region balance', short: 'S bal', compare: false },
+  { label: 'Oslo office', short: 'Oslo', compare: false },
+  { label: 'Lyon office', short: 'Lyon', compare: false },
+  { label: 'Bern office', short: 'Bern', compare: false },
+  { label: 'Riga office', short: 'Riga', compare: false },
+  { label: 'Nice office', short: 'Nice', compare: false },
+  { label: 'Paris office', short: 'Paris', compare: false },
 ];
 const NARROW_NET = [48200, 39100, -6400, -7100, 41800, 32000];
 
@@ -282,8 +285,8 @@ export const ShortNames: StoryObj = {
             { label: 'Closing cash balance', short: 'Close', kind: 'total' },
           ]} />
       </Card>
-      <Card title="Net by region">
-        <Chart title="Net by region, narrow card"
+      <Card title="Net by office">
+        <Chart title="Net by office, narrow card"
           periods={NARROW_REGIONS} format={eur} formatAxis={eurAxis}
           series={[{ id: 'net', name: 'Net', values: NARROW_NET, tone: 'info' }]} />
       </Card>

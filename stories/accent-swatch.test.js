@@ -1,4 +1,4 @@
-/* Rule: the accent picker's swatch is made of the tokens that accent selects, and all three
+/* Rule: the site's accent picker swatch is made of the tokens that accent selects, and both
  * copies of the picker paint the same one.
  *
  * THE RULE, applied to every accent alike and never special-cased by name:
@@ -30,8 +30,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { luminance, parseColour, substitute, tokensFor } from './lib/contrast.js';
-import { markup } from './lib/react-markup.js';
-import { ACCENTS as SHIPPED, accentSwatchStyle } from '../src/logic/accents.js';
+import { ACCENTS as SHIPPED } from '../src/logic/accents.js';
 import { footer } from '../site/chrome.mjs';
 import { splitSelectorList } from '../scripts/lib/selector-list.js';
 
@@ -176,9 +175,8 @@ function derive(accent) {
 /**
  * Every accent swatch a picker paints, as accent → the gradient text itself.
  *
- * One parser for all three copies, and it reads BUTTONS, not a window in a file.
- * The React picker writes the gradient into a --swatch custom property on the
- * button and the site's two write it into `background` (the playground's on a
+ * One parser for both copies, and it reads BUTTONS, not a window in a file.
+ * The site's two pickers write it into `background` (the playground's on a
  * child <span>), so the gradient is looked for anywhere inside the button
  * element — but never outside it. Bounding on the element is what keeps the
  * mapping true: a lookahead to the next data-acc IN THE FILE would let a
@@ -189,9 +187,6 @@ function derive(accent) {
  */
 const BUTTON = /<button\b([^>]*)>([\s\S]*?)<\/button>/g;
 const ACCENT_ATTR = /data-acc(?:ent-pick)?="([\w-]+)"/;
-// The React picker writes no data attribute, so no other wiring can adopt it. Its
-// swatch is named "<Accent> accent", and the name is what this reads there.
-const ACCENT_NAME = /aria-label="([\w-]+) accent"/;
 
 /** The balanced `linear-gradient(…)` in `text`, or null. Balanced, so a stop
  *  written as color(srgb …) does not truncate the gradient at its paren. */
@@ -275,7 +270,7 @@ function stopColour(text) {
 function swatchesIn(file, html) {
   const found = new Map();
   for (const [, attrs, inner] of html.matchAll(BUTTON)) {
-    const tag = ACCENT_ATTR.exec(attrs) ?? ACCENT_NAME.exec(attrs);
+    const tag = ACCENT_ATTR.exec(attrs);
     if (!tag) continue;
     const accent = tag[1].toLowerCase();
     assert.ok(
@@ -302,7 +297,6 @@ function swatchesIn(file, html) {
 }
 
 const SOURCES = {
-  'react/src/AccentPicker.tsx': await markup(({ h, kit }) => h(kit.AccentPicker, { value: 'default', onChange() {} })),
   'site/chrome.mjs': footer(),
   'site/index.html': read('site/index.html'),
 };
@@ -317,10 +311,10 @@ test('every accent swatch is the gradient its own tokens make', () => {
     + 'pickers and the Storybook toolbar, so the floor keeps saying what the kit actually ships.',
   );
 
-  const kit = swatchesIn('react/src/AccentPicker.tsx', SOURCES['react/src/AccentPicker.tsx']);
+  const kit = swatchesIn('site/chrome.mjs', SOURCES['site/chrome.mjs']);
   assert.deepEqual(
     [...kit.keys()].sort(), [...ACCENTS].sort(),
-    'The React AccentPicker does not offer the accents the token files declare. An accent it leaves out is '
+    'The site footer picker does not offer the accents the token files declare. An accent it leaves out is '
     + 'one nobody can pick; one it invents selects a sub-theme that does not exist. (An accent it '
     + 'offers with no swatch is a third thing, and fails above by name.)',
   );
@@ -364,7 +358,7 @@ test('every accent swatch is the gradient its own tokens make', () => {
     + `${ANGLE}, it fades from the next distinct step up the ramp (of --purple / --purple-light / `
     + '--purple-mid, the darkest one still lighter than --accent) down to dark --accent. Where a '
     + 'line above says the notation is this gate\'s limit, fix the gate; otherwise fix the swatch, '
-    + 'not this test — and if you fix one copy, fix all three (the next assertion says which).',
+    + 'not this test — and if you fix one copy, fix both (the next assertion says which).',
   );
 
   // Anti-vacuity, and it can fail. Every accent deriving the SAME pair is what a
@@ -381,7 +375,7 @@ test('every accent swatch is the gradient its own tokens make', () => {
   );
 });
 
-test('all three copies of the accent picker paint the same swatches', () => {
+test('both copies of the site accent picker paint the same swatches', () => {
   const [canonical, ...rest] = Object.keys(SOURCES);
   const want = swatchesIn(canonical, SOURCES[canonical]);
   assert.equal(
@@ -391,68 +385,21 @@ test('all three copies of the accent picker paint the same swatches', () => {
   for (const file of rest) {
     assert.deepEqual(
       Object.fromEntries(swatchesIn(file, SOURCES[file])), Object.fromEntries(want),
-      `${file} does not paint the swatches ${canonical} declares. The kit's picker, the site `
-      + 'footer\'s and the landing playground\'s are three copies of one control, and a '
+      `${file} does not paint the swatches ${canonical} declares. The site footer\'s picker and `
+      + 'the landing playground\'s are two copies of one control, and a '
       + 'swatch that depends on where you met the picker is worse than one that is merely wrong — '
-      + 'the page now disagrees with itself. Change all three together: what is compared is the '
-      + 'gradient text per accent, so the three may differ in how they deliver it (--swatch here, '
-      + '`background` there) and in what order they list the accents, but not in what they paint.',
+      + 'the page now disagrees with itself. Change both together: what is compared is the '
+      + 'gradient text per accent, so the two may differ in where they put it (the button or a child span) '
+      + 'and in what order they list the accents, but not in what they paint.',
     );
   }
 });
 
-/* ---- the selection mark --------------------------------------------------
- * Which swatch is selected is said by a tick inside the circle, in one near-black
- * ink segmented.css reads out of --signal-contrast. It used to be a ring in that
- * accent's own colour, handed to the button as a paint per theme — and composed
- * with the kit's focus ring that was two accent edges on one 26px circle, which
- * #472's review sent back. stories/accent-mark.test.js measures the mark's
- * contrast on every stop of every swatch; this says the paints carry no
- * accent-coloured selection colour for it to come back as.
- */
-test('a swatch carries its gradient and no selection colour of its own', () => {
+/* The token files and the shipped ACCENTS list name the same accents. */
+test('ACCENTS lists the accents that the token files declare', () => {
   assert.deepEqual(
     [...SHIPPED].sort(), [...ACCENTS].sort(),
-    'src/logic/accents.js and src/tokens/accents.css do not list the same accents. Both pickers '
-    + 'take their list from the logic module, so an accent missing there is one nobody can pick '
-    + 'in either implementation, and one invented there selects a sub-theme that does not exist.',
-  );
-  const extra = [];
-  for (const accent of ACCENTS) {
-    const carried = Object.keys(accentSwatchStyle(accent));
-    for (const prop of carried.filter((p) => p !== '--swatch')) extra.push(`${accent} carries ${prop}`);
-  }
-  assert.deepEqual(
-    extra, [],
-    `\n${extra.join('\n')}\n\nA swatch button carries --swatch and nothing else. A second paint per `
-    + "accent is how the selection ring was delivered, and the selected swatch's mark is now one ink "
-    + 'that reads on all eight stops, declared once in segmented.css. An accent-coloured paint handed '
-    + 'to the button is the two-signal edge coming back by another route.',
-  );
-});
-
-/* The React picker was a fourth copy of the accent list and the eight gradient
- * stops, outside every gate above — a fifth accent or a token change shipped a
- * silently wrong React picker. It now reads src/logic/accents.js, and this says
- * so by reading the source rather than trusting the import to stay. */
-test('the React picker paints from the shared module, not its own copy', () => {
-  const source = read('react/src/AccentPicker.tsx');
-  assert.match(
-    source, /import \{[^}]*\baccentSwatchStyle\b[^}]*\} from '@apliteni\/apliteni-ui'/,
-    'react/src/AccentPicker.tsx does not take its paints from the kit.',
-  );
-  const literals = [
-    ...[...source.matchAll(/linear-gradient\(/g)].map(() => 'a gradient of its own'),
-    ...[...source.matchAll(/#[\da-fA-F]{3,8}\b/g)].map(([hex]) => `the literal colour ${hex}`),
-    ...ACCENTS.filter((accent) => accent !== 'default')
-      .filter((accent) => source.includes(`'${accent}'`) || source.includes(`"${accent}"`))
-      .map((accent) => `the accent name "${accent}"`),
-  ];
-  assert.deepEqual(
-    literals, [],
-    `react/src/AccentPicker.tsx carries ${literals.join(', ')}. The accent list and every swatch's `
-    + 'paints come from src/logic/accents.js so that the two pickers cannot disagree and so that '
-    + 'the gates in this file reach both. Re-deriving them here puts the React picker back outside '
-    + 'every one of them.',
+    'src/logic/accents.js and src/tokens/accents.css do not list the same accents. An app that '
+    + 'reads ACCENTS to build its own picker would offer an accent that does not exist, or miss one.',
   );
 });

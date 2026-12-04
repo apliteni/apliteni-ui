@@ -166,12 +166,13 @@ const RULES = notedRules(SHEETS);
  * page's title menu on card-title. 17 at #886, which takes the dropdown's group
  * label off label: it is bold in muted ink. 16 at #886, which takes the sidebar's
  * section caption off label for the same look. Move it in the commit that adds or
- * drops a note, and say which. */
-const EXPECTED_NOTES = 16;
+ * drops a note, and say which. 18 at #987, which puts the quiet group title of a
+ * flat card, a card section and a drawer group on group-title. */
+const EXPECTED_NOTES = 18;
 
-test('the table has its six ranks and every one is taken', () => {
+test('the table has its seven ranks and every one is taken', () => {
   assert.deepEqual(RANKS.map((r) => r.name),
-    ['page-title', 'card-title', 'body', 'label', 'caption', 'chip']);
+    ['page-title', 'card-title', 'group-title', 'body', 'label', 'caption', 'chip']);
   for (const r of RANKS) {
     assert.ok(RULES.some((n) => n.rank === r.name),
       `no rule claims rank ${r.name}. A rank nobody takes is a row the table has outgrown.`);
@@ -270,7 +271,8 @@ test('a number where a rank inherits its leading is caught, and `inherit` is not
 
 test('a card title token moved under the body size breaks the order', () => {
   const got = orderProblems(RANKS, TOKENS.replace(/--text-lg:\s*18px/, '--text-lg: 14px'));
-  assert.ok(got.some((p) => /^body .* is not smaller than card-title/.test(p)), got.join('\n'));
+  // group-title shares the token and stands right above body since #987.
+  assert.ok(got.some((p) => /^body .* is not smaller than group-title/.test(p)), got.join('\n'));
 });
 
 /* -- The line lengths -----------------------------------------------------------

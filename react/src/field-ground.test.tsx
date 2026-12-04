@@ -65,10 +65,10 @@ const THEMES = ['dark', 'light'] as const;
 // Then two from the KeyValueList control-values story (#631): its select and text field.
 // Then 20 search fields, one above each payouts or agents table (#736): fifteen AppShell
 // stories and five Shell layouts. The three Access search fields went with the list rework (#850).
-// Then 21 more search fields, one
+// Then 19 more search fields, one
 // above each remaining table (#736): five DataTable ledger stories (the two stacked ledgers
 // went with the stack layout, and the pinned scroll ledger took one), five DataTable stories,
-// two DiffPreview, two Loading, two PeriodPicker, and one each in File drop, Finance,
+// two DiffPreview, two Loading, and one each in File drop, Finance,
 // the dashboard and Labels and titles. Then three search fields
 // in bars that had only chips (#736): two Report stories and the Finance
 // comparison. The Stock screener's seven went with the showcase (#850).
@@ -105,9 +105,9 @@ const THEMES = ['dark', 'light'] as const;
 // Then the search field of the Card FitTable story (#924), and the query search of the twenty Tasks stories with a toolbar (#866).
 // Less the company search of the Finance Pinned selection story (#877) and the Dashboard exception search (#870). Move this count with the specimens.
 // Then the payouts search of the two AppShell Account menu words stories (#877).
-// Then the Pagination story of #961.
-// Then the payouts search of the three AppShell group status stories (#965), the requests search of the six Load more stories (#969), and six field action fields and a small SearchField with a value (#979).
-const FIELD_COUNT = 250;
+// Then the Pagination story of #961, and the six text fields of the DatePicker In Drawer story (#1006).
+// Then the payouts search of the three AppShell group status stories (#965), the requests search of the six Load more stories (#969), six field action fields and a small SearchField with a value (#979), and the nine marks of the Fields RadioList, RadioBlocks and CheckboxBlocks stories (#979). Then the flat Card story's switch, and the search of the Segmented Filter in a toolbar story (#987). The two Period picker search fields went with the showcase (#987). Then the search field of the Iconography set, now a kit SearchField in a toolbar (#1039).
+const FIELD_COUNT = 266;
 
 // Measured in this workspace by the test at the foot of this file, not borrowed
 // from the vanilla gate's table. The two agree, which is what says both halves read

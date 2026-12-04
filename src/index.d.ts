@@ -90,20 +90,23 @@ export declare function dropdownSnap(
   panel: Element | null | undefined,
 ): void;
 /** The side an open panel opens on: `configured`, true for above the trigger, unless
- *  that side cannot hold the panel's floor and the other side has more room.
+ *  that side cannot hold the panel's floor and the other side has more room. The floor
+ *  of a `whole` panel is all of it and its edge.
  *  why: docs/components.md#dropdown */
 export declare function dropdownSide(
   dd: Element | null | undefined,
   panel: Element | null | undefined,
   configured: boolean,
+  options?: { whole?: boolean },
 ): boolean;
 /** Lift an open panel out of the Modal or Drawer body, or any other scrolling box, that
  *  it sits in, so it opens over the body the way a portalled panel does and the body does
- *  not scroll, or put a lifted one back. Returns whether the panel is lifted.
- *  why: docs/components.md#dropdown */
+ *  not scroll, or put a lifted one back. `whole` is dropdownSide()'s. Returns whether
+ *  the panel is lifted. why: docs/components.md#dropdown */
 export declare function dropdownLift(
   dd: Element | null | undefined,
   panel: Element | null | undefined,
+  options?: { whole?: boolean },
 ): boolean;
 /** Keep the room under an open panel on a page, and scroll the page to show the row
  *  that End focused. A lifted panel scrolls nothing. Returns the distance scrolled, 0 when
@@ -157,6 +160,9 @@ export declare const iconNames: string[];
 export declare const iconCategories: { name: string; names: string[] }[];
 export declare const iconOnlyAllowed: Record<string, string>;
 export declare const iconOnlyNames: Record<string, string[]>;
+/** The glyphs that only a menu panel head may carry wordless (#970). */
+export declare const iconOnlyPanelHead: string[];
+export declare const iconOnlyPanelRow: string[];
 export declare const iconMeanings: Record<string, string>;
 export declare const sun: string;
 export declare const moon: string;
@@ -166,9 +172,6 @@ export declare function brand(options?: { p?: string; word?: string; size?: numb
 export declare function illo(name: string): string;
 export * from './motion.js';
 export declare const illoNames: string[];
-
-/** The custom properties one accent swatch button carries. */
-export declare function accentSwatchStyle(accent: string): Record<string, string>;
 
 /** Token class from styles/code.css, or null for the text between tokens. */
 export type CodeTokenClass = 'c' | 'f' | 'k' | 's' | 'u';
@@ -180,8 +183,7 @@ export declare function hlShell(raw: string): string;
 
 export declare function themeIcon(theme: string): string;
 
-// A tuple, so React can derive its Accent union from it.
+// The accent names that `data-accent` takes, as a tuple.
 export declare const ACCENTS: readonly ['default', 'phoenix', 'ocean', 'emerald'];
 export declare const ACCOUNT_NAV: { id: string; icon: string; label: string }[];
 
-export declare function nearestSection(node: Node | null, root?: Element | null): Element | null;

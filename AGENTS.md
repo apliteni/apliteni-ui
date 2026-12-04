@@ -122,6 +122,16 @@ Before opening a PR that changes how a months chart or a bridge sizes its plot, 
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js CHART_FIT=1 node --test stories/chart-fit.test.js`
 Report the result in the PR. CI runs only the source half, in `react/src/Chart.test.tsx`.
 
+## Check the chart highlight locally
+
+Before opening a PR that changes how a chart marks its active mark, the hover step or the focus
+ring rule in `src/styles/chart.css`, a `--chart-<tone>-hover` token, or the `is-active` parts that
+React `<Chart>` draws, walk every chart kind in a real browser. Run `npm run build-storybook` first,
+then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js CHART_HIGHLIGHT=1 node --test stories/chart-highlight.test.js`
+It walks a hover, the keys, clicks and taps at 10 sizes and on 6 devices, in both themes. Report the result
+in the PR. CI runs only the source half, in `react/src/Chart.highlight.test.tsx`.
+
 ## Check the dashboard card locally
 
 Before opening a PR that changes a chart card with a period menu on the Charts or the Dashboards
@@ -142,11 +152,11 @@ how Chromium fades a disabled select. `react/src/field-ground.test.tsx` reads th
 ## Check the field focus locally
 
 Before opening a PR that changes a field's `:focus-visible` rule in `src/styles/input.css`,
-`src/styles/dropdown.css`, `src/styles/filter-bar.css` or `src/styles/feedback.css`, walk the
+`src/styles/dropdown.css` or `src/styles/filter-bar.css`, walk the
 fields' Tab stops in a real browser. Run `npm run build-storybook` first, then:
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js FIELD_FOCUS=1 node --test stories/field-focus.test.js`
 It walks every story of a field component at 1280 and 390, and must measure each field it marks.
-It opens each search Dropdown and the feedback box. Report the result in the PR. CI runs only the
+It opens each search Dropdown. Report the result in the PR. CI runs only the
 source half, in `src/styles/focus-ring.test.js`.
 
 ## Check the form select fit locally
@@ -164,6 +174,23 @@ Before opening a PR that changes the `.ui-card--fit` rules in `src/styles/card.c
 `CARD_FIT=1 UI_PLAYWRIGHT=… node --test src/styles/card-fit.test.js`
 `FIELD_TRIGGER=1 UI_PLAYWRIGHT=… node --test src/styles/field-trigger.test.js`
 Report the result in the PR. The source halves run in CI.
+
+## Check the ghost trigger's row edge locally
+
+Before opening a PR that changes how a ghost dropdown trigger hangs in a toolbar, the title-row
+tools or a card row in `src/styles/dropdown.css`, measure it in a real browser. Run
+`npm run build -w react` first, then:
+`GHOST_EDGE=1 UI_PLAYWRIGHT=… node --test src/styles/ghost-row-edge.test.js`
+Report the result in the PR. CI runs only the source half.
+
+## Check the card tools locally
+
+Before opening a PR that changes a card's title row, `.ui-card__head--line` or the round + button
+beside a group title, walk them in a real browser. Run `npm run build-storybook` first, then:
+`UI_PLAYWRIGHT=… UI_CHROME=… CARD_TOOLS=1 node --test stories/card-tools-matrix.test.js`
+It walks the + button and Hide at 10 sizes and on 6 devices, in light and dark. The device list
+needs a Playwright that knows the Galaxy Z Fold 7. Report the result in the PR. CI runs only the
+source half, in `react/src/CardLayouts.test.tsx`.
 
 ## Check the motion helpers' missing-element guard locally
 
@@ -219,6 +246,17 @@ Run `npm run build-storybook` first, then:
 Without `UI_WEB_VITALS` the keyboard walk fails: stories/table-edge-shade.test.js:270
 `point UI_WEB_VITALS at web-vitals/dist/web-vitals.iife.js`
 Report the result in the PR. CI runs only this gate's source half.
+
+## Check the table card locally
+
+Before opening a PR that changes the in-card rules of `src/styles/table.css`, a table card's corners
+in `src/styles/card.css`, or the idle scroll bar rules in `src/styles/base.css`, walk the table cards
+in a real browser. Run `npm run build-storybook` first, then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js TABLE_CARD=1 node --test stories/table-card.test.js`
+It walks the keys, clicks and taps at 10 sizes and on 6 devices. It also finds every story with a
+hover table in a card and measures its band, text edge and header rule at 1280 and 390. Report the
+result in the PR. CI runs only the source halves, in `src/styles/card-bleed.test.js` and
+`src/styles/scrollbar.test.js`.
 
 ## Check the code block's edge shade locally
 
@@ -286,10 +324,17 @@ A story calls a factory and puts the returned string on the canvas; the decorato
 theme, the accent and `wireTopbar()`, so hand-wire none of the three. Check a new story id against
 `storybook-static/index.json` rather than deriving it.
 
-A changelog entry is written for someone using the kit: what changed and who is affected, in one
-to three short sentences, with no praise, no filler and no test diary. Add detail only for a
-migration step or a behaviour limit. `site/changelog.mjs` stays pure — no git and no filesystem;
-`site/build.mjs` owns the git calls. Keep deploy specifics out of committed files.
+A changelog entry is the release text, written for someone using the kit. Use only the sections
+Added, Changed, Removed and Fixed, and leave out empty ones. Write one short line for each change
+that a user sees, saying what the user can now do or what works differently. Use plain words: no
+file paths, no prop names, no internal ids, unless the user must use them. End each line with a
+link to its pull request. Leave out README, CI and process changes. Add an Action line when the
+user must act. Keep each line at 30 words or fewer.
+
+A batch pull request puts its consumer text under "Changelog text" in its body. The batch release
+pull request collects that text into one entry and bumps the version once. `site/changelog.mjs`
+stays pure — no git and no filesystem; `site/build.mjs` owns the git calls. Keep deploy specifics
+out of committed files.
 
 ## Check the band actions locally
 
@@ -406,6 +451,16 @@ Selected rows showcase, walk the bar's keys and clicks in a real browser. Run
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js SELECTION_BAR=1 node --test stories/selection-bar.test.js`
 Report the result in the PR. CI runs only the source half, in `react/src/SelectionBar.test.tsx`.
 
+## Check the choices locally
+
+Before opening a PR that changes `src/styles/segmented.css`, the checkbox, radio or block rules
+of `src/styles/input.css`, the new-item dot, React `<Segmented>`, `<CheckList>` or `<Tabs>`, walk
+the choices' keys, clicks and taps in a real browser. Run `npm run build-storybook` first, then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js CHOICES=1 node --test stories/choices.test.js`
+It finds each kind of choice that a story draws, and fails a kind that no walk reaches. It walks
+10 sizes and 6 devices. Report the result in the PR. CI runs only the source halves, in
+`react/src/Segmented.test.tsx` and `src/styles/segmented.test.js`.
+
 ## Check the pagination steps locally
 
 Before opening a PR that changes React `<Pagination>`'s steps or `src/styles/pagination.css`, walk
@@ -516,10 +571,16 @@ made the decision.
 
 ## Releases
 
-Check `Shipped surface vs version` even when branch protection does not require it.
-Choose the version based on its impact on consumers. Fetch `origin/main` before pushing,
-and use the next unused version. Do not create release tags or publish manually. Merging
-a version bump starts the release workflow.
+Check `Shipped surface vs version` even when branch protection does not require it. It runs on
+pull requests into `main` only. A pull request into an `integration/` branch carries no version
+bump and no changelog entry. Choose the version based on its impact on consumers. Fetch
+`origin/main` before pushing, and use the next unused version. Do not create release tags or
+publish manually. Merging a version bump into `main` starts the release workflow.
+
+One release pull request per batch, from the `integration/` branch into `main`, bumps the version
+once and writes one changelog entry for the whole batch. A batch pull request puts its consumer
+text under "Changelog text" in its body; the release pull request collects that text into the
+entry.
 
 A merge or tag does not prove publication: after any merge to `main`, check the Release workflow
 and npm's `latest`. For a waiting run the coordinator gives Artur the run URL, version and

@@ -99,7 +99,9 @@ test('the card-width gate rejects a card that can push the page sideways', () =>
 /* Browser half (CARD_FIT=1 with UI_PLAYWRIGHT, optionally UI_CHROME): a fit card holding a
  * table wider than its column takes the full column in Chromium, in both themes, at 390, 820
  * and 1440px. A light card keeps the dark card's box (#900), so both are the column wide.
- * A narrow table still ends the card inside the column. It draws raw kit markup in the browser's fallback font, so it proves the
+ * A narrow table still ends the card inside the column. A flat fit card with a framed short
+ * hover table does not scroll it, and its first column starts on the column's edge, the edge of
+ * the title above it (#987). The card hangs past the column by the band's reach (#1009). It draws raw kit markup in the browser's fallback font, so it proves the
  * edges, not a table's exact width. #924 */
 const { env } = process;
 const ROOT = path.resolve(HERE, '../..');
@@ -111,16 +113,21 @@ const HANG_CAP_ON = ['a light fit card capped at the column and both insets',
   '.ui-card--fit { width: fit-content; max-width: 100%; }\n',
   '.ui-card--fit { width: fit-content; max-width: 100%; }\n'
   + ':root[data-theme="light"] .ui-card--fit { max-width: calc(100% + 2 * var(--ui-card-inset)); }\n'];
+// A flat fit frame capped at the card's text width, without the reach of its two bands, as the
+// frame cap of 238271fe was. The flat card's frame takes the reach (#1009).
+const FLAT_FRAME = '.ui-card--fit.ui-card--flat > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))) { max-width: ';
+const BAND_CAP_OFF = ['a flat fit frame capped without its bands',
+  `${FLAT_FRAME}calc(100% + 2 * var(--ui-table-reach)); }`, `${FLAT_FRAME}100%; }`, 'table.css'];
 const kitSheet = (mutation) => SHEETS.map((p) => {
   const css = readFileSync(p, 'utf8');
-  if (!mutation || !p.endsWith('card.css')) return css;
+  if (!mutation || !p.endsWith(mutation[3] || 'card.css')) return css;
   const broken = css.replace(mutation[1], mutation[2]);
   assert.notEqual(broken, css, `${mutation[0]}: the mutation did not apply, so it proves nothing`);
   return broken;
 }).join('\n');
 
 const row = (cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
-const table = (columns) => `<table class="ui-table"><thead><tr>${Array.from({ length: columns }, (_, i) => `<th>Month ${i + 1}</th>`).join('')}</tr></thead>`
+const table = (columns, kind = 'ui-table') => `<table class="${kind}"><thead><tr>${Array.from({ length: columns }, (_, i) => `<th>Month ${i + 1}</th>`).join('')}</tr></thead>`
   + `<tbody>${row(Array.from({ length: columns }, (_, i) => `€ ${(12345.5 + i * 1111).toFixed(2)}`))}</tbody></table>`;
 const WIDTHS = [{ width: 390, gutter: 16 }, { width: 820, gutter: 24 }, { width: 1440, gutter: 24 }];
 
@@ -138,13 +145,20 @@ async function measureCards(css) {
         await page.setContent(`<!doctype html><html lang="en" data-theme="${theme}"><head><style>${css}
           body { margin: 0; } .column { margin-inline: ${gutter}px; display: flex; flex-direction: column; gap: 24px; }</style></head>`
           + `<body><div class="column"><div class="ui-card ui-card--fit" id="wide">${table(30)}</div>`
-          + `<div class="ui-card ui-card--fit" id="narrow">${table(2)}</div></div></body></html>`, { waitUntil: 'load' });
+          + `<div class="ui-card ui-card--fit" id="narrow">${table(2)}</div>`
+          + `<div class="ui-card ui-card--fit ui-card--flat" id="flat"><div class="ui-table-scroll">${table(2, 'ui-table ui-table--hover')}</div></div></div></body></html>`, { waitUntil: 'load' });
         const box = await page.evaluate(() => {
           const edges = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width }; };
           return {
             column: edges(document.querySelector('.column')),
             wide: edges(document.querySelector('#wide')),
             narrow: edges(document.querySelector('#narrow')),
+            flat: (() => {
+              const frame = document.querySelector('#flat .ui-table-scroll');
+              const text = document.createRange(); text.selectNodeContents(frame.querySelector('th'));
+              return { scroll: frame.scrollWidth - frame.clientWidth,
+                text: text.getBoundingClientRect().left - document.querySelector('.column').getBoundingClientRect().left };
+            })(),
             pageScroll: document.documentElement.scrollWidth - innerWidth,
           };
         });
@@ -168,6 +182,8 @@ function cardFaults(cells) {
       out.push(`${c.cell}: the wide fit card runs ${c.wide.left} to ${c.wide.right}px, the column ${left} to ${right}px`);
     }
     if (c.narrow.width >= c.column.width) out.push(`${c.cell}: the narrow fit card is ${c.narrow.width}px, the column ${c.column.width}px — it does not end at its table`);
+    if (c.flat.scroll > 0) out.push(`${c.cell}: the flat fit card's frame scrolls ${c.flat.scroll}px sideways`);
+    if (Math.abs(c.flat.text) > 0.5) out.push(`${c.cell}: the flat fit card's first column stands ${c.flat.text}px off the column's edge`);
     if (c.pageScroll > 0) out.push(`${c.cell}: the page scrolls ${c.pageScroll}px sideways`);
   }
   return out;
@@ -179,9 +195,11 @@ test('measured in Chromium: a fit card takes the full column in both themes', {
   const cells = await measureCards(kitSheet());
   for (const c of cells) t.diagnostic(`${c.cell}: column ${c.column.width}px, wide card ${c.wide.width}px, narrow card ${c.narrow.width}px`);
   assert.deepEqual(cardFaults(cells), []);
-  await t.test(`the gate rejects ${HANG_CAP_ON[0]}`, async () => {
-    const found = cardFaults(await measureCards(kitSheet(HANG_CAP_ON)));
-    assert.ok(found.length > 0, `the gate passed a sheet with ${HANG_CAP_ON[0]}`);
-    t.diagnostic(found[0]);
-  });
+  for (const mutation of [HANG_CAP_ON, BAND_CAP_OFF]) {
+    await t.test(`the gate rejects ${mutation[0]}`, async () => {
+      const found = cardFaults(await measureCards(kitSheet(mutation)));
+      assert.ok(found.length > 0, `the gate passed a sheet with ${mutation[0]}`);
+      t.diagnostic(found[0]);
+    });
+  }
 });

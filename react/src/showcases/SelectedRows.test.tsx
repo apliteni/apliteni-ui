@@ -6,6 +6,12 @@ afterEach(() => { vi.restoreAllMocks(); });
 
 const row = (name: string) => screen.getByRole('checkbox', { name: `Select ${name}` }).closest('tr') as HTMLElement;
 
+// The page marks its table card flat; the kit makes no table card flat on its own (owner, r84, #1009).
+it('marks its table card flat', () => {
+  const { container } = render(<SelectedRows />);
+  expect(container.querySelector('.ui-card')).toHaveClass('ui-card--flat');
+});
+
 // DOM only: what the table holds after each action, and the notice that says so. A browser
 // measures the layout.
 it('applies a pick to the selected rows at once, keeps them selected and says what changed', async () => {
