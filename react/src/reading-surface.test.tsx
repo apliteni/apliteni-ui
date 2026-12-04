@@ -5,7 +5,7 @@
  * what stands behind it, over the same reading in stories/lib/contrast.js. */
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import type { ReactElement } from 'react';
@@ -178,9 +178,13 @@ test('every prose carrier this gate sweeps is one the collection really writes',
     + 'written. A selector that matches nothing passes every page and hides the rule it was '
     + 'written for.');
 
+  // A gap line draws only while a page still carries one. #970 closed the last, so the
+  // carrier is swept but is expected to be measured only while some page has a gap.
+  const pages = path.join(here, '../../guidelines');
+  const gapped = readdirSync(pages).some((f) => f.endsWith('.md') && readFileSync(path.join(pages, f), 'utf8').includes('**Gap #'));
   for (const theme of THEMES) {
     const found = new Set(walked[theme].rows.map((r) => r.carrier));
-    const silent = Object.keys(PROSE).filter((sel) => !found.has(sel));
+    const silent = Object.keys(PROSE).filter((sel) => !found.has(sel) && (gapped || sel !== '.gc-unmet'));
     assert.deepEqual(silent, [], `in the ${theme} theme nothing was measured for `
       + `${silent.map((sel) => `${sel} (${PROSE[sel]})`).join(', ')}`);
   }

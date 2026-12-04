@@ -342,6 +342,11 @@ const PERMITTED_FORCED = {
       + 'row and text in place. It draws no outline. #824',
     props: ['padding'],
   },
+  '.ui-dropdown__unread.ui-dot': {
+    why: 'forced colours drop the accent of the unread row\'s dot, the mark beside its weight. '
+      + 'It keeps its paint in the text colour. It takes no focus. #970',
+    props: ['forced-color-adjust', 'background'],
+  },
   '.amenu a.cur, .amenu a.cur:hover:not(:focus-visible)': {
     why: 'the account menu marks its current page with the shared selected fill alone, so '
       + 'forced colours repaint that fill as Highlight and HighlightText, at rest and under the '
@@ -353,6 +358,12 @@ const PERMITTED_FORCED = {
     why: 'forced colours paint a background as the canvas, so a folded sub-row\'s dot vanished. '
       + 'Its fill comes back as a border in the text colour. It takes no focus. #843',
     props: ['box-sizing', 'background', 'border'],
+  },
+  '.ui-dropdown__item.is-flush:hover': {
+    why: 'a flush row takes the dropdown row\'s 1px Highlight hover border. Its own wider '
+      + 'padding would outrank the row\'s reduced padding, so this padding keeps the text in '
+      + 'place. It draws no outline. #970',
+    props: ['padding-inline'],
   },
   '.ui-dropdown__sep': {
     why: 'forced colours remove the separator\'s background, so its 1px line comes back as a '

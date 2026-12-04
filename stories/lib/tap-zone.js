@@ -385,11 +385,38 @@ export const PROBE = ({ html, size, interior, families, within }) => {
     let reachY = Math.min(b.height, size);
     const missing = [];
     const blockers = new Map();
+    // A row that its scroll box cuts is reached after a scroll, so a point that box hides at an
+    // end with more content past it is left out, as one past the viewport is. The band is the
+    // end's round corner deep. A box at the start of its scroll still cuts a zone there, and a
+    // panel that clips across and scrolls down still cuts a zone at its side (#970).
+    const scrolled = [];
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const c = getComputedStyle(p);
+      const r = p.getBoundingClientRect();
+      const top = r.top + p.clientTop;
+      const left = r.left + p.clientLeft;
+      const round = (...corners) => Math.max(...corners.map((k) => parseFloat(c[k]) || 0));
+      // The box's own border and its round corner hold such a point, or nothing in it does.
+      const hidden = (x, y) => { const e = document.elementFromPoint(x, y); return !e || e === p || !p.contains(e); };
+      if (c.overflowY !== 'visible' && p.scrollHeight > p.clientHeight + 1) {
+        const rt = round('borderTopLeftRadius', 'borderTopRightRadius');
+        const rb = round('borderBottomLeftRadius', 'borderBottomRightRadius');
+        if (p.scrollTop > 0) scrolled.push((x, y) => y < top + rt && hidden(x, y));
+        if (p.scrollTop < p.scrollHeight - p.clientHeight - 1) scrolled.push((x, y) => y >= top + p.clientHeight - rb && hidden(x, y));
+      }
+      if (c.overflowX !== 'visible' && p.scrollWidth > p.clientWidth + 1) {
+        const rs = round('borderTopLeftRadius', 'borderBottomLeftRadius');
+        const re = round('borderTopRightRadius', 'borderBottomRightRadius');
+        if (p.scrollLeft > 0) scrolled.push((x, y) => x < left + rs && hidden(x, y));
+        if (p.scrollLeft < p.scrollWidth - p.clientWidth - 1) scrolled.push((x, y) => x >= left + p.clientWidth - re && hidden(x, y));
+      }
+    }
     for (let dy = -half + 0.5; dy < half; dy += 2) {
       for (let dx = -half + 0.5; dx < half; dx += 2) {
         const x = cx + dx;
         const y = cy + dy;
         if (x < 0 || y < 0 || x >= window.innerWidth) continue;
+        if (scrolled.some((away) => away(x, y))) continue;
         const o = owner(x, y);
         if (o === i) continue;
         missing.push([Math.round(dx), Math.round(dy)]);

@@ -907,6 +907,164 @@ test('in a Modal or a Drawer, a late font moves the trigger and the open panel f
   }
 });
 
+/* Rule: the menu panel parts keep the keys in the open panel. Retry and a head action
+ * remove themselves, and the focus then goes to the first row, never to the page. #970
+ *
+ * Off unless DROPDOWN_EDGES=1, and it needs web-vitals, as the walk above does.
+ *
+ * It opens each parts story below in the light theme at each of the ten window sizes and on
+ * the six devices above, and walks its keys, clicks and taps. After each step the focus is
+ * in the open dropdown, or on the trigger after Escape, the step's own focus holds, the
+ * trigger and every fixed element move at most 1px, the layout shift stays under 0.1 and
+ * the page does not scroll sideways. One more run of each story takes the focus off the
+ * panel after Retry or a head action, as the panel left it before #970, and the walk must
+ * report it.
+ *
+ * Its limits: one engine, the light theme and the default accent. A story places its
+ * panel in the page, not in a Modal or a Drawer, which the walk above measures.
+ * why: docs/components.md#dropdown
+ */
+// The step's focus: `row` is a menu row, `head` is a head action, and `trigger` is the trigger.
+const PART_READ = () => {
+  const dd = document.querySelector('.ui-dropdown');
+  const trigger = dd.querySelector('[data-dropdown-trigger]');
+  const el = document.activeElement;
+  const t = trigger.getBoundingClientRect();
+  const doc = document.scrollingElement;
+  return {
+    open: dd.classList.contains('open'),
+    // A row with parts takes the focus on its title link or on one of its buttons.
+    focus: !dd.contains(el) ? null : el === trigger ? 'trigger' : el.closest('.ui-dropdown__item') ? 'row'
+      : el.closest('.ui-dropdown__head') ? 'head' : 'panel',
+    trigger: { x: t.left, y: t.top },
+    // An empty fixed element, such as the toast stack before its first toast, has no place yet.
+    fixed: [...document.querySelectorAll('body *')].filter((e) => !dd.contains(e) && getComputedStyle(e).position === 'fixed'
+      && e.getBoundingClientRect().height > 0)
+      .map((e) => { const r = e.getBoundingClientRect(); return { name: `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`, x: r.left, y: r.top }; }),
+    cls: window.__cls,
+    over: doc.scrollWidth - doc.clientWidth,
+  };
+};
+const focusing = ([name, run, open], focus) => [name, run, open, focus];
+const PART_WALKS = [
+  ['react-dropdown--failed-load', [
+    hit('click: trigger', (page) => page.locator('.ui-dropdown [data-dropdown-trigger]'), false),
+    press('ArrowDown', true),
+    focusing(press('Enter', true), 'row'),
+    focusing(press('ArrowDown', true), 'row'),
+    focusing(press('Escape', false), 'trigger'),
+  ]],
+  ['react-dropdown--head-actions', [
+    hit('click: trigger', (page) => page.locator('.ui-dropdown [data-dropdown-trigger]'), false),
+    focusing(press('ArrowDown', true), 'head'),
+    focusing(press('Enter', true), 'row'),
+    focusing(press('ArrowUp', true), 'head'),
+    focusing(hit('tap: Preferences', (page) => page.getByRole('menuitem', { name: 'Preferences' }), true), 'head'),
+    focusing(press('Escape', false), 'trigger'),
+  ]],
+  ['react-dropdown--unread-rows', [
+    hit('click: trigger', (page) => page.locator('.ui-dropdown [data-dropdown-trigger]'), false),
+    focusing(press('ArrowDown', true), 'head'),
+    focusing(press('ArrowDown', true), 'row'),
+    focusing(press('ArrowUp', true), 'head'),
+    focusing(press('Enter', true), 'row'),
+    focusing(press('Escape', false), 'trigger'),
+  ]],
+  // The showcase bell, the first dropdown on its page, with the kit's head, error and rows.
+  // It loads closed, so the entry names that first state.
+  ['apps-notifications--top-bar-page', [
+    hit('click: trigger', (page) => page.getByRole('button', { name: /^Notifications/ }), true),
+    focusing(press('ArrowDown', true), 'head'),
+    focusing(press('ArrowDown', true), 'head'),
+    focusing(press('ArrowDown', true), 'row'),
+    focusing(press('Home', true), 'head'),
+    focusing(press('Enter', true), 'row'),
+    focusing(press('Escape', false), 'trigger'),
+  ], false],
+];
+
+// Takes the focus off the panel after Retry or a head action: the page body had it before #970.
+const PART_DROPS_FOCUS = `document.addEventListener('click', (e) => {
+  if (e.target.closest?.('.ui-dropdown__error, .ui-dropdown__head')) setTimeout(() => document.activeElement?.blur(), 0);
+}, true);`;
+
+async function partWalk(page, label, steps, touch) {
+  const found = [];
+  let before = await page.evaluate(PART_READ);
+  for (const [name, run, , focus] of steps) {
+    await run(page, touch);
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    const after = await page.evaluate(PART_READ);
+    const at = `${label} ${name}`;
+    if (Math.max(Math.abs(after.trigger.x - before.trigger.x), Math.abs(after.trigger.y - before.trigger.y)) > 1) found.push(`${at}: the trigger moved`);
+    for (const f of after.fixed) {
+      const was = before.fixed.find((b) => b.name === f.name);
+      if (was && Math.max(Math.abs(f.x - was.x), Math.abs(f.y - was.y)) > 1) found.push(`${at}: ${f.name} moved ${Math.round(f.x - was.x)},${Math.round(f.y - was.y)}px`);
+    }
+    if (!(after.cls < 0.1)) found.push(`${at}: the layout shift is ${after.cls}`);
+    if (after.over > 0) found.push(`${at}: the page scrolls ${after.over}px sideways`);
+    if (after.open && !after.focus && name !== 'click: trigger') found.push(`${at}: the focus left the open dropdown`);
+    if (focus && after.focus !== focus) found.push(`${at}: the focus is on ${after.focus ?? 'the page'}, not the ${focus}`);
+    before = after;
+  }
+  return found;
+}
+
+test('the menu panel parts keep the keys in the open panel at ten sizes and on six devices', {
+  skip: !RUN && 'set DROPDOWN_EDGES=1',
+}, async () => {
+  const { serve, playwright } = await import('./lib/dropdown-contain.js');
+  const { readFileSync } = await import('node:fs');
+  const pw = await playwright();
+  assert.ok(pw, 'DROPDOWN_EDGES=1 was set and no Playwright could be resolved. Point UI_PLAYWRIGHT at one.');
+  assert.ok(process.env.UI_WEB_VITALS && existsSync(process.env.UI_WEB_VITALS), 'point UI_WEB_VITALS at web-vitals/dist/web-vitals.iife.js');
+  const vitals = readFileSync(process.env.UI_WEB_VITALS, 'utf8');
+  const build = path.join(root, 'storybook-static');
+  assert.ok(existsSync(path.join(build, 'index.json')), `no Storybook build at ${build} — run: npm run build-storybook`);
+  const ids = Object.keys(JSON.parse(readFileSync(path.join(build, 'index.json'), 'utf8')).entries);
+  for (const [id] of PART_WALKS) assert.ok(ids.includes(id), `the Storybook build has no ${id}`);
+  const subjects = [
+    ...FLOAT_SIZES.map(([width, height]) => [`${width}×${height}`, { viewport: { width, height } }]),
+    ...FLOAT_DEVICES.map((name) => [name, pw.devices[name]]),
+    ...FLOAT_DUO.map(([width, height]) => [`two-screen ${width}×${height}`, { viewport: { width, height }, deviceScaleFactor: 3, hasTouch: true, isMobile: true }]),
+  ];
+  const browser = await pw.chromium.launch({ executablePath: process.env.UI_CHROME });
+  const server = await serve(build, path.join(build, 'iframe.html'));
+  const walk = async (context, id, steps, label, script = '', open = true) => {
+    const ctx = await browser.newContext({ ...context, timezoneId: 'UTC' });
+    await ctx.addInitScript({ content: `${vitals}\nwindow.__cls = 0; webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true });\n${script}` });
+    const page = await ctx.newPage();
+    await page.goto(`http://127.0.0.1:${server.port}/iframe.html?id=${id}&viewMode=story&globals=theme:light`);
+    await page.waitForFunction((story) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
+      && window.__STORYBOOK_PREVIEW__.currentRender.id === story, id);
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await settle(page, open);
+    try { return await partWalk(page, label, steps, !!context.hasTouch); } finally { await ctx.close(); }
+  };
+  try {
+    const findings = [];
+    const table = [];
+    for (const [label, context] of subjects) {
+      for (const [id, steps, open] of PART_WALKS) {
+        const found = await walk(context, id, steps, `${label} ${id}`, '', open);
+        findings.push(...found);
+        table.push(`${label} ${id}: ${steps.length} steps, ${found.length ? 'fail' : 'pass'}`);
+      }
+    }
+    process.stdout.write(`${table.join('\n')}\n`);
+    assert.equal(table.length, (FLOAT_SIZES.length + FLOAT_DEVICES.length + FLOAT_DUO.length) * PART_WALKS.length, 'a size or a device was not measured');
+    assert.deepEqual(findings, []);
+    // The mutation: the focus that falls to the page after Retry or a head action must be caught.
+    for (const [id, steps, open] of PART_WALKS) {
+      const dropped = await walk({ viewport: { width: 1280, height: 800 } }, id, steps, 'mutated', PART_DROPS_FOCUS, open);
+      assert.ok(dropped.some((f) => f.includes('focus left the open dropdown')), `${id}: the focus fell to the page and the walk found: ${dropped.join('; ') || 'nothing'}`);
+    }
+  } finally {
+    await browser.close();
+    server.proc.kill();
+  }
+});
+
 /* Rule: an off trigger keeps its off edge while it is pressed, also when the pointer leaves it
  * while the button is held, and also when a Field marks it invalid. The menu stays shut. No
  * fixed element moves by more than 1px, the layout shift stays under 0.1 and the page does not
@@ -1048,6 +1206,72 @@ test('a pressed off trigger keeps its off edge when the pointer leaves it, in bo
     for (const variant of ['default', 'ghost']) {
       assert.ok(caught.some((f) => f.startsWith(`mutated ${variant} native leave while held: the edge`)), `the walk missed the pink press on the ${variant} trigger: ${caught.join('; ') || 'nothing'}`);
     }
+  } finally {
+    await browser.close();
+    server.proc.kill();
+  }
+});
+
+/* Rule: an unread row puts its time on the label line, with a description and without one.
+ * The time and the dot stand one over the other, so a row that centres its parts would lift
+ * the time above a label that has no description under it. #970
+ *
+ * Off unless DROPDOWN_EDGES=1.
+ *
+ * It opens react-dropdown--unread-rows at 390×844 and at 1280×800 and measures each unread
+ * row: the centre of its time and of its glyph is within 1px of the centre of the label's
+ * first line. Then
+ * it takes the descriptions out of the rows, cuts each label to its first word, so that it
+ * stays on one line, and measures again.
+ *
+ * Its limits: one engine, the light theme and the default type scale.
+ * why: docs/components.md#dropdown
+ */
+const ASIDE_READ = (label) => [...document.querySelectorAll('.ui-dropdown__item.is-unread')].flatMap((row) => {
+  const mid = (r) => r.top + r.height / 2;
+  // The label can wrap, so its line is the first line box of its text.
+  const words = document.createRange();
+  words.selectNodeContents(row.querySelector('.ui-dropdown__label').firstChild);
+  const line = mid(words.getClientRects()[0]);
+  const name = row.querySelector('.ui-dropdown__label').textContent;
+  return [['time', '.ui-dropdown__aside > span:first-child'], ['glyph', '.ui-dropdown__ic']]
+    .map(([part, sel]) => [part, mid(row.querySelector(sel).getBoundingClientRect()) - line])
+    .filter(([, off]) => Math.abs(off) > 1)
+    .map(([part, off]) => `${label} ${name}: the ${part} is ${Math.round(off)}px off the label line`);
+});
+
+test('an unread row puts its time on the label line, with a description and without one', {
+  skip: !RUN && 'set DROPDOWN_EDGES=1',
+}, async () => {
+  const { serve, playwright } = await import('./lib/dropdown-contain.js');
+  const pw = await playwright();
+  assert.ok(pw, 'DROPDOWN_EDGES=1 was set and no Playwright could be resolved. Point UI_PLAYWRIGHT at one.');
+  const build = path.join(root, 'storybook-static');
+  assert.ok(existsSync(path.join(build, 'index.json')), `no Storybook build at ${build} — run: npm run build-storybook`);
+  const browser = await pw.chromium.launch({ executablePath: process.env.UI_CHROME });
+  const server = await serve(build, path.join(build, 'iframe.html'));
+  try {
+    const found = [];
+    let rows = 0;
+    for (const [width, height] of [[390, 844], [1280, 800]]) {
+      const ctx = await browser.newContext({ viewport: { width, height }, timezoneId: 'UTC' });
+      const page = await ctx.newPage();
+      await page.goto(`http://127.0.0.1:${server.port}/iframe.html?id=react-dropdown--unread-rows&viewMode=story&globals=theme:light`);
+      await page.waitForFunction(() => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished');
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      await settle(page, true);
+      rows += await page.locator('.ui-dropdown__item.is-unread').count();
+      found.push(...await page.evaluate(ASIDE_READ, `${width}×${height} with a description`));
+      await page.evaluate(() => document.querySelectorAll('.ui-dropdown__item').forEach((row) => {
+        row.querySelector('.ui-dropdown__desc')?.remove();
+        const words = row.querySelector('.ui-dropdown__label').firstChild;
+        words.textContent = words.textContent.split(' ')[0];
+      }));
+      found.push(...await page.evaluate(ASIDE_READ, `${width}×${height} without a description, on one line`));
+      await ctx.close();
+    }
+    assert.equal(rows, 4, 'the story has no two unread rows at each size');
+    assert.deepEqual(found, []);
   } finally {
     await browser.close();
     server.proc.kill();
