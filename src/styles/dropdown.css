@@ -425,6 +425,10 @@
   .ui-dropdown__item.is-selected:hover:not(:focus-visible),
   .ui-dropdown__item.is-selected.is-active { background: Highlight; color: HighlightText; }
   .ui-dropdown__item.is-selected .ui-dropdown__tick { color: HighlightText; }
+  /* A chosen row's ring stands on its own Highlight ground, so the system Highlight ring would
+     meet itself. It takes HighlightText, the pair's other half, as Archive does in a chosen row (#970).
+     Only the focused row sets it, so a control inside the row keeps its own ring. #1018 */
+  .ui-dropdown__item.is-selected:focus-visible { --ring: var(--ring-width) solid HighlightText; --ring-scroll: var(--ring); }
 }
 /* A panel that marks read state (#970): each row, marked is-flush, runs from edge to edge
    with square corners, so a row under the pointer is one band. The row gives back the panel padding

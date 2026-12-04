@@ -1,20 +1,36 @@
 // Browser only: Chromium paints forced system colours that JSDOM cannot measure.
 // This fixture covers the shared Dropdown, its separator, chosen row, version row, the account
 // menu's current row, and table scroll rules in both themes. It does not measure every menu or table composition. The
-// chosen row is measured at rest, under the pointer and as the search cursor, on a fixture
-// row and not on a story.
+// chosen row is measured at rest, under the pointer, as the search cursor and with focus, on a
+// fixture row and not on a story. The ring contrast reads the rgb channels and ignores alpha.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cssText } from '../src/inline.js';
 
 const enabled = process.env.FORCED_REGRESSION === '1';
-const subjects = ['chevron', 'dropdown', 'chosen at rest', 'chosen under hover', 'chosen as search cursor', 'separator', 'version', 'account current', 'scroll'];
+const subjects = ['chevron', 'dropdown', 'chosen at rest', 'chosen under hover', 'chosen as search cursor', 'chosen focus ring', 'separator', 'version', 'account current', 'scroll'];
 const hasChevron = widths => { assert.notEqual(widths[0], '0px'); assert.notEqual(widths[1], '0px'); };
 // The chosen row keeps the system highlight, so its HighlightText tick stays visible (#888).
 const keepsHighlight = (row, system, state) => {
   assert.equal(row.ground, system.highlight, `${state} row keeps Highlight`);
   assert.equal(row.tick, system.highlightText, `${state} tick keeps HighlightText`);
   assert.notEqual(row.tick, row.ground, `${state} tick differs from its row`);
+};
+// WCAG contrast on the rgb() strings the forced-colours engine computes. It ignores alpha.
+const channel = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
+const contrast = (a, b) => {
+  const read = (color) => {
+    const m = /rgba?\((\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?)/.exec(color);
+    const [r, g, bl] = m.slice(1).map(Number);
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(bl);
+  };
+  const [hi, lo] = [read(a), read(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+// The chosen row's ring must clear 3:1 on its own Highlight ground, or a keyboard user loses
+// the focus (#1018).
+const ringClears = (ring, ground, state) => {
+  assert.ok(contrast(ring, ground) >= 3, `${state} ring ${ring} on ${ground} reads ${contrast(ring, ground).toFixed(2)}:1, below 3:1`);
 };
 
 test('forced colours keep the chevron, hover rows, and table focus band', { skip: !enabled }, async () => {
@@ -79,6 +95,19 @@ test('forced colours keep the chevron, hover rows, and table focus band', { skip
       await chosen.evaluate(el => el.classList.add('is-active'));
       keepsHighlight(await chosenPaint(), system, `${theme} chosen as search cursor`);
       measured++;
+      // The chosen row's own ring must clear its Highlight ground, not meet it (#1018).
+      const ringPaint = () => chosen.evaluate(el => ({
+        visible: el.matches(':focus-visible'),
+        outline: getComputedStyle(el).outlineStyle,
+        ring: getComputedStyle(el).outlineColor,
+        ground: getComputedStyle(el).backgroundColor,
+      }));
+      await chosen.evaluate(el => el.focus());
+      const focusPaint = await ringPaint();
+      assert.ok(focusPaint.visible, `${theme} chosen row takes keyboard focus`);
+      assert.equal(focusPaint.outline, 'solid', `${theme} chosen row ring is an outline`);
+      ringClears(focusPaint.ring, focusPaint.ground, `${theme} chosen focus ring`);
+      measured++;
       // A separator painted as a background vanishes, because forced colours drop it (#824).
       const sep = await page.locator('.ui-dropdown__sep').evaluate(el => {
         const css = getComputedStyle(el);
@@ -113,6 +142,10 @@ test('forced colours keep the chevron, hover rows, and table focus band', { skip
         return [css.borderRightWidth, css.borderBottomWidth];
       });
       assert.throws(() => hasChevron(removed), 'a missing chevron fallback fails the browser check');
+      await page.addStyleTag({ content: '@media (forced-colors: active) { .ui-dropdown__item.is-selected { --ring: var(--ring-width) solid Highlight !important; --ring-scroll: var(--ring) !important; } }' });
+      await chosen.evaluate(el => el.focus());
+      const mutatedRing = await ringPaint();
+      await assert.rejects(async () => ringClears(mutatedRing.ring, mutatedRing.ground, 'mutated'), 'a Highlight ring on Highlight fails the browser check');
       await page.addStyleTag({ content: '@media (forced-colors: active) { .ui-dropdown__item.is-selected.is-active { background: var(--surface-2) !important; } }' });
       await assert.rejects(async () => keepsHighlight(await chosenPaint(), system, 'mutated'), 'a lost highlight fails the browser check');
       await page.close();
@@ -174,6 +207,8 @@ test('forced colours keep the parts of a chosen row on its Highlight', { skip: !
       const hovered = await paint();
       assert.equal(hovered.archiveGround, system.ButtonFace, `${theme}: Archive under the pointer takes ButtonFace`);
       assert.equal(hovered.archive, system.ButtonText, `${theme}: Archive under the pointer takes ButtonText`);
+      // The chosen row's HighlightText ring is for the focused row only, so Archive on ButtonFace keeps its own (#1018).
+      assert.ok(hovered.ring && hovered.ring !== system.HighlightText, `${theme}: Archive under the pointer keeps its own ring, not the row's HighlightText`);
       await page.mouse.move(0, 0);
       await page.locator('.ui-dropdown__item.is-selected .ui-dropdown__open').focus();
       const title = await paint();
