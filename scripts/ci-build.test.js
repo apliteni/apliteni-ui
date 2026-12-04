@@ -6,9 +6,33 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 
 const ci = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
 const security = readFileSync(new URL('../.github/workflows/security.yml', import.meta.url), 'utf8');
+
+// The build job's gate step is a literal YAML block: its `run: |` script is the
+// shell that reports the two needed jobs' results and exits non-zero unless
+// both passed. Extract that script so the guard can evaluate it for every
+// combination of results, not just read its text.
+function gateRunScript(buildJob) {
+  const run = buildJob.match(/run: \|\n((?:[ \t]+[^\n]*(?:\n|$))+)/);
+  assert.ok(run, 'the build job has a run: | gate step');
+  const lines = run[1].split('\n');
+  lines.pop(); // the trailing newline produced an empty last line
+  const indent = Math.min(...lines.map((line) => line.match(/^[ \t]*/)[0].length));
+  return lines.map((line) => line.slice(indent)).join('\n');
+}
+
+// Substitute the two result expressions with concrete values and run the gate
+// as `sh`, returning the child result. The workflow's `||` is the gate: it
+// exits non-zero unless both expressions equal `success`.
+function runGate(script, compileResult, unitResult) {
+  const substituted = script
+    .replaceAll('${{ needs.compile.result }}', compileResult)
+    .replaceAll('${{ needs.unit-tests.result }}', unitResult);
+  return spawnSync('sh', ['-c', substituted], { encoding: 'utf8' });
+}
 
 test('CI builds react/dist exactly once, through npm ci', () => {
   // `npm ci` runs the root `prepare`, which builds react/dist with tsup. There
@@ -69,4 +93,40 @@ test('the build job needs compile and unit-tests and fails unless both passed', 
     'the build job reports the unit-tests result');
   assert.match(build, /exit 1/,
     'the build job fails unless both needed jobs passed');
+});
+
+test('the build gate exits zero only when compile and unit-tests both passed', () => {
+  // Evaluate the actual gate shell for every combination of the two needed
+  // jobs' results. The gate must exit zero only for the one pair where both
+  // are `success`, and non-zero for every other pair.
+  const build = ci.slice(ci.indexOf('  build:'), ci.indexOf('  shipped-surface:'));
+  const script = gateRunScript(build);
+  assert.match(script, /\$\{\{\s*needs\.compile\.result\s*\}\}/,
+    'the gate substitutes the compile result');
+  assert.match(script, /\$\{\{\s*needs\.unit-tests\.result\s*\}\}/,
+    'the gate substitutes the unit-tests result');
+
+  const results = ['success', 'failure', 'skipped', 'cancelled'];
+  for (const compile of results) {
+    for (const unit of results) {
+      const bothPassed = compile === 'success' && unit === 'success';
+      const { status } = runGate(script, compile, unit);
+      if (bothPassed) {
+        assert.equal(status, 0,
+          `compile ${compile} and unit-tests ${unit} pass the gate`);
+      } else {
+        assert.notEqual(status, 0,
+          `compile ${compile} and unit-tests ${unit} fail the gate`);
+      }
+    }
+  }
+
+  // The mutation this guard rejects: turning the workflow's `||` into `&&`
+  // would make the gate exit zero for compile success and a failed unit suite,
+  // because `&&` only fails when both parts fail. This single pair is the one
+  // that flips, so asserting it non-zero here proves the test fails under that
+  // mutation.
+  const mutation = runGate(script, 'success', 'failure');
+  assert.notEqual(mutation.status, 0,
+    'compile success and unit-tests failure must exit non-zero, the case a wrong && would pass');
 });
