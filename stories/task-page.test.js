@@ -5,12 +5,11 @@
  * follows the pointer, the source slot stays, a dashed target slot shows, the live region
  * says the target, and the card lands in the target column.
  *
- * Off unless TASK_PAGE=1: Playwright and web-vitals are not dependencies of this package,
- * CI does not run it, and the result is reported by hand in the pull request.
+ * Off unless TASK_PAGE=1: Playwright is not a dependency of this package, CI does not run
+ * it, and the result is reported by hand in the pull request.
  *
  *   npm run build-storybook
- *   UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals/dist/web-vitals.iife.js TASK_PAGE=1 \
- *     node --test stories/task-page.test.js
+ *   UI_PLAYWRIGHT=… TASK_PAGE=1 node --test stories/task-page.test.js
  *
  * Set UI_WEBKIT to a Playwright WebKit executable to add the touch walk in WebKit on the
  * iPhone 13 and iPad Pro 11 profiles.
@@ -27,9 +26,11 @@
  * Its limits: the default accent. Chromium touch is sent through the DevTools protocol, and
  * WebKit touch through WebKit's own protocol, so neither is a finger on glass. The fixed check
  * reads every element the page fixes, except an open panel and the card that follows the
- * pointer. The layout shift is web-vitals' onCLS, which does not count a shift within 500ms of
- * an input. It is read once the web fonts are in, and each step is judged against that
- * reading, so the font swap at load, which grows with the host's load, is not judged. The source half is in react/src/showcases/Tasks.test.tsx and
+ * pointer. The layout shift is the largest session of layout-shift entries, as web-vitals
+ * counts it: a session ends after a 1s gap or at 5s, and a shift within 500ms of an input does
+ * not count. Only the entries after the web fonts are in are counted, so the font swap at
+ * load, which grows with the host's load, is not judged. WebKit reports no layout-shift
+ * entries, so the WebKit walk judges no layout shift. The source half is in react/src/showcases/Tasks.test.tsx and
  * src/styles/task-page.test.js.
  * why: docs/components.md#movable-card, docs/components.md#query-search
  */
@@ -57,13 +58,39 @@ const LOOSE = '[data-dropdown-panel], [role="listbox"], [role="menu"], .ui-card-
 
 const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
 
-// The page's state: the layout shift so far, the sideways overflow and the fixed boxes.
+// Collects the layout-shift entries without recent input, from the first paint.
+const SHIFTS = `window.__shifts = []; window.__from = Infinity;
+try {
+  window.__shiftObserver = new PerformanceObserver((list) => window.__keep(list.getEntries()));
+  window.__keep = (entries) => { for (const e of entries) if (!e.hadRecentInput) window.__shifts.push([e.startTime, e.value]); };
+  window.__shiftObserver.observe({ type: 'layout-shift', buffered: true });
+} catch { window.__keep = () => {}; }`;
+
+// Counts only the shifts from here on: the entries so far are taken and left out.
+const BASELINE = () => {
+  window.__keep(window.__shiftObserver?.takeRecords() ?? []);
+  window.__from = performance.now();
+};
+
+// The page's state: the largest session of shifts after the baseline, the sideways overflow
+// and the fixed boxes.
 const READ = (loose) => {
+  window.__keep(window.__shiftObserver?.takeRecords() ?? []);
+  let cls = 0;
+  let session = 0;
+  let first = -Infinity;
+  let last = -Infinity;
+  for (const [t, v] of window.__shifts.filter(([t]) => t >= window.__from)) {
+    if (t - last > 1000 || t - first > 5000) { session = 0; first = t; }
+    session += v;
+    last = t;
+    cls = Math.max(cls, session);
+  }
   const doc = document.scrollingElement;
   const fixed = [...document.querySelectorAll('body *')]
     .filter((el) => !el.closest(loose) && getComputedStyle(el).position === 'fixed')
     .map((el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; });
-  return { cls: window.__cls - window.__clsLoad, over: doc.scrollWidth - doc.clientWidth, fixed };
+  return { cls, over: doc.scrollWidth - doc.clientWidth, fixed };
 };
 
 // One part's state: is it open, and does it hold the focus.
@@ -86,9 +113,9 @@ const DRAG = ([name, x, y]) => {
   };
 };
 
-async function open(browser, port, vitals, context, story, theme, hash = '') {
+async function open(browser, port, context, story, theme, hash = '') {
   const ctx = await browser.newContext({ ...context, timezoneId: 'UTC', reducedMotion: 'reduce' });
-  await ctx.addInitScript({ content: `${vitals}\nwindow.__cls = 0; webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true });` });
+  await ctx.addInitScript({ content: SHIFTS });
   const page = await ctx.newPage();
   await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${story}&viewMode=story&globals=theme:${theme}${hash}`);
   await page.waitForFunction((id) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
@@ -97,7 +124,7 @@ async function open(browser, port, vitals, context, story, theme, hash = '') {
   // The steps are judged from here, so a face must have loaded before the baseline is read.
   await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.fonts].some((f) => f.status === 'loaded'));
   await page.evaluate(frames);
-  await page.evaluate(() => { window.__clsLoad = window.__cls; });
+  await page.evaluate(BASELINE);
   return { ctx, page };
 }
 
@@ -373,12 +400,11 @@ async function walkView(page, label, story, found, seen) {
 
 function setup(pw) {
   assert.ok(pw, 'TASK_PAGE=1 was set and no Playwright could be resolved. Point UI_PLAYWRIGHT at one.');
-  assert.ok(process.env.UI_WEB_VITALS && existsSync(process.env.UI_WEB_VITALS), 'point UI_WEB_VITALS at web-vitals/dist/web-vitals.iife.js');
   const build = path.join(root, 'storybook-static');
   assert.ok(existsSync(path.join(build, 'index.json')), `no Storybook build at ${build} — run: npm run build-storybook`);
   const ids = Object.keys(JSON.parse(readFileSync(path.join(build, 'index.json'), 'utf8')).entries);
   for (const id of [BOARD, TABLE, RETRY]) assert.ok(ids.includes(id), `the Storybook build has no ${id}`);
-  return { build, vitals: readFileSync(process.env.UI_WEB_VITALS, 'utf8') };
+  return build;
 }
 
 test('the task page keeps the focus in each open part and holds through each key, click, tap and drag', {
@@ -386,7 +412,7 @@ test('the task page keeps the focus in each open part and holds through each key
 }, async () => {
   const { serve, playwright } = await import('./lib/dropdown-contain.js');
   const pw = await playwright();
-  const { build, vitals } = setup(pw);
+  const build = setup(pw);
   const subjects = [
     ...SIZES.map(([width, height]) => [`${width}×${height}`, { viewport: { width, height } }]),
     ...DEVICES.map((name) => { assert.ok(pw.devices[name], `Playwright has no device "${name}"`); return [name, pw.devices[name]]; }),
@@ -406,20 +432,20 @@ test('the task page keeps the focus in each open part and holds through each key
       expected.push(...census(label, touch));
       for (const theme of THEMES) {
         for (const story of [BOARD, TABLE]) {
-          const { ctx, page } = await open(browser, server.port, vitals, context, story, theme);
+          const { ctx, page } = await open(browser, server.port, context, story, theme);
           await walkView(page, `${label} ${theme}`, story, mine, seen);
           actions += await walkParts(page, `${label} ${theme}`, story, touch, mine, seen);
           if (story === BOARD) actions += await walkDrag(page, `${label} ${theme}`, touch ? 'cdp' : 'mouse', mine, seen);
           if (story === BOARD) actions += await walkKeyMove(page, `${label} ${theme}`, mine, seen);
           await ctx.close();
         }
-        const { ctx, page } = await open(browser, server.port, vitals, context, RETRY, theme);
+        const { ctx, page } = await open(browser, server.port, context, RETRY, theme);
         actions += await walkRetry(page, `${label} ${theme}`, mine, seen);
         await ctx.close();
-        const todo = await open(browser, server.port, vitals, context, BOARD, theme, TODO);
+        const todo = await open(browser, server.port, context, BOARD, theme, TODO);
         actions += await walkFilteredMove(todo.page, `${label} ${theme}`, mine, seen);
         await todo.ctx.close();
-        const reload = await open(browser, server.port, vitals, context, TABLE, theme);
+        const reload = await open(browser, server.port, context, TABLE, theme);
         actions += await walkReload(reload.page, `${label} ${theme}`, mine, seen);
         await reload.ctx.close();
       }
@@ -437,20 +463,20 @@ test('the task page keeps the focus in each open part and holds through each key
           expected.push(...census(name, true));
           for (const theme of THEMES) {
             for (const story of [BOARD, TABLE]) {
-              const { ctx, page } = await open(webkit, server.port, vitals, context, story, theme);
+              const { ctx, page } = await open(webkit, server.port, context, story, theme);
               await walkView(page, `${name} ${theme}`, story, mine, seen);
               actions += await walkParts(page, `${name} ${theme}`, story, true, mine, seen);
               if (story === BOARD) actions += await walkDrag(page, `${name} ${theme}`, 'webkit', mine, seen);
               if (story === BOARD) actions += await walkKeyMove(page, `${name} ${theme}`, mine, seen);
               await ctx.close();
             }
-            const { ctx, page } = await open(webkit, server.port, vitals, context, RETRY, theme);
+            const { ctx, page } = await open(webkit, server.port, context, RETRY, theme);
             actions += await walkRetry(page, `${name} ${theme}`, mine, seen);
             await ctx.close();
-            const todo = await open(webkit, server.port, vitals, context, BOARD, theme, TODO);
+            const todo = await open(webkit, server.port, context, BOARD, theme, TODO);
             actions += await walkFilteredMove(todo.page, `${name} ${theme}`, mine, seen);
             await todo.ctx.close();
-            const reload = await open(webkit, server.port, vitals, context, TABLE, theme);
+            const reload = await open(webkit, server.port, context, TABLE, theme);
             actions += await walkReload(reload.page, `${name} ${theme}`, mine, seen);
             await reload.ctx.close();
           }
@@ -474,7 +500,7 @@ test('the task page keeps the focus in each open part and holds through each key
     const caught = [];
     const desk = { viewport: { width: 1280, height: 800 } };
     const mutate = async (setupPage, says, walk, story = BOARD, hash = '') => {
-      const { ctx, page } = await open(browser, server.port, vitals, desk, story, 'light', hash);
+      const { ctx, page } = await open(browser, server.port, desk, story, 'light', hash);
       await setupPage(page);
       const found = [];
       await walk(page, found);
@@ -497,6 +523,24 @@ test('the task page keeps the focus in each open part and holds through each key
     await mutate(async (page) => {
       await page.evaluate(() => { document.querySelector('.ui-toolbar').style.marginTop = '400px'; });
       await page.evaluate(frames);
+    }, 'layout shift', parts);
+    // A page that drops 480px before the baseline and rises 320px 1.2s after it, so the later
+    // session is smaller than the earlier one but over 0.1. A reading of the largest session
+    // less its value at the baseline measured 0.000 here.
+    await mutate(async (page) => {
+      const move = (top) => page.evaluate((y) => Object.assign(document.querySelector('#storybook-root').style, { position: 'relative', top: y }), top);
+      await move('480px');
+      await page.evaluate(frames);
+      await page.evaluate(BASELINE);
+      await page.waitForTimeout(1200);
+      await move('160px');
+      await page.evaluate(frames);
+      const sessions = await page.evaluate(() => {
+        window.__keep(window.__shiftObserver.takeRecords());
+        return [window.__shifts.filter(([t]) => t < window.__from), window.__shifts.filter(([t]) => t >= window.__from)]
+          .map((part) => part.reduce((sum, [, v]) => sum + v, 0));
+      });
+      assert.ok(sessions[0] > sessions[1] && sessions[1] >= 0.1, `the shifts before the baseline must be larger and the later ones over 0.1: ${sessions}`);
     }, 'layout shift', parts);
     // A fixed bar that jumps on a key, as a sticky header that a reflow moves.
     await mutate((page) => page.evaluate(() => {
