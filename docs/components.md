@@ -175,8 +175,8 @@ small tools for the whole page at the end of the title row, such as a version ba
 picker or a `size="sm"` button. Tools that do not fit go under the title. At 560px and below the
 tools always stand under the title, so the page does not move when the fonts load. `actions` puts
 the page's buttons in their own row under the title. `back` puts a [back link](#back-link) above
-the title. `head="compact"` puts `actions` at the end of the title row, after `tools`, and stands
-the next block 8px under the row. At 560px and below those actions stand under the title with the
+the title. `head="compact"` puts `actions` at the end of the title row, after `tools`. The next block
+stands 32px under the row, the group gap. At 560px and below those actions stand under the title with the
 tools. Use it for a list page with one create action, such as New task above a
 [toolbar](#toolbar). A band title ignores it.
 

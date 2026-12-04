@@ -69,7 +69,10 @@ test('the toolbar keeps the query search, Group by and View on one line above 56
   has(rule(layout, '.ui-toolbar:has(> .ui-query) > .ui-seg:last-child'), 'margin-inline-start: auto');
   const phone = layout.slice(layout.lastIndexOf('@media (max-width: 560px)'));
   assert.match(phone, /\.ui-toolbar:has\(> \.ui-query\) \{ flex-wrap: wrap; \}/);
-  has(rule(layout, '.ui-app__title-row--compact,\n.ui-app__title-row--compact:not(:has(+ .ui-app__sub))'), 'margin-bottom: var(--space-2)');
+  // The compact title row keeps the default group gap to the toolbar (#1009), so no rule of
+  // its own sets a gap. Limit: the layout sheet only, where the title row rules live.
+  assert.doesNotMatch(layout, /\.ui-app__title-row--compact[^{]*\{[^}]*margin/);
+  has(rule(layout, '.ui-app__title-row:not(:has(+ .ui-app__sub))'), 'margin-bottom: var(--space-8)');
 });
 
 test('a board scrolls its columns sideways and takes the inward scroll band', () => {

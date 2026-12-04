@@ -57,7 +57,7 @@ function TaskMenu({ task, card, open, onPick }: { task: Task; card: boolean; ope
   const moves = STATUSES.filter((s) => s.id !== task.status).map((s) => ({ label: s.label, value: `move:${s.id}` }));
   return <Dropdown variant="menu" align="end" chevron={false} defaultOpen={open}
     ariaLabel={`Actions for ${task.title}`} title="Actions"
-    triggerClass={`ui-btn ui-btn--sm ui-btn--icon${card ? ' ui-btn--ghost' : ''}`} triggerContent={<Icon name="moreHorizontal" />}
+    triggerClass="ui-btn ui-btn--sm ui-btn--icon ui-btn--ghost" triggerContent={<Icon name="moreHorizontal" />}
     {...(card ? { sections: [{ items: actions }, { label: 'Move to', items: moves }] } : { items: actions })}
     onSelect={(value) => onPick(String(value), task)} />;
 }
