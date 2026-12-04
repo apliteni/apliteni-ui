@@ -139,8 +139,11 @@ const isRow = (it: DropdownEntry): it is DropdownItem =>
 const AWAY = {
   props: { target: '_blank', rel: 'noopener noreferrer' },
   sign: <>{AWAY_GLYPH}{AWAY_WORDS}</>,
+  glyph: AWAY_GLYPH,
+  words: AWAY_WORDS,
 };
-const outward = (entry: DropdownItem, asLink: boolean) => (asLink && entry.external ? AWAY : { props: null, sign: null });
+const HOME = { props: null, sign: null, glyph: null, words: null };
+const outward = (entry: DropdownItem, asLink: boolean) => (asLink && entry.external ? AWAY : HOME);
 
 /** What names a row across a re-render: its value, or its label when it has none. */
 const keyOf = (it: DropdownItem) => (it.value != null ? `v:${it.value}` : `l:${it.label}`);
@@ -832,7 +835,7 @@ export function Dropdown({
     };
     if (entry.actions || entry.onArchive) {
       // Keyed by the row, so the parts of a row that goes go with it, and the focus with them.
-      return <PartsRow key={keyOf(entry)} entry={entry} props={props} draw={row} refocus={refocus} />;
+      return <PartsRow key={keyOf(entry)} entry={entry} props={props} away={away} draw={row} refocus={refocus} />;
     }
     if (row) return <Fragment key={key}>{row(entry, props)}</Fragment>;
     const Tag = asLink ? 'a' : 'div';

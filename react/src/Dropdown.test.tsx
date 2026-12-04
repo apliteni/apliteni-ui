@@ -2115,11 +2115,13 @@ describe('a row with parts (#970)', () => {
     await user.keyboard('{ArrowDown}');
     expect(document.activeElement).toBe(screen.getAllByRole('menuitem', { name: 'Archive' })[1]);
   });
+});
 
-  it('keeps the external sign on an external title link', async () => {
+describe('an external row with parts (#970)', () => {
+  it('keeps the external sign on its title link', async () => {
     const items = [{ label: 'Status page', value: 'status', href: 'https://status.example.com', external: true, onArchive: () => {} }];
     render(<Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Bell" items={items} onSelect={() => {}} />);
-    await open();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Notifications' }));
     const title = screen.getByRole('menuitem', { name: 'Status page, opens in a new tab' });
     expect(title).toHaveAttribute('target', '_blank');
     expect(title.closest('.has-parts')!.querySelector(':scope > .ui-dropdown__more svg')).not.toBeNull();

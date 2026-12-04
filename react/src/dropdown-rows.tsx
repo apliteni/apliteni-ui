@@ -170,16 +170,16 @@ export function RowContent({ entry, asOption, sign }: { entry: DropdownItem; asO
  *  A link cannot hold a button, so the band is no link and shows no hand: the label is the link
  *  or the item that picks the row. Each part is a menu item, so the arrows reach them in order.
  *  why: docs/components.md#dropdown */
-export function PartsRow({ entry, props, draw, refocus }: {
+export function PartsRow({ entry, props, away, draw, refocus }: {
   entry: DropdownItem; props: DropdownRowProps; refocus: (label: HTMLElement | null) => void;
+  away: { glyph: ReactNode; words: ReactNode };
   draw?: (item: DropdownItem, props: DropdownRowProps) => ReactNode;
 }) {
   const id = useId();
-  // An external title link opens a new tab: its name says so, and the band ends with the glyph.
-  const away = Boolean(entry.external && props.href);
+  // An external title link opens a new tab: its name says so, and the band shows the glyph.
   const label: DropdownRowProps = { ...props, id: `${id}l`, className: 'ui-dropdown__label ui-dropdown__open',
     'aria-describedby': [entry.description && `${id}d`, entry.aside && `${id}a`].filter(Boolean).join(' ') || undefined,
-    children: <>{entry.label}{entry.unread && <span className="ui-sr">, unread</span>}{away && AWAY_WORDS}</> };
+    children: <>{entry.label}{entry.unread && <span className="ui-sr">, unread</span>}{away.words}</> };
   const Tag = props.href ? 'a' : 'div';
   const part = { role: props.role, 'data-dd-item': '', tabIndex: -1, 'aria-describedby': label.id };
   // An action or Archive can take its own button or the whole row away: focus goes back
@@ -201,7 +201,7 @@ export function PartsRow({ entry, props, draw, refocus }: {
         )}
       </span>
       {(entry.aside || entry.unread) && <> <PartsAside entry={entry} id={`${id}a`} /></>}
-      {away && AWAY_GLYPH}
+      {away.glyph}
       {entry.onArchive && <Button variant="ghost" size="sm" icon="archive" iconOnly className="ui-dropdown__archive" {...part} onClick={act(entry.onArchive)}>Archive</Button>}
     </div>
   );
