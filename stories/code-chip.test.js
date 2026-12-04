@@ -208,8 +208,8 @@ const varsFor = (theme, overrides) => new Map([...tokensFor(theme), ...overrides
 
 /* The washes a chip can be written inside, discovered from the sheet that draws them: a rule
  * in callout.css whose paint is translucent and whose selector is a block, not an element of
- * one and not a state. That is callout()'s four tones and the success panel — the two the kit
- * hands a caller's own markup. A sixth tone joins this list by being written, and then has to
+ * one and not a state. That is callout()'s four tones, which the kit hands a caller's own
+ * markup. A fifth tone joins this list by being written, and then has to
  * say which surface it hands a chip or fail below. */
 const calloutWashes = rulesIn('src/styles/callout.css')
   .filter((rule) => !/__|:/.test(rule.selector))
@@ -282,11 +282,12 @@ const LEDGER = [{
   // 677, less the 18 washes of the strong chosen pill that left in #979.
   // 3884 -> 3776: #1009 removes the feedback composer ground, 90 pairs in the five contexts of
   // main and 18 more in the flat row table card.
-  count: 3776,
+  // 3776 -> 3579: #1009 removes the success panel, and its wash leaves the grounds, 197 pairs.
+  count: 3579,
   worst: 1.0982364,
   why: 'The white page (#850) lifts every translucent wash and status fill toward white in '
     + 'LIGHT, and the kit\'s rule against a grey chip (#455) leaves no reading surface that '
-    + 'steps 1.1 off a wash. A chip inside a badge, pill, callout or success panel is handed '
+    + 'steps 1.1 off a wash. A chip inside a badge, pill or callout is handed '
     + '--wash-code-bg, the quiet fill --surface-3, and its surface measures 1.015-1.098 off '
     + 'the fill composited over white. The identifier stays readable because the chip\'s ink is '
     + '--text on the grey chip, which clears AA by a wide margin: this gate measures the '
@@ -332,11 +333,11 @@ test('the chip gate discovers every ground, wash, context and theme', () => {
     assert.ok(!HANDS_NOTHING_ON.test(layer.raw),
     `${layer.selector} accepts React children and cannot claim to exclude code`);
   }
-  assert.equal(calloutWashes.length, 5, 'every callout wash is discovered');
+  assert.equal(calloutWashes.length, 4, 'every callout wash is discovered');
   for (const { selector, paint } of calloutWashes) {
     assert.ok(colourOf(paint, tokensFor('light'))[3] < 1, `${selector} must remain a translucent wash`);
   }
-  assert.equal(washes.length, 18, 'wash discovery changed; a wash that takes caller markup must say which surface it hands an inline code chip');
+  assert.equal(washes.length, 17, 'wash discovery changed; a wash that takes caller markup must say which surface it hands an inline code chip');
   for (const { selector, paint } of washes) {
     assert.ok(pickFor(selector), `${selector} is a wash a caller can write a chip inside and never hands it a surface`);
     assert.ok(colourOf(paint, tokensFor('light')), `${selector} has no readable fill`);

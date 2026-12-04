@@ -32,7 +32,7 @@ import { DataTable, Modal, Button } from '@apliteni/apliteni-ui/react';
 Both stylesheets. The React one adds what React's own components need — it carries no tokens, no
 reset and none of the kit's control CSS, so it cannot stand in for the first import.
 
-Components: `Success`, `SuccessPanel`, `SuccessCheck`, `Checkbox`, `Switch`, `SearchField`, `EmptyState`, `DataTable`, `Pagination`, `StatBand`, `Chart`, `Modal`, `Confirm`, `Drawer`, `CommandPalette`, `Dropdown`, `SelectionBar`, `BackLink`, `Tooltip`, `Snippet`, `Segmented`, `Tabs`, `Button`, `Badge`, `Pill`, `StatusDot`, `Card`, `Callout`, `Icon`.
+Components: `Success`, `SuccessCheck`, `Checkbox`, `Switch`, `SearchField`, `EmptyState`, `DataTable`, `Pagination`, `StatBand`, `Chart`, `Modal`, `Confirm`, `Drawer`, `CommandPalette`, `Dropdown`, `SelectionBar`, `BackLink`, `Tooltip`, `Snippet`, `Segmented`, `Tabs`, `Button`, `Badge`, `Pill`, `StatusDot`, `Card`, `Callout`, `Icon`.
 
 `Card` accepts `title`, `sub`, children, `level`, `variant`, `pad`, `icon`, `href`, and `className`. `variant` is `accent` or `live`; omit it for the default surface. `pad` is `sm` or `lg`. A title is a heading unless `href` makes the whole card a link. Compose setting rows with `ui-card__row` and kit controls.
 On a phone, a setting row puts its choice under the label, and the tiles go to a second row when they do not fit. `ui-card__row--tight-choice` has no effect now.
@@ -762,9 +762,7 @@ Tooltip accepts `text` (a label shorthand), or `label`, `value`, and `detail`, w
 
 ## Success
 
-`SuccessPanel` confirms an outcome inside the current page with `title` and optional
-`sub`, takes the same `check` as `Success`, and forwards a ref to its root div. `SuccessCheck` is the bare mark both
-confirmations draw, matching the kit's `successCheck()`, and forwards a ref to its
+`SuccessCheck` is the bare mark `Success` draws, matching the kit's `successCheck()`, and forwards a ref to its
 `svg`. It carries no size or box of its own: to compose it alone, put it in a wrapper
 that sets both, such as the kit's `ui-success__check`, and name the outcome in text
 next to it.
@@ -776,7 +774,7 @@ next to it.
 The mark comes in two: `line` (the default) is the bare Lucide check in the success
 colour, which strokes itself on and takes its size from the layout it lands in;
 `circled` is Lucide `circle-check-big` at 20px, the kit's label size, drawn at rest and
-the same size everywhere — in every `Success` layout and in `SuccessPanel`. Pick it with `check` on `Success` or `variant` on
+the same size in every `Success` layout. Pick it with `check` on `Success` or `variant` on
 `SuccessCheck`. Guidelines / Iconography reserves a circled glyph for a state and a
 bare one for an action, and a confirmation reports a state — so `circled` is the mark
 that rule asks for, and `line` is the default because it carries the moment at page

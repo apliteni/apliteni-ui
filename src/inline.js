@@ -25,7 +25,7 @@ export const baseCss = read('styles/base.css');
 // Canonical topbar (same class names the portal already uses).
 export const topbarCss = read('styles/topbar.css');
 
-// Individual sheets; successPanel() needs both styles.callout and styles.success.
+// Individual sheets.
 export const styles = {
   base: baseCss,
   reducedMotion: read('styles/reduced-motion.css'),

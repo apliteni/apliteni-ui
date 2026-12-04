@@ -109,7 +109,7 @@ what the user sees.
 | A person | `Avatar` | [Avatar](#avatar) |
 | A message inside the page | `Callout` | [Callout](#callout) |
 | A short notice after an action | `Toast`, `useToast` | [Toast](#toast) |
-| Confirm that a task is done | `Success`, `SuccessPanel` | [Success confirmations](#success-confirmations) |
+| Confirm that a task is done | `Success` | [Success confirmations](#success-confirmations) |
 | Content that is loading, or that the user may not see | `BusyRegion`, `Skeleton`, `Denied` | [Loading and denied states](#loading-and-denied-states) |
 | A list, a table or a page with nothing in it | `EmptyState` | [Empty state](#empty-state) |
 | Code that the user reads or copies | `Snippet` | [Snippet](#snippet) |
@@ -1575,8 +1575,8 @@ that control in view, also after a notice leaves. A pile does not scroll.
 
 ### Success confirmations
 
-[SuccessPanel or Success?](#successpanel-or-success) says when to use `SuccessPanel` and when to use
-`Success`.
+`Success` is the whole screen after a task, with somewhere to go next. The kit draws no confirmation
+inside a page: the app writes its own there.
 
 ```tsx
 <Success title="Payment sent" body="Dana will get an email." actions={<Button href="/payments">Back to payments</Button>} />
@@ -1590,7 +1590,7 @@ plain elevated card. `Success` takes `layout` (`hero`, `split` or `compact`), `l
 
 | `check` | Mark | Size | Motion |
 | --- | --- | --- | --- |
-| `line` (default) | the `check` glyph, in the success colour | 56px hero, 72px split, 28px compact, 28px in a panel | draws itself over `--dur-slow` |
+| `line` (default) | the `check` glyph, in the success colour | 56px hero, 72px split, 28px compact | draws itself over `--dur-slow` |
 | `circled` | the `circleCheck` glyph | 20px in every layout | none |
 
 A circled glyph reports a state, so use `circled` where [Iconography](../guidelines/iconography.md)
@@ -2296,13 +2296,6 @@ preference, there is no panel. For two to five short options, use [`Segmented`](
 longer labels or more options, use a radio or checkbox [`CheckList`](#checkbox-and-switch), and
 blocks when an option needs a second line. Above five options, one choice takes a dropdown. Both
 `Segmented` and `Tabs` need a name in `label`.
-
-### SuccessPanel or Success?
-
-Ask how much of the screen the confirmation owns. After a form submit, or in a card on a page where
-the user stays, use `SuccessPanel` with `title` and `sub`. When the confirmation is the whole screen
-and the user needs somewhere to go next, use [`Success`](#success-confirmations). The two use
-different classes, so a style change to one does not change the other.
 
 ---
 

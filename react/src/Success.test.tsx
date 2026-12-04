@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { afterEach, expect, it, vi } from 'vitest';
-import { Success, SuccessCheck, SuccessPanel, type SuccessProps } from './Success';
+import { Success, SuccessCheck, type SuccessProps } from './Success';
 import { Button } from './primitives/Button';
 
 // DOM checks cover semantics and timer ownership; browser evidence covers paint and motion.
@@ -106,28 +106,6 @@ it('falls back to the line mark for a value outside the two', () => {
   expect(container.querySelector('svg.ui-sx__check')).toHaveClass('ui-sx__check--line');
 });
 
-it('lets the inline panel pick its mark too', () => {
-  const { container, rerender } = render(<SuccessPanel />);
-  expect(container.querySelector('svg.ui-sx__check')).toHaveClass('ui-sx__check--line');
-  rerender(<SuccessPanel check="circled" />);
-  expect(container.querySelector('svg.ui-sx__check')).toHaveClass('ui-sx__check--circled');
-  rerender(<SuccessPanel check={'nonsense' as never} />);
-  expect(container.querySelector('svg.ui-sx__check')).toHaveClass('ui-sx__check--line');
-});
-
-// The circled mark is one status size everywhere, and the panel's box is what sets
-// it. Vanilla writes the same modifier; src/components/success.test.js holds the two
-// stylesheets to the same number, and this holds React to the same markup.
-// why: docs/components.md#success-confirmations
-it('narrows the panel box for the circled mark, as vanilla does', () => {
-  const { container, rerender } = render(<SuccessPanel check="circled" />);
-  expect(container.querySelector('.ui-success__check')).toHaveClass('ui-success__check--circled');
-  for (const check of [undefined, 'line', 'nonsense'] as const) {
-    rerender(<SuccessPanel check={check as never} />);
-    expect(container.querySelector('.ui-success__check')).not.toHaveClass('ui-success__check--circled');
-  }
-});
-
 it('lets SuccessCheck pick its own mark, defaulting to the line', () => {
   const { container, rerender } = render(<SuccessCheck />);
   expect(container.querySelector('svg')).toHaveClass('ui-sx__check--line');
@@ -156,18 +134,6 @@ it('keeps action events, keyboard focus and caller routing', async () => {
   expect(getByRole('link').className).toBe('');
 });
 
-it('renders panel text safely and shares the decorative check', () => {
-  const ref = createRef<HTMLDivElement>();
-  const { container, getByText, rerender } = render(<SuccessPanel ref={ref} title="<img src=x>" sub="Changes saved." className="custom" />);
-  expect(getByText('<img src=x>')).toBeVisible();
-  expect(container.querySelector('img')).toBeNull();
-  expect(ref.current).toHaveClass('ui-success', 'custom');
-  expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-  rerender(<SuccessPanel />);
-  expect(getByText('Done')).toBeVisible();
-  expect(container.querySelector('.ui-success__sub')).toBeNull();
-});
-
 it('is the bare mark, wrapped by whoever places it', () => {
   const ref = createRef<SVGSVGElement>();
   const { container } = render(<SuccessCheck ref={ref} className="custom" />);
@@ -178,10 +144,7 @@ it('is the bare mark, wrapped by whoever places it', () => {
   expect(container.querySelector('svg')).toHaveAttribute('focusable', 'false');
 });
 
-it('lets the panel and the page confirmation own the mark box', () => {
-  const panel = render(<SuccessPanel />).container.querySelector('.ui-success__check');
-  expect(panel!.firstElementChild).toBe(panel!.querySelector('svg.ui-sx__check'));
-  cleanup();
+it('lets the page confirmation own the mark box', () => {
   const visual = render(<Success />).container.querySelector('.ui-sx__visual');
   expect(visual!.firstElementChild).toBe(visual!.querySelector('svg.ui-sx__check'));
 });
@@ -264,7 +227,7 @@ it('allows an action to cancel a countdown in the caller', () => {
 });
 
 it('has no automated accessibility violations in page and inline compositions', async () => {
-  const { container } = render(<main><Success title="Saved" actions={<Button>Continue</Button>} /><SuccessPanel title="Copied" /><SuccessCheck /></main>);
+  const { container } = render(<main><Success title="Saved" actions={<Button>Continue</Button>} /><SuccessCheck /></main>);
   // jsdom cannot measure colour contrast or actual screen-reader announcements.
   const result = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
   expect(result.violations).toEqual([]);

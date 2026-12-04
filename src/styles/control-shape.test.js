@@ -44,7 +44,7 @@ const FIELDS = ['ui-input', 'ui-textarea', 'ui-dropdown__search-input', 'ui-page
 // Cards and floating panels: dialogs, dropdown panels, menus, callouts, toasts, success
 // surfaces, code blocks and hover readouts. They take the round corner. #874
 const SURFACES = ['ui-card', 'ui-auth__card', 'rx-modal', 'ui-cmdk__panel',
-  'ui-confirm__panel', 'ui-callout', 'ui-toast', 'ui-success', 'ui-sx',
+  'ui-confirm__panel', 'ui-callout', 'ui-toast', 'ui-sx',
   'ui-snippet', 'ui-tip'];
 // The dropdown panels: the rounded popover, with round corners. rev_32e9894c9f71/d76
 const POPOVERS = ['ui-dropdown__panel', 'vsw__menu', 'amenu'];
@@ -184,11 +184,11 @@ test('every control is a pill, every field and surface has its corner, and every
   assert.equal(allCorners.filter((c) => c.value === MESSAGE).length, 1, 'message box corners read');
   // 12, 3 and 21 since rev_32e9894c9f71/d76: the three dropdown panels left the card corner,
   // and they, the two pinned blocks and the account head left the squircle.
-  // 11 since #1009: the feedback composer left the kit.
-  assert.equal(allCorners.filter((c) => c.value === SURFACE).length, 11, 'card and panel corners read');
+  // 11 since #1009: the feedback composer left the kit. 10: the success panel left it too.
+  assert.equal(allCorners.filter((c) => c.value === SURFACE).length, 10, 'card and panel corners read');
   assert.equal(allCorners.filter((c) => c.value === POPOVER).length, 3, 'dropdown panel corners read');
-  // 17 since #1009: the feedback composer's four squircles left the kit.
-  assert.equal(squircles.filter((s) => s.guarded).length, 17, 'guarded squircle corners read');
+  // 17 since #1009: the feedback composer's four squircles left the kit. 16: the success panel's left too.
+  assert.equal(squircles.filter((s) => s.guarded).length, 16, 'guarded squircle corners read');
   assert.equal(squircles.filter((s) => !s.guarded).length, 0, 'no unguarded squircle corner');
   assert.ok(SHEETS.length >= 45, `${SHEETS.length} style sheets read`);
 });
