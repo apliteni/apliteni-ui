@@ -281,6 +281,11 @@ export async function rowFixtures() {
  * drawn box belong to somebody else. The third is kept as points rather than a
  * count so the gate can ask whether a control LOST one it used to own.
  *
+ * It returns the targets, and `scrolledOut`: the controls that a scrolling panel hides
+ * whole. Each is named by `at`, its place among every control the story draws, which the
+ * same story keeps in both passes. A sheet may move a row inside a scrolling panel, so a
+ * row at the panel's lower edge can show in one pass and not in the other (#1018).
+ *
  * why: docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step
  */
 export const PROBE = ({ html, size, interior, families, within }) => {
@@ -323,18 +328,33 @@ export const PROBE = ({ html, size, interior, families, within }) => {
     return new DOMRect(left, top, Math.max(right - left, 0), Math.max(bottom - top, 0));
   };
 
-  const visible = (el) => {
+  const shown = (el) => {
     const c = getComputedStyle(el);
     if (c.display === 'none' || c.visibility === 'hidden') return false;
     if (Number.parseFloat(c.opacity || '1') === 0) return false;
     if (c.pointerEvents === 'none') return false;
     if (el.disabled || el.getAttribute('aria-disabled') === 'true') return false;
-    if (el.closest('[hidden], [aria-hidden="true"]')) return false;
-    const r = drawnBox(el);
-    return r.width >= 1 && r.height >= 1;
+    return !el.closest('[hidden], [aria-hidden="true"]');
+  };
+  const drawnAtAll = (r) => r.width >= 1 && r.height >= 1;
+  const visible = (el) => shown(el) && drawnAtAll(drawnBox(el));
+  // A control with a layout box that an ancestor which scrolls hides whole: the user scrolls
+  // that ancestor to reach it. Limit: it does not ask which clipping ancestor hid the control.
+  const scrolls = (a) => {
+    const c = getComputedStyle(a);
+    return (c.overflowY !== 'visible' && a.scrollHeight > a.clientHeight + 1)
+      || (c.overflowX !== 'visible' && a.scrollWidth > a.clientWidth + 1);
+  };
+  const hiddenByScroll = (el) => {
+    if (!shown(el) || !drawnAtAll(el.getBoundingClientRect()) || drawnAtAll(drawnBox(el))) return false;
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) if (scrolls(a)) return true;
+    return false;
   };
 
-  const els = [...document.body.querySelectorAll(SELECTOR)].filter(visible);
+  const all = [...document.body.querySelectorAll(SELECTOR)];
+  const place = new Map(all.map((el, i) => [el, i]));
+  const scrolledOut = all.filter(hiddenByScroll).map((el) => place.get(el));
+  const els = all.filter(visible);
   const index = new Map(els.map((el, i) => [el, i]));
   const boxes = els.map((el) => el.getBoundingClientRect());
   const drawn = els.map(drawnBox);
@@ -545,6 +565,7 @@ export const PROBE = ({ html, size, interior, families, within }) => {
     }
 
     out.push({
+      at: place.get(el),
       tag: el.tagName.toLowerCase(),
       cls: typeof el.className === 'string' ? el.className : '',
       // Which of the sheet's carrier selectors this target is, asked of the
@@ -569,7 +590,7 @@ export const PROBE = ({ html, size, interior, families, within }) => {
       stolen,
     });
   }
-  return out;
+  return { targets: out, scrolledOut };
 };
 
 /**
@@ -697,8 +718,8 @@ export async function pass(browser, { subjects, css, width, coarse, size, interi
         ({ full, content } = await settleStory(page, s, width, rounds));
       }
       const height = full;
-      const targets = await page.evaluate(PROBE, { html: s.html, size, interior, families, within });
-      if (targets.length) rows.push({ story: s.id, targets, height, cut: content > VIEW_CAP });
+      const { targets, scrolledOut } = await page.evaluate(PROBE, { html: s.html, size, interior, families, within });
+      if (targets.length || scrolledOut.length) rows.push({ story: s.id, targets, scrolledOut, height, cut: content > VIEW_CAP });
     }
     return { media, rows };
   } finally {
@@ -718,6 +739,26 @@ export async function playwright() {
 /** Every target in a pass, flattened, with the story it came from. */
 export const flatten = (rows) =>
   rows.flatMap((r) => r.targets.map((t) => ({ ...t, story: r.story })));
+
+/**
+ * The targets of two passes over the same subjects, paired place by place. A target that
+ * one pass draws and the other pass has scrolled out of its panel is left out of both, and
+ * listed in `excused`. Any other target that one pass has and the other has not stays in,
+ * so the count check still rejects it. Limit: an excused target is not measured in either
+ * pass. #1018
+ */
+export function paired(before, after) {
+  const out = (rows) => new Set(rows.flatMap((r) => r.scrolledOut.map((at) => `${r.story}#${at}`)));
+  const [hidBefore, hidAfter] = [out(before.rows), out(after.rows)];
+  const [A, B] = [flatten(before.rows), flatten(after.rows)];
+  const keep = (hid) => (t) => !hid.has(`${t.story}#${t.at}`);
+  return {
+    A: A.filter(keep(hidAfter)),
+    B: B.filter(keep(hidBefore)),
+    excused: [...A.filter((t) => !keep(hidAfter)(t)), ...B.filter((t) => !keep(hidBefore)(t))]
+      .map((t) => `${t.story} ${t.tag} “${t.text}”`),
+  };
+}
 
 /**
  * Whether target `b` reaches less than `a`, the same target without the sheet,

@@ -689,7 +689,7 @@ test('the two sheets are measured at one shared viewport', () => {
 const RUN = process.env.TAP_ZONES === '1';
 
 test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' }, async (t) => {
-  const { storySubjects, rowFixtures, kitStylesheet, pass, settle, playwright, flatten, name, shrinks, STAT_VARIANTS, STAT_PLACES, STAT_CARDS } =
+  const { storySubjects, rowFixtures, kitStylesheet, pass, settle, playwright, flatten, paired, name, shrinks, STAT_VARIANTS, STAT_PLACES, STAT_CARDS } =
     await import('./lib/tap-zone.js');
 
   const pw = await playwright();
@@ -771,10 +771,12 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
       + 'everything below would have measured the desktop kit and called it green.',
     );
 
-    const A = flatten(before.rows);
-    const B = flatten(after.rows);
+    // A row at a scrolling panel's lower edge that the sheet moves out of view is left out
+    // of both runs. The Notifications panel's last title link showed 3px without the sheet,
+    // and the 13px gap of the actions above it moved it out (#1018).
+    const { A, B, excused } = paired(before, after);
     assert.equal(A.length, B.length, 'The two runs found different numbers of targets.');
-    t.diagnostic(`${A.length} targets without the sheet, ${B.length} with it`);
+    t.diagnostic(`${A.length} targets without the sheet, ${B.length} with it; scrolled out in one run: ${excused.join('; ') || 'none'}`);
     assert.ok(
       B.length >= 1000,
       `${B.length} targets measured at 390. The count is the coverage; a collapse here is a `
@@ -827,6 +829,25 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
           < flatten((await at(390, true, withCss, tasks, one)).rows).length,
         'A sheet that hides the title links counted the same targets at the shared viewport.',
       );
+      // The pairing leaves out only a row that a scrolling panel hides in one run. The
+      // Notifications panel's last title link is that row, so the pairing excuses it. A sheet
+      // that hides the link, or a story that draws it twice, still changes the count. #1018
+      const panel = subjects.filter((s) => s.id === 'apps-notifications--phone-panel');
+      assert.equal(panel.length, 1, 'The Notifications phone panel story is not in the sweep.');
+      const height = shared.get(panel[0].id);
+      const run = (sheet, which = panel) => at(390, true, sheet, which, height);
+      const base = await run(without);
+      const kept = paired(base, await run(withCss));
+      assert.equal(kept.A.length, kept.B.length, 'The pairing did not excuse a row that the sheet scrolled out.');
+      assert.equal(kept.excused.length, 1, `The pairing excused ${JSON.stringify(kept.excused)}, not the one scrolled-out row.`);
+      const gone = paired(base, await run(withCss + '.ui-dropdown__open { display: none !important; }'));
+      assert.notEqual(gone.A.length, gone.B.length, 'A sheet that hides the title links was excused as a scrolled-out row.');
+      const link = /<a [^>]*class="[^"]*ui-dropdown__open[^"]*"[^>]*>[\s\S]*?<\/a>/.exec(panel[0].html);
+      assert.ok(link, 'The Notifications panel has no title link to draw twice.');
+      // The copy goes after the story's last control, so every other control keeps its place.
+      const doubled = [{ ...panel[0], html: panel[0].html + link[0] }];
+      const twice = paired(base, await run(withCss, doubled));
+      assert.equal(twice.B.length, twice.A.length + 1, 'A story that draws a title link twice was not rejected.');
     });
 
     await t.test('a vh-capped region measured once is rejected', async () => {
@@ -1677,7 +1698,7 @@ test('a row that a scroll panel clips has no drawn pixel under the panel', { ski
   const browser = await (await playwright()).chromium.launch({ executablePath: process.env.UI_CHROME });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
-    const thieves = async (probe) => (await page.evaluate(`(${probe})(${JSON.stringify(args)})`))
+    const thieves = async (probe) => (await page.evaluate(`(${probe})(${JSON.stringify(args)})`)).targets
       .filter((t) => t.text !== 'Box').flatMap((t) => t.lostTo.map(([, to]) => `${t.text} ← ${to}`));
     assert.deepEqual(await thieves(source), [], 'A row that the panel clips lost pixels it does not draw.');
     const mutated = await thieves(unclipped);
