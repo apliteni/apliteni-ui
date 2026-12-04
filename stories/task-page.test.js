@@ -28,7 +28,8 @@
  * WebKit touch through WebKit's own protocol, so neither is a finger on glass. The fixed check
  * reads every element the page fixes, except an open panel and the card that follows the
  * pointer. The layout shift is web-vitals' onCLS, which does not count a shift within 500ms of
- * an input. The source half is in react/src/showcases/Tasks.test.tsx and
+ * an input. It is read once the web fonts are in, and each step is judged against that
+ * reading, so the font swap at load, which grows with the host's load, is not judged. The source half is in react/src/showcases/Tasks.test.tsx and
  * src/styles/task-page.test.js.
  * why: docs/components.md#movable-card, docs/components.md#query-search
  */
@@ -62,7 +63,7 @@ const READ = (loose) => {
   const fixed = [...document.querySelectorAll('body *')]
     .filter((el) => !el.closest(loose) && getComputedStyle(el).position === 'fixed')
     .map((el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; });
-  return { cls: window.__cls, over: doc.scrollWidth - doc.clientWidth, fixed };
+  return { cls: window.__cls - window.__clsLoad, over: doc.scrollWidth - doc.clientWidth, fixed };
 };
 
 // One part's state: is it open, and does it hold the focus.
@@ -92,8 +93,11 @@ async function open(browser, port, vitals, context, story, theme, hash = '') {
   await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${story}&viewMode=story&globals=theme:${theme}${hash}`);
   await page.waitForFunction((id) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
     && window.__STORYBOOK_PREVIEW__.currentRender.id === id, story);
-  await page.waitForFunction(() => document.fonts.status === 'loaded');
+  // The web fonts swap in after the first paint and shift the page by a load-dependent amount.
+  // The steps are judged from here, so a face must have loaded before the baseline is read.
+  await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.fonts].some((f) => f.status === 'loaded'));
   await page.evaluate(frames);
+  await page.evaluate(() => { window.__clsLoad = window.__cls; });
   return { ctx, page };
 }
 
@@ -322,37 +326,48 @@ async function walkReload(page, label, found, seen) {
   return 2;
 }
 
-// People did not load: Tab from the search reaches Retry in the open panel, and Enter retries
-// and puts the focus back in the search. #866
+// People did not load: the first Tab from the search reaches Clear search and the second
+// reaches Retry in the open panel. Enter retries, keeps the query and puts the focus back in
+// the search. #866
 async function walkRetry(page, label, found, seen) {
   const at = `${label} people Retry by keys`;
   const field = page.getByRole('combobox', { name: 'Search tasks' });
   await field.scrollIntoViewIfNeeded();
   let before = await page.evaluate(READ, LOOSE);
+  const query = await field.inputValue();
   await field.focus();
-  await page.keyboard.press('Tab');
-  before = await check(page, `${at} Tab`, before, found);
-  const on = await page.evaluate(() => ({ text: document.activeElement?.textContent?.trim(), open: document.querySelector('[role="combobox"]')?.getAttribute('aria-expanded') }));
-  if (on.text !== 'Retry' || on.open !== 'true') found.push(`${at}: Tab reached "${on.text}" with the panel ${on.open === 'true' ? 'open' : 'shut'}`);
+  const stop = () => page.evaluate(() => ({
+    name: document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent?.trim(),
+    open: document.querySelector('[role="combobox"]')?.getAttribute('aria-expanded'),
+  }));
+  for (const [i, want] of ['Clear search', 'Retry'].entries()) {
+    await page.keyboard.press('Tab');
+    before = await check(page, `${at} Tab ${i + 1}`, before, found);
+    const on = await stop();
+    if (on.name !== want || on.open !== 'true') found.push(`${at}: Tab ${i + 1} reached "${on.name}" with the panel ${on.open === 'true' ? 'open' : 'shut'}, expected ${want}`);
+  }
   await page.keyboard.press('Enter');
   before = await check(page, `${at} Enter`, before, found);
   const back = await page.evaluate(() => ({ field: document.activeElement?.getAttribute('role') === 'combobox', alert: Boolean(document.querySelector('.ui-query [role="alert"]')) }));
   if (!back.field) found.push(`${at}: Retry did not put the focus back in the search`);
   if (back.alert) found.push(`${at}: the people error stayed after Retry`);
+  if (await field.inputValue() !== query) found.push(`${at}: Enter cleared the query "${query}"`);
   seen.add(at);
   return 2;
 }
 
-// Each wordless view option is a square inside its track, as tall as the track's inside:
-// 24px with a mouse and 36px on a touch screen. rev_f2d9bddb40b6/d9, #866, #938
+// Each wordless view option is a square toolbar tile of the small control height: 32px with
+// a mouse and 44px on a touch screen. rev_f2d9bddb40b6/d9, #866, #938
 async function walkView(page, label, story, found, seen) {
   const at = `${label} ${story.split('--')[1]} view`;
-  const sizes = await page.evaluate(() => [...document.querySelectorAll('.ui-toolbar > .ui-seg button.ui-seg--icon')].map((b) => {
-    const box = b.getBoundingClientRect();
-    const track = b.parentElement.getBoundingClientRect();
-    return [Math.round(box.width), Math.round(track.height - 8)];
+  const { side, sizes } = await page.evaluate(() => ({
+    side: matchMedia('(pointer: coarse)').matches ? 44 : 32,
+    sizes: [...document.querySelectorAll('.ui-toolbar > .ui-seg button.ui-seg--icon')].map((b) => {
+      const box = b.getBoundingClientRect();
+      return [Math.round(box.width), Math.round(box.height)];
+    }),
   }));
-  if (sizes.length !== 2 || sizes.some(([w, h]) => w !== h)) found.push(`${at}: view options ${JSON.stringify(sizes)}, [width, track inside] expected equal`);
+  if (sizes.length !== 2 || sizes.some(([w, h]) => w !== side || h !== side)) found.push(`${at}: view options ${JSON.stringify(sizes)}, [width, height] expected [${side}, ${side}]`);
   seen.add(at);
 }
 
@@ -501,13 +516,23 @@ test('the task page keeps the focus in each open part and holds through each key
     await mutate((page) => page.evaluate(() => document.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && document.activeElement?.getAttribute('role') === 'menuitem') setTimeout(() => setTimeout(() => document.activeElement.blur()));
     }, true)), 'not to the moved card', keyMove);
-    // View options that are narrower than the track, as the touch switch was before #866.
+    // View options that are narrower than they are tall, as the touch switch was before #866.
     await mutate(async (page) => {
       await page.addStyleTag({ content: '.ui-toolbar > .ui-seg button.ui-seg--icon { min-width: 0 !important; width: 20px; }' });
       // The injected sheet applies a frame after addStyleTag returns, so the walk waits for its width.
       await page.waitForFunction(() => [...document.querySelectorAll('.ui-toolbar > .ui-seg button.ui-seg--icon')]
         .every((b) => b.getBoundingClientRect().width === 20), null, { timeout: 5000 });
     }, 'view options', (page, found) => walkView(page, 'mutated', BOARD, found, new Set()));
+    // A Retry that the keyboard cannot run, so the people error stays.
+    const retry = (page, found) => walkRetry(page, 'mutated', found, new Set());
+    await mutate((page) => page.evaluate(() => document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && document.activeElement?.textContent?.trim() === 'Retry') e.preventDefault();
+    }, true)), 'the people error stayed', retry, RETRY);
+    // A panel with Retry out of the Tab order, so the second Tab leaves the panel.
+    await mutate((page) => page.evaluate(() => document.addEventListener('keydown', (e) => {
+      const go = [...document.querySelectorAll('.ui-query button')].find((b) => b.textContent.trim() === 'Retry');
+      if (e.key === 'Tab' && go) go.tabIndex = -1;
+    }, true)), 'expected Retry', retry, RETRY);
     // A filtered move that drops the focus, as the board did before the second #866 review.
     await mutate((page) => page.evaluate(() => document.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && document.activeElement?.getAttribute('role') === 'menuitem') setTimeout(() => setTimeout(() => document.activeElement.blur()));
