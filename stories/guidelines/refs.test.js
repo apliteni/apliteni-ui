@@ -411,7 +411,8 @@ test('every guideline has packaged Markdown and renders its rule text from it', 
   // 194: Dashboards and reports gained card-parts and chart-kind (#870).
   // 196: Pagination added load-more and infinite-list (#969).
   // 207: Button labels gained field-action (#979), and Cards added nine rules and Spacing flat-gap (#987).
-  assert.equal(count, 207, 'update the rule count when adding or removing a rule');
+  // 210: Cards added card-setting-row, card-record-row and card-open-row (#987).
+  assert.equal(count, 210, 'update the rule count when adding or removing a rule');
 });
 
 test('Markdown changes reach the renderer, and mismatched specimen ids fail', () => {

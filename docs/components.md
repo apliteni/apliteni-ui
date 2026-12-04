@@ -1275,7 +1275,9 @@ take `accent` or `live`.
 
 **Flat groups on a page.** A flat group stands 32px, `--space-8`, from the block above it and
 from the block below it. Its title is the quiet group title, the `group-title` rank, with a 1px
-`--border` line under it. Its first row stands 12px, `--space-3`, under the line. A description
+`--border` line under it. What follows the line stands 12px, `--space-3`, under it: a row, a
+field, a `ThemeChoice`, a table or a paragraph. The band of a first open row meets the line, so
+its text stands the same 12px under it. A description
 under the title takes the line instead. Put a flat group above or below a boxed card, not beside
 it. Two boxed cards keep 20px between them.
 
@@ -1297,7 +1299,7 @@ line in light.
 
 A row keeps its label beside its value while the label has at least 8rem (128px). In a narrower
 row the value moves under its label as one block, so the label does not wrap word by word. On a
-screen 560px wide or narrower, every row stacks: a value stands 4px under its label, and a button
+screen 560px wide or narrower, every row stacks, except a setting row and an open row: a value stands 4px under its label, and a button
 or a switch stands 20px under it, clear of the text. A value that is text, a plain link, a select
 or a text field takes the 4px. In the app shell, `.ui-app__main`, at 720px or narrower, a row
 keeps the shell's own 12px. A row that ends in a `.ui-card__glyph` keeps the glyph at its end at
@@ -1341,6 +1343,20 @@ the content scrolls inside it. The card is as wide as the column in both themes.
 
 **Setting rows.** A setting row keeps its choice on one line. On a phone, the control stands under
 its label and hint. `ui-card__row--tight-choice` keeps a three-option row on one line below 360px.
+`ui-card__row--setting` keeps a label and one short control, such as a select, side by side
+while the label has at least 8rem (128px), also on a phone. The control takes a third of the row,
+and half of it at 560px or narrower. In a narrower row the control drops under its label whole.
+Put the label in a `<label class="lab">` that names the control.
+
+**An open row.** `ui-card__row--open` makes a whole row one link or button that opens its record,
+such as a drawer or a detail page. Use an `<a>` or a `<button>`, with `<span>` parts inside. Its
+end, a `.ui-card__end` with a status or a `.ui-card__glyph`, stands on the row's end edge at every
+width. The row is one keyboard stop with the focus ring. Under the pointer the row takes the band
+of a hover table in a card: `--surface-2`, or `--surface-3` in light so a neutral badge keeps 4.5:1, 16px past the text edge on each side, 12px at 560px or
+narrower, with `--radius-md` ends. The text stays on the text edge, and in a flat group the band
+reaches into the page's margin. A line between open rows runs from text edge to text edge, and a
+hovered row drops it. Keep an open row to its name and one line that tells it apart, and put the
+rest in the record that it opens.
 
 **A row glyph.** `.ui-card__glyph` is a muted mark at the end of a card row, such as the chevron that
 opens a detail page. It is 18px with a 2-unit stroke, so it clears the glyph floor. A granted check

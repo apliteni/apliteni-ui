@@ -42,9 +42,9 @@
 
 <!-- rule: card-flat-title -->
 
-**Rule:** Draw one line under the title of a flat group, across the column.
+**Rule:** Draw one line under the title of a flat group, across the column, and start its content one inner gap under the line.
 
-**Why:** A flat group has no edge, so the line ties its rows to its title.
+**Why:** A flat group has no edge, so the line ties its content to its title.
 
 **Do:** Switches under one title line.
 
@@ -75,6 +75,42 @@
 **Don't:** A long list of payees with no lines.
 
 **Except:** Rows in a drawer follow Spaced label rows on the Drawers page.
+
+## Put a short control beside its label
+
+<!-- rule: card-setting-row -->
+
+**Rule:** Put a label and its short control on one row, with the control at the row's end.
+
+**Why:** A reader finds a setting down the labels and its value down the controls.
+
+**Do:** Language, Currency and Date format, each beside its select.
+
+**Don't:** A small select under each label.
+
+## Keep a record row to its name
+
+<!-- rule: card-record-row -->
+
+**Rule:** Show the name of a record and one fact that tells it apart, and put the other details in the record.
+
+**Why:** Dates under each name make a reader read every row to find one record.
+
+**Do:** Agents with their access and status.
+
+**Don't:** Four lines of dates under each agent.
+
+## Make a row that opens its record one target
+
+<!-- rule: card-open-row -->
+
+**Rule:** Make the whole row the link that opens its record, with its status and glyph at the row's end.
+
+**Why:** A row-wide target is easy to hit, and glyphs on one edge show that each row opens.
+
+**Do:** Agent rows that take a table row's band under the pointer.
+
+**Don't:** A name link with a chevron after its text.
 
 ## Split a card into sections with a full line
 

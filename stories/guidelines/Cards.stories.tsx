@@ -1,10 +1,13 @@
 // The shape of a rule: AGENTS.md#the-guidelines-collection
 import type { Meta, StoryObj } from '@storybook/react';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { GuidelinePage, noop } from '../_guideline';
 import { Card, CardSection } from '../../react/src/primitives/Card';
 import { Button } from '../../react/src/primitives/Button';
 import { Switch } from '../../react/src/Switch';
+import { Badge } from '../../react/src/primitives/Badge';
+import { Icon } from '../../react/src/primitives/Icon';
+import { SelectField } from '../../react/src/Field';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
 import { loadGuideline } from './_markdown.js';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
@@ -54,6 +57,40 @@ const Notify = ({ lines = false }: { lines?: boolean }) => <Card elevation="flat
   </div>)}
 </Card>;
 
+// A label and its short control. The Don't stacks the same selects under their labels.
+const REGION: [string, string[]][] = [['Language', ['English', 'Español']], ['Currency', ['EUR', 'USD']], ['Date format', ['28 Nov 2026', '2026-11-28']]];
+const Setting = ({ label, options }: { label: string; options: string[] }) => {
+  const id = useId();
+  return <div className="ui-card__row ui-card__row--setting"><label className="lab" htmlFor={id}>{label}</label>
+    <select id={id} className="ui-select" defaultValue={options[0]}>{options.map((o) => <option key={o}>{o}</option>)}</select></div>;
+};
+const Region = ({ stacked = false }: { stacked?: boolean }) => <Card elevation="flat" rows="space" title="Region" level={3}>
+  {REGION.map(([label, options]) => stacked
+    ? <SelectField key={label} label={label} defaultValue={options[0]}>{options.map((o) => <option key={o}>{o}</option>)}</SelectField>
+    : <Setting key={label} label={label} options={options} />)}
+</Card>;
+
+// Agent records that open in a drawer. The Don't keeps their dates in the row, or opens
+// them by the name alone.
+type Agent = { name: string; access: string; live: boolean };
+const AGENTS: Agent[] = [{ name: 'Invoice reader', access: 'Read invoices', live: true },
+  { name: 'Sales reporter', access: 'Read orders', live: true }, { name: 'Data loader', access: 'Import products', live: false }];
+const DATES = ['Created 12 Sep 2026', 'Last use today', 'Expires 30 Sep 2027'];
+const status = (a: Agent) => <Badge variant={a.live ? 'live' : 'archive'}>{a.live ? 'Active' : 'Revoked'}</Badge>;
+const Agents = ({ dates = false }: { dates?: boolean }) => <Card elevation="flat" rows="space" title="Agents" level={3}>
+  {AGENTS.map((a) => <button type="button" className="ui-card__row ui-card__row--open" key={a.name}>
+    <span><span className="lab">{a.name}</span><span className="hint">{a.access}</span>
+      {dates && DATES.map((d) => <span className="hint" key={d}>{d}</span>)}</span>
+    <span className="ui-card__end">{status(a)}<span className="ui-card__glyph"><Icon name="chevronRight" /></span></span>
+  </button>)}
+</Card>;
+const NameLinks = () => <Card elevation="flat" rows="space" title="Agents" level={3}>
+  {AGENTS.map((a) => <div className="ui-card__row" key={a.name}>
+    <div><div className="lab"><a className="ui-link--quiet" href="#agents">{a.name}</a> {status(a)}</div><div className="hint">{a.access}</div></div>
+    <span className="ui-card__glyph"><Icon name="chevronRight" /></span>
+  </div>)}
+</Card>;
+
 const specimens = [
   { id: 'card-soft',
     do: () => <Grid><Card elevation="soft" rows="space" title="Accounts" level={3}>{rows(ACCOUNTS)}</Card><MoneyOut /></Grid>,
@@ -74,6 +111,9 @@ const specimens = [
   { id: 'card-rows-space',
     do: () => <Stack><Card elevation="soft" rows="space" title="Details" level={3}>{rows(DETAILS)}</Card></Stack>,
     dont: () => <Stack><Card elevation="soft" rows="space" title="Payees" level={3}>{rows(LONG)}</Card></Stack> },
+  { id: 'card-setting-row', do: () => <Stack><Region /></Stack>, dont: () => <Stack><Region stacked /></Stack> },
+  { id: 'card-record-row', do: () => <Stack><Agents /></Stack>, dont: () => <Stack><Agents dates /></Stack> },
+  { id: 'card-open-row', do: () => <Stack><Agents /></Stack>, dont: () => <Stack><NameLinks /></Stack> },
   { id: 'card-sections',
     do: () => <Grid mod="gl-cards--one"><MoneyIn /></Grid>,
     dont: () => <Stack><Card elevation="flat" rows="space" title="Money in" level={3}>

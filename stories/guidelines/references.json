@@ -1534,6 +1534,18 @@
     "file": "src/styles/card.css",
     "pattern": "margin: calc(-1 * var(--ui-card-pad-block)) calc(-1 * var(--ui-card-inset)) var(--space-6);"
    }
+  ],
+  "card-setting-row": [
+   {
+    "file": "src/styles/card.css",
+    "pattern": ".ui-card__row--setting > :last-child:not(:first-child) { flex: 0 0 calc(100% / 3); min-width: 0; }"
+   }
+  ],
+  "card-open-row": [
+   {
+    "file": "src/styles/card.css",
+    "pattern": ".ui-card__row--open:is(:hover, :active) { background-color: var(--surface-2);"
+   }
   ]
  }
 }
