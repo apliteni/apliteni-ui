@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "id": "apliteni-ui-904-pager",
+  "title": "The pager under a table",
+  "goal": "Choose the line that separates a table from its pager.",
+  "constraints": [
+    "The pager keeps its plain look.",
+    "The pager stays on one row at each size.",
+    "Each value is one that the kit already has."
+  ],
+  "rounds": [
+    {
+      "id": "end-line",
+      "title": "A line between the table and the pager",
+      "decisions": [
+        {
+          "id": "d1",
+          "shortTitle": "End line",
+          "title": "Which line closes the table above the pager?",
+          "issue": {
+            "url": "https://github.com/apliteni/apliteni-ui/issues/904",
+            "title": "Pagination: the pager under a table looks plain and dull"
+          },
+          "context": "The last round offered three looks for the pager. You answered “previous was better also. lets try to add a line after table ends to separate them” and “photo1 - looks bad - try one row”. The agent read this so: keep the plain pager, add a line where the table ends, and keep the pager on one row at each size. Both options do that and differ only in the line.\n\nThe pager is now on one row at each of the five sizes. On a phone, the word “Rows” leaves the row and the gaps go from 16 px to 8 px. A screen reader still says “Rows” for the menu. The three buttons keep their size and their tap area.\n\nThe agent recommends the table's own line. The header already has this line, so the rows sit between two equal lines. The kit's foundations give the same soft line to each division inside a surface. The stronger rule is easier to see, but the kit draws it above a totals row, so the count under it can read as a total.\n\nThe prototype uses made-up rows, and its wait after a page turn is simulated.",
+          "recommendation": "a",
+          "kind": "other",
+          "evidence": [
+            {
+              "type": "image",
+              "url": "compare.png",
+              "label": "The two lines on the same facts",
+              "caption": "Each picture is the last row of the list and the pager on a laptop."
+            },
+            {
+              "type": "image",
+              "url": "phone.png",
+              "label": "One row on a phone",
+              "caption": "A phone at 390 px with touch. The proposal is drawn with the table's own line."
+            },
+            {
+              "type": "image",
+              "url": "states.png",
+              "label": "Each state of the pager",
+              "caption": "Drawn with the table's own line. The stronger rule has the same states."
+            }
+          ],
+          "options": [
+            {
+              "id": "a",
+              "title": "The table's own line",
+              "summary": "A 1 px soft line, the same as the line under the table header.\n\nIt follows the kit's foundations: a line inside a surface is the soft border colour in both themes. A list that grows with Load more already ends with this line.",
+              "tradeoff": "It is the quieter of the two lines. Its contrast with the page is 1.24:1 in light and 1.50:1 in dark, the same as the header's line.",
+              "evidence": [
+                {
+                  "type": "image",
+                  "url": "option-a.png",
+                  "label": "The table's own line"
+                },
+                {
+                  "type": "prototype",
+                  "url": "prototype.html",
+                  "label": "Transactions with the table's own line",
+                  "caption": "Turn the page, change the number of rows and sort by date.",
+                  "sizes": ["phone", "phone-landscape", "tablet", "laptop", "large"],
+                  "themes": ["light", "dark"],
+                  "states": [
+                    {"id": "line-middle", "title": "Middle of the list", "note": "Opens here. The table scrolls in its frame, and the line stays under it."},
+                    {"id": "line-loading", "title": "A page turn loads", "action": "Press Next"},
+                    {"id": "line-first", "title": "First page", "action": "Press First", "from": ["line-middle"]},
+                    {"id": "line-last", "title": "Last page: the line under the last row", "from": ["line-middle"]},
+                    {"id": "line-one-page", "title": "One page, no buttons", "from": ["line-middle"]},
+                    {"id": "line-long-count", "title": "A count of more than a million rows", "from": ["line-middle"]}
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "title": "A stronger rule",
+              "summary": "A 2 px line in the stronger border colour.\n\nIt follows the kit's rule for a totals row: a stronger line shows where the items end.",
+              "tradeoff": "It is easier to see: 1.52:1 in light and 1.95:1 in dark. But it differs from the header's line, and the kit draws it above totals, so the count can read as a total.",
+              "evidence": [
+                {
+                  "type": "image",
+                  "url": "option-b.png",
+                  "label": "A stronger rule"
+                },
+                {
+                  "type": "prototype",
+                  "url": "prototype.html",
+                  "label": "Transactions with a stronger rule",
+                  "caption": "Turn the page, change the number of rows and sort by date.",
+                  "sizes": ["phone", "phone-landscape", "tablet", "laptop", "large"],
+                  "themes": ["light", "dark"],
+                  "states": [
+                    {"id": "rule-middle", "title": "Middle of the list", "note": "Opens here. The table scrolls in its frame, and the line stays under it."},
+                    {"id": "rule-loading", "title": "A page turn loads", "action": "Press Next"},
+                    {"id": "rule-first", "title": "First page", "action": "Press First", "from": ["rule-middle"]},
+                    {"id": "rule-last", "title": "Last page: the line under the last row", "from": ["rule-middle"]},
+                    {"id": "rule-one-page", "title": "One page, no buttons", "from": ["rule-middle"]},
+                    {"id": "rule-long-count", "title": "A count of more than a million rows", "from": ["rule-middle"]}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
