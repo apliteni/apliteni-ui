@@ -18,10 +18,13 @@
  * The walk presses Enter on Next, Shift+Tab and Enter on Previous, then clicks or taps First and
  * Next. On page 1 First keeps its place hidden, and the focus goes to the nearest live step, Next.
  * Then it opens react-pagination--scroll-to-table, scrolls to the pager at the foot of the
- * table, clicks or taps Next and reads where the table's start stands.
+ * table, clicks or taps Next and reads where the table's start stands. Under that table the count,
+ * the steps and the rows select stand on one row, before and after the press, and the select keeps
+ * "Rows" as its accessible name (#904).
  *
  * Its limits: one engine, the light theme and the default accent. The pager opens no part, so
- * there is no Escape to check. The layout shift is web-vitals' onCLS, which does not count a
+ * there is no Escape to check. The one-row check reads the story's count of three digits, so a
+ * longer count that takes a second line in its own place is not measured. The layout shift is web-vitals' onCLS, which does not count a
  * shift within 500ms of an input. The scroll walk reads the end of a smooth scroll, not its path,
  * and the story has no AppShell bar to clear: react/src/Pagination.test.tsx holds that offset. react/src/Pagination.test.tsx holds the classes and the
  * focus return in JSDOM. stories/tap-zone.test.js measures the 44px tap floor.
@@ -61,6 +64,14 @@ const READ = () => {
     gap: steps.top < count.bottom ? steps.left - count.right : null,
     cls: window.__cls, over: doc.scrollWidth - doc.clientWidth,
   };
+};
+// #904: the parts of the pager stand on one row when each box crosses the steps' centre line.
+const ONE_ROW = () => {
+  const nav = document.querySelector('.ui-pager');
+  const steps = nav.querySelector('.ui-pager__steps').getBoundingClientRect();
+  const mid = steps.top + steps.height / 2;
+  return ['.ui-pager__status', '.ui-pager__steps', '.ui-pager__size']
+    .every((part) => { const box = nav.querySelector(part).getBoundingClientRect(); return box.top <= mid && box.bottom >= mid; });
 };
 const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
 const step = (page, name) => page.locator(`.ui-pager__step[aria-label="${name} page"]`);
@@ -113,6 +124,7 @@ async function walk(page, label, touch) {
 async function scrollWalk(page, label, touch) {
   const found = [];
   await page.locator('.ui-pager').scrollIntoViewIfNeeded();
+  const row = await page.evaluate(ONE_ROW);
   const above = await page.evaluate(() => document.querySelector('#storybook-root table').getBoundingClientRect().top);
   await press(page, 'Next', touch);
   await page.waitForFunction(() => document.querySelector('.ui-pager__status').textContent.includes('page 2 of'), null, { timeout: 3000 }).catch(() => {});
@@ -132,7 +144,11 @@ async function scrollWalk(page, label, touch) {
       cls: window.__cls, over: doc.scrollWidth - doc.clientWidth,
     };
   });
+  const rowAfter = await page.evaluate(ONE_ROW);
+  const named = await page.getByRole('combobox', { name: 'Rows' }).count();
   const at = `${label} scroll: Next`;
+  if (!row || !rowAfter) found.push(`${at}: the pager takes two rows`);
+  if (named !== 1) found.push(`${at}: the rows select has lost the name Rows`);
   if (after.status !== '120 Payments, page 2 of 5') found.push(`${at}: the status is ${after.status}`);
   if (above < 0 && !(after.top >= -0.5 && after.top < after.height)) found.push(`${at}: the table starts at ${Math.round(after.top)}px, not in view`);
   if (after.focus !== 'Next page') found.push(`${at}: the focus left the pager or is on ${after.focus}`);
@@ -215,6 +231,12 @@ test('the glyph steps turn the page with keys, clicks and taps, and keep the foc
     const still = await scrollWalk(page, 'mutated', false);
     caught.push(['not in view', still.found.some((f) => f.includes('not in view')), still.found]);
     await ctx.close();
+    // A strip that wraps, as it did at 390 before #904, puts the rows select on a second row.
+    const wrapped = await open(browser, server.port, vitals, { viewport: { width: 390, height: 844 } }, SCROLL_STORY);
+    await wrapped.page.addStyleTag({ content: '.ui-pager--steps { flex-wrap: wrap; } .ui-pager--steps .ui-pager__size { flex-basis: 100%; }' });
+    const two = await scrollWalk(wrapped.page, 'mutated', false);
+    caught.push(['two rows', two.found.some((f) => f.includes('two rows')), two.found]);
+    await wrapped.ctx.close();
     assert.deepEqual(caught.filter(([, seen]) => !seen).map(([says, , found]) => `${says}: ${JSON.stringify(found)}`), [], 'a mutation passed or failed for another reason: this walk cannot see it');
   } finally {
     await browser.close();
