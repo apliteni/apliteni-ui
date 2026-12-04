@@ -1069,10 +1069,8 @@ a choice of 3 or more uses a quiet dropdown: a [`Dropdown`](#dropdown) with `var
 `ghost`, and `size="sm"` on a toolbar or a title row.
 
 ```tsx
-<Segmented label="Basis" value={basis} onChange={setBasis}
-  options={[{ value: 'cash', label: 'Cash' }, { value: 'accrual', label: 'Accrual' }]} />
-<Dropdown variant="select" ghost size="sm" ariaLabel="Period" value={period.label}
-  selectedValue={period.value} items={periods} onSelect={setPeriodById} />
+<Segmented label="Period" value={period} onChange={setPeriod}
+  options={[{ value: 'm', label: 'Month' }, { value: 'q', label: 'Quarter' }, { value: 'y', label: 'Year' }]} />
 ```
 
 `appearance` is `pill`, the default, which draws tiles, or `underline`. `multiple` lets the user
