@@ -237,7 +237,7 @@ export const Default: StoryObj<Args> = {
     </>;
 
     // The result is the page and says where to go next, at h2 under the page title, with
-    // no back link above it. why: guidelines/component-choice.md#match-confirmation-scale
+    // no back link above it. why: docs/components.md#success-confirmations
     const approved = (
       <Success
         layout="hero"

@@ -500,6 +500,10 @@
 .ui-card > .ui-toolbar:not(:last-child) { margin-bottom: var(--space-2); }
 .ui-toolbar > .ui-input,
 .ui-toolbar > .ui-input-group { flex: 1 1 6rem; min-width: 0; }
+/* The line between filter tiles and the next control on a toolbar: the owner, r85. It stands
+   one step inside the row's top and bottom, so it follows the row's height at every control
+   size. A border, not a fill, so forced colours keep it. why: docs/components.md#toolbar-separator */
+.ui-toolbar__sep { flex: none; align-self: stretch; width: 0; margin-block: var(--space-2); border-inline-start: 1px solid var(--border); }
 /* A row that offers the block two unrelated things — what to narrow it by, and
    what to do with it — puts the second at the far end instead of beside the
    first. The auto margin is the same one the rail's fold toggle rides to the end
@@ -515,6 +519,8 @@
 @media (max-width: 560px) {
   .ui-toolbar > .ui-input,
   .ui-toolbar > .ui-input-group { flex-basis: 100%; }
+  /* The field takes the whole line, so a separator after it would start the next line alone. */
+  .ui-toolbar > :is(.ui-input, .ui-input-group) + .ui-toolbar__sep { display: none; }
   /* The end control stays IN the row at this width rather than dropping under it.
      A flex line breaks on hypothetical sizes, so a group whose content is wider
      than the line takes that line alone however much it shrinks afterwards: at

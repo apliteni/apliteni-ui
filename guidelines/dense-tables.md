@@ -148,7 +148,7 @@
 
 **Rule:** Use small controls above a dense table, and full-size controls in a form.
 
-**Do:** Put a small search field, segmented control, chips and button above dense rows.
+**Do:** Put a small search field, chips and a button above dense rows.
 
 **Don't:** Put a full-size field above dense rows.
 
