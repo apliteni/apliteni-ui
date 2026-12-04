@@ -115,9 +115,9 @@
    * overrides a `gap` shorthand a component sheet set, and the React bundle
    * ships this sheet without those sheets, where order is the consumer's.   */
 
-  /* A strip keeps its pills packed across — that tight track IS the control —
-     and opens down, where the room is free until it wraps. The 4px gap between
-     options is the horizontal clearance while every option is labelled; a
+  /* A strip keeps its tiles packed across and opens down, where the room is
+     free until it wraps. Half the 8px gap between tiles is each option's
+     horizontal clearance while every option is labelled; a
      wordless strip reads its OUTER container's clearance instead, so its
      options stop where the outer room stops. */
   .ui-seg {
@@ -126,22 +126,22 @@
   }
   .ui-seg:not(:has(button.ui-seg--icon)) { --tap-clear-x: var(--space-1, 4px); }
 
-  /* A wordless switch keeps its 32px pill, and each option still owns a 44px
+  /* A wordless switch keeps its 32px tiles, and each option still owns a 44px
      target without crossing the shared middle: the left option reaches left
-     past the pill's edge, the right option reaches right, the way the 32px
-     back link does. Each takes 2px toward the middle (half the gap) and,
-     outward, half the track's 4px padding plus what the outer container clears
-     — 16px where it clears --tap-gap, 0 where it clears nothing, so a packed
-     toolbar's switch stays 28px instead of stealing a neighbour's pixel. */
+     past the tile's edge, the right option reaches right, the way the 32px
+     back link does. Each takes 4px toward the middle (half the gap) and,
+     outward, what the outer container clears, up to 8px. Where the container
+     clears nothing, the target stops at the tile's edge, so a packed row's switch stays 36px
+     across. The 1px floor is the tile's edge: `100%` is the padding box. #979 */
   .ui-seg button.ui-seg--icon:first-child::after {
-    left: calc(-1 * (var(--space-1) / 2 + min(calc(var(--tap-min) - 100% - var(--space-1)), var(--tap-clear-x))));
-    width: min(var(--tap-min), calc(100% + var(--space-1) + min(calc(var(--tap-min) - 100% - var(--space-1)), var(--tap-clear-x))));
+    left: calc(-1 * max(1px, min(calc(var(--tap-min) - 100% - var(--space-1)), var(--tap-clear-x))));
+    width: min(var(--tap-min), calc(100% + var(--space-1) + max(1px, min(calc(var(--tap-min) - 100% - var(--space-1)), var(--tap-clear-x)))));
     transform: translateY(-50%);
   }
   .ui-seg button.ui-seg--icon:last-child::after {
-    right: calc(-1 * (var(--space-1) / 2 + min(calc(var(--tap-min) - 100% - var(--space-1)), var(--tap-clear-x))));
+    right: calc(-1 * max(1px, min(calc(var(--tap-min) - 100% - var(--space-1)), var(--tap-clear-x))));
     left: auto;
-    width: min(var(--tap-min), calc(100% + var(--space-1) + min(calc(var(--tap-min) - 100% - var(--space-1)), var(--tap-clear-x))));
+    width: min(var(--tap-min), calc(100% + var(--space-1) + max(1px, min(calc(var(--tap-min) - 100% - var(--space-1)), var(--tap-clear-x)))));
     transform: translateY(-50%);
   }
 
@@ -151,8 +151,8 @@
      — leaving its layer inside the drawn box. The clearance is still declared,
      and declared SMALL on purpose: the pill rule above hands every strip
      --tap-gap, and this one has 4px of row to give, not 20. So a layer here can
-     never reach past the gap it was promised, whatever a tab draws. A pill draws
-     31 tall and does want the full 20. #527 */
+     never reach past the gap it was promised, whatever a tab draws. A tile draws
+     36 tall and does want the full 20. #527 */
   .ui-seg--underline { row-gap: var(--space-1, 4px) !important; --tap-clear-y: var(--space-1, 4px); }
 
   /* Tabs are wide enough across; down, the panel under them has the room. */
@@ -255,12 +255,11 @@
   }
 
   /* A card's title row holds small tools at its end, such as a 24px icon-only
-     button: across, the room beside it is title text, and down, the row opens
-     to 12px, because the layer reaches 10px under it and the title gap is 8.
-     Between two tools the gap opens to --tap-gap, so neither layer reaches the
+     button: across, the room beside it is title text, and down, the row already
+     stands 12px or more over what follows (#987), so the layer reaches 10px under
+     it. Between two tools the gap opens to --tap-gap, so neither layer reaches the
      other. A chart's wordless switch reads this clearance for its outer edge,
      so it reaches 44px past the pill. */
-  .ui-card__head { margin-bottom: var(--space-3, 12px) !important; }
   .ui-card__tools { column-gap: var(--tap-gap) !important; --tap-clear-x: var(--tap-gap); --tap-clear-y: var(--tap-gap); }
   /* The page's title row holds small tools the same way: the room beside them is title
      text, and they stand under the title on a phone, so the layer has room on each side. #832 */

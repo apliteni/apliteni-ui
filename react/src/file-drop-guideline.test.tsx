@@ -16,8 +16,8 @@ describe('the File drop guideline page', () => {
 
   it('opens with a file over the target, and the Do target names the statement', () => {
     const el = rule();
-    const choice = el.querySelector('.gc-above [role="toolbar"][aria-label="Drop state"]');
-    expect([...choice!.querySelectorAll('button')].map(b => [b.textContent, b.getAttribute('aria-pressed')]))
+    const choice = el.querySelector('.gc-above [role="radiogroup"][aria-label="Drop state"]');
+    expect([...choice!.querySelectorAll('button')].map(b => [b.textContent, b.getAttribute('aria-checked')]))
       .toEqual([['File over target', 'true'], ['No file', 'false']]);
     expect(targets(el)).toEqual(['Drop statement here', 'Drop to upload']);
   });

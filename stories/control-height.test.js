@@ -91,8 +91,8 @@ test('the small controls stand one height in a browser, with a mouse and on a to
             }).concat([['buttonWidth', round(box(controls.button).width)],
               ['viewOption', round(box(option).height)], ['viewOptionWidth', round(box(option).width)]]));
           }, { body: markupHtml, controls: CONTROLS, option: VIEW_OPTION });
-          // A view option fills the track inside its 4px padding.
-          const want = Object.fromEntries(Object.keys(got).map((key) => [key, key.startsWith('viewOption') ? height - 8 : height]));
+          // A view option is a square tile of the row's height: the strip has no track since #979.
+          const want = Object.fromEntries(Object.keys(got).map((key) => [key, height]));
           assert.deepEqual(got, want, `${structure} at ${width}px ${coarse ? 'with touch' : 'with a mouse'}`);
         }
       } finally {

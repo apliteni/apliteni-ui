@@ -226,17 +226,15 @@
   margin: 0 0 var(--space-2);
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--border);
+  /* The quiet group title of a flat card and a card section, in both themes, with its
+     line. #987 why: docs/foundations.md#labels-and-titles */
+  color: var(--text);
   font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  /* Semibold, and so outside the rank table, which has nothing at this size and
-     weight. A group heading set in the label rank would match the row labels
-     under it in size and weight both, and differ from them by colour alone. */
-  font-weight: var(--weight-semibold);
-  color: var(--strong);
+  /* rank: group-title */
+  font-size: var(--text-lg);
+  font-weight: var(--weight-normal);
+  line-height: var(--leading-snug);
 }
-/* #900: the light drawer group title keeps the dark theme's spacing — the 1px line and the
-   8px padding under it — but the line is transparent, so space still owns the group. #850 */
-:root[data-theme="light"] .ui-drawer__section-title { border-bottom-color: transparent; }
 /* The record's lead figure: a <dl> of one label over its value, with a status badge
    beside the value. It stands in a group with no heading, before the other groups.
    why: docs/components.md#drawer */

@@ -22,7 +22,7 @@ try {
     ['react', 'react/', 'react-segmented--playground'],
   ]) for (const theme of ['light', 'dark']) {
     await page.goto(`http://127.0.0.1:${port}/${prefix}storybook-static/iframe.html?id=${id}&globals=theme:${theme}`);
-    const button = page.locator('.ui-seg button[aria-pressed="true"]').first();
+    const button = page.locator('.ui-seg button:is([aria-pressed="true"], [aria-checked="true"])').first();
     await button.waitFor();
     await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
     const measure = async (target) => {
@@ -53,7 +53,7 @@ try {
     await page.keyboard.press('Tab');
     await button.focus();
     assert.equal((await measure(button)).outline, 'solid');
-    const unselected = page.locator('.ui-seg button[aria-pressed="false"]').first();
+    const unselected = page.locator('.ui-seg button:is([aria-pressed="false"], [aria-checked="false"])').first();
     await unselected.evaluate(element => { element.disabled = true; });
     const off = await measure(unselected);
     assert.equal(off.color, off.disabledInk);

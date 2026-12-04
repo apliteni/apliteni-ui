@@ -149,6 +149,27 @@ it('has no axe violations for a list with hints', async () => {
   expect((await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
 });
 
+// #979: blocks keep the list's markup and add one class. JSDOM draws no layer, so the hint's
+// click reaches the box through the label here only because the test clicks the label's words;
+// the browser half, stories/choices.test.js, taps the hint line itself.
+it('draws blocks with the same markup and semantics as a list', async () => {
+  const { container } = render(<CheckList legend="Payout plan" appearance="blocks">
+    <Checkbox type="radio" name="plan" label="Weekly" hint="Every Monday." defaultChecked />
+    <Checkbox type="radio" name="plan" label="Monthly" hint="On the first day of the month." />
+  </CheckList>);
+  const list = screen.getByRole('group', { name: 'Payout plan' });
+  expect(list).toHaveClass('ui-check-list', 'ui-check-list--blocks');
+  await userEvent.click(screen.getByText('Monthly'));
+  expect(screen.getByRole('radio', { name: 'Monthly' })).toBeChecked();
+  expect(screen.getByRole('radio', { name: 'Monthly' })).toHaveAccessibleDescription('On the first day of the month.');
+  expect((await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
+});
+
+it('draws a plain list unless blocks are asked for', () => {
+  render(<CheckList legend="Notify me about"><Checkbox label="Invoices" /></CheckList>);
+  expect(screen.getByRole('group', { name: 'Notify me about' })).toHaveAttribute('class', 'ui-check-list');
+});
+
 // Limits: JSDOM resolves no pixels, so this reads the overlay's declared size through the
 // floor gate's probe, and a hint's own height is not part of the target. The vanilla walk
 // in stories/guidelines/accessibility-floor.test.js keeps one control per tag and class list,
