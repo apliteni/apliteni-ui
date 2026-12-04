@@ -1233,8 +1233,8 @@ phone below 560px.
 
 `.ui-toolbar__sep` is a short vertical line between filter tiles and each control beside them on a
 toolbar.
-It is a 1px `--border` line, 8px inside the row's top and bottom, so it is 24px high on a medium row
-and 16px on a small row. It takes the toolbar's gap on each side. It reads 1.24:1 in light and
+It is a 1px `--border` line, 8px inside the row's top and bottom, so it is 27px high on a row of
+43px medium fields and buttons, and 16px on a 32px small row. It takes the toolbar's gap on each side. It reads 1.24:1 in light and
 1.27:1 to 1.50:1 in dark, as every line inside a surface. It is decoration, so give it
 `aria-hidden="true"`. The tiles carry their own name for a screen reader. It is a border, so forced
 colours keep it.

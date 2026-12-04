@@ -87,7 +87,6 @@
         "react/src/AppShell.tsx": 12,
         "react/src/DocumentReview.stories.tsx": 9,
         "react/src/KeyValueList.stories.tsx": 9,
-        "react/src/PeriodPicker.stories.tsx": 10,
         "react/src/SearchField.stories.tsx": 9,
         "react/src/showcases/MonthClose.tsx": 9,
         "react/src/showcases/Notifications.tsx": 9
@@ -112,7 +111,6 @@
         "react/src/FileDrop.tsx:FileDrop": 91,
         "react/src/FilterBar.tsx:FilterBar": 81,
         "react/src/Pagination.tsx:Pagination": 141,
-        "react/src/PeriodPicker.stories.tsx:Example": 99,
         "react/src/SplitLayout.tsx:SplitLayout": 117,
         "react/src/ThreeColumnPage.tsx:ThreeColumnPage": 87,
         "react/src/Tooltip.tsx:Tooltip": 149,
