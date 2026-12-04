@@ -8,8 +8,8 @@
  * colours (green = live, pink = danger) stay put, so every accent works in
  * light AND dark and every component follows with no component-level change.
  *
- * --ring is NOT here: it is declared once in tokens.css as var(--accent), so
- * re-pointing --accent re-points the focus ring too.
+ * --ring is NOT here: the theme sheet declares it once in the text ink, so an
+ * accent does not change the focus ring. #860
  *
  * Every dark cell is a two-line selector list — a bare `:root[data-accent]`
  * above the stamped form — which is the shape tokens.css gives the dark theme

@@ -1,6 +1,6 @@
 /* Rule: a field that takes keyboard focus keeps its border in the ink of its state, also when it
- * is invalid, and draws the kit ring flush outside it: a 1px solid accent outline at offset 0
- * (#877). Each Tab keeps the focus on the field it reached, moves no fixed element by more than
+ * is invalid, and draws the kit ring flush outside it: a 1px solid outline in --ring-color at
+ * offset 0 (#877). The ring is the text ink since #860. Each Tab keeps the focus on the field it reached, moves no fixed element by more than
  * 1px, keeps the layout shift under 0.1 and causes no sideways scroll.
  *
  * Off unless FIELD_FOCUS=1: Playwright and web-vitals are not dependencies of this package,
@@ -78,11 +78,11 @@ const REST = ({ field, kinds }) => {
     open?.classList.add('open');
     return edge;
   };
-  const accent = document.createElement('i');
-  accent.style.color = 'var(--accent)';
-  document.body.append(accent);
-  const ring = getComputedStyle(accent).color;
-  accent.remove();
+  const probe = document.createElement('i');
+  probe.style.color = 'var(--ring-color)';
+  document.body.append(probe);
+  const ring = getComputedStyle(probe).color;
+  probe.remove();
   const story = document.querySelector('#storybook-root');
   const reachable = (el) => el.getClientRects().length && el.tabIndex >= 0 && !el.matches(':disabled') && !el.closest('[inert], [aria-hidden="true"]')
     && el.checkVisibility({ visibilityProperty: true });

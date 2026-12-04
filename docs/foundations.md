@@ -523,7 +523,7 @@ ladder, rather than against the page.
 
 ## The focus ring
 
-One indicator: a 1px solid accent band, drawn as a real `outline`, with 2px between it and the
+One indicator: a 1px solid band in the text ink, drawn as a real `outline`, with 2px between it and the
 control. There is no halo. The offset is left **unpainted**, so what shows in that 2px is
 whatever surface the control is already standing on.
 
@@ -536,7 +536,7 @@ inside the band. Focus moves no word, because the margin gives that room back.
 
 ```css
 --ring-width: 1px;
---ring-color: var(--accent);
+--ring-color: var(--text);
 --ring-gap-width: 2px;
 --ring: var(--ring-width) solid var(--ring-color);
 --ring-offset: var(--ring-gap-width);
@@ -553,7 +553,10 @@ is drawn flush against the control, closing the gap it is read across:
 
 Tune it at `--ring-width`, `--ring-color` and `--ring-gap-width`. The four values built from them
 are declared once each, at `:root`, and **no surface recomposes any of them**: a direct `--ring`
-override reaches every control. There is no gap colour to hand down.
+override reaches every control. There is no gap colour to hand down. Only two boxes that take the
+other theme's palette compute `--ring-color` and `--ring` again, in the ink of their own ground: the document sheet
+(`.ui-card__page`) in `--text`, and a selection bar control in `--inverse-text`
+(`src/tokens/tokens.css`).
 
 **`--ring-scroll` is the indicator a box takes when its own edges are a surface's edges.** It uses
 the same 2px gap and 1px band, but draws them inward. A scroll region inside a surface is one such
@@ -563,7 +566,7 @@ the next row. You need both values, or the band appears outside the box.
 
 **Every focusable control the kit ships draws the band**, including a roving row the keyboard
 reaches with an arrow key rather than Tab. None falls back to the browser's own outline, which
-ignores the accent and is black in both themes. **Every link draws it too,
+is black in both themes. **Every link draws it too,
 including one of your own with no class on it.** The ring is claimed for the `a` element, so a
 link in running text, a router link and a plain `<a>` used as an action all answer the keyboard
 with the band and take nothing to opt into. A component that rings its own anchor — a table
