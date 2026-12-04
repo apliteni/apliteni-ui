@@ -605,14 +605,25 @@ test('the pass pairing allows only a target cut at a scroll edge to be in one ru
   // The mutation half of #1009's pairing: a target the sheet removes from the middle of a
   // story still fails, and only one already cut across at a scroll region's edge passes.
   const { pairPasses } = await import('./lib/tap-zone.js');
-  const t = (label, cutX = false) => ({ story: 's', tag: 'button', cls: 'ui-btn', text: '', label, cutX });
+  // Limit: the targets are fabricated with their `cuts`. What the probe records in a
+  // browser is measured only by the TAP_ZONES half.
+  const t = (label, cuts = []) => ({ story: 's', tag: 'button', cls: 'ui-btn', text: '', label, cuts });
   const both = [t('Apply A'), t('Apply B')];
-  const edge = pairPasses([...both, t('Apply C', true)], both);
+  const edge = pairPasses([...both, t('Apply C', ['scroll'])], both);
   assert.deepEqual([edge.lost.length, edge.edge.length, edge.A.length, edge.B.length], [0, 1, 2, 2],
     'A target cut at a scroll edge in one run only was not set aside, or its pair was kept.');
   const gone = pairPasses([...both, t('Apply C')], both);
   assert.deepEqual(gone.lost.map((x) => x.label), ['Apply C'], 'A target the sheet removed passed.');
-  const order = pairPasses([t('Apply A', true), t('Apply B')], [t('Apply B')]);
+  // Finding 1: an overflow hidden or clip ancestor does not scroll, so nothing reaches the rest.
+  const hidden = pairPasses([...both, t('Apply C', ['clip'])], both);
+  assert.deepEqual(hidden.lost.map((x) => x.label), ['Apply C'], 'A target cut by an ancestor that does not scroll passed.');
+  const mixed = pairPasses([...both, t('Apply C', ['scroll', 'clip'])], both);
+  assert.deepEqual(mixed.lost.map((x) => x.label), ['Apply C'], 'A target that a scroll and a clip both cut passed.');
+  // Finding 2: a cut target only in the run with the sheet escapes every floor check.
+  const added = pairPasses(both, [...both, t('Apply C', ['scroll'])]);
+  assert.deepEqual([added.lost.map((x) => x.label), added.edge.length], [['Apply C'], 0],
+    'A cut target only in the run with the sheet was set aside.');
+  const order = pairPasses([t('Apply A', ['scroll']), t('Apply B')], [t('Apply B')]);
   assert.equal(order.A[0].label, order.B[0].label, 'The pairing compared two different targets.');
 });
 
