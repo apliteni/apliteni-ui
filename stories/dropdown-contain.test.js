@@ -25,22 +25,20 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RUN = process.env.DROPDOWN_EDGES === '1';
 
-/* A face that loads between two reads changes a trigger's width, so the Reviewer trigger's
-   reads wait until every face it draws its lines in has loaded (#1018). It runs in the page,
+/* A face that loads between two reads changes a trigger's width, so a read waits until every
+   face that the story's triggers draw their lines in has loaded (#1018). It runs in the page,
    and it throws when a face does not load, so a missing font fails and does not pass. */
-async function reviewerFacesLoaded() {
-  const field = [...document.querySelectorAll('.ui-field')]
-    .find((el) => el.querySelector('.ui-field__label')?.textContent === 'Reviewer');
-  const trigger = field?.querySelector('[data-dropdown-trigger]');
-  if (!trigger) throw new Error('the Reviewer trigger is missing');
-  const faces = new Set([trigger, ...trigger.querySelectorAll('*')].map((el) => {
+async function triggerFacesLoaded() {
+  const triggers = [...document.querySelectorAll('[data-dropdown-trigger]')];
+  if (!triggers.length) throw new Error('the story has no dropdown trigger');
+  const faces = new Set(triggers.flatMap((trigger) => [trigger, ...trigger.querySelectorAll('*')]).map((el) => {
     const css = getComputedStyle(el);
     return `${css.fontStyle} ${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
   }));
   await Promise.all([...faces].map((face) => document.fonts.load(face)));
   await document.fonts.ready;
   const unloaded = [...faces].filter((face) => !document.fonts.check(face));
-  if (unloaded.length) throw new Error(`the Reviewer trigger's faces did not load: ${unloaded.join(', ')}`);
+  if (unloaded.length) throw new Error(`the triggers' faces did not load: ${unloaded.join(', ')}`);
   return [...faces];
 }
 
@@ -141,7 +139,7 @@ test('measured in a browser, four widths and both themes', {
           const rendered = await openStory(page, fieldStory, { port: server.port, theme });
           assert.equal(rendered.phase, 'finished', `${theme} did not render the field story`);
           if (mutation) await page.addStyleTag({ content: mutation });
-          await page.evaluate(reviewerFacesLoaded);
+          await page.evaluate(triggerFacesLoaded);
           return await page.evaluate(async () => {
             const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
             const field = [...document.querySelectorAll('.ui-field')]
@@ -189,7 +187,7 @@ test('measured in a browser, four widths and both themes', {
           const rendered = await openStory(page, fieldStory, { port: server.port, theme });
           assert.equal(rendered.phase, 'finished', `${theme} did not render the field story`);
           if (mutation) await page.addStyleTag({ content: mutation });
-          await page.evaluate(reviewerFacesLoaded);
+          await page.evaluate(triggerFacesLoaded);
           return await page.evaluate(async () => {
             const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
             const field = [...document.querySelectorAll('.ui-field')]
@@ -241,6 +239,7 @@ test('measured in a browser, four widths and both themes', {
           const rendered = await openStory(page, pickerStory, { port: server.port, theme });
           assert.equal(rendered.phase, 'finished', `${theme} did not render the picker story`);
           if (mutation) await page.addStyleTag({ content: mutation });
+          await page.evaluate(triggerFacesLoaded);
           return await page.evaluate(async () => {
             const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
             const trigger = document.querySelector('.ui-field [data-dropdown-trigger]');
@@ -284,6 +283,7 @@ test('measured in a browser, four widths and both themes', {
           const rendered = await openStory(page, mutedStory, { port: server.port, theme });
           assert.equal(rendered.phase, 'finished', `${theme} did not render the muted story`);
           if (script) await page.evaluate(`(${script})()`);
+          await page.evaluate(triggerFacesLoaded);
           return await page.evaluate(async () => {
             const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
             const field = [...document.querySelectorAll('.ui-field')]
@@ -345,6 +345,7 @@ test('measured in a browser, four widths and both themes', {
           const rendered = await openStory(page, badgeStory, { port: server.port, theme });
           assert.equal(rendered.phase, 'finished', `${theme} did not render the badge story`);
           if (mutation) await page.addStyleTag({ content: mutation });
+          await page.evaluate(triggerFacesLoaded);
           return await page.evaluate(async () => {
             const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
             const trigger = document.querySelector('.ui-field [data-dropdown-trigger]');
@@ -405,6 +406,7 @@ test('measured in a browser, four widths and both themes', {
           const rendered = await openStory(page, longStory, { port: server.port, theme });
           assert.equal(rendered.phase, 'finished', `${theme} did not render the long-value story`);
           if (mutation) await page.addStyleTag({ content: mutation });
+          await page.evaluate(triggerFacesLoaded);
           return await page.evaluate(async () => {
             const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
             await frame();
