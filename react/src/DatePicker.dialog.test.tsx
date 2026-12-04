@@ -8,39 +8,45 @@ import { Field } from './Field';
 import { Drawer } from './Drawer';
 import { Modal } from './Modal';
 
+const BODY = '.rx-modal__body, .ui-drawer__body';
+/** A dialog body from 100px to 800px of an 844px view, with a 276px calendar and the
+ *  trigger's bottom at `at.bottom`, which a test may move. The panel is as tall as its
+ *  room lets it be, and scrolls the rest. JSDOM lays nothing out, so this holds the
+ *  wiring; stories/dropdown-contain.test.js measures the placement in a browser. */
+function layout(at: { bottom: number }, moving = false, view = 844) {
+  vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(view);
+  const box = (top: number, end: number, width = 280) =>
+    ({ top, bottom: end, left: 20, right: 20 + width, width, height: end - top, x: 20, y: top, toJSON: () => ({}) }) as DOMRect;
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    if (this.matches(BODY)) return box(100, 800);
+    return this.matches('.ui-datepicker__trigger') ? box(at.bottom - 40, at.bottom) : box(0, 0, 0);
+  });
+  const shown = (el: HTMLElement) => Math.min(276, parseFloat(el.style.getPropertyValue('--ui-dropdown-avail')) || 276);
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (this: HTMLElement) {
+    if (this.matches(BODY)) return 700;
+    return this.matches('.ui-datepicker__panel') ? shown(this) : 0;
+  });
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.matches('.ui-datepicker__panel') ? shown(this) : 0;
+  });
+  vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.matches('.ui-datepicker__panel') ? 276 : 0;
+  });
+  // The bodies scroll, and a moving dialog has a transform.
+  const real = window.getComputedStyle.bind(window);
+  vi.spyOn(window, 'getComputedStyle').mockImplementation((e: Element) => {
+    const style = real(e);
+    return new Proxy(style, { get: (t, k) => {
+      if (k === 'overflowY' && e.matches(BODY)) return 'auto';
+      if (k === 'transform' && moving && e.matches('[aria-modal="true"]')) return 'matrix(1, 0, 0, 1, 0, 8)';
+      const v = Reflect.get(t, k);
+      return typeof v === 'function' ? v.bind(t) : v;
+    } });
+  });
+}
+const panelOf = () => document.querySelector('.ui-datepicker__panel') as HTMLElement;
 describe('in a dialog', () => {
   afterEach(() => { vi.restoreAllMocks(); });
-  const BODY = '.rx-modal__body, .ui-drawer__body';
-  /** A dialog body from 100px to 800px of an 844px view, with a 276px calendar and the
-   *  trigger's bottom at `at.bottom`, which a test may move. JSDOM lays nothing out, so this
-   *  holds the wiring; stories/dropdown-contain.test.js measures the placement in a browser. */
-  function layout(at: { bottom: number }, moving = false) {
-    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(844);
-    const box = (top: number, end: number, width = 280) =>
-      ({ top, bottom: end, left: 20, right: 20 + width, width, height: end - top, x: 20, y: top, toJSON: () => ({}) }) as DOMRect;
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-      if (this.matches(BODY)) return box(100, 800);
-      return this.matches('.ui-datepicker__trigger') ? box(at.bottom - 40, at.bottom) : box(0, 0, 0);
-    });
-    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (this: HTMLElement) {
-      return this.matches(BODY) ? 700 : 0;
-    });
-    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
-      return this.matches('.ui-datepicker__panel') ? 276 : 0;
-    });
-    // The bodies scroll, and a moving dialog has a transform.
-    const real = window.getComputedStyle.bind(window);
-    vi.spyOn(window, 'getComputedStyle').mockImplementation((e: Element) => {
-      const style = real(e);
-      return new Proxy(style, { get: (t, k) => {
-        if (k === 'overflowY' && e.matches(BODY)) return 'auto';
-        if (k === 'transform' && moving && e.matches('[aria-modal="true"]')) return 'matrix(1, 0, 0, 1, 0, 8)';
-        const v = Reflect.get(t, k);
-        return typeof v === 'function' ? v.bind(t) : v;
-      } });
-    });
-  }
-  const panelOf = () => document.querySelector('.ui-datepicker__panel') as HTMLElement;
   const inModal = () => render(<Modal open title="Edit invoice" onClose={() => {}}>
     <Field label="Due">{({ id }) => <DatePicker id={id} defaultValue="2026-08" defaultOpen />}</Field>
   </Modal>);
@@ -95,5 +101,28 @@ describe('in a dialog', () => {
     render(<Field label="Due">{({ id }) => <DatePicker id={id} defaultValue="2026-08" defaultOpen />}</Field>);
     expect(panelOf().style.position).toBe('');
     expect(panelOf().hasAttribute('data-dd-lifted')).toBe(false);
+  });
+});
+
+describe('with no room on either side', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+  // #1006 at 844x390: 181px above the trigger and 151px below, and neither holds the calendar.
+  it('opens the calendar as the bottom sheet when it fits on neither side of its trigger', async () => {
+    layout({ bottom: 230 }, false, 390);
+    render(<Drawer open title="Edit product" onClose={() => {}}>
+      <Field label="Delivery date">{({ id }) => <DatePicker id={id} mode="day" defaultValue="2026-09-22" />}</Field>
+    </Drawer>);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /Delivery date/ }));
+    expect(document.querySelector('.ui-datepicker__body.is-sheet')).not.toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Delivery date' })).toBeTruthy();
+    expect(panelOf()).toBeNull();
+    // The next open asks again, and a calendar that fits now is lifted again.
+    await user.keyboard('{Escape}');
+    vi.restoreAllMocks();
+    layout({ bottom: 230 }, false, 844);
+    await user.click(screen.getByRole('button', { name: /Delivery date/ }));
+    expect(document.querySelector('.ui-datepicker__body.is-sheet')).toBeNull();
+    expect(panelOf().getAttribute('data-dd-lifted')).toBe('down');
   });
 });

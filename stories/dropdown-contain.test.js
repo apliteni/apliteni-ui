@@ -919,13 +919,15 @@ test('in a Modal or a Drawer, a late font moves the trigger and the open panel f
  *
  * It opens react-date-picker--in-drawer with 16 fields before the picker, so the body scrolls
  * and the field ends the body at every size, at the ten window sizes and on the six devices of
- * the walk above. An open popover must be lifted, inside the view, on top at the middle of its four edges,
- * clear of its trigger and with no part of the month grid scrolled out of it. One more run
- * puts the lifted panel back in the body, and the walk must report it.
+ * the walk above, once with the month grid and once with the day grid. An open popover must be
+ * lifted, inside the view, on top at the middle of its four edges, clear of its trigger and with
+ * no part of the grid scrolled out of it. At 844×390 neither side of the trigger has room for the
+ * day grid, so that calendar must open as the sheet. One more run puts the lifted panel back in
+ * the body, and the walk must report it.
  *
- * Its limits: one engine, the light theme, the default accent and the month grid, which is
- * 214px tall. The layout shift is web-vitals' onCLS, which does not count a shift within
- * 500ms of an input.
+ * Its limits: one engine, the light theme and the default accent. The month grid is 214px tall
+ * and the day grid is about 276px. The layout shift is web-vitals' onCLS, which does not count a
+ * shift within 500ms of an input.
  * why: docs/components.md#date-picker
  */
 const DP_STORY = 'react-date-picker--in-drawer';
@@ -972,23 +974,25 @@ const dpHit = (name, locate, open) => [name, async (page, touch) => {
   await (touch ? at.tap() : at.click());
   await dpSettle(page, open);
 }];
-const DP_ACTIONS = [
+// The cell the walk picks: October of the month grid, the 22nd of the day grid.
+const DP_PICK = { month: 'Oct', day: /^22$/ };
+const dpActions = (mode) => [
   dpHit('click: trigger', (page) => page.locator('.ui-datepicker__trigger'), true),
   dpPress('Tab', true),
   dpPress('ArrowRight', true),
   dpPress('Escape', false),
   dpPress('Enter', true),
-  dpHit('click: Oct', (page) => page.locator('[data-dp-cell]', { hasText: 'Oct' }), false),
+  dpHit(`click: ${DP_PICK[mode].source ?? DP_PICK[mode]}`, (page) => page.locator('[data-dp-cell]', { hasText: DP_PICK[mode] }), false),
   dpPress('Enter', true),
   dpPress('Escape', false),
 ];
 
-async function dpWalk(page, label, touch) {
+async function dpWalk(page, label, touch, mode = 'month') {
   const found = [];
   const sides = [];
   let before = await page.evaluate(DP_READ);
   if (before.fixed.length === 0) found.push(`${label}: no fixed element found to hold still`);
-  for (const [name, run] of DP_ACTIONS) {
+  for (const [name, run] of dpActions(mode)) {
     await run(page, touch);
     const after = await page.evaluate(DP_READ);
     const at = `${label} ${name}`;
@@ -1044,11 +1048,11 @@ test('a DatePicker near the end of a Drawer opens its calendar in full, over the
   ];
   const browser = await pw.chromium.launch({ executablePath: process.env.UI_CHROME });
   const server = await serve(build, path.join(build, 'iframe.html'));
-  const open = async (context, script = '') => {
+  const open = async (context, script = '', mode = 'month') => {
     const ctx = await browser.newContext({ ...context, timezoneId: 'UTC' });
     await ctx.addInitScript({ content: `${vitals}\nwindow.__cls = 0; webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true });\n${script}` });
     const page = await ctx.newPage();
-    await page.goto(`http://127.0.0.1:${server.port}/iframe.html?id=${DP_STORY}&viewMode=story&globals=theme:light&args=fields:16`);
+    await page.goto(`http://127.0.0.1:${server.port}/iframe.html?id=${DP_STORY}&viewMode=story&globals=theme:light&args=fields:16;mode:${mode}`);
     await page.waitForFunction((id) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
       && window.__STORYBOOK_PREVIEW__.currentRender.id === id, DP_STORY);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -1061,20 +1065,30 @@ test('a DatePicker near the end of a Drawer opens its calendar in full, over the
   try {
     const findings = [];
     const table = [];
-    const seen = new Set();
-    for (const [label, context] of subjects) {
-      const { ctx, page } = await open(context);
-      const { found, sides } = await dpWalk(page, label, !!context.hasTouch);
+    const seen = { month: new Set(), day: new Set() };
+    // What each window size wider than the phone step opens, mode by mode.
+    const wide = [];
+    for (const mode of ['month', 'day']) for (const [label, context] of subjects) {
+      const { ctx, page } = await open(context, '', mode);
+      const { found, sides } = await dpWalk(page, `${label} ${mode}`, !!context.hasTouch, mode);
       await ctx.close();
       findings.push(...found);
-      sides.forEach((s) => seen.add(s));
-      table.push(`${label}: ${DP_ACTIONS.length} actions, opens ${[...new Set(sides)].join(' and ') || 'nothing'}, ${found.length ? 'fail' : 'pass'}`);
+      sides.forEach((s) => seen[mode].add(s));
+      const size = FLOAT_SIZES.find(([w, h]) => label === `${w}×${h}`);
+      if (size && size[0] > 560) wide.push(`${label} ${mode}: ${[...new Set(sides)].join(' and ')}`);
+      table.push(`${label} ${mode}: ${dpActions(mode).length} actions, opens ${[...new Set(sides)].join(' and ') || 'nothing'}, ${found.length ? 'fail' : 'pass'}`);
     }
     process.stdout.write(`${table.join('\n')}\n`);
-    assert.equal(table.length, FLOAT_SIZES.length + FLOAT_DEVICES.length + FLOAT_DUO.length, 'a size or a device was not measured');
+    assert.equal(table.length, 2 * (FLOAT_SIZES.length + FLOAT_DEVICES.length + FLOAT_DUO.length), 'a size or a device was not measured');
     assert.deepEqual(findings, []);
     // The field ends the body, so a popover opens above it, and a phone opens the sheet.
-    assert.deepEqual([...seen].sort(), ['sheet', 'up'], `the calendars opened only ${[...seen]}`);
+    assert.deepEqual([...seen.month].sort(), ['sheet', 'up'], `the month calendars opened only ${[...seen.month]}`);
+    assert.deepEqual([...seen.day].sort(), ['sheet', 'up'], `the day calendars opened only ${[...seen.day]}`);
+    // Above the phone step a calendar opens above the field, unless it fits on neither side:
+    // at 844×390 the day grid does not, so it is the sheet. #1006
+    const want = ['month', 'day'].flatMap((mode) => FLOAT_SIZES.filter(([w]) => w > 560)
+      .map(([w, h]) => `${w}×${h} ${mode}: ${mode === 'day' && h === 390 ? 'sheet' : 'up'}`));
+    assert.deepEqual(wide, want);
 
     // The mutation: a panel left in the body must be caught.
     const { ctx, page } = await open({ viewport: { width: 1280, height: 800 } }, IN_BODY);

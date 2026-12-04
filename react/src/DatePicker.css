@@ -6,9 +6,12 @@
    shortcuts would spill out of the grid beside them; `min-width: 0`, because the
    kit's 240px floor is the measure a list of option rows needs and a month grid
    is 136px — the floor left 80px of empty panel right of Mar, Jun, Sep and Dec.
-   why: docs/components.md#date-picker */
+   why: docs/components.md#date-picker
+   A reader needs the whole calendar, so the list's 300px cap does not apply. The room and
+   the view still limit the panel. #1006 */
 .ui-datepicker__panel {
   --ui-dropdown-pad: var(--space-3);
+  --ui-dropdown-max: 100dvh;
   width: max-content;
   min-width: 0;
   max-width: 92vw;

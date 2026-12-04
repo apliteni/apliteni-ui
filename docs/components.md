@@ -947,8 +947,9 @@ a sheet from the bottom of the screen, which opens with the chosen period in vie
 it. In a Modal, a Drawer or another body that scrolls, the panel opens over the body, its footer
 and the edge of the dialog, as a [Dropdown](#dropdown) panel does. It opens above its trigger when
 the whole calendar does not fit below the trigger and the view has more room above it. A list
-needs only 120px, but a reader needs the whole calendar. When the view is too short for the whole calendar,
-the calendar scrolls inside the panel.
+needs only 120px, but a reader needs the whole calendar. When neither side of the trigger has room
+for the whole calendar, it opens as the bottom sheet that a phone uses, at any width. The 300px height cap
+of a list does not apply to the calendar.
 
 **Keyboard and screen reader.** The grid has one Tab stop. The arrow keys move between cells, and
 Home and End go to the ends of the row. Each cell says what it is in its own name. Escape closes only
