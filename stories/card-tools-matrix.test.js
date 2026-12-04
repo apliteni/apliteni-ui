@@ -159,7 +159,8 @@ async function rows(page, at, found) {
     if (r.under !== null && r.glyph) found.push(`${at} "${r.text}": the glyph drops ${r.under.toFixed(1)}px under its content`);
     if (r.under !== null && r.open !== null) found.push(`${at} "${r.text}": the end drops ${r.under.toFixed(1)}px under its name`);
     if (r.open !== null && Math.abs(r.open) > 1) found.push(`${at} "${r.text}": the end stands ${r.open.toFixed(1)}px from the row's end edge`);
-    if (r.under === null && !r.side && r.wraps && r.width < 127) found.push(`${at} "${r.text}": the label wraps in ${r.width.toFixed(0)}px beside its value`);
+    // An open row keeps its end beside its name, so its name wraps instead.
+    if (r.under === null && !r.side && r.open === null && r.wraps && r.width < 127) found.push(`${at} "${r.text}": the label wraps in ${r.width.toFixed(0)}px beside its value`);
   }
   return all.length;
 }
