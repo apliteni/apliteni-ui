@@ -228,7 +228,6 @@ export function dropdownLift(dd, panel) {
     if (ddLifted(panel)) {
       panel.removeAttribute('data-dd-lifted');
       for (const side of ['top', 'bottom', 'left', 'right']) panel.style.removeProperty(side);
-      panel.style.removeProperty('inline-size');
       panel.style.removeProperty('--ui-dropdown-anchor');
     }
     return false;
@@ -291,11 +290,9 @@ function ddPlaceLifted(dd, panel) {
   }
   ddWriteCeiling(panel);
   /* A fixed panel's 100% is the view, so a form's panel gets its trigger's width as a
-   * number, for its size and for the floor that the sheet sets. #924 */
-  if (dd.parentElement?.classList.contains('ui-field')) {
-    s.inlineSize = `${t.width}px`;
-    s.setProperty('--ui-dropdown-anchor', `${t.width}px`);
-  }
+   * number, which the field rule and the sheet's floor read. The stylesheet sizes the
+   * panel, so a panel with its own width keeps it. #924, #1006 */
+  if (dd.parentElement?.classList.contains('ui-field')) s.setProperty('--ui-dropdown-anchor', `${t.width}px`);
   const width = panel.getBoundingClientRect().width;
   const end = panel.classList.contains('is-end');
   const shift = dropdownViewportFit(panel, { left: end ? t.right - width : t.left, width })?.shift || 0;

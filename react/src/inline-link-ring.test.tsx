@@ -123,9 +123,12 @@ describe('links: React stories', () => {
   // takes the link's own outline away. Only that pair of table.css rules is skipped; any
   // other :has() delegation is judged. Limit: the skip reads selector text, not paint, so
   // the two mutations below hold it to the one rule.
+  // #970 does the same for the title link of a Dropdown row with parts: the band takes its ring.
   const DELEGATE = '.ui-table--pinned .ui-table__identity > *:has(a:focus-visible)';
+  const PARTS_ROW = '.ui-dropdown__item.has-parts:has(> .ui-dropdown__main > .ui-dropdown__open:focus-visible)';
   const subLine = (stop: { delegated: string[]; outline: { selector: string } | null }) =>
-    stop.delegated.includes(DELEGATE) && stop.outline?.selector === '.ui-table--pinned .ui-table__identity > * a:focus-visible';
+    (stop.delegated.includes(DELEGATE) && stop.outline?.selector === '.ui-table--pinned .ui-table__identity > * a:focus-visible')
+    || (stop.delegated.includes(PARTS_ROW) && stop.outline?.selector === '.ui-dropdown__open:focus-visible');
 
   it('the ring a link asks for is the one that paints', () => {
     expect(subjects.flatMap(({ id, paint }) => (paint.unmatchable as string[]).map((u) => `${id}: ${u}`))).toEqual([]);
@@ -145,6 +148,14 @@ describe('links: React stories', () => {
     for (const { sheets } of tables) expect(sheetText(sheets.find(({ file }) => file.endsWith('table.css'))!.css)).toContain(DELEGATE);
     const bad = tables.flatMap(({ html, sheets }) => cascadeFailures(anchors(rejudge(html, sheets.map(cut)).paint), subLine) as string[]);
     expect(bad, 'the link keeps no ring without the delegation').not.toEqual([]);
+  });
+
+  it('removing the parts-row delegation turns the row title red', () => {
+    const rows = subjects.filter(({ id }) => id.includes('RowParts'));
+    expect(rows.length, 'the RowParts story draws a title link').toBeGreaterThan(0);
+    const cut = ({ file, css }: Sheet) => ({ file, css: file.endsWith('dropdown.css') ? sheetText(css).split(`${PARTS_ROW} {`).join('.gx-none {') : css });
+    const bad = rows.flatMap(({ html, sheets }) => cascadeFailures(anchors(rejudge(html, sheets.map(cut)).paint), subLine) as string[]);
+    expect(bad, 'the title keeps no ring without the delegation').not.toEqual([]);
   });
 
   // The stories are dealt over several tests so none judges them all; the last reads

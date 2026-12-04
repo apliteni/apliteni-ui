@@ -20,6 +20,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { env } from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { splitSelectorList } from '../scripts/lib/selector-list.js';
 import { TAP_MIN, TARGET_MIN } from './guidelines/_accessibility-floor.js';
@@ -628,3 +629,65 @@ test(
     }
   },
 );
+
+/* #993, the design review's Defect 2: the point a spark draws on its active value is a ring on
+ * a casing of the ground, and the scroller's overflow-y cuts what reaches past the drawing.
+ * Every value of every spark in every spark story is hovered at 1280 with a mouse and
+ * tapped at 390 with touch, in light, and the casing's painted box, its radius and half its
+ * stroke, must lie inside the scroller. It reads the geometry, not the pixels.
+ * `CHART_TARGET_MUTATION=reach` moves the spark's points 3px down, where the old 2px inset drew
+ * them, and must fail. */
+test('the point on a spark’s active value lies inside the chart’s scroller', {
+  skip: !RUN && 'set CHART_TARGETS=1',
+}, async (t) => {
+  const pw = await import(env.UI_PLAYWRIGHT || 'playwright');
+  assert.ok(existsSync(path.join(BUILT, 'iframe.html')), `${BUILT} holds no built Storybook. Run "npm run build-storybook" first.`);
+  const served = await new Promise((resolve, reject) => {
+    const proc = spawn(process.execPath, [path.join(root, 'scripts/evidence/serve.mjs'), BUILT, path.join(BUILT, 'iframe.html')]);
+    proc.stdout.once('data', (d) => resolve({ port: Number(String(d).trim()), proc }));
+    proc.once('error', reject);
+  });
+  const browser = await pw.chromium.launch({ executablePath: env.UI_CHROME })
+    .catch((e) => { served.proc.kill(); throw e; });
+  try {
+    const sparks = storySubjects().filter((s) => s.spark);
+    assert.ok(sparks.length >= 2, `${sparks.length} spark stories found. The sweep is the coverage.`);
+    const cut = [];
+    let measured = 0;
+    for (const [spark, width, touch] of sparks.flatMap((s) => [[s, 1280, false], [s, 390, true]])) {
+      const ctx = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: touch, reducedMotion: 'reduce' });
+      const page = await ctx.newPage();
+      await page.goto(`http://127.0.0.1:${served.port}/iframe.html?id=${spark.id}&globals=theme:light`, { waitUntil: 'load' });
+      await page.waitForFunction(() => document.querySelectorAll('.ui-chart__hit').length > 0);
+      if (TARGET_MUTATION === 'reach') {
+        await page.addStyleTag({ content: '.ui-chart--spark circle { transform: translateY(3px); }' });
+      }
+      const hits = page.locator('.ui-chart--spark .ui-chart__hit');
+      for (let i = 0; i < await hits.count(); i += 1) {
+        const hit = hits.nth(i);
+        await hit.scrollIntoViewIfNeeded();
+        await (touch ? hit.tap() : hit.hover());
+        const over = await hit.evaluate((el) => {
+          const chart = el.closest('.ui-chart');
+          const casing = chart.querySelector('circle.ui-chart__dot-casing');
+          if (!casing) return null;
+          const scroll = chart.querySelector('.ui-chart__scroll').getBoundingClientRect();
+          const b = casing.getBoundingClientRect();
+          const reach = Number.parseFloat(getComputedStyle(casing).strokeWidth) / 2;
+          return Math.max(0, scroll.top - (b.top - reach), b.bottom + reach - scroll.bottom);
+        });
+        if (over === null) cut.push(`${spark.id} ${width}px value ${i}: no point drawn`);
+        else if (over > 0.01) cut.push(`${spark.id} ${width}px value ${i}: ${over.toFixed(2)}px cut`);
+        measured += 1;
+        if (touch) await hit.tap();
+      }
+      await ctx.close();
+    }
+    assert.ok(measured >= 2 * 11, `${measured} spark values measured. A discovery that found almost none measures nothing.`);
+    t.diagnostic(`${measured} spark values in ${sparks.length} stories measured at 1280 and 390`);
+    assert.deepEqual(cut, [], 'The scroller cuts the point on a spark’s active value.');
+  } finally {
+    await browser.close();
+    served.proc.kill();
+  }
+});

@@ -1,7 +1,9 @@
 // The shape of a rule: AGENTS.md#the-guidelines-collection
 import type { Meta, StoryObj } from '@storybook/react';
 import { GuidelinePage, noop } from '../_guideline';
-import { Dropdown, type DropdownSection } from '../../react/src/Dropdown';
+import { Dropdown, type DropdownItem, type DropdownProps, type DropdownSection } from '../../react/src/Dropdown';
+import { EmptyState } from '../../react/src/EmptyState';
+import { Button } from '../../react/src/primitives/Button';
 import { Field } from '../../react/src/Field';
 import { FilterBar } from '../../react/src/FilterBar';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
@@ -40,9 +42,43 @@ const Prefixed = () =>
       triggerContent={<span className="ui-dropdown__line"><span>Unit</span><span className="ui-dropdown__value">Engine team</span></span>} />
   </div>;
 
+// Fabricated demo events for the menu panel parts (#970). Each panel is open in the flow.
+const EVENTS: DropdownItem[] = [
+  { label: 'Payout run PR-204 failed', value: 'payout', icon: 'circleX', description: 'The bank refused 2 transfers.', aside: '4 min' },
+  { label: 'Mira Kade assigned you CMP-88', value: 'assign', icon: 'user', description: 'Spring offer landing page', aside: '1 h' },
+  { label: 'Report March totals is ready', value: 'report', icon: 'download', description: 'CSV, 412 rows', aside: 'Yesterday' },
+];
+const Panel = (props: Partial<DropdownProps>) =>
+  <div className="gl-stage gl-stage--menu">
+    <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Notifications" open onOpenChange={noop} onSelect={noop} {...props} />
+  </div>;
+const asItem = { role: 'menuitem', 'data-dd-item': '', tabIndex: -1 } as const;
+const MARK = { label: 'Mark all read', icon: 'checkCheck' as const, onClick: noop };
+const PREFERENCES = { label: 'Preferences', icon: 'gear' as const, onClick: noop };
+
+// The don't of each part is what the Notifications showcase drew before #970.
+const Failed = () => <Panel items={[]} error={{ message: 'Notifications did not load.', onRetry: noop }} />;
+const FailedAsEmpty = () => <Panel items={[]} footer={<EmptyState level={0} icon="bell" title="No notifications"
+  actions={<Button variant="secondary" size="sm" {...asItem}>Settings</Button>} />} />;
+const Head = () => <Panel items={EVENTS} head={{ title: 'Notifications', actions: [MARK, PREFERENCES] }} />;
+const ActionBelow = () => <Panel items={EVENTS} head={{ title: 'Notifications' }}
+  footer={<div className="ui-dropdown__foot"><Button variant="ghost" size="sm" {...asItem}>Mark all read</Button></div>} />;
+const Unread = ({ marked = true }: { marked?: boolean }) =>
+  <Panel items={EVENTS.map((e, i) => (marked ? { ...e, unread: i < 2 } : e))} head={{ title: 'Notifications', actions: [MARK] }} />;
+// The don't sends the reader to the record for a one-press answer.
+const INVITE: DropdownItem = { label: 'Mira Kade invited you to CMP-88', value: 'invite', icon: 'user', aside: '1 h', unread: true };
+const Parts = ({ parts = true }: { parts?: boolean }) => <Panel head={{ title: 'Notifications' }} items={parts
+  ? [{ ...INVITE, description: 'Editor role', onArchive: noop,
+    actions: [{ label: 'Accept', onClick: noop }, { label: 'Decline', variant: 'ghost', onClick: noop }] }, { ...EVENTS[2], unread: false, onArchive: noop }]
+  : [{ ...INVITE, description: 'Open it to accept or decline.' }, { ...EVENTS[2], unread: false }]} />;
+
 const specimens = [
   { id: 'group-labels', do: () => <Picker />, dont: () => <Picker flat /> },
   { id: 'trigger-value', do: () => <Named />, dont: () => <Prefixed /> },
+  { id: 'panel-error', do: () => <Failed />, dont: () => <FailedAsEmpty /> },
+  { id: 'panel-head', do: () => <Head />, dont: () => <ActionBelow /> },
+  { id: 'unread-rows', do: () => <Unread />, dont: () => <Unread marked={false} /> },
+  { id: 'row-parts', do: () => <Parts />, dont: () => <Parts parts={false} /> },
 ];
 
 const meta: Meta = { title: 'Guidelines/Dropdown', parameters: { layout: 'fullscreen' } };
