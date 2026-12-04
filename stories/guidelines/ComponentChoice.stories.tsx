@@ -10,7 +10,6 @@ import { Dropdown, type DropdownProps } from '../../react/src/Dropdown';
 import { Segmented } from '../../react/src/Segmented';
 import { SelectionBar } from '../../react/src/SelectionBar';
 import { SidebarNav } from '../../react/src/SidebarNav';
-import { Success, SuccessPanel } from '../../react/src/Success';
 import { Tabs } from '../../react/src/Tabs';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
 import { loadGuideline } from './_markdown.js';
@@ -89,9 +88,6 @@ const specimens = [
       items={FILTERS.map(label => ({ value: label, label, panel: null }))} /></Stage> },
   { id: 'choice-form', do: () => <ScopeRow />, dont: () => <ScopeRow separator={false} /> },
   { id: 'panel-origin', do: () => <MenuOrigin side="right" />, dont: () => <MenuOrigin side="left" /> },
-  { id: 'scale',
-    do: () => <Stage><Card><SuccessPanel title="Feedback sent" sub="It goes straight to the strategy owner." /></Card></Stage>,
-    dont: () => <Stage><Card><Success layout="hero" title="Feedback sent" /></Card></Stage> },
   { id: 'dropdown-search',
     do: () => <Typed query="dollar"><Currency panelClass="gl-component-choice__search-panel" search={{ placeholder: 'Search currencies' }} /></Typed>,
     dont: () => <Currency scroll /> },

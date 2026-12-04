@@ -323,6 +323,27 @@ export const PROBE = ({ html, size, interior, families, within }) => {
     return new DOMRect(left, top, Math.max(right - left, 0), Math.max(bottom - top, 0));
   };
 
+  // How each ancestor that cuts the box across clips it: 'scroll' where the ancestor
+  // scrolls on the inline axis, so a scroll reaches the rest, and 'clip' where it does
+  // not. The same chain as drawnBox. Security review of PR 1015, finding 1 (#1009)
+  const inlineCuts = (el) => {
+    const out = [];
+    const box = el.getBoundingClientRect();
+    let mode = getComputedStyle(el).position;
+    for (let a = el.parentElement; a && a !== document.body && mode !== 'fixed'; a = a.parentElement) {
+      const c = getComputedStyle(a);
+      if (mode === 'absolute' && c.position === 'static') continue;
+      mode = c.position;
+      if (c.overflowX === 'visible') continue;
+      const r = a.getBoundingClientRect();
+      const lo = r.left + a.clientLeft; const hi = lo + a.clientWidth;
+      if (box.left >= lo - 0.5 && box.right <= hi + 0.5) continue;
+      const scrolls = /^(auto|scroll)$/.test(c.overflowX) && a.scrollWidth > a.clientWidth;
+      out.push(scrolls ? 'scroll' : 'clip');
+    }
+    return out;
+  };
+
   const visible = (el) => {
     const c = getComputedStyle(el);
     if (c.display === 'none' || c.visibility === 'hidden') return false;
@@ -411,7 +432,10 @@ export const PROBE = ({ html, size, interior, families, within }) => {
     // lines. Not the pass/fail number — `floorMiss` above is — but the one a
     // reader of the report wants beside a miss.
     // A side the viewport edge stopped is marked: its reach is a lower bound,
-    // and the shrink check reads it as one.
+    // and the shrink check reads it as one. A point that a control inside this one
+    // owns is this one's too, as related() says: a tap there runs a control in it.
+    // A card's checkbox whose layer reached the card's edge read as the card's loss
+    // (#1009).
     const edges = [];
     const walk = (dx, dy) => {
       let n = 0;
@@ -419,7 +443,8 @@ export const PROBE = ({ html, size, interior, families, within }) => {
         const x = dx === 0 ? cx : (dx < 0 ? b.x - 0.5 - n : b.right - 0.5 + n);
         const y = dy === 0 ? cy : (dy < 0 ? b.y - 0.5 - n : b.bottom - 0.5 + n);
         if (x < 0 || y < 0 || x >= window.innerWidth) { edges.push(true); return n; }
-        if (owner(x, y) !== i) break;
+        const o = owner(x, y);
+        if (o !== i && !(o !== -1 && el.contains(els[o]))) break;
       }
       edges.push(false);
       return n;
@@ -555,6 +580,10 @@ export const PROBE = ({ html, size, interior, families, within }) => {
       // whether an opening bought anything at all.
       within: (within || []).filter((sel) => { try { return el.closest(sel); } catch { return false; } }),
       text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 32),
+      label: el.getAttribute('aria-label') || '',
+      // The ancestors that cut it across, each 'scroll' or 'clip'. Only a cut by a
+      // scroll region lets a scroll reach the rest. See cutAtScroll.
+      cuts: d.width < b.width - 0.5 ? inlineCuts(el) : [],
       drawn: [Math.round(b.width * 100) / 100, Math.round(b.height * 100) / 100],
       reach: [Math.round(reachX * 100) / 100, Math.round(reachY * 100) / 100],
       sides,
@@ -739,6 +768,43 @@ export const shrinks = (b, a, size) => {
   const axis = (k) => b.drawn[k / 2] + side(k) + side(k + 1) + Math.min(1, shared(k) + shared(k + 1))
     - (a.drawn[k / 2] + a.sides[k] + a.sides[k + 1]);
   return [0, 2].some((k) => axis(k) < -0.5);
+};
+
+/** True when every ancestor that cuts the target across scrolls on the inline axis. */
+export const cutAtScroll = (t) => (t.cuts ?? []).length > 0 && t.cuts.every((c) => c === 'scroll');
+
+/**
+ * The two passes' targets, paired by story, name, label and order. A target only in
+ * the pass without the sheet is allowed when that pass already shows it cut across by
+ * a scroll region: a control half under the region's inline edge, which the sheet's
+ * wider gap pushes fully under it (#1009). Its pair is dropped from both lists, so
+ * the size and reach checks compare like with like. Any other unpaired target is
+ * returned in `lost`, also a cut one only in the pass with the sheet, because no
+ * floor check would measure it (security review of PR 1015, finding 2).
+ * Limits: a control the sheet pushes from half drawn to hidden is not measured in
+ * either pass. A cut by an `overflow: hidden` or `clip` ancestor is never allowed,
+ * even where a script would scroll it. clip-path and contain: paint are not read.
+ */
+export const pairPasses = (A, B) => {
+  const keyed = (list) => {
+    const seen = new Map();
+    return list.map((t) => {
+      const base = `${t.story}|${name(t)}|${t.label ?? ''}`;
+      const n = (seen.get(base) ?? 0) + 1;
+      seen.set(base, n);
+      return [`${base}|${n}`, t];
+    });
+  };
+  const ka = keyed(A); const kb = keyed(B);
+  const inB = new Map(kb); const inA = new Map(ka);
+  const onlyA = ka.filter(([k]) => !inB.has(k)).map(([, t]) => t);
+  const onlyB = kb.filter(([k]) => !inA.has(k)).map(([, t]) => t);
+  return {
+    A: ka.filter(([k]) => inB.has(k)).map(([, t]) => t),
+    B: kb.filter(([k]) => inA.has(k)).map(([, t]) => t),
+    edge: onlyA.filter(cutAtScroll),
+    lost: [...onlyA.filter((t) => !cutAtScroll(t)), ...onlyB],
+  };
 };
 
 /** A one-line name for a target, for a failure message somebody has to act on. */

@@ -5,7 +5,8 @@ import { Button } from './primitives/Button';
 import { Card } from './primitives/Card';
 import { useTableFilters } from '../../stories/_table-filters';
 
-const meta: Meta = { id: 'react-loading-denied', title: 'Components/Loading & denied' };
+// The id keeps the old links. Permission denied moved to Showcases / Denied (#1009).
+const meta: Meta = { id: 'react-loading-denied', title: 'Components/Loading' };
 export default meta;
 
 const ROWS = [
@@ -50,23 +51,6 @@ export const Shapes: StoryObj = {
       <Card title="Three bars"><Skeleton lines={3} /></Card>
       <Card title="Measured widths"><Skeleton lines={['100%', '88%', '41%']} /></Card>
       <Card title="One block"><Skeleton lines={1} height="140px" /></Card>
-    </div>
-  ),
-};
-
-export const PermissionDenied: StoryObj = {
-  render: () => (
-    <div style={{ maxWidth: 560 }}>
-      <Card>
-        <Denied
-          title="You don’t have access to this report"
-          sub="Finance reports are visible to the finance and admin roles. Your token reads the account only."
-          need="reports.read"
-        >
-          <Button variant="primary" icon="mail">Request access</Button>
-          <Button variant="secondary">Back to overview</Button>
-        </Denied>
-      </Card>
     </div>
   ),
 };

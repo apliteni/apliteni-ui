@@ -313,7 +313,7 @@
    },
    {
     "file": "react/src/dialog.ts",
-    "pattern": "function returnFocus(opener: Element | null, fallback: Element | null)"
+    "pattern": "function returnFocus(opener: Element | null)"
    }
   ],
   "ask-first": [
@@ -369,20 +369,6 @@
    {
     "file": "react/src/NavTabs.tsx",
     "pattern": "className={['ui-nav', 'ui-nav--tabs'"
-   }
-  ],
-  "scale": [
-   {
-    "file": "react/src/Success.tsx",
-    "pattern": "export const Success = forwardRef"
-   },
-   {
-    "file": "react/src/Success.tsx",
-    "pattern": "export const SuccessPanel = forwardRef"
-   },
-   {
-    "file": "react/src/Success.tsx",
-    "pattern": "layout = 'hero'"
    }
   ],
   "dropdown-search": [

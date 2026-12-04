@@ -48,7 +48,6 @@
         "react/src/Dropdown.tsx:Dropdown": 93,
         "react/src/Dropdown.tsx:Dropdown/onKeyDown": 39,
         "react/src/Dropdown.tsx:Dropdown/renderRow": 27,
-        "react/src/Feedback.tsx:Feedback/clearMark": 16,
         "react/src/FileDrop.tsx:FileDrop": 30,
         "react/src/Finance.stories.tsx:play": 17,
         "react/src/Pagination.tsx:Pagination": 29,
@@ -107,7 +106,6 @@
         "react/src/DiffPreview.stories.tsx:Preview": 105,
         "react/src/DocumentReview.stories.tsx:DocumentReview": 191,
         "react/src/Dropdown.tsx:Dropdown": 553,
-        "react/src/Feedback.tsx:Feedback": 185,
         "react/src/FileDrop.tsx:FileDrop": 91,
         "react/src/FilterBar.tsx:FilterBar": 81,
         "react/src/Pagination.tsx:Pagination": 141,
@@ -133,7 +131,6 @@
         "react/src/Chart.test.tsx @e44dcfe5c79e": 5,
         "react/src/Dropdown.test.tsx @7384761674c3": 2,
         "react/src/Dropdown.test.tsx @9e9ac10939f8": 2,
-        "react/src/Feedback.test.tsx @1b4f720ce799": 2,
         "react/src/accessibility-floor.test.tsx + react/src/command-palette-guideline.test.tsx + react/src/drawer-rules.test.tsx + react/src/filter-selected-mark.test.tsx + react/src/glyph-stroke.test.tsx + react/src/inline-link-ring.test.tsx + react/src/react-bundle-cascade.test.tsx + react/src/stat-basis.test.tsx @dd545c2cbd94": 8
       },
       "duplicate_lines": {
@@ -141,7 +138,6 @@
         "react/src/Chart.test.tsx": 121,
         "react/src/DataTable.test.tsx": 5,
         "react/src/Dropdown.test.tsx": 71,
-        "react/src/Feedback.test.tsx": 20,
         "react/src/a11y.test.tsx": 9,
         "react/src/accessibility-floor.test.tsx": 10,
         "react/src/command-palette-guideline.test.tsx": 12,

@@ -3,12 +3,14 @@ import { expect, userEvent, within } from 'storybook/test';
 import { ThemeChoice } from './ThemeChoice';
 import { Card } from './primitives/Card';
 
-// The choice sets the frame's theme, as it sets the page's in a product.
+// The choice sets the frame's theme, as it sets the page's in a product. The card is as wide
+// as a settings column, as on the Preferences page and in the account window.
 const meta: Meta<typeof ThemeChoice> = {
   id: 'react-themechoice',
   title: 'Components/ThemeChoice',
   component: ThemeChoice,
-  render: args => <Card title="Theme"><ThemeChoice {...args} /></Card>,
+  parameters: { layout: 'padded' },
+  render: args => <div style={{ maxWidth: 'var(--measure)' }}><Card title="Theme"><ThemeChoice {...args} /></Card></div>,
 };
 export default meta;
 type Story = StoryObj<typeof ThemeChoice>;
