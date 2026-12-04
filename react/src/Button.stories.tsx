@@ -69,6 +69,18 @@ export const QuietWeights: StoryObj = {
   </>),
 };
 
+// A danger button is quiet at rest. Under the pointer and with focus it takes the pink ink and
+// a pink edge, never the accent edge. why: guidelines/destructive-actions.md#quiet-destructive-controls
+export const Danger: StoryObj = {
+  render: () => canvas(<>
+    {specimen('Danger — rest, small and not available', <>
+      <Button variant="danger">Delete invoice</Button>
+      <Button variant="danger" size="sm">Delete draft</Button>
+      <Button variant="danger" disabled>Delete account</Button>
+    </>)}
+  </>),
+};
+
 function BusyExample() {
   const [busy, setBusy] = useState(false);
   return canvas(<div className="ui-toolbar">

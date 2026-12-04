@@ -62,4 +62,16 @@
 
 **Don't:** Move a filter chip or a table off the column edge.
 
-**Except:** A quiet trigger that a toolbar wraps to a new row keeps its padding.
+**Except:** A quiet trigger that a toolbar wraps to a new row keeps its padding. Inside a drawn box, follow Start a control on its box's padding.
+
+## Start a control on its box's padding
+
+<!-- rule: box-edge -->
+
+**Rule:** A control inside a drawn box starts its first label on the box's inner padding edge, not on the page title's edge.
+
+**Why:** A label past the padding sits on the box's border and reads as part of the frame.
+
+**Do:** Start the Attach label where the editor's text starts.
+
+**Don't:** Hang the Attach label onto the editor's border.
