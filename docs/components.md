@@ -1767,8 +1767,8 @@ When the content fits, also after a resize, the region is not a Tab stop. A cont
 that takes the focus by keyboard or by script scrolls fully into view.
 
 **In a card.** The first column starts on the card's text edge, and the last column ends on it, at
-every width. The header rule starts and ends on that edge too. In an end action cell, a labelled
-button's frame ends on the edge, and an icon button's glyph does. Where the table scrolls down, a
+every width. The header rule starts and ends on that edge too. In an end action cell, the last
+button's box ends on the edge, icon or labelled. Where the table scrolls down, a
 classic scroll bar takes its width from the right end. A row's hover band and a selected row's band
 reach past the columns and the header rule, and stop inside the card's padding. A table set straight
 in the card reaches by its cell padding: 16px, 12px compact and 20px comfortable. A table in a scroll

@@ -18,7 +18,8 @@
  *   first column starts on the card's text edge, in both themes,
  * - their header rule leaves the bleed out: the end header cells draw it as a background
  *   that their padding holds in from the band's ends, and draw no bottom border. JSDOM
- *   drops a background-size with calc(), so stories/table-card.test.js measures the ends,
+ *   drops a background-size with calc(), so the size is read from the declaration in
+ *   table.css, and stories/table-card.test.js measures the drawn ends,
  * - a card that holds a row table keeps its 12px corners at the top, and a selected row's end
  *   cells take the same corner. A hovered row shares the selector, and JSDOM has no :hover,
  * - a viewer bleeds by the card's side inset in both themes,
@@ -36,7 +37,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { flatAt } from '../../stories/lib/css-at-width.js';
+import { decomment, flatAt } from '../../stories/lib/css-at-width.js';
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
 const TOKENS = read('../tokens/tokens.css');
@@ -98,7 +99,10 @@ export function checkBleed(sheets = SHEETS, widths = WIDTHS) {
           const th = getComputedStyle(card.querySelector('th'));
           const inset = !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(th.borderBottomColor) || !/linear-gradient/.test(th.backgroundImage)
             || th.backgroundRepeat !== 'no-repeat';
-          if (inset) problems.push(at(`#${id}: the header rule runs past the card's text edge`));
+          // JSDOM drops a calc() size, so the end cells' size is read from the sheet text.
+          const sized = [...decomment(sheets.table).matchAll(/([^{}]*thead th:is\(:first-child, :last-child\)[^{}]*)\{([^{}]*)\}/g)]
+            .some((m) => /background-size:\s*calc\(100% - var\(--cell-edge\)\) 1px/.test(m[2]));
+          if (inset || !sized) problems.push(at(`#${id}: the header rule runs past the card's text edge`));
           // The card's top corners and the band's rounded ends (#1009).
           const radius = getComputedStyle(card).getPropertyValue('--radius-md').trim();
           const top = [getComputedStyle(card).borderTopLeftRadius, getComputedStyle(card).borderTopRightRadius];
@@ -148,6 +152,8 @@ test('the bleed check rejects the hangs, bleeds and insets of 0.190.0', () => {
     ['the square top', swap('card', 'difference. */', 'difference. */\n.ui-card:has(> .ui-table), .ui-card:has(> .ui-table-scroll) { border-top-left-radius: 0; border-top-right-radius: 0; }'), "#rows: the card's top corners are 0px and 0px", 1280],
     // A band whose ends square off again.
     ['the band ends', swap('table', '  border-start-start-radius: var(--radius-md);\n  border-end-start-radius: var(--radius-md);', '  border-start-start-radius: 0;\n  border-end-start-radius: 0;'), "#frame: the selected row's band ends are 0px", 1280],
+    // An inset rule whose background fills the cell again runs to the band's ends.
+    ['the header rule size', swap('table', '  background-size: calc(100% - var(--cell-edge)) 1px;', '  background-size: 100% 1px;'), "#rows: the header rule runs past the card's text edge", 1280],
     // A viewer that stops bleeding does the same.
     ['the viewer bleed', swap('card', 'margin: var(--space-4) calc(-1 * var(--ui-card-inset)) 0;', 'margin: var(--space-4) 0 0;'), '#viewer: the viewer bleeds 0px', 390],
     // A light tile that narrows moves its text off the tile's 24px box.

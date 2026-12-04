@@ -59,8 +59,9 @@ const STATE = () => {
 };
 // A row's band in its card: the corner of each end cell, and the band's ends against the card's
 // frame and against the first column's text edge. The end cells' content and the header rule
-// against the card's text edge. Limits: the header rule's ends are read from the cell's padding
-// where the cell paints the rule as an inset background, not from pixels. Where a frame scrolls
+// against the card's text edge. Limits: the header rule's ends are computed from the end cells'
+// background size, position and origin, or their bottom border, not read from pixels. The size
+// reader takes px, % and one calc() of them. Where a frame scrolls
 // down, a classic vertical bar takes its width from the right end, so the last column and the
 // rule end at the bar, not at the text edge.
 const BAND = (index) => {
@@ -80,14 +81,30 @@ const BAND = (index) => {
   const th = [...card.querySelectorAll('.ui-table thead th')];
   // The header drops its rule over a hovered first row (#773), so there is no rule to read.
   const hidden = (cell) => { const s = getComputedStyle(cell); return s.backgroundImage === 'none' && s.borderBottomColor === 'rgba(0, 0, 0, 0)'; };
-  const ruleEnd = (cell, side) => {
+  // A length of the computed style, with % of `whole`: `16px`, `50%` or `calc(100% - 16px)`.
+  const length = (text, whole) => {
+    let sum = 0; let terms = 0;
+    for (const m of text.replace(/^calc\(|\)$/g, '').matchAll(/([+-])?\s*(-?[\d.]+)(px|%)/g)) {
+      sum += (m[1] === '-' ? -1 : 1) * (m[3] === '%' ? (Number(m[2]) * whole) / 100 : Number(m[2])); terms += 1;
+    }
+    return terms ? sum : NaN;
+  };
+  // The drawn ends of the header rule in one cell: the cell's bottom border where it paints
+  // one, else the background layer, placed from its computed size, position and origin.
+  const ruleOf = (cell) => {
     const s = getComputedStyle(cell); const r = cell.getBoundingClientRect();
-    const inset = s.backgroundImage !== 'none' && s.borderBottomColor === 'rgba(0, 0, 0, 0)';
-    return side === 'left' ? r.left + (inset ? parseFloat(s.paddingLeft) : 0) : r.right - (inset ? parseFloat(s.paddingRight) : 0);
+    if (s.borderBottomColor !== 'rgba(0, 0, 0, 0)' && parseFloat(s.borderBottomWidth) > 0) return [r.left, r.right];
+    const pad = s.backgroundOrigin === 'border-box' ? 0 : parseFloat(s.borderLeftWidth) + (s.backgroundOrigin === 'content-box' ? parseFloat(s.paddingLeft) : 0);
+    const area = r.width - 2 * pad;
+    const sizeX = s.backgroundSize.split(' ')[0];
+    const width = sizeX === 'auto' ? area : length(sizeX.startsWith('calc') ? s.backgroundSize.match(/^calc\([^)]*\)/)[0] : sizeX, area);
+    const posX = s.backgroundPositionX.trim(); // one layer
+    const at = /%$/.test(posX) && !posX.startsWith('calc') ? ((area - width) * parseFloat(posX)) / 100 : length(posX, area - width);
+    return [r.left + pad + at, r.left + pad + at + width];
   };
   const clip = frame ? frame.getBoundingClientRect() : null;
-  // An end action is an icon button whose box reaches past the edge, so its glyph is read.
-  const glyph = last.matches('.ui-table__act') ? [...last.querySelectorAll('.ui-btn--icon svg')].pop() ?? null : null;
+  // An end action's last button, icon or labelled, is read by its box.
+  const glyph = last.matches('.ui-table__act') ? [...last.querySelectorAll('.ui-btn')].pop() ?? null : null;
   // A linked first cell pads its link instead of itself.
   const lead = first.matches('.ui-table__linked') ? first.querySelector(':scope > :is(a:not([class]), a.ui-identity):only-child') : null;
   return {
@@ -98,7 +115,7 @@ const BAND = (index) => {
     reach: inner - f.left,
     text: [(lead ? lead.getBoundingClientRect().left + parseFloat(getComputedStyle(lead).paddingLeft) : f.left + parseFloat(getComputedStyle(first).paddingLeft)) - inner,
       wide ? null : innerRight - (glyph ? glyph.getBoundingClientRect().right : l.right - parseFloat(getComputedStyle(last).paddingRight))],
-    rule: th.length && !hidden(th[0]) ? [ruleEnd(th[0], 'left') - inner, wide ? null : innerRight - ruleEnd(th[th.length - 1], 'right')] : null,
+    rule: th.length && !hidden(th[0]) ? [ruleOf(th[0])[0] - inner, wide ? null : innerRight - ruleOf(th[th.length - 1])[1]] : null,
     top: cs.borderTopLeftRadius,
   };
 };
@@ -284,6 +301,14 @@ test('a table card keeps its top corners, its rounded bands and its idle thumb t
     assert.ok(found.some((f) => f.includes("meets the card's")), `the walk passed with the band at the frame: ${found.join('; ')}`);
     assert.ok(found.some((f) => f.includes('header rule')), `the walk passed with the header rule past the text edge: ${found.join('; ')}`);
 
+    // The inset background put back to the full cell: the rule runs to the band's ends.
+    const full = await open(browser, server.port, vitals, { viewport: { width: 1280, height: 800 } }, LOAD,
+      '.ui-card .ui-table thead th { background-size: 100% 1px !important; }');
+    const wider = await walk(full.page, 'mutated', LOAD);
+    await full.ctx.close();
+    assert.ok(wider.some((f) => f.includes("header rule's first end")) && wider.some((f) => f.includes("header rule's last end")),
+      `the walk passed with a full-width background rule: ${wider.join('; ')}`);
+
     // The thumb rule alone, with no state rule on the area: Chromium keeps the thumb hidden.
     const asleep = await open(browser, server.port, vitals, { viewport: { width: 1280, height: 800 } }, FRAME,
       ':is(.ui-table-scroll, .ui-card:has(> .ui-table)):is(:hover, :focus-within) { --ui-scroll-awake: initial !important; } .ui-table-scroll:hover::-webkit-scrollbar-thumb { background-color: transparent !important; }');
@@ -367,6 +392,19 @@ test('every story with a hover table in a card keeps its band, text edge and hea
       + `read without hover, under an open layer: ${covered.join(', ') || 'none'}\n`);
     assert.deepEqual(findings, []);
     assert.equal(measured, 2 * found.length, 'a found story was not measured');
+
+    // An icon end action that lets its box reach past the edge again, as before the
+    // staff-engineer review of 88f99b7e: the walk must catch it on the Tasks table.
+    const TASKS = 'showcases-tasks--table';
+    assert.ok(found.includes(TASKS), `${TASKS} has an end action in a card and was not found`);
+    const c = await browser.newContext({ viewport: { width: 1280, height: 800 }, timezoneId: 'UTC' });
+    const p = await c.newPage();
+    await go(p, TASKS);
+    await p.addStyleTag({ content: '.ui-card .ui-table td.ui-table__act:last-child:has(.ui-btn--icon) { padding-right: calc(var(--cell-edge) - var(--space-2)) !important; }' });
+    await p.evaluate(settle);
+    const mutated = band('mutated', await p.evaluate(BAND, 1));
+    await c.close();
+    assert.ok(mutated.some((f) => f.includes("last column's content")), `the walk passed with an end action past the edge: ${mutated.join('; ')}`);
   } finally {
     await browser.close();
     server.proc.kill();
