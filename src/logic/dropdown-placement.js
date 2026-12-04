@@ -277,7 +277,7 @@ export function dropdownSide(dd, panel, configured) {
 function ddOwnShift(panel) {
   const m = ddViewOf(panel).getComputedStyle(panel).transform?.match(/^matrix(3d)?\((.+)\)$/);
   if (!m) return [0, 0];
-  const n = m[2].split(',').map(Number);
+  const n = m[2].match(/[^,\s]+/g).map(Number);
   return m[1] ? [n[12] || 0, n[13] || 0] : [n[4] || 0, n[5] || 0];
 }
 
