@@ -15,7 +15,7 @@ import { Tooltip } from './Tooltip';
 import { CardTools } from './primitives/Card';
 import { placeTip } from './tip';
 import {
-  LOOK_DEFAULT, Shares, TONE_CYCLE, keyShape, lookBox, lookDrawing, lookMarks, overlaps, pct,
+  LOOK_DEFAULT, Shares, TONE_CYCLE, keyShape, lookBox, lookDrawing, lookMarks, overlaps, pct, point,
   type ChartAreaLook, type ChartDonutLook, type ChartLineLook, type ChartMonthsLook, type ChartSlice,
   type ChartStackedLook, type Layer, type Look, type LookGeometry,
 } from './chart-looks';
@@ -294,6 +294,11 @@ type Frame = {
 const HEIGHT = { bars: 216, bridge: 216, spark: 32, line: 216, area: 216, stacked: 216, donut: 216 };
 /** Room for a stroke at the band's edges, so a full-height bar is not shaved. */
 const PAD = 2;
+/** The point on the active value of a line series or a spark, and the inset a chart with a line keeps for its reach. */
+const OPEN_R = 4;
+const insetOf = (lines: readonly Line[]) => (lines.length ? OPEN_R + 1 : PAD);
+const openPoint = (m: Mark | undefined, x: (column: number) => number, y: (value: number) => number) =>
+  m?.kind === 'dot' && point('open', m.tone, x(m.column), y(m.value), OPEN_R, true);
 /**
  * How far a bar stops short of the zero line, each side. The channel this
  * leaves is real empty ground: a stroke of the chart's own colour laid over the
@@ -891,11 +896,9 @@ export function Chart(props: ChartProps) {
   // gives that room back to its bars.
   const roomTop = (groupFrom >= 0 ? GROUP_ROOM : 0) + ([...printed].some((id) => !under.has(id)) ? VALUE_ROOM : 0);
   const roomBottom = [...printed].some((id) => under.has(id)) ? VALUE_ROOM : 0;
-  const y = useCallback(
-    (value: number) => PAD + roomTop
-      + ((scale.max - value) / span) * (plotHeight - PAD * 2 - roomTop - roomBottom),
-    [scale.max, span, plotHeight, roomTop, roomBottom],
-  );
+  const inset = insetOf(lines);
+  const y = useCallback((value: number) => inset + roomTop + ((scale.max - value) / span)
+    * (plotHeight - inset * 2 - roomTop - roomBottom), [inset, scale.max, span, plotHeight, roomTop, roomBottom]);
   const zero = y(Math.min(Math.max(0, scale.min), scale.max));
 
   const axisFormat = look?.share ? pct : formatAxis;
@@ -1546,12 +1549,9 @@ export function Chart(props: ChartProps) {
               )}
 
               {marks.filter((m) => m.kind === 'bar').map((mark) => (
-                <path
-                  key={`bar-${mark.id}`}
+                <path key={`bar-${mark.id}`} d={barPath(mark)}
                   className={cx('ui-chart__bar', `ui-chart__tone--${mark.tone}`,
-                    mark.estimated && 'is-estimated', mark.id === openId && 'is-active')}
-                  d={barPath(mark)}
-                />
+                    mark.estimated && 'is-estimated', mark.id === openId && 'is-active')} />
               ))}
 
               {/* A bar's value over its end, or under a bar that grows down from zero. */}
@@ -1597,7 +1597,7 @@ export function Chart(props: ChartProps) {
                       cx={px(centre(i))} cy={px(y(value))} r="2" />
                   ) : null
               )))}
-
+              {openPoint(open, centre, y)}
               {geometry && lookDrawing(geometry, open?.column ?? null, pick)}
 
               {/* The hit areas last, so a point's box wins over the band under it.

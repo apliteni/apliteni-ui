@@ -158,7 +158,7 @@
 
 <!-- rule: on-touch -->
 
-**Rule:** On touch screens, tap a mark to open the readout and tap again to move or close it.
+**Rule:** On touch screens, tap a mark to open its readout and give only that mark a stronger shade.
 
 **Why:** Hover is not readable under a finger.
 
