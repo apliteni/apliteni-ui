@@ -993,7 +993,8 @@ and the edge of the dialog, as a [Dropdown](#dropdown) panel does. It opens abov
 the whole calendar does not fit below the trigger and the view has more room above it. A list
 needs only 120px, but a reader needs the whole calendar. When neither side of the trigger has room
 for the whole calendar, it opens as the bottom sheet that a phone uses, at any width. The 300px height cap
-of a list does not apply to the calendar.
+of a list does not apply to the calendar. The sheet grows to show the whole calendar, up to the
+height of the view less 8px, and it is never lower than its drawer size.
 
 **Keyboard and screen reader.** The grid has one Tab stop. The arrow keys move between cells, and
 Home and End go to the ends of the row. Each cell says what it is in its own name. Escape closes only

@@ -922,8 +922,9 @@ test('in a Modal or a Drawer, a late font moves the trigger and the open panel f
  * the walk above, once with the month grid and once with the day grid. An open popover must be
  * lifted, inside the view, on top at the middle of its four edges, clear of its trigger and with
  * no part of the grid scrolled out of it. At 844×390 neither side of the trigger has room for the
- * day grid, so that calendar must open as the sheet. One more run puts the lifted panel back in
- * the body, and the walk must report it.
+ * day grid, so that calendar must open as the sheet. A sheet must show the whole calendar too,
+ * with no part of its body scrolled out of view. One more run puts the lifted panel back in the
+ * body, and one gives the sheet at 844×390 the drawer's own height. The walk must report both.
  *
  * Its limits: one engine, the light theme and the default accent. The month grid is 214px tall
  * and the day grid is about 276px. The layout shift is web-vitals' onCLS, which does not count a
@@ -956,7 +957,8 @@ const DP_READ = () => {
     trigger: { x: t.left, top: t.top, bottom: t.bottom },
     panel: { top: p.top, bottom: p.bottom, left: p.left, right: p.right },
     covered: panel ? edges.filter(([x, y]) => !panel.contains(document.elementFromPoint(x, y))).length : 0,
-    cut: sheet || !panel ? 0 : panel.scrollHeight - panel.clientHeight,
+    // A sheet scrolls its body, and a popover scrolls itself.
+    cut: sheet ? (b => b.scrollHeight - b.clientHeight)(sheet.querySelector('.ui-drawer__body')) : panel ? panel.scrollHeight - panel.clientHeight : 0,
     focus: mine(el) ? (el === trigger ? 'trigger' : 'calendar') : null,
     fixed: all.filter((e) => getComputedStyle(e).position === 'fixed')
       .map((e) => { const r = e.getBoundingClientRect(); return { name: `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`, x: r.left, y: r.top }; }),
@@ -1012,7 +1014,7 @@ async function dpWalk(page, label, touch, mode = 'month') {
       if (after.side === 'up' && after.panel.bottom > after.trigger.top) found.push(`${at}: the calendar covers its trigger`);
       if (after.panel.top < 0 || after.panel.bottom > after.view[1] || after.panel.left < 0 || after.panel.right > after.view[0]) found.push(`${at}: the calendar leaves the view`);
       if (after.covered) found.push(`${at}: something covers ${after.covered} edges of the calendar`);
-      if (after.cut > 1) found.push(`${at}: the calendar scrolls ${after.cut}px of its grid out of view`);
+      if (after.cut > 1) found.push(`${at}: the calendar scrolls ${after.cut}px out of view`);
       sides.push(after.side);
     } else if (name === 'key: Escape' && after.focus !== 'trigger') found.push(`${at}: Escape did not give the focus back to the trigger`);
     before = after;
@@ -1025,6 +1027,12 @@ const IN_BODY = `document.addEventListener('DOMContentLoaded', () => {
   const style = document.head.appendChild(document.createElement('style'));
   style.textContent = '.ui-dropdown__panel[data-dd-lifted] { position: absolute !important;'
     + ' top: calc(100% + var(--ui-dropdown-gap)) !important; bottom: auto !important; left: 0 !important; }';
+});`;
+// The fault of the first sheet at 844×390: the drawer's own height, which cut the day grid.
+const SHORT_SHEET = `document.addEventListener('DOMContentLoaded', () => {
+  const style = document.head.appendChild(document.createElement('style'));
+  style.textContent = '.ui-drawer__panel { height: min(var(--drawer-h), 100vh) !important;'
+    + ' min-height: 0 !important; max-height: 100vh !important; }';
 });`;
 
 test('a DatePicker near the end of a Drawer opens its calendar in full, over the body and its footer', {
@@ -1095,6 +1103,10 @@ test('a DatePicker near the end of a Drawer opens its calendar in full, over the
     const { found } = await dpWalk(page, 'mutated', false);
     await ctx.close();
     assert.ok(found.some((f) => /covers \d edges|leaves the view/.test(f)), `a panel stayed in the body and the walk found: ${found.join('; ') || 'nothing'}`);
+    const short = await open({ viewport: { width: 844, height: 390 } }, SHORT_SHEET, 'day');
+    const cut = await dpWalk(short.page, 'mutated sheet', false, 'day');
+    await short.ctx.close();
+    assert.ok(cut.found.some((f) => /scrolls \d+px out of view/.test(f)), `a short sheet cut the calendar and the walk found: ${cut.found.join('; ') || 'nothing'}`);
   } finally {
     await browser.close();
     server.proc.kill();

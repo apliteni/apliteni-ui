@@ -197,6 +197,14 @@
    a picker inside a consumer's own drawer at desktop width keeps two columns.
    why: docs/foundations.md#breakpoints */
 .ui-datepicker__body.is-sheet { flex-direction: column; align-items: stretch; }
+/* The sheet grows to the whole calendar, up to the view less the panel edge, so a short
+   view, such as a phone on its side, shows every week. It keeps its drawer size as
+   its least height. #1006 */
+.ui-drawer:has(.ui-datepicker__body.is-sheet) .ui-drawer__panel {
+  height: auto;
+  min-height: min(var(--drawer-h), calc(100dvh - var(--space-2)));
+  max-height: calc(100dvh - var(--space-2));
+}
 /* `overflow-x: auto` computes `overflow-y: auto` with it, so the scrollport
    clips on all four sides, and the drawer's trap lands on the first shortcut —
    without this padding its ring arrives sliced. `scroll-padding` keeps that
