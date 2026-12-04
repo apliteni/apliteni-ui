@@ -1,5 +1,5 @@
 /* ============================================================================
- * Button — .ui-btn  (variants: primary / secondary / soft / outline / ghost / danger / link)
+ * Button — .ui-btn  (variants: primary / secondary / soft / outline / ghost / ghost-danger / danger / link)
  *                   (sizes: xs / sm / md / lg, [icon], [disabled], [aria-busy])
  * ========================================================================== */
 
@@ -99,6 +99,22 @@
   color: var(--strong);
 }
 
+/* A ghost-danger button keeps the ghost's no-box rest and turns its ink the danger
+   colour on hover and focus. A destructive control stays quiet at rest and turns
+   --pink on hover (guidelines/destructive-actions.md), so a quiet Remove button
+   beside a primary action needs no exception. */
+.ui-btn--ghost-danger {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text);
+}
+.ui-btn--ghost-danger:hover,
+.ui-btn--ghost-danger:focus-visible {
+  background: transparent;
+  border-color: transparent;
+  color: var(--pink);
+}
+
 /* An outline button draws its edge and no fill, so an icon-only control keeps a
    visible boundary on a ground that is now one flat surface (#850). Its hover is the
    quiet fill of a plain button. */
@@ -190,7 +206,9 @@
 }
 /* A ghost button draws no box when it is on, so it draws none when it is off. */
 .ui-btn--ghost:disabled,
-.ui-btn--ghost[aria-disabled="true"] {
+.ui-btn--ghost[aria-disabled="true"],
+.ui-btn--ghost-danger:disabled,
+.ui-btn--ghost-danger[aria-disabled="true"] {
   background: transparent;
   border-color: transparent;
   /* muted-ink: state — unavailable control */ color: var(--disabled-ink-bare);
@@ -245,7 +263,10 @@
 }
 .ui-btn[aria-busy="true"].ui-btn--ghost,
 .ui-btn[aria-busy="true"].ui-btn--ghost:hover,
-.ui-btn[aria-busy="true"].ui-btn--ghost:active {
+.ui-btn[aria-busy="true"].ui-btn--ghost:active,
+.ui-btn[aria-busy="true"].ui-btn--ghost-danger,
+.ui-btn[aria-busy="true"].ui-btn--ghost-danger:hover,
+.ui-btn[aria-busy="true"].ui-btn--ghost-danger:active {
   background: transparent; /* code-bg: inherit — busy paint retains the button's containing gap. */
   border-color: transparent;
   color: var(--text);
@@ -287,7 +308,8 @@
   cursor: not-allowed;
   pointer-events: none;
 }
-.ui-btn--ghost[aria-busy="true"][data-btn-disabled] {
+.ui-btn--ghost[aria-busy="true"][data-btn-disabled],
+.ui-btn--ghost-danger[aria-busy="true"][data-btn-disabled] {
   background: transparent; /* code-bg: inherit — busy+disabled keeps its containing gap. */
   border-color: transparent;
   /* muted-ink: state — busy+disabled ghost */ color: var(--disabled-ink-bare);

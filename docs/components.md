@@ -538,12 +538,12 @@ user cannot undo takes [hold to confirm](#hold-to-confirm).
 <Button variant="primary" icon="download" busy={exporting} onClick={exportRows}>Export</Button>
 ```
 
-`variant` is `primary`, `secondary`, `soft`, `outline`, `ghost`, `danger` or `link`. `soft` is the
+`variant` is `primary`, `secondary`, `soft`, `outline`, `ghost`, `ghost-danger`, `danger` or `link`. `soft` is the
 quiet grey fill with no edge and body ink. `outline` draws an edge and no fill, so an icon-only
 control keeps a boundary on a flat ground. On hover, `secondary` and `outline` take the quiet grey
 fill and keep their edge, and `soft` goes one grey step darker. None of the three shows the accent
 at rest, on hover or when pressed. Keyboard focus draws the kit's focus ring, as on every control.
-`ghost` takes the same quiet grey fill and no edge on hover, as a field action's hover disc does. `primary` takes the accent edge on hover, and `danger` takes its pink edge. A floating
+`ghost` takes the same quiet grey fill and no edge on hover, as a field action's hover disc does. `ghost-danger` keeps the ghost's no-box rest and turns its ink `--pink` on hover and focus, for a quiet destructive button. `primary` takes the accent edge on hover, and `danger` takes its pink edge. A floating
 dark panel takes `outline`, not `soft`, because the soft fill measures 1.04:1 on it. `size` is `xs`, `sm`, `md` or
 `lg`. `icon` puts a glyph before the label and `iconRight` after it. `leading` puts your own
 decorative content before the label, and it wins over `icon`. `block` fills the row.

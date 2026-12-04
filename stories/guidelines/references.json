@@ -402,6 +402,12 @@
     "pattern": ".ui-nav__item.is-danger:hover"
    }
   ],
+  "button": [
+   {
+    "file": "src/styles/button.css",
+    "pattern": ".ui-btn--ghost-danger {"
+   }
+  ],
   "wording": [
    {
     "file": "react/src/Confirm.stories.tsx",
