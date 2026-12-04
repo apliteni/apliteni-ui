@@ -137,3 +137,31 @@ test('the gate rejects a scroll area it does not count', () => {
   const css = `${SHEETS['src/styles/card.css']}\n.ui-card__body { overflow-y: auto; }`;
   assert.ok(check({ ...SHEETS, 'src/styles/card.css': css }).some((p) => p.startsWith('found 24 scroll areas')));
 });
+
+// #1009: a table scroll area hides an idle thumb on a screen that hovers, and only there. The
+// thumb comes back under the pointer and with focus inside. It reads the declarations;
+// stories/table-card.test.js reads the painted thumb in Chromium.
+const IDLE = /@media \(hover: hover\) \{\s*:is\(\.ui-table-scroll, \.ui-card:has\(> \.ui-table\)\):not\(:hover, :focus-within\)::-webkit-scrollbar-thumb \{ background-color: transparent; \}/;
+export const idleProblems = (base) => {
+  const problems = [];
+  if (!IDLE.test(decomment(base))) problems.push('base.css does not hide the idle thumb of a table scroll area on a screen that hovers');
+  // Chromium repaints a bar part only when a state rule matches the area itself.
+  if (!/:is\(\.ui-table-scroll, \.ui-card:has\(> \.ui-table\)\):is\(:hover, :focus-within\) \{ --ui-scroll-awake: 1; \}/.test(decomment(base))) problems.push('base.css has no state rule on the table scroll area, so Chromium keeps the thumb hidden under the pointer');
+  const hides = decomment(base).match(/[^{}]*::-webkit-scrollbar-thumb \{ background-color: transparent; \}/g) ?? [];
+  if (hides.length !== 1) problems.push(`base.css hides a thumb ${hides.length} times, recorded 1`);
+  return problems;
+};
+
+test('a table scroll area hides its idle thumb only on a screen that hovers', () => {
+  assert.deepEqual(idleProblems(SHEETS['src/styles/base.css']), []);
+});
+
+test('the idle check rejects a thumb that stays hidden under the pointer', () => {
+  const base = SHEETS['src/styles/base.css'].replace(':not(:hover, :focus-within)::-webkit-scrollbar-thumb', ':not(:focus-within)::-webkit-scrollbar-thumb');
+  assert.notEqual(base, SHEETS['src/styles/base.css']);
+  assert.ok(idleProblems(base).length > 0);
+  const touch = SHEETS['src/styles/base.css'].replace('@media (hover: hover) {\n  :is(.ui-table-scroll', '@media (min-width: 0) {\n  :is(.ui-table-scroll');
+  assert.ok(idleProblems(touch).length > 0, 'a touch screen must keep its own bar');
+  const asleep = SHEETS['src/styles/base.css'].replace('{ --ui-scroll-awake: 1; }', '{ }');
+  assert.ok(idleProblems(asleep).length > 0, 'the area needs its own state rule');
+});

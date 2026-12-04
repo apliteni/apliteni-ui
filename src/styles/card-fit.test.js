@@ -100,7 +100,8 @@ test('the card-width gate rejects a card that can push the page sideways', () =>
  * table wider than its column takes the full column in Chromium, in both themes, at 390, 820
  * and 1440px. A light card keeps the dark card's box (#900), so both are the column wide.
  * A narrow table still ends the card inside the column. A flat fit card with a framed short
- * hover table does not scroll it, and its first column starts on the card's edge (#987). It draws raw kit markup in the browser's fallback font, so it proves the
+ * hover table does not scroll it, and its first column starts on the column's edge, the edge of
+ * the title above it (#987). The card hangs past the column by the band's reach (#1009). It draws raw kit markup in the browser's fallback font, so it proves the
  * edges, not a table's exact width. #924 */
 const { env } = process;
 const ROOT = path.resolve(HERE, '../..');
@@ -112,9 +113,11 @@ const HANG_CAP_ON = ['a light fit card capped at the column and both insets',
   '.ui-card--fit { width: fit-content; max-width: 100%; }\n',
   '.ui-card--fit { width: fit-content; max-width: 100%; }\n'
   + ':root[data-theme="light"] .ui-card--fit { max-width: calc(100% + 2 * var(--ui-card-inset)); }\n'];
-// The frame cap of 238271fe, which left out the frame's two bands in a flat card.
+// A flat fit frame capped at the card's text width, without the reach of its two bands, as the
+// frame cap of 238271fe was. The flat card's frame takes the reach (#1009).
+const FLAT_FRAME = '.ui-card--fit.ui-card--flat > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))) { max-width: ';
 const BAND_CAP_OFF = ['a flat fit frame capped without its bands',
-  'max-width: calc(100% + 2 * max(var(--ui-card-inset), var(--space-1))); }', 'max-width: calc(100% + 2 * var(--ui-card-inset)); }', 'table.css'];
+  `${FLAT_FRAME}calc(100% + 2 * var(--ui-table-reach)); }`, `${FLAT_FRAME}100%; }`, 'table.css'];
 const kitSheet = (mutation) => SHEETS.map((p) => {
   const css = readFileSync(p, 'utf8');
   if (!mutation || !p.endsWith(mutation[3] || 'card.css')) return css;
@@ -154,7 +157,7 @@ async function measureCards(css) {
               const frame = document.querySelector('#flat .ui-table-scroll');
               const text = document.createRange(); text.selectNodeContents(frame.querySelector('th'));
               return { scroll: frame.scrollWidth - frame.clientWidth,
-                text: text.getBoundingClientRect().left - document.querySelector('#flat').getBoundingClientRect().left };
+                text: text.getBoundingClientRect().left - document.querySelector('.column').getBoundingClientRect().left };
             })(),
             pageScroll: document.documentElement.scrollWidth - innerWidth,
           };
@@ -180,7 +183,7 @@ function cardFaults(cells) {
     }
     if (c.narrow.width >= c.column.width) out.push(`${c.cell}: the narrow fit card is ${c.narrow.width}px, the column ${c.column.width}px — it does not end at its table`);
     if (c.flat.scroll > 0) out.push(`${c.cell}: the flat fit card's frame scrolls ${c.flat.scroll}px sideways`);
-    if (Math.abs(c.flat.text) > 0.5) out.push(`${c.cell}: the flat fit card's first column stands ${c.flat.text}px off its edge`);
+    if (Math.abs(c.flat.text) > 0.5) out.push(`${c.cell}: the flat fit card's first column stands ${c.flat.text}px off the column's edge`);
     if (c.pageScroll > 0) out.push(`${c.cell}: the page scrolls ${c.pageScroll}px sideways`);
   }
   return out;

@@ -278,8 +278,11 @@ const LEDGER = [{
   washLight: true,
   // 3315 -> 3225: the strong chosen pill left the grounds (#979), and with it its 18 washes in
   // 5 contexts. No reading moved.
-  // 3225 -> 3135: #1009 removes the feedback composer ground, 90 pairs.
-  count: 3135,
+  // 3225 -> 3884: the flat row table card of #1009 is the sixth context, a page ground in light, at
+  // 677, less the 18 washes of the strong chosen pill that left in #979.
+  // 3884 -> 3776: #1009 removes the feedback composer ground, 90 pairs in the five contexts of
+  // main and 18 more in the flat row table card.
+  count: 3776,
   worst: 1.0982364,
   why: 'The white page (#850) lifts every translucent wash and status fill toward white in '
     + 'LIGHT, and the kit\'s rule against a grey chip (#455) leaves no reading surface that '
@@ -339,7 +342,9 @@ test('the chip gate discovers every ground, wash, context and theme', () => {
     assert.ok(colourOf(paint, tokensFor('light')), `${selector} has no readable fill`);
   }
   // 5: a drawer group re-points --table-bg and --table-code-bg to the drawer's ground (#811).
-  assert.equal(contexts.length, 5, 'a container re-points a ground variable; say what a chip inside it takes');
+  // 6: a flat card that frames a row table is the page, so it re-points the card's grounds and
+  // chips to the page's (#1009).
+  assert.equal(contexts.length, 6, 'a container re-points a ground variable; say what a chip inside it takes');
   assert.ok(grounds.some(({ selector }) => selector === ':root'), 'the page is a painted ground and is measured with the rest');
   for (const { file, selector } of grounds) {
     assert.ok(pickFor(selector), `${file}: ${selector} paints a ground and never hands an inline code chip a surface`);
@@ -469,7 +474,9 @@ const blockGrounds = [...new Set(handOffs.filter(({ selector }) => !selector.inc
  * The one dark pair is a drawer group (#811). There --table-bg is the raised drawer ground,
  * lighter than a card in dark, so a keyword under the dark shade's peak falls to 4.13. Only
  * a code block in a selected row of a drawer table stands on that ground. LIMIT: the same
- * peak, so text further in clears more. Every other dark pair clears AA. */
+ * peak, so text further in clears more. Every other dark pair clears AA.
+ * A flat card that frames a row table (#1009) is the page, so in light it takes the page's
+ * twelve pairs, at the same values and for the same cause. */
 const ACCEPTED = [
   'dark inside .ui-drawer .ui-drawer__section var(--table-bg) shaded .k 4.13',
   'light the page var(--code-chip-page) shaded .k 4.05',
@@ -532,6 +539,18 @@ const ACCEPTED = [
   'light inside .ui-drawer .ui-drawer__section var(--wash-code-bg) shaded .k 4.05',
   'light inside .ui-drawer .ui-drawer__section var(--wash-code-bg) shaded .f 4.25',
   'light inside .ui-drawer .ui-drawer__section var(--wash-code-bg) shaded .u 4.25',
+  'light inside .ui-card.ui-card--flat:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) var(--code-chip-page) shaded .k 4.05',
+  'light inside .ui-card.ui-card--flat:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) var(--code-chip-page) shaded .f 4.25',
+  'light inside .ui-card.ui-card--flat:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) var(--code-chip-page) shaded .u 4.25',
+  'light inside .ui-card.ui-card--flat:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) var(--code-chip-surface) shaded .k 4.05',
+  'light inside .ui-card.ui-card--flat:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) var(--code-chip-surface) shaded .f 4.25',
+  'light inside .ui-card.ui-card--flat:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) var(--code-chip-surface) shaded .u 4.25',
+  'light inside .ui-card.ui-card--flat:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) var(--table-code-bg) shaded .k 4.05',
+  'light inside .ui-card.ui-card--flat:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) var(--table-code-bg) shaded .f 4.25',
+  'light inside .ui-card.ui-card--flat:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) var(--table-code-bg) shaded .u 4.25',
+  'light inside .ui-card.ui-card--flat:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) var(--wash-code-bg) shaded .k 4.05',
+  'light inside .ui-card.ui-card--flat:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) var(--wash-code-bg) shaded .f 4.25',
+  'light inside .ui-card.ui-card--flat:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) var(--wash-code-bg) shaded .u 4.25',
 ];
 
 /** Every ink below 4.5:1, flat and under the shade's peak, for these code.css rules. */

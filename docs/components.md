@@ -174,8 +174,8 @@ small tools for the whole page at the end of the title row, such as a version ba
 picker or a `size="sm"` button. Tools that do not fit go under the title. At 560px and below the
 tools always stand under the title, so the page does not move when the fonts load. `actions` puts
 the page's buttons in their own row under the title. `back` puts a [back link](#back-link) above
-the title. `head="compact"` puts `actions` at the end of the title row, after `tools`, and stands
-the next block 8px under the row. At 560px and below those actions stand under the title with the
+the title. `head="compact"` puts `actions` at the end of the title row, after `tools`. The next block
+stands 32px under the row, the group gap. At 560px and below those actions stand under the title with the
 tools. Use it for a list page with one create action, such as New task above a
 [toolbar](#toolbar). A band title ignores it.
 
@@ -1319,7 +1319,7 @@ the shadow, which only light casts.
 | --- | --- | --- | --- | --- |
 | `soft` | `.ui-card--soft` | The fill and one soft line. No shadow. | A block of an overview that stands beside other blocks: a chart, a short list, a summary. | The list or the form that is the page itself. |
 | `raised` | `.ui-card--raised` | The fill and the line. Light adds a faint short shadow. Dark draws a stronger line. | The head of a detail page above its list, or the one prompt of a page. | Each card of a page, or a list. |
-| `flat` | `.ui-card--flat` | No fill, edge or shadow, and no inset. | Content that is the page itself: the groups of a settings page, the main list or table. | A group beside a boxed card in one row. |
+| `flat` | `.ui-card--flat` | No fill, edge or shadow, and no inset. | Content that is the page itself, such as the groups of a settings page. | A group beside a boxed card in one row. |
 
 The text of a soft card and of a raised card starts 24px in from the card's edge, and the card
 does not hang outside its container. So nothing moves when the theme changes, or when a card
@@ -1930,7 +1930,22 @@ that takes the focus by keyboard or by script scrolls fully into view.
 
 **In a card.** The table reaches the card's edges, and its end cells keep the card's text edge. At
 560px and narrower, a row table's end cells pad by 16px, so its first column starts 8px outside the
-card's text edge. To end the card at the table's content, see [Card](#card).
+card's text edge. The card keeps its 12px corners at the top too. To end the card at the table's
+content, see [Card](#card).
+
+**In a flat card.** A flat card has no side inset and draws no fill, edge or shadow, so its text
+edge is the page's content edge, the edge of the page title and the tools above it. The first
+column of a row table starts on that edge, and the last column ends on it, at every width. The
+header rule starts and ends on that edge too. In an end action cell, the last button's box ends on
+the edge, icon or labelled. Where the table scrolls down, a classic scroll bar takes its width from
+the right end. Only a row's hover band and a selected row's band reach past the edge. A table set
+straight in the card reaches by its cell padding: 16px, 12px compact and 20px comfortable. A table
+in a scroll frame reaches 4px less, because the frame keeps a 4px side band. At 560px and narrower
+each table reaches 12px, or 8px in a frame. Keep that much room beside the card, as the page's side
+padding does. The band's ends take the card's 12px corner.
+
+**Idle scroll bar.** On a screen that hovers, a table frame hides its scroll bar thumb while idle,
+in a card or not. See [Scroll bars](foundations.md#scroll-bars).
 
 ### Pagination
 

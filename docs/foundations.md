@@ -351,8 +351,10 @@ page bar draws the frame, and the drop does not show on the dark page.
 thumb is `--muted`, the bar is `--space-2` (8px) wide and the ends are `--radius-pill`. It is the
 same rule in both themes, and it adds no token. The page itself keeps its themed bar. On a phone, at
 560px and below, a table frame, a table card and a card board show no bar, because they scroll
-under a finger. A browser that cannot style the bar parts shows its own thin bar in the same
-colours. A native select menu belongs to the browser.
+under a finger. Wider, on a screen that hovers, a table frame and a table card hide the thumb while
+they are idle and show it under the pointer and while focus is inside. The bar keeps its width, so
+no column moves, and the thumb shows at once, with no motion. Forced colours keep the browser's bar.
+A browser that cannot style the bar parts shows its own thin bar in the same colours. A native select menu belongs to the browser.
 
 ## Elevation
 
@@ -363,7 +365,7 @@ ladder of lightness in both themes. **A card names its level, and each level has
 | --- | --- | --- | --- | --- | --- |
 | soft | `--border`, one line | none | `--border-strong` | none | A block of an overview that stands beside other blocks. |
 | raised | `--level-line`, one line | `--elev-rest` | `--border-strong` | none | The head of a detail page above its list, or the one prompt of a page. |
-| flat | none | none | none | none | Content that is the page itself: the groups of a settings page, the main list or table. |
+| flat | none | none | none | none | Content that is the page itself, such as the groups of a settings page. |
 
 A soft card and a raised card have the same fill, inset, corner and line width. So no box
 changes place or size when the theme changes, or when a card changes between the two levels.

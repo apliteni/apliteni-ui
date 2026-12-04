@@ -39,10 +39,8 @@
   .ui-card:has(> .ui-table) { scrollbar-width: none; }
   .ui-card:has(> .ui-table)::-webkit-scrollbar { display: none; }
 }
-/* A card that frames a table directly is the table's frame, so its top edge is
-   square: the data grid reads as a straight edge at both ends, not a rounded
-   card. The bottom corners keep the card's own radius. #850 */
-.ui-card:has(> .ui-table) { border-top-left-radius: 0; border-top-right-radius: 0; }
+/* A card that frames a table keeps the card's 12px corners at the top too.
+   Owner, rev_28a53ddfc255/d8 (#1009), in place of the square top of #850. */
 /* Which makes the card a keyboard stop whenever no cell holds a control, so it
    answered with the native outline. It is a scroll region, so it takes --ring-scroll:
    the band drawn inward, inside the card's 24px padding and clear of the table.

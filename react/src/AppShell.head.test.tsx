@@ -11,14 +11,15 @@ const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.met
 afterEach(cleanup);
 
 // A compact head stands New task at the end of the title row, so the toolbar is the next
-// row (#866). The rule is the vanilla sheet's, so /css consumers get it too.
+// row (#866). It stands the group gap under the row, as any first block does (#1009). The
+// rule is the vanilla sheet's, so /css consumers get it too.
 it('puts the actions at the end of the title row in a compact head', () => {
   render(<AppShell {...props} head="compact" tools={<button type="button">Customize</button>} actions={<button type="button">New task</button>} />);
   const row = screen.getByRole('main').querySelector('.ui-app__title-row')!;
   expect(row).toHaveClass('ui-app__title-row--compact');
   expect([...row.querySelectorAll('button')].map(b => b.textContent)).toEqual(['Customize', 'New task']);
   expect(document.querySelector('.ui-react-app__actions')).toBeNull();
-  expect(read('../../src/styles/layout.css')).toMatch(/\.ui-app__title-row--compact,\s*\.ui-app__title-row--compact:not\(:has\(\+ \.ui-app__sub\)\) \{ margin-bottom: var\(--space-2\); \}/);
+  expect(read('../../src/styles/layout.css').replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/\.ui-app__title-row--compact[^{]*\{[^}]*margin/);
 });
 
 it('keeps the actions row without a compact head', () => {
