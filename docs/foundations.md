@@ -365,7 +365,7 @@ ladder of lightness in both themes. **A card names its level, and each level has
 | --- | --- | --- | --- | --- | --- |
 | soft | `--border`, one line | none | `--border-strong` | none | A block of an overview that stands beside other blocks. |
 | raised | `--level-line`, one line | `--elev-rest` | `--border-strong` | none | The head of a detail page above its list, or the one prompt of a page. |
-| flat | none | none | none | none | Content that is the page itself: the groups of a settings page, the main list or table. |
+| flat | none | none | none | none | Content that is the page itself, such as the groups of a settings page. |
 
 A soft card and a raised card have the same fill, inset, corner and line width. So no box
 changes place or size when the theme changes, or when a card changes between the two levels.

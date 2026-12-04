@@ -1320,7 +1320,7 @@ the shadow, which only light casts.
 | --- | --- | --- | --- | --- |
 | `soft` | `.ui-card--soft` | The fill and one soft line. No shadow. | A block of an overview that stands beside other blocks: a chart, a short list, a summary. | The list or the form that is the page itself. |
 | `raised` | `.ui-card--raised` | The fill and the line. Light adds a faint short shadow. Dark draws a stronger line. | The head of a detail page above its list, or the one prompt of a page. | Each card of a page, or a list. |
-| `flat` | `.ui-card--flat` | No fill, edge or shadow, and no inset. | Content that is the page itself: the groups of a settings page, the main list or table. | A group beside a boxed card in one row. |
+| `flat` | `.ui-card--flat` | No fill, edge or shadow, and no inset. | Content that is the page itself, such as the groups of a settings page. | A group beside a boxed card in one row. |
 
 The text of a soft card and of a raised card starts 24px in from the card's edge, and the card
 does not hang outside its container. So nothing moves when the theme changes, or when a card
