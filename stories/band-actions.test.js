@@ -1,7 +1,7 @@
 /* Rule: the band's actions never stand on search, and with no sidebar they never cut its
  * words. The actions are one size, and each glyph is in the centre of its square. A count
  * stands above its bell's top edge, inside the band and clear of the next control. It is
- * the danger solid with a ring in the band's colour, its digits measure 4.5:1 on it and it
+ * the danger solid with no ring (#970 round 4), its digits measure 4.5:1 on it and it
  * measures 3:1 on the band, in dark and light. The phone band's title keeps its words on one line from 561px to
  * 720px, and the band causes no sideways scroll on a phone.
  * Before the fix the bell drew over search from 721px to 783px, because the actions'
@@ -65,7 +65,7 @@ const MEASURE = () => new Promise((ok) => requestAnimationFrame(() => requestAni
     const danger = getComputedStyle(probe).color;
     probe.remove();
     return [{ text: badge.textContent, badge: box(badge), bell: box(el), next: next && box(next),
-      fill: style.backgroundColor, ink: style.color, ring: style.borderTopColor, ringWidth: parseFloat(style.borderTopWidth), danger }];
+      fill: style.backgroundColor, ink: style.color, ringWidth: parseFloat(style.borderTopWidth), danger }];
   });
   const offCentre = controls.map((el) => {
     const glyph = el.querySelector('svg');
@@ -100,7 +100,7 @@ function paint(id, width, m) {
   for (const c of m.counts) {
     const at = `${id} at ${width}px: the count ${c.text}`;
     if (c.fill !== c.danger) found.push(`${at} is ${c.fill}, not the danger solid ${c.danger}`);
-    if (c.ring !== m.ground || c.ringWidth < 2) found.push(`${at} has no 2px ring in the band's colour`);
+    if (c.ringWidth > 0) found.push(`${at} has a ${c.ringWidth}px ring`);
     const digits = ratio(parseColour(c.ink), parseColour(c.fill));
     if (digits < AA_TEXT) found.push(`${at}: its digits measure ${digits.toFixed(2)}:1 on it`);
     const edge = ratio(parseColour(c.fill), parseColour(m.ground));
@@ -199,14 +199,15 @@ test('the band actions stand clear of search, keep the title and cause no sidewa
       assert.ok(old.some((f) => f.includes(says)), `the old rule passed: this walk cannot see "${says}"`);
     }
 
-    // The mutations of fix round 3: the trigger's gap back, the count's neutral tint with
-    // no ring, and the count a pixel over the band's top edge. The walk must see each one.
+    // The mutations of fix round 3: the trigger's gap back, the count's neutral tint, the ring
+    // that #970 round 4 took off, and the count a pixel over the band's top edge. The walk
+    // must see each one.
     await openStory(page, many, { port: server.port, theme: 'dark' });
     await page.addStyleTag({ content: '.ui-react-app__band-actions .ui-dropdown__trigger { gap: 8px !important; }'
-      + ' .ui-react-app__band-actions .ui-badge { background: var(--chip-neutral-fill) !important; border-width: 0 !important;'
+      + ' .ui-react-app__band-actions .ui-badge { background: var(--chip-neutral-fill) !important; border: 2px solid var(--bg) !important;'
       + ' inset-block-start: -8px !important; }' });
     const round2 = await walk(page, many.id, [1280, 390]);
-    for (const says of ['off the centre', 'not the danger solid', 'no 2px ring', "leaves the band's top edge"]) {
+    for (const says of ['off the centre', 'not the danger solid', 'px ring', "leaves the band's top edge"]) {
       assert.ok(round2.some((f) => f.includes(says)), `the round 2 count passed: this walk cannot see "${says}"`);
     }
     // Digits in the count's own colour, and a count in the band's colour: both contrasts fail.
@@ -217,6 +218,113 @@ test('the band actions stand clear of search, keep the title and cause no sidewa
     faint.push(...await walk(page, many.id, [1280]));
     for (const says of ['its digits measure', 'on the band']) {
       assert.ok(faint.some((f) => f.includes(says)), `a faint count passed: this walk cannot see "${says}"`);
+    }
+  } finally {
+    server.proc.kill();
+    await browser.close();
+  }
+});
+
+/* Rule: the bell of the Notifications showcase and of its guideline draws the band action's
+ * count (#970): the danger solid with no ring on the trigger's top end corner, 3:1 or more on the
+ * ground under the trigger, inside that ground and 2px or more over the trigger's top edge. A
+ * 99+ count keeps the corner and stays clear of the controls beside the bell. Before the fix the
+ * count was a neutral tint at the glyph's centre.
+ *
+ * Its limits: the places below, at one width each, in dark and light. The ground is the
+ * nearest box with a painted background. The 99+ count is the showcase's own count with its
+ * text set to 99+, because no story holds more than 99 notifications.
+ */
+const { env } = process;
+const BELLS = [['apps-notifications--side-nav-page', 1280], ['apps-notifications--top-bar-page', 1280],
+  ['apps-notifications--phone-page', 390], ['apps-notifications--phone-side-nav', 390, 'Menu'],
+  ['guidelines-notifications--notifications', 1280]];
+
+// The bell's count, its trigger, its ground and the controls beside it, with the count's text
+// set to `text` when one is given.
+const BELL = (text) => {
+  const box = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; };
+  const bell = [...document.querySelectorAll('[data-dropdown-trigger]')]
+    .find((el) => el.getAttribute('aria-label')?.startsWith('Notifications') && el.getClientRects().length);
+  const badge = bell?.querySelector('.ui-badge');
+  if (!badge) return null;
+  if (text) badge.textContent = text;
+  let ground = bell.parentElement;
+  while (getComputedStyle(ground).backgroundColor.match(/^rgba\(.*, 0\)$|^transparent$/)) ground = ground.parentElement;
+  // The controls beside the bell are the drawn siblings of its nearest wrapper that has any.
+  const seen = (el) => el?.getClientRects().length > 0;
+  let side = bell.closest('.ui-dropdown');
+  while (side.parentElement !== ground && !seen(side.previousElementSibling) && !seen(side.nextElementSibling)) side = side.parentElement;
+  const near = [side.previousElementSibling, side.nextElementSibling].filter(seen).map(box);
+  const probe = document.createElement('i');
+  probe.style.color = 'var(--signal-solid-danger)';
+  bell.append(probe);
+  const danger = getComputedStyle(probe).color;
+  probe.remove();
+  const style = getComputedStyle(badge);
+  return { text: badge.textContent, badge: box(badge), bell: box(bell), end: box(bell).right - parseFloat(getComputedStyle(bell).borderRightWidth),
+    ground: box(ground), groundFill: getComputedStyle(ground).backgroundColor, near, danger,
+    fill: style.backgroundColor, ink: style.color, ringWidth: parseFloat(style.borderTopWidth) };
+};
+
+/** Every finding for one bell, at 1, 3 and 99+ unread. */
+async function bellWalk(page, at) {
+  const found = [];
+  for (const text of [null, '99+']) {
+    const c = await page.evaluate(BELL, text);
+    if (!c) { found.push(`${at}: the bell shows no count`); break; }
+    const say = `${at}: the count ${c.text}`;
+    if (c.fill !== c.danger) found.push(`${say} is ${c.fill}, not the danger solid ${c.danger}`);
+    if (c.ringWidth > 0) found.push(`${say} has a ${c.ringWidth}px ring`);
+    const digits = ratio(parseColour(c.ink), parseColour(c.fill));
+    if (digits < AA_TEXT) found.push(`${say}: its digits measure ${digits.toFixed(2)}:1 on it`);
+    const edge = ratio(parseColour(c.fill), parseColour(c.groundFill));
+    if (edge < AA_LARGE) found.push(`${say} measures ${edge.toFixed(2)}:1 on its ground`);
+    if (Math.abs(c.badge.right - c.end) > 0.5 || c.bell.top - c.badge.top < 2) found.push(`${say} is not on the trigger's top end corner`);
+    if (c.badge.top < c.ground.top) found.push(`${say} leaves its ground's top edge`);
+    if (c.near.some((n) => crosses(c.badge, n))) found.push(`${say} reaches a control beside the bell`);
+  }
+  return found;
+}
+
+test('the Notifications bell draws the band action count on its own ground', {
+  skip: env.BAND_ACTIONS !== '1' && 'set BAND_ACTIONS=1',
+}, async () => {
+  const { serve, openStory, playwright, indexed, STORY_DONE } = await import('./lib/dropdown-contain.js');
+  const pw = await playwright();
+  assert.ok(pw, 'BAND_ACTIONS=1 was set and no Playwright could be resolved. Point UI_PLAYWRIGHT at one.');
+  const build = path.join(root, 'storybook-static');
+  assert.ok(existsSync(path.join(build, 'index.json')), `no Storybook build at ${build} — run: npm run build-storybook`);
+  const stories = indexed(build);
+  const browser = await pw.chromium.launch({ executablePath: env.UI_CHROME });
+  const server = await serve(build, path.join(build, 'iframe.html'));
+  const open = async (page, id, width, menu, theme) => {
+    const story = stories.find((s) => s.id === id);
+    assert.ok(story, `${id} is not in the build`);
+    await page.setViewportSize({ width, height: 800 });
+    const done = await openStory(page, story, { port: server.port, theme });
+    assert.equal(done.phase, STORY_DONE, `${id} did not render: ${done.phase}`);
+    if (menu) await page.getByRole('button', { name: menu }).click();
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+  };
+  try {
+    const page = await browser.newPage();
+    const findings = [];
+    for (const theme of ['dark', 'light']) for (const [id, width, menu] of BELLS) {
+      await open(page, id, width, menu, theme);
+      findings.push(...await bellWalk(page, `${id} at ${width}px (${theme})`));
+    }
+    assert.deepEqual(findings, []);
+
+    // The mutations: the count as it was before the fix, and the ring of round 3. The walk
+    // must see each one.
+    await open(page, BELLS[0][0], 1280, null, 'dark');
+    await page.addStyleTag({ content: '.ui-dropdown__count > .ui-badge { border: 2px solid var(--surface) !important; }' });
+    const old = await bellWalk(page, 'mutated');
+    await page.addStyleTag({ content: '.ui-dropdown__count > .ui-badge { position: static !important; background: var(--chip-neutral-fill) !important; border-width: 0 !important; }' });
+    old.push(...await bellWalk(page, 'mutated'));
+    for (const says of ['px ring', 'not the danger solid', "not on the trigger's top end corner"]) {
+      assert.ok(old.some((f) => f.includes(says)), `the old count passed: this walk cannot see "${says}"`);
     }
   } finally {
     server.proc.kill();

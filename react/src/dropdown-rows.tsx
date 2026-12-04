@@ -1,5 +1,32 @@
-import { Fragment } from 'react';
+import { Fragment, useId, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
+import { icon } from '@apliteni/apliteni-ui';
 import { Avatar } from './primitives/Avatar';
+import { Button } from './primitives/Button';
+
+/**
+ * What a row has to carry to be a row: the classes, the role, the tab stop the
+ * panel moves itself, the pick and the click. Spread it onto whatever element the
+ * row should be — a router `<Link>`, a `<button>`, anything.
+ */
+export type DropdownRowProps = {
+  className: string;
+  role: 'option' | 'menuitem';
+  tabIndex: -1;
+  'data-dd-item': string;
+  'data-value'?: string;
+  'aria-selected'?: boolean;
+  'aria-disabled'?: true;
+  href?: string;
+  target?: string;
+  rel?: string;
+  /** A row with parts names its text and its time as its label's description. */
+  'aria-describedby'?: string;
+  /** Only with `search`: the field names the row Enter would pick. */
+  id?: string;
+  hidden?: boolean;
+  onClick: (e: ReactMouseEvent) => void;
+  children: ReactNode;
+};
 
 export type DropdownBadge = string | { text: string; tone?: string };
 
@@ -29,7 +56,71 @@ export type DropdownItem = {
   /** A link to another site. The row opens it in a new tab, ends with the external-link
    *  glyph, and tells a screen reader that it opens in a new tab. Only with `href`. */
   external?: boolean;
+  /** A short fact at the row's end, such as a time: '4 min'. */
+  aside?: string;
+  /** One or two small buttons under the row's text, such as Accept and Decline. */
+  actions?: [DropdownRowAction] | [DropdownRowAction, DropdownRowAction];
+  /** Archive at the row's end. After the row goes, the focus takes the next row's label. */
+  onArchive?: () => void;
+  /** A row the reader has not read: a semibold label and the accent dot at the end, with no
+   *  tint. When any row sets it, `true` or `false`, every row runs the full panel width. */
+  unread?: boolean;
 };
+
+/** A small button under a row's text. `secondary` by default; a second, quieter one is `ghost`. */
+export type DropdownRowAction = { label: string; variant?: 'secondary' | 'ghost'; onClick: () => void };
+
+/** A failed load, shown in place of the rows. `onRetry` is the Retry button's action. */
+export type DropdownError = { message: string; onRetry: () => void };
+
+// The glyph goes straight inside the slot the panel already draws, rather than
+// through <Icon>, which brings a wrapper span of its own: `.ui-dropdown__ic` and
+// `.ui-dropdown__tick` ARE that wrapper. <BackLink> has no such slot and uses <Icon>.
+export const Glyph = ({ name, className, hidden }: { name: string; className: string; hidden?: boolean }) => (
+  <span
+    className={className}
+    aria-hidden={hidden ? 'true' : undefined}
+    dangerouslySetInnerHTML={{ __html: icon(name) }}
+  />
+);
+
+/** One action in the panel head, such as Mark all read. With `icon` the button is wordless, and
+ *  `label` is its name and its hover title. Only these glyphs may go wordless here: iconOnlyPanelHead
+ *  in src/assets/icons.js. */
+export type DropdownHeadAction = { label: string; icon?: 'checkCheck' | 'gear'; onClick: () => void };
+/** The panel head: the title at the start, and one or two small actions at the end. */
+export type DropdownHead = { title: string; actions?: [DropdownHeadAction] | [DropdownHeadAction, DropdownHeadAction] };
+
+/** The head's actions are menu items, so the arrows reach them before the rows.
+ *  why: docs/components.md#dropdown */
+export function PanelHead({ head, role, onAction }: { head: DropdownHead; role?: 'menuitem'; onAction: (a: DropdownHeadAction) => void }) {
+  return (
+    <div className="ui-dropdown__head" role="presentation">
+      <b>{head.title}</b>
+      {head.actions && (
+        <div className="ui-dropdown__head-actions" role="presentation">
+          {head.actions.map((a) => (
+            <Button key={a.label} variant="ghost" size="sm" icon={a.icon} iconOnly={Boolean(a.icon)} role={role} data-dd-item="" tabIndex={-1}
+              onClick={() => onAction(a)}>{a.label}</Button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The failed load on one line: the danger glyph, the message and Retry. A menu may own
+ *  only its items, so the line is no alert: Retry is the item, and the message describes it.
+ *  why: docs/components.md#dropdown */
+export function PanelError({ error, id, role, onRetry }: { error: DropdownError; id: string; role?: 'menuitem'; onRetry: () => void }) {
+  return (
+    <div className="ui-dropdown__error" role="presentation">
+      <Glyph name="circleX" className="ui-dropdown__ic" hidden />
+      <span className="ui-dropdown__label" id={id}><span className="ui-sr">Error:</span> {error.message}</span>
+      <Button variant="primary" size="sm" role={role} data-dd-item="" tabIndex={-1} aria-describedby={id} onClick={onRetry}>Retry</Button>
+    </div>
+  );
+}
 
 // A trailing status badge. A string reading "live" in any case takes the live tone.
 export function RowBadge({ badge }: { badge: DropdownBadge }) {
@@ -38,6 +129,92 @@ export function RowBadge({ badge }: { badge: DropdownBadge }) {
   let tone = given || (/^live$/i.test(String(text)) ? 'live' : 'neutral');
   if (!given && tone === 'neutral' && /^(?:off|unset|disabled|archive|archived)$/i.test(text)) tone = 'state';
   return <span className={`ui-dropdown__badge is-${tone}`}>{text}</span>;
+}
+
+/** Whether any row states its read state, `true` or `false`. */
+export const flushOf = (rows: DropdownItem[]) => rows.some((it) => typeof it.unread === 'boolean');
+
+/** The external-link sign: the glyph for the eye, the words for a screen reader (#877). */
+export const AWAY_GLYPH = <Glyph name="externalLink" className="ui-dropdown__more" hidden />;
+export const AWAY_WORDS = <span className="ui-sr">, opens in a new tab</span>;
+
+/** What a row draws inside itself: the mark, the label and its description, the trailing parts.
+ *  An unread row says so to a screen reader in its label; the dot is for the eye. */
+export function RowContent({ entry, asOption, sign }: { entry: DropdownItem; asOption: boolean; sign: ReactNode }) {
+  return (
+    <>
+      {entry.avatar
+        ? <Avatar personKey={entry.avatar.key} name={entry.avatar.name} src={entry.avatar.src} empty={entry.avatar.empty} />
+        : entry.icon && <Glyph name={entry.icon} className="ui-dropdown__ic" />}
+      <span className="ui-dropdown__main">
+        <span className="ui-dropdown__label">{entry.label}{entry.unread && <span className="ui-sr">, unread</span>}</span>
+        {entry.description && <span className="ui-dropdown__desc">{entry.description}</span>}
+      </span>
+      {/* The space keeps the time apart from the label in the row's name; the flex row drops it. */}
+      {(entry.aside || entry.unread) && ' '}
+      {(entry.aside || entry.unread) && (
+        <span className="ui-dropdown__aside">
+          {entry.aside && <span>{entry.aside}</span>}
+          {entry.unread && <span className="ui-dot ui-dropdown__unread" aria-hidden="true" />}
+        </span>
+      )}
+      {mutedOf(entry) ? <RowBadge badge={{ text: mutedOf(entry), tone: 'state' }} />
+        : entry.badge ? <RowBadge badge={entry.badge} /> : null}
+      {asOption && <Glyph name="check" className="ui-dropdown__tick" hidden />}
+      {sign}
+    </>
+  );
+}
+
+/** A row with parts: a band that holds its label, its text, one or two actions and Archive.
+ *  A link cannot hold a button, so the band is no link and shows no hand: the label is the link
+ *  or the item that picks the row. Each part is a menu item, so the arrows reach them in order.
+ *  why: docs/components.md#dropdown */
+export function PartsRow({ entry, props, away, draw, refocus }: {
+  entry: DropdownItem; props: DropdownRowProps; refocus: (label: HTMLElement | null) => void;
+  away: { glyph: ReactNode; words: ReactNode };
+  draw?: (item: DropdownItem, props: DropdownRowProps) => ReactNode;
+}) {
+  const id = useId();
+  // An external title link opens a new tab: its name says so, and the band shows the glyph.
+  const label: DropdownRowProps = { ...props, id: `${id}l`, className: 'ui-dropdown__label ui-dropdown__open',
+    'aria-describedby': [entry.description && `${id}d`, entry.aside && `${id}a`].filter(Boolean).join(' ') || undefined,
+    children: <>{entry.label}{entry.unread && <span className="ui-sr">, unread</span>}{away.words}</> };
+  const Tag = props.href ? 'a' : 'div';
+  const part = { role: props.role, 'data-dd-item': '', tabIndex: -1, 'aria-describedby': label.id };
+  // An action or Archive can take its own button or the whole row away: focus goes back
+  // to the row's title, or to the row in its place.
+  const act = (run?: () => void) => (e: ReactMouseEvent<HTMLElement>) => {
+    refocus(e.currentTarget.closest('.has-parts')?.querySelector<HTMLElement>('.ui-dropdown__open') ?? null);
+    run?.();
+  };
+  return (
+    <div className={`${props.className} has-parts`} role="presentation">
+      {entry.icon && <Glyph name={entry.icon} className="ui-dropdown__ic" />}
+      <span className="ui-dropdown__main" role="presentation">
+        {draw ? draw(entry, label) : <Tag {...label} />}
+        {entry.description && <span className="ui-dropdown__desc" id={`${id}d`}>{entry.description}</span>}
+        {entry.actions && (
+          <span className="ui-dropdown__actions" role="presentation">
+            {entry.actions.map((a) => <Button key={a.label} variant={a.variant ?? 'secondary'} size="sm" {...part} onClick={act(a.onClick)}>{a.label}</Button>)}
+          </span>
+        )}
+      </span>
+      {(entry.aside || entry.unread) && <> <PartsAside entry={entry} id={`${id}a`} /></>}
+      {away.glyph}
+      {entry.onArchive && <Button variant="ghost" size="sm" icon="archive" iconOnly className="ui-dropdown__archive" {...part} onClick={act(entry.onArchive)}>Archive</Button>}
+    </div>
+  );
+}
+
+/** A row with parts: its time and its unread dot, at the end of the title line. */
+function PartsAside({ entry, id }: { entry: DropdownItem; id: string }) {
+  return (
+    <span className="ui-dropdown__aside">
+      {entry.aside && <span id={id}>{entry.aside}</span>}
+      {entry.unread && <span className="ui-dot ui-dropdown__unread" aria-hidden="true" />}
+    </span>
+  );
 }
 
 /** A muted row's state word, or nothing for a blank one. */

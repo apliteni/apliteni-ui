@@ -160,6 +160,9 @@ export declare const iconNames: string[];
 export declare const iconCategories: { name: string; names: string[] }[];
 export declare const iconOnlyAllowed: Record<string, string>;
 export declare const iconOnlyNames: Record<string, string[]>;
+/** The glyphs that only a menu panel head may carry wordless (#970). */
+export declare const iconOnlyPanelHead: string[];
+export declare const iconOnlyPanelRow: string[];
 export declare const iconMeanings: Record<string, string>;
 export declare const sun: string;
 export declare const moon: string;
