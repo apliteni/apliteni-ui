@@ -988,7 +988,8 @@ optional. `placeholder` is the trigger text while nothing is chosen, "Select a d
 field is the sheet title, but `ariaLabel` wins over it. Outside a `Field` and without `ariaLabel`,
 the placeholder is the sheet title.
 
-**What the user sees.** The panel opens like a dropdown and holds a grid. A blocked cell has a struck
+**What the user sees.** The panel opens like a dropdown and holds a grid. The panel is as wide as
+the calendar, also in a `Field`, so the month name and the weekday names keep one line. A blocked cell has a struck
 label and refuses a press, but the keyboard can still reach it. A range covers everything between
 its ends, also blocked periods. The current period has an accent hairline. Below 560px the panel is
 a sheet from the bottom of the screen, which opens with the chosen period in view and the focus on

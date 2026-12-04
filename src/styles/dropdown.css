@@ -762,7 +762,10 @@
 .ui-field > .ui-dropdown > .ui-dropdown__trigger .ui-dropdown__line { padding-inline-end: calc(var(--space-4) + var(--space-2)); }
 .ui-field > .ui-dropdown > .ui-dropdown__trigger > .ui-dropdown__line { grid-area: 1 / 1; }
 .ui-field > .ui-dropdown > .ui-dropdown__trigger > .ui-dropdown__chevron { grid-area: 1 / 2; }
-.ui-field > .ui-dropdown > .ui-dropdown__panel { inline-size: 100%; min-width: 0; }
+/* A lifted panel is fixed, so its 100% is the view. Then the wiring writes the trigger's
+   width as --ui-dropdown-anchor, and a panel that has its own width, such as a calendar,
+   can keep it. #924, #1006 */
+.ui-field > .ui-dropdown > .ui-dropdown__panel { inline-size: var(--ui-dropdown-anchor, 100%); min-width: 0; }
 
 @supports (corner-shape: squircle) {
   .ui-dropdown__search-input { corner-shape: squircle; }
