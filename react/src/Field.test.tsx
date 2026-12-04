@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, vi } from 'vitest';
 import axe from 'axe-core';
@@ -172,6 +172,72 @@ it('supports password and search with decorative artwork, refs and native submis
   expect(new FormData(container.querySelector('form')!).get('q')).toBe('invoice');
   expect(new FormData(container.querySelector('form')!).get('password')).toBe('demo-password');
   expect((await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
+});
+
+// A field action is one named glyph at the end of the field. #979
+it('shows and hides a password with the eye, and names it by the verb and the field', async () => {
+  const { container } = render(<TextField label="Password" type="password" action="reveal" defaultValue="harbor-lamp" />);
+  const field = screen.getByLabelText('Password');
+  const show = screen.getByRole('button', { name: 'Show password' });
+  expect(show).toHaveAttribute('title', 'Show password');
+  expect(show).toHaveAttribute('aria-controls', field.id);
+  expect(container.querySelector('.ui-input-action')!.lastElementChild).toBe(show);
+  await userEvent.click(show);
+  expect(field).toHaveAttribute('type', 'text');
+  await userEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+  expect(field).toHaveAttribute('type', 'password');
+  expect((await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
+});
+
+it('clears a field with the cross, which shows only while the field holds text', async () => {
+  const change = vi.fn();
+  render(<TextField label="Recipient" action="clear" onChange={change} />);
+  const field = screen.getByLabelText('Recipient');
+  expect(screen.queryByRole('button')).toBeNull();
+  await userEvent.type(field, 'Northwind');
+  await userEvent.click(screen.getByRole('button', { name: 'Clear recipient' }));
+  expect(field).toHaveValue('');
+  expect(change).toHaveBeenLastCalledWith(expect.objectContaining({ target: field }));
+  expect(document.activeElement).toBe(field);
+  expect(screen.queryByRole('button')).toBeNull();
+});
+
+it('brings the cross back when the form resets to a default value', async () => {
+  const { container } = render(<form><TextField label="Recipient" action="clear" defaultValue="Northwind" /></form>);
+  await userEvent.click(screen.getByRole('button', { name: 'Clear recipient' }));
+  expect(screen.queryByRole('button')).toBeNull();
+  fireEvent.reset(container.querySelector('form')!);
+  expect(await screen.findByRole('button', { name: 'Clear recipient' })).toBeInTheDocument();
+});
+
+it('copies the value, shows a check for 2 seconds and says Copied, or says Copy failed', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+  vi.useFakeTimers();
+  try {
+    const { container } = render(<TextField label="Payment link" action="copy" defaultValue="pay.example.test/demo-1042" readOnly />);
+    const copy = screen.getByRole('button', { name: 'Copy payment link' });
+    await act(async () => { fireEvent.click(copy); });
+    expect(screen.getByRole('status')).toHaveTextContent('Copied');
+    expect(writeText).toHaveBeenCalledWith('pay.example.test/demo-1042');
+    expect(copy).toHaveAccessibleName('Copy payment link');
+    expect(container.querySelector('.ui-glyph-action svg path')!.getAttribute('d')).toBe('M20 6L9 17l-5-5');
+    act(() => { vi.advanceTimersByTime(2000); });
+    expect(screen.getByRole('status').textContent).toBe('');
+    writeText.mockRejectedValueOnce(new Error('denied'));
+    await act(async () => { fireEvent.click(copy); });
+    expect(screen.getByRole('status')).toHaveTextContent('Copy failed');
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('turns a field action off with the field, and gives a field with a unit none', () => {
+  render(<><TextField label="Password" type="password" action="reveal" disabled />
+    <TextField label="Recipient" action="clear" defaultValue="Northwind" disabled />
+    <TextField label="Weight" type="number" unit="kg" action="copy" /></>);
+  expect(screen.getByRole('button', { name: 'Show password' })).toBeDisabled();
+  expect(screen.getAllByRole('button')).toHaveLength(1);
 });
 
 it('keeps adorned controls disabled and preserves errors, hints and numeric units', () => {

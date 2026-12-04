@@ -525,8 +525,13 @@ takes [hold to confirm](#hold-to-confirm).
 <Button variant="primary" icon="download" busy={exporting} onClick={exportRows}>Export</Button>
 ```
 
-`variant` is `primary`, `secondary`, `outline`, `ghost`, `danger` or `link`. `outline` draws an edge
-and no fill, so an icon-only control keeps a boundary on a flat ground. `size` is `xs`, `sm`, `md` or
+`variant` is `primary`, `secondary`, `soft`, `outline`, `ghost`, `danger` or `link`. `soft` is the
+quiet grey fill with no edge and body ink. `outline` draws an edge and no fill, so an icon-only
+control keeps a boundary on a flat ground. On hover, `secondary` and `outline` take the quiet grey
+fill and keep their edge, and `soft` goes one grey step darker. None of the three shows the accent
+at rest, on hover or when pressed. Keyboard focus draws the kit's focus ring, as on every control.
+`ghost` takes the same quiet grey fill and no edge on hover, as a field action's hover disc does. `primary` takes the accent edge on hover, and `danger` takes its pink edge. A floating
+dark panel takes `outline`, not `soft`, because the soft fill measures 1.04:1 on it. `size` is `xs`, `sm`, `md` or
 `lg`. `icon` puts a glyph before the label and `iconRight` after it. `leading` puts your own
 decorative content before the label, and it wins over `icon`. `block` fills the row.
 
@@ -744,6 +749,29 @@ the screen. A required field shows a decorative marker, and the control has the 
 attribute. `TextField` takes `unit` and `icon`. `FileField` takes one file from the picker or by
 drop. `accept` only filters the system picker, so check the file before you upload it.
 
+**Field actions.** `TextField` takes `action`: `reveal` shows and hides a password, `clear` empties
+the field, and `copy` copies its value. The action is one glyph with no outline at the end of the
+field. Its name is the verb and the label, such as "Show password", and it is also the pointer
+title. The clear cross shows only while the field holds text, and a clear sends `onChange` and
+puts the focus back in the field. The copy glyph turns to a check for 2 seconds, and a status
+region says "Copied" or "Copy failed". A disabled field turns its action off. A field with a `unit`
+takes no action. On a touch screen the glyph has a 44px tap zone inside the field. The field keeps
+the room of its action while no action shows, so it never changes width, and a placeholder runs into
+that room. In Firefox a placeholder stops at the room. Every other action next to a field keeps a
+worded button.
+
+**Copy after a value.** `CopyButton` puts the same copy glyph right after a value that the user
+cannot edit, such as an account number in a details list. `label` names what it copies, so
+`label="Account"` gives "Copy account". The glyph stands 8px after the last word, on the centre line
+of the text, and it never wraps to a line of its own. It adds no height to the value's line, so
+the label stays on the value's first line. On a touch screen a details row with a copy glyph is
+44px high, so two rows of copy glyphs keep their tap zones apart.
+
+```tsx
+<TextField label="Password" type="password" action="reveal" />
+<KeyValueList rows={[{ label: 'Account', value: <>{account}<CopyButton label="Account" value={account} /></> }]} />
+```
+
 **`Field` with your own control.** The child function gets the `id`, `required`, `aria-invalid` and
 `aria-describedby`. Spread them on the control. A dropdown or date picker trigger then has the label
 and the value as its name. An example is "Due date, August 2026". In a `Field` with an error, the
@@ -830,8 +858,9 @@ pointer titles.
 dense table. It has the [small control height](#toolbar), with `--text-sm` with a mouse and 16px
 text on a touch screen, because iOS zooms into a field with smaller text. `width` sizes the whole
 group, icon included, for a field that fits its expected input instead of growing across the toolbar
-row. Give it a CSS width such as `24ch`. The field has no clear button of its own, because the
-browser draws one.
+row. Give it a CSS width such as `24ch`. While the field holds text, a cross at its end clears it,
+sends `onChange` and puts the focus back in the field. The cross is named "Clear search". The kit
+hides the browser's own clear button.
 
 ### Query search
 
@@ -1064,7 +1093,8 @@ A `maxWidth` that is not a positive number keeps the default. To change the cap 
 row is narrower. It stays inside the row and never makes the page wider. The menu marks the chip's
 value as every dropdown does, with the shared selected fill and a neutral check. Clear all clears every filter, and shows only when there
 is a value to clear. It keeps its room while it does not show, so the content under the bar does
-not move. A disabled or busy bar answers nothing. A menu of your own in the bar that needs more than
+not move. Clear all draws no edge and no fill. On hover its words darken and take an underline,
+with no accent. A disabled or busy bar answers nothing. A menu of your own in the bar that needs more than
 240px, such as a catalogue with a search field, declares `--ui-filter-panel-ask` in your stylesheet.
 It is then 320px wide where the row has the room, and the width of the row where it does not.
 
@@ -1934,18 +1964,30 @@ hangs them under the line.
 
 **Tones.** A series without `tone` takes the next of `accent`, `accent-soft`, `info`, `warn`, `good`,
 `bad` and `neutral`. The product accent does not change them. Each full tone is at least 3:1 on the
-card and the page in both themes.
+card and the page in both themes. Each tone has a hover step, `--chart-<tone>-hover`: the tone mixed
+25% towards black in light, and 25% towards white in dark, where a lighter shade reads as stronger on
+the dark card. Each hover step is at least 3:1 on the card and the page in both themes, and more than
+its tone.
 
 **Bars and lines.** A `bars` chart fits its card, does not scroll and draws every bar. A bar is one
 flat tone, the full tone of its series, with a small corner at its measured end: `--radius-xs` or a
 quarter of the bar's width, whichever is smaller. Its foot stays square on the zero line. It takes
-two thirds of its column, and at most 48px. A bar in `accent`, `bad` or `neutral` draws at 85% at
-rest, and still clears 3:1 on the card and the page. The bar that a hover, a tap or the arrow keys
-make active draws at full strength, at once, with no transition. The other tones stay at full
-strength, because at 85% they fall under 3:1. A `line` chart fills under each line with its tone, at
+two thirds of its column, and at most 48px. A `line` chart fills under each line with its tone, at
 20% at the line's highest value and fading to nothing at the plot's floor. A 1px band of the chart's
 ground runs along each side of each line, so the line keeps 3:1 where it crosses a fill. An `area`
 keeps its own fill.
+
+**The highlight.** A hover, a tap or the arrow keys make one mark active: a bar, a slice, a point of
+a line, or a column of a `line`, `area` or `stacked` chart. The active bar, stacked part, slice or
+point takes the hover step of its own tone, and draws no ring. The active slice draws over the slice
+after it. In a `line` or `area` chart, the points of the active column take the hover step. A `line`
+series in `bars`, and a `spark`, draw a point on the active value. A `bars` chart or a `spark` with a
+line keeps 5px free at the top and the floor of its plot, so the plot does not cut that point. While
+keyboard focus is in the chart, the active bar, stacked part or slice also takes a 2px ring of
+`--strong`, so the focus has a mark of its own. No other mark changes or dims: every mark draws at
+full strength at rest and while another mark is active, so every tone keeps 3:1 on the card and the
+page. A dim cannot keep it, because `info` on the dark card is 3.15:1 at full strength. The change
+is at once, with no transition. It is the same in every variant, look and tone, in both themes.
 
 **Labels.** In `bridge`, the chart prints every step's `short` name under its step, and a name that
 does not fit its column wraps at a word break. A bridge column is as wide as its widest word, so a

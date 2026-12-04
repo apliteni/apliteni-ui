@@ -68,7 +68,9 @@ const src = path.resolve(here, '..');
 // `.ui-feature__icon svg` glyph.
 // 76 (#965): `.ui-nav__sign svg` sizes a sidebar row's status sign at 16px, a width and a
 // height in one rule.
-const EXPECTED_SUBJECTS = 76;
+// 78 (#979): `.ui-glyph-action svg` sizes a field action's glyph at 17px, a width and a
+// height in one rule.
+const EXPECTED_SUBJECTS = 78;
 
 const SHEETS = kitSheetNames(src);
 

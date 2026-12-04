@@ -1,4 +1,4 @@
-// What button.css gives a button's glyphs at each size, a link button on hover and an sm button's height, on the React Button's markup.
+// What button.css gives a button's glyphs at each size, a link button and a quiet button on hover, and an sm button's height, on the React Button's markup.
 // The cascade is resolved in JSDOM; nothing is laid out.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -97,4 +97,109 @@ test('an sm button is 32px tall with or without a glyph, level with a pill trigg
   } finally {
     dom.window.close();
   }
+});
+
+// A secondary, outline or soft button answers a pointer with a grey fill and keeps its own edge:
+// no accent at rest, on hover or when pressed. A ghost button takes the grey fill and no edge on hover. Only
+// primary takes the accent edge, and danger its own.
+// Keyboard focus draws the kit ring, as on every control; the approved prototype does the same. #979
+// Limit: :hover is read as a class, and the colours are the substituted tokens, not a paint.
+const quietHover = async (theme, variant, sheet = readFileSync(new URL('./button.css', import.meta.url), 'utf8')) => {
+  const vars = tokensFor(theme, 'default');
+  const html = await markup(({ h, kit }) => h(kit.Button, { variant }, 'Import'));
+  const dom = new JSDOM(`<style>${substitute(sheet, vars).replaceAll(':hover', '.is-hover')}</style>${html}`);
+  try {
+    const button = dom.window.document.querySelector('.ui-btn');
+    const rest = dom.window.getComputedStyle(button);
+    const before = { background: rest.backgroundColor, border: rest.borderTopColor };
+    button.classList.add('is-hover');
+    const hover = dom.window.getComputedStyle(button);
+    return { before, background: hover.backgroundColor, border: hover.borderTopColor, color: hover.color };
+  } finally {
+    dom.window.close();
+  }
+};
+const rgbOf = (value) => {
+  const dom = new JSDOM(`<p style="color: ${value}"></p>`);
+  try { return dom.window.getComputedStyle(dom.window.document.querySelector('p')).color; } finally { dom.window.close(); }
+};
+
+for (const theme of ['light', 'dark']) {
+  test(`a quiet button takes the grey fill on hover and keeps its edge, in ${theme}`, async () => {
+    const vars = tokensFor(theme, 'default');
+    const grey = rgbOf(substitute('var(--surface-3)', vars));
+    const darker = rgbOf(substitute('var(--border-strong)', vars));
+    const secondary = await quietHover(theme, 'secondary');
+    assert.equal(secondary.background, grey, 'secondary hover fill');
+    assert.equal(secondary.border, secondary.before.border, 'secondary keeps its edge');
+    const outline = await quietHover(theme, 'outline');
+    assert.equal(outline.background, grey, 'outline hover fill');
+    assert.equal(outline.border, outline.before.border, 'outline keeps its edge');
+    const soft = await quietHover(theme, 'soft');
+    assert.equal(soft.before.background, grey, 'soft rest fill');
+    assert.equal(soft.before.border, 'rgba(0, 0, 0, 0)', 'soft has no edge');
+    assert.equal(soft.background, darker, 'soft hover fill');
+    assert.equal(soft.border, 'rgba(0, 0, 0, 0)', 'soft has no edge on hover');
+    assert.equal(soft.color, rgbOf(substitute('var(--strong)', vars)));
+    const ghost = await quietHover(theme, 'ghost');
+    assert.equal(ghost.background, grey, 'ghost hover fill');
+    assert.equal(ghost.border, 'rgba(0, 0, 0, 0)', 'ghost takes an edge on hover');
+  });
+}
+
+test('the check reports the accent hover edge back on a quiet button', async () => {
+  const sheet = readFileSync(new URL('./button.css', import.meta.url), 'utf8');
+  const broken = sheet.replace('.ui-btn.ui-btn--primary:hover:not(:focus-visible)', '.ui-btn:hover:not(:focus-visible)');
+  assert.notEqual(broken, sheet, 'no primary hover edge found to widen');
+  const vars = tokensFor('light', 'default');
+  assert.equal((await quietHover('light', 'outline', broken)).border, rgbOf(substitute('var(--accent)', vars)));
+  // The review's case (#979): the edge rule listing ghost again.
+  const ghosted = sheet.replace('.ui-btn.ui-btn--primary:hover:not(:focus-visible)', '.ui-btn:is(.ui-btn--primary, .ui-btn--ghost):hover:not(:focus-visible)');
+  assert.equal((await quietHover('light', 'ghost', ghosted)).border, rgbOf(substitute('var(--accent)', vars)));
+  // The ghost fill of the review's case (#979): the ground, so the hover showed nothing.
+  const grounded = sheet.replace(/(\.ui-btn--ghost:hover \{[^}]*?background: )var\(--surface-3\)/, '$1var(--surface)');
+  assert.notEqual(grounded, sheet, 'no ghost hover fill found to change');
+  assert.notEqual((await quietHover('light', 'ghost', grounded)).background, rgbOf(substitute('var(--surface-3)', vars)));
+});
+
+// Keyboard focus on a quiet button: the kit ring is the one indicator, and the paint under it stays
+// the rest paint, so focus adds no accent edge or fill. The ring is the kit's for every control, and
+// its contrast is the accessibility floor's to measure. #979
+// Limit: :focus-visible is read as a class in JSDOM, and the colours are substituted tokens.
+const quietFocus = async (theme, variant, sheet = readFileSync(new URL('./button.css', import.meta.url), 'utf8')) => {
+  const vars = tokensFor(theme, 'default');
+  const base = readFileSync(new URL('./base.css', import.meta.url), 'utf8');
+  const html = await markup(({ h, kit }) => h(kit.Button, { variant }, 'Import'));
+  const dom = new JSDOM(`<style>${substitute(base + sheet, vars).replaceAll(':focus-visible', '.is-focus')}</style>${html}`);
+  try {
+    const button = dom.window.document.querySelector('.ui-btn');
+    const rest = dom.window.getComputedStyle(button);
+    const before = { background: rest.backgroundColor, border: rest.borderTopColor };
+    button.classList.add('is-focus');
+    const f = dom.window.getComputedStyle(button);
+    return { before, background: f.backgroundColor, border: f.borderTopColor, outline: `${f.outlineWidth} ${f.outlineStyle} ${f.outlineColor}`, offset: f.outlineOffset };
+  } finally {
+    dom.window.close();
+  }
+};
+
+for (const theme of ['light', 'dark']) {
+  test(`a focused quiet button keeps its rest paint under the kit ring, in ${theme}`, async () => {
+    const vars = tokensFor(theme, 'default');
+    const ring = `1px solid ${rgbOf(substitute('var(--ring-color)', vars))}`;
+    for (const variant of ['soft', 'outline', 'secondary']) {
+      const focus = await quietFocus(theme, variant);
+      assert.equal(focus.outline, ring, `${variant}: focus draws the kit ring`);
+      assert.equal(focus.offset, '2px', `${variant}: the ring stands 2px off`);
+      assert.equal(focus.background, focus.before.background, `${variant}: focus keeps the rest fill`);
+      assert.equal(focus.border, focus.before.border, `${variant}: focus keeps the rest edge`);
+    }
+  });
+}
+
+test('the focus check reports an accent edge added under the ring', async () => {
+  const sheet = readFileSync(new URL('./button.css', import.meta.url), 'utf8');
+  const broken = `${sheet}\n.ui-btn--outline:focus-visible { border-color: var(--accent); }`;
+  const focus = await quietFocus('light', 'outline', broken);
+  assert.notEqual(focus.border, focus.before.border, 'an accent edge on focus passed');
 });

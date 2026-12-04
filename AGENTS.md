@@ -122,6 +122,16 @@ Before opening a PR that changes how a months chart or a bridge sizes its plot, 
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js CHART_FIT=1 node --test stories/chart-fit.test.js`
 Report the result in the PR. CI runs only the source half, in `react/src/Chart.test.tsx`.
 
+## Check the chart highlight locally
+
+Before opening a PR that changes how a chart marks its active mark, the hover step or the focus
+ring rule in `src/styles/chart.css`, a `--chart-<tone>-hover` token, or the `is-active` parts that
+React `<Chart>` draws, walk every chart kind in a real browser. Run `npm run build-storybook` first,
+then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js CHART_HIGHLIGHT=1 node --test stories/chart-highlight.test.js`
+It walks a hover, the keys, clicks and taps at 10 sizes and on 6 devices, in both themes. Report the result
+in the PR. CI runs only the source half, in `react/src/Chart.highlight.test.tsx`.
+
 ## Check the dashboard card locally
 
 Before opening a PR that changes a chart card with a period menu on the Charts or the Dashboards
@@ -413,6 +423,16 @@ the steps' keys, clicks and taps in a real browser. Run `npm run build-storybook
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js PAGER_STEPS=1 node --test stories/pagination-steps.test.js`
 It walks 10 sizes and 6 devices. Report the result in the PR. CI runs only the source half, in
 `react/src/Pagination.test.tsx`.
+
+## Check the field actions locally
+
+Before opening a PR that changes a field action in React `<TextField>`, `<SearchField>` or
+`<QuerySearch>`, or the `.ui-glyph-action` rules in `src/styles/input.css`, walk the actions' keys,
+clicks and taps in a real browser. Run `npm run build-storybook` first, then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js FIELD_ACTIONS=1 node --test stories/field-actions.test.js`
+It finds each kind of field action that a story draws, and fails a kind that no walk reaches.
+It walks 10 sizes and 6 devices. Report the result in the PR. CI runs only the source half, in
+`react/src/Field.test.tsx`.
 
 ## Check the guideline specimens locally
 

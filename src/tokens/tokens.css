@@ -391,6 +391,17 @@
   --chart-info-fade: #5f3d6c;
   --chart-neutral: #a29db6;
   --chart-neutral-fade: #686478;
+  /* A tone's hover step, which the active mark takes while a pointer, a tap or the
+     arrow keys make it active. Here it is the tone mixed 25% towards white, which
+     reads as stronger on the dark card. It clears 3:1 on the card and the page.
+     why: docs/components.md#chart */
+  --chart-accent-hover: #679cda;
+  --chart-accent-soft-hover: #5cbdbf;
+  --chart-bad-hover: #e68f99;
+  --chart-good-hover: #799b69;
+  --chart-warn-hover: #c9a95c;
+  --chart-info-hover: #ad80b8;
+  --chart-neutral-hover: #b9b6c8;
 
   /* Accent gradient stops (hero headline, marketing) — overridden per sub-theme.
      --grad-from is pinned to a literal rather than tracking --purple-light, which #157
@@ -611,6 +622,14 @@
   --chart-info-fade: #b998c0;
   --chart-neutral: #5c6270;
   --chart-neutral-fade: #a5a9b0;
+  /* The hover step here is the tone mixed 25% towards black: a darker shade. */
+  --chart-accent-hover: #1a518e;
+  --chart-accent-soft-hover: #037375;
+  --chart-bad-hover: #913e48;
+  --chart-good-hover: #2f511f;
+  --chart-warn-hover: #7f5f0b;
+  --chart-info-hover: #60336a;
+  --chart-neutral-hover: #454a54;
 
   --grad-from: var(--purple-light);
   --grad-to: var(--cyan);

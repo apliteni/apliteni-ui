@@ -61,7 +61,7 @@ export const WORDS_PER_RULE = 60;
  * Maintained by hand. Never regenerated: a figure that rises because a tool
  * wrote it is not a decision anybody made. */
 export const RECORDED = {
-  'accessibility-floor.md': 788,
+  'accessibility-floor.md': 787,
   'account-and-settings.md': 351,
   // The Stat bands (216) and Hover readouts (333) pages and six chart rules of Dashboards
   // and reports, moved unchanged onto one page by #877.
@@ -71,7 +71,7 @@ export const RECORDED = {
   'empty-states.md': 91,
   'file-drop.md': 525,
   'going-back.md': 363,
-  'iconography.md': 304,
+  'iconography.md': 302,
   'layout-and-density.md': 318,
   'state-set.md': 299,
 };

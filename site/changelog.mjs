@@ -1,8 +1,26 @@
 export const RELEASES = [
   {
-    v: '0.237.7', date: '2026-12-03',
+    v: '0.239.1', date: '2026-12-03',
     changes: [
       ['fixed', 'The `DatePicker` calendar in a Drawer, or in another body that scrolls, now opens over the body and its footer, as a `Dropdown` panel does. Before, only a Modal did this, and the Drawer body cut the calendar off at the footer. It opens above its trigger when the whole calendar does not fit below it and the view has more room above, as it did in a Modal before. `dropdownLift` and `dropdownSide` take `{ whole: true }` for this. The calendar scrolls inside the panel when the view is too short for all of it. Part of #1006.', ['DatePicker']],
+    ],
+  },
+  {
+    v: '0.239.0', date: '2026-12-03',
+    changes: [
+      ['changed', 'A `Chart` marks its active mark in the same way in every variant, look and tone: the bar, stacked part, slice or point under the pointer, a tap or the arrow keys takes a darker shade of its own tone in light and a lighter one in dark, and no other mark changes or dims, so a bar in `accent`, `bad` or `neutral` no longer rests at 85%. While keyboard focus is in the chart, the active bar, stacked part or slice also takes a 2px ring of `--strong`. A `bars` chart with a line and a `spark` draw a point on the active value, and keep 5px free at the top and the floor of the plot for it. Part of #988.', ['Chart']],
+      ['added', 'New tokens `--chart-accent-hover`, `--chart-accent-soft-hover`, `--chart-good-hover`, `--chart-bad-hover`, `--chart-warn-hover`, `--chart-info-hover` and `--chart-neutral-hover` hold the shade an active chart mark takes. Each clears 3:1 on the card and the page in both themes. Part of #988.', ['Chart']],
+    ],
+  },
+  {
+    v: '0.238.0', date: '2026-12-03',
+    changes: [
+      ['added', '`Button` has a `soft` variant: a quiet grey fill with no edge and body ink. On a floating panel use `outline`, because the soft fill does not show there in the dark theme. Part of #979.', ['Button']],
+      ['changed', 'A `secondary` or `outline` button no longer shows the accent on hover. It takes the quiet grey fill and keeps its edge. A `ghost` button takes its fill and no edge on hover, and a `danger` button shows its own pink edge, not the accent. Clear all in a `FilterBar` darkens and underlines its words on hover, with no accent wash. Part of #979.', ['Button']],
+      ['added', '`TextField` takes `action`: `reveal` shows and hides a password with an eye, `clear` empties the field with a cross, and `copy` copies its value. `CopyButton` puts the same copy glyph after a value that the user cannot edit. Each glyph has no outline, is named by its verb and the field label, and keeps a 44px tap zone on a touch screen. Part of #979.', ['Fields']],
+      ['changed', '`SearchField` shows a cross that clears the field while it holds text. The field keeps the room of the cross while it is empty, and the placeholder can use that room. The cross is a Tab stop after the field, and in `QuerySearch` Escape on it closes the list. Part of #979.', ['SearchField', 'QuerySearch']],
+      ['changed', 'The `eye` and `eyeOff` glyphs now use the Lucide paths. `eye`, `eyeOff` and `x` are allowed without a word in or beside a field. Part of #979.', ['Icon']],
+      ['added', 'The Button labels guideline page has a new rule, "Draw a field action as a bare glyph". "Emphasize one action" now asks for one quiet weight in a group. Part of #979.', ['Guidelines']],
     ],
   },
   {
