@@ -148,6 +148,36 @@ test('no entry newer than the grandfather version runs past 30 words', () => {
   assert.deepEqual(over, [], 'these new entries have a line over 30 words');
 });
 
+test('a prerelease suffix does not bypass the word cap', () => {
+  // The mutation proof for the boundary: with the naive `split('.').map(Number)`
+  // comparison, 0.241.2-rc.1 reads as NaN and NaN > 0 is false, so this is let
+  // through. A semver comparison must still refuse the long line.
+  const long = Array(31).fill('word').join(' ');
+  const entry = [{ v: '0.241.2-rc.1', date: '2026-12-05', changes: [['fixed', long]] }];
+
+  assert.throws(() => renderReleaseNotes(entry, '0.241.2-rc.1'), (err) => {
+    assert.ok(err instanceof ChangelogLineTooLongError, `expected ChangelogLineTooLongError, got ${err.name}`);
+    return true;
+  });
+});
+
+test('a build-metadata suffix does not bypass the word cap', () => {
+  const long = Array(31).fill('word').join(' ');
+  const entry = [{ v: '0.241.2+build.1', date: '2026-12-05', changes: [['fixed', long]] }];
+
+  assert.throws(() => renderReleaseNotes(entry, '0.241.2+build.1'), ChangelogLineTooLongError);
+});
+
+test('the changelog sweep catches a suffixed version with a long line', () => {
+  const long = Array(31).fill('word').join(' ');
+  const suffixed = [{ v: '0.241.2-rc.1', date: '2026-12-05', changes: [['fixed', long]] }];
+  const over = suffixed
+    .filter((r) => cmpVersion(r.v, WORD_LIMIT_FROM) > 0)
+    .flatMap((r) => longChangeLines(r).map(() => r.v));
+
+  assert.deepEqual(over, ['0.241.2-rc.1']);
+});
+
 test('a change type nobody planned for still gets rendered', () => {
   // A new tag added to the changelog months from now must not vanish from the
   // release notes silently. Unknown is a section of its own, at the end.

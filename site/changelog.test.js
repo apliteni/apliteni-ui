@@ -193,6 +193,15 @@ test('#246 RELEASES is written newest-first, as the rail and the page copy both 
   assert.deepEqual(outOfOrder, [], 'these sit below a release older than themselves.');
 });
 
+test('#246 a suffixed patch still orders, or a gate reads it as not newer', () => {
+  // `0.241.2-rc.1` and `0.241.2+build.1` must both read as newer than 0.241.1.
+  // The naive `split('.').map(Number)` turns the suffix into NaN, and NaN > 0
+  // is false, which is how the 30-word cap let a suffixed version through.
+  assert.ok(cmpVersion('0.241.2-rc.1', '0.241.1') > 0, 'a prerelease patch outranks the earlier release');
+  assert.ok(cmpVersion('0.241.2+build.1', '0.241.1') > 0, 'build metadata does not hide a later patch');
+  assert.ok(cmpVersion('0.241.1-rc.1', '0.241.1') < 0, 'a prerelease of the same version is older than the release');
+});
+
 // ── No literal markup reaches the reader ────────────────────────────────────
 
 test('#246 no change carries markup the renderer does not format', () => {
