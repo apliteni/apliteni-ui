@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { useState } from 'react';
 import { afterEach, vi } from 'vitest';
 import { Modal } from './Modal';
+import { tabbablesIn } from './dialog';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -345,6 +346,25 @@ it('opens onto the first radio of a group that has none checked', async () => {
     </Modal>,
   );
   await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('System')));
+});
+
+// The group's stop falls past a first radio Tab cannot reach, instead of dropping the
+// whole group from the order (#1039). Each first radio is unchecked and unreachable.
+it.each([
+  ['hidden', <input type="radio" name="theme" aria-label="System" hidden />],
+  ['in a disabled fieldset', <fieldset disabled><input type="radio" name="theme" aria-label="System" /></fieldset>],
+  ['script-only', <input type="radio" name="theme" aria-label="System" tabIndex={-1} />],
+])('opens onto the next radio when the first is %s', async (_case, first) => {
+  render(
+    <Modal open title="Theme" onClose={() => {}}>
+      {first}
+      <input type="radio" name="theme" aria-label="Light" />
+      <input type="radio" name="theme" aria-label="Dark" />
+    </Modal>,
+  );
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Light')));
+  const stops = tabbablesIn(screen.getByRole('dialog'));
+  expect(stops.filter((el) => (el as HTMLInputElement).name === 'theme')).toEqual([screen.getByLabelText('Light')]);
 });
 
 // Any negative value, not the literal -1: `[tabindex]:not([tabindex="-1"])` matches a
