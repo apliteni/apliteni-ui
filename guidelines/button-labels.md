@@ -60,16 +60,16 @@
 
 **Don't:** A toolbar that appears over the selected words.
 
-## Give every control one shape
+## Match the shape to the task
 
 <!-- rule: one-shape -->
 
-**Rule:** Draw buttons, dropdowns, filter chips and selects as pills, and a wordless button as a circle.
+**Rule:** Use pills for commitments, link buttons for small row actions, and circles for approved wordless controls.
 
-**Why:** One shape marks what a reader can use.
+**Why:** A repeated row already supplies context. A pill gives a separate action a clear boundary without filling every row with controls.
 
-**Except:** A typed field has its field corner because it holds text.
+**Do:** Keep dropdowns, filter chips, and selects as pills. Keep a row's Edit underlined. Use a pill for its final Save. Give peer controls the same form.
 
-**Do:** A search field with the field corner beside pill buttons.
+**Don't:** Use a link button for the main action or a disruptive change. Do not give each control a different corner.
 
-**Don't:** Square buttons and a pill search field.
+**Except:** A typed field keeps its field corner because it holds text. A wordless control must pass Earn a wordless button.

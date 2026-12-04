@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { DatePicker, type DatePickerRange } from './DatePicker';
-import { Field } from './Field';
+import { Drawer } from './Drawer';
+import { Field, TextField } from './Field';
 import { Modal } from './Modal';
+import { Button } from './primitives/Button';
 
 // Demo data as of 15 September 2026, so every specimen renders the same grid
 // whenever it is read.
@@ -339,5 +341,25 @@ export const InModal: StoryObj<typeof DatePicker> = {
     return <Modal open={open} title="Edit invoice" onClose={() => setOpen(false)}>
       <Field label="Due date">{({ id }) => <DatePicker {...args} id={id} defaultValue="2026-08" defaultOpen />}</Field>
     </Modal>;
+  },
+};
+
+// The last field of a Drawer form, at the end of a body that scrolls: the panel opens over
+// the body and its footer, as a Dropdown panel does, and shows in full. `fields` is how many
+// text fields come before the picker, and `mode` is the picker's own. #1006
+export const InDrawer: StoryObj<{ fields: number; mode: 'month' | 'day' }> = {
+  args: { fields: 6, mode: 'month' },
+  parameters: { layout: 'fullscreen' },
+  render: ({ fields, mode }) => {
+    const [open, setOpen] = useState(true);
+    const close = () => setOpen(false);
+    return <Drawer open={open} title="Edit product" onClose={close} footer={<Button variant="primary" onClick={close}>Save</Button>}>
+      <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
+        {Array.from({ length: Number(fields) }, (_, i) => <TextField key={i} label={i ? `Detail ${i}` : 'Name'} />)}
+        <Field label="Expected from">{({ id }) => (
+          <DatePicker id={id} mode={mode} today={TODAY} defaultValue={mode === 'day' ? '2026-09-15' : '2026-09'} />
+        )}</Field>
+      </div>
+    </Drawer>;
   },
 };

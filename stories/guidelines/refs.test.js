@@ -350,7 +350,7 @@ const plain = (text) => JSDOM.fragment(mono(text)).textContent;
 test('every guideline has packaged Markdown and renders its rule text from it', async () => {
   const docs = readdirSync(markdownDir).filter(file => file.endsWith('.md') && file !== 'INDEX.md').sort();
   const content = pages.filter(file => file.startsWith('_') && !['_layout.js', '_markdown.js', '_overview.js'].includes(file));
-  assert.equal(content.length, 34, 'update the collection count when adding a page');
+  assert.equal(content.length, 35, 'update the collection count when adding a page');
   assert.deepEqual(docs, [...content.map(file => `${file.slice(1, -3)}.md`), 'overview.md'].sort());
   assert.ok(JSON.parse(readFileSync(path.join(root, 'package.json'))).files.includes('guidelines'));
   let count = 0;
@@ -411,9 +411,11 @@ test('every guideline has packaged Markdown and renders its rule text from it', 
   // 194: Dashboards and reports gained card-parts and chart-kind (#870).
   // 196: Pagination added load-more and infinite-list (#969).
   // 197: Button labels gained field-action (#979).
-  // 200: Dropdown added panel-error, panel-head and unread-rows (#970).
-  // 201: Dropdown added row-parts (#970).
-  assert.equal(count, 201, 'update the rule count when adding or removing a rule');
+  // 198: Component choice gained choice-form (#979).
+  // 201: Dropdown added panel-error, panel-head and unread-rows (#970).
+  // 202: Dropdown added row-parts (#970).
+  // 215: Cards added twelve rules and Spacing flat-gap (#987).
+  assert.equal(count, 215, 'update the rule count when adding or removing a rule');
 });
 
 test('Markdown changes reach the renderer, and mismatched specimen ids fail', () => {

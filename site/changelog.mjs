@@ -1,8 +1,44 @@
 export const RELEASES = [
   {
-    v: '0.248.0', date: '2026-12-04',
+    v: '0.241.1', date: '2026-12-04',
     changes: [
-      ['changed', 'A product can add a wordless button outside the kit\'s list when its glyph is learned everywhere, such as an edit pencil. The button keeps its name and hover title, and the product records the glyph and its reason in its kit rule table. See Earn a wordless button on the Button labels guideline. Part of #1020.', ['Guidelines']],
+      ['fixed', 'The `DatePicker` calendar in a Drawer, or in another body that scrolls, now opens over the body and its footer, as a `Dropdown` panel does. Before, only a Modal did this, and the Drawer body cut the calendar off at the footer. It opens above its trigger when the whole calendar does not fit below it and the view has more room above, as it did in a Modal before. `dropdownLift` and `dropdownSide` take `{ whole: true }` for this. When neither side of the trigger has room for the whole calendar, it opens as the bottom sheet that a phone uses, at any width. The calendar is no longer cut at the 300px height cap of a list. The sheet grows to show the whole calendar, up to the height of the view, so a short view, such as a phone on its side, no longer scrolls the weeks out of view. Part of #1006.', ['DatePicker']],
+    ],
+  },
+  {
+    v: '0.241.0', date: '2026-12-04',
+    changes: [
+      ['changed', '`Segmented` draws square-cornered tiles with a 1px edge in place of the pill strip. The chosen tile has the grey selected fill, no edge and a small check before its label. A strip is now a radio group, so a test that looks for a pressed button must look for a checked radio. A wordless tile on a toolbar is a square of the row\'s height: 32px with a mouse and 44px on a touch screen. Part of #979.', ['Segmented']],
+      ['added', '`Segmented` takes `multiple`: each tile is a checkbox, `value` is a list, and `onChange` gets the new list. An option\'s `isNew` puts an 8px accent dot after its label. Part of #979.', ['Segmented']],
+      ['changed', 'A checked checkbox or radio keeps the field fill and takes a strong edge and mark, with no accent. Its resting edge is 1px. Part of #979.', ['Checkbox']],
+      ['changed', 'A `Dropdown` trigger with the button look answers as a quiet button: under the pointer, while pressed and while its menu is open, it takes the grey fill and keeps its own edge, with no accent. Part of #979.', ['Dropdown']],
+      ['added', '`CheckList` takes `appearance="blocks"`: each option is a box with its hint as a second line, and a chosen block has the grey selected fill. Part of #979.', ['Checkbox']],
+      ['added', '`Tabs` items take `isNew`, which puts the new-item dot after the label. Set it to `false` when the user opens the tab, and the dot goes without moving the tabs. Part of #979.', ['Tabs']],
+      ['changed', 'In a setting row on a phone, the tiles wrap under the label and the first tile stands on the row\'s text edge. `ui-card__row--tight-choice` has no effect now. Part of #979.', ['Card']],
+      ['added', 'The Component choice guideline page has a new rule, "Choose the form of a choice". Selection rules on the Colour and theming page now name tiles and blocks. Part of #979.', ['Guidelines']],
+    ],
+  },
+  {
+    v: '0.240.0', date: '2026-12-04',
+    changes: [
+      ['fixed', 'Breaking change fixed: 0.190.0 removed the light card\'s fill, edge and faint shadow with no opt-in, and since 0.228.0 a light card kept its 24px inset with no visible edge. In the light theme a card now draws its fill, its edge and its faint shadow again. This applies to `Card` and to each screen built on a card, such as a settings section. In light, `.ui-hairline` draws its line only on a block with no box, such as a flat card. The dark theme is unchanged. Part of #987.', ['Card']],
+      ['added', '`Card` takes `elevation`: `soft` draws an edge and no shadow, for a block of an overview, `raised` draws the stronger edge and, in light, the faint shadow, for the head of a detail page, and `flat` draws no fill, edge, shadow or inset, so its text starts on the column edge. The classes are `.ui-card--soft`, `.ui-card--raised` and `.ui-card--flat`, and the new tokens are `--card-edge-soft` and `--card-edge-raised`. A card that names no level is unchanged. A flat group\'s title has a line under it, its first row stands 12px under the line, and two flat groups stand 32px apart. Part of #987.', ['Card', 'Foundations']],
+      ['added', '`Card` takes `rows="lines"` for a line between rows, or `rows="space"` for 12px of space and no line, in both themes. `headLine` puts the title row on a band with a line under it. The new `CardSection` splits a card into parts with a line across the card, and cards with sections in one row take one height, with the last section at each card\'s end. `.ui-card__end` holds a row\'s value and its actions. Part of #987.', ['Card', 'CardSection']],
+      ['changed', 'A boxed card\'s title stands 8px over its first row, also when the rows have lines. A title row with tools stands 24px over what follows, also on a touch phone, where it stood 12px before. The second line of a card row is 14.5px in body ink, not 13px. Part of #987.', ['Card']],
+      ['changed', 'A card row keeps its label beside its value only while the label has at least 8rem (128px). In a narrower row the value moves under its label as one block, where before the label wrapped word by word. On a screen 560px wide or narrower, a value now stands 4px under its label, not 20px. A row with a button or a switch keeps 20px between its label and its control. A row whose value is text, a plain link, a select or a text field takes the new spacing, so check such rows in narrow cards and on a phone. In the app shell at 720px or narrower, a row keeps the shell\'s 12px. A row that ends in a glyph keeps the glyph at its end at every width. Part of #987.', ['Card']],
+      ['changed', 'A flat card\'s title, a card section\'s title and a drawer\'s group title share one quiet title: 18px, regular, in body ink, the new `group-title` rank. The light drawer now draws the line under each group title. Part of #987.', ['Card', 'Drawer', 'Foundations']],
+      ['changed', 'In a flat group, everything that follows the title line stands 12px under it: a row, a field, a `ThemeChoice`, a table or a paragraph. Before, only a row did, and a field touched the line. Part of #987.', ['Card']],
+      ['added', '`.ui-card__row--setting` keeps a label and one short control, such as a select, side by side while the label has 8rem, also on a phone. The control takes a third of the row, and half of it at 560px or narrower. Part of #987.', ['Card']],
+      ['added', '`.ui-card__row--open` makes a whole card row one link or button that opens its record, with its status or glyph on the row\'s end edge. Under the pointer the row takes the band of a hover table in a card: it reaches 16px past the text edge, 12px on a phone, with rounded ends, and the text stays on the text edge. Part of #987.', ['Card']],
+      ['fixed', 'A `Modal` or a `Drawer` keeps the title, the body and the footer that it showed while open until it has closed. Before, a form that cleared its state on close emptied its label during the closing motion, and the panel shrank under the reader. Part of #987.', ['Modal', 'Drawer']],
+      ['fixed', 'A native select (`.ui-select`) keeps one height while a web font loads. Before, Chromium kept the height of the fallback font until the first hover, so the select grew by 2px under the pointer and the rows under it moved. Its line height is now 1.3, and in IBM Plex Sans it stays about 45px tall (44.84px). Part of #987.', ['Fields']],
+      ['added', 'The new Cards guideline page has twelve rules for card levels, row layouts, sections, the header line, a flat group\'s title, a short control beside its label, short record rows and rows that open their record. The Spacing page gains Give a flat group the group gap. The Button labels rule Match the shape to the task and the Button docs now say: link buttons for small row actions, and pills for commitments and the main action. The `plus` glyph may stand alone as Add beside a group title. Part of #987.', ['Guidelines', 'Button']],
+    ],
+  },
+  {
+    v: '0.239.4', date: '2026-12-04',
+    changes: [
+      ['fixed', 'The `DatePicker` calendar in a `Field` is as wide as the calendar again, not as wide as its trigger, so the weekday names and the month name keep one line. A list panel in a `Field` is still as wide as its trigger. Part of #1006.', ['DatePicker']],
     ],
   },
   {

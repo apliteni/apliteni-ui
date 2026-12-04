@@ -125,9 +125,11 @@ test('the packaged Overview links every Markdown page and Storybook reads that i
   // 194: Dashboards and reports gained card-parts and chart-kind (#870).
   // 196: Pagination added load-more and infinite-list (#969).
   // 197: Button labels gained field-action (#979).
-  // 200: Dropdown added panel-error, panel-head and unread-rows (#970).
-  // 201: Dropdown added row-parts (#970).
-  assert.equal(rules, 201);
+  // 198: Component choice gained choice-form (#979).
+  // 201: Dropdown added panel-error, panel-head and unread-rows (#970).
+  // 202: Dropdown added row-parts (#970).
+  // 215: Cards added twelve rules and Spacing flat-gap (#987).
+  assert.equal(rules, 215);
   // Each is named. The unread row weight and the dropdown error part landed in #970, so
   // no rule waits on the kit now.
   const gaps = PAGES.flatMap(page => page.gaps);
