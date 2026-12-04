@@ -115,9 +115,11 @@ test('the sweep sees every box-shadow the kit ships', () => {
 // edge now lives on the opt-in accent form, so the count is unchanged.
 // 29 -> 31: #866's movable card rests on --elev-rest in both themes, and its held form,
 // the empty source slot, drops it to `none`.
-// 31 -> 33: #987's soft card drops the cast to `none`, and its raised card rests on --elev-rest.
-  assert.equal(sweep.length, 33,
-    `the kit's stylesheets declare ${sweep.length} box-shadow rules, not the pinned 25. `
+// 31 -> 27: #979 draws a tile's edge as its border, so the strip's light track edge, the
+// accent tile's inset edge and the two `box-shadow: none` that took the edge off went.
+// 27 -> 29: #987's soft card drops the cast to `none`, and its raised card rests on --elev-rest.
+  assert.equal(sweep.length, 29,
+    `the kit's stylesheets declare ${sweep.length} box-shadow rules, not the pinned 29. `
     + 'Adding or removing one is fine — move the number, and check the new declaration '
     + 'against docs/foundations.md#elevation.');
   assert.ok(new Set(sweep.map((d) => d.file)).size >= 8,

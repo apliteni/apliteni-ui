@@ -11,4 +11,5 @@ export const SPEC_CSS = `
     .gl-clause { display: flex; flex-direction: column; gap: var(--space-3); }
     .bl-square .ui-btn { border-radius: var(--radius-sm); }
     .bl-square .ui-input { border-radius: var(--radius-pill); }
+    .bl-square .ui-seg button { border-radius: var(--radius-pill); }
   </style>`;

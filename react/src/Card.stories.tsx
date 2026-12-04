@@ -138,7 +138,7 @@ export const SettingRows: StoryObj = {
     const [motion, setMotion] = useState(false);
     return <div style={page}><div style={{ maxWidth: 'var(--measure)' }}>
       <Card title="Appearance">
-        {/* Three themes, so a quiet dropdown: a switch holds 2 options. A language list grows, so it is one too. #987 */}
+        {/* Three themes, so a quiet dropdown: tiles hold 2 options. A language list grows, so it is one too. #987 */}
         <div className="ui-card__row">
           <div><div className="lab">Theme</div><div className="hint">Match the deck's dark palette or a light workspace.</div></div>
           <Dropdown variant="select" ghost align="end" ariaLabel="Theme" value={THEMES[theme]} selectedValue={theme}

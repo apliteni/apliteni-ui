@@ -16,7 +16,7 @@ const half = (rule: string, side: 'do' | 'dont', story = stories.Charts) => {
   expect(section, `no rule "${rule}" on the page: the gate is checking nothing`).toBeTruthy();
   return section!.querySelector(`[data-specimen="${side}"]`)!;
 };
-const switchOf = (card: Element) => card.querySelector('[role="tablist"], [role="toolbar"][aria-label$=", view"]');
+const switchOf = (card: Element) => card.querySelector('[role="tablist"], [role="radiogroup"][aria-label$=", view"]');
 const MENU = '[aria-haspopup="listbox"][aria-label*=", range"]';
 const rangeOf = (card: Element) => card.querySelector<HTMLElement>('[aria-haspopup="listbox"][aria-label*=", range"]');
 

@@ -16,7 +16,7 @@ import { act } from 'react';
 import { describe, expect, it } from 'vitest';
 import { Dropdown } from './Dropdown';
 // @ts-expect-error -- shared, independently tested JS modules.
-import { THEMES, CELLS, targetRun, ringCell, disabledCell } from '../../stories/lib/accessibility-walks.js';
+import { THEMES, CELLS, targetRun, ringCell, disabledCell, disabledRules } from '../../stories/lib/accessibility-walks.js';
 import { pxCalc } from '../../stories/lib/target-geometry.js';
 // @ts-expect-error -- plain JS story module.
 import { TARGET_MIN, RING_MIN, RING_FLOOR, DISABLED_MIN, DISABLED_FLOOR, DISABLED_OPTION_FLOOR, isDisabledOption, TARGET_EXEMPT } from '../../stories/guidelines/_accessibility-floor.js';
@@ -135,6 +135,12 @@ const underFloor = (all: Any[]) => all.filter((f: Any) => f.labelled
   .map((f: Any) => `${f.theme} ${f.path} — ${f.ratio.toFixed(2)}:1`);
 
 describe('disabled: React stories', () => {
+  it('reads a live condition as no disabled rule, and still finds the disabled one beside it', () => {
+    const found = (css: string) => disabledRules(css).map((r: Any) => r.selector);
+    expect(found('.t:not([aria-disabled]):hover { background: red; }')).toEqual([]);
+    expect(found('.t:not(.is-disabled) { color: red; }')).toEqual([]);
+    expect(found('.t[aria-disabled="true"]:hover, .t:not([aria-disabled]) { color: red; }')).toEqual(['.t[aria-disabled="true"]:hover']);
+  });
   it(`every label a disabled control shows clears ${DISABLED_MIN}:1, and nothing is below the ${DISABLED_FLOOR}:1 ratchet, or ${DISABLED_OPTION_FLOOR}:1 for a dropdown option`, () => {
     for (const theme of THEMES as string[]) expect(disabled[theme].found.length, `${theme}: no disabled text measured`).toBeGreaterThan(0);
     const all = (THEMES as string[]).flatMap((theme) => disabled[theme].found.map((f: Any) => ({ ...f, theme })));

@@ -1,8 +1,21 @@
 export const RELEASES = [
   {
-    v: '0.249.0', date: '2026-12-04',
+    v: '0.241.1', date: '2026-12-04',
     changes: [
-      ['changed', 'A `Segmented` switch now holds 2 options. For a choice of 3 or more, use a quiet dropdown: a `Dropdown` with `variant="select"` and `ghost`. `Segmented` still draws 3 or more options, so an app that has them keeps working, but the Component choice rule Match controls to panels now asks for the dropdown. The kit\'s stories, showcases and guideline pictures follow the rule. Part of #987.', ['Segmented', 'Dropdown', 'Guidelines']],
+      ['fixed', 'The `DatePicker` calendar in a Drawer, or in another body that scrolls, now opens over the body and its footer, as a `Dropdown` panel does. Before, only a Modal did this, and the Drawer body cut the calendar off at the footer. It opens above its trigger when the whole calendar does not fit below it and the view has more room above, as it did in a Modal before. `dropdownLift` and `dropdownSide` take `{ whole: true }` for this. When neither side of the trigger has room for the whole calendar, it opens as the bottom sheet that a phone uses, at any width. The calendar is no longer cut at the 300px height cap of a list. The sheet grows to show the whole calendar, up to the height of the view, so a short view, such as a phone on its side, no longer scrolls the weeks out of view. Part of #1006.', ['DatePicker']],
+    ],
+  },
+  {
+    v: '0.241.0', date: '2026-12-04',
+    changes: [
+      ['changed', '`Segmented` draws square-cornered tiles with a 1px edge in place of the pill strip. The chosen tile has the grey selected fill, no edge and a small check before its label. A strip is now a radio group, so a test that looks for a pressed button must look for a checked radio. A wordless tile on a toolbar is a square of the row\'s height: 32px with a mouse and 44px on a touch screen. Part of #979.', ['Segmented']],
+      ['added', '`Segmented` takes `multiple`: each tile is a checkbox, `value` is a list, and `onChange` gets the new list. An option\'s `isNew` puts an 8px accent dot after its label. Part of #979.', ['Segmented']],
+      ['changed', 'A checked checkbox or radio keeps the field fill and takes a strong edge and mark, with no accent. Its resting edge is 1px. Part of #979.', ['Checkbox']],
+      ['changed', 'A `Dropdown` trigger with the button look answers as a quiet button: under the pointer, while pressed and while its menu is open, it takes the grey fill and keeps its own edge, with no accent. Part of #979.', ['Dropdown']],
+      ['added', '`CheckList` takes `appearance="blocks"`: each option is a box with its hint as a second line, and a chosen block has the grey selected fill. Part of #979.', ['Checkbox']],
+      ['added', '`Tabs` items take `isNew`, which puts the new-item dot after the label. Set it to `false` when the user opens the tab, and the dot goes without moving the tabs. Part of #979.', ['Tabs']],
+      ['changed', 'In a setting row on a phone, the tiles wrap under the label and the first tile stands on the row\'s text edge. `ui-card__row--tight-choice` has no effect now. Part of #979.', ['Card']],
+      ['added', 'The Component choice guideline page has a new rule, "Choose the form of a choice". Selection rules on the Colour and theming page now name tiles and blocks. Part of #979.', ['Guidelines']],
     ],
   },
   {

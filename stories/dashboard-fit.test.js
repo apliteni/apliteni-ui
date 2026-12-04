@@ -180,13 +180,13 @@ async function walkPeriod(page, label, touch, found, seen, load) {
 // Table view after the second. The focus stays on the switch, and Escape leaves it there.
 // Then the Table view is measured.
 async function walkView(page, label, viewport, touch, found, seen, load) {
-  const strip = page.getByRole('toolbar', { name: /view/i }).first();
+  const strip = page.getByRole('radiogroup', { name: /view/i }).first();
   const inStrip = () => strip.evaluate((el) => el.contains(document.activeElement));
   const tableOpen = async () => await page.locator('.ui-chart__data').count() > 0;
   let before = await page.evaluate(READ);
   const steps = [
     [touch ? 'tap' : 'click', () => {
-      const table = strip.getByRole('button', { name: 'Table' });
+      const table = strip.getByRole('radio', { name: 'Table' });
       return touch ? table.tap({ timeout: 5000 }) : table.click({ timeout: 5000 });
     }],
     ['key', async () => {
@@ -308,7 +308,7 @@ test('the dashboard fits one desktop screen, stacks on a phone, and holds throug
     for (const says of ['hides', 'below the']) {
       await mutate(desk, async (page) => {
         await page.evaluate(() => { document.querySelector('.ui-app__body').lastElementChild.firstElementChild.style.flexBasis = '18rem'; });
-        await page.getByRole('toolbar', { name: /view/i }).first().getByRole('button', { name: 'Table' }).click();
+        await page.getByRole('radiogroup', { name: /view/i }).first().getByRole('radio', { name: 'Table' }).click();
         await page.evaluate(frames);
       }, says, fit);
     }

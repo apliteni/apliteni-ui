@@ -92,7 +92,9 @@ export const AsTable: StoryObj = {
   ...Months,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Table' }));
+    const table = canvas.getByRole('radio', { name: 'Table' });
+    await userEvent.click(table);
+    await expect(table).toBeChecked();
     await expect(canvas.getByRole('table', { name: 'Income and spend by month, last 12 months, with net' })).toBeVisible();
   },
 };

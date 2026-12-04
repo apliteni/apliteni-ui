@@ -8,7 +8,8 @@
 // 3 or more periods is a quiet dropdown (#987). The attribute is the author's period claim.
 // The gate does not infer a period from a segment label, a dropdown name or `data-seg` name.
 const chosen = (control) => (control.classList.contains('ui-seg')
-  ? !!control.querySelector('button[aria-pressed="true"]')
+  // A tile says it is chosen with aria-checked since #979. A hand-written strip may say aria-pressed.
+  ? !!control.querySelector('button:is([aria-checked="true"], [aria-pressed="true"])')
   : !!control.querySelector(':scope > [aria-haspopup="listbox"] .ui-dropdown__value:not(.is-placeholder)')?.textContent.trim());
 export const allowedBases = (root) => {
   const found = new Map();

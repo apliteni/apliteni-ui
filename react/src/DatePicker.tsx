@@ -2,10 +2,10 @@ import {
   useCallback, useContext, useEffect, useMemo, useRef, useState,
   type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent,
 } from 'react';
-import { dropdownRest, dropdownViewportFit } from '@apliteni/apliteni-ui';
 import { Icon } from './primitives/Icon';
 import { Drawer } from './Drawer';
 import { useIsoLayoutEffect } from './dialog';
+import { useCalendarPlacement, useSheetChoice } from './DatePicker.placement';
 import { FieldContext } from './fieldContext';
 import './DatePicker.css';
 
@@ -237,9 +237,9 @@ export function DatePicker({
   // rule below reads this rather than naming a mode.
   const picksRange = mode === 'range' || mode === 'day-range';
   // Below the kit's narrowest step the panel is a sheet, and a sheet is the
-  // kit's drawer rather than a wide popover.
+  // kit's drawer rather than a wide popover. A lifted calendar that fits on neither
+  // side of its trigger is a sheet too, until the next open asks again. #1006
   const phone = usePhone();
-  const asSheet = sheet ?? phone;
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const grid = useRef<HTMLDivElement>(null);
@@ -247,6 +247,7 @@ export function DatePicker({
 
   const [selfOpen, setSelfOpen] = useState(defaultOpen);
   const open = openProp ?? selfOpen;
+  const { asSheet, noRoom } = useSheetChoice(sheet, phone, open);
   const [selfValue, setSelfValue] = useState<string | null>(defaultValue);
   const picked = value !== undefined ? value : selfValue;
   const [selfRange, setSelfRange] = useState<DatePickerRange>(defaultRange ?? { start: null, end: null });
@@ -319,67 +320,8 @@ export function DatePicker({
     if (open) setCursor(clamp(anchor, lo, hi));
   }, [open]);
 
-  // The popover hangs from its trigger, so on a phone it ran off the screen's
-  // edge. The kit's own fit moves it back inside the view, as <Dropdown> does.
-  // Asked on open, on resize and when either box resizes; a trigger that moves
-  // while the panel is up and resizes nothing is not followed.
-  useIsoLayoutEffect(() => {
-    const el = panel.current;
-    const view = el?.ownerDocument?.defaultView;
-    if (!el || !view || !open) return;
-    // A dialog scrolls its body and clips at its edge, so there the panel stands
-    // fixed beside its field and draws over the dialog's edge. The open dialog has
-    // no transform, so fixed is the screen's frame. #832
-    const lifted = !asSheet && !!el.closest('.rx-modal');
-    const lift = () => {
-      const root = el.parentElement;
-      if (!lifted || !root) return;
-      const r = root.getBoundingClientRect();
-      const gap = parseFloat(view.getComputedStyle(el).getPropertyValue('--ui-dropdown-gap')) || 0;
-      el.style.position = 'fixed';
-      // A moving dialog is the frame of a fixed child and clips it, so the panel waits unseen.
-      const moving = view.getComputedStyle(el.closest('.rx-modal')!).transform !== 'none';
-      el.style.visibility = moving ? 'hidden' : '';
-      // A fixed panel cannot be scrolled to, so it opens above where the room is
-      // there, and otherwise scrolls inside the room below.
-      const tall = el.scrollHeight + el.offsetHeight - el.clientHeight;
-      const below = view.innerHeight - r.bottom - gap * 2;
-      const up = tall > below && r.top - gap * 2 > below;
-      el.style.top = up ? `${Math.max(gap, r.top - gap - Math.min(tall, r.top - gap * 2))}px` : `${r.bottom + gap}px`;
-      el.style.maxHeight = `${up ? r.top - gap * 2 : below}px`;
-      el.style.overflowY = 'auto';
-      el.style.left = align === 'end' ? 'auto' : `${r.left}px`;
-      el.style.right = align === 'end' ? `${el.ownerDocument.documentElement.clientWidth - r.right}px` : 'auto';
-    };
-    const fit = () => {
-      lift();
-      let got = dropdownViewportFit(el);
-      if (!got) return;
-      el.style.setProperty('--ui-dropdown-ceiling', got.max > 0 ? `${got.max}px` : '');
-      if (got.width > got.max) got = dropdownViewportFit(el) ?? got;
-      el.style.marginLeft = got.shift ? `${got.shift}px` : '';
-      el.style.marginRight = got.shift ? `${-got.shift}px` : '';
-    };
-    fit();
-    const ro = typeof view.ResizeObserver === 'function' ? new view.ResizeObserver(fit) : null;
-    if (trigger.current) ro?.observe(trigger.current);
-    ro?.observe(el);
-    view.addEventListener('resize', fit);
-    // The dialog slides in, so a panel that opens with it is placed again when it comes to rest.
-    // The timer is the way out when no transition runs, as under reduced motion.
-    const dialog = lifted ? el.closest('.rx-modal') : null;
-    dialog?.addEventListener('transitionend', fit);
-    const rest = lifted ? setTimeout(fit, 400) : undefined;
-    if (lifted) view.addEventListener('scroll', fit, true);
-    return () => {
-      ro?.disconnect();
-      view.removeEventListener('resize', fit);
-      view.removeEventListener('scroll', fit, true);
-      dialog?.removeEventListener('transitionend', fit);
-      clearTimeout(rest);
-      if (lifted) for (const k of ['position', 'top', 'left', 'right', 'max-height', 'overflow-y', 'visibility']) el.style.removeProperty(k);
-    };
-  }, [open, asSheet, align]);
+  // Where the popover stands, and whether it must be the sheet. ./DatePicker.placement.ts
+  useCalendarPlacement({ root, panel, trigger }, { open, asSheet, align, sheet }, noRoom);
 
   // Click-outside while it is open as a popover. Escape is the root's own handler
   // below, which marks it handled so a dialog around it lets the first Escape close
@@ -394,14 +336,6 @@ export function DatePicker({
     return () => {
       doc.removeEventListener('click', onClick);
     };
-  }, [open]);
-
-  // An open popover has its box; a shut one gives it back once its fade is over,
-  // marked `data-dd-shut` exactly as a shut Dropdown is. why: docs/components.md#dropdown
-  useIsoLayoutEffect(() => {
-    const el = panel.current;
-    if (!el || !root.current) return undefined;
-    return dropdownRest(root.current, el, open);
   }, [open, asSheet]);
 
   // The cell the keyboard is on takes DOM focus after the grid has rendered it.
@@ -809,6 +743,7 @@ export function DatePicker({
       <button
         type="button"
         className="ui-dropdown__trigger ui-datepicker__trigger"
+        data-dropdown-trigger=""
         id={id}
         aria-haspopup="dialog"
         aria-expanded={open}

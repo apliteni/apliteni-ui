@@ -44,15 +44,29 @@
 
 <!-- rule: panels -->
 
-**Rule:** Use tabs for panels, a switch for 2 choices and a quiet dropdown for more.
+**Rule:** Use tabs to switch panels, tiles for 2 choices and a quiet dropdown for more.
 
-**Why:** A tablist promises a panel, and a third pill crowds a switch.
+**Why:** A tablist promises a panel, and a third option crowds the tiles.
 
 **Except:** Nav links are neither, and use aria-current.
 
-**Do:** Put Open or Paid in a switch, and three statuses in a dropdown.
+**Do:** Put Open or Paid in tiles, and three statuses in a dropdown.
 
-**Don't:** Put three filters in a switch.
+**Don't:** Put three filters in tiles.
+
+## Choose the form of a choice
+
+<!-- rule: choice-form -->
+
+**Rule:** Draw 2 short options as tiles, 3 or more as a quiet dropdown, and long ones as radio buttons or checkboxes.
+
+**Why:** Tiles show every option at a glance, and long labels wrap and hide their order.
+
+**Do:** Month or Year as tiles.
+
+**Don't:** Four sentences in four tiles.
+
+**Except:** A second line needs a block.
 
 ## Open a panel at its control
 
