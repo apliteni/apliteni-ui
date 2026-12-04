@@ -602,8 +602,10 @@ minimum height of `--btn-height-md`, so the row keeps the height of an md button
 ### Dropdown
 
 `Dropdown` with `variant="select"` chooses one value from a list. With `variant="menu"` it holds a
-list of actions. When all the choices fit on one row and must stay visible, use
-[`Segmented`](#segmented). When a dropdown must have a search field:
+list of actions. When a choice stands alone on its row and its options must stay visible, use
+[`Segmented`](#segmented). A filter may keep its tiles beside other controls, with a
+[toolbar separator](#toolbar-separator) before the next control. Any other choice beside a control
+takes a `ghost` select, the quiet dropdown. When a dropdown must have a search field:
 [Component choice](../guidelines/component-choice.md).
 
 ```tsx
@@ -624,7 +626,10 @@ search field.
 **Ghost trigger.** `ghost` draws the trigger with no edge and no ground at rest. It keeps the
 chevron, the focus ring and the invalid edge. Off, it draws no box and shows the off ink. In a field
 and as the first part of a table cell, its value starts on the column edge, and the pill hangs into
-the room before it. In a row it stands on the centre of the first text line, so the row keeps its
+the room before it. The same holds where it starts a row: first in a toolbar, and on a phone first
+in the title-row tools, under a full-width toolbar field, or stacked in a card row. A setting row
+keeps its control beside the label. A trigger that a toolbar or a setting row wraps to a new line
+for lack of room keeps its padding. In a row it stands on the centre of the first text line, so the row keeps its
 height. In a field the panel fits its widest row, at least the trigger and at most the room in the
 view, so a row keeps its words on one line. Without `ghost` the trigger keeps its edge.
 
@@ -1058,6 +1063,12 @@ Upload button stays the keyboard path.
 
 [Segmented or tabs?](#segmented-or-tabs) says when to use `Segmented`.
 
+Use `Segmented` alone on its row. A filter, a choice that narrows the content, may share a toolbar
+with other controls: put a [toolbar separator](#toolbar-separator) between its tiles and each control
+beside them. Any other choice beside a control, such as a unit or a setting, uses a quiet dropdown: a
+[`Dropdown`](#dropdown) with `variant="select"` and `ghost`, and `size="sm"` on a toolbar or a
+title row. One exception: a wordless view switch of 2 options may stand beside a search.
+
 ```tsx
 <Segmented label="Period" value={period} onChange={setPeriod}
   options={[{ value: 'm', label: 'Month' }, { value: 'q', label: 'Quarter' }, { value: 'y', label: 'Year' }]} />
@@ -1075,8 +1086,8 @@ zone outside the tile, as the back link does. A small wordless switch on a toolb
 mouse and 44px on a touch screen.
 
 **What the user sees.** Each option is a square-cornered tile with a 1px edge. By default the
-chosen tile has the grey selected fill, no edge and a small check before its label, with no accent.
-A chosen wordless option has the fill and no check, so a view switch stays quieter than the field
+chosen tile has the grey selected fill, no edge and a semibold label, with no accent. It shows no
+check. A chosen wordless option has the fill, so a view switch stays quieter than the field
 and the main button beside it. When a product needs the accent, `accent` gives the chosen tile the
 accent fill of a primary button. In vanilla CSS the class is `.ui-seg--accent`. The chosen underline tab is its
 label with a 2px strong bar under it and no box. With `accent` the bar is the accent. Hover changes
@@ -1217,6 +1228,27 @@ screen (`src/styles/layout.css`). So on a touch phone each option meets the 44px
 and below, each search field takes the full line and the other controls wrap under it. The toolbar
 stands 8px above the block that it controls, on the page or inside its card, or 20px on a touch
 phone below 560px.
+
+#### Toolbar separator
+
+`.ui-toolbar__sep` is a short vertical line between filter tiles and each control beside them on a
+toolbar.
+It is a 1px `--border` line, 8px inside the row's top and bottom, so it is 27px high on a row of
+43px medium fields and buttons, and 16px on a 32px small row. It takes the toolbar's gap on each side. It reads 1.24:1 in light and
+1.27:1 to 1.50:1 in dark, as every line inside a surface. It is decoration, so give it
+`aria-hidden="true"`. The tiles carry their own name for a screen reader. It is a border, so forced
+colours keep it.
+
+```tsx
+<div className="ui-toolbar">
+  <Segmented label="Scope" … />
+  <span className="ui-toolbar__sep" aria-hidden="true" />
+  <Button icon="filter">All filters</Button>
+</div>
+```
+
+At 560px and below, a search field takes the whole line, so the separator after it is hidden.
+Limit: when the row wraps for another reason, the line can start a new line or end one.
 
 ### Floating bar
 
@@ -2292,10 +2324,12 @@ fragments stay as they are.
 
 Ask what is behind the choice. If a choice shows a different block of content on the same page, that
 content is a panel. Use [`Tabs`](#tabs). If a choice only narrows a list, flips a unit or sets a
-preference, there is no panel. For two to five short options, use [`Segmented`](#segmented). For
-longer labels or more options, use a radio or checkbox [`CheckList`](#checkbox-and-switch), and
-blocks when an option needs a second line. Above five options, one choice takes a dropdown. Both
-`Segmented` and `Tabs` need a name in `label`.
+preference, there is no panel. For short options alone on their row, use [`Segmented`](#segmented).
+A filter keeps its tiles beside other controls with a [toolbar separator](#toolbar-separator). Any
+other choice beside a control uses a quiet [`Dropdown`](#dropdown) with `variant="select"` and
+`ghost`. For longer labels, use a
+radio or checkbox [`CheckList`](#checkbox-and-switch), and blocks when an option needs a second
+line. Each needs a name: `label` on `Segmented` and `Tabs`, `ariaLabel` on the dropdown.
 
 ---
 

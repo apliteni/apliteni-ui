@@ -59,12 +59,8 @@ const ALLOWED: Record<string, string> = {
   'react/src/DataTable.stories.tsx|.ui-card-stack': 'the pinned table needs the panel width to show its column limit',
 
   // Space between two kit parts belongs to whatever stacks them, and these stack by hand.
-  'react/src/PeriodPicker.stories.tsx|.ui-card__title': 'the title is the first line of this card',
   'react/src/Landing.stories.tsx|.ui-section-head': 'the accent card closes its heading with the card padding',
   'stories/apps/EmptyStates.stories.tsx|.ui-toolbar': 'the page stacks the toolbar by hand',
-
-  // A skeleton stands in for content that is not there, so only the page knows its size.
-  'react/src/PeriodPicker.stories.tsx|.ui-skel__bar.m-skeleton': 'a skeleton is the size of what it replaces',
 
   // The compositions stack kit parts in their own column. The kit sets every inset.
   'react/src/FinanceComposition.css|.finance-composition__group > .ui-seg--underline': 'the view tabs hang their padding so the first label sits on the column edge',

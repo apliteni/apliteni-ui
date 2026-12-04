@@ -14,8 +14,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { renderReleaseNotes } from './release-notes.mjs';
-import { RELEASES } from '../site/changelog.mjs';
+import { renderReleaseNotes, ChangelogLineTooLongError, longChangeLines, WORD_LIMIT_FROM } from './release-notes.mjs';
+import { RELEASES, cmpVersion } from '../site/changelog.mjs';
 
 /** The version this repo is at — the one a merge to `main` would release. */
 const { version } = JSON.parse(
@@ -107,6 +107,75 @@ test('an entry that exists but says nothing is an error too', () => {
   const hollow = [{ v: '9.9.9', date: '2026-01-02', changes: [] }];
 
   assert.throws(() => renderReleaseNotes(hollow, '9.9.9'), /9\.9\.9/);
+});
+
+test('a new entry with a line over 30 words is refused', () => {
+  // The mutation proof for the word gate: remove the check and this no longer
+  // throws, so a paragraph-length line slips into the release notes.
+  const long = Array(31).fill('word').join(' ');
+  const entry = [{ v: '0.250.0', date: '2026-12-05', changes: [['fixed', long]] }];
+
+  assert.throws(() => renderReleaseNotes(entry, '0.250.0'), (err) => {
+    assert.ok(
+      err instanceof ChangelogLineTooLongError,
+      `expected ChangelogLineTooLongError, got ${err.name}`,
+    );
+    assert.match(err.message, /30 words/);
+    assert.match(err.message, /0\.250\.0/);
+    return true;
+  });
+});
+
+test('an entry at the grandfather version keeps its long line', () => {
+  // 0.241.1 predates the limit and its prose runs past it; the rule starts above.
+  assert.doesNotThrow(() => renderReleaseNotes(RELEASES, '0.241.1'));
+});
+
+test('longChangeLines measures a line and ignores the short ones', () => {
+  const entry = { changes: [['fixed', 'a short line'], ['added', `${'word '.repeat(31)}`]] };
+
+  assert.equal(longChangeLines(entry).length, 1);
+  assert.equal(longChangeLines({ changes: [['fixed', 'a short line']] }).length, 0);
+});
+
+test('no entry newer than the grandfather version runs past 30 words', () => {
+  // The sweep that guards future entries. No entry is newer than 0.241.1 yet,
+  // so this passes on an empty list today and fails the first long line added.
+  const over = RELEASES
+    .filter((r) => cmpVersion(r.v, WORD_LIMIT_FROM) > 0)
+    .flatMap((r) => longChangeLines(r).map(() => r.v));
+
+  assert.deepEqual(over, [], 'these new entries have a line over 30 words');
+});
+
+test('a prerelease suffix does not bypass the word cap', () => {
+  // The mutation proof for the boundary: with the naive `split('.').map(Number)`
+  // comparison, 0.241.2-rc.1 reads as NaN and NaN > 0 is false, so this is let
+  // through. A semver comparison must still refuse the long line.
+  const long = Array(31).fill('word').join(' ');
+  const entry = [{ v: '0.241.2-rc.1', date: '2026-12-05', changes: [['fixed', long]] }];
+
+  assert.throws(() => renderReleaseNotes(entry, '0.241.2-rc.1'), (err) => {
+    assert.ok(err instanceof ChangelogLineTooLongError, `expected ChangelogLineTooLongError, got ${err.name}`);
+    return true;
+  });
+});
+
+test('a build-metadata suffix does not bypass the word cap', () => {
+  const long = Array(31).fill('word').join(' ');
+  const entry = [{ v: '0.241.2+build.1', date: '2026-12-05', changes: [['fixed', long]] }];
+
+  assert.throws(() => renderReleaseNotes(entry, '0.241.2+build.1'), ChangelogLineTooLongError);
+});
+
+test('the changelog sweep catches a suffixed version with a long line', () => {
+  const long = Array(31).fill('word').join(' ');
+  const suffixed = [{ v: '0.241.2-rc.1', date: '2026-12-05', changes: [['fixed', long]] }];
+  const over = suffixed
+    .filter((r) => cmpVersion(r.v, WORD_LIMIT_FROM) > 0)
+    .flatMap((r) => longChangeLines(r).map(() => r.v));
+
+  assert.deepEqual(over, ['0.241.2-rc.1']);
 });
 
 test('a change type nobody planned for still gets rendered', () => {

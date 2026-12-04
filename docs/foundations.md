@@ -433,9 +433,9 @@ fill, because a reader never writes in one. Its ink clears 4.5:1 on that fill, w
 lowest value 5.22:1.
 
 **A selected item is the one exception.** Selection is marked by a background highlight. An
-enabled chosen tile or block takes `--selected-fill` with `--selected-ink`, drops its edge, and a
-chosen tile shows a small check before its label. The fill is 1.14:1 light and 1.38:1 dark against
-the page, so the check and the missing edge carry the state. The label reads 16.93:1 light and
+enabled chosen tile or block takes `--selected-fill` with `--selected-ink` and drops its edge. A
+chosen tile also sets its label in the semibold weight, and shows no check. The fill is 1.14:1 light
+and 1.38:1 dark against the page, so the semibold label and the missing edge carry the state. The label reads 16.93:1 light and
 14.06:1 dark. The neutral form is the default, so a view switch, a filter and a setting all stay off
 the page's accent button. Only a product that asks for the accent form takes the primary button's
 pair, `--accent-strong` with `--accent-contrast` ink, and a 1px `--accent` edge. A disabled chosen
