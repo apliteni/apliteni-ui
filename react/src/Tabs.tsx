@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { playEntrance } from '@apliteni/apliteni-ui/motion';
+import { NewDot } from './primitives/StatusDot';
 
-export type TabItem = { value: string; label: string; count?: number; panel: ReactNode };
+/** `isNew` puts the new-item dot after the label. Set it to `false` once the user opens the tab. */
+export type TabItem = { value: string; label: string; count?: number; isNew?: boolean; panel: ReactNode };
 export type TabsProps = {
   items: TabItem[];
   value: string;
@@ -44,7 +46,7 @@ export function Tabs({ items, value, onChange, label }: TabsProps) {
           event.preventDefault();
           buttons.current[next]?.focus();
           onChange(items[next].value);
-        }}>{item.label}{item.count != null && <> {item.count}</>}</button>)}
+        }}>{item.label}{item.count != null && <> {item.count}</>}<NewDot isNew={item.isNew} /></button>)}
     </div>
     <div className="ui-tabs__panels">
       {items.map((item, i) => <div key={item.value} className="ui-tabs__panel" role="tabpanel"

@@ -653,6 +653,35 @@ test('the shrink check reads an edge-stopped side as a lower bound', async () =>
     'An edge in the pass without the sheet hid the reach a control took in the pass with it.');
 });
 
+test('the shrink check reads a side on a half pixel as one sample either way', async () => {
+  // #979: an input whose top landed on y 13479.5 with the sheet gave the point above it to
+  // its own positioned group, and read 45 against 46 with no pixel taken. The same cut
+  // pixel is shared in the lost-pixel rule. Limit: one pixel on such an axis is not seen.
+  const { shrinks } = await import('./lib/tap-zone.js');
+  const free = [false, false, false, false];
+  const t = (sides, offGrid) => ({ drawn: [40, 30], sides, edges: free, offGrid });
+  const A = t([2, 2, 1, 1], free);
+  const top = [false, false, true, false];
+  assert.equal(shrinks(t([2, 2, 0, 1], top), A, TAP_MIN), false,
+    'A top on a half pixel read one sample less and was failed for it.');
+  assert.equal(shrinks(t([2, 2, 1, 1], free), t([2, 2, 2, 1], top), TAP_MIN), false,
+    'A top on a half pixel in the pass without the sheet was not read as shared.');
+  assert.equal(shrinks(t([2, 2, 0, 1], top), t([2, 2, 2, 1], free), TAP_MIN), true,
+    'Two pixels lost on a half-pixel top passed: the slack is one sample.');
+  assert.equal(shrinks(t([2, 2, 0, 1], [false, false, false, true]), A, TAP_MIN), true,
+    'A half pixel on the bottom excused a loss on the top.');
+  assert.equal(shrinks(t([2, 2, 0, 1], free), A, TAP_MIN), true,
+    'A loss of one pixel on a whole-pixel top passed.');
+  // A box at y 13479.5 with a whole-pixel height has both its top and its bottom off the grid.
+  const both = [false, false, true, true];
+  assert.equal(shrinks(t([2, 2, 0, 0], both), A, TAP_MIN), true,
+    'A pixel lost on the top and one on the bottom passed: the axis takes one sample, not one a side.');
+  assert.equal(shrinks(t([2, 2, 0, 1], both), A, TAP_MIN), false,
+    'A box with both sides on a half pixel was failed for one sample.');
+  assert.equal(shrinks(t([1, 1, 1, 1], [true, true, false, false]), A, TAP_MIN), true,
+    'A pixel lost on the left and one on the right passed.');
+});
+
 /* A filter chip has no remove mark, so its trigger is the chip's one control and reads the
  * bar's clearance. A chip that zeroed it kept the trigger at its 30px box on a phone. Limit:
  * this reads the sheet's declarations only; the browser half below measures the reach. #885 */
@@ -1070,19 +1099,20 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
     });
 
     await t.test('each wordless option owns a 44px target without crossing the shared middle', () => {
-      // The chart/table switch in a card's tools: two 24px glyph pills in a 32px
-      // track. The symmetric clamp left each at 28 across, so a tap at the pill's
-      // edge ran the neighbour; the fix opens the LEFT option left and the RIGHT
-      // option right, past the pill's outer edge, never into the shared middle.
+      // The chart/table switch in a card's tools: two 32px glyph tiles 8px apart
+      // (#979). A symmetric clamp ran a tap at the tile's edge into the neighbour;
+      // the fix opens the LEFT option left and the RIGHT option right, past the
+      // tile's outer edge, and each takes only half the gap toward the middle.
       const wordless = B.filter((b) => b.story === 'fixture:wordless-switch' && b.cls.split(/\s+/).includes('ui-seg--icon'));
       assert.equal(wordless.length, 2, `expected 2 wordless options, found ${wordless.length}`);
       const [left, right] = wordless;
       for (const b of wordless) {
         assert.ok(b.reach[0] >= 44 - 0.5 && b.reach[1] >= 44 - 0.5, `${name(b)} reaches ${b.reach.join('x')}, not 44x44`);
       }
-      // The outer side opens past the pill's edge, not by centring into the gap.
-      assert.ok(left.sides[0] >= 13, `the left option opens ${left.sides[0]}px left, not past the pill's edge`);
-      assert.ok(right.sides[1] >= 13, `the right option opens ${right.sides[1]}px right, not past the pill's edge`);
+      // The outer side opens past the tile's edge, not by centring into the gap:
+      // 32 + 4 inward + 8 outward is the 44px floor.
+      assert.ok(left.sides[0] >= 7.5, `the left option opens ${left.sides[0]}px left, not past the tile's edge`);
+      assert.ok(right.sides[1] >= 7.5, `the right option opens ${right.sides[1]}px right, not past the tile's edge`);
       // The shared middle is respected: neither option crosses the gap's midpoint.
       assert.ok(left.sides[1] <= 4, `the left option reaches ${left.sides[1]}px into the gap, crossing the shared middle`);
       assert.ok(right.sides[0] <= 4, `the right option reaches ${right.sides[0]}px into the gap, crossing the shared middle`);
@@ -1310,8 +1340,8 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
       // — under the kit's own 2.5.8 minimum — and the count still rose, because
       // the checkbox is not on the per-family list and nothing printed its
       // number. A per-target floor catches that whoever is looking.
-      // Half a pixel of slack: a reach is sampled on the integer grid, so a box
-      // whose edge moves within one pixel can read one either way. A side the
+      // Half a pixel of slack: a reach is sampled on the integer grid. A side whose
+      // edge lies off that grid reads one sample either way (#979). A side the
       // viewport edge stops is not counted: a gap that wraps a control to x=0
       // takes no reach from it there.
       const shrunk = [];
