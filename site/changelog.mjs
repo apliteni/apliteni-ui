@@ -1,6 +1,6 @@
 export const RELEASES = [
   {
-    v: '0.238.5', date: '2026-12-03',
+    v: '0.239.1', date: '2026-12-04',
     changes: [
       ['added', 'A `Dropdown` menu panel takes `head={{ title, actions }}`: a title and one or two small borderless buttons, which the arrows reach before the rows. An action with `icon: \'checkCheck\'` (Mark all read) or `icon: \'gear\'` (Preferences) is wordless, and its label is its name and hover title. Part of #970.', ['Dropdown']],
       ['added', 'A `Dropdown` menu panel takes `error={{ message, onRetry }}`: the message with a danger glyph and a small Retry button in place of the rows. Retry keeps the panel open, and the focus goes to the first row that loads, or to the trigger. Part of #970.', ['Dropdown']],
@@ -14,6 +14,13 @@ export const RELEASES = [
       ],
     },
     {
+    v: '0.239.0', date: '2026-12-03',
+    changes: [
+      ['changed', 'A `Chart` marks its active mark in the same way in every variant, look and tone: the bar, stacked part, slice or point under the pointer, a tap or the arrow keys takes a darker shade of its own tone in light and a lighter one in dark, and no other mark changes or dims, so a bar in `accent`, `bad` or `neutral` no longer rests at 85%. While keyboard focus is in the chart, the active bar, stacked part or slice also takes a 2px ring of `--strong`. A `bars` chart with a line and a `spark` draw a point on the active value, and keep 5px free at the top and the floor of the plot for it. Part of #988.', ['Chart']],
+      ['added', 'New tokens `--chart-accent-hover`, `--chart-accent-soft-hover`, `--chart-good-hover`, `--chart-bad-hover`, `--chart-warn-hover`, `--chart-info-hover` and `--chart-neutral-hover` hold the shade an active chart mark takes. Each clears 3:1 on the card and the page in both themes. Part of #988.', ['Chart']],
+    ],
+  },
+  {
     v: '0.238.0', date: '2026-12-03',
     changes: [
       ['added', '`Button` has a `soft` variant: a quiet grey fill with no edge and body ink. On a floating panel use `outline`, because the soft fill does not show there in the dark theme. Part of #979.', ['Button']],

@@ -72,10 +72,10 @@ const tone = (t: ChartTone) => `ui-chart__tone--${t}`;
 /** A point marker of radius `r`: a ring of its tone around the ground, on a
  *  casing of the ground as wide as the old filled point, so the ring touches
  *  only the ground and not the line or the fills under it. why: #863 */
-const point = (key: string, t: ChartTone, x: number, y: number, r: number) => (
+export const point = (key: string, t: ChartTone, x: number, y: number, r: number, active = false) => (
   <g key={key}>
     <circle className="ui-chart__dot-casing" cx={px(x)} cy={px(y)} r={px(r)} />
-    <circle className={cx('ui-chart__dot', tone(t))} cx={px(x)} cy={px(y)} r={px(r - 1)} />
+    <circle className={cx('ui-chart__dot', tone(t), active && 'is-active')} cx={px(x)} cy={px(y)} r={px(r - 1)} />
   </g>
 );
 const MISSING = '—';
@@ -337,10 +337,10 @@ export function lookMarks(g: LookGeometry): Mark[] {
  *  under the pointer or the keyboard, and `pick` the selected one. */
 export function lookDrawing(g: LookGeometry, open: number | null, pick: number | null): ReactNode {
   const { look } = g;
-  if (look.layout === 'ring') return ringDrawing(g);
-  if (look.layout === 'rows') return rowsDrawing(g, pick);
+  if (look.layout === 'ring') return ringDrawing(g, open);
+  if (look.layout === 'rows') return rowsDrawing(g, pick, open);
   if (look.layout === 'named') return namedDrawing(g, open, pick);
-  return look.variant === 'stacked' ? columnsDrawing(g) : linesDrawing(g, open);
+  return look.variant === 'stacked' ? columnsDrawing(g, open) : linesDrawing(g, open);
 }
 
 function linesDrawing(g: LookGeometry, open: number | null) {
@@ -445,7 +445,7 @@ function linesDrawing(g: LookGeometry, open: number | null) {
     if (!shown || (look.share && i !== open)) return null;
     // The share look's dot marks only the top of the whole.
     if (look.share && layer !== look.layers[look.layers.length - 1]) return null;
-    return point(`dot-${layer.id}-${i}`, layer.tone, centre(i), y(at(layer, i)), points && i === open ? 5.5 : 4);
+    return point(`dot-${layer.id}-${i}`, layer.tone, centre(i), y(at(layer, i)), points && i === open ? 5.5 : 4, i === open);
   }));
   const ends = look.variant === 'line' && look.look === 'labels' && look.layers.map((layer) => {
     const last = [...Array(n).keys()].reverse().find((i) => finite(layer, i));
@@ -501,7 +501,7 @@ function linesDrawing(g: LookGeometry, open: number | null) {
   );
 }
 
-function columnsDrawing(g: LookGeometry) {
+function columnsDrawing(g: LookGeometry, open: number | null) {
   const { look, labels, y, centre, colWidth } = g;
   const w = Math.min(STACK_BAR[look.look as 'columns' | 'share'], Math.max(4, colWidth - 6));
   return labels.flatMap((label, i) => {
@@ -513,13 +513,13 @@ function columnsDrawing(g: LookGeometry) {
       const d = layer === filled[filled.length - 1] ? topRounded(x, y1, w, y0 - y1, barCorner(w)) : square(x, y1, w, y0 - y1);
       return (
         <path key={`seg-${layer.id}-${i}`}
-          className={cx('ui-chart__segment', tone(layer.tone), label.estimated && 'is-estimated')} d={d} />
+          className={cx('ui-chart__segment', tone(layer.tone), label.estimated && 'is-estimated', i === open && 'is-active')} d={d} />
       );
     });
   });
 }
 
-function rowsDrawing(g: LookGeometry, pick: number | null) {
+function rowsDrawing(g: LookGeometry, pick: number | null, open: number | null) {
   const { look, labels, format, formatAxis, scale } = g;
   const rows = rowsOf(g);
   const bottom = rows.row * labels.length;
@@ -550,7 +550,7 @@ function rowsDrawing(g: LookGeometry, pick: number | null) {
                 ? rightRounded(x0, top, x1 - x0, ROW_BAR, barCorner(ROW_BAR)) : square(x0, top, x1 - x0, ROW_BAR);
               return (
                 <path key={`seg-${layer.id}`} d={d}
-                  className={cx('ui-chart__segment', tone(layer.tone), label.estimated && 'is-estimated')} />
+                  className={cx('ui-chart__segment', tone(layer.tone), label.estimated && 'is-estimated', i === open && 'is-active')} />
               );
             })}
             <text className="ui-chart__text" aria-hidden="true"
@@ -650,14 +650,14 @@ function namedDrawing(g: LookGeometry, open: number | null, pick: number | null)
   );
 }
 
-function ringDrawing(g: LookGeometry) {
+function ringDrawing(g: LookGeometry, open: number | null) {
   const { look, format } = g;
   const ring = ringOf(g);
   const total = look.totals[0];
   return (
     <>
-      {look.layers.filter((s) => s.to[0] > s.from[0]).map((slice) => (
-        <path key={`slice-${slice.id}`} className={cx('ui-chart__segment', tone(slice.tone))}
+      {[...look.layers.entries()].sort(([a], [b]) => +(a === open) - +(b === open)).map(([i, slice]) => slice.to[0] > slice.from[0] && (
+        <path key={`slice-${slice.id}`} className={cx('ui-chart__segment', tone(slice.tone), i === open && 'is-active')}
           d={arc(ring.x, ring.y, ring.r - ring.thick, ring.r, angle(slice.from[0]), angle(slice.to[0]))} />
       ))}
       {look.look === 'thin' && (
