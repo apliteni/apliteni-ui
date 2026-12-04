@@ -9,7 +9,7 @@ export const RELEASES = [
       ['added', '`CheckList` takes `appearance="blocks"`: each option is a box with its hint as a second line, and a chosen block has the grey selected fill. Part of #979.', ['Checkbox']],
       ['added', '`Tabs` items take `isNew`, which puts the new-item dot after the label. Set it to `false` when the user opens the tab, and the dot goes without moving the tabs. Part of #979.', ['Tabs']],
       ['changed', 'In a setting row on a phone, the tiles wrap under the label and the first tile stands on the row\'s text edge. `ui-card__row--tight-choice` has no effect now. Part of #979.', ['Card']],
-      ['added', 'The Component choice guideline page has a new rule, "Choose the form of a choice". Selection and corner rules on the Colour and theming and Button labels pages now name tiles and blocks. Part of #979.', ['Guidelines']],
+      ['added', 'The Component choice guideline page has a new rule, "Choose the form of a choice". Selection rules on the Colour and theming page now name tiles and blocks. Part of #979.', ['Guidelines']],
     ],
   },
   {
