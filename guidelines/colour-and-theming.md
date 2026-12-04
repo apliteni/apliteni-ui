@@ -24,7 +24,7 @@
 
 **Don't:** Point `--pink` at the accent.
 
-**Except:** Across `data-theme`, signals change: light deepens `--pink` from `#e97ca5` to `#b63361` for legibility on white.
+**Except:** Light deepens `--pink` from `#e97ca5` to `#b63361` for legibility on white.
 
 <!-- rule: signals -->
 
@@ -80,7 +80,7 @@
 
 **Don't:** Put text on grey fields, chips, headers or footers.
 
-**Except:** The SidebarNav rail is the card surface. A chosen entry, tile or block takes the quiet fill without accent or edge, because an outline means focus (Artur r34 #475, #877, #979). Neutral status chips take a muted ink tint per theme. A code block keeps a grey fill in light, because nobody writes in it.
+**Except:** The SidebarNav rail is the card surface. The AccountWindow column is grey in light. A chosen entry, tile or block takes the quiet fill without accent or edge, because an outline means focus (Artur r34 #475, #877, #979). Neutral status chips take a muted ink tint per theme. A code block keeps a grey fill in light, as nobody writes there.
 
 ## Mark selection in forced colours
 
