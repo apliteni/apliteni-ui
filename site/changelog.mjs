@@ -1,6 +1,6 @@
 export const RELEASES = [
   {
-    v: '0.242.0', date: '2026-12-03',
+    v: '0.246.0', date: '2026-12-04',
     changes: [
       ['added', 'Type ladder B starts. Six line lengths give each text role a line on the 4px grid: `--line-detail` 16px, `--line-compact` 20px, `--line-body` 24px, `--line-section` 28px, `--line-page` 36px and `--line-display` 56px, in `rem`. The `--leading-*` ratios stay. Part of #987.', ['Tokens']],
       ['changed', 'One control size in a form. In a `Modal`, a `Drawer`, a `Card` or the `AuthShell` card that holds a field, a default-size button is 50px high with a 15px label, as high as the field. An `sm` or `xs` button, a wordless button, a link button and a button in a `Toolbar` or a `FilterBar` keep their size. `FileField` takes the form size. Part of #987.', ['Button', 'Field', 'FileField', 'Modal', 'Drawer', 'Card']],
