@@ -48,7 +48,7 @@
 
 **Why:** A tablist promises a panel and arrow keys.
 
-**Except:** Links between locations are neither; the kit’s nav uses aria-current, not a tablist.
+**Except:** Nav links are neither, and use aria-current.
 
 **Do:** Use tiles to filter one list by Any, Verified or Pending.
 
@@ -58,15 +58,15 @@
 
 <!-- rule: choice-form -->
 
-**Rule:** Draw two to five short options as tiles, and other choices as radio buttons or checkboxes.
+**Rule:** Use tiles alone on their row, or as a filter with a separator before the next control, and otherwise a quiet dropdown.
 
-**Why:** Tiles show every option at a glance, and long labels wrap and hide their order.
+**Why:** Without a line, tiles read as more buttons.
 
-**Do:** Month, Quarter and Year as tiles.
+**Do:** Team and Personal as filter tiles, a separator, then All filters.
 
-**Don't:** Four sentences in four tiles.
+**Don't:** No separator between them.
 
-**Except:** A second line needs a block. Above five, one choice takes a dropdown.
+**Except:** A 2-option wordless view switch may stand beside a search. Long labels take radio buttons or checkboxes.
 
 ## Open a panel at its control
 

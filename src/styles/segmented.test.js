@@ -234,24 +234,24 @@ test('underline strips wrap and clip nothing', () => {
   assert.equal(valueOf('.ui-seg--underline', 'overflow'), 'visible', 'a scroll box would clip the focus ring against the strip padding');
 });
 
-// #979: a tile. The chosen one takes the one selected style and drops its edge, and a check
-// says the choice, because the fill alone is under 3:1 on the page.
-test('the default tile marks the chosen option with the selected pair, no edge and a check', () => {
+// #979: a tile. The chosen one takes the one selected style and drops its edge. The fill alone
+// is under 3:1 on the page, so the label turns semibold too. It shows no check: the owner, r83.
+test('the default tile marks the chosen option with the selected pair, no edge, the semibold label and no check', () => {
   for (const selector of ['.ui-seg button.is-active', '.ui-seg button[aria-checked="true"]',
     '.ui-seg button[aria-pressed="true"]', '.ui-seg button[aria-selected="true"]']) {
     const tile = ruleBody(baseCss, selector);
     assert.equal(decl(tile, 'color'), 'var(--selected-ink)', `${selector}: the ink is the selected ink`);
     assert.equal(decl(tile, 'background'), 'var(--selected-fill)', `${selector}: the fill is the selected fill`);
     assert.equal(decl(tile, 'border-color'), 'transparent', `${selector}: the chosen tile drops its edge`);
+    assert.equal(decl(tile, 'font-weight'), 'var(--weight-semibold)', `${selector}: the chosen label is semibold`);
   }
   const tile = ruleBody(baseCss, '.ui-seg button');
   assert.equal(decl(tile, 'border'), '1px solid var(--control-edge)', 'a tile has the control edge');
   assert.equal(decl(tile, 'border-radius'), 'var(--radius-xs)', 'a tile has the small corner of a box');
-  const check = [...baseCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, sel]) => /::before\s*$/.test(sel.trim()) && sel.includes('aria-checked="true"') && !sel.includes('underline button'));
-  assert.ok(check, 'no rule draws the check of a chosen tile');
-  assert.match(check[1], /:not\(\.ui-seg--icon\)/, 'the wordless tile shows no check: its glyph fills the tile');
-  assert.equal(decl(check[2], 'position'), 'absolute', 'the check stands in the padding, so a choice moves no label');
-  assert.equal(decl(check[2], 'border'), 'solid currentColor', 'the check takes the tile ink');
+  assert.equal(decl(tile, 'font-weight'), 'var(--weight-medium)', 'a tile that is not chosen keeps the medium weight');
+  assert.equal(decl(tile, 'padding'), 'var(--space-2) var(--space-4)', 'a tile keeps no slot for a check');
+  const check = [...baseCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, sel]) => /::(before|after)\s*$/.test(sel.trim()) && /\.ui-seg\b/.test(sel) && !sel.includes('underline'));
+  assert.equal(check, undefined, 'a rule draws a mark on a chosen tile');
 });
 
 test('the accent pill takes the accent fill and edge only with the accent form', () => {

@@ -849,5 +849,22 @@
   margin-inline-start: calc(var(--ui-dropdown-hang) * -1);
   margin-block: calc((var(--ui-cell-line) - var(--btn-height-sm)) / 2);
 }
+/* A ghost trigger that starts its row has its value on the row's text edge too, and the pill
+   hangs into the room before it: first in a toolbar, and on a phone first in the title-row
+   tools, under a full-width toolbar field, or stacked in a card row. On a phone it hangs 12px,
+   so the pill and its ring stay inside the 16px page margin. A setting row and an open row keep
+   their control beside the label on a phone, so they are left out. Limit: a trigger that a
+   toolbar or a setting row wraps to a new line for lack of room keeps its padding. #987
+   why: docs/components.md#dropdown */
+.ui-toolbar > .ui-dropdown:first-child:has(> .ui-dropdown__trigger--ghost) { margin-inline-start: calc(var(--ui-dropdown-hang) * -1); }
+@media (max-width: 560px) {
+  :is(.ui-toolbar > .ui-dropdown:first-child,
+    .ui-app__title-row > .ui-app__tools > .ui-dropdown:first-child,
+    .ui-toolbar > :is(.ui-input, .ui-input-group) + .ui-dropdown,
+    .ui-card__row:not(.ui-card__row--setting, .ui-card__row--open) > .ui-dropdown):has(> .ui-dropdown__trigger--ghost) {
+    --ui-dropdown-hang: var(--space-3);
+    margin-inline-start: calc(var(--ui-dropdown-hang) * -1);
+  }
+}
 /* The value takes the weight of the text around it. The chevron marks the control. */
 .ui-dropdown__trigger--ghost .ui-dropdown__value { font-weight: var(--weight-normal); letter-spacing: normal; }

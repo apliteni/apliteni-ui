@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Segmented, type SegmentedProps } from './Segmented';
+import { SearchField } from './SearchField';
+import { Button } from './primitives/Button';
 
 const options = (labels: string[]) => labels.map(label => ({ label, value: label }));
 const meta: Meta<typeof Segmented> = {
@@ -69,4 +71,23 @@ export const Examples: Story = {
       <Specimen label="Full width (block)"><div style={{ maxWidth: 'var(--panel-md)' }}><Choice label="Section" options={options(['Overview', 'Agents', 'Billing'])} value="Agents" block onChange={() => {}} /></div></Specimen>
     </div>
   </div>,
+};
+
+// A filter may share a toolbar with other controls when a toolbar separator stands between its
+// tiles and each control beside them: the owner, r85. #987
+export const FilterInToolbar: Story = {
+  name: 'Filter in a toolbar',
+  parameters: { layout: 'fullscreen' },
+  render: function Render() {
+    const [scope, setScope] = useState('Team');
+    return <div style={{ padding: 'var(--space-10)' }}>
+      <div className="ui-toolbar">
+        <SearchField ariaLabel="Search activity" placeholder="Event or person" />
+        <span className="ui-toolbar__sep" aria-hidden="true" />
+        <Segmented label="Scope" options={options(['Team', 'Personal'])} value={scope} onChange={setScope} />
+        <span className="ui-toolbar__sep" aria-hidden="true" />
+        <Button icon="filter">All filters</Button>
+      </div>
+    </div>;
+  },
 };

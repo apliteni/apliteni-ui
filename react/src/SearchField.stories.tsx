@@ -56,6 +56,7 @@ const columns: Column<Invoice>[] = [
 // the column it filters. So every value has to read on its own — "Any status",
 // not "Any". The chips start unset, so the table opens on every invoice.
 const STATUS = { id: 'status', label: 'Status', items: [{ label: 'Any status', value: '' }, { label: 'Verified', value: 'Verified' }, { label: 'Pending', value: 'Pending' }] };
+const VIEWS = [{ label: 'Table', value: 'table' }, { label: 'Board', value: 'board' }];
 const PERIOD = { id: 'period', label: 'Period', items: [{ label: 'Any time', value: '' }, { label: 'Last 30 days', value: '30' }, { label: 'Last 90 days', value: '90' }, { label: 'This year', value: '365' }] };
 
 export const Toolbar: StoryObj = {
@@ -84,8 +85,9 @@ export const Toolbar: StoryObj = {
           value={query} onChange={(e) => setQuery(e.currentTarget.value)} />
         <FilterBar label="Invoice filters" onChange={set} onClear={() => setChosen({})}
           filters={[STATUS, PERIOD].map((filter) => ({ ...filter, value: chosen[filter.id] ?? '' }))} />
-        <Segmented label="View" value={view} onChange={setView}
-          options={[{ label: 'Table', value: 'table' }, { label: 'Board', value: 'board' }]} />
+        {/* Tiles stand only alone on their row, so the view beside a search is a quiet dropdown. #987 */}
+        <Dropdown variant="select" ghost ariaLabel="View" value={VIEWS.find((item) => item.value === view)!.label}
+          selectedValue={view} items={VIEWS} onSelect={(value) => setView(String(value))} />
       </div>
       {view === 'table'
         ? <Card><DataTable columns={columns} rows={rows} pager={false} selectable={false} stickyHeader
