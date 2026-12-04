@@ -17,7 +17,7 @@ export const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '
 
 // An overlay is drawn over the page rather than in it, so what is inside one is
 // not on the page: its primary action, its tables and its headings are the
-// overlay's own. Mounted and closed is the normal state for all five — a page
+// overlay's own. Mounted and closed is the normal state for all four — a page
 // ships the markup and opens it later — so the roots and the open states are
 // two lists, not one.
 //
@@ -26,7 +26,7 @@ export const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '
 // hover readout at all, and `inOverlay` could not exclude one. A selector that
 // matches nothing reads exactly like a rule nothing breaks, which is why
 // `the overlay selectors are classes the kit really writes` is below.
-export const OVERLAY_ROOTS = ['.ui-drawer', '.ui-confirm', '.ui-cmdk', '.ui-tip', '.ui-fbcomposer'];
+export const OVERLAY_ROOTS = ['.ui-drawer', '.ui-confirm', '.ui-cmdk', '.ui-tip'];
 // A toast has no closed state: it is appended when it is shown and removed after.
 export const OPEN = ['.ui-drawer.is-open', '.ui-confirm.is-open', '.ui-cmdk.is-open', '.ui-tip.is-open', '.ui-toast'];
 export const inOverlay = (el) => OVERLAY_ROOTS.some((sel) => el.closest(sel));
@@ -184,8 +184,8 @@ export const CHECKS = {
   },
 
   outline(s) {
-    // An overlay keeps its own outline — a drawer's h2 and the feedback
-    // widget's h4 are inside a dialog, not in the page's ranks.
+    // An overlay keeps its own outline — a drawer's h2 is inside a dialog,
+    // not in the page's ranks.
     const levels = [...s.doc.querySelectorAll('h1,h2,h3,h4,h5,h6')]
       .filter((h) => !inOverlay(h))
       .map((h) => ({ level: Number(h.tagName[1]), what: text(h).slice(0, 40) }));

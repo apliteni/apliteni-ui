@@ -59,8 +59,8 @@ files, so your page loads them. See [Typefaces](foundations.md#typefaces).
 
 [Theme choice](#theme-choice) says which theme control goes on a bar and which on a settings page.
 Put `THEME_INIT_SCRIPT` in a `<script>` in the `<head>`, so the first paint has the
-stored theme. `AccentPicker` lets the user choose the accent and calls `onChange`. Your page sets
-`data-accent` and stores the choice. `ACCENTS` from the root entry lists the accent names.
+stored theme. The kit has no accent control. To offer one, set `data-accent` from your own control
+and store the choice. `ACCENTS` from the root entry lists the accent names.
 
 ### An absent attribute means dark
 
@@ -121,7 +121,6 @@ what the user sees.
 | Look at or change one record without leaving the list | `Drawer` | [Drawer](#drawer) |
 | Account and settings | `AccountWindow` | [Account window](#account-window) |
 | A word or a value on hover and focus | `Tooltip` | [Tooltip](#tooltip) |
-| Feedback on a selected passage | `Feedback` | [Feedback](#feedback) |
 | Rows of records | `DataTable` | [Data table](#data-table) |
 | Pages of a long list | `Pagination` | [Pagination](#pagination) |
 | More rows under a list | `LoadMore` | [Load more](#load-more) |
@@ -1853,18 +1852,6 @@ readout and does not also run the mark's action.
 its description. Escape closes only the readout and keeps the focus on the trigger. The next Escape
 reaches the dialog around it.
 
-### Feedback
-
-`Feedback` lets a reader select a passage and send a note about it, such as on a report.
-
-```tsx
-<Feedback container={articleRef} onSend={sendFeedback} />
-```
-
-A "Give feedback" pill shows on a text selection in `container`. It opens a form with the quoted
-passage and a note. `onSend` files the note. A failed send keeps the note and shows the error. A sent
-note shows one line of thanks. Escape sends the focus back to the control before it.
-
 ## Tables and figures
 
 ### Data table
@@ -2244,7 +2231,7 @@ for markup that you write yourself, or on a server that must give the same resul
 | `icon(name, cls)`, `illo(name)`, `iconNames`, `illoNames`, `iconCategories` | Line glyphs and illustrations as SVG strings. `sun` and `moon` are also exported. |
 | `iconOnlyAllowed`, `iconOnlyNames`, `iconMeanings` | The icon rules as data: which glyphs may stand without a word, and the words that each one may mean. |
 | `seedling`, `prism`, `brand` | The brand mark. |
-| `ACCENTS`, `accentSwatchStyle(accent)` | The accent names, and the `--swatch` property of a swatch button. |
+| `ACCENTS` | The accent names that `data-accent` takes. |
 | `ACCOUNT_NAV` | The kit's default account navigation. |
 | `AVATAR_HUES`, `avatarHue(key)`, `avatarInitials(name)` | The avatar hue and initials, for a mark that you draw yourself. |
 | `calloutIcons` | The default glyph of each callout tone. |
@@ -2257,7 +2244,7 @@ for markup that you write yourself, or on a server that must give the same resul
 | `observeNavFit(row)`, `revealCurrentNav(row)`, `revealFocusedNav(row, target)` | The route tab sizing and scrolling, for a tab row that you draw yourself. |
 | `chartScale`, `bridgeWalk`, `pointTarget`, `CHART_FLOOR` | The chart arithmetic, with no DOM. |
 | `formatNumericValue`, `formatDeltaValue` | Table values as plain text. |
-| `PAGE_SIZES`, `DEFAULT_PAGE_SIZE`, `segmentedNextIndex`, `nearestSection`, `themeIcon` | Small shared values and helpers. |
+| `PAGE_SIZES`, `DEFAULT_PAGE_SIZE`, `segmentedNextIndex`, `themeIcon` | Small shared values and helpers. |
 | `prefersReducedMotion()`, `staggerDelay`, `initReveal`, `replay`, `playEntrance`, `transitionMs(el)`, `ENTRANCE_FALLBACK_MS` | The motion helpers. See [Motion](foundations.md#motion). |
 
 The public surface is the set of names that the root entry exports. Other modules ship in the
