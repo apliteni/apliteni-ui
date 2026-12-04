@@ -897,11 +897,11 @@
 }
 
 /* -- A task page's compact head (#866) ------------------------------------- */
-/* The page's one create action stands at the end of the title row, and the toolbar under
-   it is one inner gap down, so the tasks start close to the title.
-   rev_f2d9bddb40b6/d9. why: docs/components.md#page-shell */
-.ui-app__title-row--compact,
-.ui-app__title-row--compact:not(:has(+ .ui-app__sub)) { margin-bottom: var(--space-2); }
+/* The page's one create action stands at the end of the title row. The toolbar under it
+   belongs to the block it filters, so it stands the group gap down, as any first block
+   does, and the compact row sets no gap of its own. The owner asked for more room than the
+   inner gap of rev_f2d9bddb40b6/d9, PR 1015 round rev_8f38bcf5654c (#1009).
+   why: docs/components.md#page-shell */
 
 /* -- A query search on a toolbar (#866) ------------------------------------ */
 /* The query search takes the row's free width up to a large panel, so its chips and its

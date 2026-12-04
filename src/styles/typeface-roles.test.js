@@ -96,7 +96,8 @@ const familyDecls = () => {
 // 54 to 53: a filter chip has no remove mark, so its `font: inherit` is gone (#885).
 // 53 to 54: the quiet group title of a flat card and a card section names the text face (#987).
 // 54 to 55: an open card row is a button or a link, so its `font: inherit` takes the row's face (#987).
-const EXPECTED_SUBJECTS = 55;
+// 55 to 50: the feedback widget's five family rules left the kit with it (#1009).
+const EXPECTED_SUBJECTS = 50;
 
 test('every family in the kit is a role, never a family name', () => {
   const decls = familyDecls();

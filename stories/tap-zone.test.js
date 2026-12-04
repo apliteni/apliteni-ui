@@ -604,6 +604,32 @@ test('this gate rejects a cap read from the viewport instead of the content', ()
   );
 });
 
+test('the pass pairing allows only a target cut at a scroll edge to be in one run', async () => {
+  // The mutation half of #1009's pairing: a target the sheet removes from the middle of a
+  // story still fails, and only one already cut at a scroll region's edge passes.
+  const { pairPasses } = await import('./lib/tap-zone.js');
+  // Limit: the targets are fabricated with their `cuts`. What the probe records in a
+  // browser is measured only by the TAP_ZONES half.
+  const t = (label, cuts = []) => ({ story: 's', tag: 'button', cls: 'ui-btn', text: '', label, cuts });
+  const both = [t('Apply A'), t('Apply B')];
+  const edge = pairPasses([...both, t('Apply C', ['scroll'])], both);
+  assert.deepEqual([edge.lost.length, edge.edge.length, edge.A.length, edge.B.length], [0, 1, 2, 2],
+    'A target cut at a scroll edge in one run only was not set aside, or its pair was kept.');
+  const gone = pairPasses([...both, t('Apply C')], both);
+  assert.deepEqual(gone.lost.map((x) => x.label), ['Apply C'], 'A target the sheet removed passed.');
+  // Finding 1: an overflow hidden or clip ancestor does not scroll, so nothing reaches the rest.
+  const hidden = pairPasses([...both, t('Apply C', ['clip'])], both);
+  assert.deepEqual(hidden.lost.map((x) => x.label), ['Apply C'], 'A target cut by an ancestor that does not scroll passed.');
+  const mixed = pairPasses([...both, t('Apply C', ['scroll', 'clip'])], both);
+  assert.deepEqual(mixed.lost.map((x) => x.label), ['Apply C'], 'A target that a scroll and a clip both cut passed.');
+  // Finding 2: a cut target only in the run with the sheet escapes every floor check.
+  const added = pairPasses(both, [...both, t('Apply C', ['scroll'])]);
+  assert.deepEqual([added.lost.map((x) => x.label), added.edge.length], [['Apply C'], 0],
+    'A cut target only in the run with the sheet was set aside.');
+  const order = pairPasses([t('Apply A', ['scroll']), t('Apply B')], [t('Apply B')]);
+  assert.equal(order.A[0].label, order.B[0].label, 'The pairing compared two different targets.');
+});
+
 test('the shrink check reads an edge-stopped side as a lower bound', async () => {
   // The mutation half of the edge rule: the same 1px loss fails on a side another
   // control stops, and passes only where the viewport edge stops the pass with the sheet.
@@ -689,7 +715,7 @@ test('the two sheets are measured at one shared viewport', () => {
 const RUN = process.env.TAP_ZONES === '1';
 
 test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' }, async (t) => {
-  const { storySubjects, rowFixtures, kitStylesheet, pass, settle, playwright, flatten, paired, name, shrinks, STAT_VARIANTS, STAT_PLACES, STAT_CARDS } =
+  const { storySubjects, rowFixtures, kitStylesheet, pass, settle, playwright, flatten, name, shrinks, pairPasses, PROBE, STAT_VARIANTS, STAT_PLACES, STAT_CARDS } =
     await import('./lib/tap-zone.js');
 
   const pw = await playwright();
@@ -771,12 +797,11 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
       + 'everything below would have measured the desktop kit and called it green.',
     );
 
-    // A row at a scrolling panel's lower edge that the sheet moves out of view is left out
-    // of both runs. The Notifications panel's last title link showed 3px without the sheet,
-    // and the 13px gap of the actions above it moved it out (#1018).
-    const { A, B, excused } = paired(before, after);
+    const paired = pairPasses(flatten(before.rows), flatten(after.rows));
+    assert.deepEqual(paired.lost.map((x) => `${x.story} ${name(x)} ${x.label}`), [], 'The two runs found different targets.');
+    const { A, B } = paired;
     assert.equal(A.length, B.length, 'The two runs found different numbers of targets.');
-    t.diagnostic(`${A.length} targets without the sheet, ${B.length} with it; scrolled out in one run: ${excused.join('; ') || 'none'}`);
+    t.diagnostic(`${A.length} targets in both runs, ${paired.edge.length} at a scroll region's edge in one run only`);
     assert.ok(
       B.length >= 1000,
       `${B.length} targets measured at 390. The count is the coverage; a collapse here is a `
@@ -829,25 +854,32 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
           < flatten((await at(390, true, withCss, tasks, one)).rows).length,
         'A sheet that hides the title links counted the same targets at the shared viewport.',
       );
-      // The pairing leaves out only a row that a scrolling panel hides in one run. The
-      // Notifications panel's last title link is that row, so the pairing excuses it. A sheet
-      // that hides the link, or a story that draws it twice, still changes the count. #1018
+      // The Notifications panel's last title link shows 3px at the panel's lower edge without
+      // the sheet, and the 13px gap of the actions above it pushes it under the edge. The
+      // pairing allows it only as a cut at the block axis of a scroll region. A probe that
+      // reads the inline axis alone, a sheet that hides the link, and a story that draws a
+      // copy of it all fail. Limit: one story, the Phone panel. #1018
       const panel = subjects.filter((s) => s.id === 'apps-notifications--phone-panel');
       assert.equal(panel.length, 1, 'The Notifications phone panel story is not in the sweep.');
-      const height = shared.get(panel[0].id);
-      const run = (sheet, which = panel) => at(390, true, sheet, which, height);
-      const base = await run(without);
-      const kept = paired(base, await run(withCss));
-      assert.equal(kept.A.length, kept.B.length, 'The pairing did not excuse a row that the sheet scrolled out.');
-      assert.equal(kept.excused.length, 1, `The pairing excused ${JSON.stringify(kept.excused)}, not the one scrolled-out row.`);
-      const gone = paired(base, await run(withCss + '.ui-dropdown__open { display: none !important; }'));
-      assert.notEqual(gone.A.length, gone.B.length, 'A sheet that hides the title links was excused as a scrolled-out row.');
+      const run = async (sheet, which = panel, probe = PROBE) => flatten((await pass(browser, {
+        subjects: which, css: sheet, width: 390, coarse: true, size: TAP_MIN, viewportHeight: shared.get(panel[0].id), probe,
+      })).rows);
+      const report = (p) => [p.lost.map((x) => x.text), p.edge.map((x) => x.text)];
+      const onSheet = await run(withCss);
+      assert.deepEqual(report(pairPasses(await run(without), onSheet)), [[], ['Report March totals is ready']],
+        'The pairing did not allow only the title link at the panel\'s lower edge.');
+      const source = PROBE.toString();
+      const inlineOnly = source.replace("    ['overflowY', 'top', 'bottom', 'clientTop', 'clientHeight', 'scrollHeight'],\n", '');
+      assert.notEqual(inlineOnly, source, 'The mutation found no block axis in the probe.');
+      const blind = await run(without, panel, (0, eval)(`(${inlineOnly})`));
+      assert.deepEqual(report(pairPasses(blind, onSheet)), [['Report March totals is ready'], []],
+        'A probe that reads the inline axis alone still allowed the title link.');
+      const noLinks = await run(withCss + '.ui-dropdown__open { display: none !important; }');
+      assert.ok(pairPasses(await run(without), noLinks).lost.length > 1, 'A sheet that hides the title links passed.');
       const link = /<a [^>]*class="[^"]*ui-dropdown__open[^"]*"[^>]*>[\s\S]*?<\/a>/.exec(panel[0].html);
-      assert.ok(link, 'The Notifications panel has no title link to draw twice.');
-      // The copy goes after the story's last control, so every other control keeps its place.
-      const doubled = [{ ...panel[0], html: panel[0].html + link[0] }];
-      const twice = paired(base, await run(withCss, doubled));
-      assert.equal(twice.B.length, twice.A.length + 1, 'A story that draws a title link twice was not rejected.');
+      assert.ok(link, 'The Notifications panel has no title link to copy.');
+      const copied = await run(withCss, [{ ...panel[0], html: panel[0].html + link[0] }]);
+      assert.equal(pairPasses(await run(without), copied).lost.length, 1, 'A story that draws a copy of a title link passed.');
     });
 
     await t.test('a vh-capped region measured once is rejected', async () => {
@@ -1678,6 +1710,32 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
   }
 });
 
+/* A region that takes the focus holds a button near its left edge, and the button's tap
+ * layer reaches past the region's edge. A tap there runs a control in the region, so the
+ * region keeps its reach on that side. The mutation stops the walk at any other owner, as
+ * the probe did before #1009, and must read the region's left side as 0. Limit: one region
+ * and one inner control on the inline axis. The sweep holds the rest. */
+test('a control inside a region gives the region its reach, not a loss', { skip: !RUN && 'set TAP_ZONES=1' }, async () => {
+  const { PROBE, playwright } = await import('./lib/tap-zone.js');
+  const html = '<style>.r{display:block;width:300px;height:60px;margin:40px 0 0 60px}'
+    + '.b{position:relative;margin:10px 0 0 8px;width:60px;height:30px}'
+    + '.b::after{content:"";position:absolute;inset:0 0 0 -20px}</style>'
+    + '<div class="r" tabindex="0" aria-label="Region"><button class="b">Box</button></div>';
+  const args = { html, size: TAP_MIN, interior: 8, families: [], within: [] };
+  const source = PROBE.toString();
+  const old = source.replace('if (o !== i && !(o !== -1 && el.contains(els[o]))) break;', 'if (o !== i) break;');
+  assert.notEqual(old, source, 'The mutation found no walk in the probe.');
+  const browser = await (await playwright()).chromium.launch({ executablePath: process.env.UI_CHROME });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+    const left = async (probe) => (await page.evaluate(`(${probe})(${JSON.stringify(args)})`)).find((t) => t.label === 'Region').sides[0];
+    assert.ok(await left(source) >= 10, 'The region lost the reach that its own button holds.');
+    assert.equal(await left(old), 0, 'The walk that stops at any owner still reached past the button, so this case proves nothing.');
+  } finally {
+    await browser.close();
+  }
+});
+
 /* A scroll panel shows its first row and clips the next two. Under the panel, a button's
  * tap layer reaches up over the clipped rows' layout boxes. A tap there runs the button,
  * which is correct, because the rows are not drawn there. The mutation reads each row's
@@ -1698,7 +1756,7 @@ test('a row that a scroll panel clips has no drawn pixel under the panel', { ski
   const browser = await (await playwright()).chromium.launch({ executablePath: process.env.UI_CHROME });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
-    const thieves = async (probe) => (await page.evaluate(`(${probe})(${JSON.stringify(args)})`)).targets
+    const thieves = async (probe) => (await page.evaluate(`(${probe})(${JSON.stringify(args)})`))
       .filter((t) => t.text !== 'Box').flatMap((t) => t.lostTo.map(([, to]) => `${t.text} ← ${to}`));
     assert.deepEqual(await thieves(source), [], 'A row that the panel clips lost pixels it does not draw.');
     const mutated = await thieves(unclipped);

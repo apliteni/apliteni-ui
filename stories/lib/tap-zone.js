@@ -281,11 +281,6 @@ export async function rowFixtures() {
  * drawn box belong to somebody else. The third is kept as points rather than a
  * count so the gate can ask whether a control LOST one it used to own.
  *
- * It returns the targets, and `scrolledOut`: the controls that a scrolling panel hides
- * whole. Each is named by `at`, its place among every control the story draws, which the
- * same story keeps in both passes. A sheet may move a row inside a scrolling panel, so a
- * row at the panel's lower edge can show in one pass and not in the other (#1018).
- *
  * why: docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step
  */
 export const PROBE = ({ html, size, interior, families, within }) => {
@@ -328,33 +323,46 @@ export const PROBE = ({ html, size, interior, families, within }) => {
     return new DOMRect(left, top, Math.max(right - left, 0), Math.max(bottom - top, 0));
   };
 
-  const shown = (el) => {
+  // How each ancestor that cuts the box clips it, once for each axis it cuts: 'scroll' where
+  // the ancestor scrolls on that axis, so a scroll reaches the rest, and 'clip' where it does
+  // not. The same chain as drawnBox. Security review of PR 1015, finding 1 (#1009). The block
+  // axis holds a row at a scroll panel's lower edge, which the sheet can push under it (#1018).
+  const AXES = [
+    ['overflowX', 'left', 'right', 'clientLeft', 'clientWidth', 'scrollWidth'],
+    ['overflowY', 'top', 'bottom', 'clientTop', 'clientHeight', 'scrollHeight'],
+  ];
+  const scrollCuts = (el) => {
+    const out = [];
+    const box = el.getBoundingClientRect();
+    let mode = getComputedStyle(el).position;
+    for (let a = el.parentElement; a && a !== document.body && mode !== 'fixed'; a = a.parentElement) {
+      const c = getComputedStyle(a);
+      if (mode === 'absolute' && c.position === 'static') continue;
+      mode = c.position;
+      const r = a.getBoundingClientRect();
+      for (const [overflow, start, end, edge, size, full] of AXES) {
+        if (c[overflow] === 'visible') continue;
+        const lo = r[start] + a[edge]; const hi = lo + a[size];
+        if (box[start] >= lo - 0.5 && box[end] <= hi + 0.5) continue;
+        const scrolls = /^(auto|scroll)$/.test(c[overflow]) && a[full] > a[size];
+        out.push(scrolls ? 'scroll' : 'clip');
+      }
+    }
+    return out;
+  };
+
+  const visible = (el) => {
     const c = getComputedStyle(el);
     if (c.display === 'none' || c.visibility === 'hidden') return false;
     if (Number.parseFloat(c.opacity || '1') === 0) return false;
     if (c.pointerEvents === 'none') return false;
     if (el.disabled || el.getAttribute('aria-disabled') === 'true') return false;
-    return !el.closest('[hidden], [aria-hidden="true"]');
-  };
-  const drawnAtAll = (r) => r.width >= 1 && r.height >= 1;
-  const visible = (el) => shown(el) && drawnAtAll(drawnBox(el));
-  // A control with a layout box that an ancestor which scrolls hides whole: the user scrolls
-  // that ancestor to reach it. Limit: it does not ask which clipping ancestor hid the control.
-  const scrolls = (a) => {
-    const c = getComputedStyle(a);
-    return (c.overflowY !== 'visible' && a.scrollHeight > a.clientHeight + 1)
-      || (c.overflowX !== 'visible' && a.scrollWidth > a.clientWidth + 1);
-  };
-  const hiddenByScroll = (el) => {
-    if (!shown(el) || !drawnAtAll(el.getBoundingClientRect()) || drawnAtAll(drawnBox(el))) return false;
-    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) if (scrolls(a)) return true;
-    return false;
+    if (el.closest('[hidden], [aria-hidden="true"]')) return false;
+    const r = drawnBox(el);
+    return r.width >= 1 && r.height >= 1;
   };
 
-  const all = [...document.body.querySelectorAll(SELECTOR)];
-  const place = new Map(all.map((el, i) => [el, i]));
-  const scrolledOut = all.filter(hiddenByScroll).map((el) => place.get(el));
-  const els = all.filter(visible);
+  const els = [...document.body.querySelectorAll(SELECTOR)].filter(visible);
   const index = new Map(els.map((el, i) => [el, i]));
   const boxes = els.map((el) => el.getBoundingClientRect());
   const drawn = els.map(drawnBox);
@@ -431,7 +439,10 @@ export const PROBE = ({ html, size, interior, families, within }) => {
     // lines. Not the pass/fail number — `floorMiss` above is — but the one a
     // reader of the report wants beside a miss.
     // A side the viewport edge stopped is marked: its reach is a lower bound,
-    // and the shrink check reads it as one.
+    // and the shrink check reads it as one. A point that a control inside this one
+    // owns is this one's too, as related() says: a tap there runs a control in it.
+    // A card's checkbox whose layer reached the card's edge read as the card's loss
+    // (#1009).
     const edges = [];
     const walk = (dx, dy) => {
       let n = 0;
@@ -439,7 +450,8 @@ export const PROBE = ({ html, size, interior, families, within }) => {
         const x = dx === 0 ? cx : (dx < 0 ? b.x - 0.5 - n : b.right - 0.5 + n);
         const y = dy === 0 ? cy : (dy < 0 ? b.y - 0.5 - n : b.bottom - 0.5 + n);
         if (x < 0 || y < 0 || x >= window.innerWidth) { edges.push(true); return n; }
-        if (owner(x, y) !== i) break;
+        const o = owner(x, y);
+        if (o !== i && !(o !== -1 && el.contains(els[o]))) break;
       }
       edges.push(false);
       return n;
@@ -565,7 +577,6 @@ export const PROBE = ({ html, size, interior, families, within }) => {
     }
 
     out.push({
-      at: place.get(el),
       tag: el.tagName.toLowerCase(),
       cls: typeof el.className === 'string' ? el.className : '',
       // Which of the sheet's carrier selectors this target is, asked of the
@@ -576,6 +587,10 @@ export const PROBE = ({ html, size, interior, families, within }) => {
       // whether an opening bought anything at all.
       within: (within || []).filter((sel) => { try { return el.closest(sel); } catch { return false; } }),
       text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 32),
+      label: el.getAttribute('aria-label') || '',
+      // The ancestors that cut it, each 'scroll' or 'clip' on each axis they cut. Only a
+      // cut by a scroll region lets a scroll reach the rest. See cutAtScroll.
+      cuts: d.width < b.width - 0.5 || d.height < b.height - 0.5 ? scrollCuts(el) : [],
       drawn: [Math.round(b.width * 100) / 100, Math.round(b.height * 100) / 100],
       reach: [Math.round(reachX * 100) / 100, Math.round(reachY * 100) / 100],
       sides,
@@ -590,7 +605,7 @@ export const PROBE = ({ html, size, interior, families, within }) => {
       stolen,
     });
   }
-  return { targets: out, scrolledOut };
+  return out;
 };
 
 /**
@@ -657,7 +672,7 @@ export async function settle(browser, { subjects, css, width, coarse, rounds = 6
 /** The tallest page the rig lays out. A control below it has no reach to measure. */
 export const VIEW_CAP = 20000;
 
-export async function pass(browser, { subjects, css, width, coarse, size, interior = 8, families = [], within = [], rounds = 6, viewportHeight }) {
+export async function pass(browser, { subjects, css, width, coarse, size, interior = 8, families = [], within = [], rounds = 6, viewportHeight, probe = PROBE }) {
   const ctx = await browser.newContext({
     viewport: { width, height: 900 },
     deviceScaleFactor: 1,
@@ -718,8 +733,8 @@ export async function pass(browser, { subjects, css, width, coarse, size, interi
         ({ full, content } = await settleStory(page, s, width, rounds));
       }
       const height = full;
-      const { targets, scrolledOut } = await page.evaluate(PROBE, { html: s.html, size, interior, families, within });
-      if (targets.length || scrolledOut.length) rows.push({ story: s.id, targets, scrolledOut, height, cut: content > VIEW_CAP });
+      const targets = await page.evaluate(probe, { html: s.html, size, interior, families, within });
+      if (targets.length) rows.push({ story: s.id, targets, height, cut: content > VIEW_CAP });
     }
     return { media, rows };
   } finally {
@@ -741,26 +756,6 @@ export const flatten = (rows) =>
   rows.flatMap((r) => r.targets.map((t) => ({ ...t, story: r.story })));
 
 /**
- * The targets of two passes over the same subjects, paired place by place. A target that
- * one pass draws and the other pass has scrolled out of its panel is left out of both, and
- * listed in `excused`. Any other target that one pass has and the other has not stays in,
- * so the count check still rejects it. Limit: an excused target is not measured in either
- * pass. #1018
- */
-export function paired(before, after) {
-  const out = (rows) => new Set(rows.flatMap((r) => r.scrolledOut.map((at) => `${r.story}#${at}`)));
-  const [hidBefore, hidAfter] = [out(before.rows), out(after.rows)];
-  const [A, B] = [flatten(before.rows), flatten(after.rows)];
-  const keep = (hid) => (t) => !hid.has(`${t.story}#${t.at}`);
-  return {
-    A: A.filter(keep(hidAfter)),
-    B: B.filter(keep(hidBefore)),
-    excused: [...A.filter((t) => !keep(hidAfter)(t)), ...B.filter((t) => !keep(hidBefore)(t))]
-      .map((t) => `${t.story} ${t.tag} “${t.text}”`),
-  };
-}
-
-/**
  * Whether target `b` reaches less than `a`, the same target without the sheet,
  * with half a pixel of slack. An edge-stopped side measures a lower bound. So
  * where the viewport edge stopped `b`, that side loses nothing to `a`. Where it
@@ -780,6 +775,44 @@ export const shrinks = (b, a, size) => {
   const axis = (k) => b.drawn[k / 2] + side(k) + side(k + 1) + Math.min(1, shared(k) + shared(k + 1))
     - (a.drawn[k / 2] + a.sides[k] + a.sides[k + 1]);
   return [0, 2].some((k) => axis(k) < -0.5);
+};
+
+/** True when every ancestor that cuts the target scrolls on each axis it cuts it on. */
+export const cutAtScroll = (t) => (t.cuts ?? []).length > 0 && t.cuts.every((c) => c === 'scroll');
+
+/**
+ * The two passes' targets, paired by story, name, label and order. A target only in
+ * the pass without the sheet is allowed when that pass already shows it cut by a scroll
+ * region: a control half under the region's edge, which the sheet's wider gap pushes
+ * fully under it. The edge is inline in a table card (#1009) and the lower edge of a
+ * menu panel (#1018). Its pair is dropped from both lists, so
+ * the size and reach checks compare like with like. Any other unpaired target is
+ * returned in `lost`, also a cut one only in the pass with the sheet, because no
+ * floor check would measure it (security review of PR 1015, finding 2).
+ * Limits: a control the sheet pushes from half drawn to hidden is not measured in
+ * either pass. A cut by an `overflow: hidden` or `clip` ancestor is never allowed,
+ * even where a script would scroll it. clip-path and contain: paint are not read.
+ */
+export const pairPasses = (A, B) => {
+  const keyed = (list) => {
+    const seen = new Map();
+    return list.map((t) => {
+      const base = `${t.story}|${name(t)}|${t.label ?? ''}`;
+      const n = (seen.get(base) ?? 0) + 1;
+      seen.set(base, n);
+      return [`${base}|${n}`, t];
+    });
+  };
+  const ka = keyed(A); const kb = keyed(B);
+  const inB = new Map(kb); const inA = new Map(ka);
+  const onlyA = ka.filter(([k]) => !inB.has(k)).map(([, t]) => t);
+  const onlyB = kb.filter(([k]) => !inA.has(k)).map(([, t]) => t);
+  return {
+    A: ka.filter(([k]) => inB.has(k)).map(([, t]) => t),
+    B: kb.filter(([k]) => inA.has(k)).map(([, t]) => t),
+    edge: onlyA.filter(cutAtScroll),
+    lost: [...onlyA.filter((t) => !cutAtScroll(t)), ...onlyB],
+  };
 };
 
 /** A one-line name for a target, for a failure message somebody has to act on. */

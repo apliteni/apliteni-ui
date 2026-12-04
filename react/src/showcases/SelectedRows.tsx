@@ -101,7 +101,7 @@ function Documents({ initialSelected = ['Field guide', 'Release notes'], onOffse
     sections={[{ href: '#documents', label: 'Documents', icon: 'doc' }, { href: '#settings', label: 'Settings', icon: 'gear' }]}
     account={{ name: 'Demo Editor', email: 'editor@example.com' }} onSignOut={() => {}}>
     <div ref={page}>
-      <Card>
+      <Card elevation="flat">
         <DataTable columns={columns} rows={rows} pager={false} caption="Documents" scrollLabel="Documents" stickyHeader pinnedIdentity
           selected={selected} onToggle={toggle} onTogglePage={togglePage} />
       </Card>

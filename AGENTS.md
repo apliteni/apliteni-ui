@@ -152,11 +152,11 @@ how Chromium fades a disabled select. `react/src/field-ground.test.tsx` reads th
 ## Check the field focus locally
 
 Before opening a PR that changes a field's `:focus-visible` rule in `src/styles/input.css`,
-`src/styles/dropdown.css`, `src/styles/filter-bar.css` or `src/styles/feedback.css`, walk the
+`src/styles/dropdown.css` or `src/styles/filter-bar.css`, walk the
 fields' Tab stops in a real browser. Run `npm run build-storybook` first, then:
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js FIELD_FOCUS=1 node --test stories/field-focus.test.js`
 It walks every story of a field component at 1280 and 390, and must measure each field it marks.
-It opens each search Dropdown and the feedback box. Report the result in the PR. CI runs only the
+It opens each search Dropdown. Report the result in the PR. CI runs only the
 source half, in `src/styles/focus-ring.test.js`.
 
 ## Check the form select fit locally
@@ -238,6 +238,17 @@ Run `npm run build-storybook` first, then:
 Without `UI_WEB_VITALS` the keyboard walk fails: stories/table-edge-shade.test.js:270
 `point UI_WEB_VITALS at web-vitals/dist/web-vitals.iife.js`
 Report the result in the PR. CI runs only this gate's source half.
+
+## Check the table card locally
+
+Before opening a PR that changes the in-card rules of `src/styles/table.css`, a table card's corners
+in `src/styles/card.css`, or the idle scroll bar rules in `src/styles/base.css`, walk the table cards
+in a real browser. Run `npm run build-storybook` first, then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js TABLE_CARD=1 node --test stories/table-card.test.js`
+It walks the keys, clicks and taps at 10 sizes and on 6 devices. It also finds every story with a
+hover table in a card and measures its band, text edge and header rule at 1280 and 390. Report the
+result in the PR. CI runs only the source halves, in `src/styles/card-bleed.test.js` and
+`src/styles/scrollbar.test.js`.
 
 ## Check the code block's edge shade locally
 
