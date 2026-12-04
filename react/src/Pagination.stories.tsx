@@ -72,13 +72,16 @@ const paymentColumns: Column<Payment>[] = [
 ];
 
 // #953: a page change brings the start of the table back into view, so the reader who
-// pressed Next at the foot of a long page meets the first new row.
+// pressed Next at the foot of a long page meets the first new row. #904: the rows select
+// stands on the pager's one row, so the walk reads that row under a real table.
 function PaymentLedger() {
   const [query, setQuery] = useState('');
+  const [size, setSize] = useState(25);
   const shown = PAYMENTS.filter((p) => `${p.name} ${p.payee}`.toLowerCase().includes(query.trim().toLowerCase()));
   return <Card>
     <div className="ui-filter-bar"><SearchField ariaLabel="Filter payments" value={query} onChange={(e) => setQuery(e.currentTarget.value)} /></div>
-    <DataTable columns={paymentColumns} rows={shown} selectable={false} pageSize={25}
+    <DataTable columns={paymentColumns} rows={shown} selectable={false} pageSize={size}
+      pageSizes={PAGE_SIZES} onPageSizeChange={setSize}
       pagerLabel="Payment pages" pagerTotalLabel="Payments" scrollOnPageChange />
   </Card>;
 }
