@@ -5,7 +5,8 @@
 //
 // Limits: jsdom runs no transition, so each test states the panel's timing, and the panel
 // stays mounted only because its transitionend never comes.
-import { render } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import { startTransition, Suspense, useState, type ReactNode } from 'react';
 import { afterEach } from 'vitest';
 import { Drawer } from './Drawer';
 import { Modal } from './Modal';
@@ -40,4 +41,38 @@ it('a Drawer keeps what it showed while open until it has left', () => {
   expect(document.querySelector('.ui-drawer')).not.toBeNull();
   expect([text('.ui-drawer__title'), text('.ui-drawer__status'), text('.ui-drawer__body'), text('.ui-drawer__footer')])
     .toEqual(['Invoice reader', 'Active', 'Invoice reader', 'Revoke']);
+});
+
+// It holds only what React committed. A transition to "email" whose body suspends is
+// dropped, so the screen still shows "phone". Closing then must leave with "phone", not
+// with the dropped "email", which would suspend again and put the fallback in the
+// dialog's place. #987
+const never = new Promise<never>(() => {});
+const Body = ({ field }: { field: string }) => { if (field === 'email') throw never; return <label>{field}</label>; };
+type Show = (field: string | null) => void;
+type Dialog = (field: string | null, body: ReactNode) => ReactNode;
+function Dropped({ dialog, expose }: { dialog: Dialog; expose: (show: Show) => void }) {
+  const [field, setField] = useState<string | null>('phone');
+  expose(setField);
+  return <>{dialog(field, field && <Body field={field} />)}</>;
+}
+const leaveAfterDroppedRender = (dialog: Dialog) => {
+  let show: Show = () => {};
+  render(<Suspense fallback={<p>Loading</p>}><Dropped dialog={dialog} expose={(s) => { show = s; }} /></Suspense>);
+  act(() => { startTransition(() => show('email')); });
+  act(() => { show('phone'); });
+  act(() => { show(null); });
+  expect(screen.queryByText('Loading')).toBeNull();
+};
+
+it('a Modal leaves with what React committed, not with a dropped render', () => {
+  slow('.rx-modal');
+  leaveAfterDroppedRender((field, body) => <Modal open={field !== null} title={`Edit ${field ?? ''}`} onClose={() => {}}>{body}</Modal>);
+  expect([text('.rx-modal__title'), text('.rx-modal__body label')]).toEqual(['Edit phone', 'phone']);
+});
+
+it('a Drawer leaves with what React committed, not with a dropped render', () => {
+  slow('.ui-drawer__panel');
+  leaveAfterDroppedRender((field, body) => <Drawer open={field !== null} title={field ?? ''} onClose={() => {}}>{body}</Drawer>);
+  expect([text('.ui-drawer__title'), text('.ui-drawer__body label')]).toEqual(['phone', 'phone']);
 });
