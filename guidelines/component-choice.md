@@ -44,15 +44,15 @@
 
 <!-- rule: panels -->
 
-**Rule:** Use `tabs()` to switch panels and `segmented()` for a choice that owns no panel.
+**Rule:** Use tabs for panels, a switch for 2 choices and a quiet dropdown for more.
 
-**Why:** A tablist promises a panel and arrow keys.
+**Why:** A tablist promises a panel, and a third pill crowds a switch.
 
-**Except:** Links between locations are neither; the kit’s nav uses aria-current, not a tablist.
+**Except:** Nav links are neither, and use aria-current.
 
-**Do:** Use a segmented control to filter one list by Any, Verified or Pending.
+**Do:** Put Open or Paid in a switch, and three statuses in a dropdown.
 
-**Don't:** Give those filters tab roles.
+**Don't:** Put three filters in a switch.
 
 ## Open a panel at its control
 

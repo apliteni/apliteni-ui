@@ -4,7 +4,7 @@ import { DataTable } from '../DataTable';
 import { EmptyState } from '../EmptyState';
 import { Button } from '../primitives/Button';
 import { SearchField } from '../SearchField';
-import { Segmented } from '../Segmented';
+import { Dropdown } from '../Dropdown';
 import { Icon } from '../primitives/Icon';
 import { ThreeColumnPage, type ThreeColumnDepth } from '../ThreeColumnPage';
 import { Wizard, type WizardStep, type WizardStepState } from '../Wizard';
@@ -21,6 +21,7 @@ const CHECKS = [
   { id: 'rates', label: 'Exchange rates', text: 'Review the exchange rates for these rows.', action: 'Verify' },
 ];
 const MONTHS = ['October', 'September', 'August', 'July', 'June', 'May'];
+const DOCUMENTS: Record<string, string> = { all: 'All', Ready: 'Ready', Missing: 'Missing' };
 type Row = { day: string; name: string; doc: string; amount: string; status: 'Ready' | 'Missing' };
 const ROWS: Row[] = [
   ['03', 'Aster Paper', 'INV-104', '184.20'], ['04', 'Birch Studio', 'INV-105', '620.00'], ['05', 'Cedar Tools', '', '92.50'],
@@ -95,8 +96,9 @@ export function MonthClose({ stage: start = 'sources', depth: startDepth = 2 }: 
       { title: open, children: <div className="ui-columns__body">
         <div className="ui-toolbar">
           <SearchField ref={searchField} ariaLabel="Search rows" size="sm" value={search} onChange={event => setSearch(event.target.value)} />
-          <Segmented label="Document" size="sm" value={filter} onChange={setFilter}
-            options={[{ value: 'all', label: 'All' }, { value: 'Ready', label: 'Ready' }, { value: 'Missing', label: 'Missing' }]} />
+          {/* Three filters, so a quiet dropdown: a switch holds 2 options. #987 */}
+          <Dropdown variant="select" ghost size="sm" ariaLabel="Document" value={DOCUMENTS[filter]} selectedValue={filter}
+            items={Object.entries(DOCUMENTS).map(([value, label]) => ({ value, label }))} onSelect={value => setFilter(String(value))} />
         </div>
         {/* The document stands under the payee, and the payee's name wraps first, so the amount
             stays in view in a narrow column. */}

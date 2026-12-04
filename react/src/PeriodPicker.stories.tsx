@@ -5,7 +5,7 @@ import { Card } from './primitives/Card';
 import { DataTable, type Column } from './DataTable';
 import { NumericValue, DeltaValue } from './TableValues';
 import { BusyRegion, Skeleton, SkeletonTable } from './Loading';
-import { Segmented } from './Segmented';
+import { Dropdown } from './Dropdown';
 import { Tooltip } from './Tooltip';
 import { Badge } from './primitives/Badge';
 import { Icon } from './primitives/Icon';
@@ -29,9 +29,8 @@ const months: Month[] = [
   { value: '2026-09', short: 'Sep', name: 'September', status: 'Open', icon: 'clock' },
 ];
 // Announce the status once, in the live region.
-const options = months.map(month => ({
-  value: month.value, label: month.short, ariaLabel: `${month.name} 2026`,
-}));
+// Six months, so a quiet dropdown: a switch holds 2 options. #987
+const options = months.map(month => ({ value: month.value, label: month.name }));
 
 const grouped = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
 // The finance showcase's typesetting: digits, a space, then the symbol, and
@@ -145,7 +144,7 @@ function Example({ busy = false }: { busy?: boolean }) {
     <div id="report" style={layout.report}>
       <div style={layout.control}>
         <div style={layout.now}>
-          <Segmented label="Period" options={options} value={value} onChange={choose} />
+          <Dropdown variant="select" ghost ariaLabel="Period" items={options} value={selected.name} selectedValue={value} onSelect={next => choose(String(next))} />
           <p role="status" style={layout.now}>
             <Badge><Icon name={selected.icon} />{selected.status}</Badge>
             {selected.note && <Badge><Icon name="info" />{selected.note}</Badge>}

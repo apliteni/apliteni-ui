@@ -1,4 +1,4 @@
-import { act, render, screen, fireEvent, within } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { Default, Loading } from './PeriodPicker.stories';
 
@@ -8,12 +8,11 @@ it('changes the report, its comparison and the URL with the period', () => {
   window.history.replaceState(null, '', '?period=2026-08');
   render(Default.render());
   expect(screen.getByRole('status')).toHaveTextContent('Complete');
-  const period = screen.getByRole('toolbar', { name: 'Period' });
-
-  // The pill reads "Apr"; the accessible name is the month, and says it once.
-  const april = within(period).getByRole('button', { name: 'April 2026' });
-  expect(april).toHaveTextContent('Apr');
-  fireEvent.click(april);
+  // Six months, so the period is a quiet dropdown. Its name says the chosen month once.
+  const period = screen.getByRole('button', { name: 'Period: August' });
+  fireEvent.click(period);
+  fireEvent.click(screen.getByRole('option', { name: 'April' }));
+  expect(screen.getByRole('button', { name: 'Period: April' })).toBeInTheDocument();
   expect(screen.getByRole('status')).toHaveTextContent('Closed');
   expect(screen.getByRole('heading', { level: 2, name: 'Ledger' })).toBeInTheDocument();
   // The first month has nothing to compare against, and says so rather than 0 €.
@@ -25,7 +24,8 @@ it('changes the report, its comparison and the URL with the period', () => {
   expect(screen.getByText('30,000 €')).toBeInTheDocument();
   expect(window.location.search).toContain('period=2026-04');
 
-  fireEvent.keyDown(april, { key: 'End' });
+  fireEvent.click(screen.getByRole('button', { name: 'Period: April' }));
+  fireEvent.click(screen.getByRole('option', { name: 'September' }));
   expect(screen.getByRole('status')).toHaveTextContent('Open');
   expect(screen.getByText('41,000 €')).toBeInTheDocument();
   // Negative money uses U+2212, not the hyphen the plain formatter emits.
@@ -53,7 +53,7 @@ it('announces both pending regions while the period is fetched', () => {
   expect(busy[0]).toHaveTextContent('Loading September cash flow…');
   expect(busy[1]).toHaveTextContent('Loading September ledger…');
   // The one useful thing to do while waiting stays live.
-  expect(within(screen.getByRole('toolbar', { name: 'Period' })).getByRole('button', { name: 'April 2026' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Period: September' })).toBeEnabled();
 });
 
 // The palette opens another monthly report, rather than linking to this page.

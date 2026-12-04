@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.249.0', date: '2026-12-04',
+    changes: [
+      ['changed', 'A `Segmented` switch now holds 2 options. For a choice of 3 or more, use a quiet dropdown: a `Dropdown` with `variant="select"` and `ghost`. `Segmented` still draws 3 or more options, so an app that has them keeps working, but the Component choice rule Match controls to panels now asks for the dropdown. The kit\'s stories, showcases and guideline pictures follow the rule. Part of #987.', ['Segmented', 'Dropdown', 'Guidelines']],
+    ],
+  },
+  {
     v: '0.239.4', date: '2026-12-04',
     changes: [
       ['fixed', 'The `DatePicker` calendar in a `Field` is as wide as the calendar again, not as wide as its trigger, so the weekday names and the month name keep one line. A list panel in a `Field` is still as wide as its trigger. Part of #1006.', ['DatePicker']],

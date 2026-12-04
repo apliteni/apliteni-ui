@@ -589,8 +589,8 @@ minimum height of `--btn-height-md`, so the row keeps the height of an md button
 ### Dropdown
 
 `Dropdown` with `variant="select"` chooses one value from a list. With `variant="menu"` it holds a
-list of actions. When all the choices fit on one row and must stay visible, use
-[`Segmented`](#segmented). When a dropdown must have a search field:
+list of actions. When a choice has 2 options that must stay visible, use
+[`Segmented`](#segmented). A choice of 3 or more takes a `ghost` select, the quiet dropdown. When a dropdown must have a search field:
 [Component choice](../guidelines/component-choice.md).
 
 ```tsx
@@ -1034,9 +1034,15 @@ Upload button stays the keyboard path.
 
 [Segmented or tabs?](#segmented-or-tabs) says when to use `Segmented`.
 
+Give a `Segmented` 2 options. For a choice of 3 or more, use a quiet dropdown: a
+[`Dropdown`](#dropdown) with `variant="select"` and `ghost`, and `size="sm"` on a toolbar or a title
+row. `Segmented` still draws 3 or more options, so an app that has them keeps working.
+
 ```tsx
-<Segmented label="Period" value={period} onChange={setPeriod}
-  options={[{ value: 'm', label: 'Month' }, { value: 'q', label: 'Quarter' }, { value: 'y', label: 'Year' }]} />
+<Segmented label="Basis" value={basis} onChange={setBasis}
+  options={[{ value: 'cash', label: 'Cash' }, { value: 'accrual', label: 'Accrual' }]} />
+<Dropdown variant="select" ghost size="sm" ariaLabel={`Period: ${period.label}`} value={period.label}
+  selectedValue={period.value} items={periods} onSelect={setPeriodById} />
 ```
 
 `appearance` is `pill`, the default, or `underline`. `size="sm"` makes the pill smaller. The
@@ -1294,7 +1300,8 @@ as one table. When the content is wider than the column, the card takes the full
 the content scrolls inside it. The card is as wide as the column in both themes.
 
 **Setting rows.** A setting row keeps its choice on one line. On a phone, the control stands under
-its label and hint. `ui-card__row--tight-choice` keeps a three-option row on one line below 360px.
+its label and hint. `ui-card__row--tight-choice` keeps a switch row on one line below 360px. A setting with 3 or more
+choices takes a quiet dropdown, which stays on one line without it.
 
 **A row glyph.** `.ui-card__glyph` is a muted mark at the end of a card row, such as the chevron that
 opens a detail page. It is 18px with a 2-unit stroke, so it clears the glyph floor. A granted check
@@ -2159,8 +2166,9 @@ fragments stay as they are.
 
 Ask what is behind the choice. If a choice shows a different block of content on the same page, that
 content is a panel. Use [`Tabs`](#tabs). If a choice only narrows a list, flips a unit or sets a
-preference, there is no panel. When all the options fit on one row, use [`Segmented`](#segmented).
-Both need a name in `label`.
+preference, there is no panel. For 2 options, use [`Segmented`](#segmented). For 3 or more, use a
+quiet [`Dropdown`](#dropdown) with `variant="select"` and `ghost`. Each needs a name: `label` on
+`Segmented`, `ariaLabel` on the dropdown.
 
 ### SuccessPanel or Success?
 

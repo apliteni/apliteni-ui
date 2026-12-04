@@ -4,16 +4,20 @@
 // why: docs/components.md#stat-bands
 
 // Allowed shared descriptions are a band caption or a direct `data-period-basis`
-// child beside a pressed segment. The attribute is the author's period claim.
-// The gate does not infer a period from a segment label or `data-seg` name.
+// child beside a pressed segment or a select dropdown that shows a chosen value. A choice of
+// 3 or more periods is a quiet dropdown (#987). The attribute is the author's period claim.
+// The gate does not infer a period from a segment label, a dropdown name or `data-seg` name.
+const chosen = (control) => (control.classList.contains('ui-seg')
+  ? !!control.querySelector('button[aria-pressed="true"]')
+  : !!control.querySelector(':scope > [aria-haspopup="listbox"] .ui-dropdown__value:not(.is-placeholder)')?.textContent.trim());
 export const allowedBases = (root) => {
   const found = new Map();
   for (const caption of root.querySelectorAll('.ui-stats__basis[id]')) {
     found.set(caption.id, "the band's caption");
   }
-  for (const control of root.querySelectorAll('.ui-seg')) {
-    // An unpressed strip selects nothing, so it states no window.
-    if (!control.querySelector('button[aria-pressed="true"]')) continue;
+  for (const control of root.querySelectorAll('.ui-seg, .ui-dropdown')) {
+    // A strip with nothing pressed, or a select with no value, selects nothing, so it states no window.
+    if (!chosen(control)) continue;
     const row = control.parentElement;
     if (!row) continue;
     for (const line of row.children) {

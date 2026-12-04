@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { icon, iconCategories, iconNames } from '../../src/assets/icons.js';
-import { Segmented } from '../../react/src/Segmented';
+import { Dropdown } from '../../react/src/Dropdown';
 
 const meta: Meta = { title: 'Foundations/Iconography', parameters: { layout: 'fullscreen' } };
 export default meta;
@@ -67,7 +67,8 @@ function IconSet() {
         <p>{'One line set — 24×24, 1.7 stroke, '}<code>currentColor</code>{'. Feather / Lucide house style, shipped as inline SVG. Call '}<code>icon('name')</code>; click any glyph to copy that call.</p>
         <div className="ic-controls">
           <input className="ic-search" type="search" placeholder={`Search ${iconNames.length} icons…`} aria-label="Search icons" value={query} onChange={e => setQuery(e.target.value)} />
-          <Segmented options={['16', '20', '24'].map(v => ({ value: v, label: v }))} value={size} onChange={setSize} size="sm" label="Icon size" />
+          <Dropdown variant="select" ghost size="sm" ariaLabel="Icon size" value={`${size}px`} selectedValue={size}
+            items={['16', '20', '24'].map(v => ({ value: v, label: `${v}px` }))} onSelect={v => setSize(String(v))} />
         </div>
       </div>
       <div className="ic-empty" hidden={any}>No icons match “<b>{q}</b>”.</div>

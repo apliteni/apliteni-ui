@@ -6,7 +6,7 @@ import { useRef, useState } from 'react';
 import { FinanceShell } from './_finance-shell';
 import { FilterBar } from '../../react/src/FilterBar';
 import { SearchField } from '../../react/src/SearchField';
-import { Segmented } from '../../react/src/Segmented';
+import { Dropdown } from '../../react/src/Dropdown';
 import { EmptyState } from '../../react/src/EmptyState';
 import { BusyRegion, Skeleton, SkeletonTable } from '../../react/src/Loading';
 import { StatBand } from '../../react/src/primitives/StatBand';
@@ -104,6 +104,10 @@ const salesStats = (period: string, rows: Row[], values: Record<string, string |
 
 const noop = () => {};
 const periods = (PERIODS as string[]).map(p => ({ label: p, value: p }));
+// Four periods, so a quiet dropdown: a switch holds 2 options. #987
+const Period = ({ value, onChange }: { value: string; onChange: (value: string) => void }) =>
+  <Dropdown variant="select" ghost size="sm" align="end" ariaLabel="Period" value={value} selectedValue={value} items={periods}
+    onSelect={v => onChange(String(v))} />;
 
 // The export sits at the far end of the row because it acts on the ledger rather than narrowing it. #505
 // The period control moved to the title row (layout A), because it sets the time
@@ -147,7 +151,7 @@ const Report = () => {
   // The empty result's reset clears the search too, or a typed term keeps the ledger empty.
   const reset = () => { setQuery(''); clear(); };
   return <FinanceShell active="sales" title="Sales"
-    tools={<Segmented label="Period" options={periods} value={period} onChange={setPeriod} />}>
+    tools={<Period value={period} onChange={setPeriod} />}>
     <StatBand id="fr-cashflow" variant="open" basis={periodBasis(period)} stats={salesStats(period, rows, values, query)} />
     <Controls query={query} onQuery={setQuery} filters={filters}
       onChange={(id, value) => setValues(v => ({ ...v, [id]: value }))} onClear={clear} />
@@ -164,7 +168,7 @@ export const Default: StoryObj = { render: () => <Report /> };
 // classes, so it folds as the figures will. The period control stays live.
 export const Loading: StoryObj = {
   render: () => <FinanceShell active="sales" title="Sales"
-    tools={<Segmented label="Period" options={periods} value={INITIAL_PERIOD} onChange={noop} />}>
+    tools={<Period value={INITIAL_PERIOD} onChange={noop} />}>
     <div className="ui-stats ui-stats--open">
       <p className="ui-stats__basis"><Skeleton lines={['36%']} /></p>
       <BusyRegion busy label="Loading cashflow for the last year…" placeholder={<div className="ui-stats__list">{[0, 1, 2].map(i =>

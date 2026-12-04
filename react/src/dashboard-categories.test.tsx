@@ -39,7 +39,7 @@ test('the dashboard draws its figures, then the spend chart and the exceptions t
 
 test('the period stands in the title row, and the chart keeps the six recent months', () => {
   const doc = mount(Dashboard.Default);
-  assert.ok(doc.querySelector('.ui-app__title-row .ui-app__tools .ui-seg[aria-label="Period"]'),
+  assert.ok(doc.querySelector('.ui-app__title-row .ui-app__tools .ui-dropdown__trigger[aria-label^="Period: "]'),
     'the period control is not in the title row');
   assert.equal(doc.querySelectorAll('.ui-app__body .ui-toolbar').length, 0, 'the body still draws a control row');
   const spend = [...doc.querySelectorAll('.ui-card')].find((card) => card.querySelector('.ui-chart--stacked-columns'))!;

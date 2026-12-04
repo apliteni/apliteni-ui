@@ -666,11 +666,12 @@ test('the Dashboard period changes its totals and trends', () => {
   const figures = () => [...dashboard.querySelectorAll('.ui-stat__value .ui-crossfade__in')].map((node) => node.textContent);
   const yearly = figures();
   const yearlyTrend = dashboard.querySelector('.ui-stat__trend')!.innerHTML;
-  const periods = () => [...dashboard.querySelectorAll('.ui-app__title-row .ui-seg button')];
-  act(() => { fireEvent.click(periods()[0]); });
+  const pick = (label: string) => [() => dashboard.querySelector('.ui-app__title-row [aria-haspopup="listbox"]')!, // a quiet dropdown, #987
+    () => [...document.querySelectorAll('[role="option"]')].find((o) => o.textContent === label)!].forEach((at) => act(() => { fireEvent.click(at()); }));
+  pick('3M');
   assert.notDeepEqual(figures(), yearly);
   assert.notEqual(dashboard.querySelector('.ui-stat__trend')!.innerHTML, yearlyTrend);
   assert.match(dashboard.querySelector('[data-period-basis]')!.textContent!, /3 months/);
-  act(() => { fireEvent.click(periods().at(-1)!); });
+  pick('All');
   assert.equal(dashboard.querySelectorAll('.ui-stat__delta').length, 0, 'All has no preceding period to compare');
 });

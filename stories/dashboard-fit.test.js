@@ -23,8 +23,8 @@
  * Below 560px the title-row tools stand under the title, so the fonts' load moves nothing.
  *
  * Its limits: the default accent. Chromium touch is a tap through the DevTools protocol, not a
- * finger on glass. The page has no part that opens, so the Escape check reads that the focus
- * stays on the period control. The layout shift is web-vitals' onCLS, which does not count a
+ * finger on glass. The period's panel is closed after each step, so the Escape check reads that
+ * the focus stays on the period control. The layout shift is web-vitals' onCLS, which does not count a
  * shift within 500ms of an input. The source half is in react/src/dashboard-categories.test.tsx.
  * why: guidelines/dashboards-and-reports.md, #870
  */
@@ -132,17 +132,24 @@ async function walkFit(page, label, viewport, found, seen, load, at = `${label} 
   return fit.end;
 }
 
-// The period changes by keys, then by click or tap. The focus stays on the period control,
-// and Escape leaves it there, because the page has no part to close.
+// The period changes by keys, then by click or tap. The period is a quiet dropdown (#987): a key
+// or a pick closes its panel and gives the focus back to the trigger, and Escape leaves it there.
 async function walkPeriod(page, label, touch, found, seen, load) {
-  const strip = page.getByRole('toolbar', { name: 'Period' });
+  const strip = page.locator('.ui-app__tools .ui-dropdown').filter({ has: page.getByRole('button', { name: /^Period: / }) });
+  const trigger = strip.getByRole('button', { name: /^Period: / });
   const inStrip = () => strip.evaluate((el) => el.contains(document.activeElement));
-  const pressed = () => strip.evaluate((el) => el.querySelector('[aria-pressed="true"]')?.textContent);
+  const pressed = () => trigger.textContent();
   let before = await page.evaluate(READ);
   const steps = [
-    ['key', async () => { await strip.locator('[aria-pressed="true"]').focus(); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('Enter'); }],
-    [touch ? 'tap' : 'click', () => {
-      const all = strip.getByRole('button', { name: 'All' });
+    // ArrowUp opens the panel on the chosen period. The next ArrowUp waits for the focus to land there.
+    ['key', async () => {
+      await trigger.focus(); await page.keyboard.press('ArrowUp');
+      await page.waitForFunction(() => document.activeElement?.getAttribute('role') === 'option', null, { timeout: 5000 });
+      await page.keyboard.press('ArrowUp'); await page.keyboard.press('Enter');
+    }],
+    [touch ? 'tap' : 'click', async () => {
+      await (touch ? trigger.tap({ timeout: 5000 }) : trigger.click({ timeout: 5000 }));
+      const all = page.getByRole('option', { name: 'All' });
       return touch ? all.tap({ timeout: 5000 }) : all.click({ timeout: 5000 });
     }],
   ];

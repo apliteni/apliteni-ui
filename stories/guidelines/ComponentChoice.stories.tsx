@@ -11,7 +11,6 @@ import { Segmented } from '../../react/src/Segmented';
 import { SelectionBar } from '../../react/src/SelectionBar';
 import { SidebarNav } from '../../react/src/SidebarNav';
 import { Success, SuccessPanel } from '../../react/src/Success';
-import { Tabs } from '../../react/src/Tabs';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
 import { loadGuideline } from './_markdown.js';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
@@ -77,9 +76,12 @@ const specimens = [
     do: () => <Stage><Callout variant="warn">This token is shown once. Copy it now — you won’t see it again.</Callout></Stage>,
     dont: () => <Stage><NoticePicture tone="warn" title="This token is shown once" text="Copy it now — you won’t see it again." /></Stage> },
   { id: 'panels',
-    do: () => <Stage><Segmented options={FILTERS.map(label => ({ label, value: label }))} value="Pending" onChange={noop} label="Status filter" /></Stage>,
-    dont: () => <Stage><Tabs label="Status filter" value="Pending" onChange={noop}
-      items={FILTERS.map(label => ({ value: label, label, panel: null }))} /></Stage> },
+    do: () => <Stage><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-3)' }}>
+      <Segmented options={['Open', 'Paid'].map(label => ({ label, value: label }))} value="Open" onChange={noop} label="Invoices" />
+      <Dropdown variant="select" ghost size="sm" ariaLabel="Status filter" value="Pending" selectedValue="Pending"
+        items={FILTERS.map(label => ({ label, value: label }))} onSelect={noop} />
+    </div></Stage>,
+    dont: () => <Stage><Segmented options={FILTERS.map(label => ({ label, value: label }))} value="Pending" onChange={noop} label="Status filter" /></Stage> },
   { id: 'panel-origin', do: () => <MenuOrigin side="right" />, dont: () => <MenuOrigin side="left" /> },
   { id: 'scale',
     do: () => <Stage><Card><SuccessPanel title="Feedback sent" sub="It goes straight to the strategy owner." /></Card></Stage>,
