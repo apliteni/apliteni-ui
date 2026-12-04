@@ -44,8 +44,8 @@ export const TOKEN_FILES = ['src/tokens/brand.generated.css', 'src/tokens/tokens
  * Every declaration of every custom property, per theme + accent, in the order a
  * browser applies them: `Map<name, {file, selector, value}[]>`, last declared
  * last. Token files first and theme-selectively; then src/styles/, whose
- * component-scoped properties have to be harvested or --ui-fb-pill-grad
- * (src/styles/feedback.css) reports a fabricated 1.00:1.
+ * component-scoped properties have to be harvested or a paint that reads
+ * one reports a fabricated 1.00:1.
  *
  * ALL of a name's declarations, because one value is a guess about the cascade
  * and a guess can be walked past: #314 planted a cast in a SECOND --drawer-line.
@@ -739,7 +739,7 @@ export async function walkStories({
   );
   const win = dom.window;
   // Plenty of stories build their markup with document.createElement (the
-  // feedback demo, the icon grid, the motion playground). Give them a real DOM
+  // icon grid, the motion playground). Give them a real DOM
   // to build in, exactly as stories/a11y.test.js does, or ten stories throw
   // "document is not defined" and fall out of the walk.
   installDomGlobals(win);

@@ -13,10 +13,9 @@
  * The subjects are discovered. Every story of a component that draws a field is read from the
  * build's index. In each story the walk marks every field a reader can reach with Tab, and it
  * must measure each one: a field that it does not reach is a failure, not a smaller count. A
- * Dropdown with a search field and a feedback composer show their field only when open, so the
- * walk opens them, as a reader does: Enter on the trigger, and the pill that a text selection
- * shows. It reads the open field's rest edge from an unfocused copy beside it, and checks that
- * Escape closes the part and gives the focus back to the Dropdown's trigger.
+ * Dropdown with a search field shows its field only when open, so the walk opens it, as a reader
+ * does: Enter on the trigger. It reads the open field's rest edge from an unfocused copy beside
+ * it, and checks that Escape closes the part and gives the focus back to the Dropdown's trigger.
  *
  * Every discovered story is walked at 1280 with a mouse and at 390 with touch. One story of each
  * field kind, the first in which the walk measured that kind, is walked at ten window sizes and
@@ -43,7 +42,7 @@ const DEVICES = ['Galaxy Z Fold 7', 'Galaxy Z Fold 7 Cover', 'Galaxy Z Flip 7', 
 const DUO = [[466, 678], [890, 626]];
 // The components that draw a field. Their stories are the subjects, read from the build's index.
 const FIELD_TITLES = ['Components/Fields', 'Components/SearchField', 'Components/FilterBar', 'Components/Dropdown',
-  'Components/Dropdown placement', 'Components/Date picker', 'Components/Feedback'];
+  'Components/Dropdown placement', 'Components/Date picker'];
 // Each kind of field, by the selector that finds it. The walk must measure each kind at least once.
 const KINDS = {
   'text field': '.ui-input:not(.ui-dropdown__search-input)',
@@ -53,7 +52,6 @@ const KINDS = {
   'date picker trigger': '.ui-datepicker__trigger',
   'filter chip': '.ui-filter-bar__chip .ui-dropdown__trigger:not([aria-haspopup="menu"])',
   'Dropdown search field': '.ui-dropdown__search-input',
-  'feedback box': '.ui-fbcomposer textarea',
 };
 const FIELD = Object.values(KINDS).join(', ');
 
@@ -68,7 +66,7 @@ const UNFOCUS = () => {
 };
 
 // Marks each field a reader can reach with Tab, its kind and its resting edge, with the focus on
-// the page. A Dropdown with a search field and a feedback composer are marked as parts to open.
+// the page. A Dropdown with a search field is marked as a part to open.
 // A filter chip draws the edge and the ring of its trigger. A story may open a Dropdown at load,
 // and an open trigger takes the accent edge only without keyboard focus, so its edge is read closed.
 const REST = ({ field, kinds }) => {
@@ -94,9 +92,7 @@ const REST = ({ field, kinds }) => {
   });
   const searches = [...story.querySelectorAll('.ui-dropdown__trigger[aria-haspopup="dialog"]:not(.ui-datepicker__trigger)')].filter(reachable);
   searches.forEach((el, i) => { el.dataset.fieldOpen = String(i); });
-  // The pill and the composer are drawn in a portal on the body, outside the story root. The
-  // composer mounts when it first opens, so the pill marks a story that owes one.
-  return { ring, fields, searches: searches.length, composers: document.querySelectorAll('.ui-fbpill').length };
+  return { ring, fields, searches: searches.length };
 };
 
 // The focused field, its carrier's edge and ring, the fixed elements, the shift and the overflow.
@@ -114,7 +110,6 @@ const STATE = () => {
     visited: Boolean(el?.dataset?.fieldVisited),
     search: Boolean(el?.matches?.('.ui-dropdown__search-input')),
     expanded: el?.getAttribute?.('aria-expanded') === 'true',
-    composer: Boolean(el?.matches?.('.ui-fbcomposer textarea')),
     inStory: Boolean(document.querySelector('#storybook-root')?.contains(el)),
     edge: cs?.borderTopColor, style: cs?.outlineStyle, width: cs?.outlineWidth, offset: cs?.outlineOffset, colour: cs?.outlineColor,
     fixed, cls: window.__cls, over: doc.scrollWidth - doc.clientWidth,
@@ -134,13 +129,12 @@ async function openStory(browser, port, vitals, context, id) {
   return { ctx, page };
 }
 
-/** What the walk owes a story: each marked field, each search Dropdown and each composer. */
+/** What the walk owes a story: each marked field and each search Dropdown. */
 const unmeasured = (rest, seen, label) => [
   ...rest.fields.map((f, i) => [f, i]).filter(([, i]) => !seen.fields.has(i))
     .map(([f, i]) => `${label}: field ${i}, a ${f.kind}, was not measured`),
   ...Array.from({ length: rest.searches }, (_, i) => i).filter((i) => !seen.searches.has(i))
     .map((i) => `${label}: the search field of Dropdown ${i} was not measured`),
-  ...(rest.composers && !seen.composer ? [`${label}: the feedback box was not measured`] : []),
 ];
 
 // Reads one key's result: the fixed elements, the shift and the overflow.
@@ -178,7 +172,7 @@ async function measureOpen(page, found, where, ring, focused) {
   });
   ringOf(found, `${where} focused`, focused, ring, edge);
   const closed = await press(page, 'Escape');
-  const open = await page.evaluate(() => document.querySelectorAll('.ui-dropdown.open, .ui-fbcomposer.show').length);
+  const open = await page.evaluate(() => document.querySelectorAll('.ui-dropdown.open').length);
   if (open) found.push(`${where}: Escape did not close the open part`);
   return closed;
 }
@@ -190,7 +184,7 @@ async function walkFields(page, label, { drop } = {}) {
   await page.evaluate(settle);
   const rest = await page.evaluate(REST, { field: FIELD, kinds: KINDS });
   if (drop !== undefined) await page.evaluate((i) => document.querySelector(`[data-field-focus="${i}"]`).setAttribute('tabindex', '-1'), drop);
-  const seen = { fields: new Set(), searches: new Set(), composer: false, kinds: new Set() };
+  const seen = { fields: new Set(), searches: new Set(), kinds: new Set() };
   let before = await page.evaluate(STATE);
   for (let i = 0; i < 120; i += 1) {
     const after = await press(page, 'Tab');
@@ -216,39 +210,17 @@ async function walkFields(page, label, { drop } = {}) {
       if (before.opener !== after.opener) found.push(`${where}: Escape did not give the focus back to the trigger`);
     }
   }
-  if (rest.composers) {
-    // A reader selects a sentence with Shift and the arrows, then opens the pill that shows.
-    await page.evaluate(() => {
-      const text = [...document.querySelectorAll('#storybook-root p')].find((p) => p.textContent.trim().length > 40);
-      const range = document.createRange();
-      range.selectNodeContents(text);
-      getSelection().removeAllRanges();
-      getSelection().addRange(range);
-      document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift', shiftKey: true }));
-    });
-    await page.waitForSelector('.ui-fbpill.show');
-    await page.focus('.ui-fbpill');
-    let s = await press(page, 'Enter');
-    for (let i = 0; i < 10 && !s.composer; i += 1) s = await press(page, 'Tab');
-    if (!s.composer) found.push(`${label}: Tab did not reach the feedback box`);
-    else {
-      seen.composer = true;
-      seen.kinds.add('feedback box');
-      await measureOpen(page, found, `${label} the feedback box`, rest.ring, s);
-    }
-  }
   found.push(...unmeasured(rest, seen, label));
   return { found, rest, seen };
 }
 
 test('the walk names each field it owes and did not measure', () => {
-  const rest = { fields: [{ kind: 'text field' }, { kind: 'select' }, { kind: 'text area' }], searches: 1, composers: 1 };
-  const all = { fields: new Set([0, 1, 2]), searches: new Set([0]), composer: true };
+  const rest = { fields: [{ kind: 'text field' }, { kind: 'select' }, { kind: 'text area' }], searches: 1 };
+  const all = { fields: new Set([0, 1, 2]), searches: new Set([0]) };
   assert.deepEqual(unmeasured(rest, all, 's'), []);
   // The mutation: one measurement taken away of each kind of debt.
   assert.deepEqual(unmeasured(rest, { ...all, fields: new Set([0, 2]) }, 's'), ['s: field 1, a select, was not measured']);
   assert.deepEqual(unmeasured(rest, { ...all, searches: new Set() }, 's'), ['s: the search field of Dropdown 0 was not measured']);
-  assert.deepEqual(unmeasured(rest, { ...all, composer: false }, 's'), ['s: the feedback box was not measured']);
 });
 
 test('a focused field keeps its edge and takes the flush ring, in every discovered story and at 10 sizes and on 6 devices', {
@@ -288,7 +260,7 @@ test('a focused field keeps its edge and takes the flush ring, in every discover
       for (const id of stories) {
         const { found, seen } = await walk(context, id, `${label} ${id}`);
         findings.push(...found);
-        measured += seen.fields.size + seen.searches.size + Number(seen.composer);
+        measured += seen.fields.size + seen.searches.size;
         for (const kind of seen.kinds) if (!sample.has(kind)) sample.set(kind, id);
       }
       fields += measured;
@@ -304,7 +276,7 @@ test('a focused field keeps its edge and takes the flush ring, in every discover
         const { found, seen } = await walk(context, id, `${label} ${id}`);
         findings.push(...found);
         failed += found.length;
-        measured += seen.fields.size + seen.searches.size + Number(seen.composer);
+        measured += seen.fields.size + seen.searches.size;
       }
       table.push(`${label}: ${matrix.length} stories, ${measured} fields, ${failed ? 'fail' : 'pass'}`);
     }

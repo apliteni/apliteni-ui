@@ -22,7 +22,7 @@ export type FooterProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
   social?: FooterSocial[];
   legal?: ReactNode;
   legalLinks?: FooterLink[];
-  /** Slot for `<AccentPicker>` and `<ThemeToggle>`. */
+  /** Slot for a control such as `<ThemeToggle>`. */
   switcher?: ReactNode;
 };
 
