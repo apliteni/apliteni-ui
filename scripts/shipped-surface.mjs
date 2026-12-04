@@ -63,13 +63,13 @@ export function surfaceHash(path, contents) {
 /**
  * The file paths out of an `npm pack --json` stdout.
  *
- * `prepare` runs on pack and writes its own build progress to the same stdout,
- * so the JSON document does not start at byte 0 — it starts at the first bare
- * `[` line. That two-line dance was written out three separate times before it
- * lived here; the third copy is the package-contents job in
- * `.github/workflows/security.yml`, which is where the problem was first found
- * and which is a shell one-liner rather than a module, so it cannot import
- * this. If you change the parsing, change it there too.
+ * The JSON document does not start at byte 0 — npm prints notices, and a pack
+ * that runs `prepare` prints tsup's build progress too — so it starts at the
+ * first bare `[` line. That two-line dance was written out three separate times
+ * before it lived here; the third copy is the package-contents job in
+ * `.github/workflows/security.yml`, which is a shell one-liner rather than a
+ * module, so it cannot import this. If you change the parsing, change it there
+ * too.
  *
  * @param {string} stdout  everything `npm pack --json` printed
  * @param {string} where   named in the error, so a failure says which tree
@@ -317,14 +317,21 @@ export function assessShippedSurface({ base, head, baseVersion, headVersion, rel
 const execFileAsync = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
+/**
+ * The pack that lists the tarball. `--ignore-scripts` skips `prepare`, so the
+ * pack reads the react/dist that `npm ci` built through the root `prepare`
+ * instead of running tsup a second time.
+ */
+export const packDryRunArgs = ['pack', '--dry-run', '--json', '--ignore-scripts'];
+
 /** The paths npm would put in the tarball for the package rooted at `dir`. */
 async function packedPaths(dir) {
-  const { stdout } = await execFileAsync('npm', ['pack', '--dry-run', '--json'], {
+  const { stdout } = await execFileAsync('npm', packDryRunArgs, {
     cwd: dir,
     encoding: 'utf8',
-    // The pack builds react/dist with tsup on the way through. A couple of
-    // seconds in practice; the ceiling is here so a wedged build fails the job
-    // rather than holding a runner until GitHub's own limit.
+    // The pack lists the react/dist that `npm ci` built; the ceiling is here so
+    // a wedged pack fails the job rather than holding a runner until GitHub's
+    // own limit.
     timeout: 600_000,
     maxBuffer: 64 * 1024 * 1024,
   });
@@ -352,10 +359,9 @@ async function main(argv) {
   }
   const baseDir = resolve(argv[flag + 1]);
 
-  // Sequential, not Promise.all. Both packs run `prepare`, which builds
-  // react/dist with tsup; running them at once has two tsup processes writing
-  // into two trees that may share a node_modules, and the whole point of this
-  // script is that the two answers are trustworthy.
+  // Sequential, not Promise.all. Each pack reads the react/dist that its own
+  // tree's `npm ci` built, and the whole point of this script is that the two
+  // answers are trustworthy.
   const baseVersion = await readVersion(baseDir);
   const headVersion = await readVersion(root);
   const base = await fingerprint(baseDir);

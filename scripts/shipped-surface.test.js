@@ -18,7 +18,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  assessShippedSurface, diffSurface, packedFilePaths, surfaceHash,
+  assessShippedSurface, diffSurface, packDryRunArgs, packedFilePaths, surfaceHash,
 } from './shipped-surface.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -494,8 +494,8 @@ test('a bump and nothing else, hashed for real, is not a surface change', () => 
 // ---------------------------------------------------------------------------
 
 test('the pack list is read from the first bare `[`, not from byte 0', () => {
-  // `prepare` builds react/dist with tsup on the way through and writes its own
-  // progress to the same stdout, so the JSON document does not start the output.
+  // npm prints notices, and a pack that runs `prepare` prints tsup's build
+  // progress too, so the JSON document does not start the output.
   const stdout = [
     '> @apliteni/apliteni-ui@0.9.0 prepare',
     'CLI Building entry: react/src/index.ts',
@@ -515,6 +515,13 @@ test('a pack that printed no JSON document is an error naming where it ran', () 
     () => packedFilePaths('tsup: build failed\n', '/tmp/pr-base'),
     /\/tmp\/pr-base/,
   );
+});
+
+test('the fingerprinting pack lists the npm-ci build instead of rebuilding it', () => {
+  // `--ignore-scripts` is load-bearing: it skips `prepare`, so the pack reads
+  // the react/dist that `npm ci` built instead of running tsup a second time
+  // for each tree the job compares.
+  assert.deepEqual(packDryRunArgs, ['pack', '--dry-run', '--json', '--ignore-scripts']);
 });
 
 // ---------------------------------------------------------------------------
