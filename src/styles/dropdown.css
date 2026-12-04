@@ -625,9 +625,10 @@
    why: docs/components.md#dropdown */
 .ui-dropdown__item.has-parts { cursor: default; }
 .ui-dropdown__item.has-parts:not(.is-selected):hover:not(:has(> .ui-dropdown__main > .ui-dropdown__open:hover)) { background: none; }
-/* The label's box reaches the 24px target floor, and the margin gives the space back. */
+/* The label's box reaches the 24px target floor: 4px on each side of the 16px menu line. The
+   margin gives the space back. #987 */
 .ui-dropdown__open { color: inherit; text-decoration: none; cursor: pointer;
-  --ui-dropdown-open-pad: 2px; padding: var(--ui-dropdown-open-pad) 0; margin: calc(var(--ui-dropdown-open-pad) * -1) 0; }
+  --ui-dropdown-open-pad: 4px; padding: var(--ui-dropdown-open-pad) 0; margin: calc(var(--ui-dropdown-open-pad) * -1) 0; }
 .ui-dropdown__open:focus-visible { outline: none; }
 .ui-dropdown__item.has-parts:has(> .ui-dropdown__main > .ui-dropdown__open:focus-visible) { outline: var(--ring-scroll); outline-offset: var(--ring-scroll-offset); }
 /* One or two small buttons under the text, with the head actions' gap. */
