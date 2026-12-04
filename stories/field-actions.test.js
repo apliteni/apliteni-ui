@@ -18,7 +18,11 @@
  * Each kind must be clicked or focused by a step of a walk below, or the gate fails. A new story
  * with a known kind is covered, and a new kind needs a walk.
  *
- * It walks three stories in a new context at each of ten window sizes and on six devices: the
+ * A short text inside a field, before or after the value (#979), takes no pointer: a click or a
+ * tap on it puts the focus in the field. On every subject the value stands 8px from each such
+ * text, within 1px, so the measured room has replaced the first room of 1ch a character.
+ *
+ * It walks four stories in a new context at each of ten window sizes and on six devices: the
  * Galaxy Z Fold 7 and Flip 7 and their cover screens from Playwright's list, and a two-screen
  * phone of 466×678 and 890×626 at scale 3 with touch. The pointer steps click with a mouse and
  * tap on a touch screen.
@@ -160,6 +164,27 @@ const MISSES = (state, want) => Object.entries(want).filter(([key, value]) => (t
 const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
 const press = (locator, touch) => (touch ? locator.tap({ timeout: 3000 }) : locator.click({ timeout: 3000 }));
 const button = (page, name) => page.getByRole('button', { name, exact: true });
+// A text inside a field takes no pointer, so a press on it goes to the field under it.
+const pressAt = async (page, selector, touch) => {
+  const box = await page.locator(selector).first().boundingBox();
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await (touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+};
+// The gap from each text inside a field to the value: the value's start or end less the text's
+// edge. Evaluated in the page.
+const ADDON_GAPS = () => [...document.querySelectorAll('#storybook-root .ui-input-addon')].flatMap((group) => {
+  const input = group.querySelector(':scope > .ui-input');
+  const r = input.getBoundingClientRect();
+  const css = getComputedStyle(input);
+  const start = r.left + parseFloat(css.borderLeftWidth) + parseFloat(css.paddingLeft);
+  const end = r.right - parseFloat(css.borderRightWidth) - parseFloat(css.paddingRight);
+  const name = document.querySelector(`label[for="${input.id}"]`)?.textContent.trim();
+  const before = group.querySelector(':scope > .ui-input-addon__before')?.getBoundingClientRect();
+  const after = group.querySelector(':scope > .ui-input-addon__after')?.getBoundingClientRect();
+  return [...(before ? [{ name, side: 'before', gap: start - before.right }] : []), ...(after ? [{ name, side: 'after', gap: after.left - end }] : [])];
+});
+const GAPPED = (gaps) => gaps.filter((g) => Math.abs(g.gap - 8) > 1)
+  .map((g) => `${g.name}'s text ${g.side} the value stands ${g.gap.toFixed(1)}px from it, not 8px: the text gap`);
 
 const WALKS = [
   { story: 'react-fields--field-actions', ready: '.ui-input-action', actions: [
@@ -184,6 +209,12 @@ const WALKS = [
     }, { focus: 'Clear search', open: 'true' }],
     ['key: Escape on the cross', (page) => page.keyboard.press('Escape'), { focus: 'Search tasks', open: 'false' }],
     ['pointer: the cross', (page, touch) => press(button(page, 'Clear search'), touch), { focus: 'Search tasks', values: { 'Search tasks': '' } }],
+  ] },
+  { story: 'react-fields--text-before-and-after', ready: '.ui-input-addon', actions: [
+    ['pointer: the text after the fee', (page, touch) => pressAt(page, '.ui-input-addon__after', touch), { focus: 'Fee' }],
+    ['key: Shift+Tab to the amount', (page) => page.keyboard.press('Shift+Tab'), { focus: 'Amount' }],
+    ['pointer: copy', (page, touch) => press(button(page, 'Copy payment link'), touch), { focus: 'Copy payment link', status: 'Copied' }],
+    ['pointer: the text before the amount', (page, touch) => pressAt(page, '.ui-input-addon__before', touch), { focus: 'Amount' }],
   ] },
   { story: 'react-searchfield--with-value-small', ready: '.ui-input-action', actions: [
     ['pointer: the cross', (page, touch) => press(button(page, 'Clear search'), touch), { focus: 'Search invoices', values: { 'Search invoices': '' } }],
@@ -319,6 +350,7 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
     findings.push(...roomy);
     const covered = new Set();
     const table = [];
+    let texts = 0;
     for (const [label, context] of subjects) {
       const touch = Boolean(context.hasTouch);
       const row = [];
@@ -328,6 +360,9 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
         const { found, ran, kinds } = await run(page, walk, label, touch);
         kinds.forEach((kind) => covered.add(kind));
         findings.push(...found);
+        const gaps = await page.evaluate(ADDON_GAPS);
+        texts += gaps.length;
+        findings.push(...GAPPED(gaps).map((f) => `${label} ${walk.story}: ${f}`));
         if (ran !== walk.actions.length) findings.push(`${label} ${walk.story}: ${ran} of ${walk.actions.length} steps ran`);
         row.push(`${walk.story} ${width}px ${ran} steps ${found.length ? 'fail' : 'pass'}`);
         await ctx.close();
@@ -354,6 +389,8 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
     process.stdout.write(`narrow: ${widths} widths from 320px to 560px measured\n`);
     assert.equal(widths, placed.length * 2 * 121, 'a width from 320px to 560px was not measured');
     assert.equal(table.length, SIZES.length + DEVICES.length + DUO.length, 'a size or a device was not measured');
+    process.stdout.write(`text gaps: ${texts} measured\n`);
+    assert.equal(texts, table.length * 2, 'the text before the amount and after the fee were not measured on every subject');
     assert.deepEqual(findings, []);
     assert.deepEqual(uncovered(discovered, covered), [], 'a discovered field action has no walk');
     // The coverage mutation: without the query walk's kinds, its clear must be reported.
@@ -416,6 +453,15 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
       await page.addStyleTag({ content: '.ui-glyph-after { white-space: normal !important; }' });
       const { findings: found } = await narrow(page, false);
       caught.push(['the lone glyph', found.some((f) => f.includes('the lone glyph')), found.slice(0, 3)]);
+      await ctx.close();
+    }
+    {
+      // A field that keeps only its own inset puts the value under the text before it.
+      const { ctx, page } = await open(browser, server.port, vitals, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, WALKS[2]);
+      await page.addStyleTag({ content: '.ui-input-addon > .ui-input { padding-inline: 15px !important; }' });
+      await page.evaluate(frames);
+      const found = GAPPED(await page.evaluate(ADDON_GAPS));
+      caught.push(['the text gap', found.length === 2, found]);
       await ctx.close();
     }
     {
