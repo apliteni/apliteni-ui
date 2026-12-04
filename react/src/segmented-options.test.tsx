@@ -13,8 +13,9 @@ import { mountStories } from './story-mount';
 type Switch = { where: string; options: number; dont: boolean };
 
 // The switches the catalogue renders. Set them to the count the failure prints once a change
-// is meant. Of the 18 in a don't picture, one has 3 options: the Component choice don't.
-const EXPECTED = { switches: 97, donts: 18 };
+// is meant. Of the 20 in a don't picture, two have 3 or more options: the two Component choice
+// don'ts, three filters and four sentences.
+const EXPECTED = { switches: 101, donts: 20 };
 
 /** Every switch that a mounted tree shows. */
 const switches = (root: ParentNode, where: string): Switch[] => [...root.querySelectorAll('.ui-seg')].map((seg) => ({
