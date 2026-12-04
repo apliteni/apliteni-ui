@@ -1,0 +1,58 @@
+{
+  "ring": {
+    "light": {
+      "page": 16.68,
+      "card": 16.68,
+      "row": 16.68,
+      "rowHover": 14.63,
+      "selected": 14.63,
+      "menuSelected": 14.1
+    },
+    "dark": {
+      "page": 15.79,
+      "card": 13.32,
+      "row": 15.79,
+      "rowHover": 11.48,
+      "selected": 11.48,
+      "menuSelected": 14.76
+    }
+  },
+  "edge": {
+    "light": {
+      "page": 16.68,
+      "card": 16.68,
+      "row": 16.68,
+      "rowHover": 14.63,
+      "selected": 14.63,
+      "menuSelected": 14.1,
+      "primary": 2.27
+    },
+    "dark": {
+      "page": 15.79,
+      "card": 13.32,
+      "row": 15.79,
+      "rowHover": 11.48,
+      "selected": 11.48,
+      "menuSelected": 14.76,
+      "primary": 4.65
+    }
+  },
+  "keep": {
+    "light": {
+      "page": 7.34,
+      "card": 7.34,
+      "row": 7.34,
+      "rowHover": 6.44,
+      "selected": 6.44,
+      "menuSelected": 6.21
+    },
+    "dark": {
+      "page": 6.55,
+      "card": 5.53,
+      "row": 6.55,
+      "rowHover": 4.77,
+      "selected": 4.77,
+      "menuSelected": 6.13
+    }
+  }
+}

@@ -1,0 +1,98 @@
+/* Issue 860, owner round only. Not for merge. */
+
+/* -- The three focus styles ---------------------------------------------------
+   Each style changes kit tokens only, and adds no value of its own. `[data-theme]`
+   lifts each rule over the theme block of the kit's token sheet. */
+
+/* Ink ring: today's 1px band and 2px gap, in the text ink. */
+:root[data-theme][data-focus="ring"] { --ring-color: var(--text); }
+
+/* Ink edge: a 2px band on the edge of the control, in the text ink. */
+:root[data-theme][data-focus="edge"] {
+  --ring-color: var(--text);
+  --ring-width: var(--ring-gap-width);
+  --ring-offset: 0px;
+  --ring-scroll-offset: calc(-1 * var(--ring-width));
+}
+
+/* Purple ring ("keep"): no rule. The kit draws it today. */
+
+/* The two kit scopes that compute the ring again take the ink of their own ground. */
+:root:is([data-focus="ring"], [data-focus="edge"]) .ui-card__page { --ring-color: var(--text); }
+:root:is([data-focus="ring"], [data-focus="edge"]) .ui-selection-bar__control { --ring-color: var(--inverse-text); }
+
+/* -- Layout glue of the prototype ------------------------------------------ */
+html { scroll-padding-top: var(--space-4); }
+.proto-bar {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) clamp(24px, 4vw, 56px);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.proto-bar__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
+.proto-bar__hint { flex: 1 1 24ch; min-width: 0; font-size: var(--text-sm); }
+/* The switches stay in view while the page scrolls, where the view is tall enough to spare the rows. */
+@media (min-height: 600px) {
+  .proto-bar { position: sticky; top: 0; z-index: var(--z-sticky); }
+  html { scroll-padding-top: calc(var(--space-10) * 3); }
+}
+
+.proto-form { display: grid; gap: var(--space-5); }
+.proto-form__row { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.proto-form__half { width: min(100%, 50%); }
+.proto-form__third { flex: 0 1 calc((100% - 2 * var(--space-4)) / 3); min-width: 0; }
+.proto-form__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+@media (width <= 560px) {
+  .proto-form__half, .proto-form__third { flex-basis: 100%; width: 100%; }
+}
+
+/* -- High contrast copy -------------------------------------------------------
+   A page cannot turn on the system's high-contrast mode. This block copies what
+   Chromium paints in that mode, so that the switch can show it. The six colours are
+   the ones that Chromium's emulation painted on this page, read from its pixels.
+   They are system colours of the copy, not kit values, and no focus style uses them.
+   build.mjs writes the kit's own forced-colours rules under the same attribute. */
+:root[data-contrast] {
+  --hc-canvas: #ffffff;
+  --hc-text: #000000;
+  --hc-highlight: #37336d;
+  --hc-highlight-text: #ffffff;
+  --hc-link: #00009f;
+  --hc-gray: #600000;
+}
+:root[data-theme="dark"][data-contrast] {
+  --hc-canvas: #000000;
+  --hc-text: #ffffff;
+  --hc-highlight: #00b8cc;
+  --hc-highlight-text: #000000;
+  --hc-link: #ffff00;
+  --hc-gray: #3ff23f;
+}
+/* The system paints each ground in one colour and each ink and edge in the other. */
+:root[data-theme][data-contrast] {
+  --bg: var(--hc-canvas); --bg-elevated: var(--hc-canvas); --surface: var(--hc-canvas); --surface-2: var(--hc-canvas);
+  --surface-3: var(--hc-canvas); --field-bg: var(--hc-canvas); --table-bg: var(--hc-canvas); --selected-fill: var(--hc-canvas);
+  --seg-active-bg: var(--hc-canvas); --card-tint: var(--hc-canvas); --card-tint-hover: var(--hc-canvas);
+  --float-row-fill: var(--hc-canvas); --disabled-surface: var(--hc-canvas); --code-bg: var(--hc-canvas);
+  --text: var(--hc-text); --strong: var(--hc-text); --muted: var(--hc-text); --dim: var(--hc-text); --selected-ink: var(--hc-text);
+  --accent: var(--hc-text); --accent-strong: var(--hc-text); --accent-contrast: var(--hc-text);
+  --border: var(--hc-text); --border-strong: var(--hc-text); --card-edge: var(--hc-text); --card-edge-soft: var(--hc-text);
+  --card-edge-raised: var(--hc-text); --control-edge: var(--hc-text); --field-edge: var(--hc-text); --field-edge-hover: var(--hc-text);
+  --float-edge: var(--hc-text); --float-edge-inner: var(--hc-text); --rail-edge: var(--hc-text); --level-line: var(--hc-text);
+  --disabled-ink: var(--hc-gray); --disabled-ink-bare: var(--hc-gray); --disabled-ink-option: var(--hc-gray); --disabled-border: var(--hc-gray);
+  --chip-info-fill: var(--hc-canvas); --chip-danger-fill: var(--hc-canvas); --chip-warn-fill: var(--hc-canvas);
+  --chip-success-fill: var(--hc-canvas); --chip-neutral-fill: var(--hc-canvas);
+  --glow-cyan: var(--hc-canvas); --glow-green: var(--hc-canvas); --glow-pink: var(--hc-canvas); --glow-purple: var(--hc-canvas);
+  --chip-info-ink: var(--hc-text); --chip-danger-ink: var(--hc-text); --chip-warn-ink: var(--hc-text); --chip-success-ink: var(--hc-text);
+  --status-info-ink: var(--hc-text); --status-danger-ink: var(--hc-text); --status-warn-ink: var(--hc-text);
+  --shadow-sm: none; --shadow-md: none; --shadow-lg: none; --shadow-card: none; --shadow-seg: none;
+  /* The system paints the band in its highlight colour. A style keeps its width and its gap. */
+  --ring-color: var(--hc-highlight);
+}
+:root[data-contrast] .ui-card__page,
+:root[data-contrast] .ui-selection-bar__control { --ring-color: var(--hc-highlight); }
+/* The system gives each button its canvas, its text colour and a visible edge. */
+:root[data-contrast] .ui-btn { background: var(--hc-canvas); color: var(--hc-text); border-color: var(--hc-text); box-shadow: none; }
+:root[data-contrast] .ui-btn:disabled { color: var(--hc-gray); border-color: var(--hc-gray); }
+:root[data-contrast] a:any-link:not(.ui-btn) { color: var(--hc-link); }

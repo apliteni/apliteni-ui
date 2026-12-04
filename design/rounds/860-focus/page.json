@@ -1,0 +1,116 @@
+{
+  "version": 2,
+  "id": "apliteni-ui-860-focus",
+  "title": "Focus outline: which style shows keyboard focus",
+  "goal": "Pick one style for the outline that shows keyboard focus on every control.",
+  "constraints": [
+    "Each style uses only values that the kit already has.",
+    "A focus outline has a contrast of at least 3:1 against each ground that it reaches."
+  ],
+  "rounds": [
+    {
+      "id": "try-all",
+      "title": "Try the three focus styles on real controls",
+      "prior": [
+        {
+          "title": "Which focus style?",
+          "choice": "Try all three",
+          "reason": "You wanted to feel each style on real controls before a pick."
+        }
+      ],
+      "decisions": [
+        {
+          "id": "focus-style",
+          "shortTitle": "Focus style",
+          "title": "Which style shows keyboard focus on every control?",
+          "issue": {
+            "url": "https://github.com/apliteni/apliteni-ui/issues/860",
+            "title": "Focus outline: a new style for keyboard focus on every control"
+          },
+          "context": "In the earlier round you asked to try all three styles. The prototype is an invoice form and an invoice table made of real kit controls. Press Tab to move the focus, and use the two switches at the top to change the style and the theme.\n\nA page cannot turn on the high-contrast mode of a system, so the High contrast view in the prototype is a copy of its colours. The third picture shows the real mode as Chromium emulates it.\n\nThe agent recommends the Ink ring. Its contrast is 11.48:1 or more on every ground, against 4.77:1 or more for the purple ring, and its gap keeps the outline off the fill and the border of each control. The Ink edge is under the kit floor of 3:1 at three controls.",
+          "recommendation": "ring",
+          "kind": "other",
+          "evidence": [
+            {
+              "type": "prototype",
+              "url": "prototype.html",
+              "label": "The three styles on real controls",
+              "caption": "Press Tab to move the focus through the form and the table. The table under the invoices gives the measured contrast of the style that you see.",
+              "sizes": ["phone", "phone-landscape", "tablet", "laptop", "large"],
+              "themes": ["light", "dark"],
+              "states": [
+                { "id": "ring", "title": "Ink ring", "note": "Opens here" },
+                { "id": "edge", "title": "Ink edge", "action": "Pick Ink edge in the Focus style switch" },
+                { "id": "keep", "title": "Purple ring", "action": "Pick Purple ring in the Focus style switch" }
+              ]
+            },
+            {
+              "type": "image",
+              "url": "compare-light.png",
+              "label": "Light theme",
+              "caption": "Each control with the keyboard focus on it, in the light theme. Each row is one control and each column is one style."
+            },
+            {
+              "type": "image",
+              "url": "compare-dark.png",
+              "label": "Dark theme",
+              "caption": "The same controls in the dark theme."
+            },
+            {
+              "type": "image",
+              "url": "compare-contrast.png",
+              "label": "System high-contrast mode",
+              "caption": "The same controls in the high-contrast mode of a system, as Chromium emulates it with a white page. The system picks the colour of the outline, so a style keeps only its width and its gap."
+            },
+            {
+              "type": "document",
+              "label": "What the high-contrast mode changes",
+              "text": "The system paints the outline in its own colour. The contrast of that colour is 11.31:1 on a white page and 8.73:1 on a black page.\n\n- Ink ring and Purple ring are the same picture in this mode.\n- Ink edge keeps its thicker line with no gap.\n- With Ink edge, the outline on the chosen row of an open menu takes the colour of the menu. The focus then shows only as a row that is 2 px smaller."
+            }
+          ],
+          "options": [
+            {
+              "id": "ring",
+              "title": "Ink ring",
+              "summary": "A thin outline in the text colour, with a small gap between the outline and the control. Only the colour of today's ring changes.\n\nIt follows the rule \"Focus rings\" on the page \"The full state set\" and the rule \"Focus ring contrast\" on the page \"Accessibility minimums\". That rule and the foundations section \"The focus ring\" each have one line that names a band in the brand colour, and that line changes to ink. The kit already draws a check mark and a radio mark in ink.",
+              "tradeoff": "The contrast is more than two times that of the purple ring, but the outline no longer has the brand colour, and on a checkbox or a radio it looks like a second border.",
+              "evidence": [
+                {
+                  "type": "document",
+                  "label": "Measured contrast of the Ink ring",
+                  "text": "Contrast of the outline against each ground. The first number is the light theme and the second is the dark theme. The kit floor is 3:1.\n\n- Page: 16.68:1 and 15.79:1\n- Card: 16.68:1 and 13.32:1\n- Table row: 16.68:1 and 15.79:1\n- Table row under the pointer: 14.63:1 and 11.48:1\n- Selected entry: 14.63:1 and 11.48:1\n- Selected entry in a menu: 14.10:1 and 14.76:1\n- Border of a field, on the inside of the outline: 11.00:1 and 10.50:1\n\nThe measurement read both sides of the outline at each of the 21 Tab stops, in both themes. No value is under the floor."
+                }
+              ]
+            },
+            {
+              "id": "edge",
+              "title": "Ink edge",
+              "summary": "A thicker outline in the text colour that sits on the edge of the control, with no gap.\n\nIt follows the rule \"Focus rings\" on the page \"The full state set\", but not its line that a button gets a ring with a clear gap. It breaks the rule \"Focus ring contrast\" on the page \"Accessibility minimums\" at three controls.",
+              "tradeoff": "The thick line is the easiest to see on a plain ground, but it touches the control. On a checkbox and a radio it shows only as a thicker border, and on the main button of the light theme it is under the floor.",
+              "evidence": [
+                {
+                  "type": "document",
+                  "label": "Measured contrast of the Ink edge",
+                  "text": "Contrast of the outline against each ground. The first number is the light theme and the second is the dark theme. The kit floor is 3:1.\n\n- Page: 16.68:1 and 15.79:1\n- Card: 16.68:1 and 13.32:1\n- Table row: 16.68:1 and 15.79:1\n- Table row under the pointer: 14.63:1 and 11.48:1\n- Selected entry: 14.63:1 and 11.48:1\n- Selected entry in a menu: 14.10:1 and 14.76:1\n- Border of a field, on the inside of the outline: 11.00:1 and 10.50:1\n- Fill of the main button, on the inside of the outline: **2.27:1, under the floor**, and 4.65:1\n- Border of a checkbox and of a radio, on the inside of the outline: **1.16:1 and 1.22:1, both under the floor**\n\nThe outside of the outline is above the floor at each of the 21 Tab stops."
+                }
+              ]
+            },
+            {
+              "id": "keep",
+              "title": "Keep the purple ring",
+              "summary": "Today's ring: a thin outline in the brand colour, with a small gap between the outline and the control. Nothing changes.\n\nIt follows the rule \"Focus rings\" on the page \"The full state set\", the rule \"Focus ring contrast\" on the page \"Accessibility minimums\" and the section \"The focus ring\" in the foundations, each as it is written today.",
+              "tradeoff": "No work and no rule change, and every ground is above the floor. But the contrast is about half of the Ink ring's, and the focus has the same colour as the main button and the links.",
+              "evidence": [
+                {
+                  "type": "document",
+                  "label": "Measured contrast of the purple ring",
+                  "text": "Contrast of the outline against each ground. The first number is the light theme and the second is the dark theme. The kit floor is 3:1.\n\n- Page: 7.34:1 and 6.55:1\n- Card: 7.34:1 and 5.53:1\n- Table row: 7.34:1 and 6.55:1\n- Table row under the pointer: 6.44:1 and 4.77:1\n- Selected entry: 6.44:1 and 4.77:1\n- Selected entry in a menu: 6.21:1 and 6.13:1\n- Border of a field, on the inside of the outline: 4.84:1 and 4.32:1\n\nThe measurement read both sides of the outline at each of the 21 Tab stops, in both themes. No value is under the floor."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
