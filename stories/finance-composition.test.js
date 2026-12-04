@@ -91,8 +91,8 @@ async function walkView(page, label, touch, found, seen) {
   let before = await page.evaluate(READ, LOOSE);
   for (const how of ['key', touch ? 'tap' : 'click']) {
     const at = `${label} view ${how}`;
-    const overview = page.getByRole('button', { name: 'Overview' });
-    const performance = page.getByRole('button', { name: 'Performance' });
+    const overview = page.getByRole('radio', { name: 'Overview' });
+    const performance = page.getByRole('radio', { name: 'Performance' });
     if (how === 'key') { await overview.focus(); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter'); } else await press(touch, how, performance);
     before = await check(page, at, before, found);
     const s = await page.evaluate(() => ({
