@@ -7,6 +7,33 @@ export const RELEASES = [
     ],
   },
   {
+    v: '0.239.4', date: '2026-12-04',
+    changes: [
+      ['fixed', 'The `DatePicker` calendar in a `Field` is as wide as the calendar again, not as wide as its trigger, so the weekday names and the month name keep one line. A list panel in a `Field` is still as wide as its trigger. Part of #1006.', ['DatePicker']],
+    ],
+  },
+  {
+    v: '0.239.2', date: '2026-12-04',
+    changes: [
+      ['added', 'A `Dropdown` menu panel takes `head={{ title, actions }}`: a title and one or two small borderless buttons, which the arrows reach before the rows. An action with `icon: \'checkCheck\'` (Mark all read) or `icon: \'gear\'` (Preferences) is wordless, and its label is its name and hover title. Part of #970.', ['Dropdown']],
+      ['added', 'A `Dropdown` menu panel takes `error={{ message, onRetry }}`: the message with a danger glyph and a small Retry button in place of the rows. Retry keeps the panel open, and the focus goes to the first row that loads, or to the trigger. Part of #970.', ['Dropdown']],
+      ['added', 'A `Dropdown` row takes `aside`, a short fact at its end such as a time, and `unread`: a semibold label, the accent dot under the time and the hidden words ", unread". When any row sets `unread`, every row of the panel runs the full width with square corners. Part of #970.', ['Dropdown']],
+      ['added', 'A `Dropdown` row takes `actions`, one or two small buttons under its text, and `onArchive`, a wordless Archive button at its end. The title is then the link that picks the row, and the arrows reach the title, the actions and Archive in order. After Archive, the focus goes to the next row\'s title. Part of #970.', ['Dropdown']],
+      ['added', 'A `Dropdown` glyph trigger can show a count: put a `Badge` in a `.ui-dropdown__count` span for a red pill on the trigger\'s top end corner. The count on a band action, such as the bell in the top bar, has no ring. Part of #970.', ['Dropdown', 'Page shell']],
+      ['changed', 'A ghost button in a `Dropdown` panel foot has no edge. Under the pointer it takes a menu row\'s hover ground, and its label lines up with the panel title. Part of #970.', ['Dropdown']],
+      ['added', 'The kit ships the Lucide archive glyph as `archive`. A menu panel row\'s Archive is the one place where it can stand without its word. Part of #970.', ['Icons']],
+      ['changed', 'The Notifications showcase bell uses the panel head, the error state, unread rows and rows with Archive, Retry, Accept and Decline. Archive shows Undo in a toast, and the empty panel and the foot have no extra buttons. Part of #970.', ['Showcases']],
+      ['added', 'The Dropdown guideline page has four rules for the menu panel: Show a failed load in the panel, Put panel actions in the head, Mark unread rows and Give a row its own buttons. Part of #970.', ['Guidelines']],
+      ],
+    },
+    {
+    v: '0.239.0', date: '2026-12-03',
+    changes: [
+      ['changed', 'A `Chart` marks its active mark in the same way in every variant, look and tone: the bar, stacked part, slice or point under the pointer, a tap or the arrow keys takes a darker shade of its own tone in light and a lighter one in dark, and no other mark changes or dims, so a bar in `accent`, `bad` or `neutral` no longer rests at 85%. While keyboard focus is in the chart, the active bar, stacked part or slice also takes a 2px ring of `--strong`. A `bars` chart with a line and a `spark` draw a point on the active value, and keep 5px free at the top and the floor of the plot for it. Part of #988.', ['Chart']],
+      ['added', 'New tokens `--chart-accent-hover`, `--chart-accent-soft-hover`, `--chart-good-hover`, `--chart-bad-hover`, `--chart-warn-hover`, `--chart-info-hover` and `--chart-neutral-hover` hold the shade an active chart mark takes. Each clears 3:1 on the card and the page in both themes. Part of #988.', ['Chart']],
+    ],
+  },
+  {
     v: '0.238.0', date: '2026-12-03',
     changes: [
       ['added', '`Button` has a `soft` variant: a quiet grey fill with no edge and body ink. On a floating panel use `outline`, because the soft fill does not show there in the dark theme. Part of #979.', ['Button']],

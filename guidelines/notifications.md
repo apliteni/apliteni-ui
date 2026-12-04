@@ -26,8 +26,6 @@
 
 **Don't:** Ask “Mark all notifications read?” first.
 
-**Gap #798:** The kit has no unread row weight, so only hidden text marks the row.
-
 ## Show a failed load as an error
 
 <!-- rule: failed-load -->
@@ -39,5 +37,3 @@
 **Do:** Show “Notifications did not load” with Retry.
 
 **Don't:** Show “No notifications” after a failed request.
-
-**Gap #798:** The dropdown has no error part, so a panel uses the empty state.

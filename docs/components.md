@@ -600,7 +600,7 @@ list of actions. When all the choices fit on one row and must stay visible, use
 ```
 
 `items` is a list of rows. A row has `label`, and can have `value`, `description`, `icon`, `avatar`,
-`badge`, `muted`, `selected` and `disabled`. `'---'` is a separator. `sections` groups rows under
+`badge`, `muted`, `selected`, `disabled`, `aside` and `unread`. `'---'` is a separator. `sections` groups rows under
 group labels, with space before each next group. `header` and `footer` add content above and below
 the rows. `onSelect` gets the value and the row. `open`, `defaultOpen` and `onOpenChange` control
 the panel. `disabled` turns the trigger off: no keyboard stop, no panel and the disabled paint.
@@ -613,6 +613,13 @@ and as the first part of a table cell, its value starts on the column edge, and 
 the room before it. In a row it stands on the centre of the first text line, so the row keeps its
 height. In a field the panel fits its widest row, at least the trigger and at most the room in the
 view, so a row keeps its words on one line. Without `ghost` the trigger keeps its edge.
+
+**Trigger count.** A glyph trigger shows a count as a band action does in the
+[Page shell](#page-shell). Put a `Badge` in a `<span className="ui-dropdown__count"
+aria-hidden="true">` in `triggerContent`. The count is a red pill with no ring on the trigger's
+top end corner. Give the trigger a name that holds the count, such as "Notifications, 3 unread".
+A glyph trigger outside the page shell, such as a bell on a page, takes
+`triggerClass="ui-btn--ghost"`: no edge at rest, the edge under the pointer and the focus ring.
 
 **What the user sees.**
 
@@ -646,7 +653,8 @@ view, so a row keeps its words on one line. Without `ghost` the trigger keeps it
   the field while the user is still scrolled into the room that the panel needed.
 - The panel follows its trigger when the page moves the trigger: a new layout, a sideways scroll, a
   transition or a font that loads late.
-- A row names its item in the body weight, as a native list does. A group label is 13px, bold and
+- A row names its item in the body weight, as a native list does. An unread row is the one
+  exception: its title is semibold (see Menu panel parts below). A group label is 13px, bold and
   in muted ink, at 5.60:1 on the panel in dark and 6.11:1 in light under every accent. The options
   under it are not indented.
 - The panel has an 18px corner, and each row has a 12px corner 6px inside its edge. A hovered
@@ -676,6 +684,41 @@ matches says so. A panel with a search field is at least 280px wide, also inside
 than the view less 8px at each side. In a `Modal` or a `Drawer` it is as wide as its trigger, or
 280px when the trigger is narrower.
 
+**Menu panel parts.** A `variant="menu"` panel, such as a notifications bell, has three parts of
+its own (#970):
+
+- `head={{ title, actions }}` puts the title at the start of the head and one or two small ghost
+  buttons, with no edge at rest, at its end. The arrows reach the buttons before the rows. An action
+  with `icon: 'checkCheck'` (Mark all read) or `icon: 'gear'` (Preferences) is wordless, and its
+  `label` is its name and its hover title. Use `head` or `header`, not both. Under the pointer a
+  ghost button in the panel takes a menu row's hover ground and no accent edge. The last head action
+  and a ghost button in `.ui-dropdown__foot` hang their padding out, so their glyph or label lines up
+  with the panel title, and each draws the inward ring, `--ring-scroll`. On a phone the last head
+  action does not hang out, each head action reaches 44px, and the panel does not scroll across.
+- `error={{ message, onRetry }}` shows the message with a danger glyph and a small primary Retry in
+  place of the rows. Retry is a menu item, and the message is its description. Retry keeps the panel
+  open.
+- A row with `unread: true` has a semibold title, the accent dot under its `aside` and the hidden
+  words ", unread". It has no tint. `aside` is a short fact at the row's end, such as a time.
+  When any row sets `unread`, `true` or `false`, every row runs the full panel width with square
+  corners, so a row under the pointer or the focus ring is one band. A panel with `search` keeps its
+  rows inset. In forced colours the dot stays in the text colour.
+- A row with `actions` or `onArchive` is a row with parts. Its band is no link and shows no hand.
+  Its title is the link or the item that picks it, and its `description` stays plain text.
+  `actions` puts one or two small buttons under the text, such as Accept and a ghost Decline.
+  `onArchive` puts a wordless Archive at the row's end, on the title line. The arrows reach the
+  title, the actions and Archive in that order. The band takes the hover ground while the pointer
+  is on the title, and the title's focus ring. A chosen row keeps its selected fill under the
+  pointer on every part. In forced colours its title, its glyph, Archive and Archive's focus ring
+  take the highlight text colour. On a phone the title takes the band as its tap zone, and each button
+  reaches 44px.
+
+When a head action or Retry removes itself, the focus goes to the first row, or to the trigger when
+no row is left. When a row action removes its own button, the focus goes to that row's title. When
+Archive or a row action removes its row, the focus goes to the next row's title, else to the row
+before it, else to the trigger. See [Dropdown](../guidelines/dropdown.md) and
+[Notifications](../guidelines/notifications.md).
+
 **Submenus.** For the Theme submenu of the `AppShell` account menu, see [Page shell](#page-shell).
 
 **Text trigger.** `triggerClass="ui-dropdown__trigger--text"` draws the trigger as its words and the
@@ -685,7 +728,8 @@ edge, the focus ring and the disabled paint are the same as on every trigger.
 
 **Your own rows.** `row` lets you draw each row, for example as a native `<button>` or a router
 link. It gets the row and the props that the row must spread: the class, the role, `tabIndex`,
-`data-dd-item`, the selected and disabled state and the click handler.
+`data-dd-item`, the selected and disabled state, the click handler and `children`, the kit's own
+row content.
 
 **Keyboard and screen reader.** The arrow keys move between rows. Escape closes only the panel and
 sends the focus to the trigger. A click outside also closes it. A select panel is a `listbox` of
@@ -939,7 +983,8 @@ optional. `placeholder` is the trigger text while nothing is chosen, "Select a d
 field is the sheet title, but `ariaLabel` wins over it. Outside a `Field` and without `ariaLabel`,
 the placeholder is the sheet title.
 
-**What the user sees.** The panel opens like a dropdown and holds a grid. A blocked cell has a struck
+**What the user sees.** The panel opens like a dropdown and holds a grid. The panel is as wide as
+the calendar, also in a `Field`, so the month name and the weekday names keep one line. A blocked cell has a struck
 label and refuses a press, but the keyboard can still reach it. A range covers everything between
 its ends, also blocked periods. The current period has an accent hairline. Below 560px the panel is
 a sheet from the bottom of the screen, which opens with the chosen period in view and the focus on
@@ -1947,18 +1992,30 @@ hangs them under the line.
 
 **Tones.** A series without `tone` takes the next of `accent`, `accent-soft`, `info`, `warn`, `good`,
 `bad` and `neutral`. The product accent does not change them. Each full tone is at least 3:1 on the
-card and the page in both themes.
+card and the page in both themes. Each tone has a hover step, `--chart-<tone>-hover`: the tone mixed
+25% towards black in light, and 25% towards white in dark, where a lighter shade reads as stronger on
+the dark card. Each hover step is at least 3:1 on the card and the page in both themes, and more than
+its tone.
 
 **Bars and lines.** A `bars` chart fits its card, does not scroll and draws every bar. A bar is one
 flat tone, the full tone of its series, with a small corner at its measured end: `--radius-xs` or a
 quarter of the bar's width, whichever is smaller. Its foot stays square on the zero line. It takes
-two thirds of its column, and at most 48px. A bar in `accent`, `bad` or `neutral` draws at 85% at
-rest, and still clears 3:1 on the card and the page. The bar that a hover, a tap or the arrow keys
-make active draws at full strength, at once, with no transition. The other tones stay at full
-strength, because at 85% they fall under 3:1. A `line` chart fills under each line with its tone, at
+two thirds of its column, and at most 48px. A `line` chart fills under each line with its tone, at
 20% at the line's highest value and fading to nothing at the plot's floor. A 1px band of the chart's
 ground runs along each side of each line, so the line keeps 3:1 where it crosses a fill. An `area`
 keeps its own fill.
+
+**The highlight.** A hover, a tap or the arrow keys make one mark active: a bar, a slice, a point of
+a line, or a column of a `line`, `area` or `stacked` chart. The active bar, stacked part, slice or
+point takes the hover step of its own tone, and draws no ring. The active slice draws over the slice
+after it. In a `line` or `area` chart, the points of the active column take the hover step. A `line`
+series in `bars`, and a `spark`, draw a point on the active value. A `bars` chart or a `spark` with a
+line keeps 5px free at the top and the floor of its plot, so the plot does not cut that point. While
+keyboard focus is in the chart, the active bar, stacked part or slice also takes a 2px ring of
+`--strong`, so the focus has a mark of its own. No other mark changes or dims: every mark draws at
+full strength at rest and while another mark is active, so every tone keeps 3:1 on the card and the
+page. A dim cannot keep it, because `info` on the dark card is 3.15:1 at full strength. The change
+is at once, with no transition. It is the same in every variant, look and tone, in both themes.
 
 **Labels.** In `bridge`, the chart prints every step's `short` name under its step, and a name that
 does not fit its column wraps at a word break. A bridge column is as wide as its widest word, so a
