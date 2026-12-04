@@ -60,7 +60,8 @@ const sheets = files.map((file) => {
 });
 // The forced-colours block repaints a filled selected item's ring in CanvasText on purpose:
 // the system pair fills it, so the accent band would meet its own ground. A ring that stands on
-// the system Highlight takes HighlightText, its pair: a chosen dropdown row, plain or with parts.
+// the system Highlight takes HighlightText, its pair: the chosen menu row's Archive (#970)
+// and a focused chosen row (#1018).
 // Those declarations are counted apart below, and only in those two shapes.
 const FORCED = /@media \(forced-colors: active\)\s*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g;
 const declarations = sheets.flatMap(({ file, css }) => customPropertiesIn(css.replace(FORCED, (m) => m.replace(/[^\n]/g, ' '))).map((d) => ({ file, ...d })));
@@ -190,7 +191,11 @@ test('every scroll region that takes the inward band takes its offset too', () =
   // 19 -> 20: #907 rings a toast stack inward while it is taller than the view and scrolls.
   // 20 -> 21: #903 rings the split layout's two panes inward, because each scrolls alone.
   // 21 -> 22: #866 rings the card board inward, because its columns scroll sideways in it.
-  assert.equal(scrollRules.length, 22,
+  // 22 -> 23: #970 rings a menu panel's hung ghost buttons inward, because the panel edge
+  // 1px away would cut an outward band.
+  // 23 -> 25: #970 rings a row with parts on its band when its title has the focus, and its hung
+  // Archive inward, for the same panel edge.
+  assert.equal(scrollRules.length, 25,
     'scroll-ring consumer discovery changed; name the scroll region that was added or removed');
   assert.equal(scrollRules.filter((r) => r.file.startsWith('react/')).length, 6,
     'React\'s modal body, the picker\'s shortcut row, the account rail, the three-column page\'s columns, '
@@ -331,7 +336,9 @@ test('a focus rule draws the band and no second accent edge', () => {
   // 19 -> 20: #907 adds the scrolling toast stack.
   // 20 -> 21: #903 adds the split layout's panes.
   // 21 -> 22: #866 adds the card board.
-  assert.equal(scrollRules.length, 22, 'scroll-ring consumer discovery changed');
+  // 22 -> 23: #970 adds a menu panel's hung ghost buttons.
+  // 23 -> 25: #970 adds a row with parts and its hung Archive.
+  assert.equal(scrollRules.length, 25, 'scroll-ring consumer discovery changed');
   assert.deepEqual(secondBands([...consumers, ...scrollRules]), []);
 });
 

@@ -153,3 +153,68 @@ test('forced colours keep the chevron, hover rows, and table focus band', { skip
     assert.equal(measured, subjects.length * 2, 'every subject was measured in both themes');
   } finally { await browser.close(); }
 });
+
+// #970: a chosen row with parts holds a title link and an Archive button, and forced colours give
+// them LinkText and ButtonText, which can vanish on the row's Highlight. The rendered rows keep
+// HighlightText on the title, the leading glyph and Archive at rest and under keyboard focus,
+// with no Canvas backplate behind the title, and Archive's ring is not the Highlight of its
+// ground. Under the pointer Archive keeps the system button pair.
+test('forced colours keep the parts of a chosen row on its Highlight', { skip: !enabled }, async () => {
+  const { markup } = await import('./lib/react-markup.js');
+  const html = await markup(({ h, kit }) => h(kit.Dropdown, { variant: 'menu', ariaLabel: 'Notifications', triggerContent: 'Notifications',
+    defaultOpen: true, selectedValue: 'payout', items: ['payout', 'report'].map((value) => ({ label: value, value, href: `#${value}`, icon: 'bell',
+      description: 'The bank refused 2 transfers.', onArchive: () => {} })) }));
+  const imported = await import(process.env.UI_PLAYWRIGHT || 'playwright');
+  const playwright = imported.default || imported;
+  const browser = await playwright.chromium.launch({ executablePath: process.env.UI_CHROME || undefined, args: ['--no-sandbox'] });
+  try {
+    for (const theme of ['light', 'dark']) {
+      const page = await browser.newPage({ forcedColors: 'active' });
+      await page.setContent(`<html data-theme="${theme}"><head><style>${cssText}
+        .ui-dropdown__panel { position: static !important; visibility: visible !important; opacity: 1 !important; }</style></head><body>${html}</body></html>`);
+      const system = await page.evaluate(() => Object.fromEntries(['Highlight', 'HighlightText', 'ButtonFace', 'ButtonText'].map((name) => {
+        const probe = document.createElement('span');
+        probe.style.color = name;
+        document.body.append(probe);
+        const value = getComputedStyle(probe).color;
+        probe.remove();
+        return [name, value];
+      })));
+      const archive = page.locator('.ui-dropdown__item.is-selected .ui-dropdown__archive');
+      const paint = () => page.locator('.ui-dropdown__item.is-selected').evaluate((row) => {
+        const css = (el) => getComputedStyle(el);
+        const button = row.querySelector('.ui-dropdown__archive');
+        return { ground: css(row).backgroundColor, title: css(row.querySelector('.ui-dropdown__open')).color,
+          glyph: css(row.querySelector(':scope > .ui-dropdown__ic')).color, archive: css(button).color,
+          backplate: [row.querySelector('.ui-dropdown__open'), button].map((el) => css(el).forcedColorAdjust),
+          archiveGlyph: css(button.querySelector('svg')).stroke, archiveGround: css(button).backgroundColor,
+          ring: css(button).outlineStyle === 'none' ? null : css(button).outlineColor,
+          rowRing: css(row).outlineStyle === 'none' ? null : css(row).outlineColor };
+      });
+      const onHighlight = (got, state) => {
+        assert.equal(got.ground, system.Highlight, `${theme} ${state}: the row keeps Highlight`);
+        for (const part of ['title', 'glyph', 'archive', 'archiveGlyph']) assert.equal(got[part], system.HighlightText, `${theme} ${state}: ${part} takes HighlightText`);
+        // A Canvas backplate behind HighlightText text hides it, so the title and Archive opt out.
+        assert.deepEqual(got.backplate, ['none', 'none'], `${theme} ${state}: the title and Archive draw no backplate`);
+      };
+      await page.mouse.move(0, 0);
+      onHighlight(await paint(), 'at rest');
+      await archive.focus();
+      const focused = await paint();
+      onHighlight(focused, 'Archive focused');
+      assert.equal(focused.ring, system.HighlightText, `${theme}: Archive's ring takes HighlightText, not the Highlight of its ground`);
+      await archive.hover();
+      const hovered = await paint();
+      assert.equal(hovered.archiveGround, system.ButtonFace, `${theme}: Archive under the pointer takes ButtonFace`);
+      assert.equal(hovered.archive, system.ButtonText, `${theme}: Archive under the pointer takes ButtonText`);
+      // The chosen row's HighlightText ring is for the focused row only, so Archive on ButtonFace keeps its own (#1018).
+      assert.ok(hovered.ring && hovered.ring !== system.HighlightText, `${theme}: Archive under the pointer keeps its own ring, not the row's HighlightText`);
+      await page.mouse.move(0, 0);
+      await page.locator('.ui-dropdown__item.is-selected .ui-dropdown__open').focus();
+      const title = await paint();
+      onHighlight(title, 'title focused');
+      assert.ok(title.rowRing && title.rowRing !== system.Highlight, `${theme}: the title's ring on the row differs from Highlight`);
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});
