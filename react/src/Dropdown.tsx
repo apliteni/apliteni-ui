@@ -139,8 +139,11 @@ const isRow = (it: DropdownEntry): it is DropdownItem =>
 const AWAY = {
   props: { target: '_blank', rel: 'noopener noreferrer' },
   sign: <>{AWAY_GLYPH}{AWAY_WORDS}</>,
+  glyph: AWAY_GLYPH,
+  words: AWAY_WORDS,
 };
-const outward = (entry: DropdownItem, asLink: boolean) => (asLink && entry.external ? AWAY : { props: null, sign: null });
+const HOME = { props: null, sign: null, glyph: null, words: null };
+const outward = (entry: DropdownItem, asLink: boolean) => (asLink && entry.external ? AWAY : HOME);
 
 /** What names a row across a re-render: its value, or its label when it has none. */
 const keyOf = (it: DropdownItem) => (it.value != null ? `v:${it.value}` : `l:${it.label}`);
@@ -157,8 +160,10 @@ const rowsIn = (panel: HTMLElement | null) => itemsIn(panel).filter((el) => el.m
  * the page body. After the render that removes it, the focus goes to the panel's first row,
  * else to its first item, such as a head action, else to the trigger, so the keys still
  * reach the open panel. A row that Archive removes gives its place to the next row, else to
- * the one before it, else to the trigger. */
-function useRefocus(open: boolean, panel: RefObject<HTMLElement | null>, trigger: RefObject<HTMLElement | null>) {
+ * the one before it, else to the trigger. A search panel's keys belong to its field, so
+ * there the focus goes to the field. */
+function useRefocus(open: boolean, panel: RefObject<HTMLElement | null>, trigger: RefObject<HTMLElement | null>,
+  field: RefObject<HTMLElement | null>) {
   const lost = useRef<number | null>(null);
   useIsoLayoutEffect(() => {
     const el = panel.current;
@@ -167,7 +172,7 @@ function useRefocus(open: boolean, panel: RefObject<HTMLElement | null>, trigger
     lost.current = null;
     const items = itemsIn(el);
     const rows = rowsIn(el);
-    const next = at >= 0 ? rows[at] ?? rows[at - 1] : items.find((i) => !i.closest('.ui-dropdown__head')) ?? items[0];
+    const next = field.current ?? (at >= 0 ? rows[at] ?? rows[at - 1] : items.find((i) => !i.closest('.ui-dropdown__head')) ?? items[0]);
     if (open) (next ?? trigger.current)?.focus();
   });
   return (row?: HTMLElement | null) => { lost.current = row ? rowsIn(panel.current).indexOf(row) : -1; };
@@ -226,7 +231,7 @@ export function Dropdown({
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLInputElement>(null);
-  const refocus = useRefocus(open, panel, trigger);
+  const refocus = useRefocus(open, panel, trigger, field);
   // Where the keyboard asked focus to land once the panel is open: an index, or the
   // selected row. Read in a layout effect, because the rows have to be styled open
   // before one of them can take focus. why: docs/components.md#dropdown
@@ -832,7 +837,7 @@ export function Dropdown({
     };
     if (entry.actions || entry.onArchive) {
       // Keyed by the row, so the parts of a row that goes go with it, and the focus with them.
-      return <PartsRow key={keyOf(entry)} entry={entry} props={props} draw={row} refocus={refocus} />;
+      return <PartsRow key={keyOf(entry)} entry={entry} props={props} away={away} draw={row} refocus={refocus} />;
     }
     if (row) return <Fragment key={key}>{row(entry, props)}</Fragment>;
     const Tag = asLink ? 'a' : 'div';
