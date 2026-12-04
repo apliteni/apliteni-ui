@@ -29,13 +29,12 @@ jobs:
       # downloading one.
       - name: Unit tests
         run: npm test --if-present
-      # The React workspace has its own test + build toolchain (vitest, tsup).
-      # Without these steps a break in react/ lands on main unnoticed. Selected by
+      # The React workspace has its own test toolchain (vitest). Selected by
       # path, not by name: the workspace is private and its name is not an API.
+      # The build already ran in `npm ci` above through the root `prepare`
+      # (tsup, with its type-check), so there is no second build step here.
       - name: React components — unit tests
         run: npm test -w react
-      - name: React components — build
-        run: npm run build -w react
       - name: Build Storybook
         run: npm run build-storybook
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
