@@ -338,6 +338,9 @@
 .ui-card__row:has(> .ui-card__glyph:last-child) { justify-content: flex-start; gap: var(--space-4); }
 .ui-card__row:has(> .ui-badge:last-child) > :first-child,
 .ui-card__row:has(> .ui-card__glyph:last-child) > :first-child { flex: 0 1 auto; }
+/* The glyph stays at the row's end at every width: its content shrinks and wraps its own
+   text, so the glyph never drops to a line of its own. #987 */
+.ui-card__row:has(> .ui-card__glyph:last-child) { flex-wrap: nowrap; }
 /* On a phone the row-end glyph keeps its place on the row's first line, at the
    row's right end and vertically centred, instead of dropping under the content. */
 @media (max-width: 560px) {
