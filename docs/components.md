@@ -1098,7 +1098,8 @@ preferences take `Segmented`.
 ```
 
 `label` names the group, `Theme` by default. The choice applies and is stored at once, as with
-`ThemeToggle`, so the page needs no Save.
+`ThemeToggle`, so the page needs no Save. In an [account window](#account-window), put the same
+`ThemeChoice` in a Preferences section under a Theme heading.
 
 **What the user sees.** Three cards in one row at every width: System, Light and Dark. Each card is a
 small picture of a page in that theme, drawn from the theme's tokens, with its name under it. System

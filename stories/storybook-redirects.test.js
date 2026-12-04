@@ -63,7 +63,7 @@ test('every id the one Storybook keeps is still published', () => {
 });
 
 test('every old component link lands on a story that exists', () => {
-  assert.equal(Object.keys(REDIRECTS).length, 137, 'the 130 vanilla component ids, the 2 removed React Breadcrumbs ids, the removed Signal contrast page, the 2 guideline pages that Charts holds and the 2 renamed guideline pages');
+  assert.equal(Object.keys(REDIRECTS).length, 138, 'the 130 vanilla component ids, the 2 removed React Breadcrumbs ids, the removed Signal contrast page, the 2 guideline pages that Charts holds, the 2 renamed guideline pages and the moved Permission denied story');
   assert.equal(REDIRECTS['components-feature-grid--default'], 'guidelines-component-choice--component-choice',
     'the Feature grid went with its classes (#877)');
   assert.deepEqual(['guidelines-stat-bands--stat-bands', 'guidelines-hover-readouts--hover-readouts'].map(id => REDIRECTS[id]),
@@ -72,6 +72,8 @@ test('every old component link lands on a story that exists', () => {
     ['react-backlink--short', 'react-backlink--short'], 'the React Breadcrumbs stories went with the component (#736)');
   assert.deepEqual(['guidelines-layout-and-density--layout-and-density', 'guidelines-density-and-accents--density-and-accents'].map(id => REDIRECTS[id]),
     ['guidelines-layout--layout', 'guidelines-content-emphasis--content-emphasis'], 'the two guideline pages kept their rules under new names (#877)');
+  assert.equal(REDIRECTS['react-loading-denied--permission-denied'], 'showcases-denied--permission-denied',
+    'Permission denied moved to Showcases / Denied (#1009)');
   assert.deepEqual(missingTargets(REDIRECTS, published), []);
 });
 

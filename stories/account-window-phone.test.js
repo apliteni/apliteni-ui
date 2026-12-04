@@ -19,7 +19,7 @@
  *   UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals/dist/web-vitals.iife.js ACCOUNT_PHONE=1 \
  *     node --test stories/account-window-phone.test.js
  *
- * Its first test: one engine, light only, the two AccountWindow stories, at 390x844 and
+ * Its first test: one engine, light only, the three AccountWindow stories, at 390x844 and
  * 320x640, with the kit's text sizes and with each --text-* token doubled. Headless
  * Chromium reports no safe-area inset, so the browser half measures the --space-4 gap and
  * the env() half is the source half's. The ring check compares the outline's box with the
@@ -28,7 +28,8 @@
  * mutation removes the body's scroll padding in each long section case and needs at least
  * one clipped stop in one of them.
  *
- * Its second test walks the keys and clicks of the Playground story at ten window sizes and
+ * Its second test walks the keys and clicks of the Playground story, and the theme cards of the
+ * Preferences story with keys, clicks and taps (#1009), at ten window sizes and
  * on six devices: the Galaxy Z Fold 7 and Flip 7 and their cover screens from Playwright's
  * list, and a two-screen phone of 466x678 and 890x626 at scale 3 with touch. Where the back
  * button shows, it walks the two screens. Wider, it walks the rail. After each action the
@@ -105,6 +106,7 @@ test('the source check rejects the content height and the tabs #885 replaced', (
 const STORIES = [
   { id: 'react-accountwindow--playground', section: 'Profile' },
   { id: 'react-accountwindow--long-section', section: 'Notifications', long: true },
+  { id: 'react-accountwindow--preferences', section: 'Preferences' },
 ];
 const VIEWS = [{ width: 390, height: 844 }, { width: 320, height: 640 }];
 const GAP = 16;
@@ -129,9 +131,11 @@ const MEASURE = () => new Promise((ok) => requestAnimationFrame(() => requestAni
   });
 })));
 
-// The focused element's outline box, and each clipping ancestor that cuts it.
+// The focused element's outline box, and each clipping ancestor that cuts it. A hidden radio
+// draws its ring on its card, the label around it (#1009).
 const RING = () => {
-  const el = document.activeElement;
+  const focused = document.activeElement;
+  const el = focused.matches('input.ui-sr') && focused.closest('label') || focused;
   const cs = getComputedStyle(el);
   const out = cs.outlineStyle === 'none' ? 0 : parseFloat(cs.outlineWidth) + parseFloat(cs.outlineOffset);
   const r = el.getBoundingClientRect();
@@ -162,8 +166,12 @@ const walkBody = async (page) => {
     stops.push(await page.evaluate(RING));
     await page.keyboard.press('Tab');
   }
-  const controls = await page.evaluate(() => document.querySelector('.rx-account__body')
-    .querySelectorAll('input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href]').length);
+  // A radio group is one Tab stop, so its radios count once.
+  const controls = await page.evaluate(() => {
+    const all = [...document.querySelector('.rx-account__body')
+      .querySelectorAll('input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href]')];
+    return all.filter((c) => c.type !== 'radio').length + new Set(all.filter((c) => c.type === 'radio').map((c) => c.name)).size;
+  });
   return { stops, controls };
 };
 
@@ -265,6 +273,7 @@ test('the phone window floats with a gap, keeps its height, and only the section
 });
 
 const MATRIX_STORY = 'react-accountwindow--playground';
+const PREFS_STORY = 'react-accountwindow--preferences';
 const SIZES = [[390, 844], [844, 390], [820, 1180], [1280, 800], [1920, 1080], [360, 800], [466, 678], [984, 1016], [1536, 864], [2560, 1440]];
 const DEVICES = ['Galaxy Z Fold 7', 'Galaxy Z Fold 7 Cover', 'Galaxy Z Flip 7', 'Galaxy Z Flip 7 Cover'];
 const DUO = [[466, 678], [890, 626]];
@@ -293,7 +302,7 @@ const screen = (page, view) => page.locator(`.rx-account[data-view="${view}"]`).
 const closed = (page) => page.locator('.rx-scrim').waitFor({ state: 'detached' });
 const PHONE = [
   ['key: Enter on Sections', async (page) => { await page.focus('.rx-account__back'); await page.keyboard.press('Enter'); await screen(page, 'sections'); }],
-  ['key: Tab, Enter on Security', async (page) => { await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); await titled(page, 'Security'); }],
+  ['key: Tab, Enter on Preferences', async (page) => { await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); await titled(page, 'Preferences'); }],
   ['click: Sections', async (page) => { await page.getByRole('button', { name: 'Sections' }).click(); await screen(page, 'sections'); }],
   ['click: Notifications', async (page) => { await page.locator('.rx-account__side').getByRole('button', { name: 'Notifications' }).click(); await titled(page, 'Notifications'); }],
   ['click: Billing via Sections', async (page) => {
@@ -308,26 +317,46 @@ const WIDE = [
   ['click: Billing', async (page) => { await page.locator('.rx-account__side').getByRole('button', { name: 'Billing' }).click(); await titled(page, 'Billing'); }],
   ['key: Escape', async (page) => { await page.keyboard.press('Escape'); await closed(page); }],
 ];
+// The Preferences story opens on its section (#1009). The theme cards are one radio group, so
+// Tab reaches the checked card and the arrows move. The theme changes the paint, not the box.
+const theme = (page, name) => page.locator('.rx-account').getByRole('radio', { name }).waitFor({ state: 'attached' })
+  .then(() => page.waitForFunction((n) => document.querySelector('.rx-account input[type=radio]:checked')?.parentElement?.textContent === n, name));
+const press = async (page, name) => {
+  const card = page.locator('.rx-account .ui-theme-choice__option', { hasText: name });
+  if (await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) await card.tap(); else await card.click();
+};
+const PREFS = [
+  ['key: Tab to Theme', async (page) => {
+    await page.locator('.rx-account__pane').focus().catch(() => {});
+    for (let i = 0; i < 12 && !(await page.evaluate(() => document.activeElement?.matches('.ui-theme-choice__input'))); i++) await page.keyboard.press('Tab');
+    // Tab reaches the checked card only: the story starts on Light.
+    assert.equal(await page.evaluate(() => document.activeElement?.matches('.ui-theme-choice__input:checked')
+      && document.activeElement.parentElement.textContent), 'Light', 'Tab did not reach the checked theme card'); }],
+  ['key: ArrowRight from Light', async (page) => { await page.keyboard.press('ArrowRight'); await theme(page, 'Dark'); }],
+  ['click or tap: System', async (page) => { await press(page, 'System'); await theme(page, 'System'); }],
+  ['click or tap: Light', async (page) => { await press(page, 'Light'); await theme(page, 'Light'); }],
+  ['key: Escape', async (page) => { await page.keyboard.press('Escape'); await closed(page); }],
+];
 
 // Opens the story in a new context, with onCLS listening from the first paint.
-async function openWindow(browser, port, vitals, context) {
+async function openWindow(browser, port, vitals, context, story = MATRIX_STORY) {
   const ctx = await browser.newContext({ ...context, timezoneId: 'UTC' });
   await ctx.addInitScript({ content: `${vitals}\nwindow.__cls = 0; webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true });` });
   const page = await ctx.newPage();
-  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${MATRIX_STORY}&viewMode=story&globals=theme:light`);
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${story}&viewMode=story&globals=theme:light`);
   await page.waitForFunction((id) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
-    && window.__STORYBOOK_PREVIEW__.currentRender.id === id, MATRIX_STORY);
+    && window.__STORYBOOK_PREVIEW__.currentRender.id === id, story);
   await page.waitForSelector('.rx-scrim.is-open');
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   return { ctx, page };
 }
 
-async function walkWindow(page, label) {
+async function walkWindow(page, label, steps) {
   const found = [];
   await page.evaluate(settle);
   const start = await page.evaluate(STATE);
   const phone = await page.locator('.rx-account__back').isVisible();
-  const actions = phone ? PHONE : WIDE;
+  const actions = steps ?? (phone ? PHONE : WIDE);
   let before = start;
   for (const [name, run] of actions) {
     await run(page);
@@ -369,14 +398,16 @@ test('the account window keeps its box through each key and click, at 10 sizes a
     const findings = [];
     const table = [];
     for (const [label, context] of subjects) {
-      const { ctx, page } = await openWindow(browser, server.port, vitals, context);
-      const { found, phone, ran } = await walkWindow(page, label);
-      findings.push(...found);
-      table.push(`${label}: ${phone ? 'two screens' : 'rail'}, ${ran} actions, ${found.length ? 'fail' : 'pass'}`);
-      await ctx.close();
+      for (const [story, steps] of [[MATRIX_STORY], [PREFS_STORY, PREFS]]) {
+        const { ctx, page } = await openWindow(browser, server.port, vitals, context, story);
+        const { found, phone, ran } = await walkWindow(page, `${label} ${story}`, steps);
+        findings.push(...found);
+        table.push(`${label} ${story}: ${phone ? 'two screens' : 'rail'}, ${ran} actions, ${found.length ? 'fail' : 'pass'}`);
+        await ctx.close();
+      }
     }
     process.stdout.write(`${table.join('\n')}\n`);
-    assert.equal(table.length, SIZES.length + DEVICES.length + DUO.length, 'a size or a device was not measured');
+    assert.equal(table.length, 2 * (SIZES.length + DEVICES.length + DUO.length), 'a size, a device or a story was not measured');
     assert.deepEqual(findings, []);
 
     // The content height #885 replaced: the walk has to see the window change its height.

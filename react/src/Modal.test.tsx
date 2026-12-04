@@ -321,6 +321,32 @@ it('opens past a control only a script can focus', async () => {
   await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Name')));
 });
 
+// A radio group is one Tab stop: its checked radio, or its first one while none is checked.
+// A dialog that opened onto an unchecked radio drew the ring on the wrong choice (#1009).
+it('opens onto the checked radio of a group, and wraps onto it', async () => {
+  render(
+    <Modal open title="Theme" onClose={() => {}}>
+      <input type="radio" name="theme" aria-label="System" />
+      <input type="radio" name="theme" aria-label="Light" defaultChecked />
+      <input type="radio" name="theme" aria-label="Dark" />
+    </Modal>,
+  );
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Light')));
+  // The checked radio is the last stop, so Tab from it wraps to Close.
+  await userEvent.tab();
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close' }));
+});
+
+it('opens onto the first radio of a group that has none checked', async () => {
+  render(
+    <Modal open title="Theme" onClose={() => {}}>
+      <input type="radio" name="theme" aria-label="System" />
+      <input type="radio" name="theme" aria-label="Light" />
+    </Modal>,
+  );
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('System')));
+});
+
 // Any negative value, not the literal -1: `[tabindex]:not([tabindex="-1"])` matches a
 // `tabindex="-2"` the browser's own cycle skips.
 it('never wraps onto a control only a script can focus', async () => {
