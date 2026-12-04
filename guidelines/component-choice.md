@@ -58,15 +58,15 @@
 
 <!-- rule: choice-form -->
 
-**Rule:** Use tiles only when they stand alone on their row, and a quiet dropdown beside any other control.
+**Rule:** Use tiles alone on their row, or as a filter with a separator before the next control, and otherwise a quiet dropdown.
 
-**Why:** Beside other controls, tile boxes read as more buttons.
+**Why:** Without a line, tiles read as more buttons.
 
-**Do:** Month, Quarter and Year as tiles on their own row.
+**Do:** Team and Personal as filter tiles, a separator, then All filters.
 
-**Don't:** Those tiles beside a search.
+**Don't:** No separator between them.
 
-**Except:** A wordless view switch of 2 options may stand beside a search. Long labels take radio buttons or checkboxes.
+**Except:** A 2-option wordless view switch may stand beside a search. Long labels take radio buttons or checkboxes.
 
 ## Open a panel at its control
 

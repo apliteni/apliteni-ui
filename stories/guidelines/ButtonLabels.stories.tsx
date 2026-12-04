@@ -7,6 +7,7 @@ import { Dropdown } from '../../react/src/Dropdown';
 import { SearchField } from '../../react/src/SearchField';
 import { CopyButton } from '../../react/src/FieldAction';
 import { KeyValueList } from '../../react/src/KeyValueList';
+import { Segmented } from '../../react/src/Segmented';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
 import { loadGuideline } from './_markdown.js';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
@@ -30,8 +31,10 @@ const PERIODS = ['Month', 'Quarter', 'Year'].map(label => ({ label, value: label
 const Toolbar = ({ square = false }: { square?: boolean }) => <div className={`gl-stage ui-toolbar${square ? ' bl-square' : ''}`}>
   <SearchField ariaLabel="Search payouts" placeholder="Reference" />
   <Dropdown ariaLabel="Status" value="Paid" selectedValue="paid" items={STATUS} onOpenChange={noop} />
-  {/* Tiles stand only alone on their row, so the period beside a search is a quiet dropdown. #987 */}
-  <Dropdown variant="select" ghost ariaLabel="Period" value="Month" selectedValue="Month" items={PERIODS} onOpenChange={noop} />
+  {/* The period filters the payouts, so its tiles stand between toolbar separators. #987 */}
+  <span className="ui-toolbar__sep" aria-hidden="true" />
+  <Segmented label="Period" value="Month" onChange={noop} options={PERIODS} />
+  <span className="ui-toolbar__sep" aria-hidden="true" />
   <Button icon="download">Export CSV</Button>
   <Button icon="moreHorizontal" iconOnly>More actions</Button>
 </div>;

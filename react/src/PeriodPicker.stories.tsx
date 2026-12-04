@@ -145,7 +145,8 @@ function Example({ busy = false }: { busy?: boolean }) {
     <div id="report" style={layout.report}>
       <div style={layout.control}>
         <div style={layout.now}>
-          <Segmented label="Period" options={options} value={value} onChange={choose} />
+          {/* Underline tabs, so six months read as one time line and not as six cards: the owner, r85. #987 */}
+          <Segmented label="Period" appearance="underline" options={options} value={value} onChange={choose} />
           <p role="status" style={layout.now}>
             <Badge><Icon name={selected.icon} />{selected.status}</Badge>
             {selected.note && <Badge><Icon name="info" />{selected.note}</Badge>}

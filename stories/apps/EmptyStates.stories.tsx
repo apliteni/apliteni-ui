@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { FinanceShell } from './_finance-shell';
 import { EmptyState } from '../../react/src/EmptyState';
 import { SearchField } from '../../react/src/SearchField';
-import { Dropdown } from '../../react/src/Dropdown';
+import { Segmented } from '../../react/src/Segmented';
 import { Button } from '../../react/src/primitives/Button';
 
 const meta: Meta = { title: 'Showcases/Empty states', id: 'apps-empty-states', parameters: { layout: 'fullscreen' } };
@@ -15,9 +15,10 @@ const noop = () => {};
 const FilteredListScreen = () => <FinanceShell active="invoices" title="Invoices" sub="Everything you have uploaded or received by email.">
     <div className="ui-toolbar" style={{ marginBottom: 16 }}>
       <SearchField ariaLabel="Search invoices by vendor" placeholder="Vendor" />
-      {/* Tiles stand only alone on their row, so the status beside a search is a quiet dropdown. #987 */}
-      <Dropdown variant="select" ghost ariaLabel="Status filter" value="Pending" selectedValue="Pending"
-        items={['Any', 'Verified', 'Pending'].map(label => ({ label, value: label }))} onSelect={noop} />
+      {/* Filter tiles beside other controls take a toolbar separator on each side. #987 */}
+      <span className="ui-toolbar__sep" aria-hidden="true" />
+      <Segmented label="Status filter" options={['Any', 'Verified', 'Pending'].map(label => ({ label, value: label }))} value="Pending" onChange={noop} />
+      <span className="ui-toolbar__sep" aria-hidden="true" />
       <Button variant="secondary">Filter</Button>
     </div>
     <EmptyState className="ui-empty--edge" variant="no-matches" level={2} icon="" title="No invoices match the current filters." sub="Clear the filters to see all invoices."
