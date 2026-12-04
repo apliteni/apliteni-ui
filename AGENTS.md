@@ -175,6 +175,14 @@ Before opening a PR that changes the `.ui-card--fit` rules in `src/styles/card.c
 `FIELD_TRIGGER=1 UI_PLAYWRIGHT=… node --test src/styles/field-trigger.test.js`
 Report the result in the PR. The source halves run in CI.
 
+## Check the ghost trigger's row edge locally
+
+Before opening a PR that changes how a ghost dropdown trigger hangs in a toolbar, the title-row
+tools or a card row in `src/styles/dropdown.css`, measure it in a real browser. Run
+`npm run build -w react` first, then:
+`GHOST_EDGE=1 UI_PLAYWRIGHT=… node --test src/styles/ghost-row-edge.test.js`
+Report the result in the PR. CI runs only the source half.
+
 ## Check the motion helpers' missing-element guard locally
 
 Before opening a PR that changes `src/motion.js` or `src/motion.d.ts`, run the browser half:

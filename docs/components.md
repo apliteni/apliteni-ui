@@ -611,7 +611,9 @@ search field.
 **Ghost trigger.** `ghost` draws the trigger with no edge and no ground at rest. It keeps the
 chevron, the focus ring and the invalid edge. Off, it draws no box and shows the off ink. In a field
 and as the first part of a table cell, its value starts on the column edge, and the pill hangs into
-the room before it. In a row it stands on the centre of the first text line, so the row keeps its
+the room before it. The same holds where it starts a row: first in a toolbar, and on a phone first
+in the title-row tools, under a full-width toolbar field, or stacked in a card row. A trigger that
+a toolbar wraps to a new line for lack of room keeps its padding. In a row it stands on the centre of the first text line, so the row keeps its
 height. In a field the panel fits its widest row, at least the trigger and at most the room in the
 view, so a row keeps its words on one line. Without `ghost` the trigger keeps its edge.
 
@@ -1041,7 +1043,7 @@ row. `Segmented` still draws 3 or more options, so an app that has them keeps wo
 ```tsx
 <Segmented label="Basis" value={basis} onChange={setBasis}
   options={[{ value: 'cash', label: 'Cash' }, { value: 'accrual', label: 'Accrual' }]} />
-<Dropdown variant="select" ghost size="sm" ariaLabel={`Period: ${period.label}`} value={period.label}
+<Dropdown variant="select" ghost size="sm" ariaLabel="Period" value={period.label}
   selectedValue={period.value} items={periods} onSelect={setPeriodById} />
 ```
 

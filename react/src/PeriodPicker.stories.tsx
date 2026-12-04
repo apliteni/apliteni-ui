@@ -143,7 +143,7 @@ function Example({ busy = false }: { busy?: boolean }) {
     account={{ name: 'Demo User', email: 'demo@example.com' }} onSignOut={() => {}}>
     <div id="report" style={layout.report}>
       <div style={layout.control}>
-        <div style={layout.now}>
+        <div className="ui-toolbar">
           <Dropdown variant="select" ghost ariaLabel="Period" items={options} value={selected.name} selectedValue={value} onSelect={next => choose(String(next))} />
           <p role="status" style={layout.now}>
             <Badge><Icon name={selected.icon} />{selected.status}</Badge>
