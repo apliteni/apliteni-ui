@@ -5,6 +5,8 @@ import { Card } from './primitives/Card';
 import { Checkbox, CheckList } from './Checkbox';
 import { Dropdown } from './Dropdown';
 import { DatePicker } from './DatePicker';
+import { CopyButton } from './FieldAction';
+import { KeyValueList } from './KeyValueList';
 
 // Every specimen sits on the card, for the reason the vanilla Inputs gallery gives
 // since #556: a field's own paint IS --surface, so on the page ground an inert one
@@ -59,6 +61,22 @@ export const HasFile: StoryObj = { ...File, play: async ({ canvasElement }) => {
 
 export const Password: StoryObj = { render: () => onCard(<TextField label="Password" type="password" autoComplete="current-password" icon="lock" required />) };
 export const Search: StoryObj = { render: () => onCard(<TextField label="Search components" type="search" placeholder="Search components…" icon="search" />) };
+// A field action is one glyph at the end of the field: show, clear or copy its value. #979
+export const FieldActions: StoryObj = { name: 'Field actions', render: () => onCard(<div className="ui-stack">
+  <TextField label="Password" type="password" action="reveal" autoComplete="current-password" defaultValue="demo-lantern-42" />
+  <TextField label="Recipient" action="clear" defaultValue="Northwind Supply" />
+  <TextField label="Payment link" action="copy" defaultValue="pay.example.test/demo-1042" readOnly />
+  <TextField label="Search components" type="search" icon="search" action="clear" defaultValue="Buttons" />
+</div>) };
+export const FieldActionsDisabled: StoryObj = { name: 'Field actions, disabled', render: () => onCard(<div className="ui-stack">
+  <TextField label="Password" type="password" action="reveal" defaultValue="demo-lantern-42" disabled />
+  <TextField label="Payment link" action="copy" defaultValue="pay.example.test/demo-1042" disabled />
+</div>) };
+// A value the reader cannot edit takes the copy glyph right after it.
+export const CopyAfterValue: StoryObj = { name: 'Copy after a value', render: () => onCard(<KeyValueList rows={[
+  { label: 'Account', value: <>DE00 0000 0000 0000 0000 00<CopyButton label="Account" value="DE00000000000000000000" /></> },
+  { label: 'Reference', value: <>INV-2041<CopyButton label="Reference" value="INV-2041" /></> },
+]} />) };
 export const Composed: StoryObj = { render: () => onCard(<Field label="Due date" hint="Use the delivery date." required>{control => <input {...control} className="ui-input" type="date" />}</Field>) };
 
 export const TextFields: StoryObj = { parameters: { layout: 'fullscreen' }, render: () => <div style={{ padding: 'var(--space-10)', minHeight: '100vh' }}><div style={{ maxWidth: 'calc(var(--panel-md) + var(--space-6) * 2)' }}>{onCard(<div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>

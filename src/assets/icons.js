@@ -57,8 +57,9 @@ const STATUS = {
   info: '<circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 16v-4"/><path stroke-linecap="round" d="M12 8h.01"/>',
   bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-  eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
-  eyeOff: '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>',
+  // Lucide eye and eye-off (lucide-static 1.87.0): a field's show and hide actions (#979).
+  eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
   lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   unlock: '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
@@ -171,7 +172,9 @@ export const iconNames = Object.keys(ICONS);
 // from the sources in docs/foundations.md, not a measured recognition finding.
 // See #565.
 export const iconOnlyAllowed = {
-  x: 'close or dismiss',
+  // A field's clear action joined close and dismiss on #979: the cross at the end of a field
+  // empties that field and nothing else.
+  x: 'close or dismiss, or clear a field',
   copy: 'copy to clipboard',
   moreHorizontal: 'overflow menu',
   moreVertical: 'overflow menu',
@@ -209,6 +212,10 @@ export const iconOnlyAllowed = {
   // A guideline rule's link glyph, decided by Artur on #877 (rev_3ef54a8b4229/d4): a press
   // copies the rule's address, and the glyph sits beside the heading it links to.
   link: 'copy the address of a section',
+  // A field's show and hide actions, chosen by Artur on #979: the eye at the end of a
+  // password field shows the value, and the crossed eye hides it again.
+  eye: 'show the value of a field',
+  eyeOff: 'hide the value of a field',
 };
 
 // The word a wordless control's name may open with. The list above says which
@@ -218,7 +225,7 @@ export const iconOnlyAllowed = {
 // "Copy project ID" is Copy naming what it copies.
 // stories/guidelines/iconography.test.js reads call sites against both maps.
 export const iconOnlyNames = {
-  x: ['close', 'dismiss'],
+  x: ['close', 'dismiss', 'clear'],
   copy: ['copy'],
   moreHorizontal: ['more'],
   moreVertical: ['more'],
@@ -240,6 +247,8 @@ export const iconOnlyNames = {
   grid: ['board'],
   check: ['apply'],
   link: ['copy'],
+  eye: ['show'],
+  eyeOff: ['hide'],
 };
 
 // What a glyph means when a component picks it for the reader rather than a
@@ -260,7 +269,7 @@ export const iconMeanings = {
   circleAlert: 'a state: it needs attention',
   info: 'a state: something worth knowing, no action required',
   bolt: 'a state: it happened, with no verdict attached',
-  x: 'an action: close or dismiss this',
+  x: 'an action: close or dismiss this, or clear a field',
   check: 'an action: confirm this',
   trash: 'an action: delete this',
 };
