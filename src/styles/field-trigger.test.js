@@ -18,6 +18,11 @@
  * field, so the field shows its search text, and stays inside the view. The Month field has short
  * values, so its trigger is far under 280px. The panel is shut and unwired, so this proves the
  * sheet's floor and its fallback ceiling, not the wiring's shift. #924
+ *
+ * A third rule: in a field the day calendar keeps its own width, so its month caption and its
+ * seven weekday names each keep one line, while a list panel stays as wide as its trigger. The
+ * source half reads the calendar's field rule. The browser half counts the line boxes of the
+ * caption and the weekday names in the shut panel, at each cell, in the fallback font. #1006
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -52,6 +57,10 @@ const WRAP = ['a long value let wrap', 'src/styles/dropdown.css', /(overflow: hi
 const SEARCH_FLOOR_OFF = ['the search floor in a field removed', 'src/styles/dropdown.css',
   /\.ui-field > \.ui-dropdown > \.ui-dropdown__panel\.ui-dropdown__panel--search \{[^}]*\}\n/, ''];
 const SEARCH_FLOOR = 280;
+// The calendar's own width in a field removed, as it was before #1006.
+const CALENDAR = '.ui-field > .ui-dropdown > .ui-dropdown__panel.ui-datepicker__panel';
+const SQUEEZED = ['the calendar width in a field removed', 'react/src/DatePicker.css',
+  /\.ui-field > \.ui-dropdown > \.ui-dropdown__panel\.ui-datepicker__panel \{[^}]*\}\n/, ''];
 
 const mutate = (p, css, mutation) => {
   if (!mutation || mutation[1] !== p) return css;
@@ -112,6 +121,8 @@ function sourceFaults(mutation) {
   if (value?.['font-weight'] !== resolve('var(--weight-normal)')) out.push(`value weight ${value?.['font-weight']}, the input's is regular`);
   if (value?.['letter-spacing'] !== 'normal') out.push(`value letter spacing ${value?.['letter-spacing']}, the input's is normal`);
   if (value && 'color' in value) out.push(`the value sets colour ${value.color}`);
+  const calendar = declarations(mutate('react/src/DatePicker.css', read('react/src/DatePicker.css'), mutation), CALENDAR);
+  if (calendar?.['inline-size'] !== 'max-content') out.push(`the calendar in a field is ${calendar?.['inline-size'] ?? 'the field rule\'s'} wide, not its own`);
   return out;
 }
 
@@ -119,7 +130,7 @@ test('source: the field trigger keeps the pill and takes the input block padding
   assert.deepEqual(sourceFaults(), []);
 });
 
-for (const mutation of [MUTATION, SCALED, HEAVY]) {
+for (const mutation of [MUTATION, SCALED, HEAVY, SQUEEZED]) {
   test(`source: the gate rejects ${mutation[0]}`, () => {
     assert.ok(sourceFaults(mutation).length > 0);
   });
@@ -165,6 +176,16 @@ async function measure(css) {
             input: one(document.querySelector('.ui-field .ui-input')),
             field: [...document.querySelectorAll('.ui-field .ui-dropdown__trigger')].map(one),
             pill: one(document.querySelector('body > div > .ui-dropdown > .ui-dropdown__trigger')),
+            // The line boxes of a text, one for each line it takes.
+            calendar: (() => {
+              const lines = (el) => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; };
+              const parts = [...document.querySelectorAll('.ui-field .ui-datepicker__panel :is(.ui-datepicker__caption, .ui-datepicker__weekday)')];
+              return { parts: parts.length, wrapped: parts.filter((e) => lines(e) > 1).map((e) => e.textContent) };
+            })(),
+            list: (() => {
+              const panel = document.querySelector('.ui-field > .ui-dropdown:not(.ui-datepicker) > .ui-dropdown__panel:not(.ui-dropdown__panel--search)');
+              return { panel: panel.getBoundingClientRect().width, trigger: panel.parentElement.querySelector('.ui-dropdown__trigger').getBoundingClientRect().width };
+            })(),
             search: (() => {
               const r = document.querySelector('.ui-field .ui-dropdown__panel--search').getBoundingClientRect();
               return { left: r.left, right: r.right, width: r.width, view: document.documentElement.clientWidth };
@@ -198,6 +219,9 @@ function faults(cells) {
     });
     if (c.pill.radius !== resolve('var(--radius-pill)')) out.push(`${c.cell}: the trigger outside a field has radius ${c.pill.radius}`);
     if (c.search.width < SEARCH_FLOOR - 0.5) out.push(`${c.cell}: the search panel in a field is ${c.search.width}px, under the ${SEARCH_FLOOR}px floor`);
+    if (c.calendar.parts !== 8) out.push(`${c.cell}: ${c.calendar.parts} of 8 calendar caption and weekday parts found`);
+    if (c.calendar.wrapped.length) out.push(`${c.cell}: the calendar in a field wraps ${c.calendar.wrapped.join(', ')}`);
+    if (Math.abs(c.list.panel - c.list.trigger) > 0.5) out.push(`${c.cell}: the list panel in a field is ${c.list.panel}px, its trigger ${c.list.trigger}px`);
     if (c.search.left < 0 || c.search.right > c.search.view + 0.5) out.push(`${c.cell}: the search panel runs ${c.search.left} to ${c.search.right}px, outside the ${c.search.view}px view`);
   }
   return out;
@@ -209,7 +233,7 @@ test('measured in Chromium: a field trigger is as high as the input, both widths
   const cells = await measure(sheet());
   for (const c of cells) t.diagnostic(`${c.cell}: input ${c.input.height}px, triggers ${c.field.map((f) => f.height).join(' and ')}px, pill radius ${c.pill.radius}, search panel ${c.search.width}px`);
   assert.deepEqual(faults(cells), []);
-  for (const mutation of [MUTATION, SCALED, WRAP, HEAVY, SEARCH_FLOOR_OFF]) {
+  for (const mutation of [MUTATION, SCALED, WRAP, HEAVY, SEARCH_FLOOR_OFF, SQUEEZED]) {
     await t.test(`the gate rejects ${mutation[0]}`, async () => {
       const found = faults(await measure(sheet(mutation)));
       assert.ok(found.length > 0, `the gate passed a sheet with ${mutation[0]}`);
