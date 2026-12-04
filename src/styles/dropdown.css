@@ -421,6 +421,9 @@
   .ui-dropdown__item.is-selected:hover:not(:focus-visible),
   .ui-dropdown__item.is-selected.is-active { background: Highlight; color: HighlightText; }
   .ui-dropdown__item.is-selected :is(.ui-dropdown__label, .ui-dropdown__tick) { color: HighlightText; }
+  /* A chosen row's ring stands on its own Highlight ground, so the system Highlight ring would
+     meet itself. It takes HighlightText, the pair's other half, as a chosen row with parts does (#1014). */
+  .ui-dropdown__item.is-selected { --ring: var(--ring-width) solid HighlightText; --ring-scroll: var(--ring); }
 }
 /* The row draws its ring inward, so a row scrolled flush with the list's edge cannot have it
    clipped and the list scrolls as it did. A focused row takes no ground of its own, so the
