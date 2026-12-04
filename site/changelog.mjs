@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.248.0', date: '2026-12-04',
+    changes: [
+      ['changed', 'A product can add a wordless button outside the kit\'s list when its glyph is learned everywhere, such as an edit pencil. The button keeps its name and hover title, and the product records the glyph and its reason in its kit rule table. See Earn a wordless button on the Button labels guideline. Part of #1020.', ['Guidelines']],
+    ],
+  },
+  {
     v: '0.239.2', date: '2026-12-04',
     changes: [
       ['added', 'A `Dropdown` menu panel takes `head={{ title, actions }}`: a title and one or two small borderless buttons, which the arrows reach before the rows. An action with `icon: \'checkCheck\'` (Mark all read) or `icon: \'gear\'` (Preferences) is wordless, and its label is its name and hover title. Part of #970.', ['Dropdown']],
