@@ -61,6 +61,8 @@ jobs:
     # The question is "what would merging this change about what we publish",
     # and on a push to `main` there is no such thing to ask — the merge already
     # happened, and version-drift.yml is what watches from there.
+    # A batch PR into an integration/ branch carries no version. The PR from
+    # that branch into main gets this check.
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     # Two `npm ci`s and two `npm pack`s, each of which builds react/dist with
@@ -68,7 +70,11 @@ jobs:
     # wedged build holding a runner until GitHub's six-hour default.
     timeout-minutes: 30
     steps:
+      - name: Skip on a batch branch
+        if: github.base_ref != 'main'
+        run: echo "::notice::A batch PR into an integration/ branch carries no version. The PR from that branch into main gets this check."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.base_ref == 'main'
         with:
           # Two, and two is provably the minimum. On a pull_request the ref
           # checked out is refs/pull/N/merge, a merge commit whose first parent
@@ -80,10 +86,12 @@ jobs:
           # to reach one commit.
           fetch-depth: 2
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: github.base_ref == 'main'
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+        if: github.base_ref == 'main'
 
       # Packing is the only way to see this surface. `react/dist` is built and
       # gitignored, so a React change is invisible to `git diff`; `react/src/**`
@@ -92,6 +100,7 @@ jobs:
       # real `npm pack` — `prepare` builds react/dist on the way through, which
       # is what makes the built output comparable at all.
       - name: Check out the base of the pull request beside it
+        if: github.base_ref == 'main'
         run: |
           set -euo pipefail
           # The precondition is HEAD^1's *tree*, not HEAD^2's existence. What
@@ -117,4 +126,5 @@ jobs:
       # tarball moves and the version does not, and when a bump arrives with no
       # entry in site/changelog.mjs. Both readings are printed either way.
       - name: Compare what each side would publish
+        if: github.base_ref == 'main'
         run: node scripts/shipped-surface.mjs --base "$RUNNER_TEMP/pr-base"
