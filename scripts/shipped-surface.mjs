@@ -22,7 +22,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { promisify } from 'node:util';
 
-import { renderReleaseNotes } from './release-notes.mjs';
+import { renderReleaseNotes, ChangelogLineTooLongError, CHANGE_WORD_LIMIT } from './release-notes.mjs';
 
 /**
  * A fingerprint of one published file, standing in for its contents.
@@ -220,6 +220,22 @@ export function assessShippedSurface({ base, head, baseVersion, headVersion, rel
     try {
       renderReleaseNotes(releases, headVersion);
     } catch (err) {
+      if (err instanceof ChangelogLineTooLongError) {
+        verdict.ok = false;
+        verdict.reason = 'changelog-line-too-long';
+        verdict.title = `Version ${headVersion} has a changelog line over ${CHANGE_WORD_LIMIT} words`;
+        verdict.report = [
+          `This pull request releases ${headVersion}, and its changelog entry has a line over ` +
+            `${CHANGE_WORD_LIMIT} words.`,
+          '',
+          err.message,
+          '',
+          `Keep each line to one short change a user sees. The release notes are read from this`,
+          `entry, and a line that long reads as a paragraph nobody scans.`,
+        ].join('\n');
+        return verdict;
+      }
+
       verdict.ok = false;
       verdict.reason = 'changelog-entry-missing';
       verdict.title = `Version ${headVersion} has no changelog entry`;

@@ -316,10 +316,17 @@ A story calls a factory and puts the returned string on the canvas; the decorato
 theme, the accent and `wireTopbar()`, so hand-wire none of the three. Check a new story id against
 `storybook-static/index.json` rather than deriving it.
 
-A changelog entry is written for someone using the kit: what changed and who is affected, in one
-to three short sentences, with no praise, no filler and no test diary. Add detail only for a
-migration step or a behaviour limit. `site/changelog.mjs` stays pure — no git and no filesystem;
-`site/build.mjs` owns the git calls. Keep deploy specifics out of committed files.
+A changelog entry is the release text, written for someone using the kit. Use only the sections
+Added, Changed, Removed and Fixed, and leave out empty ones. Write one short line for each change
+that a user sees, saying what the user can now do or what works differently. Use plain words: no
+file paths, no prop names, no internal ids, unless the user must use them. End each line with a
+link to its pull request. Leave out README, CI and process changes. Add an Action line when the
+user must act. Keep each line at 30 words or fewer.
+
+A batch pull request puts its consumer text under "Changelog text" in its body. The batch release
+pull request collects that text into one entry and bumps the version once. `site/changelog.mjs`
+stays pure — no git and no filesystem; `site/build.mjs` owns the git calls. Keep deploy specifics
+out of committed files.
 
 ## Check the band actions locally
 
@@ -556,10 +563,16 @@ made the decision.
 
 ## Releases
 
-Check `Shipped surface vs version` even when branch protection does not require it.
-Choose the version based on its impact on consumers. Fetch `origin/main` before pushing,
-and use the next unused version. Do not create release tags or publish manually. Merging
-a version bump starts the release workflow.
+Check `Shipped surface vs version` even when branch protection does not require it. It runs on
+pull requests into `main` only. A pull request into an `integration/` branch carries no version
+bump and no changelog entry. Choose the version based on its impact on consumers. Fetch
+`origin/main` before pushing, and use the next unused version. Do not create release tags or
+publish manually. Merging a version bump into `main` starts the release workflow.
+
+One release pull request per batch, from the `integration/` branch into `main`, bumps the version
+once and writes one changelog entry for the whole batch. A batch pull request puts its consumer
+text under "Changelog text" in its body; the release pull request collects that text into the
+entry.
 
 A merge or tag does not prove publication: after any merge to `main`, check the Release workflow
 and npm's `latest`. For a waiting run the coordinator gives Artur the run URL, version and

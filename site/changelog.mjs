@@ -2762,9 +2762,57 @@ const BREAKING_BADGE = `<span class="ui-badge ui-badge--breaking">` +
 // computed from the whole list, or it is a second copy of the ordering that
 // drifts the moment a release is prepended.
 // Derive release badges from the list instead of storing flags.
+
+/** A version may carry a prerelease (`-rc.1`) or build metadata (`+build.1`). */
+const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
+
+/**
+ * Order two versions the way npm does.
+ *
+ * A naive `split('.').map(Number)` turns a suffixed patch like `2-rc` into
+ * `NaN`, and `NaN > 0` is `false` — so `0.241.2-rc.1` read as "not newer than
+ * 0.241.1" and slipped past a gate that asked exactly that. Prerelease and
+ * build suffixes order here: the prerelease of a later patch is newer than the
+ * release before it, and build metadata never moves the version.
+ *
+ * @returns {number} negative, zero or positive, like a subtract.
+ */
 export const cmpVersion = (a, b) => {
-  const [pa, pb] = [a, b].map((v) => v.split('.').map(Number));
-  return (pa[0] - pb[0]) || (pa[1] - pb[1]) || (pa[2] - pb[2]);
+  const left = SEMVER.exec(String(a));
+  const right = SEMVER.exec(String(b));
+  if (!left || !right) {
+    // Not semver: keep the old numeric reading. Every entry the site renders
+    // is plain semver, so this path only guards a value nothing should ship.
+    const [pa, pb] = [String(a), String(b)].map((v) => v.split('.').map(Number));
+    return (pa[0] - pb[0]) || (pa[1] - pb[1]) || (pa[2] - pb[2]);
+  }
+  for (let i = 1; i <= 3; i += 1) {
+    const d = Number(left[i]) - Number(right[i]);
+    if (d) return d;
+  }
+  // No prerelease outranks any prerelease of the same core version.
+  if (!left[4] && !right[4]) return 0;
+  if (!left[4]) return 1;
+  if (!right[4]) return -1;
+  const idsL = left[4].split('.');
+  const idsR = right[4].split('.');
+  for (let i = 0; i < Math.max(idsL.length, idsR.length); i += 1) {
+    const l = idsL[i];
+    const r = idsR[i];
+    if (l === undefined) return -1;
+    if (r === undefined) return 1;
+    const numL = /^\d+$/.test(l);
+    const numR = /^\d+$/.test(r);
+    if (numL && numR) {
+      const d = Number(l) - Number(r);
+      if (d) return d;
+    } else if (numL !== numR) {
+      return numL ? -1 : 1;
+    } else if (l !== r) {
+      return l < r ? -1 : 1;
+    }
+  }
+  return 0;
 };
 
 /** `{ newest, oldest }` version strings over a release list. */
