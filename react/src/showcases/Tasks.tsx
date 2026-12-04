@@ -359,7 +359,7 @@ function TaskList({ request, onRetry, shown, view, group, menu, move, onOpen, cl
 }) {
   if (request === 'error') return <Callout variant="danger" actions={<Button size="sm" onClick={onRetry}>Retry</Button>}>The tasks did not load.</Callout>;
   return <BusyRegion busy={request === 'loading'} label="Loading tasks…" message={`${shown.length} tasks`}
-    placeholder={view === 'table' ? <Card><SkeletonTable rows={6} cols={4} /></Card> : <BoardSkeleton />}>
+    placeholder={view === 'table' ? <Card><SkeletonTable rows={6} cols={4} rowTable /></Card> : <BoardSkeleton />}>
     {shown.length === 0
       ? <EmptyState className="ui-empty--edge" variant="no-matches" level={2} icon="" title="No matching tasks" sub="Change the search or clear the filters."
         actions={<Button onClick={clear}>Clear</Button>} />

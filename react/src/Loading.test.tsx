@@ -39,6 +39,14 @@ it('skeletons are hidden from assistive tech and render the shape asked for', ()
   expect(container.querySelectorAll('.ui-skel--table .ui-skel__bar')).toHaveLength(9);
 });
 
+// A card takes the flat edge of a row table only for the skeleton that the caller marks (#1009).
+it('marks only the skeleton of a row table', () => {
+  const { container } = render(<><SkeletonTable /><SkeletonTable rowTable /></>);
+  const [plain, rows] = container.querySelectorAll('.ui-skel--table');
+  expect(plain).not.toHaveClass('ui-skel--rows');
+  expect(rows).toHaveClass('ui-skel--rows');
+});
+
 it('explicit widths reach the bar', () => {
   const { container } = render(<Skeleton lines={['100%', '62%']} />);
   const bars = container.querySelectorAll<HTMLElement>('.ui-skel__bar');

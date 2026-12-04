@@ -4,6 +4,7 @@ export const RELEASES = [
     changes: [
       ['changed', 'A card that holds a table keeps its 12px corners at the top too. Part of #1009.', ['Card', 'Table']],
       ['changed', 'A card that frames a row table has no side inset and draws no fill, edge or shadow, also in dark. The table\'s first and last columns, its header rule and the box of an end action button keep the page\'s content edge at every width, the edge of the title and tools above the card. Only a hovered or selected row\'s band reaches past that edge, by the cell padding, with rounded ends. Keep that room beside the card. Part of #1009.', ['Table', 'DataTable']],
+      ['added', 'SkeletonTable takes `rowTable`. Set it when the skeleton stands in for a row table, and its card takes that table\'s flat edge while it loads. A card that loads a dense or zebra table keeps its inset and its box, so its text no longer moves when the rows land. Part of #1009.', ['Loading', 'Table']],
       ['changed', 'On a screen that hovers, a table frame and a table card hide the scroll bar thumb while idle. It shows under the pointer and while focus is inside, and the bar keeps its width. Part of #1009.', ['Table', 'DataTable']],
     ],
   },

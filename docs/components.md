@@ -1445,6 +1445,11 @@ screen-sized wait.
 **What the user sees.** While `busy`, the region shows the placeholder, which has the shape of the
 content that comes. Then it shows the content.
 
+**A skeleton in a card.** Set `rowTable` on a `SkeletonTable` that stands in for a row table, a
+hover table that is neither dense nor zebra. Its card then takes that table's flat edge while it
+loads. Leave it off for any other table, so the card keeps its inset and its box. Either way the
+text does not move when the rows land.
+
 **Keyboard and screen reader.** The region stays mounted and announces `label` while busy and
 `message` when done. It is the one part of the kit that announces a pending state. A skeleton is
 hidden from screen readers. `Denied` has no role of its own, so the region where you put it announces

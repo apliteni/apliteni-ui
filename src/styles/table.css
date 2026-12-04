@@ -643,8 +643,10 @@ a.ui-identity:hover { color: var(--strong); }
   border-width: 0;
 }
 /* The skeleton that stands in for that table sits in the same flat card, on the same edge, so
-   nothing moves when the rows land. It has no band, so the card does not hang. */
-.ui-card:not(.ui-card--accent):not(.ui-card--live):has(> .ui-skel--table) {
+   nothing moves when the rows land. It has no band, so the card does not hang. Only the caller
+   knows which table comes, so it marks that skeleton. A skeleton of a dense or a zebra table
+   keeps the card's box and inset, as that table does. */
+.ui-card:not(.ui-card--accent):not(.ui-card--live):has(> .ui-skel--table.ui-skel--rows) {
   --ui-card-ground: var(--bg);
   padding-inline: 0;
   background: transparent;

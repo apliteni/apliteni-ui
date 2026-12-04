@@ -42,17 +42,22 @@ export function Skeleton({ lines = 3, width, height, radius, className }: Skelet
   );
 }
 
-export type SkeletonTableProps = { rows?: number; cols?: number; head?: boolean };
+export type SkeletonTableProps = {
+  rows?: number; cols?: number; head?: boolean;
+  /** It stands in for a row table, a hover table that is neither dense nor zebra. A card that
+   *  holds it then takes that table's flat edge, so the text does not move when the rows land. */
+  rowTable?: boolean;
+};
 
 // The column rhythm the real table will have, so the rows landing does not
 // resize the page out from under the reader.
-export function SkeletonTable({ rows = 5, cols = 4, head = true }: SkeletonTableProps) {
+export function SkeletonTable({ rows = 5, cols = 4, head = true, rowTable = false }: SkeletonTableProps) {
   const cells = Array.from({ length: Math.max(1, cols) }, (_, i) => (
     <span key={i} className="ui-skel__bar m-skeleton" />
   ));
   return (
     <div
-      className="ui-skel ui-skel--table"
+      className={rowTable ? 'ui-skel ui-skel--table ui-skel--rows' : 'ui-skel ui-skel--table'}
       style={{ '--skel-cols': Math.max(1, cols) } as CSSProperties}
       aria-hidden="true"
     >

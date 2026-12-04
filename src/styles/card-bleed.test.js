@@ -21,8 +21,9 @@
  *   or edge, in both themes. The shadow is the card's own: none in light, clear in dark,
  * - that table and its frame bleed by the reach, and their first column starts on the
  *   card's text edge, in both themes,
- * - a card that holds the skeleton of a table has no side inset, hang, edge or fill, so the
- *   rows land on the skeleton's edge,
+ * - a card that holds the skeleton of a row table has no side inset, hang, edge or fill, so
+ *   the rows land on the skeleton's edge. A card that holds any other table skeleton keeps
+ *   its 24px inset, as the dense or zebra table that comes does,
  * - their header rule leaves the bleed out: the end header cells draw it as a background
  *   that their padding holds in from the band's ends, and draw no bottom border. JSDOM
  *   drops a background-size with calc(), so the size is read from the declaration in
@@ -66,7 +67,8 @@ const PAGE = `<div class="ui-app"><main class="ui-app__main"><h1>Campaigns</h1>
   <section class="ui-card" id="rows"><table class="ui-table ui-table--hover">${ROWS}</table></section>
   <section class="ui-card" id="frame"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></section>
   <section class="ui-card" id="dense"><div class="ui-table-scroll"><table class="ui-table ui-table--hover ui-table--dense">${ROWS}</table></div></section>
-  <section class="ui-card" id="skel"><div class="ui-skel ui-skel--table"></div></section>
+  <section class="ui-card" id="skel"><div class="ui-skel ui-skel--table ui-skel--rows"></div></section>
+  <section class="ui-card" id="skeldense"><div class="ui-skel ui-skel--table"></div></section>
   <section class="ui-card" id="viewer"><div class="ui-card__viewer"><div class="ui-toolbar"></div></div></section>
   <div class="ui-stats ui-stats--tiles"><div class="ui-stats__list"><div class="ui-stat ui-card" id="tile">12</div></div></div>
 </main></div>`;
@@ -87,7 +89,7 @@ export function checkBleed(sheets = SHEETS, widths = WIDTHS) {
     try {
       const { document, getComputedStyle } = dom.window;
       const at = (what) => `${theme} ${width}px ${what}`;
-      for (const id of ['rows', 'frame', 'dense', 'skel', 'viewer']) {
+      for (const id of ['rows', 'frame', 'dense', 'skel', 'skeldense', 'viewer']) {
         const card = document.getElementById(id);
         const part = card.firstElementChild;
         const c = side(getComputedStyle, card, 'Left');
@@ -149,7 +151,7 @@ export function checkBleed(sheets = SHEETS, widths = WIDTHS) {
 test('a card and its parts keep one geometry in both themes, so a theme change moves nothing', () => {
   const { problems, measured } = checkBleed();
   assert.deepEqual(problems, []);
-  assert.equal(measured, 2 * WIDTHS.length * 6, 'every theme, width and part must be measured');
+  assert.equal(measured, 2 * WIDTHS.length * 7, 'every theme, width and part must be measured');
 });
 
 test('the bleed check rejects the hangs, bleeds and insets of 0.190.0', () => {
@@ -185,6 +187,9 @@ test('the bleed check rejects the hangs, bleeds and insets of 0.190.0', () => {
     ['the header rule size', swap('table', '  background-size: calc(100% - var(--cell-edge)) 1px;', '  background-size: 100% 1px;'), "#rows: the header rule runs past the card's text edge", 1280],
     // A skeleton card that keeps its inset moves the text 24px when the rows land.
     ['the skeleton inset', swap('table', '  padding-inline: 0;\n  background: transparent;', '  background: transparent;'), '#skel: the skeleton\'s card pads 24px', 1280],
+    // A card that lays every table skeleton flat moves a dense table's text 24px when its rows
+    // land, and draws the dark box only then (#1009).
+    ['the flat dense skeleton', swap('table', ':has(> .ui-skel--table.ui-skel--rows)', ':has(> .ui-skel--table)'), '#skeldense: the side inset moved to 0px', 1280],
     // A viewer that stops bleeding does the same.
     ['the viewer bleed', swap('card', 'margin: var(--space-4) calc(-1 * var(--ui-card-inset)) 0;', 'margin: var(--space-4) 0 0;'), '#viewer: the viewer bleeds 0px', 390],
     // A light tile that narrows moves its text off the tile's 24px box.
