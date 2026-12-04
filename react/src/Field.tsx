@@ -161,7 +161,7 @@ export function FileField({ label, hint, error, required, disabled, onFileChange
       <div aria-live="polite">{file ? file.name : 'Drop a file here'}</div>
       <div>or choose one from your device</div>
       <span className="ui-file__choose">
-        <span className="ui-btn ui-btn--secondary ui-btn--sm" aria-hidden="true" aria-disabled={disabled || undefined}>{file ? 'Replace file' : 'Choose file'}</span>
+        <span className="ui-btn ui-btn--secondary" aria-hidden="true" aria-disabled={disabled || undefined}>{file ? 'Replace file' : 'Choose file'}</span>
         <input {...props} {...wiring(id, hint, error)} ref={input} type="file" required={required} disabled={disabled}
           className={`ui-file__input ${className}`} onChange={event => update(event.currentTarget.files?.[0] ?? null)} />
       </span>

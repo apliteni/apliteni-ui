@@ -12,6 +12,7 @@
   background: var(--field-bg); /* code-bg: inherit — the outer ring meets the containing surface. */
   color: var(--text);
   font-size: var(--text-base);
+  line-height: var(--line-body);
   text-align: center;
   overflow-wrap: anywhere;
 }

@@ -25,14 +25,14 @@
      needs it from the keyboard writes it as a <button> — which brings a 2px outset
      frame around the gradient, a centred line and `font: 400 13.3333px Arial`. Stated
      here rather than taken from the element. `font` and not `font-family`, because
-     Chrome's rule is the shorthand; the three longhands after it keep what the pill
-     wants and only the leading comes from the shorthand, which is the 1.62 the pill
-     already inherits as a div. `text-align` paints nothing on an inline-flex box
+     Chrome's rule is the shorthand; the longhands after it keep what the pill wants,
+     the leading included: the 16px detail line and 12px of padding make it 40px. #987
+     `text-align` paints nothing on an inline-flex box
      either way and is declared because leaving it to the element is the dependency
      this refuses. why: #251 */
   border: 0; text-align: center; font: inherit;
-  font-family: var(--font-sans); font-size: var(--text-sm); font-weight: var(--weight-semibold); letter-spacing: .01em;
-  padding: 9px 17px 9px 15px; border-radius: 999px; cursor: pointer; white-space: nowrap; overflow: hidden;
+  font-family: var(--font-sans); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--line-detail); letter-spacing: .01em;
+  padding: 12px 17px 12px 15px; border-radius: 999px; cursor: pointer; white-space: nowrap; overflow: hidden;
   /* The pill cast two layers of ink and an accent glow until #295, and grew both on
      hover. Nothing casts now, and it takes no hairline either: it is the accent at full
      fill strength on the page, found the way the solid toast is found. What is left is an
@@ -79,7 +79,7 @@
 .ui-fbcomposer.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
 
 .ui-fbc__head { display: flex; align-items: center; gap: 12px; padding: 17px 20px 0; }
-.ui-fbc__chip { display: inline-flex; align-items: center; gap: 8px; color: var(--strong); font-size: var(--text-sm); font-weight: var(--weight-semibold); letter-spacing: .01em; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ui-fbc__chip { display: inline-flex; align-items: center; gap: 8px; color: var(--strong); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--line-detail); letter-spacing: .01em; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ui-fbc__chip svg { width: 14px; height: 14px; flex: none; opacity: .85; stroke-width: 2.7; }
 .ui-fbc__x { margin-left: auto; background: var(--surface); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ /* muted-ink: glyph — dismiss icon */ color: var(--dim); border: 0; width: 28px; height: 28px; border-radius: 8px; cursor: pointer; display: grid; place-items: center; flex: none; font: inherit; }
 .ui-fbc__x:hover { color: var(--strong); }
@@ -90,14 +90,15 @@
 .ui-fbc__quote q { quotes: none; color: var(--text); font-style: italic; font-size: var(--text-sm); line-height: 1.55; }
 .ui-fbc__body { padding: 14px 20px 0; }
 .ui-fbcomposer textarea {
-  width: 100%; min-height: 96px; resize: vertical; font-family: var(--font-sans); font-size: var(--text-base); line-height: 1.55;
+  width: 100%; min-height: 96px; resize: vertical; font-family: var(--font-sans); font-size: var(--text-base); line-height: var(--line-body);
   color: var(--strong); background: var(--surface); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ border: 1px solid var(--field-edge); border-radius: var(--radius-2xl); padding: 13px 15px; transition: box-shadow var(--dur-fast) var(--ease);
 }
 .ui-fbcomposer textarea::placeholder { /* muted-ink: placeholder — empty feedback field */ color: var(--muted); }
 .ui-fbcomposer textarea:focus-visible { outline: var(--ring); outline-offset: 0; } /* A field: the ring lies flush outside its edge. #877 */
 .ui-fbc__foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 16px 20px 18px; }
 
-.ui-fbbtn { font-family: var(--font-sans); font-size: var(--text-sm); font-weight: var(--weight-semibold); border-radius: var(--radius-pill); padding: 9px 17px; cursor: pointer; border: 0; }
+/* 40px: the 16px detail line and 12px of padding. #987 */
+.ui-fbbtn { font-family: var(--font-sans); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--line-detail); border-radius: var(--radius-pill); padding: 12px 17px; cursor: pointer; border: 0; }
 .ui-fbbtn.ghost { background: transparent; color: var(--text); }
 .ui-fbbtn.ghost:hover { color: var(--strong); background: var(--surface); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ }
 .ui-fbbtn:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }

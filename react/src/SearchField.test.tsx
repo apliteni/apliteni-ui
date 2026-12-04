@@ -191,7 +191,7 @@ it('is the small control height with 13px text to a mouse, and with 16px text on
   expect(read('min-height')).toEqual([`${FINE} var(--control-height-sm)`, `${COARSE} var(--control-height-sm)`]);
   expect(read('height')).toEqual([`${COARSE} var(--control-height-sm)`]);
   expect(read('font-size')).toEqual(['all var(--text-base)', `${FINE} var(--text-sm)`]);
-  expect(read('line-height')).toEqual([`${FINE} var(--leading-tight)`]);
+  expect(read('line-height')).toEqual(['all var(--line-body)', `${FINE} var(--line-detail)`]);
   // The one-line field corner, also on the small field. #874
   expect(read('border-radius')).toEqual(['all var(--radius-lg)', `${FINE} var(--radius-lg)`]);
   // The group's 42px glyph inset outranks the small field's side padding.
@@ -299,9 +299,12 @@ it('puts the text and the glyphs of a small row on one centre', () => {
   const other = render(<div className="ui-input-group"><span className="ui-input-group__icon"><svg /></span><input className="ui-input" /></div>);
   expect(glyph(other.container)).toEqual(['all block']);
   // The trigger takes the button's line, so the two baselines meet: `normal` set it 0.3px low.
+  // The button reads its line from --btn-line, which is the detail line at the sm size. #987
   const trigger = row.querySelector('.ui-toolbar > .ui-dropdown > .ui-dropdown__trigger')!;
-  const button = declared('button.css', row.querySelector('.ui-btn')!)('line-height');
-  expect(declared('dropdown.css', trigger)('line-height')).toEqual(button.filter(d => d.startsWith('all ')));
+  const button = declared('button.css', row.querySelector('.ui-btn')!);
+  expect(button('line-height')).toEqual(['all var(--btn-line)']);
+  expect(button('--btn-line')).toEqual(['all var(--line-detail)']);
+  expect(declared('dropdown.css', trigger)('line-height')).toEqual(['all var(--line-detail)']);
   // A chip is a fieldset, so its trigger fills it on every pointer: the touch chip's text sat 2px high.
   expect(declared('filter-bar.css', row.querySelector('.ui-filter-bar__chip .ui-dropdown__trigger')!)('min-height'))
     .toContain('all calc(var(--ui-filter-row-h) - 2px - 2 * var(--space-1))');
