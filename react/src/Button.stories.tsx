@@ -69,6 +69,25 @@ export const QuietWeights: StoryObj = {
   </>),
 };
 
+// The ghost-danger variant keeps the ghost's no-box rest and turns its ink the danger
+// colour on hover and focus, for a quiet destructive button beside a primary action.
+// why: guidelines/destructive-actions.md#quiet-destructive-buttons
+const ghostDanger = (title: string) => specimen(title, <>
+  <Button variant="ghost-danger">Remove</Button>
+  <Button variant="ghost-danger" size="sm">Unlink</Button>
+  <Button variant="ghost-danger" busy>Revoking</Button>
+  <Button variant="ghost-danger" disabled>Archive</Button>
+</>);
+export const GhostDanger: StoryObj = {
+  name: 'Ghost danger',
+  render: () => canvas(<>
+    {ghostDanger('On the page')}
+    <Card title="Payouts">
+      {ghostDanger('On a card')}
+    </Card>
+  </>),
+};
+
 function BusyExample() {
   const [busy, setBusy] = useState(false);
   return canvas(<div className="ui-toolbar">
