@@ -15,7 +15,7 @@ const noop = () => {};
 const FilteredListScreen = () => <FinanceShell active="invoices" title="Invoices" sub="Everything you have uploaded or received by email.">
     <div className="ui-toolbar" style={{ marginBottom: 16 }}>
       <SearchField ariaLabel="Search invoices by vendor" placeholder="Vendor" />
-      {/* Three statuses beside a search, so a quiet dropdown. #987 */}
+      {/* Tiles stand only alone on their row, so the status beside a search is a quiet dropdown. #987 */}
       <Dropdown variant="select" ghost ariaLabel="Status filter" value="Pending" selectedValue="Pending"
         items={['Any', 'Verified', 'Pending'].map(label => ({ label, value: label }))} onSelect={noop} />
       <Button variant="secondary">Filter</Button>

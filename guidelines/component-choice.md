@@ -58,15 +58,15 @@
 
 <!-- rule: choice-form -->
 
-**Rule:** Draw 3 or more short options as tiles only on a row with no other field, and use a quiet dropdown beside one.
+**Rule:** Use tiles only when they stand alone on their row, and a quiet dropdown beside any other control.
 
-**Why:** Tiles show every option at once, but crowd a field beside them.
+**Why:** Beside other controls, tile boxes read as more buttons.
 
 **Do:** Month, Quarter and Year as tiles on their own row.
 
 **Don't:** Those tiles beside a search.
 
-**Except:** Long labels take radio buttons or checkboxes, and two lines take a block.
+**Except:** A wordless view switch of 2 options may stand beside a search. Long labels take radio buttons or checkboxes.
 
 ## Open a panel at its control
 

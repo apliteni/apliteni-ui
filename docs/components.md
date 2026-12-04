@@ -603,9 +603,9 @@ minimum height of `--btn-height-md`, so the row keeps the height of an md button
 ### Dropdown
 
 `Dropdown` with `variant="select"` chooses one value from a list. With `variant="menu"` it holds a
-list of actions. When a choice has options that must stay visible, use [`Segmented`](#segmented).
-A choice of 3 or more that shares its row with another field, such as a search or a select, takes a
-`ghost` select, the quiet dropdown. When a dropdown must have a search field:
+list of actions. When a choice stands alone on its row and its options must stay visible, use
+[`Segmented`](#segmented). A choice beside any other control takes a `ghost` select, the quiet
+dropdown. When a dropdown must have a search field:
 [Component choice](../guidelines/component-choice.md).
 
 ```tsx
@@ -1063,10 +1063,10 @@ Upload button stays the keyboard path.
 
 [Segmented or tabs?](#segmented-or-tabs) says when to use `Segmented`.
 
-A `Segmented` with 2 options goes in any row. It holds 3 or more options only on a row with no other
-field, such as a form choice on its own row. Where a search, a select or a text field shares the row,
-a choice of 3 or more uses a quiet dropdown: a [`Dropdown`](#dropdown) with `variant="select"` and
-`ghost`, and `size="sm"` on a toolbar or a title row.
+Use `Segmented` only alone on its row. Beside any other control, such as a search, a select or a
+button, a choice uses a quiet dropdown: a [`Dropdown`](#dropdown) with `variant="select"` and
+`ghost`, and `size="sm"` on a toolbar or a title row. One exception: a wordless view switch of 2
+options may stand beside a search.
 
 ```tsx
 <Segmented label="Period" value={period} onChange={setPeriod}
@@ -1085,8 +1085,8 @@ zone outside the tile, as the back link does. A small wordless switch on a toolb
 mouse and 44px on a touch screen.
 
 **What the user sees.** Each option is a square-cornered tile with a 1px edge. By default the
-chosen tile has the grey selected fill, no edge and a small check before its label, with no accent.
-A chosen wordless option has the fill and no check, so a view switch stays quieter than the field
+chosen tile has the grey selected fill, no edge and a semibold label, with no accent. It shows no
+check. A chosen wordless option has the fill, so a view switch stays quieter than the field
 and the main button beside it. When a product needs the accent, `accent` gives the chosen tile the
 accent fill of a primary button. In vanilla CSS the class is `.ui-seg--accent`. The chosen underline tab is its
 label with a 2px strong bar under it and no box. With `accent` the bar is the accent. Hover changes
@@ -2298,9 +2298,9 @@ fragments stay as they are.
 
 Ask what is behind the choice. If a choice shows a different block of content on the same page, that
 content is a panel. Use [`Tabs`](#tabs). If a choice only narrows a list, flips a unit or sets a
-preference, there is no panel. For short options, use [`Segmented`](#segmented): 2 in any row, and 3
-or more only on a row with no other field. Beside a search, a select or a text field, a choice of 3 or
-more uses a quiet [`Dropdown`](#dropdown) with `variant="select"` and `ghost`. For longer labels, use a
+preference, there is no panel. For short options alone on their row, use [`Segmented`](#segmented).
+Beside any other control, a choice uses a quiet [`Dropdown`](#dropdown) with `variant="select"` and
+`ghost`. For longer labels, use a
 radio or checkbox [`CheckList`](#checkbox-and-switch), and blocks when an option needs a second
 line. Each needs a name: `label` on `Segmented` and `Tabs`, `ariaLabel` on the dropdown.
 
