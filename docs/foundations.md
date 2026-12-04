@@ -412,6 +412,8 @@ The ladder, from bottom to top:
 | `--float-row-fill` | a hovered row in a dropdown panel | `#221f2e` | `#f4f4f4` |
 | `--selected-fill` | the current or selected entry of a list or menu | `#2d293c` | `#eef0f5` |
 | `--selected-fill` in a floating panel | the same entry in a dropdown panel, the account menu, the version menu, the command palette or the phone menu | `#161520` | `#e9ecf3` |
+| `--rail-panel-bg` | the account window's navigation column | `#211e2d` | `#e9ecf3` |
+| `--selected-fill` in the account window's column | its open section, `--rail-panel-selected` | `#2d293c` | `#ffffff` |
 | `--selected-ink` | the ink of that entry | `#ffffff` | `#0c0e13` |
 
 `--ui-document-ground` names the bare backdrop behind a document sheet, and aliases

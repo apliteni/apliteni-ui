@@ -316,10 +316,12 @@ test('the accent gate actually measures something', () => {
   // paint.
   // 12 since #902 added --inverse-bg, the selection bar's ground. It is excused above, because
   // the page accent is never read on it, and its own pairs are measured by the inverse tests.
+  // 13 since #971 added --rail-panel-bg, the account window's navigation column. It stays
+  // measured, because a focused row on it draws the accent ring.
   assert.equal(
-    CANDIDATE_GROUNDS.length, 12,
+    CANDIDATE_GROUNDS.length, 13,
     `the token-file sweep found ${CANDIDATE_GROUNDS.length} candidate ground(s) `
-    + `(${CANDIDATE_GROUNDS.join(', ')}), not 12. If a surface was added, decide whether the accent `
+    + `(${CANDIDATE_GROUNDS.join(', ')}), not 13. If a surface was added, decide whether the accent `
     + 'is ever read on it: leave it measured, or write it into EXEMPT_GROUNDS with a reason. Then '
     + 'move this number. If a surface left, move it too. If it went to zero, SURFACE_NAME or the '
     + ':root sweep is broken and this gate was about to measure nothing.',

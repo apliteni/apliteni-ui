@@ -192,6 +192,10 @@
      the neutral grey of rev_92b7f8a56703/d79.
      why: docs/foundations.md#elevation */
   --float-row-fill: color-mix(in srgb, var(--surface) 88%, var(--bg-elevated));
+  /* The account window's navigation column and its open row. Dark puts the column on the
+     card, one step under the window. Light tints it under the white pane. #971 */
+  --rail-panel-bg: var(--surface);
+  --rail-panel-selected: var(--surface-3);
   --modal-edge: transparent;           /* the modal: the deep scrim is its edge */
 
   /* Fields use the card surface and an edge in both themes. why: docs/foundations.md#elevation */
@@ -481,6 +485,10 @@
   --float-edge-inner: transparent;
   /* The neutral grey of rev_92b7f8a56703/d79. */
   --float-row-fill: color-mix(in srgb, var(--text) 5%, var(--bg-elevated));
+  /* The window and the card are both white, so the column takes the quiet fill and its open
+     row takes the white of the window. #971 */
+  --rail-panel-bg: var(--surface-2);
+  --rail-panel-selected: var(--bg-elevated);
   --modal-edge: var(--float-edge);
 
   /* Light draws a field with its EDGE, because since #448 it has no well left to draw it
@@ -752,6 +760,10 @@
 .ui-react-app__menu,
 .vsw__menu {
   --selected-fill: var(--surface-2);
+}
+/* The account window's navigation column hands its open row the column's own step. #971 */
+.rx-account__rail {
+  --selected-fill: var(--rail-panel-selected);
 }
 .ui-card--accent,
 .ui-card--live,

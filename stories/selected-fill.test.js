@@ -189,9 +189,15 @@ const SUBJECTS = [
     paintedBy: 'the page ground',
   },
   {
-    name: "the open shell rail's and the account window rail's current row",
+    name: "the open shell rail's current row",
     rule: '.ui-nav__item.is-active', ground: '--surface',
-    paintedBy: '.ui-app__rail and .rx-account__rail, which layout.css and AccountWindow.css paint --surface',
+    paintedBy: '.ui-app__rail, which layout.css paints --surface',
+  },
+  // #971: the account window's rail has its own ground, and tokens.css hands its row the fill.
+  {
+    name: "the account window rail's current row",
+    rule: '.ui-nav__item.is-active', ground: '--rail-panel-bg', panel: '.rx-account__rail',
+    paintedBy: '.rx-account__rail, which AccountWindow.css paints --rail-panel-bg',
   },
   ...['.ui-app__drawer', '.ui-react-app__menu'].map((panel) => ({
     name: `the phone drawer's current row (${panel})`,
@@ -457,7 +463,8 @@ const valuesOf = (selector, property, css) => css
 const paintedEntries = () => [...new Set(rules.flatMap((rule) => selectorsOf(rule.selector)
   .filter((selector) => entryAt(selector))
   .filter((selector) => Object.keys(SHARED_PAIR).some((property) => valuesOf(selector, property, [rule]).length))))];
-// The values live in tokens.css alone: the two theme blocks and the floating panels' one rule.
+// The values live in tokens.css alone: the two theme blocks, the floating panels' one rule and
+// the account window rail's one rule (#971).
 const tokenSheet = path.join('src', 'tokens', 'tokens.css');
 const pairDeclarations = (sheetsByFile) => sheetsByFile.flatMap(([file, css]) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
   .filter(([, , body]) => /--selected-(?:fill|ink)\s*:/.test(body))
@@ -472,7 +479,7 @@ const strayPair = (sheetsByFile) => pairDeclarations(sheetsByFile).filter((at) =
 test('every current or selected entry takes the one shared selected style', () => {
   assert.deepEqual(ownColours(rules), [], 'a place paints a selected entry with a colour of its own: point it at --selected-fill and --selected-ink');
   assert.deepEqual(strayPair(declaredIn), [], 'only src/tokens/tokens.css may write --selected-fill or --selected-ink');
-  assert.equal(pairDeclarations(declaredIn).length, 3, 'tokens.css writes the pair in the two theme blocks and the floating panels\' rule');
+  assert.equal(pairDeclarations(declaredIn).length, 4, 'tokens.css writes the pair in the two theme blocks, the floating panels\' rule and the account window rail\'s rule');
   // Coverage: discovery found this many entry rules that declare a checked colour, and the
   // gate checked each one. A new entry, a removed one or a renamed one changes the count.
   assert.equal(paintedEntries().length, 30, 'discovery found a different set of selected or current entries');

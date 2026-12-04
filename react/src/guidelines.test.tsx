@@ -349,7 +349,7 @@ describe('guideline pages in React: Account and settings', () => {
   const page = pages.find(p => p.file.endsWith('/AccountAndSettings.stories.tsx'))!;
   it('draws each account window as the kit modal, with no frame around it', () => {
     const windows = [...mount(page).querySelectorAll('.gas-modal')];
-    expect(windows.length, 'five account windows on the page').toBe(5);
+    expect(windows.length, 'six account windows on the page: the navigation rule draws one in each theme').toBe(6);
     for (const win of windows) {
       // A window with a navigation panel adds only the split modifier (#877).
       expect([...win.children].map(el => el.className.replace(' gas-modal__panel--split', ''))).toEqual(['rx-modal gas-modal__panel']);

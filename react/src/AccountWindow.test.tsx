@@ -103,7 +103,7 @@ it('renders nothing while closed', () => {
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
-// #953: the rail is a panel. It runs from the top edge to the bottom edge on the card ground,
+// #953: the rail is a panel. It runs from the top edge to the bottom edge on its own ground,
 // with one rail line toward the pane. The phone's screen of sections is the whole window, so
 // it keeps the panel ground and draws no line. This reads the declarations, not the layout:
 // stories/account-window-phone.test.js measures the window in a browser.
@@ -114,9 +114,35 @@ it('draws the rail as a full-height panel with one line, and drops the line on t
   const wide = rail(0);
   expect(wide).not.toMatch(/margin|border-radius/);
   expect(wide).toMatch(/border-inline-end: 1px solid var\(--rail-edge\);/);
-  expect(wide).toMatch(/background: var\(--surface\);/);
+  expect(wide).toMatch(/background: var\(--rail-panel-bg\);/);
   expect(rail(phone)).toMatch(/border-inline-end: 0;/);
   expect(rail(phone)).not.toMatch(/background/);
   // The open row takes the kit's one selected style from the nav row, and keeps no copy of it. #877
   expect(css).not.toMatch(/\.rx-account[^{]*\.is-active[^{]*\{/);
+});
+
+// #971: in light the window and the card are both white, so the rail takes a ground of its own
+// and its open row takes the window's white. Dark keeps the card ground and the quiet fill.
+// This resolves the custom properties in each theme block of tokens.css to hex values. It
+// reads no cascade: the contrast walk measures the inks on the rail in a browser.
+it('tints the rail in light and keeps the open row visible on it, and leaves dark as it was', () => {
+  const sheet = readFileSync(join(dirname(expect.getState().testPath!), '../../src/tokens/tokens.css'), 'utf8');
+  const block = (head: string) => { const at = sheet.indexOf(head); return sheet.slice(at, sheet.indexOf('\n}\n', at)); };
+  const resolve = (css: string, name: string): string => {
+    const value = css.match(new RegExp(`\\n\\s*${name}:\\s*([^;]+);`))![1].trim();
+    const ref = value.match(/^var\((--[\w-]+)\)$/);
+    return ref ? resolve(css, ref[1]) : value;
+  };
+  const lum = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+    .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const light = block(':root[data-theme="light"] {');
+  const dark = block(':root[data-theme="dark"] {');
+  const [ground, open, pane] = ['--rail-panel-bg', '--rail-panel-selected', '--bg-elevated'].map(t => resolve(light, t));
+  expect(ratio(ground, pane), `light rail ${ground} on the window ${pane}`).toBeGreaterThan(1.1);
+  expect(ratio(open, ground), `light open row ${open} on the rail ${ground}`).toBeGreaterThan(1.1);
+  expect(['--rail-panel-bg', '--rail-panel-selected'].map(t => resolve(dark, t)))
+    .toEqual(['--surface', '--surface-3'].map(t => resolve(dark, t)));
+  expect(sheet).toMatch(/\.rx-account__rail \{\s*--selected-fill: var\(--rail-panel-selected\);\s*\}/);
 });

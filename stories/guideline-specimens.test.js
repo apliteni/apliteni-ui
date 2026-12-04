@@ -93,16 +93,30 @@ const LAYOUT = {
     return found;
   },
   account: () => {
-    // The kit modal's own edge, read from a modal shell that no picture sheet touches.
-    const probe = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'rx-modal' }));
-    const edge = getComputedStyle(probe).boxShadow;
-    probe.remove();
+    // The kit modal's own edge, read from a modal shell that no picture sheet touches. The probe
+    // stands beside each window, so it takes the theme that the window takes (#971).
+    const edgeBeside = (panel) => {
+      const probe = panel.parentElement.appendChild(Object.assign(document.createElement('div'), { className: 'rx-modal' }));
+      const edge = getComputedStyle(probe).boxShadow;
+      probe.remove();
+      return edge;
+    };
     const panels = [...document.querySelectorAll('.gas-modal__panel')];
     if (!panels.length) return ['no account window: the check measured nothing'];
     const found = [];
     panels.forEach((panel, i) => {
       const css = getComputedStyle(panel);
-      if (css.borderTopWidth !== '0px' || css.boxShadow !== edge) found.push(`window ${i + 1}: the window edge is not the kit modal's`);
+      if (css.borderTopWidth !== '0px' || css.boxShadow !== edgeBeside(panel)) found.push(`window ${i + 1}: the window edge is not the kit modal's`);
+    });
+    // #971: the navigation rule draws the window in each theme. In each, the rail's ground
+    // differs from the pane's, and the open row's fill differs from the rail's.
+    const themes = [...document.querySelectorAll('[data-rule="nav"] .gas-theme')];
+    if (themes.length !== 2) found.push(`${themes.length} themed windows on the navigation rule, not 2`);
+    themes.forEach((scene) => {
+      const bg = (sel) => getComputedStyle(scene.querySelector(sel)).backgroundColor;
+      const [rail, pane, open] = [bg('.rx-account__rail'), bg('.gas-modal__panel'), bg('.rx-account__rail .ui-nav__item.is-active')];
+      if (rail === pane) found.push(`${scene.className}: the rail ground ${rail} is the window's`);
+      if (open === rail) found.push(`${scene.className}: the open row ${open} is the rail's ground`);
     });
     const cell = (k) => document.querySelector(`[data-rule="nav"] .gc-cell[data-specimen="${k}"]`)?.getBoundingClientRect();
     const good = cell('do');
@@ -315,6 +329,7 @@ test('eight guideline specimens hold their layout and answer each key and click'
     await mutate('account', 'body { min-width: 3000px; }', 'sideways');
     await mutate('going-back', '.gb-head > .ui-app__body { margin-top: -400px !important; }', 'not under the title');
     await mutate('account', '.gas-modal__panel { border: 1px solid !important; }', 'the window edge');
+    await mutate('account', '.gas-theme .rx-account__rail { background: var(--bg-elevated) !important; }', 'the rail ground');
     await mutate('spacing', '.gl-stage { --table-bg: var(--bg) !important; }', 'the table ground');
     assert.deepEqual(caught.filter(([, seen]) => !seen).map(([says]) => says), [], 'a mutation passed: this walk cannot see it');
   } finally {

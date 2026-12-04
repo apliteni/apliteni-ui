@@ -7,6 +7,7 @@ import { Switch } from '../../react/src/Switch';
 import { AccountMenu } from '../../react/src/TopBar';
 import { Button } from '../../react/src/primitives/Button';
 import { Card } from '../../react/src/primitives/Card';
+import '../../react/src/AccountWindow.css';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
 import { loadGuideline } from './_markdown.js';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
@@ -70,8 +71,13 @@ const Modal = ({ mod = '', nav, children }: { mod?: string; nav?: ReactNode; chi
 };
 const Pane = ({ cap, children }: { cap?: string; children: ReactNode }) =>
   <div className="gas-modal__pane">{cap && <div className="gas-modal__cap">{cap}</div>}{children}</div>;
+// The navigation takes AccountWindow's rail class, so it wears the rail's own ground and open row.
 const Nav = ({ active }: { active: string }) =>
-  <div className="gas-modal__nav"><SidebarNav items={PANES} active={active} aria-label="Account" /></div>;
+  <div className="rx-account__rail gas-modal__nav"><SidebarNav items={PANES} active={active} aria-label="Account" /></div>;
+// The same window in each theme, whatever theme the page is in. #971
+const Themes = ({ children }: { children: ReactNode }) => <div className="gas-themes">
+  {(['light', 'dark'] as const).map(t => <div key={t} className={`ui-theme-choice__scene--${t} gas-theme`}>{children}</div>)}
+</div>;
 
 const GROUPS = [
   ['Profile', 'Name, address and the photograph beside them.'],
@@ -120,8 +126,8 @@ const specimens = [
     do: () => <Stage><div className="gas-frame"><Shell cur={-1} /></div></Stage>,
     dont: () => <Over><div className="gas-over gas-over--modal"><div className="gas-over__nav"><Rows n={5} cur={1} /></div><Panes count={1} /></div></Over> },
   { id: 'nav',
-    do: () => <Modal mod="gas-modal--nav gas-modal--whole" nav={<Nav active="security" />}><Pane cap="Signed in now">
-      {DEVICES.map(([l, h]) => <SettingRow key={l} lab={l} hint={h} />)}</Pane></Modal>,
+    do: () => <Themes><Modal mod="gas-modal--nav gas-modal--whole" nav={<Nav active="security" />}><Pane cap="Signed in now">
+      {DEVICES.map(([l, h]) => <SettingRow key={l} lab={l} hint={h} />)}</Pane></Modal></Themes>,
     dont: () => <Modal mod="gas-modal--nav"><Pane>{GROUPS.map(([title, sub]) => <SettingRow key={title} lab={title} hint={sub} />)}</Pane></Modal> },
   { id: 'menu', do: () => <Menu items={WAY_IN} />, dont: () => <Menu items={ANSWERED} /> },
   { id: 'in-row',

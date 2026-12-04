@@ -75,12 +75,15 @@ export const SPEC_CSS = `
     .gas-modal__cap { font-family: var(--font-sans); font-size: var(--text-lg);
       font-weight: var(--weight-semibold); line-height: var(--leading-snug);
       color: var(--strong); margin-bottom: var(--space-1); }
-    /* The navigation is a panel from the top edge to the bottom edge on the card ground,
-       with one rail line toward the pane, as AccountWindow draws its rail. why: #953 */
+    /* The navigation is AccountWindow's rail: a panel from the top edge to the bottom edge on
+       its own ground, with one rail line toward the pane. why: #953, #971 */
     .rx-modal.gas-modal__panel--split { flex-direction: row; }
     .gas-modal__main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
-    .gas-modal__nav { flex: 0 1 auto; min-width: 0; padding: var(--space-4) var(--space-2);
-      border-right: 1px solid var(--rail-edge); background: var(--surface); }
+    .gas-modal__nav { flex: 0 1 auto; min-width: 0; padding: var(--space-4) var(--space-2); gap: 0; }
+    /* The navigation rule draws the window in light and in dark, one above the other. Each
+       theme paints its own ground and ink. */
+    .gas-themes { display: flex; flex-direction: column; gap: var(--space-4); }
+    .gas-theme { color: var(--text); }
     .gas-modal__pane { flex: 1 1 0; min-width: 0; padding: var(--space-4);
       display: flex; flex-direction: column; gap: var(--space-3); overflow: hidden; }
 
@@ -89,7 +92,7 @@ export const SPEC_CSS = `
     @media (max-width: 720px) {
       .rx-modal.gas-modal__panel--split, .gas-modal__body, .gas-modal--nav .gas-modal__body { display: block; height: auto; }
       .gas-modal__nav { width: auto; padding: var(--space-2);
-        border-right: 0; border-bottom: 1px solid var(--rail-edge); }
+        border-inline-end: 0; border-bottom: 1px solid var(--rail-edge); }
       /* The rail's open column is wider than the drawn panel at 320, which clipped
          58px off every row. Each row takes the width it is given instead. */
       .gas-modal__nav .ui-nav--side { --ui-nav-col: 100%; }

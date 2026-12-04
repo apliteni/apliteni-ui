@@ -1810,9 +1810,9 @@ leaves it to the window.
 
 **What the user sees.** A window 1024px wide and 76% of the viewport high, with a rail of sections
 and the reader at the top. The rail is a panel from the top edge to the bottom edge, with one line
-toward the section. In dark its ground is the card, one step under the window. In light the window
-and the card are both white, so the line and the full height show the panel. The open section has
-the strong ink on a quiet fill, with no accent. When the section changes, the pane
+toward the section. In dark its ground is the card, one step under the window, and the open section
+has the strong ink on a quiet fill. In light its ground is the sunken grey, and the open section has
+the strong ink on the window's white. The open section takes no accent. When the section changes, the pane
 mounts again, so a half-filled form does not follow the user. At 560px and below, the window floats
 with a gap on each side and takes the full height of the screen, so a section change does not change
 its height. On a phone the window opens on the section and shows one section. Its head row holds a
