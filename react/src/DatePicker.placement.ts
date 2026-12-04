@@ -14,13 +14,18 @@ type Boxes = {
 type State = { open: boolean; asSheet: boolean; align: string; sheet: boolean | undefined };
 
 /** The sheet or the popover: `sheet` when the caller sets it, else the sheet on a phone or
- *  when a lifted calendar has no room. `noRoom` asks for the sheet, and each open asks
- *  again through `ask`. #1006 */
-export function useSheetChoice(sheet: boolean | undefined, phone: boolean) {
+ *  when a lifted calendar has no room. `noRoom` asks for the sheet. Each change of `open`
+ *  to true asks again, also when a controlled caller opens it, and the reset happens in
+ *  the render, so the first open frame is the popover. #1006 */
+export function useSheetChoice(sheet: boolean | undefined, phone: boolean, open: boolean) {
   const [cramped, setCramped] = useState(false);
+  const [was, setWas] = useState(open);
+  if (open !== was) {
+    setWas(open);
+    if (open) setCramped(false);
+  }
   const noRoom = useCallback(() => setCramped(true), []);
-  const ask = useCallback((open: boolean) => { if (open) setCramped(false); }, []);
-  return { asSheet: sheet ?? (phone || cramped), noRoom, ask };
+  return { asSheet: sheet ?? (phone || cramped), noRoom };
 }
 
 export function useCalendarPlacement({ root, panel, trigger }: Boxes, { open, asSheet, align, sheet }: State, onNoRoom: () => void) {

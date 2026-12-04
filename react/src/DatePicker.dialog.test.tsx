@@ -125,4 +125,19 @@ describe('with no room on either side', () => {
     expect(document.querySelector('.ui-datepicker__body.is-sheet')).toBeNull();
     expect(panelOf().getAttribute('data-dd-lifted')).toBe('down');
   });
+  // A controlled caller shuts and opens it through `open`, which calls no handler inside.
+  it('asks again when a controlled caller opens it, so a calendar that fits is lifted again', () => {
+    layout({ bottom: 230 }, false, 390);
+    const at = (open: boolean) => <Drawer open title="Edit product" onClose={() => {}}>
+      <Field label="Delivery date">{({ id }) => <DatePicker id={id} mode="day" defaultValue="2026-09-22" open={open} />}</Field>
+    </Drawer>;
+    const { rerender } = render(at(true));
+    expect(document.querySelector('.ui-datepicker__body.is-sheet')).not.toBeNull();
+    rerender(at(false));
+    vi.restoreAllMocks();
+    layout({ bottom: 230 }, false, 844);
+    rerender(at(true));
+    expect(document.querySelector('.ui-datepicker__body.is-sheet')).toBeNull();
+    expect(panelOf().getAttribute('data-dd-lifted')).toBe('down');
+  });
 });

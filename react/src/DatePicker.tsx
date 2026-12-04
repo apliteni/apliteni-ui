@@ -240,7 +240,6 @@ export function DatePicker({
   // kit's drawer rather than a wide popover. A lifted calendar that fits on neither
   // side of its trigger is a sheet too, until the next open asks again. #1006
   const phone = usePhone();
-  const { asSheet, noRoom, ask } = useSheetChoice(sheet, phone);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const grid = useRef<HTMLDivElement>(null);
@@ -248,6 +247,7 @@ export function DatePicker({
 
   const [selfOpen, setSelfOpen] = useState(defaultOpen);
   const open = openProp ?? selfOpen;
+  const { asSheet, noRoom } = useSheetChoice(sheet, phone, open);
   const [selfValue, setSelfValue] = useState<string | null>(defaultValue);
   const picked = value !== undefined ? value : selfValue;
   const [selfRange, setSelfRange] = useState<DatePickerRange>(defaultRange ?? { start: null, end: null });
@@ -305,10 +305,9 @@ export function DatePicker({
   const land = useRef(false);
 
   const setOpen = useCallback((next: boolean) => {
-    ask(next);
     if (openProp === undefined) setSelfOpen(next);
     onOpenChange?.(next);
-  }, [openProp, onOpenChange, ask]);
+  }, [openProp, onOpenChange]);
   const close = useRef(setOpen);
   useIsoLayoutEffect(() => { close.current = setOpen; });
 
