@@ -1,0 +1,35 @@
+/* #860, owner round only: three candidate focus styles. Not for merge.
+   Each style changes the ring tokens only, so each of the kit's focus rules follows. The
+   selectors carry [data-theme] to outrank the token block in src/tokens/tokens.css. */
+
+/* 1. Ink ring: today's 1px band and 2px gap, in the text ink. */
+:root[data-theme][data-focus-variant="ink-ring"] { --ring-color: var(--text); }
+
+/* 2. Accent edge: a 2px accent band that lies on the control, with no gap. */
+:root[data-theme][data-focus-variant="accent-edge"] {
+  --ring-width: var(--ring-gap-width);
+  --ring-offset: 0px;
+  --ring-scroll-offset: calc(-1 * var(--ring-width));
+}
+/* An accent band on an accent fill does not show, so a control with an accent fill keeps
+   the gap. */
+[data-focus-variant="accent-edge"] :is(
+  .ui-btn--primary,
+  .ui-seg--accent button:is(.is-active, [aria-checked="true"], [aria-pressed="true"], [aria-selected="true"]),
+  .ui-pager__page.is-current,
+  .ui-datepicker__opt.is-selected,
+  .avatar
+):focus-visible,
+[data-focus-variant="accent-edge"] .ui-switch input:checked:focus-visible + .ui-switch__track { outline-offset: var(--ring-gap-width); }
+
+/* 3. Ink edge: the same 2px band on the control, in the text ink. */
+:root[data-theme][data-focus-variant="ink-edge"] {
+  --ring-color: var(--text);
+  --ring-width: var(--ring-gap-width);
+  --ring-offset: 0px;
+  --ring-scroll-offset: calc(-1 * var(--ring-width));
+}
+
+/* The two scopes that compute the ring again take the ink of their own ground. */
+:is([data-focus-variant="ink-ring"], [data-focus-variant="ink-edge"]) .ui-card__page { --ring-color: var(--text); }
+:is([data-focus-variant="ink-ring"], [data-focus-variant="ink-edge"]) .ui-selection-bar__control { --ring-color: var(--inverse-text); }
