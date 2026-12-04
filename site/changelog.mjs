@@ -1,8 +1,11 @@
 export const RELEASES = [
   {
-    v: '0.242.0', date: '2026-12-03',
+    v: '0.246.0', date: '2026-12-04',
     changes: [
       ['added', 'Type ladder B starts. Six line lengths give each text role a line on the 4px grid: `--line-detail` 16px, `--line-compact` 20px, `--line-body` 24px, `--line-section` 28px, `--line-page` 36px and `--line-display` 56px, in `rem`. The `--leading-*` ratios stay. Part of #987.', ['Tokens']],
+      ['changed', 'One control size in a form. In a `Modal`, a `Drawer`, a `Card` or the `AuthShell` card that holds a field, a default-size button is 50px high with a 15px label, as high as the field. An `sm` or `xs` button, a wordless button, a link button and a button in a `Toolbar` or a `FilterBar` keep their size. `FileField` takes the form size. Part of #987.', ['Button', 'Field', 'FileField', 'Modal', 'Drawer', 'Card']],
+      ['changed', 'Controls take their text roles from ladder B. A field label is 15px regular in body ink, 4px above the field. A field value, a text area and the command palette search are 15px on a 24px line. A button, a segmented option, the back link, a date cell and the feedback actions are 13px medium on a 16px line, and a primary button stays semibold. A menu row and a dropdown trigger are 13px regular on a 16px line. A helper line, an error and a checkbox hint are on a 16px line. Sizes do not change until the ladder switch. Part of #987.', ['Field', 'Button', 'Dropdown', 'CommandPalette', 'Segmented', 'DatePicker', 'Feedback']],
+      ['fixed', 'A `Dropdown` in a `Modal` or a `Drawer` that opens again by key stands 9px off its trigger. Before, it stood 15px off and could end past the bottom of the view. Part of #987.', ['Dropdown']],
     ],
   },
   {

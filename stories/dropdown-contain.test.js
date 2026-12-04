@@ -723,6 +723,10 @@ async function floatWalk(page, label, touch) {
       if (after.side !== want) found.push(`${at}: the panel opens ${after.side ?? 'in the body'}, not ${want}`);
       if (after.side === 'down' && after.panel.top < after.trigger.bottom) found.push(`${at}: the panel covers its trigger`);
       if (after.side === 'up' && after.panel.bottom > after.trigger.top) found.push(`${at}: the panel covers its trigger`);
+      // The panel stands the 9px gap off its trigger, also when it opens again: the lift
+      // read the panel's own entry travel as an ancestor's transform and put it 6px off. #987
+      const off = after.side === 'down' ? after.panel.top - after.trigger.bottom : after.side === 'up' ? after.trigger.top - after.panel.bottom : 9;
+      if (Math.abs(off - 9) > 1) found.push(`${at}: the panel stands ${Math.round(off)}px off its trigger, not 9px`);
       if (after.panel.top < 0 || after.panel.bottom > after.view[1] || after.panel.left < 0 || after.panel.right > after.view[0]) found.push(`${at}: the panel leaves the view`);
       // A fixed panel's 100% is the view, so a search floor of max(100%, 280px) made it 1264px at 1280. #924
       const width = Math.min(after.search ? Math.max(after.trigger.width, 280) : after.trigger.width, after.view[0] - 16);

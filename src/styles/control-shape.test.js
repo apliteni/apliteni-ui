@@ -193,8 +193,8 @@ test('every control is a pill, every field and surface has its corner, and every
 // Each mutation puts back a corner the kit drew before #874, or drops a squircle. The gate
 // must reject each.
 const MUTATIONS = [
-  ['the button back on --radius-sm', 'src/styles/button.css', /(line-height: var\(--leading-tight\);\n  border-radius: )var\(--radius-pill\)/, '$1var(--radius-sm)'],
-  ['the large button on --radius-md', 'src/styles/button.css', /(--btn-font: var\(--text-md\);) \}/, '$1 border-radius: var(--radius-md); }'],
+  ['the button back on --radius-sm', 'src/styles/button.css', /(line-height: var\(--btn-line\);\n  border-radius: )var\(--radius-pill\)/, '$1var(--radius-sm)'],
+  ['the large button on --radius-md', 'src/styles/button.css', /(--btn-line: var\(--line-body\); min-height: var\(--control-height-form\);) \}/, '$1 border-radius: var(--radius-md); }'],
   ['the field trigger on the old input corner', 'src/styles/dropdown.css', /(\.ui-field > \.ui-dropdown > \.ui-dropdown__trigger \{\n)/, '$1  border-radius: var(--radius-md);\n'],
   ['the filter chip back on --radius-sm', 'src/styles/filter-bar.css', /(var\(--control-edge\); border-radius: )var\(--radius-pill\)/, '$1var(--radius-sm)'],
   ['the text input back on the pill', 'src/styles/input.css', /(\.ui-input \{ border-radius: )var\(--radius-lg\)/, '$1var(--radius-pill)'],

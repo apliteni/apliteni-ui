@@ -27,7 +27,8 @@
 .ui-seg button {
   font-family: var(--font-sans);
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
+  line-height: var(--line-detail);
   letter-spacing: 0.02em;
   color: var(--text);
   background: none;
@@ -92,7 +93,7 @@
 .ui-seg button.ui-seg--icon { padding: 2px; }
 .ui-seg button.ui-seg--icon svg { width: 20px; height: 20px; stroke-width: 1.8; }
 
-.ui-seg--sm button { min-height: var(--space-6); padding: var(--space-1) var(--space-3); font-size: var(--text-sm); line-height: var(--leading-tight); }
+.ui-seg--sm button { min-height: var(--space-6); padding: var(--space-1) var(--space-3); font-size: var(--text-sm); line-height: var(--line-detail); }
 .ui-seg--block { display: flex; align-self: stretch; justify-self: stretch; }
 .ui-seg--block button { flex: 1; }
 

@@ -272,6 +272,15 @@ export function dropdownSide(dd, panel, configured) {
   return mine < Math.min(ddMin(panel), content) && other > mine ? !configured : configured;
 }
 
+/* The x and y a panel's own transform moves it by, as the computed matrix holds them
+ * at this frame: `matrix(a, b, c, d, x, y)` or the 16 numbers of `matrix3d`. */
+function ddOwnShift(panel) {
+  const m = ddViewOf(panel).getComputedStyle(panel).transform?.match(/^matrix(3d)?\((.+)\)$/);
+  if (!m) return [0, 0];
+  const n = m[2].match(/[^,\s]+/g).map(Number);
+  return m[1] ? [n[12] || 0, n[13] || 0] : [n[4] || 0, n[5] || 0];
+}
+
 function ddPlaceLifted(dd, panel) {
   const trigger = dd.querySelector('[data-dropdown-trigger]');
   if (!trigger) return;
@@ -305,11 +314,15 @@ function ddPlaceLifted(dd, panel) {
   if (up) { s.top = 'auto'; s.bottom = `${view.innerHeight - t.top + gap}px`; }
   else { s.bottom = 'auto'; s.top = `${t.bottom + gap}px`; }
   /* An ancestor with a transform holds a fixed box too, and then the numbers above are
-   * read from its corner. Measured and taken back, so the panel lands where they say. */
+   * read from its corner. Measured and taken back, so the panel lands where they say.
+   * The box carries the panel's own entry travel while it opens, and that travel is
+   * not the ancestor's: taken off first, or a reopened panel landed 6px past its
+   * place. #987 */
   const r = panel.getBoundingClientRect();
   if (!(r.width > 0)) return;
-  const dx = r.left - left;
-  const dy = up ? r.bottom - (t.top - gap) : r.top - (t.bottom + gap);
+  const [ox, oy] = ddOwnShift(panel);
+  const dx = r.left - ox - left;
+  const dy = (up ? r.bottom - (t.top - gap) : r.top - (t.bottom + gap)) - oy;
   if (Math.abs(dx) > 0.5) s.left = `${left - dx}px`;
   if (Math.abs(dy) > 0.5) {
     if (up) s.bottom = `${view.innerHeight - t.top + gap + dy}px`;

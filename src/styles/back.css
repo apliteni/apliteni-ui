@@ -15,7 +15,7 @@
   max-width: 100%;
   align-items: center;
   gap: var(--space-1);
-  /* 32px, a small button's height: the line of text alone is 17px tall. On a phone
+  /* 32px, a small button's height: the line of text alone is 16px tall. On a phone
      with touch, tap-zone.css lifts the target to 44px. A pill, as every control. #834
      why: docs/foundations.md#control-corners */
   min-height: var(--space-8);
@@ -24,7 +24,7 @@
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
-  line-height: 1.3;
+  line-height: var(--line-detail);
   text-decoration: none;
 }
 

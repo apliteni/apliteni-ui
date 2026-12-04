@@ -32,7 +32,7 @@
   cursor: pointer;
   font-family: var(--font-sans);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--weight-normal);
   color: var(--text);
   background: var(--surface); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */
   /* The kit's live control edge, the one .ui-btn takes on the same fill. --border
@@ -42,9 +42,9 @@
   --ui-dropdown-field-edge: var(--control-edge);
   border: 1px solid var(--ui-dropdown-field-edge);
   border-radius: var(--radius-pill);
-  /* The button's tight 13px line, so the two texts share a baseline. #822 This block padding,
-     between two steps, and the edge hold the pill at 32px, level with an sm button. #814 */
-  line-height: var(--leading-tight); padding: 7.2px 11px 7.2px 13px;
+  /* The button's 16px detail line, so the two texts share a baseline. #822, #987 This block
+     padding, between two steps, and the edge hold the pill at 32px, level with an sm button. #814 */
+  line-height: var(--line-detail); padding: 7px 11px 7px 13px;
 }
 /* The small dropdown, `.ui-dropdown--sm`: its trigger takes the small control height, level
    with a small search field, filter bar and button. 32px with a mouse, 44px on a touch screen.
@@ -140,6 +140,7 @@
   border-color: transparent;
   font-size: var(--text-base);
   font-weight: var(--weight-normal);
+  line-height: var(--line-body);
   padding-inline: var(--space-3);
   margin-inline-start: calc(var(--space-3) * -1);
 }
@@ -391,7 +392,7 @@
   gap: 11px;
   align-items: center;
   width: 100%;
-  padding: 9px 12px;
+  padding: var(--space-3);
   border: 0;
   /* The panel corner less the 6px inset, so the row's curve follows the panel's. */
   border-radius: calc(var(--radius-xl) - var(--radius-xs));
@@ -403,6 +404,8 @@
      Arial`, so answering its family alone leaves the size and the line-height
      standing. The same answer .ui-toast__action gives. */
   font: inherit;
+  /* The 16px menu line. #987 */
+  line-height: var(--line-detail);
   color: var(--text);
 }
 /* A hovered row takes the quiet neutral ground. Hover is a fill and an outline means focus,
@@ -429,7 +432,7 @@
 .ui-dropdown__item:focus-visible { outline: var(--ring-scroll); outline-offset: var(--ring-scroll-offset); }
 .ui-dropdown__main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ui-dropdown__label { font-family: var(--font-sans); font-size: var(--text-sm); color: var(--strong); font-weight: var(--weight-normal); letter-spacing: 0.01em; }
-.ui-dropdown__desc { font-size: var(--text-xs); color: var(--text); line-height: 1.35; }
+.ui-dropdown__desc { font-size: var(--text-sm); color: var(--text); line-height: var(--line-detail); }
 .ui-dropdown__ic { display: inline-flex; flex: none; /* muted-ink: glyph — option icon */ color: var(--muted); }
 .ui-dropdown__ic svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.1; }
 
@@ -483,12 +486,12 @@
    tick centre on the label line, not on the middle of the two lines. The badge
    subtracts its own line and its block padding (#798). */
 .ui-dropdown__item:has(> .ui-dropdown__main > .ui-dropdown__desc) {
-  --ui-dropdown-line: calc(var(--text-sm) * var(--leading-normal));
+  --ui-dropdown-line: var(--line-detail);
   align-items: flex-start;
 }
 .ui-dropdown__item:has(> .ui-dropdown__main > .ui-dropdown__desc) > :is(.ui-dropdown__ic, .ui-dropdown__tick, .ui-dropdown__more) { height: var(--ui-dropdown-line); align-items: center; }
 .ui-dropdown__item:has(> .ui-dropdown__main > .ui-dropdown__desc) > .ui-dropdown__aside { line-height: var(--ui-dropdown-line); }
-.ui-dropdown__item:has(> .ui-dropdown__main > .ui-dropdown__desc) > .ui-dropdown__badge { margin-top: calc((var(--ui-dropdown-line) - var(--text-xs) * var(--leading-normal)) / 2 - var(--ui-dropdown-badge-pad)); }
+.ui-dropdown__item:has(> .ui-dropdown__main > .ui-dropdown__desc) > .ui-dropdown__badge { margin-top: calc((var(--ui-dropdown-line) - var(--line-detail)) / 2 - var(--ui-dropdown-badge-pad)); }
 
 /* Disabled + danger rows */
 .ui-dropdown__item.is-disabled {
@@ -515,6 +518,7 @@
 .ui-dropdown__group {
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
+  line-height: var(--line-detail);
   padding: 7px 12px 4px;
   /* muted-ink: chrome — names the rows under it; the group's aria-label keeps the name (#886) */ color: var(--muted);
 }
@@ -574,15 +578,16 @@
   width: 100%;
   font: inherit;
   font-size: var(--text-sm);
+  line-height: var(--line-detail);
   color: var(--strong);
   /* The ground and line .ui-input takes. why: docs/foundations.md#elevation */
   background: var(--field-bg); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */
   --ui-dropdown-field-edge: var(--field-edge);
   border: 1px solid var(--ui-dropdown-field-edge);
   border-radius: var(--radius-lg); /* The one-line field corner, as .ui-input. #836 */
-  padding: 8px 12px 8px 34px;
-  /* The height Chromium paints (38.25px), stated so the target-size gate, which
-     cannot see an <input>'s line of text, reads the box a reader hits. */
+  padding: 10px 12px 10px 34px;
+  /* The height the line, the padding and the edge make, stated so the target-size gate,
+     which cannot see an <input>'s line of text, reads the box a reader hits. */
   min-height: 38px;
 }
 /* The light-only `background: var(--bg)` override this field used to carry is gone:
@@ -599,7 +604,7 @@
 /* Rows are `role="option" tabindex="-1"`, so the LIST takes the keyboard stop and
    answered with the native outline. The band is drawn INWARD, on the list: an outset
    one 6px inside a --radius-lg corner leaves the panel, and the panel is not the box
-   that scrolls. It lands in the rows' own 9px of padding, never on a label.
+   that scrolls. It lands in the rows' own 12px of padding, never on a label.
    why: docs/foundations.md#the-focus-ring */
 .ui-dropdown__list:focus-visible { outline: var(--ring-scroll); outline-offset: var(--ring-scroll-offset); }
 /* A row is `display: flex`, which outranks the UA's [hidden], so a row the
@@ -615,8 +620,8 @@
    anything matches, so it takes no room. */
 .ui-dropdown__none { display: flex; flex-direction: column; gap: 3px; padding: 14px 12px 10px; text-align: center; }
 .ui-dropdown__none:empty { display: none; }
-.ui-dropdown__none-title { font-size: var(--text-sm); font-weight: 600; color: var(--strong); }
-.ui-dropdown__none-hint { font-size: var(--text-xs); color: var(--text); line-height: 1.35; }
+.ui-dropdown__none-title { font-size: var(--text-sm); font-weight: var(--weight-normal); line-height: var(--line-detail); color: var(--strong); }
+.ui-dropdown__none-hint { font-size: var(--text-sm); color: var(--text); line-height: var(--line-detail); }
 
 .ui-dropdown__badge.is-state {
   /* muted-ink: state — off, unset, disabled or archived badge */
@@ -677,7 +682,7 @@
   grid-area: 1 / 1; max-width: 100%;
   display: grid; grid-template-columns: minmax(0, max-content) max-content;
   padding: var(--space-3) var(--space-4);
-  font-size: var(--text-base); line-height: normal;
+  font-size: var(--text-base); line-height: var(--line-body);
   min-inline-size: 0;
   /* The value line, as a length the mark below can read. */
   --ui-dropdown-line: 1lh;

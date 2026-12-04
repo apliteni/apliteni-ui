@@ -802,6 +802,27 @@ not move.
 and on the page ground that edge is too faint. See
 [Colour and contrast](foundations.md#colour-and-contrast). A filter bar is the one exception.
 
+### One control size in a form
+
+A form has one control height: 50px. A text input, a select, a text area's first line, a field
+dropdown and a file field are 50px high. A button of the default size in a form is also 50px high,
+with a 15px label. You do not set a size for this.
+
+The kit reads its own form parts: a `Modal`, a `Drawer`, a `Card` and the sign-in card. When one of
+them holds a field, its default-size buttons take the large size. A `<form>` element of your own
+does not start the rule. Put the form on a card, or give its buttons `size="lg"`.
+
+These keep their own size in a form:
+
+| Control | Size in a form |
+| --- | --- |
+| A button with `size="sm"` or `size="xs"` | The size it states. Use it for a compact group of its own, such as the actions of a `FileDrop` row. |
+| A wordless button and a link button | Their own size. |
+| A button in a `Toolbar` or a `FilterBar` | The toolbar's small size, so the group stays one row of equal controls. |
+
+Outside a form, a button keeps the default 36px size. A card with no field, such as a report card,
+keeps it too.
+
 ### Proposed value
 
 `ProposedValue` is a select with a value that the app proposes and the user decides on, such as a
