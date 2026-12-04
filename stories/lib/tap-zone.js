@@ -698,16 +698,19 @@ export const flatten = (rows) =>
  * where the viewport edge stopped `b`, that side loses nothing to `a`. Where it
  * stopped only `a`, `b` must still reach what `a` measured. Limit: a loss past
  * the edge of `a` is not seen.
- * A side whose edge lies off the pixel grid in either pass reads one sample
- * either way: the pixel it cuts is shared, as it is for a lost pixel, and its
- * owner flips with the fraction (#979, an input group at y 13479.5). Limit: a
- * real loss of one pixel on such a side is not seen. Two pixels are.
+ * A side whose edge lies off the pixel grid in either pass may read one sample
+ * less: the pixel it cuts is shared, as it is for a lost pixel, and its owner
+ * flips with the fraction (#979, an input group at y 13479.5). An axis takes
+ * that sample once, even when both its sides are off the grid. Limit: a real
+ * loss of one pixel on such an axis is not seen. Two pixels are.
  */
 export const shrinks = (b, a, size) => {
-  const slack = (k) => (b.offGrid?.[k] || a.offGrid?.[k] ? 1 : 0);
-  const side = (k) => (b.edges[k] ? Math.max(b.sides[k], a.sides[k])
-    : Math.max(b.sides[k], Math.min(a.sides[k], b.sides[k] + slack(k))));
-  const axis = (k) => b.drawn[k / 2] + side(k) + side(k + 1) - (a.drawn[k / 2] + a.sides[k] + a.sides[k + 1]);
+  const offGrid = (k) => Boolean(b.offGrid?.[k] || a.offGrid?.[k]);
+  const side = (k) => (b.edges[k] ? Math.max(b.sides[k], a.sides[k]) : b.sides[k]);
+  // What a cut pixel may give back on side k: one sample at most, and only what `a` had there.
+  const shared = (k) => (offGrid(k) && !b.edges[k] ? Math.min(1, Math.max(0, a.sides[k] - b.sides[k])) : 0);
+  const axis = (k) => b.drawn[k / 2] + side(k) + side(k + 1) + Math.min(1, shared(k) + shared(k + 1))
+    - (a.drawn[k / 2] + a.sides[k] + a.sides[k + 1]);
   return [0, 2].some((k) => axis(k) < -0.5);
 };
 

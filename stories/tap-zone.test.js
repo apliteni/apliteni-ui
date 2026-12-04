@@ -627,7 +627,7 @@ test('the shrink check reads an edge-stopped side as a lower bound', async () =>
 test('the shrink check reads a side on a half pixel as one sample either way', async () => {
   // #979: an input whose top landed on y 13479.5 with the sheet gave the point above it to
   // its own positioned group, and read 45 against 46 with no pixel taken. The same cut
-  // pixel is shared in the lost-pixel rule. Limit: one pixel on such a side is not seen.
+  // pixel is shared in the lost-pixel rule. Limit: one pixel on such an axis is not seen.
   const { shrinks } = await import('./lib/tap-zone.js');
   const free = [false, false, false, false];
   const t = (sides, offGrid) => ({ drawn: [40, 30], sides, edges: free, offGrid });
@@ -643,6 +643,14 @@ test('the shrink check reads a side on a half pixel as one sample either way', a
     'A half pixel on the bottom excused a loss on the top.');
   assert.equal(shrinks(t([2, 2, 0, 1], free), A, TAP_MIN), true,
     'A loss of one pixel on a whole-pixel top passed.');
+  // A box at y 13479.5 with a whole-pixel height has both its top and its bottom off the grid.
+  const both = [false, false, true, true];
+  assert.equal(shrinks(t([2, 2, 0, 0], both), A, TAP_MIN), true,
+    'A pixel lost on the top and one on the bottom passed: the axis takes one sample, not one a side.');
+  assert.equal(shrinks(t([2, 2, 0, 1], both), A, TAP_MIN), false,
+    'A box with both sides on a half pixel was failed for one sample.');
+  assert.equal(shrinks(t([1, 1, 1, 1], [true, true, false, false]), A, TAP_MIN), true,
+    'A pixel lost on the left and one on the right passed.');
 });
 
 /* A filter chip has no remove mark, so its trigger is the chip's one control and reads the
