@@ -280,7 +280,8 @@ const MUTATIONS = [
   },
   {
     why: 'the chevron left to tile',
-    apply: (css) => css.replace(/background-repeat:\s*no-repeat;/, 'background-repeat: repeat;'),
+    // The select's own rule: other sheets come first and hold a no-repeat of their own.
+    apply: (css) => css.replace(/(background-repeat:\s*)no-repeat;(\s*background-position:\s*right 15px center;)/, '$1repeat;$2'),
   },
   {
     why: 'the chevron left at the origin',

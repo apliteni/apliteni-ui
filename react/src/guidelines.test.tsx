@@ -53,7 +53,7 @@ const prose = (root: Element) => {
 
 describe('guideline pages in React: the collection', () => {
   it('finds every guideline page, the Overview included', () => {
-    expect(pages.length, 'update the count when a guideline page is added').toBe(35); // 33: Selection bar added (#902). 34: Toast added (#907). 36: Task list and Notification email added (#866). 35: Charts replaced Stat bands and Hover readouts (#877).
+    expect(pages.length, 'update the count when a guideline page is added').toBe(36); // 33: Selection bar added (#902). 34: Toast added (#907). 36: Task list and Notification email added (#866). 35: Charts replaced Stat bands and Hover readouts (#877). 36: Cards added (#987).
   });
 
   // Stands in for stories/guidelines/overview.test.js: every page keeps the id its

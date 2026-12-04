@@ -633,11 +633,14 @@ a.ui-identity:hover { color: var(--strong); }
   max-width: none;
   margin-inline: calc(-1 * var(--ui-card-inset));
 }
-.ui-card > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))):first-child { margin-top: calc(-1 * var(--space-6)); }
-.ui-card > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))):last-child { margin-bottom: calc(-1 * var(--space-6)); }
-.ui-card--pad-sm > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))):first-child { margin-top: calc(-1 * var(--space-5)); }
-.ui-card--pad-sm > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))):last-child { margin-bottom: calc(-1 * var(--space-5)); }
+/* A flat card has no inset, so its frame hangs out by the band and the first column meets
+   the title. The fit card's rule below still sizes its frame. #987 */
+.ui-card > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) { width: calc(100% + 2 * max(var(--ui-card-inset), var(--space-1))); margin-inline: calc(-1 * max(var(--ui-card-inset), var(--space-1))); }
+.ui-card > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))):first-child { margin-top: calc(-1 * var(--ui-card-pad-block)); }
+.ui-card > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))):last-child { margin-bottom: calc(-1 * var(--ui-card-pad-block)); }
 .ui-card--fit > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))) { width: auto; max-width: calc(100% + 2 * var(--ui-card-inset)); }
+/* A frame's cap also holds its two bands, so a flat fit card does not scroll its short table. #987 */
+.ui-card--fit > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) { max-width: calc(100% + 2 * max(var(--ui-card-inset), var(--space-1))); }
 /* #900: a table in a light card keeps the dark theme's width, margins and end-cell padding,
    so the card's rows and their bleed stay put when the theme changes. The paint above is the
    only difference. #850 */
@@ -652,9 +655,9 @@ a.ui-identity:hover { color: var(--strong); }
 /* The frame's corners follow the card's, so a fill in the first or last row does too. */
 .ui-card > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)):first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
 .ui-card > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)):last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
-.ui-card > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: var(--space-6); }
+.ui-card > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: var(--ui-card-inset); }
 /* In a frame, the side band holds space-1 of the card's text edge. */
-.ui-card > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: calc(var(--space-6) - var(--space-1)); }
+.ui-card > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: max(0px, var(--ui-card-inset) - var(--space-1)); }
 /* #900: a table in a light card keeps the dark theme's end-cell padding, so its rules and
    cells end where the dark theme put them. The paint above is the only difference. #850 */
 /* In a drawer group the table hangs out by its end-cell inset, into the body's padding, so
@@ -691,8 +694,8 @@ a.ui-identity:hover { color: var(--strong); }
    breakpoint. */
 @media (max-width: 560px) {
   .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense):is(*, .ui-table--comfortable) { --cell-gap: var(--space-3); }
-  .ui-card > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: calc(var(--space-4) - var(--space-1)); }
-  .ui-card > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: var(--space-4); }
+  .ui-card > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: max(0px, min(var(--space-4), var(--ui-card-inset)) - var(--space-1)); }
+  .ui-card > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: min(var(--space-4), var(--ui-card-inset)); }
   .ui-table-scroll { scrollbar-width: none; }
   .ui-table-scroll::-webkit-scrollbar { display: none; }
 }

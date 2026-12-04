@@ -1,7 +1,7 @@
 import { useId, useRef, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from './primitives/Button';
-import { DialogScope, dismissOnScrim, useDialog, usePresence } from './dialog';
+import { DialogScope, dismissOnScrim, useDialog, useHeldWhileLeaving, usePresence } from './dialog';
 import './Modal.css';
 
 export type ModalProps = {
@@ -15,7 +15,8 @@ export type ModalProps = {
 // enter/exit motion live in ./dialog, shared with Drawer. The scope tells a dialog
 // rendered inside this one that it sits above it. `is-open` on the scrim is what
 // Modal.css transitions on.
-export function Modal({ open, title, onClose, footer, children, initialFocusRef, role = 'dialog', size }: ModalProps) {
+export function Modal({ open, onClose, initialFocusRef, role = 'dialog', size, ...content }: ModalProps) {
+  const { title, footer, children } = useHeldWhileLeaving(open, content);
   const id = useId();
   const titleId = `${id}-title`;
   const bodyId = `${id}-body`;

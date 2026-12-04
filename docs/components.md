@@ -517,9 +517,23 @@ block. Set `word` and `legal`, because their defaults are `Strategy` and "© <ye
 
 ### Button
 
-`Button` runs an action. Use `variant="link"`, or pass `href`, for an action that goes to another
-page. A list of actions takes a [`Dropdown`](#dropdown), and an action that the user cannot undo
-takes [hold to confirm](#hold-to-confirm).
+`Button` runs an action. A list of actions takes a [`Dropdown`](#dropdown), and an action that the
+user cannot undo takes [hold to confirm](#hold-to-confirm).
+
+#### Choose the button for its task
+
+<!-- rule: button-task -->
+
+**Rule:** Use link buttons for secondary navigation or small row actions, and pills for commitments and primary actions.
+
+**Why:** A row gives a small action its context. A visible boundary helps a reader find the action that commits a change.
+
+**Do:** Use Edit, Add, or Connect to open a reversible step for one row. Use a pill for its final Save or Create. Use a link element for navigation and a button element for a local action.
+
+**Don't:** Use a link button for the main action, a payment, deletion, or another disruptive change. Do not mix forms among peer actions.
+
+**Except:** Put several actions for one object in a menu. Use hold to confirm when the user cannot undo an action.
+
 
 ```tsx
 <Button variant="primary" icon="download" busy={exporting} onClick={exportRows}>Export</Button>
@@ -823,7 +837,8 @@ trigger has the invalid edge.
 In a field, a dropdown trigger has the height of a text input and keeps the pill corner. It fits its
 longest option up to the field width, so a value change does not change its width. It also makes
 room for each row's badge and check, so a row label in its panel stays on one line. A native select
-has the same width rule. In vanilla markup, put one line for the placeholder and one for each option
+has the same width rule, and keeps one height while a web font loads, so a hover does not move
+the rows under it. In vanilla markup, put one line for the placeholder and one for each option
 in the hidden `ui-dropdown__fit` element. Each line holds the words and the option's badge or state
 badge. Add a line with the shown words, such as "Cedar Studio (Archived)", for a muted option. A
 long value stays on one line and ends with an ellipsis.
@@ -1273,16 +1288,95 @@ not put a card in a card, and do not use a card only to add space.
 ```
 
 `title` is a heading one level under the page's: an `h2` by default, and `level` moves it to
-`h3`–`h6`. `variant` is `accent` or `live`, a tinted surface without a coloured edge. `pad="sm"` gives
+`h3`–`h6`. `elevation` is `soft`, `raised` or `flat`, and it sets the card's box. `variant` is
+`accent` or `live`, a tinted surface without a coloured edge. `rows` is `lines` or `space`, and
+it sets what separates two rows. `headLine` draws a line under the title row. `pad="sm"` gives
 less vertical space, and `pad="lg"` makes a centred landing card. `icon` adds a title chip. `href`
-makes the whole card a link. `tools` puts small controls at the end of the title row, centred on the
-title line. On a touch phone the tools stand `--tap-gap` apart. [Chart](#chart) says which of its
-controls stands there.
+makes the whole card a link. `tools` puts small controls at the end of the title row, centred on
+the title line. On a touch phone the tools stand `--tap-gap` apart. [Chart](#chart) says which of
+its controls stands there.
 
-**A card on the light page.** A light card draws no fill, edge or shadow, and it keeps the dark
-card's spacing: a 24px side inset and no hang outside its container. Its text and its table text
-start 24px in from the page title's edge, in both themes, so nothing moves when the theme changes. A
-tinted card and a landing card keep their box. For a stat tile, see [Stat bands](#stat-bands).
+**Card levels.** Name the level of each card. Each level looks the same in both themes, except
+the shadow, which only light casts.
+
+| `elevation` | Class | What the user sees | Use it for | Do not use it for |
+| --- | --- | --- | --- | --- |
+| `soft` | `.ui-card--soft` | The fill and one soft line. No shadow. | A block of an overview that stands beside other blocks: a chart, a short list, a summary. | The list or the form that is the page itself. |
+| `raised` | `.ui-card--raised` | The fill and the line. Light adds a faint short shadow. Dark draws a stronger line. | The head of a detail page above its list, or the one prompt of a page. | Each card of a page, or a list. |
+| `flat` | `.ui-card--flat` | No fill, edge or shadow, and no inset. | Content that is the page itself: the groups of a settings page, the main list or table. | A group beside a boxed card in one row. |
+
+The text of a soft card and of a raised card starts 24px in from the card's edge, and the card
+does not hang outside its container. So nothing moves when the theme changes, or when a card
+changes between the two levels. A tinted card takes `soft` or `raised`. A card that names no
+level keeps its box from before the levels: its fill and its edge in both themes, and a faint
+short shadow in light. For a stat tile, see [Stat bands](#stat-bands).
+
+**The title's step.** The title of a soft or raised card stands 8px, `--space-2`, over what it
+names, also when its rows have lines. A title row with tools stands 24px, `--space-6`, over it.
+
+**A flat card.** `elevation="flat"`, or `.ui-card--flat`, groups the content with space alone, in
+both themes. Its title, its rows and a table in it start on the column edge, as the page title
+does. `pad="sm"` and `pad="lg"` do not give it an inset. A flat card is not tinted, so it does not
+take `accent` or `live`.
+
+**Flat groups on a page.** A flat group stands 32px, `--space-8`, from the block above it and
+from the block below it. Its title is the quiet group title, the `group-title` rank, with a 1px
+`--border` line under it. What follows the line stands 12px, `--space-3`, under it: a row, a
+field, a `ThemeChoice`, a table or a paragraph. The band of a first open row meets the line, so
+its text stands the same 12px under it. A description
+under the title takes the line instead. Put a flat group above or below a boxed card, not beside
+it. Two boxed cards keep 20px between them.
+
+**The header line.** `headLine`, or `.ui-card__head--line` on the title row, draws a line under
+the title row from card edge to card edge. The title row is then 56px high, and the body starts
+24px under the line. Use it when the title row holds a tool for the whole card, such as Hide. A
+card with no body draws no line. In a flat card, the line runs the column width.
+
+**Rows.** `.ui-card__row` holds a label and its value or control. `rows` sets what separates two
+rows, in both themes.
+
+| `rows` | Class | What the user sees | Use it for | Do not use it for |
+| --- | --- | --- | --- | --- |
+| `lines` | `.ui-card--rows-lines` | A line between two rows, from text edge to text edge. | Rows that a reader compares down a column: records, or labels with a value at the far end. | A short list that a reader takes in at one look. |
+| `space` | `.ui-card--rows-space` | No line and no row padding. 12px, `--space-3`, separates two rows. A row with a control is at least 32px high. | A list of 5 rows or fewer: labels with their values, or rows that each hold a control. | A long list of records. |
+
+Rows that name no `rows` keep their separators from before the layouts: a line in dark and no
+line in light.
+
+A row keeps its label beside its value while the label has at least 8rem (128px). In a narrower
+row the value moves under its label as one block, so the label does not wrap word by word. On a
+screen 560px wide or narrower, every row stacks, except a setting row and an open row: a value stands 4px under its label, and a button
+or a switch stands 20px under it, clear of the text. A value that is text, a plain link, a select
+or a text field takes the 4px. In the app shell, `.ui-app__main`, at 720px or narrower, a row
+keeps the shell's own 12px. A row that ends in a `.ui-card__glyph` keeps the glyph at its end at
+every width, and its content wraps its own text.
+
+The second line of a row, `.hint`, is body text, `--text-base` in body ink. The caption
+under a figure stays 13px. `.ui-card__end` holds a row's value and its actions side by side, 16px
+apart.
+
+**Row actions.** A small row action, such as Edit, Add or Connect, is a link button:
+`variant="link"` with `size="sm"`. A commit, the main action and a disruptive action are pills.
+See [Choose the button for its task](#choose-the-button-for-its-task).
+
+**Add to a group.** A round icon-only `plus` button at the end of a group's title row adds one
+item to that group. Use it only beside a group title that names what it adds. Name it in full,
+such as "Add account", in `aria-label` and `title`.
+
+**Sections.** `CardSection`, or `.ui-card__section`, splits the body of a boxed card into parts
+of different kinds, such as a figure, a list and a footer. A line from card edge to card edge
+divides two sections, with 24px above it and below it. `title` gives a section the quiet group
+title, an `h3`. A section follows the `rows` of its card, or it takes its own `rows`. Cards with
+sections in one row take one height, and the last section of each stands at the card's end. Do
+not split a flat card into sections. Make two flat cards.
+
+```tsx
+<Card title="Money in" elevation="soft" rows="space">
+  <CardSection><Figure /></CardSection>
+  <CardSection title="Top sources"><TopSources /></CardSection>
+  <CardSection title="Last 3 months average"><Average /></CardSection>
+</Card>
+```
 
 **A table directly in a card.** A table wider than the card scrolls sideways inside the card, and
 while it overflows the card is a named keyboard stop. `scrollLabel` names it, as it names the
@@ -1295,6 +1389,20 @@ the content scrolls inside it. The card is as wide as the column in both themes.
 
 **Setting rows.** A setting row keeps its choice on one line. On a phone, the control stands under
 its label and hint. `ui-card__row--tight-choice` keeps a three-option row on one line below 360px.
+`ui-card__row--setting` keeps a label and one short control, such as a select, side by side
+while the label has at least 8rem (128px), also on a phone. The control takes a third of the row,
+and half of it at 560px or narrower. In a narrower row the control drops under its label whole.
+Put the label in a `<label class="lab">` that names the control.
+
+**An open row.** `ui-card__row--open` makes a whole row one link or button that opens its record,
+such as a modal, a drawer or a detail page. Use an `<a>` or a `<button>`, with `<span>` parts inside. Its
+end, a `.ui-card__end` with a status or a `.ui-card__glyph`, stands on the row's end edge at every
+width. The row is one keyboard stop with the focus ring. Under the pointer the row takes the band
+of a hover table in a card: `--surface-2`, or `--surface-3` in light so a neutral badge keeps 4.5:1, 16px past the text edge on each side, 12px at 560px or
+narrower, with `--radius-md` ends. The text stays on the text edge, and in a flat group the band
+reaches into the page's margin. A line between open rows runs from text edge to text edge, and a
+hovered row drops it. Keep an open row to its name and one line that tells it apart, and put the
+rest in the record that it opens.
 
 **A row glyph.** `.ui-card__glyph` is a muted mark at the end of a card row, such as the chevron that
 opens a detail page. It is 18px with a 2-unit stroke, so it clears the glyph floor. A granted check
@@ -1304,7 +1412,8 @@ detail page: body ink at rest, underlined under the pointer.
 **A soft line between blocks.** The class `ui-hairline` draws a straight line across the column width
 on the block's top edge, with one inner gap of air under it. Use it above a closing block, such as a
 revoke or delete area, and between tight page blocks, such as a row of figures and the filter row
-under it. The line is `--border` in light and none in dark.
+under it. The line is `--border` in light, on a block that draws no box, such as a flat card. A
+boxed card is already separate, so it draws no line. Dark draws none.
 
 **A document in a card.** Wrap a `.ui-toolbar` and a `.ui-table-scroll` in `.ui-card__viewer`, and
 give the document `.ui-card__page`. The toolbar is a slim row between two lines. The page is a white
@@ -1598,7 +1707,9 @@ its list takes a [drawer](#drawer), and a destructive question takes [`Confirm`]
 body scrolls and is a keyboard stop, so a keyboard reader can reach it with Tab and scroll it. The
 title, the close control and the footer stay visible. The title is an `h2`. `initialFocusRef`
 chooses the first focus. `size="sm"` gives a 360px panel for a short sign-in form. Without `size`,
-the panel has the default wide size.
+the panel has the default wide size. While it closes, it keeps the title, the body and the footer
+that it showed while open. So a form that clears its state on close does not change the panel's
+height as it leaves.
 
 **On a phone.** At 560px and narrower, with a coarse pointer, each footer button has a 44px tap zone,
 and the buttons keep their drawn size.
@@ -1633,7 +1744,8 @@ one record takes a page. When a flow needs a drawer or a page: [Drawer](../guide
 `side` is `right`, `left`, `top` or `bottom`. `size` is `sm`, `md` or `lg`. `status` puts the state
 of the record, such as one `Badge`, directly after the title. `headerActions` puts controls at the
 end of the header, before the close button. `mark` puts a mark, such as a product logo, before the
-title. Screen readers skip it, and the title stays the drawer's name.
+title. Screen readers skip it, and the title stays the drawer's name. While the drawer closes, it
+keeps the content that it showed while open, as a `Modal` does.
 
 **A long title.** The title stays on one line. A long title ends in an ellipsis before the status,
 and the status, the actions and the close button stay whole. A cut title is a Tab stop. On hover, on
@@ -1909,7 +2021,7 @@ with no surface and a larger value. A figure has `label`, `value`, `caption`, `d
 change shows an arrow from the sign that you print, and its colour follows your `tone` only. A figure
 with nothing to compare shows no change row, never `+0%`. A figure shows at most one line under its
 value. Use a caption only for a unit, a period or a limit that the figure cannot say. A row of tiles
-keeps a soft line around each tile, also on the light page where a lone card draws none. An open
+keeps a soft line around each tile, as a lone card does. An open
 band draws no rule and no line between figures, on a page or in a card: space and the value divide
 the figures.
 
