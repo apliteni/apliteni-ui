@@ -61,3 +61,5 @@
 **Do:** Let the view strip's highlight and ring hang into the margin.
 
 **Don't:** Move a filter chip or a table off the column edge.
+
+**Except:** A quiet trigger that a toolbar wraps to a new row keeps its padding.

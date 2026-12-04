@@ -66,7 +66,7 @@
 
 **Don't:** No separator between them.
 
-**Except:** A 2-option wordless view switch may stand beside a search. Long labels take radio buttons or checkboxes.
+**Except:** A 2-option wordless view switch may stand beside a search, dropdown or filter bar. Long labels take radio buttons or checkboxes.
 
 ## Open a panel at its control
 

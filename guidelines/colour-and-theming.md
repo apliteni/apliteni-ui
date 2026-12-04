@@ -2,7 +2,7 @@
 
 ## Semantic tokens
 
-**Rule:** Add and use a semantic colour token before writing a literal.
+**Rule:** Add and use a semantic colour token before a literal.
 
 **Why:** Literals cannot follow themes or accents.
 
@@ -38,7 +38,7 @@
 
 **Don't:** Use `--accent` as ground.
 
-**Except:** Only Nebula gives the two tokens different values. A dark accent-form Segmented pill adds an `--accent` edge to its `--accent-strong` ground (#832).
+**Except:** Only Nebula gives the two tokens different values. A dark accent-form Segmented pill adds an `--accent` edge to the `--accent-strong` ground (#832).
 
 <!-- rule: accent-strong -->
 
@@ -90,6 +90,6 @@
 
 **Why:** The mode replaces author backgrounds.
 
-**Do:** Ring a focused selected item in the page text colour.
+**Do:** Ring a focused selected item in the highlight text colour, inside the fill.
 
 **Don't:** Mark selection with an outline.
