@@ -66,9 +66,6 @@
    that names no level keeps the plain card above. #987 why: docs/foundations.md#elevation */
 .ui-card--soft { border-color: var(--card-edge-soft); box-shadow: none; }
 .ui-card--raised { border-color: var(--card-edge-raised); box-shadow: var(--elev-rest); }
-/* A card that frames a row table, or its skeleton, is the page and casts no shadow. table.css
-   holds the rest of its paint. #1009 */
-.ui-card:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-skel--table.ui-skel--rows) { box-shadow: none; }
 
 /* A flat card groups content with space alone, in both themes. It has no visible edge,
    so it keeps no inset either: its text, a table and a viewer start on the column edge,

@@ -1,6 +1,7 @@
-/* Rule: a table card keeps the card's 12px corners at the top. A card that frames a row table
- * has no side inset and draws no fill, edge or shadow, so its text edge is the page's content
- * edge, the edge of the content above it. The first and the last column's content and the
+/* Rule: a table card keeps the card's 12px corners at the top. A flat card that frames a row
+ * table has no side inset and draws no fill, edge or shadow, so its text edge is the page's
+ * content edge, the edge of the content above it. The app marks the card flat; the kit makes
+ * no table card flat on its own (owner, r84). The first and the last column's content and the
  * header rule keep that edge. A row's band reaches past them by the cell padding, stays inside
  * the card's box and has rounded ends, for a hovered and a selected row alike. On a screen that hovers, a table scroll area hides
  * its thumb while idle and shows it under the pointer and while focus is inside (#1009).
@@ -13,8 +14,9 @@
  * dependencies of this package. Run `npm run build-storybook` first, then:
  *   UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js TABLE_CARD=1 node --test stories/table-card.test.js
  *
- * It walks three stories at ten window sizes and on six devices: the Galaxy Z Fold 7 and Flip 7
- * and their cover screens from Playwright's list, and a two-screen phone of 466x678 and
+ * It walks three stories at ten window sizes and on six devices: Selected rows and the Tasks
+ * table, two flat cards, and the Comparison frame for the thumb. The devices are the Galaxy Z
+ * Fold 7 and Flip 7 and their cover screens from Playwright's list, and a two-screen phone of 466x678 and
  * 890x626 at scale 3 with touch. The steps are a hover or a tap on a row, a click or a tap on
  * a row's box, Space on a focused box, and for the scroll frame a hover, Tab and PageDown.
  * After each step no fixed element moves by more than 1px, the layout shift from web-vitals'
@@ -24,9 +26,9 @@
  * the gate counts the colours in the bar's strip. Chromium's computed style of a bar part
  * ignores the area's :hover, so it cannot tell. A band in an area that scrolls sideways is
  * read with the area at its start, and its right end is not read. A mutation puts back the
- * square top and the card's 24px inset, fill and edge, and another keeps the thumb hidden
+ * square top and the card's 24px inset, fill and edge on the Tasks card, and another keeps the thumb hidden
  * under the pointer. The walk must catch each.
- * A second walk finds every story that draws a hover table in a card, from the Storybook
+ * A second walk finds every story that draws a hover table in a flat card, from the Storybook
  * index, and hovers its second row at 1280 and 390 with a mouse. It reads the same card, band,
  * text edge and header rule checks, and fails a story whose table it does not measure. Limit: a
  * table under an open layer takes no hover, so its band's ends and fill are not read.
@@ -45,7 +47,7 @@ const SIZES = [[390, 844], [844, 390], [820, 1180], [1280, 800], [1920, 1080], [
 const DEVICES = ['Galaxy Z Fold 7', 'Galaxy Z Fold 7 Cover', 'Galaxy Z Flip 7', 'Galaxy Z Flip 7 Cover'];
 const DUO = [[466, 678], [890, 626]];
 const ROWS = 'apps-selected-rows--default';
-const LOAD = 'react-loadmore--default';
+const TASKS = 'showcases-tasks--table';
 const FRAME = 'components-finance-composition--comparison';
 
 // The state after one step: the fixed elements' places, the shift so far, the sideways
@@ -202,7 +204,7 @@ const STEPS = {
       return checked ? band(label, await page.evaluate(BAND, 5)) : [`${label}: Space did not select the row`];
     }],
   ],
-  [LOAD]: [
+  [TASKS]: [
     ['hover row 2', async (page, label) => {
       if (await touchOf(page)) return band(label, { ...(await page.evaluate(BAND, 1)), radius: ['12px', '12px'] });
       await page.locator('.ui-card .ui-table tbody tr').nth(1).hover(); await page.evaluate(settle);
@@ -303,8 +305,8 @@ test('a table card keeps its top corners, its rounded bands and its idle thumb t
       + ' .ui-card:has(> .ui-table), .ui-card:has(> .ui-table-scroll) { padding-inline: var(--space-6) !important; margin-inline: 0 !important;'
       + ' border: 1px solid var(--card-edge) !important; background: var(--surface) !important; }'
       + ' .ui-card .ui-table thead th { background-image: none !important; border-bottom-color: var(--border) !important; }';
-    const { ctx, page } = await open(browser, server.port, vitals, { viewport: { width: 1280, height: 800 } }, LOAD, old);
-    const found = await walk(page, 'mutated', LOAD);
+    const { ctx, page } = await open(browser, server.port, vitals, { viewport: { width: 1280, height: 800 } }, TASKS, old);
+    const found = await walk(page, 'mutated', TASKS);
     await ctx.close();
     assert.ok(found.some((f) => f.includes("card's top corner")), `the walk passed with a square top: ${found.join('; ')}`);
     assert.ok(found.some((f) => f.includes("page's content edge")), `the walk passed with the card's inset: ${found.join('; ')}`);
@@ -312,9 +314,9 @@ test('a table card keeps its top corners, its rounded bands and its idle thumb t
     assert.ok(found.some((f) => f.includes('header rule')), `the walk passed with the header rule past the text edge: ${found.join('; ')}`);
 
     // The inset background put back to the full cell: the rule runs to the band's ends.
-    const full = await open(browser, server.port, vitals, { viewport: { width: 1280, height: 800 } }, LOAD,
+    const full = await open(browser, server.port, vitals, { viewport: { width: 1280, height: 800 } }, TASKS,
       '.ui-card .ui-table thead th { background-size: 100% 1px !important; }');
-    const wider = await walk(full.page, 'mutated', LOAD);
+    const wider = await walk(full.page, 'mutated', TASKS);
     await full.ctx.close();
     assert.ok(wider.some((f) => f.includes("header rule's first end")) && wider.some((f) => f.includes("header rule's last end")),
       `the walk passed with a full-width background rule: ${wider.join('; ')}`);
@@ -331,12 +333,13 @@ test('a table card keeps its top corners, its rounded bands and its idle thumb t
   }
 });
 
-// The hover tables in a card that a story draws. Each one is marked for BAND.
-const CARD_TABLE = '.ui-card > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), '
-  + '.ui-card > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)';
+// The hover tables in a flat card that a story draws. Each one is marked for BAND. A plain card
+// keeps its box and inset, so the flat card's checks do not apply to it (owner, r84, #1009).
+const CARD_TABLE = '.ui-card--flat > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), '
+  + '.ui-card--flat > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)';
 const FIND = (sel) => [...document.querySelectorAll(sel)].filter((t) => t.getClientRects().length > 0).length;
 
-test('every story with a hover table in a card keeps its band, text edge and header rule, at 1280 and 390', {
+test('every story with a hover table in a flat card keeps its band, text edge and header rule, at 1280 and 390', {
   skip: process.env.TABLE_CARD !== '1' && 'set TABLE_CARD=1',
 }, async () => {
   const { serve, playwright } = await import('./lib/dropdown-contain.js');
@@ -365,7 +368,7 @@ test('every story with a hover table in a card keeps its band, text edge and hea
     }
     await ctx.close();
     assert.deepEqual(failed, [], 'a story did not render, so it was not searched');
-    for (const id of [ROWS, LOAD]) assert.ok(found.includes(id), `${id} draws a hover table in a card and was not found`);
+    for (const id of [ROWS, TASKS]) assert.ok(found.includes(id), `${id} draws a hover table in a flat card and was not found`);
     const findings = []; const covered = []; let measured = 0;
     for (const [width, height] of [[1280, 800], [390, 844]]) {
       const c = await browser.newContext({ viewport: { width, height }, timezoneId: 'UTC' });
@@ -405,7 +408,6 @@ test('every story with a hover table in a card keeps its band, text edge and hea
 
     // An icon end action that lets its box reach past the edge again, as before the
     // staff-engineer review of 88f99b7e: the walk must catch it on the Tasks table.
-    const TASKS = 'showcases-tasks--table';
     assert.ok(found.includes(TASKS), `${TASKS} has an end action in a card and was not found`);
     const c = await browser.newContext({ viewport: { width: 1280, height: 800 }, timezoneId: 'UTC' });
     const p = await c.newPage();

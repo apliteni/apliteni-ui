@@ -400,9 +400,6 @@ here". A scroll shade is not a level. A table shades the edge where columns scro
 frame or its pinned column, in both themes. A step of lightness on its own has a contrast of
 about 1.1, so a level never has only its step.
 
-A card that frames a row table is the page in both themes. It draws no fill, edge or shadow in
-dark too, so a row's band can reach past the table's text edge without crossing an edge. #1009
-
 The ladder, from bottom to top:
 
 | Token | The step | Dark | Light |

@@ -1326,8 +1326,7 @@ The text of a soft card and of a raised card starts 24px in from the card's edge
 does not hang outside its container. So nothing moves when the theme changes, or when a card
 changes between the two levels. A tinted card takes `soft` or `raised`. A card that names no
 level keeps its box from before the levels: its fill and its edge in both themes, and a faint
-short shadow in light. A card that frames a row table is the exception, below. For a stat tile, see
-[Stat bands](#stat-bands).
+short shadow in light. For a stat tile, see [Stat bands](#stat-bands).
 
 **The title's step.** The title of a soft or raised card stands 8px, `--space-2`, over what it
 names, also when its rows have lines. A title row with tools stands 24px, `--space-6`, over it.
@@ -1404,11 +1403,6 @@ into view with its focus ring.
 **A card that ends at its content.** `.ui-card--fit` ends the card at the width of its content, such
 as one table. When the content is wider than the column, the card takes the full column width and
 the content scrolls inside it. The card is as wide as the column in both themes.
-
-**A card that frames a row table.** A card whose table is a hover table, not dense and not zebra,
-has no side inset and draws no fill, edge or shadow in either theme, whatever level it names. Its
-table text starts on the page's content edge, the edge of the page title and the tools above the
-card. See [Data table](#data-table). A tinted card keeps its box and its 24px inset.
 
 **Setting rows.** A setting row keeps its choice on one line beside its label when it fits. On a
 phone, the control stands under its label and hint, the first tile's edge on the row's text edge,
@@ -1617,11 +1611,6 @@ screen-sized wait.
 
 **What the user sees.** While `busy`, the region shows the placeholder, which has the shape of the
 content that comes. Then it shows the content.
-
-**A skeleton in a card.** Set `rowTable` on a `SkeletonTable` that stands in for a row table, a
-hover table that is neither dense nor zebra. Its card then takes that table's flat edge while it
-loads. Leave it off for any other table, so the card keeps its inset and its box. Either way the
-text does not move when the rows land.
 
 **Keyboard and screen reader.** The region stays mounted and announces `label` while busy and
 `message` when done. It is the one part of the kit that announces a pending state. A skeleton is
@@ -1952,17 +1941,21 @@ draws the ring inside its edge, so the arrow keys, a trackpad and a finger reach
 When the content fits, also after a resize, the region is not a Tab stop. A control in the region
 that takes the focus by keyboard or by script scrolls fully into view.
 
-**In a card.** The card has no side inset and draws no fill, edge or shadow, so its text edge is
-the page's content edge, the edge of the page title and the tools above it. The first column
-starts on that edge, and the last column ends on it, at every width. The header rule starts and
-ends on that edge too. In an end action cell, the last button's box ends on the edge, icon or
-labelled. Where the table scrolls down, a classic scroll bar takes its width from the right end.
-Only a row's hover band and a selected row's band reach past the edge, outside the page's content
-edge. A table set straight in the card reaches by its cell padding: 16px, 12px compact and 20px
-comfortable. A table in a scroll frame reaches 4px less, because the frame keeps a 4px side band.
-At 560px and narrower each table reaches 12px, or 8px in a frame. Keep that much room beside the
-card, as the page's side padding does. The band's ends take the card's 12px corner. The card keeps its
-12px corners at the top too. To end the card at the table's content, see [Card](#card).
+**In a card.** The table reaches the card's edges, and its end cells keep the card's text edge. At
+560px and narrower, a row table's end cells pad by 16px, so its first column starts 8px outside the
+card's text edge. The card keeps its 12px corners at the top too. To end the card at the table's
+content, see [Card](#card).
+
+**In a flat card.** A flat card has no side inset and draws no fill, edge or shadow, so its text
+edge is the page's content edge, the edge of the page title and the tools above it. The first
+column of a row table starts on that edge, and the last column ends on it, at every width. The
+header rule starts and ends on that edge too. In an end action cell, the last button's box ends on
+the edge, icon or labelled. Where the table scrolls down, a classic scroll bar takes its width from
+the right end. Only a row's hover band and a selected row's band reach past the edge. A table set
+straight in the card reaches by its cell padding: 16px, 12px compact and 20px comfortable. A table
+in a scroll frame reaches 4px less, because the frame keeps a 4px side band. At 560px and narrower
+each table reaches 12px, or 8px in a frame. Keep that much room beside the card, as the page's side
+padding does. The band's ends take the card's 12px corner.
 
 **Idle scroll bar.** On a screen that hovers, a table frame hides its scroll bar thumb while idle,
 in a card or not. See [Scroll bars](foundations.md#scroll-bars).
