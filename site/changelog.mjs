@@ -4,7 +4,7 @@ export const RELEASES = [
     changes: [
       ['changed', 'Storybook shows the `ThemeChoice` story at the width of a settings column. The `AccountWindow` example has a Preferences section with the same `ThemeChoice`, and a Preferences story that opens it. Part of #1009.', ['ThemeChoice', 'AccountWindow']],
       ['fixed', 'A dialog that holds a radio group opens onto its checked radio, and its Tab loop treats the group as one stop. Before, `Modal`, `Drawer` and `AccountWindow` could open onto an unchecked radio. Part of #1009.', ['Modal', 'Drawer', 'AccountWindow']],
-      ['changed', 'The Permission denied story moved to Components / Denied, at the id `react-denied--permission-denied`. The old link opens the new story. The rest stays under Components / Loading. Part of #1009.', ['Loading']],
+      ['changed', 'The Permission denied story moved to Showcases / Denied, at the id `showcases-denied--permission-denied`. The old link opens the new story. The rest stays under Components / Loading. Part of #1009.', ['Loading']],
     ],
   },
   {

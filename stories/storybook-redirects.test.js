@@ -72,8 +72,8 @@ test('every old component link lands on a story that exists', () => {
     ['react-backlink--short', 'react-backlink--short'], 'the React Breadcrumbs stories went with the component (#736)');
   assert.deepEqual(['guidelines-layout-and-density--layout-and-density', 'guidelines-density-and-accents--density-and-accents'].map(id => REDIRECTS[id]),
     ['guidelines-layout--layout', 'guidelines-content-emphasis--content-emphasis'], 'the two guideline pages kept their rules under new names (#877)');
-  assert.equal(REDIRECTS['react-loading-denied--permission-denied'], 'react-denied--permission-denied',
-    'Permission denied moved to its own Denied folder (#1009)');
+  assert.equal(REDIRECTS['react-loading-denied--permission-denied'], 'showcases-denied--permission-denied',
+    'Permission denied moved to Showcases / Denied (#1009)');
   assert.deepEqual(missingTargets(REDIRECTS, published), []);
 });
 

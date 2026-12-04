@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Denied } from './Loading';
-import { Button } from './primitives/Button';
-import { Card } from './primitives/Card';
+import { Denied } from '../Loading';
+import { Button } from '../primitives/Button';
+import { Card } from '../primitives/Card';
 
-// An access state, not a loading state, so it has its own folder (#1009).
-const meta: Meta<typeof Denied> = { id: 'react-denied', title: 'Components/Denied', component: Denied };
+// An access state that a screen shows in place of its content, so it sits with the showcases.
+// The explicit id keeps its links stable (#1009).
+const meta: Meta<typeof Denied> = { id: 'showcases-denied', title: 'Showcases/Denied', component: Denied };
 export default meta;
 
 export const PermissionDenied: StoryObj<typeof Denied> = {

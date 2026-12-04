@@ -5,7 +5,7 @@ import { Button } from './primitives/Button';
 import { Card } from './primitives/Card';
 import { useTableFilters } from '../../stories/_table-filters';
 
-// The id keeps the old links. Permission denied moved to Components / Denied (#1009).
+// The id keeps the old links. Permission denied moved to Showcases / Denied (#1009).
 const meta: Meta = { id: 'react-loading-denied', title: 'Components/Loading' };
 export default meta;
 
