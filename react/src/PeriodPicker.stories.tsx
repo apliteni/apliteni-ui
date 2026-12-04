@@ -29,7 +29,7 @@ const months: Month[] = [
   { value: '2026-09', short: 'Sep', name: 'September', status: 'Open', icon: 'clock' },
 ];
 // Announce the status once, in the live region.
-// Six months, so a quiet dropdown: a switch holds 2 options. #987
+// A quiet dropdown keeps six months in one short control on a phone. #987
 const options = months.map(month => ({ value: month.value, label: month.name }));
 
 const grouped = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });

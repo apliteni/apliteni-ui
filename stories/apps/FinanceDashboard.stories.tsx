@@ -56,7 +56,7 @@ const CATEGORIES = [
 const Dashboard = () => {
   const [period, setPeriod] = useState('1Y');
   const tools = <>
-    {/* Four periods, so a quiet dropdown: a switch holds 2 options. #987 */}
+    {/* A quiet dropdown keeps four periods in one short control in the title row. #987 */}
     <Dropdown variant="select" ghost size="sm" align="end" ariaLabel="Period" value={period} selectedValue={period}
       items={(PERIODS as string[]).map(p => ({ label: p, value: p }))} onSelect={v => setPeriod(String(v))} />
     <p className="ui-sr" id={PERIOD_BASIS} data-period-basis="">{periodBasis(period)}</p>

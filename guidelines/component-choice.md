@@ -44,29 +44,29 @@
 
 <!-- rule: panels -->
 
-**Rule:** Use tabs to switch panels, tiles for 2 choices and a quiet dropdown for more.
+**Rule:** Use tabs to switch panels and tiles for a choice that owns no panel.
 
-**Why:** A tablist promises a panel, and a third option crowds the tiles.
+**Why:** A tablist promises a panel and arrow keys.
 
 **Except:** Nav links are neither, and use aria-current.
 
-**Do:** Put Open or Paid in tiles, and three statuses in a dropdown.
+**Do:** Use tiles to filter one list by Any, Verified or Pending.
 
-**Don't:** Put three filters in tiles.
+**Don't:** Give those filters tab roles.
 
 ## Choose the form of a choice
 
 <!-- rule: choice-form -->
 
-**Rule:** Draw 2 short options as tiles, 3 or more as a quiet dropdown, and long ones as radio buttons or checkboxes.
+**Rule:** Draw 3 or more short options as tiles only on a row with no other field, and use a quiet dropdown beside one.
 
-**Why:** Tiles show every option at a glance, and long labels wrap and hide their order.
+**Why:** Tiles show every option at once, but crowd a field beside them.
 
-**Do:** Month or Year as tiles.
+**Do:** Month, Quarter and Year as tiles on their own row.
 
-**Don't:** Four sentences in four tiles.
+**Don't:** Those tiles beside a search.
 
-**Except:** A second line needs a block.
+**Except:** Long labels take radio buttons or checkboxes, and two lines take a block.
 
 ## Open a panel at its control
 

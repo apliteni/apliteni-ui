@@ -7,10 +7,12 @@ import { Callout } from '../../react/src/primitives/Callout';
 import { Card } from '../../react/src/primitives/Card';
 import { DataTable, type Column } from '../../react/src/DataTable';
 import { Dropdown, type DropdownProps } from '../../react/src/Dropdown';
+import { SearchField } from '../../react/src/SearchField';
 import { Segmented } from '../../react/src/Segmented';
 import { SelectionBar } from '../../react/src/SelectionBar';
 import { SidebarNav } from '../../react/src/SidebarNav';
 import { Success, SuccessPanel } from '../../react/src/Success';
+import { Tabs } from '../../react/src/Tabs';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
 import { loadGuideline } from './_markdown.js';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
@@ -26,8 +28,7 @@ const PairedActions = ({ cancel }: { cancel: 'ghost' | 'primary' }) => <Stage>
 </Stage>;
 
 const FILTERS = ['Any', 'Verified', 'Pending'];
-const PERIODS = ['Month', 'Year'];
-const SENTENCES = ['Pay every Monday for the week before', 'Pay on the first working day', 'Pay when the balance passes 500 EUR', 'Pay only when I ask'];
+const PERIODS = ['Month', 'Quarter', 'Year'];
 // Both halves render open, so the stage keeps room below the trigger for the panel it drops.
 const Currency = (props: Partial<DropdownProps>) => <Stage><div style={{ minHeight: 400 }}>
   <Dropdown ariaLabel="Currency" items={currencyItems('EUR')} selectedValue="EUR" open onOpenChange={noop} {...props} />
@@ -78,15 +79,15 @@ const specimens = [
     do: () => <Stage><Callout variant="warn">This token is shown once. Copy it now — you won’t see it again.</Callout></Stage>,
     dont: () => <Stage><NoticePicture tone="warn" title="This token is shown once" text="Copy it now — you won’t see it again." /></Stage> },
   { id: 'panels',
-    do: () => <Stage><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-3)' }}>
-      <Segmented options={['Open', 'Paid'].map(label => ({ label, value: label }))} value="Open" onChange={noop} label="Invoices" />
-      <Dropdown variant="select" ghost size="sm" ariaLabel="Status filter" value="Pending" selectedValue="Pending"
-        items={FILTERS.map(label => ({ label, value: label }))} onSelect={noop} />
-    </div></Stage>,
-    dont: () => <Stage><Segmented options={FILTERS.map(label => ({ label, value: label }))} value="Pending" onChange={noop} label="Status filter" /></Stage> },
+    do: () => <Stage><Segmented options={FILTERS.map(label => ({ label, value: label }))} value="Pending" onChange={noop} label="Status filter" /></Stage>,
+    dont: () => <Stage><Tabs label="Status filter" value="Pending" onChange={noop}
+      items={FILTERS.map(label => ({ value: label, label, panel: null }))} /></Stage> },
   { id: 'choice-form',
     do: () => <Stage><Segmented options={PERIODS.map(label => ({ label, value: label }))} value="Month" onChange={noop} label="Period" /></Stage>,
-    dont: () => <Stage><Segmented options={SENTENCES.map(label => ({ label, value: label }))} value={SENTENCES[0]} onChange={noop} label="Payout timing" /></Stage> },
+    dont: () => <Stage><div className="ui-toolbar">
+      <SearchField ariaLabel="Search payouts" placeholder="Reference" />
+      <Segmented options={PERIODS.map(label => ({ label, value: label }))} value="Month" onChange={noop} label="Period" />
+    </div></Stage> },
   { id: 'panel-origin', do: () => <MenuOrigin side="right" />, dont: () => <MenuOrigin side="left" /> },
   { id: 'scale',
     do: () => <Stage><Card><SuccessPanel title="Feedback sent" sub="It goes straight to the strategy owner." /></Card></Stage>,

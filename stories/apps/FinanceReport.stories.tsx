@@ -104,7 +104,7 @@ const salesStats = (period: string, rows: Row[], values: Record<string, string |
 
 const noop = () => {};
 const periods = (PERIODS as string[]).map(p => ({ label: p, value: p }));
-// Four periods, so a quiet dropdown: a switch holds 2 options. #987
+// A quiet dropdown keeps four periods in one short control in the title row. #987
 const Period = ({ value, onChange }: { value: string; onChange: (value: string) => void }) =>
   <Dropdown variant="select" ghost size="sm" align="end" ariaLabel="Period" value={value} selectedValue={value} items={periods}
     onSelect={v => onChange(String(v))} />;

@@ -603,8 +603,9 @@ minimum height of `--btn-height-md`, so the row keeps the height of an md button
 ### Dropdown
 
 `Dropdown` with `variant="select"` chooses one value from a list. With `variant="menu"` it holds a
-list of actions. When a choice has 2 options that must stay visible, use
-[`Segmented`](#segmented). A choice of 3 or more takes a `ghost` select, the quiet dropdown. When a dropdown must have a search field:
+list of actions. When a choice has options that must stay visible, use [`Segmented`](#segmented).
+A choice of 3 or more that shares its row with another field, such as a search or a select, takes a
+`ghost` select, the quiet dropdown. When a dropdown must have a search field:
 [Component choice](../guidelines/component-choice.md).
 
 ```tsx
@@ -1062,9 +1063,10 @@ Upload button stays the keyboard path.
 
 [Segmented or tabs?](#segmented-or-tabs) says when to use `Segmented`.
 
-Give a `Segmented` 2 options. For a choice of 3 or more, use a quiet dropdown: a
-[`Dropdown`](#dropdown) with `variant="select"` and `ghost`, and `size="sm"` on a toolbar or a title
-row. `Segmented` still draws 3 or more options, so an app that has them keeps working.
+A `Segmented` with 2 options goes in any row. It holds 3 or more options only on a row with no other
+field, such as a form choice on its own row. Where a search, a select or a text field shares the row,
+a choice of 3 or more uses a quiet dropdown: a [`Dropdown`](#dropdown) with `variant="select"` and
+`ghost`, and `size="sm"` on a toolbar or a title row.
 
 ```tsx
 <Segmented label="Basis" value={basis} onChange={setBasis}
@@ -1415,8 +1417,7 @@ the content scrolls inside it. The card is as wide as the column in both themes.
 
 **Setting rows.** A setting row keeps its choice on one line beside its label when it fits. On a
 phone, the control stands under its label and hint, the first tile's edge on the row's text edge,
-and tiles that do not fit go to a second row. A setting with 3 or more choices takes a quiet
-dropdown. `ui-card__row--tight-choice` has no effect now.
+and tiles that do not fit go to a second row. `ui-card__row--tight-choice` has no effect now.
 `ui-card__row--setting` keeps a label and one short control, such as a select, side by side
 while the label has at least 8rem (128px), also on a phone. The control takes a third of the row,
 and half of it at 560px or narrower. In a narrower row the control drops under its label whole.
@@ -2299,8 +2300,9 @@ fragments stay as they are.
 
 Ask what is behind the choice. If a choice shows a different block of content on the same page, that
 content is a panel. Use [`Tabs`](#tabs). If a choice only narrows a list, flips a unit or sets a
-preference, there is no panel. For 2 short options, use [`Segmented`](#segmented). For 3 or more,
-use a quiet [`Dropdown`](#dropdown) with `variant="select"` and `ghost`. For longer labels, use a
+preference, there is no panel. For short options, use [`Segmented`](#segmented): 2 in any row, and 3
+or more only on a row with no other field. Beside a search, a select or a text field, a choice of 3 or
+more uses a quiet [`Dropdown`](#dropdown) with `variant="select"` and `ghost`. For longer labels, use a
 radio or checkbox [`CheckList`](#checkbox-and-switch), and blocks when an option needs a second
 line. Each needs a name: `label` on `Segmented` and `Tabs`, `ariaLabel` on the dropdown.
 

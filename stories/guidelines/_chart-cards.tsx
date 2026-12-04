@@ -161,7 +161,7 @@ export const KindCard = ({ title, totals, format, chart }:
 
 // The page's period control. A wrapper, so the stage's column does not stretch the
 // control across the cell.
-// Three periods, so a quiet dropdown: a switch holds 2 options. #987
+// A quiet dropdown keeps three periods in one short control in the title row. #987
 export const Period = () => <div><Dropdown variant="select" ghost size="sm" ariaLabel="Period" value="1Y" selectedValue="1Y"
   items={['1M', '3M', '1Y'].map(label => ({ label, value: label }))} onSelect={noop} /></div>;
 

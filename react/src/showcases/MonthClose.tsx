@@ -96,7 +96,7 @@ export function MonthClose({ stage: start = 'sources', depth: startDepth = 2 }: 
       { title: open, children: <div className="ui-columns__body">
         <div className="ui-toolbar">
           <SearchField ref={searchField} ariaLabel="Search rows" size="sm" value={search} onChange={event => setSearch(event.target.value)} />
-          {/* Three filters, so a quiet dropdown: a switch holds 2 options. #987 */}
+          {/* Three filters beside a search, so a quiet dropdown. #987 */}
           <Dropdown variant="select" ghost size="sm" ariaLabel="Document" value={DOCUMENTS[filter]} selectedValue={filter}
             items={Object.entries(DOCUMENTS).map(([value, label]) => ({ value, label }))} onSelect={value => setFilter(String(value))} />
         </div>

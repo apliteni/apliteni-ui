@@ -29,7 +29,7 @@ function Choice(args: SegmentedProps) {
 }
 export const Playground: Story = { render: args => <Choice key={String(args.value)} {...args} /> };
 export const Small: Story = { ...Playground, args: { label: 'Language', options: options(['EN', 'RU']), value: 'EN', size: 'sm' } };
-// A switch holds 2 options. A choice of 3 or more is a quiet dropdown. #987
+// Tiles hold 3 or more options only on a row with no other field. #987
 export const Block: Story = { ...Playground, args: { label: 'Billing', options: options(['Monthly', 'Yearly']), value: 'Yearly', block: true } };
 export const SmallBlock: Story = { ...Block, args: { ...Block.args, size: 'sm' } };
 export const Underline: Story = { ...Playground, args: { appearance: 'underline' } };
@@ -37,11 +37,11 @@ export const Underline: Story = { ...Playground, args: { appearance: 'underline'
 function Several() {
   const [value, setValue] = useState(['Income']);
   return <Segmented multiple label="Show" value={value} onChange={setValue}
-    options={[{ label: 'Income', value: 'Income' }, { label: 'Reports', value: 'Reports', isNew: true }]} />;
+    options={[{ label: 'Income', value: 'Income' }, { label: 'Spend', value: 'Spend' }, { label: 'Reports', value: 'Reports', isNew: true }]} />;
 }
 export const Multiple: Story = { render: () => <Several /> };
 export const NewItem: Story = { ...Playground, args: { label: 'View', value: 'Deck',
-  options: [{ label: 'Deck', value: 'Deck' }, { label: 'Reports', value: 'Reports', isNew: true }] } };
+  options: [{ label: 'Deck', value: 'Deck' }, { label: 'Text', value: 'Text' }, { label: 'Reports', value: 'Reports', isNew: true }] } };
 export const UnderlineBlock: Story = { ...Block, args: { ...Block.args, appearance: 'underline' } };
 // There is no whole-strip Disabled story. The one it replaced carried a caption
 // saying the control was unavailable, which the guidelines refuse — a caption may
