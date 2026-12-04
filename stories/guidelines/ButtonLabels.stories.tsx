@@ -67,7 +67,15 @@ const specimens = [
       <div className="gl-stage--row"><Button>Add note</Button></div></div>,
     dont: () => <div className="gl-stage gl-clause"><Row><Button size="sm">Add note</Button><Button size="sm">Copy</Button></Row>
       <p>{CLAUSE_HEAD}<span className="ui-fbmark">{CLAUSE_PICK}</span>{CLAUSE_TAIL}</p></div> },
-  { id: 'one-shape', do: () => <Toolbar />, dont: () => <Toolbar square /> },
+  // #987: a row's small action is an underlined link button, and the commit is a pill.
+  // The Don't gives the commit the link's form and squares the toolbar's corners.
+  { id: 'one-shape',
+    do: () => <div className="gl-stage"><Toolbar />
+      <div className="ui-card__row"><div className="lab">Name</div><Button variant="link" size="sm">Edit</Button></div>
+      <Row><Button variant="primary">Save</Button><Button>Cancel</Button></Row></div>,
+    dont: () => <div className="gl-stage"><Toolbar square />
+      <div className="ui-card__row"><div className="lab">Name</div><Button size="sm">Edit</Button></div>
+      <Row><Button variant="link">Save</Button><Button>Cancel</Button></Row></div> },
 ];
 
 const meta: Meta = { title: 'Guidelines/Button labels', parameters: { layout: 'fullscreen' } };

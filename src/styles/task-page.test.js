@@ -27,14 +27,14 @@ const has = (body, decl) => assert.match(body, new RegExp(`(^|[;\\s])${decl.repl
 const weight = (selector) => (selector.match(/\.[\w-]+|\[[^\]]+\]|:(?!root\b|not\()[\w-]+/g) ?? []).length
   + (selector.match(/:root\b/g) ?? []).length;
 
-const LIGHT = ':root[data-theme="light"] .ui-card';
+const FLAT = '.ui-card--flat';
 const MOVABLE = ':root[data-theme] .ui-card.ui-card--movable:not(.ui-card--pad-lg):not(.ui-card--accent):not(.ui-card--live)';
 const HELD = ':root[data-theme] .ui-card.ui-card--movable.is-held:not(.ui-card--pad-lg):not(.ui-card--accent):not(.ui-card--live)';
 
-test('a movable card draws its own box in both themes, above the light card', () => {
-  assert.ok(CARD.includes(`${LIGHT} {`), 'the light card rule this one must outrank is gone');
-  assert.ok(weight(MOVABLE) > weight(LIGHT), `${weight(MOVABLE)} must outrank ${weight(LIGHT)}`);
-  assert.ok(CARD.indexOf(`${MOVABLE} {`) > CARD.indexOf(`${LIGHT} {`), 'the movable card comes after the light card');
+test('a movable card draws its own box in both themes, above the flat card', () => {
+  assert.ok(CARD.includes(`${FLAT} {`), 'the flat card rule this one must outrank is gone');
+  assert.ok(weight(MOVABLE) > weight(FLAT), `${weight(MOVABLE)} must outrank ${weight(FLAT)}`);
+  assert.ok(CARD.indexOf(`${MOVABLE} {`) > CARD.indexOf(`${FLAT} {`), 'the movable card comes after the flat card');
   const body = rule(CARD, MOVABLE);
   for (const decl of ['background: var(--surface)', 'border-color: var(--card-edge)', 'box-shadow: var(--elev-rest)', 'padding: var(--space-4)', 'margin: 0', 'cursor: grab', '-webkit-touch-callout: none']) has(body, decl);
   assert.doesNotMatch(body, /transform|transition/, 'a lifted card would move the fixed menu it opens');

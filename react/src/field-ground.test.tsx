@@ -106,8 +106,8 @@ const THEMES = ['dark', 'light'] as const;
 // Less the company search of the Finance Pinned selection story (#877) and the Dashboard exception search (#870). Move this count with the specimens.
 // Then the payouts search of the two AppShell Account menu words stories (#877).
 // Then the Pagination story of #961.
-// Then the payouts search of the three AppShell group status stories (#965), the requests search of the six Load more stories (#969), six field action fields and a small SearchField with a value (#979), and the nine marks of the Fields RadioList, RadioBlocks and CheckboxBlocks stories (#979).
-const FIELD_COUNT = 259;
+// Then the payouts search of the three AppShell group status stories (#965), the requests search of the six Load more stories (#969), six field action fields and a small SearchField with a value (#979), and the nine marks of the Fields RadioList, RadioBlocks and CheckboxBlocks stories (#979). Then the flat Card story's switch (#987).
+const FIELD_COUNT = 260;
 
 // Measured in this workspace by the test at the foot of this file, not borrowed
 // from the vanilla gate's table. The two agree, which is what says both halves read

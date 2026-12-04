@@ -120,11 +120,11 @@
 
 **Why:** Two borders around one thing give the inner card no rank, so the reader cannot tell which box holds the content.
 
-**Do:** Stack the cards at one level, as many as the page needs.
+**Do:** Stack cards at one level.
 
 **Don't:** Put a card inside another card.
 
-**Except:** A choice block in a card is a control: one option and its mark, with no heading.
+**Except:** A choice block is a control, not a card.
 
 ## Leave pages closed
 

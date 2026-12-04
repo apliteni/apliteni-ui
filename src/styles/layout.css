@@ -611,8 +611,9 @@
   /* A settings row is label-beside-control, and below this step any control that does
      not fit beside its label drops under it. A row that holds a choice wraps this way at
      every width, in card.css. Scoped to the shell, because a card row outside a shell
-     is somebody else's container to size. */
-  .ui-app__main .ui-card__row { flex-wrap: wrap; gap: var(--space-3); }
+     is somebody else's container to size. An open row is one target with its end on the
+     row's end edge, so it keeps its own line. #987 */
+  .ui-app__main .ui-card__row:where(:not(.ui-card__row--open)) { flex-wrap: wrap; gap: var(--space-3); }
 }
 
 /* -- One height for a row of controls -------------------------------------- */

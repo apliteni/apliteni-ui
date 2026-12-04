@@ -255,12 +255,11 @@
   }
 
   /* A card's title row holds small tools at its end, such as a 24px icon-only
-     button: across, the room beside it is title text, and down, the row opens
-     to 12px, because the layer reaches 10px under it and the title gap is 8.
-     Between two tools the gap opens to --tap-gap, so neither layer reaches the
+     button: across, the room beside it is title text, and down, the row already
+     stands 12px or more over what follows (#987), so the layer reaches 10px under
+     it. Between two tools the gap opens to --tap-gap, so neither layer reaches the
      other. A chart's wordless switch reads this clearance for its outer edge,
      so it reaches 44px past the pill. */
-  .ui-card__head { margin-bottom: var(--space-3, 12px) !important; }
   .ui-card__tools { column-gap: var(--tap-gap) !important; --tap-clear-x: var(--tap-gap); --tap-clear-y: var(--tap-gap); }
   /* The page's title row holds small tools the same way: the room beside them is title
      text, and they stand under the title on a phone, so the layer has room on each side. #832 */

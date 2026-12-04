@@ -191,6 +191,10 @@
   background-position: right 15px center;
   padding-right: 40px;
   cursor: pointer;
+  /* A number, not `normal`: Chromium sizes a select by the font it first draws with and keeps
+     that height after a web font loads, until a hover restyles it and the rows below jump.
+     1.3 is the line of IBM Plex Sans, so the select keeps about 45px. #987 */
+  line-height: 1.3;
 }
 .ui-field > .ui-select { width: fit-content; max-width: 100%; }
 
