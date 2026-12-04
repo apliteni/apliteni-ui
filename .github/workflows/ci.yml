@@ -61,7 +61,9 @@ jobs:
     # The question is "what would merging this change about what we publish",
     # and on a push to `main` there is no such thing to ask — the merge already
     # happened, and version-drift.yml is what watches from there.
-    if: github.event_name == 'pull_request'
+    # A batch PR into an integration/ branch carries no version. The PR from
+    # that branch into main gets this check.
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
     runs-on: ubuntu-latest
     # Two `npm ci`s and two `npm pack`s, each of which builds react/dist with
     # tsup. Around five minutes in practice; this is the ceiling that stops a
