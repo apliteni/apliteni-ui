@@ -10,9 +10,6 @@ export const RELEASES = [
     ],
   },
   {
-    ],
-  },
-  {
     v: '0.239.2', date: '2026-12-04',
     changes: [
       ['added', 'A `Dropdown` menu panel takes `head={{ title, actions }}`: a title and one or two small borderless buttons, which the arrows reach before the rows. An action with `icon: \'checkCheck\'` (Mark all read) or `icon: \'gear\'` (Preferences) is wordless, and its label is its name and hover title. Part of #970.', ['Dropdown']],
