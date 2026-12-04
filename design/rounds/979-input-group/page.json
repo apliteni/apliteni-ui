@@ -1,0 +1,100 @@
+{
+  "version": 2,
+  "id": "page-id-from-the-ask",
+  "title": "Field addons before and after the input",
+  "rounds": [
+    {
+      "id": "round-id-from-the-ask",
+      "title": "The form of a field addon",
+      "decisions": [
+        {
+          "id": "d1",
+          "shortTitle": "Addon form",
+          "title": "Which form does a field addon take?",
+          "issue": {
+            "url": "https://github.com/apliteni/apliteni-ui/issues/979",
+            "title": "Apply the new library patterns to the components"
+          },
+          "context": "A kit field can show a glyph before its input, an action glyph after it and a unit after a number. It cannot show a short text before the input, such as a currency sign. The new library patterns need a currency before an amount, a suffix after a value and a copy button after a value.\n\nThe copy button is the field action that the kit has today, and each form uses it unchanged. The prototypes simulate the result of a copy.\n\nThe agent recommends the text inside the field. The kit already draws a unit after a number this way, so the field stays one box and all its text stays on a clear surface. For an app, `TextField` takes `prefix` and `suffix`, each a short text, `unit` stays as the `suffix` of a number field, and `action` does not change.",
+          "recommendation": "inside-edge",
+          "kind": "other",
+          "evidence": [
+            {
+              "type": "image",
+              "url": "comparison.png",
+              "label": "The three forms on the same facts"
+            }
+          ],
+          "options": [
+            {
+              "id": "inside-edge",
+              "title": "Text inside the field",
+              "summary": "The addon is a short text inside the one field frame, before or after the value, in body ink. This form follows the kit rules \"Keep text off grey fills\" and \"Limit muted ink\".",
+              "tradeoff": "The field stays one box, but only its place sets the addon apart from the value. The kit gets one new field part.",
+              "evidence": [
+                {
+                  "type": "prototype",
+                  "url": "inside-edge.html",
+                  "label": "Text inside the field",
+                  "sizes": ["phone", "phone-landscape", "tablet", "laptop", "large"],
+                  "themes": ["light", "dark"],
+                  "states": [
+                    {"id": "default", "title": "At rest"},
+                    {"id": "hover", "title": "Pointer over", "from": ["default"]},
+                    {"id": "focus", "title": "Keyboard focus", "from": ["default"]},
+                    {"id": "disabled", "title": "Disabled", "from": ["default"]},
+                    {"id": "error", "title": "Error", "from": ["default"]}
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "joined-segment",
+              "title": "Tinted segment joined to the field",
+              "summary": "The addon is a grey segment with its own edge, joined to the side of the field. The fill sets the addon clearly apart from the value. One focus ring goes round the pair, as the kit rule \"Focus rings\" says.",
+              "tradeoff": "This form breaks the kit rule \"Keep text off grey fills\" on the Colour and theming page: \"Keep text on page or card surfaces, never grey fills, except a control's label.\" It needs a recorded exception to that rule, or a change of the rule. Each field also becomes two boxes.",
+              "evidence": [
+                {
+                  "type": "prototype",
+                  "url": "joined-segment.html",
+                  "label": "Tinted segment joined to the field",
+                  "sizes": ["phone", "phone-landscape", "tablet", "laptop", "large"],
+                  "themes": ["light", "dark"],
+                  "states": [
+                    {"id": "default", "title": "At rest"},
+                    {"id": "hover", "title": "Pointer over", "from": ["default"]},
+                    {"id": "focus", "title": "Keyboard focus", "from": ["default"]},
+                    {"id": "disabled", "title": "Disabled", "from": ["default"]},
+                    {"id": "error", "title": "Error", "from": ["default"]}
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "in-value",
+              "title": "Sign typed into the value",
+              "summary": "The sign is part of the text in the input, and a script keeps it in place while the person types. This form uses only the kit field of today, so it follows the kit rule \"Keep text off grey fills\".",
+              "tradeoff": "The kit needs no new part, but the value is no longer only the number. Select all and copy take the sign, and the app must remove the sign before it saves the value.",
+              "evidence": [
+                {
+                  "type": "prototype",
+                  "url": "in-value.html",
+                  "label": "Sign typed into the value",
+                  "sizes": ["phone", "phone-landscape", "tablet", "laptop", "large"],
+                  "themes": ["light", "dark"],
+                  "states": [
+                    {"id": "default", "title": "At rest", "note": "Type in the amount."},
+                    {"id": "hover", "title": "Pointer over", "from": ["default"]},
+                    {"id": "focus", "title": "Keyboard focus", "from": ["default"]},
+                    {"id": "disabled", "title": "Disabled", "from": ["default"]},
+                    {"id": "error", "title": "Error", "from": ["default"]}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
