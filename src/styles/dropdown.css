@@ -420,7 +420,7 @@
   .ui-dropdown__item.is-selected,
   .ui-dropdown__item.is-selected:hover:not(:focus-visible),
   .ui-dropdown__item.is-selected.is-active { background: Highlight; color: HighlightText; }
-  .ui-dropdown__item.is-selected :is(.ui-dropdown__label, .ui-dropdown__tick) { color: HighlightText; }
+  .ui-dropdown__item.is-selected .ui-dropdown__tick { color: HighlightText; }
 }
 /* A panel that marks read state (#970): each row, marked is-flush, runs from edge to edge
    with square corners, so a row under the pointer is one band. The row gives back the panel padding
@@ -462,6 +462,19 @@
    destructive row keeps its state ink. #877 */
 .ui-dropdown__item.is-selected:not(.is-disabled, .is-danger) > :is(.ui-dropdown__ic, .ui-dropdown__more),
 .ui-dropdown__item.is-active:not(.is-disabled, .is-danger) > :is(.ui-dropdown__ic, .ui-dropdown__more) { color: var(--selected-ink); }
+/* Forced colours give a title link LinkText and a button ButtonText, which can vanish on the
+   chosen row's Highlight, and they set text on a Canvas backplate. So the title, the glyphs and
+   Archive opt out and take HighlightText, the Highlight pair, as a current nav row does. Archive's
+   ring takes it too, as the system ring is Highlight. Under the pointer Archive keeps the system
+   button pair and ring. #970 */
+@media (forced-colors: active) {
+  .ui-dropdown__item.is-selected .ui-dropdown__label,
+  .ui-dropdown__item.is-selected:not(.is-disabled, .is-danger) > :is(.ui-dropdown__ic, .ui-dropdown__more),
+  .ui-dropdown__item.is-selected .ui-dropdown__archive:not(:hover) { forced-color-adjust: none; color: HighlightText; }
+  .ui-dropdown__item.is-selected .ui-dropdown__archive:not(:hover) {
+    background: transparent; border-color: HighlightText; --ring: var(--ring-width) solid HighlightText; --ring-scroll: var(--ring);
+  }
+}
 
 /* A row that opens a submenu (#736): the current value at the trailing edge in body ink,
    then a chevron. The submenu is a second panel beside this one, or, in a panel marked

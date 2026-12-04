@@ -59,8 +59,9 @@ const sheets = files.map((file) => {
   return { file, raw, css: raw.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' ')) };
 });
 // The forced-colours block repaints a filled selected item's ring in CanvasText on purpose:
-// the system pair fills it, so the accent band would meet its own ground. Those declarations
-// are counted apart below, and only in that one shape.
+// the system pair fills it, so the accent band would meet its own ground. A ring that stands on
+// the system Highlight takes HighlightText, its pair: the chosen menu row's Archive (#970).
+// Those declarations are counted apart below, and only in those two shapes.
 const FORCED = /@media \(forced-colors: active\)\s*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g;
 const declarations = sheets.flatMap(({ file, css }) => customPropertiesIn(css.replace(FORCED, (m) => m.replace(/[^\n]/g, ' '))).map((d) => ({ file, ...d })));
 const forcedRings = sheets.flatMap(({ file, css }) => [...css.matchAll(FORCED)]
@@ -228,8 +229,8 @@ test('the ring is declared once, and the two bands differ only in where they lan
   }
   assert.ok(forcedRings.length > 0, 'no forced-colours ring was found; the filled selected item lost its ring recomposition');
   for (const d of forcedRings) {
-    assert.equal(d.value.trim(), 'var(--ring-width) solid CanvasText',
-      `${d.file}: a forced-colours --ring other than the width in CanvasText is drift`);
+    assert.match(d.value.trim(), /^var\(--ring-width\) solid (?:CanvasText|HighlightText)$/,
+      `${d.file}: a forced-colours --ring other than the width in CanvasText or HighlightText is drift`);
   }
   assert.equal(value('--ring'), 'var(--ring-width) solid var(--ring-color)',
     'the band is no longer --ring-width of solid --ring-color — tune it at the widths, not here');
