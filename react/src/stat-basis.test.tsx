@@ -219,9 +219,7 @@ const SUBJECTS_FLOOR = 43, CAPTIONS_FLOOR = 7, TOOLTIPS_FLOOR = 30, FIGURES_FLOO
 // removal. Listed rather than skipped: a story not listed here fails, and a listed one
 // that comes clean fails until it is taken off. Each fix changes a story or the rule, so
 // it waits for the owner.
-const KNOWN_GAPS: Record<string, string> = {
-  './PeriodPicker.stories.tsx:Loading': 'the loading band draws change rows with no text',
-};
+const KNOWN_GAPS: Record<string, string> = {};
 
 // A guideline page draws each rule's failure in its Don't half, so a finding inside
 // [data-specimen="dont"] is the picture, not a defect. Only that half is skipped: the

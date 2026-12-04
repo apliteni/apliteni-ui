@@ -257,7 +257,7 @@
    },
    {
     "file": "src/styles/segmented.css",
-    "pattern": "color: var(--surface);"
+    "pattern": "color: var(--selected-ink);"
    },
    {
     "file": "src/styles/topbar.css",
@@ -313,7 +313,7 @@
    },
    {
     "file": "react/src/dialog.ts",
-    "pattern": "function returnFocus(opener: Element | null, fallback: Element | null)"
+    "pattern": "function returnFocus(opener: Element | null)"
    }
   ],
   "ask-first": [
@@ -360,7 +360,7 @@
   "panels": [
    {
     "file": "react/src/Segmented.tsx",
-    "pattern": "role=\"toolbar\" aria-label={label}"
+    "pattern": "role={props.multiple ? 'group' : 'radiogroup'} aria-label={label}"
    },
    {
     "file": "react/src/Tabs.tsx",
@@ -369,20 +369,6 @@
    {
     "file": "react/src/NavTabs.tsx",
     "pattern": "className={['ui-nav', 'ui-nav--tabs'"
-   }
-  ],
-  "scale": [
-   {
-    "file": "react/src/Success.tsx",
-    "pattern": "export const Success = forwardRef"
-   },
-   {
-    "file": "react/src/Success.tsx",
-    "pattern": "export const SuccessPanel = forwardRef"
-   },
-   {
-    "file": "react/src/Success.tsx",
-    "pattern": "layout = 'hero'"
    }
   ],
   "dropdown-search": [
@@ -624,10 +610,12 @@
   "title-is-heading": [
    {
     "file": "react/src/primitives/Card.tsx",
+    "after": "export function Card({ title, sub, level = 2, variant, elevation, rows, headLine, pad, icon, href, tools, className, children }: CardProps) {",
     "pattern": "h${[2, 3, 4, 5, 6].includes(n)"
    },
    {
     "file": "react/src/primitives/Card.tsx",
+    "after": "export function Card({ title, sub, level = 2, variant, elevation, rows, headLine, pad, icon, href, tools, className, children }: CardProps) {",
     "pattern": "const Heading"
    }
   ],
@@ -758,12 +746,12 @@
    {
     "file": "src/styles/segmented.css",
     "pattern": "padding: var(--space-1)",
-    "after": ".ui-seg--underline { flex-wrap: wrap; overflow: visible; row-gap: var(--space-1); align-self: stretch; justify-self: stretch; background: transparent; border-radius: 0; padding: var(--space-1); max-width: 100%; }"
+    "after": ".ui-seg--underline { flex-wrap: wrap; overflow: visible; row-gap: var(--space-1); column-gap: var(--space-1); align-self: stretch; justify-self: stretch; background: transparent; border-radius: 0; padding: var(--space-1); max-width: 100%; }"
    },
    {
     "file": "src/styles/segmented.css",
     "pattern": "padding: var(--space-3)",
-    "after": ".ui-seg--underline button { position: relative; border-radius: var(--radius-sm); padding: var(--space-3); min-height: var(--tap-min, 44px); min-width: var(--tap-min, 44px); white-space: normal; overflow-wrap: anywhere; font-weight: var(--weight-medium); }"
+    "after": ".ui-seg--underline button { position: relative; border: 0; border-radius: var(--radius-sm); padding: var(--space-3); min-height: var(--tap-min, 44px); min-width: var(--tap-min, 44px); white-space: normal; overflow-wrap: anywhere; font-weight: var(--weight-medium); }"
    }
   ]
  },
@@ -1214,8 +1202,9 @@
   ],
   "soft-lines-between-blocks": [
    {
-    "file": "src/styles/stat.css",
-    "pattern": "border: 1px solid var(--card-edge);"
+    "file": "src/styles/card.css",
+    "pattern": "border: 1px solid var(--card-edge);",
+    "after": ".ui-card {"
    }
   ],
   "link-to-the-report": [
@@ -1425,6 +1414,36 @@
     "file": "react/src/Dropdown.tsx",
     "pattern": "{section.label && <div className=\"ui-dropdown__group\" role=\"presentation\">{section.label}</div>}"
    }
+  ],
+  "panel-error": [
+   {
+    "file": "react/src/dropdown-rows.tsx",
+    "pattern": "export function PanelError("
+   },
+   {
+    "file": "react/src/Dropdown.tsx",
+    "pattern": "error?: DropdownError;"
+   }
+  ],
+  "panel-head": [
+   {
+    "file": "react/src/dropdown-rows.tsx",
+    "pattern": "export function PanelHead("
+   },
+   {
+    "file": "src/styles/dropdown.css",
+    "pattern": ".ui-dropdown__head-actions {"
+   }
+  ],
+  "unread-rows": [
+   {
+    "file": "react/src/dropdown-rows.tsx",
+    "pattern": "export const flushOf"
+   },
+   {
+    "file": "src/styles/dropdown.css",
+    "pattern": ".ui-dropdown__item.is-unread .ui-dropdown__label { font-weight: var(--weight-semibold); }"
+   }
   ]
  },
  "_task-list.js": {
@@ -1498,6 +1517,50 @@
    {
     "file": "react/src/Toast.tsx",
     "pattern": "<circle className=\"ui-toast__ring-arc is-running\" cx=\"8\" cy=\"8\" r=\"7\" pathLength=\"100\""
+   }
+  ]
+ },
+ "_cards.js": {
+  "card-soft": [
+   {
+    "file": "src/styles/card.css",
+    "pattern": ".ui-card--soft { border-color: var(--card-edge-soft); box-shadow: none; }"
+   }
+  ],
+  "card-raised": [
+   {
+    "file": "src/styles/card.css",
+    "pattern": ".ui-card--raised { border-color: var(--card-edge-raised); box-shadow: var(--elev-rest); }"
+   }
+  ],
+  "card-rows-space": [
+   {
+    "file": "src/styles/card.css",
+    "pattern": ".ui-card__section--rows-space { --ui-card-row-line: 0px; --ui-card-row-pad: 0px; --ui-card-row-gap: var(--space-3); }"
+   }
+  ],
+  "card-end": [
+   {
+    "file": "src/styles/card.css",
+    "pattern": ".ui-card > .ui-card__section:nth-last-child(2) { flex-grow: 1; }"
+   }
+  ],
+  "card-header-line": [
+   {
+    "file": "src/styles/card.css",
+    "pattern": "margin: calc(-1 * var(--ui-card-pad-block)) calc(-1 * var(--ui-card-inset)) var(--space-6);"
+   }
+  ],
+  "card-setting-row": [
+   {
+    "file": "src/styles/card.css",
+    "pattern": ".ui-card__row--setting > :last-child:not(:first-child) { flex: 0 0 calc(100% / 3); min-width: 0; }"
+   }
+  ],
+  "card-open-row": [
+   {
+    "file": "src/styles/card.css",
+    "pattern": ".ui-card__row--open:is(:hover, :active) { background-color: var(--surface-2);"
    }
   ]
  }

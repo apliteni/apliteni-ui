@@ -32,6 +32,7 @@ import * as dropdownContent from './_dropdown.js';
 import * as taskListContent from './_task-list.js';
 import * as notificationEmailContent from './_notification-email.js';
 import * as selectionBarContent from './_selection-bar.js';
+import * as cardsContent from './_cards.js';
 import * as toastContent from './_toast.js';
 import * as kindContent from './_dashboards-and-reports.js';
 import * as chartsContent from './_charts.js';
@@ -76,11 +77,12 @@ const ENTRIES = [
   [sessionExpiredContent, 'Guidelines/Session expired', 'SessionExpired', 'Controls and states', 'The sign-in dialog, page state and a lasting notice'],
   [threeColumnContent, 'Guidelines/Three-column page', 'ThreeColumnPage', 'Pages', 'Parents, their children and the open child in three columns'],
   [wizardContent, 'Guidelines/Wizard', 'WizardPage', 'Controls and states', 'Step states, the open step and the final action'],
-  [dropdownContent, 'Guidelines/Dropdown', 'DropdownPage', 'Controls and states', 'Group labels that stand apart, and a trigger that shows only its value'],
+  [dropdownContent, 'Guidelines/Dropdown', 'DropdownPage', 'Controls and states', 'Group labels, the trigger value, and a menu panel\'s error, head and unread rows'],
   [taskListContent, 'Guidelines/Task list', 'TaskListPage', 'Pages', 'The title row, one toolbar and a board with keyboard moves'],
   [notificationEmailContent, 'Guidelines/Notification email', 'NotificationEmailPage', 'Words', 'The task event, task links, plain text and the settings link'],
   [selectionBarContent, 'Guidelines/Selection bar', 'SelectionBarPage', 'Controls and states', 'The bar for selected rows, its theme, its picks and More'],
   [toastContent, 'Guidelines/Toast', 'ToastPage', 'Controls and states', 'The stack above a bottom bar, and the ring on a timed Undo'],
+  [cardsContent, 'Guidelines/Cards', 'CardsPage', 'Pages', 'Card levels, row layouts, sections and the header line'],
 ];
 
 // Storybook's two-step id rule, reproduced rather than imported so the page

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
-import { Dropdown, type DropdownEntry } from './Dropdown';
+import { Dropdown, type DropdownEntry, type DropdownItem } from './Dropdown';
 import { Field, SelectField } from './Field';
 import { Card } from './primitives/Card';
 import person from '../../stories/assets/demo-person.png';
@@ -387,3 +387,80 @@ export const MutedItem: StoryObj<typeof Dropdown> = {
     );
   },
 };
+
+// Fabricated demo events for the menu panel parts. #970
+const EVENTS: DropdownEntry[] = [
+  { label: 'Payout run PR-204 failed', value: 'payout', icon: 'circleX', description: 'The bank refused 2 transfers.' },
+  { label: 'Mira Kade assigned you CMP-88', value: 'assign', icon: 'user', description: 'Spring offer landing page' },
+  { label: 'Report March totals is ready', value: 'report', icon: 'download', description: 'CSV, 412 rows' },
+];
+
+// A panel whose rows did not load: the message and Retry take their place. Retry loads them,
+// and the focus goes to the first row.
+export const FailedLoad: StoryObj<typeof Dropdown> = {
+  render: () => {
+    const [failed, setFailed] = useState(true);
+    return (
+      <Stage>
+        <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Notifications" defaultOpen
+          items={failed ? [] : EVENTS}
+          error={failed ? { message: 'Notifications did not load.', onRetry: () => setFailed(false) } : undefined} />
+      </Stage>
+    );
+  },
+};
+
+// A panel head with a title and two wordless actions, named by their labels. Mark all read
+// goes once nothing is unread, and the focus then goes to the first row.
+export const HeadActions: StoryObj<typeof Dropdown> = {
+  render: () => {
+    const [unread, setUnread] = useState(true);
+    const preferences = { label: 'Preferences', icon: 'gear' as const, onClick: () => {} };
+    return (
+      <Stage>
+        <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Notifications" defaultOpen items={EVENTS}
+          head={{ title: 'Notifications', actions: unread ? [{ label: 'Mark all read', icon: 'checkCheck', onClick: () => setUnread(false) }, preferences] : [preferences] }} />
+      </Stage>
+    );
+  },
+};
+
+// Rows the reader has not read: a semibold label and the accent dot under the time, with no
+// tint. Every row then runs the full panel width. Mark all read clears the marks.
+export const UnreadRows: StoryObj<typeof Dropdown> = {
+  render: () => {
+    const [unread, setUnread] = useState(true);
+    const times = ['4 min', '1 h', 'Yesterday'];
+    const rows = EVENTS.map((e, i) => ({ ...e, aside: times[i], unread: unread && i < 2 }));
+    return (
+      <Stage>
+        <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Notifications" defaultOpen items={rows}
+          head={{ title: 'Notifications', actions: unread ? [{ label: 'Mark all read', icon: 'checkCheck', onClick: () => setUnread(false) }] : undefined }} />
+      </Stage>
+    );
+  },
+};
+
+// Rows with parts: the title is the link, the failed payout holds Retry, and each row ends with
+// Archive. Each event keeps its own time and unread mark, so Archive changes no other row.
+const PART_EVENTS: DropdownItem[] = (EVENTS as DropdownItem[]).map((e, i) => ({ ...e, href: `#${e.value}`,
+  aside: ['4 min', '1 h', 'Yesterday'][i], unread: i < 2,
+  actions: e.value === 'payout' ? [{ label: 'Retry', onClick: () => {} }] : undefined }));
+
+function PartsPanel({ selectedValue }: { selectedValue?: string }) {
+  const [gone, setGone] = useState<string[]>([]);
+  const rows = PART_EVENTS.filter((e) => !gone.includes(String(e.value)))
+    .map((e) => ({ ...e, onArchive: () => setGone((g) => [...g, String(e.value)]) }));
+  return (
+    <Stage>
+      <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Notifications" defaultOpen items={rows}
+        selectedValue={selectedValue} head={{ title: 'Notifications' }} />
+    </Stage>
+  );
+}
+
+// Archive removes its row, and the focus takes the next row's title.
+export const RowParts: StoryObj<typeof Dropdown> = { render: () => <PartsPanel /> };
+
+// A chosen row with parts keeps its selected fill over every part, also under the pointer.
+export const RowPartsSelected: StoryObj<typeof Dropdown> = { render: () => <PartsPanel selectedValue="report" /> };

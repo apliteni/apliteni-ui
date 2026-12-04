@@ -234,24 +234,31 @@ test('underline strips wrap and clip nothing', () => {
   assert.equal(valueOf('.ui-seg--underline', 'overflow'), 'visible', 'a scroll box would clip the focus ring against the strip padding');
 });
 
-test('the default pill marks the chosen option with the strong ink on the surface, and no accent edge', () => {
-  const pill = ruleBody(baseCss, '.ui-seg button.is-active');
-  assert.equal(decl(pill, 'color'), 'var(--surface)', 'the default ink is the surface, not accent contrast');
-  assert.equal(decl(pill, 'background'), 'var(--strong)', 'the default fill is the strong ink, not the accent');
-  assert.equal(decl(pill, 'box-shadow'), 'none', 'the default pill draws no accent edge');
-  const pressed = ruleBody(baseCss, '.ui-seg button[aria-pressed="true"]');
-  assert.equal(decl(pressed, 'color'), 'var(--surface)');
-  assert.equal(decl(pressed, 'background'), 'var(--strong)');
-  const selected = ruleBody(baseCss, '.ui-seg button[aria-selected="true"]');
-  assert.equal(decl(selected, 'color'), 'var(--surface)');
-  assert.equal(decl(selected, 'background'), 'var(--strong)');
+// #979: a tile. The chosen one takes the one selected style and drops its edge. The fill alone
+// is under 3:1 on the page, so the label turns semibold too. It shows no check: the owner, r83.
+test('the default tile marks the chosen option with the selected pair, no edge, the semibold label and no check', () => {
+  for (const selector of ['.ui-seg button.is-active', '.ui-seg button[aria-checked="true"]',
+    '.ui-seg button[aria-pressed="true"]', '.ui-seg button[aria-selected="true"]']) {
+    const tile = ruleBody(baseCss, selector);
+    assert.equal(decl(tile, 'color'), 'var(--selected-ink)', `${selector}: the ink is the selected ink`);
+    assert.equal(decl(tile, 'background'), 'var(--selected-fill)', `${selector}: the fill is the selected fill`);
+    assert.equal(decl(tile, 'border-color'), 'transparent', `${selector}: the chosen tile drops its edge`);
+    assert.equal(decl(tile, 'font-weight'), 'var(--weight-semibold)', `${selector}: the chosen label is semibold`);
+  }
+  const tile = ruleBody(baseCss, '.ui-seg button');
+  assert.equal(decl(tile, 'border'), '1px solid var(--control-edge)', 'a tile has the control edge');
+  assert.equal(decl(tile, 'border-radius'), 'var(--radius-xs)', 'a tile has the small corner of a box');
+  assert.equal(decl(tile, 'font-weight'), 'var(--weight-medium)', 'a tile that is not chosen keeps the medium weight');
+  assert.equal(decl(tile, 'padding'), 'var(--space-2) var(--space-4)', 'a tile keeps no slot for a check');
+  const check = [...baseCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, sel]) => /::(before|after)\s*$/.test(sel.trim()) && /\.ui-seg\b/.test(sel) && !sel.includes('underline'));
+  assert.equal(check, undefined, 'a rule draws a mark on a chosen tile');
 });
 
 test('the accent pill takes the accent fill and edge only with the accent form', () => {
   const pill = ruleBody(baseCss, '.ui-seg--accent button.is-active');
   assert.equal(decl(pill, 'color'), 'var(--accent-contrast)', 'the accent ink is the accent contrast');
   assert.equal(decl(pill, 'background'), 'var(--accent-strong)', 'the accent fill is the accent strong');
-  assert.equal(decl(pill, 'box-shadow'), 'inset 0 0 0 1px var(--accent)', 'the accent pill carries its edge');
+  assert.equal(decl(pill, 'border-color'), 'var(--accent)', 'the accent tile carries its edge');
 });
 
 test('the accent block sits between the default pill and the underline and disabled restatements', () => {
@@ -275,18 +282,17 @@ test('the underline bar is the strong ink by default, and the accent only with t
   assert.equal(decl(ruleBody(baseCss, '.ui-seg--accent.ui-seg--underline button::before'), 'background'), 'var(--accent)', 'the accent bar draws the accent');
 });
 
-test('the wordless option is a 32px pill: a 24px button around the 20px icon, kept on phones', () => {
-  // The wordless button pads 2px inside the 20px icon, a 24px square; the
-  // track's 4px padding on each side makes the 32px pill the owner chose
-  // (d54), and below the phone step its 44px tap zone reaches
-  // past the pill, the way the back link and theme switch do.
+test('the wordless option is a 32px tile: the 20px icon, 5px inside and the 1px edge, kept on phones', () => {
+  // The owner chose the 32px size (d54). The track is gone (#979), so the tile carries the
+  // whole 32px itself, and below the phone step its 44px tap zone reaches past it.
   const button = ruleBody(baseCss, '.ui-seg button.ui-seg--icon');
-  assert.equal(decl(button, 'padding'), '2px', 'the wordless button pads 2px inside the 20px icon');
+  assert.equal(decl(button, 'padding'), '5px', 'the wordless tile pads 5px inside the 20px icon');
+  assert.equal(20 + 2 * 5 + 2 * 1, 32, 'the 20px icon, the padding and the edge make 32px');
   const icon = ruleBody(baseCss, '.ui-seg button.ui-seg--icon svg');
   assert.equal(decl(icon, 'width'), '20px');
   assert.equal(decl(icon, 'height'), '20px');
   // The phone tightening is for month labels; it must skip the wordless button,
-  // or the 2px padding loses there and the pill grows back to 44px.
+  // or the 5px padding loses there and the tile grows.
   const phone = /@media \(max-width:\s*560px\)\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
   assert.match(
     phone,

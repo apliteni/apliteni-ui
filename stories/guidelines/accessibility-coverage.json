@@ -55,9 +55,10 @@
     {
       "file": "react/src/Chart.contrast.test.tsx",
       "name": "React: Chart contrast",
-      "does": "Discovers every chart tone from the stylesheet and every tone name from the component's own union, fails when the two disagree, checks that each tone and its fade resolve the same under every accent discovered in accents.css, and measures each tone's strong end against both grounds the kit draws a chart on — the card and the page — in both themes, against the 3:1 graphic bar. It also reads the one rule that sets a bar's rest strength, and measures each tone that rule names at that strength on both grounds in both themes. It renders a line chart, finds what lies beside each line, its casing of the ground or the fills, and measures each tone's line against one fill or two laid over each other, at the fill's top strength, under every accent, on both grounds in both themes. It renders the points look of a line and the curves look of an area, checks that each point is a ring of its tone around the ground on a wider casing of the ground, and measures the ring as it measures a line. Asserts the measured count, names the tightest row, and proves rejection four times: every fade end on the card, which is below the bar by design, every tone at the rest strength, where some fall below the bar, every line laid straight on the fills, and a tone whose value stops resolving.",
+      "does": "Discovers every chart tone from the stylesheet and every tone name from the component's own union, fails when the two disagree, checks that each tone and its fade resolve the same under every accent discovered in accents.css, and measures each tone's strong end against both grounds the kit draws a chart on — the card and the page — in both themes, against the 3:1 graphic bar. It renders every chart kind with the real sheet, makes each mark active in turn, reads the weakest strength of each tone's painted parts, and measures each tone at that strength on both grounds under every accent in both themes. It measures each tone's hover step, which the active mark takes, on both grounds under every accent in both themes, against the bar and against its own tone, which the step must exceed in contrast, and it measures the focus ring on both grounds too. It renders a line chart, finds what lies beside each line, its casing of the ground or the fills, and measures each tone's line against one fill or two laid over each other, at the fill's top strength, under every accent, on both grounds in both themes. It renders the points look of a line and the curves look of an area, checks that each point is a ring of its tone around the ground on a wider casing of the ground, and measures the ring as it measures a line. Asserts the measured count, names the tightest row, and proves rejection five times: every fade end on the card, which is below the bar by design, every fade set as a hover step, which reads weaker than its tone, every tone dimmed to 40%, where some fall below the bar, every line laid straight on the fills, and a tone whose value stops resolving.",
       "blind": [
         "The ratios come from the stylesheet's own values rather than from painted pixels, so antialiasing, the ramp between a bar's two ends, a host override and a ground a consumer names through --ui-chart-ground are outside it; browser captures carry the paint.",
+        "An area's fill and a line's fill are washes under their line, not series, and are not measured at their strength while a mark is active.",
         "The grid, the zero rule and the line's casing are structure rather than series — the kit's edge and ground tokens — and are not measured against the bar."
       ]
     },
@@ -99,22 +100,6 @@
       "does": "Checks description IDs, keyboard focus, Escape dismissal, touch toggling, placement and axe results.",
       "blind": [
         "Geometry is mocked; browser layout, focus rings and reduced motion need browser checks."
-      ]
-    },
-    {
-      "file": "react/src/Feedback.test.tsx",
-      "name": "React: Feedback",
-      "does": "Checks that the form opens as a dialog with a named note field, that close returns focus to the prior control or visible pill without changing the container's tabindex, and that the error is announced as an alert.",
-      "blind": [
-        "JSDOM does not draw the focus ring or measure contrast. Story contrast covers the error line, and browser captures cover the rest."
-      ]
-    },
-    {
-      "file": "react/src/FeedbackShowcase.test.tsx",
-      "name": "React: Feedback showcase",
-      "does": "Checks blank-note prevention, sending and success, cancellation, and the failed note's invalid state, alert and linked error message beside the surviving consent hint, without a false completion announcement.",
-      "blind": [
-        "The send is simulated. JSDOM checks live-region markup and text, not spoken output or browser clearance above toasts. It does not deliver feedback."
       ]
     },
     {
@@ -400,24 +385,6 @@
       ]
     },
     {
-      "file": "react/src/AccentPicker.mark.test.tsx",
-      "name": "React accent selection mark",
-      "does": "The same measurement and the same six rejected mutations for the React picker, over the kit's exported accent list, and checks that each button carries the shared module's paints and no data-accent-pick for wireTopbar to adopt.",
-      "blind": [
-        "Browser paint, antialiasing, subpixel placement of the turned tick and host overrides; source CSS is resolved in JSDOM, which computes no pseudo-element.",
-        "The two gradient stops are read as flat colours; the fade between them is not sampled."
-      ]
-    },
-    {
-      "file": "react/src/AccentPicker.focus.test.tsx",
-      "name": "React accent swatch: one accent edge under focus",
-      "does": "The same measurement and the same four rejected compositions for the React picker, over the kit's exported accent list.",
-      "blind": [
-        "JSDOM resolves declared widths, colours and source stacking order. It cannot measure browser pixels, antialiasing, band placement or consumer overrides. The gate requires an outline and zero halo layers.",
-        "The gradient beneath the unpainted outline offset is not sampled. Browser measurements require separate evidence."
-      ]
-    },
-    {
       "file": "stories/accent-swatch.test.js",
       "name": "Accent swatch",
       "does": "Checks that the accent picker’s swatch uses the tokens selected by the accent in all three picker copies. A stale swatch would misrepresent the available choice.",
@@ -473,14 +440,6 @@
       "does": "Checks named toolbar and pressed-button semantics, controlled selection, keyboard wrapping, disabled choices and axe results for small and block presentations.",
       "blind": [
         "Real browser layout, focus rings and colour contrast; mounted tests use jsdom."
-      ]
-    },
-    {
-      "file": "react/src/PeriodPicker.test.tsx",
-      "name": "React: Period picker showcase",
-      "does": "Checks report, comparison and URL selection, keyboard movement to the last month, that the month pills are the only route to a month, and that both pending regions announce.",
-      "blind": [
-        "Real browser layout and focus rings; mounted tests use jsdom."
       ]
     },
     {
@@ -665,14 +624,6 @@
         "JSDOM reads winning declarations, not pixels: a rule inside a media query is unmeasured, and so is anything that depends on layout. The Chromium captures at 1280 and 390 in both themes cover paint.",
         "At rest only, default accent — hover, focus and active grounds belong to react/src/contrast.test.tsx.",
         "DOM ancestry stands in for visual stacking, so a field positioned over a non-ancestor reads the ground it descends from rather than the one drawn under it."
-      ]
-    },
-    {
-      "file": "react/src/AccentPicker.test.tsx",
-      "name": "React: AccentPicker",
-      "does": "Checks controlled accent selection, accessible names and pressed state, native keyboard activation, focus retention, form safety, SSR and host-owned persistence.",
-      "blind": [
-        "JSDOM does not paint gradients, selection rings or focus indicators. Appearance and grid alignment need browser checks."
       ]
     },
     {

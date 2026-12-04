@@ -59,8 +59,8 @@ files, so your page loads them. See [Typefaces](foundations.md#typefaces).
 
 [Theme choice](#theme-choice) says which theme control goes on a bar and which on a settings page.
 Put `THEME_INIT_SCRIPT` in a `<script>` in the `<head>`, so the first paint has the
-stored theme. `AccentPicker` lets the user choose the accent and calls `onChange`. Your page sets
-`data-accent` and stores the choice. `ACCENTS` from the root entry lists the accent names.
+stored theme. The kit has no accent control. To offer one, set `data-accent` from your own control
+and store the choice. `ACCENTS` from the root entry lists the accent names.
 
 ### An absent attribute means dark
 
@@ -109,7 +109,7 @@ what the user sees.
 | A person | `Avatar` | [Avatar](#avatar) |
 | A message inside the page | `Callout` | [Callout](#callout) |
 | A short notice after an action | `Toast`, `useToast` | [Toast](#toast) |
-| Confirm that a task is done | `Success`, `SuccessPanel` | [Success confirmations](#success-confirmations) |
+| Confirm that a task is done | `Success` | [Success confirmations](#success-confirmations) |
 | Content that is loading, or that the user may not see | `BusyRegion`, `Skeleton`, `Denied` | [Loading and denied states](#loading-and-denied-states) |
 | A list, a table or a page with nothing in it | `EmptyState` | [Empty state](#empty-state) |
 | Code that the user reads or copies | `Snippet` | [Snippet](#snippet) |
@@ -121,7 +121,6 @@ what the user sees.
 | Look at or change one record without leaving the list | `Drawer` | [Drawer](#drawer) |
 | Account and settings | `AccountWindow` | [Account window](#account-window) |
 | A word or a value on hover and focus | `Tooltip` | [Tooltip](#tooltip) |
-| Feedback on a selected passage | `Feedback` | [Feedback](#feedback) |
 | Rows of records | `DataTable` | [Data table](#data-table) |
 | Pages of a long list | `Pagination` | [Pagination](#pagination) |
 | More rows under a list | `LoadMore` | [Load more](#load-more) |
@@ -175,8 +174,8 @@ small tools for the whole page at the end of the title row, such as a version ba
 picker or a `size="sm"` button. Tools that do not fit go under the title. At 560px and below the
 tools always stand under the title, so the page does not move when the fonts load. `actions` puts
 the page's buttons in their own row under the title. `back` puts a [back link](#back-link) above
-the title. `head="compact"` puts `actions` at the end of the title row, after `tools`, and stands
-the next block 8px under the row. At 560px and below those actions stand under the title with the
+the title. `head="compact"` puts `actions` at the end of the title row, after `tools`. The next block
+stands 32px under the row, the group gap. At 560px and below those actions stand under the title with the
 tools. Use it for a list page with one create action, such as New task above a
 [toolbar](#toolbar). A band title ignores it.
 
@@ -517,9 +516,23 @@ block. Set `word` and `legal`, because their defaults are `Strategy` and "© <ye
 
 ### Button
 
-`Button` runs an action. Use `variant="link"`, or pass `href`, for an action that goes to another
-page. A list of actions takes a [`Dropdown`](#dropdown), and an action that the user cannot undo
-takes [hold to confirm](#hold-to-confirm).
+`Button` runs an action. A list of actions takes a [`Dropdown`](#dropdown), and an action that the
+user cannot undo takes [hold to confirm](#hold-to-confirm).
+
+#### Choose the button for its task
+
+<!-- rule: button-task -->
+
+**Rule:** Use link buttons for secondary navigation or small row actions, and pills for commitments and primary actions.
+
+**Why:** A row gives a small action its context. A visible boundary helps a reader find the action that commits a change.
+
+**Do:** Use Edit, Add, or Connect to open a reversible step for one row. Use a pill for its final Save or Create. Use a link element for navigation and a button element for a local action.
+
+**Don't:** Use a link button for the main action, a payment, deletion, or another disruptive change. Do not mix forms among peer actions.
+
+**Except:** Put several actions for one object in a menu. Use hold to confirm when the user cannot undo an action.
+
 
 ```tsx
 <Button variant="primary" icon="download" busy={exporting} onClick={exportRows}>Export</Button>
@@ -589,8 +602,10 @@ minimum height of `--btn-height-md`, so the row keeps the height of an md button
 ### Dropdown
 
 `Dropdown` with `variant="select"` chooses one value from a list. With `variant="menu"` it holds a
-list of actions. When all the choices fit on one row and must stay visible, use
-[`Segmented`](#segmented). When a dropdown must have a search field:
+list of actions. When a choice stands alone on its row and its options must stay visible, use
+[`Segmented`](#segmented). A filter may keep its tiles beside other controls, with a
+[toolbar separator](#toolbar-separator) before the next control. Any other choice beside a control
+takes a `ghost` select, the quiet dropdown. When a dropdown must have a search field:
 [Component choice](../guidelines/component-choice.md).
 
 ```tsx
@@ -601,7 +616,7 @@ list of actions. When all the choices fit on one row and must stay visible, use
 ```
 
 `items` is a list of rows. A row has `label`, and can have `value`, `description`, `icon`, `avatar`,
-`badge`, `muted`, `selected` and `disabled`. `'---'` is a separator. `sections` groups rows under
+`badge`, `muted`, `selected`, `disabled`, `aside` and `unread`. `'---'` is a separator. `sections` groups rows under
 group labels, with space before each next group. `header` and `footer` add content above and below
 the rows. `onSelect` gets the value and the row. `open`, `defaultOpen` and `onOpenChange` control
 the panel. `disabled` turns the trigger off: no keyboard stop, no panel and the disabled paint.
@@ -611,17 +626,28 @@ search field.
 **Ghost trigger.** `ghost` draws the trigger with no edge and no ground at rest. It keeps the
 chevron, the focus ring and the invalid edge. Off, it draws no box and shows the off ink. In a field
 and as the first part of a table cell, its value starts on the column edge, and the pill hangs into
-the room before it. In a row it stands on the centre of the first text line, so the row keeps its
+the room before it. The same holds where it starts a row: first in a toolbar, and on a phone first
+in the title-row tools, under a full-width toolbar field, or stacked in a card row. A setting row
+keeps its control beside the label. A trigger that a toolbar or a setting row wraps to a new line
+for lack of room keeps its padding. In a row it stands on the centre of the first text line, so the row keeps its
 height. In a field the panel fits its widest row, at least the trigger and at most the room in the
 view, so a row keeps its words on one line. Without `ghost` the trigger keeps its edge.
+
+**Trigger count.** A glyph trigger shows a count as a band action does in the
+[Page shell](#page-shell). Put a `Badge` in a `<span className="ui-dropdown__count"
+aria-hidden="true">` in `triggerContent`. The count is a red pill with no ring on the trigger's
+top end corner. Give the trigger a name that holds the count, such as "Notifications, 3 unread".
+A glyph trigger outside the page shell, such as a bell on a page, takes
+`triggerClass="ui-btn--ghost"`: no edge at rest, the edge under the pointer and the focus ring.
 
 **What the user sees.**
 
 - The trigger shows only the chosen value or the placeholder. Put the name of the control in a
   [`Field`](#fields) label, or give `ariaLabel`. For the name in a filter row, see
   [Filter bar](#filter-bar).
-- The trigger has the accent edge under the pointer, while pressed and while its panel is open. In
-  those states a ghost trigger has the fill of a hovered table row. A trigger that a product draws
+- The trigger has a quiet button's grey fill under the pointer, while pressed and while its panel
+  is open. It keeps its own edge and shows no accent. In those states a ghost trigger has the same
+  fill and no edge. A trigger that a product draws
   with no edge or no ground, such as a band control or the account block, keeps its hover fill.
   Under the focus ring the edge keeps its width and goes transparent, so focus shows one line.
 - The panel opens below the trigger, and `direction="up"` opens it above. `align` chooses the edge
@@ -647,7 +673,8 @@ view, so a row keeps its words on one line. Without `ghost` the trigger keeps it
   the field while the user is still scrolled into the room that the panel needed.
 - The panel follows its trigger when the page moves the trigger: a new layout, a sideways scroll, a
   transition or a font that loads late.
-- A row names its item in the body weight, as a native list does. A group label is 13px, bold and
+- A row names its item in the body weight, as a native list does. An unread row is the one
+  exception: its title is semibold (see Menu panel parts below). A group label is 13px, bold and
   in muted ink, at 5.60:1 on the panel in dark and 6.11:1 in light under every accent. The options
   under it are not indented.
 - The panel has an 18px corner, and each row has a 12px corner 6px inside its edge. A hovered
@@ -656,7 +683,7 @@ view, so a row keeps its words on one line. Without `ghost` the trigger keeps it
   [foundations](foundations.md#elevation)). A focused row has the focus ring
   and no ground of its own. A destructive row turns `--pink` on hover and focus. In forced colours
   a separator stays a visible line, and the chosen row keeps the system highlight colours at rest,
-  under the pointer and as the search cursor.
+  under the pointer and as the search cursor, and its focus ring takes the highlight text colour.
 - A panel that scrolls shows the kit's scroll bar (see Scroll bars in
   [foundations](foundations.md#scroll-bars)). Its track stops short of the rounded corners.
 
@@ -677,6 +704,41 @@ matches says so. A panel with a search field is at least 280px wide, also inside
 than the view less 8px at each side. In a `Modal` or a `Drawer` it is as wide as its trigger, or
 280px when the trigger is narrower.
 
+**Menu panel parts.** A `variant="menu"` panel, such as a notifications bell, has three parts of
+its own (#970):
+
+- `head={{ title, actions }}` puts the title at the start of the head and one or two small ghost
+  buttons, with no edge at rest, at its end. The arrows reach the buttons before the rows. An action
+  with `icon: 'checkCheck'` (Mark all read) or `icon: 'gear'` (Preferences) is wordless, and its
+  `label` is its name and its hover title. Use `head` or `header`, not both. Under the pointer a
+  ghost button in the panel takes a menu row's hover ground and no accent edge. The last head action
+  and a ghost button in `.ui-dropdown__foot` hang their padding out, so their glyph or label lines up
+  with the panel title, and each draws the inward ring, `--ring-scroll`. On a phone the last head
+  action does not hang out, each head action reaches 44px, and the panel does not scroll across.
+- `error={{ message, onRetry }}` shows the message with a danger glyph and a small primary Retry in
+  place of the rows. Retry is a menu item, and the message is its description. Retry keeps the panel
+  open.
+- A row with `unread: true` has a semibold title, the accent dot under its `aside` and the hidden
+  words ", unread". It has no tint. `aside` is a short fact at the row's end, such as a time.
+  When any row sets `unread`, `true` or `false`, every row runs the full panel width with square
+  corners, so a row under the pointer or the focus ring is one band. A panel with `search` keeps its
+  rows inset. In forced colours the dot stays in the text colour.
+- A row with `actions` or `onArchive` is a row with parts. Its band is no link and shows no hand.
+  Its title is the link or the item that picks it, and its `description` stays plain text.
+  `actions` puts one or two small buttons under the text, such as Accept and a ghost Decline.
+  `onArchive` puts a wordless Archive at the row's end, on the title line. The arrows reach the
+  title, the actions and Archive in that order. The band takes the hover ground while the pointer
+  is on the title, and the title's focus ring. A chosen row keeps its selected fill under the
+  pointer on every part. In forced colours its title, its glyph, Archive and Archive's focus ring
+  take the highlight text colour. On a phone the title takes the band as its tap zone, and each button
+  reaches 44px.
+
+When a head action or Retry removes itself, the focus goes to the first row, or to the trigger when
+no row is left. When a row action removes its own button, the focus goes to that row's title. When
+Archive or a row action removes its row, the focus goes to the next row's title, else to the row
+before it, else to the trigger. See [Dropdown](../guidelines/dropdown.md) and
+[Notifications](../guidelines/notifications.md).
+
 **Submenus.** For the Theme submenu of the `AppShell` account menu, see [Page shell](#page-shell).
 
 **Text trigger.** `triggerClass="ui-dropdown__trigger--text"` draws the trigger as its words and the
@@ -686,7 +748,8 @@ edge, the focus ring and the disabled paint are the same as on every trigger.
 
 **Your own rows.** `row` lets you draw each row, for example as a native `<button>` or a router
 link. It gets the row and the props that the row must spread: the class, the role, `tabIndex`,
-`data-dd-item`, the selected and disabled state and the click handler.
+`data-dd-item`, the selected and disabled state, the click handler and `children`, the kit's own
+row content.
 
 **Keyboard and screen reader.** The arrow keys move between rows. Escape closes only the panel and
 sends the focus to the trigger. A click outside also closes it. A select panel is a `listbox` of
@@ -779,7 +842,8 @@ trigger has the invalid edge.
 In a field, a dropdown trigger has the height of a text input and keeps the pill corner. It fits its
 longest option up to the field width, so a value change does not change its width. It also makes
 room for each row's badge and check, so a row label in its panel stays on one line. A native select
-has the same width rule. In vanilla markup, put one line for the placeholder and one for each option
+has the same width rule, and keeps one height while a web font loads, so a hover does not move
+the rows under it. In vanilla markup, put one line for the placeholder and one for each option
 in the hidden `ui-dropdown__fit` element. Each line holds the words and the option's badge or state
 badge. Add a line with the shown words, such as "Cedar Studio (Archived)", for a muted option. A
 long value stays on one line and ends with an ellipsis.
@@ -927,7 +991,8 @@ room (`src/styles/tap-zone.css`, `.ui-query__chip`).
 
 `Checkbox` is an option that the user turns on or off and then submits. `type="radio"` is one choice
 of a few that all stay visible. `CheckList` groups options under a legend. `Switch` is a setting
-that takes effect at once.
+that takes effect at once. `appearance="blocks"` on `CheckList` draws each option as a box, with its
+`hint` as a second line inside the box.
 
 ```tsx
 <CheckList legend="Notify me">
@@ -936,9 +1001,11 @@ that takes effect at once.
 </CheckList>
 ```
 
-**What the user sees.** A resting box has the field fill and an edge that is clear on the page, a
-card, a menu and a hovered row. A checked box, a partial box and a checked radio have a light accent
-tint, an accent edge and an accent mark. `Checkbox` has no `indeterminate` prop. Set the DOM property
+**What the user sees.** A resting box has the field fill and a 1px edge that is clear on the page,
+a card, a menu and a hovered row. A checked box, a partial box and a checked radio keep the field
+fill, and take a strong edge and a strong mark, with no accent. In blocks, the whole box toggles the
+option. A chosen block has the grey selected fill and no edge, and the focus ring goes around the
+block. `Checkbox` has no `indeterminate` prop. Set the DOM property
 through a ref, and the box shows a short dash. `hint` stands under the label and describes the box.
 A disabled box has the disabled paint of every other control, and dims its hint.
 
@@ -961,11 +1028,18 @@ optional. `placeholder` is the trigger text while nothing is chosen, "Select a d
 field is the sheet title, but `ariaLabel` wins over it. Outside a `Field` and without `ariaLabel`,
 the placeholder is the sheet title.
 
-**What the user sees.** The panel opens like a dropdown and holds a grid. A blocked cell has a struck
+**What the user sees.** The panel opens like a dropdown and holds a grid. The panel is as wide as
+the calendar, also in a `Field`, so the month name and the weekday names keep one line. A blocked cell has a struck
 label and refuses a press, but the keyboard can still reach it. A range covers everything between
 its ends, also blocked periods. The current period has an accent hairline. Below 560px the panel is
 a sheet from the bottom of the screen, which opens with the chosen period in view and the focus on
-it. In a Modal, the panel opens over the edge of the dialog.
+it. In a Modal, a Drawer or another body that scrolls, the panel opens over the body, its footer
+and the edge of the dialog, as a [Dropdown](#dropdown) panel does. It opens above its trigger when
+the whole calendar does not fit below the trigger and the view has more room above it. A list
+needs only 120px, but a reader needs the whole calendar. When neither side of the trigger has room
+for the whole calendar, it opens as the bottom sheet that a phone uses, at any width. The 300px height cap
+of a list does not apply to the calendar. The sheet grows to show the whole calendar, up to the
+height of the view less 8px, and it is never lower than its drawer size.
 
 **Keyboard and screen reader.** The grid has one Tab stop. The arrow keys move between cells, and
 Home and End go to the ends of the row. Each cell says what it is in its own name. Escape closes only
@@ -1010,31 +1084,41 @@ Upload button stays the keyboard path.
 
 [Segmented or tabs?](#segmented-or-tabs) says when to use `Segmented`.
 
+Use `Segmented` alone on its row. A filter, a choice that narrows the content, may share a toolbar
+with other controls: put a [toolbar separator](#toolbar-separator) between its tiles and each control
+beside them. Any other choice beside a control, such as a unit or a setting, uses a quiet dropdown: a
+[`Dropdown`](#dropdown) with `variant="select"` and `ghost`, and `size="sm"` on a toolbar or a
+title row. One exception: a wordless view switch of 2 options may stand beside a search.
+
 ```tsx
 <Segmented label="Period" value={period} onChange={setPeriod}
   options={[{ value: 'm', label: 'Month' }, { value: 'q', label: 'Quarter' }, { value: 'y', label: 'Year' }]} />
 ```
 
-`appearance` is `pill`, the default, or `underline`. `size="sm"` makes the pill smaller. The
+`appearance` is `pill`, the default, which draws tiles, or `underline`. `multiple` lets the user
+choose several tiles: `value` is then a list of values, and `onChange` gets the new list. An
+option's `isNew` puts the new-item dot after its label. `size="sm"` makes the tile smaller. The
 underline keeps one 13px type size in both sizes, so `size` does not change it. `block` fills the
 row. `neutral` is a deprecated no-op kept for compatibility, and goes at the next major. An option's
 `icon` draws a glyph before its label. With `iconOnly`, the glyph is the whole button, and the label
-is its name and its hover title. The wordless choice draws a 32px pill around the 20px view icon,
+is its name and its hover title. The wordless choice draws a 32px tile around the 20px view icon,
 which is larger than the 16px lead of a labelled option. Below the phone step it keeps a 44px tap
-zone outside the pill, as the back link and the theme switch do. A small wordless switch on a
-toolbar keeps each option round: 24px with a mouse and 36px on a touch screen.
+zone outside the tile, as the back link does. A small wordless switch on a toolbar is 32px with a
+mouse and 44px on a touch screen.
 
-**What the user sees.** By default the chosen pill has the strong ink on the surface, with no
-accent. A chosen wordless option is a grey disc with the strong ink, so a view switch stays quieter
-than the field and the main button beside it. When a product needs the accent, `accent` gives the chosen pill the accent fill of a
-primary button. In vanilla CSS the class is `.ui-seg--accent`. The chosen underline tab is its
+**What the user sees.** Each option is a square-cornered tile with a 1px edge. By default the
+chosen tile has the grey selected fill, no edge and a semibold label, with no accent. It shows no
+check. A chosen wordless option has the fill, so a view switch stays quieter than the field
+and the main button beside it. When a product needs the accent, `accent` gives the chosen tile the
+accent fill of a primary button. In vanilla CSS the class is `.ui-seg--accent`. The chosen underline tab is its
 label with a 2px strong bar under it and no box. With `accent` the bar is the accent. Hover changes
 only the ink. When the options do not fit, they wrap onto more rows, so the strip never makes the
 column wider. A long label wraps inside its own option.
 
-**Keyboard and screen reader.** One named toolbar of pressed buttons, with one Tab stop. The arrow
+**Keyboard and screen reader.** One choice is a named radio group with one Tab stop. The arrow
 keys move and choose, wrap at the ends and skip disabled options. Home and End go to the first and
-last enabled option. In forced colours the chosen option uses the system highlight colours.
+last enabled option. With `multiple`, it is a named group of checkboxes: each tile is a Tab stop,
+and Space or Enter turns it on or off. In forced colours the chosen option uses the system highlight colours.
 
 ### Theme choice
 
@@ -1046,7 +1130,8 @@ preferences take `Segmented`.
 ```
 
 `label` names the group, `Theme` by default. The choice applies and is stored at once, as with
-`ThemeToggle`, so the page needs no Save.
+`ThemeToggle`, so the page needs no Save. In an [account window](#account-window), put the same
+`ThemeChoice` in a Preferences section under a Theme heading.
 
 **What the user sees.** Three cards in one row at every width: System, Light and Dark. Each card is a
 small picture of a page in that theme, drawn from the theme's tokens, with its name under it. System
@@ -1072,6 +1157,10 @@ address, use [`NavTabs`](#route-tabs).
 It draws a tablist and the panel of the chosen tab. Content of the other panels is not mounted. The
 tablist has one Tab stop, and a screen reader says "tab, 1 of 3". The arrow keys, Home and End move
 between tabs and choose them.
+
+An item's `isNew` puts the 8px accent dot after its label, and a screen reader hears "new". Set it
+to `false`, not `undefined`, when the user opens the tab: the dot goes and its room stays, so the
+tabs do not move.
 
 ### Filter bar
 
@@ -1153,14 +1242,34 @@ also on a phone.
 A small [query search](#query-search) takes `size="sm"`, and its chips are then a small filter bar.
 In a toolbar the query search takes the free width up to 560px, and its chips grow it downwards. So Group by and the
 view switch stay level with its field, and the view switch stands at the end of the row. Each
-wordless view option is as wide as the row's control height less the track's padding: 24px with a
-mouse and 36px on a touch screen (`src/styles/layout.css`). On a touch phone each option reaches
-44px into the free room beside the switch.
+wordless view option is as wide as the row's control height: 32px with a mouse and 44px on a touch
+screen (`src/styles/layout.css`). So on a touch phone each option meets the 44px tap floor itself.
 
 **Room on the screen.** The row wraps only when the text field would be narrower than 6rem. At 560px
 and below, each search field takes the full line and the other controls wrap under it. The toolbar
 stands 8px above the block that it controls, on the page or inside its card, or 20px on a touch
 phone below 560px.
+
+#### Toolbar separator
+
+`.ui-toolbar__sep` is a short vertical line between filter tiles and each control beside them on a
+toolbar.
+It is a 1px `--border` line that stands 8px inside the row's top and bottom, so it is always 16px
+shorter than the tallest control in the row. It takes the toolbar's gap on each side. It reads 1.24:1 in light and
+1.27:1 to 1.50:1 in dark, as every line inside a surface. It is decoration, so give it
+`aria-hidden="true"`. The tiles carry their own name for a screen reader. It is a border, so forced
+colours keep it.
+
+```tsx
+<div className="ui-toolbar">
+  <Segmented label="Scope" … />
+  <span className="ui-toolbar__sep" aria-hidden="true" />
+  <Button icon="filter">All filters</Button>
+</div>
+```
+
+At 560px and below, a search field takes the whole line, so the separator after it is hidden.
+Limit: when the row wraps for another reason, the line can start a new line or end one.
 
 ### Floating bar
 
@@ -1249,16 +1358,95 @@ not put a card in a card, and do not use a card only to add space.
 ```
 
 `title` is a heading one level under the page's: an `h2` by default, and `level` moves it to
-`h3`–`h6`. `variant` is `accent` or `live`, a tinted surface without a coloured edge. `pad="sm"` gives
+`h3`–`h6`. `elevation` is `soft`, `raised` or `flat`, and it sets the card's box. `variant` is
+`accent` or `live`, a tinted surface without a coloured edge. `rows` is `lines` or `space`, and
+it sets what separates two rows. `headLine` draws a line under the title row. `pad="sm"` gives
 less vertical space, and `pad="lg"` makes a centred landing card. `icon` adds a title chip. `href`
-makes the whole card a link. `tools` puts small controls at the end of the title row, centred on the
-title line. On a touch phone the tools stand `--tap-gap` apart. [Chart](#chart) says which of its
-controls stands there.
+makes the whole card a link. `tools` puts small controls at the end of the title row, centred on
+the title line. On a touch phone the tools stand `--tap-gap` apart. [Chart](#chart) says which of
+its controls stands there.
 
-**A card on the light page.** A light card draws no fill, edge or shadow, and it keeps the dark
-card's spacing: a 24px side inset and no hang outside its container. Its text and its table text
-start 24px in from the page title's edge, in both themes, so nothing moves when the theme changes. A
-tinted card and a landing card keep their box. For a stat tile, see [Stat bands](#stat-bands).
+**Card levels.** Name the level of each card. Each level looks the same in both themes, except
+the shadow, which only light casts.
+
+| `elevation` | Class | What the user sees | Use it for | Do not use it for |
+| --- | --- | --- | --- | --- |
+| `soft` | `.ui-card--soft` | The fill and one soft line. No shadow. | A block of an overview that stands beside other blocks: a chart, a short list, a summary. | The list or the form that is the page itself. |
+| `raised` | `.ui-card--raised` | The fill and the line. Light adds a faint short shadow. Dark draws a stronger line. | The head of a detail page above its list, or the one prompt of a page. | Each card of a page, or a list. |
+| `flat` | `.ui-card--flat` | No fill, edge or shadow, and no inset. | Content that is the page itself, such as the groups of a settings page. | A group beside a boxed card in one row. |
+
+The text of a soft card and of a raised card starts 24px in from the card's edge, and the card
+does not hang outside its container. So nothing moves when the theme changes, or when a card
+changes between the two levels. A tinted card takes `soft` or `raised`. A card that names no
+level keeps its box from before the levels: its fill and its edge in both themes, and a faint
+short shadow in light. For a stat tile, see [Stat bands](#stat-bands).
+
+**The title's step.** The title of a soft or raised card stands 8px, `--space-2`, over what it
+names, also when its rows have lines. A title row with tools stands 24px, `--space-6`, over it.
+
+**A flat card.** `elevation="flat"`, or `.ui-card--flat`, groups the content with space alone, in
+both themes. Its title, its rows and a table in it start on the column edge, as the page title
+does. `pad="sm"` and `pad="lg"` do not give it an inset. A flat card is not tinted, so it does not
+take `accent` or `live`.
+
+**Flat groups on a page.** A flat group stands 32px, `--space-8`, from the block above it and
+from the block below it. Its title is the quiet group title, the `group-title` rank, with a 1px
+`--border` line under it. What follows the line stands 12px, `--space-3`, under it: a row, a
+field, a `ThemeChoice`, a table or a paragraph. The band of a first open row meets the line, so
+its text stands the same 12px under it. A description
+under the title takes the line instead. Put a flat group above or below a boxed card, not beside
+it. Two boxed cards keep 20px between them.
+
+**The header line.** `headLine`, or `.ui-card__head--line` on the title row, draws a line under
+the title row from card edge to card edge. The title row is then 56px high, and the body starts
+24px under the line. Use it when the title row holds a tool for the whole card, such as Hide. A
+card with no body draws no line. In a flat card, the line runs the column width.
+
+**Rows.** `.ui-card__row` holds a label and its value or control. `rows` sets what separates two
+rows, in both themes.
+
+| `rows` | Class | What the user sees | Use it for | Do not use it for |
+| --- | --- | --- | --- | --- |
+| `lines` | `.ui-card--rows-lines` | A line between two rows, from text edge to text edge. | Rows that a reader compares down a column: records, or labels with a value at the far end. | A short list that a reader takes in at one look. |
+| `space` | `.ui-card--rows-space` | No line and no row padding. 12px, `--space-3`, separates two rows. A row with a control is at least 32px high. | A list of 5 rows or fewer: labels with their values, or rows that each hold a control. | A long list of records. |
+
+Rows that name no `rows` keep their separators from before the layouts: a line in dark and no
+line in light.
+
+A row keeps its label beside its value while the label has at least 8rem (128px). In a narrower
+row the value moves under its label as one block, so the label does not wrap word by word. On a
+screen 560px wide or narrower, every row stacks, except a setting row and an open row: a value stands 4px under its label, and a button
+or a switch stands 20px under it, clear of the text. A value that is text, a plain link, a select
+or a text field takes the 4px. In the app shell, `.ui-app__main`, at 720px or narrower, a row
+keeps the shell's own 12px. A row that ends in a `.ui-card__glyph` keeps the glyph at its end at
+every width, and its content wraps its own text.
+
+The second line of a row, `.hint`, is body text, `--text-base` in body ink. The caption
+under a figure stays 13px. `.ui-card__end` holds a row's value and its actions side by side, 16px
+apart.
+
+**Row actions.** A small row action, such as Edit, Add or Connect, is a link button:
+`variant="link"` with `size="sm"`. A commit, the main action and a disruptive action are pills.
+See [Choose the button for its task](#choose-the-button-for-its-task).
+
+**Add to a group.** A round icon-only `plus` button at the end of a group's title row adds one
+item to that group. Use it only beside a group title that names what it adds. Name it in full,
+such as "Add account", in `aria-label` and `title`.
+
+**Sections.** `CardSection`, or `.ui-card__section`, splits the body of a boxed card into parts
+of different kinds, such as a figure, a list and a footer. A line from card edge to card edge
+divides two sections, with 24px above it and below it. `title` gives a section the quiet group
+title, an `h3`. A section follows the `rows` of its card, or it takes its own `rows`. Cards with
+sections in one row take one height, and the last section of each stands at the card's end. Do
+not split a flat card into sections. Make two flat cards.
+
+```tsx
+<Card title="Money in" elevation="soft" rows="space">
+  <CardSection><Figure /></CardSection>
+  <CardSection title="Top sources"><TopSources /></CardSection>
+  <CardSection title="Last 3 months average"><Average /></CardSection>
+</Card>
+```
 
 **A table directly in a card.** A table wider than the card scrolls sideways inside the card, and
 while it overflows the card is a named keyboard stop. `scrollLabel` names it, as it names the
@@ -1269,8 +1457,23 @@ into view with its focus ring.
 as one table. When the content is wider than the column, the card takes the full column width and
 the content scrolls inside it. The card is as wide as the column in both themes.
 
-**Setting rows.** A setting row keeps its choice on one line. On a phone, the control stands under
-its label and hint. `ui-card__row--tight-choice` keeps a three-option row on one line below 360px.
+**Setting rows.** A setting row keeps its choice on one line beside its label when it fits. On a
+phone, the control stands under its label and hint, the first tile's edge on the row's text edge,
+and tiles that do not fit go to a second row. `ui-card__row--tight-choice` has no effect now.
+`ui-card__row--setting` keeps a label and one short control, such as a select, side by side
+while the label has at least 8rem (128px), also on a phone. The control takes a third of the row,
+and half of it at 560px or narrower. In a narrower row the control drops under its label whole.
+Put the label in a `<label class="lab">` that names the control.
+
+**An open row.** `ui-card__row--open` makes a whole row one link or button that opens its record,
+such as a modal, a drawer or a detail page. Use an `<a>` or a `<button>`, with `<span>` parts inside. Its
+end, a `.ui-card__end` with a status or a `.ui-card__glyph`, stands on the row's end edge at every
+width. The row is one keyboard stop with the focus ring. Under the pointer the row takes the band
+of a hover table in a card: `--surface-2`, or `--surface-3` in light so a neutral badge keeps 4.5:1, 16px past the text edge on each side, 12px at 560px or
+narrower, with `--radius-md` ends. The text stays on the text edge, and in a flat group the band
+reaches into the page's margin. A line between open rows runs from text edge to text edge, and a
+hovered row drops it. Keep an open row to its name and one line that tells it apart, and put the
+rest in the record that it opens.
 
 **A row glyph.** `.ui-card__glyph` is a muted mark at the end of a card row, such as the chevron that
 opens a detail page. It is 18px with a 2-unit stroke, so it clears the glyph floor. A granted check
@@ -1280,7 +1483,8 @@ detail page: body ink at rest, underlined under the pointer.
 **A soft line between blocks.** The class `ui-hairline` draws a straight line across the column width
 on the block's top edge, with one inner gap of air under it. Use it above a closing block, such as a
 revoke or delete area, and between tight page blocks, such as a row of figures and the filter row
-under it. The line is `--border` in light and none in dark.
+under it. The line is `--border` in light, on a block that draws no box, such as a flat card. A
+boxed card is already separate, so it draws no line. Dark draws none.
 
 **A document in a card.** Wrap a `.ui-toolbar` and a `.ui-table-scroll` in `.ui-card__viewer`, and
 give the document `.ui-card__page`. The toolbar is a slim row between two lines. The page is a white
@@ -1424,8 +1628,8 @@ that control in view, also after a notice leaves. A pile does not scroll.
 
 ### Success confirmations
 
-[SuccessPanel or Success?](#successpanel-or-success) says when to use `SuccessPanel` and when to use
-`Success`.
+`Success` is the whole screen after a task, with somewhere to go next. The kit draws no confirmation
+inside a page: the app writes its own there.
 
 ```tsx
 <Success title="Payment sent" body="Dana will get an email." actions={<Button href="/payments">Back to payments</Button>} />
@@ -1439,7 +1643,7 @@ plain elevated card. `Success` takes `layout` (`hero`, `split` or `compact`), `l
 
 | `check` | Mark | Size | Motion |
 | --- | --- | --- | --- |
-| `line` (default) | the `check` glyph, in the success colour | 56px hero, 72px split, 28px compact, 28px in a panel | draws itself over `--dur-slow` |
+| `line` (default) | the `check` glyph, in the success colour | 56px hero, 72px split, 28px compact | draws itself over `--dur-slow` |
 | `circled` | the `circleCheck` glyph | 20px in every layout | none |
 
 A circled glyph reports a state, so use `circled` where [Iconography](../guidelines/iconography.md)
@@ -1574,7 +1778,9 @@ its list takes a [drawer](#drawer), and a destructive question takes [`Confirm`]
 body scrolls and is a keyboard stop, so a keyboard reader can reach it with Tab and scroll it. The
 title, the close control and the footer stay visible. The title is an `h2`. `initialFocusRef`
 chooses the first focus. `size="sm"` gives a 360px panel for a short sign-in form. Without `size`,
-the panel has the default wide size.
+the panel has the default wide size. While it closes, it keeps the title, the body and the footer
+that it showed while open. So a form that clears its state on close does not change the panel's
+height as it leaves.
 
 **On a phone.** At 560px and narrower, with a coarse pointer, each footer button has a 44px tap zone,
 and the buttons keep their drawn size.
@@ -1609,7 +1815,8 @@ one record takes a page. When a flow needs a drawer or a page: [Drawer](../guide
 `side` is `right`, `left`, `top` or `bottom`. `size` is `sm`, `md` or `lg`. `status` puts the state
 of the record, such as one `Badge`, directly after the title. `headerActions` puts controls at the
 end of the header, before the close button. `mark` puts a mark, such as a product logo, before the
-title. Screen readers skip it, and the title stays the drawer's name.
+title. Screen readers skip it, and the title stays the drawer's name. While the drawer closes, it
+keeps the content that it showed while open, as a `Modal` does.
 
 **A long title.** The title stays on one line. A long title ends in an ellipsis before the status,
 and the status, the actions and the close button stay whole. A cut title is a Tab stop. On hover, on
@@ -1698,18 +1905,6 @@ readout and does not also run the mark's action.
 its description. Escape closes only the readout and keeps the focus on the trigger. The next Escape
 reaches the dialog around it.
 
-### Feedback
-
-`Feedback` lets a reader select a passage and send a note about it, such as on a report.
-
-```tsx
-<Feedback container={articleRef} onSend={sendFeedback} />
-```
-
-A "Give feedback" pill shows on a text selection in `container`. It opens a form with the quoted
-passage and a note. `onSend` files the note. A failed send keeps the note and shows the error. A sent
-note shows one line of thanks. Escape sends the focus back to the control before it.
-
 ## Tables and figures
 
 ### Data table
@@ -1789,7 +1984,22 @@ that takes the focus by keyboard or by script scrolls fully into view.
 
 **In a card.** The table reaches the card's edges, and its end cells keep the card's text edge. At
 560px and narrower, a row table's end cells pad by 16px, so its first column starts 8px outside the
-card's text edge. To end the card at the table's content, see [Card](#card).
+card's text edge. The card keeps its 12px corners at the top too. To end the card at the table's
+content, see [Card](#card).
+
+**In a flat card.** A flat card has no side inset and draws no fill, edge or shadow, so its text
+edge is the page's content edge, the edge of the page title and the tools above it. The first
+column of a row table starts on that edge, and the last column ends on it, at every width. The
+header rule starts and ends on that edge too. In an end action cell, the last button's box ends on
+the edge, icon or labelled. Where the table scrolls down, a classic scroll bar takes its width from
+the right end. Only a row's hover band and a selected row's band reach past the edge. A table set
+straight in the card reaches by its cell padding: 16px, 12px compact and 20px comfortable. A table
+in a scroll frame reaches 4px less, because the frame keeps a 4px side band. At 560px and narrower
+each table reaches 12px, or 8px in a frame. Keep that much room beside the card, as the page's side
+padding does. The band's ends take the card's 12px corner.
+
+**Idle scroll bar.** On a screen that hovers, a table frame hides its scroll bar thumb while idle,
+in a card or not. See [Scroll bars](foundations.md#scroll-bars).
 
 ### Pagination
 
@@ -1885,7 +2095,7 @@ with no surface and a larger value. A figure has `label`, `value`, `caption`, `d
 change shows an arrow from the sign that you print, and its colour follows your `tone` only. A figure
 with nothing to compare shows no change row, never `+0%`. A figure shows at most one line under its
 value. Use a caption only for a unit, a period or a limit that the figure cannot say. A row of tiles
-keeps a soft line around each tile, also on the light page where a lone card draws none. An open
+keeps a soft line around each tile, as a lone card does. An open
 band draws no rule and no line between figures, on a page or in a card: space and the value divide
 the figures.
 
@@ -1981,18 +2191,30 @@ hangs them under the line.
 
 **Tones.** A series without `tone` takes the next of `accent`, `accent-soft`, `info`, `warn`, `good`,
 `bad` and `neutral`. The product accent does not change them. Each full tone is at least 3:1 on the
-card and the page in both themes.
+card and the page in both themes. Each tone has a hover step, `--chart-<tone>-hover`: the tone mixed
+25% towards black in light, and 25% towards white in dark, where a lighter shade reads as stronger on
+the dark card. Each hover step is at least 3:1 on the card and the page in both themes, and more than
+its tone.
 
 **Bars and lines.** A `bars` chart fits its card, does not scroll and draws every bar. A bar is one
 flat tone, the full tone of its series, with a small corner at its measured end: `--radius-xs` or a
 quarter of the bar's width, whichever is smaller. Its foot stays square on the zero line. It takes
-two thirds of its column, and at most 48px. A bar in `accent`, `bad` or `neutral` draws at 85% at
-rest, and still clears 3:1 on the card and the page. The bar that a hover, a tap or the arrow keys
-make active draws at full strength, at once, with no transition. The other tones stay at full
-strength, because at 85% they fall under 3:1. A `line` chart fills under each line with its tone, at
+two thirds of its column, and at most 48px. A `line` chart fills under each line with its tone, at
 20% at the line's highest value and fading to nothing at the plot's floor. A 1px band of the chart's
 ground runs along each side of each line, so the line keeps 3:1 where it crosses a fill. An `area`
 keeps its own fill.
+
+**The highlight.** A hover, a tap or the arrow keys make one mark active: a bar, a slice, a point of
+a line, or a column of a `line`, `area` or `stacked` chart. The active bar, stacked part, slice or
+point takes the hover step of its own tone, and draws no ring. The active slice draws over the slice
+after it. In a `line` or `area` chart, the points of the active column take the hover step. A `line`
+series in `bars`, and a `spark`, draw a point on the active value. A `bars` chart or a `spark` with a
+line keeps 5px free at the top and the floor of its plot, so the plot does not cut that point. While
+keyboard focus is in the chart, the active bar, stacked part or slice also takes a 2px ring of
+`--strong`, so the focus has a mark of its own. No other mark changes or dims: every mark draws at
+full strength at rest and while another mark is active, so every tone keeps 3:1 on the card and the
+page. A dim cannot keep it, because `info` on the dark card is 3.15:1 at full strength. The change
+is at once, with no transition. It is the same in every variant, look and tone, in both themes.
 
 **Labels.** In `bridge`, the chart prints every step's `short` name under its step, and a name that
 does not fit its column wraps at a word break. A bridge column is as wide as its widest word, so a
@@ -2077,7 +2299,7 @@ for markup that you write yourself, or on a server that must give the same resul
 | `icon(name, cls)`, `illo(name)`, `iconNames`, `illoNames`, `iconCategories` | Line glyphs and illustrations as SVG strings. `sun` and `moon` are also exported. |
 | `iconOnlyAllowed`, `iconOnlyNames`, `iconMeanings` | The icon rules as data: which glyphs may stand without a word, and the words that each one may mean. |
 | `seedling`, `prism`, `brand` | The brand mark. |
-| `ACCENTS`, `accentSwatchStyle(accent)` | The accent names, and the `--swatch` property of a swatch button. |
+| `ACCENTS` | The accent names that `data-accent` takes. |
 | `ACCOUNT_NAV` | The kit's default account navigation. |
 | `AVATAR_HUES`, `avatarHue(key)`, `avatarInitials(name)` | The avatar hue and initials, for a mark that you draw yourself. |
 | `calloutIcons` | The default glyph of each callout tone. |
@@ -2090,7 +2312,7 @@ for markup that you write yourself, or on a server that must give the same resul
 | `observeNavFit(row)`, `revealCurrentNav(row)`, `revealFocusedNav(row, target)` | The route tab sizing and scrolling, for a tab row that you draw yourself. |
 | `chartScale`, `bridgeWalk`, `pointTarget`, `CHART_FLOOR` | The chart arithmetic, with no DOM. |
 | `formatNumericValue`, `formatDeltaValue` | Table values as plain text. |
-| `PAGE_SIZES`, `DEFAULT_PAGE_SIZE`, `segmentedNextIndex`, `nearestSection`, `themeIcon` | Small shared values and helpers. |
+| `PAGE_SIZES`, `DEFAULT_PAGE_SIZE`, `segmentedNextIndex`, `themeIcon` | Small shared values and helpers. |
 | `prefersReducedMotion()`, `staggerDelay`, `initReveal`, `replay`, `playEntrance`, `transitionMs(el)`, `ENTRANCE_FALLBACK_MS` | The motion helpers. See [Motion](foundations.md#motion). |
 
 The public surface is the set of names that the root entry exports. Other modules ship in the
@@ -2123,15 +2345,12 @@ fragments stay as they are.
 
 Ask what is behind the choice. If a choice shows a different block of content on the same page, that
 content is a panel. Use [`Tabs`](#tabs). If a choice only narrows a list, flips a unit or sets a
-preference, there is no panel. When all the options fit on one row, use [`Segmented`](#segmented).
-Both need a name in `label`.
-
-### SuccessPanel or Success?
-
-Ask how much of the screen the confirmation owns. After a form submit, or in a card on a page where
-the user stays, use `SuccessPanel` with `title` and `sub`. When the confirmation is the whole screen
-and the user needs somewhere to go next, use [`Success`](#success-confirmations). The two use
-different classes, so a style change to one does not change the other.
+preference, there is no panel. For short options alone on their row, use [`Segmented`](#segmented).
+A filter keeps its tiles beside other controls with a [toolbar separator](#toolbar-separator). Any
+other choice beside a control uses a quiet [`Dropdown`](#dropdown) with `variant="select"` and
+`ghost`. For longer labels, use a
+radio or checkbox [`CheckList`](#checkbox-and-switch), and blocks when an option needs a second
+line. Each needs a name: `label` on `Segmented` and `Tabs`, `ariaLabel` on the dropdown.
 
 ---
 

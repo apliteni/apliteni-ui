@@ -188,6 +188,11 @@
      on a near-black page reaches 1.20 at its core and has nowhere else to go.
      Light draws one line and adds a faint short drop. why: docs/foundations.md#elevation */
   --card-edge: var(--border);          /* a card */
+  /* A card that names its level. Soft is the grouping box, raised a card that stands
+     off the page. Dark draws both with the strong hairline, so a soft card still shows
+     its edge on the near-black page. #987 */
+  --card-edge-soft: var(--border-strong);
+  --card-edge-raised: var(--border-strong);
   --rail-edge: var(--border);          /* the shell's rail */
   --float-edge: var(--border-strong);  /* a floating surface, outer line */
   --float-edge-inner: var(--border);   /* a floating surface, inner line */
@@ -401,6 +406,17 @@
   --chart-info-fade: #5f3d6c;
   --chart-neutral: #a29db6;
   --chart-neutral-fade: #686478;
+  /* A tone's hover step, which the active mark takes while a pointer, a tap or the
+     arrow keys make it active. Here it is the tone mixed 25% towards white, which
+     reads as stronger on the dark card. It clears 3:1 on the card and the page.
+     why: docs/components.md#chart */
+  --chart-accent-hover: #679cda;
+  --chart-accent-soft-hover: #5cbdbf;
+  --chart-bad-hover: #e68f99;
+  --chart-good-hover: #799b69;
+  --chart-warn-hover: #c9a95c;
+  --chart-info-hover: #ad80b8;
+  --chart-neutral-hover: #b9b6c8;
 
   /* Accent gradient stops (hero headline, marketing) — overridden per sub-theme.
      --grad-from is pinned to a literal rather than tracking --purple-light, which #157
@@ -468,6 +484,8 @@
      why: docs/foundations.md#elevation */
   --level-line: color-mix(in srgb, var(--border) 50%, var(--border-strong));
   --card-edge: var(--level-line);
+  --card-edge-soft: var(--border);
+  --card-edge-raised: var(--level-line);
   --rail-edge: var(--level-line);
   --float-edge: var(--level-line);
   --float-edge-inner: transparent;
@@ -621,6 +639,14 @@
   --chart-info-fade: #b998c0;
   --chart-neutral: #5c6270;
   --chart-neutral-fade: #a5a9b0;
+  /* The hover step here is the tone mixed 25% towards black: a darker shade. */
+  --chart-accent-hover: #1a518e;
+  --chart-accent-soft-hover: #037375;
+  --chart-bad-hover: #913e48;
+  --chart-good-hover: #2f511f;
+  --chart-warn-hover: #7f5f0b;
+  --chart-info-hover: #60336a;
+  --chart-neutral-hover: #454a54;
 
   --grad-from: var(--purple-light);
   --grad-to: var(--cyan);
@@ -696,7 +722,6 @@
 .ui-drawer__footer,
 .ui-drawer__panel,
 .ui-dropdown__panel,
-.ui-fbcomposer,
 .ui-filter-bar__chip,
 .ui-float-bar,
 .ui-footer--app,
@@ -716,10 +741,9 @@
   --code-bg: var(--code-chip-surface);
 }
 
-/* #850: a card on the page draws no box, so a chip inside one sits on the page and takes
- * the same surface a chip on the page takes. #850's review keeps the dark card's own
- * paint, so a chip inside one takes the page, the rung below it — --code-chip-surface is
- * the page's chip in dark and the page's chip in light, where the two agree. The split
+/* A card paints the card surface, so a chip inside one takes --code-chip-surface: the
+ * page in dark, the quiet fill in light. A flat card paints nothing, so a chip inside one
+ * sits on the page and takes the page's chip, #987. The split
  * auth's plain half and its shell paint the page for the same reason, and a tinted card
  * keeps the plain card as its step. */
 .ui-card {
@@ -741,6 +765,7 @@
 }
 .ui-card--accent,
 .ui-card--live,
+.ui-card--flat,
 .ui-auth--split,
 .ui-auth--split .ui-auth__pane {
   --code-bg: var(--code-chip-page);
@@ -778,14 +803,13 @@
 .ui-snippet--reveal { --code-bg: var(--surface); }
 
 /* A wash is not a rung: it is a layer the kit paints OVER one, and it paints behind a chip
- * rather than under it, so the chip's ground moves and the chip does not. These five take
- * caller markup — callout() and the success panel hand their body straight through — so a
+ * rather than under it, so the chip's ground moves and the chip does not. These four take
+ * caller markup — callout() hands its body straight through — so a
  * chip inside one is ordinary product markup rather than a shape anybody hand-places. */
 .ui-callout--info,
 .ui-callout--success,
 .ui-callout--warn,
-.ui-callout--danger,
-.ui-success { --code-bg: var(--wash-code-bg); }
+.ui-callout--danger { --code-bg: var(--wash-code-bg); }
 
 /* React badges and pills accept inline code on opaque or translucent status fills. */
 .ui-badge,

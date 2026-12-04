@@ -238,9 +238,10 @@ test('every family that carries a layer has something to hang it on', () => {
 /**
  * Every rule in the sheet that declares a clearance or opens a gap, one entry
  * per SELECTOR — a group of nine written on nine lines is nine containers, and
- * a scan that only matched single selectors skipped every one of them.
+ * a scan that only matched single selectors skipped every one of them. A compound
+ * selector, such as `.ui-dropdown__item.has-parts`, is one container too.
  */
-const containers = [...css.matchAll(/(?:^|\n)\s*((?:\.[\w-]+(?:\s+\.?[\w-]+)*)(?:\s*,\s*(?:\.[\w-]+(?:\s+\.?[\w-]+)*))*)\s*\{([^{}]*)\}/g)]
+const containers = [...css.matchAll(/(?:^|\n)\s*((?:\.[\w-]+(?:\.[\w-]+)*(?:\s+\.?[\w-]+(?:\.[\w-]+)*)*)(?:\s*,\s*(?:\.[\w-]+(?:\.[\w-]+)*(?:\s+\.?[\w-]+(?:\.[\w-]+)*)*))*)\s*\{([^{}]*)\}/g)]
   .filter((m) => /--tap-clear|(?:^|[;\s])(?:(?:row-|column-)?gap|margin(?:-[\w-]+)?)\s*:/.test(m[2]))
   .flatMap((m) => splitSelectorList(m[1]).map((sel) => ({ selector: sel, body: m[2] })));
 
@@ -390,6 +391,8 @@ const FLOOR_ROWS = [
   { within: '.ui-pager--steps .ui-pager__steps', part: 'ui-pager__step', widths: [390, 820], why: 'docs/components.md#pagination' },
   { within: '.topbar__in .acct', part: 'avatar', widths: [390], why: 'docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step' },
   { within: '.topbar__in', part: 'toggle', widths: [390], why: 'docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step' },
+  { within: '.ui-dropdown__head-actions', part: 'ui-btn', widths: [390], why: 'docs/components.md#dropdown' },
+  { within: '.ui-dropdown__item.has-parts', part: 'ui-btn', widths: [390], why: 'docs/components.md#dropdown' },
 ];
 
 test('each kit row that promises the floor is a container this sheet declares', () => {
@@ -601,6 +604,32 @@ test('this gate rejects a cap read from the viewport instead of the content', ()
   );
 });
 
+test('the pass pairing allows only a target cut at a scroll edge to be in one run', async () => {
+  // The mutation half of #1009's pairing: a target the sheet removes from the middle of a
+  // story still fails, and only one already cut across at a scroll region's edge passes.
+  const { pairPasses } = await import('./lib/tap-zone.js');
+  // Limit: the targets are fabricated with their `cuts`. What the probe records in a
+  // browser is measured only by the TAP_ZONES half.
+  const t = (label, cuts = []) => ({ story: 's', tag: 'button', cls: 'ui-btn', text: '', label, cuts });
+  const both = [t('Apply A'), t('Apply B')];
+  const edge = pairPasses([...both, t('Apply C', ['scroll'])], both);
+  assert.deepEqual([edge.lost.length, edge.edge.length, edge.A.length, edge.B.length], [0, 1, 2, 2],
+    'A target cut at a scroll edge in one run only was not set aside, or its pair was kept.');
+  const gone = pairPasses([...both, t('Apply C')], both);
+  assert.deepEqual(gone.lost.map((x) => x.label), ['Apply C'], 'A target the sheet removed passed.');
+  // Finding 1: an overflow hidden or clip ancestor does not scroll, so nothing reaches the rest.
+  const hidden = pairPasses([...both, t('Apply C', ['clip'])], both);
+  assert.deepEqual(hidden.lost.map((x) => x.label), ['Apply C'], 'A target cut by an ancestor that does not scroll passed.');
+  const mixed = pairPasses([...both, t('Apply C', ['scroll', 'clip'])], both);
+  assert.deepEqual(mixed.lost.map((x) => x.label), ['Apply C'], 'A target that a scroll and a clip both cut passed.');
+  // Finding 2: a cut target only in the run with the sheet escapes every floor check.
+  const added = pairPasses(both, [...both, t('Apply C', ['scroll'])]);
+  assert.deepEqual([added.lost.map((x) => x.label), added.edge.length], [['Apply C'], 0],
+    'A cut target only in the run with the sheet was set aside.');
+  const order = pairPasses([t('Apply A', ['scroll']), t('Apply B')], [t('Apply B')]);
+  assert.equal(order.A[0].label, order.B[0].label, 'The pairing compared two different targets.');
+});
+
 test('the shrink check reads an edge-stopped side as a lower bound', async () => {
   // The mutation half of the edge rule: the same 1px loss fails on a side another
   // control stops, and passes only where the viewport edge stops the pass with the sheet.
@@ -622,6 +651,35 @@ test('the shrink check reads an edge-stopped side as a lower bound', async () =>
   assert.equal(shrinks({ drawn: [60, 30], sides: [0, 11, 7, 7], edges: free },
     { drawn: [60, 30], sides: [10, 11, 7, 7], edges: atLeft }, TAP_MIN), true,
     'An edge in the pass without the sheet hid the reach a control took in the pass with it.');
+});
+
+test('the shrink check reads a side on a half pixel as one sample either way', async () => {
+  // #979: an input whose top landed on y 13479.5 with the sheet gave the point above it to
+  // its own positioned group, and read 45 against 46 with no pixel taken. The same cut
+  // pixel is shared in the lost-pixel rule. Limit: one pixel on such an axis is not seen.
+  const { shrinks } = await import('./lib/tap-zone.js');
+  const free = [false, false, false, false];
+  const t = (sides, offGrid) => ({ drawn: [40, 30], sides, edges: free, offGrid });
+  const A = t([2, 2, 1, 1], free);
+  const top = [false, false, true, false];
+  assert.equal(shrinks(t([2, 2, 0, 1], top), A, TAP_MIN), false,
+    'A top on a half pixel read one sample less and was failed for it.');
+  assert.equal(shrinks(t([2, 2, 1, 1], free), t([2, 2, 2, 1], top), TAP_MIN), false,
+    'A top on a half pixel in the pass without the sheet was not read as shared.');
+  assert.equal(shrinks(t([2, 2, 0, 1], top), t([2, 2, 2, 1], free), TAP_MIN), true,
+    'Two pixels lost on a half-pixel top passed: the slack is one sample.');
+  assert.equal(shrinks(t([2, 2, 0, 1], [false, false, false, true]), A, TAP_MIN), true,
+    'A half pixel on the bottom excused a loss on the top.');
+  assert.equal(shrinks(t([2, 2, 0, 1], free), A, TAP_MIN), true,
+    'A loss of one pixel on a whole-pixel top passed.');
+  // A box at y 13479.5 with a whole-pixel height has both its top and its bottom off the grid.
+  const both = [false, false, true, true];
+  assert.equal(shrinks(t([2, 2, 0, 0], both), A, TAP_MIN), true,
+    'A pixel lost on the top and one on the bottom passed: the axis takes one sample, not one a side.');
+  assert.equal(shrinks(t([2, 2, 0, 1], both), A, TAP_MIN), false,
+    'A box with both sides on a half pixel was failed for one sample.');
+  assert.equal(shrinks(t([1, 1, 1, 1], [true, true, false, false]), A, TAP_MIN), true,
+    'A pixel lost on the left and one on the right passed.');
 });
 
 /* A filter chip has no remove mark, so its trigger is the chip's one control and reads the
@@ -657,7 +715,7 @@ test('the two sheets are measured at one shared viewport', () => {
 const RUN = process.env.TAP_ZONES === '1';
 
 test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' }, async (t) => {
-  const { storySubjects, rowFixtures, kitStylesheet, pass, settle, playwright, flatten, name, shrinks, STAT_VARIANTS, STAT_PLACES, STAT_CARDS } =
+  const { storySubjects, rowFixtures, kitStylesheet, pass, settle, playwright, flatten, name, shrinks, pairPasses, STAT_VARIANTS, STAT_PLACES, STAT_CARDS } =
     await import('./lib/tap-zone.js');
 
   const pw = await playwright();
@@ -739,10 +797,11 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
       + 'everything below would have measured the desktop kit and called it green.',
     );
 
-    const A = flatten(before.rows);
-    const B = flatten(after.rows);
+    const paired = pairPasses(flatten(before.rows), flatten(after.rows));
+    assert.deepEqual(paired.lost.map((x) => `${x.story} ${name(x)} ${x.label}`), [], 'The two runs found different targets.');
+    const { A, B } = paired;
     assert.equal(A.length, B.length, 'The two runs found different numbers of targets.');
-    t.diagnostic(`${A.length} targets without the sheet, ${B.length} with it`);
+    t.diagnostic(`${A.length} targets in both runs, ${paired.edge.length} at a scroll region's edge in one run only`);
     assert.ok(
       B.length >= 1000,
       `${B.length} targets measured at 390. The count is the coverage; a collapse here is a `
@@ -1040,19 +1099,20 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
     });
 
     await t.test('each wordless option owns a 44px target without crossing the shared middle', () => {
-      // The chart/table switch in a card's tools: two 24px glyph pills in a 32px
-      // track. The symmetric clamp left each at 28 across, so a tap at the pill's
-      // edge ran the neighbour; the fix opens the LEFT option left and the RIGHT
-      // option right, past the pill's outer edge, never into the shared middle.
+      // The chart/table switch in a card's tools: two 32px glyph tiles 8px apart
+      // (#979). A symmetric clamp ran a tap at the tile's edge into the neighbour;
+      // the fix opens the LEFT option left and the RIGHT option right, past the
+      // tile's outer edge, and each takes only half the gap toward the middle.
       const wordless = B.filter((b) => b.story === 'fixture:wordless-switch' && b.cls.split(/\s+/).includes('ui-seg--icon'));
       assert.equal(wordless.length, 2, `expected 2 wordless options, found ${wordless.length}`);
       const [left, right] = wordless;
       for (const b of wordless) {
         assert.ok(b.reach[0] >= 44 - 0.5 && b.reach[1] >= 44 - 0.5, `${name(b)} reaches ${b.reach.join('x')}, not 44x44`);
       }
-      // The outer side opens past the pill's edge, not by centring into the gap.
-      assert.ok(left.sides[0] >= 13, `the left option opens ${left.sides[0]}px left, not past the pill's edge`);
-      assert.ok(right.sides[1] >= 13, `the right option opens ${right.sides[1]}px right, not past the pill's edge`);
+      // The outer side opens past the tile's edge, not by centring into the gap:
+      // 32 + 4 inward + 8 outward is the 44px floor.
+      assert.ok(left.sides[0] >= 7.5, `the left option opens ${left.sides[0]}px left, not past the tile's edge`);
+      assert.ok(right.sides[1] >= 7.5, `the right option opens ${right.sides[1]}px right, not past the tile's edge`);
       // The shared middle is respected: neither option crosses the gap's midpoint.
       assert.ok(left.sides[1] <= 4, `the left option reaches ${left.sides[1]}px into the gap, crossing the shared middle`);
       assert.ok(right.sides[0] <= 4, `the right option reaches ${right.sides[0]}px into the gap, crossing the shared middle`);
@@ -1280,8 +1340,8 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
       // — under the kit's own 2.5.8 minimum — and the count still rose, because
       // the checkbox is not on the per-family list and nothing printed its
       // number. A per-target floor catches that whoever is looking.
-      // Half a pixel of slack: a reach is sampled on the integer grid, so a box
-      // whose edge moves within one pixel can read one either way. A side the
+      // Half a pixel of slack: a reach is sampled on the integer grid. A side whose
+      // edge lies off that grid reads one sample either way (#979). A side the
       // viewport edge stops is not counted: a gap that wraps a control to x=0
       // takes no reach from it there.
       const shrunk = [];
@@ -1431,7 +1491,18 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
       const which820 = subjects.filter((s2) => s2.html.includes('ui-pager--steps'));
       const lost820 = shortIn(flatten((await at(820, true, noPager, which820)).rows));
       assert.ok(lost820.some((l) => l.includes('ui-pager--steps')), 'The gate passed the pager steps at 32x32 on a touch tablet.');
-      t.diagnostic(`mutations: ${lostAccount.length} account, ${lostPager.length} pager at 390, ${lost820.length} pager at 820 short`);
+      // A menu panel's last head action hung 5px from the panel's edge, and two lines of row
+      // actions stood 8px apart, as the round-1 review of #1005 measured (#970). Each comes back short.
+      const noHead = withCss.replace(/\.ui-dropdown__head-actions > \.ui-btn--ghost:last-child \{ margin-inline-end: 0 !important; \}/, '');
+      const noRows = withCss.replace(/\.ui-dropdown__actions \{ row-gap:[^}]*\}/, '');
+      assert.notEqual(noHead, withCss, 'the head mutation did not apply');
+      assert.notEqual(noRows, withCss, 'the row actions mutation did not apply');
+      const panels = subjects.filter((s2) => s2.html.includes('ui-dropdown__head-actions'));
+      const lostHead = shortIn(flatten((await at(390, true, noHead, panels)).rows));
+      assert.ok(lostHead.some((l) => l.includes('in .ui-dropdown__head-actions')), 'The gate passed a head action that the panel edge cuts.');
+      const lostRows = shortIn(flatten((await at(390, true, noRows, panels)).rows));
+      assert.ok(lostRows.some((l) => l.includes('“Accept”')), 'The gate passed two lines of row actions 8px apart.');
+      t.diagnostic(`mutations: ${lostAccount.length} account, ${lostPager.length} pager at 390, ${lost820.length} pager at 820, ${lostHead.length} head, ${lostRows.length} row actions short`);
     });
 
     await t.test('every control in the Button gallery reaches the floor', async () => {
@@ -1608,6 +1679,32 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
         );
       }
     });
+  } finally {
+    await browser.close();
+  }
+});
+
+/* A region that takes the focus holds a button near its left edge, and the button's tap
+ * layer reaches past the region's edge. A tap there runs a control in the region, so the
+ * region keeps its reach on that side. The mutation stops the walk at any other owner, as
+ * the probe did before #1009, and must read the region's left side as 0. Limit: one region
+ * and one inner control on the inline axis. The sweep holds the rest. */
+test('a control inside a region gives the region its reach, not a loss', { skip: !RUN && 'set TAP_ZONES=1' }, async () => {
+  const { PROBE, playwright } = await import('./lib/tap-zone.js');
+  const html = '<style>.r{display:block;width:300px;height:60px;margin:40px 0 0 60px}'
+    + '.b{position:relative;margin:10px 0 0 8px;width:60px;height:30px}'
+    + '.b::after{content:"";position:absolute;inset:0 0 0 -20px}</style>'
+    + '<div class="r" tabindex="0" aria-label="Region"><button class="b">Box</button></div>';
+  const args = { html, size: TAP_MIN, interior: 8, families: [], within: [] };
+  const source = PROBE.toString();
+  const old = source.replace('if (o !== i && !(o !== -1 && el.contains(els[o]))) break;', 'if (o !== i) break;');
+  assert.notEqual(old, source, 'The mutation found no walk in the probe.');
+  const browser = await (await playwright()).chromium.launch({ executablePath: process.env.UI_CHROME });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+    const left = async (probe) => (await page.evaluate(`(${probe})(${JSON.stringify(args)})`)).find((t) => t.label === 'Region').sides[0];
+    assert.ok(await left(source) >= 10, 'The region lost the reach that its own button holds.');
+    assert.equal(await left(old), 0, 'The walk that stops at any owner still reached past the button, so this case proves nothing.');
   } finally {
     await browser.close();
   }

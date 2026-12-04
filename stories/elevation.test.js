@@ -115,7 +115,11 @@ test('the sweep sees every box-shadow the kit ships', () => {
 // edge now lives on the opt-in accent form, so the count is unchanged.
 // 29 -> 31: #866's movable card rests on --elev-rest in both themes, and its held form,
 // the empty source slot, drops it to `none`.
-  assert.equal(sweep.length, 31,
+// 31 -> 27: #979 draws a tile's edge as its border, so the strip's light track edge, the
+// accent tile's inset edge and the two `box-shadow: none` that took the edge off went.
+// 27 -> 29: #987's soft card drops the cast to `none`, and its raised card rests on --elev-rest.
+// 29 -> 25: #1009 removes the feedback widget's three and the accent swatch's band.
+  assert.equal(sweep.length, 25,
     `the kit's stylesheets declare ${sweep.length} box-shadow rules, not the pinned 25. `
     + 'Adding or removing one is fine — move the number, and check the new declaration '
     + 'against docs/foundations.md#elevation.');
@@ -171,9 +175,9 @@ test('the only cast shadow under src/ is a rung of the ladder', () => {
   // such a rule from the surfaces around them.
   const got = Object.fromEntries([...rungs].map(([layer, n]) => [layer, n / THEMES.length]));
   assert.deepStrictEqual(got, {
-    'var(--elev-rest)': 3,   // .ui-card (dark), .ui-card__page and .ui-card--movable (#866)
+    'var(--elev-rest)': 4,   // .ui-card (dark), .ui-card__page, .ui-card--movable (#866) and .ui-card--raised (#987)
     'var(--elev-rail)': 1,   // .ui-app__rail
-    'var(--elev-drop)': 13,  // the floating surfaces, each saying it once
+    'var(--elev-drop)': 12,  // the floating surfaces, each saying it once
   }, 'the ladder\'s declarations moved. If a surface dropped its rung, put it back; if one '
     + 'was added, move the number and check it against docs/foundations.md#elevation.');
 });
@@ -512,8 +516,9 @@ const ELEVATED = STYLE_FILES.flatMap((file) =>
   }));
 
 test('every surface painted on the floating step carries the floating treatment', () => {
-  assert.equal(ELEVATED.length, 7,
-    `${ELEVATED.length} rules paint background: var(--bg-elevated), not the pinned 7. `
+  // 7 -> 6: #1009 removes the feedback composer.
+  assert.equal(ELEVATED.length, 6,
+    `${ELEVATED.length} rules paint background: var(--bg-elevated), not the pinned 6. `
     + 'A surface added to or removed from the floating step is fine — move the number, and '
     + 'check the new rule against docs/foundations.md#elevation.');
   const offences = ELEVATED

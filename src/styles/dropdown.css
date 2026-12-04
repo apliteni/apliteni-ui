@@ -50,14 +50,18 @@
    with a small search field, filter bar and button. 32px with a mouse, 44px on a touch screen.
    #903, #938 why: docs/components.md#dropdown */
 .ui-dropdown--sm > .ui-dropdown__trigger { min-height: var(--control-height-sm); }
-/* The hover edge steps aside under the band: an accent edge one pixel inside an
-   accent band is the second band #578 round r34 took off the focus rules, and a
-   pointer resting on a focused control would put it back. One indicator, which is
-   what the kit's rows already chose. why: docs/foundations.md#the-focus-ring */
-/* Pressed and open keep the hover edge, so a press and an open menu show on the trigger. #915 */
+/* The trigger has a quiet button's look, so it answers as a quiet button does: the grey fill
+   under the pointer, while pressed and while its panel is open, and its own edge kept, with no
+   accent. Pressed and open keep the hover answer, so a press and an open menu show. The :where()
+   holds the fill at the resting rule's weight, so a trigger that a chip, a band or a row draws
+   with no ground keeps its own. An off trigger takes no fill. #915 #979
+   why: docs/components.md#dropdown */
 .ui-dropdown__trigger:enabled:active:not(:focus-visible),
 .ui-dropdown.open > .ui-dropdown__trigger:enabled:not(:focus-visible),
-.ui-dropdown__trigger:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--accent); border-color: var(--ui-dropdown-field-edge); }
+.ui-dropdown__trigger:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--control-edge); border-color: var(--ui-dropdown-field-edge); }
+.ui-dropdown__trigger:where(:enabled:not([aria-disabled]):hover),
+.ui-dropdown__trigger:where(:enabled:not([aria-disabled]):active),
+:where(.ui-dropdown.open) > .ui-dropdown__trigger:where(:enabled:not([aria-disabled])) { background: var(--surface-3); /* code-bg: inherit — the quiet fill of a control. */ }
 /* A ghost trigger draws no edge and no ground at rest, as a ghost button does. The chevron
    marks the control. The pointer and an open panel give it the fill of a hovered table row:
    the ghost button's --surface is a card's own ground and shows no change there. The invalid,
@@ -66,7 +70,7 @@
 /* --ui-dropdown-hang is the trigger's start padding: a form or a table pulls the trigger back by it. */
 .ui-dropdown:has(> .ui-dropdown__trigger--ghost) { --ui-dropdown-hang: 13px; }
 .ui-dropdown__trigger--ghost { background: transparent; border-color: transparent; padding-inline-start: var(--ui-dropdown-hang); }
-/* Pressed and open keep the ghost's hover answer: the fill and no edge. Each selector ties the #915 rule above and comes later. */
+/* Pressed and open keep the ghost's hover answer: the fill and no edge. */
 .ui-dropdown__trigger--ghost:enabled:active:not(:focus-visible),
 .ui-dropdown.open > .ui-dropdown__trigger--ghost:enabled:not(:focus-visible),
 .ui-dropdown__trigger--ghost:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: transparent; border-color: var(--ui-dropdown-field-edge); }
@@ -423,7 +427,31 @@
   .ui-dropdown__item.is-selected,
   .ui-dropdown__item.is-selected:hover:not(:focus-visible),
   .ui-dropdown__item.is-selected.is-active { background: Highlight; color: HighlightText; }
-  .ui-dropdown__item.is-selected :is(.ui-dropdown__label, .ui-dropdown__tick) { color: HighlightText; }
+  .ui-dropdown__item.is-selected .ui-dropdown__tick { color: HighlightText; }
+  /* A chosen row's ring stands on its own Highlight ground, so the system Highlight ring would
+     meet itself. It takes HighlightText, the pair's other half, as Archive does in a chosen row (#970).
+     Only the focused row sets it, so a control inside the row keeps its own ring. #1018 */
+  .ui-dropdown__item.is-selected:focus-visible { --ring: var(--ring-width) solid HighlightText; --ring-scroll: var(--ring); }
+}
+/* A panel that marks read state (#970): each row, marked is-flush, runs from edge to edge
+   with square corners, so a row under the pointer is one band. The row gives back the panel padding
+   as its own, so its content stays in place. why: docs/components.md#dropdown */
+.ui-dropdown__item.is-flush {
+  width: auto;
+  margin-inline: calc(var(--ui-dropdown-pad) * -1);
+  padding-inline: calc(12px + var(--ui-dropdown-pad));
+  border-radius: 0;
+}
+/* An unread row has a semibold label and the accent dot under its time, and no tint: the owner
+   chose no accent ground for a new row in #970 round 4. It takes a read row's hover and focus. */
+.ui-dropdown__item.is-unread .ui-dropdown__label { font-weight: var(--weight-semibold); }
+.ui-dropdown__aside:has(> .ui-dropdown__unread) { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.ui-dropdown__unread.ui-dot { background: var(--accent); margin-block: calc((var(--text-xs) * 1.35 - var(--space-2)) / 2); }
+@media (forced-colors: active) {
+  /* Forced colours drop the accent, so the dot keeps a system ink. */
+  .ui-dropdown__unread.ui-dot { forced-color-adjust: none; background: CanvasText; }
+  /* The hover border takes 1px of the flush row's padding, so its text stays in place. */
+  .ui-dropdown__item.is-flush:hover { padding-inline: calc(11px + var(--ui-dropdown-pad)); }
 }
 /* The row draws its ring inward, so a row scrolled flush with the list's edge cannot have it
    clipped and the list scrolls as it did. A focused row takes no ground of its own, so the
@@ -445,6 +473,19 @@
    destructive row keeps its state ink. #877 */
 .ui-dropdown__item.is-selected:not(.is-disabled, .is-danger) > :is(.ui-dropdown__ic, .ui-dropdown__more),
 .ui-dropdown__item.is-active:not(.is-disabled, .is-danger) > :is(.ui-dropdown__ic, .ui-dropdown__more) { color: var(--selected-ink); }
+/* Forced colours give a title link LinkText and a button ButtonText, which can vanish on the
+   chosen row's Highlight, and they set text on a Canvas backplate. So the title, the glyphs and
+   Archive opt out and take HighlightText, the Highlight pair, as a current nav row does. Archive's
+   ring takes it too, as the system ring is Highlight. Under the pointer Archive keeps the system
+   button pair and ring. #970 */
+@media (forced-colors: active) {
+  .ui-dropdown__item.is-selected .ui-dropdown__label,
+  .ui-dropdown__item.is-selected:not(.is-disabled, .is-danger) > :is(.ui-dropdown__ic, .ui-dropdown__more),
+  .ui-dropdown__item.is-selected .ui-dropdown__archive:not(:hover) { forced-color-adjust: none; color: HighlightText; }
+  .ui-dropdown__item.is-selected .ui-dropdown__archive:not(:hover) {
+    background: transparent; border-color: HighlightText; --ring: var(--ring-width) solid HighlightText; --ring-scroll: var(--ring);
+  }
+}
 
 /* A row that opens a submenu (#736): the current value at the trailing edge in body ink,
    then a chevron. The submenu is a second panel beside this one, or, in a panel marked
@@ -484,14 +525,21 @@
 
 /* A row with a description is two lines tall. Its glyph, its trailing parts and its
    tick centre on the label line, not on the middle of the two lines. The badge
-   subtracts its own line and its block padding (#798). */
-.ui-dropdown__item:has(> .ui-dropdown__main > .ui-dropdown__desc) {
+   subtracts its own line and its block padding (#798). An unread row is two lines tall
+   at its end, the time over the dot, so its time also sits on the label line (#970). */
+.ui-dropdown__item:has(> .ui-dropdown__main > .ui-dropdown__desc),
+.ui-dropdown__item.is-unread,
+.ui-dropdown__item.has-parts {
   --ui-dropdown-line: var(--line-detail);
   align-items: flex-start;
 }
-.ui-dropdown__item:has(> .ui-dropdown__main > .ui-dropdown__desc) > :is(.ui-dropdown__ic, .ui-dropdown__tick, .ui-dropdown__more) { height: var(--ui-dropdown-line); align-items: center; }
-.ui-dropdown__item:has(> .ui-dropdown__main > .ui-dropdown__desc) > .ui-dropdown__aside { line-height: var(--ui-dropdown-line); }
-.ui-dropdown__item:has(> .ui-dropdown__main > .ui-dropdown__desc) > .ui-dropdown__badge { margin-top: calc((var(--ui-dropdown-line) - var(--line-detail)) / 2 - var(--ui-dropdown-badge-pad)); }
+.ui-dropdown__item:has(> .ui-dropdown__main > .ui-dropdown__desc) > :is(.ui-dropdown__ic, .ui-dropdown__tick, .ui-dropdown__more),
+.ui-dropdown__item.has-parts > .ui-dropdown__ic,
+.ui-dropdown__item.is-unread > :is(.ui-dropdown__ic, .ui-dropdown__tick, .ui-dropdown__more) { height: var(--ui-dropdown-line); align-items: center; }
+.ui-dropdown__item:has(> .ui-dropdown__main > .ui-dropdown__desc) > .ui-dropdown__aside,
+.ui-dropdown__item.is-unread > .ui-dropdown__aside { line-height: var(--ui-dropdown-line); }
+.ui-dropdown__item:has(> .ui-dropdown__main > .ui-dropdown__desc) > .ui-dropdown__badge,
+.ui-dropdown__item.is-unread > .ui-dropdown__badge { margin-top: calc((var(--ui-dropdown-line) - var(--line-detail)) / 2 - var(--ui-dropdown-badge-pad)); }
 
 /* Disabled + danger rows */
 .ui-dropdown__item.is-disabled {
@@ -547,6 +595,57 @@
   border-top: 1px solid var(--border);
   border-radius: 0 0 var(--radius-xl) var(--radius-xl);
 }
+
+/* A head with actions: the title at the start, one or two small buttons at the end. The
+   12px gap is 44px less the 32px button, so two tap zones fit between the drawn edges.
+   A head without actions keeps its own layout, such as the AppShell account panel's.
+   #970 why: docs/components.md#dropdown */
+.ui-dropdown__panel > .ui-dropdown__head:has(> .ui-dropdown__head-actions) {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+.ui-dropdown__head-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+/* The head actions and a foot button are ghost buttons, by the owner's decision (#970). Under the
+   pointer they take a menu row's hover ground, as the pager step does on a card (#953): the
+   kit's quiet ghost fill, --surface-3, measures 1.04:1 on a dark floating panel (#979). */
+.ui-dropdown__panel .ui-btn--ghost:hover:not(:disabled):not(:focus-visible) { background: var(--float-row-fill); /* code-bg: inherit — control paint under the pointer; the panel is the ground. */ }
+/* A borderless button hangs its padding out, so its glyph or its label meets the text edge of the
+   head or the foot, as a ghost select does in a form (#888). */
+.ui-dropdown__head-actions > .ui-btn--ghost:last-child { margin-inline-end: calc(-1 * (var(--btn-pad-y) + 1px)); }
+.ui-dropdown__foot > .ui-btn--ghost { margin-inline-start: calc(-1 * (var(--btn-pad-x) + 1px)); }
+/* A hung button stands 1px from the panel edge, which cuts an outward ring, so it draws the ring
+   inward, as a menu row does. why: docs/foundations.md#the-focus-ring */
+.ui-dropdown__head-actions > .ui-btn--ghost:focus-visible,
+.ui-dropdown__foot > .ui-btn--ghost:focus-visible { outline: var(--ring-scroll); outline-offset: var(--ring-scroll-offset); }
+
+/* A row with parts (#970): a band, not a link, so it shows no hand. Its label is the link that
+   picks it. The band takes the hover ground while the pointer is on the label, and the label's
+   focus ring, inward, so a row is still one full-width band. Each button keeps its own hover,
+   and a chosen row keeps its selected fill over every part.
+   why: docs/components.md#dropdown */
+.ui-dropdown__item.has-parts { cursor: default; }
+.ui-dropdown__item.has-parts:not(.is-selected):hover:not(:has(> .ui-dropdown__main > .ui-dropdown__open:hover)) { background: none; }
+/* The label's box reaches the 24px target floor, and the margin gives the space back. */
+.ui-dropdown__open { color: inherit; text-decoration: none; cursor: pointer;
+  --ui-dropdown-open-pad: 2px; padding: var(--ui-dropdown-open-pad) 0; margin: calc(var(--ui-dropdown-open-pad) * -1) 0; }
+.ui-dropdown__open:focus-visible { outline: none; }
+.ui-dropdown__item.has-parts:has(> .ui-dropdown__main > .ui-dropdown__open:focus-visible) { outline: var(--ring-scroll); outline-offset: var(--ring-scroll-offset); }
+/* One or two small buttons under the text, with the head actions' gap. */
+.ui-dropdown__actions { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin-block-start: var(--space-2); }
+/* Archive stands on the label line at the row's end. It hangs its padding out, so its glyph meets
+   the row's text edge, as the last head action does, and it draws its ring inward. */
+.ui-dropdown__archive {
+  flex: none;
+  margin-block: calc((var(--ui-dropdown-line) - var(--btn-height-sm)) / 2);
+  margin-inline-end: calc(-1 * (var(--btn-pad-y) + 1px));
+}
+.ui-dropdown__archive:focus-visible { outline: var(--ring-scroll); outline-offset: var(--ring-scroll-offset); }
+
+/* A failed load, in place of the rows: one line on the row's grid, with its padding and gap.
+   The danger glyph leads, and Retry stands at the end. #970 why: docs/components.md#dropdown */
+.ui-dropdown__error { display: flex; align-items: center; gap: 11px; padding: 9px 12px; }
+.ui-dropdown__error > .ui-dropdown__ic { color: var(--status-danger-ink); }
+.ui-dropdown__error > .ui-btn { margin-inline-start: auto; flex: none; }
 
 /* Search — `search: true` pins a field above the rows and filters them as the
    reader types. The rows move into a list of their own, so the field stays put
@@ -632,6 +731,9 @@
    ground, so the chip takes --dim there too. #877 */
 .ui-dropdown__item.is-active > .ui-dropdown__badge.is-state,
 .ui-dropdown__item.is-selected > .ui-dropdown__badge.is-state { /* muted-ink: state — archived badge on the search pick or the chosen row */ color: var(--dim); }
+/* A trigger takes the grey fill under the pointer, pressed and open, where --muted reads 4.39:1
+   in dark. The chip in it keeps --dim in every state, so it does not change ink with the fill. #979 */
+.ui-dropdown__trigger .ui-dropdown__badge.is-state { /* muted-ink: state — archived badge on the trigger's quiet fill */ color: var(--dim); }
 
 /* A picker of people. A mark leads the trigger and each row; with no value the trigger
    shows the dashed ring beside the placeholder in the placeholder ink. The mark's own
@@ -669,7 +771,10 @@
 .ui-field > .ui-dropdown > .ui-dropdown__trigger .ui-dropdown__line { padding-inline-end: calc(var(--space-4) + var(--space-2)); }
 .ui-field > .ui-dropdown > .ui-dropdown__trigger > .ui-dropdown__line { grid-area: 1 / 1; }
 .ui-field > .ui-dropdown > .ui-dropdown__trigger > .ui-dropdown__chevron { grid-area: 1 / 2; }
-.ui-field > .ui-dropdown > .ui-dropdown__panel { inline-size: 100%; min-width: 0; }
+/* A lifted panel is fixed, so its 100% is the view. Then the wiring writes the trigger's
+   width as --ui-dropdown-anchor, and a panel that has its own width, such as a calendar,
+   can keep it. #924, #1006 */
+.ui-field > .ui-dropdown > .ui-dropdown__panel { inline-size: var(--ui-dropdown-anchor, 100%); min-width: 0; }
 
 @supports (corner-shape: squircle) {
   .ui-dropdown__search-input { corner-shape: squircle; }
@@ -748,6 +853,23 @@
   vertical-align: top;
   margin-inline-start: calc(var(--ui-dropdown-hang) * -1);
   margin-block: calc((var(--ui-cell-line) - var(--btn-height-sm)) / 2);
+}
+/* A ghost trigger that starts its row has its value on the row's text edge too, and the pill
+   hangs into the room before it: first in a toolbar, and on a phone first in the title-row
+   tools, under a full-width toolbar field, or stacked in a card row. On a phone it hangs 12px,
+   so the pill and its ring stay inside the 16px page margin. A setting row and an open row keep
+   their control beside the label on a phone, so they are left out. Limit: a trigger that a
+   toolbar or a setting row wraps to a new line for lack of room keeps its padding. #987
+   why: docs/components.md#dropdown */
+.ui-toolbar > .ui-dropdown:first-child:has(> .ui-dropdown__trigger--ghost) { margin-inline-start: calc(var(--ui-dropdown-hang) * -1); }
+@media (max-width: 560px) {
+  :is(.ui-toolbar > .ui-dropdown:first-child,
+    .ui-app__title-row > .ui-app__tools > .ui-dropdown:first-child,
+    .ui-toolbar > :is(.ui-input, .ui-input-group) + .ui-dropdown,
+    .ui-card__row:not(.ui-card__row--setting, .ui-card__row--open) > .ui-dropdown):has(> .ui-dropdown__trigger--ghost) {
+    --ui-dropdown-hang: var(--space-3);
+    margin-inline-start: calc(var(--ui-dropdown-hang) * -1);
+  }
 }
 /* The value takes the weight of the text around it. The chevron marks the control. */
 .ui-dropdown__trigger--ghost .ui-dropdown__value { font-weight: var(--weight-normal); letter-spacing: normal; }

@@ -13,6 +13,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { cmpVersion } from '../site/changelog.mjs';
 
 /** The order sections appear in, and the heading each type gets. */
 const SECTIONS = [
@@ -27,6 +28,36 @@ const SECTIONS = [
 const titleCase = (type) => type.charAt(0).toUpperCase() + type.slice(1);
 
 /**
+ * A changelog line must fit this many words. Longer reads as a paragraph, not
+ * a line, and the release notes are what a person scans.
+ */
+export const CHANGE_WORD_LIMIT = 30;
+
+/**
+ * Entries at or below this version predate the limit and are grandfathered.
+ * 0.241.1 is the last version released before the rule landed.
+ */
+export const WORD_LIMIT_FROM = '0.241.1';
+
+const wordsIn = (s) => s.trim().split(/\s+/).filter(Boolean).length;
+
+/** The change texts of an entry that run past `limit` words. */
+export const longChangeLines = (entry, limit = CHANGE_WORD_LIMIT) =>
+  (entry.changes || []).map(([, text]) => text).filter((text) => wordsIn(text) > limit);
+
+/** A change line in a new entry ran past CHANGE_WORD_LIMIT. */
+export class ChangelogLineTooLongError extends Error {
+  constructor(version) {
+    super(
+      `The changelog entry for ${version} in site/changelog.mjs has a change line over ` +
+        `${CHANGE_WORD_LIMIT} words. Keep each line to one short change a user sees, and end ` +
+        `it with a link to its pull request.`,
+    );
+    this.name = 'ChangelogLineTooLongError';
+  }
+}
+
+/**
  * Render one release's changes as markdown, or throw if it has none to render.
  *
  * Pure: the array arrives as an argument, so both refusals are testable here.
@@ -34,7 +65,7 @@ const titleCase = (type) => type.charAt(0).toUpperCase() + type.slice(1);
  * @param {Array<{v: string, date?: string, changes: Array<[string, string, string[]?]>}>} releases
  * @param {string} version  the version being released, without a leading `v`
  * @returns {string} markdown, `###` headings, no trailing newline
- * @throws {Error} when no entry exists for `version`, or the entry is empty
+ * @throws {Error} when no entry exists for `version`, the entry is empty, or a new entry has a line over CHANGE_WORD_LIMIT
  */
 export function renderReleaseNotes(releases, version) {
   const entry = releases.find((r) => r.v === version);
@@ -54,6 +85,12 @@ export function renderReleaseNotes(releases, version) {
       `The changelog entry for ${version} in site/changelog.mjs lists no changes, ` +
         `so there are no release notes to write.`,
     );
+  }
+
+  // New entries keep each line short. Entries at or below WORD_LIMIT_FROM are
+  // grandfathered: the prose they already carry runs far past the limit.
+  if (cmpVersion(version, WORD_LIMIT_FROM) > 0 && longChangeLines(entry).length) {
+    throw new ChangelogLineTooLongError(version);
   }
 
   // Group first, then walk SECTIONS: the entries are written in the order they

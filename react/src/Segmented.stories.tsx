@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Segmented, type SegmentedProps } from './Segmented';
+import { SearchField } from './SearchField';
+import { Button } from './primitives/Button';
 
 const options = (labels: string[]) => labels.map(label => ({ label, value: label }));
 const meta: Meta<typeof Segmented> = {
@@ -21,15 +23,26 @@ const meta: Meta<typeof Segmented> = {
 export default meta;
 type Story = StoryObj<typeof Segmented>;
 
+type OneChoice = Extract<SegmentedProps, { value: string }>;
 function Choice(args: SegmentedProps) {
-  const [value, setValue] = useState(args.value);
-  return <Segmented {...args} value={value} onChange={next => { setValue(next); args.onChange?.(next); }} />;
+  const one = args as OneChoice;
+  const [value, setValue] = useState(one.value);
+  return <Segmented {...one} value={value} onChange={next => { setValue(next); one.onChange?.(next); }} />;
 }
-export const Playground: Story = { render: args => <Choice key={args.value} {...args} /> };
+export const Playground: Story = { render: args => <Choice key={String(args.value)} {...args} /> };
 export const Small: Story = { ...Playground, args: { label: 'Language', options: options(['EN', 'RU']), value: 'EN', size: 'sm' } };
 export const Block: Story = { ...Playground, args: { label: 'Section', options: options(['Overview', 'Agents', 'Billing']), value: 'Agents', block: true } };
 export const SmallBlock: Story = { ...Block, args: { ...Block.args, size: 'sm' } };
 export const Underline: Story = { ...Playground, args: { appearance: 'underline' } };
+// #979: several choices at once are checkbox tiles, and a new option carries the dot.
+function Several() {
+  const [value, setValue] = useState(['Income']);
+  return <Segmented multiple label="Show" value={value} onChange={setValue}
+    options={[{ label: 'Income', value: 'Income' }, { label: 'Spend', value: 'Spend' }, { label: 'Reports', value: 'Reports', isNew: true }]} />;
+}
+export const Multiple: Story = { render: () => <Several /> };
+export const NewItem: Story = { ...Playground, args: { label: 'View', value: 'Deck',
+  options: [{ label: 'Deck', value: 'Deck' }, { label: 'Text', value: 'Text' }, { label: 'Reports', value: 'Reports', isNew: true }] } };
 export const UnderlineBlock: Story = { ...Block, args: { ...Block.args, appearance: 'underline' } };
 // There is no whole-strip Disabled story. The one it replaced carried a caption
 // saying the control was unavailable, which the guidelines refuse — a caption may
@@ -58,4 +71,23 @@ export const Examples: Story = {
       <Specimen label="Full width (block)"><div style={{ maxWidth: 'var(--panel-md)' }}><Choice label="Section" options={options(['Overview', 'Agents', 'Billing'])} value="Agents" block onChange={() => {}} /></div></Specimen>
     </div>
   </div>,
+};
+
+// A filter may share a toolbar with other controls when a toolbar separator stands between its
+// tiles and each control beside them: the owner, r85. #987
+export const FilterInToolbar: Story = {
+  name: 'Filter in a toolbar',
+  parameters: { layout: 'fullscreen' },
+  render: function Render() {
+    const [scope, setScope] = useState('Team');
+    return <div style={{ padding: 'var(--space-10)' }}>
+      <div className="ui-toolbar">
+        <SearchField ariaLabel="Search activity" placeholder="Event or person" />
+        <span className="ui-toolbar__sep" aria-hidden="true" />
+        <Segmented label="Scope" options={options(['Team', 'Personal'])} value={scope} onChange={setScope} />
+        <span className="ui-toolbar__sep" aria-hidden="true" />
+        <Button icon="filter">All filters</Button>
+      </div>
+    </div>;
+  },
 };

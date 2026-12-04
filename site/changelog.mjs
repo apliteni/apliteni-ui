@@ -1,11 +1,81 @@
 export const RELEASES = [
   {
-    v: '0.246.0', date: '2026-12-04',
+    v: '0.242.0', date: '2026-12-04',
     changes: [
-      ['added', 'Type ladder B starts. Six line lengths give each text role a line on the 4px grid: `--line-detail` 16px, `--line-compact` 20px, `--line-body` 24px, `--line-section` 28px, `--line-page` 36px and `--line-display` 56px, in `rem`. The `--leading-*` ratios stay. Part of #987.', ['Tokens']],
-      ['changed', 'One control size in a form. In a `Modal`, a `Drawer`, a `Card` or the `AuthShell` card that holds a field, a default-size button is 50px high with a 15px label, as high as the field. An `sm` or `xs` button, a wordless button, a link button and a button in a `Toolbar` or a `FilterBar` keep their size. `FileField` takes the form size. Part of #987.', ['Button', 'Field', 'FileField', 'Modal', 'Drawer', 'Card']],
-      ['changed', 'Controls take their text roles from ladder B. A field label is 15px regular in body ink, 4px above the field. A field value, a text area and the command palette search are 15px on a 24px line. A button, a segmented option, the back link, a date cell and the feedback actions are 13px medium on a 16px line, and a primary button stays semibold. A menu row and a dropdown trigger are 13px regular on a 16px line. A helper line, an error and a checkbox hint are on a 16px line. Sizes do not change until the ladder switch. Part of #987.', ['Field', 'Button', 'Dropdown', 'CommandPalette', 'Segmented', 'DatePicker', 'Feedback']],
-      ['fixed', 'A `Dropdown` in a `Modal` or a `Drawer` that opens again by key stands 9px off its trigger. Before, it stood 15px off and could end past the bottom of the view. Part of #987.', ['Dropdown']],
+      ['removed', '`Feedback` is removed. Action: to ask for a note on a passage, put a button beside it that opens a `Modal`. ([#1012](https://github.com/apliteni/apliteni-ui/pull/1012))', ['Feedback']],
+      ['removed', '`AccentPicker` is removed. `ACCENTS` stays. Action: draw your own accent control and set `data-accent` from it. ([#1012](https://github.com/apliteni/apliteni-ui/pull/1012))', ['AccentPicker']],
+      ['removed', '`SuccessPanel` is removed. `Success` stays for a whole screen. Action: show a confirmation inside a page with a success `Callout` or a `Toast`. ([#1035](https://github.com/apliteni/apliteni-ui/pull/1035))', ['Success']],
+      ['changed', 'A chosen `Segmented` tile shows its fill and a bold label, with no check mark. ([#1026](https://github.com/apliteni/apliteni-ui/pull/1026))', ['Segmented']],
+      ['added', 'Use tiles alone on a row, or as a filter with the new `.ui-toolbar__sep` line before the next control. Beside other controls, use a quiet dropdown. ([#1026](https://github.com/apliteni/apliteni-ui/pull/1026))', ['Segmented', 'Guidelines']],
+      ['changed', 'A quiet dropdown that starts its row now lines up its value with the text edge. ([#1026](https://github.com/apliteni/apliteni-ui/pull/1026))', ['Dropdown']],
+      ['changed', 'A plain card that holds a table keeps its box. In a flat card, a hovered or chosen row band reaches past the text edge with rounded ends. ([#1015](https://github.com/apliteni/apliteni-ui/pull/1015))', ['Card', 'DataTable']],
+      ['changed', 'On a screen with a pointer, a table hides its idle scroll bar until the pointer or the focus is inside. ([#1015](https://github.com/apliteni/apliteni-ui/pull/1015))', ['DataTable']],
+      ['changed', 'An app may add a wordless button with a widely known glyph, such as an edit pencil, when it records the reason. ([#1023](https://github.com/apliteni/apliteni-ui/pull/1023))', ['Guidelines']],
+      ['fixed', 'A dialog with a radio group now opens on the checked radio, and Tab moves past the group in one step. ([#1013](https://github.com/apliteni/apliteni-ui/pull/1013))', ['Modal', 'Drawer', 'AccountWindow']],
+      ['fixed', 'In forced colours, the focus ring of a chosen dropdown row now shows on its highlight. ([#1022](https://github.com/apliteni/apliteni-ui/pull/1022))', ['Dropdown']],
+    ],
+  },
+  {
+    v: '0.241.1', date: '2026-12-04',
+    changes: [
+      ['fixed', 'The `DatePicker` calendar in a Drawer, or in another body that scrolls, now opens over the body and its footer, as a `Dropdown` panel does. Before, only a Modal did this, and the Drawer body cut the calendar off at the footer. It opens above its trigger when the whole calendar does not fit below it and the view has more room above, as it did in a Modal before. `dropdownLift` and `dropdownSide` take `{ whole: true }` for this. When neither side of the trigger has room for the whole calendar, it opens as the bottom sheet that a phone uses, at any width. The calendar is no longer cut at the 300px height cap of a list. The sheet grows to show the whole calendar, up to the height of the view, so a short view, such as a phone on its side, no longer scrolls the weeks out of view. Part of #1006.', ['DatePicker']],
+    ],
+  },
+  {
+    v: '0.241.0', date: '2026-12-04',
+    changes: [
+      ['changed', '`Segmented` draws square-cornered tiles with a 1px edge in place of the pill strip. The chosen tile has the grey selected fill, no edge and a small check before its label. A strip is now a radio group, so a test that looks for a pressed button must look for a checked radio. A wordless tile on a toolbar is a square of the row\'s height: 32px with a mouse and 44px on a touch screen. Part of #979.', ['Segmented']],
+      ['added', '`Segmented` takes `multiple`: each tile is a checkbox, `value` is a list, and `onChange` gets the new list. An option\'s `isNew` puts an 8px accent dot after its label. Part of #979.', ['Segmented']],
+      ['changed', 'A checked checkbox or radio keeps the field fill and takes a strong edge and mark, with no accent. Its resting edge is 1px. Part of #979.', ['Checkbox']],
+      ['changed', 'A `Dropdown` trigger with the button look answers as a quiet button: under the pointer, while pressed and while its menu is open, it takes the grey fill and keeps its own edge, with no accent. Part of #979.', ['Dropdown']],
+      ['added', '`CheckList` takes `appearance="blocks"`: each option is a box with its hint as a second line, and a chosen block has the grey selected fill. Part of #979.', ['Checkbox']],
+      ['added', '`Tabs` items take `isNew`, which puts the new-item dot after the label. Set it to `false` when the user opens the tab, and the dot goes without moving the tabs. Part of #979.', ['Tabs']],
+      ['changed', 'In a setting row on a phone, the tiles wrap under the label and the first tile stands on the row\'s text edge. `ui-card__row--tight-choice` has no effect now. Part of #979.', ['Card']],
+      ['added', 'The Component choice guideline page has a new rule, "Choose the form of a choice". Selection rules on the Colour and theming page now name tiles and blocks. Part of #979.', ['Guidelines']],
+    ],
+  },
+  {
+    v: '0.240.0', date: '2026-12-04',
+    changes: [
+      ['fixed', 'Breaking change fixed: 0.190.0 removed the light card\'s fill, edge and faint shadow with no opt-in, and since 0.228.0 a light card kept its 24px inset with no visible edge. In the light theme a card now draws its fill, its edge and its faint shadow again. This applies to `Card` and to each screen built on a card, such as a settings section. In light, `.ui-hairline` draws its line only on a block with no box, such as a flat card. The dark theme is unchanged. Part of #987.', ['Card']],
+      ['added', '`Card` takes `elevation`: `soft` draws an edge and no shadow, for a block of an overview, `raised` draws the stronger edge and, in light, the faint shadow, for the head of a detail page, and `flat` draws no fill, edge, shadow or inset, so its text starts on the column edge. The classes are `.ui-card--soft`, `.ui-card--raised` and `.ui-card--flat`, and the new tokens are `--card-edge-soft` and `--card-edge-raised`. A card that names no level is unchanged. A flat group\'s title has a line under it, its first row stands 12px under the line, and two flat groups stand 32px apart. Part of #987.', ['Card', 'Foundations']],
+      ['added', '`Card` takes `rows="lines"` for a line between rows, or `rows="space"` for 12px of space and no line, in both themes. `headLine` puts the title row on a band with a line under it. The new `CardSection` splits a card into parts with a line across the card, and cards with sections in one row take one height, with the last section at each card\'s end. `.ui-card__end` holds a row\'s value and its actions. Part of #987.', ['Card', 'CardSection']],
+      ['changed', 'A boxed card\'s title stands 8px over its first row, also when the rows have lines. A title row with tools stands 24px over what follows, also on a touch phone, where it stood 12px before. The second line of a card row is 14.5px in body ink, not 13px. Part of #987.', ['Card']],
+      ['changed', 'A card row keeps its label beside its value only while the label has at least 8rem (128px). In a narrower row the value moves under its label as one block, where before the label wrapped word by word. On a screen 560px wide or narrower, a value now stands 4px under its label, not 20px. A row with a button or a switch keeps 20px between its label and its control. A row whose value is text, a plain link, a select or a text field takes the new spacing, so check such rows in narrow cards and on a phone. In the app shell at 720px or narrower, a row keeps the shell\'s 12px. A row that ends in a glyph keeps the glyph at its end at every width. Part of #987.', ['Card']],
+      ['changed', 'A flat card\'s title, a card section\'s title and a drawer\'s group title share one quiet title: 18px, regular, in body ink, the new `group-title` rank. The light drawer now draws the line under each group title. Part of #987.', ['Card', 'Drawer', 'Foundations']],
+      ['changed', 'In a flat group, everything that follows the title line stands 12px under it: a row, a field, a `ThemeChoice`, a table or a paragraph. Before, only a row did, and a field touched the line. Part of #987.', ['Card']],
+      ['added', '`.ui-card__row--setting` keeps a label and one short control, such as a select, side by side while the label has 8rem, also on a phone. The control takes a third of the row, and half of it at 560px or narrower. Part of #987.', ['Card']],
+      ['added', '`.ui-card__row--open` makes a whole card row one link or button that opens its record, with its status or glyph on the row\'s end edge. Under the pointer the row takes the band of a hover table in a card: it reaches 16px past the text edge, 12px on a phone, with rounded ends, and the text stays on the text edge. Part of #987.', ['Card']],
+      ['fixed', 'A `Modal` or a `Drawer` keeps the title, the body and the footer that it showed while open until it has closed. Before, a form that cleared its state on close emptied its label during the closing motion, and the panel shrank under the reader. Part of #987.', ['Modal', 'Drawer']],
+      ['fixed', 'A native select (`.ui-select`) keeps one height while a web font loads. Before, Chromium kept the height of the fallback font until the first hover, so the select grew by 2px under the pointer and the rows under it moved. Its line height is now 1.3, and in IBM Plex Sans it stays about 45px tall (44.84px). Part of #987.', ['Fields']],
+      ['added', 'The new Cards guideline page has twelve rules for card levels, row layouts, sections, the header line, a flat group\'s title, a short control beside its label, short record rows and rows that open their record. The Spacing page gains Give a flat group the group gap. The Button labels rule Match the shape to the task and the Button docs now say: link buttons for small row actions, and pills for commitments and the main action. The `plus` glyph may stand alone as Add beside a group title. Part of #987.', ['Guidelines', 'Button']],
+    ],
+  },
+  {
+    v: '0.239.4', date: '2026-12-04',
+    changes: [
+      ['fixed', 'The `DatePicker` calendar in a `Field` is as wide as the calendar again, not as wide as its trigger, so the weekday names and the month name keep one line. A list panel in a `Field` is still as wide as its trigger. Part of #1006.', ['DatePicker']],
+    ],
+  },
+  {
+    v: '0.239.2', date: '2026-12-04',
+    changes: [
+      ['added', 'A `Dropdown` menu panel takes `head={{ title, actions }}`: a title and one or two small borderless buttons, which the arrows reach before the rows. An action with `icon: \'checkCheck\'` (Mark all read) or `icon: \'gear\'` (Preferences) is wordless, and its label is its name and hover title. Part of #970.', ['Dropdown']],
+      ['added', 'A `Dropdown` menu panel takes `error={{ message, onRetry }}`: the message with a danger glyph and a small Retry button in place of the rows. Retry keeps the panel open, and the focus goes to the first row that loads, or to the trigger. Part of #970.', ['Dropdown']],
+      ['added', 'A `Dropdown` row takes `aside`, a short fact at its end such as a time, and `unread`: a semibold label, the accent dot under the time and the hidden words ", unread". When any row sets `unread`, every row of the panel runs the full width with square corners. Part of #970.', ['Dropdown']],
+      ['added', 'A `Dropdown` row takes `actions`, one or two small buttons under its text, and `onArchive`, a wordless Archive button at its end. The title is then the link that picks the row, and the arrows reach the title, the actions and Archive in order. After Archive, the focus goes to the next row\'s title. Part of #970.', ['Dropdown']],
+      ['added', 'A `Dropdown` glyph trigger can show a count: put a `Badge` in a `.ui-dropdown__count` span for a red pill on the trigger\'s top end corner. The count on a band action, such as the bell in the top bar, has no ring. Part of #970.', ['Dropdown', 'Page shell']],
+      ['changed', 'A ghost button in a `Dropdown` panel foot has no edge. Under the pointer it takes a menu row\'s hover ground, and its label lines up with the panel title. Part of #970.', ['Dropdown']],
+      ['added', 'The kit ships the Lucide archive glyph as `archive`. A menu panel row\'s Archive is the one place where it can stand without its word. Part of #970.', ['Icons']],
+      ['changed', 'The Notifications showcase bell uses the panel head, the error state, unread rows and rows with Archive, Retry, Accept and Decline. Archive shows Undo in a toast, and the empty panel and the foot have no extra buttons. Part of #970.', ['Showcases']],
+      ['added', 'The Dropdown guideline page has four rules for the menu panel: Show a failed load in the panel, Put panel actions in the head, Mark unread rows and Give a row its own buttons. Part of #970.', ['Guidelines']],
+      ],
+    },
+    {
+    v: '0.239.0', date: '2026-12-03',
+    changes: [
+      ['changed', 'A `Chart` marks its active mark in the same way in every variant, look and tone: the bar, stacked part, slice or point under the pointer, a tap or the arrow keys takes a darker shade of its own tone in light and a lighter one in dark, and no other mark changes or dims, so a bar in `accent`, `bad` or `neutral` no longer rests at 85%. While keyboard focus is in the chart, the active bar, stacked part or slice also takes a 2px ring of `--strong`. A `bars` chart with a line and a `spark` draw a point on the active value, and keep 5px free at the top and the floor of the plot for it. Part of #988.', ['Chart']],
+      ['added', 'New tokens `--chart-accent-hover`, `--chart-accent-soft-hover`, `--chart-good-hover`, `--chart-bad-hover`, `--chart-warn-hover`, `--chart-info-hover` and `--chart-neutral-hover` hold the shade an active chart mark takes. Each clears 3:1 on the card and the page in both themes. Part of #988.', ['Chart']],
     ],
   },
   {
@@ -2708,9 +2778,57 @@ const BREAKING_BADGE = `<span class="ui-badge ui-badge--breaking">` +
 // computed from the whole list, or it is a second copy of the ordering that
 // drifts the moment a release is prepended.
 // Derive release badges from the list instead of storing flags.
+
+/** A version may carry a prerelease (`-rc.1`) or build metadata (`+build.1`). */
+const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
+
+/**
+ * Order two versions the way npm does.
+ *
+ * A naive `split('.').map(Number)` turns a suffixed patch like `2-rc` into
+ * `NaN`, and `NaN > 0` is `false` — so `0.241.2-rc.1` read as "not newer than
+ * 0.241.1" and slipped past a gate that asked exactly that. Prerelease and
+ * build suffixes order here: the prerelease of a later patch is newer than the
+ * release before it, and build metadata never moves the version.
+ *
+ * @returns {number} negative, zero or positive, like a subtract.
+ */
 export const cmpVersion = (a, b) => {
-  const [pa, pb] = [a, b].map((v) => v.split('.').map(Number));
-  return (pa[0] - pb[0]) || (pa[1] - pb[1]) || (pa[2] - pb[2]);
+  const left = SEMVER.exec(String(a));
+  const right = SEMVER.exec(String(b));
+  if (!left || !right) {
+    // Not semver: keep the old numeric reading. Every entry the site renders
+    // is plain semver, so this path only guards a value nothing should ship.
+    const [pa, pb] = [String(a), String(b)].map((v) => v.split('.').map(Number));
+    return (pa[0] - pb[0]) || (pa[1] - pb[1]) || (pa[2] - pb[2]);
+  }
+  for (let i = 1; i <= 3; i += 1) {
+    const d = Number(left[i]) - Number(right[i]);
+    if (d) return d;
+  }
+  // No prerelease outranks any prerelease of the same core version.
+  if (!left[4] && !right[4]) return 0;
+  if (!left[4]) return 1;
+  if (!right[4]) return -1;
+  const idsL = left[4].split('.');
+  const idsR = right[4].split('.');
+  for (let i = 0; i < Math.max(idsL.length, idsR.length); i += 1) {
+    const l = idsL[i];
+    const r = idsR[i];
+    if (l === undefined) return -1;
+    if (r === undefined) return 1;
+    const numL = /^\d+$/.test(l);
+    const numR = /^\d+$/.test(r);
+    if (numL && numR) {
+      const d = Number(l) - Number(r);
+      if (d) return d;
+    } else if (numL !== numR) {
+      return numL ? -1 : 1;
+    } else if (l !== r) {
+      return l < r ? -1 : 1;
+    }
+  }
+  return 0;
 };
 
 /** `{ newest, oldest }` version strings over a release list. */

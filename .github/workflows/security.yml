@@ -248,15 +248,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      # Packing runs `prepare`, which builds the React components with tsup, so
-      # this job needs the toolchain — a bare checkout packs nothing.
+      # `npm ci` runs the root `prepare`, which builds the React components with
+      # tsup into react/dist. The pack below lists that build with
+      # `--ignore-scripts` instead of running tsup a second time.
       - run: npm ci
       - name: Assert no secrets/junk in the npm tarball
         run: |
           set -euo pipefail
-          # `prepare` writes its own build progress to this stdout, so the JSON
-          # document starts at the first bare `[` line rather than at byte 0.
-          files=$(npm pack --dry-run --json \
+          files=$(npm pack --dry-run --json --ignore-scripts \
             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const L=s.split("\n");for(const f of JSON.parse(L.slice(L.indexOf("[")).join("\n"))[0].files)console.log(f.path)})')
           echo "Files to be published:"; echo "$files"
           if echo "$files" | grep -iE '(^|/)(\.env|\.env\..*|\.npmrc|.*\.pem|.*\.key|id_rsa|\.git/)'; then

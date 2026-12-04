@@ -1,6 +1,4 @@
-import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { AccentPicker, type Accent } from './AccentPicker';
 import { ThemeToggle } from './ThemeToggle';
 import { Footer } from './Footer';
 
@@ -28,11 +26,6 @@ const SOCIAL = [
 
 const LEGAL_LINKS = [{ label: 'Privacy', href: '#privacy' }, { label: 'Terms', href: '#terms' }];
 
-function Switcher({ toggle = true }: { toggle?: boolean }) {
-  const [accent, setAccent] = useState<Accent>('default');
-  return <><AccentPicker value={accent} onChange={setAccent} />{toggle && <ThemeToggle />}</>;
-}
-
 const meta: Meta<typeof Footer> = {
   id: 'react-footer',
   title: 'Components/Footer',
@@ -47,13 +40,13 @@ type Story = StoryObj<typeof Footer>;
 export const Full: Story = {
   render: () => <Footer variant="full"
     tagline="One strategy — as a deck, a long-form, and a live surface your agents can read over MCP."
-    columns={COLUMNS} social={SOCIAL} legal="© 2026 Apliteni" legalLinks={LEGAL_LINKS} switcher={<Switcher />} />,
+    columns={COLUMNS} social={SOCIAL} legal="© 2026 Apliteni" legalLinks={LEGAL_LINKS} switcher={<ThemeToggle />} />,
 };
 
 export const Slim: Story = {
   name: 'Slim (single legal row)',
   render: () => <Footer variant="slim" legal="© 2026 Apliteni"
-    legalLinks={[...LEGAL_LINKS, { label: 'Status', href: '#status' }]} switcher={<Switcher toggle={false} />} />,
+    legalLinks={[...LEGAL_LINKS, { label: 'Status', href: '#status' }]} switcher={<ThemeToggle />} />,
 };
 
 export const App: Story = {
@@ -66,5 +59,5 @@ export const MobileStacked: Story = {
   name: 'Full — mobile stacked',
   globals: { viewport: { value: 'phone', isRotated: false } },
   render: () => <div style={{ width: 390, maxWidth: '100%', margin: '0 auto' }}><Footer variant="full" tagline="Columns collapse to a single stacked list on narrow screens."
-    columns={COLUMNS} social={SOCIAL} legal="© 2026 Apliteni" legalLinks={LEGAL_LINKS} switcher={<Switcher toggle={false} />} /></div>,
+    columns={COLUMNS} social={SOCIAL} legal="© 2026 Apliteni" legalLinks={LEGAL_LINKS} switcher={<ThemeToggle />} /></div>,
 };

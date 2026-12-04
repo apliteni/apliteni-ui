@@ -38,16 +38,13 @@ const cap = (text) => `<div class="cc__cap">${text}</div>`;
 const probe = (id, label, groundSelector, html) =>
   `<div id="${id}" data-probe="${id}" data-ground="${groundSelector}">${cap(label)}${html}</div>`;
 
-// The five washes that take caller markup: callout()'s four tones and the success panel.
+// The four washes that take caller markup: callout()'s four tones.
 const WASHES = [['info', 'Info callout'], ['success', 'Success callout'],
   ['warn', 'Warning callout'], ['danger', 'Danger callout']];
 
 const washSpecimens = (where, wrap) => WASHES.map(([variant, label]) =>
   probe(`cc-${variant}-${where}`, `${label}, ${where}`, `.ui-callout--${variant}`,
     wrap(kit.callout({ variant, body: line(SENTENCE) }))))
-  .concat(probe(`cc-success-panel-${where}`, `Success panel, ${where}`, '.ui-success',
-    wrap(`<div class="ui-success"><div class="ui-success__title">Saved</div>`
-      + `<div class="ui-success__sub">${SENTENCE}</div></div>`)))
   .join('');
 
 const bare = (html) => html;

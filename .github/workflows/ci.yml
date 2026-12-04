@@ -10,7 +10,38 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  # The job a person watches: install, build Storybook, upload the artifact. It
+  # runs no test suite, so it stays under one minute (issue #1028). The `build`
+  # job below keeps the required check name and gates on this job and on
+  # `unit-tests` both passing.
+  compile:
+    name: Compile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # 24 to match release.yml. The dev toolchain (jsdom 30, Storybook 10)
+          # needs >= 22; the published package itself still supports Node >= 20.
+          node-version: 24
+          cache: npm
+      # `npm ci` runs the root `prepare`, which builds react/dist with tsup, the
+      # one build this job needs before Storybook can build.
+      - run: npm ci
+      - name: Build Storybook
+        run: npm run build-storybook
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: storybook-static
+          path: storybook-static
+          retention-days: 7
+
+  # The unit suites moved out of `compile` so the job a person watches stays
+  # under one minute (issue #1028). Its own job, running beside `compile`, so
+  # the tests do not lengthen the build's critical path. It duplicates `npm ci`
+  # for that reason; the trade is the same one shipped-surface makes.
+  unit-tests:
+    name: Unit tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -29,20 +60,30 @@ jobs:
       # downloading one.
       - name: Unit tests
         run: npm test --if-present
-      # The React workspace has its own test + build toolchain (vitest, tsup).
-      # Without these steps a break in react/ lands on main unnoticed. Selected by
+      # The React workspace has its own test toolchain (vitest). Selected by
       # path, not by name: the workspace is private and its name is not an API.
+      # The build already ran in `npm ci` above through the root `prepare`
+      # (tsup, with its type-check), so there is no second build step here.
       - name: React components — unit tests
         run: npm test -w react
-      - name: React components — build
-        run: npm run build -w react
-      - name: Build Storybook
-        run: npm run build-storybook
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: storybook-static
-          path: storybook-static
-          retention-days: 7
+
+  # Main branch protection requires the status check named `build`, so this job
+  # keeps that name. It runs no work of its own: it reports the compile and the
+  # unit suites' results and fails unless both passed. `if: always()` runs it
+  # even when one of them fails, so the required check is the one that fails.
+  build:
+    needs: [compile, unit-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report and gate on the results
+        run: |
+          echo "compile: ${{ needs.compile.result }}"
+          echo "unit-tests: ${{ needs.unit-tests.result }}"
+          if [ "${{ needs.compile.result }}" != "success" ] || [ "${{ needs.unit-tests.result }}" != "success" ]; then
+            echo "::error::build needs compile and unit-tests to both pass"
+            exit 1
+          fi
 
   # A change to what we publish has to carry the version bump that publishes it.
   #
@@ -53,7 +94,7 @@ jobs:
   # `success()`, `successCheck()` and `wireSuccess()` sat on `main` exported and
   # unreachable.
   #
-  # Its own job rather than a step in `build`, so it does not lengthen the
+  # Its own job rather than a step in `compile`, so it does not lengthen the
   # critical path everything else waits on. It duplicates `npm ci` for that
   # reason and the trade is deliberate: the two run side by side.
   shipped-surface:
@@ -61,6 +102,8 @@ jobs:
     # The question is "what would merging this change about what we publish",
     # and on a push to `main` there is no such thing to ask — the merge already
     # happened, and version-drift.yml is what watches from there.
+    # A batch PR into an integration/ branch carries no version. The PR from
+    # that branch into main gets this check.
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     # Two `npm ci`s and two `npm pack`s, each of which builds react/dist with
@@ -68,7 +111,11 @@ jobs:
     # wedged build holding a runner until GitHub's six-hour default.
     timeout-minutes: 30
     steps:
+      - name: Skip on a batch branch
+        if: github.base_ref != 'main'
+        run: echo "::notice::A batch PR into an integration/ branch carries no version. The PR from that branch into main gets this check."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.base_ref == 'main'
         with:
           # Two, and two is provably the minimum. On a pull_request the ref
           # checked out is refs/pull/N/merge, a merge commit whose first parent
@@ -80,10 +127,12 @@ jobs:
           # to reach one commit.
           fetch-depth: 2
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: github.base_ref == 'main'
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+        if: github.base_ref == 'main'
 
       # Packing is the only way to see this surface. `react/dist` is built and
       # gitignored, so a React change is invisible to `git diff`; `react/src/**`
@@ -92,6 +141,7 @@ jobs:
       # real `npm pack` — `prepare` builds react/dist on the way through, which
       # is what makes the built output comparable at all.
       - name: Check out the base of the pull request beside it
+        if: github.base_ref == 'main'
         run: |
           set -euo pipefail
           # The precondition is HEAD^1's *tree*, not HEAD^2's existence. What
@@ -117,4 +167,24 @@ jobs:
       # tarball moves and the version does not, and when a bump arrives with no
       # entry in site/changelog.mjs. Both readings are printed either way.
       - name: Compare what each side would publish
+        if: github.base_ref == 'main'
         run: node scripts/shipped-surface.mjs --base "$RUNNER_TEMP/pr-base"
+
+  # The build has to stay under one minute (issue #1028). This times
+  # `npm run build` for real and fails when it is over the limit. Its own job,
+  # not a step in `build`, so the timing does not lengthen the critical path
+  # everything else waits on. The install skips scripts, so the one tsup build
+  # in this job is the one being timed, the same shape as release.yml's build.
+  build-time:
+    name: Build time under one minute
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Time the build
+        run: node scripts/build-time.mjs
