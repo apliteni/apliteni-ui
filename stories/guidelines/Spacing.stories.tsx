@@ -18,7 +18,7 @@ const FILTERS = [
   { id: 'currency', label: 'Currency', value: 'EUR', items: [{ label: 'EUR', value: 'EUR' }] },
 ];
 const Chips = () => <FilterBar filters={FILTERS} onClear={noop} onChange={noop} />;
-const Strip = () => <Segmented options={['Open', 'Paid'].map(label => ({ label, value: label }))} value="Open"
+const Strip = () => <Segmented options={['All', 'Open', 'Paid'].map(label => ({ label, value: label }))} value="Open"
   onChange={noop} appearance="underline" label="Invoice view" />;
 const Table = () => <div className="ui-table-scroll" role="region" aria-label="Invoices" tabIndex={0}>
   {/* Two rows need no filter bar. why: guidelines/dense-tables.md#give-a-long-table-its-filter-bar */}

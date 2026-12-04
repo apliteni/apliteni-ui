@@ -29,8 +29,7 @@ function Choice(args: SegmentedProps) {
 }
 export const Playground: Story = { render: args => <Choice key={String(args.value)} {...args} /> };
 export const Small: Story = { ...Playground, args: { label: 'Language', options: options(['EN', 'RU']), value: 'EN', size: 'sm' } };
-// Tiles hold 3 or more options only on a row with no other field. #987
-export const Block: Story = { ...Playground, args: { label: 'Billing', options: options(['Monthly', 'Yearly']), value: 'Yearly', block: true } };
+export const Block: Story = { ...Playground, args: { label: 'Section', options: options(['Overview', 'Agents', 'Billing']), value: 'Agents', block: true } };
 export const SmallBlock: Story = { ...Block, args: { ...Block.args, size: 'sm' } };
 export const Underline: Story = { ...Playground, args: { appearance: 'underline' } };
 // #979: several choices at once are checkbox tiles, and a new option carries the dot.
@@ -51,8 +50,8 @@ export const UnderlineBlock: Story = { ...Block, args: { ...Block.args, appearan
 // The disabled paint is shown by DisabledOption below, beside live labels, which is
 // also the case a consumer reaches; `disabled` on the whole toolbar is held by
 // Segmented.test.tsx.
-export const DisabledOption: Story = { ...SmallBlock, args: { ...SmallBlock.args, value: 'Monthly', options: [
-  { label: 'Monthly', value: 'Monthly' }, { label: 'Yearly', value: 'Yearly', disabled: true },
+export const DisabledOption: Story = { ...SmallBlock, args: { ...SmallBlock.args, options: [
+  { label: 'Overview', value: 'Overview' }, { label: 'Agents', value: 'Agents' }, { label: 'Billing', value: 'Billing', disabled: true },
 ] } };
 
 function Specimen({ label, children }: { label: string; children: ReactNode }) {
@@ -65,9 +64,9 @@ export const Examples: Story = {
   render: () => <div style={{ padding: 'var(--space-10)' }}>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', maxWidth: 'var(--measure)' }}>
       <Specimen label="Two options"><Choice label="View" options={options(['Deck', 'Text'])} value="Deck" onChange={() => {}} /></Specimen>
-      <Specimen label="Theme"><Choice label="Theme" options={options(['Dark', 'Light'])} value="Dark" onChange={() => {}} /></Specimen>
+      <Specimen label="Theme"><Choice label="Theme" options={options(['Dark', 'Light', 'System'])} value="Dark" onChange={() => {}} /></Specimen>
       <Specimen label="Small"><Choice label="Language" options={options(['EN', 'RU'])} value="EN" size="sm" onChange={() => {}} /></Specimen>
-      <Specimen label="Full width (block)"><div style={{ maxWidth: 'var(--panel-md)' }}><Choice label="Billing" options={options(['Monthly', 'Yearly'])} value="Yearly" block onChange={() => {}} /></div></Specimen>
+      <Specimen label="Full width (block)"><div style={{ maxWidth: 'var(--panel-md)' }}><Choice label="Section" options={options(['Overview', 'Agents', 'Billing'])} value="Agents" block onChange={() => {}} /></div></Specimen>
     </div>
   </div>,
 };

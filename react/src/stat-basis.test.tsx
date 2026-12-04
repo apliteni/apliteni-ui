@@ -233,25 +233,6 @@ const judged = (found: Element[]) => found.filter((el) => !el.closest('[data-spe
 const GUIDELINE = '../../stories/guidelines/Charts.stories.tsx';
 const GUIDELINE_DO_FLOOR = 9;
 
-describe('stat basis: a select period', () => {
-  const CHANGES = [
-    { label: 'Money in', value: '€ 1', delta: { value: '+4%' } },
-    { label: 'Money out', value: '€ 2', delta: { value: '+9%' } },
-  ];
-  /** A period row whose control is a quiet select dropdown, as the dashboard draws 4 periods (#987). */
-  const selectRow = (shown = '1Y', placeholder = false) => '<div class="ui-toolbar">'
-    + '<div class="ui-dropdown"><button type="button" class="ui-dropdown__trigger" aria-haspopup="listbox" aria-label="Period: 1Y">'
-    + `<span class="ui-dropdown__value${placeholder ? ' is-placeholder' : ''}">${shown}</span></button></div>`
-    + '<p class="ui-sr" id="period-basis" data-period-basis>vs. previous 12 months</p></div>';
-
-  it('a select dropdown that shows a period states its window, and one with no value does not', () => {
-    const band = statBand({ stats: CHANGES, basisId: 'period-basis', id: 'band' });
-    assert.equal(unexplained(mount(selectRow() + band)).length, 0, 'a chosen period in a select did not state its window');
-    assert.equal(unexplained(mount(selectRow('Period', true) + band)).length, 2, 'a select with only its placeholder passed as a window');
-    assert.equal(unexplained(mount(selectRow('') + band)).length, 2, 'a select with an empty value passed as a window');
-  });
-});
-
 describe('stat basis: a Don\'t half is skipped, a Do half is not', () => {
   const band = statBand({ stats: [{ label: 'Income', value: '€ 1', delta: { value: '+4%' } }] });
   it('a Do half with no basis still fails', () => {

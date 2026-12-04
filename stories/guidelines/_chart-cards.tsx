@@ -7,6 +7,7 @@ import { noop } from '../_guideline';
 import { Card } from '../../react/src/primitives/Card';
 import { StatBand } from '../../react/src/primitives/StatBand';
 import { Dropdown } from '../../react/src/Dropdown';
+import { Segmented } from '../../react/src/Segmented';
 import { Chart, type ChartLookSeries, type ChartRange, type ChartTrend } from '../../react/src/Chart';
 
 export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
@@ -161,9 +162,8 @@ export const KindCard = ({ title, totals, format, chart }:
 
 // The page's period control. A wrapper, so the stage's column does not stretch the
 // control across the cell.
-// A quiet dropdown keeps three periods in one short control in the title row. #987
-export const Period = () => <div><Dropdown variant="select" ghost size="sm" ariaLabel="Period" value="1Y" selectedValue="1Y"
-  items={['1M', '3M', '1Y'].map(label => ({ label, value: label }))} onSelect={noop} /></div>;
+export const Period = () => <div><Segmented label="Period" size="sm" value="1Y" onChange={noop}
+  options={['1M', '3M', '1Y'].map(label => ({ label, value: label }))} /></div>;
 
 export const CARD_CSS = `
   <style>

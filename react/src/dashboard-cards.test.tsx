@@ -56,7 +56,7 @@ describe('the Balance cards on Charts', () => {
   });
 
   it('the range Do gives the card one period control, and the Dont adds the page period', () => {
-    const controls = (side: Element) => [...side.querySelectorAll('[aria-haspopup="listbox"][aria-label*=", range"], [aria-label^="Period: "]')];
+    const controls = (side: Element) => [...side.querySelectorAll('[aria-haspopup="listbox"][aria-label*=", range"], [aria-label="Period"]')];
     const doSide = half('no-range-on-chart', 'do');
     expect(controls(doSide), 'one period control in the Do').toHaveLength(1);
     expect(switchOf(doSide), 'the Do card keeps its Chart and Table switch').toBeTruthy();
@@ -77,7 +77,7 @@ describe('the Balance cards on Charts', () => {
 describe('the chart cards on Dashboards and reports', () => {
   const side = (rule: string, which: 'do' | 'dont') => half(rule, which, dashboards.DashboardsAndReports);
   const parts = (card: Element) => [!!rangeOf(card), !!switchOf(card), !!card.querySelector('.ui-chart svg'), !!card.querySelector('table')];
-  const pagePeriods = (el: Element) => el.querySelectorAll('[aria-label^="Period: "]').length;
+  const pagePeriods = (el: Element) => el.querySelectorAll('[aria-label="Period"]').length;
 
   it('the card-parts Do shows each optional part present and absent', () => {
     const doSide = side('card-parts', 'do');

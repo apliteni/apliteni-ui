@@ -4,7 +4,7 @@ import { Card } from './primitives/Card';
 import { Button } from './primitives/Button';
 import { Badge } from './primitives/Badge';
 import { Pill } from './primitives/Pill';
-import { Dropdown } from './Dropdown';
+import { Segmented } from './Segmented';
 import { Switch } from './Switch';
 import { DataTable, type Column } from './DataTable';
 import { SearchField } from './SearchField';
@@ -129,8 +129,6 @@ export const FitTable: StoryObj = {
   },
 };
 
-const THEMES: Record<string, string> = { dark: 'Dark', light: 'Light', system: 'System' };
-const LANGUAGES: Record<string, string> = { en: 'English', ru: 'Russian' };
 export const SettingRows: StoryObj = {
   render: function Render() {
     const [theme, setTheme] = useState('dark');
@@ -138,16 +136,13 @@ export const SettingRows: StoryObj = {
     const [motion, setMotion] = useState(false);
     return <div style={page}><div style={{ maxWidth: 'var(--measure)' }}>
       <Card title="Appearance">
-        {/* A quiet dropdown keeps three themes on one line on a phone. A language list grows, so it is one too. #987 */}
         <div className="ui-card__row">
           <div><div className="lab">Theme</div><div className="hint">Match the deck's dark palette or a light workspace.</div></div>
-          <Dropdown variant="select" ghost align="end" ariaLabel="Theme" value={THEMES[theme]} selectedValue={theme}
-            items={Object.entries(THEMES).map(([value, label]) => ({ value, label }))} onSelect={value => setTheme(String(value))} />
+          <Segmented label="Theme" value={theme} onChange={setTheme} options={[{ label: 'Dark', value: 'dark' }, { label: 'Light', value: 'light' }, { label: 'System', value: 'system' }]} />
         </div>
         <div className="ui-card__row">
           <div><div className="lab">Language</div><div className="hint">Interface language for the portal.</div></div>
-          <Dropdown variant="select" ghost align="end" ariaLabel="Language" value={LANGUAGES[lang]} selectedValue={lang}
-            items={Object.entries(LANGUAGES).map(([value, label]) => ({ value, label }))} onSelect={value => setLang(String(value))} />
+          <Segmented label="Language" value={lang} onChange={setLang} options={[{ label: 'EN', value: 'en' }, { label: 'RU', value: 'ru' }]} />
         </div>
         <div className="ui-card__row">
           <div><div className="lab">Reduce motion</div><div className="hint">Disable the animated deck transitions.</div></div>

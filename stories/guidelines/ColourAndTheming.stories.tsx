@@ -25,7 +25,7 @@ const SelectionTabs = ({ accent }: { accent: boolean }) => <Stage mod="gl-nav">
   <NavTabs aria-label="Example views" active="activity" items={[
     { id: 'overview', label: 'Overview' }, { id: 'activity', label: 'Activity', badge: COUNT }]} />
   <Segmented accent={accent} label="Period" value="week" onChange={() => {}} options={[
-    { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />
+    { value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />
 </Stage>;
 
 // A failing accent ground cannot be drawn live on this page without failing
@@ -36,7 +36,7 @@ const SearchField = () => <TextField label="Search" defaultValue="Spring launch"
 // `.gl-forced` paints the system colours that forced colours hands the page.
 const ForcedSeg = ({ mod }: { mod: string }) => <Stage mod={`gl-forced ${mod}`}>
   <Segmented label="Period" value="week" onChange={() => {}} options={[
-    { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />
+    { value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />
 </Stage>;
 
 // The frozen hexes in SPEC_CSS are the specimen's subject, not a slip: `.gl-literal`

@@ -21,7 +21,7 @@ type Strip = { where: string; options: number; dont: boolean; field: boolean };
 // The strips the catalogue renders. Set them to the count the failure prints once a change is
 // meant. Of the strips in a don't picture, one has 3 options beside a field: the Component choice
 // don't for the form of a choice.
-const EXPECTED = { strips: 101, donts: 19 };
+const EXPECTED = { strips: 110, donts: 19 };
 
 // A field the user types in or picks a value from. A select dropdown's trigger opens a listbox; a
 // menu of actions is not a field.

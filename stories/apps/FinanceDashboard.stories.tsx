@@ -2,7 +2,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { FinanceShell } from './_finance-shell';
-import { Dropdown } from '../../react/src/Dropdown';
+import { Segmented } from '../../react/src/Segmented';
 import { StatBand } from '../../react/src/primitives/StatBand';
 import { Badge } from '../../react/src/primitives/Badge';
 import { Card } from '../../react/src/primitives/Card';
@@ -56,9 +56,7 @@ const CATEGORIES = [
 const Dashboard = () => {
   const [period, setPeriod] = useState('1Y');
   const tools = <>
-    {/* A quiet dropdown keeps four periods in one short control in the title row. #987 */}
-    <Dropdown variant="select" ghost size="sm" align="end" ariaLabel="Period" value={period} selectedValue={period}
-      items={(PERIODS as string[]).map(p => ({ label: p, value: p }))} onSelect={v => setPeriod(String(v))} />
+    <Segmented label="Period" options={(PERIODS as string[]).map(p => ({ label: p, value: p }))} value={period} onChange={setPeriod} />
     <p className="ui-sr" id={PERIOD_BASIS} data-period-basis="">{periodBasis(period)}</p>
   </>;
   return <FinanceShell active="dashboard" title="Dashboard" tools={tools}>
