@@ -32,3 +32,21 @@ test('the build-time job times the build and does not build before it', () => {
   assert.match(ci, /run:\s*npm ci --ignore-scripts\b/,
     'the install skips scripts, so the timed build is the only one');
 });
+
+test('the build job builds Storybook only, and the unit suites run in their own job', () => {
+  // The unit suites moved out of `build` so the job a person watches stays
+  // under one minute (issue #1028). `build` runs no test suite.
+  const build = ci.slice(ci.indexOf('  build:'), ci.indexOf('  unit-tests:'));
+  assert.doesNotMatch(build, /run:\s*npm test/,
+    'the build job runs no test suite');
+  assert.match(build, /run:\s*npm run build-storybook\b/,
+    'the build job builds Storybook');
+
+  const unit = ci.slice(ci.indexOf('  unit-tests:'));
+  assert.match(unit, /name: Unit tests/,
+    'the job that runs the suites is named Unit tests');
+  assert.match(unit, /run:\s*npm test --if-present/,
+    'the root suite runs in the Unit tests job');
+  assert.match(unit, /run:\s*npm test -w react/,
+    'the React suite runs in the Unit tests job');
+});
