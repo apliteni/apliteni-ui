@@ -28,7 +28,8 @@ const months: Month[] = [
   { value: '2026-08', short: 'Aug', name: 'August', status: 'Complete', icon: 'circleCheck' },
   { value: '2026-09', short: 'Sep', name: 'September', status: 'Open', icon: 'clock' },
 ];
-// Announce the status once, in the live region.
+// Announce the status once, in the live region. The months are underline tabs, so six months read
+// as one time line and not as six cards: the owner, r85. #987
 const options = months.map(month => ({
   value: month.value, label: month.short, ariaLabel: `${month.name} 2026`,
 }));
@@ -145,7 +146,6 @@ function Example({ busy = false }: { busy?: boolean }) {
     <div id="report" style={layout.report}>
       <div style={layout.control}>
         <div style={layout.now}>
-          {/* Underline tabs, so six months read as one time line and not as six cards: the owner, r85. #987 */}
           <Segmented label="Period" appearance="underline" options={options} value={value} onChange={choose} />
           <p role="status" style={layout.now}>
             <Badge><Icon name={selected.icon} />{selected.status}</Badge>
