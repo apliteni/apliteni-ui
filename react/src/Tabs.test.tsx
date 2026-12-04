@@ -80,3 +80,20 @@ it('handles an empty list', () => {
   render(<Tabs items={[]} value="" onChange={() => {}} label="Account" />);
   expect(screen.queryByRole('tab')).not.toBeInTheDocument();
 });
+
+// #979: the new-item dot. It says ", new" to a screen reader, and after the user opens the
+// tab it hides and keeps its room. The room is CSS, so JSDOM reads only the class.
+it('puts the new-item dot after a new tab, and keeps its room once the tab is opened', () => {
+  const tabs = (isNew: boolean) => [
+    { value: 'docs', label: 'Documents', panel: <p>Documents</p> },
+    { value: 'rules', label: 'Rules', isNew, panel: <p>Rules</p> },
+  ];
+  const { rerender, container } = render(<Tabs label="Records" value="docs" onChange={() => {}} items={tabs(true)} />);
+  expect(screen.getByRole('tab', { name: 'Rules, new' })).toBeInTheDocument();
+  expect(container.querySelectorAll('.ui-dot--new')).toHaveLength(1);
+  rerender(<Tabs label="Records" value="rules" onChange={() => {}} items={tabs(false)} />);
+  expect(screen.getByRole('tab', { name: 'Rules' })).toBeInTheDocument();
+  expect(container.querySelector('.ui-dot--new')).toHaveClass('is-seen');
+  expect(container.querySelector('.ui-dot--new')).toHaveAttribute('aria-hidden', 'true');
+  expect(screen.getByRole('tab', { name: 'Documents' }).querySelector('.ui-dot')).toBeNull();
+});

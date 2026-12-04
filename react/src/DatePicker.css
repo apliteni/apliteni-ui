@@ -6,9 +6,12 @@
    shortcuts would spill out of the grid beside them; `min-width: 0`, because the
    kit's 240px floor is the measure a list of option rows needs and a month grid
    is 136px — the floor left 80px of empty panel right of Mar, Jun, Sep and Dec.
-   why: docs/components.md#date-picker */
+   why: docs/components.md#date-picker
+   A reader needs the whole calendar, so the list's 300px cap does not apply. The room and
+   the view still limit the panel. #1006 */
 .ui-datepicker__panel {
   --ui-dropdown-pad: var(--space-3);
+  --ui-dropdown-max: 100dvh;
   width: max-content;
   min-width: 0;
   max-width: 92vw;
@@ -199,6 +202,14 @@
    a picker inside a consumer's own drawer at desktop width keeps two columns.
    why: docs/foundations.md#breakpoints */
 .ui-datepicker__body.is-sheet { flex-direction: column; align-items: stretch; }
+/* The sheet grows to the whole calendar, up to the view less the panel edge, so a short
+   view, such as a phone on its side, shows every week. It keeps its drawer size as
+   its least height. #1006 */
+.ui-drawer:has(.ui-datepicker__body.is-sheet) .ui-drawer__panel {
+  height: auto;
+  min-height: min(var(--drawer-h), calc(100dvh - var(--space-2)));
+  max-height: calc(100dvh - var(--space-2));
+}
 /* `overflow-x: auto` computes `overflow-y: auto` with it, so the scrollport
    clips on all four sides, and the drawer's trap lands on the first shortcut —
    without this padding its ring arrives sliced. `scroll-padding` keeps that

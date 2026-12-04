@@ -12,6 +12,18 @@
 
 **Don't:** Add a third distance between sections.
 
+## Give a flat group the group gap
+
+<!-- rule: flat-gap -->
+
+**Rule:** Put the group gap above and below a flat group, and the inner gap under its title and its description.
+
+**Why:** A flat group has no edge, so only distance shows where it starts and where it ends.
+
+**Do:** Three flat settings groups, each one group gap under the group above it.
+
+**Don't:** Put two flat groups as near to each other as two boxed cards.
+
 ## Widen inner gaps on a touch phone
 
 <!-- rule: two-gaps-phone -->

@@ -95,7 +95,8 @@ edge, the `--radius-xs` inset, and has a 12px corner, so its curve follows the p
 
 These parts keep another corner:
 
-- A segmented strip keeps its own rounded track.
+- A choice tile and a choice block are boxes with the 6px `--radius-xs` corner. A pill starts an
+  action, and a box holds an option, so the shape tells the two apart.
 - A palette row and a date picker's day cell keep their small corner. They are rows and cells in
   a panel, not controls on the page.
 - The account row in the side rail keeps the corner of the rail rows.
@@ -146,19 +147,20 @@ The smallest step, `--text-xs`, is 12px. No kit text is smaller.
 text it receives. It does not use `text-transform` or small capitals. A label is written in
 sentence case and renders as written. A word that is capitalised in itself stays that way.
 
-**Six ranks, each under the one above it.**
+**Seven ranks, each under the one above it.**
 
 | rank         | size          | weight              | line-height        | what takes it |
 | ------------ | ------------- | ------------------- | ------------------ | ------------- |
 | `page-title` | `--text-2xl`  | `--weight-bold`     | `1.1`              | the page's `h1` inside `AppShell` |
 | `card-title` | `--text-lg`   | `--weight-semibold` | `--leading-snug`   | a card's title |
+| `group-title` | `--text-lg`  | `--weight-normal`   | `--leading-snug`   | a flat card's title, a card section's title, a drawer's group title |
 | `body`       | `--text-base` | `--weight-normal`   | `--leading-normal` | running text |
 | `label`      | `--text-sm`   | `--weight-medium`   | inherited          | an eyebrow, a table head, a footer column title |
 | `caption`    | `--text-sm`   | `--weight-normal`   | inherited          | a sentence under a specimen, figure or screenshot; a code block's title |
 | `chip`       | `--text-xs`   | `--weight-semibold` | inherited          | a badge, a pill, a menu row's badge, a version badge |
 
-On the kit's scale, these are 30, 18, 14.5, 13, 13 and 12px. When two ranks share a size,
-their weight separates them. `label` and `caption` are both 13px. Words use body ink, including
+On the kit's scale, these are 30, 18, 18, 14.5, 13, 13 and 12px. When two ranks share a size,
+their weight separates them. `card-title` and `group-title` are both 18px, and `label` and `caption` are both 13px. Words use body ink, including
 labels and captions. See [Text ink](#text-ink). A group label is outside the ranks: a dropdown's
 group label, a sidebar's section caption and a command palette's group heading. Each is 13px, bold
 and in muted ink, so it stands apart from the rows under it.
@@ -355,31 +357,46 @@ colours. A native select menu belongs to the browser.
 ## Elevation
 
 **A surface casts a shadow only to show that it is higher.** A level keeps its step on a
-ladder of lightness in both themes. **Each raised level draws a line. Light adds a faint short
-shadow. Dark draws the line only.** In light, the line is `--level-line`, half way between
-`--border` and `--border-strong`. A floating surface in dark draws the outer line and an
-inner line, and it keeps `--elev-drop`. A line that divides two regions of one surface is not
-a level. It stays a line in both themes. Examples include a card's row dividers, a table's
-row rules, the rail's head band and the topbar's bottom rule. A field is not a level either
-because its edge says "type here". A scroll shade is not a level. A table shades the edge
-where columns scroll under its frame or its pinned column, in both themes. A step of lightness on its own has a contrast of about
-1.1, so a level never has only its step.
+ladder of lightness in both themes. **A card names its level, and each level has its own use.**
+
+| Card level | Light line | Light shadow | Dark line | Dark shadow | Use it for |
+| --- | --- | --- | --- | --- | --- |
+| soft | `--border`, one line | none | `--border-strong` | none | A block of an overview that stands beside other blocks. |
+| raised | `--level-line`, one line | `--elev-rest` | `--border-strong` | none | The head of a detail page above its list, or the one prompt of a page. |
+| flat | none | none | none | none | Content that is the page itself: the groups of a settings page, the main list or table. |
+
+A soft card and a raised card have the same fill, inset, corner and line width. So no box
+changes place or size when the theme changes, or when a card changes between the two levels.
+Dark casts no shadow, so a raised card draws a stronger line there. A flat card is not a level:
+it draws no fill, line or shadow in either theme, and it has no inset.
+
+A card that names no level keeps its box from before the levels: `--card-edge`, which is
+`--level-line` in light and `--border` in dark, and `--elev-rest`. Name a level on each new card.
+
+**Each level above the card draws a line. Light adds a shadow. Dark draws the line only.** In
+light, the line is `--level-line`, half way between `--border` and `--border-strong`. A floating
+surface in dark draws the outer line and an inner line, and it keeps `--elev-drop`.
 
 | Level | Light line | Light shadow | Dark line | Dark shadow |
 | --- | --- | --- | --- | --- |
 | page | none | none | none | none |
-| card | none | none | `--border` | none |
+| card | `--level-line`, one line | `--elev-rest` | `--border` | none |
 | rail | `--level-line`, right side | `--elev-rail` | `--border` | none |
 | menu, popover, drawer, toast | `--level-line`, one line | `--elev-drop` | `--border-strong` outside, `--border` inside | `--elev-drop` |
 | modal | `--level-line`, one line | `--elev-drop` | none, the deep scrim separates it | `--elev-drop` |
 
-Each level reads its line from one token in both themes: `--card-edge`, `--rail-edge`,
-`--float-edge`, `--float-edge-inner` and `--modal-edge`. Re-point the token to change the line
-of a level. The modal draws `--modal-edge` as an inset line. On the light page, a card is a
-grouping of space, so it draws no line and no shadow; dark keeps the card's line. #850
+Each level reads its line from one token in both themes: `--card-edge`, `--card-edge-soft`,
+`--card-edge-raised`, `--rail-edge`, `--float-edge`, `--float-edge-inner` and `--modal-edge`.
+Re-point the token to change the line of a level. The modal draws `--modal-edge` as an inset
+line.
 
-The light card keeps the dark card's spacing, so no box changes place or size when the theme
-changes. Only the paint differs: no fill, edge or shadow. #900
+**A line inside a surface is not a level.** It is `--border` in both themes. Examples include
+the line between two sections of a card, a card's header line, a flat group's title line, a
+table's row rules, the rail's head band and the topbar's bottom rule. The rows of a card take a
+line or space, as the card states. A field is not a level either because its edge says "type
+here". A scroll shade is not a level. A table shades the edge where columns scroll under its
+frame or its pinned column, in both themes. A step of lightness on its own has a contrast of
+about 1.1, so a level never has only its step.
 
 The ladder, from bottom to top:
 
@@ -405,7 +422,7 @@ measures 1.60:1 to 1.51:1 in light and 1.08:1 to 1.04:1 in dark against the card
 3:1 floor, and the owner chose C with those figures.
 
 **Text sits on the page, card or floating panel surface, never on a grey inset.** In both
-themes, fields, code blocks, navigation labels and segmented controls use those reading
+themes, fields, code blocks, navigation labels and choice tiles use those reading
 surfaces. `--surface-2` and `--surface-3` are for non-text fills and tracks. A status chip
 is the named exception. It uses a soft fill, and neutral chip tones use
 `--chip-neutral-fill`, which stays visible on a card and on a floating panel in both themes.
@@ -414,14 +431,21 @@ fill, because a reader never writes in one. Its ink clears 4.5:1 on that fill, w
 lowest value 5.22:1.
 
 **A selected item is the one exception.** Selection is marked by a background highlight. An
-enabled chosen segmented pill marks its choice with the strong ink on the surface, `--strong`
-with `--surface` text — the neutral form is the default, so a view switch, a filter and a setting
-all stay off the page's accent button. Only a product that asks for the accent form takes the
-primary button's pair, `--accent-strong` with `--accent-contrast` ink, and a 1px `--accent` edge.
-Where the fill is under 3:1 on the track, as
-under the default accent in dark, the edge is the mark. A disabled chosen pill and an underline tab
-take no edge. A disabled chosen pill keeps `--surface-3` and the disabled
+enabled chosen tile or block takes `--selected-fill` with `--selected-ink`, drops its edge, and a
+chosen tile shows a small check before its label. The fill is 1.14:1 light and 1.38:1 dark against
+the page, so the check and the missing edge carry the state. The label reads 16.93:1 light and
+14.06:1 dark. The neutral form is the default, so a view switch, a filter and a setting all stay off
+the page's accent button. Only a product that asks for the accent form takes the primary button's
+pair, `--accent-strong` with `--accent-contrast` ink, and a 1px `--accent` edge. A disabled chosen
+tile and an underline tab take no edge. A disabled chosen tile keeps `--surface-3` and the disabled
 ink.
+
+**A checkbox or radio mark is quiet ink.** A box or a circle has a 1px `--muted` edge, 6.11:1 light
+and 6.24:1 dark on a card. A checked box keeps the field fill, and its edge and its mark take
+`--strong`. The mark reads 19.30:1 light and 16.30:1 dark on that fill. No mark takes the accent.
+
+**A new item takes an 8px accent dot after its word.** The dot reads 7.34:1 light and 5.53:1 dark.
+It marks news, not selection. When the reader opens the item, the dot goes and its room stays.
 
 **What floats depends on the surface's job, not on its rung.** A floating surface has the
 whole purpose of being temporarily above something else. It writes both devices as one
@@ -488,8 +512,8 @@ If you paint your own reading surface, give `--code-bg` the other surface. A tab
 draws, in both themes.
 
 **A tinted card stays above the page.** `.ui-card--accent` and `.ui-card--live` mix their
-colour into `--surface` through `--card-tint`. Dark can spend 9%. Light can spend 5%. On
-the light page, where a plain card draws no box, the tint is the one paint the card keeps.
+colour into `--surface` through `--card-tint`. Dark can spend 9%. Light can spend 5%. The
+tint takes the place of the plain card's fill, and the tinted card keeps its box in both themes.
 
 **The ladder is capped by ink.** `--muted` carries state and placeholder information. It
 clears AA on every step that the ladder raises. It is re-picked against the top of the

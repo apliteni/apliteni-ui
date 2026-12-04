@@ -50,14 +50,18 @@
    with a small search field, filter bar and button. 32px with a mouse, 44px on a touch screen.
    #903, #938 why: docs/components.md#dropdown */
 .ui-dropdown--sm > .ui-dropdown__trigger { min-height: var(--control-height-sm); }
-/* The hover edge steps aside under the band: an accent edge one pixel inside an
-   accent band is the second band #578 round r34 took off the focus rules, and a
-   pointer resting on a focused control would put it back. One indicator, which is
-   what the kit's rows already chose. why: docs/foundations.md#the-focus-ring */
-/* Pressed and open keep the hover edge, so a press and an open menu show on the trigger. #915 */
+/* The trigger has a quiet button's look, so it answers as a quiet button does: the grey fill
+   under the pointer, while pressed and while its panel is open, and its own edge kept, with no
+   accent. Pressed and open keep the hover answer, so a press and an open menu show. The :where()
+   holds the fill at the resting rule's weight, so a trigger that a chip, a band or a row draws
+   with no ground keeps its own. An off trigger takes no fill. #915 #979
+   why: docs/components.md#dropdown */
 .ui-dropdown__trigger:enabled:active:not(:focus-visible),
 .ui-dropdown.open > .ui-dropdown__trigger:enabled:not(:focus-visible),
-.ui-dropdown__trigger:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--accent); border-color: var(--ui-dropdown-field-edge); }
+.ui-dropdown__trigger:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--control-edge); border-color: var(--ui-dropdown-field-edge); }
+.ui-dropdown__trigger:where(:enabled:not([aria-disabled]):hover),
+.ui-dropdown__trigger:where(:enabled:not([aria-disabled]):active),
+:where(.ui-dropdown.open) > .ui-dropdown__trigger:where(:enabled:not([aria-disabled])) { background: var(--surface-3); /* code-bg: inherit — the quiet fill of a control. */ }
 /* A ghost trigger draws no edge and no ground at rest, as a ghost button does. The chevron
    marks the control. The pointer and an open panel give it the fill of a hovered table row:
    the ghost button's --surface is a card's own ground and shows no change there. The invalid,
@@ -66,7 +70,7 @@
 /* --ui-dropdown-hang is the trigger's start padding: a form or a table pulls the trigger back by it. */
 .ui-dropdown:has(> .ui-dropdown__trigger--ghost) { --ui-dropdown-hang: 13px; }
 .ui-dropdown__trigger--ghost { background: transparent; border-color: transparent; padding-inline-start: var(--ui-dropdown-hang); }
-/* Pressed and open keep the ghost's hover answer: the fill and no edge. Each selector ties the #915 rule above and comes later. */
+/* Pressed and open keep the ghost's hover answer: the fill and no edge. */
 .ui-dropdown__trigger--ghost:enabled:active:not(:focus-visible),
 .ui-dropdown.open > .ui-dropdown__trigger--ghost:enabled:not(:focus-visible),
 .ui-dropdown__trigger--ghost:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: transparent; border-color: var(--ui-dropdown-field-edge); }
@@ -718,6 +722,9 @@
    ground, so the chip takes --dim there too. #877 */
 .ui-dropdown__item.is-active > .ui-dropdown__badge.is-state,
 .ui-dropdown__item.is-selected > .ui-dropdown__badge.is-state { /* muted-ink: state — archived badge on the search pick or the chosen row */ color: var(--dim); }
+/* A trigger takes the grey fill under the pointer, pressed and open, where --muted reads 4.39:1
+   in dark. The chip in it keeps --dim in every state, so it does not change ink with the fill. #979 */
+.ui-dropdown__trigger .ui-dropdown__badge.is-state { /* muted-ink: state — archived badge on the trigger's quiet fill */ color: var(--dim); }
 
 /* A picker of people. A mark leads the trigger and each row; with no value the trigger
    shows the dashed ring beside the placeholder in the placeholder ink. The mark's own

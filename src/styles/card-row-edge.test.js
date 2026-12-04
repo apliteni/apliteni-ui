@@ -1,16 +1,17 @@
-/* Rule: a segmented choice stacked in a settings row starts its first label on the row's
+/* Rule: a segmented choice stacked in a settings row puts its first tile's edge on the row's
  * text edge.
  *
- * On a phone a settings row stacks, so the choice drops under its label. Its track has the
- * card's own ground and draws no box, so the first word stood the track's padding plus the
- * first pill's to the right of the label above it, 18px at 390px (#845).
- * card.css hangs the choice back by that sum. This gate reads both numbers from the sheets
- * that own them: the track's padding and every phone pill padding from segmented.css,
- * and the tight Theme row's own padding from card.css. A hang that misses one fails.
+ * On a phone a settings row stacks, so the choice drops under its label. Since #979 each
+ * option is a tile with its own 1px edge, and the choice has no track. A box with an edge
+ * stands on the column edge like a field, so the choice takes no hang. The #845 hang pulled a
+ * borderless pill's first word back to the edge, and on a tile it would put the edge 16px
+ * outside the column. When the tiles do not fit, they go to a second row.
+ *
+ * This gate reads the sheets that own the numbers: the tile's edge and the track's padding
+ * from segmented.css, and the stacked row's rules from card.css.
  *
  * Limits: it reads declarations and computes no layout. The 390px offsets are measured in
- * Chromium and recorded on the pull request. An underline strip is left out: it has no
- * pill padding to hang.
+ * Chromium and recorded on the pull request. An underline strip is left out: it has no edge.
  *
  * why: guidelines/spacing.md#put-text-on-the-column-edge
  */
@@ -37,67 +38,52 @@ const rulesOf = (css) => {
   return out;
 };
 const prop = (body, name) => new RegExp(`(?:^|;)\\s*${name}\\s*:\\s*([^;]+)`).exec(body)?.[1].trim();
-/** The inline value of a `padding` shorthand or a `padding-inline`. */
-const inline = (body) => {
-  const short = prop(body, 'padding');
-  if (short) { const parts = short.split(/\s+(?![^(]*\))/); return parts[1] ?? parts[0]; }
-  return prop(body, 'padding-inline');
-};
 
-export const checkHang = (segCss, cardCss) => {
+/** What keeps a stacked tile row on the column edge, as one finding per missing piece. */
+export const checkEdge = (segCss, cardCss) => {
   const seg = rulesOf(segCss);
   const card = rulesOf(cardCss);
   const problems = [];
   const track = seg.find((r) => r.selector === '.ui-seg' && !r.phone);
-  const trackPad = track && prop(track.body, 'padding');
-  if (!trackPad) return { problems: ['segmented.css: no padding on the .ui-seg track'], pills: 0 };
-
-  // Every pill padding a stacked row can show: the phone rules, and the sizes that keep theirs.
-  const pills = seg.filter((r) => /\bbutton$/.test(r.selector.replace(/(?::not\([^)]*\)\s*)+$/, '')) && !/underline\b(?![^(]*\))/.test(r.selector.replace(/:not\([^)]*\)/g, ''))
-    && inline(r.body) && (r.phone || /--sm\b/.test(r.selector)));
-  const hangRule = card.find((r) => r.phone && /^\.ui-card__row > \.ui-seg\b/.test(r.selector));
-  const hang = hangRule && prop(hangRule.body, 'margin-inline-start');
-  if (!hang) return { problems: ['card.css: no phone rule hangs a .ui-card__row > .ui-seg back'], pills: pills.length };
-  if (!hang.includes(trackPad)) problems.push(`card.css: the hang ${hang} leaves out the track padding ${trackPad}`);
-
-  // The tight Theme row narrows its pills through one variable, and the hang reads it.
-  const tight = card.find((r) => r.phone && /--tight-choice > \.ui-seg/.test(r.selector) && !/button$/.test(r.selector));
-  const tightVar = tight && /(--[\w-]+)\s*:/.exec(tight.body)?.[1];
-  const tightPill = card.find((r) => r.phone && /--tight-choice > \.ui-seg.*button$/.test(r.selector));
-  if (!tightVar) problems.push('card.css: the tight row declares no padding variable on its choice');
-  else {
-    if (inline(tightPill?.body ?? '') !== `var(${tightVar})`) problems.push(`card.css: the tight row's pills do not take ${tightVar}`);
-    if (!hang.includes(`var(${tightVar}`)) problems.push(`card.css: the hang ignores the tight row's ${tightVar}`);
+  if (!track) return { problems: ['segmented.css: no .ui-seg rule'], rows: 0 };
+  const pad = prop(track.body, 'padding');
+  if (pad && !/^0(px)?$/.test(pad)) problems.push(`segmented.css: the choice has a ${pad} track padding, so the first edge leaves the column`);
+  const tile = seg.find((r) => r.selector === '.ui-seg button' && !r.phone);
+  if (!/^1px solid /.test(prop(tile?.body ?? '', 'border') ?? '')) problems.push('segmented.css: a tile draws no edge, so its first word is the row edge and it needs a hang');
+  // A `:has(> .ui-seg)` rule styles the label beside the choice, not the choice.
+  const rows = card.filter((r) => !r.selector.includes(':has(') && /\.ui-card__row\b[^{]*>\s*\.ui-seg\b/.test(r.selector));
+  for (const r of rows) {
+    const margin = prop(r.body, 'margin-inline-start') ?? prop(r.body, 'margin-left') ?? prop(r.body, 'margin');
+    if (margin && /-/.test(margin)) problems.push(`card.css: ${r.selector} hangs the choice by ${margin}`);
+    if (/padding(-inline)?\s*:/.test(r.body)) problems.push(`card.css: ${r.selector} changes a tile's padding, and the check stands in it`);
   }
-  const fallback = /var\(--[\w-]+,\s*(var\([^()]+\))\)/.exec(hang)?.[1];
-  for (const pill of pills) {
-    const pad = inline(pill.body);
-    if (pad !== fallback) problems.push(`segmented.css: ${pill.selector} pads ${pad}, and the hang takes ${fallback ?? 'nothing'}`);
-  }
-  return { problems, pills: pills.length };
+  const wrap = rows.find((r) => r.phone && /^\.ui-card__row > \.ui-seg$/.test(r.selector));
+  if (prop(wrap?.body ?? '', 'flex-wrap') !== 'wrap') problems.push('card.css: a stacked choice cannot go to a second row on a phone');
+  return { problems, rows: rows.length };
 };
 
 const SEG = read('segmented.css');
 const CARD = read('card.css');
 
-test('a stacked choice hangs back by its track and first pill padding', () => {
-  const { problems, pills } = checkHang(SEG, CARD);
-  // Coverage: the phone pill rule and the small size. A parser that finds none passes nothing.
-  assert.equal(pills, 2, `found ${pills} pill paddings a stacked row can show, not 2`);
+test('a stacked choice puts its first tile edge on the row edge and wraps', () => {
+  const { problems, rows } = checkEdge(SEG, CARD);
+  // Coverage: the wide rule, its button rule and the phone wrap. A parser that finds none passes nothing.
+  assert.equal(rows, 3, `found ${rows} card rules for a row's choice, not 3`);
   assert.deepEqual(problems, []);
 });
 
-test('the gate refuses a hang that is gone or misses a padding', () => {
-  const hangLine = /margin-inline-start: calc\(-1 \* \(var\(--space-1\) \+ var\(--ui-row-choice-pad, var\(--space-3\)\)\)\);/;
-  assert.match(CARD, hangLine, 'the fixture must hold the hang to mutate');
+test('the gate refuses a hang, a track, an edgeless tile and a row that cannot wrap', () => {
+  const wrapLine = '.ui-card__row > .ui-seg { flex-wrap: wrap; }';
+  assert.ok(CARD.includes(wrapLine), 'the fixture must hold the phone wrap to mutate');
   const cases = {
-    'no hang': [SEG, CARD.replace(hangLine, '')],
-    'no track padding': [SEG, CARD.replace(hangLine, 'margin-inline-start: calc(-1 * var(--ui-row-choice-pad, var(--space-3)));')],
-    'no tight variable': [SEG, CARD.replace(hangLine, 'margin-inline-start: calc(-1 * (var(--space-1) + var(--space-3)));')],
-    'a wider phone pill': [SEG.replace('padding: var(--space-2) var(--space-3);', 'padding: var(--space-2) var(--space-4);'), CARD],
+    'the #845 hang back': [SEG, CARD.replace(wrapLine, `${wrapLine}\n  .ui-card__row > .ui-seg:not(.ui-seg--underline) { margin-inline-start: calc(-1 * (var(--space-1) + var(--space-3))); }`)],
+    'a track padding back': [SEG.replace('  gap: var(--space-2);\n}', '  gap: var(--space-2);\n  padding: var(--space-1);\n}'), CARD],
+    'an edgeless tile': [SEG.replace('border: 1px solid var(--control-edge);', 'border: 0;'), CARD],
+    'the tight padding back': [SEG, CARD.replace(wrapLine, `${wrapLine}\n  .ui-card__row--tight-choice > .ui-seg button { padding-inline: var(--space-1); }`)],
+    'no phone wrap': [SEG, CARD.replace(wrapLine, '.ui-card__row > .ui-seg { flex-wrap: nowrap; }')],
   };
   for (const [name, [seg, card]] of Object.entries(cases)) {
     assert.notEqual(seg + card, SEG + CARD, `${name}: the mutation changed nothing`);
-    assert.ok(checkHang(seg, card).problems.length > 0, `${name}: the gate passed a broken hang`);
+    assert.ok(checkEdge(seg, card).problems.length > 0, `${name}: the gate passed it`);
   }
 });

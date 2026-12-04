@@ -21,15 +21,26 @@ const meta: Meta<typeof Segmented> = {
 export default meta;
 type Story = StoryObj<typeof Segmented>;
 
+type OneChoice = Extract<SegmentedProps, { value: string }>;
 function Choice(args: SegmentedProps) {
-  const [value, setValue] = useState(args.value);
-  return <Segmented {...args} value={value} onChange={next => { setValue(next); args.onChange?.(next); }} />;
+  const one = args as OneChoice;
+  const [value, setValue] = useState(one.value);
+  return <Segmented {...one} value={value} onChange={next => { setValue(next); one.onChange?.(next); }} />;
 }
-export const Playground: Story = { render: args => <Choice key={args.value} {...args} /> };
+export const Playground: Story = { render: args => <Choice key={String(args.value)} {...args} /> };
 export const Small: Story = { ...Playground, args: { label: 'Language', options: options(['EN', 'RU']), value: 'EN', size: 'sm' } };
 export const Block: Story = { ...Playground, args: { label: 'Section', options: options(['Overview', 'Agents', 'Billing']), value: 'Agents', block: true } };
 export const SmallBlock: Story = { ...Block, args: { ...Block.args, size: 'sm' } };
 export const Underline: Story = { ...Playground, args: { appearance: 'underline' } };
+// #979: several choices at once are checkbox tiles, and a new option carries the dot.
+function Several() {
+  const [value, setValue] = useState(['Income']);
+  return <Segmented multiple label="Show" value={value} onChange={setValue}
+    options={[{ label: 'Income', value: 'Income' }, { label: 'Spend', value: 'Spend' }, { label: 'Reports', value: 'Reports', isNew: true }]} />;
+}
+export const Multiple: Story = { render: () => <Several /> };
+export const NewItem: Story = { ...Playground, args: { label: 'View', value: 'Deck',
+  options: [{ label: 'Deck', value: 'Deck' }, { label: 'Text', value: 'Text' }, { label: 'Reports', value: 'Reports', isNew: true }] } };
 export const UnderlineBlock: Story = { ...Block, args: { ...Block.args, appearance: 'underline' } };
 // There is no whole-strip Disabled story. The one it replaced carried a caption
 // saying the control was unavailable, which the guidelines refuse — a caption may
