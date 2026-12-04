@@ -611,8 +611,9 @@
   /* A settings row is label-beside-control, and below this step any control that does
      not fit beside its label drops under it. A row that holds a choice wraps this way at
      every width, in card.css. Scoped to the shell, because a card row outside a shell
-     is somebody else's container to size. */
-  .ui-app__main .ui-card__row { flex-wrap: wrap; gap: var(--space-3); }
+     is somebody else's container to size. An open row is one target with its end on the
+     row's end edge, so it keeps its own line. #987 */
+  .ui-app__main .ui-card__row:where(:not(.ui-card__row--open)) { flex-wrap: wrap; gap: var(--space-3); }
 }
 
 /* -- One height for a row of controls -------------------------------------- */
@@ -910,11 +911,11 @@
 .ui-toolbar:has(> .ui-query) { flex-wrap: nowrap; align-items: flex-start; }
 .ui-toolbar > .ui-query { flex: 1 1 0; min-width: 0; max-width: var(--panel-lg); }
 .ui-toolbar:has(> .ui-query) > .ui-seg:last-child { align-self: flex-start; margin-inline-start: auto; }
-/* A wordless view option is as wide as the row's control height less the track's padding:
-   24px with a mouse, 36px on a touch screen, so the switch is 60px or 84px wide. A small
-   switch on any toolbar takes it too, so each option stays round where the row's height
-   stretches it. rev_f2d9bddb40b6/d9, #938 */
-:is(.ui-toolbar:has(> .ui-query) > .ui-seg, .ui-toolbar > .ui-seg--sm) button.ui-seg--icon { min-width: calc(var(--control-height-sm) - 2 * var(--space-1)); }
+/* A wordless view option is as wide as the row's control height: 32px with a mouse and
+   44px on a touch screen, so the switch of two tiles and their 8px gap is 72px or 96px wide.
+   A small switch on any toolbar takes it too, so each tile stays square where the row's
+   height stretches it. The strip has no track since #979. rev_f2d9bddb40b6/d9, #938 */
+:is(.ui-toolbar:has(> .ui-query) > .ui-seg, .ui-toolbar > .ui-seg--sm) button.ui-seg--icon { min-width: var(--control-height-sm); }
 /* A column head in a board is the card title row. On a touch phone the board itself keeps the
    row's 12px gap under it, the gap that tap-zone.css gives every title row there. The board
    region is a keyboard stop, so the tap sheet may not change its size. rev_f2d9bddb40b6/d9, #866 */

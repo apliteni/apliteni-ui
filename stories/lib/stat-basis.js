@@ -12,8 +12,9 @@ export const allowedBases = (root) => {
     found.set(caption.id, "the band's caption");
   }
   for (const control of root.querySelectorAll('.ui-seg')) {
-    // An unpressed strip selects nothing, so it states no window.
-    if (!control.querySelector('button[aria-pressed="true"]')) continue;
+    // A strip with no chosen tile selects nothing, so it states no window. A tile says it is
+    // chosen with aria-checked since #979; a hand-written strip may still say aria-pressed.
+    if (!control.querySelector('button:is([aria-checked="true"], [aria-pressed="true"])')) continue;
     const row = control.parentElement;
     if (!row) continue;
     for (const line of row.children) {

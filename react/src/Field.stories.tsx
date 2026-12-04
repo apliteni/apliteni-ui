@@ -34,6 +34,22 @@ export const CheckboxList: StoryObj = { render: () => onCard(<CheckList legend="
   <Checkbox label="Product news" />
   <Checkbox label="Security alerts" hint="Always on for the workspace owner." defaultChecked disabled />
 </CheckList>) };
+// #979: one choice as a plain list, and both forms as blocks with a second line.
+export const RadioList: StoryObj = { render: () => onCard(<CheckList legend="Payout plan">
+  <Checkbox type="radio" name="plan-list" label="Weekly" defaultChecked />
+  <Checkbox type="radio" name="plan-list" label="Monthly" />
+  <Checkbox type="radio" name="plan-list" label="On request" disabled />
+</CheckList>) };
+export const RadioBlocks: StoryObj = { render: () => onCard(<CheckList legend="Payout plan" appearance="blocks">
+  <Checkbox type="radio" name="plan-blocks" label="Weekly" hint="Every Monday, for the week before." defaultChecked />
+  <Checkbox type="radio" name="plan-blocks" label="Monthly" hint="On the first working day of the month." />
+  <Checkbox type="radio" name="plan-blocks" label="On request" hint="Available from 500 EUR." disabled />
+</CheckList>) };
+export const CheckboxBlocks: StoryObj = { render: () => onCard(<CheckList legend="Notify me about" appearance="blocks">
+  <Checkbox label="Invoices" hint="A message when an invoice is issued or paid." defaultChecked />
+  <Checkbox label="Weekly summary" hint="Totals for the week, sent on Monday." />
+  <Checkbox label="Product news" />
+</CheckList>) };
 export const Invalid: StoryObj = { render: () => onCard(<div style={{ display: 'grid', gap: 20 }}>
   <TextField label="Project name" error="Enter a project name." required />
   <TextArea label="Notes" error="Enter a note." />

@@ -1,7 +1,7 @@
 // The landing page's segmented strip, held against the kit's own.
 //
 // The strip in the demo card's settings column switches nothing beyond its own
-// pressed state, which does not excuse it from the contract: it is a real
+// checked state, which does not excuse it from the contract: it is a real
 // focusable control on a real page (#147).
 //
 // So this file asserts no list of attributes. It mounts the kit's own React Segmented
@@ -152,7 +152,7 @@ const announcement = (h) => ({
   buttons: h.buttons().map((b) => ({
     label: b.textContent.trim(),
     type: b.getAttribute('type'),
-    pressed: b.getAttribute('aria-pressed'),
+    checked: b.getAttribute('aria-checked'),
     selected: b.getAttribute('aria-selected'),
     tabindex: b.getAttribute('tabindex'),
     active: b.classList.contains('is-active'),
@@ -169,17 +169,17 @@ test('the site’s strip announces itself exactly as the kit’s does', () => {
   assert.deepEqual(announcement(site()), announcement(kit()));
 });
 
-test('the strip is a named toolbar', () => {
+test('the strip is a named radio group', () => {
   const { strip } = site();
-  assert.equal(strip.getAttribute('role'), 'toolbar');
+  assert.equal(strip.getAttribute('role'), 'radiogroup');
   const label = strip.getAttribute('aria-label');
-  assert.ok(label && label.trim(), 'a toolbar with no name is an unnamed control');
+  assert.ok(label && label.trim(), 'a radio group with no name is an unnamed control');
 });
 
 test('every option says whether it is the one that is on', () => {
   const { buttons } = site();
-  const pressed = buttons().map((b) => b.getAttribute('aria-pressed'));
-  assert.deepEqual(pressed, ['true', 'false'],
+  const checked = buttons().map((b) => b.getAttribute('aria-checked'));
+  assert.deepEqual(checked, ['true', 'false'],
     `${OPTIONS[0]} is the one on show, and ${OPTIONS[1]} has to say it is not`);
 });
 
@@ -202,16 +202,16 @@ test('every segmented strip on the page owes the contract, not just the first', 
   const { strips } = sitePage();
   for (const h of strips) {
     const name = h.strip.getAttribute('aria-label') || '(unnamed)';
-    assert.equal(h.strip.getAttribute('role'), 'toolbar',
-      `the ${name} strip must announce itself as a toolbar`);
+    assert.equal(h.strip.getAttribute('role'), 'radiogroup',
+      `the ${name} strip must announce itself as a radio group (#979)`);
     assert.ok((h.strip.getAttribute('aria-label') || '').trim(),
-      'a toolbar with no name is an unnamed control');
+      'a radio group with no name is an unnamed control');
     const btns = h.buttons();
     assert.ok(btns.length, `the ${name} strip must have options`);
     assert.deepEqual(
-      btns.filter((b) => b.getAttribute('aria-pressed') === null).map((b) => b.textContent.trim()),
+      btns.filter((b) => b.getAttribute('aria-checked') === null).map((b) => b.textContent.trim()),
       [], `every option in ${name} must say whether it is the one on`);
-    assert.equal(btns.filter((b) => b.getAttribute('aria-pressed') === 'true').length, 1,
+    assert.equal(btns.filter((b) => b.getAttribute('aria-checked') === 'true').length, 1,
       `exactly one option in ${name} is the one on`);
     assert.equal(btns.filter((b) => b.getAttribute('tabindex') === '0').length, 1,
       `${name} must cost exactly one Tab stop`);
@@ -220,13 +220,13 @@ test('every segmented strip on the page owes the contract, not just the first', 
 
 // ---- the behaviour, key for key against the kit ---------------------------
 
-test('clicking an option moves the pressed state and the Tab stop, as the kit does', () => {
+test('clicking an option moves the checked state and the Tab stop, as the kit does', () => {
   const s = site();
   const k = kit();
   s.click(1);
   k.click(1);
   assert.deepEqual(announcement(s), announcement(k));
-  assert.equal(s.buttons()[1].getAttribute('aria-pressed'), 'true',
+  assert.equal(s.buttons()[1].getAttribute('aria-checked'), 'true',
     `clicking ${OPTIONS[1]} has to say ${OPTIONS[1]} is now the one on`);
 });
 

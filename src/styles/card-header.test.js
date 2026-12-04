@@ -97,22 +97,24 @@ test('the title gap is roomy enough to separate two text ranks', () => {
   );
 });
 
-// #736: a card with tools wraps its title in a row. The row takes the title's gap and
-// the title inside gives its own up, so a card is as tall with tools as without.
+// #736: a card with tools wraps its title in a row. The row takes the gap and the title
+// inside gives its own up, so the row adds no second gap. #987: the row's actions are taller
+// than the title line, so the row stands 24px over what follows, the step the owner chose
+// in round r51 (rev_ab1c3e5ec57c/d2).
 // Limit: this reads the declarations; the row's height is in the captures on the issue.
 const headTitle = (css) => /\.ui-card__head\s*>\s*\.ui-card__title\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
-test('a title row carries the title gap, and the title inside it carries none', () => {
-  assert.equal(bottomMargin(CSS, '.ui-card__head'), bottomMargin(CSS, '.ui-card__title'));
+test('a title row carries the owner\'s 24px step, and the title inside it carries none', () => {
+  assert.equal(step(bottomMargin(CSS, '.ui-card__head')), '--space-6');
   assert.match(headTitle(CSS), /(?:^|;)\s*margin:\s*0\s*;/, 'the title inside a row keeps its own gap, so the row adds a second');
 });
 
-test('the title-row check rejects a row that adds a second gap', () => {
+test('the title-row check rejects a row that adds a second gap, or another step', () => {
   const doubled = CSS.replace(/(\.ui-card__head\s*>\s*\.ui-card__title\s*\{[^}]*?)margin:\s*0\s*;/, '$1');
   assert.notEqual(doubled, CSS);
   assert.doesNotMatch(headTitle(doubled), /(?:^|;)\s*margin:\s*0\s*;/);
-  const off = CSS.replace(/(\.ui-card__head\s*\{[^}]*?)margin:\s*0 0 var\(--space-2\);/, '$1margin: 0 0 var(--space-4);');
+  const off = CSS.replace(/(\.ui-card__head\s*\{[^}]*?)margin:\s*0 0 var\(--space-6\);/, '$1margin: 0 0 var(--space-3);');
   assert.notEqual(off, CSS);
-  assert.notEqual(bottomMargin(off, '.ui-card__head'), bottomMargin(off, '.ui-card__title'));
+  assert.notEqual(step(bottomMargin(off, '.ui-card__head')), '--space-6');
 });
 
 /* -- The gate's own gate ---------------------------------------------------- */
