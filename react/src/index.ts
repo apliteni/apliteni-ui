@@ -78,6 +78,7 @@ export type { ProposedValueProps } from './ProposedValue';
 export type {
   DropdownProps, DropdownItem, DropdownEntry, DropdownSection, DropdownSeparator,
   DropdownBadge, DropdownRowProps, DropdownSearch, DropdownAvatar,
+  DropdownError, DropdownHead, DropdownHeadAction, DropdownRowAction,
 } from './Dropdown';
 export { BackLink } from './BackLink';
 export type { BackLinkProps, BackLinkOwnProps } from './BackLink';

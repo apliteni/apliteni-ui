@@ -211,6 +211,35 @@
   /* A file drop's pair opens both ways: the row's own floor leaves clearance
      under a button shorter than the target, and the panel's padding is below. */
   .ui-drop__row { --tap-clear-y: var(--tap-gap); }
+  /* A failed load's Retry opens down only: the line's 9px padding holds the 7px the
+     bordered small button needs, and across, its words already pass the floor. #970 */
+  .ui-dropdown__error { --tap-clear-y: var(--tap-gap-bordered); }
+  /* A panel head's one or two small buttons: each bordered zone opens 7px past its edge, so
+     two zones share 1px of a 13px gap and each keeps its own 6px of the floor. The last button
+     stops hanging its padding out: 5px from the panel's edge and under its round corner, the
+     panel cut its zone. #970 */
+  .ui-dropdown__head-actions {
+    gap: calc(var(--space-3) + 1px) !important;
+    --tap-clear-x: calc(var(--tap-min) - var(--btn-height-sm) + 2px);
+    --tap-clear-y: calc(var(--tap-min) - var(--btn-height-sm) + 2px);
+  }
+  .ui-dropdown__head-actions > .ui-btn--ghost:last-child { margin-inline-end: 0 !important; }
+  /* A row with parts: its title link takes the whole band as its zone, and its small buttons stand
+     over it. Each bordered button opens 7px each way past its edge, as a head action does, into
+     the row's 9px padding, the text above it and the 12px between two actions, so it reaches
+     the floor. #970 */
+  .ui-dropdown__item.has-parts {
+    position: relative;
+    --tap-clear-x: calc(var(--tap-min) - var(--btn-height-sm) + 2px);
+    --tap-clear-y: calc(var(--tap-min) - var(--btn-height-sm) + 2px);
+  }
+  /* Two lines of actions part by 13px, as the head actions do. */
+  .ui-dropdown__actions { row-gap: calc(var(--space-3) + 1px) !important; }
+  .ui-dropdown__item.has-parts .ui-dropdown__open::after { content: ""; position: absolute; inset: 0; }
+  .ui-dropdown__item.has-parts .ui-btn { z-index: var(--z-base); }
+  /* A bordered button's layer measures from its padding box, 2px short across, so the title's
+     zone took the edge pixels that the round corners leave out. */
+  .ui-dropdown__item.has-parts .ui-btn::after { min-width: calc(100% + 2px); }
   .ui-drop__actions {
     gap: var(--tap-gap) !important;
     --tap-clear-x: var(--tap-gap);

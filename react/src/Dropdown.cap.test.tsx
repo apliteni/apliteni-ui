@@ -80,16 +80,19 @@ it('a panel in a scrolling body opens above its trigger when the view has less t
 
 // A font that arrives late moves the trigger, and no box resizes and nothing scrolls. The
 // font set is a stand-in with only its event, so the test controls when the font lands. #924
-it('a lifted panel follows its trigger when a late font moves it', async () => {
+// The room is measured again from where the trigger now stands, so the panel's end stays in
+// the view, as when a stored folded rail moves the bell after the open (#970).
+it('a lifted panel follows its trigger when a late font moves it, and takes the room it has there', async () => {
   const fonts = new EventTarget();
   Object.defineProperty(document, 'fonts', { value: fonts, configurable: true });
   try {
     phone(600);
-    const { panel } = await inBody();
+    const { container, panel } = await inBody();
     expect(panel.style.top).toBe(`${600 + 9}px`);
     phone(615);
     fonts.dispatchEvent(new Event('loadingdone'));
     expect(panel.style.top).toBe(`${615 + 9}px`);
+    expect(availOf(container)).toBe(`${844 - 615 - 9 - 8}px`);
   } finally {
     delete (document as { fonts?: unknown }).fonts;
   }

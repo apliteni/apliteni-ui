@@ -1428,6 +1428,36 @@
     "file": "react/src/Dropdown.tsx",
     "pattern": "{section.label && <div className=\"ui-dropdown__group\" role=\"presentation\">{section.label}</div>}"
    }
+  ],
+  "panel-error": [
+   {
+    "file": "react/src/dropdown-rows.tsx",
+    "pattern": "export function PanelError("
+   },
+   {
+    "file": "react/src/Dropdown.tsx",
+    "pattern": "error?: DropdownError;"
+   }
+  ],
+  "panel-head": [
+   {
+    "file": "react/src/dropdown-rows.tsx",
+    "pattern": "export function PanelHead("
+   },
+   {
+    "file": "src/styles/dropdown.css",
+    "pattern": ".ui-dropdown__head-actions {"
+   }
+  ],
+  "unread-rows": [
+   {
+    "file": "react/src/dropdown-rows.tsx",
+    "pattern": "export const flushOf"
+   },
+   {
+    "file": "src/styles/dropdown.css",
+    "pattern": ".ui-dropdown__item.is-unread .ui-dropdown__label { font-weight: var(--weight-semibold); }"
+   }
   ]
  },
  "_task-list.js": {

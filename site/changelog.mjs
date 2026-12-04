@@ -1,6 +1,6 @@
 export const RELEASES = [
   {
-    v: '0.240.0', date: '2026-12-03',
+    v: '0.240.0', date: '2026-12-04',
     changes: [
       ['fixed', 'Breaking change fixed: 0.190.0 removed the light card\'s fill, edge and faint shadow with no opt-in, and since 0.228.0 a light card kept its 24px inset with no visible edge. In the light theme a card now draws its fill, its edge and its faint shadow again. This applies to `Card` and to each screen built on a card, such as a settings section. In light, `.ui-hairline` draws its line only on a block with no box, such as a flat card. The dark theme is unchanged. Part of #987.', ['Card']],
       ['added', '`Card` takes `elevation`: `soft` draws an edge and no shadow, for a block of an overview, `raised` draws the stronger edge and, in light, the faint shadow, for the head of a detail page, and `flat` draws no fill, edge, shadow or inset, so its text starts on the column edge. The classes are `.ui-card--soft`, `.ui-card--raised` and `.ui-card--flat`, and the new tokens are `--card-edge-soft` and `--card-edge-raised`. A card that names no level is unchanged. A flat group\'s title has a line under it, its first row stands 12px under the line, and two flat groups stand 32px apart. Part of #987.', ['Card', 'Foundations']],
@@ -16,6 +16,20 @@ export const RELEASES = [
     ],
   },
   {
+    v: '0.239.2', date: '2026-12-04',
+    changes: [
+      ['added', 'A `Dropdown` menu panel takes `head={{ title, actions }}`: a title and one or two small borderless buttons, which the arrows reach before the rows. An action with `icon: \'checkCheck\'` (Mark all read) or `icon: \'gear\'` (Preferences) is wordless, and its label is its name and hover title. Part of #970.', ['Dropdown']],
+      ['added', 'A `Dropdown` menu panel takes `error={{ message, onRetry }}`: the message with a danger glyph and a small Retry button in place of the rows. Retry keeps the panel open, and the focus goes to the first row that loads, or to the trigger. Part of #970.', ['Dropdown']],
+      ['added', 'A `Dropdown` row takes `aside`, a short fact at its end such as a time, and `unread`: a semibold label, the accent dot under the time and the hidden words ", unread". When any row sets `unread`, every row of the panel runs the full width with square corners. Part of #970.', ['Dropdown']],
+      ['added', 'A `Dropdown` row takes `actions`, one or two small buttons under its text, and `onArchive`, a wordless Archive button at its end. The title is then the link that picks the row, and the arrows reach the title, the actions and Archive in order. After Archive, the focus goes to the next row\'s title. Part of #970.', ['Dropdown']],
+      ['added', 'A `Dropdown` glyph trigger can show a count: put a `Badge` in a `.ui-dropdown__count` span for a red pill on the trigger\'s top end corner. The count on a band action, such as the bell in the top bar, has no ring. Part of #970.', ['Dropdown', 'Page shell']],
+      ['changed', 'A ghost button in a `Dropdown` panel foot has no edge. Under the pointer it takes a menu row\'s hover ground, and its label lines up with the panel title. Part of #970.', ['Dropdown']],
+      ['added', 'The kit ships the Lucide archive glyph as `archive`. A menu panel row\'s Archive is the one place where it can stand without its word. Part of #970.', ['Icons']],
+      ['changed', 'The Notifications showcase bell uses the panel head, the error state, unread rows and rows with Archive, Retry, Accept and Decline. Archive shows Undo in a toast, and the empty panel and the foot have no extra buttons. Part of #970.', ['Showcases']],
+      ['added', 'The Dropdown guideline page has four rules for the menu panel: Show a failed load in the panel, Put panel actions in the head, Mark unread rows and Give a row its own buttons. Part of #970.', ['Guidelines']],
+      ],
+    },
+    {
     v: '0.239.0', date: '2026-12-03',
     changes: [
       ['changed', 'A `Chart` marks its active mark in the same way in every variant, look and tone: the bar, stacked part, slice or point under the pointer, a tap or the arrow keys takes a darker shade of its own tone in light and a lighter one in dark, and no other mark changes or dims, so a bar in `accent`, `bad` or `neutral` no longer rests at 85%. While keyboard focus is in the chart, the active bar, stacked part or slice also takes a 2px ring of `--strong`. A `bars` chart with a line and a `spark` draw a point on the active value, and keep 5px free at the top and the floor of the plot for it. Part of #988.', ['Chart']],
