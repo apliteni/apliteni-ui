@@ -182,12 +182,24 @@
   fill: var(--ui-chart-tone);
   stroke: none;
 }
-/* A bar at rest draws at 85% strength. The bar that the pointer, a tap or the
-   arrow keys make active draws at full strength, so the reader sees which bar the
-   readout names. The change is at once, as every hover in the kit is. Only the
-   tones that keep 3:1 at 85% on the card and the page take it. This rule is the
-   one place the rest strength is set. why: docs/components.md#chart */
-:is(.ui-chart__tone--accent, .ui-chart__tone--bad, .ui-chart__tone--neutral).ui-chart__bar:not(.is-active) { opacity: 0.85; }
+/* Every mark draws at full strength, at rest and while another mark is active,
+   so each tone keeps its 3:1 on the card and the page. A dim cannot keep it: the
+   weakest tone, info on the dark card, is 3.15:1 at full strength. The mark that
+   the pointer, a tap or the arrow keys make active takes its tone's hover step
+   instead: a darker shade in light, a lighter one in dark. A bar, a stacked part,
+   a slice and a point of a line, an area or a spark take it. The change is at
+   once, as every hover in the kit is. why: docs/components.md#chart */
+.ui-chart__bar.is-active, .ui-chart__segment.is-active, .ui-chart__dot.is-active {
+  --ui-chart-tone: var(--ui-chart-hover);
+}
+/* While keyboard focus is in the chart, the active bar, stacked part or slice
+   also takes a 2px ring of --strong, so the focus has a mark of its own. */
+.ui-chart__frame:focus-visible .ui-chart__bar.is-active,
+.ui-chart__frame:focus-visible .ui-chart__segment.is-active {
+  stroke: var(--strong);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
 /* The ramp's two stops, which an area uses to fade over its own values. Each
    stop reads the tone of the gradient that holds it. */
 .ui-chart__fade-base { stop-color: var(--ui-chart-fade); }
@@ -240,17 +252,25 @@
    chrome to measure. */
 .ui-chart--pick [data-mark] { cursor: pointer; }
 
-/* The tones. A series names one, and each is the kit's own pair of tokens: the
-   tone, which is every bar, line, legend key and dot, and its fade, which fills
-   an area's base. Both are fixed steps in each theme, so a chart does not
-   follow the product accent and accent-soft is not a mix towards the ground. */
-.ui-chart__tone--accent { --ui-chart-tone: var(--chart-accent); --ui-chart-fade: var(--chart-accent-fade); }
-.ui-chart__tone--accent-soft { --ui-chart-tone: var(--chart-accent-soft); --ui-chart-fade: var(--chart-accent-soft-fade); }
-.ui-chart__tone--good { --ui-chart-tone: var(--chart-good); --ui-chart-fade: var(--chart-good-fade); }
-.ui-chart__tone--bad { --ui-chart-tone: var(--chart-bad); --ui-chart-fade: var(--chart-bad-fade); }
-.ui-chart__tone--warn { --ui-chart-tone: var(--chart-warn); --ui-chart-fade: var(--chart-warn-fade); }
-.ui-chart__tone--info { --ui-chart-tone: var(--chart-info); --ui-chart-fade: var(--chart-info-fade); }
-.ui-chart__tone--neutral { --ui-chart-tone: var(--chart-neutral); --ui-chart-fade: var(--chart-neutral-fade); }
+/* The tones. A series names one, and each is three fixed kit colours: the
+   tone, which is every bar, line, legend key and dot, its fade, which fills an
+   area's base, and its hover step, which the active mark takes. All are fixed
+   steps in each theme, so a chart does not follow the product accent and
+   accent-soft is not a mix towards the ground. */
+.ui-chart__tone--accent { --ui-chart-tone: var(--chart-accent); --ui-chart-fade: var(--chart-accent-fade);
+  --ui-chart-hover: var(--chart-accent-hover); }
+.ui-chart__tone--accent-soft { --ui-chart-tone: var(--chart-accent-soft); --ui-chart-fade: var(--chart-accent-soft-fade);
+  --ui-chart-hover: var(--chart-accent-soft-hover); }
+.ui-chart__tone--good { --ui-chart-tone: var(--chart-good); --ui-chart-fade: var(--chart-good-fade);
+  --ui-chart-hover: var(--chart-good-hover); }
+.ui-chart__tone--bad { --ui-chart-tone: var(--chart-bad); --ui-chart-fade: var(--chart-bad-fade);
+  --ui-chart-hover: var(--chart-bad-hover); }
+.ui-chart__tone--warn { --ui-chart-tone: var(--chart-warn); --ui-chart-fade: var(--chart-warn-fade);
+  --ui-chart-hover: var(--chart-warn-hover); }
+.ui-chart__tone--info { --ui-chart-tone: var(--chart-info); --ui-chart-fade: var(--chart-info-fade);
+  --ui-chart-hover: var(--chart-info-hover); }
+.ui-chart__tone--neutral { --ui-chart-tone: var(--chart-neutral); --ui-chart-fade: var(--chart-neutral-fade);
+  --ui-chart-hover: var(--chart-neutral-hover); }
 
 /* -- the looks of a line, an area, a stack and a ring ----------------------- */
 
