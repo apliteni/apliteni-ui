@@ -10,7 +10,12 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  # The job a person watches: install, build Storybook, upload the artifact. It
+  # runs no test suite, so it stays under one minute (issue #1028). The `build`
+  # job below keeps the required check name and gates on this job and on
+  # `unit-tests` both passing.
+  compile:
+    name: Compile
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,10 +36,10 @@ jobs:
           path: storybook-static
           retention-days: 7
 
-  # The unit suites moved out of `build` so the job a person watches stays under
-  # one minute (issue #1028). Its own job, running beside `build`, so the tests
-  # do not lengthen the build's critical path. It duplicates `npm ci` for that
-  # reason; the trade is the same one shipped-surface makes.
+  # The unit suites moved out of `compile` so the job a person watches stays
+  # under one minute (issue #1028). Its own job, running beside `compile`, so
+  # the tests do not lengthen the build's critical path. It duplicates `npm ci`
+  # for that reason; the trade is the same one shipped-surface makes.
   unit-tests:
     name: Unit tests
     runs-on: ubuntu-latest
@@ -62,6 +67,24 @@ jobs:
       - name: React components — unit tests
         run: npm test -w react
 
+  # Main branch protection requires the status check named `build`, so this job
+  # keeps that name. It runs no work of its own: it reports the compile and the
+  # unit suites' results and fails unless both passed. `if: always()` runs it
+  # even when one of them fails, so the required check is the one that fails.
+  build:
+    needs: [compile, unit-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report and gate on the results
+        run: |
+          echo "compile: ${{ needs.compile.result }}"
+          echo "unit-tests: ${{ needs.unit-tests.result }}"
+          if [ "${{ needs.compile.result }}" != "success" ] || [ "${{ needs.unit-tests.result }}" != "success" ]; then
+            echo "::error::build needs compile and unit-tests to both pass"
+            exit 1
+          fi
+
   # A change to what we publish has to carry the version bump that publishes it.
   #
   # `tag-on-bump` releases whatever version lands on `main` without a tag, so
@@ -71,7 +94,7 @@ jobs:
   # `success()`, `successCheck()` and `wireSuccess()` sat on `main` exported and
   # unreachable.
   #
-  # Its own job rather than a step in `build`, so it does not lengthen the
+  # Its own job rather than a step in `compile`, so it does not lengthen the
   # critical path everything else waits on. It duplicates `npm ci` for that
   # reason and the trade is deliberate: the two run side by side.
   shipped-surface:
