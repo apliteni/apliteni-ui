@@ -1960,18 +1960,30 @@ hangs them under the line.
 
 **Tones.** A series without `tone` takes the next of `accent`, `accent-soft`, `info`, `warn`, `good`,
 `bad` and `neutral`. The product accent does not change them. Each full tone is at least 3:1 on the
-card and the page in both themes.
+card and the page in both themes. Each tone has a hover step, `--chart-<tone>-hover`: the tone mixed
+25% towards black in light, and 25% towards white in dark, where a lighter shade reads as stronger on
+the dark card. Each hover step is at least 3:1 on the card and the page in both themes, and more than
+its tone.
 
 **Bars and lines.** A `bars` chart fits its card, does not scroll and draws every bar. A bar is one
 flat tone, the full tone of its series, with a small corner at its measured end: `--radius-xs` or a
 quarter of the bar's width, whichever is smaller. Its foot stays square on the zero line. It takes
-two thirds of its column, and at most 48px. A bar in `accent`, `bad` or `neutral` draws at 85% at
-rest, and still clears 3:1 on the card and the page. The bar that a hover, a tap or the arrow keys
-make active draws at full strength, at once, with no transition. The other tones stay at full
-strength, because at 85% they fall under 3:1. A `line` chart fills under each line with its tone, at
+two thirds of its column, and at most 48px. A `line` chart fills under each line with its tone, at
 20% at the line's highest value and fading to nothing at the plot's floor. A 1px band of the chart's
 ground runs along each side of each line, so the line keeps 3:1 where it crosses a fill. An `area`
 keeps its own fill.
+
+**The highlight.** A hover, a tap or the arrow keys make one mark active: a bar, a slice, a point of
+a line, or a column of a `line`, `area` or `stacked` chart. The active bar, stacked part, slice or
+point takes the hover step of its own tone, and draws no ring. The active slice draws over the slice
+after it. In a `line` or `area` chart, the points of the active column take the hover step. A `line`
+series in `bars`, and a `spark`, draw a point on the active value. A `bars` chart or a `spark` with a
+line keeps 5px free at the top and the floor of its plot, so the plot does not cut that point. While
+keyboard focus is in the chart, the active bar, stacked part or slice also takes a 2px ring of
+`--strong`, so the focus has a mark of its own. No other mark changes or dims: every mark draws at
+full strength at rest and while another mark is active, so every tone keeps 3:1 on the card and the
+page. A dim cannot keep it, because `info` on the dark card is 3.15:1 at full strength. The change
+is at once, with no transition. It is the same in every variant, look and tone, in both themes.
 
 **Labels.** In `bridge`, the chart prints every step's `short` name under its step, and a name that
 does not fit its column wraps at a word break. A bridge column is as wide as its widest word, so a
