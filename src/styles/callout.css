@@ -152,27 +152,13 @@
 /* stack container for queued toasts */
 .ui-toast-stack { display: flex; flex-direction: column; gap: 12px; width: var(--panel-md); max-width: 100%; }
 
-/* Success panel — centered confirmation, used after form submit */
-.ui-success {
-  border-radius: var(--radius-md);
-  padding: 30px;
-  text-align: center;
-  background: var(--glow-green); /* code-bg: inherit — a wash paints over a ground and behind a chip, so the opaque ground below it is the step. */
-}
+/* The box that sizes and colours a bare SuccessCheck, for a caller that places the mark alone. */
 .ui-success__check {
   --sx-green: var(--chip-success-ink);
   width: 28px; height: 28px;
   margin: 0 auto 14px;
 }
 @supports (corner-shape: squircle) {
-  .ui-callout, .ui-toast, .ui-success { corner-shape: squircle; }
+  .ui-callout, .ui-toast { corner-shape: squircle; }
 }
 .ui-success__check .ui-sx__check { width: 100%; height: 100%; }
-/* `circled` is one status size everywhere, this panel included: the box narrows to
-   the 20px success() draws it at, rather than stretching a status mark to fill the
-   line mark's box. The mark fills the box, so the box is what decides. The modifier
-   is written by successPanel(), as success() writes ui-sx--check-circled on its root.
-   why: docs/components.md#success-confirmations */
-.ui-success__check--circled { width: 20px; height: 20px; }
-.ui-success__title { color: var(--strong); font-size: var(--text-lg); font-weight: var(--weight-semibold); margin-bottom: 5px; }
-.ui-success__sub { color: var(--text); font-size: var(--text-base); }

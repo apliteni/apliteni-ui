@@ -82,20 +82,6 @@
 
 **Don't:** Open that drawer across the page from its button.
 
-## Match confirmation scale
-
-<!-- rule: scale -->
-
-**Rule:** Use `successPanel()` for a confirmation inside a page and `success()` for a full-page confirmation or a next action.
-
-**Why:** success() is a whole page that says where to go next.
-
-**Except:** A block that needs somewhere to go next still uses success(); successPanel() takes two strings.
-
-**Do:** Use `successPanel()` to confirm sent feedback inside a card.
-
-**Don't:** Put the full-page `success()` layout inside that card.
-
 ## Add dropdown search
 
 <!-- rule: dropdown-search -->

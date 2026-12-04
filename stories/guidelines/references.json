@@ -371,20 +371,6 @@
     "pattern": "className={['ui-nav', 'ui-nav--tabs'"
    }
   ],
-  "scale": [
-   {
-    "file": "react/src/Success.tsx",
-    "pattern": "export const Success = forwardRef"
-   },
-   {
-    "file": "react/src/Success.tsx",
-    "pattern": "export const SuccessPanel = forwardRef"
-   },
-   {
-    "file": "react/src/Success.tsx",
-    "pattern": "layout = 'hero'"
-   }
-  ],
   "dropdown-search": [
    {
     "file": "src/logic/dropdown.js",

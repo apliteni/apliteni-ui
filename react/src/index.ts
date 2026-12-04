@@ -133,8 +133,8 @@ export { ThemeChoice } from './ThemeChoice';
 export type { ThemeChoiceProps } from './ThemeChoice';
 export { Tooltip } from './Tooltip';
 export type { TooltipProps } from './Tooltip';
-export { Success, SuccessPanel, SuccessCheck } from './Success';
-export type { SuccessProps, SuccessPanelProps, SuccessCheckProps, SuccessCountdown } from './Success';
+export { Success, SuccessCheck } from './Success';
+export type { SuccessProps, SuccessCheckProps, SuccessCountdown } from './Success';
 
 export { Chart } from './Chart';
 export type {

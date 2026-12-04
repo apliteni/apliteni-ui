@@ -793,14 +793,13 @@
 .ui-snippet--reveal { --code-bg: var(--surface); }
 
 /* A wash is not a rung: it is a layer the kit paints OVER one, and it paints behind a chip
- * rather than under it, so the chip's ground moves and the chip does not. These five take
- * caller markup — callout() and the success panel hand their body straight through — so a
+ * rather than under it, so the chip's ground moves and the chip does not. These four take
+ * caller markup — callout() hands its body straight through — so a
  * chip inside one is ordinary product markup rather than a shape anybody hand-places. */
 .ui-callout--info,
 .ui-callout--success,
 .ui-callout--warn,
-.ui-callout--danger,
-.ui-success { --code-bg: var(--wash-code-bg); }
+.ui-callout--danger { --code-bg: var(--wash-code-bg); }
 
 /* React badges and pills accept inline code on opaque or translucent status fills. */
 .ui-badge,

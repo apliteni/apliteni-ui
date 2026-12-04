@@ -46,8 +46,8 @@ export const Grant: Story = { name: 'Grant access', render: () => shell(<>
 export const Granted: Story = { render: () => shell(<>
   <div className="auth-granted">
     <div className="ui-success__check"><SuccessCheck /></div>
-    <h1 className="ui-success__title">Access granted</h1>
-    <div className="ui-success__sub auth-granted-sub">Research bot can now read your account.</div>
+    <h1 className="ui-auth__title">Access granted</h1>
+    <p className="ui-auth__sub auth-granted-sub">Research bot can now read your account.</p>
   </div>
   <div className="auth-granted-action"><Button block iconRight="arrowRight">Manage agents</Button></div>
 </>) };

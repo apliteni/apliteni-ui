@@ -6,7 +6,8 @@
 // readouts pages land on Charts, which holds their rules (#877). The Layout and density and Density and accents
 // guideline pages land on their new names, Layout and Content emphasis (#877). The removed
 // Feedback lands on Button labels, which holds the rule against an action on a text selection (#1009).
-// Permission denied moved from Loading to Showcases / Denied (#1009).
+// Permission denied moved from Loading to Showcases / Denied (#1009). The removed Success panel
+// lands on the Success confirmation (#1009).
 // stories/storybook-redirects.test.js holds both lists to the stories on disk.
 
 /** Old component story id or removed React story id → the React story that shows the same part. */
@@ -30,7 +31,7 @@ export const REDIRECTS = {
   'components-callout-toast--callouts': 'react-callout--neutral',
   'components-callout-toast--stack': 'react-toast--collapsed-stack',
   'components-callout-toast--status-and-style': 'react-toast--presentations-gallery',
-  'components-callout-toast--success': 'react-success--panel',
+  'components-callout-toast--success': 'react-success--hero',
   'components-callout-toast--toasts': 'react-toast--tones',
   'components-card--interactive': 'react-card--interactive',
   'components-card--setting-rows': 'react-card--setting-rows',

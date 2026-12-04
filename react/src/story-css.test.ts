@@ -104,7 +104,7 @@ const RECORDED: Record<string, { shadow?: number; glue?: number }> = {
   // ceiling: the bleed, the clear space above the ground, and the tighter toolbar fit.
   'react/src/showcases/SplitLayout.css': { glue: 26 },
   'react/src/SwitchCheckbox.stories.tsx': { glue: 26 },
-  'react/src/Success.stories.tsx': { shadow: 1, glue: 31 },
+  'react/src/Success.stories.tsx': { shadow: 1, glue: 28 },
 };
 
 const against = { allowed: ALLOWED, recorded: RECORDED, ceiling: GLUE_CEILING, where: 'this gate' };
