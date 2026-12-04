@@ -26,7 +26,7 @@ describe('guideline pages in React: Spacing', () => {
   it('shows the same parts and words in the Do and the Don\'t of each rule', () => {
     const page = render(Spacing.render({}, {})).container;
     const rules = [...page.querySelectorAll('[data-rule]')];
-    expect(rules.map(rule => rule.getAttribute('data-rule'))).toEqual(['two-gaps', 'two-gaps-phone', 'title', 'text-edge']);
+    expect(rules.map(rule => rule.getAttribute('data-rule'))).toEqual(['two-gaps', 'flat-gap', 'two-gaps-phone', 'title', 'text-edge']);
     for (const rule of rules) {
       const [doCell, dontCell] = [...rule.querySelectorAll('[data-specimen]')];
       expect(parts(doCell).length, rule.getAttribute('data-rule')!).toBeGreaterThan(0);

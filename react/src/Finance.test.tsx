@@ -55,8 +55,8 @@ describe('finance composition', () => {
       { label: 'Apr', value: 'apr', ariaLabel: 'April 2026, Closed' },
       { label: 'May', value: 'may' },
     ]} />);
-    expect(screen.getByRole('button', { name: 'April 2026, Closed' })).toHaveTextContent('Apr');
-    expect(screen.getByRole('button', { name: 'May' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'April 2026, Closed' })).toHaveTextContent('Apr');
+    expect(screen.getByRole('radio', { name: 'May' })).toBeInTheDocument();
   });
   // JSDOM lays nothing out, so the sizes are set by hand and the observer is called by hand.
   it('keeps the first data column pinned with selection enabled and exposes scroll semantics', () => {
@@ -99,8 +99,8 @@ describe('finance composition', () => {
   it('skips disabled views and keeps zero deltas neutral', () => {
     function Demo() { const [value, set] = useState('a'); return <Segmented label="Views" value={value} onChange={set} options={[{ label: 'A', value: 'a' }, { label: 'B', value: 'b', disabled: true }, { label: 'C', value: 'c' }]} appearance="underline" />; }
     const { container } = render(<><Demo /><DeltaValue value="0.00%" tone="danger" /></>);
-    fireEvent.keyDown(screen.getByRole('button', { name: 'A' }), { key: 'ArrowRight' });
-    expect(screen.getByRole('button', { name: 'C' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.keyDown(screen.getByRole('radio', { name: 'A' }), { key: 'ArrowRight' });
+    expect(screen.getByRole('radio', { name: 'C' })).toHaveAttribute('aria-checked', 'true');
     expect(container.querySelector('.ui-delta')).not.toHaveClass('ui-delta--danger');
   });
 });

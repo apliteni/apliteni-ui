@@ -45,6 +45,25 @@ export const Padding: StoryObj = {
   </div>,
 };
 
+// A flat card groups its content with space alone. It draws no box and keeps no inset,
+// so its title and rows start on the same edge as the plain card's box.
+export const Flat: StoryObj = {
+  render: function Render() {
+    const [summary, setSummary] = useState(false);
+    return <div style={page}>
+    <div className="ui-card-stack">
+      <Card title="Default card" sub="Draws its fill and its edge in both themes, and keeps its inset." />
+      <Card elevation="flat" title="Flat card" sub="Draws no box and keeps no inset, so its text starts on the column edge.">
+        <div className="ui-card__row">
+          <div><div className="lab">Weekly summary</div><div className="hint">Send a short report every Monday.</div></div>
+          <Switch label="Weekly summary" checked={summary} onChange={event => setSummary(event.currentTarget.checked)} />
+        </div>
+      </Card>
+    </div>
+  </div>;
+  },
+};
+
 export const LargePadding: StoryObj = {
   render: () => <div style={page}>
     <div style={{ maxWidth: 'var(--panel-lg)', margin: '0 auto' }}>
@@ -117,7 +136,7 @@ export const SettingRows: StoryObj = {
     const [motion, setMotion] = useState(false);
     return <div style={page}><div style={{ maxWidth: 'var(--measure)' }}>
       <Card title="Appearance">
-        <div className="ui-card__row ui-card__row--tight-choice">
+        <div className="ui-card__row">
           <div><div className="lab">Theme</div><div className="hint">Match the deck's dark palette or a light workspace.</div></div>
           <Segmented label="Theme" value={theme} onChange={setTheme} options={[{ label: 'Dark', value: 'dark' }, { label: 'Light', value: 'light' }, { label: 'System', value: 'system' }]} />
         </div>

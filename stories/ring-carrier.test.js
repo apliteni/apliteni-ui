@@ -60,7 +60,8 @@ const sheets = files.map((file) => {
 });
 // The forced-colours block repaints a filled selected item's ring in CanvasText on purpose:
 // the system pair fills it, so the accent band would meet its own ground. A ring that stands on
-// the system Highlight takes HighlightText, its pair: the chosen menu row's Archive (#970).
+// the system Highlight takes HighlightText, its pair: the chosen menu row's Archive (#970)
+// and a focused chosen row (#1018).
 // Those declarations are counted apart below, and only in those two shapes.
 const FORCED = /@media \(forced-colors: active\)\s*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g;
 const declarations = sheets.flatMap(({ file, css }) => customPropertiesIn(css.replace(FORCED, (m) => m.replace(/[^\n]/g, ' '))).map((d) => ({ file, ...d })));
@@ -135,7 +136,8 @@ test('every control that takes the ring takes the offset that places it', () => 
   // 52 -> 53: #877 gives the filter chip the field's flush band for its trigger.
   // 53 -> 54: #969 rings the LoadMore end line, the focus target after the last page.
   // 54 -> 55: #979 adds the field action, a glyph at the end of a field.
-  assert.equal(consumers.length, 55, 'ring consumer discovery changed');
+  // 55 -> 56: #979 rings a choice block, not its mark.
+  assert.equal(consumers.length, 56, 'ring consumer discovery changed');
   assert.deepEqual(flushProblems(consumers), []);
   assert.ok(consumers.filter((r) => r.file.startsWith('react/')).length >= 3,
     'the walk stopped reading react/src: the sort header, the row-selection checkbox, '
@@ -330,7 +332,8 @@ test('a focus rule draws the band and no second accent edge', () => {
   // 52 -> 53: #877 adds the filter chip.
   // 53 -> 54: #969 adds the LoadMore end line.
   // 54 -> 55: #979 adds the field action.
-  assert.equal(consumers.length, 55, 'ring consumer discovery changed');
+  // 55 -> 56: #979 rings a choice block, not its mark.
+  assert.equal(consumers.length, 56, 'ring consumer discovery changed');
   // 18 -> 19: #871 adds the three-column page's columns.
   // 19 -> 20: #907 adds the scrolling toast stack.
   // 20 -> 21: #903 adds the split layout's panes.
@@ -390,7 +393,7 @@ test('a hover rule that paints an accent edge stands aside under the band', () =
   assert.ok(hoverEdges.length >= 6,
     `${hoverEdges.length} hover rules paint an accent edge; the kit has at least six `
     + '(the secondary button, the check box, the social mark, the version button, the '
-    + 'avatar and the dropdown trigger)');
+    + 'avatar and the Filter control of a filter bar)');
   const standing = hoverEdges
     .filter((rule) => !/:not\(\s*:focus-visible\s*\)/.test(rule.selector) && !resetUnderBand(rule))
     .map((rule) => `${rule.file}: ${rule.selector}`);
@@ -406,8 +409,9 @@ test('a hover rule that paints an accent edge stands aside under the band', () =
 });
 
 test('the hover gate rejects an accent edge left standing under the band', () => {
-  const real = hoverEdges.find((r) => r.file === 'src/styles/dropdown.css');
-  assert.ok(real, 'the dropdown trigger no longer lights its edge on hover; move this check');
+  // The button's hover edge. The dropdown trigger answered with the quiet fill from #979.
+  const real = hoverEdges.find((r) => r.file === 'src/styles/button.css' && /:not\(\s*:focus-visible\s*\)/.test(r.selector));
+  assert.ok(real, 'the button no longer lights its edge on hover; move this check');
   assert.match(real.selector, /:not\(\s*:focus-visible\s*\)/, 'the real rule stands aside');
   assert.equal(/:not\(\s*:focus-visible\s*\)/.test(real.selector.replaceAll(':not(:focus-visible)', '')), false,
     'stripping the guard from the real rule leaves a selector this gate would name');

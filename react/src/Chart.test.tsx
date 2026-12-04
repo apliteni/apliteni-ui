@@ -72,7 +72,7 @@ const heldFrames = () => {
     restore() { spies.forEach((spy) => spy.mockRestore()); },
   };
 };
-const showTable = () => fireEvent.click(screen.getByRole('button', { name: 'Table' }));
+const showTable = () => fireEvent.click(screen.getByRole('radio', { name: 'Table' }));
 const classOf = (el: Element) => el.getAttribute('class') ?? '';
 /**
  * The box a bar draws, read back off the path the component wrote. A bar is a
@@ -132,22 +132,22 @@ it.each([
   const { container } = render(wrap(
     <Chart title="Income and spend by month" periods={periods} series={series} format={eur} />,
   ));
-  const chart = screen.getByRole('button', { name: 'Chart' });
-  const toTable = screen.getByRole('button', { name: 'Table' });
-  const toolbar = screen.getByRole('toolbar', { name: 'Income and spend by month, view' });
+  const chart = screen.getByRole('radio', { name: 'Chart' });
+  const toTable = screen.getByRole('radio', { name: 'Table' });
+  const toolbar = screen.getByRole('radiogroup', { name: 'Income and spend by month, view' });
   expect(toolbar).toContainElement(chart);
   expect(container.querySelector(slot)).toContainElement(toolbar);
   expect(container.querySelectorAll('.ui-seg'), 'one switch, drawn once').toHaveLength(1);
   expect(container.querySelector('.ui-seg'), 'the view switch keeps the neutral form, not the accent')
     .not.toHaveClass('ui-seg--accent');
   expect(chart.textContent, 'the glyph is the whole label').toBe('');
-  expect(chart, 'the chart is the view a reader opens on').toHaveAttribute('aria-pressed', 'true');
+  expect(chart, 'the chart is the view a reader opens on').toHaveAttribute('aria-checked', 'true');
   expect(screen.queryByRole('table')).toBeNull();
 
   await user.tab();
   expect(chart, 'the switch is the first stop').toHaveFocus();
   await user.keyboard('{ArrowRight}');
-  expect(toTable).toHaveAttribute('aria-pressed', 'true');
+  expect(toTable).toHaveAttribute('aria-checked', 'true');
   expect(container.querySelector('.ui-chart__frame'), 'the table takes the plot\'s place').not.toBeVisible();
   const table = screen.getByRole('table', { name: 'Income and spend by month' });
   expect(within(table).getAllByRole('columnheader').map((c) => c.textContent))
@@ -180,14 +180,14 @@ it('draws one switch in a titled card\'s title row for two charts, and passes it
   const { container, rerender } = render(charts(series.slice(0, 2)));
   const inTitle = () => container.querySelectorAll('.ui-card__tools .ui-seg');
   expect(inTitle()).toHaveLength(1);
-  expect(within(inTitle()[0] as HTMLElement).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent))
+  expect(within(inTitle()[0] as HTMLElement).getAllByRole('radio').map((b) => b.getAttribute('aria-label') ?? b.textContent))
     .toEqual(['Chart', 'Table']);
-  expect(screen.getByRole('toolbar', { name: 'Income by month, view' })).toBe(inTitle()[0]);
+  expect(screen.getByRole('radiogroup', { name: 'Income by month, view' })).toBe(inTitle()[0]);
   expect(container.querySelectorAll('.ui-chart__head .ui-seg'), 'the second chart keeps its own').toHaveLength(1);
   // When the owner leaves, the chart that stays takes the title row and drops its own head.
   rerender(charts(series.slice(1, 2)));
   expect(inTitle()).toHaveLength(1);
-  expect(screen.getByRole('toolbar', { name: 'Spend by month, view' })).toBe(inTitle()[0]);
+  expect(screen.getByRole('radiogroup', { name: 'Spend by month, view' })).toBe(inTitle()[0]);
   expect(container.querySelector('.ui-chart__head'), 'no row is left under the title').toBeNull();
 });
 
@@ -381,7 +381,7 @@ it('puts one element in the tab order inside the plot, and it is the frame', asy
   // that attribute is the opt-out a browser's focusable-scroller rule reads.
   expect(container.querySelector('.ui-chart__scroll')).toHaveAttribute('tabindex', '-1');
 
-  fireEvent.click(screen.getByRole('button', { name: 'Chart' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'Chart' }));
   await tabToFrame(user);
   expect(frame()).toHaveFocus();
   await user.tab();
@@ -1620,7 +1620,7 @@ it('draws a curves area from zero, unstacked, with each curve between its two va
   const table = screen.getByRole('table', { name: 'Spend by cost' });
   expect(within(table).getAllByRole('columnheader').map((c) => c.textContent), 'no total')
     .toEqual(['Period', 'Payroll', 'Hosting']);
-  fireEvent.click(screen.getByRole('button', { name: 'Chart' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'Chart' }));
   await tabToFrame(user);
   await user.keyboard('{ArrowRight}');
   expect(screen.getByRole('status')).toHaveTextContent('Feb 2026. Payroll €600. Hosting €300.');
@@ -2641,7 +2641,7 @@ it('tables a stack with its total, and reads every layer of a column with that t
     .toEqual(['Period', 'Payroll', 'Hosting', 'Total']);
   expect(within(within(table).getByRole('row', { name: /Feb 2026/ })).getAllByRole('cell').map((c) => c.textContent))
     .toEqual(['€600', '€300', '€900']);
-  fireEvent.click(screen.getByRole('button', { name: 'Chart' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'Chart' }));
   await tabToFrame(user);
   expect(frame()).toHaveFocus();
   await user.keyboard('{ArrowRight}');

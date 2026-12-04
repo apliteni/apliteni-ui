@@ -8,10 +8,10 @@ it('changes the report, its comparison and the URL with the period', () => {
   window.history.replaceState(null, '', '?period=2026-08');
   render(Default.render());
   expect(screen.getByRole('status')).toHaveTextContent('Complete');
-  const period = screen.getByRole('toolbar', { name: 'Period' });
+  const period = screen.getByRole('radiogroup', { name: 'Period' });
 
   // The pill reads "Apr"; the accessible name is the month, and says it once.
-  const april = within(period).getByRole('button', { name: 'April 2026' });
+  const april = within(period).getByRole('radio', { name: 'April 2026' });
   expect(april).toHaveTextContent('Apr');
   fireEvent.click(april);
   expect(screen.getByRole('status')).toHaveTextContent('Closed');
@@ -53,7 +53,7 @@ it('announces both pending regions while the period is fetched', () => {
   expect(busy[0]).toHaveTextContent('Loading September cash flow…');
   expect(busy[1]).toHaveTextContent('Loading September ledger…');
   // The one useful thing to do while waiting stays live.
-  expect(within(screen.getByRole('toolbar', { name: 'Period' })).getByRole('button', { name: 'April 2026' })).toBeEnabled();
+  expect(within(screen.getByRole('radiogroup', { name: 'Period' })).getByRole('radio', { name: 'April 2026' })).toBeEnabled();
 });
 
 // The palette opens another monthly report, rather than linking to this page.

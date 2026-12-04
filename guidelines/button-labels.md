@@ -26,13 +26,13 @@
 
 <!-- rule: wordless-earns-it -->
 
-**Rule:** Drop a button’s words only when its glyph is learned everywhere, its action is on the closed list, and its name reaches assistive technology and a hover title.
+**Rule:** Drop a button’s words only for a listed glyph learned everywhere, named for assistive technology and in a hover title.
 
-**Except:** Icon-only controls on the Iconography page is the list, plus the download glyph, named and titled Download PDF. The folded rail shows names beside its glyphs, so they carry no title.
+**Except:** The list is Icon-only controls on the Iconography page, the download glyph as Download PDF, and a glyph with its reason in a product’s kit rule table, like an edit pencil. Folded rail glyphs carry no title, as their names show beside them.
 
 **Do:** Overflow is on that list; the funnel is not.
 
-**Don't:** A funnel could filter, sort or export; the cog lost the word that said which.
+**Don't:** A funnel or a cog can mean more than one action.
 
 ## Draw a field action as a bare glyph
 
@@ -60,16 +60,16 @@
 
 **Don't:** A toolbar that appears over the selected words.
 
-## Give every control one shape
+## Match the shape to the task
 
 <!-- rule: one-shape -->
 
-**Rule:** Draw buttons, dropdowns, filter chips and selects as pills, and a wordless button as a circle.
+**Rule:** Use pills for commitments, link buttons for small row actions, and circles for approved wordless controls.
 
-**Why:** One shape marks what a reader can use.
+**Why:** A repeated row already supplies context. A pill gives a separate action a clear boundary without filling every row with controls.
 
-**Except:** A typed field has its field corner because it holds text.
+**Do:** Keep dropdowns, filter chips, and selects as pills. Keep a row's Edit underlined. Use a pill for its final Save. Give peer controls the same form.
 
-**Do:** A search field with the field corner beside pill buttons.
+**Don't:** Use a link button for the main action or a disruptive change. Do not give each control a different corner.
 
-**Don't:** Square buttons and a pill search field.
+**Except:** A typed field keeps its field corner because it holds text. A wordless control must pass Earn a wordless button.

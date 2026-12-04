@@ -185,7 +185,7 @@ export const inNet = (rule) => rule.at.some((p) => REDUCE.test(p));
 // platform switches. A compound is the same element with or without one.
 export const HOOKS = [
   '[hidden]', '[open]', ':checked', '.is-open', '.open', '.show', '.is-visible', '.is-leaving', '.is-revealed',
-  '.is-collapsed', '.is-selected', '.is-active', '.is-up', '[data-view',
+  '.is-collapsed', '.is-selected', '.is-active', '.is-up', '.is-seen', '[data-view',
 ];
 
 export const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

@@ -178,6 +178,11 @@
      on a near-black page reaches 1.20 at its core and has nowhere else to go.
      Light draws one line and adds a faint short drop. why: docs/foundations.md#elevation */
   --card-edge: var(--border);          /* a card */
+  /* A card that names its level. Soft is the grouping box, raised a card that stands
+     off the page. Dark draws both with the strong hairline, so a soft card still shows
+     its edge on the near-black page. #987 */
+  --card-edge-soft: var(--border-strong);
+  --card-edge-raised: var(--border-strong);
   --rail-edge: var(--border);          /* the shell's rail */
   --float-edge: var(--border-strong);  /* a floating surface, outer line */
   --float-edge-inner: var(--border);   /* a floating surface, inner line */
@@ -469,6 +474,8 @@
      why: docs/foundations.md#elevation */
   --level-line: color-mix(in srgb, var(--border) 50%, var(--border-strong));
   --card-edge: var(--level-line);
+  --card-edge-soft: var(--border);
+  --card-edge-raised: var(--level-line);
   --rail-edge: var(--level-line);
   --float-edge: var(--level-line);
   --float-edge-inner: transparent;
@@ -725,10 +732,9 @@
   --code-bg: var(--code-chip-surface);
 }
 
-/* #850: a card on the page draws no box, so a chip inside one sits on the page and takes
- * the same surface a chip on the page takes. #850's review keeps the dark card's own
- * paint, so a chip inside one takes the page, the rung below it — --code-chip-surface is
- * the page's chip in dark and the page's chip in light, where the two agree. The split
+/* A card paints the card surface, so a chip inside one takes --code-chip-surface: the
+ * page in dark, the quiet fill in light. A flat card paints nothing, so a chip inside one
+ * sits on the page and takes the page's chip, #987. The split
  * auth's plain half and its shell paint the page for the same reason, and a tinted card
  * keeps the plain card as its step. */
 .ui-card {
@@ -750,6 +756,7 @@
 }
 .ui-card--accent,
 .ui-card--live,
+.ui-card--flat,
 .ui-auth--split,
 .ui-auth--split .ui-auth__pane {
   --code-bg: var(--code-chip-page);

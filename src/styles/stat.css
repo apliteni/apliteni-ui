@@ -132,12 +132,10 @@ dd.ui-stat__caption { contain: inline-size; }
 }
 
 .ui-stats--tiles .ui-stats__list { gap: var(--space-4); }
-/* #850: a lone light card is a grouping of space with no line, but a row of
-   tiles is tightly placed, so each tile keeps its soft edge and its padding.
-   The edge is the card's own --card-edge in both themes. */
+/* A row of tiles is tightly placed, so each light tile trims its vertical padding.
+   The tile keeps the card's own edge and its 24px side inset. */
 :root[data-theme="light"] .ui-stats--tiles .ui-stat.ui-card:not(.ui-card--pad-lg):not(.ui-card--accent):not(.ui-card--live) {
   --ui-card-inset: var(--ui-tile-inset, var(--space-6)); /* a tile keeps its box, so the folded page does not narrow it. One inset in both themes */
-  border: 1px solid var(--card-edge);
   padding-inline: var(--ui-card-inset); /* #900: the tile keeps its own 24px inset at every width */
   padding-block: var(--space-5);
   margin-inline: 0;

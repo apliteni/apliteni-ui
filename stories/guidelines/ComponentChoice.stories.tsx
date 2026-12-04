@@ -27,6 +27,8 @@ const PairedActions = ({ cancel }: { cancel: 'ghost' | 'primary' }) => <Stage>
 </Stage>;
 
 const FILTERS = ['Any', 'Verified', 'Pending'];
+const PERIODS = ['Month', 'Quarter', 'Year'];
+const SENTENCES = ['Pay every Monday for the week before', 'Pay on the first working day', 'Pay when the balance passes 500 EUR', 'Pay only when I ask'];
 // Both halves render open, so the stage keeps room below the trigger for the panel it drops.
 const Currency = (props: Partial<DropdownProps>) => <Stage><div style={{ minHeight: 400 }}>
   <Dropdown ariaLabel="Currency" items={currencyItems('EUR')} selectedValue="EUR" open onOpenChange={noop} {...props} />
@@ -80,6 +82,9 @@ const specimens = [
     do: () => <Stage><Segmented options={FILTERS.map(label => ({ label, value: label }))} value="Pending" onChange={noop} label="Status filter" /></Stage>,
     dont: () => <Stage><Tabs label="Status filter" value="Pending" onChange={noop}
       items={FILTERS.map(label => ({ value: label, label, panel: null }))} /></Stage> },
+  { id: 'choice-form',
+    do: () => <Stage><Segmented options={PERIODS.map(label => ({ label, value: label }))} value="Quarter" onChange={noop} label="Period" /></Stage>,
+    dont: () => <Stage><Segmented options={SENTENCES.map(label => ({ label, value: label }))} value={SENTENCES[0]} onChange={noop} label="Payout timing" /></Stage> },
   { id: 'panel-origin', do: () => <MenuOrigin side="right" />, dont: () => <MenuOrigin side="left" /> },
   { id: 'scale',
     do: () => <Stage><Card><SuccessPanel title="Feedback sent" sub="It goes straight to the strategy owner." /></Card></Stage>,

@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './primitives/Icon';
-import { DialogScope, dismissOnScrim, useDialog, usePresence } from './dialog';
+import { DialogScope, dismissOnScrim, useDialog, useHeldWhileLeaving, usePresence } from './dialog';
 import { Tooltip } from './Tooltip';
 
 export type DrawerProps = {
@@ -29,8 +29,9 @@ export type DrawerProps = {
 // dialogs and the enter/exit wait are ./dialog's, shared with Modal; the scope tells a
 // dialog rendered inside this one that it sits above it.
 export function Drawer({
-  open, title, mark, onClose, side = 'right', size = 'md', footer, status, headerActions, children, closeLabel = 'Close', initialFocusRef,
+  open, onClose, side = 'right', size = 'md', closeLabel = 'Close', initialFocusRef, ...content
 }: DrawerProps) {
+  const { title, mark, footer, status, headerActions, children } = useHeldWhileLeaving(open, content);
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);

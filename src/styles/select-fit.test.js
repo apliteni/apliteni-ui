@@ -7,6 +7,15 @@
  * and measures the short and the long case. It proves the two floors, not the exact
  * option width, and reads only this rule: the chevron and the pill are held by
  * stories/select-chevron.test.js and src/styles/control-shape.test.js.
+ *
+ * Rule: a select keeps one height while a web font loads, so a hover does not move the rows
+ * under it. why: #987, round r78
+ *
+ * Limits: the source half reads that `.ui-select` sets a line height that is a number. The
+ * browser half serves Storybook's Nunito Sans with a delay, so Chromium first draws the select
+ * in its fallback font. It then compares the select's height after the font loads with its
+ * height after a restyle, the change a hover makes. It proves this for Chromium only, and for
+ * one font whose line differs from the fallback font's.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -53,6 +62,27 @@ function sourceFaults(css) {
 
 test('source: a form select fits its longest option and caps at the field width', () => {
   assert.deepEqual(sourceFaults(read(SHEET)), []);
+});
+
+// The select's own block, the one that draws the chevron, sets a line height that is a number.
+const LINE_OFF = ['the select line height removed', SHEET, /\n  line-height: 1\.3;\n\}\n\.ui-field > \.ui-select/, '\n}\n.ui-field > .ui-select'];
+function lineFaults(css) {
+  for (const m of decomment(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (m[1].trim() !== '.ui-select' || !/appearance\s*:\s*none/.test(m[2])) continue;
+    const lh = /(?:^|;)\s*line-height\s*:\s*([^;]+)/.exec(m[2])?.[1].trim();
+    return /^\d+(\.\d+)?$/.test(lh ?? '') ? [] : [`.ui-select sets line-height ${lh ?? 'nowhere'}, not a number`];
+  }
+  return ['input.css has no .ui-select block with appearance: none'];
+}
+
+test('source: a select sets a line height that is a number, not one from the font', () => {
+  assert.deepEqual(lineFaults(read(SHEET)), []);
+});
+
+test(`source: the gate rejects ${LINE_OFF[0]}`, () => {
+  const broken = read(SHEET).replace(LINE_OFF[2], LINE_OFF[3]);
+  assert.notEqual(broken, read(SHEET), `${LINE_OFF[0]}: the mutation did not apply, so it proves nothing`);
+  assert.ok(lineFaults(broken).length > 0);
 });
 
 for (const mutation of [FIT_OFF, CAP_OFF]) {
@@ -135,4 +165,62 @@ test('measured in Chromium: a form select fits its options and caps at the field
       t.diagnostic(found[0]);
     });
   }
+});
+
+// A web font that arrives late: Chromium draws the select in its fallback font first.
+const LATE_FONT = path.join(root, 'node_modules/storybook/assets/browser/nunito-sans-regular.woff2');
+
+async function heights(css) {
+  const pw = await import(env.UI_PLAYWRIGHT || 'playwright');
+  const { chromium } = pw.chromium ? pw : pw.default;
+  const browser = await chromium.launch({ executablePath: env.UI_CHROME || undefined });
+  try {
+    const out = [];
+    for (const theme of ['light', 'dark']) {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 800 } });
+      await context.route('http://kit.test/**', async (route) => {
+        if (route.request().url().endsWith('.woff2')) {
+          await new Promise((done) => setTimeout(done, 400));
+          return route.fulfill({ body: readFileSync(LATE_FONT), contentType: 'font/woff2' });
+        }
+        return route.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en" data-theme="${theme}"><head><style>${css}
+          @font-face { font-family: Late; src: url(/late.woff2) format("woff2"); }
+          :root { --font-sans: Late, sans-serif; }</style></head><body>${form()}</body></html>` });
+      });
+      const page = await context.newPage();
+      await page.goto('http://kit.test/');
+      await page.waitForFunction(() => [...document.fonts].some((f) => f.family === 'Late' && f.status === 'loaded'));
+      await page.waitForTimeout(100);
+      const loaded = await page.evaluate(() => document.querySelector('#short').getBoundingClientRect().height);
+      await page.evaluate(() => { document.querySelector('#short').style.color = 'red'; });
+      const restyled = await page.evaluate(() => document.querySelector('#short').getBoundingClientRect().height);
+      out.push({ cell: theme, loaded, restyled });
+      await context.close();
+    }
+    return out;
+  } finally {
+    await browser.close();
+  }
+}
+
+function heightFaults(cells) {
+  const out = [];
+  if (cells.length !== 2) out.push(`${cells.length} of 2 cells measured`);
+  for (const c of cells) {
+    if (Math.abs(c.loaded - c.restyled) > 0.25) out.push(`${c.cell}: the select is ${c.loaded}px after the font loads and ${c.restyled}px after a restyle`);
+  }
+  return out;
+}
+
+test('measured in Chromium: a select keeps its height when a late web font loads', {
+  skip: !env.SELECT_FIT && 'set SELECT_FIT=1 and UI_PLAYWRIGHT to run the Chrome layout gate',
+}, async (t) => {
+  const cells = await heights(sheet());
+  for (const c of cells) t.diagnostic(`${c.cell}: ${c.loaded}px after the font, ${c.restyled}px after a restyle`);
+  assert.deepEqual(heightFaults(cells), []);
+  await t.test(`the gate rejects ${LINE_OFF[0]}`, async () => {
+    const found = heightFaults(await heights(sheet(LINE_OFF)));
+    assert.ok(found.length > 0, `the gate passed a sheet with ${LINE_OFF[0]}`);
+    t.diagnostic(found[0]);
+  });
 });
