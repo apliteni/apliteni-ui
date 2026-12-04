@@ -1235,9 +1235,9 @@ title line. On a touch phone the tools stand `--tap-gap` apart. [Chart](#chart) 
 controls stands there.
 
 **A card on the light page.** A light card draws no fill, edge or shadow, and it keeps the dark
-card's spacing: a 24px side inset and no hang outside its container. Its text and its table text
-start 24px in from the page title's edge, in both themes, so nothing moves when the theme changes. A
-tinted card and a landing card keep their box. For a stat tile, see [Stat bands](#stat-bands).
+card's spacing: a 24px side inset and no hang outside its container. Its text starts 24px in from
+the page title's edge, in both themes, so nothing moves when the theme changes. A card that frames a
+row table is the exception, below. A tinted card and a landing card keep their box. For a stat tile, see [Stat bands](#stat-bands).
 
 **A table directly in a card.** A table wider than the card scrolls sideways inside the card, and
 while it overflows the card is a named keyboard stop. `scrollLabel` names it, as it names the
@@ -1247,6 +1247,11 @@ into view with its focus ring.
 **A card that ends at its content.** `.ui-card--fit` ends the card at the width of its content, such
 as one table. When the content is wider than the column, the card takes the full column width and
 the content scrolls inside it. The card is as wide as the column in both themes.
+
+**A card that frames a row table.** A card whose table is a hover table, not dense and not zebra,
+has no side inset and draws no fill, edge or shadow in either theme. Its table text starts on the
+page's content edge, the edge of the page title and the tools above the card. See
+[Data table](#data-table). A tinted card keeps its box and its 24px inset.
 
 **Setting rows.** A setting row keeps its choice on one line. On a phone, the control stands under
 its label and hint. `ui-card__row--tight-choice` keeps a three-option row on one line below 360px.
@@ -1766,14 +1771,16 @@ draws the ring inside its edge, so the arrow keys, a trackpad and a finger reach
 When the content fits, also after a resize, the region is not a Tab stop. A control in the region
 that takes the focus by keyboard or by script scrolls fully into view.
 
-**In a card.** The first column starts on the card's text edge, and the last column ends on it, at
-every width. The header rule starts and ends on that edge too. In an end action cell, the last
-button's box ends on the edge, icon or labelled. Where the table scrolls down, a
-classic scroll bar takes its width from the right end. A row's hover band and a selected row's band
-reach past the columns and the header rule, and stop inside the card's padding. A table set straight
-in the card reaches by its cell padding: 16px, 12px compact and 20px comfortable. A table in a scroll
-frame reaches 4px less, because the frame keeps a 4px side band. At 560px and narrower each table
-reaches 12px, or 8px in a frame. The band's ends take the card's 12px corner. The card keeps its
+**In a card.** The card has no side inset and draws no fill, edge or shadow, so its text edge is
+the page's content edge, the edge of the page title and the tools above it. The first column
+starts on that edge, and the last column ends on it, at every width. The header rule starts and
+ends on that edge too. In an end action cell, the last button's box ends on the edge, icon or
+labelled. Where the table scrolls down, a classic scroll bar takes its width from the right end.
+Only a row's hover band and a selected row's band reach past the edge, outside the page's content
+edge. A table set straight in the card reaches by its cell padding: 16px, 12px compact and 20px
+comfortable. A table in a scroll frame reaches 4px less, because the frame keeps a 4px side band.
+At 560px and narrower each table reaches 12px, or 8px in a frame. Keep that much room beside the
+card, as the page's side padding does. The band's ends take the card's 12px corner. The card keeps its
 12px corners at the top too. To end the card at the table's content, see [Card](#card).
 
 **Idle scroll bar.** On a screen that hovers, a table frame hides its scroll bar thumb while idle,

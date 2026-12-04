@@ -383,6 +383,9 @@ grouping of space, so it draws no line and no shadow; dark keeps the card's line
 The light card keeps the dark card's spacing, so no box changes place or size when the theme
 changes. Only the paint differs: no fill, edge or shadow. #900
 
+A card that frames a row table is the page in both themes. It draws no fill, edge or shadow in
+dark too, so a row's band can reach past the table's text edge without crossing an edge. #1009
+
 The ladder, from bottom to top:
 
 | Token | The step | Dark | Light |

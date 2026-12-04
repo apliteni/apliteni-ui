@@ -1640,6 +1640,32 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
   }
 });
 
+/* A region that takes the focus holds a button near its left edge, and the button's tap
+ * layer reaches past the region's edge. A tap there runs a control in the region, so the
+ * region keeps its reach on that side. The mutation stops the walk at any other owner, as
+ * the probe did before #1009, and must read the region's left side as 0. Limit: one region
+ * and one inner control on the inline axis. The sweep holds the rest. */
+test('a control inside a region gives the region its reach, not a loss', { skip: !RUN && 'set TAP_ZONES=1' }, async () => {
+  const { PROBE, playwright } = await import('./lib/tap-zone.js');
+  const html = '<style>.r{display:block;width:300px;height:60px;margin:40px 0 0 60px}'
+    + '.b{position:relative;margin:10px 0 0 8px;width:60px;height:30px}'
+    + '.b::after{content:"";position:absolute;inset:0 0 0 -20px}</style>'
+    + '<div class="r" tabindex="0" aria-label="Region"><button class="b">Box</button></div>';
+  const args = { html, size: TAP_MIN, interior: 8, families: [], within: [] };
+  const source = PROBE.toString();
+  const old = source.replace('if (o !== i && !(o !== -1 && el.contains(els[o]))) break;', 'if (o !== i) break;');
+  assert.notEqual(old, source, 'The mutation found no walk in the probe.');
+  const browser = await (await playwright()).chromium.launch({ executablePath: process.env.UI_CHROME });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+    const left = async (probe) => (await page.evaluate(`(${probe})(${JSON.stringify(args)})`)).find((t) => t.label === 'Region').sides[0];
+    assert.ok(await left(source) >= 10, 'The region lost the reach that its own button holds.');
+    assert.equal(await left(old), 0, 'The walk that stops at any owner still reached past the button, so this case proves nothing.');
+  } finally {
+    await browser.close();
+  }
+});
+
 /* A scroll panel shows its first row and clips the next two. Under the panel, a button's
  * tap layer reaches up over the clipped rows' layout boxes. A tap there runs the button,
  * which is correct, because the rows are not drawn there. The mutation reads each row's

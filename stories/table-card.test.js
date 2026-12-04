@@ -1,10 +1,11 @@
-/* Rule: a table card keeps the card's 12px corners at the top. In a card, the first and the
- * last column's content and the header rule keep the card's text edge. A row's band reaches
- * past them by the cell padding, stops inside the card's padding and has rounded ends,
- * for a hovered and a selected row alike. On a screen that hovers, a table scroll area hides
+/* Rule: a table card keeps the card's 12px corners at the top. A card that frames a row table
+ * has no side inset and draws no fill, edge or shadow, so its text edge is the page's content
+ * edge, the edge of the content above it. The first and the last column's content and the
+ * header rule keep that edge. A row's band reaches past them by the cell padding, stays inside
+ * the card's box and has rounded ends, for a hovered and a selected row alike. On a screen that hovers, a table scroll area hides
  * its thumb while idle and shows it under the pointer and while focus is inside (#1009).
  *
- * The source halves run in CI: src/styles/card-bleed.test.js reads the bleed, the text edge,
+ * The source halves run in CI: src/styles/card-bleed.test.js reads the card's hang and paint, the bleed, the text edge,
  * the header rule, the top corners and a selected row's band ends, and
  * src/styles/scrollbar.test.js reads the idle thumb rule.
  *
@@ -23,11 +24,11 @@
  * the gate counts the colours in the bar's strip. Chromium's computed style of a bar part
  * ignores the area's :hover, so it cannot tell. A band in an area that scrolls sideways is
  * read with the area at its start, and its right end is not read. A mutation puts back the
- * square top and the bleed to the frame, and another keeps the thumb hidden under the
- * pointer. The walk must catch each.
+ * square top and the card's 24px inset, fill and edge, and another keeps the thumb hidden
+ * under the pointer. The walk must catch each.
  * A second walk finds every story that draws a hover table in a card, from the Storybook
- * index, and hovers its first row at 1280 and 390 with a mouse. It reads the same band, text
- * edge and header rule checks, and fails a story whose table it does not measure. Limit: a
+ * index, and hovers its second row at 1280 and 390 with a mouse. It reads the same card, band,
+ * text edge and header rule checks, and fails a story whose table it does not measure. Limit: a
  * table under an open layer takes no hover, so its band's ends and fill are not read.
  * Dark theme and the default accent only.
  * why: docs/components.md#data-table
@@ -58,7 +59,8 @@ const STATE = () => {
     focusIn: Boolean(focus?.closest('.ui-card:has(.ui-table), .ui-table-scroll')) };
 };
 // A row's band in its card: the corner of each end cell, and the band's ends against the card's
-// frame and against the first column's text edge. The end cells' content and the header rule
+// box and against the first column's text edge. The card's text edge against the page's
+// content edge, which is the card's box without its margins, and the card's paint. The end cells' content and the header rule
 // against the card's text edge. Limits: the header rule's ends are computed from the end cells'
 // background size, position and origin, or their bottom border, not read from pixels. The size
 // reader takes px, % and one calc() of them. Where a frame scrolls
@@ -117,6 +119,9 @@ const BAND = (index) => {
       wide ? null : innerRight - (glyph ? glyph.getBoundingClientRect().right : l.right - parseFloat(getComputedStyle(last).paddingRight))],
     rule: th.length && !hidden(th[0]) ? [ruleOf(th[0])[0] - inner, wide ? null : innerRight - ruleOf(th[th.length - 1])[1]] : null,
     top: cs.borderTopLeftRadius,
+    edge: [parseFloat(cs.marginLeft) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft),
+      parseFloat(cs.marginRight) + parseFloat(cs.borderRightWidth) + parseFloat(cs.paddingRight)],
+    paint: [cs.backgroundColor, cs.borderLeftWidth, cs.boxShadow],
   };
 };
 // The vertical bar's strip of the first frame, in page pixels. A frame counts as tall only past
@@ -166,8 +171,10 @@ const band = (label, b) => {
   if (b.top !== '12px') out.push(`${label}: the card's top corner is ${b.top}`);
   if (b.radius.some((r) => r !== '12px')) out.push(`${label}: the band's ends are ${b.radius.join(' and ')}`);
   if (!(b.reach > 0)) out.push(`${label}: the band does not reach past the first column (${b.reach}px)`);
-  if (!(b.left >= 4)) out.push(`${label}: the band meets the card's frame (${b.left}px)`);
-  if (b.right !== null && !(b.right >= 4)) out.push(`${label}: the band meets the card's right frame (${b.right}px)`);
+  if (!(b.left >= 0)) out.push(`${label}: the band runs ${-b.left}px past the card's box`);
+  if (b.right !== null && !(b.right >= 0)) out.push(`${label}: the band runs ${-b.right}px past the card's right box`);
+  if (b.edge.some((e) => Math.abs(e) > 1)) out.push(`${label}: the card's text edge is ${b.edge.join(' and ')}px off the page's content edge`);
+  if (!clear(b.paint[0]) || b.paint[1] !== '0px' || !/^(none|rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)$/.test(b.paint[2])) out.push(`${label}: the card draws a fill, edge or shadow (${b.paint.join(', ')})`);
   for (const [i, side] of [[0, 'first'], [1, 'last']]) {
     if (b.text[i] !== null && Math.abs(b.text[i]) > 1) out.push(`${label}: the ${side} column's content is ${b.text[i].toFixed(1)}px off the card's text edge`);
     if (b.rule && b.rule[i] !== null && Math.abs(b.rule[i]) > 1) out.push(`${label}: the header rule's ${side} end is ${b.rule[i].toFixed(1)}px off the card's text edge`);
@@ -290,15 +297,18 @@ test('a table card keeps its top corners, its rounded bands and its idle thumb t
     assert.equal(table.length, Object.keys(STEPS).length * subjects.length, 'a size, a device or a story was not measured');
     assert.deepEqual(findings, []);
 
-    // The square top of #850 and the bleed to the frame, put back: the walk must catch both.
+    // The square top of #850, and the card's 24px inset, fill and edge of option B, put back:
+    // the walk must catch each.
     const old = '.ui-card:has(> .ui-table), .ui-card:has(> .ui-table-scroll) { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }'
-      + ' .ui-card > .ui-table-scroll, .ui-card > .ui-table { --ui-table-reach: var(--space-6) !important; }'
+      + ' .ui-card:has(> .ui-table), .ui-card:has(> .ui-table-scroll) { padding-inline: var(--space-6) !important; margin-inline: 0 !important;'
+      + ' border: 1px solid var(--card-edge) !important; background: var(--surface) !important; }'
       + ' .ui-card .ui-table thead th { background-image: none !important; border-bottom-color: var(--border) !important; }';
     const { ctx, page } = await open(browser, server.port, vitals, { viewport: { width: 1280, height: 800 } }, LOAD, old);
     const found = await walk(page, 'mutated', LOAD);
     await ctx.close();
     assert.ok(found.some((f) => f.includes("card's top corner")), `the walk passed with a square top: ${found.join('; ')}`);
-    assert.ok(found.some((f) => f.includes("meets the card's")), `the walk passed with the band at the frame: ${found.join('; ')}`);
+    assert.ok(found.some((f) => f.includes("page's content edge")), `the walk passed with the card's inset: ${found.join('; ')}`);
+    assert.ok(found.some((f) => f.includes('draws a fill, edge or shadow')), `the walk passed with the card's fill and edge: ${found.join('; ')}`);
     assert.ok(found.some((f) => f.includes('header rule')), `the walk passed with the header rule past the text edge: ${found.join('; ')}`);
 
     // The inset background put back to the full cell: the rule runs to the band's ends.

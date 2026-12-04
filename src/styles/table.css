@@ -626,18 +626,42 @@ a.ui-identity:hover { color: var(--strong); }
 .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) td.ui-table__act .ui-btn { margin-block: calc(-1 * (var(--btn-pad-y) + var(--btn-edge-width))); }
 .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) td.ui-table__act .ui-btn--icon { box-sizing: border-box; width: var(--space-8); height: var(--space-8); padding: 0; justify-content: center; vertical-align: top; margin-block: calc((var(--ui-cell-line) - var(--space-8)) / 2); }
 
+/* A card that frames a row table has no side inset and draws no fill, edge or shadow, so the
+   first and the last column's content keep the page's content edge, the edge of the title and
+   the tools above it. Only a row's band reaches past that edge, by the cell padding: the card
+   hangs out by that reach on each side, and the table, or its frame, fills it. The card casts
+   no shadow in dark, and light draws none. A tinted card keeps its box and its inset. Owner, PR #1015 round after rev_28a53ddfc255/d9 (#1009) */
+.ui-card:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) {
+  --ui-card-ground: var(--bg);
+  /* The card is the page, so a chip in it or in its table takes the page's chip. */
+  --table-bg: var(--bg);
+  --table-code-bg: var(--code-chip-page);
+  --code-bg: var(--code-chip-page);
+  padding-inline: var(--ui-table-reach);
+  margin-inline: calc(-1 * var(--ui-table-reach));
+  background: transparent;
+  border-width: 0;
+}
+/* The skeleton that stands in for that table sits in the same flat card, on the same edge, so
+   nothing moves when the rows land. It has no band, so the card does not hang. */
+.ui-card:not(.ui-card--accent):not(.ui-card--live):has(> .ui-skel--table) {
+  --ui-card-ground: var(--bg);
+  padding-inline: 0;
+  background: transparent;
+  border-width: 0;
+}
+.ui-card:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) { --ui-table-reach: var(--space-4); }
+.ui-card:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense).ui-table--compact, > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense).ui-table--compact) { --ui-table-reach: var(--space-3); }
+.ui-card:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense).ui-table--comfortable, > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense).ui-table--comfortable) { --ui-table-reach: var(--space-5); }
+.ui-card--fit:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) { max-width: calc(100% + 2 * var(--ui-table-reach)); }
 /* In a card the columns keep the card's text edge, and a row's band reaches past them by the
-   cell padding, into the card's padding and clear of its frame. The table, or its frame,
+   cell padding, into the card's padding. The table, or its frame,
    bleeds by that reach and its end cells give it back. Owner, rev_28a53ddfc255/d9 (#1009) */
 .ui-card > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))) {
   width: calc(100% + 2 * var(--ui-table-reach));
   max-width: none;
   margin-inline: calc(-1 * var(--ui-table-reach));
 }
-.ui-card > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --ui-table-reach: var(--cell-gap); }
-.ui-card > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) { --ui-table-reach: var(--space-4); }
-.ui-card > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense).ui-table--compact) { --ui-table-reach: var(--space-3); }
-.ui-card > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense).ui-table--comfortable) { --ui-table-reach: var(--space-5); }
 /* The table's edge is the card's text edge, so the header rule starts and ends there and
    only a row's band reaches past it. The end cells' padding holds the band. Owner,
    rev_28a53ddfc255/d9 (#1009) */
@@ -723,8 +747,7 @@ a.ui-identity:hover { color: var(--strong); }
    breakpoint. */
 @media (max-width: 560px) {
   .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense):is(*, .ui-table--comfortable) { --cell-gap: var(--space-3); }
-  .ui-card > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) { --ui-table-reach: var(--space-3); }
-  .ui-card > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense).ui-table--comfortable) { --ui-table-reach: var(--space-3); }
+  .ui-card:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense):is(*, .ui-table--comfortable), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense):is(*, .ui-table--comfortable)) { --ui-table-reach: var(--space-3); }
   .ui-table-scroll { scrollbar-width: none; }
   .ui-table-scroll::-webkit-scrollbar { display: none; }
 }

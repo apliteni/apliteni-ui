@@ -3,7 +3,7 @@ export const RELEASES = [
     v: '0.245.0', date: '2026-12-04',
     changes: [
       ['changed', 'A card that holds a table keeps its 12px corners at the top too. Part of #1009.', ['Card', 'Table']],
-      ['changed', 'In a card, a row table keeps its first and last columns, its header rule and the box of an end action button on the card\'s text edge at every width. A hovered or selected row\'s band reaches past them by the cell padding, stops inside the card\'s padding, and has rounded ends. On a phone the first column moves 8px in, onto the text edge. Part of #1009.', ['Table', 'DataTable']],
+      ['changed', 'A card that frames a row table has no side inset and draws no fill, edge or shadow, also in dark. The table\'s first and last columns, its header rule and the box of an end action button keep the page\'s content edge at every width, the edge of the title and tools above the card. Only a hovered or selected row\'s band reaches past that edge, by the cell padding, with rounded ends. Keep that room beside the card. Part of #1009.', ['Table', 'DataTable']],
       ['changed', 'On a screen that hovers, a table frame and a table card hide the scroll bar thumb while idle. It shows under the pointer and while focus is inside, and the bar keeps its width. Part of #1009.', ['Table', 'DataTable']],
     ],
   },

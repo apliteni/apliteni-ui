@@ -405,7 +405,10 @@ export const PROBE = ({ html, size, interior, families, within }) => {
     // lines. Not the pass/fail number — `floorMiss` above is — but the one a
     // reader of the report wants beside a miss.
     // A side the viewport edge stopped is marked: its reach is a lower bound,
-    // and the shrink check reads it as one.
+    // and the shrink check reads it as one. A point that a control inside this one
+    // owns is this one's too, as related() says: a tap there runs a control in it.
+    // A card's checkbox whose layer reached the card's edge read as the card's loss
+    // (#1009).
     const edges = [];
     const walk = (dx, dy) => {
       let n = 0;
@@ -413,7 +416,8 @@ export const PROBE = ({ html, size, interior, families, within }) => {
         const x = dx === 0 ? cx : (dx < 0 ? b.x - 0.5 - n : b.right - 0.5 + n);
         const y = dy === 0 ? cy : (dy < 0 ? b.y - 0.5 - n : b.bottom - 0.5 + n);
         if (x < 0 || y < 0 || x >= window.innerWidth) { edges.push(true); return n; }
-        if (owner(x, y) !== i) break;
+        const o = owner(x, y);
+        if (o !== i && !(o !== -1 && el.contains(els[o]))) break;
       }
       edges.push(false);
       return n;
