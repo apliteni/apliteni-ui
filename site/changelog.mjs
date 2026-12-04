@@ -1,5 +1,21 @@
 export const RELEASES = [
   {
+    v: '0.242.0', date: '2026-12-04',
+    changes: [
+      ['removed', '`Feedback` is removed. Action: to ask for a note on a passage, put a button beside it that opens a `Modal`. ([#1012](https://github.com/apliteni/apliteni-ui/pull/1012))', ['Feedback']],
+      ['removed', '`AccentPicker` is removed. `ACCENTS` stays. Action: draw your own accent control and set `data-accent` from it. ([#1012](https://github.com/apliteni/apliteni-ui/pull/1012))', ['AccentPicker']],
+      ['removed', '`SuccessPanel` is removed. `Success` stays for a whole screen. Action: show a confirmation inside a page with a success `Callout` or a `Toast`. ([#1035](https://github.com/apliteni/apliteni-ui/pull/1035))', ['Success']],
+      ['changed', 'A chosen `Segmented` tile shows its fill and a bold label, with no check mark. ([#1026](https://github.com/apliteni/apliteni-ui/pull/1026))', ['Segmented']],
+      ['added', 'Use tiles alone on a row, or as a filter with the new `.ui-toolbar__sep` line before the next control. Beside other controls, use a quiet dropdown. ([#1026](https://github.com/apliteni/apliteni-ui/pull/1026))', ['Segmented', 'Guidelines']],
+      ['changed', 'A quiet dropdown that starts its row now lines up its value with the text edge. ([#1026](https://github.com/apliteni/apliteni-ui/pull/1026))', ['Dropdown']],
+      ['changed', 'A plain card that holds a table keeps its box. In a flat card, a hovered or chosen row band reaches past the text edge with rounded ends. ([#1015](https://github.com/apliteni/apliteni-ui/pull/1015))', ['Card', 'DataTable']],
+      ['changed', 'On a screen with a pointer, a table hides its idle scroll bar until the pointer or the focus is inside. ([#1015](https://github.com/apliteni/apliteni-ui/pull/1015))', ['DataTable']],
+      ['changed', 'An app may add a wordless button with a widely known glyph, such as an edit pencil, when it records the reason. ([#1023](https://github.com/apliteni/apliteni-ui/pull/1023))', ['Guidelines']],
+      ['fixed', 'A dialog with a radio group now opens on the checked radio, and Tab moves past the group in one step. ([#1013](https://github.com/apliteni/apliteni-ui/pull/1013))', ['Modal', 'Drawer', 'AccountWindow']],
+      ['fixed', 'In forced colours, the focus ring of a chosen dropdown row now shows on its highlight. ([#1022](https://github.com/apliteni/apliteni-ui/pull/1022))', ['Dropdown']],
+    ],
+  },
+  {
     v: '0.241.1', date: '2026-12-04',
     changes: [
       ['fixed', 'The `DatePicker` calendar in a Drawer, or in another body that scrolls, now opens over the body and its footer, as a `Dropdown` panel does. Before, only a Modal did this, and the Drawer body cut the calendar off at the footer. It opens above its trigger when the whole calendar does not fit below it and the view has more room above, as it did in a Modal before. `dropdownLift` and `dropdownSide` take `{ whole: true }` for this. When neither side of the trigger has room for the whole calendar, it opens as the bottom sheet that a phone uses, at any width. The calendar is no longer cut at the 300px height cap of a list. The sheet grows to show the whole calendar, up to the height of the view, so a short view, such as a phone on its side, no longer scrolls the weeks out of view. Part of #1006.', ['DatePicker']],
