@@ -134,6 +134,10 @@ export function RowBadge({ badge }: { badge: DropdownBadge }) {
 /** Whether any row states its read state, `true` or `false`. */
 export const flushOf = (rows: DropdownItem[]) => rows.some((it) => typeof it.unread === 'boolean');
 
+/** The external-link sign: the glyph for the eye, the words for a screen reader (#877). */
+export const AWAY_GLYPH = <Glyph name="externalLink" className="ui-dropdown__more" hidden />;
+export const AWAY_WORDS = <span className="ui-sr">, opens in a new tab</span>;
+
 /** What a row draws inside itself: the mark, the label and its description, the trailing parts.
  *  An unread row says so to a screen reader in its label; the dot is for the eye. */
 export function RowContent({ entry, asOption, sign }: { entry: DropdownItem; asOption: boolean; sign: ReactNode }) {
@@ -171,9 +175,11 @@ export function PartsRow({ entry, props, draw, refocus }: {
   draw?: (item: DropdownItem, props: DropdownRowProps) => ReactNode;
 }) {
   const id = useId();
+  // An external title link opens a new tab: its name says so, and the band ends with the glyph.
+  const away = Boolean(entry.external && props.href);
   const label: DropdownRowProps = { ...props, id: `${id}l`, className: 'ui-dropdown__label ui-dropdown__open',
     'aria-describedby': [entry.description && `${id}d`, entry.aside && `${id}a`].filter(Boolean).join(' ') || undefined,
-    children: <>{entry.label}{entry.unread && <span className="ui-sr">, unread</span>}</> };
+    children: <>{entry.label}{entry.unread && <span className="ui-sr">, unread</span>}{away && AWAY_WORDS}</> };
   const Tag = props.href ? 'a' : 'div';
   const part = { role: props.role, 'data-dd-item': '', tabIndex: -1, 'aria-describedby': label.id };
   // An action or Archive can take its own button or the whole row away: focus goes back
@@ -195,6 +201,7 @@ export function PartsRow({ entry, props, draw, refocus }: {
         )}
       </span>
       {(entry.aside || entry.unread) && <> <PartsAside entry={entry} id={`${id}a`} /></>}
+      {away && AWAY_GLYPH}
       {entry.onArchive && <Button variant="ghost" size="sm" icon="archive" iconOnly className="ui-dropdown__archive" {...part} onClick={act(entry.onArchive)}>Archive</Button>}
     </div>
   );

@@ -11,7 +11,7 @@ import { useIsoLayoutEffect } from './dialog';
 import { Avatar } from './primitives/Avatar';
 import { FieldContext } from './fieldContext';
 import {
-  FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, flushOf, shownOf, type DropdownError, type DropdownHead, type DropdownItem,
+  AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, flushOf, shownOf, type DropdownError, type DropdownHead, type DropdownItem,
   type DropdownRowProps,
 } from './dropdown-rows';
 
@@ -138,7 +138,7 @@ const isRow = (it: DropdownEntry): it is DropdownItem =>
 // An external row opens in a new tab, ends with the external-link glyph and says so (#877).
 const AWAY = {
   props: { target: '_blank', rel: 'noopener noreferrer' },
-  sign: <><Glyph name="externalLink" className="ui-dropdown__more" hidden /><span className="ui-sr">, opens in a new tab</span></>,
+  sign: <>{AWAY_GLYPH}{AWAY_WORDS}</>,
 };
 const outward = (entry: DropdownItem, asLink: boolean) => (asLink && entry.external ? AWAY : { props: null, sign: null });
 
