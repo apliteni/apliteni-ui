@@ -118,10 +118,10 @@ export const FitTable: StoryObj = {
         <SearchField ariaLabel="Search units" placeholder="Unit" value={query} onChange={(e) => setQuery(e.currentTarget.value)} />
       </div>
       <div className="ui-card-stack">
-        <Card className="ui-card--fit" title="Cost this quarter">
+        <Card elevation="flat" className="ui-card--fit" title="Cost this quarter">
           <DataTable columns={unitColumns(MONTHS.slice(-2))} rows={rows} selectable={false} pager={false} empty="No units match" scrollLabel="Cost this quarter" />
         </Card>
-        <Card className="ui-card--fit" title="Cost per month">
+        <Card elevation="flat" className="ui-card--fit" title="Cost per month">
           <DataTable columns={unitColumns(MONTHS)} rows={rows} selectable={false} pager={false} empty="No units match" scrollLabel="Cost per month" />
         </Card>
       </div>

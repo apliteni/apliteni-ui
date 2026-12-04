@@ -1,7 +1,7 @@
 /* ============================================================================
  * Segmented control — .ui-seg  (choice tiles: one choice or several, #979)
  * Each option is a box with the small corner and the control edge. The chosen
- * one takes the quiet selected fill, drops its edge and shows a small check.
+ * one takes the quiet selected fill and the semibold weight, and drops its edge.
  * ========================================================================== */
 
 /* The strip wraps rather than overflows: a track wider than its column used to
@@ -19,8 +19,7 @@
   max-width: 100%;
   gap: var(--space-2);
 }
-/* A tile: the height of a medium button, the small corner of a box and the control edge.
-   The start padding holds the chosen tile's check, so a choice moves no label. #979 */
+/* A tile: the height of a medium button, the small corner of a box and the control edge. #979 */
 .ui-seg button {
   position: relative;
   display: inline-flex;
@@ -35,8 +34,7 @@
   color: var(--text);
   background: none;
   border: 1px solid var(--control-edge);
-  /* 22px: the check's 9px slot and a 6px gap stand before the 16px step of padding. */
-  padding: var(--space-2) var(--space-4) var(--space-2) 22px;
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-xs);
   cursor: pointer;
 }
@@ -47,7 +45,8 @@
 /* aria-checked is what Segmented emits now. aria-pressed and aria-selected are kept so
    markup copied from an older release keeps painting its chosen option. The one selected
    style of #877, with no edge: an edge on a chosen box reads as focus. The outline marks
-   keyboard focus only. why: docs/foundations.md#the-focus-ring */
+   keyboard focus only. The fill alone is under 3:1 on the page, so the semibold label also
+   says the choice. The tile shows no check: the owner, r83. why: docs/foundations.md#the-focus-ring */
 .ui-seg button.is-active,
 .ui-seg button[aria-checked="true"],
 .ui-seg button[aria-pressed="true"],
@@ -55,19 +54,7 @@
   color: var(--selected-ink);
   background: var(--selected-fill); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */
   border-color: transparent;
-}
-/* The check: the fill alone is under 3:1 on the page, so the chosen tile also says it
-   with a mark. It stands in the padding every tile keeps for it. #979 */
-.ui-seg:not(.ui-seg--underline) button:not(.ui-seg--icon):is(.is-active, [aria-checked="true"], [aria-pressed="true"], [aria-selected="true"])::before {
-  content: "";
-  position: absolute;
-  left: 11px;
-  top: calc(50% - 6px);
-  width: 4px;
-  height: 9px;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
+  font-weight: var(--weight-semibold);
 }
 
 /* The accent form, only when a product asks for it: the primary button's pair, so a
@@ -93,10 +80,10 @@
   border-color: transparent; /* No edge: on a control that takes no focus it reads as a ring. #832 */
 }
 
-/* Tiles tighten on phones so six short month names fit fewer rows. The check keeps
-   its slot. The wordless option is excluded: it has no label to fit. */
+/* Tiles tighten on phones so six short month names fit fewer rows. The wordless option
+   is excluded: it has no label to fit. */
 @media (max-width: 560px) {
-  .ui-seg:not(.ui-seg--sm):not(.ui-seg--underline) button:not(.ui-seg--icon) { padding: var(--space-2) var(--space-3) var(--space-2) 22px; }
+  .ui-seg:not(.ui-seg--sm):not(.ui-seg--underline) button:not(.ui-seg--icon) { padding: var(--space-2) var(--space-3); }
 }
 
 /* A glyph centres on the word, or stands alone when the glyph is the whole label. The
@@ -105,54 +92,14 @@
 /* A wordless option is all glyph: the 20px view icon the owner chose (d54),
    larger than a labelled option's 16px lead. 20px, 5px inside and the 1px edge make a
    32px square, and below the phone step its 44px tap zone reaches past the tile, the
-   way the 32px back link does. It shows no check: the fill marks the chosen glyph. The
+   way the 32px back link does. The fill marks the chosen glyph. The
    1.8 stroke keeps the 1.5 CSS px line at 20px in the 24-unit box. */
 .ui-seg button.ui-seg--icon { min-height: 0; padding: 5px; }
 .ui-seg button.ui-seg--icon svg { width: 20px; height: 20px; stroke-width: 1.8; }
 
-.ui-seg--sm button { min-height: var(--btn-height-sm); padding: var(--space-1) var(--space-3) var(--space-1) 22px; font-size: var(--text-sm); line-height: var(--leading-tight); }
+.ui-seg--sm button { min-height: var(--btn-height-sm); padding: var(--space-1) var(--space-3); font-size: var(--text-sm); line-height: var(--leading-tight); }
 .ui-seg--block { display: flex; align-self: stretch; justify-self: stretch; }
 .ui-seg--block button { flex: 1; }
-
-/* Accent picker — round colour swatches, the selected one ticked */
-.ui-accent-picker { display: inline-flex; gap: 10px; align-items: center; }
-.ui-accent-picker button {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  position: relative;
-  background: var(--swatch, var(--accent));
-  /* One band of the surface the strip stands on, so a swatch reads as a circle
-     rather than as a tile edge-to-edge with its neighbour. #472 took the selected
-     swatch's own ring off the second layer and left the layer behind, restating
-     this one; two layers at the same spread paint once. */
-  box-shadow: 0 0 0 2px var(--surface);
-  transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
-}
-.ui-accent-picker button:hover { transform: scale(1.08); }
-/* Selected is a tick inside the circle, not a second ring around it: one element
- * carries one accent signal, and on a focusable control that signal is the kit's
- * focus ring. The mark is the one .ui-check draws for a checked box, at the same
- * 2px stroke, in --signal-contrast — the circle wears the accent's dark ramp in
- * both themes, so its ink is the one for a fill, not the --accent-contrast that
- * pairs with --accent-strong. Held by stories/accent-mark.test.js.
- * why: docs/components.md#choose-a-component, and #472 for the ring that was rejected. */
-.ui-accent-picker button.is-active::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  /* Lifted 2px: turning the box leaves the drawn corner below its middle. */
-  top: calc(50% - 2px);
-  width: 6px;
-  height: 11px;
-  border: solid var(--signal-contrast);
-  border-width: 0 2px 2px 0;
-  transform: translate(-50%, -50%) rotate(45deg); /* motion: still — the turn is the tick's shape, not travel, and the mark lands with the press that asked for it. Nothing else on the swatch changes with selection, so there is no paint for it to arrive with. */
-}
-.ui-accent-picker button:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
 
 /* Underline tabs wrap for the reason the pills above do — #435 — and draw no
    rule of their own: the chosen tab carries the selection. #527, #545

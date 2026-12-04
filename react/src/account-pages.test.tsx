@@ -5,11 +5,15 @@ import { SELECT_STORY, UPDATE_GLOBALS } from 'storybook/internal/core-events';
 import preview from '../../.storybook/preview.js';
 import * as preferences from '../../stories/apps/Preferences.stories';
 import * as profile from '../../stories/apps/Profile.stories';
+import * as accountWindow from './AccountWindow.stories';
+import * as themeChoice from './ThemeChoice.stories';
 import { PREFERENCES_STORY, PROFILE_STORY } from '../../stories/apps/_account-pages';
 import { previewHref, wireStoryLinks } from '../../stories/lib/story-link.js';
 
 const { Default: Preferences, NoConnections } = composeStories(preferences);
 const { Default: Profile } = composeStories(profile);
+const { Preferences: WindowPreferences } = composeStories(accountWindow);
+const { Default: ThemeStory } = composeStories(themeChoice);
 const root = document.documentElement;
 // The browser asks for light, so a System choice that turns into Dark shows.
 const media = window.matchMedia;
@@ -131,4 +135,24 @@ describe('account pages', () => {
     expect(screen.getByText('Apps that you allow to use your account show here.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Browse apps' })).toBeInTheDocument();
   });
+});
+
+// #1009: one theme control in the three places. The ThemeChoice story draws it at the width
+// of a settings column, and the account window has a Preferences section with it.
+it('draws the same ThemeChoice on the page, in the account window and in its story', () => {
+  const groups = () => screen.getAllByRole('radiogroup', { name: 'Theme' })
+    .map((group) => within(group).getAllByRole('radio').map((radio) => radio.parentElement!.textContent));
+  render(<Preferences />);
+  const page = groups();
+  expect(page).toEqual([['System', 'Light', 'Dark']]);
+  cleanup();
+  render(<WindowPreferences />);
+  const dialog = screen.getByRole('dialog', { name: 'Account' });
+  expect(within(dialog).getByRole('heading', { level: 2, name: 'Preferences' })).toBeTruthy();
+  expect(within(dialog).getByRole('heading', { level: 3, name: 'Theme' })).toBeTruthy();
+  expect(groups()).toEqual(page);
+  cleanup();
+  const { container } = render(<ThemeStory />);
+  expect(groups()).toEqual(page);
+  expect((container.querySelector('.ui-card')!.parentElement as HTMLElement).style.maxWidth).toBe('var(--measure)');
 });

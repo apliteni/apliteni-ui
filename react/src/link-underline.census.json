@@ -135,8 +135,6 @@
   "./Modal.stories.tsx:CollapsedForm": [0, 0, 1],
   "./NavTabs.stories.tsx:Pill": [0, 0, 4],
   "./NavTabs.stories.tsx:Underline": [0, 0, 4],
-  "./PeriodPicker.stories.tsx:Default": [0, 0, 1],
-  "./PeriodPicker.stories.tsx:Loading": [0, 0, 1],
   "./SidebarNav.stories.tsx:ActiveBadge": [0, 0, 3],
   "./SidebarNav.stories.tsx:GroupStatus": [0, 0, 4],
   "./SidebarNav.stories.tsx:Groups": [0, 0, 9],

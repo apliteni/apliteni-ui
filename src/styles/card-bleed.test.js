@@ -6,22 +6,36 @@
  * Before #900 the light card hung its side inset outside the column and sat its table flush
  * on the column edges, so every box moved when the theme changed. The light card now keeps
  * the dark card's 24px inset and no hang, and a row table, its frame and a viewer bleed by
- * that inset in both themes alike.
+ * that inset in both themes alike. A flat card that frames a row table hangs past the column
+ * by the band's reach and pads by the same reach, so its text edge is the column's edge. Its
+ * table and frame bleed by that reach, and their end cells give it back, so only a row's band
+ * reaches past the column (#1009). The kit makes a table card flat only when the app marks it
+ * flat (owner, r84).
  *
  * This gate builds the cascade of the shell, card, table and stat sheets at each width
  * and theme in JSDOM, with the shared reader of stories/lib/css-at-width.js, and lets JSDOM
  * resolve each custom property per element. It checks:
  * - a card's side inset is 24px in both themes at every width,
- * - a card never hangs past the column, in either theme,
+ * - a card never hangs past the column, in either theme, except a flat card that frames a
+ *   row table, which hangs by the reach and pads by it,
  * - a row table and its frame bleed by the card's side inset in both themes,
  * - a viewer bleeds by the card's side inset in both themes,
  * - a stat tile keeps its box and does not hang, with a 24px side inset in both themes
  *   at every width,
- * - a plain card paints a fill and a 1px edge that are not transparent, in both themes,
+ * - a plain card paints a fill and a 1px edge that are not transparent, in both themes, also
+ *   when it holds a row table,
  * - a flat card paints no fill, edge or shadow, keeps no inset, and does not hang, in both
  *   themes, also with `pad-sm` or `pad-lg`,
  * - in a flat card, a row table and its frame keep the card's height and put the first
  *   column's text on the column edge, in both themes, and so does a setting row's label,
+ * - in a flat card, a row table and its frame bleed by the reach, and their header rule leaves
+ *   the bleed out: the end header cells draw it as a background that their padding holds in
+ *   from the band's ends, and draw no bottom border. JSDOM drops a background-size with
+ *   calc(), so the size is read from the declaration in table.css, and
+ *   stories/table-card.test.js measures the drawn ends,
+ * - a card that holds a row table keeps its 12px corners at the top, and in a flat card a
+ *   selected row's end cells take the same corner. A hovered row shares the selector, and
+ *   JSDOM has no :hover,
  * - the soft line of `.ui-hairline` draws only on a light block with no box, such as a
  *   flat card, and never in a boxed card or in dark.
  *
@@ -37,7 +51,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { flatAt } from '../../stories/lib/css-at-width.js';
+import { decomment, flatAt } from '../../stories/lib/css-at-width.js';
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
 const TOKENS = read('../tokens/tokens.css');
@@ -53,7 +67,8 @@ const px = (value) => {
   return plain ? Number(plain[1]) : NaN;
 };
 
-const ROWS = '<thead><tr><th>Campaign</th><th>Clicks</th></tr></thead><tbody><tr><td>Demo</td><td>12</td></tr></tbody>';
+const ROWS = '<thead><tr><th>Campaign</th><th>Clicks</th></tr></thead><tbody><tr><td>Demo</td><td>12</td></tr>'
+  + '<tr class="picked"><td class="ui-table__selection"><input type="checkbox" checked></td><td>7</td></tr></tbody>';
 const PAGE = `<div class="ui-app"><main class="ui-app__main"><h1>Campaigns</h1>
   <section class="ui-card" id="rows"><table class="ui-table ui-table--hover">${ROWS}</table></section>
   <section class="ui-card" id="frame"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></section>
@@ -88,6 +103,7 @@ export function checkBleed(sheets = SHEETS, widths = WIDTHS) {
     try {
       const { document, getComputedStyle } = dom.window;
       const at = (what) => `${theme} ${width}px ${what}`;
+      const radius = getComputedStyle(document.documentElement).getPropertyValue('--radius-md').trim();
       for (const id of ['rows', 'frame', 'dense', 'viewer']) {
         const card = document.getElementById(id);
         const part = card.firstElementChild;
@@ -102,11 +118,42 @@ export function checkBleed(sheets = SHEETS, widths = WIDTHS) {
         if (id === 'viewer' && bleed !== c.padding) problems.push(at(`#viewer: the viewer bleeds ${bleed}px through a ${c.padding}px side inset`));
         measured += 1;
       }
+      // A flat card that frames a row table hangs by the reach and pads by it, so its text edge
+      // is the column's edge, and only a row's band reaches past it (#1009).
+      for (const id of ['flat', 'flat-frame']) {
+        const card = document.getElementById(id);
+        const part = card.firstElementChild;
+        const c = side(getComputedStyle, card, 'Left');
+        const bleed = -side(getComputedStyle, part, 'Left').margin;
+        const hang = -c.margin;
+        if (c.border + c.padding - hang !== 0) problems.push(at(`#${id}: the card's text edge sits ${c.border + c.padding - hang}px off the page's content edge`));
+        if (!(bleed > 0 && bleed === c.padding)) problems.push(at(`#${id}: the part bleeds ${bleed}px through a ${c.padding}px reach`));
+        // The end cell, and the frame's side band, give the bleed back to the text edge.
+        const given = side(getComputedStyle, card.querySelector('th'), 'Left').padding + (id === 'flat-frame' ? side(getComputedStyle, part, 'Left').border : 0);
+        if (given !== bleed) problems.push(at(`#${id}: the first column sits ${bleed - given}px off the card's text edge`));
+        // The header rule starts on the text edge, so only a band reaches past it.
+        const th = getComputedStyle(card.querySelector('th'));
+        const inset = !clear(th.borderBottomColor) || !/linear-gradient/.test(th.backgroundImage) || th.backgroundRepeat !== 'no-repeat';
+        // JSDOM drops a calc() size, so the end cells' size is read from the sheet text.
+        const sized = [...decomment(sheets.table).matchAll(/([^{}]*thead th:is\(:first-child, :last-child\)[^{}]*)\{([^{}]*)\}/g)]
+          .some((m) => /background-size:\s*calc\(100% - var\(--cell-edge\)\) 1px/.test(m[2]));
+        if (inset || !sized) problems.push(at(`#${id}: the header rule runs past the card's text edge`));
+        const picked = card.querySelector('tr.picked');
+        const ends = [getComputedStyle(picked.firstElementChild).borderTopLeftRadius, getComputedStyle(picked.lastElementChild).borderBottomRightRadius];
+        if (ends.some((r) => r !== radius)) problems.push(at(`#${id}: the selected row's band ends are ${ends.join(' and ')}`));
+      }
+      // A card that holds a row table keeps its 12px corners at the top, plain or flat (#1009).
+      for (const id of ['rows', 'frame', 'flat', 'flat-frame']) {
+        const cs = getComputedStyle(document.getElementById(id));
+        const top = [cs.borderTopLeftRadius, cs.borderTopRightRadius];
+        if (top.some((r) => r !== radius)) problems.push(at(`#${id}: the card's top corners are ${top.join(' and ')}`));
+      }
       // A tile keeps its own 24px inset in both themes at every width (#900).
       const tile = side(getComputedStyle, document.getElementById('tile'), 'Left');
       if (tile.padding !== SPACE_6 || tile.margin !== 0) problems.push(at(`#tile: the tile pads ${tile.padding}px and hangs ${-tile.margin}px`));
       measured += 1;
       // A plain card keeps its box as the default in both themes. 0.190.0 dropped it in light (#987).
+      // It keeps it when it holds a row table too: only the app makes a card flat (owner, r84, #1009).
       const plain = getComputedStyle(document.getElementById('rows'));
       if (clear(plain.backgroundColor)) problems.push(at('#rows: the card paints no fill'));
       if (plain.borderLeftWidth !== '1px' || plain.borderLeftStyle !== 'solid' || clear(plain.borderLeftColor)) problems.push(at('#rows: the card draws no edge'));
@@ -130,8 +177,13 @@ export function checkBleed(sheets = SHEETS, widths = WIDTHS) {
         measured += 1;
       }
       // A setting row's label in a flat card starts on the column edge too (#987).
+      // The card's own edge and inset count too, as the only flat card here with no row table (#1009).
       const rowEdge = side(getComputedStyle, document.querySelector('#flat-row .ui-card__row'), 'Left');
-      if (rowEdge.padding + rowEdge.margin !== 0) problems.push(at(`#flat-row: the row label stands ${rowEdge.padding + rowEdge.margin}px off the column edge`));
+      const rowCard = side(getComputedStyle, document.getElementById('flat-row'), 'Left');
+      const label = rowCard.margin + rowCard.border + rowCard.padding + rowEdge.padding + rowEdge.margin;
+      if (label !== 0) problems.push(at(`#flat-row: the row label stands ${label}px off the column edge`));
+      const rowPaint = getComputedStyle(document.getElementById('flat-row'));
+      if (!clear(rowPaint.backgroundColor) || rowPaint.boxShadow !== 'none') problems.push(at('#flat-row: the flat card paints a fill or a shadow'));
       // The soft line draws on a light block with no box, never inside a boxed card (#987).
       const line = (id) => getComputedStyle(document.getElementById(id), '::before').borderTopWidth === '1px';
       const wants = { closing: false, 'flat-closing': theme === 'light' };
@@ -165,7 +217,26 @@ test('the bleed check rejects the hangs, bleeds, insets and lost box of 0.190.0'
     // A light card whose side inset shrinks moves the text off the dark theme's edge.
     ['the light inset', swap('card', LIGHT, light('padding-inline: var(--space-4);')), 'light 390px #rows: the side inset moved to 16px', 390],
     // A table that stops bleeding leaves the card's side band empty in both themes.
-    ['the table bleed', swap('table', 'margin-inline: calc(-1 * var(--ui-card-inset));', 'margin-inline: 0;'), '#rows: the part bleeds 0px', 390],
+    ['the table bleed', swap('table', '  margin-inline: calc(-1 * var(--ui-card-inset));\n}', '  margin-inline: 0;\n}'), '#rows: the part bleeds 0px', 390],
+    // The kit rule of option A: every card that frames a row table goes flat. The owner refused
+    // it in r84 (#1009), so a plain card with a row table loses no inset.
+    ['the kit flat table card', swap('table', '.ui-card.ui-card--flat:not(.ui-card--accent)', '.ui-card:not(.ui-card--accent)'), 'dark 1280px #rows: the card paints no fill', 1280],
+    // A flat table card that pads by the 24px inset sets its text inside the page's edge.
+    ['the inset table card', swap('table', '  padding-inline: var(--ui-table-reach);\n  margin-inline', '  padding-inline: var(--space-6);\n  margin-inline'), "#flat: the card's text edge sits 8px off the page's content edge", 1280],
+    // A flat table card that stops hanging sets its text inside the page's edge by the reach.
+    ['the table card hang', swap('table', '  margin-inline: calc(-1 * var(--ui-table-reach));\n  background', '  margin-inline: 0;\n  background'), "#flat: the card's text edge sits 16px off the page's content edge", 1280],
+    // A flat table that stops bleeding by the reach leaves the band short of the card's side.
+    ['the flat table bleed', swap('table', '  width: calc(100% + 2 * var(--ui-table-reach));\n  margin-inline: calc(-1 * var(--ui-table-reach));\n}', '  width: auto;\n}'), '#flat: the part bleeds 0px', 1280],
+    // End cells that keep the old 24px push the columns off the card's text edge.
+    ['the end cell', swap('table', '.ui-card--flat > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: var(--cell-gap); }', '.ui-card--flat > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: var(--space-6); }'), "#flat: the first column sits -8px off the card's text edge", 1280],
+    // A header rule drawn as the cell's border again runs to the band's ends.
+    ['the header rule', swap('table', '  border-bottom-color: transparent;\n  background-image: linear-gradient(var(--border), var(--border));', '  background-image: none;'), "#flat: the header rule runs past the card's text edge", 1280],
+    // The square top of #850, put back.
+    ['the square top', swap('card', LIGHT, '.ui-card:has(> .ui-table), .ui-card:has(> .ui-table-scroll) { border-top-left-radius: 0; border-top-right-radius: 0; }\n' + LIGHT), "#rows: the card's top corners are 0px and 0px", 1280],
+    // A band whose ends square off again.
+    ['the band ends', swap('table', '  border-start-start-radius: var(--radius-md);\n  border-end-start-radius: var(--radius-md);', '  border-start-start-radius: 0;\n  border-end-start-radius: 0;'), "#flat-frame: the selected row's band ends are 0px", 1280],
+    // An inset rule whose background fills the cell again runs to the band's ends.
+    ['the header rule size', swap('table', '  background-size: calc(100% - var(--cell-edge)) 1px;', '  background-size: 100% 1px;'), "#flat: the header rule runs past the card's text edge", 1280],
     // A viewer that stops bleeding does the same.
     ['the viewer bleed', swap('card', 'margin: var(--space-4) calc(-1 * var(--ui-card-inset)) 0;', 'margin: var(--space-4) 0 0;'), '#viewer: the viewer bleeds 0px', 390],
     // A light tile that narrows moves its text off the tile's 24px box.
@@ -176,24 +247,28 @@ test('the bleed check rejects the hangs, bleeds, insets and lost box of 0.190.0'
     ['the light box', swap('card', LIGHT, light('background: transparent; border: 1px solid transparent; box-shadow: none;')), 'light 390px #rows: the card draws no edge', 390],
     ['the light fill', swap('card', LIGHT, light('background: transparent;')), 'light 390px #rows: the card paints no fill', 390],
     // A flat card that keeps the plain card's inset stands its text off the column edge.
-    ['the flat inset', swap('card', '  padding: 0;\n}', '  padding: var(--space-6);\n}'), '#flat-lg: the text stands 24/24/24/24px off', 390],
-    ['the flat edge', swap('card', '  border-width: 0;\n', ''), '#flat: the text stands 1/1/1/1px off', 390],
-    ['the flat bleed', swap('card', '--ui-card-inset: 0px;', '--ui-card-inset: var(--space-6);'), "#flat: the first column's text stands -8px", 390],
+    // Each flat card here frames a row table, whose reach sets its sides (#1009), so the inset shows above and below.
+    ['the flat inset', swap('card', '  padding: 0;\n}', '  padding: var(--space-6);\n}'), '#flat-lg: the text stands 0/0/24/24px off', 390],
+    ['the flat edge', swap('card', '  border-width: 0;\n', ''), '#flat-row: the row label stands 1px', 390],
+    // A row table card takes the reach, not the inset (#1009), so the inset shows on a setting row.
+    ['the flat bleed', swap('card', '--ui-card-inset: 0px;', '--ui-card-inset: var(--space-6);'), '#flat-row: the row label stands 2px', 390],
     // The flat table of #987's review: the plain card's 24px block bleed and end-cell inset.
     ['the flat table height', swap('card', '--ui-card-pad-block: 0px;', '--ui-card-pad-block: var(--space-6);'), '#flat: the table hangs 24/24px out', 390],
     ['the flat table margins', swap('table', 'margin-top: calc(-1 * var(--ui-card-pad-block));', 'margin-top: calc(-1 * var(--space-6));'), '#flat: the table hangs 24/0px out', 1280],
-    ['the flat cell inset', swap('table', '{ --cell-edge: var(--ui-card-inset); }', '{ --cell-edge: var(--space-6); }'), "#flat: the first column's text stands 24px", 1280],
-    ['the flat frame inset', swap('table', '{ --cell-edge: max(0px, var(--ui-card-inset) - var(--space-1)); }', '{ --cell-edge: calc(var(--space-6) - var(--space-1)); }'), "#flat-frame: the first column's text stands 20px", 1280],
-    ['the flat frame band', swap('table', 'margin-inline: calc(-1 * max(var(--ui-card-inset), var(--space-1))); }', '}'), "#flat-frame: the first column's text stands 4px", 1280],
-    ['the flat phone cell', swap('table', '{ --cell-edge: min(var(--space-4), var(--ui-card-inset)); }', '{ --cell-edge: var(--space-4); }'), "#flat: the first column's text stands 16px", 390],
+    // The flat card's table takes the row table card's reach and end cells (#1009).
+    ['the flat cell inset', swap('table', '{ --cell-edge: var(--cell-gap); }', '{ --cell-edge: var(--space-6); }'), "#flat: the first column's text stands 8px", 1280],
+    ['the flat frame inset', swap('table', '{ --cell-edge: calc(var(--cell-gap) - var(--space-1)); }', '{ --cell-edge: calc(var(--space-6) - var(--space-1)); }'), "#flat-frame: the first column's text stands 8px", 1280],
+    ['the flat frame band', swap('table', '{ --cell-edge: calc(var(--cell-gap) - var(--space-1)); }', '{ --cell-edge: var(--cell-gap); }'), "#flat-frame: the first column's text stands 4px", 1280],
+    ['the flat phone cell', swap('table', ':is(*, .ui-table--comfortable)) { --ui-table-reach: var(--space-3); }', ':is(*, .ui-table--comfortable)) { --ui-table-reach: var(--space-4); }'), "#flat: the first column's text stands -4px", 390],
     // The row and the soft line of 7e215a8e (#987's design review).
     ['the row side room', swap('card', 'padding: var(--ui-card-row-pad, var(--space-4)) min(2px, var(--ui-card-inset, 2px));', 'padding: var(--ui-card-row-pad, var(--space-4)) 2px;'), '#flat-row: the row label stands 2px', 390],
     ['the boxed soft line', swap('card', '.ui-hairline:not(.ui-card:not(.ui-card--flat))::before', '.ui-hairline::before'), 'light 390px #closing: the soft line draws inside the card', 390],
     ['the flat soft line', swap('card', '.ui-hairline:not(.ui-card:not(.ui-card--flat))::before', '.ui-hairline:not(.ui-card)::before'), 'light 390px #flat-closing: the soft line is missing', 390],
     // Padding modifiers after the flat card gave its inset back, as at df62cac9.
-    ['the flat small pad', swap('card', '  padding: 0;\n}', '  padding: 0;\n}\n.ui-card--pad-sm { padding: var(--space-5) var(--space-6); }'), '#flat-sm: the text stands 24/24/20/20px off', 390],
-    ['the flat large pad', swap('card', '  padding: 0;\n}', '  padding: 0;\n}\n.ui-card--pad-lg { padding: var(--space-8) var(--space-10); }'), '#flat-lg: the text stands 40/40/32/32px off', 390],
-    ['the flat paint', swap('card', '  background: transparent;\n  border-width: 0;', '  border-width: 0;'), '#flat: the flat card paints a fill or a shadow', 390],
+    // The row table's reach sets the sides (#1009), so the padding shows above and below.
+    ['the flat small pad', swap('card', '  padding: 0;\n}', '  padding: 0;\n}\n.ui-card--pad-sm { padding: var(--space-5) var(--space-6); }'), '#flat-sm: the text stands 0/0/20/20px off', 390],
+    ['the flat large pad', swap('card', '  padding: 0;\n}', '  padding: 0;\n}\n.ui-card--pad-lg { padding: var(--space-8) var(--space-10); }'), '#flat-lg: the text stands 0/0/32/32px off', 390],
+    ['the flat paint', swap('card', '  background: transparent;\n  border-width: 0;', '  border-width: 0;'), '#flat-row: the flat card paints a fill or a shadow', 390],
   ];
   for (const [name, sheets, says, width] of cases) {
     const { problems } = checkBleed(sheets, [width]);

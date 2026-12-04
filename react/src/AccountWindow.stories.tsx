@@ -5,6 +5,7 @@ import { CheckList, Checkbox } from './Checkbox';
 import { SelectField, TextField } from './Field';
 import { KeyValueList } from './KeyValueList';
 import { Button } from './primitives/Button';
+import { ThemeChoice } from './ThemeChoice';
 
 const meta: Meta<typeof AccountWindow> = { id: 'react-accountwindow', title: 'Components/AccountWindow', component: AccountWindow };
 export default meta;
@@ -20,6 +21,11 @@ const sections: AccountSection[] = [
     </SelectField>
     <div><Button variant="primary">Update</Button></div>
   </> },
+  // The same ThemeChoice as the Preferences page. A theme applies at once, so the section has no Save.
+  { id: 'preferences', label: 'Preferences', icon: 'gear', content: <section>
+    <h3 className="ui-card__title">Theme</h3>
+    <ThemeChoice />
+  </section> },
   { id: 'security', label: 'Security', icon: 'lock', content: <>
     <TextField label="Current password" type="password" autoComplete="current-password" />
     <TextField label="New password" type="password" autoComplete="new-password" hint="At least 12 characters." />
@@ -76,6 +82,19 @@ export const LongSection: StoryObj<typeof AccountWindow> = {
       <>
         <Button variant="primary" onClick={() => setOpen(true)}>Account</Button>
         <AccountWindow open={open} onClose={() => setOpen(false)} sections={longSections} defaultSection="notifications"
+          reader={{ name: 'Dana Example', email: 'dana@example.com', personKey: 'dana' }} />
+      </>
+    );
+  },
+};
+
+export const Preferences: StoryObj<typeof AccountWindow> = {
+  render: () => {
+    const [open, setOpen] = useState(true);
+    return (
+      <>
+        <Button variant="primary" onClick={() => setOpen(true)}>Account</Button>
+        <AccountWindow open={open} onClose={() => setOpen(false)} sections={sections} defaultSection="preferences"
           reader={{ name: 'Dana Example', email: 'dana@example.com', personKey: 'dana' }} />
       </>
     );

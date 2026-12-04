@@ -24,11 +24,11 @@ export const SPEC_CSS = `
     .gl-forced { background: #000; color: #fff; padding: var(--space-3); }
     .gl-forced .ui-seg { background: #000; border-color: #fff; }
     .gl-forced .ui-seg button { background: #000; color: #fff; }
-    .gl-forced--fill .ui-seg button[aria-pressed="true"] { background: #1aebff; color: #000; box-shadow: 0 0 0 2px #fff; }
-    .gl-forced--outline .ui-seg button[aria-pressed="true"] { outline: 2px solid #1aebff; }
+    .gl-forced--fill .ui-seg button[aria-checked="true"] { background: #1aebff; color: #000; outline: 1px solid #000; outline-offset: -3px; }
+    .gl-forced--outline .ui-seg button[aria-checked="true"] { outline: 2px solid #1aebff; }
     [data-theme="light"] .gl-forced { background: #fff; color: #000; }
     [data-theme="light"] .gl-forced .ui-seg { background: #fff; border-color: #000; }
     [data-theme="light"] .gl-forced .ui-seg button { background: #fff; color: #000; }
-    [data-theme="light"] .gl-forced--fill .ui-seg button[aria-pressed="true"] { background: #37006e; color: #fff; box-shadow: 0 0 0 2px #000; }
-    [data-theme="light"] .gl-forced--outline .ui-seg button[aria-pressed="true"] { outline-color: #37006e; }
+    [data-theme="light"] .gl-forced--fill .ui-seg button[aria-checked="true"] { background: #37006e; color: #fff; outline-color: #fff; }
+    [data-theme="light"] .gl-forced--outline .ui-seg button[aria-checked="true"] { outline-color: #37006e; }
   </style>`;

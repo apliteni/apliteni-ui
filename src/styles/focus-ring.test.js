@@ -71,7 +71,7 @@ test('the check rejects a shell control dropped from the ring', () => {
 
 // A focused field keeps its edge in its state's ink, and the accent ring lies flush outside
 // it, with no gap. The owner found the hidden edge and the ring 2px off it noisy (#877), so
-// this reverses the one line of #578 and #661. The five fields, the feedback text box and the
+// this reverses the one line of #578 and #661. The five fields and the
 // filter chip, which is the field a filter bar shows, are measured. No focus rule repaints the edge, and no field
 // fades its edge: a state sets the ink at once. why: docs/foundations.md#the-focus-ring
 // Limit: it reads the declarations; the painted lines are in the PR's Chromium captures, and
@@ -83,9 +83,8 @@ const FIELD_FOCUS = [
   ['dropdown.css', '.ui-dropdown__search-input:focus-visible'],
   ['dropdown.css', '.ui-dropdown__trigger:focus-visible'],
   ['filter-bar.css', '.ui-filter-bar__chip:has(> .ui-dropdown > .ui-dropdown__trigger:enabled:focus-visible)'],
-  ['feedback.css', '.ui-fbcomposer textarea:focus-visible'],
 ];
-const FIELD_SHEETS = ['input.css', 'dropdown.css', 'filter-bar.css', 'feedback.css'];
+const FIELD_SHEETS = ['input.css', 'dropdown.css', 'filter-bar.css'];
 const rulesOf = (sheet) => [...sheet.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
   .map(([, head, body]) => ({ selectors: splitSelectorList(head), body }));
 const fieldFocusBody = (sheet, selector) => {
@@ -94,7 +93,7 @@ const fieldFocusBody = (sheet, selector) => {
   return matches[0].body;
 };
 const checkFieldFocus = (sheets) => {
-  assert.equal(FIELD_FOCUS.length, 7, 'text, textarea, select, Dropdown search, the trigger, the filter chip and the feedback box are measured');
+  assert.equal(FIELD_FOCUS.length, 6, 'text, textarea, select, Dropdown search, the trigger and the filter chip are measured');
   for (const [file, selector] of FIELD_FOCUS) {
     const body = fieldFocusBody(sheets[file], selector);
     assert.doesNotMatch(body, /border-color:\s*(?:transparent|color-mix)/, `${selector} hides its edge under the ring`);

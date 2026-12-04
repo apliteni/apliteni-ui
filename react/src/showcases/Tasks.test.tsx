@@ -25,6 +25,26 @@ describe('the Tasks page', () => {
     expect(within(bar as HTMLElement).getByRole('button', { name: 'Group by: Status' })).toBeInTheDocument();
     expect(within(bar as HTMLElement).getByRole('radiogroup', { name: 'View' })).toBeInTheDocument();
   });
+  // The page marks its table card flat, while it loads too. The kit makes no table card flat
+  // on its own (owner, r84, #1009).
+  it('marks its table card flat, loaded and loading', () => {
+    for (const load of [undefined, 'loading'] as const) {
+      const { container, unmount } = render(<Tasks view="table" load={load} />);
+      expect(container.querySelector('.ui-card')).toHaveClass('ui-card--flat');
+      unmount();
+    }
+  });
+
+  // A row's menu and a card's menu draw no box at rest (#1009).
+  it('gives the row menu and the card menu a ghost button', () => {
+    for (const view of ['table', 'board'] as const) {
+      const { unmount } = render(<Tasks view={view} />);
+      const menus = screen.getAllByRole('button', { name: /^Actions for / });
+      expect(menus.length).toBeGreaterThan(0);
+      for (const m of menus) expect(m).toHaveClass('ui-btn--ghost');
+      unmount();
+    }
+  });
   it('keeps the search chips when the view changes, and writes them to the URL', async () => {
     const user = userEvent.setup();
     render(<Tasks view="table" />);

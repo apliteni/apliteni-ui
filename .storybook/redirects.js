@@ -4,7 +4,10 @@
 // Breadcrumbs stories land on the back link that replaces them (#736). The removed Signal
 // contrast page lands on Colors (#758). The removed Feature grid lands on Component choice (#877). The Stat bands and Hover
 // readouts pages land on Charts, which holds their rules (#877). The Layout and density and Density and accents
-// guideline pages land on their new names, Layout and Content emphasis (#877).
+// guideline pages land on their new names, Layout and Content emphasis (#877). The removed
+// Feedback lands on Button labels, which holds the rule against an action on a text selection (#1009).
+// Permission denied moved from Loading to Showcases / Denied (#1009). The removed Success panel
+// lands on the Success confirmation (#1009).
 // stories/storybook-redirects.test.js holds both lists to the stories on disk.
 
 /** Old component story id or removed React story id → the React story that shows the same part. */
@@ -28,7 +31,7 @@ export const REDIRECTS = {
   'components-callout-toast--callouts': 'react-callout--neutral',
   'components-callout-toast--stack': 'react-toast--collapsed-stack',
   'components-callout-toast--status-and-style': 'react-toast--presentations-gallery',
-  'components-callout-toast--success': 'react-success--panel',
+  'components-callout-toast--success': 'react-success--hero',
   'components-callout-toast--toasts': 'react-toast--tones',
   'components-card--interactive': 'react-card--interactive',
   'components-card--setting-rows': 'react-card--setting-rows',
@@ -82,8 +85,8 @@ export const REDIRECTS = {
   'components-empty-state--legacy-icon': 'react-emptystate--first-run',
   'components-empty-state--message-only': 'react-emptystate--message-only',
   'components-feature-grid--default': 'guidelines-component-choice--component-choice',
-  'components-feedback--default': 'react-feedback--default',
-  'components-feedback--server-error': 'react-feedback--server-error',
+  'components-feedback--default': 'guidelines-button-labels--button-labels',
+  'components-feedback--server-error': 'guidelines-button-labels--button-labels',
   'components-finance-cells--filter-states': 'react-filterbar--controlled',
   'components-finance-cells--values': 'react-datatable--playground',
   'components-finance-cells--views': 'react-segmented--underline',
@@ -97,8 +100,8 @@ export const REDIRECTS = {
   'components-inputs--textarea': 'react-fields--multiline',
   'components-loading-denied--button-and-screen': 'react-loading-denied--busy-button',
   'components-loading-denied--default': 'react-loading-denied--busy',
-  'components-loading-denied--denied': 'react-loading-denied--permission-denied',
-  'components-loading-denied--denied-no-action': 'react-loading-denied--permission-denied',
+  'components-loading-denied--denied': 'showcases-denied--permission-denied',
+  'components-loading-denied--denied-no-action': 'showcases-denied--permission-denied',
   'components-loading-denied--shapes': 'react-loading-denied--shapes',
   'components-loading-denied--transitions': 'react-loading-denied--transition',
   'components-navigation--breadcrumbs': 'react-backlink--short',
@@ -146,6 +149,7 @@ export const REDIRECTS = {
   'guidelines-stat-bands--stat-bands': 'guidelines-charts--charts',
   'react-breadcrumbs--trail': 'react-backlink--short',
   'react-breadcrumbs--with-icon': 'react-backlink--short',
+  'react-loading-denied--permission-denied': 'showcases-denied--permission-denied',
 };
 
 /** Old ids the one Storybook still publishes as they were: foundations, guidelines and

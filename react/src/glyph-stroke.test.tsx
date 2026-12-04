@@ -142,14 +142,10 @@ const KNOWN_THIN: Record<string, string> = {
   'span.ui-timeline__marker.ui-timeline__marker--kind.ui-timeline__marker--reversal > span > svg': 'the same marker on a reversal',
   'div.auth-actors > span > svg': 'the consent arrow between the two marks, stroke 1.7 at the default box',
   'div.auth-note > span > svg': 'the consent note glyph, stroke 1.7 at the default box',
-  'span.ui-badge.ui-badge--neutral > span > svg': 'a glyph inside a neutral badge, stroke 1.7 at the default box',
 };
 
 // Kit rules that size or stroke a glyph no React story draws.
-const KNOWN_UNRENDERED: Record<string, string> = {
-  'styles/feedback.css  .ui-fbc__chip svg': 'the React Feedback draws the chip only in the open composer, which no story opens',
-  'styles/feedback.css  .ui-fbc__x svg': 'the vanilla composer close glyph; the shipped CSS keeps it',
-};
+const KNOWN_UNRENDERED: Record<string, string> = {};
 
 /* ---- the corpus: every React story ---------------------------------------- */
 

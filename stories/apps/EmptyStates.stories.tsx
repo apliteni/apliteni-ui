@@ -15,7 +15,10 @@ const noop = () => {};
 const FilteredListScreen = () => <FinanceShell active="invoices" title="Invoices" sub="Everything you have uploaded or received by email.">
     <div className="ui-toolbar" style={{ marginBottom: 16 }}>
       <SearchField ariaLabel="Search invoices by vendor" placeholder="Vendor" />
+      {/* Filter tiles beside other controls take a toolbar separator on each side. #987 */}
+      <span className="ui-toolbar__sep" aria-hidden="true" />
       <Segmented label="Status filter" options={['Any', 'Verified', 'Pending'].map(label => ({ label, value: label }))} value="Pending" onChange={noop} />
+      <span className="ui-toolbar__sep" aria-hidden="true" />
       <Button variant="secondary">Filter</Button>
     </div>
     <EmptyState className="ui-empty--edge" variant="no-matches" level={2} icon="" title="No invoices match the current filters." sub="Clear the filters to see all invoices."

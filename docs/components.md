@@ -59,8 +59,8 @@ files, so your page loads them. See [Typefaces](foundations.md#typefaces).
 
 [Theme choice](#theme-choice) says which theme control goes on a bar and which on a settings page.
 Put `THEME_INIT_SCRIPT` in a `<script>` in the `<head>`, so the first paint has the
-stored theme. `AccentPicker` lets the user choose the accent and calls `onChange`. Your page sets
-`data-accent` and stores the choice. `ACCENTS` from the root entry lists the accent names.
+stored theme. The kit has no accent control. To offer one, set `data-accent` from your own control
+and store the choice. `ACCENTS` from the root entry lists the accent names.
 
 ### An absent attribute means dark
 
@@ -109,7 +109,7 @@ what the user sees.
 | A person | `Avatar` | [Avatar](#avatar) |
 | A message inside the page | `Callout` | [Callout](#callout) |
 | A short notice after an action | `Toast`, `useToast` | [Toast](#toast) |
-| Confirm that a task is done | `Success`, `SuccessPanel` | [Success confirmations](#success-confirmations) |
+| Confirm that a task is done | `Success` | [Success confirmations](#success-confirmations) |
 | Content that is loading, or that the user may not see | `BusyRegion`, `Skeleton`, `Denied` | [Loading and denied states](#loading-and-denied-states) |
 | A list, a table or a page with nothing in it | `EmptyState` | [Empty state](#empty-state) |
 | Code that the user reads or copies | `Snippet` | [Snippet](#snippet) |
@@ -121,7 +121,6 @@ what the user sees.
 | Look at or change one record without leaving the list | `Drawer` | [Drawer](#drawer) |
 | Account and settings | `AccountWindow` | [Account window](#account-window) |
 | A word or a value on hover and focus | `Tooltip` | [Tooltip](#tooltip) |
-| Feedback on a selected passage | `Feedback` | [Feedback](#feedback) |
 | Rows of records | `DataTable` | [Data table](#data-table) |
 | Pages of a long list | `Pagination` | [Pagination](#pagination) |
 | More rows under a list | `LoadMore` | [Load more](#load-more) |
@@ -175,8 +174,8 @@ small tools for the whole page at the end of the title row, such as a version ba
 picker or a `size="sm"` button. Tools that do not fit go under the title. At 560px and below the
 tools always stand under the title, so the page does not move when the fonts load. `actions` puts
 the page's buttons in their own row under the title. `back` puts a [back link](#back-link) above
-the title. `head="compact"` puts `actions` at the end of the title row, after `tools`, and stands
-the next block 8px under the row. At 560px and below those actions stand under the title with the
+the title. `head="compact"` puts `actions` at the end of the title row, after `tools`. The next block
+stands 32px under the row, the group gap. At 560px and below those actions stand under the title with the
 tools. Use it for a list page with one create action, such as New task above a
 [toolbar](#toolbar). A band title ignores it.
 
@@ -603,8 +602,10 @@ minimum height of `--btn-height-md`, so the row keeps the height of an md button
 ### Dropdown
 
 `Dropdown` with `variant="select"` chooses one value from a list. With `variant="menu"` it holds a
-list of actions. When all the choices fit on one row and must stay visible, use
-[`Segmented`](#segmented). When a dropdown must have a search field:
+list of actions. When a choice stands alone on its row and its options must stay visible, use
+[`Segmented`](#segmented). A filter may keep its tiles beside other controls, with a
+[toolbar separator](#toolbar-separator) before the next control. Any other choice beside a control
+takes a `ghost` select, the quiet dropdown. When a dropdown must have a search field:
 [Component choice](../guidelines/component-choice.md).
 
 ```tsx
@@ -625,7 +626,10 @@ search field.
 **Ghost trigger.** `ghost` draws the trigger with no edge and no ground at rest. It keeps the
 chevron, the focus ring and the invalid edge. Off, it draws no box and shows the off ink. In a field
 and as the first part of a table cell, its value starts on the column edge, and the pill hangs into
-the room before it. In a row it stands on the centre of the first text line, so the row keeps its
+the room before it. The same holds where it starts a row: first in a toolbar, and on a phone first
+in the title-row tools, under a full-width toolbar field, or stacked in a card row. A setting row
+keeps its control beside the label. A trigger that a toolbar or a setting row wraps to a new line
+for lack of room keeps its padding. In a row it stands on the centre of the first text line, so the row keeps its
 height. In a field the panel fits its widest row, at least the trigger and at most the room in the
 view, so a row keeps its words on one line. Without `ghost` the trigger keeps its edge.
 
@@ -679,7 +683,7 @@ A glyph trigger outside the page shell, such as a bell on a page, takes
   [foundations](foundations.md#elevation)). A focused row has the focus ring
   and no ground of its own. A destructive row turns `--pink` on hover and focus. In forced colours
   a separator stays a visible line, and the chosen row keeps the system highlight colours at rest,
-  under the pointer and as the search cursor.
+  under the pointer and as the search cursor, and its focus ring takes the highlight text colour.
 - A panel that scrolls shows the kit's scroll bar (see Scroll bars in
   [foundations](foundations.md#scroll-bars)). Its track stops short of the rounded corners.
 
@@ -1059,6 +1063,12 @@ Upload button stays the keyboard path.
 
 [Segmented or tabs?](#segmented-or-tabs) says when to use `Segmented`.
 
+Use `Segmented` alone on its row. A filter, a choice that narrows the content, may share a toolbar
+with other controls: put a [toolbar separator](#toolbar-separator) between its tiles and each control
+beside them. Any other choice beside a control, such as a unit or a setting, uses a quiet dropdown: a
+[`Dropdown`](#dropdown) with `variant="select"` and `ghost`, and `size="sm"` on a toolbar or a
+title row. One exception: a wordless view switch of 2 options may stand beside a search.
+
 ```tsx
 <Segmented label="Period" value={period} onChange={setPeriod}
   options={[{ value: 'm', label: 'Month' }, { value: 'q', label: 'Quarter' }, { value: 'y', label: 'Year' }]} />
@@ -1076,8 +1086,8 @@ zone outside the tile, as the back link does. A small wordless switch on a toolb
 mouse and 44px on a touch screen.
 
 **What the user sees.** Each option is a square-cornered tile with a 1px edge. By default the
-chosen tile has the grey selected fill, no edge and a small check before its label, with no accent.
-A chosen wordless option has the fill and no check, so a view switch stays quieter than the field
+chosen tile has the grey selected fill, no edge and a semibold label, with no accent. It shows no
+check. A chosen wordless option has the fill, so a view switch stays quieter than the field
 and the main button beside it. When a product needs the accent, `accent` gives the chosen tile the
 accent fill of a primary button. In vanilla CSS the class is `.ui-seg--accent`. The chosen underline tab is its
 label with a 2px strong bar under it and no box. With `accent` the bar is the accent. Hover changes
@@ -1099,7 +1109,8 @@ preferences take `Segmented`.
 ```
 
 `label` names the group, `Theme` by default. The choice applies and is stored at once, as with
-`ThemeToggle`, so the page needs no Save.
+`ThemeToggle`, so the page needs no Save. In an [account window](#account-window), put the same
+`ThemeChoice` in a Preferences section under a Theme heading.
 
 **What the user sees.** Three cards in one row at every width: System, Light and Dark. Each card is a
 small picture of a page in that theme, drawn from the theme's tokens, with its name under it. System
@@ -1218,6 +1229,27 @@ and below, each search field takes the full line and the other controls wrap und
 stands 8px above the block that it controls, on the page or inside its card, or 20px on a touch
 phone below 560px.
 
+#### Toolbar separator
+
+`.ui-toolbar__sep` is a short vertical line between filter tiles and each control beside them on a
+toolbar.
+It is a 1px `--border` line that stands 8px inside the row's top and bottom, so it is always 16px
+shorter than the tallest control in the row. It takes the toolbar's gap on each side. It reads 1.24:1 in light and
+1.27:1 to 1.50:1 in dark, as every line inside a surface. It is decoration, so give it
+`aria-hidden="true"`. The tiles carry their own name for a screen reader. It is a border, so forced
+colours keep it.
+
+```tsx
+<div className="ui-toolbar">
+  <Segmented label="Scope" … />
+  <span className="ui-toolbar__sep" aria-hidden="true" />
+  <Button icon="filter">All filters</Button>
+</div>
+```
+
+At 560px and below, a search field takes the whole line, so the separator after it is hidden.
+Limit: when the row wraps for another reason, the line can start a new line or end one.
+
 ### Floating bar
 
 `.ui-float-bar` is a slim control row that docks at the bottom of its scroll region and floats over
@@ -1320,7 +1352,7 @@ the shadow, which only light casts.
 | --- | --- | --- | --- | --- |
 | `soft` | `.ui-card--soft` | The fill and one soft line. No shadow. | A block of an overview that stands beside other blocks: a chart, a short list, a summary. | The list or the form that is the page itself. |
 | `raised` | `.ui-card--raised` | The fill and the line. Light adds a faint short shadow. Dark draws a stronger line. | The head of a detail page above its list, or the one prompt of a page. | Each card of a page, or a list. |
-| `flat` | `.ui-card--flat` | No fill, edge or shadow, and no inset. | Content that is the page itself: the groups of a settings page, the main list or table. | A group beside a boxed card in one row. |
+| `flat` | `.ui-card--flat` | No fill, edge or shadow, and no inset. | Content that is the page itself, such as the groups of a settings page. | A group beside a boxed card in one row. |
 
 The text of a soft card and of a raised card starts 24px in from the card's edge, and the card
 does not hang outside its container. So nothing moves when the theme changes, or when a card
@@ -1575,8 +1607,8 @@ that control in view, also after a notice leaves. A pile does not scroll.
 
 ### Success confirmations
 
-[SuccessPanel or Success?](#successpanel-or-success) says when to use `SuccessPanel` and when to use
-`Success`.
+`Success` is the whole screen after a task, with somewhere to go next. The kit draws no confirmation
+inside a page: the app writes its own there.
 
 ```tsx
 <Success title="Payment sent" body="Dana will get an email." actions={<Button href="/payments">Back to payments</Button>} />
@@ -1590,7 +1622,7 @@ plain elevated card. `Success` takes `layout` (`hero`, `split` or `compact`), `l
 
 | `check` | Mark | Size | Motion |
 | --- | --- | --- | --- |
-| `line` (default) | the `check` glyph, in the success colour | 56px hero, 72px split, 28px compact, 28px in a panel | draws itself over `--dur-slow` |
+| `line` (default) | the `check` glyph, in the success colour | 56px hero, 72px split, 28px compact | draws itself over `--dur-slow` |
 | `circled` | the `circleCheck` glyph | 20px in every layout | none |
 
 A circled glyph reports a state, so use `circled` where [Iconography](../guidelines/iconography.md)
@@ -1852,18 +1884,6 @@ readout and does not also run the mark's action.
 its description. Escape closes only the readout and keeps the focus on the trigger. The next Escape
 reaches the dialog around it.
 
-### Feedback
-
-`Feedback` lets a reader select a passage and send a note about it, such as on a report.
-
-```tsx
-<Feedback container={articleRef} onSend={sendFeedback} />
-```
-
-A "Give feedback" pill shows on a text selection in `container`. It opens a form with the quoted
-passage and a note. `onSend` files the note. A failed send keeps the note and shows the error. A sent
-note shows one line of thanks. Escape sends the focus back to the control before it.
-
 ## Tables and figures
 
 ### Data table
@@ -1943,7 +1963,22 @@ that takes the focus by keyboard or by script scrolls fully into view.
 
 **In a card.** The table reaches the card's edges, and its end cells keep the card's text edge. At
 560px and narrower, a row table's end cells pad by 16px, so its first column starts 8px outside the
-card's text edge. To end the card at the table's content, see [Card](#card).
+card's text edge. The card keeps its 12px corners at the top too. To end the card at the table's
+content, see [Card](#card).
+
+**In a flat card.** A flat card has no side inset and draws no fill, edge or shadow, so its text
+edge is the page's content edge, the edge of the page title and the tools above it. The first
+column of a row table starts on that edge, and the last column ends on it, at every width. The
+header rule starts and ends on that edge too. In an end action cell, the last button's box ends on
+the edge, icon or labelled. Where the table scrolls down, a classic scroll bar takes its width from
+the right end. Only a row's hover band and a selected row's band reach past the edge. A table set
+straight in the card reaches by its cell padding: 16px, 12px compact and 20px comfortable. A table
+in a scroll frame reaches 4px less, because the frame keeps a 4px side band. At 560px and narrower
+each table reaches 12px, or 8px in a frame. Keep that much room beside the card, as the page's side
+padding does. The band's ends take the card's 12px corner.
+
+**Idle scroll bar.** On a screen that hovers, a table frame hides its scroll bar thumb while idle,
+in a card or not. See [Scroll bars](foundations.md#scroll-bars).
 
 ### Pagination
 
@@ -2243,7 +2278,7 @@ for markup that you write yourself, or on a server that must give the same resul
 | `icon(name, cls)`, `illo(name)`, `iconNames`, `illoNames`, `iconCategories` | Line glyphs and illustrations as SVG strings. `sun` and `moon` are also exported. |
 | `iconOnlyAllowed`, `iconOnlyNames`, `iconMeanings` | The icon rules as data: which glyphs may stand without a word, and the words that each one may mean. |
 | `seedling`, `prism`, `brand` | The brand mark. |
-| `ACCENTS`, `accentSwatchStyle(accent)` | The accent names, and the `--swatch` property of a swatch button. |
+| `ACCENTS` | The accent names that `data-accent` takes. |
 | `ACCOUNT_NAV` | The kit's default account navigation. |
 | `AVATAR_HUES`, `avatarHue(key)`, `avatarInitials(name)` | The avatar hue and initials, for a mark that you draw yourself. |
 | `calloutIcons` | The default glyph of each callout tone. |
@@ -2256,7 +2291,7 @@ for markup that you write yourself, or on a server that must give the same resul
 | `observeNavFit(row)`, `revealCurrentNav(row)`, `revealFocusedNav(row, target)` | The route tab sizing and scrolling, for a tab row that you draw yourself. |
 | `chartScale`, `bridgeWalk`, `pointTarget`, `CHART_FLOOR` | The chart arithmetic, with no DOM. |
 | `formatNumericValue`, `formatDeltaValue` | Table values as plain text. |
-| `PAGE_SIZES`, `DEFAULT_PAGE_SIZE`, `segmentedNextIndex`, `nearestSection`, `themeIcon` | Small shared values and helpers. |
+| `PAGE_SIZES`, `DEFAULT_PAGE_SIZE`, `segmentedNextIndex`, `themeIcon` | Small shared values and helpers. |
 | `prefersReducedMotion()`, `staggerDelay`, `initReveal`, `replay`, `playEntrance`, `transitionMs(el)`, `ENTRANCE_FALLBACK_MS` | The motion helpers. See [Motion](foundations.md#motion). |
 
 The public surface is the set of names that the root entry exports. Other modules ship in the
@@ -2289,17 +2324,12 @@ fragments stay as they are.
 
 Ask what is behind the choice. If a choice shows a different block of content on the same page, that
 content is a panel. Use [`Tabs`](#tabs). If a choice only narrows a list, flips a unit or sets a
-preference, there is no panel. For two to five short options, use [`Segmented`](#segmented). For
-longer labels or more options, use a radio or checkbox [`CheckList`](#checkbox-and-switch), and
-blocks when an option needs a second line. Above five options, one choice takes a dropdown. Both
-`Segmented` and `Tabs` need a name in `label`.
-
-### SuccessPanel or Success?
-
-Ask how much of the screen the confirmation owns. After a form submit, or in a card on a page where
-the user stays, use `SuccessPanel` with `title` and `sub`. When the confirmation is the whole screen
-and the user needs somewhere to go next, use [`Success`](#success-confirmations). The two use
-different classes, so a style change to one does not change the other.
+preference, there is no panel. For short options alone on their row, use [`Segmented`](#segmented).
+A filter keeps its tiles beside other controls with a [toolbar separator](#toolbar-separator). Any
+other choice beside a control uses a quiet [`Dropdown`](#dropdown) with `variant="select"` and
+`ghost`. For longer labels, use a
+radio or checkbox [`CheckList`](#checkbox-and-switch), and blocks when an option needs a second
+line. Each needs a name: `label` on `Segmented` and `Tabs`, `ariaLabel` on the dropdown.
 
 ---
 

@@ -173,9 +173,6 @@ export declare function illo(name: string): string;
 export * from './motion.js';
 export declare const illoNames: string[];
 
-/** The custom properties one accent swatch button carries. */
-export declare function accentSwatchStyle(accent: string): Record<string, string>;
-
 /** Token class from styles/code.css, or null for the text between tokens. */
 export type CodeTokenClass = 'c' | 'f' | 'k' | 's' | 'u';
 export type CodeLanguage = 'shell' | 'json' | 'ts';
@@ -186,8 +183,7 @@ export declare function hlShell(raw: string): string;
 
 export declare function themeIcon(theme: string): string;
 
-// A tuple, so React can derive its Accent union from it.
+// The accent names that `data-accent` takes, as a tuple.
 export declare const ACCENTS: readonly ['default', 'phoenix', 'ocean', 'emerald'];
 export declare const ACCOUNT_NAV: { id: string; icon: string; label: string }[];
 
-export declare function nearestSection(node: Node | null, root?: Element | null): Element | null;
