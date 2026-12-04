@@ -679,7 +679,7 @@ A glyph trigger outside the page shell, such as a bell on a page, takes
   [foundations](foundations.md#elevation)). A focused row has the focus ring
   and no ground of its own. A destructive row turns `--pink` on hover and focus. In forced colours
   a separator stays a visible line, and the chosen row keeps the system highlight colours at rest,
-  under the pointer and as the search cursor.
+  under the pointer and as the search cursor, and its focus ring takes the highlight text colour.
 - A panel that scrolls shows the kit's scroll bar (see Scroll bars in
   [foundations](foundations.md#scroll-bars)). Its track stops short of the rounded corners.
 
