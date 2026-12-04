@@ -94,7 +94,9 @@ const familyDecls = () => {
 // measure matches the trigger wherever the field sits (#874). 55 to 54: the fit labels moved
 // inside the trigger and inherit its face, so the role they used to state is now inherited (#874).
 // 54 to 53: a filter chip has no remove mark, so its `font: inherit` is gone (#885).
-const EXPECTED_SUBJECTS = 53;
+// 53 to 54: the quiet group title of a flat card and a card section names the text face (#987).
+// 54 to 55: an open card row is a button or a link, so its `font: inherit` takes the row's face (#987).
+const EXPECTED_SUBJECTS = 55;
 
 test('every family in the kit is a role, never a family name', () => {
   const decls = familyDecls();

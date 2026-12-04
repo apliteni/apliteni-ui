@@ -2,7 +2,7 @@
  * the pill hangs into the room before it. It starts its row first in a toolbar, and on a phone
  * first in the title-row tools, under a full-width toolbar field, or stacked in a card row.
  * On a phone it hangs 12px, so the pill and its focus ring stay inside the 16px page margin.
- * A ghost trigger that does not start its row keeps its place. why: docs/components.md#dropdown, #987
+ * A ghost trigger that does not start its row keeps its place, as in a setting row on a phone. why: docs/components.md#dropdown, #987
  *
  * Limits: the source half reads the declarations in dropdown.css, not the cascade. The browser
  * half (GHOST_EDGE=1 with UI_PLAYWRIGHT, optionally UI_CHROME) draws kit markup from react/dist
@@ -10,8 +10,8 @@
  * the value against the row's text edge, the trigger's box (the hover and open ground) and its
  * ring against the view and the parts beside it, for the medium, small, off and open triggers.
  * The value stands 1px in, behind the trigger's transparent edge, as it does in a form field.
- * It does not walk a toolbar that wraps a trigger to a new line for lack of room: that trigger
- * keeps its padding, and the rule says so. */
+ * It does not walk a toolbar or a setting row that wraps a trigger to a new line for lack of room:
+ * that trigger keeps its padding, and the rule says so. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -30,6 +30,8 @@ const REMOVED = ['the row-start rule removed', /\.ui-toolbar > \.ui-dropdown:fir
 // The phone hang as wide as the page margin, so the ring leaves the view.
 const WIDE = ['the phone hang set to 16px', /(:is\([\s\S]*?\{\n    --ui-dropdown-hang: )var\(--space-3\);/, '$1var(--space-4);'];
 // The rule widened to every ghost trigger in a card row, at every width.
+// The setting row pulled back too, though its control stands beside the label on a phone.
+const SETTING = ['the setting row pulled back on a phone', /\.ui-card__row:not\(\.ui-card__row--setting, \.ui-card__row--open\) > \.ui-dropdown\)/, '.ui-card__row > .ui-dropdown)'];
 const EVERY_ROW = ['the card row pulled back at every width', /(\.ui-toolbar > \.ui-dropdown:first-child):has/, '$1, .ui-card__row > .ui-dropdown:has'];
 
 const mutate = (css, mutation) => {
@@ -49,7 +51,7 @@ function sourceFaults(mutation) {
   if (!phone) return [...out, 'no phone row-start rule'];
   const starts = splitSelectorList(phone[1]).map((s) => s.trim().replace(/\s+/g, ' '));
   for (const want of ['.ui-toolbar > .ui-dropdown:first-child', '.ui-app__title-row > .ui-app__tools > .ui-dropdown:first-child',
-    '.ui-toolbar > :is(.ui-input, .ui-input-group) + .ui-dropdown', '.ui-card__row > .ui-dropdown']) {
+    '.ui-toolbar > :is(.ui-input, .ui-input-group) + .ui-dropdown', '.ui-card__row:not(.ui-card__row--setting, .ui-card__row--open) > .ui-dropdown']) {
     if (!starts.includes(want)) out.push(`the phone rule does not name ${want}`);
   }
   if (!/--ui-dropdown-hang: var\(--space-3\);/.test(phone[2])) out.push('the phone hang is not 12px');
@@ -60,7 +62,7 @@ function sourceFaults(mutation) {
 test('source: a ghost trigger that starts its row is pulled back by its hang', () => {
   assert.deepEqual(sourceFaults(), []);
 });
-for (const mutation of [REMOVED, WIDE]) {
+for (const mutation of [REMOVED, WIDE, SETTING]) {
   test(`source: the gate rejects ${mutation[0]}`, () => {
     assert.ok(sourceFaults(mutation).length > 0);
   });
@@ -87,9 +89,11 @@ const page = () => markup(({ h, kit }) => {
     row('title-row tools', 'phone', h('div', { className: 'ui-app__main' }, h('div', { className: 'ui-app__title-row' },
       h('h1', { 'data-edge': '' }, 'Dashboard'), h('div', { className: 'ui-app__tools' }, ghost({ size: 'sm', align: 'end' }))))),
     row('card row', 'phone', h(kit.Card, { title: 'Appearance' }, h('div', { className: 'ui-card__row' },
-      h('div', { 'data-edge': '' }, h('div', { className: 'lab' }, 'Theme')), ghost({ align: 'end' })))));
+      h('div', { 'data-edge': '' }, h('div', { className: 'lab' }, 'Theme')), ghost({ align: 'end' })))),
+    row('setting row', 'never', h(kit.Card, { title: 'Region' }, h('div', { className: 'ui-card__row ui-card__row--setting' },
+      h('div', { 'data-edge': '' }, h('div', { className: 'lab' }, 'Country')), ghost({ align: 'end' })))));
 });
-const ROWS = 8;
+const ROWS = 9;
 
 const CELLS = [{ name: 'desktop', width: 1280, touch: false, margin: 32 }, { name: 'touch phone', width: 390, touch: true, margin: 16 }];
 
@@ -162,7 +166,7 @@ test('measured in Chromium: a ghost trigger that starts its row has its value on
   const cells = await measure(sheet());
   for (const c of cells) t.diagnostic(`${c.cell}: ${c.rows.map((r) => `${r.row} ${(r.value - r.edge).toFixed(1)}px`).join(', ')}`);
   assert.deepEqual(faults(cells), []);
-  for (const mutation of [REMOVED, WIDE, EVERY_ROW]) {
+  for (const mutation of [REMOVED, WIDE, EVERY_ROW, SETTING]) {
     await t.test(`the gate rejects ${mutation[0]}`, async () => {
       const found = faults(await measure(sheet(mutation)));
       assert.ok(found.length > 0, `the gate passed a sheet with ${mutation[0]}`);

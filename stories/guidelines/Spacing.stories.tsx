@@ -35,12 +35,21 @@ const Block = ({ title, text }: { title: string; text: string }) =>
 const Stage = ({ mod = '', children }: { mod?: string; children: ReactNode }) =>
   <div className="gl-stage"><div className={`gl-sp ${mod}`}>{children}</div></div>;
 
+// Three flat settings groups. The kit's stack gives them the group gap. The Don't stacks
+// them at the gap of two boxed cards. The names are fabricated.
+const GROUPS = [['Profile', 'Name', 'Maya Lindqvist'], ['Notifications', 'Email', 'Weekly'], ['Sessions', 'This laptop', 'Active']];
+const FlatGroups = () => <>{GROUPS.map(([title, lab, value]) => <Card key={title} elevation="flat" rows="space" title={title} level={3}>
+  <div className="ui-card__row"><div className="lab">{lab}</div><span>{value}</span></div>
+</Card>)}</>;
+
 // Layout glue only. The Do and the Don't of a pair hold the same parts and words, so only
 // the space differs.
 const specimens = [
   { id: 'two-gaps',
     do: () => <Stage><Strip /><Table /><Block title="Reminders" text={REMINDERS} /><Block title="Late fees" text={LATE_FEES} /></Stage>,
     dont: () => <Stage mod="gl-sp--third"><Strip /><Table /><Block title="Reminders" text={REMINDERS} /><Block title="Late fees" text={LATE_FEES} /></Stage> },
+  { id: 'flat-gap', do: () => <div className="gl-stage"><div className="ui-card-stack"><FlatGroups /></div></div>,
+    dont: () => <Stage mod="gl-sp--near"><FlatGroups /></Stage> },
   { id: 'two-gaps-phone', do: () => <Stage mod="gl-sp--phone"><Chips /><Table /></Stage>,
     dont: () => <Stage mod="gl-sp--phone gl-sp--phone-dont"><Chips /><Table /></Stage> },
   { id: 'title',

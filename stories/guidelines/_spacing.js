@@ -22,4 +22,5 @@ export const SPEC_CSS = `
     .gl-sp--phone > * + * { margin-top: var(--tap-gap, var(--space-5)); }
     .gl-sp--phone-dont > * + * { margin-top: var(--space-2); }
     .gl-sp__indent { margin-inline-start: var(--space-4); }
+    .gl-sp--near > * + * { margin-top: var(--space-5); }
   </style>`;
