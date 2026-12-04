@@ -528,6 +528,10 @@ export const PROBE = ({ html, size, interior, families, within }) => {
       // whether an opening bought anything at all.
       within: (within || []).filter((sel) => { try { return el.closest(sel); } catch { return false; } }),
       text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 32),
+      label: el.getAttribute('aria-label') || '',
+      // An ancestor that clips it already cuts it across: it sits at a scroll region's
+      // inline edge, where a scroll reaches the rest.
+      cutX: d.width < b.width - 0.5,
       drawn: [Math.round(b.width * 100) / 100, Math.round(b.height * 100) / 100],
       reach: [Math.round(reachX * 100) / 100, Math.round(reachY * 100) / 100],
       sides,
@@ -701,6 +705,36 @@ export const shrinks = (b, a, size) => {
   const side = (k) => (b.edges[k] ? Math.max(b.sides[k], a.sides[k]) : b.sides[k]);
   const axis = (k) => b.drawn[k / 2] + side(k) + side(k + 1) - (a.drawn[k / 2] + a.sides[k] + a.sides[k + 1]);
   return [0, 2].some((k) => axis(k) < -0.5);
+};
+
+/**
+ * The two passes' targets, paired by story, name, label and order. A target in only
+ * one pass is allowed when that pass already shows it cut across by an ancestor that
+ * clips it: a control half under a scroll region's inline edge, which the sheet's wider
+ * gap pushes fully under it (#1009). Its pair is dropped from both lists, so the
+ * size and reach checks compare like with like. Any other unpaired target is
+ * returned in `lost`. Limit: a control the sheet pushes from half drawn to hidden
+ * is not measured in either pass.
+ */
+export const pairPasses = (A, B) => {
+  const keyed = (list) => {
+    const seen = new Map();
+    return list.map((t) => {
+      const base = `${t.story}|${name(t)}|${t.label ?? ''}`;
+      const n = (seen.get(base) ?? 0) + 1;
+      seen.set(base, n);
+      return [`${base}|${n}`, t];
+    });
+  };
+  const ka = keyed(A); const kb = keyed(B);
+  const inB = new Map(kb); const inA = new Map(ka);
+  const only = [...ka.filter(([k]) => !inB.has(k)), ...kb.filter(([k]) => !inA.has(k))].map(([, t]) => t);
+  return {
+    A: ka.filter(([k]) => inB.has(k)).map(([, t]) => t),
+    B: kb.filter(([k]) => inA.has(k)).map(([, t]) => t),
+    edge: only.filter((t) => t.cutX),
+    lost: only.filter((t) => !t.cutX),
+  };
 };
 
 /** A one-line name for a target, for a failure message somebody has to act on. */

@@ -601,6 +601,21 @@ test('this gate rejects a cap read from the viewport instead of the content', ()
   );
 });
 
+test('the pass pairing allows only a target cut at a scroll edge to be in one run', async () => {
+  // The mutation half of #1009's pairing: a target the sheet removes from the middle of a
+  // story still fails, and only one already cut across at a scroll region's edge passes.
+  const { pairPasses } = await import('./lib/tap-zone.js');
+  const t = (label, cutX = false) => ({ story: 's', tag: 'button', cls: 'ui-btn', text: '', label, cutX });
+  const both = [t('Apply A'), t('Apply B')];
+  const edge = pairPasses([...both, t('Apply C', true)], both);
+  assert.deepEqual([edge.lost.length, edge.edge.length, edge.A.length, edge.B.length], [0, 1, 2, 2],
+    'A target cut at a scroll edge in one run only was not set aside, or its pair was kept.');
+  const gone = pairPasses([...both, t('Apply C')], both);
+  assert.deepEqual(gone.lost.map((x) => x.label), ['Apply C'], 'A target the sheet removed passed.');
+  const order = pairPasses([t('Apply A', true), t('Apply B')], [t('Apply B')]);
+  assert.equal(order.A[0].label, order.B[0].label, 'The pairing compared two different targets.');
+});
+
 test('the shrink check reads an edge-stopped side as a lower bound', async () => {
   // The mutation half of the edge rule: the same 1px loss fails on a side another
   // control stops, and passes only where the viewport edge stops the pass with the sheet.
@@ -657,7 +672,7 @@ test('the two sheets are measured at one shared viewport', () => {
 const RUN = process.env.TAP_ZONES === '1';
 
 test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' }, async (t) => {
-  const { storySubjects, rowFixtures, kitStylesheet, pass, settle, playwright, flatten, name, shrinks, STAT_VARIANTS, STAT_PLACES, STAT_CARDS } =
+  const { storySubjects, rowFixtures, kitStylesheet, pass, settle, playwright, flatten, name, shrinks, pairPasses, STAT_VARIANTS, STAT_PLACES, STAT_CARDS } =
     await import('./lib/tap-zone.js');
 
   const pw = await playwright();
@@ -739,10 +754,11 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
       + 'everything below would have measured the desktop kit and called it green.',
     );
 
-    const A = flatten(before.rows);
-    const B = flatten(after.rows);
+    const paired = pairPasses(flatten(before.rows), flatten(after.rows));
+    assert.deepEqual(paired.lost.map((x) => `${x.story} ${name(x)} ${x.label}`), [], 'The two runs found different targets.');
+    const { A, B } = paired;
     assert.equal(A.length, B.length, 'The two runs found different numbers of targets.');
-    t.diagnostic(`${A.length} targets without the sheet, ${B.length} with it`);
+    t.diagnostic(`${A.length} targets in both runs, ${paired.edge.length} at a scroll region's edge in one run only`);
     assert.ok(
       B.length >= 1000,
       `${B.length} targets measured at 390. The count is the coverage; a collapse here is a `
