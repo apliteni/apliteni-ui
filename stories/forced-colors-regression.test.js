@@ -1,8 +1,8 @@
 // Browser only: Chromium paints forced system colours that JSDOM cannot measure.
 // This fixture covers the shared Dropdown, its separator, chosen row, version row, the account
 // menu's current row, and table scroll rules in both themes. It does not measure every menu or table composition. The
-// chosen row is measured at rest, under the pointer and as the search cursor, on a fixture
-// row and not on a story.
+// chosen row is measured at rest, under the pointer, as the search cursor and with focus, on a
+// fixture row and not on a story. The ring contrast reads the rgb channels and ignores alpha.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cssText } from '../src/inline.js';
@@ -16,7 +16,7 @@ const keepsHighlight = (row, system, state) => {
   assert.equal(row.tick, system.highlightText, `${state} tick keeps HighlightText`);
   assert.notEqual(row.tick, row.ground, `${state} tick differs from its row`);
 };
-// WCAG contrast on the rgb() strings the forced-colours engine computes.
+// WCAG contrast on the rgb() strings the forced-colours engine computes. It ignores alpha.
 const channel = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
 const contrast = (a, b) => {
   const read = (color) => {

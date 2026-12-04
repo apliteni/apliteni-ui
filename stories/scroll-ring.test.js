@@ -332,6 +332,13 @@ const PERMITTED_FORCED = {
       + 'shadow, and the focused row keeps its ring. #888',
     props: ['background', 'color'],
   },
+  '.ui-dropdown__item.is-selected:focus-visible': {
+    why: 'the chosen row stands on Highlight, so the system Highlight ring would meet its ground. '
+      + 'The focused row sets its ring tokens to HighlightText, the pair\'s other half. Only the '
+      + 'focused row sets them, so a control inside the row keeps its own ring. The row is in no '
+      + 'scroll region of its own. #1018',
+    props: ['--ring', '--ring-scroll'],
+  },
   '.vopt:hover': {
     why: 'forced colours remove the quiet hover fill. A Highlight border restores pointer feedback, while reduced padding keeps the row and text in place.',
     props: ['border', 'padding'],
