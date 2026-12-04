@@ -13,7 +13,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -328,6 +328,22 @@ test('a version bump with a changelog entry is the whole point and passes', () =
   assert.equal(verdict.ok, true);
 });
 
+test('a version bump with an over-long changelog line fails with its own reason', () => {
+  const long = Array(31).fill('word').join(' ');
+  const verdict = assessShippedSurface({
+    ...base,
+    headVersion: '0.250.0',
+    releases: [{ v: '0.250.0', date: '2026-12-05', changes: [['fixed', long]] }],
+    base: files,
+    head: files,
+  });
+
+  assert.equal(verdict.ok, false);
+  assert.equal(verdict.reason, 'changelog-line-too-long');
+  assert.match(verdict.title, /30 words/);
+  assert.match(verdict.report, /0\.250\.0/);
+});
+
 test('a version that goes backwards fails, because nothing would ship', () => {
   // "Different" is not "greater", and only greater releases anything. Set the
   // version to one already tagged and published and this gate would wave the
@@ -517,11 +533,15 @@ test('the script actually runs when its own path contains a space', () => {
   // which is exactly what this has to be able to tell apart.
   const dir = mkdtempSync(path.join(realpathSync(os.tmpdir()), 'shipped surface '));
   try {
-    for (const file of ['shipped-surface.mjs', 'release-notes.mjs']) {
-      copyFileSync(path.join(here, file), path.join(dir, file));
-    }
+    // Mirror the repo layout so release-notes.mjs's `../site/changelog.mjs`
+    // import resolves, as it does in the checkout.
+    mkdirSync(path.join(dir, 'scripts'), { recursive: true });
+    mkdirSync(path.join(dir, 'site'), { recursive: true });
+    copyFileSync(path.join(here, 'shipped-surface.mjs'), path.join(dir, 'scripts', 'shipped-surface.mjs'));
+    copyFileSync(path.join(here, 'release-notes.mjs'), path.join(dir, 'scripts', 'release-notes.mjs'));
+    copyFileSync(path.join(here, '..', 'site', 'changelog.mjs'), path.join(dir, 'site', 'changelog.mjs'));
 
-    const result = spawnSync(process.execPath, [path.join(dir, 'shipped-surface.mjs')], {
+    const result = spawnSync(process.execPath, [path.join(dir, 'scripts', 'shipped-surface.mjs')], {
       encoding: 'utf8',
     });
 
