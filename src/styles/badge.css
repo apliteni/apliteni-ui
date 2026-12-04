@@ -81,8 +81,7 @@
    state. After the user opens the item, `.is-seen` hides it and keeps its room, so no word
    moves. 7.34:1 on a light card, 5.53:1 on a dark one. #979 */
 .ui-dot--new { background: var(--accent); margin-inline-start: var(--space-2); }
-/* A seen dot leaves where it stood, and its room stays, so the words after it do not move. */
-.ui-dot--new.is-seen { opacity: 0; }
+.ui-dot--new.is-seen { opacity: 0; /* motion: still — the dot goes when the user opens the item, so it is not there to watch; its room stays, so no word moves */ }
 .ui-dot.is-live {
   background: var(--green);
   box-shadow: 0 0 0 0 var(--glow-green);
