@@ -1,16 +1,19 @@
 import {
   Fragment, useCallback, useContext, useEffect, useId, useRef, useState,
   type CSSProperties,
-  type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode,
+  type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject,
 } from 'react';
 import {
-  icon, dropdownMatch, dropdownFiltering, filterPanelFit, transitionMs, dropdownViewportFit,
+  dropdownMatch, dropdownFiltering, filterPanelFit, transitionMs, dropdownViewportFit,
   dropdownHeightFit, dropdownLift, dropdownSide, dropdownReveal, dropdownRest, dropdownSnap, filterPanelRow,
 } from '@apliteni/apliteni-ui';
 import { useIsoLayoutEffect } from './dialog';
 import { Avatar } from './primitives/Avatar';
 import { FieldContext } from './fieldContext';
-import { FitRows, RowBadge, mutedOf, shownOf, type DropdownItem } from './dropdown-rows';
+import {
+  AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, flushOf, shownOf, type DropdownError, type DropdownHead, type DropdownItem,
+  type DropdownRowProps,
+} from './dropdown-rows';
 
 // A few frames past the stylesheet's own end, so the backstop timer never cuts the last
 // frame the fade paints. The number a dialog's exit waits by. why: react/src/dialog.ts
@@ -41,7 +44,7 @@ const inPanel = (node: Node | null) => {
 // why: docs/components.md#dropdown
 // why: docs/components.md#dropdown
 
-export type { DropdownAvatar, DropdownBadge, DropdownItem } from './dropdown-rows';
+export type { DropdownAvatar, DropdownBadge, DropdownError, DropdownHead, DropdownHeadAction, DropdownItem, DropdownRowAction } from './dropdown-rows';
 
 /** A rule between rows. `'---'` is the factory's shorthand for the same thing. */
 export type DropdownSeparator = '---' | { separator: true };
@@ -66,28 +69,7 @@ export type DropdownSearch = {
   noun?: string;
 };
 
-/**
- * What a row has to carry to be a row: the classes, the role, the tab stop the
- * panel moves itself, the pick and the click. Spread it onto whatever element the
- * row should be — a router `<Link>`, a `<button>`, anything.
- */
-export type DropdownRowProps = {
-  className: string;
-  role: 'option' | 'menuitem';
-  tabIndex: -1;
-  'data-dd-item': string;
-  'data-value'?: string;
-  'aria-selected'?: boolean;
-  'aria-disabled'?: true;
-  href?: string;
-  target?: string;
-  rel?: string;
-  /** Only with `search`: the field names the row Enter would pick. */
-  id?: string;
-  hidden?: boolean;
-  onClick: (e: ReactMouseEvent) => void;
-  children: ReactNode;
-};
+export type { DropdownRowProps } from './dropdown-rows';
 
 export type DropdownProps = {
   /** What the trigger shows. Given one, the trigger is yours to update. */
@@ -100,8 +82,12 @@ export type DropdownProps = {
   items?: DropdownEntry[];
   /** Grouped alternative to `items`. */
   sections?: DropdownSection[];
+  /** The panel head: a title and up to two small actions, which the arrows reach. Use it or `header`. */
+  head?: DropdownHead;
   header?: ReactNode;
   footer?: ReactNode;
+  /** A failed load: the message and Retry take the place of the rows. */
+  error?: DropdownError;
   /** Replaces the trigger's value. With `ariaLabel`, names the trigger. */
   triggerContent?: ReactNode;
   triggerClass?: string;
@@ -149,23 +135,15 @@ const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(' ')
 const isRow = (it: DropdownEntry): it is DropdownItem =>
   Boolean(it) && it !== '---' && !(it as { separator?: boolean }).separator;
 
-// The glyph goes straight inside the slot the factory already draws, rather than
-// through <Icon>, which brings a wrapper span of its own: `.ui-dropdown__ic` and
-// `.ui-dropdown__tick` ARE that wrapper. <BackLink> has no such slot and uses <Icon>.
-const Glyph = ({ name, className, hidden }: { name: string; className: string; hidden?: boolean }) => (
-  <span
-    className={className}
-    aria-hidden={hidden ? 'true' : undefined}
-    dangerouslySetInnerHTML={{ __html: icon(name) }}
-  />
-);
-
 // An external row opens in a new tab, ends with the external-link glyph and says so (#877).
 const AWAY = {
   props: { target: '_blank', rel: 'noopener noreferrer' },
-  sign: <><Glyph name="externalLink" className="ui-dropdown__more" hidden /><span className="ui-sr">, opens in a new tab</span></>,
+  sign: <>{AWAY_GLYPH}{AWAY_WORDS}</>,
+  glyph: AWAY_GLYPH,
+  words: AWAY_WORDS,
 };
-const outward = (entry: DropdownItem, asLink: boolean) => (asLink && entry.external ? AWAY : { props: null, sign: null });
+const HOME = { props: null, sign: null, glyph: null, words: null };
+const outward = (entry: DropdownItem, asLink: boolean) => (asLink && entry.external ? AWAY : HOME);
 
 /** What names a row across a re-render: its value, or its label when it has none. */
 const keyOf = (it: DropdownItem) => (it.value != null ? `v:${it.value}` : `l:${it.label}`);
@@ -174,6 +152,31 @@ const keyOf = (it: DropdownItem) => (it.value != null ? `v:${it.value}` : `l:${i
 const itemsIn = (panel: HTMLElement | null) =>
   Array.from(panel?.querySelectorAll<HTMLElement>('[data-dd-item]') ?? [])
     .filter((el) => el.getAttribute('aria-disabled') !== 'true' && !el.hidden);
+
+/** The first item of each row: a row, or the label of a row with parts. */
+const rowsIn = (panel: HTMLElement | null) => itemsIn(panel).filter((el) => el.matches('.ui-dropdown__item, .ui-dropdown__open'));
+
+/* A panel control that removes itself, such as Retry or Mark all read, leaves the focus on
+ * the page body. After the render that removes it, the focus goes to the panel's first row,
+ * else to its first item, such as a head action, else to the trigger, so the keys still
+ * reach the open panel. A row that Archive removes gives its place to the next row, else to
+ * the one before it, else to the trigger. A search panel's keys belong to its field, so
+ * there the focus goes to the field. */
+function useRefocus(open: boolean, panel: RefObject<HTMLElement | null>, trigger: RefObject<HTMLElement | null>,
+  field: RefObject<HTMLElement | null>) {
+  const lost = useRef<number | null>(null);
+  useIsoLayoutEffect(() => {
+    const el = panel.current;
+    const at = lost.current;
+    if (at == null || (open && el?.contains(el.ownerDocument.activeElement))) return;
+    lost.current = null;
+    const items = itemsIn(el);
+    const rows = rowsIn(el);
+    const next = field.current ?? (at >= 0 ? rows[at] ?? rows[at - 1] : items.find((i) => !i.closest('.ui-dropdown__head')) ?? items[0]);
+    if (open) (next ?? trigger.current)?.focus();
+  });
+  return (row?: HTMLElement | null) => { lost.current = row ? rowsIn(panel.current).indexOf(row) : -1; };
+}
 
 // One open dropdown at a time on the page, the way wireDropdown()'s closeAllDropdowns
 // keeps it: opening one closes every other. Each mounted component registers its own
@@ -199,7 +202,7 @@ const SEARCH_DEFAULTS = {
 
 export function Dropdown({
   value, selectedValue, placeholder = 'Select…', variant, items, sections,
-  header, footer, triggerContent, triggerClass = '', ghost = false, disabled = false, chevron = true,
+  head, header, footer, error, triggerContent, triggerClass = '', ghost = false, disabled = false, chevron = true,
   size, align = 'start', direction = 'down', scroll = false, search = false,
   ariaLabel, title, id, panelClass = '',
   'aria-describedby': describedBy, 'aria-invalid': invalid,
@@ -228,6 +231,7 @@ export function Dropdown({
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLInputElement>(null);
+  const refocus = useRefocus(open, panel, trigger, field);
   // Where the keyboard asked focus to land once the panel is open: an index, or the
   // selected row. Read in a layout effect, because the rows have to be styled open
   // before one of them can take focus. why: docs/components.md#dropdown
@@ -387,17 +391,23 @@ export function Dropdown({
   const given_ = search ? strip(search === true ? {} : search) : null;
   const n = given_ ? countOf(given_.count, rows) : null;
   const counted = n == null ? undefined : `Search ${n} ${given_?.noun || 'people'}`;
-  const sx = given_ ? {
+  // A failed load shows the error in the field's place, so the panel keys as an error panel does
+  // until the rows come. #970
+  const sx = given_ && !error ? {
     ...SEARCH_DEFAULTS, ...given_,
     placeholder: given_.placeholder || counted || SEARCH_DEFAULTS.placeholder,
     label: given_.label || counted,
   } : null;
+  // A panel that marks read state runs every row from edge to edge, so a row under the pointer
+  // is one band. A search list scrolls inside its own box, so its rows keep their inset.
+  const flush = !sx && flushOf(rows);
   const isSelect = variant === 'select'
     || (variant == null && rows.some((it) => it.selected || it.value != null));
   const listRole = isSelect ? 'listbox' : 'menu';
   // With a field in it the panel is a dialog — a listbox may own only options and
   // groups — and every row inside becomes an option, a row carrying an href included.
   const asOption = isSelect || Boolean(sx);
+  const itemRole = asOption ? undefined : 'menuitem';
   const name = ariaLabel || 'Options';
   // The caller's own selection, and the pick measured against it: once the caller moves
   // its selection the pick was made against, the caller has taken the pick back and this
@@ -534,14 +544,15 @@ export function Dropdown({
     const view = el.ownerDocument?.defaultView ?? window;
     view.addEventListener('scroll', follow, true);
     view.addEventListener('resize', resize);
-    // A late font moves the trigger and nothing resizes or scrolls, so a lifted panel
-    // follows it when a font is loaded. #924
+    // A late font moves the trigger and nothing resizes or scrolls, so a loaded font places
+    // the panel again, as a resize does: a lifted panel follows the trigger, and the room is
+    // measured from where the trigger now stands. #924, #970
     const fonts = el.ownerDocument?.fonts;
-    fonts?.addEventListener?.('loadingdone', follow);
+    fonts?.addEventListener?.('loadingdone', resize);
     return () => {
       view.removeEventListener('scroll', follow, true);
       view.removeEventListener('resize', resize);
-      fonts?.removeEventListener?.('loadingdone', follow);
+      fonts?.removeEventListener?.('loadingdone', resize);
     };
   }, [open, direction, flipped]);
 
@@ -810,7 +821,7 @@ export function Dropdown({
     const away = outward(entry, asLink);
     const props: DropdownRowProps = {
       className: cx('ui-dropdown__item', selected && 'is-selected',
-        disabled && 'is-disabled', entry.danger && 'is-danger',
+        disabled && 'is-disabled', entry.danger && 'is-danger', entry.unread && 'is-unread', flush && 'is-flush',
         Boolean(sx) && open && entry === active && 'is-active'),
       'data-dd-item': '',
       role: asOption ? 'option' : 'menuitem',
@@ -822,22 +833,12 @@ export function Dropdown({
       ...away.props,
       ...(sx ? { id: rowIds.get(entry), hidden: hiddenBy(entry) || undefined } : null),
       onClick: (e: ReactMouseEvent) => choose(entry, e),
-      children: (
-        <>
-          {entry.avatar
-            ? <Avatar personKey={entry.avatar.key} name={entry.avatar.name} src={entry.avatar.src} empty={entry.avatar.empty} />
-            : entry.icon && <Glyph name={entry.icon} className="ui-dropdown__ic" />}
-          <span className="ui-dropdown__main">
-            <span className="ui-dropdown__label">{entry.label}</span>
-            {entry.description && <span className="ui-dropdown__desc">{entry.description}</span>}
-          </span>
-          {mutedOf(entry) ? <RowBadge badge={{ text: mutedOf(entry), tone: 'state' }} />
-            : entry.badge ? <RowBadge badge={entry.badge} /> : null}
-          {asOption && <Glyph name="check" className="ui-dropdown__tick" hidden />}
-          {away.sign}
-        </>
-      ),
+      children: <RowContent entry={entry} asOption={asOption} sign={away.sign} />,
     };
+    if (entry.actions || entry.onArchive) {
+      // Keyed by the row, so the parts of a row that goes go with it, and the focus with them.
+      return <PartsRow key={keyOf(entry)} entry={entry} props={props} away={away} draw={row} refocus={refocus} />;
+    }
     if (row) return <Fragment key={key}>{row(entry, props)}</Fragment>;
     const Tag = asLink ? 'a' : 'div';
     return <Tag key={key} {...props} />;
@@ -920,8 +921,11 @@ export function Dropdown({
         onClick={(e) => e.stopPropagation()}
         onMouseMove={onMouseMove}
       >
+        {head && <PanelHead head={head} role={itemRole} onAction={(a) => { refocus(); a.onClick(); }} />}
         {header}
-        {sx ? (
+        {error ? <PanelError error={error} id={`${uid}-error`} role={itemRole}
+          onRetry={() => { refocus(); error.onRetry(); }} />
+          : sx ? (
           <>
             {/* The field is a combobox that owns the list; the rows stay options, and
                 the one Enter would pick is named by aria-activedescendant, so focus
