@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 
-const SIDES = ['before', 'after'] as const;
+const SIDES = [['before', 'ui-input-addon__before'], ['after', 'ui-input-addon__after']] as const;
 
 /**
  * The room of a short text inside a field, before or after the value. The first paint
@@ -13,8 +13,8 @@ export function useAddonRoom(before?: string, after?: string) {
     const node = group.current;
     if (!node || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(() => {
-      for (const side of SIDES) {
-        const text = node.querySelector(`:scope > .ui-input-addon__${side}`);
+      for (const [side, name] of SIDES) {
+        const text = node.querySelector(`:scope > .${name}`);
         if (text) node.style.setProperty(`--ui-addon-${side}`, `${text.getBoundingClientRect().width}px`);
       }
     });
