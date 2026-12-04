@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { icon, iconCategories, iconNames } from '../../src/assets/icons.js';
 import { Dropdown } from '../../react/src/Dropdown';
+import { SearchField } from '../../react/src/SearchField';
 
 const meta: Meta = { title: 'Foundations/Iconography', parameters: { layout: 'fullscreen' } };
 export default meta;
@@ -11,10 +12,6 @@ const STYLE = `
   .ic-head h1 { font: 700 30px/1.1 var(--font-display); color: var(--strong); letter-spacing: -.02em; margin-bottom: 6px; }
   .ic-head p { color: var(--dim); margin-bottom: 20px; max-width: 60ch; line-height: 1.55; }
   .ic-head code { font-family: var(--font-mono); font-size: .9em; color: var(--text); }
-  .ic-controls { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-  .ic-search { flex: 1; min-width: 220px; height: 40px; padding: 0 15px; border-radius: 12px;
-    border: 1px solid var(--surface-2); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
-  .ic-search:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
   .ic-cat { margin-top: 34px; }
   .ic-cat__h { font: 600 12px/1 var(--font-display); color: var(--muted);
     margin-bottom: 14px; display: flex; align-items: center; gap: 9px; }
@@ -65,8 +62,9 @@ function IconSet() {
       <div className="ic-head">
         <h1>Iconography</h1>
         <p>{'One line set — 24×24, 1.7 stroke, '}<code>currentColor</code>{'. Feather / Lucide house style, shipped as inline SVG. Call '}<code>icon('name')</code>; click any glyph to copy that call.</p>
-        <div className="ic-controls">
-          <input className="ic-search" type="search" placeholder={`Search ${iconNames.length} icons…`} aria-label="Search icons" value={query} onChange={e => setQuery(e.target.value)} />
+        {/* A kit toolbar, so the quiet size trigger takes the kit's row edge on a phone. #1039 */}
+        <div className="ui-toolbar">
+          <SearchField ariaLabel="Search icons" placeholder={`Search ${iconNames.length} icons…`} value={query} onChange={e => setQuery(e.target.value)} />
           <Dropdown variant="select" ghost size="sm" ariaLabel="Icon size" value={`${size}px`} selectedValue={size}
             items={['16', '20', '24'].map(v => ({ value: v, label: `${v}px` }))} onSelect={v => setSize(String(v))} />
         </div>
