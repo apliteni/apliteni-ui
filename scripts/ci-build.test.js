@@ -23,3 +23,12 @@ test('the package-contents pack lists the build, it does not rebuild it', () => 
   // `npm ci` built above it instead of running tsup a second time.
   assert.match(security, /npm pack --dry-run --json --ignore-scripts/);
 });
+
+test('the build-time job times the build and does not build before it', () => {
+  // Its own job, so the timing is off the critical path. The install skips
+  // scripts, so the only tsup build in the job is the one being timed.
+  assert.match(ci, /run:\s*node scripts\/build-time\.mjs/,
+    'the timing check runs the build-time script');
+  assert.match(ci, /run:\s*npm ci --ignore-scripts\b/,
+    'the install skips scripts, so the timed build is the only one');
+});
