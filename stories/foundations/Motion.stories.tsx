@@ -155,7 +155,7 @@ export const Default: StoryObj = {
     <Tokens />
     <h3>Effects</h3>
     <div className="mz-grid">{EFFECTS.map(e => <Specimen key={e.cls} effect={e} withReplay={false} />)}</div>
-    <div className="mz-note"><b>Reduced motion.</b> A single global block neutralises every animation and transition in the kit — the effects above, component motion (button loader, live pulse, feedback check), smooth scroll — while letting one-shots settle on their final frame. See <b>Playground</b> for the Replay controls and the scroll-reveal stagger.</div>
+    <div className="mz-note"><b>Reduced motion.</b> A single global block neutralises every animation and transition in the kit — the effects above, component motion (button loader, live pulse), smooth scroll — while letting one-shots settle on their final frame. See <b>Playground</b> for the Replay controls and the scroll-reveal stagger.</div>
   </div></>,
 };
 

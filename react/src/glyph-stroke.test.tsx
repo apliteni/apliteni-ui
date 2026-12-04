@@ -146,10 +146,7 @@ const KNOWN_THIN: Record<string, string> = {
 };
 
 // Kit rules that size or stroke a glyph no React story draws.
-const KNOWN_UNRENDERED: Record<string, string> = {
-  'styles/feedback.css  .ui-fbc__chip svg': 'the React Feedback draws the chip only in the open composer, which no story opens',
-  'styles/feedback.css  .ui-fbc__x svg': 'the vanilla composer close glyph; the shipped CSS keeps it',
-};
+const KNOWN_UNRENDERED: Record<string, string> = {};
 
 /* ---- the corpus: every React story ---------------------------------------- */
 

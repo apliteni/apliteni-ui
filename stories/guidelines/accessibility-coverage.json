@@ -103,22 +103,6 @@
       ]
     },
     {
-      "file": "react/src/Feedback.test.tsx",
-      "name": "React: Feedback",
-      "does": "Checks that the form opens as a dialog with a named note field, that close returns focus to the prior control or visible pill without changing the container's tabindex, and that the error is announced as an alert.",
-      "blind": [
-        "JSDOM does not draw the focus ring or measure contrast. Story contrast covers the error line, and browser captures cover the rest."
-      ]
-    },
-    {
-      "file": "react/src/FeedbackShowcase.test.tsx",
-      "name": "React: Feedback showcase",
-      "does": "Checks blank-note prevention, sending and success, cancellation, and the failed note's invalid state, alert and linked error message beside the surviving consent hint, without a false completion announcement.",
-      "blind": [
-        "The send is simulated. JSDOM checks live-region markup and text, not spoken output or browser clearance above toasts. It does not deliver feedback."
-      ]
-    },
-    {
       "file": "react/src/AppShell.test.tsx",
       "name": "React: AppShell",
       "does": "Checks route-derived link names and counts, fold persistence, the search trigger's whole accessible name, search focus and shortcut, account actions, and sheet dismissal.",
@@ -401,24 +385,6 @@
       ]
     },
     {
-      "file": "react/src/AccentPicker.mark.test.tsx",
-      "name": "React accent selection mark",
-      "does": "The same measurement and the same six rejected mutations for the React picker, over the kit's exported accent list, and checks that each button carries the shared module's paints and no data-accent-pick for wireTopbar to adopt.",
-      "blind": [
-        "Browser paint, antialiasing, subpixel placement of the turned tick and host overrides; source CSS is resolved in JSDOM, which computes no pseudo-element.",
-        "The two gradient stops are read as flat colours; the fade between them is not sampled."
-      ]
-    },
-    {
-      "file": "react/src/AccentPicker.focus.test.tsx",
-      "name": "React accent swatch: one accent edge under focus",
-      "does": "The same measurement and the same four rejected compositions for the React picker, over the kit's exported accent list.",
-      "blind": [
-        "JSDOM resolves declared widths, colours and source stacking order. It cannot measure browser pixels, antialiasing, band placement or consumer overrides. The gate requires an outline and zero halo layers.",
-        "The gradient beneath the unpainted outline offset is not sampled. Browser measurements require separate evidence."
-      ]
-    },
-    {
       "file": "stories/accent-swatch.test.js",
       "name": "Accent swatch",
       "does": "Checks that the accent picker’s swatch uses the tokens selected by the accent in all three picker copies. A stale swatch would misrepresent the available choice.",
@@ -666,14 +632,6 @@
         "JSDOM reads winning declarations, not pixels: a rule inside a media query is unmeasured, and so is anything that depends on layout. The Chromium captures at 1280 and 390 in both themes cover paint.",
         "At rest only, default accent — hover, focus and active grounds belong to react/src/contrast.test.tsx.",
         "DOM ancestry stands in for visual stacking, so a field positioned over a non-ancestor reads the ground it descends from rather than the one drawn under it."
-      ]
-    },
-    {
-      "file": "react/src/AccentPicker.test.tsx",
-      "name": "React: AccentPicker",
-      "does": "Checks controlled accent selection, accessible names and pressed state, native keyboard activation, focus retention, form safety, SSR and host-owned persistence.",
-      "blind": [
-        "JSDOM does not paint gradients, selection rings or focus indicators. Appearance and grid alignment need browser checks."
       ]
     },
     {

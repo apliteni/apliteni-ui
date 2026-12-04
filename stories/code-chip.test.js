@@ -280,7 +280,9 @@ const LEDGER = [{
   // 5 contexts. No reading moved.
   // 3225 -> 3884: the flat row table card of #1009 is the sixth context, a page ground in light, at
   // 677, less the 18 washes of the strong chosen pill that left in #979.
-  count: 3884,
+  // 3884 -> 3776: #1009 removes the feedback composer ground, 90 pairs in the five contexts of
+  // main and 18 more in the flat row table card.
+  count: 3776,
   worst: 1.0982364,
   why: 'The white page (#850) lifts every translucent wash and status fill toward white in '
     + 'LIGHT, and the kit\'s rule against a grey chip (#455) leaves no reading surface that '
@@ -319,7 +321,8 @@ test('the ground discovery refuses a painted container that hands a chip nothing
 test('the chip gate discovers every ground, wash, context and theme', () => {
   // 43 -> 42: #979 paints a chosen tile with the selected fill, which hands a chip its containing
   // surface, so the strong chosen pill is no ground of its own any more.
-  assert.equal(grounds.length, 42, 'painted-ground discovery changed; the code block reads the hand-off and is no ground of its own (#800); the row table of #770 adds its hover and two selected fills; the branch-added .ui-card__page hands an inline code chip var(--bg) in the design-variable sheet; a drawer group adds its dark and light row hover (#811); #850 adds the split auth shell and its plain pane as page-ground containers; and #850\'s review restores the dark card, accent and live paints, and #850\'s .ui-float-bar joins the floating surfaces on the elevated step. A new painted container must say which surface it hands an inline code chip, or carry the note saying it hands nothing on');
+  // 42 -> 41: #1009 removes the feedback composer.
+  assert.equal(grounds.length, 41, 'painted-ground discovery changed; #1009 removes the feedback composer; the code block reads the hand-off and is no ground of its own (#800); the row table of #770 adds its hover and two selected fills; the branch-added .ui-card__page hands an inline code chip var(--bg) in the design-variable sheet; a drawer group adds its dark and light row hover (#811); #850 adds the split auth shell and its plain pane as page-ground containers; and #850\'s review restores the dark card, accent and live paints, and #850\'s .ui-float-bar joins the floating surfaces on the elevated step. A new painted container must say which surface it hands an inline code chip, or carry the note saying it hands nothing on');
   // The page entry is named, not discovered, so it is held against the rule that paints it.
   const bodyRule = rulesIn('src/styles/base.css').find((rule) => rule.selector === 'body');
   assert.equal(paintOf(bodyRule.body), PAGE.paint, 'the page no longer paints var(--bg); re-read PAGE');
