@@ -1,13 +1,20 @@
-/* Rule: the card tools of #987 hold at every size, in light and dark.
- *  - The round + button adds to the group it stands beside. It says "Add account" aloud and on
- *    hover, draws a circle, stands on the title's centre line at the card's text edge, and the
- *    keyboard reaches it with the kit ring.
- *  - Hide folds the body of a header-line card away. The band then ends the card and draws no
- *    line. Show brings the body back 24px under the line. The focus stays on the button, and
- *    aria-expanded follows the body.
+/* Rule: the card tools and card rows of #987 hold in every story that draws them, in light and dark.
+ *  - A round + button beside a group title says its name aloud and on hover, draws a circle,
+ *    stands on the title's centre line at the card's text edge, and the keyboard reaches it with
+ *    the kit ring.
+ *  - A header line draws its line. A toggle in it folds the body away: the band then ends the
+ *    card and draws no line. Show brings the body back 24px under the line. The focus stays on
+ *    the button, and aria-expanded follows the body.
+ *  - A card row keeps its label beside its value while the label has 8rem, and does not wrap it
+ *    in less. A value under its label stands 4px under it, and a button, a switch or a choice
+ *    stands 20px under it. A row in the app shell takes the shell's gap, so only its wrapping is
+ *    held. A row-end glyph stays on its content's line at every width.
  * No step makes the page scroll sideways.
- * On the Cards page, a label keeps 8rem beside its value or does not wrap, and a value under its
- * label stands 4px under it.
+ *
+ * The subjects are found, not listed: each story of storybook-static/index.json is opened once,
+ * and a story that draws a `.ui-card__row` of a label and one more child, a
+ * `.ui-card__head--line` or an Add button in a card head is a subject. A subject that no walk
+ * measures fails, so a story the walk cannot read is a failure, not a pass.
  *
  * Off unless CARD_TOOLS=1: Playwright is not a dependency of this package, CI does not run it,
  * and the result is reported by hand in the pull request.
@@ -15,33 +22,49 @@
  *   npm run build-storybook
  *   UI_PLAYWRIGHT=… CARD_TOOLS=1 node --test stories/card-tools-matrix.test.js
  *
- * Chromium opens the story at ten window sizes and on six devices: the Galaxy Z Fold 7 and
- * Flip 7 and their cover screens from Playwright's list, and a two-screen phone of 466×678 and
- * 890×626 at scale 3 with touch.
+ * The tools are walked at ten window sizes and on six devices: the Galaxy Z Fold 7 and Flip 7
+ * and their cover screens from Playwright's list, and a two-screen phone of 466×678 and 890×626
+ * at scale 3 with touch. The rows are measured at 320, 360, 390, 560, 820 and 1280 wide: both
+ * sides of the 560px stack, and the narrow cells of a two-column page. After a toggle, the walk
+ * reads the header line only once its layout holds for three frames in a row.
  *
  * Its limits: the default accent. Chromium touch is sent through the DevTools protocol, so it is
  * not a finger on glass. The tap zone of the + button is measured by stories/tap-zone.test.js.
  * The source half is in react/src/CardLayouts.test.tsx.
  */
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const build = path.join(root, 'storybook-static');
 const SIZES = [[390, 844], [844, 390], [820, 1180], [1280, 800], [1920, 1080], [360, 800], [466, 678], [984, 1016], [1536, 864], [2560, 1440]];
+const ROW_SIZES = [[320, 640], [360, 800], [390, 844], [560, 800], [820, 1180], [1280, 800]];
 const DEVICES = ['Galaxy Z Fold 7', 'Galaxy Z Fold 7 Cover', 'Galaxy Z Flip 7', 'Galaxy Z Flip 7 Cover'];
 const DUO = [[466, 678], [890, 626]];
 const THEMES = ['light', 'dark'];
-const STORY = 'react-card-layouts--header-line';
-const CARDS = 'guidelines-cards--cards-page';
+// Stories that must be found, so a discovery that finds nothing cannot pass.
+const KNOWN = { tools: ['react-card-layouts--header-line', 'react-card-layouts--flat-group'], rows: ['guidelines-cards--cards-page', 'apps-preferences--default', 'apps-access-agents--default'] };
 
 const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
+const clear = (colour) => colour === 'transparent' || /rgba\(.*,\s*0\)$/.test(colour);
 
-// The + button: its names, its shape, its place against the title and the card's text edge.
-const ADD = () => {
-  const button = document.querySelector('button[aria-label="Add account"]');
+/** The subjects that no walk measured. */
+export const unmeasured = (subjects, measured) => subjects.filter((id) => !(measured.get(id) > 0));
+
+// What a story draws that this gate measures.
+const KINDS = () => {
+  const shown = (el) => el.getClientRects().length > 0;
+  return {
+    rows: [...document.querySelectorAll('.ui-card__row')].filter((r) => r.children.length === 2 && shown(r)).length,
+    tools: [...document.querySelectorAll('.ui-card__head--line, .ui-card__head button[aria-label^="Add"]')].filter(shown).length,
+  };
+};
+
+// Each + button: its names, its shape, its place against the title and the card's text edge.
+const ADDS = () => [...document.querySelectorAll('.ui-card__head button[aria-label^="Add"]')].filter((b) => b.getClientRects().length).map((button) => {
   const card = button.closest('.ui-card');
   const title = card.querySelector('.ui-card__title');
   const b = button.getBoundingClientRect();
@@ -49,184 +72,267 @@ const ADD = () => {
   const c = card.getBoundingClientRect();
   const s = getComputedStyle(button);
   const inset = parseFloat(getComputedStyle(card).paddingRight) + parseFloat(getComputedStyle(card).borderRightWidth);
-  return { title: button.title, round: parseFloat(s.borderTopLeftRadius) >= b.height / 2 - 0.5 && Math.abs(b.width - b.height) <= 0.5,
+  return { name: button.getAttribute('aria-label'), title: button.title,
+    round: parseFloat(s.borderTopLeftRadius) >= b.height / 2 - 0.5 && Math.abs(b.width - b.height) <= 0.5,
     centre: (b.top + b.bottom) / 2 - (t.top + t.bottom) / 2, edge: c.right - inset - b.right };
+});
+
+// Move the focus to just before the nth + button, so one Tab reaches it from the keyboard.
+const BEFORE_ADD = (n) => {
+  const button = [...document.querySelectorAll('.ui-card__head button[aria-label^="Add"]')].filter((b) => b.getClientRects().length)[n];
+  const stops = [...document.querySelectorAll('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+    .filter((el) => el.getClientRects().length > 0);
+  const before = stops[stops.indexOf(button) - 1];
+  if (before) before.focus(); else document.activeElement?.blur();
+};
+const RING = (n) => {
+  const button = [...document.querySelectorAll('.ui-card__head button[aria-label^="Add"]')].filter((b) => b.getClientRects().length)[n];
+  return document.activeElement === button && getComputedStyle(button).outlineStyle;
 };
 
-// The header-line card: its body, its button, the band's line and what stands under it.
-const SETUP = () => {
-  const card = [...document.querySelectorAll('.ui-card')].find((el) => el.textContent.includes('Finish your setup'));
-  const head = card.querySelector('.ui-card__head--line');
-  const body = card.querySelector('#setup-body');
-  const button = head.querySelector('button');
+// Each header line: the band's line and what stands under it, or where the card ends.
+const HEADS = () => [...document.querySelectorAll('.ui-card__head--line')].filter((h) => h.getClientRects().length).map((head) => {
+  const card = head.closest('.ui-card');
+  const button = head.querySelector('button[aria-controls]');
+  const body = button ? document.getElementById(button.getAttribute('aria-controls')) : head.nextElementSibling;
   const h = head.getBoundingClientRect();
   const c = card.getBoundingClientRect();
   const doc = document.scrollingElement;
-  return { hidden: body.hidden, name: button.textContent.trim(), expanded: button.getAttribute('aria-expanded'),
-    focused: document.activeElement === button, line: getComputedStyle(head).borderBottomColor,
-    under: body.hidden ? null : body.getBoundingClientRect().top - h.bottom,
-    end: c.bottom - parseFloat(getComputedStyle(card).borderBottomWidth) - h.bottom, over: doc.scrollWidth - doc.clientWidth };
-};
-const clear = (colour) => colour === 'transparent' || /rgba\(.*,\s*0\)$/.test(colour);
+  return { text: head.textContent.trim(), toggle: Boolean(button), hidden: !body || body.hidden, name: button?.textContent.trim(),
+    expanded: button?.getAttribute('aria-expanded'), focused: Boolean(button) && document.activeElement === button,
+    line: getComputedStyle(head).borderBottomColor, under: !body || body.hidden ? null : body.getBoundingClientRect().top - h.bottom,
+    end: c.bottom - parseFloat(getComputedStyle(card).borderBottomWidth) - h.bottom,
+    over: doc.scrollWidth - doc.clientWidth };
+});
 
-async function open(browser, port, context, theme, story = STORY) {
-  const ctx = await browser.newContext({ ...context, timezoneId: 'UTC', reducedMotion: 'reduce' });
-  const page = await ctx.newPage();
-  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${story}&viewMode=story&globals=theme:${theme}`);
-  await page.waitForFunction((id) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
-    && window.__STORYBOOK_PREVIEW__.currentRender.id === id, story);
-  await page.waitForFunction(() => document.fonts.status === 'loaded');
-  await page.evaluate(frames);
-  return { ctx, page };
-}
-
-// Every row of a label and a text value: a label that wraps beside its value has 8rem, and a
-// value under its label stands 4px under it.
-const ROWS = () => [...document.querySelectorAll('.ui-card__row')].filter((r) => r.children.length === 2
-  && !r.lastElementChild.matches('.ui-btn, .ui-switch, .ui-seg, .ui-badge, .ui-card__glyph, .ui-card__end'))
+// Each shown row of a label and one more child.
+const ROWS = () => [...document.querySelectorAll('.ui-card__row')]
+  .filter((r) => r.children.length === 2 && r.getClientRects().length)
   .map((r) => {
-    const [l, v] = [...r.children].map((c) => c.getBoundingClientRect());
+    const l = r.firstElementChild.getBoundingClientRect();
+    // The value's top as the row lays it out: a link button hangs into the gap by a negative margin.
+    let el = r.lastElementChild;
+    while (el && !el.getClientRects().length) el = el.firstElementChild;
+    const top = el ? el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).marginTop) : -Infinity;
     const line = parseFloat(getComputedStyle(r.firstElementChild).lineHeight);
-    return { text: r.textContent.trim(), under: v.top >= l.bottom - 1 ? v.top - l.bottom : null, wraps: l.height > line * 1.5, width: l.width };
+    return { text: r.textContent.trim().slice(0, 40), under: top >= l.bottom - 1 ? top - l.bottom : null,
+      wraps: l.height > line * 1.5, width: l.width, shell: Boolean(r.closest('.ui-app__main')),
+      control: r.matches(':has(.ui-btn, .ui-switch), :has(> .ui-seg)'),
+      glyph: r.matches(':has(> .ui-card__glyph:last-child)'),
+      side: r.matches(':has(> .ui-badge:last-child), :has(> .ui-card__glyph:last-child)') };
   });
 
+async function visit(page, id, theme) {
+  await page.goto(`http://127.0.0.1:${page.port}/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`);
+  await page.waitForFunction((want) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
+    && window.__STORYBOOK_PREVIEW__.currentRender.id === want, id, { timeout: 15000 });
+  await page.waitForFunction(() => document.fonts.status === 'loaded');
+  await page.evaluate(frames);
+}
+
+/** Reads the nth header line once its layout holds for three frames in a row, not after a fixed wait. */
+async function settled(page, n) {
+  let last = '';
+  let same = 0;
+  for (let tries = 0; tries < 120; tries += 1) {
+    await page.evaluate(frames);
+    const t = (await page.evaluate(HEADS))[n];
+    const now = JSON.stringify(t);
+    same = now === last ? same + 1 : 0;
+    if (same === 2) return t;
+    last = now;
+  }
+  throw new Error(`header line ${n} did not settle in 120 frames: ${last}`);
+}
+
+/** Measures the rows of the open story. Returns how many rows it measured. */
 async function rows(page, at, found) {
   const all = await page.evaluate(ROWS);
-  if (all.length < 6) found.push(`${at}: found ${all.length} label rows, not 6 or more`);
   for (const r of all) {
-    if (r.under !== null && Math.abs(r.under - 4) > 1) found.push(`${at} "${r.text}": the value stands ${r.under.toFixed(1)}px under its label, not 4px`);
-    if (r.under === null && r.wraps && r.width < 127) found.push(`${at} "${r.text}": the label wraps in ${r.width.toFixed(0)}px beside its value`);
+    const want = r.control ? 20 : 4;
+    // The app shell sets its own row gap (layout.css, tap-zone.css), so its rows are held to the wrap check only.
+    if (r.under !== null && !r.shell && !r.glyph && Math.abs(r.under - want) > 1) found.push(`${at} "${r.text}": the value stands ${r.under.toFixed(1)}px under its label, not ${want}px`);
+    if (r.under !== null && r.glyph) found.push(`${at} "${r.text}": the glyph drops ${r.under.toFixed(1)}px under its content`);
+    if (r.under === null && !r.side && r.wraps && r.width < 127) found.push(`${at} "${r.text}": the label wraps in ${r.width.toFixed(0)}px beside its value`);
   }
+  return all.length;
 }
 
-// The + button by its name, by key, then Hide by click or tap and Show by key.
+/** Walks the tools of the open story: each + by its names and by key, each header line, and each
+ *  toggle by click or tap and back by key. Returns how many tools it measured. */
 async function walk(page, at, touch, found) {
-  const add = await page.evaluate(ADD);
-  if (add.title !== 'Add account') found.push(`${at} +: the hover title is "${add.title}"`);
-  if (!add.round) found.push(`${at} +: the button is not a circle`);
-  if (Math.abs(add.centre) > 1) found.push(`${at} +: ${add.centre.toFixed(1)}px off the title's centre line`);
-  if (Math.abs(add.edge) > 1) found.push(`${at} +: ${add.edge.toFixed(1)}px off the card's text edge`);
-  await page.keyboard.press('Tab');
-  const ring = await page.evaluate(() => document.activeElement?.getAttribute('aria-label') === 'Add account'
-    && getComputedStyle(document.activeElement).outlineStyle);
-  if (ring !== 'solid') found.push(`${at} +: Tab did not reach it with the kit ring (${ring})`);
+  let measured = 0;
+  const adds = await page.evaluate(ADDS);
+  for (const [n, add] of adds.entries()) {
+    const it = `${at} + "${add.name}"`;
+    if (add.title !== add.name) found.push(`${it}: the hover title is "${add.title}"`);
+    if (!add.round) found.push(`${it}: the button is not a circle`);
+    if (Math.abs(add.centre) > 1) found.push(`${it}: ${add.centre.toFixed(1)}px off the title's centre line`);
+    if (Math.abs(add.edge) > 1) found.push(`${it}: ${add.edge.toFixed(1)}px off the card's text edge`);
+    await page.evaluate(BEFORE_ADD, n);
+    await page.keyboard.press('Tab');
+    const ring = await page.evaluate(RING, n);
+    if (ring !== 'solid') found.push(`${it}: Tab did not reach it with the kit ring (${ring})`);
+    measured += 1;
+  }
 
-  const hide = page.getByRole('button', { name: 'Hide' });
-  if (touch) await hide.tap({ timeout: 5000 }); else await hide.click({ timeout: 5000 });
-  await page.getByRole('button', { name: 'Show' }).waitFor();
-  await page.evaluate(frames);
-  let s = await page.evaluate(SETUP);
-  const step = `${at} Hide ${touch ? 'tap' : 'click'}`;
-  if (!s.hidden || s.expanded !== 'false') found.push(`${step}: the body did not fold away ${JSON.stringify(s)}`);
-  if (!touch && !s.focused) found.push(`${step}: the focus left the button`);
-  if (!clear(s.line)) found.push(`${step}: the band still draws its line, ${s.line}`);
-  if (Math.abs(s.end) > 1) found.push(`${step}: the card ends ${s.end.toFixed(1)}px under the band`);
-  if (s.over > 0) found.push(`${step}: the page scrolls ${s.over}px sideways`);
+  const heads = await page.evaluate(HEADS);
+  for (const [n, s] of heads.entries()) {
+    const it = `${at} line "${s.text}"`;
+    if (clear(s.line)) found.push(`${it}: the band draws no line`);
+    if (s.under !== null && Math.abs(s.under - 24) > 1) found.push(`${it}: the body stands ${s.under}px under the line, not 24px`);
+    if (s.over > 0) found.push(`${it}: the page scrolls ${s.over}px sideways`);
+    measured += 1;
+    if (!s.toggle) continue;
 
-  await page.getByRole('button', { name: 'Show' }).focus();
-  await page.keyboard.press('Enter');
-  await page.getByRole('button', { name: 'Hide' }).waitFor();
-  await page.evaluate(frames);
-  s = await page.evaluate(SETUP);
-  if (s.hidden || s.expanded !== 'true') found.push(`${at} Show key: the body did not come back ${JSON.stringify(s)}`);
-  if (!s.focused) found.push(`${at} Show key: the focus left the button`);
-  if (clear(s.line)) found.push(`${at} Show key: the band draws no line`);
-  if (s.under !== null && Math.abs(s.under - 24) > 1) found.push(`${at} Show key: the body stands ${s.under}px under the line, not 24px`);
-  if (s.over > 0) found.push(`${at} Show key: the page scrolls ${s.over}px sideways`);
+    const button = page.locator('.ui-card__head--line').nth(n).locator('button[aria-controls]');
+    if (touch) await button.tap({ timeout: 5000 }); else await button.click({ timeout: 5000 });
+    await page.waitForFunction((i) => document.querySelectorAll('.ui-card__head--line')[i].querySelector('button[aria-controls]').getAttribute('aria-expanded') === 'false', n);
+    let t = await settled(page, n);
+    const step = `${it} ${t.name} after ${touch ? 'tap' : 'click'}`;
+    if (!t.hidden || t.expanded !== 'false') found.push(`${step}: the body did not fold away ${JSON.stringify(t)}`);
+    if (!touch && !t.focused) found.push(`${step}: the focus left the button`);
+    if (!clear(t.line)) found.push(`${step}: the band still draws its line, ${t.line}`);
+    if (Math.abs(t.end) > 1) found.push(`${step}: the card ends ${t.end.toFixed(1)}px under the band`);
+    if (t.over > 0) found.push(`${step}: the page scrolls ${t.over}px sideways`);
+
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction((i) => document.querySelectorAll('.ui-card__head--line')[i].querySelector('button[aria-controls]').getAttribute('aria-expanded') === 'true', n);
+    t = await settled(page, n);
+    if (t.hidden || t.expanded !== 'true') found.push(`${it} key: the body did not come back ${JSON.stringify(t)}`);
+    if (!t.focused) found.push(`${it} key: the focus left the button`);
+    if (clear(t.line)) found.push(`${it} key: the band draws no line`);
+    if (t.under !== null && Math.abs(t.under - 24) > 1) found.push(`${it} key: the body stands ${t.under}px under the line, not 24px`);
+    if (t.over > 0) found.push(`${it} key: the page scrolls ${t.over}px sideways`);
+  }
+  return measured;
 }
 
-test('the + button and Hide hold at every size and device, and answer each key, click and tap', {
-  skip: process.env.CARD_TOOLS !== '1' && 'set CARD_TOOLS=1',
-}, async () => {
+// One browser, one server and one discovery for both tests.
+let shared;
+async function setup() {
+  if (shared) return shared;
   const { serve, playwright } = await import('./lib/dropdown-contain.js');
   const pw = await playwright();
   assert.ok(pw, 'CARD_TOOLS=1 was set and no Playwright could be resolved. Point UI_PLAYWRIGHT at one.');
-  const build = path.join(root, 'storybook-static');
   assert.ok(existsSync(path.join(build, 'index.json')), `no Storybook build at ${build}. Run: npm run build-storybook`);
-  assert.ok(Object.keys(JSON.parse(readFileSync(path.join(build, 'index.json'), 'utf8')).entries).includes(STORY), `the Storybook build has no ${STORY}`);
-  const subjects = [
+  const ids = Object.entries(JSON.parse(readFileSync(path.join(build, 'index.json'), 'utf8')).entries)
+    .filter(([, e]) => e.type === 'story').map(([id]) => id);
+  const browser = await pw.chromium.launch({ executablePath: process.env.UI_CHROME });
+  const server = await serve(build, path.join(build, 'iframe.html'));
+  const open = async (context, theme, id) => {
+    const ctx = await browser.newContext({ ...context, timezoneId: 'UTC', reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    page.port = server.port;
+    if (id) await visit(page, id, theme);
+    return { ctx, page };
+  };
+
+  // Discovery: each story once, at 1280×800 in light.
+  const subjects = { rows: [], tools: [] };
+  const broken = [];
+  const { ctx, page } = await open({ viewport: { width: 1280, height: 800 } }, 'light');
+  for (const id of ids) {
+    try { await visit(page, id, 'light'); } catch { broken.push(id); continue; }
+    const kinds = await page.evaluate(KINDS);
+    if (kinds.rows) subjects.rows.push(id);
+    if (kinds.tools) subjects.tools.push(id);
+  }
+  await ctx.close();
+  process.stdout.write(`discovered ${subjects.rows.length} row stories and ${subjects.tools.length} tool stories in ${ids.length}; ${broken.length} did not render: ${broken.join(', ')}\n`);
+  for (const kind of ['rows', 'tools']) for (const id of KNOWN[kind]) assert.ok(subjects[kind].includes(id), `discovery did not find ${id} among the ${kind} stories`);
+  shared = { pw, open, subjects, close: async () => { await browser.close(); server.proc.kill(); } };
+  return shared;
+}
+after(async () => { if (shared) await shared.close(); });
+
+const ON = { skip: process.env.CARD_TOOLS !== '1' && 'set CARD_TOOLS=1' };
+
+test('the + button and the header line hold in each story that draws them, at every size and device', ON, async () => {
+  const { pw, open, subjects } = await setup();
+  const contexts = [
     ...SIZES.map(([width, height]) => [`${width}×${height}`, { viewport: { width, height } }]),
     ...DEVICES.map((name) => { assert.ok(pw.devices[name], `Playwright has no device "${name}"`); return [name, pw.devices[name]]; }),
     ...DUO.map(([width, height]) => [`two-screen ${width}×${height}`, { viewport: { width, height }, deviceScaleFactor: 3, hasTouch: true, isMobile: true }]),
   ];
-  const browser = await pw.chromium.launch({ executablePath: process.env.UI_CHROME });
-  const server = await serve(build, path.join(build, 'iframe.html'));
-  const run = async (context, theme, fn) => {
-    const { ctx, page } = await open(browser, server.port, context, theme);
-    try { await fn(page); } finally { await ctx.close(); }
+  const run = async (context, theme, id, fn) => {
+    const { ctx, page } = await open(context, theme, id);
+    try { return await fn(page); } finally { await ctx.close(); }
   };
-  try {
-    const findings = [];
-    const table = [];
-    let walked = 0;
-    for (const [label, context] of subjects) {
+  const findings = [];
+  const table = [];
+  const measured = new Map();
+  for (const id of subjects.tools) {
+    for (const [label, context] of contexts) {
       const mine = [];
       for (const theme of THEMES) {
-        await run(context, theme, (page) => walk(page, `${label} ${theme}`, Boolean(context.hasTouch), mine));
-        walked += 1;
+        const n = await run(context, theme, id, (page) => walk(page, `${id} ${label} ${theme}`, Boolean(context.hasTouch), mine));
+        measured.set(id, (measured.get(id) ?? 0) + n);
       }
       findings.push(...mine);
-      table.push(`| ${label} | ${context.viewport.width}×${context.viewport.height} | ${context.hasTouch ? 'touch' : 'mouse'} | ${mine.length ? 'fail' : 'pass'} |`);
+      table.push(`| ${id} | ${label} | ${context.viewport.width}×${context.viewport.height} | ${context.hasTouch ? 'touch' : 'mouse'} | ${mine.length ? 'fail' : 'pass'} |`);
     }
-    process.stdout.write(`| Size or device | Viewport | Input | Result |\n| --- | --- | --- | --- |\n${table.join('\n')}\n`);
-    assert.equal(walked, subjects.length * THEMES.length, 'a size, a device or a theme was not walked');
-    assert.deepEqual(findings, []);
-
-    // The mutations: each check must see its own failure.
-    const caught = [];
-    const mutate = (css, says) => run({ viewport: { width: 1280, height: 800 } }, 'light', async (page) => {
-      await page.addStyleTag({ content: css });
-      const found = [];
-      await walk(page, 'mutated', false, found);
-      caught.push([says, found.some((f) => f.includes(says))]);
-    });
-    await mutate('.ui-card__head--line:has(+ [hidden]) { border-bottom-color: var(--border) !important; }', 'still draws its line');
-    await mutate('.ui-card__head--line:has(+ [hidden]) { margin-bottom: 0 !important; }', 'under the band');
-    await mutate('.ui-card__head--line { margin-bottom: var(--space-3) !important; }', 'not 24px');
-    await mutate('.ui-card__head .ui-btn--icon { border-radius: 4px !important; }', 'not a circle');
-    await mutate('.ui-card__head .ui-btn--icon { margin-right: 8px !important; }', 'text edge');
-    await mutate('.ui-card__head { align-items: flex-start !important; min-height: 80px; }', 'centre line');
-    assert.deepEqual(caught.filter(([, ok]) => !ok).map(([says]) => says), [], 'a check did not see its own failure');
-  } finally {
-    await browser.close();
-    server.proc.kill();
   }
+  process.stdout.write(`| Story | Size or device | Viewport | Input | Result |\n| --- | --- | --- | --- | --- |\n${table.join('\n')}\n`);
+  assert.deepEqual(unmeasured(subjects.tools, measured), [], 'a story with card tools was not measured');
+  assert.deepEqual(findings, []);
+
+  // The mutations: each check must see its own failure.
+  const caught = [];
+  const mutate = (id, css, says) => run({ viewport: { width: 1280, height: 800 } }, 'light', id, async (page) => {
+    await page.addStyleTag({ content: css });
+    await page.evaluate(frames);
+    const found = [];
+    const n = await walk(page, 'mutated', false, found);
+    caught.push([says, found.some((f) => f.includes(says)) || (says === 'not measured' && unmeasured([id], new Map([[id, n]])).length === 1)]);
+  });
+  const head = KNOWN.tools[0];
+  await mutate(head, '.ui-card__head--line:has(+ [hidden]) { border-bottom-color: var(--border) !important; }', 'still draws its line');
+  await mutate(head, '.ui-card__head--line:has(+ [hidden]) { margin-bottom: 0 !important; }', 'under the band');
+  await mutate(head, '.ui-card__head--line { margin-bottom: var(--space-3) !important; }', 'not 24px');
+  await mutate(head, '.ui-card__head .ui-btn--icon { border-radius: 4px !important; }', 'not a circle');
+  await mutate(head, '.ui-card__head .ui-btn--icon { margin-right: 8px !important; }', 'text edge');
+  await mutate(head, '.ui-card__head { align-items: flex-start !important; min-height: 80px; }', 'centre line');
+  await mutate(head, '.ui-card__head--line, .ui-card__head .ui-btn--icon { display: none !important; }', 'not measured');
+  assert.deepEqual(caught.filter(([, ok]) => !ok).map(([says]) => says), [], 'a check did not see its own failure');
 });
 
-test('a label and its value on the Cards page hold at every size, in light and dark', {
-  skip: process.env.CARD_TOOLS !== '1' && 'set CARD_TOOLS=1',
-}, async () => {
-  const { serve, playwright } = await import('./lib/dropdown-contain.js');
-  const pw = await playwright();
-  assert.ok(pw, 'CARD_TOOLS=1 was set and no Playwright could be resolved. Point UI_PLAYWRIGHT at one.');
-  const build = path.join(root, 'storybook-static');
-  assert.ok(Object.keys(JSON.parse(readFileSync(path.join(build, 'index.json'), 'utf8')).entries).includes(CARDS), `the Storybook build has no ${CARDS}`);
-  const browser = await pw.chromium.launch({ executablePath: process.env.UI_CHROME });
-  const server = await serve(build, path.join(build, 'iframe.html'));
-  const run = async (width, height, theme, fn) => {
-    const { ctx, page } = await open(browser, server.port, { viewport: { width, height } }, theme, CARDS);
-    try { await fn(page); } finally { await ctx.close(); }
-  };
-  try {
-    const findings = [];
-    for (const [width, height] of SIZES) for (const theme of THEMES) await run(width, height, theme, (page) => rows(page, `${width}×${height} ${theme}`, findings));
-    assert.deepEqual(findings, []);
-
-    // The mutations: the label shrinks beside its value, and the stacked value takes the 20px row gap.
-    const caught = [];
-    for (const [width, css, says] of [[1280, '.ui-card__row > * { flex: 0 1 auto !important; }', 'wraps in'],
-      [390, '.ui-card__row { row-gap: var(--space-5) !important; }', 'not 4px']]) {
-      await run(width, 800, 'light', async (page) => {
-        await page.addStyleTag({ content: css });
-        await page.evaluate(frames);
-        const found = [];
-        await rows(page, 'mutated', found);
-        caught.push([says, found.some((f) => f.includes(says))]);
-      });
-    }
-    assert.deepEqual(caught.filter(([, ok]) => !ok).map(([says]) => says), [], 'a check did not see its own failure');
-  } finally {
-    await browser.close();
-    server.proc.kill();
+test('the card rows hold in each story that draws them, in light and dark', ON, async () => {
+  const { open, subjects } = await setup();
+  const findings = [];
+  const measured = new Map();
+  for (const [width, height] of ROW_SIZES) for (const theme of THEMES) {
+    const { ctx, page } = await open({ viewport: { width, height } }, theme);
+    try {
+      for (const id of subjects.rows) {
+        try { await visit(page, id, theme); } catch { findings.push(`${id} ${width}×${height} ${theme}: the story did not render`); continue; }
+        measured.set(id, (measured.get(id) ?? 0) + await rows(page, `${id} ${width}×${height} ${theme}`, findings));
+      }
+    } finally { await ctx.close(); }
   }
+  process.stdout.write(`measured the rows of ${measured.size} stories at ${ROW_SIZES.length} sizes in ${THEMES.length} themes\n`);
+  assert.deepEqual(unmeasured(subjects.rows, measured), [], 'a story with card rows was not measured');
+  assert.deepEqual(findings, []);
+
+  // The mutations: the label shrinks beside its value, the stacked value takes the 20px gap,
+  // the chevron stays at the row's end, and a story whose rows the walk cannot see is reported as not measured.
+  const caught = [];
+  const [cards, , agents] = KNOWN.rows;
+  for (const [id, width, css, says] of [[cards, 1280, '.ui-card__row { flex-wrap: nowrap !important; } .ui-card__row > * { flex: 0 1 auto !important; }', 'wraps in'],
+    [cards, 390, '.ui-card__row { row-gap: var(--space-5) !important; }', 'not 4px'],
+    [cards, 390, '.ui-card__row:has(.ui-btn, .ui-switch) { row-gap: var(--space-1) !important; }', 'not 20px'],
+    [agents, 390, '.ui-card__row:has(> .ui-card__glyph:last-child) { flex-wrap: wrap !important; }', 'glyph drops'],
+    [cards, 390, '.ui-card__row { display: none !important; }', 'not measured']]) {
+    const { ctx, page } = await open({ viewport: { width, height: 800 } }, 'light', id);
+    try {
+      await page.addStyleTag({ content: css });
+      await page.evaluate(frames);
+      const found = [];
+      const n = await rows(page, 'mutated', found);
+      const missed = unmeasured([id], new Map([[id, n]]));
+      caught.push([says, says === 'not measured' ? missed.length === 1 : found.some((f) => f.includes(says))]);
+    } finally { await ctx.close(); }
+  }
+  assert.deepEqual(caught.filter(([, ok]) => !ok).map(([says]) => says), [], 'a check did not see its own failure');
 });
