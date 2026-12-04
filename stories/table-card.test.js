@@ -1,10 +1,12 @@
-/* Rule: a table card keeps the card's 12px corners at the top. In a card, a row's band reaches
- * past the columns by the cell padding, stops inside the card's padding and has rounded ends,
+/* Rule: a table card keeps the card's 12px corners at the top. In a card, the first and the
+ * last column's content and the header rule keep the card's text edge. A row's band reaches
+ * past them by the cell padding, stops inside the card's padding and has rounded ends,
  * for a hovered and a selected row alike. On a screen that hovers, a table scroll area hides
  * its thumb while idle and shows it under the pointer and while focus is inside (#1009).
  *
- * The source halves run in CI: src/styles/card-bleed.test.js reads the bleed and the text
- * edge, and src/styles/scrollbar.test.js reads the idle thumb rule.
+ * The source halves run in CI: src/styles/card-bleed.test.js reads the bleed, the text edge,
+ * the header rule, the top corners and a selected row's band ends, and
+ * src/styles/scrollbar.test.js reads the idle thumb rule.
  *
  * This browser half is off unless TABLE_CARD=1, because Playwright and web-vitals are not
  * dependencies of this package. Run `npm run build-storybook` first, then:
@@ -23,6 +25,10 @@
  * read with the area at its start, and its right end is not read. A mutation puts back the
  * square top and the bleed to the frame, and another keeps the thumb hidden under the
  * pointer. The walk must catch each.
+ * A second walk finds every story that draws a hover table in a card, from the Storybook
+ * index, and hovers its first row at 1280 and 390 with a mouse. It reads the same band, text
+ * edge and header rule checks, and fails a story whose table it does not measure. Limit: a
+ * table under an open layer takes no hover, so its band's ends and fill are not read.
  * Dark theme and the default accent only.
  * why: docs/components.md#data-table
  */
@@ -52,9 +58,13 @@ const STATE = () => {
     focusIn: Boolean(focus?.closest('.ui-card:has(.ui-table), .ui-table-scroll')) };
 };
 // A row's band in its card: the corner of each end cell, and the band's ends against the card's
-// frame and against the first column's text edge.
+// frame and against the first column's text edge. The end cells' content and the header rule
+// against the card's text edge. Limits: the header rule's ends are read from the cell's padding
+// where the cell paints the rule as an inset background, not from pixels. Where a frame scrolls
+// down, a classic vertical bar takes its width from the right end, so the last column and the
+// rule end at the bar, not at the text edge.
 const BAND = (index) => {
-  const tr = document.querySelectorAll('.ui-card .ui-table tbody tr')[index];
+  const tr = (document.querySelector('[data-band-probe]') ?? document).querySelectorAll('.ui-card .ui-table tbody tr, [data-band-probe] tbody tr')[index];
   const card = tr.closest('.ui-card');
   const area = tr.closest('.ui-table-scroll') ?? card;
   const wide = area.scrollWidth > area.clientWidth + 1;
@@ -64,13 +74,31 @@ const BAND = (index) => {
   const f = first.getBoundingClientRect(); const l = last.getBoundingClientRect();
   const inner = c.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);
   const frame = tr.closest('.ui-table-scroll');
+  const fs = frame ? getComputedStyle(frame) : null;
+  const bar = frame ? frame.offsetWidth - frame.clientWidth - parseFloat(fs.borderLeftWidth) - parseFloat(fs.borderRightWidth) : 0;
+  const innerRight = c.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight) - bar;
+  const th = [...card.querySelectorAll('.ui-table thead th')];
+  // The header drops its rule over a hovered first row (#773), so there is no rule to read.
+  const hidden = (cell) => { const s = getComputedStyle(cell); return s.backgroundImage === 'none' && s.borderBottomColor === 'rgba(0, 0, 0, 0)'; };
+  const ruleEnd = (cell, side) => {
+    const s = getComputedStyle(cell); const r = cell.getBoundingClientRect();
+    const inset = s.backgroundImage !== 'none' && s.borderBottomColor === 'rgba(0, 0, 0, 0)';
+    return side === 'left' ? r.left + (inset ? parseFloat(s.paddingLeft) : 0) : r.right - (inset ? parseFloat(s.paddingRight) : 0);
+  };
   const clip = frame ? frame.getBoundingClientRect() : null;
+  // An end action is an icon button whose box reaches past the edge, so its glyph is read.
+  const glyph = last.matches('.ui-table__act') ? [...last.querySelectorAll('.ui-btn--icon svg')].pop() ?? null : null;
+  // A linked first cell pads its link instead of itself.
+  const lead = first.matches('.ui-table__linked') ? first.querySelector(':scope > :is(a:not([class]), a.ui-identity):only-child') : null;
   return {
     radius: [getComputedStyle(first).borderTopLeftRadius, getComputedStyle(last).borderBottomRightRadius],
     fill: getComputedStyle(first).backgroundColor,
     left: (clip ? Math.max(f.left, clip.left) : f.left) - (c.left + parseFloat(cs.borderLeftWidth)),
     right: wide ? null : (c.right - parseFloat(cs.borderRightWidth)) - (clip ? Math.min(l.right, clip.right) : l.right),
     reach: inner - f.left,
+    text: [(lead ? lead.getBoundingClientRect().left + parseFloat(getComputedStyle(lead).paddingLeft) : f.left + parseFloat(getComputedStyle(first).paddingLeft)) - inner,
+      wide ? null : innerRight - (glyph ? glyph.getBoundingClientRect().right : l.right - parseFloat(getComputedStyle(last).paddingRight))],
+    rule: th.length && !hidden(th[0]) ? [ruleEnd(th[0], 'left') - inner, wide ? null : innerRight - ruleEnd(th[th.length - 1], 'right')] : null,
     top: cs.borderTopLeftRadius,
   };
 };
@@ -123,6 +151,10 @@ const band = (label, b) => {
   if (!(b.reach > 0)) out.push(`${label}: the band does not reach past the first column (${b.reach}px)`);
   if (!(b.left >= 4)) out.push(`${label}: the band meets the card's frame (${b.left}px)`);
   if (b.right !== null && !(b.right >= 4)) out.push(`${label}: the band meets the card's right frame (${b.right}px)`);
+  for (const [i, side] of [[0, 'first'], [1, 'last']]) {
+    if (b.text[i] !== null && Math.abs(b.text[i]) > 1) out.push(`${label}: the ${side} column's content is ${b.text[i].toFixed(1)}px off the card's text edge`);
+    if (b.rule && b.rule[i] !== null && Math.abs(b.rule[i]) > 1) out.push(`${label}: the header rule's ${side} end is ${b.rule[i].toFixed(1)}px off the card's text edge`);
+  }
   return out;
 };
 const STEPS = {
@@ -243,12 +275,14 @@ test('a table card keeps its top corners, its rounded bands and its idle thumb t
 
     // The square top of #850 and the bleed to the frame, put back: the walk must catch both.
     const old = '.ui-card:has(> .ui-table), .ui-card:has(> .ui-table-scroll) { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }'
-      + ' .ui-card > .ui-table-scroll, .ui-card > .ui-table { --ui-table-reach: var(--space-6) !important; }';
+      + ' .ui-card > .ui-table-scroll, .ui-card > .ui-table { --ui-table-reach: var(--space-6) !important; }'
+      + ' .ui-card .ui-table thead th { background-image: none !important; border-bottom-color: var(--border) !important; }';
     const { ctx, page } = await open(browser, server.port, vitals, { viewport: { width: 1280, height: 800 } }, LOAD, old);
     const found = await walk(page, 'mutated', LOAD);
     await ctx.close();
     assert.ok(found.some((f) => f.includes("card's top corner")), `the walk passed with a square top: ${found.join('; ')}`);
     assert.ok(found.some((f) => f.includes("meets the card's")), `the walk passed with the band at the frame: ${found.join('; ')}`);
+    assert.ok(found.some((f) => f.includes('header rule')), `the walk passed with the header rule past the text edge: ${found.join('; ')}`);
 
     // The thumb rule alone, with no state rule on the area: Chromium keeps the thumb hidden.
     const asleep = await open(browser, server.port, vitals, { viewport: { width: 1280, height: 800 } }, FRAME,
@@ -256,6 +290,83 @@ test('a table card keeps its top corners, its rounded bands and its idle thumb t
     const missed = await walk(asleep.page, 'mutated', FRAME);
     await asleep.ctx.close();
     assert.ok(missed.some((f) => f.includes('hidden under the pointer')), `the walk passed with a thumb that never shows: ${missed.join('; ')}`);
+  } finally {
+    await browser.close();
+    server.proc.kill();
+  }
+});
+
+// The hover tables in a card that a story draws. Each one is marked for BAND.
+const CARD_TABLE = '.ui-card > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), '
+  + '.ui-card > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)';
+const FIND = (sel) => [...document.querySelectorAll(sel)].filter((t) => t.getClientRects().length > 0).length;
+
+test('every story with a hover table in a card keeps its band, text edge and header rule, at 1280 and 390', {
+  skip: process.env.TABLE_CARD !== '1' && 'set TABLE_CARD=1',
+}, async () => {
+  const { serve, playwright } = await import('./lib/dropdown-contain.js');
+  const pw = await playwright();
+  assert.ok(pw, 'TABLE_CARD=1 was set and no Playwright could be resolved. Point UI_PLAYWRIGHT at one.');
+  const build = path.join(root, 'storybook-static');
+  assert.ok(existsSync(path.join(build, 'index.json')), `no Storybook build at ${build}. Run: npm run build-storybook`);
+  const ids = Object.values(JSON.parse(readFileSync(path.join(build, 'index.json'), 'utf8')).entries)
+    .filter((e) => e.type === 'story').map((e) => e.id);
+  const browser = await pw.chromium.launch({ executablePath: process.env.UI_CHROME, ignoreDefaultArgs: ['--hide-scrollbars'] });
+  const server = await serve(build, path.join(build, 'iframe.html'));
+  const go = async (page, id) => {
+    await page.goto(`http://127.0.0.1:${server.port}/iframe.html?id=${id}&viewMode=story&globals=theme:dark`);
+    await page.waitForFunction((sid) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
+      && window.__STORYBOOK_PREVIEW__.currentRender.id === sid, id, { timeout: 15000 });
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await page.evaluate(settle);
+  };
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, timezoneId: 'UTC' });
+    const page = await ctx.newPage();
+    const found = []; const failed = [];
+    for (const id of ids) {
+      try { await go(page, id); } catch (e) { failed.push(`${id}: ${e.message.split('\n')[0]}`); continue; }
+      if (await page.evaluate(FIND, CARD_TABLE) > 0) found.push(id);
+    }
+    await ctx.close();
+    assert.deepEqual(failed, [], 'a story did not render, so it was not searched');
+    for (const id of [ROWS, LOAD]) assert.ok(found.includes(id), `${id} draws a hover table in a card and was not found`);
+    const findings = []; const covered = []; let measured = 0;
+    for (const [width, height] of [[1280, 800], [390, 844]]) {
+      const c = await browser.newContext({ viewport: { width, height }, timezoneId: 'UTC' });
+      const p = await c.newPage();
+      for (const id of found) {
+        await go(p, id);
+        const marked = await p.evaluate((sel) => {
+          // The second row where there is one, because the header drops its rule over a
+          // hovered first row (#773).
+          const t = [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length > 0 && e.querySelector('tbody tr'));
+          if (!t) return false;
+          t.setAttribute('data-band-probe', '');
+          t.closest('.ui-table-scroll, .ui-card').scrollLeft = 0;
+          const rows = t.querySelectorAll('tbody tr');
+          const r = rows[Math.min(1, rows.length - 1)];
+          r.scrollIntoView({ block: 'center' });
+          const b = r.firstElementChild.getBoundingClientRect();
+          return [t.contains(document.elementFromPoint(b.left + 4, b.top + 4)) ? 'open' : 'covered', Math.min(1, rows.length - 1)];
+        }, CARD_TABLE);
+        if (!marked) { findings.push(`${width} ${id}: the table in the card has no row to measure`); continue; }
+        const [reach, at] = marked;
+        // A table under an open layer, such as a drawer's scrim, takes no hover. Its edges are
+        // read all the same, and its band's ends and fill are not.
+        if (reach === 'open') { await p.locator('[data-band-probe] tbody tr').nth(at).hover({ position: { x: 4, y: 4 } }); await p.evaluate(settle); }
+        const b = await p.evaluate(BAND, at);
+        findings.push(...band(`${width} ${id}`, reach === 'open' ? b : { ...b, radius: ['12px', '12px'] }));
+        if (reach === 'open' && clear(b.fill)) findings.push(`${width} ${id}: the hovered row has no band`);
+        if (reach === 'covered') covered.push(`${width} ${id}`);
+        measured += 1;
+      }
+      await c.close();
+    }
+    process.stdout.write(`${found.length} stories draw a hover table in a card: ${found.join(', ')}\n`
+      + `read without hover, under an open layer: ${covered.join(', ') || 'none'}\n`);
+    assert.deepEqual(findings, []);
+    assert.equal(measured, 2 * found.length, 'a found story was not measured');
   } finally {
     await browser.close();
     server.proc.kill();

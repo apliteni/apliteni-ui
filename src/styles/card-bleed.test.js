@@ -16,6 +16,11 @@
  * - a card never hangs past the column, in either theme,
  * - a row table and its frame bleed into the card's padding and not to its frame, and their
  *   first column starts on the card's text edge, in both themes,
+ * - their header rule leaves the bleed out: the end header cells draw it as a background
+ *   that their padding holds in from the band's ends, and draw no bottom border. JSDOM
+ *   drops a background-size with calc(), so stories/table-card.test.js measures the ends,
+ * - a card that holds a row table keeps its 12px corners at the top, and a selected row's end
+ *   cells take the same corner. A hovered row shares the selector, and JSDOM has no :hover,
  * - a viewer bleeds by the card's side inset in both themes,
  * - a stat tile keeps its box and does not hang, with a 24px side inset in both themes
  *   at every width.
@@ -47,7 +52,8 @@ const px = (value) => {
   return plain ? Number(plain[1]) : NaN;
 };
 
-const ROWS = '<thead><tr><th>Campaign</th><th>Clicks</th></tr></thead><tbody><tr><td>Demo</td><td>12</td></tr></tbody>';
+const ROWS = '<thead><tr><th>Campaign</th><th>Clicks</th></tr></thead><tbody><tr><td>Demo</td><td>12</td></tr>'
+  + '<tr class="picked"><td class="ui-table__selection"><input type="checkbox" checked></td><td>7</td></tr></tbody>';
 const PAGE = `<div class="ui-app"><main class="ui-app__main"><h1>Campaigns</h1>
   <section class="ui-card" id="rows"><table class="ui-table ui-table--hover">${ROWS}</table></section>
   <section class="ui-card" id="frame"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></section>
@@ -88,6 +94,18 @@ export function checkBleed(sheets = SHEETS, widths = WIDTHS) {
           // The end cell, and the frame's side band, give the bleed back to the text edge.
           const given = side(getComputedStyle, card.querySelector('th'), 'Left').padding + (id === 'frame' ? side(getComputedStyle, part, 'Left').border : 0);
           if (given !== bleed) problems.push(at(`#${id}: the first column sits ${bleed - given}px off the card's text edge`));
+          // The header rule starts on the text edge, so only a band reaches past it (#1009).
+          const th = getComputedStyle(card.querySelector('th'));
+          const inset = !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(th.borderBottomColor) || !/linear-gradient/.test(th.backgroundImage)
+            || th.backgroundRepeat !== 'no-repeat';
+          if (inset) problems.push(at(`#${id}: the header rule runs past the card's text edge`));
+          // The card's top corners and the band's rounded ends (#1009).
+          const radius = getComputedStyle(card).getPropertyValue('--radius-md').trim();
+          const top = [getComputedStyle(card).borderTopLeftRadius, getComputedStyle(card).borderTopRightRadius];
+          if (top.some((r) => r !== radius)) problems.push(at(`#${id}: the card's top corners are ${top.join(' and ')}`));
+          const picked = card.querySelector('tr.picked');
+          const ends = [getComputedStyle(picked.firstElementChild).borderTopLeftRadius, getComputedStyle(picked.lastElementChild).borderBottomRightRadius];
+          if (ends.some((r) => r !== radius)) problems.push(at(`#${id}: the selected row's band ends are ${ends.join(' and ')}`));
         }
         if (id === 'viewer' && bleed !== c.padding) problems.push(at(`#viewer: the viewer bleeds ${bleed}px through a ${c.padding}px side inset`));
         measured += 1;
@@ -124,6 +142,12 @@ test('the bleed check rejects the hangs, bleeds and insets of 0.190.0', () => {
     ['the band at the frame', swap('table', '{ --ui-table-reach: var(--cell-gap); }', '{ --ui-table-reach: var(--space-6); }'), '#rows: the part bleeds 24px', 1280],
     // End cells that keep the old 24px push the columns off the card's text edge.
     ['the end cell', swap('table', '{ --cell-edge: var(--cell-gap); }', '{ --cell-edge: var(--space-6); }'), "#rows: the first column sits -8px off the card's text edge", 1280],
+    // A header rule drawn as the cell's border again runs to the band's ends.
+    ['the header rule', swap('table', '  border-bottom-color: transparent;\n  background-image: linear-gradient(var(--border), var(--border));', '  background-image: none;'), "#rows: the header rule runs past the card's text edge", 1280],
+    // The square top of #850, put back.
+    ['the square top', swap('card', 'difference. */', 'difference. */\n.ui-card:has(> .ui-table), .ui-card:has(> .ui-table-scroll) { border-top-left-radius: 0; border-top-right-radius: 0; }'), "#rows: the card's top corners are 0px and 0px", 1280],
+    // A band whose ends square off again.
+    ['the band ends', swap('table', '  border-start-start-radius: var(--radius-md);\n  border-end-start-radius: var(--radius-md);', '  border-start-start-radius: 0;\n  border-end-start-radius: 0;'), "#frame: the selected row's band ends are 0px", 1280],
     // A viewer that stops bleeding does the same.
     ['the viewer bleed', swap('card', 'margin: var(--space-4) calc(-1 * var(--ui-card-inset)) 0;', 'margin: var(--space-4) 0 0;'), '#viewer: the viewer bleeds 0px', 390],
     // A light tile that narrows moves its text off the tile's 24px box.

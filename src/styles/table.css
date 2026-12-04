@@ -638,6 +638,24 @@ a.ui-identity:hover { color: var(--strong); }
 .ui-card > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) { --ui-table-reach: var(--space-4); }
 .ui-card > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense).ui-table--compact) { --ui-table-reach: var(--space-3); }
 .ui-card > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense).ui-table--comfortable) { --ui-table-reach: var(--space-5); }
+/* The table's edge is the card's text edge, so the header rule starts and ends there and
+   only a row's band reaches past it. The end cells' padding holds the band. Owner,
+   rev_28a53ddfc255/d9 (#1009) */
+:is(.ui-card > .ui-table, .ui-card > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) thead th:is(:first-child, :last-child) {
+  border-bottom-color: transparent;
+  background-image: linear-gradient(var(--border), var(--border));
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-size: calc(100% - var(--cell-edge)) 1px;
+  background-position: right bottom;
+}
+:is(.ui-card > .ui-table, .ui-card > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) thead th:last-child { background-position: left bottom; }
+:is(.ui-card > .ui-table, .ui-card > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) thead th:only-child { background-size: calc(100% - 2 * var(--cell-edge)) 1px; background-position: center bottom; }
+/* A labelled button draws its frame, so in a card its frame, not its label, meets the text
+   edge. An icon button keeps the glyph rule above. Owner, rev_28a53ddfc255/d9 (#1009) */
+:is(.ui-card > .ui-table, .ui-card > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) td.ui-table__act:last-child:not(:has(.ui-btn--icon)) { padding-right: var(--cell-edge); }
+/* The header drops its rule over a hovered first row, as #773 has it. */
+:is(.ui-card > .ui-table, .ui-card > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) thead:has(+ tbody > tr:first-child:hover) th { background-image: none; }
 /* The band's ends take the card's corner. A selected row is a band too. */
 :is(.ui-card > .ui-table, .ui-card > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:is(:hover, :has(> .ui-table__selection :checked)) > :is(td, th):first-child {
   border-start-start-radius: var(--radius-md);
