@@ -136,6 +136,7 @@ export function checkBleed(sheets = SHEETS, widths = WIDTHS) {
           const cs = getComputedStyle(card);
           if (!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor)) problems.push(at(`#${id}: the card draws a fill`));
           if (c.border !== 0) problems.push(at(`#${id}: the card draws an edge`));
+          if (cs.boxShadow !== 'none') problems.push(at(`#${id}: the card casts a shadow ${cs.boxShadow}`));
           // The band reaches past the column by the card's padding, the reach.
           if (!(bleed > 0 && bleed === c.padding)) problems.push(at(`#${id}: the part bleeds ${bleed}px through a ${c.padding}px side inset`));
           // The end cell, and the frame's side band, give the bleed back to the text edge.
@@ -234,9 +235,10 @@ test('the bleed check rejects the hangs, bleeds, insets and lost box of 0.190.0'
     // option B of #1009 did.
     ['the inset table card', swap('table', '  padding-inline: var(--ui-table-reach);\n  margin-inline', '  padding-inline: var(--space-6);\n  margin-inline'), "#rows: the card's text edge sits 8px off the page's content edge", 1280],
     // A table card that stops hanging sets its text inside the page's edge by the reach.
-    ['the table card hang', swap('table', '  margin-inline: calc(-1 * var(--ui-table-reach));\n  background: transparent;', '  margin-inline: 0;\n  background: transparent;'), "#rows: the card's text edge sits 16px off the page's content edge", 1280],
+    ['the table card hang', swap('table', '  margin-inline: calc(-1 * var(--ui-table-reach));\n  background', '  margin-inline: 0;\n  background'), "#rows: the card's text edge sits 16px off the page's content edge", 1280],
     // A dark table card that draws its fill or its edge again puts an edge under the band.
     ['the table card fill', swap('table', '  background: transparent;\n  border-width: 0;', '  background: var(--surface);\n  border-width: 0;'), 'dark 1280px #frame: the card draws a fill', 1280],
+    ['the table card shadow', swap('card', '> .ui-skel--table.ui-skel--rows) { box-shadow: none; }', '> .ui-skel--table.ui-skel--rows) { }'), 'light 1280px #rows: the card casts a shadow', 1280],
     ['the table card edge', swap('table', '  border-width: 0;\n}', '  border-width: 1px;\n}'), 'dark 1280px #rows: the card draws an edge', 1280],
     // End cells that keep the old 24px push the columns off the card's text edge.
     ['the end cell', swap('table', '{ --cell-edge: var(--cell-gap); }', '{ --cell-edge: var(--space-6); }'), "#rows: the first column sits -8px off the card's text edge", 1280],

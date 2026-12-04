@@ -118,8 +118,9 @@ test('the sweep sees every box-shadow the kit ships', () => {
 // 31 -> 27: #979 draws a tile's edge as its border, so the strip's light track edge, the
 // accent tile's inset edge and the two `box-shadow: none` that took the edge off went.
 // 27 -> 29: #987's soft card drops the cast to `none`, and its raised card rests on --elev-rest.
-  assert.equal(sweep.length, 29,
-    `the kit's stylesheets declare ${sweep.length} box-shadow rules, not the pinned 29. `
+// 29 -> 30: a card that frames a row table is the page, so it drops #987's light cast to `none`, #1009.
+  assert.equal(sweep.length, 30,
+    `the kit's stylesheets declare ${sweep.length} box-shadow rules, not the pinned 30. `
     + 'Adding or removing one is fine — move the number, and check the new declaration '
     + 'against docs/foundations.md#elevation.');
   assert.ok(new Set(sweep.map((d) => d.file)).size >= 8,
