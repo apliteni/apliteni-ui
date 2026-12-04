@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type RefObject } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { DEFAULT_PAGE_SIZE } from '@apliteni/apliteni-ui';
 import { prefersReducedMotion } from '@apliteni/apliteni-ui/motion';
 import { Crossfade } from './Crossfade';
@@ -41,6 +41,12 @@ export type PaginationProps = {
 // here needs a pager class of its own, and Button has no room for one. In the numbered and
 // jump strips, First, Prev, Next and Last are outlined secondary steps (#877). The page
 // numbers stay ghost. Pagination.test.tsx reads both trios off Button.
+// DESIGN ROUND #904, not for merge: the refined look of the steps pager for the owner's second
+// round. With `soft`, each step is the kit's soft Button, the total is semibold and the pager
+// keeps one row at every width. DataTable draws the line between the table and the pager.
+export type PagerLookName = 'soft';
+export const PagerLook = createContext<PagerLookName | null>(null);
+
 const GHOST_SM = 'ui-btn ui-btn--ghost ui-btn--sm';
 const SECONDARY_SM = 'ui-btn ui-btn--secondary ui-btn--sm';
 
@@ -122,8 +128,8 @@ function useStepFocus(nav: RefObject<HTMLElement | null>, pressed: RefObject<HTM
 // The steps strip: circular ghost glyphs with no Last (#953). The strip follows the count, so
 // on page 1 First keeps its place hidden, and Prev and Next stay under the pointer. #877
 // why: guidelines/button-labels.md#earn-a-wordless-button
-function glyphStep(name: string, target: number, loading: boolean, end: boolean, onClick: (e: { currentTarget: HTMLButtonElement }) => void) {
-  const props = { variant: 'ghost', size: 'sm', className: 'ui-pager__step', 'data-page': target, disabled: loading || end, onClick } as const;
+function glyphStep(name: string, target: number, loading: boolean, end: boolean, onClick: (e: { currentTarget: HTMLButtonElement }) => void, look: PagerLookName | null) {
+  const props = { variant: look ?? 'ghost', size: 'sm', className: 'ui-pager__step', 'data-page': target, disabled: loading || end, onClick } as const;
   if (name === 'Prev') return <Button {...props} key="prev" iconOnly icon="chevronLeft" aria-label="Previous page" />;
   if (name === 'Next') return <Button {...props} key="next" iconOnly icon="chevronRight" aria-label="Next page" />;
   if (name !== 'First') return null;
@@ -135,10 +141,17 @@ function glyphStep(name: string, target: number, loading: boolean, end: boolean,
  * alone (#953), and the page is for a screen reader, so a page turn still announces where the
  * reader is. Numbered and jump keep the row range.
  */
-function statusOf(kind: string, at: number, size: number, count: { rows: number; last: number } | null, noun: PaginationProps['totalLabel']): [string, string | null] {
+function statusOf(kind: string, at: number, size: number, count: { rows: number; last: number } | null, noun: PaginationProps['totalLabel'], look: PagerLookName | null): [ReactNode, string | null] {
   if (!count) return [`Page ${fmt(at)}`, null];
   const { rows, last } = count;
-  if (kind === 'steps') return [countOf(rows, noun), rows ? `, page ${fmt(at)} of ${fmt(last)}` : null];
+  if (kind === 'steps') {
+    const words = countOf(rows, noun);
+    const where = rows ? `, page ${fmt(at)} of ${fmt(last)}` : null;
+    if (!look) return [words, where];
+    // #904: with the look, the total is its own part in the semibold weight. The words are the same.
+    const figure = fmt(rows);
+    return [<><span className="ui-pager__total">{figure}</span>{words.slice(figure.length)}</>, where];
+  }
   const from = (at - 1) * size + 1;
   const to = Math.min(at * size, rows);
   if (rows === 0) return ['0 of 0', null];
@@ -167,6 +180,7 @@ export function Pagination({
   onPageChange, onPageSizeChange, scrollOnPageChange = false,
 }: PaginationProps) {
   const auto = useId();
+  const look = useContext(PagerLook);
   // The jump input holds what the reader is typing until they commit it, so a
   // half-typed "1" on the way to "15" cannot turn the page under them.
   const [draft, setDraft] = useState('');
@@ -213,7 +227,7 @@ export function Pagination({
   // the factory returns the empty string, this renders nothing.
   if (single && !sizes.length) return null;
 
-  const [status, where] = statusOf(kind, at, size, counted ? { rows: rows as number, last: last as number } : null, totalLabel);
+  const [status, where] = statusOf(kind, at, size, counted ? { rows: rows as number, last: last as number } : null, totalLabel, look);
 
   const go = (n: number) => {
     onPageChange?.(n);
@@ -222,7 +236,7 @@ export function Pagination({
   };
   const step = (label_: string, target: number, disabled: boolean) => {
     const onClick = (e: { currentTarget: HTMLButtonElement }) => { pressed.current = e.currentTarget; go(target); };
-    if (kind === 'steps') return glyphStep(label_, target, loading, disabled, onClick);
+    if (kind === 'steps') return glyphStep(label_, target, loading, disabled, onClick, look);
     // A control at an end is disabled and stays where it is: removing it slides
     // the next control under a pointer already travelling toward it.
     return <button key={label_} type="button" className={`${SECONDARY_SM} ui-pager__step`} data-page={target}
@@ -307,7 +321,7 @@ export function Pagination({
 
   return (
     <nav ref={nav}
-      className={cx('ui-pager', `ui-pager--${kind}`, !counted && 'ui-pager--open', single && 'ui-pager--single')}
+      className={cx('ui-pager', `ui-pager--${kind}`, !counted && 'ui-pager--open', single && 'ui-pager--single', kind === 'steps' && !!look && `ui-pager--look-${look}`)}
       aria-label={label} aria-busy={loading ? true : undefined}>
       {/* The only live region in the strip: numbers, size control and four
           buttons all announcing would read one page turn out four times. */}

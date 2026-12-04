@@ -52,3 +52,15 @@
    that renders nothing leaves no box. */
 .rx-table-pager--part { margin-top: var(--space-4); }
 .rx-table-pager--part:empty { display: none; }
+
+/* Design proposal: place the separator in the frame's bottom band, beyond the row fills. */
+.ui-table-scroll:has(+ .rx-table-pager .ui-pager--look-soft) {
+  background-image: linear-gradient(var(--border), var(--border));
+  background-repeat: no-repeat;
+  background-origin: padding-box;
+  background-size: 100% var(--ring-width);
+  background-position: left calc(100% + var(--ring-width));
+}
+/* The frame's focus ring draws in the same band, so the line gives way to it. */
+.ui-table-scroll:has(+ .rx-table-pager .ui-pager--look-soft):focus-visible { background-image: none; }
+.ui-table:has(+ .rx-table-pager .ui-pager--look-soft) { border-bottom: var(--ring-width) solid var(--border); }

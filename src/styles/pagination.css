@@ -207,3 +207,23 @@ a.ui-pager__page:hover { color: var(--strong); }
     color: Canvas; /* muted-ink: state — unavailable control */
   }
 }
+
+/* DESIGN ROUND #904, round 2, not for merge: the refined look of the steps pager. React
+   <Pagination> adds the class from the PagerLook context. The steps are the kit's soft Buttons. */
+.ui-pager--look-soft .ui-pager__total { font-weight: var(--weight-semibold); }
+/* With a mouse the discs stand one inner gap apart. On touch, tap-zone.css keeps its 12px. */
+.ui-pager--look-soft .ui-pager__steps { gap: var(--space-2); }
+/* Keep all pager parts on one row. */
+.ui-pager--look-soft,
+.ui-pager--look-soft .ui-pager__steps { flex-wrap: nowrap; }
+.ui-pager--look-soft .ui-pager__status { white-space: nowrap; }
+.ui-pager--look-soft .ui-pager__steps,
+.ui-pager--look-soft .ui-pager__size { flex: none; }
+@media (max-width: 560px) {
+  .ui-pager--look-soft { font-size: var(--text-xs); column-gap: var(--space-1); }
+  .ui-pager--look-soft .ui-pager__size { gap: 0; padding-inline-start: var(--space-1); }
+  .ui-pager--look-soft .ui-pager__size-select {
+    padding-inline: var(--space-1) var(--space-4);
+    background-position: right var(--space-1) center;
+  }
+}

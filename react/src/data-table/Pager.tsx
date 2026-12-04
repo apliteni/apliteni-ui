@@ -1,5 +1,5 @@
-import type { ReactNode, RefObject } from 'react';
-import { Pagination, type PaginationProps } from '../Pagination';
+import { useContext, type ReactNode, type RefObject } from 'react';
+import { Pagination, PagerLook, type PaginationProps } from '../Pagination';
 import type { useTablePaging } from './paging';
 import type { usePagerStrip } from './frame';
 
@@ -27,6 +27,9 @@ export function TablePager({ paging, strip: { holdPagerBox, strip }, total, hasM
 
 /** The place under the rows where the kit's pager, or the caller's own part, stands. */
 export function PagerBox({ strip: { holdPagerBox, strip }, kit = false, children }: { strip: ReturnType<typeof usePagerStrip>; kit?: boolean; children: ReactNode }) {
+  // #904, round 2: with the look, the strip also ends where the frame's side band starts, so
+  // the pager and the line above it end on one edge when the table is wider than the room.
+  const look = useContext(PagerLook);
   if (children == null || typeof children === 'boolean') return null;
   return (
     // The strip that pages a table may not be wider than the rows it pages (#504).
@@ -34,7 +37,7 @@ export function PagerBox({ strip: { holdPagerBox, strip }, kit = false, children
     // measured: a cap rather than a width, so a pager wider than the table wraps
     // inside it and a table wider than the room still leaves the strip in the room.
     <div className={kit ? 'rx-table-pager' : 'rx-table-pager rx-table-pager--part'} ref={holdPagerBox}
-      style={strip ? { maxWidth: strip.width, marginInlineStart: strip.inset || undefined } : undefined}>
+      style={strip ? { maxWidth: strip.width, marginInlineStart: strip.inset || undefined, marginInlineEnd: (look && strip.inset) || undefined } : undefined}>
       {children}
     </div>
   );
