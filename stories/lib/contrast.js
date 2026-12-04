@@ -739,7 +739,7 @@ export async function walkStories({
   );
   const win = dom.window;
   // Plenty of stories build their markup with document.createElement (the
-  // feedback demo, the icon grid, the motion playground). Give them a real DOM
+  // icon grid, the motion playground). Give them a real DOM
   // to build in, exactly as stories/a11y.test.js does, or ten stories throw
   // "document is not defined" and fall out of the walk.
   installDomGlobals(win);
