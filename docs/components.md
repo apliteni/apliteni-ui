@@ -1292,8 +1292,18 @@ rows, in both themes.
 | `lines` | `.ui-card--rows-lines` | A line between two rows, from text edge to text edge. | Rows that a reader compares down a column: records, or labels with a value at the far end. | A short list that a reader takes in at one look. |
 | `space` | `.ui-card--rows-space` | No line and no row padding. 12px, `--space-3`, separates two rows. A row with a control is at least 32px high. | A list of 5 rows or fewer: labels with their values, or rows that each hold a control. | A long list of records. |
 
-Rows that name no `rows` keep their look from before the layouts: a line in dark and no line in
-light. The second line of a row, `.hint`, is body text, `--text-base` in body ink. The caption
+Rows that name no `rows` keep their separators from before the layouts: a line in dark and no
+line in light.
+
+A row keeps its label beside its value while the label has at least 8rem (128px). In a narrower
+row the value moves under its label as one block, so the label does not wrap word by word. On a
+screen 560px wide or narrower, every row stacks: a value stands 4px under its label, and a button
+or a switch stands 20px under it, clear of the text. A value that is text, a plain link, a select
+or a text field takes the 4px. In the app shell, `.ui-app__main`, at 720px or narrower, a row
+keeps the shell's own 12px. A row that ends in a `.ui-card__glyph` keeps the glyph at its end at
+every width, and its content wraps its own text.
+
+The second line of a row, `.hint`, is body text, `--text-base` in body ink. The caption
 under a figure stays 13px. `.ui-card__end` holds a row's value and its actions side by side, 16px
 apart.
 
