@@ -17,6 +17,12 @@ export const RELEASES = [
     ],
   },
   {
+    v: '0.239.4', date: '2026-12-04',
+    changes: [
+      ['fixed', 'The `DatePicker` calendar in a `Field` is as wide as the calendar again, not as wide as its trigger, so the weekday names and the month name keep one line. A list panel in a `Field` is still as wide as its trigger. Part of #1006.', ['DatePicker']],
+    ],
+  },
+  {
     v: '0.239.2', date: '2026-12-04',
     changes: [
       ['added', 'A `Dropdown` menu panel takes `head={{ title, actions }}`: a title and one or two small borderless buttons, which the arrows reach before the rows. An action with `icon: \'checkCheck\'` (Mark all read) or `icon: \'gear\'` (Preferences) is wordless, and its label is its name and hover title. Part of #970.', ['Dropdown']],
