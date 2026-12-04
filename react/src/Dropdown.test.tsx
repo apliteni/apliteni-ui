@@ -1888,9 +1888,9 @@ const EVENTS = [{ label: 'Payout run PR-204 failed', value: 'payout' }, { label:
 
 describe('the menu panel error (#970)', () => {
   // The parent that owns the load: Retry loads the rows, so the Retry button goes.
-  const Loading = ({ onRetry = () => {} }: { onRetry?: () => void }) => {
+  const Loading = ({ onRetry = () => {}, search = false }: { onRetry?: () => void; search?: boolean }) => {
     const [failed, setFailed] = useState(true);
-    return <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Bell" items={failed ? [] : EVENTS}
+    return <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Bell" items={failed ? [] : EVENTS} search={search}
       error={failed ? { message: 'Notifications did not load.', onRetry: () => { onRetry(); setFailed(false); } } : undefined} />;
   };
 
@@ -1923,6 +1923,24 @@ describe('the menu panel error (#970)', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
     expect(dd.classList.contains('open')).toBe(true);
     expect(document.activeElement).toBe(rowsOf(dd)[0]);
+  });
+
+  // The error takes the search field's place, so the panel keys as the error panel does.
+  it('a search panel that failed to load gives the arrows to Retry', async () => {
+    const user = userEvent.setup();
+    const onRetry = vi.fn();
+    const { container } = render(<Loading onRetry={onRetry} search />);
+    const dd = container.querySelector('.ui-dropdown')!;
+    within(dd as HTMLElement).getByRole('button', { name: 'Notifications' }).focus();
+    await user.keyboard('{ArrowDown}');
+    const retry = screen.getByRole('menuitem', { name: 'Retry' });
+    expect(document.activeElement).toBe(retry);
+    await user.keyboard('{ArrowDown}');
+    expect(document.activeElement).toBe(retry);
+    await user.keyboard('{Enter}');
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(dd.classList.contains('open')).toBe(true);
+    expect(dd.contains(document.activeElement)).toBe(true);
   });
 
   it('a Retry that leaves no row gives the focus to the trigger', async () => {

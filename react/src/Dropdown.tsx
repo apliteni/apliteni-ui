@@ -386,7 +386,9 @@ export function Dropdown({
   const given_ = search ? strip(search === true ? {} : search) : null;
   const n = given_ ? countOf(given_.count, rows) : null;
   const counted = n == null ? undefined : `Search ${n} ${given_?.noun || 'people'}`;
-  const sx = given_ ? {
+  // A failed load shows the error in the field's place, so the panel keys as an error panel does
+  // until the rows come. #970
+  const sx = given_ && !error ? {
     ...SEARCH_DEFAULTS, ...given_,
     placeholder: given_.placeholder || counted || SEARCH_DEFAULTS.placeholder,
     label: given_.label || counted,
