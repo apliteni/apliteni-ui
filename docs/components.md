@@ -1006,8 +1006,8 @@ row. `neutral` is a deprecated no-op kept for compatibility, and goes at the nex
 `icon` draws a glyph before its label. With `iconOnly`, the glyph is the whole button, and the label
 is its name and its hover title. The wordless choice draws a 32px tile around the 20px view icon,
 which is larger than the 16px lead of a labelled option. Below the phone step it keeps a 44px tap
-zone outside the tile, as the back link does. A small wordless switch on a toolbar is 24px with a
-mouse and 36px on a touch screen.
+zone outside the tile, as the back link does. A small wordless switch on a toolbar is 32px with a
+mouse and 44px on a touch screen.
 
 **What the user sees.** Each option is a square-cornered tile with a 1px edge. By default the
 chosen tile has the grey selected fill, no edge and a small check before its label, with no accent.
@@ -1144,9 +1144,8 @@ also on a phone.
 A small [query search](#query-search) takes `size="sm"`, and its chips are then a small filter bar.
 In a toolbar the query search takes the free width up to 560px, and its chips grow it downwards. So Group by and the
 view switch stay level with its field, and the view switch stands at the end of the row. Each
-wordless view option is as wide as the row's control height less the track's padding: 24px with a
-mouse and 36px on a touch screen (`src/styles/layout.css`). On a touch phone each option reaches
-44px into the free room beside the switch.
+wordless view option is as wide as the row's control height: 32px with a mouse and 44px on a touch
+screen (`src/styles/layout.css`). So on a touch phone each option meets the 44px tap floor itself.
 
 **Room on the screen.** The row wraps only when the text field would be narrower than 6rem. At 560px
 and below, each search field takes the full line and the other controls wrap under it. The toolbar
