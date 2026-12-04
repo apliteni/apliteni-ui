@@ -641,8 +641,9 @@ A glyph trigger outside the page shell, such as a bell on a page, takes
 - The trigger shows only the chosen value or the placeholder. Put the name of the control in a
   [`Field`](#fields) label, or give `ariaLabel`. For the name in a filter row, see
   [Filter bar](#filter-bar).
-- The trigger has the accent edge under the pointer, while pressed and while its panel is open. In
-  those states a ghost trigger has the fill of a hovered table row. A trigger that a product draws
+- The trigger has a quiet button's grey fill under the pointer, while pressed and while its panel
+  is open. It keeps its own edge and shows no accent. In those states a ghost trigger has the same
+  fill and no edge. A trigger that a product draws
   with no edge or no ground, such as a band control or the account block, keeps its hover fill.
   Under the focus ring the edge keeps its width and goes transparent, so focus shows one line.
 - The panel opens below the trigger, and `direction="up"` opens it above. `align` chooses the edge
@@ -965,7 +966,8 @@ room (`src/styles/tap-zone.css`, `.ui-query__chip`).
 
 `Checkbox` is an option that the user turns on or off and then submits. `type="radio"` is one choice
 of a few that all stay visible. `CheckList` groups options under a legend. `Switch` is a setting
-that takes effect at once.
+that takes effect at once. `appearance="blocks"` on `CheckList` draws each option as a box, with its
+`hint` as a second line inside the box.
 
 ```tsx
 <CheckList legend="Notify me">
@@ -974,9 +976,11 @@ that takes effect at once.
 </CheckList>
 ```
 
-**What the user sees.** A resting box has the field fill and an edge that is clear on the page, a
-card, a menu and a hovered row. A checked box, a partial box and a checked radio have a light accent
-tint, an accent edge and an accent mark. `Checkbox` has no `indeterminate` prop. Set the DOM property
+**What the user sees.** A resting box has the field fill and a 1px edge that is clear on the page,
+a card, a menu and a hovered row. A checked box, a partial box and a checked radio keep the field
+fill, and take a strong edge and a strong mark, with no accent. In blocks, the whole box toggles the
+option. A chosen block has the grey selected fill and no edge, and the focus ring goes around the
+block. `Checkbox` has no `indeterminate` prop. Set the DOM property
 through a ref, and the box shows a short dash. `hint` stands under the label and describes the box.
 A disabled box has the disabled paint of every other control, and dims its hint.
 
@@ -1054,26 +1058,30 @@ Upload button stays the keyboard path.
   options={[{ value: 'm', label: 'Month' }, { value: 'q', label: 'Quarter' }, { value: 'y', label: 'Year' }]} />
 ```
 
-`appearance` is `pill`, the default, or `underline`. `size="sm"` makes the pill smaller. The
+`appearance` is `pill`, the default, which draws tiles, or `underline`. `multiple` lets the user
+choose several tiles: `value` is then a list of values, and `onChange` gets the new list. An
+option's `isNew` puts the new-item dot after its label. `size="sm"` makes the tile smaller. The
 underline keeps one 13px type size in both sizes, so `size` does not change it. `block` fills the
 row. `neutral` is a deprecated no-op kept for compatibility, and goes at the next major. An option's
 `icon` draws a glyph before its label. With `iconOnly`, the glyph is the whole button, and the label
-is its name and its hover title. The wordless choice draws a 32px pill around the 20px view icon,
+is its name and its hover title. The wordless choice draws a 32px tile around the 20px view icon,
 which is larger than the 16px lead of a labelled option. Below the phone step it keeps a 44px tap
-zone outside the pill, as the back link and the theme switch do. A small wordless switch on a
-toolbar keeps each option round: 24px with a mouse and 36px on a touch screen.
+zone outside the tile, as the back link does. A small wordless switch on a toolbar is 32px with a
+mouse and 44px on a touch screen.
 
-**What the user sees.** By default the chosen pill has the strong ink on the surface, with no
-accent. A chosen wordless option is a grey disc with the strong ink, so a view switch stays quieter
-than the field and the main button beside it. When a product needs the accent, `accent` gives the chosen pill the accent fill of a
-primary button. In vanilla CSS the class is `.ui-seg--accent`. The chosen underline tab is its
+**What the user sees.** Each option is a square-cornered tile with a 1px edge. By default the
+chosen tile has the grey selected fill, no edge and a small check before its label, with no accent.
+A chosen wordless option has the fill and no check, so a view switch stays quieter than the field
+and the main button beside it. When a product needs the accent, `accent` gives the chosen tile the
+accent fill of a primary button. In vanilla CSS the class is `.ui-seg--accent`. The chosen underline tab is its
 label with a 2px strong bar under it and no box. With `accent` the bar is the accent. Hover changes
 only the ink. When the options do not fit, they wrap onto more rows, so the strip never makes the
 column wider. A long label wraps inside its own option.
 
-**Keyboard and screen reader.** One named toolbar of pressed buttons, with one Tab stop. The arrow
+**Keyboard and screen reader.** One choice is a named radio group with one Tab stop. The arrow
 keys move and choose, wrap at the ends and skip disabled options. Home and End go to the first and
-last enabled option. In forced colours the chosen option uses the system highlight colours.
+last enabled option. With `multiple`, it is a named group of checkboxes: each tile is a Tab stop,
+and Space or Enter turns it on or off. In forced colours the chosen option uses the system highlight colours.
 
 ### Theme choice
 
@@ -1111,6 +1119,10 @@ address, use [`NavTabs`](#route-tabs).
 It draws a tablist and the panel of the chosen tab. Content of the other panels is not mounted. The
 tablist has one Tab stop, and a screen reader says "tab, 1 of 3". The arrow keys, Home and End move
 between tabs and choose them.
+
+An item's `isNew` puts the 8px accent dot after its label, and a screen reader hears "new". Set it
+to `false`, not `undefined`, when the user opens the tab: the dot goes and its room stays, so the
+tabs do not move.
 
 ### Filter bar
 
@@ -1192,9 +1204,8 @@ also on a phone.
 A small [query search](#query-search) takes `size="sm"`, and its chips are then a small filter bar.
 In a toolbar the query search takes the free width up to 560px, and its chips grow it downwards. So Group by and the
 view switch stay level with its field, and the view switch stands at the end of the row. Each
-wordless view option is as wide as the row's control height less the track's padding: 24px with a
-mouse and 36px on a touch screen (`src/styles/layout.css`). On a touch phone each option reaches
-44px into the free room beside the switch.
+wordless view option is as wide as the row's control height: 32px with a mouse and 44px on a touch
+screen (`src/styles/layout.css`). So on a touch phone each option meets the 44px tap floor itself.
 
 **Room on the screen.** The row wraps only when the text field would be narrower than 6rem. At 560px
 and below, each search field takes the full line and the other controls wrap under it. The toolbar
@@ -1387,8 +1398,9 @@ into view with its focus ring.
 as one table. When the content is wider than the column, the card takes the full column width and
 the content scrolls inside it. The card is as wide as the column in both themes.
 
-**Setting rows.** A setting row keeps its choice on one line. On a phone, the control stands under
-its label and hint. `ui-card__row--tight-choice` keeps a three-option row on one line below 360px.
+**Setting rows.** A setting row keeps its choice on one line beside its label when it fits. On a
+phone, the control stands under its label and hint, the first tile's edge on the row's text edge,
+and tiles that do not fit go to a second row. `ui-card__row--tight-choice` has no effect now.
 `ui-card__row--setting` keeps a label and one short control, such as a select, side by side
 while the label has at least 8rem (128px), also on a phone. The control takes a third of the row,
 and half of it at 560px or narrower. In a narrower row the control drops under its label whole.
@@ -2271,8 +2283,10 @@ fragments stay as they are.
 
 Ask what is behind the choice. If a choice shows a different block of content on the same page, that
 content is a panel. Use [`Tabs`](#tabs). If a choice only narrows a list, flips a unit or sets a
-preference, there is no panel. When all the options fit on one row, use [`Segmented`](#segmented).
-Both need a name in `label`.
+preference, there is no panel. For two to five short options, use [`Segmented`](#segmented). For
+longer labels or more options, use a radio or checkbox [`CheckList`](#checkbox-and-switch), and
+blocks when an option needs a second line. Above five options, one choice takes a dropdown. Both
+`Segmented` and `Tabs` need a name in `label`.
 
 ### SuccessPanel or Success?
 

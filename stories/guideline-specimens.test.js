@@ -141,7 +141,7 @@ const bellName = (page) => page.locator(`${BELL} > button`);
 const named = (locator, name) => locator.and(locator.page().getByRole('button', { name })).waitFor();
 const SWITCH = '[data-rule="state-not-destination"] [data-specimen="do"] input';
 const DISMISS = '[data-rule="never-nameless"] [data-specimen="do"] button';
-const DROP = '[data-rule="on-drag"] .gc-above [role="toolbar"]';
+const DROP = '[data-rule="on-drag"] .gc-above [role="radiogroup"]';
 const TARGET = '[data-rule="on-drag"] .ui-drop__target';
 
 // Each page, its actions in order, and where the focus must be after each one. Each action
@@ -150,7 +150,7 @@ const PAGES = [
   { key: 'drawers', id: 'guidelines-drawers--drawers', actions: [] },
   { key: 'file-drop', id: 'guidelines-file-drop--file-drop', actions: [
     ['click: No file', DROP, async (page) => {
-      await page.locator(DROP).getByRole('button', { name: 'No file' }).click();
+      await page.locator(DROP).getByRole('radio', { name: 'No file' }).click();
       await page.locator(TARGET).first().waitFor({ state: 'detached' });
     }],
     ['key: ArrowLeft', DROP, async (page) => {

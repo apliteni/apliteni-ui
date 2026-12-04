@@ -23,7 +23,7 @@ describe('the Tasks page', () => {
     const bar = document.querySelector('.ui-toolbar')!;
     expect(bar.contains(search())).toBe(true);
     expect(within(bar as HTMLElement).getByRole('button', { name: 'Group by: Status' })).toBeInTheDocument();
-    expect(within(bar as HTMLElement).getByRole('toolbar', { name: 'View' })).toBeInTheDocument();
+    expect(within(bar as HTMLElement).getByRole('radiogroup', { name: 'View' })).toBeInTheDocument();
   });
   it('keeps the search chips when the view changes, and writes them to the URL', async () => {
     const user = userEvent.setup();
@@ -31,7 +31,7 @@ describe('the Tasks page', () => {
     await user.click(search());
     await user.keyboard('state:done{Enter}');
     expect(rows()).toEqual(['Approve the office lease invoice', 'File the VAT return', 'Set the 2027 budget draft']);
-    await user.click(screen.getByRole('button', { name: 'Board' }));
+    await user.click(screen.getByRole('radio', { name: 'Board' }));
     expect(screen.getByRole('button', { name: 'Done: edit state:done' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: /^Task board/ }).querySelectorAll('[data-task]')).toHaveLength(3);
     expect(new URLSearchParams(window.location.hash.slice(1)).getAll('q')).toEqual(['state:done']);

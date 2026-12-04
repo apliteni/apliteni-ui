@@ -99,8 +99,9 @@ export function disabledRules(css) {
     for (const selector of splitSelectorList(sel)) {
       // A negative disabled condition selects a live control, so it cannot
       // prove that a disabled control repaints when enabled. It can be one of a
-      // list, as in `:not(.is-disabled, .is-danger)`.
-      if (!DISABLED_SEL.test(selector.replace(/:not\([^()]*\.is-disabled\b[^()]*\)/g, ''))) continue;
+      // list, as in `:not(.is-disabled, .is-danger)`, and it can be spelled as
+      // `[aria-disabled]`.
+      if (!DISABLED_SEL.test(selector.replace(/:not\([^()]*(?:\.is-disabled\b|\[aria-disabled[^\]]*\])[^()]*\)/g, ''))) continue;
       const opacity = m ? Number(m[1]) : 1;
       // A rule that says the state with the line around the box and nothing else repaints
       // that box and not what is inside it: the labels in there are dimmed by whichever

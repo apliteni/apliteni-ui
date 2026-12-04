@@ -1,5 +1,18 @@
 export const RELEASES = [
   {
+    v: '0.241.0', date: '2026-12-04',
+    changes: [
+      ['changed', '`Segmented` draws square-cornered tiles with a 1px edge in place of the pill strip. The chosen tile has the grey selected fill, no edge and a small check before its label. A strip is now a radio group, so a test that looks for a pressed button must look for a checked radio. A wordless tile on a toolbar is a square of the row\'s height: 32px with a mouse and 44px on a touch screen. Part of #979.', ['Segmented']],
+      ['added', '`Segmented` takes `multiple`: each tile is a checkbox, `value` is a list, and `onChange` gets the new list. An option\'s `isNew` puts an 8px accent dot after its label. Part of #979.', ['Segmented']],
+      ['changed', 'A checked checkbox or radio keeps the field fill and takes a strong edge and mark, with no accent. Its resting edge is 1px. Part of #979.', ['Checkbox']],
+      ['changed', 'A `Dropdown` trigger with the button look answers as a quiet button: under the pointer, while pressed and while its menu is open, it takes the grey fill and keeps its own edge, with no accent. Part of #979.', ['Dropdown']],
+      ['added', '`CheckList` takes `appearance="blocks"`: each option is a box with its hint as a second line, and a chosen block has the grey selected fill. Part of #979.', ['Checkbox']],
+      ['added', '`Tabs` items take `isNew`, which puts the new-item dot after the label. Set it to `false` when the user opens the tab, and the dot goes without moving the tabs. Part of #979.', ['Tabs']],
+      ['changed', 'In a setting row on a phone, the tiles wrap under the label and the first tile stands on the row\'s text edge. `ui-card__row--tight-choice` has no effect now. Part of #979.', ['Card']],
+      ['added', 'The Component choice guideline page has a new rule, "Choose the form of a choice". Selection rules on the Colour and theming page now name tiles and blocks. Part of #979.', ['Guidelines']],
+    ],
+  },
+  {
     v: '0.240.0', date: '2026-12-04',
     changes: [
       ['fixed', 'Breaking change fixed: 0.190.0 removed the light card\'s fill, edge and faint shadow with no opt-in, and since 0.228.0 a light card kept its 24px inset with no visible edge. In the light theme a card now draws its fill, its edge and its faint shadow again. This applies to `Card` and to each screen built on a card, such as a settings section. In light, `.ui-hairline` draws its line only on a block with no box, such as a flat card. The dark theme is unchanged. Part of #987.', ['Card']],
