@@ -1349,7 +1349,7 @@ and half of it at 560px or narrower. In a narrower row the control drops under i
 Put the label in a `<label class="lab">` that names the control.
 
 **An open row.** `ui-card__row--open` makes a whole row one link or button that opens its record,
-such as a drawer or a detail page. Use an `<a>` or a `<button>`, with `<span>` parts inside. Its
+such as a modal, a drawer or a detail page. Use an `<a>` or a `<button>`, with `<span>` parts inside. Its
 end, a `.ui-card__end` with a status or a `.ui-card__glyph`, stands on the row's end edge at every
 width. The row is one keyboard stop with the focus ring. Under the pointer the row takes the band
 of a hover table in a card: `--surface-2`, or `--surface-3` in light so a neutral badge keeps 4.5:1, 16px past the text edge on each side, 12px at 560px or
@@ -1661,7 +1661,9 @@ its list takes a [drawer](#drawer), and a destructive question takes [`Confirm`]
 body scrolls and is a keyboard stop, so a keyboard reader can reach it with Tab and scroll it. The
 title, the close control and the footer stay visible. The title is an `h2`. `initialFocusRef`
 chooses the first focus. `size="sm"` gives a 360px panel for a short sign-in form. Without `size`,
-the panel has the default wide size.
+the panel has the default wide size. While it closes, it keeps the title, the body and the footer
+that it showed while open. So a form that clears its state on close does not change the panel's
+height as it leaves.
 
 **On a phone.** At 560px and narrower, with a coarse pointer, each footer button has a 44px tap zone,
 and the buttons keep their drawn size.
@@ -1696,7 +1698,8 @@ one record takes a page. When a flow needs a drawer or a page: [Drawer](../guide
 `side` is `right`, `left`, `top` or `bottom`. `size` is `sm`, `md` or `lg`. `status` puts the state
 of the record, such as one `Badge`, directly after the title. `headerActions` puts controls at the
 end of the header, before the close button. `mark` puts a mark, such as a product logo, before the
-title. Screen readers skip it, and the title stays the drawer's name.
+title. Screen readers skip it, and the title stays the drawer's name. While the drawer closes, it
+keeps the content that it showed while open, as a `Modal` does.
 
 **A long title.** The title stays on one line. A long title ends in an ellipsis before the status,
 and the status, the actions and the close button stay whole. A cut title is a Tab stop. On hover, on

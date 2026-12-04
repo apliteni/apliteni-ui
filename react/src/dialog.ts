@@ -206,6 +206,17 @@ function exit(entry: Entry) {
 const EXIT_SLACK_MS = 50;
 
 /**
+ * What a dialog showed while it was open. While it leaves, it keeps that content, so a
+ * caller that clears its state on close cannot empty a title or a label during the exit
+ * motion and change the panel's height under the reader. #987
+ */
+export function useHeldWhileLeaving<T>(open: boolean, content: T): T {
+  const held = useRef(content);
+  if (open) held.current = content;
+  return held.current;
+}
+
+/**
  * Mount on `open`, then add the open class once the start state has been styled, so the
  * stylesheet's transition runs from it. On close, drop the class and stay mounted until
  * the panel's transition ends, then unmount.

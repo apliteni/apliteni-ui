@@ -70,7 +70,7 @@ const Region = ({ stacked = false }: { stacked?: boolean }) => <Card elevation="
     : <Setting key={label} label={label} options={options} />)}
 </Card>;
 
-// Agent records that open in a drawer. The Don't keeps their dates in the row, or opens
+// Agent records that open in a modal. The Don't keeps their dates in the row, or opens
 // them by the name alone.
 type Agent = { name: string; access: string; live: boolean };
 const AGENTS: Agent[] = [{ name: 'Invoice reader', access: 'Read invoices', live: true },

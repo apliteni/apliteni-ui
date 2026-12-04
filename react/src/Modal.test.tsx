@@ -60,6 +60,23 @@ it('on close drops is-open and stays mounted until the panel\'s transitionend', 
   expect(scrim()).toBeNull();
 });
 
+// A caller that clears its state on close, as an edit form often does, must not empty the
+// title, the field label or the footer while the panel fades: the label's line would go,
+// and the panel would shrink under the reader. #987
+it('keeps what it showed while open until it has left', () => {
+  panelTiming('transition-duration: 10s;');
+  const shown = (field: string | null) => <Modal open={field !== null} title={`Edit ${field ?? ''}`} onClose={() => {}}
+    footer={field && <button type="button">Save</button>}><label>{field ?? ''}</label></Modal>;
+  const { rerender } = render(shown('phone'));
+  rerender(shown(null));
+  expect(scrim()).not.toBeNull();
+  expect(document.querySelector('.rx-modal__title')).toHaveTextContent('Edit phone');
+  expect(document.querySelector('.rx-modal__body label')).toHaveTextContent('phone');
+  expect(document.querySelector('.rx-modal__foot')).toHaveTextContent('Save');
+  rerender(shown('email'));
+  expect(document.querySelector('.rx-modal__title')).toHaveTextContent('Edit email');
+});
+
 it('unmounts on a timer sized from the computed transition when transitionend never comes', () => {
   vi.useFakeTimers();
   panelTiming('transition-duration: 250ms;');

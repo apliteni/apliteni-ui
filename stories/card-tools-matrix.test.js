@@ -8,7 +8,9 @@
  *  - A card row keeps its label beside its value while the label has 8rem, and does not wrap it
  *    in less. A value under its label stands 4px under it, and a button, a switch or a choice
  *    stands 20px under it. A row in the app shell takes the shell's gap, so only its wrapping is
- *    held. A row-end glyph stays on its content's line at every width.
+ *    held. A row-end glyph stays on its content's line at every width. An open row's end, its
+ *    status and glyph, stays on its name's line at the row's end edge, also in the app shell
+ *    beside a long name.
  * No step makes the page scroll sideways.
  *
  * The subjects are found, not listed: each story of storybook-static/index.json is opened once,
@@ -119,6 +121,8 @@ const ROWS = () => [...document.querySelectorAll('.ui-card__row')]
       wraps: l.height > line * 1.5, width: l.width, shell: Boolean(r.closest('.ui-app__main')),
       control: r.matches(':has(.ui-btn, .ui-switch), :has(> .ui-seg)'),
       glyph: r.matches(':has(> .ui-card__glyph:last-child)'),
+      // How far an open row's end stands from the row's end edge, inside its padding.
+      open: r.matches('.ui-card__row--open') ? r.getBoundingClientRect().right - parseFloat(getComputedStyle(r).paddingRight) - r.lastElementChild.getBoundingClientRect().right : null,
       side: r.matches(':has(> .ui-badge:last-child), :has(> .ui-card__glyph:last-child)') };
   });
 
@@ -151,8 +155,10 @@ async function rows(page, at, found) {
   for (const r of all) {
     const want = r.control ? 20 : 4;
     // The app shell sets its own row gap (layout.css, tap-zone.css), so its rows are held to the wrap check only.
-    if (r.under !== null && !r.shell && !r.glyph && Math.abs(r.under - want) > 1) found.push(`${at} "${r.text}": the value stands ${r.under.toFixed(1)}px under its label, not ${want}px`);
+    if (r.under !== null && !r.shell && !r.glyph && r.open === null && Math.abs(r.under - want) > 1) found.push(`${at} "${r.text}": the value stands ${r.under.toFixed(1)}px under its label, not ${want}px`);
     if (r.under !== null && r.glyph) found.push(`${at} "${r.text}": the glyph drops ${r.under.toFixed(1)}px under its content`);
+    if (r.under !== null && r.open !== null) found.push(`${at} "${r.text}": the end drops ${r.under.toFixed(1)}px under its name`);
+    if (r.open !== null && Math.abs(r.open) > 1) found.push(`${at} "${r.text}": the end stands ${r.open.toFixed(1)}px from the row's end edge`);
     if (r.under === null && !r.side && r.wraps && r.width < 127) found.push(`${at} "${r.text}": the label wraps in ${r.width.toFixed(0)}px beside its value`);
   }
   return all.length;
@@ -335,4 +341,42 @@ test('the card rows hold in each story that draws them, in light and dark', ON, 
     } finally { await ctx.close(); }
   }
   assert.deepEqual(caught.filter(([, ok]) => !ok).map(([says]) => says), [], 'a check did not see its own failure');
+});
+
+// The open rows of the Cards page, moved into an app shell's main column, with a long first name:
+// the shell wraps its own card rows at 720px and narrower. Its limit: the shell is the bare
+// `.ui-app__main` column, not a whole AppShell story, so the rail and the top bar are not drawn.
+const IN_SHELL = (name) => {
+  const card = document.querySelector('.ui-card__row--open').closest('.ui-card');
+  const main = document.createElement('div');
+  main.className = 'ui-app__main';
+  card.replaceWith(main);
+  main.append(card);
+  card.querySelector('.ui-card__row--open .lab').textContent = name;
+};
+
+test('an open row in the app shell keeps its end on the row\'s end beside a long name', ON, async () => {
+  const { open } = await setup();
+  const [cards] = KNOWN.rows;
+  const walk = async (width, theme, css) => {
+    const { ctx, page } = await open({ viewport: { width, height: 800 } }, theme, cards);
+    try {
+      await page.evaluate(IN_SHELL, 'Invoice reader for the northern region');
+      if (css) await page.addStyleTag({ content: css });
+      await page.evaluate(frames);
+      const found = [];
+      const n = await rows(page, `${width} ${theme}`, found);
+      return { found, n };
+    } finally { await ctx.close(); }
+  };
+  const findings = [];
+  for (const width of [320, 390, 560, 720]) for (const theme of THEMES) {
+    const { found, n } = await walk(width, theme);
+    assert.ok(n > 0, `${width} ${theme}: no card row was measured`);
+    findings.push(...found);
+  }
+  assert.deepEqual(findings, []);
+  // The mutation: the shell's wrap reaches the open row again, as before #987's fix.
+  const { found } = await walk(390, 'light', '.ui-app__main .ui-card__row--open { flex-wrap: wrap !important; gap: var(--space-3) !important; }');
+  assert.ok(found.some((f) => f.includes('the end drops')), 'the check did not see an end under a long name');
 });

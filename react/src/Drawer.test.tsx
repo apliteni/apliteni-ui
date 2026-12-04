@@ -320,6 +320,20 @@ it('on close drops is-open and stays mounted until the panel\'s transitionend', 
   expect(root()).toBeNull();
 });
 
+// A caller that clears its record on close must not empty the drawer while it slides out. #987
+it('keeps what it showed while open until it has left', () => {
+  panelTiming('transition-duration: 10s;');
+  const shown = (name: string | null) => <Drawer open={name !== null} title={name ?? ''} onClose={noop}
+    status={name && <span>Active</span>} footer={name && <button type="button">Revoke</button>}>{name}</Drawer>;
+  const { rerender } = render(shown('Invoice reader'));
+  rerender(shown(null));
+  expect(root()).not.toBeNull();
+  expect(document.querySelector('.ui-drawer__title')).toHaveTextContent('Invoice reader');
+  expect(document.querySelector('.ui-drawer__status')).toHaveTextContent('Active');
+  expect(document.querySelector('.ui-drawer__body')).toHaveTextContent('Invoice reader');
+  expect(document.querySelector('.ui-drawer__footer')).toHaveTextContent('Revoke');
+});
+
 it('unmounts on a timer sized from the computed transition when transitionend never comes', () => {
   vi.useFakeTimers();
   // The longest duration + delay: 200 + 100, and 50ms of slack.

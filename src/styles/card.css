@@ -369,7 +369,7 @@
   .ui-card__row--setting > :last-child:not(:first-child) { flex-basis: 50%; }
 }
 
-/* An open row: the whole row is one link or button that opens its record, such as a drawer.
+/* An open row: the whole row is one link or button that opens its record, such as a modal.
    Its end, a status or a glyph, stands on the row's end edge at every width. Under the
    pointer it takes the band of a hover table in a card: the band reaches past the text edge
    by the cell padding and has the card's corner, and the text stays on the text edge. In a
