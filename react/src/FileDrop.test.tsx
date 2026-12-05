@@ -186,7 +186,7 @@ describe('FileDrop once a file is in hand', () => {
   it('ends the name with its actions, at the size the resting row already uses', () => {
     const { rerender } = render(<FileDrop note="PDF or CSV, up to 10 MB" />);
     const resting = screen.getByRole('button', { name: 'Upload' }).className;
-    rerender(<FileDrop file={{ name: 'statement-2026-08.pdf', status: 'error', error: 'Larger than 10 MB' }}
+    rerender(<FileDrop file={{ name: 'statement-2026-08.pdf', status: 'error', error: 'Lost connection', retryable: true }}
       onRetry={() => {}} onRemove={() => {}} />);
     const actions = document.querySelector('.ui-drop__actions') as HTMLElement;
     // The actions sit in the row's third column, ending the name's line; a reason
@@ -235,14 +235,26 @@ describe('FileDrop once a file is in hand', () => {
     expect(onRemove).toHaveBeenCalled();
   });
 
-  it('keeps a failed file in the row, says what failed, and offers retry beside remove', () => {
+  it('keeps a failed file in the row, says what failed, and offers retry beside remove when a retry can fix it', () => {
     const onRetry = vi.fn();
-    render(<FileDrop file={{ name: 'statement-2026-08.pdf', status: 'error', error: 'Larger than 10 MB' }}
+    render(<FileDrop file={{ name: 'statement-2026-08.pdf', status: 'error', error: 'Lost connection', retryable: true }}
       onRetry={onRetry} onRemove={() => {}} />);
-    expect(screen.getByRole('alert')).toHaveTextContent('Larger than 10 MB');
+    expect(screen.getByRole('alert')).toHaveTextContent('Lost connection');
     expect(name().textContent).toBe('statement-2026-08.pdf');
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry).toHaveBeenCalled();
+  });
+
+  it('offers only Remove for a failure a retry cannot fix, such as a too-large file', () => {
+    const onRetry = vi.fn();
+    const onRemove = vi.fn();
+    render(<FileDrop file={{ name: 'statement-2026-08.pdf', size: '14.2 MB', status: 'error', error: 'Larger than 10 MB' }}
+      onRetry={onRetry} onRemove={onRemove} />);
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(onRemove).toHaveBeenCalled();
+    expect(onRetry).not.toHaveBeenCalled();
   });
 
   it('marks a refused file with a glyph as well as the reason, so neither is colour alone', () => {

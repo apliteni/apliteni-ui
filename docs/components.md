@@ -1059,7 +1059,7 @@ page uses a row, a region or a dialog: [File drop](../guidelines/file-drop.md).
 ```
 
 You own the upload. `FileDrop` sends a chosen or dropped file to `onFile` and shows the `file` that
-you pass back: `name`, `size`, `status`, `progress` and `error`. A file with no `status` is
+you pass back: `name`, `size`, `status`, `progress`, `error` and `retryable`. A file with no `status` is
 uploading, so the kit never shows success that you did not report. `onFiles` gets every dropped
 file. `multiple` lets the picker take more than one.
 
@@ -1068,7 +1068,8 @@ it. A file becomes a bordered two-line row: a 40px type tile, then the name over
 the size, or the word and percent while the upload is measurable — then Remove. A long name keeps
 its extension. A done file shows its size only; an uploading file writes its percent beside a
 full-width track; a refused file shows its reason on a line of its own under the name and the
-actions. Remove and Retry show only when you pass `onRemove` and `onRetry`. The drop target shows
+actions. Remove shows when you pass `onRemove`. Retry shows only for an error you mark `retryable` —
+a lost connection — and a too-large or wrong-type file shows Remove alone. The drop target shows
 only while a file is over the region, over the content and not in place of it. Children of
 `FileDrop` stand above the row, inside the same region, so a whole panel can take the drop. In a
 parent that sizes to its content, the row is 420px wide or less. At a row of 352px or less the

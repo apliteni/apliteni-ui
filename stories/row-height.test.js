@@ -243,11 +243,11 @@ async function reactSubjects() {
     'react:uploading': { file: { ...file, status: 'uploading', progress: 40 }, onRemove: noop },
     'react:starting': { file, onRemove: noop },
     'react:done': { file: { ...file, status: 'done' }, onRemove: noop },
-    'react:failed': { file: { ...file, status: 'error', error: 'Larger than 10 MB' }, onRetry: noop, onRemove: noop },
+    'react:failed': { file: { ...file, status: 'error', error: 'Lost connection', retryable: true }, onRetry: noop, onRemove: noop },
     'react:disabled-file': { file: { ...file, status: 'uploading', progress: 40 }, onRemove: noop, disabled: true },
     // The two states that cut the name, with a name no width here can hold.
     'react:uploading-long': { file: { ...file, name: LONG, status: 'uploading', progress: 40 }, onRemove: noop },
-    'react:failed-long': { file: { ...file, name: LONG, status: 'error', error: 'Larger than 10 MB' }, onRetry: noop, onRemove: noop },
+    'react:failed-long': { file: { ...file, name: LONG, status: 'error', error: 'Lost connection', retryable: true }, onRetry: noop, onRemove: noop },
   };
   return Object.entries(states).map(([id, props]) => ({
     id, html: renderToStaticMarkup(createElement(kit.FileDrop, props)),

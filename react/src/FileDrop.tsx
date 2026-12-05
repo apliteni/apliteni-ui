@@ -20,6 +20,10 @@ export type FileDropFile = {
   progress?: number;
   /** What this file did wrong, when the status is an error. */
   error?: string;
+  /** True when the consumer can retry the upload, e.g. a lost connection.
+   *  Left out, the failure is final — a too-large or wrong-type file — and the
+   *  row offers Remove only. */
+  retryable?: boolean;
   /** Replaces the word the status carries. */
   state?: string;
   /** The type tile; left out, a generic document. */

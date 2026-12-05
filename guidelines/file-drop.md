@@ -46,11 +46,11 @@
 
 <!-- rule: failure -->
 
-**Rule:** A refused file keeps its place, says what went wrong under the name, and offers Retry beside Remove.
+**Rule:** A refused file keeps its place, says what went wrong under the name, and offers Retry only when fixable.
 
 **Why:** A row that drops the file sends the reader back to choosing one.
 
-**Do:** Say “Larger than 10 MB” under the name, with Retry.
+**Do:** Say “Lost connection” under the name, with Retry.
 
 **Don't:** Replace the row with “Upload failed”, losing the file and the retry.
 

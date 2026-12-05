@@ -139,7 +139,7 @@ export const RULES = withSpecimens(content.rules, [
       meta: '248 KB',
       failed: true,
       acts: actions(retryBtn() + removeBtn()),
-      extra: errorLine('Larger than 10 MB'),
+      extra: errorLine('Lost connection'),
     })}</div>`),
     dontHtml: () => panel(`${rows()}<div class="ui-drop"><div class="ui-drop__row">
       ${errorLine('Upload failed')}${btn('Upload', { glyph: 'upload' })}</div></div>`),

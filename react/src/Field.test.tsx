@@ -149,17 +149,29 @@ it('lists the files the consumer holds, with a count and a remove-all', () => {
   expect(screen.queryByLabelText('Work samples')).toBeNull();
 });
 
-it('gives a refused row its retry and remove, wired to the files the consumer holds', () => {
+it('gives a refused row its retry and remove when the consumer marks the failure retryable', () => {
   const onRetry = vi.fn();
   const onRemove = vi.fn();
-  const failed = { name: 'poster-final.png', kind: 'image' as const, status: 'error' as const, size: '3.4 MB', error: 'Upload failed.' };
+  const failed = { name: 'poster-final.png', kind: 'image' as const, status: 'error' as const, size: '3.4 MB', error: 'Lost connection', retryable: true };
   render(<FileField label="Work samples" files={[failed]} onRetry={onRetry} onRemove={onRemove} />);
   expect(screen.getByText('1 files')).toBeInTheDocument();
-  expect(screen.getByRole('alert')).toHaveTextContent('Upload failed.');
+  expect(screen.getByRole('alert')).toHaveTextContent('Lost connection');
   fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
   expect(onRetry).toHaveBeenCalledWith(failed);
   fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
   expect(onRemove).toHaveBeenCalledWith(failed);
+});
+
+it('offers only Remove for a refused file the consumer did not mark retryable', () => {
+  const onRetry = vi.fn();
+  const onRemove = vi.fn();
+  const tooLarge = { name: 'poster-final.png', kind: 'image' as const, status: 'error' as const, size: '14.2 MB', error: 'Larger than 10 MB' };
+  render(<FileField label="Work samples" files={[tooLarge]} onRetry={onRetry} onRemove={onRemove} />);
+  expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+  expect(onRemove).toHaveBeenCalledWith(tooLarge);
+  expect(onRetry).not.toHaveBeenCalled();
 });
 
 it('keeps the compact field short, worded as one file, and single-select', () => {

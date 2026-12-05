@@ -53,8 +53,8 @@ export function FileRow({ file, onRemove, onRetry, disabled, removeLabel = 'Remo
       </span>
       {meta && <span className="ui-drop__meta">{meta}</span>}
     </span>
-    {(onRemove || (status === 'error' && onRetry)) && <span className="ui-drop__actions">
-      {status === 'error' && onRetry
+    {(onRemove || (status === 'error' && onRetry && file.retryable)) && <span className="ui-drop__actions">
+      {status === 'error' && onRetry && file.retryable
         && <Button size="sm" icon="refresh" onClick={onRetry} disabled={disabled}>{retryLabel}</Button>}
       {onRemove && <Button variant="ghost" size="sm"
         onClick={onRemove} disabled={disabled}>{removeLabel}</Button>}

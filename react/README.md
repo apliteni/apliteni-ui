@@ -582,7 +582,8 @@ through `onFiles`, drawing each as a two-line row with the count and Remove all.
 Use `accept` and `hint` to describe allowed file types and size. Your application
 must validate files before upload. Pass `limit` to name the count's ceiling,
 `onRemove` and `onRetry` to act on one file, `onRemoveAll` to clear the list, and
-`compact` for a single-file field.
+`compact` for a single-file field. Mark a failed file `retryable` to offer its Retry;
+a too-large or wrong-type file shows Remove alone.
 
 ## File drop
 
@@ -608,8 +609,9 @@ name on top with the actions at its end, the size — or the failure message —
 under it, and the track the full width below. The name truncates its stem and
 keeps its extension, with the whole name in a `title`. At a row of 352px or less
 the type tile leaves. `Remove` is the kit's small text button, worded by
-`removeLabel`; `Retry` keeps its word beside a glyph. Both appear only when you
-handle them. Children render above the row, inside the region the target covers;
+`removeLabel`; `Retry` keeps its word beside a glyph. Retry shows only for an
+error you mark `retryable`, so a too-large or wrong-type file shows Remove alone.
+Children render above the row, inside the region the target covers;
 pass `dragging` to drive that target from a parent. `accept` filters the system
 picker only — validate type and size yourself.
 

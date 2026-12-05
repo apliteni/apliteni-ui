@@ -76,7 +76,8 @@ export const HasFile: StoryObj = { render: () => onCard(<FileField label="Attach
 export const FileFailed: StoryObj = { name: 'File failed', render: () => onCard(<FileField label="Attachment" accept=".pdf"
   files={[
     { name: 'brand-guide.pdf', kind: 'document', status: 'done', size: '1.2 MB' },
-    { name: 'poster-final.png', kind: 'image', status: 'error', size: '3.4 MB', error: 'Larger than 10 MB' },
+    { name: 'poster-final.png', kind: 'image', status: 'error', size: '14.2 MB', error: 'Larger than 10 MB' },
+    { name: 'quarterly-report.pdf', kind: 'document', status: 'error', size: '820 KB', error: 'Lost connection', retryable: true },
   ]}
   limit={10} onRetry={() => {}} onRemove={() => {}} />) };
 export const CompactFile: StoryObj = { name: 'Compact file', render: () => onCard(<FileField label="CV" compact accept=".pdf,.docx" hint="PDF or DOCX, up to 5 MB." />) };

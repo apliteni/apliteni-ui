@@ -52,8 +52,8 @@ export const Done: StoryObj = {
 
 export const Failed: StoryObj = {
   render: () => <Card><FileDrop
-    file={{ ...STATEMENT, status: 'error', error: 'Larger than 10 MB' }}
-    onRetry={() => {}} onRemove={() => {}} /></Card>,
+    file={{ ...STATEMENT, size: '14.2 MB', status: 'error', error: 'Larger than 10 MB' }}
+    onRemove={() => {}} /></Card>,
 };
 
 /** A name too long for the line: the stem is cut first, and the extension stays. */
@@ -68,7 +68,14 @@ export const UploadingLongName: StoryObj = {
 /** A refused file's reason takes a line of its own under the name and the actions. */
 export const FailedLongName: StoryObj = {
   render: () => <Card><FileDrop
-    file={{ name: LONG, size: '9.6 MB', status: 'error', error: 'Larger than 10 MB' }}
+    file={{ name: LONG, size: '14.2 MB', status: 'error', error: 'Larger than 10 MB' }}
+    onRemove={() => {}} /></Card>,
+};
+
+/** A lost connection is a failure a retry can fix, so the row offers Retry beside Remove. */
+export const FailedRetryable: StoryObj = {
+  render: () => <Card><FileDrop
+    file={{ ...STATEMENT, status: 'error', error: 'Lost connection', retryable: true }}
     onRetry={() => {}} onRemove={() => {}} /></Card>,
 };
 
