@@ -809,16 +809,23 @@ gives the same label, hint and error to a control of your own, such as a `Dropdo
 **What the user sees.** The label stands above the control, then the hint. An error marks the
 control invalid and stands before the hint, so a hint with consent, safety or legal words stays on
 the screen. A required field shows a decorative marker, and the control has the native `required`
-attribute. `TextField` takes `unit` and `icon`. `FileField` takes one file from the picker or by
-drop. `accept` only filters the system picker, so check the file before you upload it.
+attribute. `TextField` takes `icon`. `FileField` takes one file from the picker or by
+drop.
+
+**Text before and after the value.** `TextField` takes `before` and `after`: a short text inside
+the field, such as `before="EUR"` or `after="per month"`. The names are not `prefix` and `suffix`,
+because React's input attributes already hold `prefix`. The text is in body ink, and it goes to the
+disabled ink with the field. The value starts or ends 8px from the text. A leading `icon` comes
+first, then the text before the value. The control's description reads the text, so a screen
+reader says "EUR" with the amount. A number field's `unit` is the same text after the value. `accept` only filters the system picker, so check the file before you upload it.
 
 **Field actions.** `TextField` takes `action`: `reveal` shows and hides a password, `clear` empties
 the field, and `copy` copies its value. The action is one glyph with no outline at the end of the
 field. Its name is the verb and the label, such as "Show password", and it is also the pointer
 title. The clear cross shows only while the field holds text, and a clear sends `onChange` and
 puts the focus back in the field. The copy glyph turns to a check for 2 seconds, and a status
-region says "Copied" or "Copy failed". A disabled field turns its action off. A field with a `unit`
-takes no action. On a touch screen the glyph has a 44px tap zone inside the field. The field keeps
+region says "Copied" or "Copy failed". A disabled field turns its action off. A field with a text
+after the value, or a `unit`, takes no action. On a touch screen the glyph has a 44px tap zone inside the field. The field keeps
 the room of its action while no action shows, so it never changes width, and a placeholder runs into
 that room. In Firefox a placeholder stops at the room. Every other action next to a field keeps a
 worded button.
