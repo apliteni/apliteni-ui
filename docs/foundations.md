@@ -136,7 +136,6 @@ changes a step moves every part on it. Three kinds of size stay off the scale:
 
 - A field is 16px on a touch screen. See
   [A field is 16px on a touch screen](#a-field-is-16px-on-a-touch-screen).
-- The landing page's hero title, hero line and section heading are fluid display sizes.
 - Inline code is 0.9 of its sentence, and never smaller than `--text-xs`.
 
 The smallest step, `--text-xs`, is 12px. No kit text is smaller.

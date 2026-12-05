@@ -1,4 +1,4 @@
-// Every component size is one step of the --text-* scale, with no pixel offset. Seven
+// Every component size is one step of the --text-* scale, with no pixel offset. Four
 // declarations keep another size, and each one is named below with its reason. #814
 // why: docs/foundations.md#typefaces
 //
@@ -30,10 +30,6 @@ const KEPT = [
   { file: 'layout.css', selector: FIELD_CIRCLE, value: '16px' },
   // A proposed value takes the field trigger's size, so Apply moves no letter. #888
   { file: 'ProposedValue.css', selector: '.ui-field > .ui-proposed > .ui-proposed__value', value: '16px' },
-  // Fluid display type of the landing page.
-  { file: 'layout.css', selector: '.ui-hero__title', value: 'clamp(38px, 6.4vw, 66px)' },
-  { file: 'layout.css', selector: '.ui-hero__sub', value: 'clamp(16px, 2.1vw, 20px)' },
-  { file: 'layout.css', selector: '.ui-section-head h2', value: 'clamp(28px, 4vw, 40px)' },
 ];
 
 const kept = (d) => KEPT.find(k => k.file === d.file && d.property === 'font-size' && k.value === d.value
@@ -72,7 +68,7 @@ test('every React sheet size is one step of the scale', () => {
   assert.deepEqual(reactDeclarations.filter(d => d.invalid), []);
 });
 
-test('the seven kept sizes are each still in the source', () => {
+test('the four kept sizes are each still in the source', () => {
   const found = [...declarations, ...reactDeclarations].filter(d => d.kept);
   assert.equal(found.length, KEPT.length, found.map(d => `${d.file} ${d.selector}`).join('\n'));
   for (const k of KEPT) assert(found.some(d => d.file === k.file && d.value === k.value), `${k.file} ${k.value}`);
@@ -91,8 +87,9 @@ test('the gate rejects an offset, a pixel size and an em size without its floor'
 });
 
 test('only the kept sizes admit another value, each in its own rule', () => {
-  assert.equal(inspect('.ui-hero__title { font-size: clamp(38px, 6.4vw, 66px); }', 'layout.css')[0].invalid, false);
-  assert.equal(inspect('.ui-hero__title { font-size: clamp(38px, 6vw, 66px); }', 'layout.css')[0].invalid, true);
+  // The landing display sizes moved onto the scale in #987's figures pass, so a
+  // clamp there is a step off the scale and is rejected.
+  assert.equal(inspect('.ui-hero__title { font-size: clamp(38px, 6.4vw, 66px); }', 'layout.css')[0].invalid, true);
   assert.equal(inspect('.other { font-size: clamp(12px, 2vw, 16px); }', 'layout.css')[0].invalid, true);
   assert.equal(inspect('input { font-size: 16px !important; }', 'field-zoom.css')[0].invalid, false);
   assert.equal(inspect('input { font-size: 15px !important; }', 'field-zoom.css')[0].invalid, true);
