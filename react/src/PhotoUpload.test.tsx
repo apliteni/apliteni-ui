@@ -11,6 +11,14 @@ it('shows Upload on focus for an empty photo', () => {
   expect(screen.getByText('Upload')).toBeInTheDocument();
 });
 
+it('keeps the empty avatar the one button with touch, with no badge', () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('coarse'), media: query, addEventListener() {}, removeEventListener() {} }));
+  const { container } = render(<PhotoUpload />);
+  expect(screen.getAllByRole('button')).toHaveLength(1);
+  expect(container.querySelector('.rx-photo-upload__badge')).toBeNull();
+  vi.unstubAllGlobals();
+});
+
 it('removes a saved photo at once', () => {
   const changed = vi.fn();
   render(<PhotoUpload src="/demo-person.png" onChange={changed} />);
