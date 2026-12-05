@@ -50,8 +50,6 @@ export function placeChartTip(mark: Element, tip: HTMLElement) {
   const rect = anchorScreenBox(mark);
   const view = tip.ownerDocument.documentElement;
   const gap = parseFloat(getComputedStyle(tip).getPropertyValue('--ui-tip-gap')) || 8;
-  const above = rect.top;
-  const below = view.clientHeight - rect.top;
   // The readout floats over the page, so the view is its outer bound and the
   // card it opens in its inner one. It is bound by both at once: the view keeps
   // it on-screen when the card is scrolled out, and the card keeps it inside
@@ -60,20 +58,30 @@ export function placeChartTip(mark: Element, tip: HTMLElement) {
   // a narrow card. A chart outside a card keeps only the view.
   // why: guidelines/charts.md#prefer-above-the-mark
   const card = mark.closest('.ui-card');
-  const box = card ? cardContentBox(card, view) : { left: 0, right: view.clientWidth };
+  const box = card ? cardContentBox(card, view)
+    : { left: 0, right: view.clientWidth, top: 0, bottom: view.clientHeight };
   tip.style.maxWidth = `min(var(--prose-caption), ${box.right - box.left}px)`;
+  // Room is measured inside the card's content box, not the view: a mark near
+  // the card's top edge flips its readout below even where the view has room,
+  // so the readout stays inside the card instead of covering the card's title.
+  const above = rect.top - box.top;
+  const below = box.bottom - (rect.top + rect.height);
+  // A bar that hangs under zero opens its readout below its foot, in the
+  // negative room, so the readout never covers a bar standing on zero.
+  // why: guidelines/charts.md#prefer-above-the-mark
+  const under = mark.getAttribute('data-under') !== null;
   // The cap wraps long text before either dimension is measured: a wrapped
   // readout is taller than its unwrapped self, and placing it with the pre-wrap
-  // height would clip it above the view.
-  const isBelow = above < tip.offsetHeight + gap && below > above;
+  // height would clip it above the card.
+  const isBelow = under || (above < tip.offsetHeight + gap && below > above);
   tip.classList.toggle('is-below', isBelow);
   const ideal = rect.left + rect.width / 2 - tip.offsetWidth / 2;
   const left = Math.max(box.left, Math.min(ideal, box.right - tip.offsetWidth));
   // A readout below its mark opens under the mark's bottom, clear of the bar it
-  // describes. Where the view is too short for that, it moves up no further
-  // than it must to stay in the view, and never above the mark's top.
+  // describes. Where the card is too short for that, it moves up no further
+  // than it must to stay in the card, and never above the mark's top.
   const y = isBelow
-    ? Math.max(rect.top, Math.min(rect.top + rect.height, view.clientHeight - gap - tip.offsetHeight))
+    ? Math.max(rect.top, Math.min(rect.top + rect.height, box.bottom - gap - tip.offsetHeight))
     : rect.top;
   tip.style.setProperty('--ui-tip-x', `${rect.left + rect.width / 2}px`);
   tip.style.setProperty('--ui-tip-y', `${y}px`);
@@ -86,9 +94,14 @@ export function placeChartTip(mark: Element, tip: HTMLElement) {
 function cardContentBox(card: Element, view: HTMLElement) {
   const rect = card.getBoundingClientRect();
   const style = getComputedStyle(card);
+  const top = rect.top + (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.paddingTop) || 0);
+  const bottom = rect.bottom - (parseFloat(style.borderBottomWidth) || 0) - (parseFloat(style.paddingBottom) || 0);
   const left = rect.left + (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.paddingLeft) || 0);
   const right = rect.right - (parseFloat(style.borderRightWidth) || 0) - (parseFloat(style.paddingRight) || 0);
-  return { left: Math.max(0, left), right: Math.min(view.clientWidth, right) };
+  return {
+    left: Math.max(0, left), right: Math.min(view.clientWidth, right),
+    top: Math.max(0, top), bottom: Math.min(view.clientHeight, bottom),
+  };
 }
 
 // The paint is src/styles/chart.css, and this module does NOT import it: a kit
@@ -1623,7 +1636,11 @@ export function Chart(props: ChartProps) {
                   )}
                   <rect
                     data-anchor={mark.id} className="ui-chart__anchor"
-                    x={px(mark.x)} y={px(mark.y)} width={px(mark.w)} height={px(mark.h)}
+                    data-under={mark.kind === 'bar' && under.has(mark.id) ? '' : undefined}
+                    x={px(mark.x)}
+                    y={px(mark.y - (mark.kind === 'bar' && printed.has(mark.id) && !under.has(mark.id) ? VALUE_ROOM : 0))}
+                    width={px(mark.w)}
+                    height={px(mark.h + (mark.kind === 'bar' && printed.has(mark.id) ? VALUE_ROOM : 0))}
                   />
                 </g>
               ))}
