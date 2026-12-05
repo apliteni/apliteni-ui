@@ -105,7 +105,7 @@ function row(tag, { reset = true } = {}) {
 }
 
 /** The mutation the gate exists to refuse: the five declarations, taken out. */
-const RESET_DECLARATIONS = ['width: 100%', 'border: 0', 'background: none', 'text-align: left', 'font: inherit'];
+const RESET_DECLARATIONS = ['width: auto', 'border: 0', 'background: none', 'text-align: left', 'font: inherit'];
 function stripReset(css) {
   let out = css;
   for (const decl of RESET_DECLARATIONS) {
@@ -125,7 +125,7 @@ const unquote = (v) => String(v).replace(/["']/g, '');
 /* What the reset owes, and the value a row must resolve to. `div` is the
    reference: it is the tag the factory emits and the one no browser skins. */
 const OWED = {
-  width: '100%',
+  width: 'auto',
   'background-color': 'rgba(0, 0, 0, 0)',
   'border-top-width': '0px',
   'border-top-style': 'none',

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { splitSelectorList } from '../../scripts/lib/selector-list.js';
-import { AA_TEXT, colourOf, composite, kitCssFor, ratio, substitute, tokensFor } from '../../stories/lib/contrast.js';
+import { AA_TEXT, colourOf, kitCssFor, ratio, substitute, tokensFor } from '../../stories/lib/contrast.js';
 import { sizingRules } from '../../stories/lib/field-zoom.js';
 import { markup } from '../../stories/lib/react-markup.js';
 
@@ -320,7 +320,7 @@ test('the placement falls back to the number the sheet declares', () => {
 const rulesOf = (selector) => RULES.filter((r) => splitSelectorList(r.selector).includes(selector));
 const px = (value, theme = 'light') => parseFloat(substitute(value, tokensFor(theme)));
 
-test('the panel has the --radius-xl corner and a --radius-xs inset, and a row corner follows it', () => {
+test('the panel has the --radius-xl corner and a --radius-xs inset, and a row is a square band', () => {
   const panel = rulesOf('.ui-dropdown__panel').find((r) => decl(r, 'border-radius'));
   assert.equal(decl(panel, 'border-radius'), 'var(--radius-xl)', 'the panel corner is the popover corner');
   const pad = rulesOf('.ui-dropdown__panel').find((r) => decl(r, '--ui-dropdown-pad'));
@@ -330,8 +330,8 @@ test('the panel has the --radius-xl corner and a --radius-xs inset, and a row co
       `${theme}: the padding and the border make the --radius-xs inset`);
   }
   const item = rulesOf('.ui-dropdown__item').find((r) => decl(r, 'border-radius'));
-  assert.equal(decl(item, 'border-radius'), 'calc(var(--radius-xl) - var(--radius-xs))', 'a row corner is the panel corner less the inset');
-  assert.equal(px('var(--radius-xl)') - px('var(--radius-xs)'), 12, 'a row has a 12px corner');
+  assert.equal(decl(item, 'border-radius'), '0', 'a row is a full-width band with square corners (#1061)');
+  assert.equal(decl(item, 'margin-inline'), 'calc(var(--ui-dropdown-pad) * -1)', 'a row runs edge to edge past the panel padding');
   const squircle = RULES.filter((r) => /corner-shape/.test(r.body)).flatMap((r) => splitSelectorList(r.selector));
   assert.ok(!squircle.some((s) => /^\.ui-dropdown__panel(\s*>|$)/.test(s)), 'the popover has round corners, not the squircle');
 });
@@ -385,14 +385,17 @@ test('the chosen row\'s selected fill clears the floors in every theme and accen
   const handed = rules(TOKENS_CSS).filter((r) => splitSelectorList(r.selector).includes('.ui-dropdown__panel'))
     .flatMap((r) => [...r.body.matchAll(/(--[\w-]+)\s*:\s*([^;]+)/g)].map(([, name, value]) => [name, value.trim()]));
   assert.ok(handed.some(([name]) => name === '--selected-fill'), 'tokens.css does not hand the panel its selected fill');
-  // Each badge tone as the sheet paints it on a chosen row.
-  const paint = (selector, prop) => decl(rulesOf(selector).find((r) => decl(r, prop)) ?? { body: '' }, prop);
-  const badges = [
-    ['neutral', paint('.ui-dropdown__badge', 'color'), paint('.ui-dropdown__badge', 'background')],
-    ['live', paint('.ui-dropdown__badge.is-live', 'color'), paint('.ui-dropdown__badge.is-live', 'background')],
-    ['state', paint('.ui-dropdown__item.is-selected > .ui-dropdown__badge.is-state', 'color'), paint('.ui-dropdown__badge', 'background')],
+  // #1061: the badge and the description are plain text on the chosen row, so they take the
+  // selected ink directly on the selected fill, as the label and the check do.
+  const parts = [
+    ['label', '.ui-dropdown__item.is-selected .ui-dropdown__label'],
+    ['check', '.ui-dropdown__item.is-selected .ui-dropdown__tick'],
+    ['status word and description', '.ui-dropdown__item.is-selected :is(.ui-dropdown__badge, .ui-dropdown__desc)'],
   ];
-  for (const [name, ink, fill] of badges) assert.ok(ink && fill, `the sheet does not paint the ${name} badge`);
+  for (const [name, selector] of parts) {
+    assert.ok(rulesOf(selector).some((r) => decl(r, 'color') === 'var(--selected-ink)'),
+      `the sheet does not paint the ${name} in the selected ink`);
+  }
   let cells = 0;
   for (const theme of ['light', 'dark']) for (const accent of accents) {
     const vars = new Map([...tokensFor(theme, accent), ...handed]);
@@ -402,24 +405,21 @@ test('the chosen row\'s selected fill clears the floors in every theme and accen
     for (const [name, c] of Object.entries({ panel, hover, chosen, label, text })) assert.ok(c, `${at}: ${name} does not resolve`);
     assert.ok(ratio(chosen, panel) >= 1.1, `${at}: the chosen row is ${ratio(chosen, panel).toFixed(3)}:1 on the panel`);
     assert.notDeepEqual(chosen, hover, `${at}: the chosen row is the hovered row's grey`);
-    for (const [name, ink] of [['label', label], ['check', text]]) {
-      assert.ok(ratio(ink, chosen) >= AA_TEXT, `${at}: the ${name} is ${ratio(ink, chosen).toFixed(2)}:1`);
-    }
-    for (const [name, ink, fill] of badges) {
-      const [i, f] = [colourOf(ink, vars), colourOf(fill, vars)];
-      assert.ok(i && f, `${at}: the ${name} badge does not resolve`);
-      const r = ratio(composite(i, composite(f, chosen)), composite(f, chosen));
-      assert.ok(r >= AA_TEXT, `${at}: the ${name} badge on the chosen row is ${r.toFixed(2)}:1`);
-    }
+    // The label, the check and the status word all take --selected-ink on the chosen row.
+    assert.ok(ratio(label, chosen) >= AA_TEXT, `${at}: the selected ink is ${ratio(label, chosen).toFixed(2)}:1`);
+    // A resting check or status word sits on the panel in --text, which must clear 4.5:1.
+    assert.ok(ratio(text, panel) >= AA_TEXT, `${at}: the body ink is ${ratio(text, panel).toFixed(2)}:1`);
     cells++;
   }
   assert.equal(cells, 8, `measured ${cells} cells, not 8`);
 });
 
-test('the check is neutral ink, never the accent', () => {
-  const tick = rulesOf('.ui-dropdown__tick').filter((r) => decl(r, 'color'));
-  assert.ok(tick.length, 'the sheet colours the check');
-  for (const rule of tick) assert.equal(decl(rule, 'color'), 'var(--text)', `${rule.selector} paints the check in --text`);
+test('the check is neutral ink at rest, the chosen row\'s ink when chosen, never the accent', () => {
+  const rest = rulesOf('.ui-dropdown__tick').find((r) => decl(r, 'color') === 'var(--text)');
+  assert.ok(rest, 'the resting check keeps neutral --text ink');
+  const chosen = rulesOf('.ui-dropdown__item.is-selected .ui-dropdown__tick')
+    .some((r) => decl(r, 'color') === 'var(--selected-ink)');
+  assert.ok(chosen, 'the chosen row\'s check takes the selected ink');
   assert.ok(!RULES.some((r) => /__tick/.test(r.selector) && /--accent/.test(r.body)), 'no rule paints the check in the accent');
 });
 

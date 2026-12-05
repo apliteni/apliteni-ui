@@ -988,15 +988,15 @@ it('a search dropdown whose rows the caller draws is still filtered and still pi
   expect(picks).toEqual(['Payouts']);
 });
 
-test('state badge ink and generic metadata match the factory classification', () => {
-  const cases: Array<[string | { text: string; tone: string }, string]> = [
-    ['Off', 'state'], ['UNSET', 'state'], ['Disabled', 'state'], ['Archive', 'state'], ['Archived', 'state'],
-    [{ text: 'Off', tone: 'neutral' }, 'neutral'], [{ text: 'Archivado', tone: 'state' }, 'state'],
-    [{ text: 'Off', tone: 'accent' }, 'accent'], ['12 records', 'neutral'], ['Archive guide', 'neutral'], ['Live', 'live'],
+test('a status word is plain text, whatever its string or tone', () => {
+  const cases: Array<string | { text: string; tone: string }> = [
+    'Off', 'UNSET', 'Disabled', 'Archive', 'Archived',
+    { text: 'Off', tone: 'neutral' }, { text: 'Archivado', tone: 'state' },
+    { text: 'Off', tone: 'accent' }, '12 records', 'Archive guide', 'Live',
   ];
-  const { container } = render(<Dropdown items={cases.map(([badge], i) => ({ label: `Option ${i}`, badge }))} />);
+  const { container } = render(<Dropdown items={cases.map((badge, i) => ({ label: `Option ${i}`, badge }))} />);
   expect([...container.querySelectorAll('.ui-dropdown__badge')].map(el => el.className))
-    .toEqual(cases.map(([, tone]) => `ui-dropdown__badge is-${tone}`));
+    .toEqual(cases.map(() => 'ui-dropdown__badge'));
 });
 
 // A muted row (#852): an item that is no longer current and can still be picked, under
@@ -1012,7 +1012,7 @@ const UNITS = [
   ] },
 ];
 
-it('a muted row carries its word in state ink, and the arrows and Enter still pick it', async () => {
+it('a muted row carries its word as plain text, and the arrows and Enter still pick it', async () => {
   const user = userEvent.setup();
   const picks: unknown[] = [];
   const { container } = render(<Dropdown variant="select" ariaLabel="Unit" sections={UNITS} onSelect={(v) => picks.push(v)} />);
@@ -1021,7 +1021,7 @@ it('a muted row carries its word in state ink, and the arrows and Enter still pi
   const cedar = rowsOf(dd)[1];
   // The muted word takes the badge slot, in place of a badge the row also names.
   expect([...cedar.querySelectorAll('.ui-dropdown__badge')].map((el) => [el.className, el.textContent]))
-    .toEqual([['ui-dropdown__badge is-state', 'Archived']]);
+    .toEqual([['ui-dropdown__badge', 'Archived']]);
   expect(cedar.getAttribute('aria-disabled')).toBeNull();
   expect(cedar.textContent).toBe('Cedar StudioArchived');
   // A blank word mutes nothing.
@@ -1056,9 +1056,9 @@ it('in a Field, each hidden row holds its panel row\'s badge', () => {
   expect(lines.map((line) => [line.textContent, line.querySelector('.ui-dropdown__badge')?.className ?? null])).toEqual([
     ['Select…', null],
     ['Birch Studio', null],
-    ['Cedar StudioArchived', 'ui-dropdown__badge is-state'],
+    ['Cedar StudioArchived', 'ui-dropdown__badge'],
     ['Cedar Studio (Archived)', null],
-    ['v1.2.0Beta', 'ui-dropdown__badge is-accent'],
+    ['v1.2.0Beta', 'ui-dropdown__badge'],
   ]);
 });
 

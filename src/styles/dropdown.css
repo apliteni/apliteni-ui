@@ -392,13 +392,16 @@
    why: docs/components.md#dropdown */
 .ui-dropdown__item {
   display: flex;
-  gap: 11px;
+  gap: var(--space-3);
   align-items: center;
-  width: 100%;
-  padding: 9px 12px;
+  width: auto;
+  /* A band: every row runs from edge to edge, so a row under the pointer or the focus
+     ring is one full-width band. The row gives the panel padding back as its own, so
+     its content stays in place. #1061 why: docs/components.md#dropdown */
+  margin-inline: calc(var(--ui-dropdown-pad) * -1);
+  padding: 9px calc(12px + var(--ui-dropdown-pad));
   border: 0;
-  /* The panel corner less the 6px inset, so the row's curve follows the panel's. */
-  border-radius: calc(var(--radius-xl) - var(--radius-xs));
+  border-radius: 0;
   background: none;
   cursor: pointer;
   text-align: left;
@@ -418,7 +421,7 @@
 .ui-dropdown__item.is-selected,
 .ui-dropdown__item.is-selected:hover:not(:focus-visible) { background: var(--selected-fill); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */ }
 @media (forced-colors: active) {
-  .ui-dropdown__item:hover { border: 1px solid Highlight; padding: 8px 11px; }
+  .ui-dropdown__item:hover { border: 1px solid Highlight; padding: 8px calc(11px + var(--ui-dropdown-pad)); }
   /* The tint is gone in forced colours, so the chosen row takes the system highlight. It
      keeps it under the pointer and as the search cursor, or its HighlightText tick is lost. */
   .ui-dropdown__item.is-selected,
@@ -430,15 +433,6 @@
      Only the focused row sets it, so a control inside the row keeps its own ring. #1018 */
   .ui-dropdown__item.is-selected:focus-visible { --ring: var(--ring-width) solid HighlightText; --ring-scroll: var(--ring); }
 }
-/* A panel that marks read state (#970): each row, marked is-flush, runs from edge to edge
-   with square corners, so a row under the pointer is one band. The row gives back the panel padding
-   as its own, so its content stays in place. why: docs/components.md#dropdown */
-.ui-dropdown__item.is-flush {
-  width: auto;
-  margin-inline: calc(var(--ui-dropdown-pad) * -1);
-  padding-inline: calc(12px + var(--ui-dropdown-pad));
-  border-radius: 0;
-}
 /* An unread row has a semibold label and the accent dot under its time, and no tint: the owner
    chose no accent ground for a new row in #970 round 4. It takes a read row's hover and focus. */
 .ui-dropdown__item.is-unread .ui-dropdown__label { font-weight: var(--weight-semibold); }
@@ -447,27 +441,27 @@
 @media (forced-colors: active) {
   /* Forced colours drop the accent, so the dot keeps a system ink. */
   .ui-dropdown__unread.ui-dot { forced-color-adjust: none; background: CanvasText; }
-  /* The hover border takes 1px of the flush row's padding, so its text stays in place. */
-  .ui-dropdown__item.is-flush:hover { padding-inline: calc(11px + var(--ui-dropdown-pad)); }
 }
 /* The row draws its ring inward, so a row scrolled flush with the list's edge cannot have it
    clipped and the list scrolls as it did. A focused row takes no ground of its own, so the
    ring tells it from a hovered row, and a chosen row keeps its ground under the ring.
    why: docs/foundations.md#the-focus-ring */
 .ui-dropdown__item:focus-visible { outline: var(--ring-scroll); outline-offset: var(--ring-scroll-offset); }
-.ui-dropdown__main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ui-dropdown__main { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .ui-dropdown__label { font-family: var(--font-sans); font-size: var(--text-sm); color: var(--strong); font-weight: var(--weight-normal); letter-spacing: 0.01em; }
-.ui-dropdown__desc { font-size: var(--text-xs); color: var(--text); line-height: 1.35; }
+.ui-dropdown__desc { font-size: var(--text-sm); color: var(--text); line-height: 1.35; }
 .ui-dropdown__ic { display: inline-flex; flex: none; /* muted-ink: glyph — option icon */ color: var(--muted); }
 .ui-dropdown__ic svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.1; }
 
-/* Trailing selected tick (listbox variant) */
-.ui-dropdown__tick { margin-left: auto; flex: none; display: none; color: var(--text); } /* The check is neutral ink, never the accent. rev_32e9894c9f71/d76 */
+/* Leading selected tick (listbox variant). Every row keeps the check's room, so the row
+   name never moves when the row is chosen. The check is neutral ink, never the accent (#877). */
+.ui-dropdown__tick { order: -1; margin: 0; flex: none; display: inline-flex; visibility: hidden; color: var(--text); }
 .ui-dropdown__tick svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.4; }
-.ui-dropdown__item.is-selected .ui-dropdown__tick { display: inline-flex; } /* motion: still — a mark inside a row whose highlight changes at once; picking it closes the panel, which fades out over --dur-med */
+.ui-dropdown__item.is-selected .ui-dropdown__tick { visibility: visible; color: var(--selected-ink); } /* motion: still — a mark inside a row whose highlight changes at once; picking it closes the panel, which fades out over --dur-med */
 .ui-dropdown__item.is-selected .ui-dropdown__label { color: var(--selected-ink); }
-/* A leading or a trailing glyph takes the row's ink. The check keeps --text. A disabled or
-   destructive row keeps its state ink. #877 */
+.ui-dropdown__item.is-selected :is(.ui-dropdown__badge, .ui-dropdown__desc) { color: var(--selected-ink); }
+/* A leading or a trailing glyph takes the row's ink. A disabled or destructive row keeps
+   its state ink. #877 */
 .ui-dropdown__item.is-selected:not(.is-disabled, .is-danger) > :is(.ui-dropdown__ic, .ui-dropdown__more),
 .ui-dropdown__item.is-active:not(.is-disabled, .is-danger) > :is(.ui-dropdown__ic, .ui-dropdown__more) { color: var(--selected-ink); }
 /* Forced colours give a title link LinkText and a button ButtonText, which can vanish on the
@@ -499,26 +493,16 @@
 /* Three short choices: the width of a choice and its tick, not the 240px a menu of labels needs. */
 .ui-dropdown__panel--sub { min-width: 180px; }
 
-/* When a row has both a badge and a tick, keep the badge from eating the margin */
-.ui-dropdown__badge + .ui-dropdown__tick { margin-left: 8px; }
 
-/* Trailing status badge */
+/* Trailing status word: plain text in the row's ink, at the small size. The chip fill is
+   gone in the band design, so a status sits on the row ground as the label does (#1061). */
 .ui-dropdown__badge {
-  /* rank: chip */
   font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  --ui-dropdown-badge-pad: 3px;
-  padding: var(--ui-dropdown-badge-pad) 9px;
-  border-radius: var(--radius-pill);
+  font-weight: var(--weight-normal);
   margin-left: auto;
   flex: none;
   color: var(--text);
-  /* The kit's one neutral chip fill, which #453 moved into a token so the badge, the
-     pill, this chip and the version badge are one family. The per-theme alphas that
-     used to be written here twice live with the token. */
-  background: var(--chip-neutral-fill); /* ring-gap: inherit — translucent wash retains the opaque containing gap. */
 }
-.ui-dropdown__badge.is-live { color: var(--chip-success-ink); background: var(--chip-success-fill); /* code-bg: inherit — decorative or text-only surface has no nested chip. */ }
 
 /* A row with a description is two lines tall. Its glyph, its trailing parts and its
    tick centre on the label line, not on the middle of the two lines. The badge
@@ -536,7 +520,7 @@
 .ui-dropdown__item:has(> .ui-dropdown__main > .ui-dropdown__desc) > .ui-dropdown__aside,
 .ui-dropdown__item.is-unread > .ui-dropdown__aside { line-height: var(--ui-dropdown-line); }
 .ui-dropdown__item:has(> .ui-dropdown__main > .ui-dropdown__desc) > .ui-dropdown__badge,
-.ui-dropdown__item.is-unread > .ui-dropdown__badge { margin-top: calc((var(--ui-dropdown-line) - var(--text-xs) * var(--leading-normal)) / 2 - var(--ui-dropdown-badge-pad)); }
+.ui-dropdown__item.is-unread > .ui-dropdown__badge { margin-top: calc((var(--ui-dropdown-line) - var(--text-xs) * var(--leading-normal)) / 2); }
 
 /* Disabled + danger rows */
 .ui-dropdown__item.is-disabled {
@@ -565,6 +549,15 @@
   font-weight: var(--weight-bold);
   padding: 7px 12px 4px;
   /* muted-ink: chrome — names the rows under it; the group's aria-label keeps the name (#886) */ color: var(--muted);
+}
+/* A select row keeps the check's room before its name, so the group label lines up with the
+   row names: 12px row inset + 16px check + 12px gap, on the panel's own pad (#1061). */
+.ui-dropdown__panel[role="listbox"] .ui-dropdown__group {
+  padding-inline-start: calc(var(--space-3) + var(--space-4) + var(--space-3));
+}
+/* A search list bleeds its rows past the panel pad, so the group label adds that pad back. */
+.ui-dropdown__list .ui-dropdown__group {
+  padding-inline-start: calc(var(--space-3) + var(--ui-dropdown-pad) + var(--space-4) + var(--space-3));
 }
 
 /* Separator */
@@ -694,7 +687,9 @@
 
 /* The rows' own cap, read from the same property the panel reads: the `scroll`
    option lands on the list when there is a field above it. #489 */
-.ui-dropdown__list { max-height: var(--ui-dropdown-cap, var(--ui-dropdown-fit, var(--ui-dropdown-max, 300px))); overflow-y: auto; overscroll-behavior: contain; }
+.ui-dropdown__list { max-height: var(--ui-dropdown-cap, var(--ui-dropdown-fit, var(--ui-dropdown-max, 300px))); overflow-y: auto; overscroll-behavior: contain; /* The list bleeds its rows past the panel pad, so they run edge to edge like the panel's own rows (#1061). */ margin-inline: calc(var(--ui-dropdown-pad) * -1); }
+/* A row inside the bled list does not double the bleed; the list carries it (#1061). */
+.ui-dropdown__list .ui-dropdown__item { margin-inline: 0; }
 /* Rows are `role="option" tabindex="-1"`, so the LIST takes the keyboard stop and
    answered with the native outline. The band is drawn INWARD, on the list: an outset
    one 6px inside a --radius-lg corner leaves the panel, and the panel is not the box
@@ -717,18 +712,6 @@
 .ui-dropdown__none-title { font-size: var(--text-sm); font-weight: 600; color: var(--strong); }
 .ui-dropdown__none-hint { font-size: var(--text-xs); color: var(--text); line-height: 1.35; }
 
-.ui-dropdown__badge.is-state {
-  /* muted-ink: state — off, unset, disabled or archived badge */
-  color: var(--muted);
-}
-/* On the row Enter would pick, the chip sits on --surface-2, where --muted reads 4.37:1 in
-   light. --dim keeps the state ink and clears 4.5:1 (#852). The chosen row takes the same
-   ground, so the chip takes --dim there too. #877 */
-.ui-dropdown__item.is-active > .ui-dropdown__badge.is-state,
-.ui-dropdown__item.is-selected > .ui-dropdown__badge.is-state { /* muted-ink: state — archived badge on the search pick or the chosen row */ color: var(--dim); }
-/* A trigger takes the grey fill under the pointer, pressed and open, where --muted reads 4.39:1
-   in dark. The chip in it keeps --dim in every state, so it does not change ink with the fill. #979 */
-.ui-dropdown__trigger .ui-dropdown__badge.is-state { /* muted-ink: state — archived badge on the trigger's quiet fill */ color: var(--dim); }
 
 /* A picker of people. A mark leads the trigger and each row; with no value the trigger
    shows the dashed ring beside the placeholder in the placeholder ink. The mark's own
