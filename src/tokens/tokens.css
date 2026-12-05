@@ -749,7 +749,9 @@
 .ui-app__drawer,
 .ui-cmdk__panel,
 .ui-dropdown__panel,
+.ui-drawer__panel,
 .ui-react-app__menu,
+.rx-modal,
 .vsw__menu {
   --selected-fill: var(--surface-2);
 }
