@@ -50,7 +50,6 @@
      pixel. */
   :where(
     .ui-seg button,
-    .ui-tabs__tab,
     .ui-dropdown__trigger,
     .ui-toast__action,
     .ui-drawer__close,
@@ -75,7 +74,6 @@
   :where(
     .ui-btn,
     .ui-seg button,
-    .ui-tabs__tab,
     .ui-dropdown__trigger,
     .ui-toast__action,
     .ui-drawer__close,
@@ -155,8 +153,6 @@
      36 tall and does want the full 20. #527 */
   .ui-seg--underline { row-gap: var(--space-1, 4px) !important; --tap-clear-y: var(--space-1, 4px); }
 
-  /* Tabs are wide enough across; down, the panel under them has the room. */
-  .ui-tabs__list { --tap-clear-x: 2px; --tap-clear-y: var(--tap-gap); }
 
   /* Equal cells read as one strip, so they stay packed across and open down,
      which is where this strip wraps at this width. */
@@ -333,7 +329,7 @@
   .ui-drawer:has(.ui-datepicker__body.is-sheet) { --drawer-h: 72vh; }
 
   /* Neither axis is opened: the room is already there, a hundred pixels to the
-     caption and twelve to the grid, which is how `.ui-tabs__list` declares its
+     caption and twelve to the grid, which is how `.ui-table__act` declares its
      own. The bordered step, because both controls are bordered at --tap-aa. */
   .ui-datepicker__head { --tap-clear-x: var(--tap-gap-bordered); --tap-clear-y: var(--tap-gap-bordered); }
 

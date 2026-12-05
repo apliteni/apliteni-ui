@@ -25,7 +25,8 @@ export const SPEC_CSS = `
     .gl { --gl-specimen: var(--panel-md);
           --gl-cell: calc(var(--gl-specimen) + var(--space-5) * 2);
           --gl-page: calc(var(--gl-cell) * 2 + var(--space-4)); }
-    .gl code { font-family: var(--font-mono); font-size: .88em; color: var(--text);
+    .gl code { font-family: var(--font-mono); font-size: var(--text-sm); line-height: var(--line-compact);
+      font-weight: var(--weight-normal); color: var(--text);
       background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 6px; padding: 2px 6px; }
     /* Flush with the reading surface since the page took it: the hairline is what
        frames a specimen now, and the fill is kept so a stage is still a stage
@@ -37,7 +38,7 @@ export const SPEC_CSS = `
     .gl-stage { --table-bg: var(--surface); --table-code-bg: var(--code-chip-surface); }
     /* The dot sits on the first line, so a readout can wrap at phone width. */
     .gl-cursor { display: inline-flex; align-items: flex-start; gap: 7px; margin-top: var(--space-3);
-      font: 500 11px/1.4 var(--font-sans); color:var(--text); }
+      font: var(--weight-normal) var(--text-xs)/1.4 var(--font-sans); color:var(--text); }
     .gl-cursor::before { content: ""; width: 7px; height: 7px; border-radius: 50%; flex: none;
       margin-top: calc((1.4em - 7px) / 2);
       background: var(--muted); box-shadow: 0 0 0 4px color-mix(in srgb, var(--muted) 22%, transparent); }
@@ -75,9 +76,9 @@ export const ground = (html) => `<div class="gl-page">${html}</div>`;
 export const PAGE_CSS = `
   <style>
     .gc { max-width: var(--gl-page); }
-    .gc > h1 { font: 700 27px/1.2 var(--font-display); letter-spacing: -.02em; color: var(--strong); margin-bottom: var(--space-6); }
+    .gc > h1 { font: var(--weight-bold) var(--text-2xl)/var(--line-page) var(--font-display); letter-spacing: -.02em; color: var(--strong); margin-bottom: var(--space-6); }
     /* By name, not ".gc h2": that also matched .ui-confirm__title and outranked it. */
-    .gc-imperative { font: 600 16px/1.45 var(--font-display); color: var(--strong); margin: 0 0 var(--space-3); }
+    .gc-imperative { font: var(--weight-semibold) var(--text-xl)/var(--line-section) var(--font-display); color: var(--strong); margin: 0 0 var(--space-3); }
 
     /* A rule heading and its link glyph. The glyph clears the floor on a touch screen,
        so the row opens that room around it. The row does not wrap: a heading on two
@@ -86,7 +87,7 @@ export const PAGE_CSS = `
       margin: 0 0 var(--space-3); --tap-clear-x: var(--space-2); --tap-clear-y: var(--space-2); }
     .gc-head > .gc-imperative { margin: 0; }
     .gc-head > .gc-link, .gc-link-status { flex: none; }
-    .gc-link-status { font: 400 12px/1.55 var(--font-sans); color: var(--text); }
+    .gc-link-status { font: var(--weight-normal) var(--text-sm)/var(--line-detail) var(--font-sans); color: var(--text); }
     @media (hover: hover) and (pointer: fine) {
       /* motion: still — a hover shows at once, and the focus shows the glyph with its ring */
       .gc-head:not(:hover, :focus-within, :has(.gc-link-status:not(:empty))) .gc-link { opacity: 0; }
@@ -104,18 +105,18 @@ export const PAGE_CSS = `
       grid-template-columns: repeat(auto-fit, minmax(min(var(--gl-cell), 100%), 1fr));
       gap: var(--space-4); }
     .gc-cell { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
-    .gc-cell__cap { font: 400 12px/1.55 var(--font-sans); color:var(--text); }
+    .gc-cell__cap { font: var(--weight-normal) var(--text-sm)/var(--line-detail) var(--font-sans); color:var(--text); }
 
     .gc-above { margin-bottom: var(--space-3); }
-    .gc-why { font: 400 13px/1.65 var(--font-sans); color:var(--text); margin: 0 0 var(--space-3); max-width: var(--prose-dense); }
+    .gc-why { font: var(--weight-normal) var(--text-base)/var(--line-body) var(--font-sans); color:var(--text); margin: 0 0 var(--space-3); max-width: var(--prose-dense); }
 
     .gc-except { margin: var(--space-2) 0 0;
-      font: 400 12.5px/1.65 var(--font-sans); color: var(--text); max-width: var(--prose-dense); }
-    .gc-except__label { font: 600 10.5px/1.7 var(--font-sans); color:var(--text);
+      font: var(--weight-normal) var(--text-base)/var(--line-body) var(--font-sans); color: var(--text); max-width: var(--prose-dense); }
+    .gc-except__label { font: var(--weight-medium) var(--text-sm)/var(--line-detail) var(--font-sans); color:var(--text);
       margin-right: var(--space-2); }
 
     /* Legible and nothing more. What a rule the kit does not meet should look
        like is decided separately, and replaces this rule and unmetLine(). */
-    .gc-unmet { margin: var(--space-2) 0 0; font: 400 12.5px/1.65 var(--font-sans); color: var(--text);
+    .gc-unmet { margin: var(--space-2) 0 0; font: var(--weight-normal) var(--text-base)/var(--line-body) var(--font-sans); color: var(--text);
       max-width: var(--prose-dense); }
   </style>`;

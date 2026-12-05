@@ -55,7 +55,7 @@ const GROUNDS = {
 const EXEMPT = [
   {
     selector: '.ui-hero__title .grad',
-    why: 'The words of a landing hero title, at 38px to 66px and 700 weight: large text with a '
+    why: 'The words of a landing hero title, at the display size and 700 weight: large text with a '
       + 'floor of 3:1, in the display face, read on the page once. It is a brand moment and not a '
       + 'value, so the field and table grounds below are not where it is read. It predates #888.',
   },

@@ -16,7 +16,7 @@ const Stage = ({ children }: { children: ReactNode }) => <div className="gl-stag
 
 const Figure = ({ label, value, children }: { label: string; value: string; children: ReactNode }) => <div>
   <div className="ui-eyebrow">{label}</div>
-  <div style={{ font: '600 var(--text-xl)/1.2 var(--font-display)', color: 'var(--strong)', margin: 'var(--space-1) 0 var(--space-2)' }}>{value}</div>
+  <div style={{ font: 'var(--weight-semibold) var(--text-xl)/var(--line-section) var(--font-display)', color: 'var(--strong)', margin: 'var(--space-1) 0 var(--space-2)' }}>{value}</div>
   {children}
 </div>;
 const Band = ({ a, b }: { a: [string, string]; b: [string, string] }) => <Stage>

@@ -50,15 +50,16 @@
 
 .ui-empty__title {
   color: var(--text);
-  font-size: var(--text-md);
-  font-weight: var(--weight-medium);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-body);
   margin: 2px 0 0;
 }
 .ui-empty__sub {
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   max-width: var(--prose-caption);
   margin: 0;
-  line-height: 1.55;
+  line-height: var(--line-body);
 }
 .ui-empty__actions {
   display: flex;
@@ -76,8 +77,10 @@
   padding: var(--space-6) 0;
 }
 .ui-empty--edge .ui-empty__title {
+  /* rank: page-title */
   font-size: var(--text-2xl);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-page);
   margin-top: 0;
 }
 

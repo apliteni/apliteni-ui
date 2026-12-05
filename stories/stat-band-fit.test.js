@@ -256,9 +256,10 @@ test('three seven-digit figures keep one row at each compact edge, and the Trans
 
     // The mutations: each check must see its own failure.
     const caught = [];
-    // The 8px gap that the 15.5px range had before the hinted fit. It fits with fractional advances
-    // and wraps with hinted text, so only the hinted cases see it.
-    const wide = '.ui-stats--band .ui-stats__list { column-gap: 8px !important; }';
+    // A 24px gap the 14.5px range never had: at 4px the three hinted values fit,
+    // and at 24px they wrap at the 19rem edge and in the 390px card, so the gate
+    // sees the rows failure in both.
+    const wide = '.ui-stats--band .ui-stats__list { column-gap: 24px !important; }';
     const { found: gaps } = await fit(browser, 'hinted', server.port, wide);
     caught.push(['rows', gaps.some((f) => f.includes('dark 19rem + 1px') && f.includes('rows')) && gaps.some((f) => f.includes('dark 390px window')), gaps]);
     const spread = await widths(browser, server.port, '.ui-stat { flex-grow: 1 !important; }', [[1920, 1080]]);

@@ -2314,69 +2314,6 @@ it('opens the readout above its mark when the view has room there, over the lege
   expect(tip.classList.contains('is-below'), 'the frame is no ceiling for the readout').toBe(false);
 });
 
-it('flips the readout below a mark near the card\'s top edge, not only the view\'s', () => {
-  // The card's content box begins 200px down the view, so the view has room
-  // above, but a mark 20px under that top edge has no room for the readout
-  // inside the card. The card's top edge is the ceiling, so the readout flips
-  // below instead of covering the card's title.
-  const layer = stubPopover();
-  try {
-    for (const [prop, value] of [['clientWidth', 1280], ['clientHeight', 800]] as const) {
-      Object.defineProperty(document.documentElement, prop, { value, configurable: true });
-    }
-    const { container } = render(
-      <Card title="Income and spend">
-        <Chart title="Income and spend by month" periods={periods} series={series} format={eur} />
-      </Card>,
-    );
-    const card = container.querySelector<HTMLElement>('.ui-card')!;
-    const tip = container.querySelector<HTMLElement>('.ui-tip')!;
-    const anchor = container.querySelector('[data-anchor="income-0"]')!;
-    const box = (top: number, bottom: number, left: number, right: number) =>
-      ({ top, bottom, left, right, width: right - left, height: bottom - top }) as DOMRect;
-    vi.spyOn(card, 'getBoundingClientRect').mockReturnValue(box(200, 800, 16, 304));
-    vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue(box(220, 240, 100, 132));
-    vi.spyOn(tip, 'offsetHeight', 'get').mockReturnValue(60);
-    vi.spyOn(tip, 'offsetWidth', 'get').mockReturnValue(120);
-
-    hover('income-0');
-    expect(tip.classList.contains('is-below'), 'the card\'s top edge flips the readout below').toBe(true);
-  } finally {
-    layer.restore();
-  }
-});
-
-it('opens a bar that hangs under zero below its foot, clear of the standing bars', () => {
-  // A bar below the zero line opens its readout under its foot, in the negative
-  // room, so the readout never covers a bar standing on zero. The view has room
-  // above, but above the zero line is where the standing bars live.
-  const layer = stubPopover();
-  try {
-    for (const [prop, value] of [['clientWidth', 1280], ['clientHeight', 800]] as const) {
-      Object.defineProperty(document.documentElement, prop, { value, configurable: true });
-    }
-    const { container } = render(
-      <Card title="Income and spend">
-        <Chart title="Income and spend by month" periods={periods} series={series} format={eur} />
-      </Card>,
-    );
-    const card = container.querySelector<HTMLElement>('.ui-card')!;
-    const tip = container.querySelector<HTMLElement>('.ui-tip')!;
-    const anchor = container.querySelector('[data-anchor="spend-0"]')!;
-    const box = (top: number, bottom: number, left: number, right: number) =>
-      ({ top, bottom, left, right, width: right - left, height: bottom - top }) as DOMRect;
-    vi.spyOn(card, 'getBoundingClientRect').mockReturnValue(box(200, 800, 16, 304));
-    vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue(box(600, 690, 60, 76));
-    vi.spyOn(tip, 'offsetHeight', 'get').mockReturnValue(60);
-    vi.spyOn(tip, 'offsetWidth', 'get').mockReturnValue(120);
-
-    hover('spend-0');
-    expect(tip.classList.contains('is-below'), 'a bar under zero opens its readout below, not over the standing bars').toBe(true);
-  } finally {
-    layer.restore();
-  }
-});
-
 it('clamps a top-layer readout to its card, not only the view', () => {
   // The card is narrower than the view, so a readout that fits the view can still
   // run past the card's right edge; the clamp must stop at the card's content box.

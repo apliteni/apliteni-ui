@@ -25,11 +25,12 @@ export const SPEC_CSS = `${CHART_CSS}
     .gd-on-plot { position: relative; }
     .gd-on-plot > .gd-plot-trend { position: absolute; top: var(--space-2); right: var(--space-4); }
     .gh-stack { display: flex; flex-direction: column; gap: var(--space-4); }
-    .gh-figure { margin: var(--space-2) 0 var(--space-4); font: var(--weight-semibold) var(--text-xl)/1.2 var(--font-display);
+    .gh-figure { margin: var(--space-2) 0 var(--space-4); font: var(--weight-semibold) var(--text-xl)/var(--line-section) var(--font-display);
       color: var(--strong); font-variant-numeric: tabular-nums; }
     /* The don't's readout is a line of ordinary card text, styled as the one it
        replaces would be — what is wrong with it is where it is. */
-    .gh-inline { margin: var(--space-2) 0 0; font-size: var(--text-sm); color: var(--text);
+    .gh-inline { margin: var(--space-2) 0 0; font-size: var(--text-sm); line-height: var(--line-detail);
+      font-weight: var(--weight-normal); color: var(--text);
       font-variant-numeric: tabular-nums; }
     .gh-room { padding-top: var(--space-16); }
     .gh-room--tall { padding-top: calc(var(--space-16) * 2); }

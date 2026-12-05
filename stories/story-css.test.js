@@ -171,12 +171,10 @@ export const GLUE_CEILING = 22;
  *
  * The follow-ups are listed in #601's audit; the ones that would clear the most at once
  * are a kit page-head part (the `font: 600 22px/1.2 var(--font-display)` repeated across
- * Confirm, Drawer, Stat and CommandPalette), a type rank for the specimen
- * label in `_gallery.js`, a specimen mode for an overlay, and a chart the kit owns
- * instead of `_chart.js`. */
+ * Confirm, Drawer, Stat and CommandPalette), a specimen mode for an overlay, and a chart the kit owns
+ * instead of `_chart.js`. The `_gallery.js` specimen label now uses the kit's `.ui-eyebrow` part. */
 const RECORDED = {
   'stories/_chart.js': { shadow: 14 },
-  'stories/_gallery.js': { shadow: 2 },
 };
 
 const against = { allowed: ALLOWED, recorded: RECORDED, ceiling: GLUE_CEILING, where: 'this gate' };
@@ -317,21 +315,25 @@ test('the gate reports a story whose layout glue goes over the ceiling', () => {
 });
 
 test('the gate reports a recorded story that grows, shrinks, or comes clean', () => {
-  const file = 'stories/_gallery.js';
-  assert.equal(measured.find((s) => s.file === file).shadows.length, 2, `${file} was the `
-    + 'two-shadow subject these mutations need — pick another and say so here.');
+  const file = 'stories/_chart.js';
+  assert.equal(measured.find((s) => s.file === file).shadows.length, 14, `${file} was the `
+    + 'fourteen-shadow subject these mutations need — pick another and say so here.');
 
   const grown = withEdit(file, (src) => src.replace(
     'export const', '/* */ const MUTANT = `<style>.bl-x { color: #ff0000; }</style>`;\nexport const',
   ));
-  assert.ok(grown.some((p) => p.includes(file) && p.includes('more than the 2 recorded')),
+  assert.ok(grown.some((p) => p.includes(file) && p.includes('more than the 14 recorded')),
     `a recorded story that grew was not reported:\n${grown.join('\n')}`);
 
-  const shrunk = withEdit(file, (src) => src.replace('color:var(--text)', 'marginTop:0'));
-  assert.ok(shrunk.some((p) => p.includes(file) && p.includes('down from the 2 recorded')),
+  const shrunk = withEdit(file, (src) => src.replace(
+    'fill: color-mix(in srgb, var(--accent) 14%, transparent)', 'marginTop: 0',
+  ));
+  assert.ok(shrunk.some((p) => p.includes(file) && p.includes('down from the 14 recorded')),
     `a recorded story that came under its figure was not reported:\n${shrunk.join('\n')}`);
 
-  const clear = withEdit(file, (src) => src.replace('font:600 11px/1 var(--font-sans);color:var(--text)', 'marginTop:0'));
+  const clear = withEdit(file, (src) => src.replace(
+    /const CHART_CSS = `[\s\S]*?`;/, 'const CHART_CSS = `<style>.ch-chart { display: block; }</style>`;',
+  ));
   assert.ok(clear.some((p) => p.includes(file) && p.includes('writes no paint')),
     `a story that has nothing left to record was not reported:\n${clear.join('\n')}`);
 });

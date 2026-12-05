@@ -1391,7 +1391,7 @@ does. `pad="sm"` and `pad="lg"` do not give it an inset. A flat card is not tint
 take `accent` or `live`.
 
 **Flat groups on a page.** A flat group stands 32px, `--space-8`, from the block above it and
-from the block below it. Its title is the quiet group title, the `group-title` rank, with a 1px
+from the block below it. Its title is the quiet group title, the `card-title` rank, with a 1px
 `--border` line under it. What follows the line stands 12px, `--space-3`, under it: a row, a
 field, a `ThemeChoice`, a table or a paragraph. The band of a first open row meets the line, so
 its text stands the same 12px under it. A description
@@ -2101,8 +2101,10 @@ list go in the table's footer rows, not in a stat band.
 ```
 
 `variant` is `tiles`, the default, with each figure on its own card, `band` on one card, or `open`
-with no surface and a larger value. A figure has `label`, `value`, `caption`, `delta` and `trend`.
-`trend` is a slot for a small chart, such as a `Chart variant="spark"`. All figures read at one size.
+with no surface and its first figure's value larger. A figure has `label`, `value`, `caption`,
+`delta` and `trend`. `trend` is a slot for a small chart, such as a `Chart variant="spark"`.
+All figures read at one size, except the open band's leading figure, which reads at the display
+size.
 
 **What the user sees.** A value never wraps and is never cut. The words under it give way first. A
 change shows an arrow from the sign that you print, and its colour follows your `tone` only. A figure
@@ -2145,7 +2147,7 @@ text has hinted glyphs, as on Linux:
 | Above 35rem, to 42rem | 22px | 40px |
 | Above 28rem, to 35rem | 22px | 16px |
 | Above 22rem, to 28rem | 18px | 8px |
-| Above 19rem, to 22rem | 15.5px | 4px |
+| Above 19rem, to 22rem | 14.5px | 4px |
 | 19rem or below | As the table above gives | One figure per row |
 
 **Keyboard and screen reader.** The band is a description list, so a screen reader reads each figure

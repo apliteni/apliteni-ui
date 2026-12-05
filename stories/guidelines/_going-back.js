@@ -15,7 +15,7 @@ export const SPEC_CSS = `
     .gb-stage .gb-head { padding: 0; max-width: none; margin: 0; }
     .gb-head > .ui-btn { margin-bottom: var(--space-5); }
     .gb-title { flex: 1 1 auto; min-width: 0; margin: 0; font-family: var(--font-display); font-size: var(--text-xl);
-      font-weight: var(--weight-bold); line-height: var(--leading-tight);
+      font-weight: var(--weight-bold); line-height: var(--line-section);
       letter-spacing: var(--tracking-tight); color: var(--strong); }
     .gb-page { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-8); align-items: start; }
   </style>`;

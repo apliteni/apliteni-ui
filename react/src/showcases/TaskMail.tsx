@@ -27,18 +27,18 @@ export function TaskMail({ mail = 'new' }: TaskMailProps) {
   return (
     // The mail in the frame has its own main, so this one has a name. axe: landmark-unique.
     <main className="task-mail" aria-labelledby={`${mail}-title`}>
-      <h1 id={`${mail}-title`}>{m.title}</h1>
+      <h1 className="ui-page-title" id={`${mail}-title`}>{m.title}</h1>
       <KeyValueList className="task-mail__facts" rows={[
         { label: 'From', value: m.from }, { label: 'To', value: m.to },
         { label: 'Subject', value: m.subject }, { label: 'Sent', value: m.sent },
       ]} />
       <div className="task-mail__forms">
         <section aria-labelledby={`${mail}-text`}>
-          <h2 id={`${mail}-text`}>Plain text</h2>
+          <h2 className="ui-section-title" id={`${mail}-text`}>Plain text</h2>
           <div className="task-mail__text">{m.text}</div>
         </section>
         <section aria-labelledby={`${mail}-html`}>
-          <h2 id={`${mail}-html`}>HTML</h2>
+          <h2 className="ui-section-title" id={`${mail}-html`}>HTML</h2>
           {/* The card gives the frame its edge in the dark theme. A light card bleeds into the page gutter,
               which a frame must not do, so the frame takes no outer space. The gate's allow-list
               in react/src/story-css.test.ts holds this placement. */}

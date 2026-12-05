@@ -13,13 +13,13 @@ type Link = { title: string; href: string; group: string; summary: string };
 // The page's name and its line are one link, so the target is the whole entry.
 const CSS = `<style>
   .gi { max-width: var(--container); }
-  .gi h1 { font: var(--weight-bold) var(--text-2xl)/1.1 var(--font-display); letter-spacing: var(--tracking-tight); color: var(--strong); margin: 0 0 var(--space-8); }
+  .gi h1 { font: var(--weight-bold) var(--text-2xl)/var(--line-page) var(--font-display); letter-spacing: var(--tracking-tight); color: var(--strong); margin: 0 0 var(--space-8); }
   .gi-grid { display: grid; gap: var(--space-8);
     grid-template-columns: repeat(auto-fill, minmax(min(var(--panel-sm), 100%), 1fr)); }
   .gi-pages { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
   .gi-pages a { display: flex; flex-direction: column; min-height: var(--tap-min, 44px); text-decoration: none; }
-  .gi-pages b { font: var(--weight-semibold) var(--text-md)/var(--leading-snug) var(--font-sans); }
-  .gi-pages span { font: var(--weight-normal) var(--text-base)/var(--leading-snug) var(--font-sans); color: var(--text); }
+  .gi-pages b { font: var(--weight-medium) var(--text-base)/var(--line-body) var(--font-sans); }
+  .gi-pages span { font: var(--weight-normal) var(--text-base)/var(--line-body) var(--font-sans); color: var(--text); }
 </style>`;
 
 const meta: Meta = { title: 'Guidelines/Overview', parameters: { layout: 'fullscreen' } };
