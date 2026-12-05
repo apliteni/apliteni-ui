@@ -232,6 +232,10 @@ show hierarchy by fading descriptions, labels, captions, timestamps, counts, cod
 or enabled actions with `--muted`, `--dim` or opacity. Use size, weight and spacing for that
 hierarchy. Signal colours still report status and errors. Links keep their link ink.
 
+**A time or a label stays plain text beside a badge or an avatar.** When facts of different kinds
+share a row, each kind keeps its own look, and a time is plain text in body ink. See "Give each kind
+of fact its own look" in [Labels and titles](../guidelines/labels-and-titles.md).
+
 **A link in running text has an underline at all times.** Running text is a paragraph, a list
 item, a caption or a hint. The link ink differs from body ink by less than 3:1, at 2.27:1 in
 light and 2.41:1 in dark, so the colour alone does not show the link. The kit underlines each

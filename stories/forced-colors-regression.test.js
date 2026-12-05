@@ -218,3 +218,57 @@ test('forced colours keep the parts of a chosen row on its Highlight', { skip: !
     }
   } finally { await browser.close(); }
 });
+
+// #1044: a Badge and an Avatar mark a fact by their fill, which forced colours drop. Each keeps a
+// 1px CanvasText edge and its normal box, so it still reads as a chip or a round mark beside plain
+// text. The dashed ring of no one keeps its own dashes. It measures a fixture, not every story.
+const keepsEdge = (got, system, state) => {
+  for (const part of ['badge', 'avatar']) {
+    assert.equal(got[part].edge, `1px solid ${system.text}`, `${state}: the ${part} draws a 1px CanvasText edge`);
+    assert.notEqual(system.text, system.canvas, `${state}: the edge differs from the canvas`);
+  }
+  assert.match(got.empty.edge, /^1px dashed /, `${state}: the empty avatar keeps its dashed ring`);
+};
+test('forced colours keep the edge of a badge and an avatar', { skip: !enabled }, async () => {
+  const imported = await import(process.env.UI_PLAYWRIGHT || 'playwright');
+  const playwright = imported.default || imported;
+  const browser = await playwright.chromium.launch({ executablePath: process.env.UI_CHROME || undefined, args: ['--no-sandbox'] });
+  const read = (page) => page.evaluate(() => Object.fromEntries([['badge', '.ui-badge'], ['avatar', '.ui-avatar--h2'], ['empty', '.ui-avatar--empty']]
+    .map(([part, selector]) => {
+      const el = document.querySelector(selector);
+      const css = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      return [part, { edge: `${css.borderTopWidth} ${css.borderTopStyle} ${css.borderTopColor}`, size: [box.width, box.height] }];
+    })));
+  try {
+    let measured = 0;
+    for (const theme of ['light', 'dark']) {
+      const html = `<html data-theme="${theme}"><head><style>${cssText}</style></head><body>
+        <span class="ui-badge ui-badge--info">Answer changed</span> <span class="ui-avatar ui-avatar--h2">AM</span> Alex Morgan
+        <span class="ui-avatar ui-avatar--empty"></span></body></html>`;
+      const plain = await browser.newPage();
+      await plain.setContent(html);
+      const normal = await read(plain);
+      await plain.close();
+      const page = await browser.newPage({ forcedColors: 'active' });
+      await page.setContent(html);
+      const system = await page.evaluate(() => Object.fromEntries([['text', 'CanvasText'], ['canvas', 'Canvas']].map(([key, name]) => {
+        const probe = document.createElement('span');
+        probe.style.color = name;
+        document.body.append(probe);
+        const value = getComputedStyle(probe).color;
+        probe.remove();
+        return [key, value];
+      })));
+      const forced = await read(page);
+      keepsEdge(forced, system, theme);
+      for (const part of ['badge', 'avatar']) assert.deepEqual(forced[part].size, normal[part].size, `${theme}: the ${part} keeps its size`);
+      measured++;
+      await page.addStyleTag({ content: '@media (forced-colors: active) { .ui-badge, .ui-avatar { border: 0 !important; } }' });
+      const removed = await read(page);
+      assert.throws(() => keepsEdge(removed, system, 'mutated'), 'a badge or an avatar with no edge fails the browser check');
+      await page.close();
+    }
+    assert.equal(measured, 2, 'both themes were measured');
+  } finally { await browser.close(); }
+});

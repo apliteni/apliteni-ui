@@ -105,3 +105,17 @@
 **Don't:** Add “Studios” as a disabled item.
 
 **Except:** A native picker keeps the spacing and label style supplied by the browser.
+
+## Give each kind of fact its own look
+
+<!-- rule: distinct-facts -->
+
+**Rule:** Give facts that mean different things different looks side by side.
+
+**Why:** Facts that look alike read as one kind, the Gestalt principle of similarity, so each kind must be read word by word.
+
+**Do:** Give each kind its own kit part.
+
+**Don't:** Put them in one muted line, or a status and a count as matching chips.
+
+**Except:** Facts of one kind, such as tags, may match.

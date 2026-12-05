@@ -1511,6 +1511,9 @@ the same row, see [Data table](#data-table).
 ```
 
 None of them has an interactive role or a live region. The colour never carries the status alone.
+In forced colours a badge keeps a 1px edge in the text colour, at the same size, so it still
+differs from the plain text beside it. When a badge stands beside other facts, give each fact its own
+look: "Give each kind of fact its own look" in [Labels and titles](../guidelines/labels-and-titles.md).
 
 ### Avatar
 
@@ -1530,6 +1533,10 @@ select shows the mark of the chosen row in its trigger.
 
 **Keyboard and screen reader.** The mark is hidden from assistive technology, because the name stands
 beside it. It has no hover, focus or cursor of its own.
+
+**Forced colours.** The fill goes, and the mark keeps a 1px edge in the text colour at the same size.
+The empty mark keeps its dashed ring. The mark with the name is one look among the facts of a row:
+"Give each kind of fact its own look" in [Labels and titles](../guidelines/labels-and-titles.md).
 
 ### Callout
 
