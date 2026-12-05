@@ -133,11 +133,21 @@ export function SelectField({ label, hint, error, required, className = '', chil
     className={`ui-select${error ? ' is-invalid' : ''} ${className}`}>{children}</select></Frame>;
 }
 
+// A bundler writes the mode in for `process.env.NODE_ENV`. Without one there is no
+// `process`, and the warning stays off.
+declare const process: { env: { NODE_ENV?: string } };
+const development = () => { try { return process.env.NODE_ENV !== 'production'; } catch { return false; } };
+
 export type FileFieldProps = FieldMessage & Omit<InputHTMLAttributes<HTMLInputElement>, Wiring | 'type' | 'multiple' | 'value' | 'defaultValue' | 'onChange'> & {
   /** The files the consumer is holding, drawn as two-line rows below the zone. */
   files?: FileDropFile[];
   /** Every file chosen, dropped or pasted, together. */
   onFiles?: (files: File[]) => void;
+  /**
+   * @deprecated Use `files` and `onFiles` instead. Still called with the first
+   * file when files change.
+   */
+  onFileChange?: (file: File | null) => void;
   /** Remove one file. */
   onRemove?: (file: FileDropFile) => void;
   /** Retry one refused file. */
@@ -149,10 +159,17 @@ export type FileFieldProps = FieldMessage & Omit<InputHTMLAttributes<HTMLInputEl
   /** The single-file field: a shorter zone, "a file" wording, and no list. */
   compact?: boolean;
 };
-export function FileField({ label, hint, error, required, disabled, files, onFiles, onRemove, onRetry, onRemoveAll, limit, compact, className = '', ...props }: FileFieldProps) {
+export function FileField({ label, hint, error, required, disabled, files, onFiles, onFileChange, onRemove, onRetry, onRemoveAll, limit, compact, className = '', ...props }: FileFieldProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  useEffect(() => {
+    if (onFileChange && development()) {
+      console.warn('FileField: onFileChange is deprecated; use files and onFiles. onFileChange still receives the first chosen file.');
+    }
+    // One warning per mounted field, not one per render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     const form = input.current?.form;
     const reset = () => setDragging(false);
@@ -164,7 +181,11 @@ export function FileField({ label, hint, error, required, disabled, files, onFil
   const count = limit !== undefined
     ? `${list.length} of ${limit} files${uploading ? `, ${uploading} uploading` : ''}`
     : `${list.length} files${uploading ? `, ${uploading} uploading` : ''}`;
-  const take = (chosen: File[]) => { if (chosen.length && !disabled) onFiles?.(chosen); };
+  const take = (chosen: File[]) => {
+    if (!chosen.length || disabled) return;
+    onFiles?.(chosen);
+    onFileChange?.(chosen[0] ?? null);
+  };
   const pick = () => { if (!disabled) input.current?.click(); };
   return <Frame {...{ id, label, hint, error, required }}>
     <div className={`ui-file${compact ? ' ui-file--compact' : ''}${dragging && !disabled ? ' is-dragging' : ''}${list.length ? ' has-files' : ''}${error ? ' is-invalid' : ''}${disabled ? ' is-disabled' : ''}`}

@@ -100,6 +100,33 @@ it('reports every chosen file through the focusable native input and clears it',
   expect(onFiles).toHaveBeenLastCalledWith([next]);
 });
 
+it('still hands the deprecated onFileChange the first chosen file', () => {
+  const onFiles = vi.fn();
+  const onFileChange = vi.fn();
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  try {
+    const { container } = render(<FileField label="Attachment" onFiles={onFiles} onFileChange={onFileChange} />);
+    const field = container.querySelector('.ui-file')!;
+    const first = new File(['first'], 'first.pdf');
+    const next = new File(['next'], 'next.pdf');
+    fireEvent.drop(field, { dataTransfer: { files: [first, next] } });
+    expect(onFiles).toHaveBeenCalledWith([first, next]);
+    expect(onFileChange).toHaveBeenCalledWith(first);
+  } finally { warn.mockRestore(); }
+});
+
+it('warns once per mounted field that still uses onFileChange, and never for one without it', () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  try {
+    render(<FileField label="One" onFileChange={() => {}} />);
+    render(<FileField label="Two" onFileChange={() => {}} />);
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(warn.mock.calls[0][0]).toMatch(/onFileChange is deprecated/);
+    render(<FileField label="Three" />);
+    expect(warn).toHaveBeenCalledTimes(2);
+  } finally { warn.mockRestore(); }
+});
+
 // JSDOM cannot open a system picker or supply a native DataTransfer.
 it('handles drag feedback, drops every file, and ignores disabled drops', () => {
   const onFiles = vi.fn();
