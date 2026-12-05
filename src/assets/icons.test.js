@@ -104,3 +104,20 @@ test('the standalone theme glyphs are hidden too', () => {
     assert.match(svg, /focusable="false"/, `${name} is focusable`);
   }
 });
+
+// Rule: brand marks are the vendors' filled artwork, and the X platform mark
+// sits in BRAND beside github and linkedin. `x` is the close glyph, so the X
+// mark is `xBrand`. A filled path carries fill="currentColor" stroke="none",
+// while github and linkedin keep the line stroke they entered with (#51).
+test('brand marks are filled vendor artwork, and the close x stays a line glyph', () => {
+  const brand = iconCategories.find((c) => c.name === 'Brand').names;
+  const filled = brand.filter((n) => n !== 'github' && n !== 'linkedin');
+  assert.ok(filled.includes('xBrand'), 'the X platform mark is in the Brand group');
+  for (const name of filled) {
+    assert.match(icon(name), /fill="currentColor"[\s\S]*stroke="none"/, `${name} is not a filled mark`);
+  }
+  for (const name of ['github', 'linkedin']) {
+    assert.doesNotMatch(icon(name), /fill="currentColor"/, `${name} must keep its line stroke`);
+  }
+  assert.match(icon('x'), /M18 6L6 18/, 'the close glyph x is unchanged');
+});
