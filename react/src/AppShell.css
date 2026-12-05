@@ -55,6 +55,8 @@
 .ui-app__rail > .ui-react-app__control { width: var(--ui-nav-col); flex: none; transition: opacity var(--dur-fast) var(--ease); }
 .ui-react-app__control { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
 .ui-react-app__control > :first-child { flex: 1 1 auto; min-width: 0; justify-content: flex-start; }
+/* A quiet control that opens the rail hangs its padding, so its label starts on the rail's text edge. */
+.ui-app__rail > .ui-react-app__control > .ui-btn--ghost:first-child { margin-inline-start: calc(-1 * (var(--btn-pad-x) + 1px)); }
 :where(.ui-app.is-collapsed) .ui-app__rail > .ui-react-app__control { opacity: 0; pointer-events: none; }
 /* The drawer stacks the band control above the rows. */
 .ui-react-app__menu > .ui-react-app__control { margin-bottom: var(--space-3); }
