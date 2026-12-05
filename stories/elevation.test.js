@@ -143,7 +143,7 @@ const cascadeFor = (theme) =>
  *  casts without reading one. Shared by the rule and by the mutation below, so
  *  the proof of rejection runs the same walk the rule does. */
 /** The one cast that shows a state and not a level: a hovered link card (#1063). It is not a
- *  rung, so it is counted on its own and its values are read in src/styles/card-hover.test.js. */
+ *  rung, so it is counted on its own and its values are read in src/styles/press.test.js. */
 const HOVER_LAYER = 'var(--elev-hover)';
 const castWalk = (sweeps) => {
   const offences = [];

@@ -542,7 +542,7 @@ user cannot undo takes [hold to confirm](#hold-to-confirm).
 quiet grey fill with no edge and body ink. `outline` draws an edge and no fill, so an icon-only
 control keeps a boundary on a flat ground. On hover, `secondary` and `outline` take the quiet grey
 fill and keep their edge, and `soft` goes one grey step darker. None of the three shows the accent
-at rest, on hover or when pressed. A press shrinks every variant to 98% and keeps its box in place, on touch too. It also steps the fill one tone. A `link` has no fill to step. Keyboard focus draws the kit's focus ring, as on every control.
+at rest, on hover or when pressed. A press shrinks every variant to 98% and keeps its box in place, on touch too. It also steps the fill one tone, under a pointer too. A `soft` button's hover fill is already the pressed grey, so its press mixes a tenth of the body ink into that grey. A `link` has no fill to step. Keyboard focus draws the kit's focus ring, as on every control.
 `ghost` takes the same quiet grey fill and no edge on hover, as a field action's hover disc does. `primary` takes the accent edge on hover, and `danger` takes its pink edge. A floating
 dark panel takes `outline`, not `soft`, because the soft fill measures 1.04:1 on it. `size` is `xs`, `sm`, `md` or
 `lg`. `icon` puts a glyph before the label and `iconRight` after it. `leading` puts your own

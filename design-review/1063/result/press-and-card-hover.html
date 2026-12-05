@@ -1372,24 +1372,6 @@ a:not([class]):focus-visible {
 .ui-btn.ui-btn--primary:hover:not(:focus-visible) {
   border-color: var(--accent);
 }
-.ui-btn:active {
-  transform: scale(var(--press-scale));
-}
-.ui-btn:where(:not(.ui-btn--primary, .ui-btn--link, .ui-btn--danger, [data-hold])):active {
-  background: var(--press-fill);
-}
-.ui-btn.ui-btn--primary:active {
-  background: color-mix(in srgb, var(--accent-strong) calc(100% - var(--press-tone)), var(--color-apliteni-primary-black));
-}
-.ui-btn.ui-btn--danger:active {
-  background: color-mix(in srgb, var(--pink) 20%, transparent);
-}
-@media (forced-colors: active) {
-  .ui-btn:active:not(:focus-visible) {
-    outline: 2px solid Highlight;
-    outline-offset: -4px;
-  }
-}
 .ui-btn svg {
   width: 16px;
   height: 16px;
@@ -1466,6 +1448,27 @@ a:not([class]):focus-visible {
 }
 .ui-btn.ui-btn--danger[data-holding]:hover {
   border-color: var(--pink);
+}
+.ui-btn:active {
+  transform: scale(var(--press-scale));
+}
+.ui-btn:where(:not(.ui-btn--primary, .ui-btn--link, .ui-btn--danger, [data-hold])):active {
+  background: var(--press-fill);
+}
+.ui-btn.ui-btn--soft:active {
+  background: color-mix(in srgb, var(--press-fill) calc(100% - var(--press-tone)), var(--text));
+}
+.ui-btn.ui-btn--primary:active {
+  background: color-mix(in srgb, var(--accent-strong) calc(100% - var(--press-tone)), var(--color-apliteni-primary-black));
+}
+.ui-btn.ui-btn--danger:active {
+  background: color-mix(in srgb, var(--pink) 20%, transparent);
+}
+@media (forced-colors: active) {
+  .ui-btn:active:not(:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
 }
 .ui-btn--xs {
   --btn-pad-y: 4.5px;
@@ -3987,7 +3990,7 @@ a:not([class]):focus-visible {
   flex-wrap: wrap;
   gap: var(--space-3);
 }
-.ui-dropdown__panel .ui-btn--ghost:hover:not(:disabled):not(:focus-visible) {
+.ui-dropdown__panel .ui-btn--ghost:hover:not(:active):not(:disabled):not(:focus-visible) {
   background: var(--float-row-fill);
 }
 .ui-dropdown__head-actions > .ui-btn--ghost:last-child {
@@ -6834,7 +6837,7 @@ a.ui-identity:hover {
 .ui-pager__step[aria-hidden=true] {
   visibility: hidden;
 }
-.ui-pager__step.ui-btn--ghost:hover:not(:disabled):not(:focus-visible) {
+.ui-pager__step.ui-btn--ghost:hover:not(:active):not(:disabled):not(:focus-visible) {
   background: var(--surface-3);
   border-color: transparent;
 }
@@ -14619,18 +14622,6 @@ a:not([class])[data-focus] {
 .ui-btn.ui-btn--primary:hover:not(:focus-visible) {
   border-color: var(--accent);
 }
-.ui-btn:active {
-  transform: scale(var(--press-scale));
-}
-.ui-btn:where(:not(.ui-btn--primary, .ui-btn--link, .ui-btn--danger, [data-hold])):active {
-  background: var(--press-fill);
-}
-.ui-btn.ui-btn--primary:active {
-  background: color-mix(in srgb, var(--accent-strong) calc(100% - var(--press-tone)), var(--color-apliteni-primary-black));
-}
-.ui-btn.ui-btn--danger:active {
-  background: color-mix(in srgb, var(--pink) 20%, transparent);
-}
 
 .ui-btn[data-hover] {
   background: var(--surface-3);
@@ -14638,23 +14629,6 @@ a:not([class])[data-focus] {
 }
 .ui-btn.ui-btn--primary[data-hover]:not([data-focus]) {
   border-color: var(--accent);
-}
-.ui-btn[data-active] {
-  transform: scale(var(--press-scale));
-}
-.ui-btn:where(:not(.ui-btn--primary, .ui-btn--link, .ui-btn--danger, [data-hold]))[data-active] {
-  background: var(--press-fill);
-}
-.ui-btn.ui-btn--primary[data-active] {
-  background: color-mix(in srgb, var(--accent-strong) calc(100% - var(--press-tone)), var(--color-apliteni-primary-black));
-}
-.ui-btn.ui-btn--danger[data-active] {
-  background: color-mix(in srgb, var(--pink) 20%, transparent);
-}@media (forced-colors: active) {
-  .ui-btn:active:not(:focus-visible) {
-    outline: 2px solid Highlight;
-    outline-offset: -4px;
-  }
 }
 .ui-btn svg {
   width: 16px;
@@ -14978,6 +14952,41 @@ a:not([class])[data-focus] {
   background: var(--border-strong);
   border-color: transparent;
   color: var(--strong);
+}
+.ui-btn:active {
+  transform: scale(var(--press-scale));
+}
+.ui-btn:where(:not(.ui-btn--primary, .ui-btn--link, .ui-btn--danger, [data-hold])):active {
+  background: var(--press-fill);
+}
+.ui-btn.ui-btn--soft:active {
+  background: color-mix(in srgb, var(--press-fill) calc(100% - var(--press-tone)), var(--text));
+}
+.ui-btn.ui-btn--primary:active {
+  background: color-mix(in srgb, var(--accent-strong) calc(100% - var(--press-tone)), var(--color-apliteni-primary-black));
+}
+.ui-btn.ui-btn--danger:active {
+  background: color-mix(in srgb, var(--pink) 20%, transparent);
+}
+.ui-btn[data-active] {
+  transform: scale(var(--press-scale));
+}
+.ui-btn:where(:not(.ui-btn--primary, .ui-btn--link, .ui-btn--danger, [data-hold]))[data-active] {
+  background: var(--press-fill);
+}
+.ui-btn.ui-btn--soft[data-active] {
+  background: color-mix(in srgb, var(--press-fill) calc(100% - var(--press-tone)), var(--text));
+}
+.ui-btn.ui-btn--primary[data-active] {
+  background: color-mix(in srgb, var(--accent-strong) calc(100% - var(--press-tone)), var(--color-apliteni-primary-black));
+}
+.ui-btn.ui-btn--danger[data-active] {
+  background: color-mix(in srgb, var(--pink) 20%, transparent);
+}@media (forced-colors: active) {
+  .ui-btn:active:not(:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
 }
 .ui-btn.ui-btn--link[data-hover] {
   background: transparent;
@@ -17514,7 +17523,7 @@ a:not([class])[data-focus] {
   flex-wrap: wrap;
   gap: var(--space-3);
 }
-.ui-dropdown__panel .ui-btn--ghost:hover:not(:disabled):not(:focus-visible) {
+.ui-dropdown__panel .ui-btn--ghost:hover:not(:active):not(:disabled):not(:focus-visible) {
   background: var(--float-row-fill);
 }
 .ui-dropdown__head-actions > .ui-btn--ghost:last-child {
@@ -17755,7 +17764,7 @@ a:not([class])[data-focus] {
   --ui-avatar-pull-start: calc(var(--space-4) - var(--space-3) - (var(--ui-dropdown-line) - var(--ui-avatar-size)) / 2);
 }
 
-.ui-dropdown__panel .ui-btn--ghost[data-hover]:not(:disabled):not([data-focus]) {
+.ui-dropdown__panel .ui-btn--ghost[data-hover]:not([data-active]):not(:disabled):not([data-focus]) {
   background: var(--float-row-fill);
 }
 .ui-dropdown__head-actions > .ui-btn--ghost[data-focus],
@@ -20573,7 +20582,7 @@ a.ui-identity[data-hover] {
 .ui-pager__step[aria-hidden=true] {
   visibility: hidden;
 }
-.ui-pager__step.ui-btn--ghost:hover:not(:disabled):not(:focus-visible) {
+.ui-pager__step.ui-btn--ghost:hover:not(:active):not(:disabled):not(:focus-visible) {
   background: var(--surface-3);
   border-color: transparent;
 }
@@ -20663,7 +20672,7 @@ a.ui-pager__page:hover {
   outline-offset: var(--ring-offset);
   border-radius: var(--radius-xs);
 }
-.ui-pager__step.ui-btn--ghost[data-hover]:not(:disabled):not([data-focus]) {
+.ui-pager__step.ui-btn--ghost[data-hover]:not([data-active]):not(:disabled):not([data-focus]) {
   background: var(--surface-3);
   border-color: transparent;
 }
@@ -27538,11 +27547,11 @@ figure { margin: 0; display: flex; flex-direction: column; gap: var(--space-2); 
 <section aria-labelledby="b"><h2 id="b" class="ui-card__title">Buttons and field action</h2>
 <div class="row" id="live"><button class="ui-btn ui-btn--primary" >Primary</button><button class="ui-btn " >Secondary</button><button class="ui-btn ui-btn--soft" >Soft</button><button class="ui-btn ui-btn--outline" >Outline</button><button class="ui-btn ui-btn--ghost" >Ghost</button><button class="ui-btn ui-btn--danger" >Danger</button><button class="ui-btn ui-btn--link" >Link</button><button class="ui-btn ui-btn--primary ui-btn--sm" >Small</button><button class="ui-btn ui-btn--outline ui-btn--icon" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><button class="ui-btn " disabled>Disabled</button><button class="ui-glyph-action" aria-label="Clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div></section>
 <section aria-labelledby="bs"><h2 id="bs" class="ui-card__title">Button states</h2>
-<div class="states"><figure><button class="ui-btn ui-btn--primary" >Save</button><figcaption>Rest</figcaption></figure><figure><button class="ui-btn ui-btn--primary" data-hover>Save</button><figcaption>Hover</figcaption></figure><figure><button class="ui-btn ui-btn--primary" data-active>Save</button><figcaption>Pressed</figcaption></figure><figure><button class="ui-btn ui-btn--primary" data-focus>Save</button><figcaption>Focus</figcaption></figure><figure><button class="ui-btn ui-btn--primary" disabled>Save</button><figcaption>Disabled</figcaption></figure><figure><button class="ui-btn " >Cancel</button><figcaption>Rest</figcaption></figure><figure><button class="ui-btn " data-hover>Cancel</button><figcaption>Hover</figcaption></figure><figure><button class="ui-btn " data-active>Cancel</button><figcaption>Pressed</figcaption></figure><figure><button class="ui-btn " data-focus>Cancel</button><figcaption>Focus</figcaption></figure><figure><button class="ui-btn " disabled>Cancel</button><figcaption>Disabled</figcaption></figure><figure><button class="ui-btn ui-btn--danger" >Delete</button><figcaption>Rest</figcaption></figure><figure><button class="ui-btn ui-btn--danger" data-hover>Delete</button><figcaption>Hover</figcaption></figure><figure><button class="ui-btn ui-btn--danger" data-active>Delete</button><figcaption>Pressed</figcaption></figure><figure><button class="ui-btn ui-btn--danger" data-focus>Delete</button><figcaption>Focus</figcaption></figure><figure><button class="ui-btn ui-btn--danger" disabled>Delete</button><figcaption>Disabled</figcaption></figure></div></section>
+<div class="states"><figure><button class="ui-btn ui-btn--primary" >Save</button><figcaption>Rest</figcaption></figure><figure><button class="ui-btn ui-btn--primary" data-hover>Save</button><figcaption>Hover</figcaption></figure><figure><button class="ui-btn ui-btn--primary" data-hover data-active>Save</button><figcaption>Pressed</figcaption></figure><figure><button class="ui-btn ui-btn--primary" data-focus>Save</button><figcaption>Focus</figcaption></figure><figure><button class="ui-btn ui-btn--primary" disabled>Save</button><figcaption>Disabled</figcaption></figure><figure><button class="ui-btn " >Cancel</button><figcaption>Rest</figcaption></figure><figure><button class="ui-btn " data-hover>Cancel</button><figcaption>Hover</figcaption></figure><figure><button class="ui-btn " data-hover data-active>Cancel</button><figcaption>Pressed</figcaption></figure><figure><button class="ui-btn " data-focus>Cancel</button><figcaption>Focus</figcaption></figure><figure><button class="ui-btn " disabled>Cancel</button><figcaption>Disabled</figcaption></figure><figure><button class="ui-btn ui-btn--danger" >Delete</button><figcaption>Rest</figcaption></figure><figure><button class="ui-btn ui-btn--danger" data-hover>Delete</button><figcaption>Hover</figcaption></figure><figure><button class="ui-btn ui-btn--danger" data-hover data-active>Delete</button><figcaption>Pressed</figcaption></figure><figure><button class="ui-btn ui-btn--danger" data-focus>Delete</button><figcaption>Focus</figcaption></figure><figure><button class="ui-btn ui-btn--danger" disabled>Delete</button><figcaption>Disabled</figcaption></figure><figure><button class="ui-btn ui-btn--ghost" >Skip</button><figcaption>Rest</figcaption></figure><figure><button class="ui-btn ui-btn--ghost" data-hover>Skip</button><figcaption>Hover</figcaption></figure><figure><button class="ui-btn ui-btn--ghost" data-hover data-active>Skip</button><figcaption>Pressed</figcaption></figure><figure><button class="ui-btn ui-btn--ghost" data-focus>Skip</button><figcaption>Focus</figcaption></figure><figure><button class="ui-btn ui-btn--ghost" disabled>Skip</button><figcaption>Disabled</figcaption></figure><figure><button class="ui-btn ui-btn--soft" >Later</button><figcaption>Rest</figcaption></figure><figure><button class="ui-btn ui-btn--soft" data-hover>Later</button><figcaption>Hover</figcaption></figure><figure><button class="ui-btn ui-btn--soft" data-hover data-active>Later</button><figcaption>Pressed</figcaption></figure><figure><button class="ui-btn ui-btn--soft" data-focus>Later</button><figcaption>Focus</figcaption></figure><figure><button class="ui-btn ui-btn--soft" disabled>Later</button><figcaption>Disabled</figcaption></figure></div></section>
 <section aria-labelledby="c"><h2 id="c" class="ui-card__title">Link cards</h2>
 <div class="cards"><a class="ui-card ui-card--soft ui-card--interactive" href="#soft" ><h2 class="ui-card__title">Bank statement</h2><p class="ui-card__sub">October, 14 lines</p></a><a class="ui-card ui-card--raised ui-card--interactive" href="#raised" ><h2 class="ui-card__title">Payroll run</h2><p class="ui-card__sub">November, 6 people</p></a></div></section>
 <section aria-labelledby="cs"><h2 id="cs" class="ui-card__title">Card states</h2>
-<div class="cards"><figure><a class="ui-card ui-card--soft ui-card--interactive" href="#soft" ><h2 class="ui-card__title">Bank statement</h2><p class="ui-card__sub">October, 14 lines</p></a><figcaption>Rest</figcaption></figure><figure><a class="ui-card ui-card--soft ui-card--interactive" href="#soft" data-hover><h2 class="ui-card__title">Bank statement</h2><p class="ui-card__sub">October, 14 lines</p></a><figcaption>Hover</figcaption></figure><figure><a class="ui-card ui-card--soft ui-card--interactive" href="#soft" data-active><h2 class="ui-card__title">Bank statement</h2><p class="ui-card__sub">October, 14 lines</p></a><figcaption>Pressed</figcaption></figure><figure><a class="ui-card ui-card--raised ui-card--interactive" href="#raised" ><h2 class="ui-card__title">Bank statement</h2><p class="ui-card__sub">October, 14 lines</p></a><figcaption>Rest</figcaption></figure><figure><a class="ui-card ui-card--raised ui-card--interactive" href="#raised" data-hover><h2 class="ui-card__title">Bank statement</h2><p class="ui-card__sub">October, 14 lines</p></a><figcaption>Hover</figcaption></figure><figure><a class="ui-card ui-card--raised ui-card--interactive" href="#raised" data-active><h2 class="ui-card__title">Bank statement</h2><p class="ui-card__sub">October, 14 lines</p></a><figcaption>Pressed</figcaption></figure></div></section>
+<div class="cards"><figure><a class="ui-card ui-card--soft ui-card--interactive" href="#soft" ><h2 class="ui-card__title">Bank statement</h2><p class="ui-card__sub">October, 14 lines</p></a><figcaption>Rest</figcaption></figure><figure><a class="ui-card ui-card--soft ui-card--interactive" href="#soft" data-hover><h2 class="ui-card__title">Bank statement</h2><p class="ui-card__sub">October, 14 lines</p></a><figcaption>Hover</figcaption></figure><figure><a class="ui-card ui-card--soft ui-card--interactive" href="#soft" data-hover data-active><h2 class="ui-card__title">Bank statement</h2><p class="ui-card__sub">October, 14 lines</p></a><figcaption>Pressed</figcaption></figure><figure><a class="ui-card ui-card--raised ui-card--interactive" href="#raised" ><h2 class="ui-card__title">Bank statement</h2><p class="ui-card__sub">October, 14 lines</p></a><figcaption>Rest</figcaption></figure><figure><a class="ui-card ui-card--raised ui-card--interactive" href="#raised" data-hover><h2 class="ui-card__title">Bank statement</h2><p class="ui-card__sub">October, 14 lines</p></a><figcaption>Hover</figcaption></figure><figure><a class="ui-card ui-card--raised ui-card--interactive" href="#raised" data-hover data-active><h2 class="ui-card__title">Bank statement</h2><p class="ui-card__sub">October, 14 lines</p></a><figcaption>Pressed</figcaption></figure></div></section>
 <section aria-labelledby="t"><h2 id="t" class="ui-card__title">Selected and pressed</h2>
 <div id="choice"><div class="ui-theme-choice" role="radiogroup" aria-label="Theme"><label class="ui-theme-choice__option"><input type="radio" class="ui-theme-choice__input ui-sr" name="_R_0_" checked="" value="auto"/><span class="ui-theme-choice__pic" aria-hidden="true"><span class="ui-theme-choice__scene ui-theme-choice__scene--light"><span class="ui-theme-choice__rail"><span></span><span></span><span></span></span><span class="ui-theme-choice__main"><span class="ui-theme-choice__title"></span><span class="ui-theme-choice__card"><span></span><span></span></span></span></span><span class="ui-theme-choice__scene ui-theme-choice__scene--dark"><span class="ui-theme-choice__rail"><span></span><span></span><span></span></span><span class="ui-theme-choice__main"><span class="ui-theme-choice__title"></span><span class="ui-theme-choice__card"><span></span><span></span></span></span></span></span><span class="ui-theme-choice__name">System</span></label><label class="ui-theme-choice__option"><input type="radio" class="ui-theme-choice__input ui-sr" name="_R_0_" value="light"/><span class="ui-theme-choice__pic" aria-hidden="true"><span class="ui-theme-choice__scene ui-theme-choice__scene--light"><span class="ui-theme-choice__rail"><span></span><span></span><span></span></span><span class="ui-theme-choice__main"><span class="ui-theme-choice__title"></span><span class="ui-theme-choice__card"><span></span><span></span></span></span></span></span><span class="ui-theme-choice__name">Light</span></label><label class="ui-theme-choice__option"><input type="radio" class="ui-theme-choice__input ui-sr" name="_R_0_" value="dark"/><span class="ui-theme-choice__pic" aria-hidden="true"><span class="ui-theme-choice__scene ui-theme-choice__scene--dark"><span class="ui-theme-choice__rail"><span></span><span></span><span></span></span><span class="ui-theme-choice__main"><span class="ui-theme-choice__title"></span><span class="ui-theme-choice__card"><span></span><span></span></span></span></span></span><span class="ui-theme-choice__name">Dark</span></label></div></div></section>
 </main>

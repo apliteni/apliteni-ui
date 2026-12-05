@@ -159,6 +159,11 @@ test('every pressed fill keeps its ink above the text floor, in all eight cells'
       if (r < AA_TEXT) faults.push(`${theme}/${accent}: primary ${name} ${r.toFixed(2)}:1`);
     }
     const neutral = colourOf('var(--press-fill)', vars);
+    const soft = colourOf(`color-mix(in srgb, var(--press-fill) ${100 - tone}%, var(--text))`, vars);
+    for (const name of ['--text', '--strong']) {
+      const r = ratio(colourOf(`var(${name})`, vars), soft);
+      if (r < AA_TEXT) faults.push(`${theme}/${accent}: ${name} on the pressed soft fill ${r.toFixed(2)}:1`);
+    }
     for (const name of ['--text', '--strong']) {
       const r = ratio(colourOf(`var(${name})`, vars), neutral);
       if (r < AA_TEXT) faults.push(`${theme}/${accent}: ${name} on the pressed neutral fill ${r.toFixed(2)}:1`);
@@ -172,14 +177,22 @@ test('every pressed fill keeps its ink above the text floor, in all eight cells'
 const { env } = process;
 const SHEET = [...read('src/index.css').matchAll(/@import "\.\/([^"]+)"/g)].map((m) => read(`src/${m[1]}`)).join('\n');
 const MARKUP = `<main style="display:flex;flex-direction:column;gap:24px;padding:32px;width:420px">
-  <div style="display:flex;gap:16px;align-items:center">
+  <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
     <button class="ui-btn ui-btn--primary" id="primary">Save</button>
     <button class="ui-btn" id="plain">Cancel</button>
+    <button class="ui-btn ui-btn--ghost" id="ghost">Skip</button>
+    <button class="ui-btn ui-btn--soft" id="soft-btn">Later</button>
+    <button class="ui-btn ui-btn--danger" id="danger">Delete</button>
+    <div class="ui-dropdown open"><div class="ui-dropdown__panel" style="position:static;padding:4px"><button class="ui-btn ui-btn--ghost" id="panel-ghost">Close</button></div></div>
+    <button class="ui-btn ui-btn--ghost ui-pager__step" id="pager-ghost" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m9 6 6 6-6 6"/></svg></button>
     <button class="ui-glyph-action" id="glyph" aria-label="Clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   </div>
   <a class="ui-card ui-card--soft ui-card--interactive" id="soft" href="#a"><h2 class="ui-card__title">Bank statement</h2><p class="ui-card__sub">October</p></a>
   <a class="ui-card ui-card--raised ui-card--interactive" id="raised" href="#b"><h2 class="ui-card__title">Payroll</h2><p class="ui-card__sub">November</p></a>
 </main>`;
+
+/** The buttons and field actions that take one tone step on a press. */
+const TONED = ['#primary', '#plain', '#ghost', '#soft-btn', '#danger', '#panel-ghost', '#pager-ghost', '#glyph'];
 
 async function measure(css, { theme, reduced = false, forced = false, touch = false }) {
   const pw = await import(env.UI_PLAYWRIGHT || 'playwright');
@@ -210,7 +223,7 @@ async function measure(css, { theme, reduced = false, forced = false, touch = fa
       return getComputedStyle(probe).boxShadow;
     });
     const out = { expected };
-    for (const sel of ['#primary', '#plain', '#glyph', '#soft', '#raised']) {
+    for (const sel of [...TONED, '#soft', '#raised']) {
       const rest = await read(sel);
       const box = await page.locator(sel).boundingBox();
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -242,7 +255,7 @@ const sameCentre = (a, b) => Math.abs(a.cx - b.cx) < 0.5 && Math.abs(a.cy - b.cy
 function browserFaults(m, { theme, reduced, forced, touch }) {
   const out = [];
   const at = (sel, what) => `${theme}${reduced ? ' reduced' : ''}${forced ? ' forced' : ''}${touch ? ' touch' : ''} ${sel} ${what}`;
-  for (const sel of ['#primary', '#plain', '#glyph', '#soft', '#raised']) {
+  for (const sel of [...TONED, '#soft', '#raised']) {
     const { rest, hover, pressed } = m[sel];
     if (!sameBox(rest, hover) || !sameBox(rest, pressed)) out.push(at(sel, 'moved its layout box'));
     if (hover.transform !== 'none' || !sameCentre(rest, hover)) out.push(at(sel, `moves on hover (${hover.transform})`));
@@ -254,9 +267,11 @@ function browserFaults(m, { theme, reduced, forced, touch }) {
       if (/^#(soft|raised)$/.test(sel) && !/^solid 2px/.test(hover.outline)) out.push(at(sel, `shows no hover outline (${hover.outline})`));
       continue;
     }
-    if (sel === '#primary' || sel === '#plain' || sel === '#glyph') {
-      if (hover.background === pressed.background && sel !== '#primary') out.push(at(sel, 'takes no tone step on press'));
-      if (sel === '#primary' && rest.background === pressed.background) out.push(at(sel, 'takes no tone step on press'));
+    if (TONED.includes(sel)) {
+      // A pointer press is also a hover, so the step is judged against the hover fill, and a
+      // primary button against its rest fill, because its hover only brightens it.
+      const from = sel === '#primary' ? rest : hover;
+      if (from.background === pressed.background) out.push(at(sel, 'takes no tone step on press'));
     } else if (touch) {
       if (hover.shadow !== rest.shadow) out.push(at(sel, 'shows a hover shadow on touch'));
     } else {
