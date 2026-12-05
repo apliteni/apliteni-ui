@@ -477,7 +477,8 @@
   "three-lines": [
    {
     "file": "src/styles/drawer.css",
-    "pattern": ".ui-drawer__header {"
+    "pattern": ".ui-drawer__header {",
+    "after": ".ui-drawer__header {"
    },
    {
     "file": "src/styles/drawer.css",

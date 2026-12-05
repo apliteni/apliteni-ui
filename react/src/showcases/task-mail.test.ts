@@ -11,9 +11,16 @@ const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.met
 it('writes each inline value as the light value of its token', () => {
   const tokens = read('../../../src/tokens/tokens.css');
   const light = tokens.slice(tokens.indexOf(':root[data-theme="light"]'));
+  const own = (name: string) => (light.match(new RegExp(`\\s${name}:\\s*([^;]+);`)) ?? tokens.match(new RegExp(`\\s${name}:\\s*([^;]+);`)))?.[1].trim();
+  // A mail writes px, so a rem token and a one-level alias resolve to their 16px-root px.
+  const px = (name: string) => {
+    let value = own(name);
+    for (let i = 0; i < 3 && value && /^var\(--[\w-]+\)$/.test(value); i++) value = own(value.slice(4, -1));
+    const rem = /^([\d.]+)rem$/.exec(value ?? '');
+    return rem ? `${Number(rem[1]) * 16}px` : value;
+  };
   for (const [name, value] of Object.values(MAIL_TOKENS)) {
-    const own = light.match(new RegExp(`\\s${name}:\\s*([^;]+);`)) ?? tokens.match(new RegExp(`\\s${name}:\\s*([^;]+);`));
-    expect(own?.[1].trim(), name).toBe(value);
+    expect(px(name), name).toBe(value);
   }
   // No colour reaches the HTML without a token behind it.
   const colours = new Set<string>(Object.values(MAIL_TOKENS).map(([, v]) => v));
