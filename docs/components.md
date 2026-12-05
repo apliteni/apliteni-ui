@@ -542,7 +542,7 @@ user cannot undo takes [hold to confirm](#hold-to-confirm).
 quiet grey fill with no edge and body ink. `outline` draws an edge and no fill, so an icon-only
 control keeps a boundary on a flat ground. On hover, `secondary` and `outline` take the quiet grey
 fill and keep their edge, and `soft` goes one grey step darker. None of the three shows the accent
-at rest, on hover or when pressed. Keyboard focus draws the kit's focus ring, as on every control.
+at rest, on hover or when pressed. A press shrinks every variant to 98% and keeps its box in place, on touch too. It also steps the fill one tone. A `link` has no fill to step. Keyboard focus draws the kit's focus ring, as on every control.
 `ghost` takes the same quiet grey fill and no edge on hover, as a field action's hover disc does. `primary` takes the accent edge on hover, and `danger` takes its pink edge. A floating
 dark panel takes `outline`, not `soft`, because the soft fill measures 1.04:1 on it. `size` is `xs`, `sm`, `md` or
 `lg`. `icon` puts a glyph before the label and `iconRight` after it. `leading` puts your own
@@ -1341,7 +1341,7 @@ not put a card in a card, and do not use a card only to add space.
 `accent` or `live`, a tinted surface without a coloured edge. `rows` is `lines` or `space`, and
 it sets what separates two rows. `headLine` draws a line under the title row. `pad="sm"` gives
 less vertical space, and `pad="lg"` makes a centred landing card. `icon` adds a title chip. `href`
-makes the whole card a link. `tools` puts small controls at the end of the title row, centred on
+makes the whole card a link. A link card casts a deeper shadow on hover and shrinks to 98% while pressed. It never moves, and a touch screen shows no hover. `tools` puts small controls at the end of the title row, centred on
 the title line. On a touch phone the tools stand `--tap-gap` apart. [Chart](#chart) says which of
 its controls stands there.
 

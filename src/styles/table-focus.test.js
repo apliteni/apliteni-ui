@@ -130,6 +130,12 @@ const STATES = [":focus-visible", ":hover"];
  *  keyed to a state the reading is not in reaches nothing — which is how a rest reading and a
  *  hover reading of the same element come out different. */
 const reaches = (selector, el, on = []) => {
+  // A rule that steps aside for the ring, such as the forced-colours press sign (#1063), reaches
+  // nothing in a focused reading and everything else in a rest one.
+  if (selector.includes(":not(:focus-visible)")) {
+    if (on.includes(":focus-visible")) return false;
+    selector = selector.replaceAll(":not(:focus-visible)", "");
+  }
   if (STATES.some((state) => selector.includes(state) && !on.includes(state))) return false;
   return el.matches(STATES.reduce((rest, state) => rest.replaceAll(state, ""), selector));
 };

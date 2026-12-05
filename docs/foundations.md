@@ -176,7 +176,7 @@ only. Every duration is one of four tokens:
 
 | token           | resolves to | what it times                                                        |
 | --------------- | ----------- | -------------------------------------------------------------------- |
-| `--dur-instant` | `80ms`      | a press: the frame of feedback under a finger, too short to read as motion |
+| `--dur-instant` | `80ms`      | a press: the control shrinks under a finger, too short to read as motion |
 | `--dur-fast`    | `150ms`     | a control that moves: focus, a turning caret, a lift, a count or status line cross-fading. Never a hover's paint |
 | `--dur-med`     | `250ms`     | a surface arriving or leaving — drawer, confirm, dropdown, menu, toast, scrim |
 | `--dur-slow`    | `400ms`     | an entrance or a reveal: the motion library's effects, scroll reveals   |
@@ -198,6 +198,11 @@ Every easing is also a token. `--ease` is the default. The other options are `--
   field fades. A selected, checked or current fill that a hover also paints changes at once too,
   because it answers a click. A table row changes at once in every table form: plain, zebra,
   dense and selected.
+- **A press shrinks the control and never moves its box.** A pressed button, field action or
+  clickable card scales to `--press-scale` (98%) in `--dur-instant`, on touch too. A button's fill
+  also takes one tone step at once: `--press-fill` for a neutral fill, and an accent fill mixed
+  with `--press-tone` (10%) of black. Under reduced motion `--press-scale` is 1, so the tone
+  stays and nothing shrinks. In forced colours a pressed control draws a `Highlight` outline.
 - **Anything that appears or leaves after the page has loaded moves.** Nothing animates on
   first render. Text that changes in place, such as a count or a range, cross-fades in 150ms.
 - **A theme change cross-fades the whole page, its scrollbar and an open scrim together** in
@@ -375,6 +380,12 @@ A soft card and a raised card have the same fill, inset, corner and line width. 
 changes place or size when the theme changes, or when a card changes between the two levels.
 Dark casts no shadow, so a raised card draws a stronger line there. A flat card is not a level:
 it draws no fill, line or shadow in either theme, and it has no inset.
+
+**A clickable card casts `--elev-hover` while the pointer is on it.** The shadow comes at once
+and the card does not move. It is the one shadow that shows a state and not a level. Dark has
+little room for a shadow, so its token adds a faint top edge, and the hover reads as a lighter
+rim above a deeper shadow. A touch screen shows no hover. Forced colours draw a `Highlight`
+outline, because they drop shadows. A flat card has no box and shows none.
 
 A card that names no level keeps its box from before the levels: `--card-edge`, which is
 `--level-line` in light and `--border` in dark, and `--elev-rest`. Name a level on each new card.

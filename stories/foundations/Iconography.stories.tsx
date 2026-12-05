@@ -21,7 +21,7 @@ const STYLE = `
     background: var(--surface); border: 1px solid transparent; border-radius: 14px; cursor: pointer; font: inherit;
     position: relative; transition: border-color .15s, background .15s, transform .1s; }
   .ic-tile:hover { border-color: var(--accent); background: var(--surface-2); }
-  .ic-tile:active { transform: translateY(1px); }
+  .ic-tile:active { transform: scale(var(--press-scale)); }
   .ic-tile:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
   .ic-glyph { color: var(--accent); display: grid; place-items: center; height: 28px; }
   .ic-glyph svg { width: var(--ic-size); height: var(--ic-size); }
