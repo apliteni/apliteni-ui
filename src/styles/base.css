@@ -188,8 +188,8 @@ svg:where(:not([width]):not([height])) {
 }
 
 /* A brand mark draws in the body ink, not the accent. icon() marks each BRAND
- * glyph `ui-icon--brand`, and this is the default: a parent's colour (a bare
- * link, a story's accent grid) can still re-colour it with its own rule. why:
+ * glyph `ui-icon--brand`. A parent's colour does not reach the mark, because
+ * this rule sets it on the mark. Re-colour a mark with a rule on the mark. why:
  * docs/foundations.md#icons-and-glyphs */
 .ui-icon--brand {
   color: var(--text);
