@@ -402,6 +402,12 @@
     "pattern": ".ui-nav__item.is-danger:hover"
    }
   ],
+  "button": [
+   {
+    "file": "src/styles/button.css",
+    "pattern": ".ui-btn--ghost-danger {"
+   }
+  ],
   "wording": [
    {
     "file": "react/src/Confirm.stories.tsx",
@@ -604,7 +610,8 @@
    },
    {
     "file": "src/styles/card.css",
-    "pattern": "rank: card-title"
+    "pattern": "rank: card-title",
+    "after": ".ui-card__title {"
    }
   ],
   "title-is-heading": [
@@ -669,7 +676,7 @@
    {
     "file": "src/styles/table.css",
     "pattern": "padding: var(--space-2) var(--space-3)",
-    "after": ".ui-table--dense :is(tbody, tfoot) th { padding: var(--space-2) var(--space-3); font-size: var(--text-sm); white-space: nowrap; }"
+    "after": ".ui-table--dense :is(tbody, tfoot) th { padding: var(--space-2) var(--space-3); font-size: var(--text-sm); line-height: var(--line-compact); white-space: nowrap; }"
    },
    {
     "file": "stories/table-rhythm.test.js",

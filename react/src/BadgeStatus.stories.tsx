@@ -15,7 +15,7 @@ export default meta;
 const row: CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center' };
 function Specimen({ label, children }: { label: string; children: ReactNode }) {
   return <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-    <div style={{ font: '600 11px/1 var(--font-sans)' }}>{label}</div>
+    <div className="ui-eyebrow">{label}</div>
     {children}
   </div>;
 }
@@ -35,7 +35,7 @@ export const Badges: StoryObj = {
       <Specimen label="Metadata pills"><div style={row}>
         <Pill>Product units</Pill><Pill variant="live">Live</Pill><Pill variant="soon">Coming soon</Pill>
       </div></Specimen>
-      <Specimen label="Status dots"><div style={{ display: 'flex', gap: 26, alignItems: 'center', fontSize: 14 }}>
+      <Specimen label="Status dots"><div style={{ display: 'flex', gap: 26, alignItems: 'center' }}>
         <span style={{ display: 'inline-flex', gap: 9, alignItems: 'center' }}><StatusDot live /> API online</span>
         <span style={{ display: 'inline-flex', gap: 9, alignItems: 'center' }}><StatusDot /> Idle</span>
       </div></Specimen>

@@ -45,6 +45,7 @@
      why: docs/components.md#page-shell */
   pointer-events: none;
   font-size: var(--text-sm);
+  line-height: var(--line-detail);
   font-weight: var(--weight-bold);
   /* muted-ink: chrome — names the rows under it; the list's aria-labelledby keeps the name (#886) */
   color: var(--muted);
@@ -65,8 +66,8 @@
   border-radius: 10px;
   text-decoration: none;
   font-size: var(--text-base);
-  font-weight: 400;
-  line-height: 1.2;
+  font-weight: var(--weight-normal);
+  line-height: var(--line-body);
   background: none;
   border: 0;
   cursor: pointer;
@@ -78,7 +79,7 @@
 .ui-nav__item.is-active {
   background: var(--selected-fill); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */
   color: var(--selected-ink);
-  font-weight: 500;
+  font-weight: var(--weight-semibold);
 }
 /* The current row's one mark is a plate, and nothing closes it: on a rail row an
    outline means focus and only focus. The plate is the quiet fill a rung off the
@@ -133,8 +134,8 @@
   align-items: center;
   justify-content: center;
   font-size: var(--text-xs);
-  font-weight: 600;
-  line-height: 1;
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-detail);
   background: var(--surface); /* code-bg: inherit — decorative or text-only paint; nothing nested reads a ground from it. */
   color: var(--text);
   /* The count fades with the words. It is never lost: sidebarNav() spells it
@@ -202,7 +203,7 @@
   --m-dist: var(--space-1);
   animation: m-slide-down var(--dur-fast) var(--ease-out) both;
 }
-.ui-nav__item--sub { font-size: var(--text-base); padding: 7px 12px; }
+.ui-nav__item--sub { font-size: var(--text-base); line-height: var(--line-body); padding: 7px 12px; }
 /* A nested current row takes the plate whole, like a top-level one. It used to
    take neither half — the bar hung back onto the guide hairline and the plate's
    own hairline was switched off so the two would not stack — and a fill with no
@@ -371,12 +372,13 @@
   color: var(--text);
   text-decoration: none;
   font-size: var(--text-base);
-  font-weight: 500;
+  font-weight: var(--weight-normal);
+  line-height: var(--line-body);
   border-radius: 10px 10px 0 0;
 }
 .ui-nav__tab:hover { color: var(--strong); }
 .ui-nav__tab:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); border-radius: 8px; }
-.ui-nav__tab.is-active { color: var(--strong); }
+.ui-nav__tab.is-active { color: var(--strong); font-weight: var(--weight-semibold); }
 .ui-nav__tab-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* underline variant */
@@ -481,7 +483,7 @@
 
 /* The parent of the current sub-item takes the current row's ink and weight, so the place
    shows while its list is closed. In the folded rail its full-ink glyph is the mark (#843). */
-.ui-nav__toggle.is-current { color: var(--selected-ink); font-weight: 500; }
+.ui-nav__toggle.is-current { color: var(--selected-ink); font-weight: var(--weight-semibold); }
 /* Its caret is a glyph, so it takes the row's ink. #877 */
 .ui-nav__toggle.is-current:not(.is-disabled) .ui-nav__caret { border-color: currentColor; }
 

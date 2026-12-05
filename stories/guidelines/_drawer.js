@@ -31,13 +31,14 @@ export const SPEC_CSS = `
     /* The drawer title's own rank and face, so the pair differs by container alone and
        no specimen outranks the rule headings on this page. */
     .gd-page__title { margin: 0; color: var(--strong); font-family: var(--font-sans);
-      font-size: var(--text-md); font-weight: 600; letter-spacing: 0.01em; }
-    .gd-page__intro { margin: 0; color: var(--text); font-size: var(--text-sm); max-width: var(--prose-dense); }
+      font-size: var(--text-lg); font-weight: var(--weight-semibold); line-height: var(--line-body); letter-spacing: 0.01em; }
+    .gd-page__intro { margin: 0; color: var(--text); font-size: var(--text-base); font-weight: var(--weight-normal);
+      line-height: var(--line-body); max-width: var(--prose-dense); }
     .gd-page__cols { display: grid; gap: var(--space-6); align-items: start;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
     /* The group heading the drawer draws, in the same ink and rank. */
     .gd-group__title { margin: 0 0 var(--space-2); color: var(--strong); font-family: var(--font-sans);
-      font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+      font-size: var(--text-lg); font-weight: var(--weight-normal); line-height: var(--line-body); }
     /* The drawer's own row grid: a value sits beside its label, not at the far edge,
        and one row height keeps both columns stepping together. */
     .gd-stack { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);

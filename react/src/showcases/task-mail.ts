@@ -97,7 +97,7 @@ export function digestMail(tasks: Task[] = TASKS.filter((t) => t.assignee === 'p
   const text = `${textGroup('Late', late, true)}${textGroup('Due today', today, false)}All your tasks:\n${ALL_TASKS_URL}\n\n${textFoot(why)}`;
   const line = `font-size:${T.text};line-height:${T.snug};`;
   const htmlGroup = (heading: string, list: Task[], note: boolean) => list.length ? [
-    cell(`padding-top:24px;${line}font-weight:600;color:${T.heading};`, `<h2 style="margin:0;font:inherit;">${esc(heading)}</h2>`, true),
+    cell(`padding-top:24px;${line}font-weight:500;color:${T.heading};`, `<h2 style="margin:0;font:inherit;">${esc(heading)}</h2>`, true),
     ...list.map((t) => `<tr><td style="padding-top:12px;${line}"><a href="${esc(taskUrl(t))}" style="color:${T.heading};text-decoration:underline;">${esc(t.title)}</a></td>`
       + `<td align="right" valign="top" style="padding-top:12px;padding-left:16px;${line}white-space:nowrap;color:${note ? T.late : T.body};">${note ? esc(due(t).text) : ''}</td></tr>`),
   ] : [];
