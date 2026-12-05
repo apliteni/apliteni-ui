@@ -23,8 +23,9 @@
 .rx-account__pane { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .rx-account__head { border-bottom: 0; padding: var(--space-5) var(--space-5) var(--space-2) var(--space-8); }
 .rx-account__title { margin: 0;
-  /* rank: card-title */
-  font-size: var(--text-lg); font-weight: var(--weight-semibold); line-height: var(--leading-snug);
+  /* The account window's title is a dialog title, not a card title: the same size and
+     line, but semibold, because an opened task needs a clear name above its fields. */
+  font-size: var(--text-lg); font-weight: var(--weight-semibold); line-height: var(--line-body);
   font-family: var(--font-sans); color: var(--strong); }
 .rx-account__body { flex: 1 1 auto; padding: var(--space-4) var(--space-8) var(--space-8);
   /* The ring's reach outside a control, so a stop that focus scrolls in keeps its whole band. */

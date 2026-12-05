@@ -7,6 +7,7 @@
   width: 100%;
   border-collapse: collapse;
   font-size: var(--text-base);
+  line-height: var(--line-body);
 }
 /* Fit cards keep short tables close to their labels. Other cards keep full-width tables. */
 :where(.ui-card--fit) .ui-table {
@@ -96,7 +97,7 @@
  * held by: stories/table-rhythm.test.js */
 .ui-table--dense th { padding: 0 var(--space-3) var(--space-2); }
 .ui-table--dense td,
-.ui-table--dense :is(tbody, tfoot) th { padding: var(--space-2) var(--space-3); font-size: var(--text-sm); white-space: nowrap; }
+.ui-table--dense :is(tbody, tfoot) th { padding: var(--space-2) var(--space-3); font-size: var(--text-sm); line-height: var(--line-compact); white-space: nowrap; }
 .ui-table--dense th:first-child,
 .ui-table--dense td:first-child { padding-left: var(--space-3); }
 .ui-table--dense th:last-child,
@@ -220,7 +221,7 @@
  * bold only in the figure. Scoped to the table, the helper wins on either cell and the
  * row reads as one row. */
 .ui-table :is(th, td).ui-table__num--strong { color: var(--strong); font-weight: var(--weight-semibold); }
-.ui-table__code { font-size: var(--text-sm); color: var(--text); }
+.ui-table__code { font-size: var(--text-sm); line-height: var(--line-compact); color: var(--text); }
 /* Two things in one cell — a row's own name and the state of it — side by side
  * while the column has room and stacked when it does not. The wrap comes from flex
  * because a dense cell is nowrap, and the column is then only as wide as the wider
@@ -328,7 +329,7 @@
 .ui-table td.ui-table__num { text-align: right; }
 /* The top padding centres one 18.2px line in the 33px row (7.4px), rounded up to the step. */
 .ui-table--compact td,
-.ui-table--compact :is(tbody, tfoot) th { padding: var(--space-2) var(--space-3) var(--space-1); font-size: var(--text-sm); line-height: var(--leading-snug); height: 33px; }
+.ui-table--compact :is(tbody, tfoot) th { padding: var(--space-2) var(--space-3) var(--space-1); font-size: var(--text-sm); line-height: var(--line-compact); height: 33px; }
 .ui-table--compact th { padding: var(--space-2) var(--space-3); }
 .ui-table--compact th:first-child,
 .ui-table--compact td:first-child { padding-left: var(--space-3); }
@@ -553,7 +554,7 @@ a.ui-identity:hover { color: var(--strong); }
   padding: 0;
 }
 .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) :is(th, td) {
-  line-height: var(--leading-snug);
+  line-height: var(--line-body);
   padding-inline: 0 var(--cell-gap);
 }
 /* A pinned selection cell takes its edge from its own track rule. */
@@ -605,7 +606,7 @@ a.ui-identity:hover { color: var(--strong); }
 }
 /* A second line under a cell's value, such as an email under a name. It is a value, so
    it keeps full ink. Its size and weight set it below the name. */
-.ui-table__sub { display: block; font-size: var(--text-sm); font-weight: var(--weight-normal); color: var(--text); }
+.ui-table__sub { display: block; font-size: var(--text-sm); font-weight: var(--weight-normal); color: var(--text); line-height: var(--line-detail); }
 
 /* Row states. Hover is a quiet neutral fill. A selected row takes an accent wash, one step
    stronger under the pointer. Each fill is opaque and square, so a pinned cell still covers
@@ -736,7 +737,8 @@ a.ui-identity:hover { color: var(--strong); }
   color: var(--strong);
 }
 .ui-drawer .ui-drawer__section .ui-table :is(tbody, tfoot) :is(td, th) {
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
+  line-height: var(--line-body);
   border-bottom: 0;
 }
 .ui-drawer .ui-drawer__section .ui-table:not(.ui-table--hover) :is(tbody, tfoot) :is(td, th) { padding-block: var(--space-2); }

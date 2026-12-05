@@ -4,7 +4,7 @@
   list-style: none;
   color: var(--text);
   font-size: var(--text-sm);
-  line-height: 1.5;
+  line-height: var(--line-compact);
 }
 .ui-timeline__event {
   position: relative;
@@ -42,8 +42,8 @@
 }
 .ui-timeline__actor { font-weight: var(--weight-semibold); }
 .ui-timeline__head time,
-.ui-timeline__meta { font-size: var(--text-xs); }
-.ui-timeline__relative { color: var(--accent); font-size: var(--text-xs); }
+.ui-timeline__meta { font-size: var(--text-sm); line-height: var(--line-detail); }
+.ui-timeline__relative { color: var(--accent); font-size: var(--text-sm); line-height: var(--line-detail); }
 .ui-timeline__description { margin: var(--space-1) 0; }
 .ui-timeline__undo { white-space: normal; }
 .ui-timeline__undo:hover,

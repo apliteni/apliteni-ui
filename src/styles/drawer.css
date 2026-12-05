@@ -143,9 +143,10 @@
 .ui-drawer__title {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   font-weight: 600;
   letter-spacing: 0.01em;
+  line-height: var(--line-body);
   color: var(--strong);
   min-width: 0;
   overflow: hidden;
@@ -193,8 +194,8 @@
   padding: 20px;
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  line-height: 1.55;
+  font-size: var(--text-base);
+  line-height: var(--line-body);
 }
 /* A body of prose scrolls, so the browser makes it a keyboard stop and it answered
    with the native outline. The band is drawn INWARD, inside the 20px padding: the body
@@ -230,10 +231,10 @@
      line. #987 why: docs/foundations.md#labels-and-titles */
   color: var(--text);
   font-family: var(--font-sans);
-  /* rank: group-title */
+  /* rank: card-title */
   font-size: var(--text-lg);
   font-weight: var(--weight-normal);
-  line-height: var(--leading-snug);
+  line-height: var(--line-body);
 }
 /* The record's lead figure: a <dl> of one label over its value, with a status badge
    beside the value. It stands in a group with no heading, before the other groups.

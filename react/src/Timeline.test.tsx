@@ -143,7 +143,7 @@ it('reserves accent or danger fill for the newest marker across every mix of kin
     'accent-contrast': 'rgb(16, 17, 18)', 'danger-contrast': 'rgb(19, 20, 21)',
   };
   style.textContent = Object.entries(palette).reduce((css, [token, colour]) =>
-    css.replaceAll(`var(--${token})`, colour), timelineCss).replaceAll('var(--text-xs)', '12px');
+    css.replaceAll(`var(--${token})`, colour), timelineCss).replaceAll('var(--text-xs)', '12px').replaceAll('var(--text-sm)', '13px');
   document.head.append(style);
   try {
     const { container, rerender } = render(<Timeline events={[]} />);
@@ -171,7 +171,7 @@ it('reserves accent or danger fill for the newest marker across every mix of kin
       }
       const relative = container.querySelector('.ui-timeline__relative')!;
       expect(getComputedStyle(relative).color).toBe(palette.accent);
-      expect(getComputedStyle(relative).fontSize).toBe('12px');
+      expect(getComputedStyle(relative).fontSize).toBe('13px');
     }
   } finally { style.remove(); }
 });

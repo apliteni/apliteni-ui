@@ -129,8 +129,8 @@
 .ui-card--movable:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
 .ui-card--movable .ui-card__body { flex: 1 1 auto; min-width: 0; }
 /* The card's action stands in a box one title line high, so its button sits on the centre
-   of the first title line however many lines the title takes. */
-.ui-card__action { display: inline-flex; flex: none; align-items: center; height: calc(var(--text-lg) * var(--leading-snug)); }
+   of the first title line however many lines the title takes. The title line is --line-body. */
+.ui-card__action { display: inline-flex; flex: none; align-items: center; height: var(--line-body); }
 /* The source slot: while a person moves the card, its own place stays as an empty, quiet
    slot of the card's size. The sunken surface marks the track, with no edge and no text. */
 :root[data-theme] .ui-card.ui-card--movable.is-held:not(.ui-card--pad-lg):not(.ui-card--accent):not(.ui-card--live) {
@@ -238,8 +238,8 @@
   font-family: var(--font-sans);
   /* rank: card-title */
   font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-snug);
+  font-weight: var(--weight-normal);
+  line-height: var(--line-body);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -266,7 +266,7 @@
 .ui-card__sub {
   color: var(--text);
   font-size: var(--text-base);
-  line-height: var(--leading-snug);
+  line-height: var(--line-body);
   margin-bottom: var(--space-5);
 }
 /* Setting rows: label + control, divided by a hairline. The 2px side room is part of the
@@ -432,10 +432,10 @@
 .ui-card__section-title {
   color: var(--text);
   font-family: var(--font-sans);
-  /* rank: group-title */
+  /* rank: card-title */
   font-size: var(--text-lg);
   font-weight: var(--weight-normal);
-  line-height: var(--leading-snug);
+  line-height: var(--line-body);
 }
 /* A flat group draws one line under its title, and its first row stands one step under
    the line. A description under the title takes the line instead. #987 */

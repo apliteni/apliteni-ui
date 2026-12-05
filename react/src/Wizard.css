@@ -67,7 +67,7 @@
 .ui-wizard__panel[hidden] { display: none; } /* motion: still — one step opens as another closes, and the row's plate changes at once with them */
 .ui-wizard__panel:empty { display: none; }
 .ui-wizard__panel p,
-.ui-wizard__reason { margin: 0; max-width: var(--prose-caption); color: var(--text); font-size: var(--text-base); line-height: 1.5; }
+.ui-wizard__reason { margin: 0; max-width: var(--prose-caption); color: var(--text); font-size: var(--text-base); line-height: var(--line-body); }
 
 /* A finger needs the tap gap between the rows and the actions under them. */
 @media (max-width: 560px) and (pointer: coarse) {

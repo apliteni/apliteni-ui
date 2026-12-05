@@ -167,12 +167,15 @@ const RULES = notedRules(SHEETS);
  * label off label: it is bold in muted ink. 16 at #886, which takes the sidebar's
  * section caption off label for the same look. Move it in the commit that adds or
  * drops a note, and say which. 18 at #987, which puts the quiet group title of a
- * flat card, a card section and a drawer group on group-title. */
-const EXPECTED_NOTES = 18;
+ * flat card, a card section and a drawer group on group-title. 17 in #987's
+ * reading-surface pass, which folds group-title into card-title (the accepted
+ * role map gives both 19/24/400) and takes the account window's pane title off
+ * card-title: it is a dialog title at 600. */
+const EXPECTED_NOTES = 17;
 
-test('the table has its seven ranks and every one is taken', () => {
+test('the table has its six ranks and every one is taken', () => {
   assert.deepEqual(RANKS.map((r) => r.name),
-    ['page-title', 'card-title', 'group-title', 'body', 'label', 'caption', 'chip']);
+    ['page-title', 'card-title', 'body', 'label', 'caption', 'chip']);
   for (const r of RANKS) {
     assert.ok(RULES.some((n) => n.rank === r.name),
       `no rule claims rank ${r.name}. A rank nobody takes is a row the table has outgrown.`);
@@ -218,7 +221,7 @@ test('a table head moved back to the chip size is caught', () => {
 
 test('a card title set at body leading is caught', () => {
   const got = rankProblems(RANKS, notedRules(mutate('src/styles/card.css',
-    'line-height: var(--leading-snug);', 'line-height: var(--leading-normal);')));
+    'line-height: var(--line-body);', 'line-height: var(--leading-normal);')));
   assert.equal(got.length, 1, got.join('\n'));
   assert.match(got[0], /card\.css:\d+ `\.ui-card__title` is rank card-title, whose line-height/);
 });
@@ -271,8 +274,8 @@ test('a number where a rank inherits its leading is caught, and `inherit` is not
 
 test('a card title token moved under the body size breaks the order', () => {
   const got = orderProblems(RANKS, TOKENS.replace(/--text-lg:\s*18px/, '--text-lg: 14px'));
-  // group-title shares the token and stands right above body since #987.
-  assert.ok(got.some((p) => /^body .* is not smaller than group-title/.test(p)), got.join('\n'));
+  // card-title shares the token and stands right above body since #987.
+  assert.ok(got.some((p) => /^body .* is not smaller than card-title/.test(p)), got.join('\n'));
 });
 
 /* -- The line lengths -----------------------------------------------------------
