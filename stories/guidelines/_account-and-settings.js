@@ -73,7 +73,7 @@ export const SPEC_CSS = `
     /* The caption takes the card title's rank without being a heading: a specimen is
        a picture, and the document's outline is the rule headings. */
     .gas-modal__cap { font-family: var(--font-sans); font-size: var(--text-lg);
-      font-weight: var(--weight-semibold); line-height: var(--leading-snug);
+      font-weight: var(--weight-semibold); line-height: var(--line-body);
       color: var(--strong); margin-bottom: var(--space-1); }
     /* The navigation is a panel from the top edge to the bottom edge on the card ground,
        with one rail line toward the pane, as AccountWindow draws its rail. why: #953 */

@@ -94,13 +94,12 @@ const RECORDED: Record<string, { shadow?: number; glue?: number }> = {
   // The bento grid and phone stack place six kit cards with demos at their feet.
   // The closing card has a page width of its own.
   'react/src/Landing.stories.tsx': { glue: 23 },
-  'react/src/BadgeStatus.stories.tsx': { shadow: 2, glue: 39 },
-  'react/src/DatePicker.stories.tsx': { shadow: 2 },
+  'react/src/BadgeStatus.stories.tsx': { glue: 39 },
   // The phone ground and one-row viewer toolbar need five more placements than the
   // ceiling: the bleed, the clear space above the ground, and the tighter toolbar fit.
   'react/src/showcases/SplitLayout.css': { glue: 26 },
   'react/src/SwitchCheckbox.stories.tsx': { glue: 26 },
-  'react/src/Success.stories.tsx': { shadow: 1, glue: 28 },
+  'react/src/Success.stories.tsx': { glue: 28 },
 };
 
 const against = { allowed: ALLOWED, recorded: RECORDED, ceiling: GLUE_CEILING, where: 'this gate' };
@@ -156,7 +155,9 @@ describe('story CSS', () => {
     // Each of the three answers has to be reachable, or a rule below is inert.
     expect(measured.reduce((n, s) => n + s.glue, 0)).toBeGreaterThan(0);
     expect(measured.reduce((n, s) => n + s.placements.length, 0)).toBeGreaterThan(0);
-    expect(measured.reduce((n, s) => n + s.shadows.length, 0)).toBeGreaterThan(0);
+    // The shadow answer is 0 now: the workspace writes no paint, type or motion of its
+    // own. The shadow rule is still proven by the mutations below, not by a live subject.
+    expect(measured.reduce((n, s) => n + s.shadows.length, 0)).toBe(0);
   });
 
   it('no story builds a shadow kit', () => {
@@ -215,16 +216,26 @@ describe('story CSS', () => {
   });
 
   it('reports a recorded story that grows, shrinks, or comes clean', () => {
-    const file = 'react/src/DatePicker.stories.tsx';
-    expect(measured.find((s) => s.file === file)!.shadows.length).toBe(2);
+    // No story writes shadow CSS anymore, so this path is proven on a synthetic
+    // subject with a recorded figure, through the same problemsIn.
+    const file = 'react/src/Mutant.stories.tsx';
+    const againstShadow = {
+      allowed: {} as Record<string, string>,
+      recorded: { [file]: { shadow: 2 } },
+      ceiling: GLUE_CEILING,
+      where: 'this gate',
+    };
+    const three = 'const M = () => <div style={{ color: "#111", background: "#222", fontSize: "14px" }} />;';
+    const one = 'const M = () => <div style={{ color: "#111" }} />;';
+    const none = 'const M = () => <div style={{ margin: 0 }} />;';
 
-    const grown = withEdit(file, (src) => `${src}\nconst MUTANT = <div style={{ color: '#f00' }} />;\n`);
+    const grown = problemsIn([measureStory(file, three, tokens)], againstShadow);
     expect(grown.join('\n')).toContain('more than the 2 recorded');
 
-    const shrunk = withEdit(file, (src) => src.replace("fontSize: 'var(--text-sm)'", 'order: 0'));
+    const shrunk = problemsIn([measureStory(file, one, tokens)], againstShadow);
     expect(shrunk.join('\n')).toContain('down from the 2 recorded');
 
-    const cleared = withEdit(file, (src) => src.replaceAll("fontSize: 'var(--text-sm)'", 'order: 0'));
+    const cleared = problemsIn([measureStory(file, none, tokens)], againstShadow);
     expect(cleared.join('\n')).toContain('writes no paint');
   });
 

@@ -22,7 +22,7 @@ export const SPEC_CSS = `<style>
   .tc-lay--split > .tc-lay__col--child { flex: 523; }
   .tc-lay--equal > .tc-lay__col { flex: 1; }
   .tc-lay--phone { max-width: 180px; }
-  .tc-lay__cap { margin-bottom: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--strong); }
+  .tc-lay__cap { margin-bottom: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); line-height: var(--line-detail); font-weight: var(--weight-medium); color: var(--strong); }
   .tc-lay__row { display: flex; align-items: center; gap: 5px; margin-inline: -6px; padding: 3px 6px; border-radius: var(--radius-sm); }
   /* The selected paint as the page draws it: the list's grey selected row. A selected row
      is a taller plate with strong ink, so it reads at a glance. */
