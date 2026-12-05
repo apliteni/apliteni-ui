@@ -8,6 +8,7 @@ import { Confirm } from '../../react/src/Confirm';
 import { EmptyState } from '../../react/src/EmptyState';
 import { ThemeChoice } from '../../react/src/ThemeChoice';
 import { Toast, useToast } from '../../react/src/Toast';
+import { Badge } from '../../react/src/primitives/Badge';
 import { Button } from '../../react/src/primitives/Button';
 import { Card } from '../../react/src/primitives/Card';
 
@@ -18,9 +19,10 @@ export default meta;
 const Theme = () => <Card title="Theme"><ThemeChoice /></Card>;
 
 // A reader holds a few connections and compares none of them, so each is a setting row,
-// not a table. The two dates are separate facts: a line breaks between them, never inside.
+// not a table. The connected date and the last use are times; "Never used" is a state,
+// so it takes a badge rather than joining the times. why: guidelines/labels-and-titles.md
 const CSS = `<style>
-  .pf-facts { display: flex; flex-wrap: wrap; column-gap: var(--space-3); }
+  .pf-facts { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-3); }
   .pf-facts > span { white-space: nowrap; }
 </style>`;
 
@@ -62,7 +64,8 @@ const Connections = ({ start = CONNECTIONS }: { start?: Connection[] }) => {
         <div>
           <div className="lab">{row.name}</div>
           <div className="hint">{row.access}</div>
-          <div className="hint pf-facts"><span>Connected {row.connected}</span><span>{row.used}</span></div>
+          <div className="hint pf-facts"><span>Connected {row.connected}</span>
+            {row.used === 'Never used' ? <Badge>Never used</Badge> : <span>{row.used}</span>}</div>
         </div>
         <Button id={revokeId(row.name)} variant="danger" size="sm" aria-label={`Revoke ${row.name}`} onClick={() => setAsking(row.name)}>Revoke</Button>
       </div>)

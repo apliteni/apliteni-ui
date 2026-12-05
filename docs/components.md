@@ -771,7 +771,8 @@ page.
 ```
 
 `groups` holds your items. An item has `id` and `label`, and can have `description`, `icon`,
-`keywords`, `shortcut`, `badge` and `href`. Your product names the groups and the kinds of result.
+`keywords`, `shortcut`, `badge`, `amount` and `href`. `badge` is a chip for a status; `amount` is
+a plain-text figure such as a price, drawn beside the badge. Your product names the groups and the kinds of result.
 A group heading has the look and the contrast of a [dropdown](#dropdown) group label. Every pick
 calls `onSelect` with the item first. Then the palette closes, and a row with `href` goes to the
 address: `onNavigate` sends a same-tab pick to your router, so the page changes without a reload,

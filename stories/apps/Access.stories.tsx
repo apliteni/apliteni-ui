@@ -32,7 +32,6 @@ const CSS = `<style>
 .acc-check { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .acc-check + .acc-check { margin-top: var(--space-2); }
 .acc-check svg { width: 22px; height: 22px; }
-.acc-facts { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
 .acc-narrow { max-width: 30rem; }
 .acc-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 </style>`;
@@ -49,10 +48,12 @@ const Screen = ({ title = LIST_TITLE, sub = LIST_LEDE, back, tools, children }: 
   <Sheet css={CSS} />{children}
 </DemoShell>;
 
+// The status keeps the one badge; a last use and an expiry are times and stay plain text,
+// each with its date on its own line, so every row has the same shape. why: guidelines/labels-and-titles.md
 const AGENTS = [
-  { name: 'Invoice reader', scope: 'Read invoices', last: 'Last use today', exp: 'Expires 30 Sep 2027', live: true },
-  { name: 'Sales reporter', scope: 'Read orders', last: 'Last use yesterday', exp: 'Expires 12 Oct 2027', live: true },
-  { name: 'Data loader', scope: 'Import products', last: 'Last use 3 weeks ago', exp: 'Expired 1 Jan 2027', live: false },
+  { name: 'Invoice reader', scope: 'Read invoices', last: 'Last use today', exp: 'Expires 12 Jan 2027', live: true },
+  { name: 'Sales reporter', scope: 'Read orders', last: 'Last use yesterday', exp: 'Expires 3 Mar 2027', live: true },
+  { name: 'Data loader', scope: 'Import products', last: 'Last use 3 weeks ago', exp: 'Expired 2 Nov 2026', live: false },
 ];
 
 const AgentRow = ({ agent }: { agent: (typeof AGENTS)[number] }) => (
@@ -60,7 +61,8 @@ const AgentRow = ({ agent }: { agent: (typeof AGENTS)[number] }) => (
     <div className="acc-agent">
       <div className="lab acc-name"><a className="ui-link--quiet" href="#agent">{agent.name}</a> <Badge variant={agent.live ? 'live' : 'archive'}>{agent.live ? 'Active' : 'Revoked'}</Badge></div>
       <div className="hint">{agent.scope}</div>
-      <div className="hint acc-facts"><span>{agent.last}</span><span>{agent.exp}</span></div>
+      <div className="hint">{agent.last}</div>
+      <div className="hint">{agent.exp}</div>
     </div>
     <span className="ui-card__glyph"><Icon name="chevronRight" /></span>
   </div>

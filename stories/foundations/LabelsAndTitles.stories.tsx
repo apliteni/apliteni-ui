@@ -61,7 +61,7 @@ export const InAPage: StoryObj = {
           <Kpi label="Income" value="€4.81M" chip={<Badge variant="success">+12% on last year</Badge>} />
           <Kpi label="Expenses" value="€3.95M" chip={<Badge variant="neutral">+4% on last year</Badge>} />
           <Kpi label="Net" value="€862K" chip={<Badge variant="success">+41% on last year</Badge>} />
-          <Kpi label="Invoices waiting" value="14" chip={<Badge variant="danger">3 overdue</Badge>} />
+          <Kpi label="Invoices waiting" value="14" chip={<div className="ui-stat__caption">3 overdue</div>} />
         </div>
       </div>
       {bar}
@@ -75,9 +75,9 @@ export const EveryLabel: StoryObj = {
   render: () => <div style={{ padding: 40, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 'var(--space-8) var(--space-6)', maxWidth: 1120 }}>
     <Cell text="A label above a card title"><div className="ui-card"><div className="ui-eyebrow">Last 30 days</div>
       <h2 className="ui-card__title">Top contractors</h2><div className="ui-card__sub">Paid out, by counterparty.</div></div></Cell>
-    <Cell text="Status badges and pills"><div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+    <Cell text="Status badges and pills"><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
       <Badge variant="live">Live</Badge><Badge variant="soon">Soon</Badge><Badge variant="success">Paid</Badge><Badge variant="pending">Pending</Badge>
-      <Badge variant="danger">Failed</Badge><Badge variant="archive">Archived</Badge><Pill variant="live">Connected</Pill><Pill>Two agents</Pill></div></Cell>
+      <Badge variant="danger">Failed</Badge><Badge variant="archive">Archived</Badge><Pill variant="live">Connected</Pill><span>Two agents</span></div></Cell>
     <Cell text="Navigation section captions"><SidebarNav active="ov" aria-label="Board navigation" sections={[
       { label: 'Company', items: [{ id: 'ov', icon: 'layers', label: 'Overview', href: '#' }, { id: 'tx', icon: 'compass', label: 'Transactions', href: '#' }] },
       { label: 'My space', items: [{ id: 'me', icon: 'user', label: 'My invoices', href: '#' }, { id: 'st', icon: 'gear', label: 'Settings', href: '#' }] },
