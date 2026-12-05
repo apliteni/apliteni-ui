@@ -76,7 +76,7 @@ const paymentColumns: Column<Payment>[] = [
 // stands on the pager's one row, so the walk reads that row under a real table.
 function PaymentLedger() {
   const [query, setQuery] = useState('');
-  const [size, setSize] = useState(25);
+  const [size, setSize] = useState(DEFAULT_PAGE_SIZE);
   const shown = PAYMENTS.filter((p) => `${p.name} ${p.payee}`.toLowerCase().includes(query.trim().toLowerCase()));
   return <Card>
     <div className="ui-filter-bar"><SearchField ariaLabel="Filter payments" value={query} onChange={(e) => setQuery(e.currentTarget.value)} /></div>
