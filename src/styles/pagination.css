@@ -37,12 +37,13 @@
 /* #904: the steps strip keeps one row at every width. The steps and the rows select do not wrap
    or shrink. The count is the one part that gives way: a count too long takes a second line in
    its own place. At 560px and below the gap goes to 8px, and the word "Rows" leaves the row but
-   stays the select's accessible name. stories/pagination-steps.test.js holds the row. */
+   stays the select's accessible name. A word of the count too long for its room breaks inside
+   the word, so the row fits a 320px view. stories/pagination-steps.test.js holds the row. */
 .ui-pager--steps,
 .ui-pager--steps .ui-pager__steps { flex-wrap: nowrap; }
 .ui-pager--steps .ui-pager__steps,
 .ui-pager--steps .ui-pager__size { flex: none; }
-.ui-pager--steps .ui-pager__status { min-width: 0; }
+.ui-pager--steps .ui-pager__status { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 560px) {
   .ui-pager--steps { column-gap: var(--space-2); }
   .ui-pager--steps .ui-pager__size-label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
