@@ -12,7 +12,7 @@
  *
  * The fit half opens react-stat-band--three-figures in each theme and in two text renderings.
  * The hinted one is the default of the headless shell on Linux: it rounds each glyph advance
- * to a whole pixel, so −€9,999,999 at 15.5px takes about 98.3px. The fractional one keeps the
+ * to a whole pixel, so −€9,999,999 at 15px takes about 95px. The fractional one keeps the
  * advances that Chrome on macOS uses, about 95.25px. It sets the band so that
  * its list is 1px above each range's lower edge, then reads the row of each figure and the
  * overflow of each value. It also reads the story at a 390px window, where the dark card
@@ -256,7 +256,7 @@ test('three seven-digit figures keep one row at each compact edge, and the Trans
 
     // The mutations: each check must see its own failure.
     const caught = [];
-    // A 24px gap the 14.5px range never had: at 4px the three hinted values fit,
+    // A 24px gap the 15px range never had: at 4px the three hinted values fit,
     // and at 24px they wrap at the 19rem edge and in the 390px card, so the gate
     // sees the rows failure in both.
     const wide = '.ui-stats--band .ui-stats__list { column-gap: 24px !important; }';
@@ -264,7 +264,7 @@ test('three seven-digit figures keep one row at each compact edge, and the Trans
     caught.push(['rows', gaps.some((f) => f.includes('dark 19rem + 1px') && f.includes('rows')) && gaps.some((f) => f.includes('dark 390px window')), gaps]);
     const spread = await widths(browser, server.port, '.ui-stat { flex-grow: 1 !important; }', [[1920, 1080]]);
     caught.push(['spread', spread.found.some((f) => f.includes('spread past')), spread.found.slice(0, 3)]);
-    const orphan = await widths(browser, server.port, '.ui-stats--tiles .ui-stats__list > .ui-stat { flex-basis: auto !important; }', [[984, 1016]]);
+    const orphan = await widths(browser, server.port, '.ui-stats--tiles .ui-stats__list > .ui-stat { flex-basis: auto !important; }', [[844, 390]]);
     caught.push(['orphan', orphan.found.some((f) => f.includes('tiles') && f.includes('rows hold 3+1')), orphan.found.slice(0, 3)]);
     // #944: the long figures in one wrapping row, as before StatBand stacked them.
     const wrapped = await widths(browser, server.port, '.ui-stats__list[data-stack] { flex-direction: row !important; }', [[1280, 800]]);

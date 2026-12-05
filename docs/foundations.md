@@ -172,7 +172,7 @@ sentence case and renders as written. A word that is capitalised in itself stays
 | `caption`    | `--text-sm`   | `--weight-normal`   | inherited          | a sentence under a specimen, figure or screenshot; a code block's title |
 | `chip`       | `--text-xs`   | `--weight-semibold` | inherited          | a badge, a pill, a menu row's badge, a version badge |
 
-On the kit's scale, these are 30, 18, 14.5, 13, 13 and 12px. When two ranks share a size,
+On the kit's scale, these are 29, 19, 15, 13, 13 and 12px. When two ranks share a size,
 their weight separates them: `label` and `caption` are both 13px. Words use body ink, including
 labels and captions. See [Text ink](#text-ink). A group label is outside the ranks: a dropdown's
 group label, a sidebar's section caption and a command palette's group heading. Each is 13px, bold

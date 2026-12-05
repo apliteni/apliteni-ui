@@ -121,9 +121,9 @@ const rankProblems = (ranks, rules) => {
 };
 
 const px = (tokens, name) => {
-  const m = new RegExp(`${name}\\s*:\\s*([\\d.]+)px`).exec(tokens);
-  assert.ok(m, `${name} is not a px value in src/tokens/tokens.css`);
-  return Number(m[1]);
+  const m = new RegExp(`${name}\\s*:\\s*(?:([\\d.]+)px|([\\d.]+)rem)`).exec(tokens);
+  assert.ok(m, `${name} is not a px or rem value in src/tokens/tokens.css`);
+  return m[1] ? Number(m[1]) : Number(m[2]) * 16;
 };
 
 const weight = (tokens, name) => {
@@ -277,7 +277,7 @@ test('a number where a rank inherits its leading is caught, and `inherit` is not
 });
 
 test('a card title token moved under the body size breaks the order', () => {
-  const got = orderProblems(RANKS, TOKENS.replace(/--text-lg:\s*18px/, '--text-lg: 14px'));
+  const got = orderProblems(RANKS, TOKENS.replace(/--text-lg:\s*1\.1875rem/, '--text-lg: 0.875rem'));
   // card-title shares the token and stands right above body since #987.
   assert.ok(got.some((p) => /^body .* is not smaller than card-title/.test(p)), got.join('\n'));
 });
