@@ -18,11 +18,15 @@
  * The walk presses Enter on Next, Shift+Tab and Enter on Previous, then clicks or taps First and
  * Next. On page 1 First keeps its place hidden, and the focus goes to the nearest live step, Next.
  * Then it opens react-pagination--scroll-to-table, scrolls to the pager at the foot of the
- * table, clicks or taps Next and reads where the table's start stands.
+ * table, clicks or taps Next and reads where the table's start stands. Under that table the count,
+ * the steps and the rows select stand on one row, before and after the press, and the select keeps
+ * "Rows" as its accessible name (#904). Last it opens react-pagination--steps-with-sizes at
+ * 320×800, where the count takes more than one line, and reads the one row and the page width.
  *
  * Its limits: one engine, the light theme and the default accent. The pager opens no part, so
- * there is no Escape to check. The layout shift is web-vitals' onCLS, which does not count a
- * shift within 500ms of an input. The scroll walk reads the end of a smooth scroll, not its path,
+ * there is no Escape to check. The one-row check reads two counts, "120 Payments" and "4,812
+ * Transactions". A longer word is not measured. The layout shift is
+ * web-vitals' onCLS, which does not count a shift within 500ms of an input. The scroll walk reads the end of a smooth scroll, not its path,
  * and the story has no AppShell bar to clear: react/src/Pagination.test.tsx holds that offset. react/src/Pagination.test.tsx holds the classes and the
  * focus return in JSDOM. stories/tap-zone.test.js measures the 44px tap floor.
  * why: docs/components.md#pagination
@@ -38,6 +42,9 @@ const SIZES = [[390, 844], [844, 390], [820, 1180], [1280, 800], [1920, 1080], [
 const DEVICES = ['Galaxy Z Fold 7', 'Galaxy Z Fold 7 Cover', 'Galaxy Z Flip 7', 'Galaxy Z Flip 7 Cover'];
 const DUO = [[466, 678], [890, 626]];
 const STORY = 'react-pagination--steps';
+// #904: the narrowest view WCAG reflow asks for, on the story whose count has the longest word.
+const NARROW_STORY = 'react-pagination--steps-with-sizes';
+const NARROW = { viewport: { width: 320, height: 800 } };
 const SCROLL_STORY = 'react-pagination--scroll-to-table';
 
 // The pager's state: the status with the page a screen reader hears, the focused step, where
@@ -61,6 +68,14 @@ const READ = () => {
     gap: steps.top < count.bottom ? steps.left - count.right : null,
     cls: window.__cls, over: doc.scrollWidth - doc.clientWidth,
   };
+};
+// #904: the parts of the pager stand on one row when each box crosses the steps' centre line.
+const ONE_ROW = () => {
+  const nav = document.querySelector('.ui-pager');
+  const steps = nav.querySelector('.ui-pager__steps').getBoundingClientRect();
+  const mid = steps.top + steps.height / 2;
+  return ['.ui-pager__status', '.ui-pager__steps', '.ui-pager__size']
+    .every((part) => { const box = nav.querySelector(part).getBoundingClientRect(); return box.top <= mid && box.bottom >= mid; });
 };
 const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
 const step = (page, name) => page.locator(`.ui-pager__step[aria-label="${name} page"]`);
@@ -110,9 +125,21 @@ async function walk(page, label, touch) {
 
 // The table story: scroll to the pager at the table's foot, press Next, and read the table's
 // start once the scroll has settled. It must stand in the view, and the focus stays on Next.
+// #904: at 320px the steps and the rows select keep one row with the count, and the page does
+// not scroll sideways. The count's word breaks to make the room.
+async function narrowRead(page) {
+  const row = await page.evaluate(ONE_ROW);
+  const over = await page.evaluate(() => document.scrollingElement.scrollWidth - document.scrollingElement.clientWidth);
+  const found = [];
+  if (!row) found.push('320px: the pager takes two rows');
+  if (over > 0) found.push(`320px: the page scrolls ${over}px sideways`);
+  return found;
+}
+
 async function scrollWalk(page, label, touch) {
   const found = [];
   await page.locator('.ui-pager').scrollIntoViewIfNeeded();
+  const row = await page.evaluate(ONE_ROW);
   const above = await page.evaluate(() => document.querySelector('#storybook-root table').getBoundingClientRect().top);
   await press(page, 'Next', touch);
   await page.waitForFunction(() => document.querySelector('.ui-pager__status').textContent.includes('page 2 of'), null, { timeout: 3000 }).catch(() => {});
@@ -132,10 +159,15 @@ async function scrollWalk(page, label, touch) {
       cls: window.__cls, over: doc.scrollWidth - doc.clientWidth,
     };
   });
+  const rowAfter = await page.evaluate(ONE_ROW);
+  const named = await page.getByRole('combobox', { name: 'Rows' }).count();
   const at = `${label} scroll: Next`;
-  if (after.status !== '120 Payments, page 2 of 5') found.push(`${at}: the status is ${after.status}`);
+  if (!row || !rowAfter) found.push(`${at}: the pager takes two rows`);
+  if (named !== 1) found.push(`${at}: the rows select has lost the name Rows`);
+  if (after.status !== '120 Payments, page 2 of 2') found.push(`${at}: the status is ${after.status}`);
   if (above < 0 && !(after.top >= -0.5 && after.top < after.height)) found.push(`${at}: the table starts at ${Math.round(after.top)}px, not in view`);
-  if (after.focus !== 'Next page') found.push(`${at}: the focus left the pager or is on ${after.focus}`);
+  // At 100 rows, page 2 is the last, so Next goes disabled and the focus goes to Previous.
+  if (after.focus !== 'Previous page') found.push(`${at}: the focus left the pager or is on ${after.focus}`);
   if (!(after.cls < 0.1)) found.push(`${at}: the layout shift is ${after.cls}`);
   if (after.over > 0) found.push(`${at}: the page scrolls ${after.over}px sideways`);
   return { found, scrolled: above < 0 };
@@ -178,8 +210,13 @@ test('the glyph steps turn the page with keys, clicks and taps, and keep the foc
       await table2.ctx.close();
       table.push(`${label} ${width}px ${touch ? 'touch' : 'mouse'}: ${ran} actions ${found.length ? 'fail' : 'pass'}, scroll ${scroll.scrolled ? 'measured' : 'not needed'} ${scroll.found.length ? 'fail' : 'pass'}`);
     }
+    const narrow = await open(browser, server.port, vitals, NARROW, NARROW_STORY);
+    const thin = await narrowRead(narrow.page);
+    findings.push(...thin);
+    await narrow.ctx.close();
+    table.push(`320×800 ${NARROW_STORY}: ${thin.length ? 'fail' : 'pass'}`);
     process.stdout.write(`${table.join('\n')}\n`);
-    assert.equal(table.length, SIZES.length + DEVICES.length + DUO.length, 'a size or a device was not measured');
+    assert.equal(table.length, SIZES.length + DEVICES.length + DUO.length + 1, 'a size or a device was not measured');
     assert.deepEqual(findings, []);
 
     // The mutations: each check must see its own failure.
@@ -215,6 +252,27 @@ test('the glyph steps turn the page with keys, clicks and taps, and keep the foc
     const still = await scrollWalk(page, 'mutated', false);
     caught.push(['not in view', still.found.some((f) => f.includes('not in view')), still.found]);
     await ctx.close();
+    // #904: the strip wraps as it did before, and the select loses its label.
+    for (const [says, setup] of [
+      ['two rows', (page) => page.addStyleTag({ content: `
+        .ui-pager.ui-pager--steps { column-gap: var(--space-4); }
+        .ui-pager--steps, .ui-pager--steps .ui-pager__steps { flex-wrap: wrap; }
+        .ui-pager--steps .ui-pager__steps, .ui-pager--steps .ui-pager__size { flex: initial; }
+        .ui-pager--steps .ui-pager__size-label { position: static; width: auto; height: auto; clip-path: none; }` })],
+      ['name Rows', (page) => page.evaluate(() => document.querySelector('.ui-pager__size-label').remove())],
+    ]) {
+      const mutated = await open(browser, server.port, vitals, { viewport: { width: 390, height: 844 } }, SCROLL_STORY);
+      await setup(mutated.page);
+      const { found } = await scrollWalk(mutated.page, 'mutated', false);
+      caught.push([says, found.some((f) => f.includes(says)), found]);
+      await mutated.ctx.close();
+    }
+    // #904: the count's word does not break, as before this fix.
+    const unbroken = await open(browser, server.port, vitals, NARROW, NARROW_STORY);
+    await unbroken.page.addStyleTag({ content: '.ui-pager--steps .ui-pager__status { overflow-wrap: normal; }' });
+    const wide = await narrowRead(unbroken.page);
+    caught.push(['320px: the page scrolls', wide.some((f) => f.includes('320px: the page scrolls')), wide]);
+    await unbroken.ctx.close();
     assert.deepEqual(caught.filter(([, seen]) => !seen).map(([says, , found]) => `${says}: ${JSON.stringify(found)}`), [], 'a mutation passed or failed for another reason: this walk cannot see it');
   } finally {
     await browser.close();
