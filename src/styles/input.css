@@ -124,7 +124,7 @@
   background: transparent;
   color: var(--text);
   cursor: pointer;
-  /* The press moves at 80ms. The hover paint changes at once. why: docs/foundations.md#motion */
+  /* The press shrinks at 80ms. The hover paint changes at once. why: docs/foundations.md#motion */
   transition: transform var(--dur-instant) var(--ease);
 }
 .ui-glyph-action svg { display: block; width: 17px; height: 17px; stroke-width: 2.2; }
@@ -133,7 +133,13 @@
   color: var(--strong);
 }
 .ui-glyph-action:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
-.ui-glyph-action:active:enabled { transform: translateY(1px); }
+.ui-glyph-action:active:enabled {
+  transform: scale(var(--press-scale));
+  background: var(--press-fill); /* code-bg: inherit — the pressed step of the quiet fill. */
+}
+@media (forced-colors: active) {
+  .ui-glyph-action:active:enabled:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
+}
 .ui-glyph-action:disabled {
   /* muted-ink: state — unavailable field action */ color: var(--disabled-ink-bare);
   cursor: not-allowed;

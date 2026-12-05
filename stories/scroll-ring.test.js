@@ -260,6 +260,12 @@ test('nothing is left for forced colours to correct', () => {
   checkForcedFocus(source);
 });
 
+// Forced colours drops the fill that shows a press or a card's hover, so a pressed control and a
+// hovered card draw a Highlight outline instead (#1063). The rule names :active or :hover and
+// stays off the focus ring through :not(:focus-visible), so a focused control keeps one indicator.
+const PRESS_SIGN = /:(?:active|hover)/;
+const SELECTION = /\.is-(?:active|current|selected)|\[aria-(?:pressed|selected)="true"\]/;
+
 // Selection can need a mark when the browser replaces fills. Those rules must
 // leave focused elements alone. selected-fill.test.js measures the selection.
 function checkForcedFocus(css) {
@@ -274,8 +280,8 @@ function checkForcedFocus(css) {
       for (const selector of splitSelectorList(selectors)) {
         const subject = selector.trim().split(/\s+|>|\+|~/).at(-1);
         assert.match(subject, /:not\(:focus-visible\)/, 'a forced-colour outline can replace the focus ring');
-        assert.match(subject, /\.is-(?:active|current|selected)|\[aria-(?:pressed|selected)="true"\]/,
-          'only selection needs a forced-colour outline');
+        assert.match(subject, new RegExp(`${SELECTION.source}|${PRESS_SIGN.source}`),
+          'only selection and a press or hover sign need a forced-colour outline');
       }
     }
   }
@@ -455,7 +461,12 @@ function emulateForcedColors(css) {
   const flattened = blocks
     .map((rule) => `${rule.selector} { ${rule.decls.map((d) => `${d.prop}: ${d.value}`).join('; ')} }`);
   // A real outline needs no forced-colour correction.
-  const indicators = blocks.filter((rule) => rule.decls.some((d) => INDICATOR.test(d.prop)));
+  // A press or hover sign that keeps off the focus ring is the outline #1063 owes forced colours.
+  const pressSigns = blocks.filter((rule) => PRESS_SIGN.test(rule.selector)
+    && /:not\(:focus-visible\)/.test(rule.selector)
+    && rule.decls.every((d) => /^outline(?:-offset)?$/.test(d.prop)));
+  const indicators = blocks.filter((rule) => !pressSigns.includes(rule)
+    && rule.decls.some((d) => INDICATOR.test(d.prop)));
   assert.equal(indicators.length, 0,
     'a forced-colors block touching a focus indicator was added or removed; a scroll '
     + 'region that needs one is a scroll region that has started delegating');
@@ -467,7 +478,7 @@ function emulateForcedColors(css) {
   // included. checkForcedFocus reads only outline and box-shadow, so it does not police
   // these blocks: a border on a selected focused tab would pass it.
   const selection = /\.is-(?:active|current|selected)|\[aria-(?:pressed|selected)="true"\]/;
-  const others = blocks.filter((rule) => !indicators.includes(rule)
+  const others = blocks.filter((rule) => !indicators.includes(rule) && !pressSigns.includes(rule)
     && !(selection.test(rule.selector) && !/:focus/.test(rule.selector)));
   const named = (rule) => rule.selector.replace(/\s+/g, ' ').trim();
   assert.deepEqual(
@@ -518,6 +529,16 @@ test('rejects a second forced-colors block that drops a region\'s indicator', ()
     + '  .ui-drawer__body:focus-visible { outline: none; }\n}\n';
   assert.throws(() => checkForcedColors(mutated, 'light'),
     /a forced-colors block touching a focus indicator was added or removed/);
+});
+
+// A press sign that does not step aside for the focus ring is a second indicator, so it is not
+// let through by the press allowance.
+test('rejects a press sign that can replace the focus ring', () => {
+  const mutated = `${source}\n@media (forced-colors: active) {\n`
+    + '  .ui-btn:active { outline: 2px solid Highlight; }\n}\n';
+  assert.throws(() => checkForcedColors(mutated, 'light'),
+    /a forced-colors block touching a focus indicator was added or removed/);
+  assert.throws(() => checkForcedFocus(mutated), /replace the focus ring/);
 });
 
 // The escape round r1's review found, now rejected. A card that grows a 3px border

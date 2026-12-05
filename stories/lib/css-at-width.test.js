@@ -7,6 +7,10 @@ test('mediaApplies accepts only the width queries the gates use', () => {
   assert.equal(mediaApplies('(max-width: 720px)', 721), false);
   assert.equal(mediaApplies('(min-width: 561px) and (max-width: 720px)', 600), true);
   assert.equal(mediaApplies('(forced-colors: active)', 390), false);
+  // The sheet is read for a pointer with full motion: hover applies, reduced motion does not.
+  assert.equal(mediaApplies('(hover: hover)', 390), true);
+  assert.equal(mediaApplies('(hover: hover)', 390, ['(hover: hover)']), false);
+  assert.equal(mediaApplies('(prefers-reduced-motion: reduce)', 390), false);
   assert.throws(() => mediaApplies('(orientation: portrait)', 390), /cannot evaluate/);
   // A caller can name a condition it leaves out, alone or in a conjunction.
   assert.equal(mediaApplies('(max-width: 560px) and (pointer: coarse)', 390, ['(pointer: coarse)']), false);

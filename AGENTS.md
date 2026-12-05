@@ -94,6 +94,15 @@ the `index.mjs` file of a Playwright package, then run:
 It also measures the steps pager at 820 with touch. Report the result in the PR. CI runs only this
 gate's source half, so the measurement is yours.
 
+## Check the press and the card hover locally
+
+Before opening a PR that changes a control's `:active` rule, `--press-scale`, `--press-fill`,
+`--elev-hover` or the hover rules of `.ui-card--interactive`, measure them in a real browser:
+`PRESS=1 UI_PLAYWRIGHT=… node --test src/styles/press.test.js`
+It measures a button, a field action and a link card in both themes, with a pointer, with touch,
+under reduced motion and in forced colours. It reads the full computed shadow and the layout box.
+Report the result in the PR. CI runs only the source half.
+
 ## Check the small control heights locally
 
 Before opening a PR that changes `--control-height-sm`, a small size of a search field, filter
