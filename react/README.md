@@ -574,12 +574,16 @@ places a decorative kit glyph with `icon` — the same glyph names `Button` and
 <TextArea label="Notes" hint="Optional" />
 <SelectField label="Currency"><option>EUR</option><option>USD</option></SelectField>
 <FileField label="Attachment" accept=".pdf" hint="PDF, up to 5 MB."
-  onFileChange={file => setAttachment(file)} />
+  files={attachments} onFiles={setAttachments} onRemove={removeAttachment} />
 ```
 
-`FileField` accepts one file from a picker or a drop and reports it through
-`onFileChange`. Use `accept` and `hint` to describe allowed file types and size.
-Your application must validate files before upload.
+`FileField` accepts many files from a picker, a drop or a paste and reports them
+through `onFiles`, drawing each as a two-line row with the count and Remove all.
+Use `accept` and `hint` to describe allowed file types and size. Your application
+must validate files before upload. Pass `limit` to name the count's ceiling,
+`onRemove` and `onRetry` to act on one file, `onRemoveAll` to clear the list, and
+`compact` for a single-file field. Mark a failed file `retryable` to offer its Retry;
+a too-large or wrong-type file shows Remove alone.
 
 ## File drop
 
@@ -597,18 +601,19 @@ a region or a dialog.
 Your application owns the upload and supplies the `file` it is holding: the
 name, the `size` already written for a reader, `progress` while it uploads, and
 the `error` when it failed. A file with no `status` is uploading, so a file
-handed over before the request starts never reads as uploaded. A status the row
-draws shows a mark and a word; where you give `progress` the track says it
-instead, and the word goes to the track's accessible name. The file reads as a
-stack: the name on top with the actions at its end, the size — or the failure
-message — under it, and the track the full width below. No tier takes a second
-line. The name truncates its stem and keeps its extension, with the whole name in
-a `title`, and nothing is hidden or moved at any width. `Remove` is the kit's
-small text button, worded by `removeLabel`; `Retry` keeps its word beside a
-glyph. Both appear only when you handle them. Children render above the row,
-inside the region the target covers; pass `dragging` to drive that target from
-a parent. `accept` filters the system picker only — validate type and size
-yourself.
+handed over before the request starts never reads as uploaded. A done file shows
+its size only — its presence is its status. Where you give `progress`, the row
+writes the word and the percent beside the track, and the track's accessible
+name is the file's name. The file reads as a stack: a 40px type tile, then the
+name on top with the actions at its end, the size — or the failure message —
+under it, and the track the full width below. The name truncates its stem and
+keeps its extension, with the whole name in a `title`. At a row of 352px or less
+the type tile leaves. `Remove` is the kit's small text button, worded by
+`removeLabel`; `Retry` keeps its word beside a glyph. Retry shows only for an
+error you mark `retryable`, so a too-large or wrong-type file shows Remove alone.
+Children render above the row, inside the region the target covers;
+pass `dragging` to drive that target from a parent. `accept` filters the system
+picker only — validate type and size yourself.
 
 Use `Field` when an existing labelled control needs the kit frame. Spread its
 render-prop attributes onto one labelable control, and apply the existing control

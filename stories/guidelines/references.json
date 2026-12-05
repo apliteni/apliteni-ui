@@ -1058,22 +1058,24 @@
   "in-the-row": [
    {
     "file": "src/styles/file-drop.css",
-    "pattern": ".ui-drop__file {"
+    "pattern": ".ui-drop__file {",
+    "after": ".ui-drop__file {"
    },
    {
-    "file": "react/src/FileDrop.tsx",
+    "file": "react/src/FileRow.tsx",
     "pattern": "role=\"progressbar\""
    }
   ],
   "failure": [
    {
     "file": "src/styles/file-drop.css",
-    "pattern": ".ui-drop__error"
+    "pattern": ".ui-drop__error",
+    "after": ".ui-drop__error {"
    },
    {
-    "file": "react/src/FileDrop.tsx",
+    "file": "react/src/FileRow.tsx",
     "pattern": "status === 'error' && onRetry",
-    "after": "{(onRemove || (status === 'error' && onRetry)) && <span className=\"ui-drop__actions\">"
+    "after": "{(onRemove || (status === 'error' && onRetry && file.retryable)) && <span className=\"ui-drop__actions\">"
    }
   ],
   "button-path": [
