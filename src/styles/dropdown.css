@@ -428,7 +428,6 @@
   .ui-dropdown__item.is-selected,
   .ui-dropdown__item.is-selected:hover:not(:focus-visible),
   .ui-dropdown__item.is-selected.is-active { background: Highlight; color: HighlightText; }
-  .ui-dropdown__item.is-selected .ui-dropdown__tick { color: HighlightText; }
   /* A chosen row's ring stands on its own Highlight ground, so the system Highlight ring would
      meet itself. It takes HighlightText, the pair's other half, as Archive does in a chosen row (#970).
      Only the focused row sets it, so a control inside the row keeps its own ring. #1018 */
@@ -474,6 +473,8 @@
   .ui-dropdown__item.is-selected .ui-dropdown__label,
   .ui-dropdown__item.is-selected:not(.is-disabled, .is-danger) > :is(.ui-dropdown__ic, .ui-dropdown__more),
   .ui-dropdown__item.is-selected .ui-dropdown__archive:not(:hover) { forced-color-adjust: none; color: HighlightText; }
+  /* After the check's --selected-ink rule, so the system pair wins at equal specificity. */
+  .ui-dropdown__item.is-selected .ui-dropdown__tick { color: HighlightText; }
   .ui-dropdown__item.is-selected .ui-dropdown__archive:not(:hover) {
     background: transparent; border-color: HighlightText; --ring: var(--ring-width) solid HighlightText; --ring-scroll: var(--ring);
   }
