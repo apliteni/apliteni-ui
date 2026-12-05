@@ -121,9 +121,9 @@ const rankProblems = (ranks, rules) => {
 };
 
 const px = (tokens, name) => {
-  const m = new RegExp(`${name}\\s*:\\s*([\\d.]+)px`).exec(tokens);
-  assert.ok(m, `${name} is not a px value in src/tokens/tokens.css`);
-  return Number(m[1]);
+  const m = new RegExp(`${name}\\s*:\\s*(?:([\\d.]+)px|([\\d.]+)rem)`).exec(tokens);
+  assert.ok(m, `${name} is not a px or rem value in src/tokens/tokens.css`);
+  return m[1] ? Number(m[1]) : Number(m[2]) * 16;
 };
 
 const weight = (tokens, name) => {
@@ -277,15 +277,17 @@ test('a number where a rank inherits its leading is caught, and `inherit` is not
 });
 
 test('a card title token moved under the body size breaks the order', () => {
-  const got = orderProblems(RANKS, TOKENS.replace(/--text-lg:\s*18px/, '--text-lg: 14px'));
+  const got = orderProblems(RANKS, TOKENS.replace(/--text-lg:\s*1\.1875rem/, '--text-lg: 0.875rem'));
   // card-title shares the token and stands right above body since #987.
   assert.ok(got.some((p) => /^body .* is not smaller than card-title/.test(p)), got.join('\n'));
 });
 
-/* -- The line lengths -----------------------------------------------------------
+/* -- The line lengths and the size steps ------------------------------------------
  * The table under "**Each text role has a line length.**" in docs/foundations.md
  * names each --line-* name, its rem value and its px at a 16px root. Each one is
- * declared in the kit sheet at that value, and on the 4px grid. #987
+ * declared in the kit sheet at that value, and on the 4px grid. The table under
+ * "**The size steps are in `rem`.**" does the same for each --text-* step, which is
+ * off that grid. #987
  * It does not reach a host that changes its root size, or a rule that reads a name. */
 const readLines = (spec) => [...spec.matchAll(/^\|\s*`(--line-[a-z]+)`\s*\|\s*`([\d.]+)rem`\s*\|\s*(\d+)px\s*\|/gm)]
   .map(([, name, rem, px]) => ({ name, rem: Number(rem), px: Number(px) }));
@@ -307,9 +309,36 @@ const lineProblems = (lines, sheet) => {
 const LINES = readLines(SPEC);
 const KIT_SHEET = TOKENS;
 
-test('each line length in the foundations table is declared at its value, on the 4px grid', () => {
+const readSteps = (spec) => [...spec.matchAll(/^\|\s*`(--text-[a-z0-9]+)`\s*\|\s*`([^`]+)`\s*\|\s*(\d+)px/gm)]
+  .map(([, name, value, px]) => ({ name, value, px: Number(px) }));
+
+/** A step is a rem length or an alias of another step; the px is at a 16px root. */
+const stepProblems = (steps, sheet) => {
+  const declared = new Map([...sheet.matchAll(/(--text-[a-z0-9]+)\s*:\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
+  const pxOf = (value) => {
+    const alias = /^var\((--text-[a-z0-9]+)\)$/.exec(value);
+    if (alias) return declared.has(alias[1]) ? pxOf(declared.get(alias[1])) : NaN;
+    const rem = /^([\d.]+)rem$/.exec(value);
+    return rem ? Number(rem[1]) * 16 : NaN;
+  };
+  const out = [...declared.keys()].filter((name) => !steps.some((t) => t.name === name))
+    .map((name) => `${name} is declared in the kit sheet and not in the foundations table.`);
+  for (const t of steps) {
+    const value = declared.get(t.name);
+    if (value === undefined) out.push(`${t.name} is in the foundations table and not declared in the kit sheet.`);
+    else if (value !== t.value) out.push(`${t.name} is ${value} in the kit sheet; the table says ${t.value}.`);
+    else if (pxOf(value) !== t.px) out.push(`${t.name}: ${t.value} is not ${t.px}px at a 16px root.`);
+  }
+  return out;
+};
+
+const STEPS = readSteps(SPEC);
+
+test('each line length and size step in the foundations tables is declared at its value', () => {
   assert.equal(LINES.length, 6, `found ${LINES.length} line lengths in the docs/foundations.md table, expected 6`);
   assert.deepEqual(lineProblems(LINES, KIT_SHEET), []);
+  assert.equal(STEPS.length, 9, `found ${STEPS.length} size steps in the docs/foundations.md table, expected 9`);
+  assert.deepEqual(stepProblems(STEPS, KIT_SHEET), []);
 });
 
 test('a line length off its documented value, off the grid or left out is caught', () => {
@@ -319,4 +348,15 @@ test('a line length off its documented value, off the grid or left out is caught
   assert.ok(offGrid.includes('--line-detail is 18px, which is off the 4px grid.'), offGrid.join('\n'));
   const extra = lineProblems(LINES, `${KIT_SHEET}\n--line-huge: 5rem;`);
   assert.deepEqual(extra, ['--line-huge is declared in the kit sheet and not in the foundations table.']);
+});
+
+test('a size step off its documented value, off its px or left out is caught', () => {
+  const moved = stepProblems(STEPS, KIT_SHEET.replace(/--text-base:\s*\.9375rem/, '--text-base: 14.5px'));
+  // The alias reads the moved step, so it loses its px too.
+  assert.deepEqual(moved, ['--text-base is 14.5px in the kit sheet; the table says .9375rem.',
+    '--text-md: var(--text-base) is not 15px at a 16px root.']);
+  const px = stepProblems(STEPS.map((t) => (t.name === '--text-md' ? { ...t, px: 16 } : t)), KIT_SHEET);
+  assert.deepEqual(px, ['--text-md: var(--text-base) is not 16px at a 16px root.']);
+  const gone = stepProblems(STEPS.filter((t) => t.name !== '--text-4xl'), KIT_SHEET);
+  assert.deepEqual(gone, ['--text-4xl is declared in the kit sheet and not in the foundations table.']);
 });

@@ -210,9 +210,9 @@ test("the band's caption is never set under a caption inside one figure", () => 
   const size = (rule) => {
     const token = /var\((--[\w-]+)\)/.exec(valueOf(rule.body, 'font-size') ?? '');
     assert.ok(token, `${rule.selector} does not set its font-size from a token`);
-    const px = new RegExp(`${token[1]}\\s*:\\s*([\\d.]+)px`).exec(TOKENS);
-    assert.ok(px, `${token[1]} is not a px value in src/tokens/tokens.css`);
-    return Number(px[1]);
+    const px = new RegExp(`${token[1]}\\s*:\\s*(?:([\\d.]+)px|([\\d.]+)rem)`).exec(TOKENS);
+    assert.ok(px, `${token[1]} is not a px or rem value in src/tokens/tokens.css`);
+    return px[1] ? Number(px[1]) : Number(px[2]) * 16;
   };
   const band = size(ruleFor('.ui-stats__basis'));
   const figure = size(ruleFor('.ui-stat__caption'));

@@ -140,6 +140,21 @@ changes a step moves every part on it. Three kinds of size stay off the scale:
 
 The smallest step, `--text-xs`, is 12px. No kit text is smaller.
 
+**The size steps are in `rem`.** The table gives each step at a 16px root. A larger root in the
+host page or in the reader's browser makes every step larger.
+
+| token         | value              | at a 16px root |
+| ------------- | ------------------ | -------------- |
+| `--text-xs`   | `.75rem`           | 12px           |
+| `--text-sm`   | `.8125rem`         | 13px           |
+| `--text-base` | `.9375rem`         | 15px           |
+| `--text-md`   | `var(--text-base)` | 15px           |
+| `--text-lg`   | `1.1875rem`        | 19px           |
+| `--text-xl`   | `1.4375rem`        | 23px           |
+| `--text-2xl`  | `1.8125rem`        | 29px           |
+| `--text-3xl`  | `2.875rem`         | 46px           |
+| `--text-4xl`  | `3.5625rem`        | 57px. No kit part uses it. |
+
 **Each text role has a line length.** The kit exports six line tokens in `rem`. Each one is a
 multiple of 4px at a 16px root.
 
@@ -172,7 +187,7 @@ sentence case and renders as written. A word that is capitalised in itself stays
 | `caption`    | `--text-sm`   | `--weight-normal`   | inherited          | a sentence under a specimen, figure or screenshot; a code block's title |
 | `chip`       | `--text-xs`   | `--weight-semibold` | inherited          | a badge, a pill, a menu row's badge, a version badge |
 
-On the kit's scale, these are 30, 18, 14.5, 13, 13 and 12px. When two ranks share a size,
+On the kit's scale, these are 29, 19, 15, 13, 13 and 12px. When two ranks share a size,
 their weight separates them: `label` and `caption` are both 13px. Words use body ink, including
 labels and captions. See [Text ink](#text-ink). A group label is outside the ranks: a dropdown's
 group label, a sidebar's section caption and a command palette's group heading. Each is 13px, bold

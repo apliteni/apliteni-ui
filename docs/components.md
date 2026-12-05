@@ -1854,7 +1854,7 @@ footer stands directly under the last group, so put the form in the last group a
 below the footer of a short drawer is the panel's surface.
 
 **A key figure.** Put a `<dl class="ui-drawer__figure">` in a first group with no heading. Its `<dd>`
-holds a `.ui-drawer__figure-value` at 22px, with a status badge beside it.
+holds a `.ui-drawer__figure-value` at 23px, with a status badge beside it.
 
 **A table in a drawer.** It takes the 13px text of the drawer, a semibold head and no lines between
 rows. Its first and last columns line up with the drawer text.
@@ -2147,11 +2147,11 @@ text has hinted glyphs, as on Linux:
 
 | Band width | Value | Gap between figures |
 |---|---|---|
-| Above 42rem | 30px | 40px |
-| Above 35rem, to 42rem | 22px | 40px |
-| Above 28rem, to 35rem | 22px | 16px |
-| Above 22rem, to 28rem | 18px | 8px |
-| Above 19rem, to 22rem | 14.5px | 4px |
+| Above 42rem | 29px | 40px |
+| Above 35rem, to 42rem | 23px | 40px |
+| Above 28rem, to 35rem | 19px | 16px |
+| Above 22rem, to 28rem | 15px | 8px |
+| Above 19rem, to 22rem | 15px | 4px |
 | 19rem or below | As the table above gives | One figure per row |
 
 **Keyboard and screen reader.** The band is a description list, so a screen reader reads each figure

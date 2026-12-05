@@ -224,13 +224,13 @@ dd.ui-stat__caption { contain: inline-size; }
 @container (28rem < width <= 35rem) {
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) { column-gap: var(--space-4); }
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat { flex-basis: 0; }
-  .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-stat__value { font-size: var(--text-xl); line-height: var(--line-section); }
+  .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-stat__value { font-size: var(--text-lg); line-height: var(--line-body); }
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat > .ui-stat__label { flex: 1 0 auto; }
 }
 @container (22rem < width <= 28rem) {
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) { column-gap: var(--space-2); }
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat { flex-basis: 0; }
-  .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-stat__value { font-size: var(--text-lg); line-height: var(--line-body); }
+  .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-stat__value { font-size: var(--text-base); line-height: var(--line-body); }
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat > .ui-stat__label { flex: 1 0 auto; }
 }
 @container (19rem < width <= 22rem) {

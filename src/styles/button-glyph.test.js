@@ -68,8 +68,8 @@ test('a hovered link button underlines its label once, at the label offset', asy
   assert.match(found.label, /underline/);
   // Tokens are substituted first: jsdom 31 resolves var(), but it does not match a custom
   // property by selector. It takes the last --btn-font in the sheet, which is the form
-  // rule's 14.5px --text-base (#987), so 0.2em reads 2.9px.
-  assert.equal(found.offset, '2.9px', 'the underline sits 0.2em under the label');
+  // rule's 15px --text-base (#987), so 0.2em reads 3px.
+  assert.equal(found.offset, '3px', 'the underline sits 0.2em under the label');
   assert.equal(found.color, 'rgb(255, 255, 255)');
 });
 
