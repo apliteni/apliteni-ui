@@ -187,6 +187,14 @@ svg:where(:not([width]):not([height])) {
   vertical-align: -0.15em;
 }
 
+/* A brand mark draws in the body ink, not the accent. icon() marks each BRAND
+ * glyph `ui-icon--brand`. A parent's colour does not reach the mark, because
+ * this rule sets it on the mark. Re-colour a mark with a rule on the mark. why:
+ * docs/foundations.md#icons-and-glyphs */
+.ui-icon--brand {
+  color: var(--text);
+}
+
 /* Focus-visible ring, shared by all interactive controls */
 /* `.toggle` is the theme switch — a real button that wears neither .ui-btn nor
    .ui-focusable, in the vanilla topbar, React ThemeToggle and the React shell's bar
