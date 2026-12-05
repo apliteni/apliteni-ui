@@ -310,7 +310,7 @@ const ROWS = await markup(({ h, kit }) => {
     h('div', { className: 'ui-toolbar' }, h(kit.SearchField, search), h(kit.FilterBar, bar), h(kit.Segmented, view)),
     h('div', { className: 'ui-toolbar ui-toolbar--split' }, h(kit.SearchField, search), h(kit.Segmented, view),
       h('div', null, h(kit.FilterBar, bar)), h(kit.Button, { icon: 'download', iconOnly: true }, 'Export rows')),
-    h(kit.FileDrop, { file: { name: 'statement-2026-08.pdf', status: 'error', error: 'Larger than 10 MB' }, onRetry: noop, onRemove: noop }));
+    h(kit.FileDrop, { file: { name: 'statement-2026-08.pdf', status: 'error', error: 'Lost connection', retryable: true }, onRetry: noop, onRemove: noop }));
 });
 const ROW = '.ui-toolbar, .ui-drop__actions';
 const CONTROL = '.ui-input-group, .ui-input, .ui-filter-bar__chip, .ui-dropdown__trigger, .ui-seg, .ui-btn';

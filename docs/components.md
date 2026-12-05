@@ -809,8 +809,9 @@ gives the same label, hint and error to a control of your own, such as a `Dropdo
 **What the user sees.** The label stands above the control, then the hint. An error marks the
 control invalid and stands before the hint, so a hint with consent, safety or legal words stays on
 the screen. A required field shows a decorative marker, and the control has the native `required`
-attribute. `TextField` takes `unit` and `icon`. `FileField` takes one file from the picker or by
-drop. `accept` only filters the system picker, so check the file before you upload it.
+attribute. `TextField` takes `unit` and `icon`. `FileField` takes many files from the picker, a
+drop or a paste, and holds them in a list of two-line rows with a count and Remove all. `accept`
+only filters the system picker, so check the file before you upload it.
 
 **Field actions.** `TextField` takes `action`: `reveal` shows and hides a password, `clear` empties
 the field, and `copy` copies its value. The action is one glyph with no outline at the end of the
@@ -1058,18 +1059,21 @@ page uses a row, a region or a dialog: [File drop](../guidelines/file-drop.md).
 ```
 
 You own the upload. `FileDrop` sends a chosen or dropped file to `onFile` and shows the `file` that
-you pass back: `name`, `size`, `status`, `progress` and `error`. A file with no `status` is
+you pass back: `name`, `size`, `status`, `progress`, `error` and `retryable`. A file with no `status` is
 uploading, so the kit never shows success that you did not report. `onFiles` gets every dropped
 file. `multiple` lets the picker take more than one.
 
 **What the user sees.** At rest, one row with the button that opens the picker and your note beside
-it. A file keeps the 32px height of the row: the name, the size, and the status or the progress
-track on one line, then Remove. A long name keeps its extension. A status has a circled mark and a
-word. A refused file shows its reason, under the name when the line is full. Remove and Retry show
-only when you pass `onRemove` and `onRetry`. The drop target shows only while a file is over the
-region, over the content and not in place of it. Children of `FileDrop` stand above the row, inside
-the same region, so a whole panel can take the drop. In a parent that sizes to its content, the row
-is 420px wide or less.
+it. A file becomes a bordered two-line row: a 40px type tile, then the name over its second line —
+the size, or the word and percent while the upload is measurable — then Remove. A long name keeps
+its extension. A done file shows its size only; an uploading file writes its percent beside a
+full-width track; a refused file shows its reason on a line of its own under the name and the
+actions. Remove shows when you pass `onRemove`. Retry shows only for an error you mark `retryable` —
+a lost connection — and a too-large or wrong-type file shows Remove alone. The drop target shows
+only while a file is over the region, over the content and not in place of it. Children of
+`FileDrop` stand above the row, inside the same region, so a whole panel can take the drop. In a
+parent that sizes to its content, the row is 420px wide or less. At a row of 352px or less the
+type tile leaves.
 
 With `title`, `FileDrop` is a dashed box with the title, the accepted types and an Upload button. The
 button is the keyboard path, and a click on the box also opens the picker. A disabled drop accepts
