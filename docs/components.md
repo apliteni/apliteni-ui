@@ -2021,9 +2021,10 @@ scale. In the `steps` pager the rows select stands at the far end of the row. In
 `jump` it stands between the count and the steps. `loading` keeps the numbers readable, marks the pager busy and stops input.
 
 The `steps` pager keeps one row at every width. The steps and the rows select do not wrap or shrink.
-A total too long for the row takes more lines in its own place, and a word too long for its room
-breaks inside the word, so the row fits a 320px view. At 560px and below the parts
-stand 8px apart, and the word "Rows" does not show but stays the select's accessible name.
+A total too long for the row takes more lines in its own place. A word too long for its room
+breaks inside the word, with a hyphen where the browser can hyphenate the page language. So the
+row fits a 320px view. At 560px and below the parts stand 8px apart, and the word "Rows" does not
+show but stays the select's accessible name.
 
 **Scroll back to the table.** Set `scrollOnPageChange` to bring the start of the table into view
 after a press on a step, a page number or the jump box. It is off by default. `true` uses the element
