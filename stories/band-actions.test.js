@@ -190,10 +190,12 @@ test('the band actions stand clear of search, keep the title and cause no sidewa
       + ' .ui-react-app__band-actions > .ui-btn { min-width: 0 !important; min-height: 0 !important; }' });
     const old = await walk(page, many.id, [1280, 721]);
     // The empty gap back in the band with no sidebar: search must cut its words at 561px.
+    // The gap alone now leaves the small words exactly whole, so the words go back to the
+    // band's base size to prove this walk sees the cut.
     const alone = stories.find((s) => s.id === 'react-appshell--band-actions-alone');
     assert.ok(alone, 'the mutations need react-appshell--band-actions-alone');
     await openStory(page, alone, { port: server.port, theme: 'dark' });
-    await page.addStyleTag({ content: '.ui-app__bar > .ui-app__bar-gap { display: block !important; } .ui-app__bar > .ui-app__search { margin-inline-end: 0 !important; }' });
+    await page.addStyleTag({ content: '.ui-app__bar > .ui-app__bar-gap { display: block !important; } .ui-app__bar > .ui-app__search { margin-inline-end: 0 !important; font-size: var(--text-base) !important; }' });
     old.push(...await walk(page, alone.id, [561]));
     for (const says of ["above the bell's top edge", 'reaches the next control', 'not one size', 'search cuts']) {
       assert.ok(old.some((f) => f.includes(says)), `the old rule passed: this walk cannot see "${says}"`);

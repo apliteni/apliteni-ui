@@ -868,7 +868,9 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
       });
       const A1 = flatten((await oneShot(without)).rows);
       const B1 = flatten((await oneShot(withCss)).rows);
-      const moved = B1.filter((b, i) => b.drawn[0] !== A1[i].drawn[0] || b.drawn[1] !== A1[i].drawn[1]);
+      // A vh-capped region can also draw one more row, its lower edge cut a row
+      // differently, so a target the other pass never drew is the same defect.
+      const moved = B1.filter((b, i) => !A1[i] || b.drawn[0] !== A1[i].drawn[0] || b.drawn[1] !== A1[i].drawn[1]);
       assert.ok(
         moved.length > 0,
         'One viewport read drew the vh-capped region the same size in both passes, so the '
