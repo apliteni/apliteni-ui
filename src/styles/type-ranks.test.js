@@ -170,8 +170,10 @@ const RULES = notedRules(SHEETS);
  * flat card, a card section and a drawer group on group-title. 17 in #987's
  * reading-surface pass, which folds group-title into card-title (the accepted
  * role map gives both 19/24/400) and takes the account window's pane title off
- * card-title: it is a dialog title at 600. */
-const EXPECTED_NOTES = 17;
+ * card-title: it is a dialog title at 600. 18 in #987's navigation-and-shell pass,
+ * which puts the whole-page empty state's title on page-title (29/36/700) and moves
+ * page-title from a 1.1 ratio to the line-page token. */
+const EXPECTED_NOTES = 18;
 
 test('the table has its six ranks and every one is taken', () => {
   assert.deepEqual(RANKS.map((r) => r.name),

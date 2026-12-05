@@ -166,7 +166,7 @@ sentence case and renders as written. A word that is capitalised in itself stays
 
 | rank         | size          | weight              | line-height        | what takes it |
 | ------------ | ------------- | ------------------- | ------------------ | ------------- |
-| `page-title` | `--text-2xl`  | `--weight-bold`     | `1.1`              | the page's `h1` inside `AppShell` |
+| `page-title` | `--text-2xl`  | `--weight-bold`     | `--line-page`      | the page's `h1` inside `AppShell`, a whole-page empty state's title |
 | `card-title` | `--text-lg`   | `--weight-normal`   | `--line-body`      | a card's title, a flat card's title, a card section's title, a drawer's group title |
 | `body`       | `--text-base` | `--weight-normal`   | `--line-body`      | running text |
 | `label`      | `--text-sm`   | `--weight-medium`   | inherited          | an eyebrow, a table head, a footer column title |
