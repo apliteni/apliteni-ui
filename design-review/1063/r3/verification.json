@@ -1,0 +1,302 @@
+{
+ "hover-shadow": {
+  "rest": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": null,
+   "goT": null,
+   "zoom": null,
+   "layoutSame": true
+  },
+  "hover": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.1) 0px 4px 6px -1p",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": null,
+   "goT": null,
+   "zoom": null,
+   "layoutSame": true
+  },
+  "reduced": {
+   "transform": "none",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.1) 0px 4px 6px -1p",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": null,
+   "goT": null,
+   "zoom": null,
+   "layoutSame": true
+  },
+  "touch": {
+   "transform": "none",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": null,
+   "goT": null,
+   "zoom": null,
+   "layoutSame": true
+  }
+ },
+ "hover-arrow": {
+  "rest": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": "0",
+   "goT": "matrix(1, 0, 0, 1, -4, 4)",
+   "zoom": null,
+   "layoutSame": true
+  },
+  "hover": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": "1",
+   "goT": "none",
+   "zoom": null,
+   "layoutSame": true
+  },
+  "reduced": {
+   "transform": "none",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": "1",
+   "goT": "none",
+   "zoom": null,
+   "layoutSame": true
+  },
+  "touch": {
+   "transform": "none",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": "1",
+   "goT": "none",
+   "zoom": null,
+   "layoutSame": true
+  }
+ },
+ "hover-bar": {
+  "rest": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "matrix(0, 0, 0, 1, 0, 0)",
+   "beforeOp": "1",
+   "goOp": null,
+   "goT": null,
+   "zoom": null,
+   "layoutSame": true
+  },
+  "hover": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": null,
+   "goT": null,
+   "zoom": null,
+   "layoutSame": true
+  },
+  "reduced": {
+   "transform": "none",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": null,
+   "goT": null,
+   "zoom": null,
+   "layoutSame": true
+  },
+  "touch": {
+   "transform": "none",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "matrix(0, 0, 0, 1, 0, 0)",
+   "beforeOp": "1",
+   "goOp": null,
+   "goT": null,
+   "zoom": null,
+   "layoutSame": true
+  }
+ },
+ "hover-zoom": {
+  "rest": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": null,
+   "goT": null,
+   "zoom": "none",
+   "layoutSame": true
+  },
+  "hover": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": null,
+   "goT": null,
+   "zoom": "matrix(1.05, 0, 0, 1.05, 0, 0)",
+   "layoutSame": true
+  },
+  "reduced": {
+   "transform": "none",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": null,
+   "goT": null,
+   "zoom": "none",
+   "layoutSame": true
+  },
+  "touch": {
+   "transform": "none",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": null,
+   "goT": null,
+   "zoom": "none",
+   "layoutSame": true
+  }
+ },
+ "hover-sweep": {
+  "rest": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "0",
+   "goOp": null,
+   "goT": null,
+   "zoom": null,
+   "layoutSame": true
+  },
+  "hover": {
+   "transform": "matrix(1, 0, 0, 1, 0, 0)",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": null,
+   "goT": null,
+   "zoom": null,
+   "layoutSame": true
+  },
+  "reduced": {
+   "transform": "none",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": null,
+   "goT": null,
+   "zoom": null,
+   "layoutSame": true
+  },
+  "touch": {
+   "transform": "none",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "0",
+   "goOp": null,
+   "goT": null,
+   "zoom": null,
+   "layoutSame": true
+  }
+ },
+ "hover-tilt": {
+  "rest": {
+   "transform": "matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -0.00111111, 0, 0, 0, 1)",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": null,
+   "goT": null,
+   "zoom": null,
+   "layoutSame": true
+  },
+  "hover": {
+   "transform": "matrix3d(0.998135, 0.00319503, -0.0609649, 6.77387e-05, 0, 0.99863, 0.052336, -5.81511e-05, 0.0610485, -0.0522383, 0.996767, -0.00110752, 0, 0, 0, 1)",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": null,
+   "goT": null,
+   "zoom": null,
+   "layoutSame": true
+  },
+  "reduced": {
+   "transform": "none",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "rgb(106, 45, 204)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": null,
+   "goT": null,
+   "zoom": null,
+   "layoutSame": true
+  },
+  "touch": {
+   "transform": "matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -0.00111111, 0, 0, 0, 1)",
+   "shadow": "color(srgb 0.117647 0.117647 0.196078 / 0.06) 0px 2px 6px -1",
+   "border": "color(srgb 0.84902 0.864706 0.898039)",
+   "outline": "none rgb(106, 45, 204)",
+   "afterT": "none",
+   "beforeOp": "1",
+   "goOp": null,
+   "goT": null,
+   "zoom": null,
+   "layoutSame": true
+  }
+ }
+}
