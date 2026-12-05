@@ -710,9 +710,9 @@ its stroke. The two values stay together. There is **no second bar for a control
 glyph inside a button is not exempt because it is small.
 
 **A brand mark is filled, not stroked.** The Brand group draws each vendor's own filled mark in
-the current ink, one colour. A filled mark has no stroke, so the 1.5 CSS px stroke floor does not
-apply to it; its fill reads at the graphic bar in both themes. The two marks that entered the set
-earlier as line glyphs, `github` and `linkedin`, keep their stroke.
+one colour. A filled mark has no stroke, so the 1.5 CSS px stroke floor does not apply to it; its
+fill reads at the graphic bar in both themes. A brand mark draws in the body text ink (`--text`)
+by default, not the accent; a consumer's own rule can re-colour it.
 
 **A select draws one chevron on its right edge in every theme and state.** The glyph is a
 background image. Its settings use three longhands: `background-image`, `-repeat` and
