@@ -1,0 +1,147 @@
+{
+  "floors": {
+    "edge": 3,
+    "fill": 1.1
+  },
+  "options": {
+    "edge": [
+      {
+        "cue": "Edge of an unchecked box under the pointer",
+        "against": "the card",
+        "light": 19.3,
+        "dark": 16.3,
+        "floor": 3
+      },
+      {
+        "cue": "Edge of an unchecked box under the pointer",
+        "against": "the same edge at rest",
+        "light": 3.16,
+        "dark": 2.61,
+        "floor": null
+      },
+      {
+        "cue": "Second pixel of the edge on a checked box or radio",
+        "against": "the fill of the box",
+        "light": 19.3,
+        "dark": 16.3,
+        "floor": 3
+      },
+      {
+        "cue": "Edge of an unchecked box under the pointer",
+        "against": "a table row under the pointer",
+        "light": 16.93,
+        "dark": 14.06,
+        "floor": 3
+      }
+    ],
+    "disc": [
+      {
+        "cue": "Disc behind the box",
+        "against": "the card",
+        "light": 1.14,
+        "dark": 1.16,
+        "floor": 1.1
+      },
+      {
+        "cue": "Disc behind the box",
+        "against": "the page",
+        "light": 1.14,
+        "dark": 1.38,
+        "floor": 1.1
+      },
+      {
+        "cue": "Disc behind the box",
+        "against": "a table row under the pointer",
+        "light": 1,
+        "dark": 1,
+        "floor": 1.1
+      },
+      {
+        "cue": "Disc behind the box",
+        "against": "a selected table row under the pointer",
+        "light": 1,
+        "dark": 1.04,
+        "floor": 1.1
+      },
+      {
+        "cue": "Disc behind the box",
+        "against": "a block under the pointer",
+        "light": 1.06,
+        "dark": 1.08,
+        "floor": 1.1
+      },
+      {
+        "cue": "Disc behind the box",
+        "against": "a chosen block",
+        "light": 1,
+        "dark": 1,
+        "floor": 1.1
+      },
+      {
+        "cue": "Edge of an unchecked box under the pointer",
+        "against": "the disc",
+        "light": 16.93,
+        "dark": 14.06,
+        "floor": 3
+      }
+    ],
+    "row": [
+      {
+        "cue": "Fill behind a label",
+        "against": "the card",
+        "light": 1.07,
+        "dark": 1.08,
+        "floor": 1.1
+      },
+      {
+        "cue": "Fill behind a label",
+        "against": "the page",
+        "light": 1.07,
+        "dark": 1.14,
+        "floor": 1.1
+      },
+      {
+        "cue": "Edge of an unchecked box under the pointer",
+        "against": "the fill",
+        "light": 18.02,
+        "dark": 15.13,
+        "floor": 3
+      },
+      {
+        "cue": "Fill behind a label",
+        "against": "the selected fill",
+        "light": 1.06,
+        "dark": 1.08,
+        "floor": null
+      },
+      {
+        "cue": "Kit hover today: a table row under the pointer",
+        "against": "the same place at rest",
+        "light": 1.14,
+        "dark": 1.16,
+        "floor": 1.1
+      },
+      {
+        "cue": "Kit hover today: a selected table row under the pointer",
+        "against": "the same place at rest",
+        "light": 1.06,
+        "dark": 1.05,
+        "floor": 1.1
+      },
+      {
+        "cue": "Kit hover today: a block under the pointer",
+        "against": "the same place at rest",
+        "light": 1.07,
+        "dark": 1.08,
+        "floor": 1.1
+      },
+      {
+        "cue": "Kit hover today: a chosen block under the pointer",
+        "against": "the same place at rest",
+        "light": 1,
+        "dark": 1,
+        "floor": 1.1
+      }
+    ]
+  }
+}

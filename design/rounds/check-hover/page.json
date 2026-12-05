@@ -1,0 +1,116 @@
+{
+  "version": 2,
+  "id": "apliteni-ui-check-hover",
+  "title": "Checkbox and radio hover: which cue shows the pointer",
+  "goal": "Pick one hover cue for a checkbox and a radio, in a list, a table and a block list.",
+  "constraints": [
+    "Each option uses only values that the kit already has.",
+    "A hover changes at once, with no fade.",
+    "A hover does not look like the focus ring or the selected fill."
+  ],
+  "rounds": [
+    {
+      "id": "pick-hover",
+      "title": "Try the three hover cues on real controls",
+      "prior": [
+        {
+          "title": "The result of the new focus ring",
+          "choice": "Check the hover of check lists and radios",
+          "reason": "You wrote that check lists and radios should have a hover effect."
+        }
+      ],
+      "decisions": [
+        {
+          "id": "check-hover",
+          "shortTitle": "Hover cue",
+          "title": "Which hover cue do a checkbox and a radio get?",
+          "issue": {
+            "url": "https://github.com/apliteni/apliteni-ui/issues/860",
+            "title": "Focus outline: a new style for keyboard focus on every control"
+          },
+          "context": "You wrote that check lists and radios should have a hover effect. Today the edge of an unchecked box gets darker, but only while the pointer is on the box itself. The pointer on the words changes nothing, although a click there changes the box. A checked box and a checked radio show no hover.\n\nIn each option below, the words and the box are one hover target, and the edge of an unchecked box gets darker as it does today. The options differ in what they add, and in what a checked box shows.\n\nThe agent recommends the Row hover. A block of a check list, a sidebar row and a segmented control already have this hover, and it covers the full area that a click changes. It is the same on a checked and an unchecked row. Its weak point is that it is faint: 1.07:1 on a white card, under the 1.1:1 that the kit asks of a selected fill.",
+          "recommendation": "row",
+          "kind": "other",
+          "evidence": [
+            {
+              "type": "prototype",
+              "url": "prototype.html",
+              "label": "The three hovers on real controls",
+              "caption": "Move the pointer over a label, a box or a row. Each group has a checked row, an unchecked row, a disabled row and one row that keeps the focus ring. The table at the bottom gives the measured contrast of the hover that you see.",
+              "sizes": ["phone", "phone-landscape", "tablet", "laptop", "large"],
+              "themes": ["light", "dark"],
+              "states": [
+                { "id": "row", "title": "Row", "note": "Opens here" },
+                { "id": "edge", "title": "Edge", "action": "Pick Edge in the Hover switch" },
+                { "id": "disc", "title": "Disc", "action": "Pick Disc in the Hover switch" }
+              ]
+            },
+            {
+              "type": "image",
+              "url": "compare-light.png",
+              "label": "Light theme",
+              "caption": "The pointer on each control, in the light theme. Each row is one control and each column is one hover, next to the same control at rest."
+            },
+            {
+              "type": "image",
+              "url": "compare-dark.png",
+              "label": "Dark theme",
+              "caption": "The same controls in the dark theme."
+            },
+            {
+              "type": "document",
+              "label": "What a phone shows",
+              "text": "A touch screen has no hover, so the new cue of each option does not show on a phone or on a tablet.\n\n- A tap changes the box at once.\n- The tap area of a box stays as the kit has it today.\n- The hover that the kit has today can stay on the table row or the block that you tapped last, until the next tap. This is the same in each option.\n- The phone and tablet sizes of the prototype still show the hover, because your computer has a pointer."
+            }
+          ],
+          "options": [
+            {
+              "id": "row",
+              "title": "Row",
+              "summary": "A quiet grey fill behind the box and its words, at half the strength of the selected fill. A block and a table row keep the hover that they have today.\n\nIt follows the line \"A hovered row takes half of the fill, and the focus ring still marks focus\" in the foundations section \"Elevation\", the rule \"Keep a chosen option quiet\" on the page \"Colour and theming\" and the rule \"Change a hover at once\" on the page \"Motion\".",
+              "tradeoff": "One hover for a list row, a block, a sidebar row and a segmented control, and a fill cannot look like the focus ring. But the fill is faint on a card, and a chosen block shows no hover, as today.",
+              "evidence": [
+                {
+                  "type": "document",
+                  "label": "Measured contrast of the Row hover",
+                  "text": "Contrast of each cue against its ground, from the painted pixels in Chromium. The first number is the light theme and the second is the dark theme. The kit sets no floor for a hover fill, so the reference is the 1.1:1 floor of a selected fill.\n\n- Fill, against the card: **1.07:1 and 1.08:1, both under the floor**\n- Fill, against the page: **1.07:1, under the floor**, and 1.14:1\n- Edge of an unchecked box, against the fill: 18.02:1 and 15.13:1. The floor of a control edge is 3:1.\n- Fill, against the selected fill: 1.06:1 and 1.08:1. A plain list has no row with the selected fill, so the two fills do not meet there.\n\nThe hover that the kit has today, and that this option keeps:\n\n- Table row under the pointer: 1.14:1 and 1.16:1\n- Selected table row under the pointer: **1.06:1 and 1.05:1, both under the floor**\n- Block under the pointer: **1.07:1 and 1.08:1, both under the floor**\n- Chosen block under the pointer: **1.00:1 and 1.00:1, both under the floor**. A chosen block does not change."
+                }
+              ]
+            },
+            {
+              "id": "edge",
+              "title": "Edge",
+              "summary": "Today's dark edge, now also while the pointer is on the words. The edge of a checked box and of a checked radio gets one pixel thicker.\n\nIt follows the section \"Checkbox and switch\" on the components page, which gives a checked box a strong edge and no accent, and the rule \"Change a hover at once\" on the page \"Motion\".",
+              "tradeoff": "The smallest change, and the only cue that shows on a chosen block. But on a checked box the cue is one pixel, the edge has the same ink as the focus ring, and a box with the keyboard focus shows no hover.",
+              "evidence": [
+                {
+                  "type": "document",
+                  "label": "Measured contrast of the Edge hover",
+                  "text": "Contrast of each cue against its ground, from the painted pixels in Chromium. The first number is the light theme and the second is the dark theme. The floor of a control edge is 3:1.\n\n- Edge of an unchecked box, against the card: 19.30:1 and 16.30:1\n- Edge of an unchecked box, against a table row under the pointer: 16.93:1 and 14.06:1\n- Thicker edge of a checked box or radio, against the fill of the box: 19.30:1 and 16.30:1\n- Edge under the pointer, against the same edge at rest: 3.16:1 and 2.61:1. The kit sets no floor for this change.\n\nNo value is under the floor."
+                }
+              ]
+            },
+            {
+              "id": "disc",
+              "title": "Disc",
+              "summary": "A grey disc behind the box or the radio, the same on a checked and an unchecked one. The eye button of a password field has this hover today.\n\nIt follows the hover disc of a field action in the foundations section \"A tap reaches the floor below the phone step\", the line on the same quiet grey fill in the components section \"Choose the button for its task\" and the rule \"Change a hover at once\" on the page \"Motion\".",
+              "tradeoff": "Clear on a card and on the page. But the disc has the grey of a table row under the pointer and of a chosen block, so it vanishes there, and a fix needs a grey that the kit does not have.",
+              "evidence": [
+                {
+                  "type": "document",
+                  "label": "Measured contrast of the Disc hover",
+                  "text": "Contrast of each cue against its ground, from the painted pixels in Chromium. The first number is the light theme and the second is the dark theme. The kit sets no floor for a hover fill, so the reference is the 1.1:1 floor of a selected fill.\n\n- Disc, against the card: 1.14:1 and 1.16:1\n- Disc, against the page: 1.14:1 and 1.38:1\n- Disc, against a table row under the pointer: **1.00:1 and 1.00:1, both under the floor**\n- Disc, against a selected table row under the pointer: **1.00:1 and 1.04:1, both under the floor**\n- Disc, against a block under the pointer: **1.06:1 and 1.08:1, both under the floor**\n- Disc, against a chosen block: **1.00:1 and 1.00:1, both under the floor**\n- Edge of an unchecked box, against the disc: 16.93:1 and 14.06:1. The floor of a control edge is 3:1."
+                },
+                {
+                  "type": "document",
+                  "label": "The design-system change that the Disc needs",
+                  "text": "As drawn, the Disc uses only values that the kit has. To show on a table row under the pointer and on a chosen block, it needs a grey one step stronger than the grey of those grounds. The kit has no such value.\n\nA new grey is a design-system change with its own decision. This round does not make it."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

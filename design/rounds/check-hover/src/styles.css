@@ -1,0 +1,124 @@
+/* Check hover round, owner round only. Not for merge. */
+
+/* -- The three hover options --------------------------------------------------
+   Each option uses kit tokens only, and no rule here has a transition: a hover
+   changes at once. A touch screen has no hover, so each cue stands under
+   `(hover: hover)`, as the kit's scroll bar rule in base.css does.
+   `.is-focus` is the prototype's copy of `:focus-visible`, for the row that keeps
+   the ring in each group. */
+@media (hover: hover) {
+  /* Shared: the label and its box are one hover target. The pointer on the words gives the
+     box the strong edge that the kit gives it today under the pointer on the box. The edge
+     stands aside under the focus ring, as the kit's own rule does. */
+  :root[data-hover] .ui-check:hover input:enabled:not(:focus-visible, .is-focus) { border-color: var(--strong); }
+
+  /* Edge: a checked box, a partial box and a checked radio take a second pixel of the strong edge. */
+  :root[data-hover="edge"] .ui-check:hover input:enabled:checked:not(:focus-visible, .is-focus),
+  :root[data-hover="edge"] .ui-table__selection input:enabled:is(:checked, :indeterminate):hover:not(:focus-visible, .is-focus) {
+    box-shadow: inset 0 0 0 1px var(--strong);
+  }
+
+  /* Disc: the 32px disc of the quiet fill that a field action shows on hover. The kit's 24px
+     target layer under the box draws it, one layer below the box. */
+  :root[data-hover="disc"] :is(.ui-check, .ui-table__selection) { isolation: isolate; }
+  :root[data-hover="disc"] .ui-check:hover input:enabled::before,
+  :root[data-hover="disc"] .ui-table__selection input:enabled:hover::before {
+    z-index: -1;
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: var(--radius-pill);
+    background: var(--surface-3);
+  }
+
+  /* Row: half of the selected fill behind the label, the hover of a block and of a sidebar row.
+     The fill covers the part that a click toggles, so the hint stays outside it. A block and a
+     table row keep the hover that the kit gives them today. */
+  :root[data-hover="row"] .ui-check:not(.ui-check-list--blocks *) { position: relative; isolation: isolate; }
+  :root[data-hover="row"] .ui-check:not(.ui-check-list--blocks *):has(input:enabled):hover::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+    border-radius: var(--radius-xs);
+    background: color-mix(in srgb, var(--selected-fill) 50%, transparent);
+  }
+}
+
+/* -- The row that keeps the focus ring ----------------------------------------
+   The kit's ring, drawn without the keyboard so that a hover can be compared with it.
+   It hides while the real keyboard focus is on a box, so the page shows one ring. */
+.proto-main:not(:has(input:focus-visible)) :is(.ui-check, .ui-table__selection) input.is-focus { outline: var(--ring); outline-offset: var(--ring-offset); }
+/* A block takes the ring itself, as the kit's block does. */
+.proto-main:not(:has(input:focus-visible)) .ui-check-list--blocks > .ui-check-item:has(> .ui-check > input.is-focus) { outline: var(--ring); outline-offset: var(--ring-offset); }
+.proto-main:not(:has(input:focus-visible)) .ui-check-list--blocks .ui-check input.is-focus { outline: none; }
+/* The kit's hover edge stands aside under this ring too. */
+:root .ui-check input.is-focus:enabled:hover:not(:checked),
+:root .ui-table__selection input[type="checkbox"].is-focus:enabled:hover:not(:checked) { border-color: var(--muted); }
+
+/* -- Layout glue of the prototype ------------------------------------------ */
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); }
+.proto-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+  /* The switches start on the left edge of the page column, also where the column is centred. */
+  padding: var(--space-3) max(clamp(var(--space-4), 4vw, var(--space-12)), calc((100% - 1440px) / 2 + var(--space-12)));
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.proto-bar__switch { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.proto-bar__label { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--strong); }
+.proto-bar__hint { flex: 1 1 28ch; min-width: 0; margin: 0; font-size: var(--text-sm); line-height: var(--leading-snug); }
+.proto-bar__touch { display: none; }
+/* A phone and a tablet are touch screens, so their frames say what such a screen shows. */
+@media (width <= 860px) {
+  .proto-bar__touch { display: inline; }
+}
+/* The switches stay in view while the page scrolls, where the view is tall and wide enough to spare the rows. */
+@media (min-height: 600px) and (min-width: 600px) {
+  .proto-bar { position: sticky; top: 0; z-index: var(--z-sticky); }
+}
+
+.proto-main {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: var(--space-8) clamp(var(--space-4), 4vw, var(--space-12)) var(--space-16);
+}
+.proto-title { margin: 0 0 var(--space-1); font-size: var(--text-2xl); line-height: var(--leading-tight); color: var(--strong); }
+.proto-main > .ui-card { min-width: 0; }
+.proto-main .ui-card__title { margin-bottom: var(--space-5); }
+.proto-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--space-8) var(--space-10);
+  align-items: start;
+}
+.proto-groups .ui-field__label { margin-bottom: var(--space-3); padding: 0; }
+/* A block list is as wide as a field of one third of the reading column, or its grid column when that is narrower. */
+.proto-groups .ui-check-list--blocks { max-width: 360px; }
+/* The measured table wraps its words. On a narrow screen each row is a stack: the cue, the two
+   themes side by side, then the floor. So the table fits a phone without a scroll of its own. */
+#measured td { white-space: normal; }
+#measured .ui-badge { white-space: nowrap; }
+.proto-under { margin-inline-start: var(--space-2); }
+@media (width < 600px) {
+  #measured, #measured tbody { display: block; }
+  #measured thead { display: none; }
+  #measured tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--border);
+  }
+  #measured tr:last-child { border-bottom: 0; padding-bottom: 0; }
+  #measured td { display: block; height: auto; padding: 0; border: 0; text-align: left; }
+  #measured td:is(:first-child, :last-child) { grid-column: 1 / -1; }
+  #measured td:first-child { color: var(--strong); }
+  #measured td[data-label]::before { content: attr(data-label); display: block; font-size: var(--text-xs); color: var(--muted); }
+  #measured td:last-child::before { display: inline; margin-inline-end: var(--space-2); }
+  #measured .proto-under { display: flex; width: fit-content; margin: var(--space-1) 0 0; }
+}

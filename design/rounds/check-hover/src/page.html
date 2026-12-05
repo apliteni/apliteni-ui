@@ -1,0 +1,133 @@
+<header class="proto-bar">
+  <div class="proto-bar__switch">
+    <span class="proto-bar__label" id="hover-label">Hover</span>
+    <div class="ui-seg ui-seg--sm" role="radiogroup" aria-labelledby="hover-label" data-switch="hover">
+      <button type="button" role="radio" aria-checked="false" data-value="row">Row</button>
+      <button type="button" role="radio" aria-checked="false" data-value="edge">Edge</button>
+      <button type="button" role="radio" aria-checked="false" data-value="disc">Disc</button>
+    </div>
+  </div>
+  <div class="proto-bar__switch">
+    <span class="proto-bar__label" id="theme-label">Theme</span>
+    <div class="ui-seg ui-seg--sm" role="radiogroup" aria-labelledby="theme-label" data-switch="theme">
+      <button type="button" role="radio" aria-checked="false" data-value="light">Light</button>
+      <button type="button" role="radio" aria-checked="false" data-value="dark">Dark</button>
+    </div>
+  </div>
+  <p class="proto-bar__hint">Move the pointer over a label, a box or a row. One row in each group keeps the focus ring, so you can compare it with the hover. <span class="proto-bar__touch">A touch screen has no hover, and a tap changes the box at once.</span></p>
+</header>
+
+<main class="proto-main">
+  <h1 class="proto-title">Payment reminders</h1>
+
+  <section class="ui-card" id="rules" aria-labelledby="rules-title">
+    <h2 class="ui-card__title" id="rules-title">Rules</h2>
+    <div class="proto-groups">
+      <fieldset class="ui-check-list">
+        <legend class="ui-field__label">Notify me when</legend>
+        <div class="ui-check-item">
+          <label class="ui-check"><input type="checkbox" checked aria-describedby="hint-pays" data-probe="list-on"><span>A customer pays</span></label>
+          <div id="hint-pays" class="ui-check__hint">One email for each payment</div>
+        </div>
+        <label class="ui-check"><input type="checkbox" data-probe="list-off"><span>An invoice is overdue</span></label>
+        <label class="ui-check"><input type="checkbox" class="is-focus" data-probe="list-focus"><span>A reminder fails</span></label>
+        <div class="ui-check-item">
+          <label class="ui-check"><input type="checkbox" disabled aria-describedby="hint-dispute"><span>A customer disputes an invoice</span></label>
+          <div id="hint-dispute" class="ui-check__hint">Only the account owner can change this</div>
+        </div>
+      </fieldset>
+
+      <fieldset class="ui-check-list">
+        <legend class="ui-field__label">Send each reminder by</legend>
+        <label class="ui-check"><input type="radio" name="channel" checked data-probe="radio-on"><span>Email</span></label>
+        <label class="ui-check"><input type="radio" name="channel" data-probe="radio-off"><span>Text message</span></label>
+        <label class="ui-check"><input type="radio" name="channel" class="is-focus"><span>Email and text message</span></label>
+        <div class="ui-check-item">
+          <label class="ui-check"><input type="radio" name="channel" disabled aria-describedby="hint-letter"><span>Letter</span></label>
+          <div id="hint-letter" class="ui-check__hint">Add a postal address first</div>
+        </div>
+      </fieldset>
+
+      <fieldset class="ui-check-list ui-check-list--blocks">
+        <legend class="ui-field__label">Attach to each reminder</legend>
+        <div class="ui-check-item">
+          <label class="ui-check"><input type="checkbox" checked aria-describedby="hint-pdf" data-probe="block-on"><span>Invoice PDF</span></label>
+          <div id="hint-pdf" class="ui-check__hint">The copy that the customer got</div>
+        </div>
+        <div class="ui-check-item">
+          <label class="ui-check"><input type="checkbox" aria-describedby="hint-link" data-probe="block-off"><span>Payment link</span></label>
+          <div id="hint-link" class="ui-check__hint">Pay by card or bank transfer</div>
+        </div>
+        <div class="ui-check-item">
+          <label class="ui-check"><input type="checkbox" class="is-focus" aria-describedby="hint-statement"><span>Account statement</span></label>
+          <div id="hint-statement" class="ui-check__hint">Every open invoice of the customer</div>
+        </div>
+        <div class="ui-check-item">
+          <label class="ui-check"><input type="checkbox" disabled aria-describedby="hint-fee"><span>Late fee notice</span></label>
+          <div id="hint-fee" class="ui-check__hint">Set a late fee first</div>
+        </div>
+      </fieldset>
+    </div>
+  </section>
+
+  <section class="ui-card" aria-labelledby="invoices-title">
+    <h2 class="ui-card__title" id="invoices-title">Invoices to remind</h2>
+    <div class="ui-table-scroll" role="region" aria-labelledby="invoices-title" style="--ui-table-height: none">
+      <table class="ui-table ui-table--hover" id="invoices">
+        <thead>
+          <tr>
+            <th scope="col" class="ui-table__selection"><input type="checkbox" aria-label="Select all rows on this page"></th>
+            <th scope="col">Invoice</th>
+            <th scope="col">Customer</th>
+            <th scope="col" class="ui-table__num">Amount</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="ui-table__selection"><input type="checkbox" checked aria-label="Select INV-2041" data-probe="table-on"></td>
+            <td>INV-2041</td><td>Northwind Traders</td><td class="ui-table__num">€1,240.00</td>
+            <td><span class="ui-badge ui-badge--warn">Overdue</span></td>
+          </tr>
+          <tr>
+            <td class="ui-table__selection"><input type="checkbox" aria-label="Select INV-2042" data-probe="table-off"></td>
+            <td>INV-2042</td><td>Larch and Sons</td><td class="ui-table__num">€860.00</td>
+            <td><span class="ui-badge ui-badge--warn">Overdue</span></td>
+          </tr>
+          <tr>
+            <td class="ui-table__selection"><input type="checkbox" class="is-focus" aria-label="Select INV-2043"></td>
+            <td>INV-2043</td><td>Bluefin Studio</td><td class="ui-table__num">€2,115.50</td>
+            <td><span class="ui-badge ui-badge--neutral">Sent</span></td>
+          </tr>
+          <tr>
+            <td class="ui-table__selection"><input type="checkbox" disabled aria-label="Select INV-2044"></td>
+            <td>INV-2044</td><td>Harbor Print</td><td class="ui-table__num">€430.00</td>
+            <td><span class="ui-badge ui-badge--success">Paid</span></td>
+          </tr>
+          <tr>
+            <td class="ui-table__selection"><input type="checkbox" aria-label="Select INV-2045"></td>
+            <td>INV-2045</td><td>Quarry Lane Foods</td><td class="ui-table__num">€3,402.80</td>
+            <td><span class="ui-badge ui-badge--neutral">Sent</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="ui-card" aria-labelledby="measured-title">
+    <h2 class="ui-card__title" id="measured-title">Measured contrast of this hover</h2>
+    <div class="ui-table-scroll" role="region" aria-labelledby="measured-title" style="--ui-table-height: none">
+      <table class="ui-table" id="measured">
+        <thead>
+          <tr>
+            <th scope="col">Cue and its ground</th>
+            <th scope="col" class="ui-table__num">Light</th>
+            <th scope="col" class="ui-table__num">Dark</th>
+            <th scope="col" class="ui-table__num">Kit floor</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
