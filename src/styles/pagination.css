@@ -95,7 +95,16 @@
   line-height: var(--line-detail);
   border-radius: var(--radius-pill);
   background-position: right var(--space-2) center;
+  /* #904: the rows select draws no edge and no ground at rest, as a ghost button and the ghost
+     dropdown trigger do. Hover takes the quiet fill, --surface-3. The focus ring stays the field's. */
+  --ui-field-edge: transparent;
+  background-color: transparent; /* code-bg: inherit — control paint; the containing surface is the ground. */
 }
+.ui-pager .ui-pager__size-select:hover:enabled {
+  --ui-field-edge: transparent;
+  background-color: var(--surface-3); /* code-bg: inherit — control paint under the pointer. */
+}
+.ui-pager .ui-pager__size-select:disabled { background-color: transparent; border-color: transparent; }
 
 .ui-pager__steps {
   display: flex;

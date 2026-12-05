@@ -2069,7 +2069,8 @@ The `steps` pager keeps one row at every width. The steps and the rows select do
 A total too long for the row takes more lines in its own place. A word too long for its room
 breaks inside the word, with a hyphen where the browser can hyphenate the page language. So the
 row fits a 320px view. At 560px and below the parts stand 8px apart, and the word "Rows" does not
-show but stays the select's accessible name.
+show but stays the select's accessible name. The rows select draws no edge and no ground at rest, as
+a ghost button does. It takes the quiet fill under the pointer and keeps the focus ring.
 
 **Scroll back to the table.** Set `scrollOnPageChange` to bring the start of the table into view
 after a press on a step, a page number or the jump box. It is off by default. `true` uses the element
