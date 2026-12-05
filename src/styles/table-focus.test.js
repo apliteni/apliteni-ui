@@ -766,7 +766,7 @@ test("the check rejects a fill that moves the text", () => {
 // and the ring's size tokens; the browser capture decodes the ring's pixels on all four sides.
 const stickyRingClip = (css) => {
   const rule = [...decomment(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    .find(([, selector]) => /\.ui-table-scroll:focus-visible\s+\.ui-table--sticky\s+thead\s+th/.test(selector));
+    .find(([, selector]) => /^\s*\.ui-table-scroll:focus-visible\s+\.ui-table--sticky\s+thead\s+th\s*$/.test(selector));
   assert.ok(rule, "the focused region has a rule for its sticky header");
   assert.match(rule[1], /^[^,]+$/, "the rule is one selector");
   return rule[2];

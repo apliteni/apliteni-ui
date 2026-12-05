@@ -247,9 +247,11 @@
 .ui-table--zebra tbody tr:nth-child(even) td { background: var(--table-bg); }
 /* A row hover is a quiet neutral step. The row paints under transparent cells in a
    scroll region, while ordinary cells cover the row without breaking its fill. */
-.ui-table--hover tbody tr:hover:not(.is-target),
-.ui-table--hover tbody tr:hover:not(.is-target) > :is(td, th) {
-  background: var(--surface-2);
+@media (hover: hover) {
+  .ui-table--hover tbody tr:hover:not(.is-target),
+  .ui-table--hover tbody tr:hover:not(.is-target) > :is(td, th) {
+    background: var(--surface-2);
+  }
 }
 
 /* The row a reference landed a reader on. The mark is a GROUND, not a line: an outline
@@ -357,8 +359,10 @@
    them. A target row keeps its wash. */
 .ui-table-scroll > .ui-table,
 .ui-table-scroll > .ui-table tbody :where(tr:not(.is-target)) > td:not(.ui-table__identity, .ui-table__selection) { background-color: transparent; }
-.ui-table-scroll > .ui-table--hover tbody tr:hover:not(.is-target) > :is(td, th) {
-  background: var(--surface-2);
+@media (hover: hover) {
+  .ui-table-scroll > .ui-table--hover tbody tr:hover:not(.is-target) > :is(td, th) {
+    background: var(--surface-2);
+  }
 }
 /* The kit's first ringed scroller, and a scroll region inside a card like the rest, so
    it draws the band inward too rather than spending a halo across the card around it.
@@ -378,6 +382,12 @@
    the region's border, which no cell reaches.
    why: docs/foundations.md#the-focus-ring */
 .ui-table-scroll:focus-visible .ui-table--sticky thead th { clip-path: inset(calc(var(--ring-gap-width) + var(--ring-width)) 0 0 0); }
+/* A card's frame has no side band, so the fill of a hovered row reaches the card's edge. The ring
+   draws inward over the first and the last cell there, so a positioned cell at the start, the
+   header or a pinned column, gives up the ring's width on that side. At the end any header cell can lie
+   under the ring, so the frame takes a border there while it holds the ring. #1065 */
+.ui-card > .ui-table-scroll:focus-visible .ui-table--sticky thead th:first-child { clip-path: inset(calc(var(--ring-gap-width) + var(--ring-width)) 0 0 calc(var(--ring-gap-width) + var(--ring-width)) round calc(var(--radius-md) - calc(var(--ring-gap-width) + var(--ring-width))) 0 0 0); }
+.ui-card > .ui-table-scroll:focus-visible .ui-table--pinned tbody :is(td, th):first-child { clip-path: inset(0 0 0 calc(var(--ring-gap-width) + var(--ring-width))); }
 /* A pin holds a column while the rest scrolls under it. On a phone the frame is too narrow
    to give a column up, so above the phone step only: below it every column scrolls with
    the table. why: guidelines/dense-tables.md, rev_1982326c19de/d88 */
@@ -613,7 +623,30 @@ a.ui-identity:hover { color: var(--strong); }
    card's strength: 5% in light, where 9% read too strong beside the checked box (#814), and 9% in
    dark, where at 8% an inline code chip on the dark page loses its 1.1:1 step. */
 .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover > :is(td, th) { border-radius: 0; }
-.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target) > :is(td, th) { background: var(--surface-3); }
+/* The hovered row takes one grey fill, --surface-3, on its cells, with its top and
+   bottom rules in --border-strong. A hover table has no row rule at rest, so each rule is a 1px
+   background line on the cells: the row keeps its height and nothing moves. A touch screen has
+   no hover. A selected row's own wash comes later in the cascade and replaces the lines, and a
+   target row keeps its own mark. Forced colours drop both, so they take a border below. #1065 */
+@media (hover: hover) {
+  .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target) > :is(td, th) {
+    background-color: var(--surface-3);
+    background-image: linear-gradient(var(--border-strong), var(--border-strong)), linear-gradient(var(--border-strong), var(--border-strong));
+    background-position: top, bottom;
+    background-size: 100% 1px;
+    background-repeat: no-repeat;
+  }
+}
+/* Forced colours drop the fill and the lines, so the hovered row's cells draw them as borders. Each
+   cell gives the pixel back from its padding, so the row keeps its height and its text stays put. */
+@media (forced-colors: active) {
+  .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target):not(:focus-visible) > :is(td, th) {
+    --ui-hover-line: 1px;
+    border-block: var(--ui-hover-line) solid CanvasText;
+    padding-top: calc((var(--row-floor) - 1lh) / 2 - var(--ui-hover-line));
+    padding-bottom: calc(var(--space-2) - var(--ui-hover-line));
+  }
+}
 .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:not(.is-target):has(> .ui-table__selection :checked) > :is(td, th) { background: color-mix(in srgb, var(--accent) var(--card-tint), var(--table-bg)); }
 .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:not(.is-target):has(> .ui-table__selection :checked):hover > :is(td, th) { background: color-mix(in srgb, var(--accent) var(--card-tint-hover), var(--table-bg)); }
 
@@ -681,12 +714,12 @@ a.ui-identity:hover { color: var(--strong); }
 :is(.ui-card--flat > .ui-table, .ui-card--flat > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) td.ui-table__act:last-child { padding-right: var(--cell-edge); }
 /* The header drops its rule over a hovered first row, as #773 has it. */
 :is(.ui-card--flat > .ui-table, .ui-card--flat > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) thead:has(+ tbody > tr:first-child:hover) th { background-image: none; }
-/* The band's ends take the card's corner. A selected row is a band too. */
-:is(.ui-card--flat > .ui-table, .ui-card--flat > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:is(:hover, :has(> .ui-table__selection :checked)) > :is(td, th):first-child {
+/* A selected row's band ends take the card's corner. A hovered row is square, because its rules run to the edge. */
+:is(.ui-card--flat > .ui-table, .ui-card--flat > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked) > :is(td, th):first-child {
   border-start-start-radius: var(--radius-md);
   border-end-start-radius: var(--radius-md);
 }
-:is(.ui-card--flat > .ui-table, .ui-card--flat > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:is(:hover, :has(> .ui-table__selection :checked)) > :is(td, th):last-child {
+:is(.ui-card--flat > .ui-table, .ui-card--flat > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked) > :is(td, th):last-child {
   border-start-end-radius: var(--radius-md);
   border-end-end-radius: var(--radius-md);
 }
@@ -704,18 +737,19 @@ a.ui-identity:hover { color: var(--strong); }
    the header follows the ring at the top corners. The header gives the top band back from
    its padding. The frame drops the bottom band, so the card's padding is the only room
    below the table. */
-.ui-card > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) { border-top-width: var(--space-1); border-bottom-width: 0; }
+.ui-card > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) { border-width: var(--space-1) 0 0; }
+.ui-card > .ui-table-scroll:focus-visible:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) { border-right-width: calc(var(--ring-gap-width) + var(--ring-width)); } /* the end of the ring, see the header clip above */
 .ui-card > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) thead th { padding-top: calc(var(--space-3) - var(--space-1)); }
 .ui-card > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense).ui-table--compact thead th { padding-top: calc(var(--space-2) - var(--space-1)); }
 /* The frame's corners follow the card's, so a fill in the first or last row does too. */
 .ui-card > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)):first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
 .ui-card > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)):last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
 .ui-card > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: var(--ui-card-inset); }
-/* In a frame, the side band holds space-1 of the card's text edge. */
-.ui-card > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: max(0px, var(--ui-card-inset) - var(--space-1)); }
-/* A flat card's end cells give back the reach, and in a frame the side band holds space-1 of it. */
+/* A frame has no side band, so the fill and the rules reach the card's edge and the end cells hold the room. */
+.ui-card > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: max(var(--space-1), var(--ui-card-inset)); }
+/* A flat card's end cells give back the reach. */
 .ui-card--flat > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: var(--cell-gap); }
-.ui-card--flat > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: calc(var(--cell-gap) - var(--space-1)); }
+.ui-card--flat > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: var(--cell-gap); }
 /* #900: a table in a light card keeps the dark theme's end-cell padding, so its rules and
    cells end where the dark theme put them. The paint above is the only difference. #850 */
 /* In a drawer group the table hangs out by its end-cell inset, into the body's padding, so
@@ -744,17 +778,19 @@ a.ui-identity:hover { color: var(--strong); }
 /* --surface-3 barely steps off the raised drawer ground in dark, so a hovered row there takes
    --surface, as a menu item does. Light keeps the grey. The drawer adds no weight, so a
    checked row keeps its own stronger wash under the pointer. */
-:where(.ui-drawer .ui-drawer__section) .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target) > :is(td, th) { background: var(--surface); }
-:where(:root[data-theme="light"] .ui-drawer .ui-drawer__section) .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target) > :is(td, th) { background: var(--surface-3); }
+@media (hover: hover) {
+  :where(.ui-drawer .ui-drawer__section) .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target) > :is(td, th) { background: var(--surface); }
+  :where(:root[data-theme="light"] .ui-drawer .ui-drawer__section) .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target) > :is(td, th) { background: var(--surface-3); }
+}
 
 /* On a phone the cells pad by space-3 across and a card's end cells by space-4. A wide
    table scrolls under a finger, so the frame shows no scrollbar. 560px is the kit's phone
    breakpoint. */
 @media (max-width: 560px) {
   .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense):is(*, .ui-table--comfortable) { --cell-gap: var(--space-3); }
-  .ui-card > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: max(0px, min(var(--space-4), var(--ui-card-inset)) - var(--space-1)); }
+  .ui-card > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: max(var(--space-1), min(var(--space-4), var(--ui-card-inset))); }
   .ui-card > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: min(var(--space-4), var(--ui-card-inset)); }
-  .ui-card--flat > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: calc(var(--cell-gap) - var(--space-1)); }
+  .ui-card--flat > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: var(--cell-gap); }
   .ui-card--flat > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: var(--cell-gap); }
   .ui-card.ui-card--flat:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense):is(*, .ui-table--comfortable), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense):is(*, .ui-table--comfortable)) { --ui-table-reach: var(--space-3); }
   .ui-table-scroll { scrollbar-width: none; }

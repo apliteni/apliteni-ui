@@ -3,7 +3,7 @@
  * content edge, the edge of the content above it. The app marks the card flat; the kit makes
  * no table card flat on its own (owner, r84). The first and the last column's content and the
  * header rule keep that edge. A row's band reaches past them by the cell padding, stays inside
- * the card's box and has rounded ends, for a hovered and a selected row alike. On a screen that hovers, a table scroll area hides
+ * the card's box. A selected row's band has rounded ends and a hovered row's band is square (#1065). On a screen that hovers, a table scroll area hides
  * its thumb while idle and shows it under the pointer and while focus is inside (#1009).
  *
  * The source halves run in CI: src/styles/card-bleed.test.js reads the card's hang and paint, the bleed, the text edge,
@@ -168,10 +168,10 @@ const touchOf = (page) => page.evaluate(() => matchMedia('(pointer: coarse)').ma
 const press = async (page, locator) => { if (await touchOf(page)) await locator.tap(); else await locator.click(); };
 
 // The steps of each story. A step returns findings of its own.
-const band = (label, b) => {
+const band = (label, b, ends = '12px') => {
   const out = [];
   if (b.top !== '12px') out.push(`${label}: the card's top corner is ${b.top}`);
-  if (b.radius.some((r) => r !== '12px')) out.push(`${label}: the band's ends are ${b.radius.join(' and ')}`);
+  if (b.radius.some((r) => r !== ends)) out.push(`${label}: the band's ends are ${b.radius.join(' and ')}`);
   if (!(b.reach > 0)) out.push(`${label}: the band does not reach past the first column (${b.reach}px)`);
   if (!(b.left >= 0)) out.push(`${label}: the band runs ${-b.left}px past the card's box`);
   if (b.right !== null && !(b.right >= 0)) out.push(`${label}: the band runs ${-b.right}px past the card's right box`);
@@ -189,7 +189,7 @@ const STEPS = {
       const row = page.locator('.ui-card .ui-table tbody tr').nth(3);
       if (await touchOf(page)) return []; // a touch screen has no hover; the box steps below cover it
       await row.hover(); await page.evaluate(settle);
-      return band(label, await page.evaluate(BAND, 3));
+      return band(label, await page.evaluate(BAND, 3), '0px');
     }],
     ['click or tap the box of row 5', async (page, label) => {
       await press(page, page.locator('.ui-card .ui-table tbody tr').nth(4).locator('.ui-table__selection input'));
@@ -206,9 +206,9 @@ const STEPS = {
   ],
   [TASKS]: [
     ['hover row 2', async (page, label) => {
-      if (await touchOf(page)) return band(label, { ...(await page.evaluate(BAND, 1)), radius: ['12px', '12px'] });
+      if (await touchOf(page)) return band(label, { ...(await page.evaluate(BAND, 1)), radius: ['0px', '0px'] }, '0px');
       await page.locator('.ui-card .ui-table tbody tr').nth(1).hover(); await page.evaluate(settle);
-      return band(label, await page.evaluate(BAND, 1));
+      return band(label, await page.evaluate(BAND, 1), '0px');
     }],
   ],
   [FRAME]: [
@@ -386,15 +386,15 @@ test('every story with a hover table in a flat card keeps its band, text edge an
           const r = rows[Math.min(1, rows.length - 1)];
           r.scrollIntoView({ block: 'center' });
           const b = r.firstElementChild.getBoundingClientRect();
-          return [t.contains(document.elementFromPoint(b.left + 4, b.top + 4)) ? 'open' : 'covered', Math.min(1, rows.length - 1)];
+          return [t.contains(document.elementFromPoint(b.left + 4, b.top + 4)) ? 'open' : 'covered', Math.min(1, rows.length - 1), !!r.querySelector('.ui-table__selection :checked')];
         }, CARD_TABLE);
         if (!marked) { findings.push(`${width} ${id}: the table in the card has no row to measure`); continue; }
-        const [reach, at] = marked;
+        const [reach, at, picked] = marked;
         // A table under an open layer, such as a drawer's scrim, takes no hover. Its edges are
         // read all the same, and its band's ends and fill are not.
         if (reach === 'open') { await p.locator('[data-band-probe] tbody tr').nth(at).hover({ position: { x: 4, y: 4 } }); await p.evaluate(settle); }
         const b = await p.evaluate(BAND, at);
-        findings.push(...band(`${width} ${id}`, reach === 'open' ? b : { ...b, radius: ['12px', '12px'] }));
+        findings.push(...band(`${width} ${id}`, reach === 'open' ? b : { ...b, radius: ['0px', '0px'] }, reach === 'open' && picked ? '12px' : '0px'));
         if (reach === 'open' && clear(b.fill)) findings.push(`${width} ${id}: the hovered row has no band`);
         if (reach === 'covered') covered.push(`${width} ${id}`);
         measured += 1;
