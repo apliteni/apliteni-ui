@@ -2062,12 +2062,12 @@ Last are outlined secondary buttons with words, and the page numbers are ghost b
 chevron before its word and Next shows one after it.
 
 Without `pageSizes` the pager shows no rows select. Give `pageSizes` to offer sizes from the kit's
-scale. In the `steps` pager the rows select stands at the far end of the row. The `steps` pager
-keeps one row at every width. The steps and the rows select do not wrap or shrink. A total too long
-for the row takes a second line in its own place. At 560px and below the parts stand 8px apart, and
-the word "Rows" does not show but stays the select's accessible name
-(src/styles/pagination.css, `.ui-pager--steps`). In `numbered` and
+scale. In the `steps` pager the rows select stands at the far end of the row. In `numbered` and
 `jump` it stands between the count and the steps. `loading` keeps the numbers readable, marks the pager busy and stops input.
+
+The `steps` pager keeps one row at every width. The steps and the rows select do not wrap or shrink.
+A total too long for the row takes a second line in its own place. At 560px and below the parts
+stand 8px apart, and the word "Rows" does not show but stays the select's accessible name.
 
 **Scroll back to the table.** Set `scrollOnPageChange` to bring the start of the table into view
 after a press on a step, a page number or the jump box. It is off by default. `true` uses the element
