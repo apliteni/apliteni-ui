@@ -20,12 +20,14 @@
  * Then it opens react-pagination--scroll-to-table, scrolls to the pager at the foot of the
  * table, clicks or taps Next and reads where the table's start stands. Under that table the count,
  * the steps and the rows select stand on one row, before and after the press, and the select keeps
- * "Rows" as its accessible name (#904). Last it opens react-pagination--steps-with-sizes at
+ * "Rows" as its accessible name, draws no edge and no ground at rest, takes a fill and no edge under
+ * a mouse, and shows its focus ring after a Tab from Next, and is 44px high on a touch screen (#904). Last it opens react-pagination--steps-with-sizes at
  * 320×800, where the count takes more than one line, and reads the one row and the page width.
  *
  * Its limits: one engine, the light theme and the default accent. The pager opens no part, so
  * there is no Escape to check. The one-row check reads two counts, "120 Payments" and "4,812
- * Transactions". A longer word is not measured. The layout shift is
+ * Transactions". A longer word is not measured. The select's paint is read in the light theme and from
+ * computed colours; the touch height is read as the box, not as a tap: the dark theme is held by the cascade test in src/styles/pagination.test.js. The layout shift is
  * web-vitals' onCLS, which does not count a shift within 500ms of an input. The scroll walk reads the end of a smooth scroll, not its path,
  * and the story has no AppShell bar to clear: react/src/Pagination.test.tsx holds that offset. react/src/Pagination.test.tsx holds the classes and the
  * focus return in JSDOM. stories/tap-zone.test.js measures the 44px tap floor.
@@ -136,9 +138,39 @@ async function narrowRead(page) {
   return found;
 }
 
+// #904: the rows select draws no edge and no ground at rest. With a mouse it takes the quiet fill
+// under the pointer and still draws no edge. A Tab from Next brings its focus ring.
+const SELECT_PAINT = () => {
+  const cs = getComputedStyle(document.querySelector('.ui-pager__size-select'));
+  return { edge: cs.borderTopColor, ground: cs.backgroundColor, outline: cs.outlineStyle, ring: cs.outlineWidth };
+};
+const CLEAR = 'rgba(0, 0, 0, 0)';
+async function selectWalk(page, label, touch) {
+  const found = [];
+  const select = page.locator('.ui-pager__size-select');
+  const rest = await page.evaluate(SELECT_PAINT);
+  if (rest.edge !== CLEAR || rest.ground !== CLEAR) found.push(`${label} rows select: draws an edge or a ground at rest, ${rest.edge} ${rest.ground}`);
+  const high = await select.evaluate((el) => el.getBoundingClientRect().height);
+  if (touch && high < 44) found.push(`${label} rows select: ${high}px high on a touch screen, under the 44px floor`);
+  if (!touch) {
+    await select.hover();
+    const over = await page.evaluate(SELECT_PAINT);
+    if (over.ground === CLEAR) found.push(`${label} rows select: no fill under the pointer`);
+    if (over.edge !== CLEAR) found.push(`${label} rows select: draws an edge under the pointer, ${over.edge}`);
+    await page.mouse.move(0, 0);
+  }
+  await page.locator('.ui-pager__step[aria-label="Next page"]').focus();
+  await page.keyboard.press('Tab');
+  const focus = await page.evaluate(() => ({ on: document.activeElement.matches('.ui-pager__size-select'), ...(() => { const cs = getComputedStyle(document.activeElement); return { style: cs.outlineStyle, width: cs.outlineWidth }; })() }));
+  if (!focus.on || focus.style === 'none' || parseFloat(focus.width) <= 0) found.push(`${label} rows select: no focus ring after Tab, ${JSON.stringify(focus)}`);
+  await page.evaluate(() => document.activeElement.blur());
+  return found;
+}
+
 async function scrollWalk(page, label, touch) {
   const found = [];
   await page.locator('.ui-pager').scrollIntoViewIfNeeded();
+  found.push(...await selectWalk(page, `${label} scroll:`, touch));
   const row = await page.evaluate(ONE_ROW);
   const above = await page.evaluate(() => document.querySelector('#storybook-root table').getBoundingClientRect().top);
   await press(page, 'Next', touch);
@@ -260,6 +292,7 @@ test('the glyph steps turn the page with keys, clicks and taps, and keep the foc
         .ui-pager--steps .ui-pager__steps, .ui-pager--steps .ui-pager__size { flex: initial; }
         .ui-pager--steps .ui-pager__size-label { position: static; width: auto; height: auto; clip-path: none; }` })],
       ['name Rows', (page) => page.evaluate(() => document.querySelector('.ui-pager__size-label').remove())],
+      ['draws an edge or a ground', (page) => page.addStyleTag({ content: '.ui-pager__size-select { --ui-field-edge: var(--field-edge); background-color: var(--field-bg); }' })],
     ]) {
       const mutated = await open(browser, server.port, vitals, { viewport: { width: 390, height: 844 } }, SCROLL_STORY);
       await setup(mutated.page);
@@ -267,6 +300,11 @@ test('the glyph steps turn the page with keys, clicks and taps, and keep the foc
       caught.push([says, found.some((f) => f.includes(says)), found]);
       await mutated.ctx.close();
     }
+    // #904: a mouse screen read as a touch one shows the select under the floor.
+    const low = await open(browser, server.port, vitals, { viewport: { width: 390, height: 844 } }, SCROLL_STORY);
+    const lowFound = await selectWalk(low.page, 'mutated', true);
+    caught.push(['under the 44px floor', lowFound.some((f) => f.includes('under the 44px floor')), lowFound]);
+    await low.ctx.close();
     // #904: the count's word does not break, as before this fix.
     const unbroken = await open(browser, server.port, vitals, NARROW, NARROW_STORY);
     await unbroken.page.addStyleTag({ content: '.ui-pager--steps .ui-pager__status { overflow-wrap: normal; }' });
