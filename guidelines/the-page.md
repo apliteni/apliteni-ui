@@ -4,7 +4,7 @@
 
 <!-- rule: layout -->
 
-**Rule:** Use one shell layout throughout the product: either the rail alone or the rail with a bar above the page containing search and the reader’s menu.
+**Rule:** Use one shell layout throughout the product: the rail alone, or the rail with a bar holding search and the reader’s menu.
 
 **Why:** Readers learn where search and account controls are once.
 
@@ -16,9 +16,9 @@
 
 <!-- rule: sidebar -->
 
-**Rule:** Give the sidebar group labels with no sub-items, or sub-items with no group labels, never both.
+**Rule:** Give the sidebar group labels or sub-items, never both.
 
-**Why:** Both together make a long sidebar that scrolls, so the reader cannot see all sections at once.
+**Why:** Both together make a sidebar that scrolls, so the reader cannot see every section.
 
 **Do:** Put Pending and History under Payouts, with no group labels.
 
@@ -42,7 +42,7 @@
 
 **Rule:** Put only glyph controls that serve every page, such as the notification bell, at the right end of the bar.
 
-**Why:** The reader looks for the bell in one place on every page, and a phone bar has room for two glyphs at most.
+**Why:** The reader looks for the bell in one place, and a phone bar has room for two glyphs at most.
 
 **Do:** Put the bell at the bar’s end, after search.
 
@@ -54,11 +54,13 @@
 
 **Rule:** Use the wide column for mostly tables and boards, and the centred column for mostly reading and forms.
 
-**Why:** Tables need space, while reading needs a line length readers can follow.
+**Why:** Tables need space, and reading needs a followable line length.
 
 **Do:** Show every table column at once in the wide column.
 
 **Don't:** Put the same table in the centred column when its last column goes off-screen.
+
+**Except:** A page whose other tabs are wide keeps the wide column on a mostly-form tab. The form stays inside the centred column’s width, a one-third sidebar holds the page’s actions, such as Transfer and Archive, and both become one column from 860px down.
 
 ## Order page headings
 
@@ -118,7 +120,7 @@
 
 **Rule:** Never put a card inside another card.
 
-**Why:** Two borders around one thing give the inner card no rank, so the reader cannot tell which box holds the content.
+**Why:** Two borders around one thing leave the reader unsure which box holds the content.
 
 **Do:** Stack cards at one level.
 
@@ -138,7 +140,7 @@
 
 **Don't:** Open one automatically when the page loads.
 
-**Except:** When a session ends while the reader works, open a sign-in dialog over the page, keep its shell and title, and replace its data with skeletons until sign-in.
+**Except:** When a session ends mid-work, open a sign-in dialog over the page, keep its shell and title, and show skeletons for its data until sign-in.
 
 ## Keep table density consistent
 
@@ -174,7 +176,7 @@
 
 **Rule:** The sign-in note states who can sign in without naming the product.
 
-**Why:** A product name ties the note to one product, and the note breaks when another app uses the screen.
+**Why:** A product name breaks the note when another app uses the screen.
 
 **Do:** Write "Only work accounts can sign in."
 
@@ -184,10 +186,10 @@
 
 <!-- rule: lede -->
 
-**Rule:** A page may open on its title alone; where there is an introduction, keep it to two sentences or fewer and add information the title does not give.
+**Rule:** A page may open on its title alone; an introduction has two sentences at most and adds what the title does not say.
 
 **Why:** Repeating the title wastes the reader’s time.
 
 **Do:** Below “Payouts”, say “Payouts arrive within three business days.”
 
-**Don't:** Write “This is the payouts page” below “Payouts,” or keep a line there because the page looks bare.
+**Don't:** Write “This is the payouts page” below “Payouts,” or fill a bare page with a line.
