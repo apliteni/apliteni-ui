@@ -60,7 +60,7 @@ const ENTRIES = [
   [buttonLabelsContent, 'Guidelines/Button labels', 'ButtonLabels', 'Words', 'Words, glyphs and wordless buttons'],
   [iconographyContent, 'Guidelines/Iconography', 'Iconography', 'Look and access', 'Glyphs, icon-only controls and status strokes'],
   [layoutContent, 'Guidelines/Layout', 'Layout', 'Pages', 'Page width, breakpoints and the spacing scale'],
-  [spacingContent, 'Guidelines/Spacing', 'Spacing', 'Pages', 'Two gaps, titles, the text edge and the box edge'],
+  [spacingContent, 'Guidelines/Spacing', 'Spacing', 'Pages', 'Two gaps, titles and the text edge'],
   [densityAccentContent, 'Guidelines/Content emphasis', 'ContentEmphasis', 'Data', 'Narrow stat bands and what an accent is for'],
   [denseContent, 'Guidelines/Dense tables', 'DenseTables', 'Data', 'Surface, alignment, units and scrolling'],
   // The accessibility page kept its pre-#429 explicit id, so it is written out

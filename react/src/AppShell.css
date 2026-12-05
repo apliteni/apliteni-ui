@@ -114,7 +114,7 @@
 /* Where the band's h1 starts, from the full-width main's edge, so the page can put the first
    words of a control that draws no box there. Above 720px it is the band's own padding. At
    720px and below, the 8px band edge and the mark's box stand before it: 44px and a 12px
-   gap, and on a phone 40px with no gap. why: guidelines/spacing.md#put-text-on-the-column-edge */
+   gap, and on a phone 40px with no gap. why: guidelines/spacing.md#start-text-on-the-surfaces-text-edge */
 .ui-react-app .ui-app__bar:has(> .ui-react-app__title--page) + .ui-app__main--full { --ui-app-title-inset: clamp(24px, 4vw, 56px); }
 .ui-react-app h1.ui-react-app__title--page {
   display: block; min-width: 0; margin: 0;

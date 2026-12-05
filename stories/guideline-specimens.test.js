@@ -121,15 +121,15 @@ const LAYOUT = {
       const table = getComputedStyle(frame).backgroundColor;
       return table === ground ? [] : [`table ${i + 1}: the table ground ${table} is not the stage's ${ground}`];
     });
-    // #1027: in the box-edge Do, the Attach label starts where the editor's text starts. In the
+    // #1027: in the text-edge Do, the Attach label starts where the editor's text starts. In the
     // Don't, it starts on the editor's border.
     const left = (el) => { const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect().left; };
-    const editor = (k) => document.querySelector(`[data-rule="box-edge"] .gc-cell[data-specimen="${k}"] .ui-card`);
+    const editor = (k) => document.querySelector(`[data-rule="text-edge"] .gc-cell[data-specimen="${k}"] .ui-card`);
     const [good, bad] = [editor('do'), editor('dont')];
-    if (!good || !bad) return found.concat(['no box-edge pair: the check measured nothing']);
+    if (!good || !bad) return found.concat(['no text-edge pair: the check measured nothing']);
     const label = (card) => left(card.querySelector('.ui-btn--ghost .ui-btn__label'));
-    if (Math.abs(label(good) - left(good.querySelector('p'))) > 1) found.push(`box-edge do: the Attach label starts at ${label(good)}, the text at ${left(good.querySelector('p'))}`);
-    if (Math.abs(label(bad) - bad.getBoundingClientRect().left) > 2) found.push(`box-edge don't: the Attach label is not on the border`);
+    if (Math.abs(label(good) - left(good.querySelector('p'))) > 1) found.push(`text-edge do: the Attach label starts at ${label(good)}, the text at ${left(good.querySelector('p'))}`);
+    if (Math.abs(label(bad) - bad.getBoundingClientRect().left) > 2) found.push(`text-edge don't: the Attach label is not on the border`);
     return found;
   },
   pagination: () => {

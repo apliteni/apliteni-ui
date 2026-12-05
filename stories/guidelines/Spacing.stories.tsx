@@ -62,10 +62,8 @@ const specimens = [
     do: () => <Stage><Block title="Reminders" text={REMINDERS} /><Block title="Late fees" text={LATE_FEES} /></Stage>,
     dont: () => <Stage><Block title="Reminders" text={REMINDERS} />
       <section className="gl-sp gl-sp__next gl-sp--float"><h3>Late fees</h3><p>{LATE_FEES}</p></section></Stage> },
-  { id: 'text-edge', do: () => <Stage><h3>Invoices</h3><Strip /><Table /></Stage>,
-    dont: () => <Stage><h3>Invoices</h3><div className="gl-sp gl-sp__indent"><Strip /><Table /></div></Stage> },
-  // An editor is a drawn box: its Attach label starts on the box's padding, where its text starts.
-  { id: 'box-edge', do: () => <Stage><h3>Reply</h3><Editor /></Stage>,
+  // A drawn box has its own text edge: the Attach label starts where the editor's text starts.
+  { id: 'text-edge', do: () => <Stage><h3>Reply</h3><Editor /></Stage>,
     dont: () => <Stage><h3>Reply</h3><Editor mod="gl-sp__out" /></Stage> },
 ];
 
