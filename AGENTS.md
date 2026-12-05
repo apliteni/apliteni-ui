@@ -158,6 +158,15 @@ by hand in a real browser. Report both results in the PR. The browser half,
 `stories/field-ground.test.js`, went with the vanilla galleries in #724, so no gate now reads
 how Chromium fades a disabled select. `react/src/field-ground.test.tsx` reads the cascade in JSDOM.
 
+## Check the link ink locally
+
+Before opening a PR that changes the `a` rules or the `.ui-link--quiet` rules in
+`src/styles/base.css`, walk the link states in a real browser. Run `npm run build-storybook`
+first, then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js LINK_INK=1 node --test stories/link-ink-matrix.test.js`
+It walks the rest, the hover, a tap, a press and the key at 10 sizes and on 6 devices, in both
+themes. Report the result in the PR. CI runs only the source half, in `react/src/link-underline.test.tsx`.
+
 ## Check the field focus locally
 
 Before opening a PR that changes a field's `:focus-visible` rule in `src/styles/input.css`,
