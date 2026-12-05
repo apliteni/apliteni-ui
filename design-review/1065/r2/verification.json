@@ -1,0 +1,630 @@
+{
+ "ref": {
+  "light": {
+   "card-0": {
+    "geomSame": true,
+    "fill": "rgb(238, 240, 245)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 14.63,
+    "fillOnGround": 1.14,
+    "edgeOnGround": 1.5,
+    "edgeOnFill": 1.31,
+    "edgeRgb": "219,205,243"
+   },
+   "card-2": {
+    "geomSame": true,
+    "fill": "rgb(238, 240, 245)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 14.63,
+    "fillOnGround": 1.14,
+    "edgeOnGround": 1.5,
+    "edgeOnFill": 1.31,
+    "edgeRgb": "219,205,243"
+   },
+   "card-5": {
+    "geomSame": true,
+    "fill": "rgb(238, 240, 245)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 14.63,
+    "fillOnGround": 1.14,
+    "edgeOnGround": 1.5,
+    "edgeOnFill": 1.31,
+    "edgeRgb": "219,205,243"
+   },
+   "flat-0": {
+    "geomSame": true,
+    "fill": "rgb(238, 240, 245)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 14.63,
+    "fillOnGround": 1.14,
+    "edgeOnGround": 1.5,
+    "edgeOnFill": 1.31,
+    "edgeRgb": "219,205,243"
+   },
+   "flat-2": {
+    "geomSame": true,
+    "fill": "rgb(238, 240, 245)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 14.63,
+    "fillOnGround": 1.14,
+    "edgeOnGround": 1.5,
+    "edgeOnFill": 1.31,
+    "edgeRgb": "219,205,243"
+   },
+   "flat-5": {
+    "geomSame": true,
+    "fill": "rgb(238, 240, 245)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 14.63,
+    "fillOnGround": 1.14,
+    "edgeOnGround": 1.5,
+    "edgeOnFill": 1.31,
+    "edgeRgb": "219,205,243"
+   },
+   "controlsStayAtRest": true,
+   "rowRing": "TR solid 1px rgb(106, 45, 204)"
+  },
+  "dark": {
+   "card-0": {
+    "geomSame": true,
+    "fill": "rgb(45, 41, 60)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 11.48,
+    "fillOnGround": 1.16,
+    "edgeOnGround": 1.42,
+    "edgeOnFill": 1.22,
+    "edgeRgb": "67,48,95"
+   },
+   "card-2": {
+    "geomSame": true,
+    "fill": "rgb(45, 41, 60)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 11.48,
+    "fillOnGround": 1.16,
+    "edgeOnGround": 1.42,
+    "edgeOnFill": 1.22,
+    "edgeRgb": "67,48,95"
+   },
+   "card-5": {
+    "geomSame": true,
+    "fill": "rgb(45, 41, 60)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 11.48,
+    "fillOnGround": 1.16,
+    "edgeOnGround": 1.42,
+    "edgeOnFill": 1.22,
+    "edgeRgb": "67,48,95"
+   },
+   "flat-0": {
+    "geomSame": true,
+    "fill": "rgb(45, 41, 60)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 11.48,
+    "fillOnGround": 1.38,
+    "edgeOnGround": 1.68,
+    "edgeOnFill": 1.22,
+    "edgeRgb": "67,48,95"
+   },
+   "flat-2": {
+    "geomSame": true,
+    "fill": "rgb(45, 41, 60)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 11.48,
+    "fillOnGround": 1.38,
+    "edgeOnGround": 1.68,
+    "edgeOnFill": 1.22,
+    "edgeRgb": "67,48,95"
+   },
+   "flat-5": {
+    "geomSame": true,
+    "fill": "rgb(45, 41, 60)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 11.48,
+    "fillOnGround": 1.38,
+    "edgeOnGround": 1.68,
+    "edgeOnFill": 1.22,
+    "edgeRgb": "67,48,95"
+   },
+   "controlsStayAtRest": true,
+   "rowRing": "TR solid 1px rgb(180, 121, 255)"
+  },
+  "reduced": {
+   "outline": "none 0px rgb(26, 30, 39)",
+   "bg": "rgb(238, 240, 245)",
+   "shadow": "color(srgb 0.859765 0.802353 0.952) 0px 1px 0px 0px inset, color(srgb 0.859765 0.802353 0.952) 0px -1px 0px 0px inset",
+   "anim": 0
+  },
+  "forced": {
+   "outline": "dotted 1px rgb(0, 0, 0)",
+   "bg": "rgb(255, 255, 255)",
+   "shadow": "none",
+   "anim": 0
+  }
+ },
+ "neutral": {
+  "light": {
+   "card-0": {
+    "geomSame": true,
+    "fill": "rgb(238, 240, 245)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 14.63,
+    "fillOnGround": 1.14,
+    "edgeOnGround": 1.52,
+    "edgeOnFill": 1.33,
+    "edgeRgb": "205,210,220"
+   },
+   "card-2": {
+    "geomSame": true,
+    "fill": "rgb(238, 240, 245)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 14.63,
+    "fillOnGround": 1.14,
+    "edgeOnGround": 1.52,
+    "edgeOnFill": 1.33,
+    "edgeRgb": "205,210,220"
+   },
+   "card-5": {
+    "geomSame": true,
+    "fill": "rgb(238, 240, 245)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 14.63,
+    "fillOnGround": 1.14,
+    "edgeOnGround": 1.52,
+    "edgeOnFill": 1.33,
+    "edgeRgb": "205,210,220"
+   },
+   "flat-0": {
+    "geomSame": true,
+    "fill": "rgb(238, 240, 245)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 14.63,
+    "fillOnGround": 1.14,
+    "edgeOnGround": 1.52,
+    "edgeOnFill": 1.33,
+    "edgeRgb": "205,210,220"
+   },
+   "flat-2": {
+    "geomSame": true,
+    "fill": "rgb(238, 240, 245)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 14.63,
+    "fillOnGround": 1.14,
+    "edgeOnGround": 1.52,
+    "edgeOnFill": 1.33,
+    "edgeRgb": "205,210,220"
+   },
+   "flat-5": {
+    "geomSame": true,
+    "fill": "rgb(238, 240, 245)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 14.63,
+    "fillOnGround": 1.14,
+    "edgeOnGround": 1.52,
+    "edgeOnFill": 1.33,
+    "edgeRgb": "205,210,220"
+   },
+   "controlsStayAtRest": true,
+   "rowRing": "TR solid 1px rgb(106, 45, 204)"
+  },
+  "dark": {
+   "card-0": {
+    "geomSame": true,
+    "fill": "rgb(45, 41, 60)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 11.48,
+    "fillOnGround": 1.16,
+    "edgeOnGround": 1.64,
+    "edgeOnFill": 1.42,
+    "edgeRgb": "69,63,92"
+   },
+   "card-2": {
+    "geomSame": true,
+    "fill": "rgb(45, 41, 60)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 11.48,
+    "fillOnGround": 1.16,
+    "edgeOnGround": 1.64,
+    "edgeOnFill": 1.42,
+    "edgeRgb": "69,63,92"
+   },
+   "card-5": {
+    "geomSame": true,
+    "fill": "rgb(45, 41, 60)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 11.48,
+    "fillOnGround": 1.16,
+    "edgeOnGround": 1.64,
+    "edgeOnFill": 1.42,
+    "edgeRgb": "69,63,92"
+   },
+   "flat-0": {
+    "geomSame": true,
+    "fill": "rgb(45, 41, 60)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 11.48,
+    "fillOnGround": 1.38,
+    "edgeOnGround": 1.95,
+    "edgeOnFill": 1.42,
+    "edgeRgb": "69,63,92"
+   },
+   "flat-2": {
+    "geomSame": true,
+    "fill": "rgb(45, 41, 60)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 11.48,
+    "fillOnGround": 1.38,
+    "edgeOnGround": 1.95,
+    "edgeOnFill": 1.42,
+    "edgeRgb": "69,63,92"
+   },
+   "flat-5": {
+    "geomSame": true,
+    "fill": "rgb(45, 41, 60)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 11.48,
+    "fillOnGround": 1.38,
+    "edgeOnGround": 1.95,
+    "edgeOnFill": 1.42,
+    "edgeRgb": "69,63,92"
+   },
+   "controlsStayAtRest": true,
+   "rowRing": "TR solid 1px rgb(180, 121, 255)"
+  },
+  "reduced": {
+   "outline": "none 0px rgb(26, 30, 39)",
+   "bg": "rgb(238, 240, 245)",
+   "shadow": "rgb(205, 210, 220) 0px 1px 0px 0px inset, rgb(205, 210, 220) 0px -1px 0px 0px inset",
+   "anim": 0
+  },
+  "forced": {
+   "outline": "dotted 1px rgb(0, 0, 0)",
+   "bg": "rgb(255, 255, 255)",
+   "shadow": "none",
+   "anim": 0
+  }
+ },
+ "fill": {
+  "light": {
+   "card-0": {
+    "geomSame": true,
+    "fill": "rgb(238, 240, 245)",
+    "shadow": "none",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 14.63,
+    "fillOnGround": 1.14
+   },
+   "card-2": {
+    "geomSame": true,
+    "fill": "rgb(238, 240, 245)",
+    "shadow": "none",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 14.63,
+    "fillOnGround": 1.14
+   },
+   "card-5": {
+    "geomSame": true,
+    "fill": "rgb(238, 240, 245)",
+    "shadow": "none",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 14.63,
+    "fillOnGround": 1.14
+   },
+   "flat-0": {
+    "geomSame": true,
+    "fill": "rgb(238, 240, 245)",
+    "shadow": "none",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 14.63,
+    "fillOnGround": 1.14
+   },
+   "flat-2": {
+    "geomSame": true,
+    "fill": "rgb(238, 240, 245)",
+    "shadow": "none",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 14.63,
+    "fillOnGround": 1.14
+   },
+   "flat-5": {
+    "geomSame": true,
+    "fill": "rgb(238, 240, 245)",
+    "shadow": "none",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 14.63,
+    "fillOnGround": 1.14
+   },
+   "controlsStayAtRest": true,
+   "rowRing": "TR solid 1px rgb(106, 45, 204)"
+  },
+  "dark": {
+   "card-0": {
+    "geomSame": true,
+    "fill": "rgb(45, 41, 60)",
+    "shadow": "none",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 11.48,
+    "fillOnGround": 1.16
+   },
+   "card-2": {
+    "geomSame": true,
+    "fill": "rgb(45, 41, 60)",
+    "shadow": "none",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 11.48,
+    "fillOnGround": 1.16
+   },
+   "card-5": {
+    "geomSame": true,
+    "fill": "rgb(45, 41, 60)",
+    "shadow": "none",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 11.48,
+    "fillOnGround": 1.16
+   },
+   "flat-0": {
+    "geomSame": true,
+    "fill": "rgb(45, 41, 60)",
+    "shadow": "none",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 11.48,
+    "fillOnGround": 1.38
+   },
+   "flat-2": {
+    "geomSame": true,
+    "fill": "rgb(45, 41, 60)",
+    "shadow": "none",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 11.48,
+    "fillOnGround": 1.38
+   },
+   "flat-5": {
+    "geomSame": true,
+    "fill": "rgb(45, 41, 60)",
+    "shadow": "none",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 11.48,
+    "fillOnGround": 1.38
+   },
+   "controlsStayAtRest": true,
+   "rowRing": "TR solid 1px rgb(180, 121, 255)"
+  },
+  "reduced": {
+   "outline": "none 0px rgb(26, 30, 39)",
+   "bg": "rgb(238, 240, 245)",
+   "shadow": "none",
+   "anim": 0
+  },
+  "forced": {
+   "outline": "dotted 1px rgb(0, 0, 0)",
+   "bg": "rgb(255, 255, 255)",
+   "shadow": "none",
+   "anim": 0
+  }
+ },
+ "lines": {
+  "light": {
+   "card-0": {
+    "geomSame": true,
+    "fill": "rgba(0, 0, 0, 0)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 16.68,
+    "fillOnGround": 1,
+    "edgeOnGround": 1.5,
+    "edgeOnFill": 1.5,
+    "edgeRgb": "219,205,243"
+   },
+   "card-2": {
+    "geomSame": true,
+    "fill": "rgba(0, 0, 0, 0)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 16.68,
+    "fillOnGround": 1,
+    "edgeOnGround": 1.5,
+    "edgeOnFill": 1.5,
+    "edgeRgb": "219,205,243"
+   },
+   "card-5": {
+    "geomSame": true,
+    "fill": "rgba(0, 0, 0, 0)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 16.68,
+    "fillOnGround": 1,
+    "edgeOnGround": 1.5,
+    "edgeOnFill": 1.5,
+    "edgeRgb": "219,205,243"
+   },
+   "flat-0": {
+    "geomSame": true,
+    "fill": "rgba(0, 0, 0, 0)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 16.68,
+    "fillOnGround": 1,
+    "edgeOnGround": 1.5,
+    "edgeOnFill": 1.5,
+    "edgeRgb": "219,205,243"
+   },
+   "flat-2": {
+    "geomSame": true,
+    "fill": "rgba(0, 0, 0, 0)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 16.68,
+    "fillOnGround": 1,
+    "edgeOnGround": 1.5,
+    "edgeOnFill": 1.5,
+    "edgeRgb": "219,205,243"
+   },
+   "flat-5": {
+    "geomSame": true,
+    "fill": "rgba(0, 0, 0, 0)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 16.68,
+    "fillOnGround": 1,
+    "edgeOnGround": 1.5,
+    "edgeOnFill": 1.5,
+    "edgeRgb": "219,205,243"
+   },
+   "controlsStayAtRest": true,
+   "rowRing": "TR solid 1px rgb(106, 45, 204)"
+  },
+  "dark": {
+   "card-0": {
+    "geomSame": true,
+    "fill": "rgba(0, 0, 0, 0)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 13.32,
+    "fillOnGround": 1,
+    "edgeOnGround": 1.42,
+    "edgeOnFill": 1.42,
+    "edgeRgb": "67,48,95"
+   },
+   "card-2": {
+    "geomSame": true,
+    "fill": "rgba(0, 0, 0, 0)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 13.32,
+    "fillOnGround": 1,
+    "edgeOnGround": 1.42,
+    "edgeOnFill": 1.42,
+    "edgeRgb": "67,48,95"
+   },
+   "card-5": {
+    "geomSame": true,
+    "fill": "rgba(0, 0, 0, 0)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 13.32,
+    "fillOnGround": 1,
+    "edgeOnGround": 1.42,
+    "edgeOnFill": 1.42,
+    "edgeRgb": "67,48,95"
+   },
+   "flat-0": {
+    "geomSame": true,
+    "fill": "rgba(0, 0, 0, 0)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 15.79,
+    "fillOnGround": 1,
+    "edgeOnGround": 1.68,
+    "edgeOnFill": 1.68,
+    "edgeRgb": "67,48,95"
+   },
+   "flat-2": {
+    "geomSame": true,
+    "fill": "rgba(0, 0, 0, 0)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 15.79,
+    "fillOnGround": 1,
+    "edgeOnGround": 1.68,
+    "edgeOnFill": 1.68,
+    "edgeRgb": "67,48,95"
+   },
+   "flat-5": {
+    "geomSame": true,
+    "fill": "rgba(0, 0, 0, 0)",
+    "shadow": "edge lines",
+    "radius": "0px",
+    "transition": "0s",
+    "textOnFill": 15.79,
+    "fillOnGround": 1,
+    "edgeOnGround": 1.68,
+    "edgeOnFill": 1.68,
+    "edgeRgb": "67,48,95"
+   },
+   "controlsStayAtRest": true,
+   "rowRing": "TR solid 1px rgb(180, 121, 255)"
+  },
+  "reduced": {
+   "outline": "none 0px rgb(26, 30, 39)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "shadow": "color(srgb 0.859765 0.802353 0.952) 0px 1px 0px 0px inset, color(srgb 0.859765 0.802353 0.952) 0px -1px 0px 0px inset",
+   "anim": 0
+  },
+  "forced": {
+   "outline": "dotted 1px rgb(0, 0, 0)",
+   "bg": "rgba(255, 255, 255, 0)",
+   "shadow": "none",
+   "anim": 0
+  }
+ }
+}
