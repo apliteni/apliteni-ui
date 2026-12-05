@@ -21,7 +21,8 @@ export const SPEC_CSS = `
        from its do would read as a styling argument. The steps follow the count,
        as in the steps pager. #877 */
     .gp-hand { display: flex; flex-wrap: wrap; align-items: center;
-      gap: var(--space-3) var(--space-4); font-size: var(--text-sm); }
+      gap: var(--space-3) var(--space-4); font-size: var(--text-sm); line-height: var(--line-detail);
+      font-weight: var(--weight-normal); }
     .gp-hand__status { margin: 0; color: var(--text);
       font-variant-numeric: tabular-nums; }
     .gp-hand__steps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
