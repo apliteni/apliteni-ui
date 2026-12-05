@@ -48,6 +48,12 @@
  * apply a margin to a placeholder, so there it stops at the action's room. The baseline is
  * the bottom of each cell's first text line, which is the same font in both, within 1px. Two
  * layers may come 0.5px closer than 44px, the rounding of a 1.5 line height.
+ *
+ * It also opens each story of fields side by side at 390×844 with a 32px browser default font,
+ * in light and dark, and fails a page that scrolls sideways (#979 design review). The stories
+ * are found in the Fields source: each export that calls its row helper. Limits: Chromium's
+ * default font setting, set per page through the DevTools protocol, not a page zoom or a host's
+ * own root size.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -154,6 +160,15 @@ export function actionComponents() {
   return names;
 }
 
+/** The Fields stories that put fields side by side: each export whose render calls a row helper. */
+export function rowStories() {
+  const source = readFileSync(path.join(root, 'react/src/Field.stories.tsx'), 'utf8');
+  return source.split(/^(?=export const |const |\/\/)/m).filter((part) => part.startsWith('export const ') && /\b(?:fieldRow|formRow)\(/.test(part))
+    .map((part) => /^export const (\w+)/.exec(part)?.[1]).filter(Boolean);
+}
+// The row helper's columns before the fix: a 12rem column wider than a phone's row.
+const OLD_ROW = 'repeat(auto-fit, minmax(12rem, 1fr))';
+
 /** The discovered kinds that no walk step reached. */
 export const uncovered = (discovered, covered) => [...discovered.keys()].filter((kind) => !covered.has(kind))
   .map((kind) => `${kind}, drawn by ${discovered.get(kind).slice(0, 3).join(', ')}, has no walk`);
@@ -236,7 +251,9 @@ for (const type of ['click', 'focusin']) document.addEventListener(type, (e) => 
   if (action) window.__kinds.add((${KIND})(action));
 }, true);` });
   const page = await ctx.newPage();
-  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${walk.story}&viewMode=story&globals=theme:light`);
+  // A browser default font size, as a reader sets it: Chromium's own setting, not page CSS.
+  if (walk.fontSize) await (await ctx.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: walk.fontSize } });
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${walk.story}&viewMode=story&globals=theme:${walk.theme ?? 'light'}`);
   await page.waitForFunction((id) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
     && window.__STORYBOOK_PREVIEW__.currentRender.id === id, walk.story);
   await page.locator(walk.ready).first().waitFor();
@@ -391,6 +408,19 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
     assert.equal(table.length, SIZES.length + DEVICES.length + DUO.length, 'a size or a device was not measured');
     process.stdout.write(`text gaps: ${texts} measured\n`);
     assert.equal(texts, table.length * 2, 'the text before the amount and after the fee were not measured on every subject');
+    // A large browser text size: each row of fields fits the phone in both themes.
+    const rows = entries.filter((e) => e.importPath.endsWith('/Field.stories.tsx') && rowStories().includes(e.exportName)).map((e) => e.id);
+    assert.ok(rows.length >= 5 && rows.includes('react-fields--text-before-and-after'), `the row discovery found only ${rows.join(', ')}`);
+    let large32 = 0;
+    for (const story of rows) for (const theme of ['light', 'dark']) {
+      const { ctx, page } = await open(browser, server.port, vitals, { viewport: { width: 390, height: 844 } }, { story, theme, fontSize: 32, ready: '.ui-field' });
+      const { over } = await page.evaluate(READ);
+      if (over > 0) findings.push(`32px text ${theme} ${story}: the page scrolls ${over}px sideways: the large text`);
+      large32++;
+      await ctx.close();
+    }
+    process.stdout.write(`large text: ${large32} stories and themes measured (${rows.join(', ')})\n`);
+    assert.equal(large32, rows.length * 2, 'a row story was not measured in both themes');
     assert.deepEqual(findings, []);
     assert.deepEqual(uncovered(discovered, covered), [], 'a discovered field action has no walk');
     // The coverage mutation: without the query walk's kinds, its clear must be reported.
@@ -462,6 +492,15 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
       await page.evaluate(frames);
       const found = GAPPED(await page.evaluate(ADDON_GAPS));
       caught.push(['the text gap', found.length === 2, found]);
+      await ctx.close();
+    }
+    {
+      // The row's old 12rem minimum is 384px with a 32px default font, wider than the row.
+      const { ctx, page } = await open(browser, server.port, vitals, { viewport: { width: 390, height: 844 } }, { story: 'react-fields--text-before-and-after', fontSize: 32, ready: '.ui-field' });
+      const grids = await page.evaluate((old) => [...document.querySelectorAll('#storybook-root [style*="12rem"]')].map((el) => { el.style.gridTemplateColumns = old; return el; }).length, OLD_ROW);
+      await page.evaluate(frames);
+      const { over } = await page.evaluate(READ);
+      caught.push(['the large text', grids > 0 && over > 0, { grids, over }]);
       await ctx.close();
     }
     {

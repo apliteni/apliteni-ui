@@ -88,8 +88,9 @@ export const FieldActionsDisabled: StoryObj = { name: 'Field actions, disabled',
   <TextField label="Password" type="password" action="reveal" defaultValue="demo-lantern-42" disabled />
   <TextField label="Payment link" action="copy" defaultValue="pay.example.test/demo-1042" disabled />
 </div>) };
-// Fields side by side, as many as fit at 12rem each.
-const fieldRow = (fields: ReactNode) => <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))', gap: 'var(--space-5)' }}>{fields}</div>;
+// Fields side by side, as many as fit at 12rem each. A 12rem wider than the row, as with a
+// large browser text size on a phone, shrinks to the row.
+const fieldRow = (fields: ReactNode) => <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(12rem, 100%), 1fr))', gap: 'var(--space-5)' }}>{fields}</div>;
 // A card of a set panel width on the page. The story runs full screen, so the centred layout
 // does not shrink a row of fields to one column.
 const formPage = (body: ReactNode, panel: 'md' | 'lg') => <div style={{ padding: 'var(--space-10) var(--space-6)' }}><div style={{ maxWidth: `calc(var(--panel-${panel}) + var(--space-6) * 2)` }}>{onCard(body)}</div></div>;
