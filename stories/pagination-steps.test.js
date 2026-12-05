@@ -21,13 +21,13 @@
  * table, clicks or taps Next and reads where the table's start stands. Under that table the count,
  * the steps and the rows select stand on one row, before and after the press, and the select keeps
  * "Rows" as its accessible name, draws no edge and no ground at rest, takes a fill and no edge under
- * a mouse, and shows its focus ring after a Tab from Next, and is 44px high on a touch screen (#904). Last it opens react-pagination--steps-with-sizes at
+ * a mouse, and shows its focus ring after a Tab from Next (#904). Last it opens react-pagination--steps-with-sizes at
  * 320×800, where the count takes more than one line, and reads the one row and the page width.
  *
  * Its limits: one engine, the light theme and the default accent. The pager opens no part, so
  * there is no Escape to check. The one-row check reads two counts, "120 Payments" and "4,812
  * Transactions". A longer word is not measured. The select's paint is read in the light theme and from
- * computed colours; the touch height is read as the box, not as a tap: the dark theme is held by the cascade test in src/styles/pagination.test.js. The layout shift is
+ * computed colours: the dark theme is held by the cascade test in src/styles/pagination.test.js. The layout shift is
  * web-vitals' onCLS, which does not count a shift within 500ms of an input. The scroll walk reads the end of a smooth scroll, not its path,
  * and the story has no AppShell bar to clear: react/src/Pagination.test.tsx holds that offset. react/src/Pagination.test.tsx holds the classes and the
  * focus return in JSDOM. stories/tap-zone.test.js measures the 44px tap floor.
@@ -150,8 +150,6 @@ async function selectWalk(page, label, touch) {
   const select = page.locator('.ui-pager__size-select');
   const rest = await page.evaluate(SELECT_PAINT);
   if (rest.edge !== CLEAR || rest.ground !== CLEAR) found.push(`${label} rows select: draws an edge or a ground at rest, ${rest.edge} ${rest.ground}`);
-  const high = await select.evaluate((el) => el.getBoundingClientRect().height);
-  if (touch && high < 44) found.push(`${label} rows select: ${high}px high on a touch screen, under the 44px floor`);
   if (!touch) {
     await select.hover();
     const over = await page.evaluate(SELECT_PAINT);
@@ -300,11 +298,6 @@ test('the glyph steps turn the page with keys, clicks and taps, and keep the foc
       caught.push([says, found.some((f) => f.includes(says)), found]);
       await mutated.ctx.close();
     }
-    // #904: a mouse screen read as a touch one shows the select under the floor.
-    const low = await open(browser, server.port, vitals, { viewport: { width: 390, height: 844 } }, SCROLL_STORY);
-    const lowFound = await selectWalk(low.page, 'mutated', true);
-    caught.push(['under the 44px floor', lowFound.some((f) => f.includes('under the 44px floor')), lowFound]);
-    await low.ctx.close();
     // #904: the count's word does not break, as before this fix.
     const unbroken = await open(browser, server.port, vitals, NARROW, NARROW_STORY);
     await unbroken.page.addStyleTag({ content: '.ui-pager--steps .ui-pager__status { overflow-wrap: normal; }' });
