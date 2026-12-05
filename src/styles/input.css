@@ -262,8 +262,24 @@
    second band #578 round r34 took off the focus rules. One indicator, which is what the kit's
    rows already chose. The edge is ink, not accent: the accent stays on the main button. #979
    why: docs/foundations.md#the-focus-ring */
-.ui-check input:enabled:hover:not(:focus-visible),
 .ui-table__selection input[type="checkbox"]:enabled:hover:not(:focus-visible) { border-color: var(--strong); }
+/* The Row hover: the label and its box are one hover target, so the pointer on the words also
+   gives an unchecked box the strong edge. Half of the selected fill stands behind the label,
+   checked or not, as a block and a sidebar row show it. The fill covers only the label, which a
+   click toggles, so a hint stays outside it. A block keeps its own hover. A touch screen has no
+   hover. #860 rev_00a8058fcdd5/check-hover why: docs/components.md#checkbox-and-switch */
+@media (hover: hover) {
+  .ui-check:hover input:enabled:not(:focus-visible) { border-color: var(--strong); }
+  .ui-check:not(.ui-check-list--blocks *) { position: relative; isolation: isolate; }
+  .ui-check:not(.ui-check-list--blocks *):has(input:enabled):hover::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+    border-radius: var(--radius-xs);
+    background: color-mix(in srgb, var(--selected-fill) 50%, transparent);
+  }
+}
 /* On: the quiet mark of #979. The box keeps the field fill, and its edge and mark take the
    strong ink, so a column of checked rows carries no accent. It replaces the accent tint of
    rev_813ccb2322b5/d27. */
@@ -375,8 +391,8 @@
 }
 
 /* Blocks: each option is a box with the tile's corner and edge, and its hint is the second
-   line inside it. The chosen block takes the one selected style and drops its edge, and its
-   mark says the state, so a block needs no check of its own. The focus ring moves from the
+   line inside it. The chosen block takes the one selected style and keeps its resting edge, as
+   the owner asked on #860, and its mark says the state, so a block needs no check of its own. The focus ring moves from the
    mark to the block. The label's ::after covers the whole block, so the hint line also
    toggles the box. #979 why: docs/components.md#checkbox-and-switch */
 .ui-check-list--blocks { align-items: stretch; gap: var(--space-2); }
@@ -397,7 +413,6 @@
 .ui-check-list--blocks > .ui-check-item:has(input:checked) {
   color: var(--selected-ink);
   background: var(--selected-fill); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */
-  border-color: transparent;
 }
 .ui-check-list--blocks > .ui-check:has(input:disabled),
 .ui-check-list--blocks > .ui-check-item:has(input:disabled) { border-color: var(--disabled-border); cursor: not-allowed; }

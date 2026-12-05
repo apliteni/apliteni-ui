@@ -6,6 +6,9 @@
  * ink mark, and no accent. The edge and the mark clear 3:1 under every accent in both
  * themes. why: #979, which replaced the accent tint of #814 (rev_813ccb2322b5/d27)
  *
+ * Rule: a chosen check or radio block keeps its resting 1px `--control-edge` with the selected
+ * fill and ink. why: #860, the owner's note on rev_00a8058fcdd5
+ *
  * Browsers hold `indeterminate` as a property, so no story or markup sets it by
  * attribute and the paint is never reached by a walk that reads attributes. This gate
  * reads the sheet for the rules that draw it, measures the dash against its fill, and
@@ -138,6 +141,42 @@ test('the sweep rejects each way of losing the partial paint', () => {
     ['forced-colours edge removed', mutate('{ border-color: GrayText; }\n  .ui-check input[type="checkbox"]:disabled:is', '{ border-color: CanvasText; }\n  .ui-check input[type="checkbox"]:disabled:is')],
   ].filter(([, css]) => !caught(css)).map(([name]) => name);
   assert.deepEqual(survivors, [], 'these removals leave the partial paint looking complete');
+});
+
+/* A chosen block keeps the edge of a resting block: no rule for a chosen, enabled block sets an
+ * edge of its own, and the resting block draws 1px of --control-edge.
+ * Limits: a declaration gate. It reads input.css only, so a consumer's own rule can still drop
+ * the edge, and the browser captures are in the PR. A disabled block takes --disabled-border by
+ * its own rule, which names no :checked. */
+const BLOCKS = ['.ui-check-list--blocks > .ui-check', '.ui-check-list--blocks > .ui-check-item'];
+function blockEdgeFindings(css) {
+  const out = [];
+  for (const block of BLOCKS) {
+    if (!/border:\s*1px solid var\(--control-edge\)/.test(bodyOf(css, block) ?? '')) out.push(`${block} lost its resting edge`);
+    const chosen = bodyOf(css, `${block}:has(input:checked)`) ?? '';
+    if (!/background:\s*var\(--selected-fill\)/.test(chosen) || !/color:\s*var\(--selected-ink\)/.test(chosen)) out.push(`${block} chosen lost the selected pair`);
+  }
+  for (const { selector, body } of rules(css)) {
+    for (const part of splitSelectorList(selector)) {
+      if (part.includes('.ui-check-list--blocks') && /:checked/.test(part) && !/:disabled/.test(part) && /\bborder(-color)?\s*:/.test(body)) {
+        out.push(`${part} gives a chosen block an edge of its own`);
+      }
+    }
+  }
+  return out;
+}
+
+test('a chosen block keeps its resting edge with the selected fill and ink', () => {
+  assert.deepEqual(blockEdgeFindings(INPUT_CSS), []);
+  const chosen = '  background: var(--selected-fill); /* code-bg';
+  assert.ok(INPUT_CSS.includes(chosen), 'mutation target moved');
+  const survivors = [
+    ['the edge dropped again', INPUT_CSS.replace(chosen, `  border-color: transparent;\n${chosen}`)],
+    ['the edge in another colour', `${INPUT_CSS}\n.ui-check-list--blocks > .ui-check-item:has(input:checked) { border: 1px solid var(--strong); }`],
+    ['the resting edge removed', INPUT_CSS.replace('border: 1px solid var(--control-edge);\n  border-radius: var(--radius-xs);\n}', 'border-radius: var(--radius-xs);\n}')],
+    ['the selected fill removed', INPUT_CSS.replace(chosen, '  background: var(--surface-3); /* code-bg')],
+  ].filter(([, css]) => blockEdgeFindings(css).length === 0).map(([name]) => name);
+  assert.deepEqual(survivors, [], 'these changes leave the chosen block looking right');
 });
 
 /* The fill the sheet declares, read back so a changed fill is measured. */
