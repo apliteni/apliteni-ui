@@ -335,7 +335,8 @@ them. Use them only for one bar that must stand out from the page.
 | `--inverse-accent` | The accent's dark value | The accent's light value | `--accent` |
 
 **The accent stays the page's family.** Each accent sets `--inverse-accent` to its own value in
-the other theme, so a bar on an Ocean page shows the Ocean focus ring.
+the other theme, so an accent mark on a bar on an Ocean page stays Ocean. A focus ring on the bar
+takes `--inverse-text`, the bar's own ink, and no accent.
 
 **A list opened from the bar keeps the page theme.** Set an inverse ink on the part that shows
 it, never on the bar itself, so a panel inside the bar does not inherit it.
