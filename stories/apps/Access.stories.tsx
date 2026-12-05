@@ -49,12 +49,12 @@ const Screen = ({ title = LIST_TITLE, sub = LIST_LEDE, back, tools, children }: 
   <Sheet css={CSS} />{children}
 </DemoShell>;
 
-// Expiry is a state, not a time, so it takes a badge; the last use is a time and stays
-// plain text. The exact date stays on the agent page. why: guidelines/labels-and-titles.md
+// The status keeps the one badge; a last use and an expiry are times and stay plain text,
+// each with its date. why: guidelines/labels-and-titles.md
 const AGENTS = [
-  { name: 'Invoice reader', scope: 'Read invoices', last: 'Last use today', exp: 'Expires', live: true },
-  { name: 'Sales reporter', scope: 'Read orders', last: 'Last use yesterday', exp: 'Expires', live: true },
-  { name: 'Data loader', scope: 'Import products', last: 'Last use 3 weeks ago', exp: 'Expired', live: false },
+  { name: 'Invoice reader', scope: 'Read invoices', last: 'Last use today', exp: 'Expires 12 Jan 2027', live: true },
+  { name: 'Sales reporter', scope: 'Read orders', last: 'Last use yesterday', exp: 'Expires 3 Mar 2027', live: true },
+  { name: 'Data loader', scope: 'Import products', last: 'Last use 3 weeks ago', exp: 'Expired 2 Nov 2026', live: false },
 ];
 
 const AgentRow = ({ agent }: { agent: (typeof AGENTS)[number] }) => (
@@ -62,8 +62,7 @@ const AgentRow = ({ agent }: { agent: (typeof AGENTS)[number] }) => (
     <div className="acc-agent">
       <div className="lab acc-name"><a className="ui-link--quiet" href="#agent">{agent.name}</a> <Badge variant={agent.live ? 'live' : 'archive'}>{agent.live ? 'Active' : 'Revoked'}</Badge></div>
       <div className="hint">{agent.scope}</div>
-      <div className="hint acc-facts"><span>{agent.last}</span>
-        <Badge variant={agent.exp === 'Expired' ? 'danger' : 'warn'}>{agent.exp}</Badge></div>
+      <div className="hint acc-facts"><span>{agent.last}</span><span>{agent.exp}</span></div>
     </div>
     <span className="ui-card__glyph"><Icon name="chevronRight" /></span>
   </div>

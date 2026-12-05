@@ -4,7 +4,6 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Badge } from '../../react/src/primitives/Badge';
 import { Card } from '../../react/src/primitives/Card';
-import { Icon } from '../../react/src/primitives/Icon';
 import { Pill } from '../../react/src/primitives/Pill';
 import { Snippet } from '../../react/src/Snippet';
 import { SidebarNav } from '../../react/src/SidebarNav';
@@ -62,7 +61,7 @@ export const InAPage: StoryObj = {
           <Kpi label="Income" value="€4.81M" chip={<Badge variant="success">+12% on last year</Badge>} />
           <Kpi label="Expenses" value="€3.95M" chip={<Badge variant="neutral">+4% on last year</Badge>} />
           <Kpi label="Net" value="€862K" chip={<Badge variant="success">+41% on last year</Badge>} />
-          <Kpi label="Invoices waiting" value="14" chip={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)' }}><span className="ui-card__glyph"><Icon name="alert" /></span>3 overdue</span>} />
+          <Kpi label="Invoices waiting" value="14" chip={<div className="ui-stat__caption">3 overdue</div>} />
         </div>
       </div>
       {bar}
