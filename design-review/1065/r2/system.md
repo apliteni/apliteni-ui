@@ -21,7 +21,7 @@ The owner's photo was not available to this task. The description in the brief i
 | Edge line, accent tint | `--proposal-row-edge`, **new** | 24% `--accent` over `--table-bg` in light, 32% in dark | `#dbcdf3` in light and `#43305f` in dark. It measures 1.50:1 on a light card and 1.42:1 on a dark card. On the fill it measures 1.31:1 and 1.22:1. |
 | Edge line, neutral | `--border-strong` | `#cdd2dc` and `#453f5c` | No new token. It measures 1.52:1 and 1.64:1 on the card. |
 | Text on the fill | `--text` | 14.63:1 light, 11.48:1 dark | Unchanged. The fill is no darker than the kit's own hover. |
-| Checked box | The kit's checked box | Filled `--accent` | Unchanged. It is the one sign that tells a checked row from a hovered row. |
+| Checked box | The kit's checked box | `--field-bg` with a `--strong` edge and a check | The reference box is a filled accent box. The kit's table box is not, so that part differs. A fill would need a kit change in the selected-row round. |
 | Focus ring of a row | `--ring-scroll` | 1px `--accent`, drawn inward | Unchanged. The ring and the edge lines can show together. |
 | Row ends | None | Square | The kit rounds a hovered row in a flat card by `--radius-md`. A line cannot follow a round corner, so these options drop the round ends. |
 
@@ -36,7 +36,7 @@ Forced colours remove a shadow, so a hovered row takes a dotted 1px `CanvasText`
 
 ## How a hover and a selection share or differ
 
-In the reference, the two states share the fill and the edge lines. They differ in the checkbox only.
+In the reference, the two states share the fill and the edge lines. They differ in the checkbox only. The reference box is filled with the accent.
 In this kit the two already share a fill: `--selected-fill` and the hover fill both resolve to `--surface-3`.
 The kit's checked row today takes a 5% accent wash instead, which is a second paint that the reference does not use.
 If the owner keeps the reference's rule, a checked row uses the same two parts as a hover: `--surface-3` and the edge lines.
