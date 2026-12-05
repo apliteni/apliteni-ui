@@ -34,6 +34,21 @@
 .ui-pager--steps .ui-pager__status { margin-inline-end: 0; }
 .ui-pager--steps .ui-pager__size { margin-inline-start: auto; }
 
+/* #904: the steps strip keeps one row at every width. The steps and the rows select do not wrap
+   or shrink. The count is the one part that gives way: a count too long takes a second line in
+   its own place. At 560px and below the gap goes to 8px, and the word "Rows" leaves the row but
+   stays the select's accessible name. A word of the count too long for its room breaks inside
+   the word, with a hyphen where the engine has the language, so the row fits a 320px view. stories/pagination-steps.test.js holds the row. */
+.ui-pager--steps,
+.ui-pager--steps .ui-pager__steps { flex-wrap: nowrap; }
+.ui-pager--steps .ui-pager__steps,
+.ui-pager--steps .ui-pager__size { flex: none; }
+.ui-pager--steps .ui-pager__status { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+@media (max-width: 560px) {
+  .ui-pager--steps { column-gap: var(--space-2); }
+  .ui-pager--steps .ui-pager__size-label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
 /* Load more (#969): the part under a list that adds the next page. An error takes the whole
    row, so its words and its Retry button keep one line where they fit. */
 .ui-pager--more > .ui-callout { flex: 1 1 100%; }
@@ -79,7 +94,16 @@
   font-size: var(--text-sm);
   border-radius: var(--radius-pill);
   background-position: right var(--space-2) center;
+  /* #904: the rows select draws no edge and no ground at rest, as a ghost button and the ghost
+     dropdown trigger do. Hover takes the quiet fill, --surface-3. The focus ring stays the field's. */
+  --ui-field-edge: transparent;
+  background-color: transparent; /* code-bg: inherit — control paint; the containing surface is the ground. */
 }
+.ui-pager .ui-pager__size-select:hover:enabled {
+  --ui-field-edge: transparent;
+  background-color: var(--surface-3); /* code-bg: inherit — control paint under the pointer. */
+}
+.ui-pager .ui-pager__size-select:disabled { background-color: transparent; border-color: transparent; }
 
 .ui-pager__steps {
   display: flex;

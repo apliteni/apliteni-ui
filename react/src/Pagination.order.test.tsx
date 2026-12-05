@@ -26,4 +26,8 @@ it('puts the glyph steps right after the count, and the rows select at the far e
   expect(css).toMatch(/\.ui-pager--steps \.ui-pager__size \{ margin-inline-start: auto; \}/);
   // On page 1 First holds its place hidden, so Previous and Next do not move when it shows.
   expect(css).toMatch(/\.ui-pager__step\[aria-hidden="true"\] \{ visibility: hidden;/);
+  // #904: the count gives way on the one row. A long word breaks, with a hyphen where the engine
+  // can hyphenate. This reads the declaration; stories/pagination-steps.test.js measures 320px, and
+  // no gate reads a hyphen, because the test engine has no hyphenation dictionary.
+  expect(css).toMatch(/\.ui-pager--steps \.ui-pager__status \{ min-width: 0; overflow-wrap: anywhere; hyphens: auto; \}/);
 });
