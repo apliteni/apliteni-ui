@@ -21,14 +21,13 @@ export default meta;
 
 // The showcase's own layout glue: it places kit parts, and paints nothing. The
 // name and status lead each row in body ink via `.lab`, the scope and the facts
-// take `.hint`, the row-end chevron is the kit's `.ui-card__glyph`, and the
-// granted check is the kit's bare `check` glyph in body ink, sized 22px so its
-// stroke keeps the 1.5px floor. Each row's content shares the widest row's
-// width (255px), so every chevron lines up one spacing step after its content.
+// take one `.hint` line whose facts wrap whole, each row is the kit's open row with the chevron at its end,
+// and the granted check is the kit's bare `check` glyph in body ink, sized 22px so its
+// stroke keeps the 1.5px floor.
 // The granted rows stack one inner gap apart, the kit's list rhythm. #850
 const CSS = `<style>
-.acc-name { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
-.acc-agent { flex: none; width: 255px; }
+.acc-meta { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
+.acc-meta > span { white-space: nowrap; }
 .acc-check { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .acc-check + .acc-check { margin-top: var(--space-2); }
 .acc-check svg { width: 22px; height: 22px; }
@@ -48,8 +47,8 @@ const Screen = ({ title = LIST_TITLE, sub = LIST_LEDE, back, tools, children }: 
   <Sheet css={CSS} />{children}
 </DemoShell>;
 
-// The status keeps the one badge; a last use and an expiry are times and stay plain text,
-// each with its date on its own line, so every row has the same shape. why: guidelines/labels-and-titles.md
+// The status keeps the one badge; a last use and an expiry are times and stay plain text
+// on the scope's meta line. why: guidelines/labels-and-titles.md
 const AGENTS = [
   { name: 'Invoice reader', scope: 'Read invoices', last: 'Last use today', exp: 'Expires 12 Jan 2027', live: true },
   { name: 'Sales reporter', scope: 'Read orders', last: 'Last use yesterday', exp: 'Expires 3 Mar 2027', live: true },
@@ -57,22 +56,20 @@ const AGENTS = [
 ];
 
 const AgentRow = ({ agent }: { agent: (typeof AGENTS)[number] }) => (
-  <div className="ui-card__row">
-    <div className="acc-agent">
-      <div className="lab acc-name"><a className="ui-link--quiet" href="#agent">{agent.name}</a> <Badge variant={agent.live ? 'live' : 'archive'}>{agent.live ? 'Active' : 'Revoked'}</Badge></div>
-      <div className="hint">{agent.scope}</div>
-      <div className="hint">{agent.last}</div>
-      <div className="hint">{agent.exp}</div>
-    </div>
-    <span className="ui-card__glyph"><Icon name="chevronRight" /></span>
-  </div>
+  <a className="ui-card__row ui-card__row--open" href="#agent">
+    <span>
+      <span className="lab">{agent.name} <Badge variant={agent.live ? 'live' : 'archive'}>{agent.live ? 'Active' : 'Revoked'}</Badge></span>
+      <span className="hint"><span className="acc-meta"><span>{agent.scope}</span><span>{agent.last}</span><span>{agent.exp}</span></span></span>
+    </span>
+    <span className="ui-card__end"><span className="ui-card__glyph"><Icon name="chevronRight" /></span></span>
+  </a>
 );
 
 const AgentList = () => (
   <Card title="Your agents">{AGENTS.map((agent) => <AgentRow key={agent.name} agent={agent} />)}</Card>
 );
 
-const CREATE_TOOL = <Button variant="primary" icon="key">Create key</Button>;
+const CREATE_TOOL = <Button variant="primary" icon="plus">Create key</Button>;
 
 const SCOPES = ['Read invoices', 'Send invoices'];
 const FACTS = [
@@ -112,7 +109,7 @@ export const Create: StoryObj = {
         <option>30 days</option><option>90 days</option><option>1 year</option><option>Never</option>
       </SelectField>
       <div className="acc-actions">
-        <Button variant="primary" icon="key">Create key</Button>
+        <Button variant="primary" icon="plus">Create key</Button>
         <Button variant="secondary">Cancel</Button>
       </div>
     </Card>
@@ -148,7 +145,7 @@ export const Empty: StoryObj = {
       <div className="ui-empty__icon"><Icon name="key" /></div>
       <div className="ui-empty__title">No agents connected yet</div>
       <div className="ui-empty__sub">Create a key, then paste it into your agent.</div>
-      <div className="ui-empty__actions"><Button variant="primary" icon="key">Create key</Button></div>
+      <div className="ui-empty__actions"><Button variant="primary" icon="plus">Create key</Button></div>
     </div></Card>
   </Screen>,
 };

@@ -45,7 +45,7 @@ const Ledger = ({ rows }: { rows: Month[] }) => <table className="ui-table">
 // the window it covers, a band of labelled figures and a titled card.
 export const InAPage: StoryObj = {
   render: function Render() {
-    // Each long table has its filter bar directly above it. why: guidelines/dense-tables.md
+    // Each long table has its filter bar directly above it, inside its card. why: guidelines/dense-tables.md
     const { bar, shown } = useTableFilters(MONTHS, {
       search: 'Search months', placeholder: 'Month', label: 'Cashflow filters', text: (row) => row.month,
       facets: [{ id: 'status', label: 'Status', any: 'Any status', of: (row) => row.status }],
@@ -64,8 +64,7 @@ export const InAPage: StoryObj = {
           <Kpi label="Invoices waiting" value="14" chip={<div className="ui-stat__caption">3 overdue</div>} />
         </div>
       </div>
-      {bar}
-      <Card title="Monthly cashflow" sub="Income and expenses by month, all entities."><Ledger rows={shown} /></Card>
+      <Card title="Monthly cashflow" sub="Income and expenses by month, all entities.">{bar}<Ledger rows={shown} /></Card>
     </div>
   </div>;
   },
