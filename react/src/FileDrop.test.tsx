@@ -101,11 +101,11 @@ describe('FileDrop while a file is over it', () => {
 });
 
 describe('FileDrop once a file is in hand', () => {
-  it('replaces the button with the name, size and progress in the same row', () => {
+  it('replaces the button with a two-line row: the name, the size and the track', () => {
     render(<FileDrop file={{ name: 'statement-2026-08.pdf', size: '248 KB', status: 'uploading', progress: 40 }} />);
     expect(screen.queryByRole('button', { name: 'Upload' })).toBeNull();
     expect(name().textContent).toBe('statement-2026-08.pdf');
-    expect(screen.getByText('248 KB')).toBeInTheDocument();
+    expect(screen.getByText('Uploading 40% of 248 KB')).toBeInTheDocument();
     const bar = screen.getByRole('progressbar');
     expect(bar).toHaveAttribute('aria-valuenow', '40');
     expect(bar.firstElementChild).toHaveStyle({ width: '40%' });
@@ -125,19 +125,18 @@ describe('FileDrop once a file is in hand', () => {
     expect(name().querySelector('.ui-drop__ext')!.textContent).toBe('');
   });
 
-  // The one deviation option A takes from "name every status in words": while the
-  // upload is measurable the track is the status, so the row spends no word on it
-  // and the word reaches a screen reader as the track's own name instead.
-  it('lets the track be the status while it is measurable, and still says the word to a reader', () => {
+  // The one deviation option A takes from "name every status in words": while
+  // the upload is measurable the word and the percent stand beside the track in
+  // the second line, and the track names the file to a screen reader.
+  it('writes the word and the percent beside the track, and names the track by the file', () => {
     render(<FileDrop file={{ name: 'statement-2026-08.pdf', size: '248 KB', status: 'uploading', progress: 40 }} />);
-    expect(screen.queryByText('Uploading')).toBeNull();
-    expect(screen.getByRole('progressbar'))
-      .toHaveAccessibleName('Uploading statement-2026-08.pdf');
+    expect(screen.getByText('Uploading 40% of 248 KB')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAccessibleName('statement-2026-08.pdf');
   });
 
   it('takes the word from `state` when the consumer renames it', () => {
     render(<FileDrop file={{ name: 'statement-2026-08.pdf', status: 'uploading', progress: 40, state: 'Scanning' }} />);
-    expect(screen.getByRole('progressbar')).toHaveAccessibleName('Scanning statement-2026-08.pdf');
+    expect(screen.getByText('Scanning 40%')).toBeInTheDocument();
   });
 
   it('treats a file given with no status as uploading, never as uploaded', () => {
@@ -146,56 +145,54 @@ describe('FileDrop once a file is in hand', () => {
     expect(screen.queryByText('Uploaded')).toBeNull();
   });
 
-  it('gives an upload with no progress value a word and a mark, and no bar', () => {
-    render(<FileDrop file={{ name: 'statement-2026-08.pdf', status: 'uploading' }} />);
-    expect(screen.getByText('Uploading')).toBeInTheDocument();
-    expect(document.querySelector('.ui-drop__state svg')).toBeInTheDocument();
+  it('gives an upload with no progress value a word and no bar', () => {
+    render(<FileDrop file={{ name: 'statement-2026-08.pdf', status: 'uploading', size: '248 KB' }} />);
+    expect(screen.getByText('Uploading 248 KB')).toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
 
   // JSDOM applies no stylesheet, so the half it can check is the markup: the
-  // name, the size and the status stand on one line in reading order, and the
-  // truncatable text carries its full self in a title. The declarations that
-  // keep the line at the resting row's height are read from the sheet here, and
-  // the heights are measured in a browser by stories/row-height.test.js.
-  it('puts the name, the size and the status on one line, with the full text in a title', () => {
+  // name stands over its second line, and the truncatable text carries its full
+  // self in a title. The declarations that keep the two lines together and the
+  // track and reason full-width are read from the sheet here, and the heights
+  // are measured in a browser by stories/row-height.test.js.
+  it('puts the name over its second line, with the full text in a title', () => {
     const { rerender } = render(<FileDrop file={{ name: 'statement-2026-08.pdf', size: '248 KB', status: 'uploading', progress: 40 }}
       onRemove={() => {}} />);
-    const line = () => document.querySelector('.ui-drop__line') as HTMLElement;
-    expect([...line().children].map((c) => c.className))
-      .toEqual(['ui-drop__name', 'ui-drop__size', 'ui-drop__bar']);
+    const text = () => document.querySelector('.ui-drop__text') as HTMLElement;
+    expect([...text().children].map((c) => c.className))
+      .toEqual(['ui-drop__name', 'ui-drop__meta']);
+    expect(name()).toHaveAttribute('title', 'statement-2026-08.pdf');
     rerender(<FileDrop file={{ name: 'statement-2026-08.pdf', size: '248 KB', status: 'done' }} onRemove={() => {}} />);
-    expect([...line().children].map((c) => c.className))
-      .toEqual(['ui-drop__name', 'ui-drop__size', 'ui-drop__state']);
-    // A refused file's reason is on the name's line in the markup. The sheet lets
-    // it wrap under the name only when the line is full.
-    rerender(<FileDrop file={{ name: 'a-very-long-statement-name-2026-08.pdf', status: 'error', error: 'Larger than 10 MB' }} />);
+    expect(screen.getByText('248 KB')).toBeInTheDocument();
+    // A refused file keeps its size on the second line and puts its reason on a
+    // line of its own.
+    rerender(<FileDrop file={{ name: 'a-very-long-statement-name-2026-08.pdf', size: '248 KB', status: 'error', error: 'Larger than 10 MB' }} />);
     expect(name()).toHaveAttribute('title', 'a-very-long-statement-name-2026-08.pdf');
-    expect(screen.getByText('Larger than 10 MB')).toHaveAttribute('title', 'Larger than 10 MB');
-    expect([...line().children].map((c) => c.className))
-      .toEqual(['ui-drop__name', 'ui-drop__state ui-drop__error']);
-    expect(document.querySelector('.ui-drop__file')!.children).toHaveLength(1);
+    expect(screen.getByText('Larger than 10 MB')).toBeInTheDocument();
+    expect(screen.getByText('248 KB')).toBeInTheDocument();
+    expect(document.querySelector('.ui-drop__file')).toHaveClass('ui-drop__file--failed');
 
     const css = readRepo('../../src/styles/file-drop.css');
     const rule = (selector: string) => new RegExp(`(?:^|\\n)${selector.replace(/[.]/g, '\\.')}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? '';
-    expect(rule('.ui-drop__line')).toMatch(/flex-wrap:\s*nowrap/);
-    expect(rule('.ui-drop__file--failed .ui-drop__line')).toMatch(/flex-wrap:\s*wrap/);
-    expect(rule('.ui-drop__name')).toMatch(/min-height:\s*var\(--space-8\)/);
+    expect(rule('.ui-drop__file')).toMatch(/grid-template-columns:\s*40px minmax\(0, 1fr\) auto/);
+    expect(rule('.ui-drop__bar')).toMatch(/grid-column:\s*2 \/ 4/);
+    expect(rule('.ui-drop__error')).toMatch(/grid-column:\s*2 \/ 4/);
+    expect(rule('.ui-drop__name')).toMatch(/font-weight:\s*var\(--weight-medium\)/);
     expect(rule('.ui-drop__stem')).toMatch(/text-overflow:\s*ellipsis/);
     expect(rule('.ui-drop__ext')).toMatch(/flex:\s*none/);
   });
 
-  it('closes the name line with its actions, at the size the resting row already uses', () => {
+  it('ends the name with its actions, at the size the resting row already uses', () => {
     const { rerender } = render(<FileDrop note="PDF or CSV, up to 10 MB" />);
     const resting = screen.getByRole('button', { name: 'Upload' }).className;
     rerender(<FileDrop file={{ name: 'statement-2026-08.pdf', status: 'error', error: 'Larger than 10 MB' }}
       onRetry={() => {}} onRemove={() => {}} />);
     const actions = document.querySelector('.ui-drop__actions') as HTMLElement;
-    // After the name's line, last in the file: Remove ends the line, and a reason
-    // that wraps goes under the name, not under the actions.
+    // The actions sit in the row's third column, ending the name's line; a reason
+    // that wraps goes on a line of its own under both.
     expect(actions.parentElement).toHaveClass('ui-drop__file');
-    expect(actions.previousElementSibling).toHaveClass('ui-drop__line');
-    expect(actions.nextElementSibling).toBeNull();
+    expect(actions.previousElementSibling).toHaveClass('ui-drop__text');
     // Both actions carry their word. `x` is on the kit's icon-only list for
     // close and dismiss, and taking a file off a row is neither, so remove is
     // the kit's small text button and nothing in the row is wordless.
@@ -210,29 +207,29 @@ describe('FileDrop once a file is in hand', () => {
     }
   });
 
-  it('names a failed line, drops its size, and lets only the size leave a narrow row', () => {
+  it('keeps the size of a failed file, and drops only the type tile on a narrow row', () => {
     render(<FileDrop file={{ name: 'statement-2026-08.pdf', size: '248 KB', status: 'error', error: 'Larger than 10 MB' }} />);
     expect(document.querySelector('.ui-drop__file')).toHaveClass('ui-drop__file--failed');
     expect(name()).toBeVisible();
-    // A refused file drops its size: only the reason says what to do next.
-    expect(screen.queryByText('248 KB')).toBeNull();
+    // A refused file keeps its size: the second line still says what it held.
+    expect(screen.getByText('248 KB')).toBeInTheDocument();
 
-    // One query, on the row's own width: at 352px or less the size leaves the
-    // line, and a screen reader still reads it. Nothing else leaves at any width.
-    // The browser measures it in stories/row-height.test.js.
+    // One query, on the row's own width: at 352px or less the type tile leaves
+    // the row and the track and the reason take the whole row. A screen reader
+    // still reads the size from the second line. The browser measures it in
+    // stories/row-height.test.js.
     const css = readRepo('../../src/styles/file-drop.css');
     expect(/(?:^|\n)\.ui-drop__row\s*\{([^}]*)\}/.exec(css)?.[1]).toMatch(/container-type:\s*inline-size/);
-    const queries = [...css.matchAll(/@container\s*([^{]*)\{\s*([^{]*)\{([^}]*)\}\s*\}/g)];
-    expect(queries.map(([, when, selector]) => `${when.trim()} ${selector.trim()}`))
-      .toEqual(['(width <= 352px) .ui-drop__size']);
-    expect(queries[0][3]).toMatch(/clip-path:\s*inset\(50%\)/);
-    expect(css).not.toMatch(/display:\s*none/);
+    expect(css).toMatch(/@container\s*\(width <= 352px\)\s*\{\s*\.ui-drop__file/);
+    expect(css).toMatch(/\.ui-drop__icon \{[^}]*display:\s*none/);
+    expect(css).not.toMatch(/\.ui-drop__meta[^{]*\{[^}]*display:\s*none/);
   });
 
-  it('says it is uploaded when it is, and removes it on request', () => {
+  it('shows a done file by its size only, and removes it on request', () => {
     const onRemove = vi.fn();
-    render(<FileDrop file={{ name: 'statement-2026-08.pdf', status: 'done' }} onRemove={onRemove} />);
-    expect(screen.getByText('Uploaded')).toBeInTheDocument();
+    render(<FileDrop file={{ name: 'statement-2026-08.pdf', size: '248 KB', status: 'done' }} onRemove={onRemove} />);
+    expect(screen.getByText('248 KB')).toBeInTheDocument();
+    expect(screen.queryByText('Uploaded')).toBeNull();
     expect(screen.queryByRole('progressbar')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     expect(onRemove).toHaveBeenCalled();
@@ -248,9 +245,9 @@ describe('FileDrop once a file is in hand', () => {
     expect(onRetry).toHaveBeenCalled();
   });
 
-  it('marks a status with a glyph as well as a word, so neither is colour alone', () => {
+  it('marks a refused file with a glyph as well as the reason, so neither is colour alone', () => {
     const { rerender } = render(<FileDrop file={{ name: 'statement-2026-08.pdf', status: 'done' }} />);
-    expect(document.querySelector('.ui-drop__state svg')).toBeInTheDocument();
+    expect(document.querySelector('.ui-drop__state')).toBeNull();
     rerender(<FileDrop file={{ name: 'statement-2026-08.pdf', status: 'error', error: 'Larger than 10 MB' }} />);
     expect(document.querySelector('.ui-drop__error svg')).toBeInTheDocument();
   });

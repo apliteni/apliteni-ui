@@ -2,9 +2,12 @@ import { useRef, useState, type DragEvent, type ReactNode } from 'react';
 import '../../src/styles/file-drop.css';
 import { Button } from './primitives/Button';
 import { EmptyState } from './EmptyState';
-import { Icon } from './primitives/Icon';
+import { FileRow } from './FileRow';
 
 export type FileDropStatus = 'uploading' | 'done' | 'error';
+
+/** The file kind, drawn as a type tile so a list of rows tells kinds apart. */
+export type FileDropKind = 'document' | 'sheet' | 'image' | 'archive' | 'video' | 'audio';
 
 /** The file the consumer is uploading. */
 export type FileDropFile = {
@@ -19,6 +22,8 @@ export type FileDropFile = {
   error?: string;
   /** Replaces the word the status carries. */
   state?: string;
+  /** The type tile; left out, a generic document. */
+  kind?: FileDropKind;
 };
 
 export type FileDropProps = {
@@ -55,24 +60,6 @@ export type FileDropProps = {
   className?: string;
 };
 
-// A status the reader can see drawn carries a mark and a word, so none of them
-// is colour alone. The marks are circled because the kit's circled glyph means
-// a state. A measurable upload draws its track instead and spends no word on
-// the row: the word still reaches a screen reader, as the track's own name.
-const MARKS: Record<FileDropStatus, string> = {
-  uploading: 'clock', done: 'circleCheck', error: 'circleAlert',
-};
-const WORDS: Record<FileDropStatus, string> = {
-  uploading: 'Uploading', done: 'Uploaded', error: 'Upload failed',
-};
-
-/** The stem gives way and the extension never does: a row cut to
- *  `frankfurt-settlement-state…` has stopped saying what it is holding. */
-const splitName = (name: string) => {
-  const cut = name.lastIndexOf('.');
-  return cut > 0 ? [name.slice(0, cut), name.slice(cut)] : [name, ''];
-};
-
 /** A drag carrying files, rather than selected text or a link. */
 const carriesFiles = (event: DragEvent) => Array.from(event.dataTransfer.types).includes('Files');
 
@@ -85,13 +72,6 @@ export function FileDrop({
 }: FileDropProps) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
-  const status = file?.status ?? 'uploading';
-  const word = status === 'error' ? file?.error ?? WORDS.error : file?.state ?? WORDS[status];
-  const [stem, ext] = splitName(file?.name ?? '');
-  // A measurable upload says so with its track; every other state needs the word.
-  const hasBar = status === 'uploading' && file?.progress !== undefined;
-  const showWord = !hasBar;
-  const showSize = Boolean(file?.size) && status !== 'error';
   // An explicit `dragging` wins, so a parent that owns the drag region decides.
   const showTarget = (dragging ?? over) && !disabled;
 
@@ -142,41 +122,8 @@ export function FileDrop({
     {children}
     <div className="ui-drop__row">
       {file
-        ? <div className={cx('ui-drop__file', status === 'error' && 'ui-drop__file--failed')}>
-          {/* The name's line: the name, the size, and the status or the track, at the
-              resting row's height. Only a refused file's reason may take a second line,
-              and only when the full name leaves it no room. */}
-          <div className="ui-drop__line">
-            <span className="ui-drop__name" title={file.name}>
-              <span className="ui-drop__stem">{stem}</span><span className="ui-drop__ext">{ext}</span>
-            </span>
-            {/* A refused file drops its size: only the reason says what to do next. */}
-            {showSize && <span className="ui-drop__size">{file.size}</span>}
-            {showWord && <span className={cx('ui-drop__state', status === 'error' && 'ui-drop__error')}
-              role={status === 'error' ? 'alert' : undefined}>
-              <Icon name={MARKS[status]} />
-              <span className="ui-drop__word" title={word}>{word}</span>
-            </span>}
-            {/* The track is the status while it is measurable, so it fills the free
-                room on the line and carries the word in its own accessible name. */}
-            {hasBar && <span className="ui-drop__bar"
-              role="progressbar" aria-label={`${word} ${file.name}`}
-              aria-valuenow={file.progress} aria-valuemin={0} aria-valuemax={100}>
-              <span style={{ width: `${file.progress}%` }} />
-            </span>}
-          </div>
-          {(onRemove || (status === 'error' && onRetry)) && <span className="ui-drop__actions">
-            {status === 'error' && onRetry
-              && <Button size="sm" icon="refresh" onClick={onRetry} disabled={disabled}>{retryLabel}</Button>}
-            {/* Both actions carry their word. `x` is on the kit's icon-only
-                list for close and dismiss, and taking a file off a row is
-                neither: the row stays and the file leaves it. Remove stays
-                plain beside Retry's glyph: a dismissing action is not the
-                committing one's peer. why: guidelines/button-labels.md */}
-            {onRemove && <Button variant="ghost" size="sm"
-              onClick={onRemove} disabled={disabled}>{removeLabel}</Button>}
-          </span>}
-        </div>
+        ? <FileRow file={file} onRemove={onRemove} onRetry={onRetry} disabled={disabled}
+          removeLabel={removeLabel} retryLabel={retryLabel} />
         : <>
           <Button size="sm" icon="upload" disabled={disabled}
             onClick={pick}>{label}</Button>

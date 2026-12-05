@@ -98,7 +98,7 @@ export { Wizard } from './Wizard';
 export type { WizardProps, WizardStep, WizardStepState, WizardFinal } from './Wizard';
 export { Field, TextField, TextArea, SelectField, FileField } from './Field';
 export { FileDrop } from './FileDrop';
-export type { FileDropProps, FileDropFile, FileDropStatus } from './FileDrop';
+export type { FileDropProps, FileDropFile, FileDropStatus, FileDropKind } from './FileDrop';
 export type { FieldProps, FieldControlProps, TextFieldProps, TextAreaProps, SelectFieldProps, FileFieldProps } from './Field';
 export { SearchField } from './SearchField';
 export { CopyButton } from './FieldAction';

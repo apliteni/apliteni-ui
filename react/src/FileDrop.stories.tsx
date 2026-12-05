@@ -65,7 +65,7 @@ export const UploadingLongName: StoryObj = {
   </Card>,
 };
 
-/** The reason moves under the name only when the full name leaves it no room on the line. */
+/** A refused file's reason takes a line of its own under the name and the actions. */
 export const FailedLongName: StoryObj = {
   render: () => <Card><FileDrop
     file={{ name: LONG, size: '9.6 MB', status: 'error', error: 'Larger than 10 MB' }}

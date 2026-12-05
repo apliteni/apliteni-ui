@@ -32,27 +32,25 @@
 
 <!-- rule: in-the-row -->
 
-**Rule:** After the drop, the file's name, size and progress stand on one line where the button was, and remove ends it.
+**Rule:** After the drop, the file stands as a two-line row where the button was: the name over its size or progress, ended by remove.
 
-**Why:** A row that keeps its height keeps the page still during the upload.
+**Why:** A row that keeps its place keeps the page still, and a second line leaves the name whole.
 
-**Do:** Put the name, the size and a track filling the free room on one line, then remove.
+**Do:** Put the name over a second line for the size or “Uploading 70% of 1.2 MB”, then remove.
 
-**Don't:** Put the size or track under the name, or push the list down with a progress card.
+**Don't:** Put the size or the track beside the name, or push the list down with a progress card.
 
-**Except:** A narrow row drops the size, and cuts the name first but keeps its extension.
+**Except:** A narrow row cuts the name first but keeps its extension, and drops the type tile.
 
 ## Fail in place
 
 <!-- rule: failure -->
 
-**Rule:** A refused file keeps its place, says what went wrong on its name's line, and offers Retry beside Remove.
+**Rule:** A refused file keeps its place, says what went wrong under the name, and offers Retry beside Remove.
 
 **Why:** A row that drops the file sends the reader back to choosing one.
 
-**Do:** Say “Larger than 10 MB” beside the name, with Retry.
-
-**Except:** A reason that does not fit beside the name moves under it.
+**Do:** Say “Larger than 10 MB” under the name, with Retry.
 
 **Don't:** Replace the row with “Upload failed”, losing the file and the retry.
 

@@ -71,7 +71,9 @@ const src = path.resolve(here, '..');
 // 78 (#979): `.ui-glyph-action svg` sizes a field action's glyph at 17px, a width and a
 // height in one rule.
 // 72 (#1009): the feedback widget's six glyph sizes left the kit with it.
-const EXPECTED_SUBJECTS = 72;
+// 74 (#987): the file row's type tile and its reason line size their glyphs — a
+// width and a height in each rule — in place of the removed `.ui-drop__state svg` mark.
+const EXPECTED_SUBJECTS = 74;
 
 const SHEETS = kitSheetNames(src);
 

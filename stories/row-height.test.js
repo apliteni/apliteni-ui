@@ -1,9 +1,9 @@
-/* Rule: a file drop's row keeps the resting row's height when a file arrives.
- * The name, the size and the status or the track stand on one line, and the
- * actions end it. The name gives way first by truncating its stem; the
- * extension never does. At a row of 352px or less the size leaves the line. A
- * refused file's reason stands on the name's line, and moves under the name
- * only when the line is full.
+/* Rule: a file drop's file row is a bordered two-line card. The name stands
+ * over its second line — the size, or the word and percent while the upload is
+ * measurable — and the actions end the name's line. A measurable upload draws a
+ * full-width track under the name and the actions, and a refused file's reason
+ * takes the same full width. The name gives way first by truncating its stem;
+ * the extension never does. At a row of 352px or less the 40px type tile leaves.
  *
  * Two halves, the shape stories/tap-zone.test.js uses: the source half reads the
  * sheet in CI with a mutation per declaration, and the browser half measures,
@@ -45,11 +45,11 @@ const ruleFor = (css, selector) =>
 const CLAIMS = [
   {
     selector: '.ui-drop__row', prop: 'min-height', pattern: /min-height:\s*var\(--space-8\)/,
-    why: 'the row carries no height floor, so it is whatever its own line box comes to',
+    why: 'the resting row carries no height floor, so the picker row is whatever its own line box comes to',
   },
   {
     selector: '.ui-drop__row', prop: 'container-type', pattern: /container-type:\s*inline-size/,
-    why: 'the row is no size container, so the size query reads nothing and the size never leaves a narrow row',
+    why: 'the row is no size container, so the tile query reads nothing and the tile never leaves a narrow row',
   },
   {
     selector: '.ui-drop__row', prop: 'contain-intrinsic-inline-size', pattern: /contain-intrinsic-inline-size:\s*var\(--panel-md\)/,
@@ -60,24 +60,20 @@ const CLAIMS = [
     why: 'the row cannot ask for less than its stated width, so a parent with less room than that overflows',
   },
   {
-    selector: '.ui-drop__file', prop: 'align-items', pattern: /align-items:\s*flex-start/,
-    why: 'the actions centre on a refused row of two lines instead of closing the name\'s line',
+    selector: '.ui-drop__file', prop: 'grid-template-columns', pattern: /grid-template-columns:\s*40px minmax\(0, 1fr\) auto/,
+    why: 'the file card loses its three columns, so the tile, the name and the actions no longer share the row',
   },
   {
-    selector: '.ui-drop__line', prop: 'flex-wrap', pattern: /flex-wrap:\s*nowrap/,
-    why: 'the name\'s line may wrap while the file uploads, so the size or the track drops under the name',
+    selector: '.ui-drop__file', prop: 'padding', pattern: /padding:\s*var\(--space-2\) var\(--space-2\) var\(--space-2\) var\(--space-3\)/,
+    why: 'the card loses its inset, so the tile and the actions touch its edges',
   },
   {
-    selector: '.ui-drop__file--failed .ui-drop__line', prop: 'flex-wrap', pattern: /flex-wrap:\s*wrap/,
-    why: 'a refused file\'s reason cannot move under the name, so a full line cuts the reason instead',
+    selector: '.ui-drop__icon', prop: 'width', pattern: /width:\s*40px/,
+    why: 'the type tile is not 40px, so the name line no longer leads from a fixed tile',
   },
   {
-    selector: '.ui-drop__name', prop: 'flex', pattern: /flex:\s*0 999 auto/,
-    why: 'the name no longer gives way first, so the status word or the track is cut before the name',
-  },
-  {
-    selector: '.ui-drop__name', prop: 'min-height', pattern: /min-height:\s*var\(--space-8\)/,
-    why: 'the name\'s line is shorter than the actions, so a reason under the name sits beside them',
+    selector: '.ui-drop__name', prop: 'font-weight', pattern: /font-weight:\s*var\(--weight-medium\)/,
+    why: 'the name is not the strong line, so it does not read as the row\'s title',
   },
   {
     selector: '.ui-drop__stem', prop: 'text-overflow', pattern: /text-overflow:\s*ellipsis/,
@@ -92,16 +88,20 @@ const CLAIMS = [
     why: 'the extension can shrink, so a cut name stops saying what kind of file it is',
   },
   {
-    selector: '.ui-drop__state', prop: 'flex', pattern: /flex:\s*none/,
-    why: 'the status word shrinks beside the name, so it is cut while the name still has room to give',
+    selector: '.ui-drop__meta', prop: 'font-size', pattern: /font-size:\s*var\(--text-sm\)/,
+    why: 'the second line is not the small step, so the size or the progress does not sit under the name',
   },
   {
-    selector: '.ui-drop__file--failed .ui-drop__state', prop: 'max-width', pattern: /max-width:\s*100cqw/,
-    why: 'a reason under the name keeps the name\'s narrow column, so it is cut under empty room',
+    selector: '.ui-drop__meta', prop: 'white-space', pattern: /white-space:\s*nowrap/,
+    why: 'the second line may wrap, so the row grows a third line',
   },
   {
-    selector: '.ui-drop__bar', prop: 'flex', pattern: /flex:\s*1 1 0/,
-    why: 'the track no longer fills the free room on the line',
+    selector: '.ui-drop__bar', prop: 'grid-column', pattern: /grid-column:\s*2 \/ 4/,
+    why: 'the track does not span the name and the actions, so it stops under the name',
+  },
+  {
+    selector: '.ui-drop__error', prop: 'grid-column', pattern: /grid-column:\s*2 \/ 4/,
+    why: 'the reason does not span the name and the actions, so two buttons cut it short',
   },
 ];
 
@@ -133,34 +133,35 @@ test('the gate rejects the sheet with any one claim removed', () => {
   }
 });
 
-/** Every container query in a sheet: its condition, its selector and its body. */
-const queries = (css) => [...css.matchAll(/@container\s*([^{]*)\{\s*([^{]*)\{([^}]*)\}\s*\}/g)]
-  .map(([, when, selector, body]) => ({ when: when.trim(), selector: selector.trim(), body }));
+/** The body of the one container query, between its own braces. */
+const containerBlock = (css) => /@container[^{]*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
 
 /** What a sheet removes from the row at some width, as faults. */
 const narrowFaults = (css) => {
   const out = [];
-  const found = queries(css);
-  const sizeQuery = found.filter((q) => q.when === '(width <= 352px)' && q.selector === '.ui-drop__size');
-  if (sizeQuery.length !== 1) out.push('the size does not leave a row of 352px or less');
-  else if (!/clip-path:\s*inset\(50%\)/.test(sizeQuery[0].body)) out.push('the size leaves the screen reader as well as the line');
-  for (const q of found.filter((x) => !sizeQuery.includes(x))) out.push(`${q.when} also changes ${q.selector}`);
-  if (/display:\s*none/.test(css)) out.push('something is hidden with display: none');
+  const block = containerBlock(css);
+  if (!/@container\s*\(width <= 352px\)/.test(css)) out.push('no query exists at 352px or less');
+  if (!/\.ui-drop__icon\s*\{[^}]*display:\s*none/.test(block)) out.push('the type tile does not leave a row of 352px or less');
+  if (!/\.ui-drop__file\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) auto/.test(block))
+    out.push('the name and the actions do not take the whole narrow row');
+  if (!/\.ui-drop__bar\s*\{[^}]*grid-column:\s*1 \/ 3/.test(block))
+    out.push('the track does not span the whole narrow row');
+  if (!/\.ui-drop__error\s*\{[^}]*grid-column:\s*1 \/ 3/.test(block))
+    out.push('the reason does not span the whole narrow row');
+  if ((css.match(/@container/g) ?? []).length !== 1) out.push('there is more than one container query');
+  if (/\.ui-drop__meta[^{]*\{[^}]*display:\s*none/.test(css)) out.push('the size is hidden from the row');
   return out;
 };
 
-test('only the size leaves the line, and only at a row of 352px or less', () => {
-  // One query, on the row's own width, and it hides the size from sight only.
-  // Any other query would be a layout the measurement below does not cover.
+test('only the type tile leaves the row, and only at a row of 352px or less', () => {
   assert.deepEqual(narrowFaults(CSS), [], `${SHEET}: the narrow row changed`);
-  const query = CSS.slice(CSS.indexOf('@container'));
-  const block = query.slice(0, query.indexOf('}\n}') + 3);
-  assert.ok(narrowFaults(CSS.replace(block, '')).length > 0, 'the gate passed a sheet with the size query removed');
+  const block = containerBlock(CSS);
+  assert.ok(narrowFaults(CSS.replace(block, '')).length > 0, 'the gate passed a sheet with the container query removed');
   assert.ok(narrowFaults(CSS.replace('(width <= 352px)', '(width <= 400px)')).length > 0,
-    'the gate passed a size query at another width');
-  assert.ok(narrowFaults(CSS.replace('clip-path: inset(50%);', 'display: none;')).length > 0,
-    'the gate passed a size hidden from a screen reader');
-  assert.ok(narrowFaults(`${CSS}\n@container (width <= 352px) {\n  .ui-drop__word { display: none; }\n}\n`).length > 0,
+    'the gate passed a container query at another width');
+  assert.ok(narrowFaults(CSS.replace('.ui-drop__icon { display: none; }', '.ui-drop__icon { display: grid; }')).length > 0,
+    'the gate passed a tile that never leaves the narrow row');
+  assert.ok(narrowFaults(`${CSS}\n@container (width <= 352px) {\n  .ui-drop__meta { display: none; }\n}\n`).length > 0,
     'the gate passed a second thing leaving the narrow row');
 });
 
@@ -172,7 +173,6 @@ test('only the size leaves the line, and only at a row of 352px or less', () => 
    Heights are a recorded table, reviewed by hand when they move. */
 const RUN = process.env.ROW_HEIGHTS === '1';
 const WIDTHS = [1280, 390, 360, 320];
-const LINE = 24; // one line of --text-sm, with slack; two lines cannot fit under it.
 
 /* The kit ships CSS and no fonts, so a family only exists on a page because
  * something on that page asked for it — the rule scripts/font-loading.test.js
@@ -331,11 +331,11 @@ test('measured at 1280, 390, 360 and 320, in a plain row and in a panel', { skip
               const name = row.querySelector('.ui-drop__name');
               const stem = row.querySelector('.ui-drop__stem');
               const ext = row.querySelector('.ui-drop__ext');
-              const size = row.querySelector('.ui-drop__size');
-              const state = row.querySelector('.ui-drop__state');
-              const word = row.querySelector('.ui-drop__word');
+              const meta = row.querySelector('.ui-drop__meta');
+              const icon = row.querySelector('.ui-drop__icon');
               const bar = row.querySelector('.ui-drop__bar');
               const acts = row.querySelector('.ui-drop__actions');
+              const err = row.querySelector('.ui-drop__error');
               const r = box(row);
               return {
                 kind: file ? 'file' : 'rest',
@@ -343,21 +343,21 @@ test('measured at 1280, 390, 360 and 320, in a plain row and in a panel', { skip
                 height: round(r.height),
                 rowWidth: round(r.width),
                 nameWidth: name ? round(box(name).width) : null,
+                nameTop: name ? round(box(name).top - r.top) : null,
                 stemClipped: stem ? stem.scrollWidth > Math.ceil(box(stem).width) : null,
                 extText: ext ? ext.textContent : null,
                 extClipped: ext ? ext.scrollWidth > Math.ceil(box(ext).width) : null,
-                // A size that left the line is one pixel wide, for a screen reader.
-                sizeShown: size ? box(size).width > 1 : null,
-                // The status or the reason: on the name's line, or under it.
-                stateUnder: state && name ? box(state).top >= box(name).bottom : null,
-                stateRight: state ? round(box(state).right) : null,
-                wordClipped: word ? word.scrollWidth > word.clientWidth : null,
-                // The track against the room the line leaves it.
+                metaShown: meta ? box(meta).width > 1 : null,
+                metaBottom: meta ? round(box(meta).bottom - r.top) : null,
+                tileShown: icon ? box(icon).width > 1 : null,
+                // The reason has the row to itself, under the name and the actions.
+                errorUnder: err && name ? box(err).top >= box(name).bottom : null,
+                // The track spans the name and the actions, under the name's lines.
                 barWidth: bar ? round(box(bar).width) : null,
-                barGap: bar && acts ? round(box(acts).left - box(bar).right) : null,
                 actsLeft: acts ? round(box(acts).left) : null,
                 actsGap: acts ? round(r.right - box(acts).right) : null,
                 actsTop: acts ? round(box(acts).top - r.top) : null,
+                actsHeight: acts ? round(box(acts).height) : null,
               };
             });
           }, { html: container.frame(s.html) });
@@ -408,92 +408,82 @@ test('measured at 1280, 390, 360 and 320, in a plain row and in a panel', { skip
   const files = found.filter((x) => x.kind === 'file');
   for (const r of files.filter((x) => x.id.startsWith('react:'))) {
     t.diagnostic(`  ${r.id} ${r.container}@${r.width}: ${r.height}px, row ${r.rowWidth}px, `
-      + `name ${r.nameWidth}px${r.stemClipped ? ' (cut)' : ''}, size ${r.sizeShown ?? '-'}, `
-      + `reason under ${r.stateUnder ?? '-'}, track ${r.barWidth ?? '-'}px`);
+      + `name ${r.nameWidth}px${r.stemClipped ? ' (cut)' : ''}, meta ${r.metaShown ?? '-'}, `
+      + `tile ${r.tileShown ?? '-'}, reason under ${r.errorUnder ?? '-'}, track ${r.barWidth ?? '-'}px`);
   }
 
-  // The resting row's height, in every state but a refused one, in every
-  // container at every width: a file arriving, uploading and landing moves
-  // nothing under the row. A resting row whose note wraps under its button is
-  // taller, and the file row is not asked to match it.
+  // The resting row's height: the picker button and its note stand on one 32px
+  // line when the note fits beside the button, which is what a full-width row
+  // gives. A resting row whose note wraps under its button is taller at a narrow
+  // row, and the file card is not asked to match it.
   const ROW = 32;
-  const moved = files.filter((r) => !r.failed && r.height !== ROW)
-    .map((r) => `${r.id} ${r.container}@${r.width}: ${r.height}px`);
-  assert.deepEqual(moved, [], `a file row is not the resting row's ${ROW}px`);
-  const resting = found.filter((r) => r.kind === 'rest' && r.width === 1280);
-  assert.ok(resting.length > 0, 'no resting row was measured at 1280');
-  assert.deepEqual([...new Set(resting.map((r) => r.height))], [ROW],
-    `at 1280 the resting rows measure ${[...new Set(resting.map((r) => r.height))].join(', ')} — ${ROW} was the claim`);
+  const resting = found.filter((r) => r.kind === 'rest');
+  assert.ok(resting.length > 0, 'no resting row was measured');
+  assert.deepEqual([...new Set(resting.filter((r) => r.width === 1280).map((r) => r.height))], [ROW],
+    `at 1280 the resting rows measure ${[...new Set(resting.filter((r) => r.width === 1280).map((r) => r.height))].join(', ')} — ${ROW} was the claim`);
 
-  // A refused row is the resting row's height while its reason stands on the
-  // name's line, and one reason line taller when the reason moves under the name.
-  // The taller row only ever holds a reason under the name.
-  const UNDER = 61.05;
-  const refused = files.filter((r) => r.failed && r.stateUnder !== null);
-  assert.ok(refused.some((r) => r.stateUnder) && refused.some((r) => !r.stateUnder),
-    'no refused row was measured both with the reason on the line and under it');
-  const wrong = refused.filter((r) => r.height !== (r.stateUnder ? UNDER : ROW))
-    .map((r) => `${r.id} ${r.container}@${r.width}: ${r.height}px with the reason ${r.stateUnder ? 'under' : 'on'} the line`);
-  assert.deepEqual(wrong, [], 'a refused row is not the height its reason\'s place gives it');
+  // The file row is a bordered two-line card: its height is set by its state,
+  // not by the resting row. The card holds a 40px tile and the name over its
+  // second line; a measurable upload adds the full-width track, and a refused
+  // file adds the reason line. The heights are a recorded table, reviewed by
+  // hand when they move.
+  const FILE = { base: 62.09, bar: 72.09, error: 87.14 };
+  const expectHeight = (r) => (r.failed ? FILE.error : (r.barWidth !== null ? FILE.bar : FILE.base));
+  const wrong = files.filter((r) => Math.abs(r.height - expectHeight(r)) > 0.11)
+    .map((r) => `${r.id} ${r.container}@${r.width}: ${r.height}px, not ${expectHeight(r)}px`);
+  assert.deepEqual(wrong, [], 'a file row is not the height its state gives it');
 
-  // The reason moves under the name only when the line is full: a reason under
-  // the name would not have fitted between the full name and the actions.
-  // The recorded cells are the React states; a change is reviewed by hand.
-  const REFUSED = {
-    'react:failed': { plain: [32, UNDER, UNDER, UNDER], panel: [32, UNDER, UNDER, UNDER] },
-    // The long name and its reason still fit beside each other in a 1280px row.
-    'react:failed-long': { plain: [32, UNDER, UNDER, UNDER], panel: [32, UNDER, UNDER, UNDER] },
-  };
-  for (const [id, cells] of Object.entries(REFUSED)) {
-    for (const c of CONTAINERS) {
-      const seen = WIDTHS.map((w) => found.find((r) => r.id === id && r.container === c.id && r.width === w)?.height);
-      assert.deepEqual(seen, cells[c.id], `${id} in the ${c.id} at ${WIDTHS.join(', ')}`);
-    }
-  }
-
-  // Remove ends the line: the actions close on the row's end, at the top of the
-  // row, in every state.
-  const loose = files.filter((r) => r.actsGap !== null && (Math.abs(r.actsGap) > 1 || Math.abs(r.actsTop) > 1))
+  // Remove ends the name's line: the actions close on the row's right edge, on
+  // the card's inset, and centre on the name over its second line.
+  const INSET = 9; // --space-2 padding on the right plus the card's 1px edge.
+  const loose = files.filter((r) => r.actsGap !== null
+    && (Math.abs(r.actsGap - INSET) > 1
+      || Math.abs((r.actsTop + r.actsHeight / 2) - (r.nameTop + r.metaBottom) / 2) > 1))
     .map((r) => `${r.id} ${r.container}@${r.width}: ${r.actsGap}px from the end, ${r.actsTop}px from the top`);
   assert.deepEqual(loose, [], 'the actions do not end the name\'s line');
 
-  // The size leaves the line at a row of 352px or less, and only there.
-  const sized = files.filter((r) => r.sizeShown !== null);
-  assert.ok(sized.some((r) => r.sizeShown) && sized.some((r) => !r.sizeShown),
-    'the size was not measured both on the line and off it');
-  const SIZE_OFF = 352;
-  const misplaced = sized.filter((r) => r.sizeShown !== r.rowWidth > SIZE_OFF)
-    .map((r) => `${r.id} ${r.container}@${r.width}: a ${r.rowWidth}px row ${r.sizeShown ? 'shows' : 'hides'} the size`);
-  assert.deepEqual(misplaced, [], `the size does not leave the line at ${SIZE_OFF}px exactly`);
+  // The size lives in the second line and never leaves the row, at any width.
+  const sized = files.filter((r) => r.metaShown !== null);
+  assert.ok(sized.every((r) => r.metaShown), 'the size line left a row');
+  assert.ok(sized.some((r) => r.rowWidth > 352) && sized.some((r) => r.rowWidth <= 352),
+    'the size line was not measured on both sides of the 352px step');
 
-  // The name gives way first. It keeps its floor and its extension, and no
-  // status word or reason is cut in the React states, whose words are short.
+  // The type tile leaves at a row of 352px or less, and only there.
+  const tiled = files.filter((r) => r.tileShown !== null);
+  assert.ok(tiled.some((r) => r.tileShown) && tiled.some((r) => !r.tileShown),
+    'the type tile was not measured both on the row and off it');
+  const TILE_OFF = 352;
+  const misplaced = tiled.filter((r) => r.tileShown !== r.rowWidth > TILE_OFF)
+    .map((r) => `${r.id} ${r.container}@${r.width}: a ${r.rowWidth}px row ${r.tileShown ? 'shows' : 'hides'} the tile`);
+  assert.deepEqual(misplaced, [], `the type tile does not leave the row at ${TILE_OFF}px exactly`);
+
+  // A refused row's reason stands under the name, always, in every width.
+  const refused = files.filter((r) => r.failed && r.errorUnder !== null);
+  assert.ok(refused.length > 0, 'no refused row was measured');
+  assert.deepEqual(refused.filter((r) => !r.errorUnder).map((r) => `${r.id} ${r.container}@${r.width}`),
+    [], 'a refused row\'s reason is not under the name');
+
+  // The name gives way first, and the extension never does: a row cut to
+  // `frankfurt-settlement-state….pdf` has stopped saying what it is holding.
   const cutTail = files.filter((r) => r.extClipped)
     .map((r) => `${r.id} ${r.container}@${r.width}: the extension "${r.extText}" is clipped`);
   assert.deepEqual(cutTail, [], 'the file extension was truncated along with the stem');
-  const NAME_FLOOR = 40; // --space-10
-  const thin = files.filter((r) => r.nameWidth !== null && r.nameWidth < NAME_FLOOR)
-    .map((r) => `${r.id} ${r.container}@${r.width}: the name is ${r.nameWidth}px`);
-  assert.deepEqual(thin, [], `a name was cut under its ${NAME_FLOOR}px floor`);
-  const cutWord = files.filter((r) => r.id.startsWith('react:') && r.wordClipped)
-    .map((r) => `${r.id} ${r.container}@${r.width}`);
-  assert.deepEqual(cutWord, [], 'a status word or a reason was cut while the name could still give way');
   assert.ok(files.some((r) => r.id.startsWith('react:') && r.stemClipped && r.width === 320),
     'no name was cut at 320, so the order in which the line gives way was asserted against nothing');
 
-  // The track fills the room the line leaves, up to the gap before the actions,
-  // and keeps its floor when the name is cut. It is asked only of a row at least
-  // as wide as the kit's smallest panel less its padding: a guideline specimen
-  // nests its frame and panel inside Storybook's stage and is narrower than that.
+  // The track spans the name and the actions, keeping a length that still reads
+  // as a share of a whole when the name is cut. It is asked only of a row at
+  // least as wide as the kit's smallest panel less its padding: a guideline
+  // specimen nests its frame and panel inside Storybook's stage and is narrower
+  // than that.
   const TRACK_FLOOR = 48; // --space-12
-  const GAP = 12; // --space-3
   const PANEL = 280; // --panel-sm (320px) less a panel's --space-4 on each side.
   assert.ok(files.some((r) => r.barWidth !== null && r.rowWidth >= PANEL && r.rowWidth < 300),
     'no track was measured in a row near the smallest panel, so its floor was asserted against nothing');
   const stubs = files.filter((r) => r.barWidth !== null && r.rowWidth >= PANEL
-    && (r.barWidth < TRACK_FLOOR - 0.5 || (r.barGap !== null && Math.abs(r.barGap - GAP) > 1)))
-    .map((r) => `${r.id} ${r.container}@${r.width}: track ${r.barWidth}px, ${r.barGap}px before the actions`);
-  assert.deepEqual(stubs, [], 'a progress track does not fill the free room on its line');
+    && r.barWidth < TRACK_FLOOR - 0.5)
+    .map((r) => `${r.id} ${r.container}@${r.width}: track ${r.barWidth}px`);
+  assert.deepEqual(stubs, [], 'a progress track does not fill the free room under the name');
 
   // And the cut is real where it is claimed: a name too long for 320 truncates
   // rather than carrying the row out of the panel.
@@ -540,18 +530,22 @@ async function storyRows(pw) {
           const sideways = document.documentElement.scrollWidth - window.innerWidth;
           return [...document.querySelectorAll('.ui-drop__row')].map((row) => {
             const r = row.getBoundingClientRect();
-            const outside = [...row.querySelectorAll('.ui-drop__name, .ui-drop__state, .ui-drop__bar, .ui-drop__actions, .ui-btn')]
+            const outside = [...row.querySelectorAll('.ui-drop__name, .ui-drop__meta, .ui-drop__error, .ui-drop__bar, .ui-drop__actions, .ui-drop__icon, .ui-btn')]
               .map((el) => ({ cls: el.className.split(' ')[0], b: el.getBoundingClientRect() }))
-              .filter(({ b }) => b.left < r.left - 1 || b.right > r.right + 1)
+              // A part that left by the container query is display:none with an
+              // empty rect at the origin, not a part that runs off the row.
+              .filter(({ b }) => (b.width > 0 || b.height > 0)
+                && (b.left < r.left - 1 || b.right > r.right + 1))
               .map(({ cls, b }) => `${cls} at ${Math.round(b.left - r.left)}..${Math.round(b.right - r.left)}`);
-            const state = row.querySelector('.ui-drop__state');
-            const word = row.querySelector('.ui-drop__word');
+            const err = row.querySelector('.ui-drop__error');
+            const bar = row.querySelector('.ui-drop__bar');
             return {
               width: Math.round(r.width * 100) / 100,
               height: Math.round(r.height * 100) / 100,
               failed: Boolean(row.querySelector('.ui-drop__file--failed')),
               file: Boolean(row.querySelector('.ui-drop__file')),
-              reasonShown: state ? state.getBoundingClientRect().width > 0 && !(word && word.scrollWidth > word.clientWidth) : null,
+              reasonShown: err ? err.getBoundingClientRect().width > 0 : null,
+              bar: Boolean(bar),
               outside,
               sideways,
             };
@@ -589,17 +583,20 @@ test('every file drop story holds its rows where Storybook draws it', { skip: !R
   assert.deepEqual(sideways, [], 'a file drop story scrolls the page sideways');
 
   // The React gallery's lone rows take the stated width while the window has
-  // room for it, and less only when it has not. Every file row keeps the
-  // resting row's 32px, but a refused row with its reason under the name, which
-  // is one reason line taller. The reason is whole.
+  // room for it, and less only when it has not. Every file row is a bordered
+  // two-line card at the height its state sets — the base card, one track line
+  // taller while a bar is under the name, one reason line taller when refused.
+  // The reason is whole.
+  const FILE = { base: 62.09, bar: 72.09, error: 87.14 };
   const lone = rows.filter((s) => s.id.startsWith('react-file-drop--') && s.found.length === 1);
   assert.ok(lone.some((s) => s.width === 1280), 'no lone React row was measured at 1280');
   const wide = lone.filter((s) => s.width === 1280 && s.found[0].width !== STORY_WIDTH)
     .map((s) => `${s.id}: ${s.found[0].width}px`);
   assert.deepEqual(wide, [], `a lone row at 1280 does not take the stated ${STORY_WIDTH}px`);
   const tall = rows.flatMap((s) => s.found.filter((r) => r.file
-    && r.height !== (r.failed && r.height > 32 ? 61.05 : 32)).map((r) => `${s.id}@${s.width}: ${r.height}px`));
-  assert.deepEqual(tall, [], 'a file row in a story is neither 32px nor, refused, 61.05px');
+    && Math.abs(r.height - (r.failed ? FILE.error : (r.bar ? FILE.bar : FILE.base))) > 0.11)
+    .map((r) => `${s.id}@${s.width}: ${r.height}px`));
+  assert.deepEqual(tall, [], 'a file row in a story is not the height its state gives it');
   const cut = rows.flatMap((s) => s.found.filter((r) => r.failed && !r.reasonShown).map(() => `${s.id}@${s.width}`));
   assert.deepEqual(cut, [], 'a refused row in a story cuts or hides its reason');
   for (const s of rows.filter((x) => x.id === 'react-file-drop--failed')) {

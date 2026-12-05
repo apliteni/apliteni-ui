@@ -1,8 +1,11 @@
 import { forwardRef, useEffect, useId, useRef, useState, type ForwardedRef, type InputHTMLAttributes, type RefObject, type SelectHTMLAttributes, type TextareaHTMLAttributes, type ReactNode } from 'react';
 import { esc, icon } from '@apliteni/apliteni-ui';
+import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
 import { FieldContext } from './fieldContext';
 import { actionName, clearInput, CopyGlyph, GlyphAction, useHasText } from './FieldAction';
+import { FileRow } from './FileRow';
+import type { FileDropFile } from './FileDrop';
 import './Field.css';
 
 type FieldMessage = { label: string; hint?: string; error?: string };
@@ -131,40 +134,84 @@ export function SelectField({ label, hint, error, required, className = '', chil
 }
 
 export type FileFieldProps = FieldMessage & Omit<InputHTMLAttributes<HTMLInputElement>, Wiring | 'type' | 'multiple' | 'value' | 'defaultValue' | 'onChange'> & {
-  onFileChange?: (file: File | null) => void;
+  /** The files the consumer is holding, drawn as two-line rows below the zone. */
+  files?: FileDropFile[];
+  /** Every file chosen, dropped or pasted, together. */
+  onFiles?: (files: File[]) => void;
+  /** Remove one file. */
+  onRemove?: (file: FileDropFile) => void;
+  /** Retry one refused file. */
+  onRetry?: (file: FileDropFile) => void;
+  /** Remove every file. */
+  onRemoveAll?: () => void;
+  /** The count's limit, written "N of this many files". */
+  limit?: number;
+  /** The single-file field: a shorter zone, "a file" wording, and no list. */
+  compact?: boolean;
 };
-export function FileField({ label, hint, error, required, disabled, onFileChange, className = '', ...props }: FileFieldProps) {
+export function FileField({ label, hint, error, required, disabled, files, onFiles, onRemove, onRetry, onRemoveAll, limit, compact, className = '', ...props }: FileFieldProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
   useEffect(() => {
     const form = input.current?.form;
-    const reset = () => { setFile(null); setDragging(false); };
+    const reset = () => setDragging(false);
     form?.addEventListener('reset', reset);
     return () => form?.removeEventListener('reset', reset);
   }, []);
-  const update = (next: File | null) => { setFile(next); onFileChange?.(next); };
+  const list = files ?? [];
+  const uploading = list.filter((f) => (f.status ?? 'uploading') === 'uploading').length;
+  const count = limit !== undefined
+    ? `${list.length} of ${limit} files${uploading ? `, ${uploading} uploading` : ''}`
+    : `${list.length} files${uploading ? `, ${uploading} uploading` : ''}`;
+  const take = (chosen: File[]) => { if (chosen.length && !disabled) onFiles?.(chosen); };
+  const pick = () => { if (!disabled) input.current?.click(); };
   return <Frame {...{ id, label, hint, error, required }}>
-    <div className={`ui-file${dragging && !disabled ? ' is-dragging' : ''}${file ? ' has-file' : ''}${error ? ' is-invalid' : ''}${disabled ? ' is-disabled' : ''}`}
+    <div className={`ui-file${compact ? ' ui-file--compact' : ''}${dragging && !disabled ? ' is-dragging' : ''}${list.length ? ' has-files' : ''}${error ? ' is-invalid' : ''}${disabled ? ' is-disabled' : ''}`}
+      onClick={pick}
       onDragOver={event => { event.preventDefault(); if (!disabled) setDragging(true); }}
       onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }}
       onDrop={event => {
         event.preventDefault(); setDragging(false);
-        if (disabled || !event.dataTransfer.files.length || !input.current) return;
-        const transfer = new DataTransfer();
-        transfer.items.add(event.dataTransfer.files[0]);
-        input.current.files = transfer.files;
-        update(transfer.files[0]);
+        if (disabled || !event.dataTransfer.files.length) return;
+        take(Array.from(event.dataTransfer.files));
+      }}
+      onPaste={event => {
+        if (disabled) return;
+        const pasted = Array.from(event.clipboardData.files);
+        if (pasted.length) take(pasted);
       }}>
-      <span className="ui-file__glyph"><Icon name="upload" /></span>
-      <div aria-live="polite">{file ? file.name : 'Drop a file here'}</div>
-      <div>or choose one from your device</div>
-      <span className="ui-file__choose">
-        <span className="ui-btn ui-btn--secondary" aria-hidden="true" aria-disabled={disabled || undefined}>{file ? 'Replace file' : 'Choose file'}</span>
-        <input {...props} {...wiring(id, hint, error)} ref={input} type="file" required={required} disabled={disabled}
-          className={`ui-file__input ${className}`} onChange={event => update(event.currentTarget.files?.[0] ?? null)} />
-      </span>
+      {list.length
+        ? <>
+          {!compact && <div className="ui-file__head">
+            <span className="ui-file__count">{count}</span>
+            {onRemoveAll && <Button onClick={onRemoveAll} disabled={disabled}>Remove all</Button>}
+          </div>}
+          <ul className="ui-file__rows">
+            {list.map((f, i) => <li key={i}>
+              <FileRow file={f} disabled={disabled}
+                onRemove={onRemove && (() => onRemove(f))}
+                onRetry={onRetry && (() => onRetry(f))} />
+            </li>)}
+          </ul>
+        </>
+        : <span className="ui-file__zone">
+          <span className="ui-file__glyph"><Icon name="upload" /></span>
+          <span className="ui-file__words">
+            <span className="ui-file__idle">
+              <strong>{compact ? 'Drag a file here' : 'Drag files here'}</strong>
+              {compact ? ' or' : ' or paste an image, or'}
+            </span>
+            <strong className="ui-file__drop">{compact ? 'Drop to replace' : 'Drop to add files'}</strong>
+          </span>
+          <span className="ui-file__choose">
+            <span className="ui-btn ui-btn--secondary" aria-hidden="true" aria-disabled={disabled || undefined}>{compact ? 'Choose a file' : 'Choose files'}</span>
+            <input {...props} {...wiring(id, hint, error)} ref={input} type="file" multiple={!compact} required={required} disabled={disabled}
+              className={`ui-file__input ${className}`}
+              onClick={event => event.stopPropagation()}
+              onChange={event => { take(Array.from(event.currentTarget.files ?? [])); event.currentTarget.value = ''; }} />
+          </span>
+        </span>}
     </div>
   </Frame>;
 }

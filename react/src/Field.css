@@ -1,32 +1,54 @@
 .ui-field-number { display: flex; align-items: center; position: relative; }
 .ui-field-number .ui-input { padding-right: 4.5em; }
 .ui-field-number__unit { position: absolute; right: 15px; color: var(--text); pointer-events: none; }
-.ui-file {
+.ui-file { min-width: 0; }
+
+/* The zone is the empty field's picker: a dashed box on the field tokens, with
+   the upload glyph, the invitation and the Choose files button. A file over it
+   recolours its dashed edge, and the words swap to the drop line. */
+.ui-file__zone {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 24px;
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-6);
   border: 1px dashed var(--field-edge);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--field-bg); /* code-bg: inherit — the outer ring meets the containing surface. */
   color: var(--text);
   font-size: var(--text-base);
-  line-height: var(--line-body);
   text-align: center;
   overflow-wrap: anywhere;
+  cursor: pointer;
 }
-.ui-file:hover { border-color: var(--field-edge-hover); }
+.ui-file__zone:hover { border-color: var(--field-edge-hover); }
 /* A drag over the zone recolours its dashed edge: that edge IS the drop target, and
    the accent is what says a file will land. Focus draws the band and nothing else —
    recolouring the edge under it put a second accent band one pixel inside the first,
    which read as a halo on the light ground (#578 r34). */
-.ui-file.is-dragging { border-color: var(--accent); }
-.ui-file:focus-within, .ui-file.is-dragging { outline: var(--ring); outline-offset: var(--ring-offset); }
-.ui-file.is-invalid { border-color: var(--pink); }
-.ui-file__glyph { display: flex; padding: 12px; border-radius: var(--radius-md); background: var(--surface-3); /* code-bg: inherit — decorative tile contains no focus target. */ }
+.ui-file.is-dragging .ui-file__zone { border-color: var(--accent); }
+.ui-file__zone:focus-within, .ui-file.is-dragging .ui-file__zone { outline: var(--ring); outline-offset: var(--ring-offset); }
+.ui-file.is-invalid .ui-file__zone { border-color: var(--pink); }
+/* The compact single-file field keeps the same box, one spacing step shorter. */
+.ui-file--compact .ui-file__zone { padding: var(--space-4) var(--space-5); }
+
+.ui-file__glyph { display: flex; /* muted-ink: glyph — the upload icon in the empty picker */ color: var(--muted); }
 .ui-file__glyph svg { width: 24px; height: 24px; }
-.ui-file__choose { position: relative; display: inline-flex; margin-top: 8px; }
+.ui-file__words { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; }
+.ui-file__words strong { font-weight: var(--weight-medium); color: var(--strong); }
+/* The drop line swaps in while a file is over the zone. */
+.ui-file__drop { display: none; }
+.ui-file.is-dragging .ui-file__idle { display: none; }
+.ui-file.is-dragging .ui-file__drop { display: block; }
+
+.ui-file__choose { position: relative; display: inline-flex; }
 .ui-file__input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.ui-file.is-disabled { background: var(--disabled-surface); /* code-bg: inherit — disabled control has no focus target. */ border-color: var(--disabled-border); /* muted-ink: state — unavailable file picker */ color: var(--disabled-ink); }
+
+/* The list: the count and Remove all over the rows. */
+.ui-file__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.ui-file__count { color: var(--text); font-size: var(--text-sm); }
+.ui-file__rows { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-2); min-width: 0; }
+
+.ui-file.is-disabled .ui-file__zone { background: var(--disabled-surface); /* code-bg: inherit — disabled control has no focus target. */ border-color: var(--disabled-border); /* muted-ink: state — unavailable file picker */ color: var(--disabled-ink); }
 .ui-file.is-disabled .ui-file__input { cursor: not-allowed; }
