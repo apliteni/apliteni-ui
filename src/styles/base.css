@@ -186,6 +186,10 @@ svg:where(:not([width]):not([height])) {
   flex: none;
   vertical-align: -0.15em;
 }
+/* The stroke that goes with that size. icon() writes 1.7, which draws 1.13 CSS px at 1.1em of
+   body text, under the kit's 1.5 px line; 2.4 draws 1.6. It weighs zero too, so a rule that
+   strokes its own glyph keeps its stroke. why: docs/foundations.md#icons-and-glyphs */
+svg:where([stroke]:not([width]):not([height])) { stroke-width: 2.4; }
 
 /* Focus-visible ring, shared by all interactive controls */
 /* `.toggle` is the theme switch — a real button that wears neither .ui-btn nor
