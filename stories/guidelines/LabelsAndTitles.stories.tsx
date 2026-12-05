@@ -24,7 +24,7 @@ const Figure = ({ label, value, children }: { label: string; value: string; chil
 const Band = ({ a, b }: { a: [string, string]; b: [string, string] }) => <Stage>
   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-5)' }}>
     <Figure label={a[0]} value="€4.81M"><Badge variant="success">{a[1]}</Badge></Figure>
-    <Figure label={b[0]} value="14"><Badge variant="danger">{b[1]}</Badge></Figure>
+    <Figure label={b[0]} value="14"><span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)' }}><span className="ui-card__glyph"><Icon name="alert" /></span>{b[1]}</span></Figure>
   </div>
 </Stage>;
 

@@ -56,7 +56,7 @@ const SideColumn = ({ off }: { off: boolean }) => <Stage><div className={`ui-app
 // The one primary action.
 const Agents = ({ all = false }: { all?: boolean }) => <Stage>
   <Card title="Your agents" sub="Three connected, one revoked."><div className="tp-acts">
-    <Button variant="primary" icon="key">Create token</Button>
+    <Button variant="primary" icon="plus">Create token</Button>
     <Button variant={all ? 'primary' : 'soft'}>Import agents</Button>
     <Button variant={all ? 'primary' : 'soft'}>Export</Button>
   </div></Card>
