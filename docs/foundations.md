@@ -91,8 +91,9 @@ supports it, these surfaces and typed fields use a squircle corner.
 
 **A dropdown panel is a rounded popover with the 18px `--radius-xl` corner.** This covers a
 select, an action menu, a filter chip's menu, the date picker, the account menu and the version
-switch. Its corner is round in every browser, never the squircle. A row stands 6px inside the
-edge, the `--radius-xs` inset, and has a 12px corner, so its curve follows the panel's.
+switch. Its corner is round in every browser, never the squircle. Each row runs from edge to
+edge with square corners, so the fill and the click target reach the panel edge as one full-width
+band.
 
 These parts keep another corner:
 

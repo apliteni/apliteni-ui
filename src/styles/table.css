@@ -779,8 +779,8 @@ a.ui-identity:hover { color: var(--strong); }
    --surface, as a menu item does. Light keeps the grey. The drawer adds no weight, so a
    checked row keeps its own stronger wash under the pointer. */
 @media (hover: hover) {
-  :where(.ui-drawer .ui-drawer__section) .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target) > :is(td, th) { background: var(--surface); }
-  :where(:root[data-theme="light"] .ui-drawer .ui-drawer__section) .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target) > :is(td, th) { background: var(--surface-3); }
+  :where(.ui-drawer .ui-drawer__section) .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target) > :is(td, th) { background-color: var(--surface); }
+  :where(:root[data-theme="light"] .ui-drawer .ui-drawer__section) .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target) > :is(td, th) { background-color: var(--surface-3); }
 }
 
 /* On a phone the cells pad by space-3 across and a card's end cells by space-4. A wide
