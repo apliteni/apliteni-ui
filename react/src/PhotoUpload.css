@@ -6,10 +6,10 @@
 .rx-photo-upload__user svg { inline-size: 32px; block-size: 32px; }
 .rx-photo-upload__control:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
 .rx-photo-upload__layer { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); border-radius: inherit; background: rgba(12, 14, 19, 0.75); color: #fff; font-size: var(--text-sm); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
-.rx-photo-upload__layer svg { inline-size: 18px !important; block-size: 18px !important; }
+.rx-photo-upload__layer svg { inline-size: 22px !important; block-size: 22px !important; }
 .rx-photo-upload__control:hover .rx-photo-upload__layer, .rx-photo-upload__control:focus-visible .rx-photo-upload__layer { display: flex; }
 .rx-photo-upload__badge { position: absolute; inset-inline-end: -2px; inset-block-end: -2px; display: grid; place-items: center; inline-size: 32px; block-size: 32px; border: 1px solid var(--control-edge); border-radius: 50%; background: var(--surface); color: var(--muted); }
-.rx-photo-upload__badge svg { inline-size: 16px !important; block-size: 16px !important; }
+.rx-photo-upload__badge svg { inline-size: 22px !important; block-size: 22px !important; }
 .rx-photo-upload__slot > .ui-btn { position: absolute; inset-inline-end: -10px; inset-block-start: -10px; }
 .rx-photo-upload__error { position: absolute; inset: 0; display: grid; place-items: center; border: 2px dashed var(--strong); border-radius: inherit; color: var(--strong); }
 .rx-photo-upload__error svg { inline-size: 24px !important; block-size: 24px !important; }

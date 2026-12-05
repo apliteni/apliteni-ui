@@ -80,7 +80,7 @@ export function PhotoUpload({ label = 'Photo', src, state, maxBytes = DEFAULT_LI
     </div>
     {failed && <Button size="sm" icon="refresh" onClick={() => input.current?.click()}>Retry</Button>}
     {error && <span className="rx-photo-upload__message">{error}</span>}
-    <input ref={input} className="ui-sr" type="file" accept="image/png,image/jpeg,image/webp" tabIndex={-1} onChange={onInput} />
+    <input ref={input} className="ui-sr" type="file" aria-label="Choose a photo" accept="image/png,image/jpeg,image/webp" tabIndex={-1} onChange={onInput} />
     <Modal open={cropOpen} title="Crop photo" onClose={() => setCropOpen(false)} footer={<><Button variant="ghost" onClick={() => setCropOpen(false)}>Cancel</Button><Button variant="primary" onClick={() => { setCropOpen(false); setLocalState('saved'); }}>Save photo</Button></>}>
       <p>Drag the photo to move it. To use another photo, choose a file.</p>
       {preview && <img className="rx-photo-upload__crop" src={preview} alt="" />}
