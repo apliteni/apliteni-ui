@@ -40,7 +40,8 @@
    stays the select's accessible name. stories/pagination-steps.test.js holds the row. */
 .ui-pager--steps,
 .ui-pager--steps .ui-pager__steps { flex-wrap: nowrap; }
-.ui-pager--steps :is(.ui-pager__steps, .ui-pager__size) { flex: none; }
+.ui-pager--steps .ui-pager__steps,
+.ui-pager--steps .ui-pager__size { flex: none; }
 .ui-pager--steps .ui-pager__status { min-width: 0; }
 @media (max-width: 560px) {
   .ui-pager--steps { column-gap: var(--space-2); }
