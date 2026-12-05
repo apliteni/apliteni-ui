@@ -61,7 +61,7 @@ function IconSet() {
     <div className="ic-wrap" style={{ ['--ic-size' as string]: `${size}px` }}>
       <div className="ic-head">
         <h1>Iconography</h1>
-        <p>{'One line set — 24×24, 1.7 stroke, '}<code>currentColor</code>{'. Feather / Lucide house style, shipped as inline SVG. Call '}<code>icon('name')</code>; click any glyph to copy that call.</p>
+        <p>{'A 24×24 set: line glyphs at a 1.7 stroke and filled brand marks, all in '}<code>currentColor</code>{'. Line glyphs follow Feather / Lucide; brand marks carry the filled artwork of each vendor. Shipped as inline SVG. Call '}<code>icon('name')</code>; click any glyph to copy that call.</p>
         {/* A kit toolbar, so the quiet size trigger takes the kit's row edge on a phone. #1039 */}
         <div className="ui-toolbar">
           <SearchField ariaLabel="Search icons" placeholder={`Search ${iconNames.length} icons…`} value={query} onChange={e => setQuery(e.target.value)} />
