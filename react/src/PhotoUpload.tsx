@@ -41,7 +41,7 @@ function PhotoControl({ shown, preview, coarse, error, onPick, onDrop }: PhotoCo
   const name = saved ? 'Change photo' : error ?? (shown === 'failed' ? 'Upload failed. Retry.' : 'Upload photo');
   return <button className="rx-photo-upload__control" type="button" aria-label={name} disabled={shown === 'uploading'} onClick={onPick}
     onDragOver={event => event.preventDefault()} onDrop={onDrop}>
-    {photo ? <img src={preview} alt="" /> : <Icon name="user" />}
+    {photo ? <img src={preview} alt="" /> : <span className="rx-photo-upload__user"><Icon name="user" /></span>}
     <PhotoStatus shown={shown} coarse={coarse} error={error} saved={saved} />
   </button>;
 }
