@@ -11,9 +11,11 @@
  *   UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals/dist/web-vitals.iife.js LINK_INK=1 \
  *     node --test stories/link-ink-matrix.test.js
  *
- * Chromium opens the Cards guideline at ten window sizes and on six devices, in light and dark:
+ * Chromium opens the Cards guideline and the Success callout at ten window sizes and on six
+ * devices, in light and dark:
  * the Galaxy Z Fold 7 and Flip 7 and their cover screens from Playwright's list, and a two-screen
- * phone of 466×678 and 890×626 at scale 3 with touch.
+ * phone of 466×678 and 890×626 at scale 3 with touch. The link in a success callout takes a
+ * darker accent under the pointer, so for it the walk asks for an ink that is not the body ink.
  *
  * Its limits: the default accent. No story draws a link in running text, so the walk adds one
  * paragraph with a bare link after the story's last part, where it moves nothing. Chromium touch
@@ -31,8 +33,12 @@ const SIZES = [[390, 844], [844, 390], [820, 1180], [1280, 800], [1920, 1080], [
 const DEVICES = ['Galaxy Z Fold 7', 'Galaxy Z Fold 7 Cover', 'Galaxy Z Flip 7', 'Galaxy Z Flip 7 Cover'];
 const DUO = [[466, 678], [890, 626]];
 const THEMES = ['light', 'dark'];
-const STORY = 'guidelines-cards--cards-page';
-const LINKS = [['text', '#link-ink-text a'], ['alone', 'a.ui-link--quiet']];
+// Each story with its links, as [kind, selector, the ink under the pointer].
+const STORIES = [
+  ['guidelines-cards--cards-page', [['text', '#link-ink-text a', 'accent'], ['alone', 'a.ui-link--quiet', 'accent']]],
+  ['react-callout--success', [['success', '.ui-callout--success a', 'changed']]],
+];
+const LINK_COUNT = STORIES.reduce((n, [, links]) => n + links.length, 0);
 
 const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
 
@@ -53,13 +59,13 @@ const READ = (selector) => {
     ring: a === document.activeElement && a.matches(':focus-visible') ? s.outlineStyle : null };
 };
 
-async function open(browser, port, vitals, context, theme) {
+async function open(browser, port, vitals, context, theme, story) {
   const ctx = await browser.newContext({ ...context, timezoneId: 'UTC', reducedMotion: 'reduce' });
   await ctx.addInitScript({ content: `${vitals}\nwindow.__cls = 0; webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true });` });
   const page = await ctx.newPage();
-  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${STORY}&viewMode=story&globals=theme:${theme}`);
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${story}&viewMode=story&globals=theme:${theme}`);
   await page.waitForFunction((id) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
-    && window.__STORYBOOK_PREVIEW__.currentRender.id === id, STORY);
+    && window.__STORYBOOK_PREVIEW__.currentRender.id === id, story);
   await page.waitForFunction(() => document.fonts.status === 'loaded');
   await page.evaluate(() => document.querySelector('#storybook-root').insertAdjacentHTML('beforeend',
     '<p id="link-ink-text">Read the <a href="#link-ink">Access guide</a> before you start.</p>'));
@@ -77,23 +83,24 @@ async function check(page, at, selector, before, want, found) {
   if (before && (s.fixed.length !== before.fixed.length || s.fixed.some((box, i) => moved(box, before.fixed[i])))) found.push(`${at}: a fixed element moved`);
   if (want.ink === 'body' && s.ink !== s.around) found.push(`${at}: the link ink ${s.ink} is not the body ink ${s.around}`);
   if (want.ink === 'accent' && s.ink !== s.accent) found.push(`${at}: the link ink ${s.ink} does not take the accent ${s.accent}`);
+  if (want.ink === 'changed' && s.ink === s.around) found.push(`${at}: the link ink ${s.ink} does not change from the body ink`);
   if (want.line !== undefined && (s.line === 'underline') !== want.line) found.push(`${at}: underline "${s.line}", ${want.line ? 'an underline' : 'none'} expected`);
   if (want.ring && s.ring !== 'solid') found.push(`${at}: the focus shows "${s.ring}", not the kit ring`);
   return s;
 }
 
 // Rest, then the pointer or a tap, then the key and Escape, for one link.
-async function walk(page, label, touch, found, seen) {
-  for (const [kind, selector] of LINKS) {
+async function walk(page, label, touch, found, seen, links) {
+  for (const [kind, selector, hover] of links) {
     const at = `${label} ${kind}`;
     const link = page.locator(selector).first();
     await link.scrollIntoViewIfNeeded();
-    let before = await check(page, `${at} rest`, selector, null, { ink: 'body', line: kind === 'text' }, found);
+    let before = await check(page, `${at} rest`, selector, null, { ink: 'body', line: kind !== 'alone' }, found);
     if (touch) await link.tap({ timeout: 5000 }); else await link.hover({ timeout: 5000 });
-    before = await check(page, `${at} ${touch ? 'tap' : 'hover'}`, selector, before, { ink: 'accent', line: true }, found);
+    before = await check(page, `${at} ${touch ? 'tap' : 'hover'}`, selector, before, { ink: hover, line: true }, found);
     if (!touch) {
       await page.mouse.down();
-      before = await check(page, `${at} press`, selector, before, { ink: 'accent', line: true }, found);
+      before = await check(page, `${at} press`, selector, before, { ink: hover, line: true }, found);
       await page.mouse.up();
       await page.mouse.move(0, 0);
     }
@@ -113,7 +120,7 @@ function setup(pw) {
   const build = path.join(root, 'storybook-static');
   assert.ok(existsSync(path.join(build, 'index.json')), `no Storybook build at ${build} — run: npm run build-storybook`);
   const ids = Object.keys(JSON.parse(readFileSync(path.join(build, 'index.json'), 'utf8')).entries);
-  assert.ok(ids.includes(STORY), `the Storybook build has no ${STORY}`);
+  for (const [story] of STORIES) assert.ok(ids.includes(story), `the Storybook build has no ${story}`);
   return { build, vitals: readFileSync(process.env.UI_WEB_VITALS, 'utf8') };
 }
 
@@ -130,8 +137,8 @@ test('a link takes body ink, the accent under the pointer or a tap, and the kit 
   ];
   const browser = await pw.chromium.launch({ executablePath: process.env.UI_CHROME });
   const server = await serve(build, path.join(build, 'iframe.html'));
-  const run = async (context, theme, fn) => {
-    const { ctx, page } = await open(browser, server.port, vitals, context, theme);
+  const run = async (context, theme, fn, story = STORIES[0][0]) => {
+    const { ctx, page } = await open(browser, server.port, vitals, context, theme, story);
     try { await fn(page); } finally { await ctx.close(); }
   };
   try {
@@ -141,29 +148,35 @@ test('a link takes body ink, the accent under the pointer or a tap, and the kit 
     for (const [label, context] of subjects) {
       const touch = Boolean(context.hasTouch);
       const mine = [];
-      for (const theme of THEMES) await run(context, theme, (page) => walk(page, `${label} ${theme}`, touch, mine, seen));
+      for (const theme of THEMES) {
+        for (const [story, links] of STORIES) await run(context, theme, (page) => walk(page, `${label} ${theme}`, touch, mine, seen, links), story);
+      }
       findings.push(...mine);
       table.push(`| ${label} | ${context.viewport.width}×${context.viewport.height} | ${touch ? 'touch' : 'mouse'} | ${mine.length ? 'fail' : 'pass'} |`);
     }
     process.stdout.write(`| Size or device | Viewport | Input | Result |\n| --- | --- | --- | --- |\n${table.join('\n')}\n`);
-    assert.equal(seen.size, subjects.length * THEMES.length * LINKS.length, 'a case of the census was not measured');
+    assert.equal(seen.size, subjects.length * THEMES.length * LINK_COUNT, 'a case of the census was not measured');
     assert.deepEqual(findings, []);
 
     // The mutations: each check must see its own failure.
     const caught = [];
-    const mutate = (css, says) => run({ viewport: { width: 1280, height: 800 } }, 'light', async (page) => {
+    const mutate = (css, says, [story, links] = STORIES[0]) => run({ viewport: { width: 1280, height: 800 } }, 'light', async (page) => {
       await page.addStyleTag({ content: css });
       await page.evaluate(frames);
       const found = [];
-      await walk(page, 'mutated', false, found, new Set());
+      await walk(page, 'mutated', false, found, new Set(), links);
       caught.push([says, found.some((f) => f.includes(says))]);
-    });
+    }, story);
     await mutate('a { color: var(--accent) !important; }', 'is not the body ink');
     await mutate('a:hover, a:active { color: inherit !important; }', 'does not take the accent');
     await mutate('#link-ink-text a { text-decoration: none !important; }', 'an underline expected');
     await mutate('a.ui-link--quiet { text-decoration: underline !important; }', 'none expected');
     await mutate('a:focus-visible { outline-style: none !important; }', 'not the kit ring');
     await mutate('a:hover { display: inline-block; padding-right: 200vw; }', 'sideways');
+    // The success callout link before #1062: accent ink at rest, and the same ink under the pointer.
+    const before1062 = '.ui-callout--success a, .ui-callout--success a:hover, .ui-callout--success a:active { color: color-mix(in srgb, var(--accent) 95%, var(--text)) !important; }';
+    await mutate(before1062, 'is not the body ink', STORIES[1]);
+    await mutate('.ui-callout--success a:is(:hover, :active) { color: inherit !important; }', 'does not change from the body ink', STORIES[1]);
     assert.deepEqual(caught.filter(([, ok]) => !ok).map(([says]) => says), [], 'a check did not see its own failure');
   } finally {
     await browser.close();

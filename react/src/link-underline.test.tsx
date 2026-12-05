@@ -32,6 +32,8 @@ import { readFileSync } from 'node:fs';
 import CENSUS from './link-underline.census.json';
 import { fileURLToPath } from 'node:url';
 import type { ReactElement } from 'react';
+import { Callout } from './primitives/Callout';
+import { Success } from './Callout.stories';
 // @ts-expect-error -- untyped JS module, shared with the contrast walk.
 import { STYLE_FILES } from '../../stories/lib/contrast.js';
 
@@ -191,6 +193,13 @@ describe('link ink: body ink, with no accent link at rest', () => {
     expect([ink(plain), ink(own), ink(alone)]).toEqual([body, body, body]);
     expect([plain, own, alone].map(underlined)).toEqual([true, true, false]);
     expect(KIT).not.toMatch(/ui-link--accent/);
+  });
+  // A tone may change the hover ink of a link, but not its ink at rest. The story has no render
+  // function, so the walk above does not mount it.
+  it('gives the link in the Success callout story body ink at rest', () => {
+    render(<Callout {...Success.args} />);
+    const a = document.querySelector('.ui-callout--success a')!;
+    expect(ink(a)).toBe(ink(a.parentElement!));
   });
   it('writes the accent ink and no thicker underline on hover for a text link and a standalone link', () => {
     const hover = /:is\(:hover, :active\)\)?\s*\{([^}]*)\}/g;
