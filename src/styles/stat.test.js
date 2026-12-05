@@ -469,7 +469,7 @@ test('the figure steps down at the width the specification records, one rank per
   const below = (token) => `var(${RANKS[RANKS.indexOf(token) - 1]})`;
   const resting = {
     band: valueOf(ruleFor('.ui-stat__value').body, 'font-size'),
-    open: valueOf(ruleFor('.ui-stats--open .ui-stat__value').body, 'font-size'),
+    open: valueOf(ruleFor('.ui-stats--open .ui-stats__list > .ui-stat:first-child .ui-stat__value').body, 'font-size'),
   };
 
   // Tiles take the band's step.
@@ -488,6 +488,31 @@ test('the figure steps down at the width the specification records, one rank per
   // different widths. Equal widths would mean one of them was never measured.
   assert.notEqual(stepFor('band').upper, stepFor('open').upper,
     'both layouts step at the same width, which no measurement produced');
+});
+
+/* M8: the open band's display size stays on the leading figure. The first result
+ * takes the display size and line; every figure after it keeps the standard
+ * figure, so one band does not set a whole row at display size. */
+test('only the open band\'s leading figure takes the display role', async () => {
+  const tokens = tokensFor('dark', 'default');
+  const px = (token) => {
+    const value = substitute(`var(${token})`, tokens);
+    const rem = /^([\d.]+)rem$/.exec(value);
+    return rem ? `${Number(rem[1]) * 16}px` : value;
+  };
+  const doc = new JSDOM(`<!doctype html><html><head><style>${substitute(RAW, tokens)}</style></head><body>${await statBand({
+    variant: 'open',
+    stats: [
+      { label: 'Income', value: '€ 6,459,401' },
+      { label: 'Cost', value: '€ 4,127,880' },
+    ],
+  })}</body></html>`).window;
+  const values = [...doc.document.querySelectorAll('.ui-stat__value')];
+  const style = (el) => doc.getComputedStyle(el);
+  assert.equal(style(values[0]).fontSize, px('--text-3xl'), 'the leading figure is not the display size');
+  assert.equal(style(values[0]).lineHeight, px('--line-display'), 'the leading figure does not keep the display line');
+  assert.equal(style(values[1]).fontSize, px('--text-2xl'), 'a figure after the leading one takes the display size too');
+  assert.equal(style(values[1]).lineHeight, px('--line-page'), 'a figure after the leading one leaves the standard line');
 });
 
 /* A band of up to three figures keeps one row above 19rem, and its value steps
