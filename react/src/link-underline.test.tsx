@@ -178,6 +178,64 @@ describe('link underline: a lone link', () => {
   });
 });
 
+// The ink of a link, compared with the ink of the paragraph around it.
+// It paints no hover, so the hover rules are read from the sheet.
+describe('link ink: body ink, with an accent opt-in', () => {
+  beforeAll(() => useSheet(KIT));
+  const ink = (a: Element) => window.getComputedStyle(a).color;
+  it('gives a text link and a standalone link body ink, and the accent link the accent', () => {
+    render(<p>Read <a href="#a">the terms</a>, <a href="#b" className="analytics-link">the report</a>,
+      <a href="#c" className="ui-link--quiet">View all</a> or <a href="#d" className="ui-link--accent">upgrade</a>.</p>);
+    const [plain, own, alone, accent] = document.querySelectorAll('a');
+    const body = ink(document.querySelector('p')!);
+    expect([ink(plain), ink(own)]).toEqual([body, body]);
+    expect(ink(accent)).not.toBe(body);
+    expect([plain, own, alone, accent].map(underlined)).toEqual([true, true, false, true]);
+  });
+  it('writes the strong ink and a 2px underline on hover for a text link and a standalone link', () => {
+    const hover = /:is\(:hover, :active\)\)?\s*\{([^}]*)\}/g;
+    const rules = [...KIT.matchAll(hover)].map((m) => m[1]).filter((body) => body.includes('--ring-width'));
+    expect(rules.length).toBe(2);
+    for (const body of rules) {
+      expect(body).toMatch(/color: var\(--strong\)/);
+      expect(body).toMatch(/text-decoration-thickness: calc\(2 \* var\(--ring-width\)\)/);
+    }
+  });
+});
+
+// JSDOM paints no hover and does not sort rules by specificity, so the sheet is read. The state
+// rule of a link in text must stand at (0,0,1) like its rest rule: a consumer's one-class colour
+// rule then wins on hover and press, as docs/foundations.md "Text ink" promises.
+describe('link ink: a consumer rule wins on hover and press', () => {
+  /** The selector of the sheet's hover rule for a link in text. */
+  const selector = (sheet: string) => {
+    const hit = [...sheet.matchAll(/(^|\n)(a:where\([^{]*:is\(:hover, :active\)\)?)\s*\{/g)].map((m) => m[2]);
+    expect(hit.length, 'the hover rule for a link in text is not in the sheet').toBe(1);
+    return hit[0];
+  };
+  /** The selector with each :where() group cut out, which is what is left to count. */
+  const counted = (sel: string) => {
+    let out = '';
+    for (let i = 0; i < sel.length; i++) {
+      if (sel.startsWith(':where(', i)) {
+        let depth = 0;
+        i += ':where'.length;
+        do { if (sel[i] === '(') depth += 1; else if (sel[i] === ')') depth -= 1; i += 1; } while (depth > 0);
+        i -= 1;
+      } else out += sel[i];
+    }
+    return out;
+  };
+  it('counts only the element in the hover rule, so a one-class rule outranks it', () => {
+    expect(counted(selector(KIT))).toBe('a');
+  });
+  it('rejects a hover rule whose state stands outside the :where()', () => {
+    const mutated = KIT.replace(/(\.brand)(\):is\(:hover, :active\))\)( \{)/, '$1)$2$3');
+    expect(mutated, 'the hover rule is not in the sheet').not.toBe(KIT);
+    expect(counted(selector(mutated))).not.toBe('a');
+  });
+});
+
 describe('link underline: the gate rejects', () => {
   afterEach(() => useSheet(KIT));
 

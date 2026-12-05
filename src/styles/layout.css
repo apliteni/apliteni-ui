@@ -794,7 +794,6 @@
 }
 .ui-auth__sub { color: var(--text); font-size: var(--text-base); line-height: 1.55; margin-bottom: 26px; }
 .ui-auth__foot { margin-top: 24px; text-align: center; font-size: var(--text-sm); color: var(--text); }
-.ui-auth__foot a { color: var(--accent); }
 /* #850: "or" keeps its two lines and stands centred at the label rank, with the group gap
    above and below it. why: docs/foundations.md#spacing-and-rhythm */
 .ui-divider { display: flex; align-items: center; gap: 14px; margin: var(--space-10) 0; color: var(--text); font-size: var(--text-sm); font-weight: var(--weight-medium); }
