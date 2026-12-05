@@ -236,7 +236,7 @@ test('the glyph steps turn the page with keys, clicks and taps, and keep the foc
       ['two rows', (page) => page.addStyleTag({ content: `
         .ui-pager.ui-pager--steps { column-gap: var(--space-4); }
         .ui-pager--steps, .ui-pager--steps .ui-pager__steps { flex-wrap: wrap; }
-        .ui-pager--steps :is(.ui-pager__steps, .ui-pager__size) { flex: initial; }
+        .ui-pager--steps .ui-pager__steps, .ui-pager--steps .ui-pager__size { flex: initial; }
         .ui-pager--steps .ui-pager__size-label { position: static; width: auto; height: auto; clip-path: none; }` })],
       ['name Rows', (page) => page.evaluate(() => document.querySelector('.ui-pager__size-label').remove())],
     ]) {
