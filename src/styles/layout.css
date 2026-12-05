@@ -498,6 +498,10 @@
 /* A filter bar inside its table's card sits one inner gap above the table, the
    same step the card title keeps above the bar. why: guidelines/dense-tables.md */
 .ui-card > .ui-toolbar:not(:last-child) { margin-bottom: var(--space-2); }
+/* A control row under content in a card, such as an editor's Send row, belongs to that
+   content, so it sits one inner gap below it. A title's larger margin still wins, as the
+   margins collapse. why: docs/foundations.md#spacing-and-rhythm */
+.ui-card > * + .ui-toolbar { margin-top: var(--space-2); }
 .ui-toolbar > .ui-input,
 .ui-toolbar > .ui-input-group { flex: 1 1 6rem; min-width: 0; }
 /* The line between filter tiles and the next control on a toolbar: the owner, r85. It stands
