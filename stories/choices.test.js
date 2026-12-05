@@ -1,7 +1,9 @@
 /* Rule: a choice is a row of tiles, a list of marks or a set of blocks (#979). One choice is a
  * radio group: the arrow keys move and choose, and a click or a tap chooses. Several choices are
  * checkboxes: each is a Tab stop, and Space, a click or a tap turns it on or off. A click on a
- * block's second line chooses the block. Opening a tab with the new-item dot hides the dot and
+ * block's second line chooses the block. The pointer on a label in a list shows the Row fill behind
+ * it, checked or not, on a device with hover only, and never on a disabled label or a block (#860).
+ * Opening a tab with the new-item dot hides the dot and
  * keeps its room. Each key, click and tap keeps the focus in the story, keeps every option within
  * 1px of where it stood, keeps the cumulative layout shift under 0.1 and causes no sideways
  * scroll.
@@ -45,7 +47,8 @@ const CONTROLS = '.ui-seg button, .ui-check input, .ui-tabs__tab:has(.ui-dot--ne
 const COMPONENTS = ['Segmented', 'CheckList', 'Checkbox', 'Tabs'];
 
 // The story's state: the focused control by its name, each control's chosen state, the number
-// of seen dots, each option's box, the layout shift so far and the page's sideways overflow.
+// of seen dots, each option's box, the layout shift so far, the page's sideways overflow and
+// whether the label under the pointer shows the Row fill.
 // A control is named by its aria-label, its label or its words. Evaluated in the page.
 const READ = (controls) => {
   const story = document.querySelector('#storybook-root');
@@ -61,6 +64,12 @@ const READ = (controls) => {
     // Page coordinates: a click that scrolls a low option into view does not move it.
     boxes: boxes.map((el) => { const r = el.getBoundingClientRect(); return [r.left + scrollX, r.top + scrollY, r.width, r.height]; }),
     cls: window.__cls, over: doc.scrollWidth - doc.clientWidth,
+    hover: (() => {
+      const label = [...story.querySelectorAll('.ui-check:hover')].at(-1);
+      if (!label) return null;
+      const fill = getComputedStyle(label, '::after');
+      return fill.content !== 'none' && fill.backgroundColor !== 'rgba(0, 0, 0, 0)' ? 'fill' : 'none';
+    })(),
   };
 };
 // The kind of a choice control. Evaluated in the page.
@@ -79,6 +88,8 @@ export const uncovered = (discovered, covered) => [...discovered.keys()].filter(
 const MISSES = (state, want) => Object.entries(want).filter(([key, value]) => (typeof value === 'object'
   ? Object.entries(value).some(([field, v]) => state[key][field] !== v) : state[key] !== value)).map(([key]) => key);
 const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
+// A touch screen has no hover, so the Row fill shows only under a mouse.
+const rowFill = (touch) => ({ hover: touch ? 'none' : 'fill' });
 const press = (locator, touch) => (touch ? locator.tap({ timeout: 3000 }) : locator.click({ timeout: 3000 }));
 /** A block's label covers the whole block with its ::after, so a hint is hit at its own place, not as an element. */
 async function pressAt(page, locator, touch) {
@@ -112,6 +123,7 @@ const WALKS = [
   { story: 'react-fields--radio-blocks', ready: '.ui-check-list--blocks', actions: [
     ['pointer: the second line of Monthly', (page, touch) => pressAt(page, page.getByText('On the first working day of the month.'), touch),
       { chosen: { Weekly: false, Monthly: true } }],
+    ['pointer: rest on Weekly, a block', (page) => page.getByText('Weekly', { exact: true }).hover(), { hover: 'none' }],
     ['key: ArrowUp from Monthly', async (page) => { await page.getByLabel('Monthly').focus(); await page.keyboard.press('ArrowUp'); },
       { focus: 'Weekly', chosen: { Weekly: true, Monthly: false } }],
   ] },
@@ -124,11 +136,14 @@ const WALKS = [
     ['key: ArrowDown from Weekly', async (page) => { await page.getByLabel('Weekly').focus(); await page.keyboard.press('ArrowDown'); },
       { focus: 'Monthly', chosen: { Weekly: false, Monthly: true } }],
     ['pointer: Weekly', (page, touch) => press(page.getByText('Weekly', { exact: true }), touch), { chosen: { Weekly: true } }],
+    ['pointer: rest on Weekly, chosen', (page) => page.getByText('Weekly', { exact: true }).hover(), rowFill],
+    ['pointer: rest on On request, disabled', (page) => page.getByText('On request').hover(), { hover: 'none' }],
   ] },
   { story: 'react-fields--checkbox-list', ready: '.ui-check-list', actions: [
     ['pointer: Product news', (page, touch) => press(page.getByText('Product news'), touch), { chosen: { 'Product news': true } }],
     ['key: Space on Invoices', async (page) => { await page.getByLabel('Invoices').focus(); await page.keyboard.press('Space'); },
       { focus: 'Invoices', chosen: { Invoices: false } }],
+    ['pointer: rest on Weekly summary', (page) => page.getByText('Weekly summary').hover(), rowFill],
   ] },
   { story: 'react-tabs--new-item', ready: '.ui-tabs__tab', actions: [
     ['key: ArrowRight to the new tab', async (page) => { await focusChosen(page); await page.keyboard.press('ArrowRight'); },
@@ -159,7 +174,8 @@ async function run(page, walk, label, touch) {
   let ran = 0;
   const read = () => page.evaluate(([fn, controls]) => (0, eval)(`(${fn})`)(controls), [READ.toString(), CONTROLS]);
   let before = await read();
-  for (const [name, act, want] of walk.actions) {
+  for (const [name, act, wanted] of walk.actions) {
+    const want = typeof wanted === 'function' ? wanted(touch) : wanted;
     const at = `${label} ${walk.story} ${name}`;
     try {
       await act(page, touch);
@@ -263,7 +279,7 @@ test('each choice works with keys, clicks and taps, and keeps the focus and the 
       'a dropped walk left every discovered kind covered: the coverage check sees nothing');
 
     // The mutations: each check must see its own failure.
-    const [tiles, , , radioBlocks, , , , tabs] = WALKS;
+    const [tiles, , , radioBlocks, , , checkList, tabs] = WALKS;
     const caught = [];
     for (const [says, walk, setup] of [
       ['focus left', tiles, (page) => page.evaluate(() => document.addEventListener('keydown', () => setTimeout(() => document.activeElement.blur()), true))],
@@ -276,6 +292,7 @@ test('each choice works with keys, clicks and taps, and keeps the focus and the 
         if (e.key.startsWith('Arrow')) e.stopPropagation();
       }, true))],
       ['the chosen', radioBlocks, (page) => page.addStyleTag({ content: '.ui-check-list--blocks .ui-check > span::after { content: none !important; }' })],
+      ['the hover', checkList, (page) => page.addStyleTag({ content: '.ui-check::after { content: none !important; }' })],
       ['the seen', tabs, (page) => page.evaluate(() => document.addEventListener('keydown', (e) => {
         if (e.key.startsWith('Arrow')) e.stopPropagation();
       }, true))],
