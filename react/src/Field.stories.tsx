@@ -88,6 +88,31 @@ export const FieldActionsDisabled: StoryObj = { name: 'Field actions, disabled',
   <TextField label="Password" type="password" action="reveal" defaultValue="demo-lantern-42" disabled />
   <TextField label="Payment link" action="copy" defaultValue="pay.example.test/demo-1042" disabled />
 </div>) };
+// Fields side by side, as many as fit at 12rem each. A 12rem wider than the row, as with a
+// large browser text size on a phone, shrinks to the row.
+const fieldRow = (fields: ReactNode) => <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(12rem, 100%), 1fr))', gap: 'var(--space-5)' }}>{fields}</div>;
+// A card of a set panel width on the page. The story runs full screen, so the centred layout
+// does not shrink a row of fields to one column.
+const formPage = (body: ReactNode, panel: 'md' | 'lg') => <div style={{ padding: 'var(--space-10) var(--space-6)' }}><div style={{ maxWidth: `calc(var(--panel-${panel}) + var(--space-6) * 2)` }}>{onCard(body)}</div></div>;
+// A short text inside the field, before or after the value, and the copy glyph after a value. #979
+export const TextBeforeAndAfter: StoryObj = { name: 'Text before and after', parameters: { layout: 'fullscreen' }, render: () => formPage(<div className="ui-stack">
+  {fieldRow(<>
+    <TextField label="Amount" before="$" inputMode="decimal" autoComplete="off" defaultValue="1,240.00" />
+    <TextField label="Fee" after="%" inputMode="decimal" autoComplete="off" defaultValue="12.5" />
+  </>)}
+  <TextField label="Payment link" action="copy" defaultValue="pay.example.test/demo-1042" readOnly />
+</div>, 'md') };
+export const TextBeforeAndAfterStates: StoryObj = { name: 'Text before and after, states', parameters: { layout: 'fullscreen' }, render: () => formPage(<div className="ui-stack">
+  {fieldRow(<>
+    <TextField label="Amount" before="$" inputMode="decimal" defaultValue="0.00" error="Enter an amount above 0." />
+    <TextField label="Fee" after="%" inputMode="decimal" defaultValue="120" error="Enter a fee up to 100." />
+  </>)}
+  {fieldRow(<>
+    <TextField label="Amount" before="$" defaultValue="1,240.00" disabled />
+    <TextField label="Fee" after="%" defaultValue="12.5" disabled />
+  </>)}
+  <TextField label="Website" icon="link" before="https://" defaultValue="pay.example.test" readOnly />
+</div>, 'md') };
 // A value the reader cannot edit takes the copy glyph right after it.
 export const CopyAfterValue: StoryObj = { name: 'Copy after a value', render: () => onCard(<KeyValueList rows={[
   { label: 'Account', value: <>DE00 0000 0000 0000 0000 00<CopyButton label="Account" value="DE00000000000000000000" /></> },
@@ -116,9 +141,7 @@ export const DropdownControl: StoryObj = { render: () => onCard(<div style={{ di
 // A text input, a dropdown and a date picker side by side: in a field all three take
 // the input's height. The input has the field corner, and the triggers keep the pill. #812, #836
 // Full screen like TextFields, so the centred layout does not shrink the row to one column.
-const formRow = (fields: ReactNode) => <div style={{ padding: 'var(--space-10) var(--space-6)' }}><div style={{ maxWidth: 'calc(var(--panel-lg) + var(--space-6) * 2)' }}>{onCard(<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))', gap: 'var(--space-5)' }}>
-  {fields}
-</div>)}</div></div>;
+const formRow = (fields: ReactNode) => formPage(fieldRow(fields), 'lg');
 export const FormRow: StoryObj = { parameters: { layout: 'fullscreen' }, render: () => formRow(<>
   <TextField label="Task" defaultValue="Pay the studio invoice" />
   <Field label="Owner">{control => <Dropdown {...control} variant="select" items={OWNERS} value="Avery Example" selectedValue="avery" />}</Field>

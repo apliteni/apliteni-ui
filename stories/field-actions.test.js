@@ -18,7 +18,11 @@
  * Each kind must be clicked or focused by a step of a walk below, or the gate fails. A new story
  * with a known kind is covered, and a new kind needs a walk.
  *
- * It walks three stories in a new context at each of ten window sizes and on six devices: the
+ * A short text inside a field, before or after the value (#979), takes no pointer: a click or a
+ * tap on it puts the focus in the field. On every subject the value stands 8px from each such
+ * text, within 1px, so the measured room has replaced the first room of 1ch a character.
+ *
+ * It walks four stories in a new context at each of ten window sizes and on six devices: the
  * Galaxy Z Fold 7 and Flip 7 and their cover screens from Playwright's list, and a two-screen
  * phone of 466×678 and 890×626 at scale 3 with touch. The pointer steps click with a mouse and
  * tap on a touch screen.
@@ -44,6 +48,12 @@
  * apply a margin to a placeholder, so there it stops at the action's room. The baseline is
  * the bottom of each cell's first text line, which is the same font in both, within 1px. Two
  * layers may come 0.5px closer than 44px, the rounding of a 1.5 line height.
+ *
+ * It also opens each story of fields side by side at 390×844 with a 32px browser default font,
+ * in light and dark, and fails a page that scrolls sideways (#979 design review). The stories
+ * are found in the Fields source: each export that calls its row helper. Limits: Chromium's
+ * default font setting, set per page through the DevTools protocol, not a page zoom or a host's
+ * own root size.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -150,6 +160,15 @@ export function actionComponents() {
   return names;
 }
 
+/** The Fields stories that put fields side by side: each export whose render calls a row helper. */
+export function rowStories() {
+  const source = readFileSync(path.join(root, 'react/src/Field.stories.tsx'), 'utf8');
+  return source.split(/^(?=export const |const |\/\/)/m).filter((part) => part.startsWith('export const ') && /\b(?:fieldRow|formRow)\(/.test(part))
+    .map((part) => /^export const (\w+)/.exec(part)?.[1]).filter(Boolean);
+}
+// The row helper's columns before the fix: a 12rem column wider than a phone's row.
+const OLD_ROW = 'repeat(auto-fit, minmax(12rem, 1fr))';
+
 /** The discovered kinds that no walk step reached. */
 export const uncovered = (discovered, covered) => [...discovered.keys()].filter((kind) => !covered.has(kind))
   .map((kind) => `${kind}, drawn by ${discovered.get(kind).slice(0, 3).join(', ')}, has no walk`);
@@ -160,6 +179,27 @@ const MISSES = (state, want) => Object.entries(want).filter(([key, value]) => (t
 const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))));
 const press = (locator, touch) => (touch ? locator.tap({ timeout: 3000 }) : locator.click({ timeout: 3000 }));
 const button = (page, name) => page.getByRole('button', { name, exact: true });
+// A text inside a field takes no pointer, so a press on it goes to the field under it.
+const pressAt = async (page, selector, touch) => {
+  const box = await page.locator(selector).first().boundingBox();
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await (touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+};
+// The gap from each text inside a field to the value: the value's start or end less the text's
+// edge. Evaluated in the page.
+const ADDON_GAPS = () => [...document.querySelectorAll('#storybook-root .ui-input-addon')].flatMap((group) => {
+  const input = group.querySelector(':scope > .ui-input');
+  const r = input.getBoundingClientRect();
+  const css = getComputedStyle(input);
+  const start = r.left + parseFloat(css.borderLeftWidth) + parseFloat(css.paddingLeft);
+  const end = r.right - parseFloat(css.borderRightWidth) - parseFloat(css.paddingRight);
+  const name = document.querySelector(`label[for="${input.id}"]`)?.textContent.trim();
+  const before = group.querySelector(':scope > .ui-input-addon__before')?.getBoundingClientRect();
+  const after = group.querySelector(':scope > .ui-input-addon__after')?.getBoundingClientRect();
+  return [...(before ? [{ name, side: 'before', gap: start - before.right }] : []), ...(after ? [{ name, side: 'after', gap: after.left - end }] : [])];
+});
+const GAPPED = (gaps) => gaps.filter((g) => Math.abs(g.gap - 8) > 1)
+  .map((g) => `${g.name}'s text ${g.side} the value stands ${g.gap.toFixed(1)}px from it, not 8px: the text gap`);
 
 const WALKS = [
   { story: 'react-fields--field-actions', ready: '.ui-input-action', actions: [
@@ -185,6 +225,12 @@ const WALKS = [
     ['key: Escape on the cross', (page) => page.keyboard.press('Escape'), { focus: 'Search tasks', open: 'false' }],
     ['pointer: the cross', (page, touch) => press(button(page, 'Clear search'), touch), { focus: 'Search tasks', values: { 'Search tasks': '' } }],
   ] },
+  { story: 'react-fields--text-before-and-after', ready: '.ui-input-addon', actions: [
+    ['pointer: the text after the fee', (page, touch) => pressAt(page, '.ui-input-addon__after', touch), { focus: 'Fee' }],
+    ['key: Shift+Tab to the amount', (page) => page.keyboard.press('Shift+Tab'), { focus: 'Amount' }],
+    ['pointer: copy', (page, touch) => press(button(page, 'Copy payment link'), touch), { focus: 'Copy payment link', status: 'Copied' }],
+    ['pointer: the text before the amount', (page, touch) => pressAt(page, '.ui-input-addon__before', touch), { focus: 'Amount' }],
+  ] },
   { story: 'react-searchfield--with-value-small', ready: '.ui-input-action', actions: [
     ['pointer: the cross', (page, touch) => press(button(page, 'Clear search'), touch), { focus: 'Search invoices', values: { 'Search invoices': '' } }],
     ['key: type, Tab to the cross and Enter', async (page) => {
@@ -205,7 +251,9 @@ for (const type of ['click', 'focusin']) document.addEventListener(type, (e) => 
   if (action) window.__kinds.add((${KIND})(action));
 }, true);` });
   const page = await ctx.newPage();
-  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${walk.story}&viewMode=story&globals=theme:light`);
+  // A browser default font size, as a reader sets it: Chromium's own setting, not page CSS.
+  if (walk.fontSize) await (await ctx.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: walk.fontSize } });
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${walk.story}&viewMode=story&globals=theme:${walk.theme ?? 'light'}`);
   await page.waitForFunction((id) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
     && window.__STORYBOOK_PREVIEW__.currentRender.id === id, walk.story);
   await page.locator(walk.ready).first().waitFor();
@@ -319,6 +367,7 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
     findings.push(...roomy);
     const covered = new Set();
     const table = [];
+    let texts = 0;
     for (const [label, context] of subjects) {
       const touch = Boolean(context.hasTouch);
       const row = [];
@@ -328,6 +377,9 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
         const { found, ran, kinds } = await run(page, walk, label, touch);
         kinds.forEach((kind) => covered.add(kind));
         findings.push(...found);
+        const gaps = await page.evaluate(ADDON_GAPS);
+        texts += gaps.length;
+        findings.push(...GAPPED(gaps).map((f) => `${label} ${walk.story}: ${f}`));
         if (ran !== walk.actions.length) findings.push(`${label} ${walk.story}: ${ran} of ${walk.actions.length} steps ran`);
         row.push(`${walk.story} ${width}px ${ran} steps ${found.length ? 'fail' : 'pass'}`);
         await ctx.close();
@@ -354,6 +406,21 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
     process.stdout.write(`narrow: ${widths} widths from 320px to 560px measured\n`);
     assert.equal(widths, placed.length * 2 * 121, 'a width from 320px to 560px was not measured');
     assert.equal(table.length, SIZES.length + DEVICES.length + DUO.length, 'a size or a device was not measured');
+    process.stdout.write(`text gaps: ${texts} measured\n`);
+    assert.equal(texts, table.length * 2, 'the text before the amount and after the fee were not measured on every subject');
+    // A large browser text size: each row of fields fits the phone in both themes.
+    const rows = entries.filter((e) => e.importPath.endsWith('/Field.stories.tsx') && rowStories().includes(e.exportName)).map((e) => e.id);
+    assert.ok(rows.length >= 5 && rows.includes('react-fields--text-before-and-after'), `the row discovery found only ${rows.join(', ')}`);
+    let large32 = 0;
+    for (const story of rows) for (const theme of ['light', 'dark']) {
+      const { ctx, page } = await open(browser, server.port, vitals, { viewport: { width: 390, height: 844 } }, { story, theme, fontSize: 32, ready: '.ui-field' });
+      const { over } = await page.evaluate(READ);
+      if (over > 0) findings.push(`32px text ${theme} ${story}: the page scrolls ${over}px sideways: the large text`);
+      large32++;
+      await ctx.close();
+    }
+    process.stdout.write(`large text: ${large32} stories and themes measured (${rows.join(', ')})\n`);
+    assert.equal(large32, rows.length * 2, 'a row story was not measured in both themes');
     assert.deepEqual(findings, []);
     assert.deepEqual(uncovered(discovered, covered), [], 'a discovered field action has no walk');
     // The coverage mutation: without the query walk's kinds, its clear must be reported.
@@ -416,6 +483,24 @@ test('each field action works with keys, clicks and taps, and keeps the focus an
       await page.addStyleTag({ content: '.ui-glyph-after { white-space: normal !important; }' });
       const { findings: found } = await narrow(page, false);
       caught.push(['the lone glyph', found.some((f) => f.includes('the lone glyph')), found.slice(0, 3)]);
+      await ctx.close();
+    }
+    {
+      // A field that keeps only its own inset puts the value under the text before it.
+      const { ctx, page } = await open(browser, server.port, vitals, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, WALKS[2]);
+      await page.addStyleTag({ content: '.ui-input-addon > .ui-input { padding-inline: 15px !important; }' });
+      await page.evaluate(frames);
+      const found = GAPPED(await page.evaluate(ADDON_GAPS));
+      caught.push(['the text gap', found.length === 2, found]);
+      await ctx.close();
+    }
+    {
+      // The row's old 12rem minimum is 384px with a 32px default font, wider than the row.
+      const { ctx, page } = await open(browser, server.port, vitals, { viewport: { width: 390, height: 844 } }, { story: 'react-fields--text-before-and-after', fontSize: 32, ready: '.ui-field' });
+      const grids = await page.evaluate((old) => [...document.querySelectorAll('#storybook-root [style*="12rem"]')].map((el) => { el.style.gridTemplateColumns = old; return el; }).length, OLD_ROW);
+      await page.evaluate(frames);
+      const { over } = await page.evaluate(READ);
+      caught.push(['the large text', grids > 0 && over > 0, { grids, over }]);
       await ctx.close();
     }
     {

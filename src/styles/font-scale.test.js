@@ -30,6 +30,8 @@ const KEPT = [
   { file: 'layout.css', selector: FIELD_CIRCLE, value: '16px' },
   // A proposed value takes the field trigger's size, so Apply moves no letter. #888
   { file: 'ProposedValue.css', selector: '.ui-field > .ui-proposed > .ui-proposed__value', value: '16px' },
+  // A text before or after the value takes the field's size, so it stays on the value's line. #979
+  { file: 'Field.css', selector: '.ui-input-addon__before, .ui-input-addon__after', value: '16px' },
   // Fluid display type of the landing page.
   { file: 'layout.css', selector: '.ui-hero__title', value: 'clamp(38px, 6.4vw, 66px)' },
   { file: 'layout.css', selector: '.ui-hero__sub', value: 'clamp(16px, 2.1vw, 20px)' },
