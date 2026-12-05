@@ -112,7 +112,7 @@
 
 **Rule:** Give facts that mean different things different looks side by side.
 
-**Why:** Facts that look the same must each be read.
+**Why:** Facts that look alike read as one kind, the Gestalt principle of similarity, so each kind must be read word by word.
 
 **Do:** Give each kind its own kit part.
 

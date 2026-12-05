@@ -57,7 +57,8 @@ const Units = ({ sections }: { sections: DropdownSection[] }) => <Stage><div sty
 const FLAT: DropdownSection[] = [{ items: UNITS.flatMap((group) => [{ label: group.label!, disabled: true }, ...(group.items || [])]) }];
 
 // A history card's head. The do gives each fact its own kit part; the don't sets the same four
-// facts in the muted caption line.
+// facts in the muted caption line. A bare glyph strokes under 1.5px, so the stage glyph takes the
+// card row glyph's box and stroke.
 const row = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-2) var(--space-5)' } as const;
 const pair = { display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)' } as const;
 const History = ({ children }: { children: ReactNode }) => <Stage><Card title="Who pays">{children}</Card></Stage>;
@@ -93,7 +94,7 @@ const specimens = [
       <Badge variant="info">Answer changed</Badge>
       <span style={pair}><Avatar personKey="alex-morgan" name="Alex Morgan" />Alex Morgan</span>
       <time dateTime="2026-12-03T16:40">Dec 3, 2026, 4:40 PM</time>
-      <span style={pair}><Icon name="layers" />At stage 2</span>
+      <span style={pair}><span className="ui-card__glyph"><Icon name="layers" /></span>At stage 2</span>
     </div></History>,
     dont: () => <History><p className="ui-chart__caption" style={row}>
       <span>Alex Morgan</span><span>Dec 3, 2026, 4:40 PM</span><span>Stage 2 at change</span><span>Answer changed</span>
