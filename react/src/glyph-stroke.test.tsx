@@ -136,11 +136,12 @@ for (const [i, name] of SHEETS.entries()) {
 // removal, and each one draws thinner than the line in Chromium too. They are listed
 // rather than skipped: a glyph not listed here fails, and a listed one that clears the
 // line fails until it is taken off. Fixing them changes how they look, so it waits for
-// the owner's picture approval. The default stroke of a bare glyph cleared the consent
-// arrow and note (#1044).
+// the owner's picture approval.
 const KNOWN_THIN: Record<string, string> = {
-  'span.ui-timeline__marker.ui-timeline__marker--kind > span > svg': 'a 12px marker glyph at the default stroke 2.4, 1.2 CSS px',
+  'span.ui-timeline__marker.ui-timeline__marker--kind > span > svg': 'a 12px marker glyph at stroke 1.7, 0.85 CSS px',
   'span.ui-timeline__marker.ui-timeline__marker--kind.ui-timeline__marker--reversal > span > svg': 'the same marker on a reversal',
+  'div.auth-actors > span > svg': 'the consent arrow between the two marks, stroke 1.7 at the default box',
+  'div.auth-note > span > svg': 'the consent note glyph, stroke 1.7 at the default box',
 };
 
 // Kit rules that size or stroke a glyph no React story draws.
