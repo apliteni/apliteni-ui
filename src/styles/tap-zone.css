@@ -437,7 +437,4 @@
     width: min(max(100%, var(--tap-min)), calc(100% + var(--tap-clear-x)));
     height: min(max(100%, var(--tap-min)), calc(100% + var(--tap-clear-y)));
   }
-  /* A select takes no layer, so the rows select is itself 44px high. It draws no edge, and the
-     steps stay 32px. #904 */
-  .ui-pager--steps .ui-pager__size-select { min-height: var(--tap-min); }
 }
