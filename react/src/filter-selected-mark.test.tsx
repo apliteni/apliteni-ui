@@ -5,7 +5,7 @@
  *
  * Since #877 the chosen row takes the shared selected fill, `--selected-fill`, which the
  * panel re-declares in tokens.css, a step of about 1.2:1 on the panel, so on its own it is what WCAG 2.2
- * SC 1.4.1 forbids; the kit's 16px check, in neutral ink, is the non-colour cue, and
+ * SC 1.4.1 forbids; the kit's 16px check, in the selected ink, is the non-colour cue, and
  * SC 1.4.11 asks 3:1 of it. This measures the pair, and what hover and focus may not
  * take away. Hover keeps the selected fill and draws no outline, and focus keeps the
  * fill under the kit's band in the accent, an `outline` since #578,
@@ -171,7 +171,7 @@ function measureMark(subject) {
   assert.ok(r.tickShown, `${subject.id}: the ground is under 3:1, so the check may not be hidden`);
   const tickRatio = ratio(r.tickInk, r.ground);
   assert.ok(tickRatio >= AA_LARGE, `${subject.id}: the check is ${tickRatio.toFixed(2)}:1 over the ground, under 1.4.11's 3:1`);
-  assert.deepEqual(r.tickInk.slice(0, 3), parseColour(r.text).slice(0, 3), `${subject.id}: the check is not the neutral --text ink`);
+  assert.deepEqual(r.tickInk.slice(0, 3), parseColour(r.ink).slice(0, 3), `${subject.id}: the check is not the selected ink`);
   assert.equal(r.labelInk, r.ink, `${subject.id}: the chosen label is not --selected-ink`);
   assert.ok(r.labelRatio >= AA_TEXT, `${subject.id}: the chosen label is ${r.labelRatio.toFixed(2)}:1 on the ground`);
   return { step: r.step, tick: tickRatio, label: r.labelRatio };
@@ -367,7 +367,7 @@ for (const theme of THEMES) {
 }
 
 for (const theme of THEMES) {
-  test(`a chosen filter-menu row carries the selected fill and a neutral check in ${theme}`, async () => {
+  test(`a chosen filter-menu row carries the selected fill and a selected-ink check in ${theme}`, async () => {
     const { found } = await subjects(theme);
     assert.ok(found.length >= ROW_FLOOR,
       `swept ${found.length} chosen filter-menu rows, floor ${ROW_FLOOR}: a story stopped drawing one`);
@@ -399,7 +399,7 @@ const MUTATIONS = [
   ['the ground made a hard fill', (row, ctx) => { row.style.background = HARD_FILL[ctx.theme]; }, /hard fill, not a quiet ground/],
   ['the check hidden', (row) => { row.querySelector('.ui-dropdown__tick').style.display = 'none'; }, /check may not be hidden/],
   ['the check painted the ground it sits on', (row, ctx) => { row.querySelector('.ui-dropdown__tick').style.color = asOpaque(ctx.ground); }, /under 1\.4\.11's 3:1/],
-  ['the check painted in the accent', (row, ctx) => { row.querySelector('.ui-dropdown__tick').style.color = ctx.accent; }, /not the neutral --text ink/],
+  ['the check painted in the accent', (row, ctx) => { row.querySelector('.ui-dropdown__tick').style.color = ctx.accent; }, /not the selected ink/],
   ['the chosen label painted the ground it sits on', (row, ctx) => { row.querySelector('.ui-dropdown__label').style.color = asOpaque(ctx.ground); }, /is not --selected-ink/],
 ];
 

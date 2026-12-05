@@ -632,7 +632,7 @@
    },
    {
     "file": "src/styles/dropdown.css",
-    "pattern": ".ui-dropdown__group {"
+    "pattern": "font-weight: var(--weight-bold);"
    }
   ],
   "distinct-facts": [
@@ -1449,7 +1449,7 @@
   "unread-rows": [
    {
     "file": "react/src/dropdown-rows.tsx",
-    "pattern": "export const flushOf"
+    "pattern": "An unread row says so to a screen reader in its label; the dot is for the eye."
    },
    {
     "file": "src/styles/dropdown.css",

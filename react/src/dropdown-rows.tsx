@@ -44,7 +44,7 @@ export type DropdownItem = {
   avatar?: DropdownAvatar;
   badge?: DropdownBadge;
   /** A row that stays selectable but is no longer current, named by its state word, e.g.
-   *  'Archived'. The word takes the badge slot in state ink, and the trigger shows it after
+   *  'Archived'. The word takes the badge slot in plain text, and the trigger shows it after
    *  the label. Use `disabled` for a row that cannot be picked. */
   muted?: string;
   selected?: boolean;
@@ -63,7 +63,7 @@ export type DropdownItem = {
   /** Archive at the row's end. After the row goes, the focus takes the next row's label. */
   onArchive?: () => void;
   /** A row the reader has not read: a semibold label and the accent dot at the end, with no
-   *  tint. When any row sets it, `true` or `false`, every row runs the full panel width. */
+   *  tint. Every row runs the full panel width now, so the unread row adds only the mark (#1061). */
   unread?: boolean;
 };
 
@@ -122,17 +122,13 @@ export function PanelError({ error, id, role, onRetry }: { error: DropdownError;
   );
 }
 
-// A trailing status badge. A string reading "live" in any case takes the live tone.
+// A trailing status word: plain text, no chip. The tone field stays for callers that
+// still pass it, but the band design draws every status the same (#1061).
 export function RowBadge({ badge }: { badge: DropdownBadge }) {
   const text = typeof badge === 'string' ? badge : badge.text;
-  const given = typeof badge === 'string' ? '' : (badge.tone || '');
-  let tone = given || (/^live$/i.test(String(text)) ? 'live' : 'neutral');
-  if (!given && tone === 'neutral' && /^(?:off|unset|disabled|archive|archived)$/i.test(text)) tone = 'state';
-  return <span className={`ui-dropdown__badge is-${tone}`}>{text}</span>;
+  return <span className="ui-dropdown__badge">{text}</span>;
 }
 
-/** Whether any row states its read state, `true` or `false`. */
-export const flushOf = (rows: DropdownItem[]) => rows.some((it) => typeof it.unread === 'boolean');
 
 /** The external-link sign: the glyph for the eye, the words for a screen reader (#877). */
 export const AWAY_GLYPH = <Glyph name="externalLink" className="ui-dropdown__more" hidden />;
@@ -239,7 +235,7 @@ export function FitRows({ rows, marked, placeholder }: { rows: DropdownItem[]; m
           as the trigger shows it, with its word. #888 */}
       {rows.map((item, index) => {
         const mark = marked && markOf(item);
-        const badge = mutedOf(item) ? { text: mutedOf(item), tone: 'state' as const } : item.badge;
+        const badge = mutedOf(item) || item.badge;
         return (
           <Fragment key={index}>
             <span className="ui-dropdown__line">
