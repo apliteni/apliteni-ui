@@ -1,0 +1,1825 @@
+{
+ "date": "2026-12-05",
+ "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.100 Electron/45.4.1 Safari/537.36",
+ "files": {
+  "now": {
+   "bytes": 1324289,
+   "option": [
+    "now/now",
+    "now/now"
+   ],
+   "expected": "now/now",
+   "requests": 0,
+   "title": "Current row looks"
+  },
+  "hover-quiet": {
+   "bytes": 1324294,
+   "option": [
+    "quiet/now",
+    "quiet/now"
+   ],
+   "expected": "quiet/now",
+   "requests": 0,
+   "title": "Hovered row: No band"
+  },
+  "hover-tint": {
+   "bytes": 1324297,
+   "option": [
+    "tint/now",
+    "tint/now"
+   ],
+   "expected": "tint/now",
+   "requests": 0,
+   "title": "Hovered row: Accent tint"
+  },
+  "hover-light": {
+   "bytes": 1324300,
+   "option": [
+    "light/now",
+    "light/now"
+   ],
+   "expected": "light/now",
+   "requests": 0,
+   "title": "Hovered row: Pointer light"
+  },
+  "selected-pair": {
+   "bytes": 1324295,
+   "option": [
+    "now/pair",
+    "now/pair"
+   ],
+   "expected": "now/pair",
+   "requests": 0,
+   "title": "Selected row: Kit pair"
+  },
+  "selected-box": {
+   "bytes": 1324294,
+   "option": [
+    "now/box",
+    "now/box"
+   ],
+   "expected": "now/box",
+   "requests": 0,
+   "title": "Selected row: Box only"
+  },
+  "selected-block": {
+   "bytes": 1324300,
+   "option": [
+    "now/block",
+    "now/block"
+   ],
+   "expected": "now/block",
+   "requests": 0,
+   "title": "Selected row: Accent block"
+  }
+ },
+ "hash": {
+  "atLoad": [
+   "tint/pair",
+   "tint/pair"
+  ],
+  "#hover-light": [
+   "light/now",
+   "light/now"
+  ],
+  "#hover=quiet&selected=block": [
+   "quiet/block",
+   "quiet/block"
+  ],
+  "#selected-box": [
+   "tint/box",
+   "tint/box"
+  ],
+  "#now": [
+   "now/now",
+   "now/now"
+  ],
+  "#hover=zzz&selected=block": [
+   "tint/block",
+   "tint/block"
+  ],
+  "#bogus": [
+   "tint/now",
+   "tint/now"
+  ],
+  "#hover=light&reduced=1": [
+   "light/now/reduced",
+   "light/now/reduced"
+  ],
+  "(empty)": [
+   "tint/now",
+   "tint/now"
+  ]
+ },
+ "combos": {
+  "now/now": {
+   "light": {
+    "ground": "255,255,255",
+    "hoverFill": "238,240,245",
+    "hoverVsGround": 1.14,
+    "selectedFill": "248,245,252",
+    "selectedVsGround": 1.08,
+    "bothFill": "243,238,251",
+    "bothVsGround": 1.14,
+    "minText": 7.31,
+    "hoverBoxEdgeVsGround": 5.36,
+    "restBoxEdgeVsGround": 6.11,
+    "selectedInk": "12,14,19",
+    "rowRing": "solid 1px 106,45,204",
+    "ringVsGround": 7.34,
+    "boxRing": "solid 1px",
+    "radius": "0px",
+    "hoverRadius": "0px",
+    "inset": "0px",
+    "noShift": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "ground": "33,30,45",
+    "hoverFill": "45,41,60",
+    "hoverVsGround": 1.16,
+    "selectedFill": "46,38,64",
+    "selectedVsGround": 1.14,
+    "bothFill": "51,41,70",
+    "bothVsGround": 1.2,
+    "minText": 8.01,
+    "hoverBoxEdgeVsGround": 5.38,
+    "restBoxEdgeVsGround": 6.24,
+    "selectedInk": "255,255,255",
+    "rowRing": "solid 1px 180,121,255",
+    "ringVsGround": 5.53,
+    "boxRing": "solid 1px",
+    "radius": "0px",
+    "hoverRadius": "0px",
+    "inset": "0px",
+    "noShift": true,
+    "transition": "0s"
+   }
+  },
+  "now/pair": {
+   "light": {
+    "ground": "255,255,255",
+    "hoverFill": "238,240,245",
+    "hoverVsGround": 1.14,
+    "selectedFill": "238,240,245",
+    "selectedVsGround": 1.14,
+    "bothFill": "238,240,245",
+    "bothVsGround": 1.14,
+    "minText": 7.31,
+    "hoverBoxEdgeVsGround": 5.36,
+    "restBoxEdgeVsGround": 6.11,
+    "selectedInk": "12,14,19",
+    "rowRing": "solid 1px 106,45,204",
+    "ringVsGround": 7.34,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "0px",
+    "inset": "0px",
+    "noShift": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "ground": "33,30,45",
+    "hoverFill": "45,41,60",
+    "hoverVsGround": 1.16,
+    "selectedFill": "45,41,60",
+    "selectedVsGround": 1.16,
+    "bothFill": "45,41,60",
+    "bothVsGround": 1.16,
+    "minText": 7.87,
+    "hoverBoxEdgeVsGround": 5.38,
+    "restBoxEdgeVsGround": 6.24,
+    "selectedInk": "255,255,255",
+    "rowRing": "solid 1px 180,121,255",
+    "ringVsGround": 5.53,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "0px",
+    "inset": "0px",
+    "noShift": true,
+    "transition": "0s"
+   }
+  },
+  "now/box": {
+   "light": {
+    "ground": "255,255,255",
+    "hoverFill": "238,240,245",
+    "hoverVsGround": 1.14,
+    "selectedFill": "255,255,255",
+    "selectedVsGround": 1,
+    "bothFill": "238,240,245",
+    "bothVsGround": 1.14,
+    "minText": 7.31,
+    "hoverBoxEdgeVsGround": 5.36,
+    "restBoxEdgeVsGround": 6.11,
+    "selectedInk": "12,14,19",
+    "rowRing": "solid 1px 106,45,204",
+    "ringVsGround": 7.34,
+    "boxRing": "solid 1px",
+    "radius": "0px",
+    "hoverRadius": "0px",
+    "inset": "0px",
+    "noShift": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "ground": "33,30,45",
+    "hoverFill": "45,41,60",
+    "hoverVsGround": 1.16,
+    "selectedFill": "33,30,45",
+    "selectedVsGround": 1,
+    "bothFill": "45,41,60",
+    "bothVsGround": 1.16,
+    "minText": 9.12,
+    "hoverBoxEdgeVsGround": 5.38,
+    "restBoxEdgeVsGround": 6.24,
+    "selectedInk": "255,255,255",
+    "rowRing": "solid 1px 180,121,255",
+    "ringVsGround": 5.53,
+    "boxRing": "solid 1px",
+    "radius": "0px",
+    "hoverRadius": "0px",
+    "inset": "0px",
+    "noShift": true,
+    "transition": "0s"
+   }
+  },
+  "now/block": {
+   "light": {
+    "ground": "255,255,255",
+    "hoverFill": "238,240,245",
+    "hoverVsGround": 1.14,
+    "selectedFill": "246,242,252",
+    "selectedVsGround": 1.1,
+    "bothFill": "243,238,251",
+    "bothVsGround": 1.14,
+    "minText": 7.31,
+    "hoverBoxEdgeVsGround": 5.36,
+    "restBoxEdgeVsGround": 6.11,
+    "selectedInk": "12,14,19",
+    "rowRing": "solid 1px 106,45,204",
+    "ringVsGround": 7.34,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "0px",
+    "inset": "0px",
+    "noShift": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "ground": "33,30,45",
+    "hoverFill": "45,41,60",
+    "hoverVsGround": 1.16,
+    "selectedFill": "46,38,64",
+    "selectedVsGround": 1.14,
+    "bothFill": "51,41,70",
+    "bothVsGround": 1.2,
+    "minText": 8.01,
+    "hoverBoxEdgeVsGround": 5.38,
+    "restBoxEdgeVsGround": 6.24,
+    "selectedInk": "255,255,255",
+    "rowRing": "solid 1px 180,121,255",
+    "ringVsGround": 5.53,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "0px",
+    "inset": "0px",
+    "noShift": true,
+    "transition": "0s"
+   }
+  },
+  "quiet/now": {
+   "light": {
+    "ground": "255,255,255",
+    "hoverFill": "255,255,255",
+    "hoverVsGround": 1,
+    "selectedFill": "248,245,252",
+    "selectedVsGround": 1.08,
+    "bothFill": "248,245,252",
+    "bothVsGround": 1.08,
+    "minText": 7.72,
+    "hoverBoxEdgeVsGround": 19.3,
+    "restBoxEdgeVsGround": 6.11,
+    "selectedInk": "12,14,19",
+    "rowRing": "solid 1px 106,45,204",
+    "ringVsGround": 7.34,
+    "boxRing": "solid 1px",
+    "radius": "0px",
+    "hoverRadius": "0px",
+    "inset": "0px",
+    "noShift": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "ground": "33,30,45",
+    "hoverFill": "33,30,45",
+    "hoverVsGround": 1,
+    "selectedFill": "46,38,64",
+    "selectedVsGround": 1.14,
+    "bothFill": "46,38,64",
+    "bothVsGround": 1.14,
+    "minText": 8.01,
+    "hoverBoxEdgeVsGround": 16.3,
+    "restBoxEdgeVsGround": 6.24,
+    "selectedInk": "255,255,255",
+    "rowRing": "solid 1px 180,121,255",
+    "ringVsGround": 5.53,
+    "boxRing": "solid 1px",
+    "radius": "0px",
+    "hoverRadius": "0px",
+    "inset": "0px",
+    "noShift": true,
+    "transition": "0s"
+   }
+  },
+  "quiet/pair": {
+   "light": {
+    "ground": "255,255,255",
+    "hoverFill": "255,255,255",
+    "hoverVsGround": 1,
+    "selectedFill": "238,240,245",
+    "selectedVsGround": 1.14,
+    "bothFill": "238,240,245",
+    "bothVsGround": 1.14,
+    "minText": 7.31,
+    "hoverBoxEdgeVsGround": 19.3,
+    "restBoxEdgeVsGround": 6.11,
+    "selectedInk": "12,14,19",
+    "rowRing": "solid 1px 106,45,204",
+    "ringVsGround": 7.34,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "0px",
+    "inset": "0px",
+    "noShift": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "ground": "33,30,45",
+    "hoverFill": "33,30,45",
+    "hoverVsGround": 1,
+    "selectedFill": "45,41,60",
+    "selectedVsGround": 1.16,
+    "bothFill": "45,41,60",
+    "bothVsGround": 1.16,
+    "minText": 7.87,
+    "hoverBoxEdgeVsGround": 16.3,
+    "restBoxEdgeVsGround": 6.24,
+    "selectedInk": "255,255,255",
+    "rowRing": "solid 1px 180,121,255",
+    "ringVsGround": 5.53,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "0px",
+    "inset": "0px",
+    "noShift": true,
+    "transition": "0s"
+   }
+  },
+  "quiet/box": {
+   "light": {
+    "ground": "255,255,255",
+    "hoverFill": "255,255,255",
+    "hoverVsGround": 1,
+    "selectedFill": "255,255,255",
+    "selectedVsGround": 1,
+    "bothFill": "255,255,255",
+    "bothVsGround": 1,
+    "minText": 8.33,
+    "hoverBoxEdgeVsGround": 19.3,
+    "restBoxEdgeVsGround": 6.11,
+    "selectedInk": "12,14,19",
+    "rowRing": "solid 1px 106,45,204",
+    "ringVsGround": 7.34,
+    "boxRing": "solid 1px",
+    "radius": "0px",
+    "hoverRadius": "0px",
+    "inset": "0px",
+    "noShift": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "ground": "33,30,45",
+    "hoverFill": "33,30,45",
+    "hoverVsGround": 1,
+    "selectedFill": "33,30,45",
+    "selectedVsGround": 1,
+    "bothFill": "33,30,45",
+    "bothVsGround": 1,
+    "minText": 9.12,
+    "hoverBoxEdgeVsGround": 16.3,
+    "restBoxEdgeVsGround": 6.24,
+    "selectedInk": "255,255,255",
+    "rowRing": "solid 1px 180,121,255",
+    "ringVsGround": 5.53,
+    "boxRing": "solid 1px",
+    "radius": "0px",
+    "hoverRadius": "0px",
+    "inset": "0px",
+    "noShift": true,
+    "transition": "0s"
+   }
+  },
+  "quiet/block": {
+   "light": {
+    "ground": "255,255,255",
+    "hoverFill": "255,255,255",
+    "hoverVsGround": 1,
+    "selectedFill": "246,242,252",
+    "selectedVsGround": 1.1,
+    "bothFill": "246,242,252",
+    "bothVsGround": 1.1,
+    "minText": 7.55,
+    "hoverBoxEdgeVsGround": 19.3,
+    "restBoxEdgeVsGround": 6.11,
+    "selectedInk": "12,14,19",
+    "rowRing": "solid 1px 106,45,204",
+    "ringVsGround": 7.34,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "0px",
+    "inset": "0px",
+    "noShift": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "ground": "33,30,45",
+    "hoverFill": "33,30,45",
+    "hoverVsGround": 1,
+    "selectedFill": "46,38,64",
+    "selectedVsGround": 1.14,
+    "bothFill": "46,38,64",
+    "bothVsGround": 1.14,
+    "minText": 8.01,
+    "hoverBoxEdgeVsGround": 16.3,
+    "restBoxEdgeVsGround": 6.24,
+    "selectedInk": "255,255,255",
+    "rowRing": "solid 1px 180,121,255",
+    "ringVsGround": 5.53,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "0px",
+    "inset": "0px",
+    "noShift": true,
+    "transition": "0s"
+   }
+  },
+  "tint/now": {
+   "light": {
+    "ground": "255,255,255",
+    "hoverFill": "249,247,253",
+    "hoverVsGround": 1.06,
+    "selectedFill": "248,245,252",
+    "selectedVsGround": 1.08,
+    "bothFill": "243,238,251",
+    "bothVsGround": 1.14,
+    "minText": 7.31,
+    "hoverBoxEdgeVsGround": 5.75,
+    "restBoxEdgeVsGround": 6.11,
+    "selectedInk": "12,14,19",
+    "rowRing": "solid 1px 106,45,204",
+    "ringVsGround": 7.34,
+    "boxRing": "solid 1px",
+    "radius": "0px",
+    "hoverRadius": "17px 9px",
+    "inset": "8px",
+    "noShift": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "ground": "33,30,45",
+    "hoverFill": "43,36,60",
+    "hoverVsGround": 1.1,
+    "selectedFill": "46,38,64",
+    "selectedVsGround": 1.14,
+    "bothFill": "51,41,70",
+    "bothVsGround": 1.2,
+    "minText": 8.01,
+    "hoverBoxEdgeVsGround": 5.66,
+    "restBoxEdgeVsGround": 6.24,
+    "selectedInk": "255,255,255",
+    "rowRing": "solid 1px 180,121,255",
+    "ringVsGround": 5.53,
+    "boxRing": "solid 1px",
+    "radius": "0px",
+    "hoverRadius": "17px 9px",
+    "inset": "8px",
+    "noShift": true,
+    "transition": "0s"
+   }
+  },
+  "tint/pair": {
+   "light": {
+    "ground": "255,255,255",
+    "hoverFill": "249,247,253",
+    "hoverVsGround": 1.06,
+    "selectedFill": "238,240,245",
+    "selectedVsGround": 1.14,
+    "bothFill": "238,240,245",
+    "bothVsGround": 1.14,
+    "minText": 7.31,
+    "hoverBoxEdgeVsGround": 5.75,
+    "restBoxEdgeVsGround": 6.11,
+    "selectedInk": "12,14,19",
+    "rowRing": "solid 1px 106,45,204",
+    "ringVsGround": 7.34,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "17px 9px",
+    "inset": "8px",
+    "noShift": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "ground": "33,30,45",
+    "hoverFill": "43,36,60",
+    "hoverVsGround": 1.1,
+    "selectedFill": "45,41,60",
+    "selectedVsGround": 1.16,
+    "bothFill": "45,41,60",
+    "bothVsGround": 1.16,
+    "minText": 7.87,
+    "hoverBoxEdgeVsGround": 5.66,
+    "restBoxEdgeVsGround": 6.24,
+    "selectedInk": "255,255,255",
+    "rowRing": "solid 1px 180,121,255",
+    "ringVsGround": 5.53,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "17px 9px",
+    "inset": "8px",
+    "noShift": true,
+    "transition": "0s"
+   }
+  },
+  "tint/box": {
+   "light": {
+    "ground": "255,255,255",
+    "hoverFill": "249,247,253",
+    "hoverVsGround": 1.06,
+    "selectedFill": "255,255,255",
+    "selectedVsGround": 1,
+    "bothFill": "249,247,253",
+    "bothVsGround": 1.06,
+    "minText": 7.84,
+    "hoverBoxEdgeVsGround": 5.75,
+    "restBoxEdgeVsGround": 6.11,
+    "selectedInk": "12,14,19",
+    "rowRing": "solid 1px 106,45,204",
+    "ringVsGround": 7.34,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "17px 9px",
+    "inset": "8px",
+    "noShift": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "ground": "33,30,45",
+    "hoverFill": "43,36,60",
+    "hoverVsGround": 1.1,
+    "selectedFill": "33,30,45",
+    "selectedVsGround": 1,
+    "bothFill": "43,36,60",
+    "bothVsGround": 1.1,
+    "minText": 9.12,
+    "hoverBoxEdgeVsGround": 5.66,
+    "restBoxEdgeVsGround": 6.24,
+    "selectedInk": "255,255,255",
+    "rowRing": "solid 1px 180,121,255",
+    "ringVsGround": 5.53,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "17px 9px",
+    "inset": "8px",
+    "noShift": true,
+    "transition": "0s"
+   }
+  },
+  "tint/block": {
+   "light": {
+    "ground": "255,255,255",
+    "hoverFill": "249,247,253",
+    "hoverVsGround": 1.06,
+    "selectedFill": "246,242,252",
+    "selectedVsGround": 1.1,
+    "bothFill": "243,238,251",
+    "bothVsGround": 1.14,
+    "minText": 7.31,
+    "hoverBoxEdgeVsGround": 5.75,
+    "restBoxEdgeVsGround": 6.11,
+    "selectedInk": "12,14,19",
+    "rowRing": "solid 1px 106,45,204",
+    "ringVsGround": 7.34,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "17px 9px",
+    "inset": "8px",
+    "noShift": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "ground": "33,30,45",
+    "hoverFill": "43,36,60",
+    "hoverVsGround": 1.1,
+    "selectedFill": "46,38,64",
+    "selectedVsGround": 1.14,
+    "bothFill": "51,41,70",
+    "bothVsGround": 1.2,
+    "minText": 8.01,
+    "hoverBoxEdgeVsGround": 5.66,
+    "restBoxEdgeVsGround": 6.24,
+    "selectedInk": "255,255,255",
+    "rowRing": "solid 1px 180,121,255",
+    "ringVsGround": 5.53,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "17px 9px",
+    "inset": "8px",
+    "noShift": true,
+    "transition": "0s"
+   }
+  },
+  "light/now": {
+   "light": {
+    "ground": "255,255,255",
+    "hoverFill": "239,232,249",
+    "hoverVsGround": 1.19,
+    "selectedFill": "248,245,252",
+    "selectedVsGround": 1.08,
+    "bothFill": "232,223,247",
+    "bothVsGround": 1.29,
+    "minText": 6.48,
+    "hoverBoxEdgeVsGround": 5.12,
+    "restBoxEdgeVsGround": 6.11,
+    "selectedInk": "12,14,19",
+    "rowRing": "solid 1px 106,45,204",
+    "ringVsGround": 7.34,
+    "boxRing": "solid 1px",
+    "radius": "0px",
+    "hoverRadius": "17px 9px",
+    "inset": "8px",
+    "noShift": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "ground": "33,30,45",
+    "hoverFill": "57,45,79",
+    "hoverVsGround": 1.29,
+    "selectedFill": "46,38,64",
+    "selectedVsGround": 1.14,
+    "bothFill": "68,51,94",
+    "bothVsGround": 1.46,
+    "minText": 8.01,
+    "hoverBoxEdgeVsGround": 4.83,
+    "restBoxEdgeVsGround": 6.24,
+    "selectedInk": "255,255,255",
+    "rowRing": "solid 1px 180,121,255",
+    "ringVsGround": 5.53,
+    "boxRing": "solid 1px",
+    "radius": "0px",
+    "hoverRadius": "17px 9px",
+    "inset": "8px",
+    "noShift": true,
+    "transition": "0s"
+   }
+  },
+  "light/pair": {
+   "light": {
+    "ground": "255,255,255",
+    "hoverFill": "239,232,249",
+    "hoverVsGround": 1.19,
+    "selectedFill": "238,240,245",
+    "selectedVsGround": 1.14,
+    "bothFill": "223,219,240",
+    "bothVsGround": 1.35,
+    "minText": 6.16,
+    "hoverBoxEdgeVsGround": 5.12,
+    "restBoxEdgeVsGround": 6.11,
+    "selectedInk": "12,14,19",
+    "rowRing": "solid 1px 106,45,204",
+    "ringVsGround": 7.34,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "17px 9px",
+    "inset": "8px",
+    "noShift": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "ground": "33,30,45",
+    "hoverFill": "57,45,79",
+    "hoverVsGround": 1.29,
+    "selectedFill": "45,41,60",
+    "selectedVsGround": 1.16,
+    "bothFill": "67,54,91",
+    "bothVsGround": 1.49,
+    "minText": 7.87,
+    "hoverBoxEdgeVsGround": 4.83,
+    "restBoxEdgeVsGround": 6.24,
+    "selectedInk": "255,255,255",
+    "rowRing": "solid 1px 180,121,255",
+    "ringVsGround": 5.53,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "17px 9px",
+    "inset": "8px",
+    "noShift": true,
+    "transition": "0s"
+   }
+  },
+  "light/box": {
+   "light": {
+    "ground": "255,255,255",
+    "hoverFill": "239,232,249",
+    "hoverVsGround": 1.19,
+    "selectedFill": "255,255,255",
+    "selectedVsGround": 1,
+    "bothFill": "239,232,249",
+    "bothVsGround": 1.19,
+    "minText": 6.98,
+    "hoverBoxEdgeVsGround": 5.12,
+    "restBoxEdgeVsGround": 6.11,
+    "selectedInk": "12,14,19",
+    "rowRing": "solid 1px 106,45,204",
+    "ringVsGround": 7.34,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "17px 9px",
+    "inset": "8px",
+    "noShift": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "ground": "33,30,45",
+    "hoverFill": "57,45,79",
+    "hoverVsGround": 1.29,
+    "selectedFill": "33,30,45",
+    "selectedVsGround": 1,
+    "bothFill": "57,45,79",
+    "bothVsGround": 1.29,
+    "minText": 8.65,
+    "hoverBoxEdgeVsGround": 4.83,
+    "restBoxEdgeVsGround": 6.24,
+    "selectedInk": "255,255,255",
+    "rowRing": "solid 1px 180,121,255",
+    "ringVsGround": 5.53,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "17px 9px",
+    "inset": "8px",
+    "noShift": true,
+    "transition": "0s"
+   }
+  },
+  "light/block": {
+   "light": {
+    "ground": "255,255,255",
+    "hoverFill": "239,232,249",
+    "hoverVsGround": 1.19,
+    "selectedFill": "246,242,252",
+    "selectedVsGround": 1.1,
+    "bothFill": "231,221,247",
+    "bothVsGround": 1.31,
+    "minText": 6.38,
+    "hoverBoxEdgeVsGround": 5.12,
+    "restBoxEdgeVsGround": 6.11,
+    "selectedInk": "12,14,19",
+    "rowRing": "solid 1px 106,45,204",
+    "ringVsGround": 7.34,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "17px 9px",
+    "inset": "8px",
+    "noShift": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "ground": "33,30,45",
+    "hoverFill": "57,45,79",
+    "hoverVsGround": 1.29,
+    "selectedFill": "46,38,64",
+    "selectedVsGround": 1.14,
+    "bothFill": "68,51,94",
+    "bothVsGround": 1.46,
+    "minText": 8.01,
+    "hoverBoxEdgeVsGround": 4.83,
+    "restBoxEdgeVsGround": 6.24,
+    "selectedInk": "255,255,255",
+    "rowRing": "solid 1px 180,121,255",
+    "ringVsGround": 5.53,
+    "boxRing": "solid 1px",
+    "radius": "17px 9px",
+    "hoverRadius": "17px 9px",
+    "inset": "8px",
+    "noShift": true,
+    "transition": "0s"
+   }
+  }
+ },
+ "overflow": {
+  "320": {
+   "page": -15,
+   "frames": [
+    0,
+    0
+   ],
+   "cards": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "390": {
+   "page": -15,
+   "frames": [
+    0,
+    0
+   ],
+   "cards": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "820": {
+   "page": -15,
+   "frames": [
+    0,
+    0
+   ],
+   "cards": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "1280": {
+   "page": -15,
+   "frames": [
+    0,
+    0
+   ],
+   "cards": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "1440": {
+   "page": -15,
+   "frames": [
+    0,
+    0
+   ],
+   "cards": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "pointer": {
+  "now/now": {
+   "light": {
+    "rowHovered": true,
+    "fillRest": "255,255,255",
+    "fillHover": "238,240,245",
+    "boxEdgeRest": "92,98,112",
+    "boxEdgeHover": "92,98,112",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "248,245,252",
+    "selectedHover": "243,238,251",
+    "selectedHovered": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "rowHovered": true,
+    "fillRest": "33,30,45",
+    "fillHover": "45,41,60",
+    "boxEdgeRest": "162,157,182",
+    "boxEdgeHover": "162,157,182",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "46,38,64",
+    "selectedHover": "51,41,70",
+    "selectedHovered": true,
+    "transition": "0s"
+   }
+  },
+  "now/pair": {
+   "light": {
+    "rowHovered": true,
+    "fillRest": "255,255,255",
+    "fillHover": "238,240,245",
+    "boxEdgeRest": "92,98,112",
+    "boxEdgeHover": "92,98,112",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "238,240,245",
+    "selectedHover": "238,240,245",
+    "selectedHovered": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "rowHovered": true,
+    "fillRest": "33,30,45",
+    "fillHover": "45,41,60",
+    "boxEdgeRest": "162,157,182",
+    "boxEdgeHover": "162,157,182",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "45,41,60",
+    "selectedHover": "45,41,60",
+    "selectedHovered": true,
+    "transition": "0s"
+   }
+  },
+  "now/box": {
+   "light": {
+    "rowHovered": true,
+    "fillRest": "255,255,255",
+    "fillHover": "238,240,245",
+    "boxEdgeRest": "92,98,112",
+    "boxEdgeHover": "92,98,112",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "255,255,255",
+    "selectedHover": "238,240,245",
+    "selectedHovered": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "rowHovered": true,
+    "fillRest": "33,30,45",
+    "fillHover": "45,41,60",
+    "boxEdgeRest": "162,157,182",
+    "boxEdgeHover": "162,157,182",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "33,30,45",
+    "selectedHover": "45,41,60",
+    "selectedHovered": true,
+    "transition": "0s"
+   }
+  },
+  "now/block": {
+   "light": {
+    "rowHovered": true,
+    "fillRest": "255,255,255",
+    "fillHover": "238,240,245",
+    "boxEdgeRest": "92,98,112",
+    "boxEdgeHover": "92,98,112",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "246,242,252",
+    "selectedHover": "243,238,251",
+    "selectedHovered": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "rowHovered": true,
+    "fillRest": "33,30,45",
+    "fillHover": "45,41,60",
+    "boxEdgeRest": "162,157,182",
+    "boxEdgeHover": "162,157,182",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "46,38,64",
+    "selectedHover": "51,41,70",
+    "selectedHovered": true,
+    "transition": "0s"
+   }
+  },
+  "quiet/now": {
+   "light": {
+    "rowHovered": true,
+    "fillRest": "255,255,255",
+    "fillHover": "255,255,255",
+    "boxEdgeRest": "92,98,112",
+    "boxEdgeHover": "12,14,19",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "248,245,252",
+    "selectedHover": "248,245,252",
+    "selectedHovered": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "rowHovered": true,
+    "fillRest": "33,30,45",
+    "fillHover": "33,30,45",
+    "boxEdgeRest": "162,157,182",
+    "boxEdgeHover": "255,255,255",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "46,38,64",
+    "selectedHover": "46,38,64",
+    "selectedHovered": true,
+    "transition": "0s"
+   }
+  },
+  "quiet/pair": {
+   "light": {
+    "rowHovered": true,
+    "fillRest": "255,255,255",
+    "fillHover": "255,255,255",
+    "boxEdgeRest": "92,98,112",
+    "boxEdgeHover": "12,14,19",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "238,240,245",
+    "selectedHover": "238,240,245",
+    "selectedHovered": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "rowHovered": true,
+    "fillRest": "33,30,45",
+    "fillHover": "33,30,45",
+    "boxEdgeRest": "162,157,182",
+    "boxEdgeHover": "255,255,255",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "45,41,60",
+    "selectedHover": "45,41,60",
+    "selectedHovered": true,
+    "transition": "0s"
+   }
+  },
+  "quiet/box": {
+   "light": {
+    "rowHovered": true,
+    "fillRest": "255,255,255",
+    "fillHover": "255,255,255",
+    "boxEdgeRest": "92,98,112",
+    "boxEdgeHover": "12,14,19",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "255,255,255",
+    "selectedHover": "255,255,255",
+    "selectedHovered": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "rowHovered": true,
+    "fillRest": "33,30,45",
+    "fillHover": "33,30,45",
+    "boxEdgeRest": "162,157,182",
+    "boxEdgeHover": "255,255,255",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "33,30,45",
+    "selectedHover": "33,30,45",
+    "selectedHovered": true,
+    "transition": "0s"
+   }
+  },
+  "quiet/block": {
+   "light": {
+    "rowHovered": true,
+    "fillRest": "255,255,255",
+    "fillHover": "255,255,255",
+    "boxEdgeRest": "92,98,112",
+    "boxEdgeHover": "12,14,19",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "246,242,252",
+    "selectedHover": "246,242,252",
+    "selectedHovered": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "rowHovered": true,
+    "fillRest": "33,30,45",
+    "fillHover": "33,30,45",
+    "boxEdgeRest": "162,157,182",
+    "boxEdgeHover": "255,255,255",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "46,38,64",
+    "selectedHover": "46,38,64",
+    "selectedHovered": true,
+    "transition": "0s"
+   }
+  },
+  "tint/now": {
+   "light": {
+    "rowHovered": true,
+    "fillRest": "255,255,255",
+    "fillHover": "249,247,253",
+    "boxEdgeRest": "92,98,112",
+    "boxEdgeHover": "92,98,112",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "248,245,252",
+    "selectedHover": "243,238,251",
+    "selectedHovered": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "rowHovered": true,
+    "fillRest": "33,30,45",
+    "fillHover": "43,36,60",
+    "boxEdgeRest": "162,157,182",
+    "boxEdgeHover": "162,157,182",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "46,38,64",
+    "selectedHover": "51,41,70",
+    "selectedHovered": true,
+    "transition": "0s"
+   }
+  },
+  "tint/pair": {
+   "light": {
+    "rowHovered": true,
+    "fillRest": "255,255,255",
+    "fillHover": "249,247,253",
+    "boxEdgeRest": "92,98,112",
+    "boxEdgeHover": "92,98,112",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "238,240,245",
+    "selectedHover": "238,240,245",
+    "selectedHovered": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "rowHovered": true,
+    "fillRest": "33,30,45",
+    "fillHover": "43,36,60",
+    "boxEdgeRest": "162,157,182",
+    "boxEdgeHover": "162,157,182",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "45,41,60",
+    "selectedHover": "45,41,60",
+    "selectedHovered": true,
+    "transition": "0s"
+   }
+  },
+  "tint/box": {
+   "light": {
+    "rowHovered": true,
+    "fillRest": "255,255,255",
+    "fillHover": "249,247,253",
+    "boxEdgeRest": "92,98,112",
+    "boxEdgeHover": "92,98,112",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "255,255,255",
+    "selectedHover": "249,247,253",
+    "selectedHovered": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "rowHovered": true,
+    "fillRest": "33,30,45",
+    "fillHover": "43,36,60",
+    "boxEdgeRest": "162,157,182",
+    "boxEdgeHover": "162,157,182",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "33,30,45",
+    "selectedHover": "43,36,60",
+    "selectedHovered": true,
+    "transition": "0s"
+   }
+  },
+  "tint/block": {
+   "light": {
+    "rowHovered": true,
+    "fillRest": "255,255,255",
+    "fillHover": "249,247,253",
+    "boxEdgeRest": "92,98,112",
+    "boxEdgeHover": "92,98,112",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "246,242,252",
+    "selectedHover": "243,238,251",
+    "selectedHovered": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "rowHovered": true,
+    "fillRest": "33,30,45",
+    "fillHover": "43,36,60",
+    "boxEdgeRest": "162,157,182",
+    "boxEdgeHover": "162,157,182",
+    "light": false,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "46,38,64",
+    "selectedHover": "51,41,70",
+    "selectedHovered": true,
+    "transition": "0s"
+   }
+  },
+  "light/now": {
+   "light": {
+    "rowHovered": true,
+    "fillRest": "255,255,255",
+    "fillHover": "239,232,249",
+    "boxEdgeRest": "92,98,112",
+    "boxEdgeHover": "92,98,112",
+    "light": true,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "248,245,252",
+    "selectedHover": "232,223,247",
+    "selectedHovered": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "rowHovered": true,
+    "fillRest": "33,30,45",
+    "fillHover": "57,45,79",
+    "boxEdgeRest": "162,157,182",
+    "boxEdgeHover": "162,157,182",
+    "light": true,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "46,38,64",
+    "selectedHover": "68,51,94",
+    "selectedHovered": true,
+    "transition": "0s"
+   }
+  },
+  "light/pair": {
+   "light": {
+    "rowHovered": true,
+    "fillRest": "255,255,255",
+    "fillHover": "239,232,249",
+    "boxEdgeRest": "92,98,112",
+    "boxEdgeHover": "92,98,112",
+    "light": true,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "238,240,245",
+    "selectedHover": "223,219,240",
+    "selectedHovered": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "rowHovered": true,
+    "fillRest": "33,30,45",
+    "fillHover": "57,45,79",
+    "boxEdgeRest": "162,157,182",
+    "boxEdgeHover": "162,157,182",
+    "light": true,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "45,41,60",
+    "selectedHover": "67,54,91",
+    "selectedHovered": true,
+    "transition": "0s"
+   }
+  },
+  "light/box": {
+   "light": {
+    "rowHovered": true,
+    "fillRest": "255,255,255",
+    "fillHover": "239,232,249",
+    "boxEdgeRest": "92,98,112",
+    "boxEdgeHover": "92,98,112",
+    "light": true,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "255,255,255",
+    "selectedHover": "239,232,249",
+    "selectedHovered": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "rowHovered": true,
+    "fillRest": "33,30,45",
+    "fillHover": "57,45,79",
+    "boxEdgeRest": "162,157,182",
+    "boxEdgeHover": "162,157,182",
+    "light": true,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "33,30,45",
+    "selectedHover": "57,45,79",
+    "selectedHovered": true,
+    "transition": "0s"
+   }
+  },
+  "light/block": {
+   "light": {
+    "rowHovered": true,
+    "fillRest": "255,255,255",
+    "fillHover": "239,232,249",
+    "boxEdgeRest": "92,98,112",
+    "boxEdgeHover": "92,98,112",
+    "light": true,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "246,242,252",
+    "selectedHover": "231,221,247",
+    "selectedHovered": true,
+    "transition": "0s"
+   },
+   "dark": {
+    "rowHovered": true,
+    "fillRest": "33,30,45",
+    "fillHover": "57,45,79",
+    "boxEdgeRest": "162,157,182",
+    "boxEdgeHover": "162,157,182",
+    "light": true,
+    "px": [
+     "150.5px",
+     "210.5px"
+    ],
+    "selectedRest": "46,38,64",
+    "selectedHover": "68,51,94",
+    "selectedHovered": true,
+    "transition": "0s"
+   }
+  }
+ },
+ "keyboard": {
+  "quiet/box": {
+   "tabs": 10,
+   "focused": "Select Harbor Cafe",
+   "focusVisible": true,
+   "ring": "solid 1px",
+   "checkedAfterSpace": true,
+   "fillBefore": "255,255,255",
+   "fillAfter": "255,255,255",
+   "boxFillAfter": "255,255,255",
+   "ringAfter": "solid 1px"
+  },
+  "tint/pair": {
+   "tabs": 10,
+   "focused": "Select Harbor Cafe",
+   "focusVisible": true,
+   "ring": "solid 1px",
+   "checkedAfterSpace": true,
+   "fillBefore": "255,255,255",
+   "fillAfter": "238,240,245",
+   "boxFillAfter": "255,255,255",
+   "ringAfter": "solid 1px"
+  },
+  "light/block": {
+   "tabs": 10,
+   "focused": "Select Harbor Cafe",
+   "focusVisible": true,
+   "ring": "solid 1px",
+   "checkedAfterSpace": true,
+   "fillBefore": "255,255,255",
+   "fillAfter": "246,242,252",
+   "boxFillAfter": "255,255,255",
+   "ringAfter": "solid 1px"
+  },
+  "now/now": {
+   "tabs": 10,
+   "focused": "Select Harbor Cafe",
+   "focusVisible": true,
+   "ring": "solid 1px",
+   "checkedAfterSpace": true,
+   "fillBefore": "255,255,255",
+   "fillAfter": "248,245,252",
+   "boxFillAfter": "255,255,255",
+   "ringAfter": "solid 1px"
+  }
+ },
+ "touch": {
+  "now/now": {
+   "hoverMedia": false,
+   "fillRest": "255,255,255",
+   "fillAfterRowTap": "238,240,245",
+   "lightAfterRowTap": false,
+   "checkedAfterBoxTap": true,
+   "fillAfterBoxTap": "243,238,251",
+   "boxFillAfterBoxTap": "255,255,255"
+  },
+  "quiet/box": {
+   "hoverMedia": false,
+   "fillRest": "255,255,255",
+   "fillAfterRowTap": "255,255,255",
+   "lightAfterRowTap": false,
+   "checkedAfterBoxTap": true,
+   "fillAfterBoxTap": "255,255,255",
+   "boxFillAfterBoxTap": "255,255,255"
+  },
+  "tint/pair": {
+   "hoverMedia": false,
+   "fillRest": "255,255,255",
+   "fillAfterRowTap": "255,255,255",
+   "lightAfterRowTap": false,
+   "checkedAfterBoxTap": true,
+   "fillAfterBoxTap": "238,240,245",
+   "boxFillAfterBoxTap": "255,255,255"
+  },
+  "light/block": {
+   "hoverMedia": false,
+   "fillRest": "255,255,255",
+   "fillAfterRowTap": "255,255,255",
+   "lightAfterRowTap": false,
+   "checkedAfterBoxTap": true,
+   "fillAfterBoxTap": "246,242,252",
+   "boxFillAfterBoxTap": "255,255,255"
+  }
+ },
+ "reduced": {
+  "system": {
+   "media": true,
+   "hovered": true,
+   "light": false,
+   "px": "",
+   "fill": "249,247,253",
+   "ground": "255,255,255"
+  },
+  "hashSwitch": {
+   "option": [
+    "light/now/reduced",
+    "light/now/reduced"
+   ],
+   "hovered": true,
+   "light": false,
+   "px": "",
+   "fill": "249,247,253"
+  }
+ },
+ "forced": {
+  "now": {
+   "media": true,
+   "restFill": "255,255,255",
+   "selectedFill": "255,255,255",
+   "checkedBoxEdge": "0,0,0",
+   "rowRing": "solid 1px 0,0,0",
+   "boxRing": "solid 1px",
+   "hoverOutline": "none 3px 0,0,0",
+   "inset": "0px",
+   "overflow": {
+    "page": -8,
+    "frames": [
+     0,
+     0
+    ],
+    "cards": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "hover-quiet": {
+   "media": true,
+   "restFill": "255,255,255",
+   "selectedFill": "255,255,255",
+   "checkedBoxEdge": "0,0,0",
+   "rowRing": "solid 1px 0,0,0",
+   "boxRing": "solid 1px",
+   "hoverOutline": "none 3px 0,0,0",
+   "inset": "0px",
+   "overflow": {
+    "page": -8,
+    "frames": [
+     0,
+     0
+    ],
+    "cards": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "hover-tint": {
+   "media": true,
+   "restFill": "255,255,255",
+   "selectedFill": "255,255,255",
+   "checkedBoxEdge": "0,0,0",
+   "rowRing": "solid 1px 0,0,0",
+   "boxRing": "solid 1px",
+   "hoverOutline": "dotted 1px 0,0,0",
+   "inset": "0px",
+   "overflow": {
+    "page": -8,
+    "frames": [
+     0,
+     0
+    ],
+    "cards": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "hover-light": {
+   "media": true,
+   "restFill": "255,255,255",
+   "selectedFill": "255,255,255",
+   "checkedBoxEdge": "0,0,0",
+   "rowRing": "solid 1px 0,0,0",
+   "boxRing": "solid 1px",
+   "hoverOutline": "dotted 1px 0,0,0",
+   "inset": "0px",
+   "overflow": {
+    "page": -8,
+    "frames": [
+     0,
+     0
+    ],
+    "cards": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "selected-pair": {
+   "media": true,
+   "restFill": "255,255,255",
+   "selectedFill": "255,255,255",
+   "checkedBoxEdge": "0,0,0",
+   "rowRing": "solid 1px 0,0,0",
+   "boxRing": "solid 1px",
+   "hoverOutline": "none 3px 0,0,0",
+   "inset": "0px",
+   "overflow": {
+    "page": -8,
+    "frames": [
+     0,
+     0
+    ],
+    "cards": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "selected-box": {
+   "media": true,
+   "restFill": "255,255,255",
+   "selectedFill": "255,255,255",
+   "checkedBoxEdge": "0,0,0",
+   "rowRing": "solid 1px 0,0,0",
+   "boxRing": "solid 1px",
+   "hoverOutline": "none 3px 0,0,0",
+   "inset": "0px",
+   "overflow": {
+    "page": -8,
+    "frames": [
+     0,
+     0
+    ],
+    "cards": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "selected-block": {
+   "media": true,
+   "restFill": "255,255,255",
+   "selectedFill": "255,255,255",
+   "checkedBoxEdge": "0,0,0",
+   "rowRing": "solid 1px 0,0,0",
+   "boxRing": "solid 1px",
+   "hoverOutline": "none 3px 0,0,0",
+   "inset": "0px",
+   "overflow": {
+    "page": -8,
+    "frames": [
+     0,
+     0
+    ],
+    "cards": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "axe": {
+  "now": {
+   "version": "4.14.0",
+   "parent": {
+    "violations": [],
+    "incomplete": [
+     "frame-tested 2"
+    ]
+   },
+   "light": {
+    "violations": [],
+    "incomplete": []
+   },
+   "dark": {
+    "violations": [],
+    "incomplete": []
+   }
+  },
+  "hover-quiet": {
+   "version": "4.14.0",
+   "parent": {
+    "violations": [],
+    "incomplete": [
+     "frame-tested 2"
+    ]
+   },
+   "light": {
+    "violations": [],
+    "incomplete": []
+   },
+   "dark": {
+    "violations": [],
+    "incomplete": []
+   }
+  },
+  "hover-tint": {
+   "version": "4.14.0",
+   "parent": {
+    "violations": [],
+    "incomplete": [
+     "frame-tested 2"
+    ]
+   },
+   "light": {
+    "violations": [],
+    "incomplete": []
+   },
+   "dark": {
+    "violations": [],
+    "incomplete": []
+   }
+  },
+  "hover-light": {
+   "version": "4.14.0",
+   "parent": {
+    "violations": [],
+    "incomplete": [
+     "frame-tested 2"
+    ]
+   },
+   "light": {
+    "violations": [],
+    "incomplete": [
+     "color-contrast 6"
+    ]
+   },
+   "dark": {
+    "violations": [],
+    "incomplete": [
+     "color-contrast 6"
+    ]
+   }
+  },
+  "selected-pair": {
+   "version": "4.14.0",
+   "parent": {
+    "violations": [],
+    "incomplete": [
+     "frame-tested 2"
+    ]
+   },
+   "light": {
+    "violations": [],
+    "incomplete": []
+   },
+   "dark": {
+    "violations": [],
+    "incomplete": []
+   }
+  },
+  "selected-box": {
+   "version": "4.14.0",
+   "parent": {
+    "violations": [],
+    "incomplete": [
+     "frame-tested 2"
+    ]
+   },
+   "light": {
+    "violations": [],
+    "incomplete": []
+   },
+   "dark": {
+    "violations": [],
+    "incomplete": []
+   }
+  },
+  "selected-block": {
+   "version": "4.14.0",
+   "parent": {
+    "violations": [],
+    "incomplete": [
+     "frame-tested 2"
+    ]
+   },
+   "light": {
+    "violations": [],
+    "incomplete": []
+   },
+   "dark": {
+    "violations": [],
+    "incomplete": []
+   }
+  }
+ }
+}
