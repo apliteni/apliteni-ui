@@ -542,7 +542,8 @@ its status word and description join the label's selected ink. A disabled or des
 state ink. A hovered row takes half of the fill, and
 the focus ring still marks focus. The fill is `--surface-3`, 1.16:1 on the dark card and 1.14:1 on
 white. A floating panel re-declares it as `--surface-2`, because `--surface-3` is 1.04:1 on the
-dark `--bg-elevated`. That is 1.23:1 in dark and 1.18:1 in light. Use the two tokens for a list of
+dark `--bg-elevated`. That is 1.23:1 in dark and 1.18:1 in light. A modal and a drawer panel are
+floating panels, so a hovered check row there shows half of that: 1.12:1 in dark and 1.09:1 in light. Use the two tokens for a list of
 your own, and set no colour value of your own on it. A segmented control, the TopBar view switch,
 a wizard step, a pager page, a date picker day and a tab keep their own marks.
 

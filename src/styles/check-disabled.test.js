@@ -20,13 +20,18 @@
  * gate, not the paint. stories/choices.test.js rests the pointer on a label in a browser, and
  * the captures are in the PR. Its fill is 1.07:1 on a white card, under the 1.1:1 of a selected
  * fill: the owner chose it at that strength in rev_00a8058fcdd5.
+ *
+ * A floating panel re-declares the fill, so the Row hover shows on it: the floating-panel test
+ * reads that rule in tokens.css, and measures half of the fill on `--bg-elevated` in both themes.
+ * Limits: it names the modal, the drawer panel and the other panels of that one rule, so a new
+ * floating surface must join the rule and this list. It resolves tokens, not the browser paint.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { colourOf, parseColour, ratio, tokensFor } from '../../stories/lib/contrast.js';
+import { colourOf, composite, parseColour, ratio, tokensFor } from '../../stories/lib/contrast.js';
 import { splitSelectorList } from '../../scripts/lib/selector-list.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -180,6 +185,42 @@ test('the Row hover gate rejects each way of losing it', () => {
   // A disabled row: the leak scan above catches a fill that lost `:has(input:enabled)`.
   assert.ok(hoverLeaks(mutate(ROW_FILL, '.ui-check:not(.ui-check-list--blocks *):hover::after')).length > 0,
     'a row fill on a disabled row passes the leak scan');
+});
+
+/* Elevation: a floating panel re-declares the selected fill as --surface-2, because --surface-3
+ * is 1.04:1 on the dark --bg-elevated, and the Row hover takes half of it. */
+const PANELS = ['.amenu', '.ui-app__drawer', '.ui-cmdk__panel', '.ui-dropdown__panel', '.ui-drawer__panel',
+  '.ui-react-app__menu', '.rx-modal', '.vsw__menu'];
+const ROW_HOVER_FLOOR = 1.07; // the owner's 1.07:1 on a white card, rev_00a8058fcdd5
+const floatingFindings = (tokens) => {
+  const out = [];
+  const rule = rules(tokens).find((r) => /--selected-fill:\s*var\(--surface-[23]\)/.test(r.body) && r.selector.includes('.amenu'));
+  const declared = /--selected-fill:\s*(var\(--surface-\d\))/.exec(rule?.body ?? '')?.[1] ?? 'var(--surface-3)';
+  const listed = rule ? splitSelectorList(rule.selector) : [];
+  for (const panel of PANELS) if (!listed.includes(panel)) out.push(`${panel} does not re-declare the selected fill`);
+  const half = 'color-mix(in srgb, var(--selected-fill) 50%, transparent)';
+  for (const theme of THEMES) {
+    const vars = new Map(tokensFor(theme)).set('--selected-fill', declared);
+    const ground = colourOf('var(--bg-elevated)', vars);
+    const step = ratio(ground, composite(colourOf(half, vars), ground));
+    if (step < ROW_HOVER_FLOOR) out.push(`the Row hover is ${step.toFixed(2)}:1 on --bg-elevated in ${theme}`);
+  }
+  return out;
+};
+
+test('the Row hover shows on a floating panel, in light and in dark', () => {
+  assert.deepEqual(floatingFindings(TOKENS), []);
+});
+
+test('the floating-panel gate rejects a panel that keeps the surface-3 fill', () => {
+  for (const panel of ['.rx-modal', '.ui-drawer__panel']) {
+    const at = TOKENS.indexOf('.amenu,\n.ui-app__drawer,');
+    const dropped = TOKENS.slice(0, at) + TOKENS.slice(at).replace(`${panel},\n`, '');
+    assert.ok(at > 0 && dropped !== TOKENS, `mutation target moved: ${panel}`);
+    assert.equal(floatingFindings(dropped).length, 1, `${panel} dropped from the rule passes`);
+  }
+  assert.ok(floatingFindings(TOKENS.replace(/(\.vsw__menu \{\s*--selected-fill:\s*)var\(--surface-2\)/, '$1var(--surface-3)')).length > 0,
+    'a surface-3 fill on a floating panel passes');
 });
 
 /* The state has to be visible whether the box is empty or marked. An empty box
