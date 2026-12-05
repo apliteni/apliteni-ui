@@ -178,6 +178,31 @@ describe('link underline: a lone link', () => {
   });
 });
 
+// The ink of a link, compared with the ink of the paragraph around it.
+// It paints no hover, so the hover rules are read from the sheet.
+describe('link ink: body ink, with an accent opt-in', () => {
+  beforeAll(() => useSheet(KIT));
+  const ink = (a: Element) => window.getComputedStyle(a).color;
+  it('gives a text link and a standalone link body ink, and the accent link the accent', () => {
+    render(<p>Read <a href="#a">the terms</a>, <a href="#b" className="analytics-link">the report</a>,
+      <a href="#c" className="ui-link--quiet">View all</a> or <a href="#d" className="ui-link--accent">upgrade</a>.</p>);
+    const [plain, own, alone, accent] = document.querySelectorAll('a');
+    const body = ink(document.querySelector('p')!);
+    expect([ink(plain), ink(own)]).toEqual([body, body]);
+    expect(ink(accent)).not.toBe(body);
+    expect([plain, own, alone, accent].map(underlined)).toEqual([true, true, false, true]);
+  });
+  it('writes the strong ink and a 2px underline on hover for a text link and a standalone link', () => {
+    const hover = /:is\(:hover, :active\)\s*\{([^}]*)\}/g;
+    const rules = [...KIT.matchAll(hover)].map((m) => m[1]).filter((body) => body.includes('--ring-width'));
+    expect(rules.length).toBe(2);
+    for (const body of rules) {
+      expect(body).toMatch(/color: var\(--strong\)/);
+      expect(body).toMatch(/text-decoration-thickness: calc\(2 \* var\(--ring-width\)\)/);
+    }
+  });
+});
+
 describe('link underline: the gate rejects', () => {
   afterEach(() => useSheet(KIT));
 
