@@ -1,18 +1,24 @@
 .rx-photo-upload { display: grid; gap: var(--space-2); justify-items: start; }
 .rx-photo-upload__label { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--strong); }
 .rx-photo-upload__slot { position: relative; }
-.rx-photo-upload__control { position: relative; display: grid; place-items: center; inline-size: 96px; block-size: 96px; padding: 0; overflow: visible; border: 1px solid var(--border-strong); border-radius: 50%; background: var(--surface-3); color: var(--muted); cursor: pointer; }
+.rx-photo-upload__control { position: relative; display: grid; place-items: center; inline-size: 96px; block-size: 96px; padding: 0; overflow: visible; border: 1px solid var(--border-strong); border-radius: 50%; background: var(--surface-3); /* code-bg: inherit — control paint; the containing surface is the ground. */ /* muted-ink: glyph — the quiet silhouette of an empty avatar. */ color: var(--muted); cursor: pointer; }
 .rx-photo-upload__control > img { inline-size: 100%; block-size: 100%; border-radius: inherit; object-fit: cover; }
 .rx-photo-upload__user svg { inline-size: 32px; block-size: 32px; }
 .rx-photo-upload__control:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
 .rx-photo-upload__layer { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); border-radius: inherit; background: rgba(12, 14, 19, 0.75); color: #fff; font-size: var(--text-sm); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
 .rx-photo-upload__layer svg { inline-size: 22px !important; block-size: 22px !important; }
 .rx-photo-upload__control:hover .rx-photo-upload__layer, .rx-photo-upload__control:focus-visible .rx-photo-upload__layer { display: flex; }
-.rx-photo-upload__badge { position: absolute; inset-inline-end: -2px; inset-block-end: -2px; display: grid; place-items: center; inline-size: 32px; block-size: 32px; border: 1px solid var(--control-edge); border-radius: 50%; background: var(--surface); color: var(--muted); }
+/* The silhouette hides while the reveal layer shows, so the person glyph does not show through the scrim. */
+.rx-photo-upload__control:hover .rx-photo-upload__user, .rx-photo-upload__control:focus-visible .rx-photo-upload__user { display: none; }
+.rx-photo-upload__badge { position: absolute; inset-inline-end: -2px; inset-block-end: -2px; display: grid; place-items: center; inline-size: 32px; block-size: 32px; border: 1px solid var(--control-edge); border-radius: 50%; background: var(--surface); /* code-bg: inherit — a mark badge holds no code. */ /* muted-ink: glyph — the pencil and up-arrow marks of the photo. */ color: var(--muted); }
 .rx-photo-upload__badge svg { inline-size: 22px !important; block-size: 22px !important; }
+/* A refused or failed file turns the badge to the strong ink, with the page's own colour as the glyph. */
+.rx-photo-upload__badge--dark { background: var(--strong); border-color: var(--strong); color: var(--bg); }
 .rx-photo-upload__slot > .ui-btn { position: absolute; inset-inline-end: -10px; inset-block-start: -10px; }
-.rx-photo-upload__error { position: absolute; inset: 0; display: grid; place-items: center; border: 2px dashed var(--strong); border-radius: inherit; color: var(--strong); }
-.rx-photo-upload__error svg { inline-size: 24px !important; block-size: 24px !important; }
+/* A refused or failed file marks the avatar: a dashed circle in the strong ink. */
+.rx-photo-upload[data-state='failed'] .rx-photo-upload__control,
+.rx-photo-upload[data-state='wrong-type'] .rx-photo-upload__control,
+.rx-photo-upload[data-state='too-large'] .rx-photo-upload__control { border: 2px dashed var(--strong); }
 .rx-photo-upload__message { color: var(--strong); font-size: var(--text-sm); }
 .rx-photo-upload__progress { position: absolute; inset: 0; border: 6px solid color-mix(in srgb, var(--bg) 80%, transparent); border-top-color: var(--accent); border-radius: inherit; }
 .rx-photo-upload__crop { inline-size: min(100%, 320px); aspect-ratio: 1; border-radius: 50%; object-fit: cover; }

@@ -16,8 +16,8 @@ export type PhotoUploadProps = {
 
 const DEFAULT_LIMIT = 10 * 1024 * 1024;
 const acceptsImage = (file: File) => /^image\/(png|jpeg|webp)$/.test(file.type);
-const errorFor = (state: PhotoUploadState) => state === 'wrong-type' ? 'Choose a PNG, JPG or WebP image.'
-  : state === 'too-large' ? 'holiday-raw.png is larger than 10 MB.' : undefined;
+const errorFor = (state: PhotoUploadState) => state === 'wrong-type' ? 'notes.pdf is not a PNG, JPG or WebP image. Choose another photo.'
+  : state === 'too-large' ? 'holiday-raw.png is larger than 10 MB. Choose another photo.' : undefined;
 const photoStateFor = (file: File, maxBytes: number): PhotoUploadState | undefined => {
   if (!acceptsImage(file)) return 'wrong-type';
   if (file.size > maxBytes) return 'too-large';
@@ -26,13 +26,15 @@ const photoStateFor = (file: File, maxBytes: number): PhotoUploadState | undefin
 type PhotoControlProps = { shown: PhotoUploadState; preview?: string; coarse: boolean; error?: string; onPick: () => void; onDrop: (event: DragEvent<HTMLButtonElement>) => void };
 type PhotoStatusProps = Pick<PhotoControlProps, 'shown' | 'coarse' | 'error'> & { saved: boolean };
 function PhotoStatus({ shown, coarse, error, saved }: PhotoStatusProps) {
-  const layer = !error && shown !== 'failed' && shown !== 'uploading';
+  const failed = shown === 'failed';
+  const layer = !error && !failed && shown !== 'uploading';
   return <>
     {shown === 'uploading' && <span className="rx-photo-upload__progress" aria-label="Uploading photo, 45%" role="progressbar" aria-valuenow={45} />}
-    {error && <span className="rx-photo-upload__error" role="alert"><Icon name="circleAlert" /></span>}
     {layer && <span className="rx-photo-upload__layer" aria-hidden="true"><Icon name="arrowUp" />{saved ? 'Change' : 'Upload'}</span>}
     {coarse && shown === 'empty' && <span className="rx-photo-upload__badge" aria-hidden="true"><Icon name="arrowUp" /></span>}
     {saved && <span className="rx-photo-upload__badge" aria-hidden="true"><Icon name="pencil" /></span>}
+    {failed && <span className="rx-photo-upload__badge rx-photo-upload__badge--dark" aria-hidden="true"><Icon name="refresh" /></span>}
+    {error && <span className="rx-photo-upload__badge rx-photo-upload__badge--dark" aria-hidden="true"><Icon name="alert" /></span>}
   </>;
 }
 function PhotoControl({ shown, preview, coarse, error, onPick, onDrop }: PhotoControlProps) {
@@ -70,16 +72,14 @@ export function PhotoUpload({ label = 'Photo', src, state, maxBytes = DEFAULT_LI
   const onDrop = (event: DragEvent<HTMLButtonElement>) => { event.preventDefault(); choose(event.dataTransfer.files[0]); };
   const error = errorFor(shown);
   const saved = shown === 'saved';
-  const failed = shown === 'failed';
   return <div className="rx-photo-upload" data-state={shown}>
     <span className="rx-photo-upload__label">{label}</span>
     <div className="rx-photo-upload__slot">
       <PhotoControl shown={shown} preview={preview} coarse={coarse} error={error} onPick={() => input.current?.click()} onDrop={onDrop} />
-      {saved && <Button variant="ghost-danger" size="xs" icon="x" iconOnly aria-label="Remove photo" title="Remove photo"
+      {saved && <Button variant="ghost-danger" size="xs" icon="x" iconOnly aria-label="Clear photo" title="Clear photo"
         onClick={() => { setPreview(undefined); setLocalState('empty'); onChange?.(null); }} />}
     </div>
-    {failed && <Button size="sm" icon="refresh" onClick={() => input.current?.click()}>Retry</Button>}
-    {error && <span className="rx-photo-upload__message">{error}</span>}
+    {error && <span className="rx-photo-upload__message" role="alert">{error}</span>}
     <input ref={input} className="ui-sr" type="file" aria-label="Choose a photo" accept="image/png,image/jpeg,image/webp" tabIndex={-1} onChange={onInput} />
     <Modal open={cropOpen} title="Crop photo" onClose={() => setCropOpen(false)} footer={<><Button variant="ghost" onClick={() => setCropOpen(false)}>Cancel</Button><Button variant="primary" onClick={() => { setCropOpen(false); setLocalState('saved'); }}>Save photo</Button></>}>
       <p>Drag the photo to move it. To use another photo, choose a file.</p>
