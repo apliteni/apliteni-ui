@@ -32,7 +32,6 @@ function PhotoStatus({ shown, coarse, error, saved }: PhotoStatusProps) {
     {shown === 'uploading' && <span className="rx-photo-upload__progress" aria-label="Uploading photo, 45%" role="progressbar" aria-valuenow={45} />}
     {layer && <span className="rx-photo-upload__layer" aria-hidden="true"><Icon name="arrowUp" />{saved ? 'Change' : 'Upload'}</span>}
     {coarse && shown === 'empty' && <span className="rx-photo-upload__badge" aria-hidden="true"><Icon name="arrowUp" /></span>}
-    {saved && <span className="rx-photo-upload__badge" aria-hidden="true"><Icon name="pencil" /></span>}
     {failed && <span className="rx-photo-upload__badge rx-photo-upload__badge--dark" aria-hidden="true"><Icon name="refresh" /></span>}
     {error && <span className="rx-photo-upload__badge rx-photo-upload__badge--dark" aria-hidden="true"><Icon name="alert" /></span>}
   </>;

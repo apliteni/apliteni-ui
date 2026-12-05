@@ -1561,7 +1561,7 @@ beside it. It has no hover, focus or cursor of its own.
 <PhotoUpload label="Photo" onChange={savePhoto} />
 ```
 
-**What the user sees.** An empty avatar shows Upload on hover or focus. A saved photo shows Change on hover or focus. A saved photo has a pencil badge. A phone shows an up-arrow badge at rest. A failed upload offers Retry. A wrong type or large file shows its error without Retry. The crop dialog has ghost Cancel and primary Save photo buttons.
+**What the user sees.** An empty avatar shows Upload on hover or focus. A saved photo shows Change on hover or focus. A phone shows an up-arrow badge at rest. A failed upload offers Retry. A wrong type or large file shows its error without Retry. The crop dialog has ghost Cancel and primary Save photo buttons.
 
 **Keyboard and screen reader.** The full avatar is the picker button. Remove is a separate button. The crop dialog keeps focus until the person saves, cancels or closes it.
 

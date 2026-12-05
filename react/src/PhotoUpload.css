@@ -10,7 +10,7 @@
 .rx-photo-upload__control:hover .rx-photo-upload__layer, .rx-photo-upload__control:focus-visible .rx-photo-upload__layer { display: flex; }
 /* The silhouette hides while the reveal layer shows, so the person glyph does not show through the scrim. */
 .rx-photo-upload__control:hover .rx-photo-upload__user, .rx-photo-upload__control:focus-visible .rx-photo-upload__user { display: none; }
-.rx-photo-upload__badge { position: absolute; inset-inline-end: -2px; inset-block-end: -2px; display: grid; place-items: center; inline-size: 32px; block-size: 32px; border: 1px solid var(--control-edge); border-radius: 50%; background: var(--surface); /* code-bg: inherit — a mark badge holds no code. */ /* muted-ink: glyph — the pencil and up-arrow marks of the photo. */ color: var(--muted); }
+.rx-photo-upload__badge { position: absolute; inset-inline-end: -2px; inset-block-end: -2px; display: grid; place-items: center; inline-size: 32px; block-size: 32px; border: 1px solid var(--control-edge); border-radius: 50%; background: var(--surface); /* code-bg: inherit — a mark badge holds no code. */ /* muted-ink: glyph — the up-arrow mark of an empty photo. */ color: var(--muted); }
 .rx-photo-upload__badge svg { inline-size: 22px !important; block-size: 22px !important; }
 /* A refused or failed file turns the badge to the strong ink, with the page's own colour as the glyph. */
 .rx-photo-upload__badge--dark { background: var(--strong); border-color: var(--strong); color: var(--bg); }
