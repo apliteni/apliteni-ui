@@ -42,3 +42,38 @@ it('opens the crop dialog for an accepted file and keeps Cancel ghost', () => {
   expect(screen.getByRole('dialog', { name: 'Crop photo' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Cancel' })).toHaveClass('ui-btn--ghost');
 });
+
+it('sends nothing on Cancel and keeps the saved photo', () => {
+  const changed = vi.fn();
+  render(<PhotoUpload src="/demo-person.png" onChange={changed} />);
+  const picker = document.querySelector('input[type="file"]') as HTMLInputElement;
+  fireEvent.change(picker, { target: { files: [photo] } });
+  expect(screen.getByRole('dialog', { name: 'Crop photo' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(changed).not.toHaveBeenCalled();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Clear photo' })).toBeInTheDocument();
+});
+
+it('sends the chosen file once on Save', () => {
+  const changed = vi.fn();
+  render(<PhotoUpload onChange={changed} />);
+  const picker = document.querySelector('input[type="file"]') as HTMLInputElement;
+  fireEvent.change(picker, { target: { files: [photo] } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save photo' }));
+  expect(changed).toHaveBeenCalledTimes(1);
+  expect(changed).toHaveBeenCalledWith(photo);
+  expect(screen.getByRole('button', { name: 'Clear photo' })).toBeInTheDocument();
+});
+
+it('zooms the crop by keyboard', () => {
+  render(<PhotoUpload />);
+  const picker = document.querySelector('input[type="file"]') as HTMLInputElement;
+  fireEvent.change(picker, { target: { files: [photo] } });
+  const slider = screen.getByRole('slider');
+  expect(slider).toHaveValue('1');
+  fireEvent.keyDown(slider, { key: 'ArrowRight' });
+  expect(slider).toHaveValue('1.1');
+  fireEvent.keyDown(slider, { key: 'ArrowLeft' });
+  expect(slider).toHaveValue('1');
+});
