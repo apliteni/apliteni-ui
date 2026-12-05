@@ -1,0 +1,1588 @@
+{
+  "browser": "Chrome/156.0.8078.100",
+  "checks": [
+    {
+      "id": "press-mercury",
+      "theme": 0,
+      "hover": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(67, 84, 200)",
+        "border": "rgb(106, 45, 204)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0.3s"
+      },
+      "pressed": {
+        "active": true,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(52, 66, 166)",
+        "border": "rgb(106, 45, 204)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0.3s"
+      },
+      "pointer": true,
+      "keyboard": true
+    },
+    {
+      "id": "press-mercury",
+      "theme": 1,
+      "hover": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(67, 84, 200)",
+        "border": "rgb(180, 121, 255)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0.3s"
+      },
+      "pressed": {
+        "active": true,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(52, 66, 166)",
+        "border": "rgb(180, 121, 255)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0.3s"
+      },
+      "pointer": true,
+      "keyboard": true
+    },
+    {
+      "id": "press-mercury",
+      "theme": 0,
+      "reduced": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(52, 66, 166)",
+        "border": "rgba(0, 0, 0, 0)",
+        "filter": "none",
+        "hover": false,
+        "hoverMedia": true,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "press-mercury",
+      "theme": 1,
+      "reduced": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(52, 66, 166)",
+        "border": "rgb(180, 121, 255)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "press-mercury",
+      "theme": 0,
+      "forcedColors": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "rgb(0, 0, 0)",
+        "filter": "none",
+        "hover": false,
+        "hoverMedia": true,
+        "ink": "rgb(0, 0, 0)",
+        "outline": "solid",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0.3s"
+      }
+    },
+    {
+      "id": "press-mercury",
+      "theme": 1,
+      "forcedColors": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "rgba(5, 0, 73, 0.8)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(0, 0, 0)",
+        "outline": "solid",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0.3s"
+      }
+    },
+    {
+      "id": "press-mercury",
+      "touch": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(82, 102, 235)",
+        "border": "rgba(0, 0, 0, 0)",
+        "filter": "none",
+        "hover": false,
+        "hoverMedia": false,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0.3s"
+      }
+    },
+    {
+      "id": "press-scale",
+      "theme": 0,
+      "hover": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(106, 45, 204)",
+        "border": "rgb(106, 45, 204)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0.08s"
+      },
+      "pressed": {
+        "active": true,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "color(srgb 0.381176 0.165882 0.727059)",
+        "border": "rgb(106, 45, 204)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "matrix(0.98, 0, 0, 0.98, 0, 0)",
+        "transition": "0.08s"
+      },
+      "pointer": true,
+      "keyboard": true
+    },
+    {
+      "id": "press-scale",
+      "theme": 1,
+      "hover": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(124, 58, 237)",
+        "border": "rgb(180, 121, 255)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0.08s"
+      },
+      "pressed": {
+        "active": true,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "color(srgb 0.444706 0.211765 0.843529)",
+        "border": "rgb(180, 121, 255)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "matrix(0.98, 0, 0, 0.98, 0, 0)",
+        "transition": "0.08s"
+      },
+      "pointer": true,
+      "keyboard": true
+    },
+    {
+      "id": "press-scale",
+      "theme": 0,
+      "reduced": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "color(srgb 0.381176 0.165882 0.727059)",
+        "border": "rgb(106, 45, 204)",
+        "filter": "none",
+        "hover": false,
+        "hoverMedia": true,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "press-scale",
+      "theme": 1,
+      "reduced": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "color(srgb 0.444706 0.211765 0.843529)",
+        "border": "rgb(180, 121, 255)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "press-scale",
+      "theme": 0,
+      "forcedColors": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "rgb(0, 0, 0)",
+        "filter": "none",
+        "hover": false,
+        "hoverMedia": true,
+        "ink": "rgb(0, 0, 0)",
+        "outline": "solid",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "matrix(0.98, 0, 0, 0.98, 0, 0)",
+        "transition": "0.08s"
+      }
+    },
+    {
+      "id": "press-scale",
+      "theme": 1,
+      "forcedColors": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "rgba(5, 0, 73, 0.8)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(0, 0, 0)",
+        "outline": "solid",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "matrix(0.98, 0, 0, 0.98, 0, 0)",
+        "transition": "0.08s"
+      }
+    },
+    {
+      "id": "press-scale",
+      "touch": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(106, 45, 204)",
+        "border": "rgb(106, 45, 204)",
+        "filter": "none",
+        "hover": false,
+        "hoverMedia": false,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0.08s"
+      }
+    },
+    {
+      "id": "press-ripple",
+      "theme": 0,
+      "hover": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "0",
+        "bg": "rgb(106, 45, 204)",
+        "border": "rgb(106, 45, 204)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0s"
+      },
+      "pressed": {
+        "active": true,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "0.12",
+        "bg": "rgb(106, 45, 204)",
+        "border": "rgb(106, 45, 204)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0s"
+      },
+      "pointer": true,
+      "keyboard": true
+    },
+    {
+      "id": "press-ripple",
+      "theme": 1,
+      "hover": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "0",
+        "bg": "rgb(124, 58, 237)",
+        "border": "rgb(180, 121, 255)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0s"
+      },
+      "pressed": {
+        "active": true,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "0.12",
+        "bg": "rgb(124, 58, 237)",
+        "border": "rgb(180, 121, 255)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0s"
+      },
+      "pointer": true,
+      "keyboard": true
+    },
+    {
+      "id": "press-ripple",
+      "theme": 0,
+      "reduced": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "0.12",
+        "bg": "rgb(106, 45, 204)",
+        "border": "rgb(106, 45, 204)",
+        "filter": "none",
+        "hover": false,
+        "hoverMedia": true,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "press-ripple",
+      "theme": 1,
+      "reduced": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "0.12",
+        "bg": "rgb(124, 58, 237)",
+        "border": "rgb(180, 121, 255)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "press-ripple",
+      "theme": 0,
+      "forcedColors": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "0.12",
+        "bg": "rgb(255, 255, 255)",
+        "border": "rgb(0, 0, 0)",
+        "filter": "none",
+        "hover": false,
+        "hoverMedia": true,
+        "ink": "rgb(0, 0, 0)",
+        "outline": "solid",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "press-ripple",
+      "theme": 1,
+      "forcedColors": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "0.12",
+        "bg": "rgb(255, 255, 255)",
+        "border": "rgba(5, 0, 73, 0.8)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(0, 0, 0)",
+        "outline": "solid",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "press-ripple",
+      "touch": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "0",
+        "bg": "rgb(106, 45, 204)",
+        "border": "rgb(106, 45, 204)",
+        "filter": "none",
+        "hover": false,
+        "hoverMedia": false,
+        "ink": "rgb(255, 255, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the button.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "hover-border-light",
+      "theme": 0,
+      "hover": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "color(srgb 0.84902 0.864706 0.898039)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(106, 45, 204)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      },
+      "pressed": {
+        "active": true,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "rgb(106, 45, 204)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(106, 45, 204)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      },
+      "pointer": true,
+      "keyboard": true
+    },
+    {
+      "id": "hover-border-light",
+      "theme": 1,
+      "hover": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(33, 30, 45)",
+        "border": "rgb(51, 47, 69)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(180, 121, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      },
+      "pressed": {
+        "active": true,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(33, 30, 45)",
+        "border": "rgb(124, 58, 237)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(180, 121, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      },
+      "pointer": true,
+      "keyboard": true
+    },
+    {
+      "id": "hover-border-light",
+      "theme": 0,
+      "reduced": {
+        "active": false,
+        "afterDisplay": "none",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "rgb(106, 45, 204)",
+        "filter": "none",
+        "hover": false,
+        "hoverMedia": true,
+        "ink": "rgb(106, 45, 204)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "hover-border-light",
+      "theme": 1,
+      "reduced": {
+        "active": false,
+        "afterDisplay": "none",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(33, 30, 45)",
+        "border": "rgb(124, 58, 237)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(180, 121, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "hover-border-light",
+      "theme": 0,
+      "forcedColors": {
+        "active": false,
+        "afterDisplay": "none",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "rgb(0, 0, 159)",
+        "filter": "none",
+        "hover": false,
+        "hoverMedia": true,
+        "ink": "rgb(0, 0, 159)",
+        "outline": "solid",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "hover-border-light",
+      "theme": 1,
+      "forcedColors": {
+        "active": false,
+        "afterDisplay": "none",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "rgb(0, 0, 159)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(0, 0, 159)",
+        "outline": "solid",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "hover-border-light",
+      "touch": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "0",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "color(srgb 0.84902 0.864706 0.898039)",
+        "filter": "none",
+        "hover": false,
+        "hoverMedia": false,
+        "ink": "rgb(106, 45, 204)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "hover-fill-light",
+      "theme": 0,
+      "hover": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "color(srgb 0.84902 0.864706 0.898039)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(106, 45, 204)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      },
+      "pressed": {
+        "active": true,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "rgb(106, 45, 204)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(106, 45, 204)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      },
+      "pointer": true,
+      "keyboard": true
+    },
+    {
+      "id": "hover-fill-light",
+      "theme": 1,
+      "hover": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(33, 30, 45)",
+        "border": "rgb(51, 47, 69)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(180, 121, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      },
+      "pressed": {
+        "active": true,
+        "afterDisplay": "block",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(33, 30, 45)",
+        "border": "rgb(124, 58, 237)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(180, 121, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      },
+      "pointer": true,
+      "keyboard": true
+    },
+    {
+      "id": "hover-fill-light",
+      "theme": 0,
+      "reduced": {
+        "active": false,
+        "afterDisplay": "none",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "rgb(106, 45, 204)",
+        "filter": "none",
+        "hover": false,
+        "hoverMedia": true,
+        "ink": "rgb(106, 45, 204)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "hover-fill-light",
+      "theme": 1,
+      "reduced": {
+        "active": false,
+        "afterDisplay": "none",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(33, 30, 45)",
+        "border": "rgb(124, 58, 237)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(180, 121, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "hover-fill-light",
+      "theme": 0,
+      "forcedColors": {
+        "active": false,
+        "afterDisplay": "none",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "rgb(0, 0, 159)",
+        "filter": "none",
+        "hover": false,
+        "hoverMedia": true,
+        "ink": "rgb(0, 0, 159)",
+        "outline": "solid",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "hover-fill-light",
+      "theme": 1,
+      "forcedColors": {
+        "active": false,
+        "afterDisplay": "none",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "rgb(0, 0, 159)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(0, 0, 159)",
+        "outline": "solid",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "hover-fill-light",
+      "touch": {
+        "active": false,
+        "afterDisplay": "block",
+        "afterOpacity": "0",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "color(srgb 0.84902 0.864706 0.898039)",
+        "filter": "none",
+        "hover": false,
+        "hoverMedia": false,
+        "ink": "rgb(106, 45, 204)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "hover-linear",
+      "theme": 0,
+      "hover": {
+        "active": false,
+        "afterDisplay": "inline",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "color(srgb 0.84902 0.864706 0.898039)",
+        "filter": "brightness(1.03)",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(106, 45, 204)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0.16s"
+      },
+      "pressed": {
+        "active": true,
+        "afterDisplay": "inline",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "rgb(106, 45, 204)",
+        "filter": "brightness(1.03)",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(106, 45, 204)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0.16s"
+      },
+      "pointer": true,
+      "keyboard": true
+    },
+    {
+      "id": "hover-linear",
+      "theme": 1,
+      "hover": {
+        "active": false,
+        "afterDisplay": "inline",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(33, 30, 45)",
+        "border": "rgb(51, 47, 69)",
+        "filter": "brightness(1.03)",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(180, 121, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0.16s"
+      },
+      "pressed": {
+        "active": true,
+        "afterDisplay": "inline",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(33, 30, 45)",
+        "border": "rgb(124, 58, 237)",
+        "filter": "brightness(1.03)",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(180, 121, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0.16s"
+      },
+      "pointer": true,
+      "keyboard": true
+    },
+    {
+      "id": "hover-linear",
+      "theme": 0,
+      "reduced": {
+        "active": false,
+        "afterDisplay": "none",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "rgb(106, 45, 204)",
+        "filter": "none",
+        "hover": false,
+        "hoverMedia": true,
+        "ink": "rgb(106, 45, 204)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "hover-linear",
+      "theme": 1,
+      "reduced": {
+        "active": false,
+        "afterDisplay": "none",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(33, 30, 45)",
+        "border": "rgb(124, 58, 237)",
+        "filter": "none",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(180, 121, 255)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0s"
+      }
+    },
+    {
+      "id": "hover-linear",
+      "theme": 0,
+      "forcedColors": {
+        "active": false,
+        "afterDisplay": "none",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "rgb(0, 0, 159)",
+        "filter": "brightness(1.03)",
+        "hover": false,
+        "hoverMedia": true,
+        "ink": "rgb(0, 0, 159)",
+        "outline": "solid",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0.16s"
+      }
+    },
+    {
+      "id": "hover-linear",
+      "theme": 1,
+      "forcedColors": {
+        "active": false,
+        "afterDisplay": "none",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "rgb(0, 0, 159)",
+        "filter": "brightness(1.03)",
+        "hover": true,
+        "hoverMedia": true,
+        "ink": "rgb(0, 0, 159)",
+        "outline": "solid",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0.16s"
+      }
+    },
+    {
+      "id": "hover-linear",
+      "touch": {
+        "active": false,
+        "afterDisplay": "inline",
+        "afterOpacity": "1",
+        "beforeOpacity": "1",
+        "bg": "rgb(255, 255, 255)",
+        "border": "color(srgb 0.84902 0.864706 0.898039)",
+        "filter": "none",
+        "hover": false,
+        "hoverMedia": false,
+        "ink": "rgb(106, 45, 204)",
+        "outline": "none",
+        "ripple": 0,
+        "status": "Try the card.",
+        "transform": "none",
+        "transition": "0.16s"
+      }
+    }
+  ],
+  "axe": [
+    {
+      "id": "press-mercury",
+      "frame": -1,
+      "incomplete": [
+        {
+          "count": 2,
+          "id": "color-contrast"
+        },
+        {
+          "count": 4,
+          "id": "frame-tested"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "id": "press-mercury",
+      "frame": 0,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "id": "press-mercury",
+      "frame": 1,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "id": "press-mercury",
+      "frame": 2,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "id": "press-mercury",
+      "frame": 3,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "id": "press-scale",
+      "frame": -1,
+      "incomplete": [
+        {
+          "count": 2,
+          "id": "color-contrast"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "id": "press-scale",
+      "frame": 0,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "id": "press-scale",
+      "frame": 1,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "id": "press-scale",
+      "frame": 2,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "id": "press-scale",
+      "frame": 3,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "id": "press-ripple",
+      "frame": -1,
+      "incomplete": [
+        {
+          "count": 10,
+          "id": "color-contrast"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "id": "press-ripple",
+      "frame": 0,
+      "incomplete": [
+        {
+          "count": 2,
+          "id": "color-contrast"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "id": "press-ripple",
+      "frame": 1,
+      "incomplete": [
+        {
+          "count": 2,
+          "id": "color-contrast"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "id": "press-ripple",
+      "frame": 2,
+      "incomplete": [
+        {
+          "count": 2,
+          "id": "color-contrast"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "id": "press-ripple",
+      "frame": 3,
+      "incomplete": [
+        {
+          "count": 2,
+          "id": "color-contrast"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "id": "hover-border-light",
+      "frame": -1,
+      "incomplete": [
+        {
+          "count": 26,
+          "id": "color-contrast"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "id": "hover-border-light",
+      "frame": 0,
+      "incomplete": [
+        {
+          "count": 2,
+          "id": "color-contrast"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "id": "hover-border-light",
+      "frame": 1,
+      "incomplete": [
+        {
+          "count": 2,
+          "id": "color-contrast"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "id": "hover-border-light",
+      "frame": 2,
+      "incomplete": [
+        {
+          "count": 10,
+          "id": "color-contrast"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "id": "hover-border-light",
+      "frame": 3,
+      "incomplete": [
+        {
+          "count": 10,
+          "id": "color-contrast"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "id": "hover-fill-light",
+      "frame": -1,
+      "incomplete": [
+        {
+          "count": 26,
+          "id": "color-contrast"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "id": "hover-fill-light",
+      "frame": 0,
+      "incomplete": [
+        {
+          "count": 2,
+          "id": "color-contrast"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "id": "hover-fill-light",
+      "frame": 1,
+      "incomplete": [
+        {
+          "count": 2,
+          "id": "color-contrast"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "id": "hover-fill-light",
+      "frame": 2,
+      "incomplete": [
+        {
+          "count": 10,
+          "id": "color-contrast"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "id": "hover-fill-light",
+      "frame": 3,
+      "incomplete": [
+        {
+          "count": 10,
+          "id": "color-contrast"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "id": "hover-linear",
+      "frame": -1,
+      "incomplete": [
+        {
+          "count": 2,
+          "id": "color-contrast"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "id": "hover-linear",
+      "frame": 0,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "id": "hover-linear",
+      "frame": 1,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "id": "hover-linear",
+      "frame": 2,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "id": "hover-linear",
+      "frame": 3,
+      "incomplete": [],
+      "violations": []
+    }
+  ],
+  "screens": [
+    "press-mercury-1280x800.png",
+    "press-mercury-390x844.png",
+    "press-mercury-390-full.png",
+    "press-mercury-forced-colors.png",
+    "press-scale-1280x800.png",
+    "press-scale-390x844.png",
+    "press-scale-390-full.png",
+    "press-scale-forced-colors.png",
+    "press-ripple-1280x800.png",
+    "press-ripple-390x844.png",
+    "press-ripple-390-full.png",
+    "press-ripple-forced-colors.png",
+    "hover-border-light-1280x800.png",
+    "hover-border-light-390x844.png",
+    "hover-border-light-390-full.png",
+    "hover-border-light-forced-colors.png",
+    "hover-fill-light-1280x800.png",
+    "hover-fill-light-390x844.png",
+    "hover-fill-light-390-full.png",
+    "hover-fill-light-forced-colors.png",
+    "hover-linear-1280x800.png",
+    "hover-linear-390x844.png",
+    "hover-linear-390-full.png",
+    "hover-linear-forced-colors.png",
+    "press-ripple-wave-1280x800.png"
+  ],
+  "contrast": [
+    {
+      "option": "press-mercury",
+      "theme": "light",
+      "ratio": 8.48
+    },
+    {
+      "option": "press-mercury",
+      "theme": "dark",
+      "ratio": 8.48
+    },
+    {
+      "option": "press-scale",
+      "theme": "light",
+      "ratio": 8.24
+    },
+    {
+      "option": "press-scale",
+      "theme": "dark",
+      "ratio": 6.53
+    },
+    {
+      "option": "press-ripple",
+      "theme": "light",
+      "ratio": 5.72
+    },
+    {
+      "option": "press-ripple",
+      "theme": "dark",
+      "ratio": 4.61
+    },
+    {
+      "option": "hover-border-light",
+      "theme": "light",
+      "ratio": 16.68
+    },
+    {
+      "option": "hover-border-light",
+      "theme": "dark",
+      "ratio": 13.32
+    },
+    {
+      "option": "hover-fill-light",
+      "theme": "light",
+      "ratio": 13.26
+    },
+    {
+      "option": "hover-fill-light",
+      "theme": "dark",
+      "ratio": 10.75
+    },
+    {
+      "option": "hover-linear",
+      "theme": "light",
+      "ratio": 16.51
+    },
+    {
+      "option": "hover-linear",
+      "theme": "dark",
+      "ratio": 14.02
+    },
+    {
+      "option": "Mercury #5266eb",
+      "theme": "both",
+      "ratio": 4.71
+    },
+    {
+      "option": "Mercury #4354c8",
+      "theme": "both",
+      "ratio": 6.29
+    },
+    {
+      "option": "Mercury #3442a6",
+      "theme": "both",
+      "ratio": 8.48
+    }
+  ],
+  "offline": [
+    {
+      "file": "hover-border-light.html",
+      "external": 0,
+      "frames": [
+        "hover-border-light",
+        "hover-border-light",
+        "hover-border-light",
+        "hover-border-light"
+      ],
+      "option": "hover-border-light",
+      "switch": {
+        "hash": "#hover-border-light?reduced=1",
+        "reduced": true
+      }
+    },
+    {
+      "file": "hover-fill-light.html",
+      "external": 0,
+      "frames": [
+        "hover-fill-light",
+        "hover-fill-light",
+        "hover-fill-light",
+        "hover-fill-light"
+      ],
+      "option": "hover-fill-light",
+      "switch": {
+        "hash": "#hover-fill-light?reduced=1",
+        "reduced": true
+      }
+    },
+    {
+      "file": "hover-linear.html",
+      "external": 0,
+      "frames": [
+        "hover-linear",
+        "hover-linear",
+        "hover-linear",
+        "hover-linear"
+      ],
+      "option": "hover-linear",
+      "switch": {
+        "hash": "#hover-linear?reduced=1",
+        "reduced": true
+      }
+    },
+    {
+      "file": "press-mercury.html",
+      "external": 0,
+      "frames": [
+        "press-mercury",
+        "press-mercury",
+        "press-mercury",
+        "press-mercury"
+      ],
+      "option": "press-mercury",
+      "switch": {
+        "hash": "#press-mercury?reduced=1",
+        "reduced": true
+      }
+    },
+    {
+      "file": "press-ripple.html",
+      "external": 0,
+      "frames": [
+        "press-ripple",
+        "press-ripple",
+        "press-ripple",
+        "press-ripple"
+      ],
+      "option": "press-ripple",
+      "switch": {
+        "hash": "#press-ripple?reduced=1",
+        "reduced": true
+      }
+    },
+    {
+      "file": "press-scale.html",
+      "external": 0,
+      "frames": [
+        "press-scale",
+        "press-scale",
+        "press-scale",
+        "press-scale"
+      ],
+      "option": "press-scale",
+      "switch": {
+        "hash": "#press-scale?reduced=1",
+        "reduced": true
+      }
+    }
+  ],
+  "extra": {
+    "pointerPositions": [
+      "99.19999694824219px",
+      "396.79998779296875px"
+    ],
+    "transientWaveFrameMs": 12
+  }
+}
