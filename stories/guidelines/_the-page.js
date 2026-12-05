@@ -106,6 +106,15 @@ export const SPEC_CSS = `
       font-size: var(--text-sm); font-weight: var(--weight-normal);
       line-height: inherit; color: var(--text); }
 
+    /* The width exception: the form's track holds at most the reading column, the sidebar
+       one third of the page, and the two stack below the 860px breakpoint. */
+    .tp-tab { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+    .tp-tab > :first-child { max-width: var(--measure); }
+    .tp-form { display: flex; flex-direction: column; gap: var(--space-4); }
+    .tp-acts--stack { flex-direction: column; }
+    @media (max-width: 860px) { .tp-tab { grid-template-columns: minmax(0, 1fr); } }
+    .gc-exception { margin-top: var(--space-4); }
+
     /* The branded-ground specimen: the auth page shrunk to a cell, so the dialog
        and the ground it stands on are both on the card without a viewport. */
     .tp-auth { min-height: 0; height: 230px; padding: var(--space-4); place-items: start; }

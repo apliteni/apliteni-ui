@@ -19,8 +19,9 @@ export type GuidelineRule = {
   id: string; imperative: string; instruction?: string; why?: string; except?: string;
   doCaption?: string; dontCaption?: string; unmet?: { issue: number; note: string };
 };
-/** `above` is a control that sets the state of both pictures, drawn above the pair. */
-export type Specimen = { id: string; do?: () => ReactNode; dont?: () => ReactNode; above?: () => ReactNode };
+/** `above` is a control that sets the state of both pictures, drawn above the pair.
+ *  `exception` is the picture of the rule's Except, drawn under its text. */
+export type Specimen = { id: string; do?: () => ReactNode; dont?: () => ReactNode; above?: () => ReactNode; exception?: () => ReactNode };
 
 /** Specimens are pictures of a state: a control that would change it does nothing. */
 export const noop = () => {};
@@ -221,6 +222,7 @@ const Rule = ({ rule }: { rule: GuidelineRule & Specimen }) =>
       <span className="gc-except__label">Except</span>
       <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: mono(rule.except) }} />
     </p>}
+    {rule.exception && <div className="gc-exception">{rule.exception()}</div>}
   </section>;
 
 /** A guideline page: its Markdown content, one specimen pair per rule in the same order, and its sheet. */

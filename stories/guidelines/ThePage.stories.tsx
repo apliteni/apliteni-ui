@@ -10,6 +10,8 @@ import { Icon } from '../../react/src/primitives/Icon';
 import { AccountMenu } from '../../react/src/AccountMenu';
 import { BackLink } from '../../react/src/BackLink';
 import { Dropdown } from '../../react/src/Dropdown';
+import { SelectField, TextField } from '../../react/src/Field';
+import { Tabs } from '../../react/src/Tabs';
 // The shell's own band rules, so the Do picture draws the bell as the shell does.
 import '../../react/src/AppShell.css';
 import { KeyValueList } from '../../react/src/KeyValueList';
@@ -125,6 +127,30 @@ const BarEnd = ({ page }: { page: boolean }) => <div className="gl-stage tp-scre
       items={[{ label: 'Payout run PR-204 failed', value: 'payout' }]} /></div>}
 </div></div>;
 
+// A wide product page whose Settings tab is a form. The form keeps the reading width and a
+// sidebar of one third holds the page's actions. The kit has no one-third sidebar part, so
+// the two are a two-track grid of kit cards; below 860px it is one column.
+const NAME = 'Northwind Trading';
+const SettingsTab = () => <div className="tp-tab">
+  <Card title="Settings"><div className="tp-form">
+    <TextField label="Account name" defaultValue={NAME} />
+    <TextField label="Billing email" type="email" defaultValue="billing@example.com" />
+    <SelectField label="Currency" defaultValue="EUR"><option>EUR</option><option>USD</option></SelectField>
+  </div></Card>
+  <Card title="Actions" level={3}><div className="tp-acts tp-acts--stack">
+    <Button variant="soft" block>Transfer</Button>
+    <Button variant="soft" block>Archive</Button>
+  </div></Card>
+</div>;
+const WideTab = () => <Stage><div className="ui-app__main ui-app__main--wide tp-head">
+  <h1>{NAME}</h1>
+  <Tabs label="Account sections" value="settings" onChange={() => {}} items={[
+    { value: 'pipeline', label: 'Pipeline', panel: null },
+    { value: 'integrations', label: 'Integrations', panel: null },
+    { value: 'settings', label: 'Settings', panel: <SettingsTab /> },
+  ]} />
+</div></Stage>;
+
 // A page head with the shell's own classes, in the order given.
 const Head = ({ parts }: { parts: ('back' | 'title' | 'sub' | 'filters')[] }) => <Stage><div className="ui-app__main tp-head">
   {parts.map(part => part === 'back' ? <BackLink key={part} href="#" label="Payouts" />
@@ -186,7 +212,8 @@ const specimens = [
   { id: 'sidebar', do: () => <Side mixed={false} />, dont: () => <Side mixed /> },
   { id: 'sidebar-column', do: () => <SideColumn off={false} />, dont: () => <SideColumn off /> },
   { id: 'bar-end', do: () => <BarEnd page={false} />, dont: () => <BarEnd page /> },
-  { id: 'width', do: () => <Frame centered={false} over={false} />, dont: () => <Frame centered over /> },
+  { id: 'width', do: () => <Frame centered={false} over={false} />, dont: () => <Frame centered over />,
+    exception: () => <WideTab /> },
   { id: 'head', do: () => <Head parts={['back', 'title', 'sub', 'filters']} />,
     dont: () => <Head parts={['back', 'filters', 'title', 'sub']} /> },
   { id: 'one-h1', do: () => <Titles twice={false} />, dont: () => <Titles twice /> },

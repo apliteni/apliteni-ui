@@ -3,6 +3,7 @@ storybook-static/
 *.log
 .DS_Store
 site/public/
+design-review/
 .gstack/
 .claude/
 docs/superpowers/
