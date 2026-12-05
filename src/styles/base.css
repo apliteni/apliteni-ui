@@ -78,10 +78,10 @@ a {
 /* A link with no kit class is a link in running text. It takes body ink, so the underline
    is its cue at rest. Hover takes the strong ink and a 2px underline, twice the ring width.
    A kit anchor control has .brand or a ui- class after any HTML class separator: space, tab, LF,
-   FF or CR. :where keeps the rest rule at (0,0,1), so a table cell rule or a consumer's rule wins.
+   FF or CR. :where keeps the rest and the hover rule at (0,0,1), so a table cell rule or a consumer's rule wins.
    why: docs/foundations.md#text-ink */
 a:where(:not([class^="ui-"], [class*=" ui-"], [class*="\9 ui-"], [class*="\a ui-"], [class*="\c ui-"], [class*="\d ui-"], .brand)) { text-decoration: underline; }
-a:where(:not([class^="ui-"], [class*=" ui-"], [class*="\9 ui-"], [class*="\a ui-"], [class*="\c ui-"], [class*="\d ui-"], .brand)):is(:hover, :active) {
+a:where(:not([class^="ui-"], [class*=" ui-"], [class*="\9 ui-"], [class*="\a ui-"], [class*="\c ui-"], [class*="\d ui-"], .brand):is(:hover, :active)) {
   color: var(--strong);
   text-decoration-thickness: calc(2 * var(--ring-width));
 }

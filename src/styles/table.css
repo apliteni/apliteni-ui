@@ -119,7 +119,7 @@
 
 /* A link in a cell is a value that happens to open something: the row's ink, no underline
    on row hover or on the link's hover — what .ui-identity below now does too. Without it,
-   base.css's bare `a { color: var(--accent) }` reached the ledger's IDs.
+   base.css's underline and hover rules for a link in text reached the ledger's IDs.
    why: guidelines/density-and-accents.md#give-accents-a-job */
 .ui-table :where(td, th) a:not(.ui-btn):not(.ui-identity) {
   color: inherit;
