@@ -687,11 +687,11 @@
     },
     {
       "file": "react/src/Dropdown.badges.test.tsx",
-      "name": "React: Dropdown status chips",
-      "does": "Mounts every React Dropdown story and a fixture holding every tone, and measures each non-live status chip through the source cascade: its text clears 4.5:1 on its own fill, it draws no edge, its soft fill stays told apart from the panel, and it keeps the badge's own size. A missing fill and a strong edge written on purpose are both caught.",
+      "name": "React: Dropdown status words",
+      "does": "Mounts every React Dropdown story, a fixture holding every former tone and a muted row, and checks each status word is plain text: no tone class, no chip fill, corner or padding, body ink at rest and the selected ink on a chosen row. The band design replaced the chip, so the tone a caller still passes is ignored (#1061).",
       "blind": [
-        "JSDOM computes no layout and no anti-aliased pixel, so the chip's rendered size and the edge a browser would blend are read from the cascade, not measured on screen.",
-        "Browser pseudo-classes are not applied, so a hover or a focus state that repaints a chip is not read."
+        "JSDOM computes no layout and no anti-aliased pixel, so the word's rendered size and the ink a browser would blend are read from the cascade, not measured on screen. The selected ink's contrast on the chosen fill is dropdown-panel.test.js's and selected-fill.test.js's.",
+        "Browser pseudo-classes are not applied, so a hover or a focus state that repaints a row is not read."
       ]
     },
     {

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dropdown band — result | #1061</title>
+<style>
+  :root {
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 24px 64px;
+    background: #eceef2;
+    color: #1a1e27;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 28px 0 10px; }
+  .lede { color: #5c6270; max-width: 60ch; margin: 0 0 8px; }
+  .lede a { color: inherit; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+  .cell {
+    background: #ffffff;
+    border: 1px solid #d7dae2;
+    border-radius: 12px;
+    padding: 16px 16px 20px;
+  }
+  .cell.dark {
+    background: #17141f;
+    border-color: #363043;
+    color: #e9e7f0;
+  }
+  .cell h3 {
+    margin: 0 0 2px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .cell .sub {
+    margin: 0 0 14px;
+    font-size: 12.5px;
+    color: #5c6270;
+  }
+  .cell.dark .sub { color: #a29db6; }
+
+  /* ---- the panel, shared ------------------------------------------------ */
+  .panel {
+    position: relative;
+    width: 300px;
+    min-height: 250px;
+    border-radius: 18px;
+    padding: 5px;
+  }
+  .cell.light .panel { background: #ffffff; box-shadow: inset 0 0 0 1px rgba(20,22,34,.06), 0 6px 20px rgba(20,22,34,.10); }
+  .cell.dark .panel  { background: #2a2639; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 6px 20px rgba(0,0,0,.45); }
+
+  .group {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 12px 4px;
+    color: var(--group-ink);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: none;
+    color: var(--text-ink);
+  }
+  .row + .row { margin-top: 0; }
+
+  .main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .label { font-size: 14.5px; line-height: 1.35; }
+  .desc  { font-size: 12px; color: var(--text-ink); line-height: 1.35; }
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-left: auto;
+    flex: none;
+    color: var(--text-ink);
+    background: var(--chip-ink);
+  }
+  .tick { margin-left: auto; flex: none; display: none; color: var(--text-ink); }
+  .tick svg { display: block; width: 16px; height: 16px; }
+
+  .row.hover { background: var(--hover-ink); }
+  .row.selected { background: var(--sel-fill); color: var(--sel-ink); }
+  .row.selected .tick { display: inline-flex; }
+
+  /* ---- the band (after) ------------------------------------------------ */
+  .band .row {
+    gap: 12px;
+    width: auto;
+    margin-inline: -5px;
+    padding: 9px 17px;
+    border-radius: 0;
+  }
+  .band .group { padding-inline-start: 40px; }
+  .band .desc { font-size: 13px; }
+  .band .badge { font-weight: 400; padding: 0; background: none; }
+  .band .tick { order: -1; margin: 0; display: inline-flex; visibility: hidden; }
+  .band .row.selected .tick { visibility: visible; color: var(--sel-ink); }
+  .band .row.selected .badge,
+  .band .row.selected .desc { color: var(--sel-ink); }
+
+  /* ---- themes ------------------------------------------------------------ */
+  .cell.light {
+    --text-ink: #1a1e27;
+    --sel-ink: #0c0e13;
+    --sel-fill: #e9ecf3;
+    --hover-ink: #f4f4f4;
+    --group-ink: #5c6270;
+    --chip-ink: #eaebec;
+  }
+  .cell.dark {
+    --text-ink: #e9e7f0;
+    --sel-ink: #ffffff;
+    --sel-fill: #161520;
+    --hover-ink: #343042;
+    --group-ink: #a29db6;
+    --chip-ink: #383448;
+  }
+
+  .note {
+    margin-top: 14px;
+    font-size: 12.5px;
+    color: #5c6270;
+    max-width: 62ch;
+  }
+</style>
+</head>
+<body>
+
+<h1>Dropdown band — result</h1>
+<p class="lede">
+  The approved “band” alternative from <a href="../options.md">the options page</a>, as it is now
+  implemented in <code>src/styles/dropdown.css</code> and React <code>&lt;Dropdown&gt;</code>.
+  Before is the kit as it was; after is this branch. Tokens resolve to the real kit values in each theme.
+</p>
+
+<h2>Light theme</h2>
+<div class="grid">
+  <section class="cell light">
+    <h3>Before</h3>
+    <p class="sub">Rounded rows, trailing check, chip status, small description.</p>
+    <div class="panel" id="before-light"></div>
+  </section>
+  <section class="cell light">
+    <h3>After</h3>
+    <p class="sub">Full-width band, leading check, plain-text status, label-size description.</p>
+    <div class="panel band" id="after-light"></div>
+  </section>
+</div>
+
+<h2>Dark theme</h2>
+<div class="grid">
+  <section class="cell dark">
+    <h3>Before</h3>
+    <p class="sub">Rounded rows, trailing check, chip status, small description.</p>
+    <div class="panel" id="before-dark"></div>
+  </section>
+  <section class="cell dark">
+    <h3>After</h3>
+    <p class="sub">Full-width band, leading check, plain-text status, label-size description.</p>
+    <div class="panel band" id="after-dark"></div>
+  </section>
+</div>
+
+<p class="note">
+  Every colour comes from the kit's tokens: the panel is <code>--bg-elevated</code>, the chosen row
+  <code>--selected-fill</code>/<code>--selected-ink</code> (the panel's <code>--surface-2</code> and
+  <code>--strong</code>), hover <code>--float-row-fill</code>, the group title <code>--muted</code>,
+  and the old status chip <code>--chip-neutral-fill</code>. The band keeps the panel's 18px corner and
+  5px pad, runs every row edge to edge with square corners, and lines the group title up with the row names.
+</p>
+
+<script>
+  // One row spec rendered into both panels, so before and after differ only in CSS.
+  const rows = [
+    { cls: '',           label: 'Engine team', desc: 'Product units, animated deck', badge: 'Live' },
+    { cls: 'selected',   label: 'Design team', desc: 'Brand, web and motion',       badge: 'Active' },
+    { cls: 'hover',      label: 'Data team',   desc: 'Pipelines and events',        badge: '' },
+    { cls: '',           label: 'QA team',     desc: '',                            badge: 'Archived' },
+  ];
+  const check = '<span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>';
+
+  for (const id of ['before-light', 'before-dark', 'after-light', 'after-dark']) {
+    const panel = document.getElementById(id);
+    panel.insertAdjacentHTML('beforeend', '<div class="group">Units</div>');
+    for (const r of rows) {
+      const badge = r.badge ? `<span class="badge">${r.badge}</span>` : '';
+      const desc = r.desc ? `<span class="desc">${r.desc}</span>` : '';
+      panel.insertAdjacentHTML('beforeend',
+        `<div class="row ${r.cls}" role="option">` +
+        `<span class="main"><span class="label">${r.label}</span>${desc}</span>` +
+        `${badge}${check}</div>`);
+    }
+  }
+</script>
+
+</body>
+</html>

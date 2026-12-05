@@ -372,12 +372,6 @@ const PERMITTED_FORCED = {
       + 'Its fill comes back as a border in the text colour. It takes no focus. #843',
     props: ['box-sizing', 'background', 'border'],
   },
-  '.ui-dropdown__item.is-flush:hover': {
-    why: 'a flush row takes the dropdown row\'s 1px Highlight hover border. Its own wider '
-      + 'padding would outrank the row\'s reduced padding, so this padding keeps the text in '
-      + 'place. It draws no outline. #970',
-    props: ['padding-inline'],
-  },
   '.ui-dropdown__sep': {
     why: 'forced colours remove the separator\'s background, so its 1px line comes back as a '
       + 'border and its height goes to 0 to keep the row in place. It takes no focus. #824',

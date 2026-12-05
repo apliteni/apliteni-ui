@@ -129,9 +129,6 @@ const GATED = [
   { file: '../src/styles/badge.css', selector: '.ui-pill--live', on: 'var(--bg)' },
   { file: '../src/styles/badge.css', selector: '.ui-badge--live', on: 'var(--bg)' },
   { file: '../src/styles/nav.css', selector: '.ui-nav__badge.is-live', on: 'var(--bg)' },
-  // both menus draw their panel on --surface-2, which is the harsher of the two
-  // grounds a badge inside them can land on.
-  { file: '../src/styles/dropdown.css', selector: '.ui-dropdown__badge.is-live', on: 'var(--surface-2)' },
   { file: '../src/styles/topbar.css', selector: '.vbadge.live', on: 'var(--surface-2)' },
   { file: '../site/changelog.html', selector: '.tag--added', on: 'var(--bg)' },
 
@@ -847,7 +844,7 @@ test('every toast style leaves the status glyph unfilled', () => {
  * the list emptied, a selector were renamed, or a parse silently returned
  * nothing, the gate would pass by measuring nothing at all. */
 test('the contrast gate actually measures something', () => {
-  assert.strictEqual(GATED.length, 18, 'the gated-rule list changed size unexpectedly');
+  assert.strictEqual(GATED.length, 17, 'the gated-rule list changed size unexpectedly');
 
   // Every file in the list must really be contributing rules — an .html page
   // whose <style> block moved, or a stylesheet that was split, would otherwise

@@ -11,7 +11,7 @@ import { useIsoLayoutEffect } from './dialog';
 import { Avatar } from './primitives/Avatar';
 import { FieldContext } from './fieldContext';
 import {
-  AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, flushOf, shownOf, type DropdownError, type DropdownHead, type DropdownItem,
+  AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, shownOf, type DropdownError, type DropdownHead, type DropdownItem,
   type DropdownRowProps,
 } from './dropdown-rows';
 
@@ -398,9 +398,6 @@ export function Dropdown({
     placeholder: given_.placeholder || counted || SEARCH_DEFAULTS.placeholder,
     label: given_.label || counted,
   } : null;
-  // A panel that marks read state runs every row from edge to edge, so a row under the pointer
-  // is one band. A search list scrolls inside its own box, so its rows keep their inset.
-  const flush = !sx && flushOf(rows);
   const isSelect = variant === 'select'
     || (variant == null && rows.some((it) => it.selected || it.value != null));
   const listRole = isSelect ? 'listbox' : 'menu';
@@ -821,7 +818,7 @@ export function Dropdown({
     const away = outward(entry, asLink);
     const props: DropdownRowProps = {
       className: cx('ui-dropdown__item', selected && 'is-selected',
-        disabled && 'is-disabled', entry.danger && 'is-danger', entry.unread && 'is-unread', flush && 'is-flush',
+        disabled && 'is-disabled', entry.danger && 'is-danger', entry.unread && 'is-unread',
         Boolean(sx) && open && entry === active && 'is-active'),
       'data-dd-item': '',
       role: asOption ? 'option' : 'menuitem',

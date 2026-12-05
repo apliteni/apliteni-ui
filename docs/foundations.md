@@ -158,7 +158,7 @@ sentence case and renders as written. A word that is capitalised in itself stays
 | `body`       | `--text-base` | `--weight-normal`   | `--leading-normal` | running text |
 | `label`      | `--text-sm`   | `--weight-medium`   | inherited          | an eyebrow, a table head, a footer column title |
 | `caption`    | `--text-sm`   | `--weight-normal`   | inherited          | a sentence under a specimen, figure or screenshot; a code block's title |
-| `chip`       | `--text-xs`   | `--weight-semibold` | inherited          | a badge, a pill, a menu row's badge, a version badge |
+| `chip`       | `--text-xs`   | `--weight-semibold` | inherited          | a badge, a pill, a version badge |
 
 On the kit's scale, these are 30, 18, 18, 14.5, 13, 13 and 12px. When two ranks share a size,
 their weight separates them. `card-title` and `group-title` are both 18px, and `label` and `caption` are both 13px. Words use body ink, including
@@ -484,8 +484,8 @@ is one step darker than the panel, so a muted badge and an accent link on the ro
 is 1.10:1 on the panel in both themes. The chosen row and the row Enter would pick take the shared
 selected pair, `--selected-fill` and `--selected-ink`, and the chosen row keeps them under the
 pointer. The panel re-declares the fill as `--surface-2`, 1.18:1 in light and 1.23:1 in dark, so
-it clears the 1.1:1 floor of a selected fill. A check in the text ink marks the chosen row, never
-the accent, so the choice is never colour alone. The text and every badge keep 4.5:1 on the fill. A focused row takes no ground of its own, and the focus ring marks it. Fields use the same field tokens as
+it clears the 1.1:1 floor of a selected fill. A check in the row's selected ink marks the chosen row, never
+the accent, so the choice is never colour alone. The text, the status word and the description keep 4.5:1 on the fill. A focused row takes no ground of its own, and the focus ring marks it. Fields use the same field tokens as
 elsewhere. A chip uses `--chip-neutral-fill` rather than the card surface. The floating panel is
 itself lighter than a card in dark, so the card surface is the darker step there.
 
@@ -494,10 +494,11 @@ itself lighter than a card in dark, so the card surface is the darker step there
 section, the TopBar account menu's current page, the command palette's active row, a dropdown's
 chosen row and search cursor row, the TopBar version menu's chosen row and the chosen ThemeChoice
 card. Each glyph in the row takes the row's ink at full opacity: a leading icon, a trailing
-external-link or submenu sign, a group's caret and the dot of a folded row that has no icon. Three
-marks keep their own ink: the check keeps `--text`, a sidebar status sign keeps its status ink and
+external-link or submenu sign, a group's caret and the dot of a folded row that has no icon. Two
+marks keep their own ink: a sidebar status sign keeps its status ink and
 an avatar keeps its own disc. A text part with its own meaning keeps its own ink: a description, a
-current value, a shortcut key, and a badge or a count. A disabled or destructive row keeps its
+current value, a shortcut key, and a badge or a count. A dropdown's chosen row is the exception:
+its status word and description join the label's selected ink on the band. A disabled or destructive row keeps its
 state ink. A hovered row takes half of the fill, and
 the focus ring still marks focus. The fill is `--surface-3`, 1.16:1 on the dark card and 1.14:1 on
 white. A floating panel re-declares it as `--surface-2`, because `--surface-3` is 1.04:1 on the

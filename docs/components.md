@@ -675,11 +675,11 @@ A glyph trigger outside the page shell, such as a bell on a page, takes
   transition or a font that loads late.
 - A row names its item in the body weight, as a native list does. An unread row is the one
   exception: its title is semibold (see Menu panel parts below). A group label is 13px, bold and
-  in muted ink, at 5.60:1 on the panel in dark and 6.11:1 in light under every accent. The options
-  under it are not indented.
-- The panel has an 18px corner, and each row has a 12px corner 6px inside its edge. A hovered
+  in muted ink, at 5.60:1 on the panel in dark and 6.11:1 in light under every accent. It lines up with the row names, over the check each row keeps.
+- The panel has an 18px corner, and each row runs from edge to edge with square corners, so a row
+  under the pointer or the focus ring is one full-width band. A hovered
   row takes a quiet grey ground and draws no edge. The chosen row takes the shared selected fill
-  and ink, also under the pointer, and a neutral check marks it (see the one selected style in
+  and ink, also under the pointer, and a check before its name in the selected ink marks it (see the one selected style in
   [foundations](foundations.md#elevation)). A focused row has the focus ring
   and no ground of its own. A destructive row turns `--pink` on hover and focus. In forced colours
   a separator stays a visible line, and the chosen row keeps the system highlight colours at rest,
@@ -689,7 +689,7 @@ A glyph trigger outside the page shell, such as a bell on a page, takes
 
 **Muted or disabled.** `muted` marks a row that the user can still pick but that is no longer
 current, such as an archived unit for a late invoice. Give it the state word: `muted: 'Archived'`.
-The row keeps its name in body ink, shows the word in a state badge after it, and stays in the
+The row keeps its name in body ink, shows the word in plain text after it, and stays in the
 keyboard order. After a pick, the trigger shows `Cedar Studio (Archived)`. `disabled` marks a row
 that the user cannot pick now. A disabled row keeps the body weight and takes an ink paler than the
 group label: 3.88:1 on the panel in light and 4.14:1 in dark, under every accent. The arrow keys
@@ -720,9 +720,8 @@ its own (#970):
   open.
 - A row with `unread: true` has a semibold title, the accent dot under its `aside` and the hidden
   words ", unread". It has no tint. `aside` is a short fact at the row's end, such as a time.
-  When any row sets `unread`, `true` or `false`, every row runs the full panel width with square
-  corners, so a row under the pointer or the focus ring is one band. A panel with `search` keeps its
-  rows inset. In forced colours the dot stays in the text colour.
+  Every row runs the full panel width with square
+  corners, so a row under the pointer or the focus ring is one band. In forced colours the dot stays in the text colour.
 - A row with `actions` or `onArchive` is a row with parts. Its band is no link and shows no hand.
   Its title is the link or the item that picks it, and its `description` stays plain text.
   `actions` puts one or two small buttons under the text, such as Accept and a ghost Decline.
