@@ -1927,6 +1927,13 @@ the top, so other values stay level with the first line of a cell that wraps. A 
 19px high and never makes its row taller. `rowState` marks a row `target` or `dead`. A dead row is
 muted, so put the word that names its state in one of its cells.
 
+**Row hover.** Under a mouse, a hovered row of a row table takes the grey `--surface-3` fill across
+its full width, and its top and bottom rules turn to `--border-strong`. The fill and the rules
+change at once. The row keeps its height, the text does not move, and a control in the row stays
+at rest. The row's ends are square. A selected row keeps its own wash. Keyboard focus draws the
+kit's focus ring on the row. In forced colours the row takes a dotted outline. A touch screen shows
+no hover.
+
 **Status words.** A second status in the same row is an ink word: `.ui-status--success`, `--danger`,
 `--warn`, `--info` or `--neutral`. Each is at least 4.5:1 on a plain or a selected row.
 
@@ -1969,7 +1976,7 @@ draws the ring inside its edge, so the arrow keys, a trackpad and a finger reach
 When the content fits, also after a resize, the region is not a Tab stop. A control in the region
 that takes the focus by keyboard or by script scrolls fully into view.
 
-**In a card.** The table reaches the card's edges, and its end cells keep the card's text edge. At
+**In a card.** The table reaches the card's edges, and its end cells keep the card's text edge. A hovered row's fill and rules run to the card's edge, also in a scroll frame. At
 560px and narrower, a row table's end cells pad by 16px, so its first column starts 8px outside the
 card's text edge. The card keeps its 12px corners at the top too. To end the card at the table's
 content, see [Card](#card).
@@ -1979,11 +1986,10 @@ edge is the page's content edge, the edge of the page title and the tools above 
 column of a row table starts on that edge, and the last column ends on it, at every width. The
 header rule starts and ends on that edge too. In an end action cell, the last button's box ends on
 the edge, icon or labelled. Where the table scrolls down, a classic scroll bar takes its width from
-the right end. Only a row's hover band and a selected row's band reach past the edge. A table set
-straight in the card reaches by its cell padding: 16px, 12px compact and 20px comfortable. A table
-in a scroll frame reaches 4px less, because the frame keeps a 4px side band. At 560px and narrower
-each table reaches 12px, or 8px in a frame. Keep that much room beside the card, as the page's side
-padding does. The band's ends take the card's 12px corner.
+the right end. Only a row's hover band and a selected row's band reach past the edge. A table, or
+its scroll frame, reaches by its cell padding: 16px, 12px compact and 20px comfortable. At 560px and
+narrower each table reaches 12px. Keep that much room beside the card, as the page's side padding
+does. A selected row's band ends take the card's 12px corner. A hovered row's ends are square.
 
 **Idle scroll bar.** On a screen that hovers, a table frame hides its scroll bar thumb while idle,
 in a card or not. See [Scroll bars](foundations.md#scroll-bars).

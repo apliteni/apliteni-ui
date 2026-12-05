@@ -8,7 +8,7 @@
 
 **Rule:** Put tables on a white surface in light mode and the base canvas in dark mode.
 
-**Do:** Mark a hovered row with an inset grey fill, with room at both ends.
+**Do:** Mark a hovered row with a grey fill and strong rules above and below.
 
 **Don't:** Add a grey zebra.
 

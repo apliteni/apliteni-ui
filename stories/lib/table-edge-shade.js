@@ -167,24 +167,27 @@ export const CARD_FRAME = (focus) => {
     // band sits inset-width..inset in from each border edge. why: docs/foundations.md#the-focus-ring
     band: f.matches(':focus-visible') ? { inset: Math.abs(parseFloat(s.outlineOffset) || 0), width: parseFloat(s.outlineWidth) || 0 } : null,
     ground: painted(f.parentElement),
+    // A card frame has no side band (#1065), so the table's own paint reaches the edge at rest.
+    table: painted(f.querySelector('.ui-table')),
     below: b.bottom - f.querySelector('.ui-table').getBoundingClientRect().bottom,
     range: f.scrollWidth - f.clientWidth,
   };
 };
 
 /** What is wrong with a card frame in a full-page screenshot, as lines. Focused, each
- *  side's ring band must show the ring colour. At rest, the side bands must show the
- *  card's ground, so no edge line shows. The table must reach the frame's bottom.
+ *  side's ring band must show the ring colour. At rest, the edge pixels must show the
+ *  card's ground or the table's own paint, so no edge line shows. The table must reach the frame's bottom.
  *  Limits: it samples one line in from each edge, every 2px, and skips each corner's
  *  radius plus 4px, where the curve leaves the line. Focused, it also samples each
  *  rounded corner's arc at the ring band's middle, every 5 degrees, so a cell painted
  *  square over a corner shows (#782). A corner under 4px is not sampled. A tolerance of
- *  40 per channel takes the ring's anti-aliasing and no other colour. */
+ *  40 per channel takes the ring's anti-aliasing and no other colour. At rest, up to a
+ *  quarter of a side's samples may miss, because a cut word lies at the edge. */
 export function cardFrameFindings(img, frame) {
   const out = [];
   if (frame.below > 0.5) out.push(`the frame has ${frame.below}px below its table`);
-  const want = frame.focused ? frame.ring : frame.ground;
-  const near = (p) => p.every((v, i) => Math.abs(v - want[i]) <= (frame.focused ? 40 : 2));
+  const wants = frame.focused ? [frame.ring] : [frame.ground, frame.table || frame.ground];
+  const near = (p) => wants.some((w) => p.every((v, i) => Math.abs(v - w[i]) <= (frame.focused ? 40 : 2)));
   const skip = Math.max(...Object.values(frame.corners)) + 4;
   const along = (from, to) => { const at = []; for (let v = from + skip; v < to - skip; v += 2) at.push(v); return at; };
   // The ring the frame draws is an inward outline, so its band runs inset-width..inset in
@@ -238,7 +241,9 @@ export function cardFrameFindings(img, frame) {
   }
   for (const [side, groups] of Object.entries(strips)) {
     const miss = groups.filter((pts) => !pts.some(([x, y]) => near(pixelAt(img, x, y)))).length;
-    if (miss) out.push(`${frame.focused ? 'focused' : 'at rest'}, ${side}: ${miss} of ${groups.length} samples are not ${frame.focused ? 'the ring' : "the card's ground"}`);
+    // At rest, no band hides a cell cut off at the edge (#1065), so its text may touch a few samples.
+    // A line paints on every sample, so a quarter of them is the most a cut word can take.
+    if (frame.focused ? miss : miss * 4 > groups.length) out.push(`${frame.focused ? 'focused' : 'at rest'}, ${side}: ${miss} of ${groups.length} samples are not ${frame.focused ? 'the ring' : "the card's ground"}`);
   }
   return out;
 }
@@ -249,5 +254,5 @@ export function cardFrameFindings(img, frame) {
  *  band below the table. */
 export const FRAME_BANDLESS = '.ui-card > .ui-table-scroll { border-width: 0 !important; }';
 export const FRAME_TOPLESS = '.ui-card > .ui-table-scroll { border-top-width: 0 !important; }';
-export const FRAME_EDGE_LINE = '.ui-card > .ui-table-scroll { border-color: var(--border) !important; }';
+export const FRAME_EDGE_LINE = '.ui-card > .ui-table-scroll { border-width: var(--space-1) var(--space-1) 0 !important; border-color: var(--border) !important; }';
 export const FRAME_GAP_BELOW = '.ui-card > .ui-table-scroll { border-bottom-width: var(--space-1) !important; }';
