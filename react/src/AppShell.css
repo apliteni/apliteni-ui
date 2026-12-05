@@ -55,6 +55,8 @@
 .ui-app__rail > .ui-react-app__control { width: var(--ui-nav-col); flex: none; transition: opacity var(--dur-fast) var(--ease); }
 .ui-react-app__control { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
 .ui-react-app__control > :first-child { flex: 1 1 auto; min-width: 0; justify-content: flex-start; }
+/* A quiet control that opens the rail hangs its padding, so its label starts on the rail's text edge. */
+.ui-app__rail > .ui-react-app__control > .ui-btn--ghost:first-child { margin-inline-start: calc(-1 * (var(--btn-pad-x) + 1px)); }
 :where(.ui-app.is-collapsed) .ui-app__rail > .ui-react-app__control { opacity: 0; pointer-events: none; }
 /* The drawer stacks the band control above the rows. */
 .ui-react-app__menu > .ui-react-app__control { margin-bottom: var(--space-3); }
@@ -114,7 +116,7 @@
 /* Where the band's h1 starts, from the full-width main's edge, so the page can put the first
    words of a control that draws no box there. Above 720px it is the band's own padding. At
    720px and below, the 8px band edge and the mark's box stand before it: 44px and a 12px
-   gap, and on a phone 40px with no gap. why: guidelines/spacing.md#put-text-on-the-column-edge */
+   gap, and on a phone 40px with no gap. why: guidelines/spacing.md#start-text-on-the-surfaces-text-edge */
 .ui-react-app .ui-app__bar:has(> .ui-react-app__title--page) + .ui-app__main--full { --ui-app-title-inset: clamp(24px, 4vw, 56px); }
 .ui-react-app h1.ui-react-app__title--page {
   display: block; min-width: 0; margin: 0;

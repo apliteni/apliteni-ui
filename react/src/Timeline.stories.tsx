@@ -64,7 +64,7 @@ export const NewEvent: StoryObj = {
     const [arrived, setArrived] = useState(false);
     return <div style={{ display: 'grid', gap: 'var(--space-6)' }}>
       <Timeline aria-label="Record history" events={arrived ? [...withKinds, { ...reversal, kind: 'reversal', relativeTimestamp: 'just now' }] : withKinds} />
-      <div><Button variant="ghost" disabled={arrived} onClick={() => setArrived(true)}>Add reversal event</Button></div>
+      <div><Button variant="ghost" style={{ marginInlineStart: 'calc(-1 * (var(--btn-pad-x) + 1px))' }} disabled={arrived} onClick={() => setArrived(true)}>Add reversal event</Button></div>
     </div>;
   },
 };
