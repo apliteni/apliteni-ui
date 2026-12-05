@@ -1390,7 +1390,7 @@ does. `pad="sm"` and `pad="lg"` do not give it an inset. A flat card is not tint
 take `accent` or `live`.
 
 **Flat groups on a page.** A flat group stands 32px, `--space-8`, from the block above it and
-from the block below it. Its title is the quiet group title, the `group-title` rank, with a 1px
+from the block below it. Its title is the quiet group title, the `card-title` rank, with a 1px
 `--border` line under it. What follows the line stands 12px, `--space-3`, under it: a row, a
 field, a `ThemeChoice`, a table or a paragraph. The band of a first open row meets the line, so
 its text stands the same 12px under it. A description

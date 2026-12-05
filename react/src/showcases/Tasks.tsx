@@ -301,7 +301,7 @@ const BoardSkeleton = () => <div className="ui-card-board" role="region" aria-la
 function Reassign({ task, onClose, onSave }: { task: Task; onClose: () => void; onSave: (task: Task, to: string) => void }) {
   const [to, setTo] = useState(task.assignee);
   return <Modal open size="sm" title="Reassign task" onClose={onClose}
-    footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" disabled={to === task.assignee} onClick={() => onSave(task, to)}>Reassign</Button></>}>
+    footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" disabled={to === task.assignee} onClick={() => onSave(task, to)}>Reassign</Button></>}>
     <p>{task.title}</p>
     <Field label="Assignee">{(control) => <Dropdown {...control} variant="select" search={{ placeholder: 'Search people', noun: 'people' }}
       selectedValue={to} value={person(to).name}

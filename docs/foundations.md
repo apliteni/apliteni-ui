@@ -162,20 +162,19 @@ read them.
 text it receives. It does not use `text-transform` or small capitals. A label is written in
 sentence case and renders as written. A word that is capitalised in itself stays that way.
 
-**Seven ranks, each under the one above it.**
+**Six ranks, each under the one above it.**
 
 | rank         | size          | weight              | line-height        | what takes it |
 | ------------ | ------------- | ------------------- | ------------------ | ------------- |
 | `page-title` | `--text-2xl`  | `--weight-bold`     | `1.1`              | the page's `h1` inside `AppShell` |
-| `card-title` | `--text-lg`   | `--weight-semibold` | `--leading-snug`   | a card's title |
-| `group-title` | `--text-lg`  | `--weight-normal`   | `--leading-snug`   | a flat card's title, a card section's title, a drawer's group title |
-| `body`       | `--text-base` | `--weight-normal`   | `--leading-normal` | running text |
+| `card-title` | `--text-lg`   | `--weight-normal`   | `--line-body`      | a card's title, a flat card's title, a card section's title, a drawer's group title |
+| `body`       | `--text-base` | `--weight-normal`   | `--line-body`      | running text |
 | `label`      | `--text-sm`   | `--weight-medium`   | inherited          | an eyebrow, a table head, a footer column title |
 | `caption`    | `--text-sm`   | `--weight-normal`   | inherited          | a sentence under a specimen, figure or screenshot; a code block's title |
 | `chip`       | `--text-xs`   | `--weight-semibold` | inherited          | a badge, a pill, a menu row's badge, a version badge |
 
-On the kit's scale, these are 30, 18, 18, 14.5, 13, 13 and 12px. When two ranks share a size,
-their weight separates them. `card-title` and `group-title` are both 18px, and `label` and `caption` are both 13px. Words use body ink, including
+On the kit's scale, these are 30, 18, 14.5, 13, 13 and 12px. When two ranks share a size,
+their weight separates them: `label` and `caption` are both 13px. Words use body ink, including
 labels and captions. See [Text ink](#text-ink). A group label is outside the ranks: a dropdown's
 group label, a sidebar's section caption and a command palette's group heading. Each is 13px, bold
 and in muted ink, so it stands apart from the rows under it.
