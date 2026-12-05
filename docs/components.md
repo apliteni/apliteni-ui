@@ -1457,7 +1457,7 @@ rest in the record that it opens.
 **A row glyph.** `.ui-card__glyph` is a muted mark at the end of a card row, such as the chevron that
 opens a detail page. It is 18px with a 2-unit stroke, so it clears the glyph floor. A granted check
 is the bare `check` glyph in body ink. `.ui-link--quiet` is a name in the row that links to its
-detail page: body ink at rest, underlined under the pointer.
+detail page: body ink at rest, accent ink and a 1px underline under the pointer.
 
 **A soft line between blocks.** The class `ui-hairline` draws a straight line across the column width
 on the block's top edge, with one inner gap of air under it. Use it above a closing block, such as a
