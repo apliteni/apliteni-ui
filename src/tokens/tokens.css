@@ -250,8 +250,7 @@
   --disabled-ink-option: color-mix(in srgb, var(--muted) 80%, var(--bg-elevated));
 
   /* Lifted from #9b5dff, which cleared the flat surfaces and failed on its own wash over
-     a card; the value was already in the ramp. --ring-color is var(--accent) and follows by
-     reference. Held by stories/accent-contrast.test.js. #157.
+     a card; the value was already in the ramp. Held by stories/accent-contrast.test.js. #157.
      why: docs/foundations.md#colour-and-contrast */
   --accent: #b479ff;
   --accent-strong: #7c3aed; /* button bg — white text clears WCAG AA at 5.70:1 */
@@ -339,9 +338,10 @@
      control is already standing on — which is what retired --ring-gap and the
      per-surface recomposition behind it, and what leaves forced colors a real outline
      to repaint instead of a transparent stand-in. 1px band, 2px gap: Artur, #885.
+     The band is the text ink, not the accent: Artur, #860 (rev_3d9d6732c7f4).
      why: docs/foundations.md#the-focus-ring */
   --ring-width: 1px;
-  --ring-color: var(--accent);
+  --ring-color: var(--text);
   --ring-gap-width: 2px;
   --ring: var(--ring-width) solid var(--ring-color);
   --ring-offset: var(--ring-gap-width);
@@ -642,16 +642,16 @@
   --grad-to: var(--cyan);
 }
 /* The ring is declared once, in the dark block, and computed at :root. The sheet takes the
-   light accent above, so it computes its ring again or a focus on the paper keeps the dark one. */
+   light ink above, so it computes its ring again or a focus on the paper keeps the dark one. */
 .ui-card__page {
-  --ring-color: var(--accent);
+  --ring-color: var(--text);
   --ring: var(--ring-width) solid var(--ring-color);
   --ring-scroll: var(--ring);
 }
 /* A control on the selection bar stands on the other theme's ground, so it computes the ring
-   again in the inverse accent. A list it opens keeps the page's ring. #902 */
+   again in the inverse ink. A list it opens keeps the page's ring. #902 */
 .ui-selection-bar__control {
-  --ring-color: var(--inverse-accent);
+  --ring-color: var(--inverse-text);
   --ring: var(--ring-width) solid var(--ring-color);
 }
 

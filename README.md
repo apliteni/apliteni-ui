@@ -105,8 +105,8 @@ with `data-accent`:
 <html data-theme="dark" data-accent="phoenix">
 ```
 
-An accent changes only the accent family: `--accent`, `--purple*`, `--glow-purple`, `--ring`
-and `--grad-*`. Surfaces, text and signal colours remain unchanged. Green remains the live
+An accent changes only the accent family: `--accent`, `--purple*`, `--glow-purple` and
+`--grad-*`. The focus ring takes the text ink, so an accent does not change it. Surfaces, text and signal colours remain unchanged. Green remains the live
 colour and pink remains the danger colour. As a result, every accent works in both themes
 without requiring component changes. The shipped accents are **Nebula** (purple and the
 default), **Phoenix** (ember), **Ocean** (azure) and **Emerald** (jade).
