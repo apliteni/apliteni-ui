@@ -435,6 +435,18 @@ const PERMITTED_FORCED = {
       + 'is a real outline the system repaints. #429',
     props: ['padding-bottom', 'border-bottom', 'border-image'],
   },
+  '.ui-badge': {
+    why: 'forced colours drop the chip\'s fill, so it would read as bold text beside other facts. '
+      + 'A 1px CanvasText border keeps its shape, and the padding gives the pixel back. A badge '
+      + 'takes no focus and belongs to no scroll region. #1044',
+    props: ['border', 'padding'],
+  },
+  '.ui-avatar:not(.ui-avatar--empty)': {
+    why: 'forced colours drop the mark\'s fill, so its letters would stand bare beside the name. '
+      + 'A 1px CanvasText border keeps the round mark inside its fixed box. The mark takes no '
+      + 'focus and belongs to no scroll region. #1044',
+    props: ['border'],
+  },
 };
 
 function emulateForcedColors(css) {

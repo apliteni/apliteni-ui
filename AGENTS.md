@@ -192,6 +192,15 @@ It walks the + button and Hide at 10 sizes and on 6 devices, in light and dark. 
 needs a Playwright that knows the Galaxy Z Fold 7. Report the result in the PR. CI runs only the
 source half, in `react/src/CardLayouts.test.tsx`.
 
+## Check forced colours locally
+
+Before opening a PR that changes a `@media (forced-colors: active)` rule of a dropdown, a table
+scroll, a badge or an avatar, measure it in a real browser:
+`FORCED_REGRESSION=1 UI_PLAYWRIGHT=… node --test stories/forced-colors-regression.test.js`
+If the Playwright package has no browser of its own version, set `UI_CHROME` to a Chrome headless
+shell. The gate passes it to the launch.
+Report the result in the PR. CI skips this check because Playwright is not a dependency.
+
 ## Check the motion helpers' missing-element guard locally
 
 Before opening a PR that changes `src/motion.js` or `src/motion.d.ts`, run the browser half:

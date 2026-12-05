@@ -634,6 +634,16 @@
     "file": "src/styles/dropdown.css",
     "pattern": ".ui-dropdown__group {"
    }
+  ],
+  "distinct-facts": [
+   {
+    "file": "src/styles/badge.css",
+    "pattern": ".ui-badge { border: 1px solid CanvasText;"
+   },
+   {
+    "file": "src/styles/avatar.css",
+    "pattern": ".ui-avatar:not(.ui-avatar--empty) { border: 1px solid CanvasText; }"
+   }
   ]
  },
  "_layout-and-density.js": {
@@ -1243,7 +1253,8 @@
    },
    {
     "file": "src/styles/badge.css",
-    "pattern": ".ui-badge {"
+    "pattern": "border-radius: var(--radius-pill);",
+    "after": ".ui-badge {"
    }
   ],
   "read-state": [

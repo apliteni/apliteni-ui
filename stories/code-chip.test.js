@@ -218,7 +218,9 @@ const calloutWashes = rulesIn('src/styles/callout.css')
 
 const statusLayers = rulesIn('src/styles/badge.css')
   .filter((rule) => /^\.ui-(?:badge|pill)(?:--[\w-]+)?$/.test(rule.selector))
-  .map((rule) => ({ selector: rule.selector, paint: paintOf(rule.body), raw: rule.raw }));
+  .map((rule) => ({ selector: rule.selector, paint: paintOf(rule.body), raw: rule.raw }))
+  // The forced-colours edge of a badge paints no fill, so it is no layer. #1044
+  .filter(({ paint }) => paint);
 const washes = [...calloutWashes, ...statusLayers];
 
 /* Every pair the kit can draw: the chip on each opaque rung, and the chip under each wash
