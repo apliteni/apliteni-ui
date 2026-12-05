@@ -28,7 +28,7 @@
 
 **Rule:** Drop a button’s words only for a listed glyph learned everywhere, named for assistive technology and in a hover title.
 
-**Except:** The list is Icon-only controls on the Iconography page, the download glyph as Download PDF, and a glyph with its reason in a product’s kit rule table, like an edit pencil. Folded rail glyphs carry no title, as their names show beside them.
+**Except:** The list is Icon-only controls on the Iconography page, the download glyph as Download PDF, and a glyph with its reason in a product’s kit rule table. Folded rail glyphs carry no title, as their names show beside them.
 
 **Do:** Overflow is on that list; the funnel is not.
 

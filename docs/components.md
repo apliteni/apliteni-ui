@@ -99,6 +99,7 @@ what the user sees.
 | A yes or no, or a set of options | `Checkbox`, `CheckList`, `Switch` | [Checkbox and switch](#checkbox-and-switch) |
 | A month, a date or a range | `DatePicker` | [Date picker](#date-picker) |
 | Upload a file | `FileDrop` | [File drop](#file-drop) |
+| Upload one profile image | `PhotoUpload` | [Photo upload](#photo-upload) |
 | Narrow a list or flip a setting | `Segmented` | [Segmented](#segmented) |
 | Show one of several panels | `Tabs` | [Tabs](#tabs) |
 | Filter the rows of a table | `FilterBar` | [Filter bar](#filter-bar) |
@@ -1555,6 +1556,18 @@ select shows the mark of the chosen row in its trigger.
 
 **Keyboard and screen reader.** The mark is hidden from assistive technology, because the name stands
 beside it. It has no hover, focus or cursor of its own.
+
+### Photo upload
+
+`PhotoUpload` lets a person choose one profile image.
+
+```tsx
+<PhotoUpload label="Photo" onChange={savePhoto} />
+```
+
+**What the user sees.** An empty avatar shows Upload on hover or focus. A saved photo shows Change on hover or focus. A tap or a click on the avatar opens the file picker, and the avatar has no badge at rest. A failed upload offers Retry. A wrong type or large file shows its error without Retry. The crop dialog has ghost Cancel and primary Save photo buttons.
+
+**Keyboard and screen reader.** The full avatar is the picker button. Remove is a separate button. The crop dialog keeps focus until the person saves, cancels or closes it.
 
 ### Callout
 
