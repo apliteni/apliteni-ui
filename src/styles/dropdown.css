@@ -394,10 +394,11 @@
   display: flex;
   gap: var(--space-3);
   align-items: center;
-  width: auto;
   /* A band: every row runs from edge to edge, so a row under the pointer or the focus
      ring is one full-width band. The row gives the panel padding back as its own, so
-     its content stays in place. #1061 why: docs/components.md#dropdown */
+     its content stays in place. The width is written out, because a <button> row at
+     `width: auto` shrinks to its content. #1061 why: docs/components.md#dropdown */
+  width: calc(100% + var(--ui-dropdown-pad) * 2);
   margin-inline: calc(var(--ui-dropdown-pad) * -1);
   padding: 9px calc(12px + var(--ui-dropdown-pad));
   border: 0;
@@ -689,7 +690,7 @@
    option lands on the list when there is a field above it. #489 */
 .ui-dropdown__list { max-height: var(--ui-dropdown-cap, var(--ui-dropdown-fit, var(--ui-dropdown-max, 300px))); overflow-y: auto; overscroll-behavior: contain; /* The list bleeds its rows past the panel pad, so they run edge to edge like the panel's own rows (#1061). */ margin-inline: calc(var(--ui-dropdown-pad) * -1); }
 /* A row inside the bled list does not double the bleed; the list carries it (#1061). */
-.ui-dropdown__list .ui-dropdown__item { margin-inline: 0; }
+.ui-dropdown__list .ui-dropdown__item { width: 100%; margin-inline: 0; }
 /* Rows are `role="option" tabindex="-1"`, so the LIST takes the keyboard stop and
    answered with the native outline. The band is drawn INWARD, on the list: an outset
    one 6px inside a --radius-lg corner leaves the panel, and the panel is not the box

@@ -227,6 +227,14 @@ where React is running. It also walks the keys and clicks of a dropdown in a Mod
 Drawer at 10 sizes and on 6 devices. Report the result in the PR. Keep this check out of routine CI to save
 Actions minutes.
 
+## Check the dropdown row band locally
+
+Before opening a PR that changes the width or the inline margins of `.ui-dropdown__item` in
+`src/styles/dropdown.css`, measure the rows in a real browser:
+`TAG_PARITY=1 UI_PLAYWRIGHT=… node --test stories/dropdown-tag-parity.test.js`
+It lays out a `<div>`, an `<a>` and a `<button>` row in a panel and in a search list. Report
+the result in the PR. CI runs only the source half.
+
 ## Check the table selection column locally
 
 Before opening a PR that changes the `.ui-table__selection` width rules in `src/styles/table.css`, measure
