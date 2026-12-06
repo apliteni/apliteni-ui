@@ -23,7 +23,7 @@ const STYLE = `
   .ic-tile:hover { border-color: var(--accent); background: var(--surface-2); }
   .ic-tile:active { transform: scale(var(--press-scale)); }
   .ic-tile:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
-  .ic-glyph { color: var(--accent); display: grid; place-items: center; height: 28px; }
+  .ic-glyph { color: var(--text); display: grid; place-items: center; height: 28px; }
   .ic-glyph svg { width: var(--ic-size); height: var(--ic-size); }
   .ic-name { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); text-align: center; word-break: break-word; }
   .ic-copied { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 14px;
