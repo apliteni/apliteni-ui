@@ -723,6 +723,10 @@ async function floatWalk(page, label, touch) {
       if (after.side !== want) found.push(`${at}: the panel opens ${after.side ?? 'in the body'}, not ${want}`);
       if (after.side === 'down' && after.panel.top < after.trigger.bottom) found.push(`${at}: the panel covers its trigger`);
       if (after.side === 'up' && after.panel.bottom > after.trigger.top) found.push(`${at}: the panel covers its trigger`);
+      // The panel stands the 9px gap off its trigger, also when it opens again: the lift
+      // read the panel's own entry travel as an ancestor's transform and put it 6px off. #987
+      const off = after.side === 'down' ? after.panel.top - after.trigger.bottom : after.side === 'up' ? after.trigger.top - after.panel.bottom : 9;
+      if (Math.abs(off - 9) > 1) found.push(`${at}: the panel stands ${Math.round(off)}px off its trigger, not 9px`);
       if (after.panel.top < 0 || after.panel.bottom > after.view[1] || after.panel.left < 0 || after.panel.right > after.view[0]) found.push(`${at}: the panel leaves the view`);
       // A fixed panel's 100% is the view, so a search floor of max(100%, 280px) made it 1264px at 1280. #924
       const width = Math.min(after.search ? Math.max(after.trigger.width, 280) : after.trigger.width, after.view[0] - 16);
@@ -840,20 +844,22 @@ test('in a Modal or a Drawer, each key and click opens the panel over the body a
   }
 });
 
-/* Rule: an open panel lifted out of a Modal or Drawer body follows its trigger when a late
- * font moves the trigger. Nothing resizes and nothing scrolls then, so only the font tells.
+/* Rule: in a Modal or a Drawer, a late font does not move the trigger of an open dropdown,
+ * and the panel lifted out of the body stays in its place. The type ladder gives each control
+ * a fixed height, so a late font causes no layout shift there. The subtests of the edge story
+ * above keep the case of an anchor that moves.
  *
  * Off unless DROPDOWN_EDGES=1, as the walk above is. It serves the kit's two families from
  * DejaVu Sans with larger metrics (size-adjust 120%), holds the font file until the panel
- * is open, then lets it load. The font must move the trigger, or the case proves nothing.
- * The panel must then stand 9px below the trigger, or 9px above it if it turned up. #924
+ * is open, then lets it load. The trigger and the panel must each move by 1px at most. The
+ * panel must stand 9px below the trigger, or 9px above it if it turned up. #924 #987
  *
  * Its limits: one engine, 1280×800 in a Modal and a Drawer, the light theme and a system
  * font file in place of the kit's own. It needs DejaVu Sans at the path below.
  * why: docs/components.md#dropdown
  */
 const LATE_FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';
-test('in a Modal or a Drawer, a late font moves the trigger and the open panel follows it', {
+test('in a Modal or a Drawer, a late font does not move the trigger, and the open panel stays in its place', {
   skip: !RUN && 'set DROPDOWN_EDGES=1',
 }, async () => {
   const { serve, playwright } = await import('./lib/dropdown-contain.js');
@@ -895,10 +901,11 @@ test('in a Modal or a Drawer, a late font moves the trigger and the open panel f
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const after = await page.evaluate(read);
       await ctx.close();
-      if (Math.abs(after.bottom - before.bottom) < 2) findings.push(`${stage}: the late font moved the trigger ${after.bottom - before.bottom}px, so the case proves nothing`);
+      if (Math.abs(after.bottom - before.bottom) > 1) findings.push(`${stage}: the late font moved the trigger ${Math.round(after.bottom - before.bottom)}px, but the fixed control height must hold it`);
+      if (Math.abs(after.panelTop - before.panelTop) > 1) findings.push(`${stage}: the late font moved the ${after.side} panel ${Math.round(after.panelTop - before.panelTop)}px`);
       const off = after.side === 'up' ? after.top - 9 - after.panelBottom : after.panelTop - after.bottom - 9;
       if (Math.abs(off) > 1) findings.push(`${stage}: the trigger moved ${Math.round(after.bottom - before.bottom)}px and the ${after.side} panel is ${Math.round(off)}px off its place`);
-      process.stdout.write(`late font ${stage}: trigger moved ${Math.round(after.bottom - before.bottom)}px, panel ${after.side} ${Math.round(off)}px off\n`);
+      process.stdout.write(`late font ${stage}: trigger moved ${Math.round(after.bottom - before.bottom)}px, panel moved ${Math.round(after.panelTop - before.panelTop)}px, panel ${after.side} ${Math.round(off)}px off\n`);
     }
     assert.deepEqual(findings, []);
   } finally {

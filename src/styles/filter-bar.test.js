@@ -310,7 +310,7 @@ const ROWS = await markup(({ h, kit }) => {
     h('div', { className: 'ui-toolbar' }, h(kit.SearchField, search), h(kit.FilterBar, bar), h(kit.Segmented, view)),
     h('div', { className: 'ui-toolbar ui-toolbar--split' }, h(kit.SearchField, search), h(kit.Segmented, view),
       h('div', null, h(kit.FilterBar, bar)), h(kit.Button, { icon: 'download', iconOnly: true }, 'Export rows')),
-    h(kit.FileDrop, { file: { name: 'statement-2026-08.pdf', status: 'error', error: 'Larger than 10 MB' }, onRetry: noop, onRemove: noop }));
+    h(kit.FileDrop, { file: { name: 'statement-2026-08.pdf', status: 'error', error: 'Lost connection', retryable: true }, onRetry: noop, onRemove: noop }));
 });
 const ROW = '.ui-toolbar, .ui-drop__actions';
 const CONTROL = '.ui-input-group, .ui-input, .ui-filter-bar__chip, .ui-dropdown__trigger, .ui-seg, .ui-btn';
@@ -375,11 +375,18 @@ test('a control row: the walk refuses each box that keeps its own height', () =>
  * the toolbar off the pixel its hit test uses, so a link took a row of its neighbour's
  * pixels. Read as text; the hit test itself is the tap zone gate's, in a browser. #768
  */
-test('the filter row height rounds up to a whole pixel', () => {
-  const whole = (css) => /--ui-filter-row-h:\s*round\(up,[\s\S]*?,\s*1px\)\s*;/.test(css);
-  assert.ok(whole(BAR), '--ui-filter-row-h is not rounded up to 1px');
-  const mutant = BAR.replace(/round\(up, (calc\([^;]*\)), 1px\)/, '$1');
-  assert.notEqual(mutant, BAR, 'the mutation found no round() to remove');
+test('the filter row height is a whole pixel', () => {
+  // A round() up to 1px, or a spacing step whose value is a whole px. #987 made it --space-10.
+  const whole = (css) => {
+    const value = css.match(/--ui-filter-row-h:\s*([^;]+);/)?.[1].trim() ?? '';
+    if (/^round\(up,[\s\S]*,\s*1px\)$/.test(value)) return true;
+    const step = value.match(/^var\((--space-\d+)\)$/)?.[1];
+    const px = step && SHEETS.match(new RegExp(`${step}:\\s*([\\d.]+)px`))?.[1];
+    return Boolean(px) && Number.isInteger(Number(px));
+  };
+  assert.ok(whole(BAR), '--ui-filter-row-h is not a whole pixel');
+  const mutant = BAR.replace(/--ui-filter-row-h: var\(--space-10\);/, '--ui-filter-row-h: calc(2px + 2 * var(--space-1) + 1.62 * 18px);');
+  assert.notEqual(mutant, BAR, 'the mutation found no --space-10 row height to replace');
   assert.ok(!whole(mutant), 'the check passes a fractional row height');
 });
 

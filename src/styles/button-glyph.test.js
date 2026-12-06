@@ -66,9 +66,10 @@ test('a hovered link button underlines its label once, at the label offset', asy
   const found = await hovered();
   assert.ok(!/underline/.test(found.button), `the button draws a second underline: ${found.button}`);
   assert.match(found.label, /underline/);
-  // Tokens are substituted first: jsdom 31 resolves var(), and the md size's 15.5px --text-md
-  // makes 0.2em read 3.1px rather than the 3.2px a 16px default would give.
-  assert.equal(found.offset, '3.1px', 'the underline sits 0.2em under the label');
+  // Tokens are substituted first: jsdom 31 resolves var(), but it does not match a custom
+  // property by selector. It takes the last --btn-font in the sheet, which is the form
+  // rule's 15px --text-base (#987), so 0.2em reads 3px.
+  assert.equal(found.offset, '3px', 'the underline sits 0.2em under the label');
   assert.equal(found.color, 'rgb(255, 255, 255)');
 });
 

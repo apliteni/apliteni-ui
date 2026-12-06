@@ -14,6 +14,18 @@
 
 **Don't:** Hover repaints the row `--accent`.
 
+## Quiet destructive buttons
+
+<!-- rule: button -->
+
+**Rule:** Give a quiet destructive action the ghost-danger button: no box at rest, and `--pink` ink on hover and focus.
+
+**Why:** A Remove button stands beside a primary action, so it stays quiet until the reader points at it.
+
+**Do:** Remove stays boxless at rest and turns `--pink` under the pointer.
+
+**Don't:** Remove wears `--pink` before the reader points at it.
+
 ## Name both actions
 
 <!-- rule: wording -->

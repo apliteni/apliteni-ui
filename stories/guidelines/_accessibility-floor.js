@@ -226,7 +226,7 @@ export const SPEC_CSS = `
       height: 44px; padding: 0 17px; border-radius: var(--radius-sm);
       border: 1px solid var(--control-edge); background: var(--surface);
       color: var(--text); font-family: var(--font-sans); font-size: var(--text-sm);
-      font-weight: var(--weight-medium); outline: 1.5px dashed var(--pink); }
+      line-height: var(--line-detail); font-weight: var(--weight-medium); outline: 1.5px dashed var(--pink); }
 
     /* The Don't for the spacing rule: the same two marks left at the desktop
        --space-2 with the zone sized to the floor regardless. The edges cross,

@@ -65,14 +65,14 @@ export const RECORDED = {
   'account-and-settings.md': 351,
   // The owner's replacement text of Match the shape to the task, taken word for word from
   // the design round of #987, beside the field-action rule of #979.
-  'button-labels.md': 412,
+  'button-labels.md': 408,
   // The Stat bands (216) and Hover readouts (333) pages and six chart rules of Dashboards
   // and reports, moved unchanged onto one page by #877.
   'charts.md': 944,
   'command-palette.md': 429,
   'density-and-accents.md': 394,
   'empty-states.md': 91,
-  'file-drop.md': 525,
+  'file-drop.md': 522,
   'going-back.md': 363,
   // 302, then 308 for the owner's addition of Add beside a group title, #987.
   'iconography.md': 308,

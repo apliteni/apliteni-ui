@@ -227,7 +227,7 @@ export const Empty: StoryObj<typeof DatePicker> = {
 export const Disabled: StoryObj<typeof DatePicker> = {
   render: args => (
     <div style={{ display: 'grid', gap: 'var(--space-3)', justifyItems: 'start' }}>
-      <p style={{ margin: 0, fontSize: 'var(--text-sm)' }}>Enabled, then disabled.</p>
+      <div className="ui-eyebrow">Enabled, then disabled.</div>
       <DatePicker {...args} defaultValue="2026-08" />
       <DatePicker {...args} defaultValue="2026-08" disabled />
     </div>
@@ -247,7 +247,7 @@ export const Keyboard: StoryObj<typeof DatePicker> = {
       <div style={{ width: 300, maxWidth: '100%' }}>
         <DatePicker {...args} defaultValue="2026-08" defaultOpen />
       </div>
-      <ul style={{ flex: '1 1 300px', margin: 0, paddingInlineStart: 'var(--space-5)', fontSize: 'var(--text-sm)', display: 'grid', gap: 'var(--space-2)' }}>
+      <ul style={{ flex: '1 1 300px', margin: 0, paddingInlineStart: 'var(--space-5)', display: 'grid', gap: 'var(--space-2)' }}>
         <li>Left and Right move one month; Up and Down move one row.</li>
         <li>Home and End go to the ends of the row.</li>
         <li>Page Up and Page Down change the year.</li>

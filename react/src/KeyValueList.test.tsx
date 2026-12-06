@@ -268,13 +268,13 @@ it.each(['light', 'dark'])('parts drawer groups by space, stands a heading on a 
     groups: [{ gap: '0px', line: false }, { gap: '32px', line: false }, { gap: '32px', line: false }, { gap: '32px', line: false }],
     // #987 (D1): the group heading draws its 1px hairline in both themes, 8px under the title.
     heading: { line: '1px hairline', pad: '8px' },
-    figure: { label: ['13px', true], value: ['22px', '600', 'nowrap', true], row: ['flex', 'center'] },
+    figure: { label: ['15px', true], value: ['23px', '600', 'nowrap', true], row: ['flex', 'center'] },
     table: {
       head: ['1px hairline', '13px', '600', true],
-      cells: [['13px', '12px', '8px', false], ['13px', '8px', '8px', false]],
+      cells: [['15px', '12px', '8px', false], ['15px', '8px', '8px', false]],
       ground: [true, true],
     },
-    hover: { cell: ['13px', false], hang: ['-7px', '7px'], hoverStep: true },
+    hover: { cell: ['15px', false], hang: ['-7px', '7px'], hoverStep: true },
     selected: {
       rest: 'color-mix(in srgb, var(--accent) var(--card-tint), var(--table-bg))',
       hovered: 'color-mix(in srgb, var(--accent) var(--card-tint-hover), var(--table-bg))',

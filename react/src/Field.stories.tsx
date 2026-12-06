@@ -67,13 +67,20 @@ export const Focus: StoryObj = { render: () => onCard(<TextField label="Project 
 export const DragOver: StoryObj = { ...File, play: async ({ canvasElement }) => {
   canvasElement.querySelector('.ui-file')!.dispatchEvent(new Event('dragover', { bubbles: true, cancelable: true }));
 } };
-export const HasFile: StoryObj = { ...File, play: async ({ canvasElement }) => {
-  const input = canvasElement.querySelector('input')!;
-  const transfer = new DataTransfer();
-  transfer.items.add(new globalThis.File(['Example'], 'example.pdf', { type: 'application/pdf' }));
-  input.files = transfer.files;
-  input.dispatchEvent(new Event('change', { bubbles: true }));
-} };
+export const HasFile: StoryObj = { render: () => onCard(<FileField label="Attachment" accept=".pdf"
+  files={[
+    { name: 'brand-guide.pdf', kind: 'document', status: 'done', size: '1.2 MB' },
+    { name: 'poster-final.png', kind: 'image', status: 'uploading', progress: 70, size: '3.4 MB' },
+  ]}
+  limit={10} onRemoveAll={() => {}} />) };
+export const FileFailed: StoryObj = { name: 'File failed', render: () => onCard(<FileField label="Attachment" accept=".pdf"
+  files={[
+    { name: 'brand-guide.pdf', kind: 'document', status: 'done', size: '1.2 MB' },
+    { name: 'poster-final.png', kind: 'image', status: 'error', size: '14.2 MB', error: 'Larger than 10 MB' },
+    { name: 'quarterly-report.pdf', kind: 'document', status: 'error', size: '820 KB', error: 'Lost connection', retryable: true },
+  ]}
+  limit={10} onRetry={() => {}} onRemove={() => {}} />) };
+export const CompactFile: StoryObj = { name: 'Compact file', render: () => onCard(<FileField label="CV" compact accept=".pdf,.docx" hint="PDF or DOCX, up to 5 MB." />) };
 
 export const Password: StoryObj = { render: () => onCard(<TextField label="Password" type="password" autoComplete="current-password" icon="lock" required />) };
 export const Search: StoryObj = { render: () => onCard(<TextField label="Search components" type="search" placeholder="Search components…" icon="search" />) };

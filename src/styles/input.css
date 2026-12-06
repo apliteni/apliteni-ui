@@ -5,16 +5,19 @@
 .ui-field { display: block; }
 .ui-field__label {
   display: block;
-  color: var(--strong);
+  /* A field label is body text above its value: the body ink, size and weight, and
+     4px above the field. rev_e95192fa7498/d1, #987 */
+  color: var(--text);
   font-size: var(--text-base);
-  font-weight: var(--weight-medium);
-  margin-bottom: 8px;
+  font-weight: var(--weight-normal);
+  line-height: var(--line-body);
+  margin-bottom: var(--space-1);
 }
 /* Required marker. Decoration only — the control carries `required`, which is
    what assistive technology reads, so this asterisk is aria-hidden. */
 .ui-field__req { color: var(--pink); margin-left: 4px; }
-.ui-field__hint { color: var(--text); font-size: var(--text-sm); margin-top: 7px; line-height: 1.5; }
-.ui-field__error { color: var(--pink); font-size: var(--text-sm); margin-top: 7px; display: flex; align-items: center; gap: 6px; }
+.ui-field__hint { color: var(--text); font-size: var(--text-sm); margin-top: 7px; line-height: var(--line-detail); }
+.ui-field__error { color: var(--pink); font-size: var(--text-sm); line-height: var(--line-detail); margin-top: 7px; display: flex; align-items: center; gap: 6px; }
 .ui-field__error svg { width: 16px; height: 16px; flex: none; stroke-width: 2.4; }
 
 @property --ui-field-edge { syntax: "<color>"; inherits: false; initial-value: transparent; }
@@ -23,6 +26,9 @@
 .ui-select {
   font-family: var(--font-sans);
   font-size: var(--text-base);
+  /* One body line, 12px above and below it and the edge: a 50px field, the form control
+     height. why: docs/components.md#one-control-size-in-a-form */
+  line-height: var(--line-body);
   color: var(--strong);
   /* Fields use the card surface and an edge in both themes.
      why: docs/foundations.md#elevation */
@@ -38,7 +44,7 @@
    why: docs/foundations.md#control-corners */
 .ui-input { border-radius: var(--radius-lg); }
 .ui-textarea { border-radius: var(--radius-2xl); }
-.ui-textarea { resize: vertical; min-height: 96px; line-height: 1.55; }
+.ui-textarea { resize: vertical; min-height: 96px; }
 
 .ui-input:hover,
 .ui-textarea:hover,
@@ -214,8 +220,9 @@
   gap: 11px;
   cursor: pointer;
   font-size: var(--text-base);
+  font-weight: var(--weight-normal);
   color: var(--text);
-  line-height: 1.5;
+  line-height: var(--line-body);
 }
 .ui-check input,
 .ui-table__selection input[type="checkbox"] {
@@ -356,7 +363,7 @@
 .ui-check__hint {
   color: var(--text);
   font-size: var(--text-sm);
-  line-height: 1.5;
+  line-height: var(--line-detail);
   margin-top: var(--space-1);
   margin-left: 30px;
 }
@@ -456,7 +463,7 @@
 @media not (pointer: coarse) {
   .ui-input--sm {
     font-size: var(--text-sm);
-    line-height: var(--leading-tight);
+    line-height: var(--line-detail);
     min-height: var(--control-height-sm);
     padding: var(--space-1) var(--space-3);
     border-radius: var(--radius-lg); /* why: docs/foundations.md#control-corners */

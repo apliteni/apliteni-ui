@@ -136,16 +136,17 @@
   border-bottom: 1px solid var(--border);
   flex: none;
 }
-/* An h2, and base.css would give it the display face. It opts out: at 15px in a
+/* An h2, and base.css would give it the display face. It opts out: at 19px in a
    panel header it is a label on a piece of UI rather than a heading anybody
    reads, and the display face at that size is exactly what #253 was about.
    why: docs/foundations.md#typefaces */
 .ui-drawer__title {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   font-weight: 600;
   letter-spacing: 0.01em;
+  line-height: var(--line-body);
   color: var(--strong);
   min-width: 0;
   overflow: hidden;
@@ -193,8 +194,8 @@
   padding: 20px;
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  line-height: 1.55;
+  font-size: var(--text-base);
+  line-height: var(--line-body);
 }
 /* A body of prose scrolls, so the browser makes it a keyboard stop and it answered
    with the native outline. The band is drawn INWARD, inside the 20px padding: the body
@@ -230,10 +231,10 @@
      line. #987 why: docs/foundations.md#labels-and-titles */
   color: var(--text);
   font-family: var(--font-sans);
-  /* rank: group-title */
+  /* rank: card-title */
   font-size: var(--text-lg);
   font-weight: var(--weight-normal);
-  line-height: var(--leading-snug);
+  line-height: var(--line-body);
 }
 /* The record's lead figure: a <dl> of one label over its value, with a status badge
    beside the value. It stands in a group with no heading, before the other groups.
@@ -254,7 +255,7 @@
   font-family: var(--font-display);
   font-size: var(--text-xl);
   font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
+  line-height: var(--line-section);
   letter-spacing: var(--tracking-tight);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -292,6 +293,11 @@
    value's first line. #979 */
 @media (pointer: coarse) {
   .ui-drawer__row:has(> dd .ui-glyph-action) > :is(dt, dd) { padding-block: max(var(--space-1), calc((var(--tap-min, 44px) - 1lh) / 2)); }
+}
+/* On a phone the 19px title takes the room of the wider gaps, so a short title fits whole
+   beside its status at 390px. The padding stays, so the title keeps the body's text edge. */
+@media (max-width: 560px) {
+  .ui-drawer__panel > .ui-drawer__header { gap: var(--space-2); }
 }
 .ui-drawer__row > dd:has(> .ui-field:only-child) > .ui-field > .ui-field__label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ui-drawer__row dt { color: var(--text); }

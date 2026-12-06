@@ -23,6 +23,8 @@ export type { ButtonProps, NativeButtonProps, ButtonLinkProps } from './primitiv
 export { Badge } from './primitives/Badge';
 export { Avatar } from './primitives/Avatar';
 export type { AvatarProps } from './primitives/Avatar';
+export { PhotoUpload } from './PhotoUpload';
+export type { PhotoUploadProps, PhotoUploadState } from './PhotoUpload';
 export { Pill } from './primitives/Pill';
 export type { PillProps } from './primitives/Pill';
 export { StatusDot } from './primitives/StatusDot';
@@ -98,7 +100,7 @@ export { Wizard } from './Wizard';
 export type { WizardProps, WizardStep, WizardStepState, WizardFinal } from './Wizard';
 export { Field, TextField, TextArea, SelectField, FileField } from './Field';
 export { FileDrop } from './FileDrop';
-export type { FileDropProps, FileDropFile, FileDropStatus } from './FileDrop';
+export type { FileDropProps, FileDropFile, FileDropStatus, FileDropKind } from './FileDrop';
 export type { FieldProps, FieldControlProps, TextFieldProps, TextAreaProps, SelectFieldProps, FileFieldProps } from './Field';
 export { SearchField } from './SearchField';
 export { CopyButton } from './FieldAction';

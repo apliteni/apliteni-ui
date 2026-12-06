@@ -18,8 +18,9 @@ export const SPEC_CSS = `
     .gl-row { display: flex; align-items: center; justify-content: space-between;
       gap: var(--space-4); padding: var(--space-3) 0; }
     .gl-row + .gl-row { border-top: 1px solid var(--border); }
-    .gl-row__k { color: var(--text); font-size: var(--text-sm); }
-    .gl-row__v { color: var(--strong); font-size: var(--text-sm); font-weight: var(--weight-medium);
+    .gl-row__k { color: var(--text); font-size: var(--text-base); line-height: var(--line-body);
+      font-weight: var(--weight-medium); }
+    .gl-row__v { color: var(--strong); font-size: var(--text-base); line-height: var(--line-body); font-weight: var(--weight-normal);
       font-variant-numeric: tabular-nums; }
 
     .gl-rows--hand { gap: 13px; }
@@ -39,5 +40,5 @@ export const SPEC_CSS = `
     .gl-bar__fill { height: 22px; border-radius: var(--radius-xs); flex: none;
       background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--border); }
     .gl-bar__fill--tok { background: var(--glow-purple); box-shadow: inset 0 0 0 1px var(--accent); }
-    .gl-bar__t { font: 500 11px/1 var(--font-mono); color: var(--text); white-space: nowrap; }
+    .gl-bar__t { font: var(--weight-normal) var(--text-xs)/var(--line-detail) var(--font-mono); color: var(--text); white-space: nowrap; }
   </style>`;

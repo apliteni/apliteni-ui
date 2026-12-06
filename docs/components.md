@@ -99,6 +99,7 @@ what the user sees.
 | A yes or no, or a set of options | `Checkbox`, `CheckList`, `Switch` | [Checkbox and switch](#checkbox-and-switch) |
 | A month, a date or a range | `DatePicker` | [Date picker](#date-picker) |
 | Upload a file | `FileDrop` | [File drop](#file-drop) |
+| Upload one profile image | `PhotoUpload` | [Photo upload](#photo-upload) |
 | Narrow a list or flip a setting | `Segmented` | [Segmented](#segmented) |
 | Show one of several panels | `Tabs` | [Tabs](#tabs) |
 | Filter the rows of a table | `FilterBar` | [Filter bar](#filter-bar) |
@@ -538,12 +539,12 @@ user cannot undo takes [hold to confirm](#hold-to-confirm).
 <Button variant="primary" icon="download" busy={exporting} onClick={exportRows}>Export</Button>
 ```
 
-`variant` is `primary`, `secondary`, `soft`, `outline`, `ghost`, `danger` or `link`. `soft` is the
+`variant` is `primary`, `secondary`, `soft`, `outline`, `ghost`, `ghost-danger`, `danger` or `link`. `soft` is the
 quiet grey fill with no edge and body ink. `outline` draws an edge and no fill, so an icon-only
 control keeps a boundary on a flat ground. On hover, `secondary` and `outline` take the quiet grey
 fill and keep their edge, and `soft` goes one grey step darker. None of the three shows the accent
 at rest, on hover or when pressed. Keyboard focus draws the kit's focus ring, as on every control.
-`ghost` takes the same quiet grey fill and no edge on hover, as a field action's hover disc does. `primary` takes the accent edge on hover, and `danger` takes its pink edge. A floating
+`ghost` takes the same quiet grey fill and no edge on hover, as a field action's hover disc does. `ghost-danger` keeps the ghost's no-box rest and turns its ink `--pink` on hover and focus, for a quiet destructive button. `primary` takes the accent edge on hover, and `danger` takes its pink edge. A floating
 dark panel takes `outline`, not `soft`, because the soft fill measures 1.04:1 on it. `size` is `xs`, `sm`, `md` or
 `lg`. `icon` puts a glyph before the label and `iconRight` after it. `leading` puts your own
 decorative content before the label, and it wins over `icon`. `block` fills the row.
@@ -809,8 +810,9 @@ gives the same label, hint and error to a control of your own, such as a `Dropdo
 **What the user sees.** The label stands above the control, then the hint. An error marks the
 control invalid and stands before the hint, so a hint with consent, safety or legal words stays on
 the screen. A required field shows a decorative marker, and the control has the native `required`
-attribute. `TextField` takes `unit` and `icon`. `FileField` takes one file from the picker or by
-drop. `accept` only filters the system picker, so check the file before you upload it.
+attribute. `TextField` takes `unit` and `icon`. `FileField` takes many files from the picker, a
+drop or a paste, and holds them in a list of two-line rows with a count and Remove all. `accept`
+only filters the system picker, so check the file before you upload it.
 
 **Field actions.** `TextField` takes `action`: `reveal` shows and hides a password, `clear` empties
 the field, and `copy` copies its value. The action is one glyph with no outline at the end of the
@@ -865,6 +867,27 @@ not move.
 **Room on the screen.** Put a form on a card, not on the page ground. A field is drawn by its edge,
 and on the page ground that edge is too faint. See
 [Colour and contrast](foundations.md#colour-and-contrast). A filter bar is the one exception.
+
+### One control size in a form
+
+A form has one control height: 50px. A text input, a select, a text area's first line, a field
+dropdown and a file field are 50px high. A button of the default size in a form is also 50px high,
+with a 15px label. You do not set a size for this.
+
+The kit reads its own form parts: a `Modal`, a `Drawer`, a `Card` and the sign-in card. When one of
+them holds a field, its default-size buttons take the large size. A `<form>` element of your own
+does not start the rule. Put the form on a card, or give its buttons `size="lg"`.
+
+These keep their own size in a form:
+
+| Control | Size in a form |
+| --- | --- |
+| A button with `size="sm"` or `size="xs"` | The size it states. Use it for a compact group of its own, such as the actions of a `FileDrop` row. |
+| A wordless button and a link button | Their own size. |
+| A button in a `Toolbar` or a `FilterBar` | The toolbar's small size, so the group stays one row of equal controls. |
+
+Outside a form, a button keeps the default 36px size. A card with no field, such as a report card,
+keeps it too.
 
 ### Proposed value
 
@@ -1037,18 +1060,21 @@ page uses a row, a region or a dialog: [File drop](../guidelines/file-drop.md).
 ```
 
 You own the upload. `FileDrop` sends a chosen or dropped file to `onFile` and shows the `file` that
-you pass back: `name`, `size`, `status`, `progress` and `error`. A file with no `status` is
+you pass back: `name`, `size`, `status`, `progress`, `error` and `retryable`. A file with no `status` is
 uploading, so the kit never shows success that you did not report. `onFiles` gets every dropped
 file. `multiple` lets the picker take more than one.
 
 **What the user sees.** At rest, one row with the button that opens the picker and your note beside
-it. A file keeps the 32px height of the row: the name, the size, and the status or the progress
-track on one line, then Remove. A long name keeps its extension. A status has a circled mark and a
-word. A refused file shows its reason, under the name when the line is full. Remove and Retry show
-only when you pass `onRemove` and `onRetry`. The drop target shows only while a file is over the
-region, over the content and not in place of it. Children of `FileDrop` stand above the row, inside
-the same region, so a whole panel can take the drop. In a parent that sizes to its content, the row
-is 420px wide or less.
+it. A file becomes a bordered two-line row: a 40px type tile, then the name over its second line —
+the size, or the word and percent while the upload is measurable — then Remove. A long name keeps
+its extension. A done file shows its size only; an uploading file writes its percent beside a
+full-width track; a refused file shows its reason on a line of its own under the name and the
+actions. Remove shows when you pass `onRemove`. Retry shows only for an error you mark `retryable` —
+a lost connection — and a too-large or wrong-type file shows Remove alone. The drop target shows
+only while a file is over the region, over the content and not in place of it. Children of
+`FileDrop` stand above the row, inside the same region, so a whole panel can take the drop. In a
+parent that sizes to its content, the row is 420px wide or less. At a row of 352px or less the
+type tile leaves.
 
 With `title`, `FileDrop` is a dashed box with the title, the accepted types and an Upload button. The
 button is the keyboard path, and a click on the box also opens the picker. A disabled drop accepts
@@ -1369,7 +1395,7 @@ does. `pad="sm"` and `pad="lg"` do not give it an inset. A flat card is not tint
 take `accent` or `live`.
 
 **Flat groups on a page.** A flat group stands 32px, `--space-8`, from the block above it and
-from the block below it. Its title is the quiet group title, the `group-title` rank, with a 1px
+from the block below it. Its title is the quiet group title, the `card-title` rank, with a 1px
 `--border` line under it. What follows the line stands 12px, `--space-3`, under it: a row, a
 field, a `ThemeChoice`, a table or a paragraph. The band of a first open row meets the line, so
 its text stands the same 12px under it. A description
@@ -1530,6 +1556,18 @@ select shows the mark of the chosen row in its trigger.
 
 **Keyboard and screen reader.** The mark is hidden from assistive technology, because the name stands
 beside it. It has no hover, focus or cursor of its own.
+
+### Photo upload
+
+`PhotoUpload` lets a person choose one profile image.
+
+```tsx
+<PhotoUpload label="Photo" onChange={savePhoto} />
+```
+
+**What the user sees.** An empty avatar shows Upload on hover or focus. A saved photo shows Change on hover or focus. A tap or a click on the avatar opens the file picker, and the avatar has no badge at rest. A failed upload offers Retry. A wrong type or large file shows its error without Retry. The crop dialog has ghost Cancel and primary Save photo buttons.
+
+**Keyboard and screen reader.** The full avatar is the picker button. Remove is a separate button. The crop dialog keeps focus until the person saves, cancels or closes it.
 
 ### Callout
 
@@ -1816,7 +1854,7 @@ footer stands directly under the last group, so put the form in the last group a
 below the footer of a short drawer is the panel's surface.
 
 **A key figure.** Put a `<dl class="ui-drawer__figure">` in a first group with no heading. Its `<dd>`
-holds a `.ui-drawer__figure-value` at 22px, with a status badge beside it.
+holds a `.ui-drawer__figure-value` at 23px, with a status badge beside it.
 
 **A table in a drawer.** It takes the 13px text of the drawer, a semibold head and no lines between
 rows. Its first and last columns line up with the drawer text.
@@ -2067,8 +2105,10 @@ list go in the table's footer rows, not in a stat band.
 ```
 
 `variant` is `tiles`, the default, with each figure on its own card, `band` on one card, or `open`
-with no surface and a larger value. A figure has `label`, `value`, `caption`, `delta` and `trend`.
-`trend` is a slot for a small chart, such as a `Chart variant="spark"`. All figures read at one size.
+with no surface and its first figure's value larger. A figure has `label`, `value`, `caption`,
+`delta` and `trend`. `trend` is a slot for a small chart, such as a `Chart variant="spark"`.
+All figures read at one size, except the open band's leading figure, which reads at the display
+size.
 
 **What the user sees.** A value never wraps and is never cut. The words under it give way first. A
 change shows an arrow from the sign that you print, and its colour follows your `tone` only. A figure
@@ -2107,11 +2147,11 @@ text has hinted glyphs, as on Linux:
 
 | Band width | Value | Gap between figures |
 |---|---|---|
-| Above 42rem | 30px | 40px |
-| Above 35rem, to 42rem | 22px | 40px |
-| Above 28rem, to 35rem | 22px | 16px |
-| Above 22rem, to 28rem | 18px | 8px |
-| Above 19rem, to 22rem | 15.5px | 4px |
+| Above 42rem | 29px | 40px |
+| Above 35rem, to 42rem | 23px | 40px |
+| Above 28rem, to 35rem | 19px | 16px |
+| Above 22rem, to 28rem | 15px | 8px |
+| Above 19rem, to 22rem | 15px | 4px |
 | 19rem or below | As the table above gives | One figure per row |
 
 **Keyboard and screen reader.** The band is a description list, so a screen reader reads each figure

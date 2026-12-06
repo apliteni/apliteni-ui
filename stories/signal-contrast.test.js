@@ -148,6 +148,10 @@ const GATED = [
   { file: '../src/styles/input.css', selector: '.ui-field__req', on: 'var(--bg)' },
   { file: '../src/styles/input.css', selector: '.ui-field__error', on: 'var(--bg)' },
   { file: '../src/styles/button.css', selector: '.ui-btn--danger:hover', on: 'var(--bg)' },
+  // a ghost-danger button stays boxless, so its danger ink is read straight on
+  // the page and on the card where it can sit beside a primary action.
+  { file: '../src/styles/button.css', selector: '.ui-btn--ghost-danger:hover', on: 'var(--bg)' },
+  { file: '../src/styles/button.css', selector: '.ui-btn--ghost-danger:hover', on: 'var(--surface)' },
   // a danger menu row is only --pink while its row is hovered, and the hover
   // paints the row --surface. That is the ground, not the menu panel.
   { file: '../src/styles/dropdown.css', selector: '.ui-dropdown__item.is-danger:hover .ui-dropdown__label', on: 'var(--surface)' },
@@ -393,7 +397,7 @@ function accentCells() {
       !bare.length || theme === 'dark',
       `accents.css puts a bare :root[data-accent="${accent}"] on the LIGHT cell. The bare form\n`
       + 'is what an unstamped document gets, and an unstamped document is dark (see\n'
-      + 'src/tokens/tokens.css:119 `:root,`) — so it belongs on the dark cell only. On the light\n'
+      + 'src/tokens/tokens.css:129 `:root,`) — so it belongs on the dark cell only. On the light\n'
       + "one it would paint light values over the dark theme's surfaces.",
     );
     const vars = new Map(tokensFor(theme));
@@ -847,7 +851,7 @@ test('every toast style leaves the status glyph unfilled', () => {
  * the list emptied, a selector were renamed, or a parse silently returned
  * nothing, the gate would pass by measuring nothing at all. */
 test('the contrast gate actually measures something', () => {
-  assert.strictEqual(GATED.length, 18, 'the gated-rule list changed size unexpectedly');
+  assert.strictEqual(GATED.length, 20, 'the gated-rule list changed size unexpectedly');
 
   // Every file in the list must really be contributing rules — an .html page
   // whose <style> block moved, or a stylesheet that was split, would otherwise

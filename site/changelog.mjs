@@ -1,5 +1,18 @@
 export const RELEASES = [
   {
+    v: '0.244.0', date: '2026-12-06',
+    changes: [
+      ['changed', 'Type ladder B: the kit moves to a 15px text base with new small and heading steps. Check fixed heights, wrapping and truncation. ([#987](https://github.com/apliteni/apliteni-ui/issues/987), [#1011](https://github.com/apliteni/apliteni-ui/pull/1011))', []],
+      ['changed', 'A field label is 15px in the body ink, set 4px above the field, and all controls in one form or card take one size. ([#1016](https://github.com/apliteni/apliteni-ui/pull/1016))', ['Field']],
+      ['changed', 'A `Modal` footer places a ghost Cancel beside the primary action. ([#1077](https://github.com/apliteni/apliteni-ui/pull/1077))', ['Modal']],
+      ['changed', '`FileDrop` renders each file as a two-line row, and `FileField` is a controlled multi-file field with a list, a count and Remove all. ([#1049](https://github.com/apliteni/apliteni-ui/pull/1049))', ['FileDrop', 'FileField']],
+      ['deprecated', '`FileField` `onFileChange` is deprecated and kept for one release. Action: move to the controlled `files` and `onFiles`. ([#1049](https://github.com/apliteni/apliteni-ui/pull/1049))', ['FileField']],
+      ['added', '`PhotoUpload`: a Change layer on hover and focus, and an empty avatar that shows Upload on hover. ([#1050](https://github.com/apliteni/apliteni-ui/pull/1050))', ['PhotoUpload']],
+      ['added', 'A ghost-danger `Button` variant. ([#1045](https://github.com/apliteni/apliteni-ui/pull/1045))', ['Button']],
+      ['fixed', 'A chart keeps its readout inside its card, clear of a bar value label and a bar above zero. ([#1048](https://github.com/apliteni/apliteni-ui/pull/1048))', ['Chart']],
+    ],
+  },
+  {
     v: '0.242.0', date: '2026-12-04',
     changes: [
       ['removed', '`Feedback` is removed. Action: to ask for a note on a passage, put a button beside it that opens a `Modal`. ([#1012](https://github.com/apliteni/apliteni-ui/pull/1012))', ['Feedback']],

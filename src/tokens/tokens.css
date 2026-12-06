@@ -55,15 +55,15 @@
   --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  --text-xs:   12px;
-  --text-sm:   13px;
-  --text-base: 14.5px;
-  --text-md:   15.5px;
-  --text-lg:   18px;
-  --text-xl:   22px;
-  --text-2xl:  30px;
-  --text-3xl:  40px;
-  --text-4xl:  56px;
+  --text-xs:   .75rem;             /* 12px */
+  --text-sm:   .8125rem;           /* 13px */
+  --text-base: .9375rem;           /* 15px */
+  --text-md:   var(--text-base);   /* 15px */
+  --text-lg:   1.1875rem;          /* 19px */
+  --text-xl:   1.4375rem;          /* 23px */
+  --text-2xl:  1.8125rem;          /* 29px */
+  --text-3xl:  2.3125rem;          /* 37px */
+  --text-4xl:  2.875rem;           /* 46px, reserved */
 
   --weight-light: 300;
   --weight-normal: 400;
@@ -74,6 +74,16 @@
   --leading-tight: 1.2;
   --leading-snug: 1.4;
   --leading-normal: 1.62;
+
+  /* The line of each text role, as a length on the 4px grid. The ratios above stay
+   * for callers that read them; a role rule takes one of these. #987
+   * why: docs/foundations.md#typefaces */
+  --line-detail: 1rem;       /* 16px: detail, menu, button, badge and axis lines */
+  --line-compact: 1.25rem;   /* 20px: dense table, code and timeline lines */
+  --line-body: 1.5rem;       /* 24px: body, and the 19px compact heading */
+  --line-section: 1.75rem;   /* 28px: section title, display supporting line */
+  --line-page: 2.25rem;      /* 36px: page title, standard figure */
+  --line-display: 3.5rem;    /* 56px: hero, leading figure */
 
   --tracking-tight: -0.01em;
   --tracking-normal: 0;
