@@ -152,8 +152,8 @@ host page or in the reader's browser makes every step larger.
 | `--text-lg`   | `1.1875rem`        | 19px           |
 | `--text-xl`   | `1.4375rem`        | 23px           |
 | `--text-2xl`  | `1.8125rem`        | 29px           |
-| `--text-3xl`  | `2.875rem`         | 46px           |
-| `--text-4xl`  | `3.5625rem`        | 57px. No kit part uses it. |
+| `--text-3xl`  | `2.3125rem`        | 37px           |
+| `--text-4xl`  | `2.875rem`         | 46px. No kit part uses it. |
 
 **Each text role has a line length.** The kit exports six line tokens in `rem`. Each one is a
 multiple of 4px at a 16px root.

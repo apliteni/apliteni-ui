@@ -46,8 +46,8 @@ export const Scale: StoryObj = {
 
     <div style={{ maxWidth: 820 }}>
       <H3 title={roleCode('Display')} note="Poppins. Geometric, wide, low stroke contrast — it holds its character where a line is short and the size is large." />
-      <SpecimenRow size="57px" weight={700} label="Hero" sample="Product units" role="display" />
-      <SpecimenRow size="46px" weight={700} label="Display" sample="One strategy, many agents" role="display" />
+      <SpecimenRow size="46px" weight={700} label="Hero" sample="Product units" role="display" />
+      <SpecimenRow size="37px" weight={700} label="Display" sample="One strategy, many agents" role="display" />
       <SpecimenRow size="29px" weight={700} label="Page title, h1" sample="Access & agents" role="display" />
       <SpecimenRow size="23px" weight={600} label="Section" sample="Connect over MCP" role="display" />
 
