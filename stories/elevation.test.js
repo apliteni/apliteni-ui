@@ -119,8 +119,9 @@ test('the sweep sees every box-shadow the kit ships', () => {
 // accent tile's inset edge and the two `box-shadow: none` that took the edge off went.
 // 27 -> 29: #987's soft card drops the cast to `none`, and its raised card rests on --elev-rest.
 // 29 -> 25: #1009 removes the feedback widget's three and the accent swatch's band.
-  assert.equal(sweep.length, 25,
-    `the kit's stylesheets declare ${sweep.length} box-shadow rules, not the pinned 25. `
+// 25 -> 26: a hovered link card casts --elev-hover at once, and no longer lifts, #1063.
+  assert.equal(sweep.length, 26,
+    `the kit's stylesheets declare ${sweep.length} box-shadow rules, not the pinned 26. `
     + 'Adding or removing one is fine — move the number, and check the new declaration '
     + 'against docs/foundations.md#elevation.');
   assert.ok(new Set(sweep.map((d) => d.file)).size >= 8,
@@ -141,9 +142,13 @@ const cascadeFor = (theme) =>
 /** Every cast in `sweep`, bucketed by the rung it reads — and everything that
  *  casts without reading one. Shared by the rule and by the mutation below, so
  *  the proof of rejection runs the same walk the rule does. */
+/** The one cast that shows a state and not a level: a hovered link card (#1063). It is not a
+ *  rung, so it is counted on its own and its values are read in src/styles/press.test.js. */
+const HOVER_LAYER = 'var(--elev-hover)';
 const castWalk = (sweeps) => {
   const offences = [];
   const rungs = new Map(LADDER_LAYERS.map((layer) => [layer, 0]));
+  rungs.set(HOVER_LAYER, 0);
   for (const theme of THEMES) {
     const cascade = cascadeFor(theme);
     for (const d of sweeps) {
@@ -164,7 +169,7 @@ test('the only cast shadow under src/ is a rung of the ladder', () => {
   const { offences, rungs } = castWalk(sweep);
   assert.deepStrictEqual(offences, [],
     'a cast shadow that is not a rung of the ladder. A surface casts only to say it is '
-    + 'higher, and only --elev-rest, --elev-rail and --elev-drop say it:\n  '
+    + 'higher, and only --elev-rest, --elev-rail and --elev-drop say it, bar the hover of a link card:\n  '
     + offences.join('\n  '));
   // Both themes are walked, so each declaration is counted twice. The drop is read by
   // the 13 floating surfaces, and by nothing else: until #578 four of them restated it
@@ -178,6 +183,7 @@ test('the only cast shadow under src/ is a rung of the ladder', () => {
     'var(--elev-rest)': 4,   // .ui-card (dark), .ui-card__page, .ui-card--movable (#866) and .ui-card--raised (#987)
     'var(--elev-rail)': 1,   // .ui-app__rail
     'var(--elev-drop)': 12,  // the floating surfaces, each saying it once
+    'var(--elev-hover)': 1,  // .ui-card--interactive:hover, a state and not a level (#1063)
   }, 'the ladder\'s declarations moved. If a surface dropped its rung, put it back; if one '
     + 'was added, move the number and check it against docs/foundations.md#elevation.');
 });

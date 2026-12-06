@@ -41,6 +41,12 @@
 .ui-badge--pending { color: var(--chip-warn-ink); background: var(--chip-warn-fill); }
 .ui-badge--neutral { color: var(--text); background: var(--chip-neutral-fill); }
 
+/* Forced colours drop the fill, so a badge reads as bold text beside the text around it.
+   A 1px edge keeps its own look; the padding gives the 1px back, so the chip keeps its size. */
+@media (forced-colors: active) {
+  .ui-badge { border: 1px solid CanvasText; padding: calc(var(--badge-pad-y) - 1px) 8px; }
+}
+
 /* Status word: the tone's ink with no fill, for a second status in a row beside the
    record's badge. A word, not a change value, so not .ui-delta (#814). */
 .ui-status--success { color: var(--chip-success-ink); }

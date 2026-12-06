@@ -223,11 +223,23 @@
      `border: 0` here would only delete the edge dark draws. #251 */
   text-align: left;
   font: inherit;
-  transition: transform var(--dur-fast) var(--ease);
+  transition: transform var(--dur-instant) var(--ease);
 }
-/* The lift alone: the card's own rung is what says it is raised, and hover is not a
-   change of level. why: docs/foundations.md#elevation */
-.ui-card--interactive:hover { transform: translateY(-2px); }
+/* A hovered card casts a deeper shadow at once and does not move. A touch screen has no
+   hover, so it shows no sign. A flat card has no box to cast from. The press shrinks the
+   card as it does a button. why: docs/foundations.md#elevation */
+@media (hover: hover) {
+  .ui-card--interactive:not(.ui-card--flat):hover { box-shadow: var(--elev-hover); }
+}
+.ui-card--interactive:active { transform: scale(var(--press-scale)); }
+/* Reduced motion drops the shrink, so a press turns the edge accent instead. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-card--interactive:not(.ui-card--flat):active { border-color: var(--accent-strong); }
+}
+@media (forced-colors: active) {
+  .ui-card--interactive:hover:not(:focus-visible),
+  .ui-card--interactive:active:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -4px; }
+}
 .ui-card--interactive:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
 .ui-card--interactive .ui-card__sub:last-child { margin-bottom: 0; }
 

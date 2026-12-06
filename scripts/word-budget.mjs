@@ -76,6 +76,9 @@ export const RECORDED = {
   'going-back.md': 363,
   // 302, then 308 for the owner's addition of Add beside a group title, #987.
   'iconography.md': 308,
+  // 539, then 552 for the source of Give each kind of fact its own look, the Gestalt principle
+  // of similarity, that the owner asked for in the round of #1044.
+  'labels-and-titles.md': 552,
   'layout-and-density.md': 318,
   'state-set.md': 299,
 };

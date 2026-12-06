@@ -130,7 +130,7 @@ export const Empty = {
     <Card title={titled('key', 'Access & agents')}>
       <EmptyState title="No agents connected yet" icon="plug"
         sub="Create a token and paste the MCP connect command into your agent to get started."
-        actions={<Button variant="primary" icon="key">Create token</Button>} />
+        actions={<Button variant="primary" icon="plus">Create token</Button>} />
     </Card>,
   ),
 };

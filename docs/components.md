@@ -542,7 +542,7 @@ user cannot undo takes [hold to confirm](#hold-to-confirm).
 quiet grey fill with no edge and body ink. `outline` draws an edge and no fill, so an icon-only
 control keeps a boundary on a flat ground. On hover, `secondary` and `outline` take the quiet grey
 fill and keep their edge, and `soft` goes one grey step darker. None of the three shows the accent
-at rest, on hover or when pressed. Keyboard focus draws the kit's focus ring, as on every control.
+at rest, on hover or when pressed. A press shrinks every variant to 98% and keeps its box in place, on touch too. It also steps the fill one tone, under a pointer too. A `soft` button's hover fill is already the pressed grey, so its press mixes a tenth of the body ink into that grey. A `link` has no fill to step. Keyboard focus draws the kit's focus ring, as on every control.
 `ghost` takes the same quiet grey fill and no edge on hover, as a field action's hover disc does. `primary` takes the accent edge on hover, and `danger` takes its pink edge. A floating
 dark panel takes `outline`, not `soft`, because the soft fill measures 1.04:1 on it. `size` is `xs`, `sm`, `md` or
 `lg`. `icon` puts a glyph before the label and `iconRight` after it. `leading` puts your own
@@ -675,11 +675,11 @@ A glyph trigger outside the page shell, such as a bell on a page, takes
   transition or a font that loads late.
 - A row names its item in the body weight, as a native list does. An unread row is the one
   exception: its title is semibold (see Menu panel parts below). A group label is 13px, bold and
-  in muted ink, at 5.60:1 on the panel in dark and 6.11:1 in light under every accent. The options
-  under it are not indented.
-- The panel has an 18px corner, and each row has a 12px corner 6px inside its edge. A hovered
+  in muted ink, at 5.60:1 on the panel in dark and 6.11:1 in light under every accent. It lines up with the row names, over the check each row keeps.
+- The panel has an 18px corner, and each row runs from edge to edge with square corners, so a row
+  under the pointer or the focus ring is one full-width band. A hovered
   row takes a quiet grey ground and draws no edge. The chosen row takes the shared selected fill
-  and ink, also under the pointer, and a neutral check marks it (see the one selected style in
+  and ink, also under the pointer, and a check before its name in the selected ink marks it (see the one selected style in
   [foundations](foundations.md#elevation)). A focused row has the focus ring
   and no ground of its own. A destructive row turns `--pink` on hover and focus. In forced colours
   a separator stays a visible line, and the chosen row keeps the system highlight colours at rest,
@@ -689,7 +689,7 @@ A glyph trigger outside the page shell, such as a bell on a page, takes
 
 **Muted or disabled.** `muted` marks a row that the user can still pick but that is no longer
 current, such as an archived unit for a late invoice. Give it the state word: `muted: 'Archived'`.
-The row keeps its name in body ink, shows the word in a state badge after it, and stays in the
+The row keeps its name in body ink, shows the word in plain text after it, and stays in the
 keyboard order. After a pick, the trigger shows `Cedar Studio (Archived)`. `disabled` marks a row
 that the user cannot pick now. A disabled row keeps the body weight and takes an ink paler than the
 group label: 3.88:1 on the panel in light and 4.14:1 in dark, under every accent. The arrow keys
@@ -720,9 +720,8 @@ its own (#970):
   open.
 - A row with `unread: true` has a semibold title, the accent dot under its `aside` and the hidden
   words ", unread". It has no tint. `aside` is a short fact at the row's end, such as a time.
-  When any row sets `unread`, `true` or `false`, every row runs the full panel width with square
-  corners, so a row under the pointer or the focus ring is one band. A panel with `search` keeps its
-  rows inset. In forced colours the dot stays in the text colour.
+  Every row runs the full panel width with square
+  corners, so a row under the pointer or the focus ring is one band. In forced colours the dot stays in the text colour.
 - A row with `actions` or `onArchive` is a row with parts. Its band is no link and shows no hand.
   Its title is the link or the item that picks it, and its `description` stays plain text.
   `actions` puts one or two small buttons under the text, such as Accept and a ghost Decline.
@@ -771,7 +770,8 @@ page.
 ```
 
 `groups` holds your items. An item has `id` and `label`, and can have `description`, `icon`,
-`keywords`, `shortcut`, `badge` and `href`. Your product names the groups and the kinds of result.
+`keywords`, `shortcut`, `badge`, `amount` and `href`. `badge` is a chip for a status; `amount` is
+a plain-text figure such as a price, drawn beside the badge. Your product names the groups and the kinds of result.
 A group heading has the look and the contrast of a [dropdown](#dropdown) group label. Every pick
 calls `onSelect` with the item first. Then the palette closes, and a row with `href` goes to the
 address: `onNavigate` sends a same-tab pick to your router, so the page changes without a reload,
@@ -1341,7 +1341,7 @@ not put a card in a card, and do not use a card only to add space.
 `accent` or `live`, a tinted surface without a coloured edge. `rows` is `lines` or `space`, and
 it sets what separates two rows. `headLine` draws a line under the title row. `pad="sm"` gives
 less vertical space, and `pad="lg"` makes a centred landing card. `icon` adds a title chip. `href`
-makes the whole card a link. `tools` puts small controls at the end of the title row, centred on
+makes the whole card a link. A link card casts a deeper shadow on hover and shrinks to 98% while pressed. It never moves, and a touch screen shows no hover. `tools` puts small controls at the end of the title row, centred on
 the title line. On a touch phone the tools stand `--tap-gap` apart. [Chart](#chart) says which of
 its controls stands there.
 
@@ -1457,7 +1457,7 @@ rest in the record that it opens.
 **A row glyph.** `.ui-card__glyph` is a muted mark at the end of a card row, such as the chevron that
 opens a detail page. It is 18px with a 2-unit stroke, so it clears the glyph floor. A granted check
 is the bare `check` glyph in body ink. `.ui-link--quiet` is a name in the row that links to its
-detail page: body ink at rest, underlined under the pointer.
+detail page: body ink at rest, accent ink and a 1px underline under the pointer.
 
 **A soft line between blocks.** The class `ui-hairline` draws a straight line across the column width
 on the block's top edge, with one inner gap of air under it. Use it above a closing block, such as a
@@ -1511,6 +1511,9 @@ the same row, see [Data table](#data-table).
 ```
 
 None of them has an interactive role or a live region. The colour never carries the status alone.
+In forced colours a badge keeps a 1px edge in the text colour, at the same size, so it still
+differs from the plain text beside it. When a badge stands beside other facts, give each fact its own
+look: "Give each kind of fact its own look" in [Labels and titles](../guidelines/labels-and-titles.md).
 
 ### Avatar
 
@@ -1530,6 +1533,10 @@ select shows the mark of the chosen row in its trigger.
 
 **Keyboard and screen reader.** The mark is hidden from assistive technology, because the name stands
 beside it. It has no hover, focus or cursor of its own.
+
+**Forced colours.** The fill goes, and the mark keeps a 1px edge in the text colour at the same size.
+The empty mark keeps its dashed ring. The mark with the name is one look among the facts of a row:
+"Give each kind of fact its own look" in [Labels and titles](../guidelines/labels-and-titles.md).
 
 ### Callout
 
@@ -1919,6 +1926,13 @@ the top, so other values stay level with the first line of a cell that wraps. A 
 19px high and never makes its row taller. `rowState` marks a row `target` or `dead`. A dead row is
 muted, so put the word that names its state in one of its cells.
 
+**Row hover.** Under a mouse, a hovered row of a row table takes the grey `--surface-3` fill across
+its full width, and its top and bottom rules turn to `--border-strong`. The fill and the rules
+change at once. The row keeps its height, the text does not move, and a control in the row stays
+at rest. The row's ends are square. A selected row keeps its own wash. Keyboard focus draws the
+kit's focus ring on the row. In forced colours the row takes a dotted outline. A touch screen shows
+no hover.
+
 **Status words.** A second status in the same row is an ink word: `.ui-status--success`, `--danger`,
 `--warn`, `--info` or `--neutral`. Each is at least 4.5:1 on a plain or a selected row.
 
@@ -1961,7 +1975,7 @@ draws the ring inside its edge, so the arrow keys, a trackpad and a finger reach
 When the content fits, also after a resize, the region is not a Tab stop. A control in the region
 that takes the focus by keyboard or by script scrolls fully into view.
 
-**In a card.** The table reaches the card's edges, and its end cells keep the card's text edge. At
+**In a card.** The table reaches the card's edges, and its end cells keep the card's text edge. A hovered row's fill and rules run to the card's edge, also in a scroll frame. At
 560px and narrower, a row table's end cells pad by 16px, so its first column starts 8px outside the
 card's text edge. The card keeps its 12px corners at the top too. To end the card at the table's
 content, see [Card](#card).
@@ -1971,11 +1985,10 @@ edge is the page's content edge, the edge of the page title and the tools above 
 column of a row table starts on that edge, and the last column ends on it, at every width. The
 header rule starts and ends on that edge too. In an end action cell, the last button's box ends on
 the edge, icon or labelled. Where the table scrolls down, a classic scroll bar takes its width from
-the right end. Only a row's hover band and a selected row's band reach past the edge. A table set
-straight in the card reaches by its cell padding: 16px, 12px compact and 20px comfortable. A table
-in a scroll frame reaches 4px less, because the frame keeps a 4px side band. At 560px and narrower
-each table reaches 12px, or 8px in a frame. Keep that much room beside the card, as the page's side
-padding does. The band's ends take the card's 12px corner.
+the right end. Only a row's hover band and a selected row's band reach past the edge. A table, or
+its scroll frame, reaches by its cell padding: 16px, 12px compact and 20px comfortable. At 560px and
+narrower each table reaches 12px. Keep that much room beside the card, as the page's side padding
+does. A selected row's band ends take the card's 12px corner. A hovered row's ends are square.
 
 **Idle scroll bar.** On a screen that hovers, a table frame hides its scroll bar thumb while idle,
 in a card or not. See [Scroll bars](foundations.md#scroll-bars).

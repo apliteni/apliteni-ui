@@ -94,6 +94,15 @@ the `index.mjs` file of a Playwright package, then run:
 It also measures the steps pager at 820 with touch. Report the result in the PR. CI runs only this
 gate's source half, so the measurement is yours.
 
+## Check the press and the card hover locally
+
+Before opening a PR that changes a control's `:active` rule, `--press-scale`, `--press-fill`,
+`--elev-hover` or the hover rules of `.ui-card--interactive`, measure them in a real browser:
+`PRESS=1 UI_PLAYWRIGHT=… node --test src/styles/press.test.js`
+It measures a button, a field action and a link card in both themes, with a pointer, with touch,
+under reduced motion and in forced colours. It reads the full computed shadow and the layout box.
+Report the result in the PR. CI runs only the source half.
+
 ## Check the small control heights locally
 
 Before opening a PR that changes `--control-height-sm`, a small size of a search field, filter
@@ -149,6 +158,15 @@ by hand in a real browser. Report both results in the PR. The browser half,
 `stories/field-ground.test.js`, went with the vanilla galleries in #724, so no gate now reads
 how Chromium fades a disabled select. `react/src/field-ground.test.tsx` reads the cascade in JSDOM.
 
+## Check the link ink locally
+
+Before opening a PR that changes the `a` rules or the `.ui-link--quiet` rules in
+`src/styles/base.css`, walk the link states in a real browser. Run `npm run build-storybook`
+first, then:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js LINK_INK=1 node --test stories/link-ink-matrix.test.js`
+It walks the rest, the hover, a tap, a press and the key at 10 sizes and on 6 devices, in both
+themes. Report the result in the PR. CI runs only the source half, in `react/src/link-underline.test.tsx`.
+
 ## Check the field focus locally
 
 Before opening a PR that changes a field's `:focus-visible` rule in `src/styles/input.css`,
@@ -192,6 +210,15 @@ It walks the + button and Hide at 10 sizes and on 6 devices, in light and dark. 
 needs a Playwright that knows the Galaxy Z Fold 7. Report the result in the PR. CI runs only the
 source half, in `react/src/CardLayouts.test.tsx`.
 
+## Check forced colours locally
+
+Before opening a PR that changes a `@media (forced-colors: active)` rule of a dropdown, a table
+scroll, a badge or an avatar, measure it in a real browser:
+`FORCED_REGRESSION=1 UI_PLAYWRIGHT=… node --test stories/forced-colors-regression.test.js`
+If the Playwright package has no browser of its own version, set `UI_CHROME` to a Chrome headless
+shell. The gate passes it to the launch.
+Report the result in the PR. CI skips this check because Playwright is not a dependency.
+
 ## Check the motion helpers' missing-element guard locally
 
 Before opening a PR that changes `src/motion.js` or `src/motion.d.ts`, run the browser half:
@@ -208,6 +235,14 @@ It needs `npm run build-storybook` first — React's fit is an effect, so it onl
 where React is running. It also walks the keys and clicks of a dropdown in a Modal and a
 Drawer at 10 sizes and on 6 devices. Report the result in the PR. Keep this check out of routine CI to save
 Actions minutes.
+
+## Check the dropdown row band locally
+
+Before opening a PR that changes the width or the inline margins of `.ui-dropdown__item` in
+`src/styles/dropdown.css`, measure the rows in a real browser:
+`TAG_PARITY=1 UI_PLAYWRIGHT=… node --test stories/dropdown-tag-parity.test.js`
+It lays out a `<div>`, an `<a>` and a `<button>` row in a panel and in a search list. Report
+the result in the PR. CI runs only the source half.
 
 ## Check the table selection column locally
 

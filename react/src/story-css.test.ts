@@ -94,7 +94,9 @@ const RECORDED: Record<string, { shadow?: number; glue?: number }> = {
   // The bento grid and phone stack place six kit cards with demos at their feet.
   // The closing card has a page width of its own.
   'react/src/Landing.stories.tsx': { glue: 23 },
-  'react/src/BadgeStatus.stories.tsx': { shadow: 2, glue: 39 },
+  // The count "2 agents" became plain text beside the status pill, and the row
+  // centres the two with one more align-items.
+  'react/src/BadgeStatus.stories.tsx': { glue: 40 },
   'react/src/DatePicker.stories.tsx': { shadow: 2 },
   // The phone ground and one-row viewer toolbar need five more placements than the
   // ceiling: the bleed, the clear space above the ground, and the tighter toolbar fit.

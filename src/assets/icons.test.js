@@ -104,3 +104,19 @@ test('the standalone theme glyphs are hidden too', () => {
     assert.match(svg, /focusable="false"/, `${name} is focusable`);
   }
 });
+
+// Rule: every brand mark is the vendor's filled artwork, drawn in the body ink
+// by default. `x` is the close glyph, so the X platform mark is `xBrand`. A
+// filled path carries fill="currentColor" stroke="none", and the emitter marks
+// each brand svg with ui-icon--brand so base.css defaults it to --text.
+test('brand marks are filled vendor artwork, and the close x stays a line glyph', () => {
+  const brand = iconCategories.find((c) => c.name === 'Brand').names;
+  for (const name of ['github', 'linkedin', 'xBrand']) {
+    assert.ok(brand.includes(name), `${name} is in the Brand group`);
+  }
+  for (const name of brand) {
+    assert.match(icon(name), /fill="currentColor"[\s\S]*stroke="none"/, `${name} is not a filled mark`);
+    assert.match(icon(name), /class="ui-icon--brand"/, `${name} does not carry the body-ink brand class`);
+  }
+  assert.match(icon('x'), /M18 6L6 18/, 'the close glyph x is unchanged');
+});

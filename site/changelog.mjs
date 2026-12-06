@@ -1,5 +1,20 @@
 export const RELEASES = [
   {
+    v: '0.243.0', date: '2026-12-05',
+    changes: [
+      ['added', 'The brand icon set now has 20 platform marks, from GitHub and LinkedIn to X, YouTube, Instagram and Bluesky, and an X close mark. ([#1070](https://github.com/apliteni/apliteni-ui/pull/1070))', ['Icon']],
+      ['changed', 'Dropdown rows now fill the full width of the panel, so the selected fill and the click target reach the edge. A row status shows as plain text. ([#1078](https://github.com/apliteni/apliteni-ui/pull/1078))', ['Dropdown']],
+      ['changed', 'A text link shows the body ink colour with an underline and changes colour on hover. A standalone link shows no underline. ([#1072](https://github.com/apliteni/apliteni-ui/pull/1072))', ['Callout']],
+      ['changed', 'A pressed button shrinks a little and darkens instead of moving down. A hovered link card casts a deeper shadow instead of lifting. ([#1073](https://github.com/apliteni/apliteni-ui/pull/1073))', ['Button', 'Card']],
+      ['changed', 'A hovered table row shows a grey fill with strong lines above and below, and the fill reaches the card edge. Touch screens show no hover. ([#1076](https://github.com/apliteni/apliteni-ui/pull/1076))', ['Table']],
+      ['changed', 'The footer social links use the kit brand marks and keep their accent hover. Brand marks are filled and drawn in the body text colour. ([#1070](https://github.com/apliteni/apliteni-ui/pull/1070))', ['Footer']],
+      ['changed', 'A status, an identifier and a plain value no longer share a look: a status keeps its badge, an identifier the code style, a time or amount stays plain. ([#1068](https://github.com/apliteni/apliteni-ui/pull/1068))', []],
+      ['changed', 'Inside a drawn box a control starts its label on the box padding edge, not the page title edge. A toolbar below card content now sits 8px below it. ([#1038](https://github.com/apliteni/apliteni-ui/pull/1038))', ['Card']],
+      ['changed', 'A form tab beside a sidebar keeps the wide column when the page other tabs are wide, with a one-third sidebar for page actions. ([#1075](https://github.com/apliteni/apliteni-ui/pull/1075))', []],
+      ['fixed', 'The toast stack no longer crashes the page when the viewport is as tall as the page. ([#1071](https://github.com/apliteni/apliteni-ui/pull/1071))', ['Toast']],
+    ],
+  },
+  {
     v: '0.242.0', date: '2026-12-04',
     changes: [
       ['removed', '`Feedback` is removed. Action: to ask for a note on a passage, put a button beside it that opens a `Modal`. ([#1012](https://github.com/apliteni/apliteni-ui/pull/1012))', ['Feedback']],

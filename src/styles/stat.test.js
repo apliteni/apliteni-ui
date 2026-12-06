@@ -260,7 +260,7 @@ test('the open form draws no rule over a figure', () => {
 // a recorded exception to the 8px inner gap (#849), in the page body and in a card stack. At rest the gap is layout.css's. On a
 // touch phone tap-zone.css is read with its media query open, as jsdom evaluates none.
 // Limits: jsdom lays nothing out, so this adds the parent's gap and the two margins.
-test('a toolbar keeps 24px to an open band, 20px to a block on a touch phone, and one group gap below a band, in both themes', () => {
+test('a toolbar keeps 24px to an open band, 20px to a block on a touch phone, one group gap below a band, and the inner gap under content in a card, in both themes', () => {
   const sheet = (name) => decomment(readFileSync(path.join(here, name), 'utf8'));
   const layout = sheet('card.css') + sheet('layout.css');
   const tap = sheet('tap-zone.css').replace(/@media[^{]*\{([\s\S]*)\}\s*$/, '$1');
@@ -308,6 +308,26 @@ test('a toolbar keeps 24px to an open band, 20px to a block on a touch phone, an
       }
     }
     assert.notEqual(total(summed, theme, '<div class="ui-card"></div>'), 32, `${theme}: the gap without the rule`);
+  }
+  // In a card, a control row under content keeps the inner gap to it, and a title keeps its
+  // own 8px or more above the row, as the margins collapse (#1027). base.css takes the browser's
+  // margins off. Read at rest and on a touch phone. Limits: jsdom collapses no margin, so this reads the larger of the two margins.
+  const inCard = (css, theme, first) => {
+    const win = new JSDOM(`<!doctype html><html data-theme="${theme}"><head><style>${substitute(sheet('base.css') + css, tokensFor(theme, 'default'))}</style></head><body>
+      <div class="ui-card">${first}<div class="ui-toolbar"></div></div></body></html>`).window;
+    const style = (el) => win.getComputedStyle(el);
+    const row = win.document.querySelector('.ui-toolbar');
+    return Math.max(px(style(row.previousElementSibling).marginBottom), px(style(row).marginTop));
+  };
+  const unruled = layout.replace(/^\.ui-card > \* \+ \.ui-toolbar .*$/m, '');
+  assert.notEqual(unruled, layout, 'the mutation did not land: layout.css has no rule for a control row under content in a card');
+  for (const theme of ['dark', 'light']) {
+    for (const css of [layout, layout + tap]) {
+      assert.equal(inCard(css, theme, '<p></p>'), 8, `${theme}: a control row under text in a card`);
+      assert.equal(inCard(css, theme, '<h3 class="ui-card__title"></h3>'), 8, `${theme}: a control row under a card title`);
+      assert.equal(inCard(css, theme, '<div class="ui-card__head"></div>'), 24, `${theme}: a control row under a card's title row`);
+    }
+    assert.equal(inCard(unruled, theme, '<p></p>'), 0, `${theme}: the gap without the rule`);
   }
 });
 

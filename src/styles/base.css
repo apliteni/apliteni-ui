@@ -71,21 +71,29 @@ body {
 }
 
 a {
-  color: var(--accent);
+  color: var(--text);
   text-decoration: none;
 }
 
-/* A link with no kit class is a link in running text. Its ink differs from body ink by under
-   3:1 (2.27:1 light, 2.41:1 dark), so the underline marks it at rest. A kit anchor control has
-   .brand or a ui- class after any HTML class separator: space, tab, LF, FF or CR. :where keeps it
-   at (0,0,1), so a table cell rule or a consumer's rule wins. why: docs/foundations.md#text-ink */
-a:where(:not([class^="ui-"], [class*=" ui-"], [class*="\9 ui-"], [class*="\a ui-"], [class*="\c ui-"], [class*="\d ui-"], .brand)) { text-decoration: underline; }
-
-/* A link that reads as the text around it, for a name in a list that links to its
-   detail page: body ink at rest, underlined only under the pointer.
+/* A link with no kit class is a link in running text. It takes body ink, so the underline
+   is its cue at rest. Hover and press take the accent ink and keep the 1px underline.
+   A kit anchor control has .brand or a ui- class after any HTML class separator: space, tab, LF,
+   FF or CR. :where keeps the rest and the hover rule at (0,0,1), so a table cell rule or a consumer's rule wins.
    why: docs/foundations.md#text-ink */
+a:where(:not([class^="ui-"], [class*=" ui-"], [class*="\9 ui-"], [class*="\a ui-"], [class*="\c ui-"], [class*="\d ui-"], .brand)) { text-decoration: underline; }
+a:where(:not([class^="ui-"], [class*=" ui-"], [class*="\9 ui-"], [class*="\a ui-"], [class*="\c ui-"], [class*="\d ui-"], .brand):is(:hover, :active)) {
+  color: var(--accent);
+}
+
+/* A link that stands alone, such as a View all link under a card or a name in a list that links
+   to its detail page: the ink around it and no underline at rest. Under the pointer it takes the
+   accent ink and a 1px underline. Its place tells it from text, as the nav row and the table cell
+   link are. why: docs/foundations.md#text-ink */
 .ui-link--quiet { color: inherit; }
-.ui-link--quiet:hover { text-decoration: underline; }
+.ui-link--quiet:is(:hover, :active) {
+  color: var(--accent);
+  text-decoration: underline;
+}
 
 /* -- The two typeface roles -----------------------------------------------
  * A heading is the display face, running text is the text face, and the
@@ -185,6 +193,14 @@ svg:where(:not([width]):not([height])) {
   height: 1.1em;
   flex: none;
   vertical-align: -0.15em;
+}
+
+/* A brand mark draws in the body ink, not the accent. icon() marks each BRAND
+ * glyph `ui-icon--brand`. A parent's colour does not reach the mark, because
+ * this rule sets it on the mark. Re-colour a mark with a rule on the mark. why:
+ * docs/foundations.md#icons-and-glyphs */
+.ui-icon--brand {
+  color: var(--text);
 }
 
 /* Focus-visible ring, shared by all interactive controls */

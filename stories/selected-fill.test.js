@@ -419,8 +419,6 @@ const OWN_MARKS = [
   ['.ui-nav__item.is-active .ui-nav__badge.is-neutral', 'a count chip, which takes the card surface to stand off the fill'],
   ['.ui-nav__item.is-active .ui-nav__badge.is-accent', 'a count chip, which takes the card surface to stand off the fill'],
   ['.ui-cmdk--roomy .ui-cmdk__item.is-active .ui-cmdk__ic', 'an icon tile, which takes the card surface to stand off the fill'],
-  ['.ui-dropdown__item.is-active > .ui-dropdown__badge.is-state', 'a state chip, whose muted ink steps to --dim on the fill (#852)'],
-  ['.ui-dropdown__item.is-selected > .ui-dropdown__badge.is-state', 'a state chip, whose muted ink steps to --dim on the fill (#852)'],
 ];
 // A disabled or destructive entry keeps its state ink, so its rule is not an own colour.
 // Read it with :not(...) groups removed: `:not(.is-disabled)` names an ENABLED entry and
@@ -1210,7 +1208,7 @@ const glyphParts = (block, css = rules) => {
 };
 
 const GLYPH_MARKS = [
-  ['.ui-dropdown__tick', 'the check in neutral --text ink, never the accent (rev_32e9894c9f71/d76)'],
+  ['.ui-dropdown__tick', 'the check, neutral --text ink at rest and the chosen row\'s ink (rev_32e9894c9f71/d76)'],
   ['.vopt .vtick', "the version menu's check, the same neutral --text ink (rev_32e9894c9f71/d76)"],
   ['.ui-nav__sign', 'a status sign, which keeps its status ink so the row still says what is wrong (#965)'],
   ['.ui-avatar', "a person's avatar, drawn on its own disc in its own ink"],
@@ -1226,7 +1224,7 @@ const OUTSIDE_ENTRY = [
 const TEXT_MARKS = [
   ['.ui-dropdown__desc', 'a description, which tells two rows apart'],
   ['.ui-dropdown__aside', "a submenu row's current value"],
-  ['.ui-dropdown__badge', 'a badge, a chip with its own ink on its own fill'],
+  ['.ui-dropdown__badge', 'a status word in plain text, which keeps the row\'s text ink at rest'],
   ['.ui-cmdk__desc', 'a description, which tells two rows apart'],
   ['.ui-cmdk__badge', 'a badge, a chip with its own ink and edge'],
   ['.ui-cmdk__key', 'a shortcut key, a key cap with its own ink and edge'],

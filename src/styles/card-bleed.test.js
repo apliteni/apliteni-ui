@@ -257,8 +257,9 @@ test('the bleed check rejects the hangs, bleeds, insets and lost box of 0.190.0'
     ['the flat table margins', swap('table', 'margin-top: calc(-1 * var(--ui-card-pad-block));', 'margin-top: calc(-1 * var(--space-6));'), '#flat: the table hangs 24/0px out', 1280],
     // The flat card's table takes the row table card's reach and end cells (#1009).
     ['the flat cell inset', swap('table', '{ --cell-edge: var(--cell-gap); }', '{ --cell-edge: var(--space-6); }'), "#flat: the first column's text stands 8px", 1280],
-    ['the flat frame inset', swap('table', '{ --cell-edge: calc(var(--cell-gap) - var(--space-1)); }', '{ --cell-edge: calc(var(--space-6) - var(--space-1)); }'), "#flat-frame: the first column's text stands 8px", 1280],
-    ['the flat frame band', swap('table', '{ --cell-edge: calc(var(--cell-gap) - var(--space-1)); }', '{ --cell-edge: var(--cell-gap); }'), "#flat-frame: the first column's text stands 4px", 1280],
+    ['the flat frame inset', swap('table', '.ui-card--flat > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: var(--cell-gap); }\n/* #900', '.ui-card--flat > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: var(--space-6); }\n/* #900'), "#flat-frame: the first column's text stands 8px", 1280],
+    // A frame that keeps its 4px side bands again sets the text 4px inside the card's edge.
+    ['the flat frame band', swap('table', '{ border-width: var(--space-1) 0 0; }', '{ border-width: var(--space-1) var(--space-1) 0; }'), "#flat-frame: the first column's text stands 4px", 1280],
     ['the flat phone cell', swap('table', ':is(*, .ui-table--comfortable)) { --ui-table-reach: var(--space-3); }', ':is(*, .ui-table--comfortable)) { --ui-table-reach: var(--space-4); }'), "#flat: the first column's text stands -4px", 390],
     // The row and the soft line of 7e215a8e (#987's design review).
     ['the row side room', swap('card', 'padding: var(--ui-card-row-pad, var(--space-4)) min(2px, var(--ui-card-inset, 2px));', 'padding: var(--ui-card-row-pad, var(--space-4)) 2px;'), '#flat-row: the row label stands 2px', 390],

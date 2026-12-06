@@ -2,6 +2,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ReactNode } from 'react';
 import { GuidelinePage, noop } from '../_guideline';
+import { Button } from '../../react/src/primitives/Button';
 import { Card } from '../../react/src/primitives/Card';
 import { FilterBar } from '../../react/src/FilterBar';
 import { Segmented } from '../../react/src/Segmented';
@@ -35,6 +36,11 @@ const Block = ({ title, text }: { title: string; text: string }) =>
 const Stage = ({ mod = '', children }: { mod?: string; children: ReactNode }) =>
   <div className="gl-stage"><div className={`gl-sp ${mod}`}>{children}</div></div>;
 
+const Editor = ({ mod = 'gl-sp__box' }: { mod?: string }) => <Card level={3}>
+  <p>{REMINDERS}</p>
+  <div className={`ui-toolbar ${mod}`}><Button variant="ghost">Attach</Button><Button variant="primary">Send</Button></div>
+</Card>;
+
 // Three flat settings groups. The kit's stack gives them the group gap. The Don't stacks
 // them at the gap of two boxed cards. The names are fabricated.
 const GROUPS = [['Profile', 'Name', 'Maya Lindqvist'], ['Notifications', 'Email', 'Weekly'], ['Sessions', 'This laptop', 'Active']];
@@ -56,8 +62,9 @@ const specimens = [
     do: () => <Stage><Block title="Reminders" text={REMINDERS} /><Block title="Late fees" text={LATE_FEES} /></Stage>,
     dont: () => <Stage><Block title="Reminders" text={REMINDERS} />
       <section className="gl-sp gl-sp__next gl-sp--float"><h3>Late fees</h3><p>{LATE_FEES}</p></section></Stage> },
-  { id: 'text-edge', do: () => <Stage><h3>Invoices</h3><Strip /><Table /></Stage>,
-    dont: () => <Stage><h3>Invoices</h3><div className="gl-sp gl-sp__indent"><Strip /><Table /></div></Stage> },
+  // A drawn box has its own text edge: the Attach label starts where the editor's text starts.
+  { id: 'text-edge', do: () => <Stage><h3>Reply</h3><Editor /></Stage>,
+    dont: () => <Stage><h3>Reply</h3><Editor mod="gl-sp__out" /></Stage> },
 ];
 
 const meta: Meta = { title: 'Guidelines/Spacing', parameters: { layout: 'fullscreen' } };

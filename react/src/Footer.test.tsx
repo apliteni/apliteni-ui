@@ -1,5 +1,6 @@
 import { render, cleanup, screen } from '@testing-library/react';
 import { afterEach } from 'vitest';
+import { icon } from '@apliteni/apliteni-ui';
 import { Footer } from './Footer';
 
 afterEach(cleanup);
@@ -38,11 +39,16 @@ it('renders the brand, social links and three link columns in the full variant',
   expect(container.querySelectorAll('.ui-footer__col')).toHaveLength(3);
 });
 
-it('paints the LinkedIn mark with the same solid weight as the other brand marks', () => {
-  const { container } = render(<Footer social={SOCIAL} legal="x" />);
-  const github = container.querySelector<SVGElement>('[aria-label="GitHub"] svg')!;
-  const linkedin = container.querySelector<SVGElement>('[aria-label="LinkedIn"] svg')!;
-  expect(linkedin.getAttribute('fill')).toBe(github.getAttribute('fill'));
+it('draws the kit brand marks for GitHub, X and LinkedIn and the kit glyph for mail', () => {
+  const links = [...SOCIAL, { label: 'X', href: '#', icon: 'x' as const }];
+  const { container } = render(<Footer social={links} legal="x" />);
+  for (const [label, name] of [['GitHub', 'github'], ['X', 'xBrand'], ['LinkedIn', 'linkedin'], ['Email', 'mail']]) {
+    const svg = container.querySelector<SVGElement>(`[aria-label="${label}"] svg`)!;
+    const kit = document.createElement('div');
+    kit.innerHTML = icon(name);
+    expect(svg.innerHTML).toBe(kit.querySelector('svg')!.innerHTML);
+    expect(svg.classList.contains('ui-icon--brand')).toBe(name !== 'mail');
+  }
 });
 
 it('draws no switcher box when the slot is empty', () => {

@@ -62,11 +62,12 @@ different padding can stack in one column while their text lines up. It also let
 zebra table inside a card start its first column at the card's own text edge.
 
 **Two gaps space a page.** The inner gap, `--space-2` (8px), separates the parts of one group:
-a title and what it names, a control row and the table it filters, wrapped rows of controls. The
-group gap, `--space-8` (32px), separates groups: the page head and its first block, one section
-and the next. On a touch phone the inner gap of a group of small controls is `--tap-gap` (20px),
-and the view strip wraps its rows `--space-1` (4px) apart. A control that draws no box starts its
-first label on the page title's edge.
+a title and what it names, a control row and the table it filters, a control row under content
+in a card, wrapped rows of controls. The group gap, `--space-8` (32px), separates groups: the page
+head and its first block, one section and the next. On a touch phone the inner gap of a group of
+small controls is `--tap-gap` (20px), and the view strip wraps its rows `--space-1` (4px) apart.
+A label starts on the text edge of the nearest drawn surface: the page column, a card, a panel or
+a box.
 
 ## Control corners
 
@@ -90,8 +91,9 @@ supports it, these surfaces and typed fields use a squircle corner.
 
 **A dropdown panel is a rounded popover with the 18px `--radius-xl` corner.** This covers a
 select, an action menu, a filter chip's menu, the date picker, the account menu and the version
-switch. Its corner is round in every browser, never the squircle. A row stands 6px inside the
-edge, the `--radius-xs` inset, and has a 12px corner, so its curve follows the panel's.
+switch. Its corner is round in every browser, never the squircle. Each row runs from edge to
+edge with square corners, so the fill and the click target reach the panel edge as one full-width
+band.
 
 These parts keep another corner:
 
@@ -157,7 +159,7 @@ sentence case and renders as written. A word that is capitalised in itself stays
 | `body`       | `--text-base` | `--weight-normal`   | `--leading-normal` | running text |
 | `label`      | `--text-sm`   | `--weight-medium`   | inherited          | an eyebrow, a table head, a footer column title |
 | `caption`    | `--text-sm`   | `--weight-normal`   | inherited          | a sentence under a specimen, figure or screenshot; a code block's title |
-| `chip`       | `--text-xs`   | `--weight-semibold` | inherited          | a badge, a pill, a menu row's badge, a version badge |
+| `chip`       | `--text-xs`   | `--weight-semibold` | inherited          | a badge, a pill, a version badge |
 
 On the kit's scale, these are 30, 18, 18, 14.5, 13, 13 and 12px. When two ranks share a size,
 their weight separates them. `card-title` and `group-title` are both 18px, and `label` and `caption` are both 13px. Words use body ink, including
@@ -176,7 +178,7 @@ only. Every duration is one of four tokens:
 
 | token           | resolves to | what it times                                                        |
 | --------------- | ----------- | -------------------------------------------------------------------- |
-| `--dur-instant` | `80ms`      | a press: the frame of feedback under a finger, too short to read as motion |
+| `--dur-instant` | `80ms`      | a press: the control shrinks under a finger, too short to read as motion |
 | `--dur-fast`    | `150ms`     | a control that moves: focus, a turning caret, a lift, a count or status line cross-fading. Never a hover's paint |
 | `--dur-med`     | `250ms`     | a surface arriving or leaving — drawer, confirm, dropdown, menu, toast, scrim |
 | `--dur-slow`    | `400ms`     | an entrance or a reveal: the motion library's effects, scroll reveals   |
@@ -198,6 +200,11 @@ Every easing is also a token. `--ease` is the default. The other options are `--
   field fades. A selected, checked or current fill that a hover also paints changes at once too,
   because it answers a click. A table row changes at once in every table form: plain, zebra,
   dense and selected.
+- **A press shrinks the control and never moves its box.** A pressed button, field action or
+  clickable card scales to `--press-scale` (98%) in `--dur-instant`, on touch too. A button's fill
+  also takes one tone step at once: `--press-fill` for a neutral fill, and an accent fill mixed
+  with `--press-tone` (10%) of black. Under reduced motion `--press-scale` is 1, so the tone
+  stays and nothing shrinks. In forced colours a pressed control draws a `Highlight` outline.
 - **Anything that appears or leaves after the page has loaded moves.** Nothing animates on
   first render. Text that changes in place, such as a count or a range, cross-fades in 150ms.
 - **A theme change cross-fades the whole page, its scrollbar and an open scrim together** in
@@ -230,18 +237,29 @@ where it does when motion is enabled.
 Words use `--text`, or the full-strength foreground of their surface, at every size. Do not
 show hierarchy by fading descriptions, labels, captions, timestamps, counts, code comments
 or enabled actions with `--muted`, `--dim` or opacity. Use size, weight and spacing for that
-hierarchy. Signal colours still report status and errors. Links keep their link ink.
+hierarchy. Signal colours still report status and errors. A link takes body ink, and the accent is an opt-in.
+
+**A time or a label stays plain text beside a badge or an avatar.** When facts of different kinds
+share a row, each kind keeps its own look, and a time is plain text in body ink. See "Give each kind
+of fact its own look" in [Labels and titles](../guidelines/labels-and-titles.md).
 
 **A link in running text has an underline at all times.** Running text is a paragraph, a list
-item, a caption or a hint. The link ink differs from body ink by less than 3:1, at 2.27:1 in
-light and 2.41:1 in dark, so the colour alone does not show the link. The kit underlines each
-`a` element that has no kit class. A kit class starts with `ui-`, or is `brand`. A link with an
-empty class or with your own class, such as `analytics-link`, gets the underline. Hover and focus
-keep the link ink and the focus ring. A link in a table cell and an identity link get no underline, as
-"Links in cells" in [components](components.md) says; the focus ring is their cue. A linked Stat band figure gets no underline.
-An anchor that is a kit control, such as a nav row, a button, a menu row, a tab, the back link or
-a card, gets no underline. If your app has its own anchor control with no kit class, give it
+item, a caption or a hint. The link takes body ink, so the underline is the cue at rest. The kit
+underlines each `a` element that has no kit class. A kit class starts with `ui-`, or is `brand`. A
+link with an empty class or with your own class, such as `analytics-link`, gets the underline. On
+hover the link takes the accent ink and keeps its 1px underline, and the same on press. The focus ring
+keeps the accent. A link in a table cell and an identity link get no underline, as "Links in cells" in
+[components](components.md) says; the focus ring is their cue. A linked Stat band figure gets no
+underline. An anchor that is a kit control, such as a nav row, a button, a menu row, a tab, the back
+link or a card, gets no underline. If your app has its own anchor control with no kit class, give it
 `text-decoration: none`. Any class rule wins.
+
+**A link that stands alone has no underline at rest.** A lone link is not inside a sentence, such as
+a View all link under a card or a link on its own line. Give it `ui-link--quiet`. It takes the ink
+around it and no underline, and on hover it takes the accent ink and shows a 1px underline. Only its
+place tells it from text, as with a nav row or a table cell link. Use it only where the link stands
+apart from words, because a link inside a sentence keeps its underline. The kit has no accent link at rest, so every
+link in a product looks the same.
 
 Muted and dim ink have exactly four uses:
 
@@ -372,6 +390,12 @@ changes place or size when the theme changes, or when a card changes between the
 Dark casts no shadow, so a raised card draws a stronger line there. A flat card is not a level:
 it draws no fill, line or shadow in either theme, and it has no inset.
 
+**A clickable card casts `--elev-hover` while the pointer is on it.** The shadow comes at once
+and the card does not move. It is the one shadow that shows a state and not a level. Dark has
+little room for a shadow, so its token adds a faint top edge, and the hover reads as a lighter
+rim above a deeper shadow. A touch screen shows no hover. Forced colours draw a `Highlight`
+outline, because they drop shadows. A flat card has no box and shows none.
+
 A card that names no level keeps its box from before the levels: `--card-edge`, which is
 `--level-line` in light and `--border` in dark, and `--elev-rest`. Name a level on each new card.
 
@@ -468,8 +492,8 @@ is one step darker than the panel, so a muted badge and an accent link on the ro
 is 1.10:1 on the panel in both themes. The chosen row and the row Enter would pick take the shared
 selected pair, `--selected-fill` and `--selected-ink`, and the chosen row keeps them under the
 pointer. The panel re-declares the fill as `--surface-2`, 1.18:1 in light and 1.23:1 in dark, so
-it clears the 1.1:1 floor of a selected fill. A check in the text ink marks the chosen row, never
-the accent, so the choice is never colour alone. The text and every badge keep 4.5:1 on the fill. A focused row takes no ground of its own, and the focus ring marks it. Fields use the same field tokens as
+it clears the 1.1:1 floor of a selected fill. A check in the row's selected ink marks the chosen row, never
+the accent, so the choice is never colour alone. The text, the status word and the description keep 4.5:1 on the fill. A focused row takes no ground of its own, and the focus ring marks it. Fields use the same field tokens as
 elsewhere. A chip uses `--chip-neutral-fill` rather than the card surface. The floating panel is
 itself lighter than a card in dark, so the card surface is the darker step there.
 
@@ -478,10 +502,11 @@ itself lighter than a card in dark, so the card surface is the darker step there
 section, the TopBar account menu's current page, the command palette's active row, a dropdown's
 chosen row and search cursor row, the TopBar version menu's chosen row and the chosen ThemeChoice
 card. Each glyph in the row takes the row's ink at full opacity: a leading icon, a trailing
-external-link or submenu sign, a group's caret and the dot of a folded row that has no icon. Three
-marks keep their own ink: the check keeps `--text`, a sidebar status sign keeps its status ink and
+external-link or submenu sign, a group's caret and the dot of a folded row that has no icon. Two
+marks keep their own ink: a sidebar status sign keeps its status ink and
 an avatar keeps its own disc. A text part with its own meaning keeps its own ink: a description, a
-current value, a shortcut key, and a badge or a count. A disabled or destructive row keeps its
+current value, a shortcut key, and a badge or a count. A dropdown's chosen row is the exception:
+its status word and description join the label's selected ink on the band. A disabled or destructive row keeps its
 state ink. A hovered row takes half of the fill, and
 the focus ring still marks focus. The fill is `--surface-3`, 1.16:1 on the dark card and 1.14:1 on
 white. A floating panel re-declares it as `--surface-2`, because `--surface-3` is 1.04:1 on the
@@ -704,6 +729,11 @@ and uses the 3:1 bar. Below that, it looks like a text stem and uses the 4.5:1 t
 **Every stroked glyph in the kit clears 1.5 CSS px.** The rule that sets a glyph's box also sets
 its stroke. The two values stay together. There is **no second bar for a control's glyph**. A
 glyph inside a button is not exempt because it is small.
+
+**A brand mark is filled, not stroked.** The Brand group draws each vendor's own filled mark in
+one colour. A filled mark has no stroke, so the 1.5 CSS px stroke floor does not apply to it; its
+fill reads at the graphic bar in both themes. A brand mark draws in the body text ink (`--text`)
+by default, not the accent; a consumer's own rule can re-colour it.
 
 **A select draws one chevron on its right edge in every theme and state.** The glyph is a
 background image. Its settings use three longhands: `background-image`, `-repeat` and

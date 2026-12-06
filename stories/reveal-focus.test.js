@@ -142,6 +142,10 @@ const LEDGER = {
     focuses: 'the search field in a portalled panel',
     extra: true,
   },
+  '.ui-dropdown__tick': {
+    noFocus: 'the check room every row keeps before its name is aria-hidden and holds no control. '
+      + 'Choosing a row shows it and the panel closes, so nothing is focused into it (#1061)',
+  },
   '.vsw__menu': {
     open: () => {
       const surface = mount(REACT.version).querySelector('.vsw__menu');
