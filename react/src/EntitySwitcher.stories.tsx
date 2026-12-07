@@ -5,11 +5,13 @@ import { Dropdown, type DropdownItem } from './Dropdown';
 import { KeyValueList } from './KeyValueList';
 import { Card } from './primitives/Card';
 
+// A menu row shows only the entity's name. The card shows the business line.
 const entities: DropdownItem[] = [
-  { value: 'studio', label: 'Studio', description: 'Design and production' },
-  { value: 'trading', label: 'Trading', description: 'Wholesale orders' },
-  { value: 'archive', label: 'Archive', description: 'Closed in 2024', badge: { text: 'Archived', tone: 'state' } },
+  { value: 'studio', label: 'Studio' },
+  { value: 'trading', label: 'Trading' },
+  { value: 'archive', label: 'Archive' },
 ];
+const business: Record<string, string> = { studio: 'Design and production', trading: 'Wholesale orders', archive: 'Closed in 2024' };
 
 function Example({ initialEntity = 'studio', defaultOpen = false }) {
   const [entity, setEntity] = useState(initialEntity);
@@ -35,7 +37,7 @@ function Example({ initialEntity = 'studio', defaultOpen = false }) {
     >
       <Card title={`${selected.label} activity`}>
         <KeyValueList rows={[
-          { label: 'Business', value: selected.description },
+          { label: 'Business', value: business[entity] },
           { label: 'Access', value: entity === 'archive' ? 'Read-only' : 'Active' },
         ]} />
       </Card>

@@ -646,7 +646,7 @@ A glyph trigger outside the page shell, such as a bell on a page, takes
   [`Field`](#fields) label, or give `ariaLabel`. For the name in a filter row, see
   [Filter bar](#filter-bar).
 - The trigger has a quiet button's grey fill under the pointer, while pressed and while its panel
-  is open. It keeps its own edge and shows no accent. In those states a ghost trigger has the same
+  is open. Its edge takes a field's hover edge, as a search field does, and shows no accent. In those states a ghost trigger has the same
   fill and no edge. A trigger that a product draws
   with no edge or no ground, such as a band control or the account block, keeps its hover fill.
   Under the focus ring the edge keeps its width and goes transparent, so focus shows one line.
@@ -1170,7 +1170,9 @@ chip takes the width of its longest value, up to its cap. The cap is 128px, with
 padding and chevron. A value change does not change that width, and a reload that turns the bar off
 and on does not change it. A value longer than the cap ends with an ellipsis. The hover title, the
 name that a screen reader reads and the open menu keep the full value. Under the pointer, while
-pressed and while its menu is open, a chip has the accent edge. The chevron is at the right edge of
+pressed and while its menu is open, a chip has a field's hover edge, as a search field does. In
+a toolbar with a small search field, the bar takes the small height, so its chips stand as tall as
+the field. The chevron is at the right edge of
 the chip.
 
 **Set the cap.** Give a filter `maxWidth`, in CSS pixels, to change the cap of its chip, for example

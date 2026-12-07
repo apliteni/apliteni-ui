@@ -463,31 +463,65 @@ test('a chip stops at 128px, or at a cap that a product sets around it', () => {
 });
 
 /**
- * Rule: a live chip takes the accent edge while its trigger is under the pointer, pressed or
- * open, and not under the focus ring. The chip takes the trigger's edge away, so before #915 a
- * pointer got no answer. An off trigger is not :enabled, so an off chip keeps its off edge.
+ * Rule: a live chip takes a field's hover edge while its trigger is under the pointer, pressed
+ * or open, and not under the focus ring, so it answers as the search field beside it does. The
+ * chip takes the trigger's edge away, so before #915 a pointer got no answer. Until #1079 the
+ * answer was the accent, while the field beside it took its grey hover edge. An off trigger is
+ * not :enabled, so an off chip keeps its off edge. The add control and a dropdown trigger take
+ * the same hover edge, read from the field's own hover rule.
  * WHAT THIS DOES NOT REACH: paint. stories/filter-chip-width.test.js reads the edge colour
  * under a real pointer.
  */
+const INPUT = decomment(read('input.css'));
+const FIELD_HOVER = valueOf(rules(INPUT).find((r) => splitSelectorList(r.selector).map((s) => s.trim()).includes('.ui-input:hover')).body, '--ui-field-edge');
 const edges = (css) => rules(css).filter((r) => r.selector.startsWith('.ui-filter-bar__chip:has(')
-  && valueOf(r.body, 'border-color') === 'var(--accent)').map((r) => r.selector);
+  && valueOf(r.body, 'border-color') === FIELD_HOVER).map((r) => r.selector);
+const hoverEdge = (css, selector) => valueOf(rules(css).find((r) => r.selector.includes(selector))?.body ?? '', '--ui-dropdown-field-edge');
 const underRing = (css) => {
   const reset = /\.ui-filter-bar__chip:has\(> \.ui-dropdown > \.ui-dropdown__trigger:enabled:focus-visible\) \{ border-color: var\(--control-edge\);[^}]*\}/.exec(css);
-  const last = Math.max(...[...css.matchAll(/\.ui-filter-bar__chip:has\([^{]*\{ border-color: var\(--accent\); \}/g)].map((m) => m.index));
+  const last = Math.max(...[...css.matchAll(/\.ui-filter-bar__chip:has\([^{]*\{ border-color: var\(--field-edge-hover\); \}/g)].map((m) => m.index));
   return Boolean(reset) && reset.index > last;
 };
-test('a live chip takes the accent edge under the pointer, pressed and open, and not under the ring', () => {
+test('a live chip, the add control and a trigger take the field hover edge, and not under the ring', () => {
+  assert.equal(FIELD_HOVER, 'var(--field-edge-hover)', 'the field hover edge moved: read it again');
   const found = edges(BAR);
   for (const state of [':hover', ':active', '.open']) {
-    assert.ok(found.some((s) => s.includes(state)), `no chip rule answers ${state} with the accent edge`);
+    assert.ok(found.some((s) => s.includes(state)), `no chip rule answers ${state} with the field hover edge`);
   }
   for (const s of found) assert.match(s, /:enabled/, `\`${s}\` also paints an off chip`);
+  assert.equal(hoverEdge(BAR, '[data-filter-add] .ui-dropdown__trigger:enabled:hover:not(:focus-visible)'), FIELD_HOVER, 'the add control answers a pointer with another edge');
+  assert.equal(hoverEdge(DROPDOWN, '.ui-dropdown__trigger:enabled:hover:not(:focus-visible)'), FIELD_HOVER, 'a dropdown trigger answers a pointer with another edge');
   // Under the ring the chip takes its resting edge back, in a later rule that ties the answers.
   // A :not() inside :has() is a state the contrast walk cannot host, so the guard is a reset.
   assert.ok(underRing(BAR), 'no later rule gives a chip under the focus ring its resting edge');
   assert.ok(!underRing(BAR.replace(/\.ui-filter-bar__chip:has\([^{]*:focus-visible\) \{ border-color: var\(--control-edge\);[^}]*\}/, '')),
-    'the check passes a chip that keeps the accent edge under the ring');
-  const mutant = BAR.replace(/\.ui-filter-bar__chip:has\([^{]*\{ border-color: var\(--accent\); \}/, '');
-  assert.notEqual(mutant, BAR, 'the mutation found no chip edge rule to remove');
-  assert.deepEqual(edges(mutant), [], 'the check passes a chip with no pointer answer');
+    'the check passes a chip that keeps the hover edge under the ring');
+  const accent = BAR.replace(/(\.ui-filter-bar__chip:has\([^{]*\{ border-color: )var\(--field-edge-hover\)/, '$1var(--accent)');
+  assert.notEqual(accent, BAR, 'the mutation found no chip edge rule to change');
+  assert.deepEqual(edges(accent), [], 'the check passes a chip with the accent edge under the pointer');
+  const quiet = DROPDOWN.replace(/(\.ui-dropdown__trigger:enabled:hover:not\(:focus-visible\) \{ --ui-dropdown-field-edge: )var\(--field-edge-hover\)/, '$1var(--control-edge)');
+  assert.notEqual(hoverEdge(quiet, '.ui-dropdown__trigger:enabled:hover:not(:focus-visible)'), FIELD_HOVER, 'the check passes a trigger that keeps its resting edge');
+});
+
+/**
+ * Rule: in a toolbar with a small search field, the filter bar takes the small control height,
+ * so its chips stand level with the field. Until #1079 the bar kept its 40px row beside a 32px
+ * field, unless the product set the bar's own small size.
+ * WHAT THIS DOES NOT REACH: layout. stories/control-height.test.js measures the Transactions row.
+ */
+const TOOLBAR_SM = '.ui-toolbar:has(.ui-input--sm)';
+const smallRow = (css) => {
+  const all = rules(css).flatMap((r) => splitSelectorList(r.selector).map((s) => ({ s: s.trim(), body: r.body })));
+  const at = (sel) => all.filter((r) => r.s === sel);
+  return {
+    height: at(`${TOOLBAR_SM} .ui-filter-bar`).some((r) => valueOf(r.body, '--ui-filter-row-h') === 'var(--control-height-sm)'),
+    chip: at(`${TOOLBAR_SM} .ui-filter-bar__chip`).some((r) => valueOf(r.body, 'padding-block') === '0'),
+    trigger: at(`${TOOLBAR_SM} .ui-filter-bar__chip .ui-dropdown__trigger`).some((r) => valueOf(r.body, 'min-height') === 'calc(var(--ui-filter-row-h) - 2px)'),
+  };
+};
+test('a filter bar beside a small search field in a toolbar takes the small height', () => {
+  assert.deepEqual(smallRow(BAR), { height: true, chip: true, trigger: true });
+  const mutant = BAR.replaceAll(`, ${TOOLBAR_SM} .ui-filter-bar {`, ' {');
+  assert.notEqual(mutant, BAR, 'the mutation found no toolbar height to remove');
+  assert.equal(smallRow(mutant).height, false, 'the check passes a bar that keeps its 40px row');
 });

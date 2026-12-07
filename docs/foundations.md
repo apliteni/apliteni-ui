@@ -87,7 +87,8 @@ the field width. Give a field of your own the same corner.
 
 **Cards and floating panels use `--radius-md`.** This includes dialogs, callouts, toasts, success
 surfaces, code blocks and hover readouts. The round corner is the fallback. Where the browser
-supports it, these surfaces and typed fields use a squircle corner.
+supports it, these surfaces and typed fields use a squircle corner. A small field keeps the round
+corner, so with a mouse its 32px height draws the same round end as the pills beside it.
 
 **A dropdown panel is a rounded popover with the 18px `--radius-xl` corner.** This covers a
 select, an action menu, a filter chip's menu, the date picker, the account menu and the version

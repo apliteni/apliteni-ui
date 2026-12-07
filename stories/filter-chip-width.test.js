@@ -26,7 +26,7 @@
  * room of its Clear all, and the 192px control share one line, with the filters' own caps and
  * with the 128px default on every chip. A long pick ends with an
  * ellipsis, keeps its full name and title, and does not move the next chip. A chip takes the
- * accent edge under the pointer, pressed and open, and not under the keyboard's focus ring.
+ * field's hover edge under the pointer, pressed and open, and not under the keyboard's focus ring.
  *
  * Its limits: one engine and the default accent. The walk uses the light theme. The layout shift is
  * web-vitals' onCLS, which does not count a shift within 500ms of an input, so the gate also
@@ -242,15 +242,15 @@ const ROW = () => {
   const parts = [...tool.children].map(box);
   return { parts, chips: [...document.querySelectorAll('.ui-filter-bar__chip')].map(box) };
 };
-// The chip's edge and the accent, both as the engine resolves them.
+// The chip's edge and a field's hover edge, both as the engine resolves them. #1079
 const EDGE = (id) => {
   const chip = document.querySelector(`[data-filter-id="${id}"]`);
   const probe = document.createElement('i');
-  probe.style.color = 'var(--accent)';
+  probe.style.color = 'var(--field-edge-hover)';
   chip.append(probe);
-  const accent = getComputedStyle(probe).color;
+  const hover = getComputedStyle(probe).color;
   probe.remove();
-  return { edge: getComputedStyle(chip).borderTopColor, accent };
+  return { edge: getComputedStyle(chip).borderTopColor, hover };
 };
 const VALUE = (id) => {
   const value = document.querySelector(`[data-filter-id="${id}"] .ui-dropdown__value`);
@@ -286,7 +286,7 @@ test('five long filters fit one line at 1440px, cut a long value and answer the 
     await chip(page, 'Category').click();
     await page.locator('.ui-dropdown.open').waitFor();
     const opened = await page.evaluate(EDGE, 'category');
-    if (opened.edge !== opened.accent) found.push(`${theme}: an open chip keeps its resting edge`);
+    if (opened.edge !== opened.hover) found.push(`${theme}: an open chip keeps its resting edge`);
     await page.getByRole('option', { name: 'Professional advisory services' }).click();
     await picked(page, 'Professional advisory services');
     await page.evaluate(frames);
@@ -298,17 +298,17 @@ test('five long filters fit one line at 1440px, cut a long value and answer the 
     if (await trigger.count() !== 1) found.push(`${theme}: no trigger has the full name`);
     else if (await trigger.getAttribute('title') !== 'Category: Professional advisory services') found.push(`${theme}: the title does not hold the full value`);
     await line('after a long pick');
-    // The pointer: the accent edge under it and while pressed, and not under the keyboard's ring.
+    // The pointer: the field hover edge under it and while pressed, and not under the keyboard's ring.
     await page.mouse.move(0, 0);
     const rest = await page.evaluate(EDGE, 'unit');
-    if (rest.edge === rest.accent) found.push(`${theme}: a chip at rest has the accent edge`);
+    if (rest.edge === rest.hover) found.push(`${theme}: a chip at rest has the hover edge`);
     await chip(page, 'Unit').hover();
     await page.evaluate(frames);
     const hover = await page.evaluate(EDGE, 'unit');
-    if (hover.edge !== hover.accent) found.push(`${theme}: a hovered chip keeps its resting edge ${hover.edge}`);
+    if (hover.edge !== hover.hover) found.push(`${theme}: a hovered chip keeps its resting edge ${hover.edge}`);
     await page.mouse.down();
     const pressed = await page.evaluate(EDGE, 'unit');
-    if (pressed.edge !== pressed.accent) found.push(`${theme}: a pressed chip keeps its resting edge`);
+    if (pressed.edge !== pressed.hover) found.push(`${theme}: a pressed chip keeps its resting edge`);
     await page.mouse.up();
     await page.keyboard.press('Escape');
     await page.mouse.move(0, 0);
@@ -319,7 +319,7 @@ test('five long filters fit one line at 1440px, cut a long value and answer the 
     await chip(page, 'Month').hover();
     await page.evaluate(frames);
     const ring = await page.evaluate(EDGE, 'month');
-    if (ring.edge === ring.accent) found.push(`${theme}: a chip under the focus ring takes a second accent line`);
+    if (ring.edge === ring.hover) found.push(`${theme}: a chip under the focus ring takes the hover edge`);
     await ctx.close();
     return found;
   };
