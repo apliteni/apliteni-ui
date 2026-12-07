@@ -147,14 +147,11 @@
    edges, because a min-height on the chip alone leaves the text high: the chip is a
    fieldset. The page structure no longer sets it. #822, #903
    why: docs/components.md#filter-bar */
-/* A toolbar with a small search field takes the small bar, so a chip stands level with the
-   field beside it: the default bar stood 40px beside a 32px field. #1079
-   why: docs/components.md#filter-bar */
-.ui-filter-bar--sm, .ui-toolbar:has(.ui-input--sm), .ui-toolbar:has(.ui-input--sm) .ui-filter-bar { --ui-filter-row-h: var(--control-height-sm); }
-.ui-filter-bar--sm .ui-filter-bar__chip, .ui-toolbar:has(.ui-input--sm) .ui-filter-bar__chip { padding-block: 0; }
-.ui-filter-bar--sm .ui-filter-bar__chip .ui-dropdown__trigger, .ui-toolbar:has(.ui-input--sm) .ui-filter-bar__chip .ui-dropdown__trigger { min-height: calc(var(--ui-filter-row-h) - 2px); }
-.ui-filter-bar--sm [data-filter-clear] button, .ui-toolbar:has(.ui-input--sm) .ui-filter-bar [data-filter-clear] button { min-height: var(--ui-filter-row-h); }
-.ui-filter-bar--sm [data-filter-add] .ui-dropdown__trigger, .ui-toolbar:has(.ui-input--sm) .ui-filter-bar [data-filter-add] .ui-dropdown__trigger { padding-block: 0; }
+.ui-filter-bar--sm { --ui-filter-row-h: var(--control-height-sm); }
+.ui-filter-bar--sm .ui-filter-bar__chip { padding-block: 0; }
+.ui-filter-bar--sm .ui-filter-bar__chip .ui-dropdown__trigger { min-height: calc(var(--ui-filter-row-h) - 2px); }
+.ui-filter-bar--sm [data-filter-clear] button { min-height: var(--ui-filter-row-h); }
+.ui-filter-bar--sm [data-filter-add] .ui-dropdown__trigger { padding-block: 0; }
 
 /* A chip's neighbour takes the chip's corner, that height and edge, but not its painted fill:
    the trigger's own edge can differ from the row's, while its --surface made the

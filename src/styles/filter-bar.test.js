@@ -15,7 +15,7 @@
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { splitSelectorList } from '../../scripts/lib/selector-list.js';
@@ -504,24 +504,22 @@ test('a live chip, the add control and a trigger take the field hover edge, and 
 });
 
 /**
- * Rule: in a toolbar with a small search field, the filter bar takes the small control height,
- * so its chips stand level with the field. Until #1079 the bar kept its 40px row beside a 32px
- * field, unless the product set the bar's own small size.
- * WHAT THIS DOES NOT REACH: layout. stories/control-height.test.js measures the Transactions row.
+ * Rule: a story that sets a small search field passes `size` to the FilterBar of the same
+ * toolbar, because the bar's height is its own size prop, not the page structure. #903, #1079
+ * WHAT THIS DOES NOT REACH: a toolbar is read from its `ui-toolbar` class to the next top-level
+ * declaration, so a bar rendered by a component from another file is not seen. stories/control-height.test.js measures
+ * the pixels.
  */
-const TOOLBAR_SM = '.ui-toolbar:has(.ui-input--sm)';
-const smallRow = (css) => {
-  const all = rules(css).flatMap((r) => splitSelectorList(r.selector).map((s) => ({ s: s.trim(), body: r.body })));
-  const at = (sel) => all.filter((r) => r.s === sel);
-  return {
-    height: at(`${TOOLBAR_SM} .ui-filter-bar`).some((r) => valueOf(r.body, '--ui-filter-row-h') === 'var(--control-height-sm)'),
-    chip: at(`${TOOLBAR_SM} .ui-filter-bar__chip`).some((r) => valueOf(r.body, 'padding-block') === '0'),
-    trigger: at(`${TOOLBAR_SM} .ui-filter-bar__chip .ui-dropdown__trigger`).some((r) => valueOf(r.body, 'min-height') === 'calc(var(--ui-filter-row-h) - 2px)'),
-  };
-};
-test('a filter bar beside a small search field in a toolbar takes the small height', () => {
-  assert.deepEqual(smallRow(BAR), { height: true, chip: true, trigger: true });
-  const mutant = BAR.replaceAll(`, ${TOOLBAR_SM} .ui-filter-bar {`, ' {');
-  assert.notEqual(mutant, BAR, 'the mutation found no toolbar height to remove');
-  assert.equal(smallRow(mutant).height, false, 'the check passes a bar that keeps its 40px row');
+const STORY_DIRS = [['../../stories', true], ['../../react/src', false]];
+const unsizedBars = (src) => [...src.matchAll(/className="ui-toolbar"[\s\S]*?(?=className="ui-toolbar"|\n(?:export |const |function |\/[*/])|$)/g)]
+  .map((m) => m[0]).filter((bar) => /<SearchField\b[^>]*\bsize=(?:"sm"|\{size\})/.test(bar))
+  .flatMap((bar) => [...bar.matchAll(/<FilterBar\b[\s\S]*?\/>/g)].map((t) => t[0]).filter((tag) => !/\bsize=/.test(tag)));
+test('a filter bar beside a small search field in a story passes the small size', () => {
+  const files = STORY_DIRS.flatMap(([dir, deep]) => readdirSync(path.join(here, dir), { recursive: deep })
+    .map(String).filter((f) => /\.tsx$/.test(f) && !/\.test\./.test(f)).map((f) => path.join(dir, f)));
+  const sites = files.filter((f) => /<SearchField\b[^>]*\bsize=/.test(read(f)) && /<FilterBar\b/.test(read(f)));
+  assert.ok(sites.length >= 5, `found ${sites.length} story files with a small search and a filter bar`);
+  assert.deepEqual(files.filter((f) => unsizedBars(read(f)).length), [], 'a small search field stands beside a default filter bar');
+  const mutant = '<div className="ui-toolbar"><SearchField size="sm" /><div><FilterBar label="x" /></div></div>';
+  assert.equal(unsizedBars(mutant).length, 1, 'the check passes a default bar beside a small search field');
 });

@@ -38,7 +38,7 @@ export type Chip = { id: string; label: string; any: string; values: string[] };
 export const RestingFilters = ({ search, placeholder, label, chips = [], size, width }: { search: string; placeholder: string; label: string; chips?: Chip[]; size?: 'sm'; width?: string }) =>
   <div className="ui-toolbar">
     <SearchField ariaLabel={search} placeholder={placeholder} size={size} width={width} />
-    {chips.length > 0 && <FilterBar label={label} onChange={noop} onClear={noop}
+    {chips.length > 0 && <FilterBar label={label} size={size} onChange={noop} onClear={noop}
       filters={chips.map((chip) => ({ id: chip.id, label: chip.label, value: '',
         items: [{ label: chip.any, value: '' }, ...chip.values.map((value) => ({ label: value, value }))] }))} />}
   </div>;

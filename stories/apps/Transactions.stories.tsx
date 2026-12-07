@@ -67,7 +67,7 @@ const Transactions = () => {
     <StatBand variant="band" label="Annual cash flow" stats={FIGURES} />
     <div className="ui-toolbar">
       <SearchField size="sm" ariaLabel="Search" placeholder="Description" value={query} onChange={e => setQuery(e.currentTarget.value)} />
-      <div><FilterBar label="Filters" filters={[{ id: 'account', label: 'Account', value: account, items: ACCOUNTS }]}
+      <div><FilterBar size="sm" label="Filters" filters={[{ id: 'account', label: 'Account', value: account, items: ACCOUNTS }]}
         onChange={(_, value) => setAccount(value ?? '')} onClear={() => setAccount('')} /></div>
     </div>
     {/* The page's main list is a flat group, so its first column starts on the toolbar's edge. */}
