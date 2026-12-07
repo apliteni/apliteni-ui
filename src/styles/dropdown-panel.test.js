@@ -434,6 +434,31 @@ test('the check is neutral ink at rest, the chosen row\'s ink when chosen, never
   assert.ok(!RULES.some((r) => /__tick/.test(r.selector) && /--accent/.test(r.body)), 'no rule paints the check in the accent');
 });
 
+// The owner asked for the check at the row's end, as in the Tasks Group by menu (#1079 round 2).
+// Limit: the declarations only. The row order is held by react/src/Dropdown.test.tsx, and the
+// browser half of stories/dropdown-tag-parity.test.js lays the rows out.
+test('the check stands at the row\'s end, and a row name and a group label start on the row\'s padding edge', () => {
+  assert.ok(!RULES.some((r) => /__tick/.test(r.selector) && decl(r, 'order') !== null), 'no rule moves the check before the name');
+  assert.equal(decl(rulesOf('.ui-dropdown__tick')[0], 'margin'), '0 0 0 auto', 'the check takes the free room before it');
+  for (const before of ['.ui-dropdown__badge ~ .ui-dropdown__tick', '.ui-dropdown__aside ~ .ui-dropdown__tick']) {
+    assert.equal(decl(rulesOf(before)[0] ?? { body: '' }, 'margin-left'), '0', `${before}: the badge or the aside takes the free room`);
+  }
+  assert.ok(!RULES.some((r) => /__group/.test(r.selector) && decl(r, 'padding-inline-start') !== null),
+    'no rule indents a group label past the row names');
+});
+
+// A notification list fitted its trigger's box, so its titles wrapped word by word (#1079 round 2).
+// Limit: the declarations only; the browser walk in stories/dropdown-contain.test.js keeps it in view.
+test('a notification list fits its widest row, up to a medium panel and the view\'s room', () => {
+  for (const selector of ['.ui-dropdown__panel:has(> .ui-dropdown__head > .ui-dropdown__head-actions)',
+    '.ui-dropdown__panel:has(.ui-dropdown__item.is-unread)', '.ui-dropdown__panel:has(.ui-dropdown__item.has-parts)']) {
+    const rule = rulesOf(selector)[0];
+    assert.ok(rule, `no rule for ${selector}`);
+    assert.equal(decl(rule, 'inline-size'), 'max-content', selector);
+    assert.match(decl(rule, 'max-inline-size') ?? '', /^min\(var\(--panel-md\), var\(--ui-dropdown-ceiling/, selector);
+  }
+});
+
 // The bar itself is the kit's, drawn once in base.css and held by src/styles/scrollbar.test.js.
 test('the panel and the search list take the kit scroll bar, with a track short of the corners', () => {
   for (const box of ['.ui-dropdown__panel', '.ui-dropdown__list']) {

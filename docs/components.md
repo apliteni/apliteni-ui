@@ -675,10 +675,10 @@ A glyph trigger outside the page shell, such as a bell on a page, takes
   transition or a font that loads late.
 - A row names its item in the body weight, as a native list does. An unread row is the one
   exception: its title is semibold (see Menu panel parts below). A group label is 13px, bold and
-  in muted ink, at 5.60:1 on the panel in dark and 6.11:1 in light under every accent. It lines up with the row names, over the check each row keeps.
+  in muted ink, at 5.60:1 on the panel in dark and 6.11:1 in light under every accent. It lines up with the row names.
 - The panel has an 18px corner, and each row stands 6px inside the panel edge with a 12px corner.
   A hovered row takes a quiet grey ground and draws no edge. The chosen row paints no fill: a check
-  before its name, in the selected ink, marks it, and under the pointer it takes the grey as any row
+  at the row's end, after its description and its status word, in the selected ink, marks it, and under the pointer it takes the grey as any row
   does (see the one selected style in [foundations](foundations.md#elevation)). A focused row has the focus ring
   and no ground of its own. A destructive row turns `--pink` on hover and focus. In forced colours
   a separator stays a visible line, and the chosen row keeps the system highlight colours at rest,
@@ -717,6 +717,8 @@ its own (#970):
 - `error={{ message, onRetry }}` shows the message with a danger glyph and a small primary Retry in
   place of the rows. Retry is a menu item, and the message is its description. Retry keeps the panel
   open.
+- A panel with head actions, unread rows or rows with parts fits its widest row, up to 420px and
+  the room in the view, so a title keeps one line where it can.
 - A row with `unread: true` has a semibold title, the accent dot under its `aside` and the hidden
   words ", unread". It has no tint. `aside` is a short fact at the row's end, such as a time.
   In forced colours the dot stays in the text colour.
@@ -728,11 +730,11 @@ its own (#970):
   is on the title, and the title's focus ring. In forced colours its title, its glyph, Archive and Archive's focus ring
   take the highlight text colour. On a phone the title takes the row as its tap zone, and each button
   reaches 44px.
-- A choice in a menu marks its chosen row as a listbox does: a check before its name and no fill.
+- A choice in a menu marks its chosen row as a listbox does: a check at the row's end and no fill.
   Under `selectedValue` every row is a choice. Otherwise a row is a choice when its `selected` is
   set, true or false. A choice is a radio item, and the chosen one is checked for a screen reader.
-  A row action or Archive stays a plain menu item. Once a menu has a choice, every row keeps the
-  check's room, so all row names start on one edge.
+  A row action or Archive stays a plain menu item. Every row name starts on the row's own edge. Once a menu has a choice,
+  every row keeps the check's room at its end, so the status words line up.
 
 When a head action or Retry removes itself, the focus goes to the first row, or to the trigger when
 no row is left. When a row action removes its own button, the focus goes to that row's title. When
@@ -1487,7 +1489,8 @@ board. Use a [table](#data-table) for records that a person compares.
 **What the user sees.** The card keeps its fill, edge and shadow in both themes, also on the light
 page. The edge darkens under the pointer and turns accent while pressed. `action` stands on the
 centre of the first title line. Draw its menu as a ghost button, with `ui-btn--ghost` on the
-trigger. While a person moves the card, `held` leaves its place as an empty sunken slot.
+trigger. The title and each part under it, such as a row of facts and a status badge, stand 8px
+apart, and a badge keeps its own width. While a person moves the card, `held` leaves its place as an empty sunken slot.
 `CardSlot` is a dashed accent slot that marks where the card lands. Give the copy that follows the
 pointer `ui-card--lifted`, so it stays fixed above the page and takes no pointer.
 
@@ -1500,8 +1503,9 @@ moved card after it renders (`react/src/showcases/Tasks.tsx`, `refocus`).
 **Room on the screen.** Put the columns side by side in one sideways scroll region. A column
 never wraps under another. The region is `.ui-card-board`, with `role="region"`, a name and
 `tabIndex={0}`. It takes the inward scroll band on keyboard focus. At 560px and below it shows
-no scrollbar, as a table's card does. A column's title row stands 12px above its first card. Keep the
-gap between two columns wider, such as 24px, so each title groups with its own column.
+no scrollbar, as a table's card does. A column's title row stands 8px above its first card. Keep the
+gap between two cards wider, such as 12px, and between two columns wider again, such as 24px, so each title
+groups with its own column.
 
 ### Badge, pill and status dot
 

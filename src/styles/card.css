@@ -127,7 +127,12 @@
 :root[data-theme] .ui-card.ui-card--movable:not(.ui-card--pad-lg):not(.ui-card--accent):not(.ui-card--live):hover { border-color: var(--border-strong); }
 :root[data-theme] .ui-card.ui-card--movable:not(.ui-card--pad-lg):not(.ui-card--accent):not(.ui-card--live):active { border-color: var(--accent); cursor: grabbing; }
 .ui-card--movable:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
-.ui-card--movable .ui-card__body { flex: 1 1 auto; min-width: 0; }
+/* The parts of a movable card stand the inner gap apart: the title, a row of facts, a status
+   badge. A badge keeps its own width. The owner found the badge tight under the facts in #1079.
+   why: docs/foundations.md#spacing-and-rhythm */
+.ui-card--movable .ui-card__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.ui-card--movable .ui-card__body > .ui-card__title { margin: 0; }
+.ui-card--movable .ui-card__body > .ui-badge { align-self: flex-start; }
 /* The card's action stands in a box one title line high, so its button sits on the centre
    of the first title line however many lines the title takes. */
 .ui-card__action { display: inline-flex; flex: none; align-items: center; height: calc(var(--text-lg) * var(--leading-snug)); }

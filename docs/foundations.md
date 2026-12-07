@@ -488,7 +488,7 @@ the edge and the drop it rests on without restating them.
 Inside a floating panel, rows keep a reading surface. In a dropdown panel, a hovered row takes one
 quiet ground, `--float-row-fill`, and draws no outline. In light it is a neutral grey. In dark it
 is one step darker than the panel, so a muted badge and an accent link on the row keep 4.5:1. It
-is 1.10:1 on the panel in both themes. The chosen row paints no fill: a check before its name, in
+is 1.10:1 on the panel in both themes. The chosen row paints no fill: a check at the row's end, in
 the row's selected ink and never the accent, is the whole mark, so the choice is never colour
 alone. Under the pointer the chosen row takes the hover ground as any row does. The row Enter would
 pick takes the shared selected pair, `--selected-fill` and `--selected-ink`. The panel re-declares

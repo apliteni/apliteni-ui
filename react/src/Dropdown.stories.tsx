@@ -12,7 +12,7 @@ const ACTIONS: DropdownEntry[] = [
   { label: 'Rename', icon: 'edit' },
   { label: 'Duplicate', icon: 'copy' },
   '---',
-  { label: 'Export', description: 'CSV, the rows as filtered' },
+  { label: 'Export' },
   { label: 'Archive', disabled: true },
   { label: 'Delete', danger: true },
 ];
@@ -33,7 +33,7 @@ const CURRENCIES = [
 const VERSIONS: DropdownEntry[] = [
   { label: 'v1.2.0', value: '1.2.0', selected: true, badge: 'Live' },
   { label: 'v1.1.0', value: '1.1.0' },
-  { label: 'v1.0.0', value: '1.0.0', description: 'Last year’s release', badge: { text: 'EOL', tone: 'accent' } },
+  { label: 'v1.0.0', value: '1.0.0', badge: { text: 'EOL', tone: 'accent' } },
 ];
 
 // Room under the trigger for the panel, which is absolutely placed.
@@ -447,20 +447,17 @@ const PART_EVENTS: DropdownItem[] = (EVENTS as DropdownItem[]).map((e, i) => ({ 
   aside: ['4 min', '1 h', 'Yesterday'][i], unread: i < 2,
   actions: e.value === 'payout' ? [{ label: 'Retry', onClick: () => {} }] : undefined }));
 
-function PartsPanel({ selectedValue }: { selectedValue?: string }) {
+function PartsPanel() {
   const [gone, setGone] = useState<string[]>([]);
   const rows = PART_EVENTS.filter((e) => !gone.includes(String(e.value)))
     .map((e) => ({ ...e, onArchive: () => setGone((g) => [...g, String(e.value)]) }));
   return (
     <Stage>
       <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Notifications" defaultOpen items={rows}
-        selectedValue={selectedValue} head={{ title: 'Notifications' }} />
+        head={{ title: 'Notifications' }} />
     </Stage>
   );
 }
 
 // Archive removes its row, and the focus takes the next row's title.
 export const RowParts: StoryObj<typeof Dropdown> = { render: () => <PartsPanel /> };
-
-// A chosen row with parts paints no fill: its check marks it, and its title says it is checked (#1079).
-export const RowPartsSelected: StoryObj<typeof Dropdown> = { render: () => <PartsPanel selectedValue="report" /> };

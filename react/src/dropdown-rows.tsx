@@ -143,12 +143,13 @@ export function rowState(asOption: boolean, choice: boolean, selected: boolean) 
   return choice ? { role: 'menuitemradio' as const, 'aria-checked': selected } : { role: 'menuitem' as const };
 }
 
-/** The check that marks a chosen row. It is hidden for the eye on every other row, which keeps its room. */
+/** The check that marks a chosen row, at the row's end. It is hidden for the eye on every other
+ *  row, which keeps its room, so a badge stays in place when its row is chosen (#1079). */
 const TICK = <Glyph name="check" className="ui-dropdown__tick" hidden />;
 
 /** What a row draws inside itself: the mark, the label and its description, the trailing parts.
  *  An unread row says so to a screen reader in its label; the dot is for the eye.
- *  `ticked` gives the row the check's slot: every option, and every row of a menu that has a choice. */
+ *  `ticked` gives the row the check at its end: every option, and every row of a menu that has a choice. */
 export function RowContent({ entry, ticked, sign }: { entry: DropdownItem; ticked: boolean; sign: ReactNode }) {
   return (
     <>
@@ -201,7 +202,6 @@ export function PartsRow({ entry, props, away, draw, refocus }: {
   return (
     <div className={`${props.className} has-parts`} role="presentation">
       {entry.icon && <Glyph name={entry.icon} className="ui-dropdown__ic" />}
-      {props['aria-checked'] !== undefined && TICK}
       <span className="ui-dropdown__main" role="presentation">
         {draw ? draw(entry, label) : <Tag {...label} />}
         {entry.description && <span className="ui-dropdown__desc" id={`${id}d`}>{entry.description}</span>}
@@ -212,6 +212,7 @@ export function PartsRow({ entry, props, away, draw, refocus }: {
         )}
       </span>
       {(entry.aside || entry.unread) && <> <PartsAside entry={entry} id={`${id}a`} /></>}
+      {props['aria-checked'] !== undefined && TICK}
       {away.glyph}
       {entry.onArchive && <Button variant="ghost" size="sm" icon="archive" iconOnly className="ui-dropdown__archive" {...part} onClick={act(entry.onArchive)}>Archive</Button>}
     </div>

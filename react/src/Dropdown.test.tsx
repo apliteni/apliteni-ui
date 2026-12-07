@@ -592,8 +592,22 @@ it('a menu with a chosen row with parts checks its title, ticks the row and keep
   }
 });
 
-// #1079 review: a menu that marks only its chosen row with `selected` still lines its names up.
-// Every row keeps the check's slot, so a plain row's name starts where the chosen row's does.
+// #1079 round 2: the check stands at the row's end, after the text, the status word and the time,
+// and before Archive. Limit: the DOM order; src/styles/dropdown-panel.test.js holds the margins.
+it('draws the check after the row\'s text, status word and time, and before Archive', () => {
+  const { container } = render(<Dropdown variant="select" ariaLabel="Version" defaultOpen selectedValue="1"
+    items={[{ label: 'v1', value: '1', description: 'Current', badge: 'Live' }]} />);
+  const kids = (row: Element) => [...row.children].map((el) => el.className.split(' ')[0]);
+  expect(kids(rowsOf(container.querySelector('.ui-dropdown')!)[0])).toEqual(['ui-dropdown__main', 'ui-dropdown__badge', 'ui-dropdown__tick']);
+  cleanup();
+  const parts = render(<Dropdown variant="menu" ariaLabel="Notifications" defaultOpen selectedValue="a"
+    items={[{ label: 'A', value: 'a', href: '#a', icon: 'user', aside: '1 h', onArchive: () => {} }]} />);
+  const row = parts.container.querySelector('.ui-dropdown__item.has-parts')!;
+  expect(kids(row)).toEqual(['ui-dropdown__ic', 'ui-dropdown__main', 'ui-dropdown__aside', 'ui-dropdown__tick', 'ui-btn']);
+});
+
+// #1079 review: a menu that marks only its chosen row with `selected` still keeps one layout.
+// Every row keeps the check's room at its end, so the status words line up.
 it('a menu with one choice row gives every row the check slot, and the check shows only on the chosen row', () => {
   const { container } = render(<Dropdown variant="menu" ariaLabel="Projects" defaultOpen
     items={[{ label: 'Name', value: 'name' }, { label: 'Date', value: 'date', selected: true }]} />);
