@@ -206,6 +206,10 @@
 
 @supports (corner-shape: squircle) {
   .ui-input, .ui-textarea { corner-shape: squircle; }
+  /* A small field stands in a row of pills. Its 16px corner on a 32px field draws their round
+     end only with the round shape: the squircle drew a squarer field beside the chip. #1079
+     why: docs/foundations.md#control-corners */
+  .ui-input--sm { corner-shape: round; }
 }
 :root[data-theme="light"] .ui-select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='-6 -6 12 12' fill='none' stroke='%235c6270' stroke-width='1.6'%3E%3Cpath d='M-5.09 -2.83L0 2.26l5.09-5.09'/%3E%3C/svg%3E");

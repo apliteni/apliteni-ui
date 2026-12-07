@@ -51,14 +51,14 @@
    #903, #938 why: docs/components.md#dropdown */
 .ui-dropdown--sm > .ui-dropdown__trigger { min-height: var(--control-height-sm); }
 /* The trigger has a quiet button's look, so it answers as a quiet button does: the grey fill
-   under the pointer, while pressed and while its panel is open, and its own edge kept, with no
-   accent. Pressed and open keep the hover answer, so a press and an open menu show. The :where()
+   under the pointer, while pressed and while its panel is open, and a field's hover edge, with no
+   accent, so it answers as the search field beside it does. #1079 Pressed and open keep the hover answer, so a press and an open menu show. The :where()
    holds the fill at the resting rule's weight, so a trigger that a chip, a band or a row draws
    with no ground keeps its own. An off trigger takes no fill. #915 #979
    why: docs/components.md#dropdown */
 .ui-dropdown__trigger:enabled:active:not(:focus-visible),
 .ui-dropdown.open > .ui-dropdown__trigger:enabled:not(:focus-visible),
-.ui-dropdown__trigger:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--control-edge); border-color: var(--ui-dropdown-field-edge); }
+.ui-dropdown__trigger:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--field-edge-hover); border-color: var(--ui-dropdown-field-edge); }
 .ui-dropdown__trigger:where(:enabled:not([aria-disabled]):hover),
 .ui-dropdown__trigger:where(:enabled:not([aria-disabled]):active),
 :where(.ui-dropdown.open) > .ui-dropdown__trigger:where(:enabled:not([aria-disabled])) { background: var(--surface-3); /* code-bg: inherit — the quiet fill of a control. */ }

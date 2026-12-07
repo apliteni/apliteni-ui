@@ -327,14 +327,16 @@ describe.each(['light', 'dark'] as const)('a trigger with the button look, in %s
     return { background: parseColour(style.backgroundColor), edge: parseColour(style.borderTopColor) };
   };
 
-  it('takes the grey fill and keeps its own edge under the pointer, pressed and open', () => {
+  // The edge takes a field's hover edge, so a trigger answers as the search field beside it. #1079
+  it('takes the grey fill and the field hover edge under the pointer, pressed and open', () => {
     const rest = paint({});
     expect(rest.background).toEqual(ink('--surface'));
     for (const [state, open] of [['hover', false], ['active', false], ['', true]] as const) {
       cleanup();
       const { background, edge } = paint({}, state, open);
       expect(background).toEqual(ink('--surface-3'));
-      expect(edge).toEqual(rest.edge);
+      expect(edge).toEqual(ink('--field-edge-hover'));
+      expect(edge).not.toEqual(rest.edge);
       expect(edge).not.toEqual(ink('--accent'));
     }
   });

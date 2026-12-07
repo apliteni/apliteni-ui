@@ -1,5 +1,5 @@
 /* Rule: chips and Add rest on quiet edges, while Clear has no visible edge in any state.
- * A pointer and the keyboard both move Add's edge to the accent; disabled chips and Add use the
+ * A pointer moves Add's edge to a field's hover edge, as a search field's, #1079; disabled chips and Add use the
  * unavailable edge.
  *
  * The row overrides the primitive edge rules, so every state must be measured.
@@ -104,12 +104,12 @@ const MEASURED = [
   { what: 'unavailable', is: (s) => /:disabled|\[aria-disabled="true"\]|\[data-btn-disabled\]/.test(s), want: 'var(--disabled-border)' },
   // Busy retains the resting edge. Clear has its own transparent-edge contract.
   { what: 'busy', is: (s) => /\[aria-busy="true"\]/.test(s), want: null },
-  // A pointer gets an answer, and it is the accent edge both of this row's primitives move to.
+  // A pointer gets an answer, and it is the field hover edge both of this row's primitives move to. #1079
   // Clear is overridden to transparent below, because Artur's unboxed button answers with a wash.
   // Pressed and open keep the hover answer, and come first: they also say `:not(:focus-visible)`. #915
-  { what: 'pressed', is: (s) => s.includes(':active'), want: 'var(--accent)' },
-  { what: 'open', is: (s) => /\.open\b/.test(s), want: 'var(--accent)' },
-  { what: 'hover', is: (s) => s.includes(':hover'), want: 'var(--accent)' },
+  { what: 'pressed', is: (s) => s.includes(':active'), want: 'var(--field-edge-hover)' },
+  { what: 'open', is: (s) => /\.open\b/.test(s), want: 'var(--field-edge-hover)' },
+  { what: 'hover', is: (s) => s.includes(':hover'), want: 'var(--field-edge-hover)' },
   // The ring is the answer to focus, and a field keeps its resting edge under it. #877
   // why: guidelines/state-set.md
   { what: 'keyboard focus', is: (s) => s.includes(':focus-visible'), want: null },
@@ -339,8 +339,8 @@ test('the gate refuses a sheet that brings any of it back', () => {
     ['the add control\'s resting edge back to a trigger\'s --border', (css) => css.replace('--ui-dropdown-field-edge: var(--control-edge);', '--ui-dropdown-field-edge: var(--border);')],
     ['the add control\'s unavailable edge dropped', (css) => css.replace(/\n[^\n]*\[data-filter-add\][^\n]*:disabled \{ border-color: var\(--disabled-border\); \}/, '')],
     ['the add control\'s aria-disabled edge dropped', (css) => css.replace(/\n[^\n]*\[data-filter-add\][^\n]*\[aria-disabled="true"\],\n[^\n]*\[data-filter-add\][^\n]*\[aria-disabled="true"\]:hover:not\(:focus-visible\) \{ border-color: var\(--disabled-border\); \}/, '')],
-    ['the add control hover response dropped', (css) => css.replace(/\n[^\n]*\[data-filter-add\][^\n]*:hover[^{]*\{ --ui-dropdown-field-edge: var\(--accent\); border-color: [^;]+; \}/, '')],
-    ['the add control answering a pointer with its resting edge', (css) => css.replace('.ui-dropdown__trigger:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--accent);', '.ui-dropdown__trigger:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--border-strong);')],
+    ['the add control hover response dropped', (css) => css.replace(/\n[^\n]*\[data-filter-add\][^\n]*:hover[^{]*\{ --ui-dropdown-field-edge: var\(--field-edge-hover\); border-color: [^;]+; \}/, '')],
+    ['the add control answering a pointer with its resting edge', (css) => css.replace('[data-filter-add] .ui-dropdown__trigger:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--field-edge-hover);', '[data-filter-add] .ui-dropdown__trigger:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--control-edge);')],
     ['the add control hiding its edge under the band', (css) => `${css}\n${BAR} [data-filter-add] .ui-dropdown__trigger:focus-visible { border-color: transparent; }\n`],
     ['a state the gate has no ink for', (css) => `${css}\n${BAR} [data-filter-add] .ui-dropdown__trigger:active { border-color: #000; }\n`],
     ['a second neighbour given only the unavailable edge', (css) => `${css}\n${BAR} [data-filter-export] .ui-dropdown__trigger:disabled { border-color: var(--disabled-border); }\n`],
