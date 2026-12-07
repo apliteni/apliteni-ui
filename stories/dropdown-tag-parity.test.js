@@ -109,7 +109,7 @@ function row(tag, { reset = true } = {}) {
 }
 
 /** The mutation the gate exists to refuse: the five declarations, taken out. */
-const RESET_DECLARATIONS = ['width: calc(100% + var(--ui-dropdown-pad) * 2)', 'border: 0', 'background: none', 'text-align: left', 'font: inherit'];
+const RESET_DECLARATIONS = ['width: 100%', 'border: 0', 'background: none', 'text-align: left', 'font: inherit'];
 function stripReset(css) {
   let out = css;
   for (const decl of RESET_DECLARATIONS) {
@@ -129,8 +129,8 @@ const unquote = (v) => String(v).replace(/["']/g, '');
 /* What the reset owes, and the value a row must resolve to. `div` is the
    reference: it is the tag the factory emits and the one no browser skins. */
 const OWED = {
-  // The band: the panel's content box plus the pad the row bleeds into on each side (#1061).
-  width: `calc(100% + ${parseFloat(TOKENS.get('--ui-dropdown-pad')) * 2}px)`,
+  // The panel's content box: a row stands inside the panel pad since #1079.
+  width: '100%',
   'background-color': 'rgba(0, 0, 0, 0)',
   'border-top-width': '0px',
   'border-top-style': 'none',
@@ -197,16 +197,16 @@ test('the ledger is still accurate — jsdom has still not modelled appearance',
     'a <button> row no longer reports appearance: auto — the note above is out of date');
 });
 
-// ---- 3. the band, measured in a browser ----------------------------------
+// ---- 3. the row width, measured in a browser ------------------------------
 
 /* jsdom reads the width declaration but lays out nothing, and a <button> at
  * `width: auto` shrinks to its content where a <div> fills the line (#1061). So
  * this half lays each tag out in Chromium, in a panel and in a search list, and
- * asks that the row fill the panel's padding box. Off unless TAG_PARITY=1:
+ * asks that the row fill the panel's content box, inside its pad (#1079). Off unless TAG_PARITY=1:
  * Playwright is not a dependency, and CI does not run it. It measures one light
  * fixture at 240px with short labels, and no story. */
 const BAND = process.env.TAG_PARITY === '1';
-test('a row of each tag fills the panel band, in the panel and in a search list', { skip: !BAND }, async () => {
+test('a row of each tag fills the panel content box, in the panel and in a search list', { skip: !BAND }, async () => {
   const { cssText } = await import('../src/inline.js');
   const imported = await import(process.env.UI_PLAYWRIGHT || 'playwright');
   const playwright = imported.default || imported;
@@ -226,13 +226,15 @@ test('a row of each tag fills the panel band, in the panel and in a search list'
         where: `${el.tagName.toLowerCase()} in ${el.parentElement.classList.contains('ui-dropdown__list') ? 'a search list' : 'the panel'}`,
         left: row.left - (box.left + panel.clientLeft),
         width: row.width,
+        pad: parseFloat(getComputedStyle(panel).paddingLeft),
         band: panel.clientWidth,
       };
     }));
     assert.equal(measured.length, Object.keys(TAGS).length * 2, 'the fixture laid out a different number of rows');
     for (const m of measured) {
-      assert.ok(Math.abs(m.left) < 0.5 && Math.abs(m.width - m.band) < 0.5,
-        `the ${m.where} row is ${m.width}px wide at ${m.left}px, and the band is ${m.band}px from 0`);
+      assert.ok(m.pad > 0, 'the panel has no pad, so an inset row cannot be told from a band');
+      assert.ok(Math.abs(m.left - m.pad) < 0.5 && Math.abs(m.width - (m.band - 2 * m.pad)) < 0.5,
+        `the ${m.where} row is ${m.width}px wide at ${m.left}px; the content box is ${m.band - 2 * m.pad}px from ${m.pad}px`);
     }
   } finally {
     await browser.close();

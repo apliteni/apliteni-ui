@@ -93,7 +93,7 @@ function LandingPage() {
         </div>
       </section>
       <section id="agents" style={{ maxWidth: 900, margin: '0 auto 100px', paddingInline: 26 }}>
-        <Card variant="accent" pad="lg">
+        <Card pad="lg">
           <div className="ui-section-head" style={{ marginBottom: 0, maxWidth: 'none' }}>
             <h2>Give your agent the strategy</h2>
             <p>One command connects an agent over MCP. Scoped to read-only, revocable anytime from your account.</p>

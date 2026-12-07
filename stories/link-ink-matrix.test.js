@@ -1,6 +1,7 @@
 /* Rule: a link takes body ink (#1062). A link in running text has an underline at rest. A link
- * that stands alone, `ui-link--quiet`, has none. Under the pointer, a tap and a press both take
- * the accent ink with a 1px underline. A key puts the kit ring on each. Each step moves a fixed
+ * that stands alone, `ui-link--quiet`, has none. Under the pointer, a tap and a press keep the
+ * body ink: the owner took the accent off a hovered link in #1079. The text link's underline grows
+ * to 2px, and the standalone link shows a 1px underline. A key puts the kit ring on each. Each step moves a fixed
  * element by at most 1px, keeps the cumulative layout shift under 0.1 and causes no sideways
  * scroll. A link opens no part, so Escape must leave the focus on the link.
  *
@@ -14,8 +15,8 @@
  * Chromium opens the Cards guideline and the Success callout at ten window sizes and on six
  * devices, in light and dark:
  * the Galaxy Z Fold 7 and Flip 7 and their cover screens from Playwright's list, and a two-screen
- * phone of 466×678 and 890×626 at scale 3 with touch. The link in a success callout takes a
- * darker accent under the pointer, so for it the walk asks for an ink that is not the body ink.
+ * phone of 466×678 and 890×626 at scale 3 with touch. The link in a success callout keeps the
+ * body ink under the pointer too.
  *
  * Its limits: the default accent. No story draws a link in running text, so the walk adds one
  * paragraph with a bare link after the story's last part, where it moves nothing. Chromium touch
@@ -33,10 +34,10 @@ const SIZES = [[390, 844], [844, 390], [820, 1180], [1280, 800], [1920, 1080], [
 const DEVICES = ['Galaxy Z Fold 7', 'Galaxy Z Fold 7 Cover', 'Galaxy Z Flip 7', 'Galaxy Z Flip 7 Cover'];
 const DUO = [[466, 678], [890, 626]];
 const THEMES = ['light', 'dark'];
-// Each story with its links, as [kind, selector, the ink under the pointer].
+// Each story with its links, as [kind, selector, the underline thickness under the pointer].
 const STORIES = [
-  ['guidelines-cards--cards-page', [['text', '#link-ink-text a', 'accent'], ['alone', 'a.ui-link--quiet', 'accent']]],
-  ['react-callout--success', [['success', '.ui-callout--success a', 'changed']]],
+  ['guidelines-cards--cards-page', [['text', '#link-ink-text a', '2px'], ['alone', 'a.ui-link--quiet', 'auto']]],
+  ['react-callout--success', [['success', '.ui-callout--success a', '2px']]],
 ];
 const LINK_COUNT = STORIES.reduce((n, [, links]) => n + links.length, 0);
 
@@ -55,7 +56,7 @@ const READ = (selector) => {
   probe.remove();
   const s = getComputedStyle(a);
   return { cls: window.__cls, over: doc.scrollWidth - doc.clientWidth, fixed, accent,
-    ink: s.color, around: getComputedStyle(a.parentElement).color, line: s.textDecorationLine,
+    ink: s.color, around: getComputedStyle(a.parentElement).color, line: s.textDecorationLine, thick: s.textDecorationThickness,
     ring: a === document.activeElement && a.matches(':focus-visible') ? s.outlineStyle : null };
 };
 
@@ -82,8 +83,7 @@ async function check(page, at, selector, before, want, found) {
   const moved = (a, b) => a.some((v, i) => Math.abs(v - b[i]) > 1);
   if (before && (s.fixed.length !== before.fixed.length || s.fixed.some((box, i) => moved(box, before.fixed[i])))) found.push(`${at}: a fixed element moved`);
   if (want.ink === 'body' && s.ink !== s.around) found.push(`${at}: the link ink ${s.ink} is not the body ink ${s.around}`);
-  if (want.ink === 'accent' && s.ink !== s.accent) found.push(`${at}: the link ink ${s.ink} does not take the accent ${s.accent}`);
-  if (want.ink === 'changed' && s.ink === s.around) found.push(`${at}: the link ink ${s.ink} does not change from the body ink`);
+  if (want.thick !== undefined && s.thick !== want.thick) found.push(`${at}: underline thickness ${s.thick}, ${want.thick} expected`);
   if (want.line !== undefined && (s.line === 'underline') !== want.line) found.push(`${at}: underline "${s.line}", ${want.line ? 'an underline' : 'none'} expected`);
   if (want.ring && s.ring !== 'solid') found.push(`${at}: the focus shows "${s.ring}", not the kit ring`);
   return s;
@@ -91,16 +91,16 @@ async function check(page, at, selector, before, want, found) {
 
 // Rest, then the pointer or a tap, then the key and Escape, for one link.
 async function walk(page, label, touch, found, seen, links) {
-  for (const [kind, selector, hover] of links) {
+  for (const [kind, selector, thick] of links) {
     const at = `${label} ${kind}`;
     const link = page.locator(selector).first();
     await link.scrollIntoViewIfNeeded();
     let before = await check(page, `${at} rest`, selector, null, { ink: 'body', line: kind !== 'alone' }, found);
     if (touch) await link.tap({ timeout: 5000 }); else await link.hover({ timeout: 5000 });
-    before = await check(page, `${at} ${touch ? 'tap' : 'hover'}`, selector, before, { ink: hover, line: true }, found);
+    before = await check(page, `${at} ${touch ? 'tap' : 'hover'}`, selector, before, { ink: 'body', line: true, thick }, found);
     if (!touch) {
       await page.mouse.down();
-      before = await check(page, `${at} press`, selector, before, { ink: hover, line: true }, found);
+      before = await check(page, `${at} press`, selector, before, { ink: 'body', line: true, thick }, found);
       await page.mouse.up();
       await page.mouse.move(0, 0);
     }
@@ -124,7 +124,7 @@ function setup(pw) {
   return { build, vitals: readFileSync(process.env.UI_WEB_VITALS, 'utf8') };
 }
 
-test('a link takes body ink, the accent under the pointer or a tap, and the kit ring by key', {
+test('a link keeps body ink under the pointer or a tap, with an underline cue, and the kit ring by key', {
   skip: process.env.LINK_INK !== '1' && 'set LINK_INK=1',
 }, async () => {
   const { serve, playwright } = await import('./lib/dropdown-contain.js');
@@ -168,7 +168,9 @@ test('a link takes body ink, the accent under the pointer or a tap, and the kit 
       caught.push([says, found.some((f) => f.includes(says))]);
     }, story);
     await mutate('a { color: var(--accent) !important; }', 'is not the body ink');
-    await mutate('a:hover, a:active { color: inherit !important; }', 'does not take the accent');
+    // The hover ink before #1079: the accent under the pointer.
+    await mutate('a:hover, a:active { color: var(--accent) !important; }', 'is not the body ink');
+    await mutate('#link-ink-text a:hover { text-decoration-thickness: 1px !important; }', 'underline thickness');
     await mutate('#link-ink-text a { text-decoration: none !important; }', 'an underline expected');
     await mutate('a.ui-link--quiet { text-decoration: underline !important; }', 'none expected');
     await mutate('a:focus-visible { outline-style: none !important; }', 'not the kit ring');
@@ -176,7 +178,8 @@ test('a link takes body ink, the accent under the pointer or a tap, and the kit 
     // The success callout link before #1062: accent ink at rest, and the same ink under the pointer.
     const before1062 = '.ui-callout--success a, .ui-callout--success a:hover, .ui-callout--success a:active { color: color-mix(in srgb, var(--accent) 95%, var(--text)) !important; }';
     await mutate(before1062, 'is not the body ink', STORIES[1]);
-    await mutate('.ui-callout--success a:is(:hover, :active) { color: inherit !important; }', 'does not change from the body ink', STORIES[1]);
+    // The success callout hover ink before #1079: a darker accent.
+    await mutate('.ui-callout--success a:is(:hover, :active) { color: color-mix(in srgb, var(--accent) 95%, var(--text)) !important; }', 'is not the body ink', STORIES[1]);
     assert.deepEqual(caught.filter(([, ok]) => !ok).map(([says]) => says), [], 'a check did not see its own failure');
   } finally {
     await browser.close();

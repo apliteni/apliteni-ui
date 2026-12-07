@@ -76,22 +76,22 @@ a {
 }
 
 /* A link with no kit class is a link in running text. It takes body ink, so the underline
-   is its cue at rest. Hover and press take the accent ink and keep the 1px underline.
+   is its cue at rest. Hover and press keep the ink and thicken the underline to 2px: the owner
+   took the accent off a hovered link in #1079.
    A kit anchor control has .brand or a ui- class after any HTML class separator: space, tab, LF,
    FF or CR. :where keeps the rest and the hover rule at (0,0,1), so a table cell rule or a consumer's rule wins.
    why: docs/foundations.md#text-ink */
 a:where(:not([class^="ui-"], [class*=" ui-"], [class*="\9 ui-"], [class*="\a ui-"], [class*="\c ui-"], [class*="\d ui-"], .brand)) { text-decoration: underline; }
 a:where(:not([class^="ui-"], [class*=" ui-"], [class*="\9 ui-"], [class*="\a ui-"], [class*="\c ui-"], [class*="\d ui-"], .brand):is(:hover, :active)) {
-  color: var(--accent);
+  text-decoration-thickness: 2px;
 }
 
 /* A link that stands alone, such as a View all link under a card or a name in a list that links
-   to its detail page: the ink around it and no underline at rest. Under the pointer it takes the
-   accent ink and a 1px underline. Its place tells it from text, as the nav row and the table cell
-   link are. why: docs/foundations.md#text-ink */
+   to its detail page: the ink around it and no underline at rest. Under the pointer it keeps the
+   ink and shows a 1px underline (#1079). Its place tells it from text, as the nav row and the
+   table cell link are. why: docs/foundations.md#text-ink */
 .ui-link--quiet { color: inherit; }
 .ui-link--quiet:is(:hover, :active) {
-  color: var(--accent);
   text-decoration: underline;
 }
 
