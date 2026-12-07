@@ -118,6 +118,6 @@ it('gives the label the field label rule and no type values of its own', () => {
 
 it('opens the Clear photo tap layer to the 44px floor on all sides', () => {
   const rule = sheet.match(/\.rx-photo-upload__slot > \.ui-btn \{[^}]*\}/)?.[0] ?? '';
-  expect(rule).toMatch(/--tap-clear-x: var\(--tap-gap, 20px\)/);
-  expect(rule).toMatch(/--tap-clear-y: var\(--tap-gap, 20px\)/);
+  expect(rule).toMatch(/--tap-clear-x: var\(--tap-gap-bordered, 22px\)/);
+  expect(rule).toMatch(/--tap-clear-y: var\(--tap-gap-bordered, 22px\)/);
 });
