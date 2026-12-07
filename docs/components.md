@@ -676,11 +676,10 @@ A glyph trigger outside the page shell, such as a bell on a page, takes
 - A row names its item in the body weight, as a native list does. An unread row is the one
   exception: its title is semibold (see Menu panel parts below). A group label is 13px, bold and
   in muted ink, at 5.60:1 on the panel in dark and 6.11:1 in light under every accent. It lines up with the row names, over the check each row keeps.
-- The panel has an 18px corner, and each row runs from edge to edge with square corners, so a row
-  under the pointer or the focus ring is one full-width band. A hovered
-  row takes a quiet grey ground and draws no edge. The chosen row takes the shared selected fill
-  and ink, also under the pointer, and a check before its name in the selected ink marks it (see the one selected style in
-  [foundations](foundations.md#elevation)). A focused row has the focus ring
+- The panel has an 18px corner, and each row stands 6px inside the panel edge with a 12px corner.
+  A hovered row takes a quiet grey ground and draws no edge. The chosen row paints no fill: a check
+  before its name, in the selected ink, marks it, and under the pointer it takes the grey as any row
+  does (see the one selected style in [foundations](foundations.md#elevation)). A focused row has the focus ring
   and no ground of its own. A destructive row turns `--pink` on hover and focus. In forced colours
   a separator stays a visible line, and the chosen row keeps the system highlight colours at rest,
   under the pointer and as the search cursor, and its focus ring takes the highlight text colour.
@@ -720,17 +719,20 @@ its own (#970):
   open.
 - A row with `unread: true` has a semibold title, the accent dot under its `aside` and the hidden
   words ", unread". It has no tint. `aside` is a short fact at the row's end, such as a time.
-  Every row runs the full panel width with square
-  corners, so a row under the pointer or the focus ring is one band. In forced colours the dot stays in the text colour.
-- A row with `actions` or `onArchive` is a row with parts. Its band is no link and shows no hand.
+  In forced colours the dot stays in the text colour.
+- A row with `actions` or `onArchive` is a row with parts. The row is no link and shows no hand.
   Its title is the link or the item that picks it, and its `description` stays plain text.
   `actions` puts one or two small buttons under the text, such as Accept and a ghost Decline.
   `onArchive` puts a wordless Archive at the row's end, on the title line. The arrows reach the
-  title, the actions and Archive in that order. The band takes the hover ground while the pointer
-  is on the title, and the title's focus ring. A chosen row keeps its selected fill under the
-  pointer on every part. In forced colours its title, its glyph, Archive and Archive's focus ring
-  take the highlight text colour. On a phone the title takes the band as its tap zone, and each button
+  title, the actions and Archive in that order. The row takes the hover ground while the pointer
+  is on the title, and the title's focus ring. In forced colours its title, its glyph, Archive and Archive's focus ring
+  take the highlight text colour. On a phone the title takes the row as its tap zone, and each button
   reaches 44px.
+- A choice in a menu marks its chosen row as a listbox does: a check before its name and no fill.
+  Under `selectedValue` every row is a choice. Otherwise a row is a choice when its `selected` is
+  set, true or false. A choice is a radio item, and the chosen one is checked for a screen reader.
+  A row action or Archive stays a plain menu item. Once a menu has a choice, every row keeps the
+  check's room, so all row names start on one edge.
 
 When a head action or Retry removes itself, the focus goes to the first row, or to the trigger when
 no row is left. When a row action removes its own button, the focus goes to that row's title. When
@@ -1176,7 +1178,7 @@ A `maxWidth` that is not a positive number keeps the default. To change the cap 
 
 **The menu and Clear all.** The open menu is at least 240px wide, or the width of the row when the
 row is narrower. It stays inside the row and never makes the page wider. The menu marks the chip's
-value as every dropdown does, with the shared selected fill and a neutral check. Clear all clears every filter, and shows only when there
+value as every dropdown does, with a check in the selected ink and no fill. Clear all clears every filter, and shows only when there
 is a value to clear. It keeps its room while it does not show, so the content under the bar does
 not move. Clear all draws no edge and no fill. On hover its words darken and take an underline,
 with no accent. A disabled or busy bar answers nothing. A menu of your own in the bar that needs more than
@@ -1457,7 +1459,7 @@ rest in the record that it opens.
 **A row glyph.** `.ui-card__glyph` is a muted mark at the end of a card row, such as the chevron that
 opens a detail page. It is 18px with a 2-unit stroke, so it clears the glyph floor. A granted check
 is the bare `check` glyph in body ink. `.ui-link--quiet` is a name in the row that links to its
-detail page: body ink at rest, accent ink and a 1px underline under the pointer.
+detail page: body ink at rest, and the same ink with a 1px underline under the pointer.
 
 **A soft line between blocks.** The class `ui-hairline` draws a straight line across the column width
 on the block's top edge, with one inner gap of air under it. Use it above a closing block, such as a
@@ -1498,7 +1500,8 @@ moved card after it renders (`react/src/showcases/Tasks.tsx`, `refocus`).
 **Room on the screen.** Put the columns side by side in one sideways scroll region. A column
 never wraps under another. The region is `.ui-card-board`, with `role="region"`, a name and
 `tabIndex={0}`. It takes the inward scroll band on keyboard focus. At 560px and below it shows
-no scrollbar, as a table's card does.
+no scrollbar, as a table's card does. A column's title row stands 12px above its first card. Keep the
+gap between two columns wider, such as 24px, so each title groups with its own column.
 
 ### Badge, pill and status dot
 

@@ -91,9 +91,8 @@ supports it, these surfaces and typed fields use a squircle corner.
 
 **A dropdown panel is a rounded popover with the 18px `--radius-xl` corner.** This covers a
 select, an action menu, a filter chip's menu, the date picker, the account menu and the version
-switch. Its corner is round in every browser, never the squircle. Each row runs from edge to
-edge with square corners, so the fill and the click target reach the panel edge as one full-width
-band.
+switch. Its corner is round in every browser, never the squircle. Each row stands 6px inside the
+panel edge with a 12px corner, so its curve follows the panel's.
 
 These parts keep another corner:
 
@@ -247,8 +246,8 @@ of fact its own look" in [Labels and titles](../guidelines/labels-and-titles.md)
 item, a caption or a hint. The link takes body ink, so the underline is the cue at rest. The kit
 underlines each `a` element that has no kit class. A kit class starts with `ui-`, or is `brand`. A
 link with an empty class or with your own class, such as `analytics-link`, gets the underline. On
-hover the link takes the accent ink and keeps its 1px underline, and the same on press. The focus ring
-keeps the accent. A link in a table cell and an identity link get no underline, as "Links in cells" in
+hover the link keeps its ink and its underline grows to 2px, and the same on press. A hovered link
+never takes the accent. The focus ring keeps the accent. A link in a table cell and an identity link get no underline, as "Links in cells" in
 [components](components.md) says; the focus ring is their cue. A linked Stat band figure gets no
 underline. An anchor that is a kit control, such as a nav row, a button, a menu row, a tab, the back
 link or a card, gets no underline. If your app has its own anchor control with no kit class, give it
@@ -256,7 +255,7 @@ link or a card, gets no underline. If your app has its own anchor control with n
 
 **A link that stands alone has no underline at rest.** A lone link is not inside a sentence, such as
 a View all link under a card or a link on its own line. Give it `ui-link--quiet`. It takes the ink
-around it and no underline, and on hover it takes the accent ink and shows a 1px underline. Only its
+around it and no underline, and on hover it keeps that ink and shows a 1px underline. Only its
 place tells it from text, as with a nav row or a table cell link. Use it only where the link stands
 apart from words, because a link inside a sentence keeps its underline. The kit has no accent link at rest, so every
 link in a product looks the same.
@@ -489,24 +488,26 @@ the edge and the drop it rests on without restating them.
 Inside a floating panel, rows keep a reading surface. In a dropdown panel, a hovered row takes one
 quiet ground, `--float-row-fill`, and draws no outline. In light it is a neutral grey. In dark it
 is one step darker than the panel, so a muted badge and an accent link on the row keep 4.5:1. It
-is 1.10:1 on the panel in both themes. The chosen row and the row Enter would pick take the shared
-selected pair, `--selected-fill` and `--selected-ink`, and the chosen row keeps them under the
-pointer. The panel re-declares the fill as `--surface-2`, 1.18:1 in light and 1.23:1 in dark, so
-it clears the 1.1:1 floor of a selected fill. A check in the row's selected ink marks the chosen row, never
-the accent, so the choice is never colour alone. The text, the status word and the description keep 4.5:1 on the fill. A focused row takes no ground of its own, and the focus ring marks it. Fields use the same field tokens as
+is 1.10:1 on the panel in both themes. The chosen row paints no fill: a check before its name, in
+the row's selected ink and never the accent, is the whole mark, so the choice is never colour
+alone. Under the pointer the chosen row takes the hover ground as any row does. The row Enter would
+pick takes the shared selected pair, `--selected-fill` and `--selected-ink`. The panel re-declares
+the fill as `--surface-2`, 1.18:1 in light and 1.23:1 in dark, so it clears the 1.1:1 floor of a
+selected fill. The text, the status word and the description keep 4.5:1 on the panel, on the hover
+ground and on the fill. A focused row takes no ground of its own, and the focus ring marks it. Fields use the same field tokens as
 elsewhere. A chip uses `--chip-neutral-fill` rather than the card surface. The floating panel is
 itself lighter than a card in dark, so the card surface is the darker step there.
 
 **A current or selected entry of a list or menu takes one style:** `--selected-ink` on
 `--selected-fill`, with no accent and no edge. This covers the sidebar row, the account window
 section, the TopBar account menu's current page, the command palette's active row, a dropdown's
-chosen row and search cursor row, the TopBar version menu's chosen row and the chosen ThemeChoice
-card. Each glyph in the row takes the row's ink at full opacity: a leading icon, a trailing
+search cursor row, the TopBar version menu's chosen row and the chosen ThemeChoice card. A
+dropdown's chosen row takes `--selected-ink` and no fill, because its check marks it. Each glyph in the row takes the row's ink at full opacity: a leading icon, a trailing
 external-link or submenu sign, a group's caret and the dot of a folded row that has no icon. Two
 marks keep their own ink: a sidebar status sign keeps its status ink and
 an avatar keeps its own disc. A text part with its own meaning keeps its own ink: a description, a
 current value, a shortcut key, and a badge or a count. A dropdown's chosen row is the exception:
-its status word and description join the label's selected ink on the band. A disabled or destructive row keeps its
+its status word and description join the label's selected ink. A disabled or destructive row keeps its
 state ink. A hovered row takes half of the fill, and
 the focus ring still marks focus. The fill is `--surface-3`, 1.16:1 on the dark card and 1.14:1 on
 white. A floating panel re-declares it as `--surface-2`, because `--surface-3` is 1.04:1 on the

@@ -201,11 +201,19 @@ describe('link ink: body ink, with no accent link at rest', () => {
     const a = document.querySelector('.ui-callout--success a')!;
     expect(ink(a)).toBe(ink(a.parentElement!));
   });
-  it('writes the accent ink and no thicker underline on hover for a text link and a standalone link', () => {
-    const hover = /:is\(:hover, :active\)\)?\s*\{([^}]*)\}/g;
-    const rules = [...KIT.matchAll(hover)].map((m) => m[1]).filter((body) => /color: var\(--accent\)/.test(body));
-    expect(rules.length).toBeGreaterThanOrEqual(2);
-    for (const body of rules) expect(body).not.toMatch(/text-decoration-thickness/);
+  // #1079: the owner took the accent off a hovered link. A text link keeps its ink and its
+  // underline grows to 2px; a standalone link keeps its ink and shows its 1px underline.
+  it('keeps the ink on hover, with an underline cue, for a text link and a standalone link', () => {
+    const hover = /(^|\n)([^{}\n]*:is\(:hover, :active\)\)?)\s*\{([^}]*)\}/g;
+    const rules = [...KIT.matchAll(hover)].map((m) => ({ selector: m[2], body: m[3] }));
+    const text = rules.filter((r) => r.selector.startsWith('a:where('));
+    const alone = rules.filter((r) => r.selector.startsWith('.ui-link--quiet'));
+    expect(text.length).toBe(1);
+    expect(alone.length).toBe(1);
+    for (const r of [...text, ...alone]) expect(r.body).not.toMatch(/(^|[\s;])color\s*:/);
+    expect(text[0].body).toMatch(/text-decoration-thickness: 2px/);
+    expect(alone[0].body).toMatch(/text-decoration: underline/);
+    expect(KIT).not.toMatch(/a:is\(:hover, :active\)\)?\s*\{[^}]*--accent/);
   });
 });
 

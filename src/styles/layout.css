@@ -925,12 +925,11 @@
    A small switch on any toolbar takes it too, so each tile stays square where the row's
    height stretches it. The strip has no track since #979. rev_f2d9bddb40b6/d9, #938 */
 :is(.ui-toolbar:has(> .ui-query) > .ui-seg, .ui-toolbar > .ui-seg--sm) button.ui-seg--icon { min-width: var(--control-height-sm); }
-/* A column head in a board is the card title row. On a touch phone the board itself keeps the
-   row's 12px gap under it, the gap that tap-zone.css gives every title row there. The board
-   region is a keyboard stop, so the tap sheet may not change its size. rev_f2d9bddb40b6/d9, #866 */
-@media (max-width: 560px) and (pointer: coarse) {
-  .ui-card-board .ui-card__head { margin-bottom: var(--space-3); }
-}
+/* A column head in a board is the card title row. It stands 12px over its own cards, less than
+   the gap a caller puts between two columns, so the title groups with its column (#1079). 12px is also the gap
+   that tap-zone.css gives every title row on a touch phone, so the tap sheet does not change the
+   size of the board region, which is a keyboard stop. rev_f2d9bddb40b6/d9, #866 */
+.ui-card-board .ui-card__head { margin-bottom: var(--space-3); }
 @media (max-width: 560px) {
   .ui-toolbar:has(> .ui-query) { flex-wrap: wrap; }
   .ui-toolbar > .ui-query { flex-basis: 100%; max-width: none; }

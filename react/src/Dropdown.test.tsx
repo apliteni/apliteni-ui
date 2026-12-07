@@ -207,6 +207,7 @@ const CASES: [string, DropdownProps][] = [
   ['a menu with links', { items: [{ label: 'Docs', href: '/docs' }, { label: 'Support', href: 'https://x.test', target: '_blank' }] }],
   ['a select, inferred from a selected item', { items: SELECT }],
   ['a select, named as one', { variant: 'select', items: [{ label: 'One' }, { label: 'Two' }] }],
+  // SELECT sets `selected` on its first row only, so since #1079 that row is a radio item, and every row keeps the check's slot.
   ['a menu, named as one over items that carry values', { variant: 'menu', items: SELECT }],
   ['a select with a name and a value', { ariaLabel: 'Version', value: '1.2.0', items: SELECT }],
   ['a select with a placeholder and nothing picked', { variant: 'select', items: [{ label: 'One' }, { label: 'Two' }], placeholder: 'Pick one…' }],
@@ -563,6 +564,50 @@ it('a pick writes itself into the trigger and moves the tick, the way selectOpti
   const rows = rowsOf(dd);
   expect(rows.map((el) => el.getAttribute('aria-selected'))).toEqual(['false', 'true', 'false']);
   expect(rows.map((el) => el.classList.contains('is-selected'))).toEqual([false, true, false]);
+});
+
+// #1079: a chosen row paints no fill, so in a menu too the check marks it, and a screen reader hears
+// it as checked. Without them the row's only mark is its label ink, which is colour alone.
+it('a menu with a chosen row gives it the check and aria-checked, and keeps the other rows unchecked', () => {
+  const items = [{ label: 'Payout', value: 'payout' }, { label: 'Report', value: 'report' }, { label: 'Invite', value: 'invite' }];
+  const { container } = render(<Dropdown variant="menu" ariaLabel="Notifications" defaultOpen selectedValue="report" items={items} />);
+  const rows = rowsOf(container.querySelector('.ui-dropdown')!);
+  expect(rows.map((el) => el.getAttribute('role'))).toEqual(['menuitemradio', 'menuitemradio', 'menuitemradio']);
+  expect(rows.map((el) => el.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false']);
+  expect(rows.map((el) => el.classList.contains('is-selected'))).toEqual([false, true, false]);
+  expect(rows.map((el) => Boolean(el.querySelector('.ui-dropdown__tick')))).toEqual([true, true, true]);
+});
+
+it('a menu with a chosen row with parts checks its title, ticks the row and keeps Archive a menu item', () => {
+  const items = ['payout', 'report'].map((value) => ({ label: value, value, href: `#${value}`, onArchive: () => {} }));
+  const { container } = render(<Dropdown variant="menu" ariaLabel="Notifications" defaultOpen selectedValue="report" items={items} />);
+  const [plain, chosen] = [...container.querySelectorAll<HTMLElement>('.ui-dropdown__item.has-parts')];
+  expect(chosen.classList.contains('is-selected')).toBe(true);
+  for (const [row, checked] of [[plain, 'false'], [chosen, 'true']] as const) {
+    const title = row.querySelector('.ui-dropdown__open')!;
+    expect(title.getAttribute('role')).toBe('menuitemradio');
+    expect(title.getAttribute('aria-checked')).toBe(checked);
+    expect(row.querySelector('.ui-dropdown__tick')).not.toBeNull();
+    expect(within(row).getByRole('menuitem', { name: 'Archive' })).toBeTruthy();
+  }
+});
+
+// #1079 review: a menu that marks only its chosen row with `selected` still lines its names up.
+// Every row keeps the check's slot, so a plain row's name starts where the chosen row's does.
+it('a menu with one choice row gives every row the check slot, and the check shows only on the chosen row', () => {
+  const { container } = render(<Dropdown variant="menu" ariaLabel="Projects" defaultOpen
+    items={[{ label: 'Name', value: 'name' }, { label: 'Date', value: 'date', selected: true }]} />);
+  const rows = rowsOf(container.querySelector('.ui-dropdown')!);
+  expect(rows.map((el) => Boolean(el.querySelector(':scope > .ui-dropdown__tick')))).toEqual([true, true]);
+  expect(rows.map((el) => el.classList.contains('is-selected'))).toEqual([false, true]);
+  expect(rows.map((el) => [el.getAttribute('role'), el.getAttribute('aria-checked')])).toEqual([['menuitem', null], ['menuitemradio', 'true']]);
+});
+
+it('a menu with no chosen row keeps plain menu items and draws no check', () => {
+  const { container } = render(<Dropdown variant="menu" ariaLabel="Row actions" defaultOpen items={[{ label: 'Edit' }, { label: 'Delete' }]} />);
+  const rows = rowsOf(container.querySelector('.ui-dropdown')!);
+  expect(rows.map((el) => [el.getAttribute('role'), el.getAttribute('aria-checked')])).toEqual([['menuitem', null], ['menuitem', null]]);
+  expect(container.querySelector('.ui-dropdown__tick')).toBeNull();
 });
 
 it('selectedValue controls both the trigger and the tick when a parent retains it', async () => {

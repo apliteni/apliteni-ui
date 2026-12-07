@@ -11,7 +11,7 @@ import { useIsoLayoutEffect } from './dialog';
 import { Avatar } from './primitives/Avatar';
 import { FieldContext } from './fieldContext';
 import {
-  AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, shownOf, type DropdownError, type DropdownHead, type DropdownItem,
+  AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, rowState, shownOf, type DropdownError, type DropdownHead, type DropdownItem,
   type DropdownRowProps,
 } from './dropdown-rows';
 
@@ -437,6 +437,11 @@ export function Dropdown({
     : pickedKey != null
     ? (it.disabled ? !!it.selected : keyOf(it) === pickedKey)
     : !!it.selected);
+  // A choice in a menu is marked with the check, as in a listbox, because it paints no fill (#1079).
+  // Every row is a choice under selectedValue; otherwise a row is one when its `selected` is set.
+  const choiceOf = (it: DropdownItem) => selectedValue !== undefined || it.selected !== undefined;
+  // Once one row is a choice, every row keeps the check's slot, so all names start on one edge.
+  const slotted = rows.some(choiceOf);
 
   // The rows the query leaves showing, and of those the ones the arrows walk. Both are
   // read off the items rather than off the DOM, so the panel renders what it filtered.
@@ -821,16 +826,15 @@ export function Dropdown({
         disabled && 'is-disabled', entry.danger && 'is-danger', entry.unread && 'is-unread',
         Boolean(sx) && open && entry === active && 'is-active'),
       'data-dd-item': '',
-      role: asOption ? 'option' : 'menuitem',
+      ...rowState(asOption, choiceOf(entry), selected),
       tabIndex: -1,
       ...(entry.value != null ? { 'data-value': String(entry.value) } : null),
-      ...(asOption ? { 'aria-selected': selected } : null),
       ...(disabled ? { 'aria-disabled': true as const } : null),
       ...(asLink ? { href: entry.href, ...(entry.target ? { target: entry.target } : null) } : null),
       ...away.props,
       ...(sx ? { id: rowIds.get(entry), hidden: hiddenBy(entry) || undefined } : null),
       onClick: (e: ReactMouseEvent) => choose(entry, e),
-      children: <RowContent entry={entry} asOption={asOption} sign={away.sign} />,
+      children: <RowContent entry={entry} ticked={asOption || slotted} sign={away.sign} />,
     };
     if (entry.actions || entry.onArchive) {
       // Keyed by the row, so the parts of a row that goes go with it, and the focus with them.

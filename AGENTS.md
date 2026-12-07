@@ -236,7 +236,7 @@ where React is running. It also walks the keys and clicks of a dropdown in a Mod
 Drawer at 10 sizes and on 6 devices. Report the result in the PR. Keep this check out of routine CI to save
 Actions minutes.
 
-## Check the dropdown row band locally
+## Check the dropdown row width locally
 
 Before opening a PR that changes the width or the inline margins of `.ui-dropdown__item` in
 `src/styles/dropdown.css`, measure the rows in a real browser:

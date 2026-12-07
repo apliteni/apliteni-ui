@@ -320,7 +320,7 @@ test('the placement falls back to the number the sheet declares', () => {
 const rulesOf = (selector) => RULES.filter((r) => splitSelectorList(r.selector).includes(selector));
 const px = (value, theme = 'light') => parseFloat(substitute(value, tokensFor(theme)));
 
-test('the panel has the --radius-xl corner and a --radius-xs inset, and a row is a square band', () => {
+test('the panel has the --radius-xl corner and a --radius-xs inset, and a row is an inset with a rounded corner', () => {
   const panel = rulesOf('.ui-dropdown__panel').find((r) => decl(r, 'border-radius'));
   assert.equal(decl(panel, 'border-radius'), 'var(--radius-xl)', 'the panel corner is the popover corner');
   const pad = rulesOf('.ui-dropdown__panel').find((r) => decl(r, '--ui-dropdown-pad'));
@@ -330,23 +330,26 @@ test('the panel has the --radius-xl corner and a --radius-xs inset, and a row is
       `${theme}: the padding and the border make the --radius-xs inset`);
   }
   const item = rulesOf('.ui-dropdown__item').find((r) => decl(r, 'border-radius'));
-  assert.equal(decl(item, 'border-radius'), '0', 'a row is a full-width band with square corners (#1061)');
-  assert.equal(decl(item, 'margin-inline'), 'calc(var(--ui-dropdown-pad) * -1)', 'a row runs edge to edge past the panel padding');
+  // The owner took the full-width band back in #1079: a row stands inside the panel pad, and its
+  // corner is the panel corner less the inset, so its curve follows the panel's.
+  assert.equal(decl(item, 'border-radius'), 'calc(var(--radius-xl) - var(--radius-xs))', 'a row has the panel corner less the inset');
+  assert.equal(decl(item, 'width'), '100%', 'a row fills the panel content box, also as a <button>');
+  assert.ok(!rulesOf('.ui-dropdown__item').some((r) => decl(r, 'margin-inline')), 'a row does not bleed past the panel padding');
   const squircle = RULES.filter((r) => /corner-shape/.test(r.body)).flatMap((r) => splitSelectorList(r.selector));
   assert.ok(!squircle.some((s) => /^\.ui-dropdown__panel(\s*>|$)/.test(s)), 'the popover has round corners, not the squircle');
 });
 
-test('a hovered row takes --float-row-fill, a chosen row the selected fill, and a focused row paints no ground', () => {
-  // #877: the chosen row takes the shared selected fill and keeps it under the pointer. A plain
-  // hover keeps the neutral grey.
+test('a hovered row takes --float-row-fill, a chosen row no fill, and a focused row paints no ground', () => {
+  // #1079: the chosen row paints no fill, because its check is the mark. Under the pointer it
+  // takes the hover grey as any row does.
   const background = (selector) => {
     const rule = rulesOf(selector).find((r) => decl(r, 'background'));
     return rule && decl(rule, 'background');
   };
   assert.equal(background('.ui-dropdown__item:hover:not(:focus-visible)'), 'var(--float-row-fill)', 'a hovered row takes the quiet row ground');
-  assert.equal(background('.ui-dropdown__item.is-selected'), 'var(--selected-fill)', 'a chosen row takes the selected fill');
-  assert.equal(background('.ui-dropdown__item.is-selected:hover:not(:focus-visible)'), 'var(--selected-fill)',
-    'a chosen row under the pointer keeps the selected fill');
+  assert.equal(background('.ui-dropdown__item.is-selected'), 'none', 'a chosen row paints no fill');
+  assert.notEqual(background('.ui-dropdown__item.is-selected:hover:not(:focus-visible)'), 'var(--selected-fill)',
+    'no rule keeps a chosen row off the hover grey');
   const focus = rulesOf('.ui-dropdown__item:focus-visible');
   assert.ok(focus.length, 'the sheet has a focus rule for a row');
   assert.ok(focus.every((r) => !decl(r, 'background')), 'a focused row paints no ground of its own');
@@ -354,10 +357,10 @@ test('a hovered row takes --float-row-fill, a chosen row the selected fill, and 
     'a focused row keeps the inward ring');
 });
 
-// #970: a row with parts takes no hover ground while the pointer is off its title. A chosen row
-// with parts keeps its selected fill there too. The kit's sheets in a window, with `:hover`
-// read as the attribute desugar() writes, over the rendered rows.
-test('a chosen row with parts keeps its selected fill under the pointer, off its title too', async () => {
+// #970: a row with parts takes no hover ground while the pointer is off its title. Since #1079 a
+// chosen row with parts paints no fill either, at rest or there. The kit's sheets in a window,
+// with `:hover` read as the attribute desugar() writes, over the rendered rows.
+test('a chosen row with parts paints no fill and shows its check, at rest or with the pointer off its title', async () => {
   const html = await markup(({ h, kit }) => h(kit.Dropdown, { variant: 'menu', ariaLabel: 'Notifications', triggerContent: 'Notifications',
     defaultOpen: true, selectedValue: 'payout', items: ['payout', 'report'].map((value) => ({ label: value, value, href: `#${value}`,
       description: 'The bank refused 2 transfers.', onArchive: () => {} })) }));
@@ -366,20 +369,26 @@ test('a chosen row with parts keeps its selected fill under the pointer, off its
     const [chosen, plain] = [...doc.querySelectorAll('.ui-dropdown__item.has-parts')];
     assert.ok(chosen?.classList.contains('is-selected') && !plain.classList.contains('is-selected'), 'the first row is the chosen one');
     const fill = (row) => doc.defaultView.getComputedStyle(row).backgroundColor;
-    const atRest = fill(chosen);
-    assert.notEqual(atRest, 'rgba(0, 0, 0, 0)', `${theme}: the chosen row has a fill`);
+    assert.equal(fill(chosen), 'rgba(0, 0, 0, 0)', `${theme}: the chosen row paints a fill at rest`);
+    // With no fill the check is the mark, so the chosen row shows it and the plain row keeps its room hidden.
+    const tick = (row) => row.querySelector('.ui-dropdown__tick');
+    assert.ok(tick(chosen) && tick(plain), `${theme}: a row of a menu with a chosen row draws no check`);
+    assert.equal(doc.defaultView.getComputedStyle(tick(chosen)).visibility, 'visible', `${theme}: the chosen row's check is hidden`);
+    assert.equal(doc.defaultView.getComputedStyle(tick(plain)).visibility, 'hidden', `${theme}: a plain row shows a check`);
+    assert.equal(chosen.querySelector('.ui-dropdown__open').getAttribute('aria-checked'), 'true', `${theme}: the chosen title is not checked`);
     for (const row of [chosen, plain]) for (const el of [row, row.querySelector('.ui-dropdown__desc')]) el.setAttribute('data-ui-state', 'hover');
-    assert.equal(fill(chosen), atRest, `${theme}: the pointer on the text takes the chosen row off its selected fill`);
+    assert.equal(fill(chosen), 'rgba(0, 0, 0, 0)', `${theme}: the pointer on the text gives the chosen row a ground`);
     assert.equal(fill(plain), 'rgba(0, 0, 0, 0)', `${theme}: the pointer on the text gives a plain row a hover ground`);
   }
 });
 
 // The selected fill in all eight theme and accent cells, as the panel re-declares it in
-// tokens.css: the chosen row differs from the panel by the 1.1:1 floor of a selected fill and
-// from a hovered row, and the label, the check and each badge, its ink on its chip over the
-// fill, keep 4.5:1. LIMITS: token values only, sRGB mixing as colourOf reads it. The rendered
-// rows are DROPDOWN_EDGES=1's and the contrast walk's.
-test('the chosen row\'s selected fill clears the floors in every theme and accent', () => {
+// tokens.css. Since #1079 only the search cursor row takes it: it differs from the panel by the
+// 1.1:1 floor of a selected fill and from a hovered row. The chosen row paints no fill, so its
+// label, check, status word and description keep 4.5:1 in the selected ink on the panel, on the
+// hover grey and on the cursor fill. LIMITS: token values only, sRGB mixing as colourOf reads it.
+// The rendered rows are DROPDOWN_EDGES=1's and the contrast walk's.
+test('the selected fill and the chosen row\'s ink clear the floors in every theme and accent', () => {
   const accents = ['default', ...new Set([...ACCENTS_CSS.matchAll(/\[data-accent="([\w-]+)"\]/g)].map((m) => m[1]))];
   assert.equal(accents.length, 4, `measured ${accents.length} accents, not 4`);
   const handed = rules(TOKENS_CSS).filter((r) => splitSelectorList(r.selector).includes('.ui-dropdown__panel'))
@@ -403,10 +412,12 @@ test('the chosen row\'s selected fill clears the floors in every theme and accen
     const [panel, hover, chosen, label, text] = ['--bg-elevated', '--float-row-fill', '--selected-fill', '--selected-ink', '--text']
       .map((name) => colourOf(`var(${name})`, vars));
     for (const [name, c] of Object.entries({ panel, hover, chosen, label, text })) assert.ok(c, `${at}: ${name} does not resolve`);
-    assert.ok(ratio(chosen, panel) >= 1.1, `${at}: the chosen row is ${ratio(chosen, panel).toFixed(3)}:1 on the panel`);
-    assert.notDeepEqual(chosen, hover, `${at}: the chosen row is the hovered row's grey`);
-    // The label, the check and the status word all take --selected-ink on the chosen row.
-    assert.ok(ratio(label, chosen) >= AA_TEXT, `${at}: the selected ink is ${ratio(label, chosen).toFixed(2)}:1`);
+    assert.ok(ratio(chosen, panel) >= 1.1, `${at}: the search cursor row is ${ratio(chosen, panel).toFixed(3)}:1 on the panel`);
+    assert.notDeepEqual(chosen, hover, `${at}: the search cursor row is the hovered row's grey`);
+    // The label, the check and the status word all take --selected-ink on each ground a chosen row meets.
+    for (const [ground, c] of Object.entries({ panel, hover, cursor: chosen })) {
+      assert.ok(ratio(label, c) >= AA_TEXT, `${at}: the selected ink is ${ratio(label, c).toFixed(2)}:1 on the ${ground}`);
+    }
     // A resting check or status word sits on the panel in --text, which must clear 4.5:1.
     assert.ok(ratio(text, panel) >= AA_TEXT, `${at}: the body ink is ${ratio(text, panel).toFixed(2)}:1`);
     cells++;
