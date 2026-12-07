@@ -360,7 +360,7 @@ test('a hovered row takes --float-row-fill, a chosen row no fill, and a focused 
 // #970: a row with parts takes no hover ground while the pointer is off its title. Since #1079 a
 // chosen row with parts paints no fill either, at rest or there. The kit's sheets in a window,
 // with `:hover` read as the attribute desugar() writes, over the rendered rows.
-test('a chosen row with parts paints no fill, at rest or with the pointer off its title', async () => {
+test('a chosen row with parts paints no fill and shows its check, at rest or with the pointer off its title', async () => {
   const html = await markup(({ h, kit }) => h(kit.Dropdown, { variant: 'menu', ariaLabel: 'Notifications', triggerContent: 'Notifications',
     defaultOpen: true, selectedValue: 'payout', items: ['payout', 'report'].map((value) => ({ label: value, value, href: `#${value}`,
       description: 'The bank refused 2 transfers.', onArchive: () => {} })) }));
@@ -370,6 +370,12 @@ test('a chosen row with parts paints no fill, at rest or with the pointer off it
     assert.ok(chosen?.classList.contains('is-selected') && !plain.classList.contains('is-selected'), 'the first row is the chosen one');
     const fill = (row) => doc.defaultView.getComputedStyle(row).backgroundColor;
     assert.equal(fill(chosen), 'rgba(0, 0, 0, 0)', `${theme}: the chosen row paints a fill at rest`);
+    // With no fill the check is the mark, so the chosen row shows it and the plain row keeps its room hidden.
+    const tick = (row) => row.querySelector('.ui-dropdown__tick');
+    assert.ok(tick(chosen) && tick(plain), `${theme}: a row of a menu with a chosen row draws no check`);
+    assert.equal(doc.defaultView.getComputedStyle(tick(chosen)).visibility, 'visible', `${theme}: the chosen row's check is hidden`);
+    assert.equal(doc.defaultView.getComputedStyle(tick(plain)).visibility, 'hidden', `${theme}: a plain row shows a check`);
+    assert.equal(chosen.querySelector('.ui-dropdown__open').getAttribute('aria-checked'), 'true', `${theme}: the chosen title is not checked`);
     for (const row of [chosen, plain]) for (const el of [row, row.querySelector('.ui-dropdown__desc')]) el.setAttribute('data-ui-state', 'hover');
     assert.equal(fill(chosen), 'rgba(0, 0, 0, 0)', `${theme}: the pointer on the text gives the chosen row a ground`);
     assert.equal(fill(plain), 'rgba(0, 0, 0, 0)', `${theme}: the pointer on the text gives a plain row a hover ground`);

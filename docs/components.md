@@ -728,6 +728,10 @@ its own (#970):
   is on the title, and the title's focus ring. In forced colours its title, its glyph, Archive and Archive's focus ring
   take the highlight text colour. On a phone the title takes the row as its tap zone, and each button
   reaches 44px.
+- A choice in a menu marks its chosen row as a listbox does: a check before its name and no fill.
+  Under `selectedValue` every row is a choice. Otherwise a row is a choice when its `selected` is
+  set, true or false. A choice is a radio item, and the chosen one is checked for a screen reader.
+  A row action or Archive stays a plain menu item.
 
 When a head action or Retry removes itself, the focus goes to the first row, or to the trigger when
 no row is left. When a row action removes its own button, the focus goes to that row's title. When

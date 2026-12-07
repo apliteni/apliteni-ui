@@ -10,11 +10,13 @@ import { Button } from './primitives/Button';
  */
 export type DropdownRowProps = {
   className: string;
-  role: 'option' | 'menuitem';
+  role: 'option' | 'menuitem' | 'menuitemradio';
   tabIndex: -1;
   'data-dd-item': string;
   'data-value'?: string;
   'aria-selected'?: boolean;
+  /** Only on a choice in a menu: the row is a radio item, and the chosen one is checked. */
+  'aria-checked'?: boolean;
   'aria-disabled'?: true;
   href?: string;
   target?: string;
@@ -134,9 +136,20 @@ export function RowBadge({ badge }: { badge: DropdownBadge }) {
 export const AWAY_GLYPH = <Glyph name="externalLink" className="ui-dropdown__more" hidden />;
 export const AWAY_WORDS = <span className="ui-sr">, opens in a new tab</span>;
 
+/** A row's role and its chosen state. An option says it with aria-selected. A choice in a menu is
+ *  a radio item, so the chosen one says it with aria-checked (#1079). */
+export function rowState(asOption: boolean, choice: boolean, selected: boolean) {
+  if (asOption) return { role: 'option' as const, 'aria-selected': selected };
+  return choice ? { role: 'menuitemradio' as const, 'aria-checked': selected } : { role: 'menuitem' as const };
+}
+
+/** The check that marks a chosen row. It is hidden for the eye on every other row, which keeps its room. */
+const TICK = <Glyph name="check" className="ui-dropdown__tick" hidden />;
+
 /** What a row draws inside itself: the mark, the label and its description, the trailing parts.
- *  An unread row says so to a screen reader in its label; the dot is for the eye. */
-export function RowContent({ entry, asOption, sign }: { entry: DropdownItem; asOption: boolean; sign: ReactNode }) {
+ *  An unread row says so to a screen reader in its label; the dot is for the eye.
+ *  `ticked` gives the row the check's slot: every option, and every choice in a menu. */
+export function RowContent({ entry, ticked, sign }: { entry: DropdownItem; ticked: boolean; sign: ReactNode }) {
   return (
     <>
       {entry.avatar
@@ -156,7 +169,7 @@ export function RowContent({ entry, asOption, sign }: { entry: DropdownItem; asO
       )}
       {mutedOf(entry) ? <RowBadge badge={{ text: mutedOf(entry), tone: 'state' }} />
         : entry.badge ? <RowBadge badge={entry.badge} /> : null}
-      {asOption && <Glyph name="check" className="ui-dropdown__tick" hidden />}
+      {ticked && TICK}
       {sign}
     </>
   );
@@ -177,7 +190,8 @@ export function PartsRow({ entry, props, away, draw, refocus }: {
     'aria-describedby': [entry.description && `${id}d`, entry.aside && `${id}a`].filter(Boolean).join(' ') || undefined,
     children: <>{entry.label}{entry.unread && <span className="ui-sr">, unread</span>}{away.words}</> };
   const Tag = props.href ? 'a' : 'div';
-  const part = { role: props.role, 'data-dd-item': '', tabIndex: -1, 'aria-describedby': label.id };
+  // The radio state belongs to the title; an action or Archive stays a plain menu item.
+  const part = { role: 'menuitem' as const, 'data-dd-item': '', tabIndex: -1, 'aria-describedby': label.id };
   // An action or Archive can take its own button or the whole row away: focus goes back
   // to the row's title, or to the row in its place.
   const act = (run?: () => void) => (e: ReactMouseEvent<HTMLElement>) => {
@@ -187,6 +201,7 @@ export function PartsRow({ entry, props, away, draw, refocus }: {
   return (
     <div className={`${props.className} has-parts`} role="presentation">
       {entry.icon && <Glyph name={entry.icon} className="ui-dropdown__ic" />}
+      {props['aria-checked'] !== undefined && TICK}
       <span className="ui-dropdown__main" role="presentation">
         {draw ? draw(entry, label) : <Tag {...label} />}
         {entry.description && <span className="ui-dropdown__desc" id={`${id}d`}>{entry.description}</span>}

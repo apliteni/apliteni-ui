@@ -1553,9 +1553,11 @@ exports[`keeps the shape the vanilla dropdown agreed on: a menu, named as one ov
         "hidden": false,
         "hook": true,
         "href": null,
-        "icons": [],
+        "icons": [
+          "ui-dropdown__tick",
+        ],
         "label": "v1.2.0",
-        "role": "menuitem",
+        "role": "menuitemradio",
         "selected": null,
         "tabindex": "-1",
         "tag": "DIV",

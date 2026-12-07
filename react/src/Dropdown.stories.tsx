@@ -462,5 +462,5 @@ function PartsPanel({ selectedValue }: { selectedValue?: string }) {
 // Archive removes its row, and the focus takes the next row's title.
 export const RowParts: StoryObj<typeof Dropdown> = { render: () => <PartsPanel /> };
 
-// A chosen row with parts keeps its selected fill over every part, also under the pointer.
+// A chosen row with parts paints no fill: its check marks it, and its title says it is checked (#1079).
 export const RowPartsSelected: StoryObj<typeof Dropdown> = { render: () => <PartsPanel selectedValue="report" /> };

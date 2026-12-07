@@ -451,7 +451,7 @@
 .ui-dropdown__ic { display: inline-flex; flex: none; /* muted-ink: glyph — option icon */ color: var(--muted); }
 .ui-dropdown__ic svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.1; }
 
-/* Leading selected tick (listbox variant). Every row keeps the check's room, so the row
+/* Leading selected tick: every option, and every row of a menu that has a chosen row (#1079). Every row keeps the check's room, so the row
    name never moves when the row is chosen. The check is neutral ink, never the accent (#877). */
 .ui-dropdown__tick { order: -1; margin: 0; flex: none; display: inline-flex; visibility: hidden; color: var(--text); }
 .ui-dropdown__tick svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.4; }
@@ -515,7 +515,7 @@
   align-items: flex-start;
 }
 .ui-dropdown__item:has(> .ui-dropdown__main > .ui-dropdown__desc) > :is(.ui-dropdown__ic, .ui-dropdown__tick, .ui-dropdown__more),
-.ui-dropdown__item.has-parts > .ui-dropdown__ic,
+.ui-dropdown__item.has-parts > :is(.ui-dropdown__ic, .ui-dropdown__tick),
 .ui-dropdown__item.is-unread > :is(.ui-dropdown__ic, .ui-dropdown__tick, .ui-dropdown__more) { height: var(--ui-dropdown-line); align-items: center; }
 .ui-dropdown__item:has(> .ui-dropdown__main > .ui-dropdown__desc) > .ui-dropdown__aside,
 .ui-dropdown__item.is-unread > .ui-dropdown__aside { line-height: var(--ui-dropdown-line); }
