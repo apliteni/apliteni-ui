@@ -731,7 +731,8 @@ its own (#970):
 - A choice in a menu marks its chosen row as a listbox does: a check before its name and no fill.
   Under `selectedValue` every row is a choice. Otherwise a row is a choice when its `selected` is
   set, true or false. A choice is a radio item, and the chosen one is checked for a screen reader.
-  A row action or Archive stays a plain menu item.
+  A row action or Archive stays a plain menu item. Once a menu has a choice, every row keeps the
+  check's room, so all row names start on one edge.
 
 When a head action or Retry removes itself, the focus goes to the first row, or to the trigger when
 no row is left. When a row action removes its own button, the focus goes to that row's title. When

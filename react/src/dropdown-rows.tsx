@@ -148,7 +148,7 @@ const TICK = <Glyph name="check" className="ui-dropdown__tick" hidden />;
 
 /** What a row draws inside itself: the mark, the label and its description, the trailing parts.
  *  An unread row says so to a screen reader in its label; the dot is for the eye.
- *  `ticked` gives the row the check's slot: every option, and every choice in a menu. */
+ *  `ticked` gives the row the check's slot: every option, and every row of a menu that has a choice. */
 export function RowContent({ entry, ticked, sign }: { entry: DropdownItem; ticked: boolean; sign: ReactNode }) {
   return (
     <>

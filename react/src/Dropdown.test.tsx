@@ -207,7 +207,7 @@ const CASES: [string, DropdownProps][] = [
   ['a menu with links', { items: [{ label: 'Docs', href: '/docs' }, { label: 'Support', href: 'https://x.test', target: '_blank' }] }],
   ['a select, inferred from a selected item', { items: SELECT }],
   ['a select, named as one', { variant: 'select', items: [{ label: 'One' }, { label: 'Two' }] }],
-  // SELECT sets `selected` on its first row only, so since #1079 that row is a radio item with the check.
+  // SELECT sets `selected` on its first row only, so since #1079 that row is a radio item, and every row keeps the check's slot.
   ['a menu, named as one over items that carry values', { variant: 'menu', items: SELECT }],
   ['a select with a name and a value', { ariaLabel: 'Version', value: '1.2.0', items: SELECT }],
   ['a select with a placeholder and nothing picked', { variant: 'select', items: [{ label: 'One' }, { label: 'Two' }], placeholder: 'Pick one…' }],
@@ -590,6 +590,17 @@ it('a menu with a chosen row with parts checks its title, ticks the row and keep
     expect(row.querySelector('.ui-dropdown__tick')).not.toBeNull();
     expect(within(row).getByRole('menuitem', { name: 'Archive' })).toBeTruthy();
   }
+});
+
+// #1079 review: a menu that marks only its chosen row with `selected` still lines its names up.
+// Every row keeps the check's slot, so a plain row's name starts where the chosen row's does.
+it('a menu with one choice row gives every row the check slot, and the check shows only on the chosen row', () => {
+  const { container } = render(<Dropdown variant="menu" ariaLabel="Projects" defaultOpen
+    items={[{ label: 'Name', value: 'name' }, { label: 'Date', value: 'date', selected: true }]} />);
+  const rows = rowsOf(container.querySelector('.ui-dropdown')!);
+  expect(rows.map((el) => Boolean(el.querySelector(':scope > .ui-dropdown__tick')))).toEqual([true, true]);
+  expect(rows.map((el) => el.classList.contains('is-selected'))).toEqual([false, true]);
+  expect(rows.map((el) => [el.getAttribute('role'), el.getAttribute('aria-checked')])).toEqual([['menuitem', null], ['menuitemradio', 'true']]);
 });
 
 it('a menu with no chosen row keeps plain menu items and draws no check', () => {
