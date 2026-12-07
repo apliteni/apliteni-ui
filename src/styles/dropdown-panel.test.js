@@ -450,8 +450,8 @@ test('the check stands at the row\'s end, and a row name and a group label start
 // A notification list fitted its trigger's box, so its titles wrapped word by word (#1079 round 2).
 // Limit: the declarations only; the browser walk in stories/dropdown-contain.test.js keeps it in view.
 test('a notification list fits its widest row, up to a medium panel and the view\'s room', () => {
-  for (const selector of ['.ui-dropdown__panel:has(> .ui-dropdown__head > .ui-dropdown__head-actions)',
-    '.ui-dropdown__panel:has(.ui-dropdown__item.is-unread)', '.ui-dropdown__panel:has(.ui-dropdown__item.has-parts)']) {
+  for (const selector of ['.ui-dropdown__panel:where(:has(> .ui-dropdown__head > .ui-dropdown__head-actions))',
+    '.ui-dropdown__panel:where(:has(.ui-dropdown__item.is-unread))', '.ui-dropdown__panel:where(:has(.ui-dropdown__item.has-parts))']) {
     const rule = rulesOf(selector)[0];
     assert.ok(rule, `no rule for ${selector}`);
     assert.equal(decl(rule, 'inline-size'), 'max-content', selector);

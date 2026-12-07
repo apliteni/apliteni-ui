@@ -586,10 +586,11 @@
 /* A notification list: a menu panel with head actions, unread rows or rows with parts. Its box
    is its trigger's, so it shrank to its 240px floor and its titles wrapped word by word. It fits
    its widest row instead, up to a medium panel and the view's room, so a title keeps one line
-   where it can. The owner found it in #1079 round 2. why: docs/foundations.md#boxes-below-the-page */
-.ui-dropdown__panel:has(> .ui-dropdown__head > .ui-dropdown__head-actions),
-.ui-dropdown__panel:has(.ui-dropdown__item.is-unread),
-.ui-dropdown__panel:has(.ui-dropdown__item.has-parts) {
+   where it can. A panel's own weight, so a caller's panel class still sets its width.
+   The owner found it in #1079 round 2. why: docs/foundations.md#boxes-below-the-page */
+.ui-dropdown__panel:where(:has(> .ui-dropdown__head > .ui-dropdown__head-actions)),
+.ui-dropdown__panel:where(:has(.ui-dropdown__item.is-unread)),
+.ui-dropdown__panel:where(:has(.ui-dropdown__item.has-parts)) {
   inline-size: max-content;
   max-inline-size: min(var(--panel-md), var(--ui-dropdown-ceiling, calc(100vw - 2 * var(--ui-dropdown-edge))));
 }
