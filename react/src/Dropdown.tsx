@@ -440,7 +440,7 @@ export function Dropdown({
   // A choice in a menu is marked with the check, as in a listbox, because it paints no fill (#1079).
   // Every row is a choice under selectedValue; otherwise a row is one when its `selected` is set.
   const choiceOf = (it: DropdownItem) => selectedValue !== undefined || it.selected !== undefined;
-  // Once one row is a choice, every row keeps the check's slot, so all names start on one edge.
+  // Once one row is a choice, every row keeps the check's room at its end, so the badges line up.
   const slotted = rows.some(choiceOf);
 
   // The rows the query leaves showing, and of those the ones the arrows walk. Both are

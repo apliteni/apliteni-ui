@@ -7,8 +7,8 @@
 .tasks-column__head { padding-top: var(--space-2); }
 .tasks-column__stack { display: flex; flex-direction: column; gap: var(--space-3); }
 
-/* A card's assignee and due date share one line, at its two ends. */
-.tasks-facts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-top: var(--space-2); }
+/* A card's assignee and due date share one line, at its two ends. The card spaces its parts. */
+.tasks-facts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 
 /* A person: the mark, then the name, on one line. */
 .tasks-who { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }

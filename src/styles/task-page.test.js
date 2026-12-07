@@ -75,6 +75,16 @@ test('the toolbar keeps the query search, Group by and View on one line above 56
   has(rule(layout, '.ui-app__title-row:not(:has(+ .ui-app__sub))'), 'margin-bottom: var(--space-8)');
 });
 
+// The owner found the status badge tight under the facts and the column title too far from its
+// cards (#1079 round 2). Limit: the declarations; stories/task-page.test.js draws the board.
+test('a movable card spaces its parts by the inner gap, and a column title stands the inner gap over its cards', () => {
+  const body = rule(CARD, '.ui-card--movable .ui-card__body');
+  for (const decl of ['display: flex', 'flex-direction: column', 'gap: var(--space-2)']) has(body, decl);
+  has(rule(CARD, '.ui-card--movable .ui-card__body > .ui-card__title'), 'margin: 0');
+  has(rule(CARD, '.ui-card--movable .ui-card__body > .ui-badge'), 'align-self: flex-start');
+  has(rule(read('layout.css'), '.ui-card-board .ui-card__head'), 'margin-bottom: var(--space-2)');
+});
+
 test('a board scrolls its columns sideways and takes the inward scroll band', () => {
   const body = rule(CARD, '.ui-card-board');
   for (const decl of ['overflow-x: auto', 'overscroll-behavior-x: contain', 'padding: var(--space-1)']) has(body, decl);

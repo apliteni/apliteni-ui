@@ -23,14 +23,15 @@ function Example({ initialEntity = 'studio', defaultOpen = false }) {
       pathname="/overview"
       account={{ name: 'Demo User', email: 'demo@example.com' }}
       onSignOut={() => {}}
-      actions={<div style={{ marginLeft: 'auto' }}><Dropdown
+      tools={<Dropdown
         ariaLabel="Entity"
         variant="select"
+        size="sm"
         align="end"
         items={entities.map((item) => ({ ...item, selected: item.value === entity }))}
         onSelect={(value) => setEntity(String(value))}
         defaultOpen={defaultOpen}
-      /></div>}
+      />}
     >
       <Card title={`${selected.label} activity`}>
         <KeyValueList rows={[
