@@ -20,9 +20,10 @@ function messages(id: string, hint?: string, error?: string) {
   return [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined;
 }
 
-function Frame({ id, labelId, label, hint, error, required, children }: FieldMessage & { id: string; labelId?: string; required?: boolean; children: ReactNode }) {
+// `unbound` drops the label's `for` while the field shows no control of its own, such as a file list.
+function Frame({ id, labelId, label, hint, error, required, unbound, children }: FieldMessage & { id: string; labelId?: string; required?: boolean; unbound?: boolean; children: ReactNode }) {
   return <div className="ui-field">
-    <label className="ui-field__label" id={labelId} htmlFor={id}>{label}{required && <span className="ui-field__req" aria-hidden="true">*</span>}</label>
+    <label className="ui-field__label" id={labelId} htmlFor={unbound ? undefined : id}>{label}{required && <span className="ui-field__req" aria-hidden="true">*</span>}</label>
     {children}
     {error && <div id={`${id}-error`} className="ui-field__error" role="alert"
       dangerouslySetInnerHTML={{ __html: icon('alert') + esc(error) }} />}
@@ -187,7 +188,8 @@ export function FileField({ label, hint, error, required, disabled, files, onFil
     onFileChange?.(chosen[0] ?? null);
   };
   const pick = () => { if (!disabled) input.current?.click(); };
-  return <Frame {...{ id, label, hint, error, required }}>
+  const labelId = `${id}-label`;
+  return <Frame {...{ id, labelId, label, hint, error, required }} unbound={list.length > 0}>
     <div className={`ui-file${compact ? ' ui-file--compact' : ''}${dragging && !disabled ? ' is-dragging' : ''}${list.length ? ' has-files' : ''}${error ? ' is-invalid' : ''}${disabled ? ' is-disabled' : ''}`}
       onClick={pick}
       onDragOver={event => { event.preventDefault(); if (!disabled) setDragging(true); }}
@@ -206,9 +208,9 @@ export function FileField({ label, hint, error, required, disabled, files, onFil
         ? <>
           {!compact && <div className="ui-file__head">
             <span className="ui-file__count">{count}</span>
-            {onRemoveAll && <Button onClick={onRemoveAll} disabled={disabled}>Remove all</Button>}
+            {onRemoveAll && <Button onClick={onRemoveAll} disabled={disabled} aria-describedby={labelId}>Remove all</Button>}
           </div>}
-          <ul className="ui-file__rows">
+          <ul className="ui-file__rows" aria-labelledby={labelId}>
             {list.map((f, i) => <li key={i}>
               <FileRow file={f} disabled={disabled}
                 onRemove={onRemove && (() => onRemove(f))}
