@@ -235,6 +235,12 @@ test('the ring is declared once, and the two bands differ only in where they lan
     assert.match(d.value.trim(), /^var\(--ring-width\) solid (?:CanvasText|HighlightText)$/,
       `${d.file}: a forced-colours --ring other than the width in CanvasText or HighlightText is drift`);
   }
+  // The band is the ink of the ground it stands on, not the accent: Artur, #860.
+  const inkOf = { ':root': 'var(--text)', '.ui-card__page': 'var(--text)', '.ui-selection-bar__control': 'var(--inverse-text)' };
+  for (const d of declarations.filter((x) => x.name === '--ring-color')) {
+    const scope = d.selector.startsWith(':root') ? ':root' : d.selector;
+    assert.equal(d.value.trim(), inkOf[scope], `${d.selector} draws the band in ${d.value.trim()}, not in the ink of its ground`);
+  }
   assert.equal(value('--ring'), 'var(--ring-width) solid var(--ring-color)',
     'the band is no longer --ring-width of solid --ring-color — tune it at the widths, not here');
   assert.equal(value('--ring-offset'), 'var(--ring-gap-width)',

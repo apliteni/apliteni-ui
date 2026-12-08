@@ -7,7 +7,7 @@
  * selected ink, as the whole mark, and SC 1.4.11 asks 3:1 of it on the panel. This
  * measures the check and the label, and what hover and focus do. Hover gives the chosen
  * row the hover ground any row takes and draws no outline, and focus adds no ground under
- * the kit's band in the accent, an `outline` since #578, rather than a native one (#457). Subjects are swept from the stories, not listed,
+ * the kit's band in the ink, an `outline` since #578, rather than a native one (#457). Subjects are swept from the stories, not listed,
  * and a sweep that finds none fails.
  * why: docs/components.md#filter-bar,
  *      guidelines/accessibility-floor.md#status-labels
@@ -218,7 +218,7 @@ function hoverGround(subject) {
 function measureStates(subject) {
   const { row, win } = subject;
   const rest = rowGround(subject);
-  const accent = substitute(subject.vars.get('--accent'), subject.vars).trim();
+  const ring = substitute(subject.vars.get('--ring-color'), subject.vars).trim();
   assert.ok(sameGround(effectiveBackground(row, win), rest), `${subject.id}: at rest the chosen row paints a fill on the panel`);
   const out = {};
   try {
@@ -230,12 +230,12 @@ function measureStates(subject) {
         measureHover(subject, { rest, edge, cs });
       } else {
         assert.ok(sameGround(effectiveBackground(row, win), rest), `${subject.id}: ${state} paints a ground on the chosen row`);
-        // Since #578 the band is a real `outline` in the accent, carried out by
+        // Since #578 the band is a real `outline` in --ring-color, carried out by
         // --ring-offset, so the outline is where the band is read rather than the
         // shadow. A solid edge in any other ink is the browser's own. #457, #578
         assert.ok(edge.width > 0 && edge.style === 'solid',
           `${subject.id}: focus draws no kit ring (${cs.outlineStyle})`);
-        assert.deepEqual(edge.ink, parseColour(accent),
+        assert.deepEqual(edge.ink, parseColour(ring),
           `${subject.id}: focus falls back to a native outline (${cs.outline})`);
       }
       out[state] = cs.boxShadow;
