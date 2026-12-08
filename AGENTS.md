@@ -507,10 +507,14 @@ It walks 10 sizes and 6 devices. Report the result in the PR. CI runs only the s
 ## Check the field actions locally
 
 Before opening a PR that changes a field action in React `<TextField>`, `<SearchField>` or
-`<QuerySearch>`, or the `.ui-glyph-action` rules in `src/styles/input.css`, walk the actions' keys,
-clicks and taps in a real browser. Run `npm run build-storybook` first, then:
+`<QuerySearch>`, the `.ui-glyph-action` rules in `src/styles/input.css`, or the text before and
+after a value in `react/src/Field.css`, walk the actions' keys, clicks and taps in a real browser.
+Run `npm run build-storybook` first, then:
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js FIELD_ACTIONS=1 node --test stories/field-actions.test.js`
 It finds each kind of field action that a story draws, and fails a kind that no walk reaches.
+It measures the 8px gap between the value and the text before or after it.
+It opens each Fields story with a row of fields at 390×844 with a 32px browser default font,
+in both themes, and fails a page that scrolls sideways.
 It walks 10 sizes and 6 devices. Report the result in the PR. CI runs only the source half, in
 `react/src/Field.test.tsx`.
 

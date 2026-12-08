@@ -30,6 +30,8 @@ const KEPT = [
   { file: 'layout.css', selector: FIELD_CIRCLE, value: '16px' },
   // A proposed value takes the field trigger's size, so Apply moves no letter. #888
   { file: 'ProposedValue.css', selector: '.ui-field > .ui-proposed > .ui-proposed__value', value: '16px' },
+  // A text before or after the value takes the field's size, so it stays on the value's line. #979
+  { file: 'Field.css', selector: '.ui-input-addon__before, .ui-input-addon__after', value: '16px' },
 ];
 
 const kept = (d) => KEPT.find(k => k.file === d.file && d.property === 'font-size' && k.value === d.value

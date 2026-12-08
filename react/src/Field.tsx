@@ -4,6 +4,7 @@ import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
 import { FieldContext } from './fieldContext';
 import { actionName, clearInput, CopyGlyph, GlyphAction, useHasText } from './FieldAction';
+import { useAddonRoom } from './FieldAddon';
 import { FileRow } from './FileRow';
 import type { FileDropFile } from './FileDrop';
 import './Field.css';
@@ -66,11 +67,18 @@ export function Field({ id: suppliedId, label, hint, error, required, children }
 
 export type TextFieldProps = FieldMessage & Omit<InputHTMLAttributes<HTMLInputElement>, Wiring | 'type'> & {
   type?: 'text' | 'number' | 'email' | 'password' | 'search'; unit?: string;
+  /** A short text inside the field before the value, such as a currency. The control's
+      description reads it. Not `prefix`: React's input attributes already hold that name. */
+  before?: string;
+  /** A short text inside the field after the value, such as "per month". A number field's
+      `unit` is the same text. */
+  after?: string;
   /** Kit glyph name, as Button, Dropdown and vanilla input() take it. Decorative;
       the label supplies the control's name. */
   icon?: string;
   /** A glyph at the end of the field: `reveal` shows and hides a password, `clear` empties
-      the field while it holds text, and `copy` copies the value. A field with a unit takes none. */
+      the field while it holds text, and `copy` copies the value. A field with a text after the
+      value takes none. */
   action?: 'reveal' | 'clear' | 'copy';
 };
 type ActionEndProps = {
@@ -92,31 +100,41 @@ function forward<T>(ref: ForwardedRef<T>, node: T) {
   if (typeof ref === 'function') ref(node); else if (ref) ref.current = node;
 }
 
-export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField({ label, hint, error, required, type = 'text', unit, icon: glyph, action: requested, className = '', ...props }, ref) {
+type InputGroupProps = { id: string; glyph?: string; before?: string; after?: string; action?: TextFieldProps['action']; control: ReactNode; end: ReactNode };
+
+// The parts around the input: a leading glyph, a text before and after the value, and the action.
+// icon() already marks the svg aria-hidden, so the span vanilla emits carries
+// nothing extra — this is byte-for-byte the vanilla input({ icon }) group.
+function InputGroup({ id, glyph, before, after, action, control, end }: InputGroupProps) {
+  const room = useAddonRoom(before, after);
+  const group = [glyph && 'ui-input-group', (before || after) && 'ui-input-addon', action && 'ui-input-action'].filter(Boolean).join(' ');
+  if (!group) return control;
+  return <div ref={room.group} className={group} style={room.style}>
+    {glyph && <span className="ui-input-group__icon" dangerouslySetInnerHTML={{ __html: icon(glyph) }} />}
+    {before && <span id={`${id}-before`} className="ui-input-addon__before">{before}</span>}
+    {control}
+    {after && <span id={`${id}-after`} className="ui-input-addon__after">{after}</span>}
+    {end}
+  </div>;
+}
+
+export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField({ label, hint, error, required, type = 'text', before, after: suppliedAfter, unit, icon: glyph, action: requested, className = '', ...props }, ref) {
   const id = useId();
   const input = useRef<HTMLInputElement | null>(null);
   const [shown, setShown] = useState(false);
-  const hasUnit = type === 'number' && !!unit;
-  const action = hasUnit ? undefined : requested;
+  const after = suppliedAfter ?? (type === 'number' ? unit : undefined);
+  const action = after ? undefined : requested;
   const { hasText, track } = useHasText(input, props.value, props.defaultValue);
-  const describedBy = [messages(id, hint, error), hasUnit ? `${id}-unit` : ''].filter(Boolean).join(' ') || undefined;
+  const describedBy = [messages(id, hint, error), before && `${id}-before`, after && `${id}-after`].filter(Boolean).join(' ') || undefined;
   const control = <input ref={node => { input.current = node; forward(ref, node); }} {...props} {...wiring(id, hint, error)} required={required}
     type={action === 'reveal' && shown ? 'text' : type} aria-describedby={describedBy}
     inputMode={type === 'number' ? 'decimal' : props.inputMode}
     onInput={event => { track(event); props.onInput?.(event); }}
     className={`ui-input${error ? ' is-invalid' : ''} ${className}`} />;
-  // icon() already marks the svg aria-hidden, so the span vanilla emits carries
-  // nothing extra — this is byte-for-byte the vanilla input({ icon }) group.
-  const unitSpan = hasUnit ? <span id={`${id}-unit`} className="ui-field-number__unit">{unit}</span> : null;
   const end = <ActionEnd {...{ action, id, label, input, shown, hasText }} onToggle={() => setShown(!shown)}
     disabled={props.disabled} readOnly={props.readOnly} />;
-  const group = [glyph && 'ui-input-group', hasUnit && 'ui-field-number', action && 'ui-input-action'].filter(Boolean).join(' ');
   return <Frame {...{ id, label, hint, error, required }}>
-    {group
-      ? <div className={group}>
-        {glyph && <span className="ui-input-group__icon" dangerouslySetInnerHTML={{ __html: icon(glyph) }} />}{control}{unitSpan}{end}
-      </div>
-      : control}
+    <InputGroup {...{ id, glyph, before, after, action, control, end }} />
   </Frame>;
 });
 
