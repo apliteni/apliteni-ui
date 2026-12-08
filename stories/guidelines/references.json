@@ -1085,8 +1085,8 @@
    },
    {
     "file": "react/src/FileRow.tsx",
-    "pattern": "status === 'error' && onRetry",
-    "after": "{(onRemove || (status === 'error' && onRetry && file.retryable)) && <span className=\"ui-drop__actions\">"
+    "pattern": "status === 'error' && Boolean(onRetry && file.retryable)",
+    "after": "const retry = status === 'error' && Boolean(onRetry && file.retryable);"
    }
   ],
   "button-path": [

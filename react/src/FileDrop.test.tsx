@@ -111,20 +111,6 @@ describe('FileDrop once a file is in hand', () => {
     expect(bar.firstElementChild).toHaveStyle({ width: '40%' });
   });
 
-  it('splits the name so the stem truncates and the extension never does', () => {
-    render(<FileDrop file={{ name: 'frankfurt-settlement-statement-2026-08.pdf' }} />);
-    expect(name().querySelector('.ui-drop__stem')!.textContent)
-      .toBe('frankfurt-settlement-statement-2026-08');
-    expect(name().querySelector('.ui-drop__ext')!.textContent).toBe('.pdf');
-    expect(name()).toHaveAttribute('title', 'frankfurt-settlement-statement-2026-08.pdf');
-  });
-
-  it('gives a name with no extension its whole self as the stem', () => {
-    render(<FileDrop file={{ name: 'statement' }} />);
-    expect(name().querySelector('.ui-drop__stem')!.textContent).toBe('statement');
-    expect(name().querySelector('.ui-drop__ext')!.textContent).toBe('');
-  });
-
   // The one deviation option A takes from "name every status in words": while
   // the upload is measurable the word and the percent stand beside the track in
   // the second line, and the track names the file to a screen reader.

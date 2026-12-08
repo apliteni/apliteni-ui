@@ -234,7 +234,10 @@ test('the photo upload stories keep one avatar button and hold through each key,
       document.querySelector('#storybook-root').style.minWidth = '200vw';
     }, true)), 'sideways', empty(false));
     // The story is centred and small, so the walk moves it far on a phone to pass 0.1.
+    // Chromium counts no shift in a fresh context's first moments after the load, so the move
+    // waits 600ms. Without it only the first context of a browser scored; later ones scored 0.
     await mutate(phone, EMPTY, async (page) => {
+      await page.waitForTimeout(600);
       await page.evaluate(() => { Object.assign(document.querySelector('#storybook-root').style, { position: 'relative', top: '450px', minWidth: '380px' }); });
       await page.waitForFunction(() => window.__cls >= 0.1);
     }, 'layout shift', empty(true));

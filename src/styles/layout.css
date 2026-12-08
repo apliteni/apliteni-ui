@@ -797,7 +797,7 @@
   letter-spacing: var(--tracking-tight);
   margin-bottom: 7px;
 }
-.ui-auth__sub { color: var(--text); font-size: var(--text-base); line-height: 1.55; margin-bottom: 26px; }
+.ui-auth__sub { color: var(--text); font-size: var(--text-base); line-height: var(--line-body); margin-bottom: 26px; }
 .ui-auth__foot { margin-top: 24px; text-align: center; font-size: var(--text-sm); color: var(--text); }
 /* #850: "or" keeps its two lines and stands centred at the label rank, with the group gap
    above and below it. why: docs/foundations.md#spacing-and-rhythm */
@@ -823,7 +823,7 @@
 }
 .ui-scope__icon svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.8; }
 .ui-scope__t { color: var(--strong); font-size: var(--text-base); font-weight: 500; }
-.ui-scope__d { color: var(--text); font-size: var(--text-sm); margin-top: 2px; line-height: 1.5; }
+.ui-scope__d { color: var(--text); font-size: var(--text-sm); margin-top: 2px; line-height: var(--line-compact); }
 
 /* -- Landing hero -------------------------------------------------------- */
 .ui-hero {

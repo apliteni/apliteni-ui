@@ -267,12 +267,12 @@
      plot. #863 */
   .ui-chart__range { --tap-clear-y: calc(var(--space-2, 8px) * 2); }
   /* The trend in that row opens its basis on a tap, and its line is 19px. A row with no
-     range menu is only that line tall, so the row stands at least 44 less twice the 8px to
+     range menu is only that line tall, so the row stands at least 44 less twice the 4px to
      the figure, plus 4px because the line sits up to 0.25px off the row's centre: the layer
      then stops 2px under the figure. A range trigger already makes the row 34px. 14px a
      side brings the layer to the floor. Across, the auto margin before the trend leaves
      12px or more to the trigger. #953, rev_4560da1b6396/d2 */
-  .ui-chart__range:has(> .ui-tip-host) { min-height: calc(var(--tap-min) - var(--space-2, 8px) * 2 + var(--space-1, 4px)); }
+  .ui-chart__range:has(> .ui-tip-host) { min-height: calc(var(--tap-min) - var(--space-1, 4px) * 2 + var(--space-1, 4px)); }
   .ui-chart__range > .ui-tip-host { --tap-clear-x: var(--tap-gap); --tap-clear-y: calc(var(--space-3, 12px) * 2 + var(--space-1, 4px)); }
 
   /* The selection box is 19px in a 58px row and a 34px header: the layer has room to reach the floor both ways. */

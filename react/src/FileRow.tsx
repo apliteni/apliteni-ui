@@ -1,6 +1,6 @@
 import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
-import type { FileDropFile, FileDropKind } from './FileDrop';
+import type { FileDropFile, FileDropKind } from './FileDropFile';
 
 // A done file's presence is its status, so it shows its size only — no word and
 // no check. An uploading file writes its word and percent in the second line,
@@ -23,6 +23,23 @@ const splitName = (name: string) => {
 
 const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(' ');
 
+/** The second line: an uploading file's word and percent, or any other file's size. */
+const metaText = (file: FileDropFile, word: string | undefined) => {
+  if ((file.status ?? 'uploading') !== 'uploading') return file.size ?? '';
+  if (file.progress === undefined) return [word, file.size].filter(Boolean).join(' ');
+  return `${word} ${file.progress}%${file.size ? ` of ${file.size}` : ''}`;
+};
+
+type RowActionsProps = { retry: boolean; onRemove?: () => void; onRetry?: () => void; disabled?: boolean; removeLabel: string; retryLabel: string };
+function RowActions({ retry, onRemove, onRetry, disabled, removeLabel, retryLabel }: RowActionsProps) {
+  if (!onRemove && !retry) return null;
+  return <span className="ui-drop__actions">
+    {retry && <Button size="sm" icon="refresh" onClick={onRetry} disabled={disabled}>{retryLabel}</Button>}
+    {onRemove && <Button variant="ghost" size="sm"
+      onClick={onRemove} disabled={disabled}>{removeLabel}</Button>}
+  </span>;
+}
+
 export function FileRow({ file, onRemove, onRetry, disabled, removeLabel = 'Remove', retryLabel = 'Retry' }: {
   file: FileDropFile;
   onRemove?: () => void;
@@ -35,16 +52,8 @@ export function FileRow({ file, onRemove, onRetry, disabled, removeLabel = 'Remo
   const word = status === 'error' ? file.error ?? WORDS.error : file.state ?? WORDS[status];
   const [stem, ext] = splitName(file.name);
   const hasBar = status === 'uploading' && file.progress !== undefined;
-  let meta = '';
-  if (status === 'error') {
-    meta = file.size ?? '';
-  } else if (status === 'uploading') {
-    meta = file.progress !== undefined
-      ? `${word} ${file.progress}%${file.size ? ` of ${file.size}` : ''}`
-      : [word, file.size].filter(Boolean).join(' ');
-  } else {
-    meta = file.size ?? '';
-  }
+  const meta = metaText(file, word);
+  const retry = status === 'error' && Boolean(onRetry && file.retryable);
   return <div className={cx('ui-drop__file', status === 'error' && 'ui-drop__file--failed')}>
     <span className="ui-drop__icon" aria-hidden="true"><Icon name={KIND_ICONS[file.kind ?? 'document']} /></span>
     <span className="ui-drop__text">
@@ -53,12 +62,7 @@ export function FileRow({ file, onRemove, onRetry, disabled, removeLabel = 'Remo
       </span>
       {meta && <span className="ui-drop__meta">{meta}</span>}
     </span>
-    {(onRemove || (status === 'error' && onRetry && file.retryable)) && <span className="ui-drop__actions">
-      {status === 'error' && onRetry && file.retryable
-        && <Button size="sm" icon="refresh" onClick={onRetry} disabled={disabled}>{retryLabel}</Button>}
-      {onRemove && <Button variant="ghost" size="sm"
-        onClick={onRemove} disabled={disabled}>{removeLabel}</Button>}
-    </span>}
+    <RowActions retry={retry} onRemove={onRemove} onRetry={onRetry} disabled={disabled} removeLabel={removeLabel} retryLabel={retryLabel} />
     {hasBar && <span className="ui-drop__bar" role="progressbar" aria-label={file.name}
       aria-valuenow={file.progress} aria-valuemin={0} aria-valuemax={100}>
       <span style={{ width: `${file.progress}%` }} />
