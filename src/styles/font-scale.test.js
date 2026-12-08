@@ -1,4 +1,4 @@
-// Every component size is one step of the --text-* scale, with no pixel offset. Seven
+// Every component size is one step of the --text-* scale, with no pixel offset. Four
 // declarations keep another size, and each one is named below with its reason. #814
 // why: docs/foundations.md#typefaces
 //
@@ -30,13 +30,6 @@ const KEPT = [
   { file: 'layout.css', selector: FIELD_CIRCLE, value: '16px' },
   // A proposed value takes the field trigger's size, so Apply moves no letter. #888
   { file: 'ProposedValue.css', selector: '.ui-field > .ui-proposed > .ui-proposed__value', value: '16px' },
-  // Fluid display type of the landing page.
-  { file: 'layout.css', selector: '.ui-hero__title', value: 'clamp(38px, 6.4vw, 66px)' },
-  { file: 'layout.css', selector: '.ui-hero__sub', value: 'clamp(16px, 2.1vw, 20px)' },
-  { file: 'layout.css', selector: '.ui-section-head h2', value: 'clamp(28px, 4vw, 40px)' },
-  // Inline code follows its sentence, and never draws under the smallest step.
-  { file: 'code.css', selector: '.ui-code', value: 'max(0.9em, var(--text-xs))' },
-  { file: 'callout.css', selector: '.ui-callout code', value: 'max(0.92em, var(--text-xs))' },
 ];
 
 const kept = (d) => KEPT.find(k => k.file === d.file && d.property === 'font-size' && k.value === d.value
@@ -75,7 +68,7 @@ test('every React sheet size is one step of the scale', () => {
   assert.deepEqual(reactDeclarations.filter(d => d.invalid), []);
 });
 
-test('the seven kept sizes are each still in the source', () => {
+test('the four kept sizes are each still in the source', () => {
   const found = [...declarations, ...reactDeclarations].filter(d => d.kept);
   assert.equal(found.length, KEPT.length, found.map(d => `${d.file} ${d.selector}`).join('\n'));
   for (const k of KEPT) assert(found.some(d => d.file === k.file && d.value === k.value), `${k.file} ${k.value}`);
@@ -94,8 +87,9 @@ test('the gate rejects an offset, a pixel size and an em size without its floor'
 });
 
 test('only the kept sizes admit another value, each in its own rule', () => {
-  assert.equal(inspect('.ui-hero__title { font-size: clamp(38px, 6.4vw, 66px); }', 'layout.css')[0].invalid, false);
-  assert.equal(inspect('.ui-hero__title { font-size: clamp(38px, 6vw, 66px); }', 'layout.css')[0].invalid, true);
+  // The landing display sizes moved onto the scale in #987's figures pass, so a
+  // clamp there is a step off the scale and is rejected.
+  assert.equal(inspect('.ui-hero__title { font-size: clamp(38px, 6.4vw, 66px); }', 'layout.css')[0].invalid, true);
   assert.equal(inspect('.other { font-size: clamp(12px, 2vw, 16px); }', 'layout.css')[0].invalid, true);
   assert.equal(inspect('input { font-size: 16px !important; }', 'field-zoom.css')[0].invalid, false);
   assert.equal(inspect('input { font-size: 15px !important; }', 'field-zoom.css')[0].invalid, true);
@@ -107,14 +101,15 @@ test('only the kept sizes admit another value, each in its own rule', () => {
     .filter(d => d.invalid).length, 0);
 });
 
-// A panel title is one role, so it is one step in every panel. #814
-test('every panel title is --text-md', () => {
+// A panel title is one role, so it is one step in every panel. #814, #987
+// (the reading-surface pass moves the step from the medium to the large size).
+test('every panel title is --text-lg', () => {
   const titles = ['.ui-confirm__title', '.ui-drawer__title', '.ui-empty__title', '.ui-denied__title',
     '.ui-sx--compact .ui-sx__title', '.rx-modal__title'];
   const all = [...declarations, ...reactDeclarations];
   for (const selector of titles) {
     const found = all.filter(d => d.selector === selector && d.property === 'font-size');
     assert.equal(found.length, 1, `${selector}: one size`);
-    assert.equal(found[0].value, 'var(--text-md)', selector);
+    assert.equal(found[0].value, 'var(--text-lg)', selector);
   }
 });

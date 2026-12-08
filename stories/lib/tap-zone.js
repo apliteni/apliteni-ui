@@ -371,6 +371,13 @@ export const PROBE = ({ html, size, interior, families, within }) => {
   // is not a neighbour: activating either runs the outer one, so the outer
   // taking the inner's pixels is the markup working, not a zone misfiring.
   const related = (a, b) => els[a].contains(els[b]) || els[b].contains(els[a]);
+  /** The nearest ancestor that scrolls its content, or null. */
+  const scroller = (el) => {
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      if (getComputedStyle(a).overflowY !== 'visible') return a;
+    }
+    return null;
+  };
 
   const out = [];
   for (let i = 0; i < els.length; i++) {
@@ -468,6 +475,16 @@ export const PROBE = ({ html, size, interior, families, within }) => {
       if (j === i || related(i, j)) continue;
       const o = drawn[j];
       if (o.right > d.left && o.left < d.right && o.bottom > d.top && o.top < d.bottom) overlapping.add(j);
+    }
+    // A scroll panel drawn over this control, such as an open menu, already covers it with
+    // its rows. Chromium hit-tests the rows of a panel on a fractional offset up to 1px from
+    // their layout boxes, so the row after the last overlapping one can win the edge pixel.
+    // That row is the same panel, so it is left out too. #987
+    const covers = [...overlapping].map((j) => scroller(els[j])).filter((p) => p && !p.contains(els[i]));
+    if (covers.length) {
+      for (let j = 0; j < boxes.length; j++) {
+        if (j !== i && !related(i, j) && covers.includes(scroller(els[j]))) overlapping.add(j);
+      }
     }
 
     // Points are packed into one integer each, and never capped: a truncated

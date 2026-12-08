@@ -26,11 +26,11 @@ export const SPEC_CSS = `
     /* The avatar moved onto the names' edge: the symbol box and its gap. */
     .tp-rail.tp-av--off > .ui-app__rail .ui-app__user .ui-app__av { margin-inline-start: calc(var(--space-2) + var(--ui-app-av) + var(--space-2)); }
     .tp-out__row { display: flex; align-items: baseline; gap: var(--space-3);
-      font: 400 13px/1.5 var(--font-sans); color: var(--text); }
-    /* Rank chip. Longhands and no line-height, because the chip rank inherits
-       one; the ink is the body's, like everything else on this page. */
+      font: var(--weight-normal) var(--text-base)/var(--line-body) var(--font-sans); color: var(--text); }
+    /* Rank chip, at the keyboard-shortcut rank: the same 12px mono, the detail
+       line, and normal weight, so it reads as a note, not a heading. */
     .tp-out__rank { font-family: var(--font-mono); font-size: var(--text-xs);
-      font-weight: var(--weight-semibold); color: var(--text);
+      line-height: var(--line-detail); font-weight: var(--weight-normal); color: var(--text);
       border-radius: var(--radius-xs); padding: 1px 6px; flex: none; }
     .tp-out__row--2 { padding-left: var(--space-4); }
     .tp-out__row--3 { padding-left: var(--space-8); }
@@ -74,16 +74,17 @@ export const SPEC_CSS = `
 
     /* One ink, and size carries the rank. Every text below is var(--text), and
        every size is a row of the table in docs/foundations.md#labels-and-titles
-       rather than a number of this page's own: 30, 18, 14.5, 13. The selectors
+       rather than a number of this page's own: page-title, section, body,
+       caption. The selectors
        belong to stories/guidelines/_layout.js, which draws sixteen other
        guideline pages, so they are restated here — after it — and only this page
        moves. The caption claims its rank in a note, which #310 taught the gate to
        read on a story; noting the three above it is that sweep's next step.
        why: #298, decided by Artur on 2026-09-13 */
     .gc > h1 { font-size: var(--text-2xl); font-weight: var(--weight-bold);
-      line-height: 1.1; color: var(--text); }
-    .gc-imperative { font-size: var(--text-lg); font-weight: var(--weight-semibold);
-      line-height: var(--leading-snug); color: var(--text); }
+      line-height: var(--line-page); color: var(--text); }
+    .gc-imperative { font-size: var(--text-xl); font-weight: var(--weight-semibold);
+      line-height: var(--line-section); color: var(--text); }
     /* --prose-body, because the why is body size now; the shared sheet's
        --prose-dense is the step for prose set below 13px. The top margin is what
        one ink costs: the shared sheet leaves 0px under a caption, which ink used
@@ -93,14 +94,14 @@ export const SPEC_CSS = `
        two; it collapses on a rule with no specimen pair.
        why: #298 — the caption's own rank arrived in #310 */
     .gc-why { font-size: var(--text-base); font-weight: var(--weight-normal);
-      line-height: var(--leading-normal); color: var(--text);
+      line-height: var(--line-body); color: var(--text);
       margin-block-start: var(--space-3);
       max-width: var(--prose-body); }
     /* The caption's own row, #310: 13px at the body's weight, so the smaller
        line under a specimen stops reading as the bolder of the two. Not the
        label's --muted ink either — one ink on this page. The leading is written
-       out because the rank inherits one and the shared sheet's shorthand pinned
-       1.55: dropping the property here would leave that number standing. */
+       out because the rank takes the detail line and the shared sheet's shorthand
+       pinned 1.55: dropping the property here would leave that number standing. */
     .gc-cell__cap {
       /* rank: caption */
       font-size: var(--text-sm); font-weight: var(--weight-normal);

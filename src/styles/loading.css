@@ -110,20 +110,22 @@
 }
 .ui-denied__title {
   color: var(--text);
-  font-size: var(--text-md);
-  font-weight: var(--weight-medium);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-body);
   margin: 2px 0 0;
 }
 .ui-denied__sub {
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   max-width: var(--prose-caption);
   margin: 0;
-  line-height: 1.55;
+  line-height: var(--line-body);
 }
 /* The missing scope, verbatim. A reader who can name what they lack can ask
    for it; "insufficient permissions" sends them to a ticket to find out. */
 .ui-denied__need {
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
+  line-height: var(--line-body);
   margin-top: 4px;
 }
 .ui-denied__actions {

@@ -30,7 +30,7 @@
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
-  line-height: var(--leading-tight);
+  line-height: var(--line-detail);
   color: var(--text);
   background: none;
   border: 1px solid var(--control-edge);
@@ -97,7 +97,7 @@
 .ui-seg button.ui-seg--icon { min-height: 0; padding: 5px; }
 .ui-seg button.ui-seg--icon svg { width: 20px; height: 20px; stroke-width: 1.8; }
 
-.ui-seg--sm button { min-height: var(--btn-height-sm); padding: var(--space-1) var(--space-3); font-size: var(--text-sm); line-height: var(--leading-tight); }
+.ui-seg--sm button { min-height: var(--btn-height-sm); padding: var(--space-1) var(--space-3); font-size: var(--text-sm); line-height: var(--line-detail); }
 .ui-seg--block { display: flex; align-self: stretch; justify-self: stretch; }
 .ui-seg--block button { flex: 1; }
 

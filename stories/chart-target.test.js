@@ -570,13 +570,22 @@ test(
         for (const id of ids) {
           await page.goto(`http://127.0.0.1:${served.port}/iframe.html?id=${id}&globals=theme:light`, { waitUntil: 'load' });
           await page.waitForFunction(() => document.querySelectorAll('.ui-chart__hit').length > 0);
+          // A chart can still move after its first hit area draws, so the box waits for the
+          // story's render and the fonts. Without them, a stale box missed one chart a run.
+          await page.waitForFunction((story) => window.__STORYBOOK_PREVIEW__?.currentRender?.phase === 'finished'
+            && window.__STORYBOOK_PREVIEW__.currentRender.id === story, id);
+          await page.waitForFunction(() => document.fonts.status === 'loaded');
           const media = await page.evaluate(() => matchMedia('(pointer: coarse) and (hover: none)').matches);
           assert.ok(media, `The rig did not report a touch screen at ${view.width}.`);
           // The first chart that draws bars, and its first bar's hit area.
           const bar = await page.evaluate((mutation) => {
             if (mutation === 'painted') {
-              document.querySelectorAll('.ui-chart__svg > :not([data-mark])')
-                .forEach((el) => el.setAttribute('style', 'pointer-events: auto'));
+              // Lifted above the marks too: this Chromium no longer moves a foot tap onto a
+              // drawn part that sits under the marks, so the drawn parts must lie on top.
+              document.querySelectorAll('.ui-chart__svg > :not([data-mark])').forEach((el) => {
+                el.setAttribute('style', 'pointer-events: auto');
+                el.parentNode.append(el);
+              });
             }
             // Room under the story, so the page can scroll.
             document.body.style.paddingBottom = '2000px';

@@ -39,11 +39,11 @@
    footer breaks into columns, so it answers to the row rather than to a
    scale. The one width below the floor the measure gate draws. See #208. */
 .ui-footer__brand { max-width: 300px; }
-.ui-footer .ui-footer__brand .brand { font-size: var(--text-md); }
+.ui-footer .ui-footer__brand .brand { font-size: var(--text-base); line-height: var(--line-body); }
 .ui-footer__tagline {
   margin: 12px 0 0;
   font-size: var(--text-sm);
-  line-height: 1.6;
+  line-height: var(--line-compact);
   color: var(--footer-text);
 }
 

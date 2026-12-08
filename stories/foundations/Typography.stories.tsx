@@ -46,15 +46,15 @@ export const Scale: StoryObj = {
 
     <div style={{ maxWidth: 820 }}>
       <H3 title={roleCode('Display')} note="Poppins. Geometric, wide, low stroke contrast — it holds its character where a line is short and the size is large." />
-      <SpecimenRow size="56px" weight={700} label="Hero" sample="Product units" role="display" />
-      <SpecimenRow size="40px" weight={700} label="Display" sample="One strategy, many agents" role="display" />
-      <SpecimenRow size="30px" weight={700} label="Page title, h1" sample="Access & agents" role="display" />
-      <SpecimenRow size="22px" weight={600} label="Section" sample="Connect over MCP" role="display" />
+      <SpecimenRow size="46px" weight={700} label="Hero" sample="Product units" role="display" />
+      <SpecimenRow size="37px" weight={700} label="Display" sample="One strategy, many agents" role="display" />
+      <SpecimenRow size="29px" weight={700} label="Page title, h1" sample="Access & agents" role="display" />
+      <SpecimenRow size="23px" weight={600} label="Section" sample="Connect over MCP" role="display" />
 
       <H3 title={<>Text — <code style={{ fontFamily: 'var(--font-mono)', fontSize: '.85em' }}>--font-sans</code></>} note="IBM Plex Sans. Humanist and narrower, with Cyrillic drawn by the same team as its Latin. This is the face the reading happens in. Page title, card title, body, label, caption and chip are its six ranks." />
-      <SpecimenRow size="18px" weight={600} label="Card title, h2" sample="Appearance" role="sans" />
-      <SpecimenRow size="15.5px" weight={400} label="Body large" sample="The readable long-form version of the strategy." role="sans" />
-      <SpecimenRow size="14.5px" weight={400} label="Body" sample="Personal tokens agents use to read the strategy." role="sans" />
+      <SpecimenRow size="19px" weight={600} label="Card title, h2" sample="Appearance" role="sans" />
+      <SpecimenRow size="15px" weight={400} label="Field value" sample="The readable long-form version of the strategy." role="sans" />
+      <SpecimenRow size="15px" weight={400} label="Body" sample="Personal tokens agents use to read the strategy." role="sans" />
       <SpecimenRow size="13px" weight={500} label="Label" sample="Last 30 days" role="sans" />
       <SpecimenRow size="12px" weight={600} label="Chip" sample="Live" role="sans" />
     </div>

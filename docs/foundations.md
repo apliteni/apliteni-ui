@@ -138,10 +138,39 @@ changes a step moves every part on it. Three kinds of size stay off the scale:
 
 - A field is 16px on a touch screen. See
   [A field is 16px on a touch screen](#a-field-is-16px-on-a-touch-screen).
-- The landing page's hero title, hero line and section heading are fluid display sizes.
 - Inline code is 0.9 of its sentence, and never smaller than `--text-xs`.
 
 The smallest step, `--text-xs`, is 12px. No kit text is smaller.
+
+**The size steps are in `rem`.** The table gives each step at a 16px root. A larger root in the
+host page or in the reader's browser makes every step larger.
+
+| token         | value              | at a 16px root |
+| ------------- | ------------------ | -------------- |
+| `--text-xs`   | `.75rem`           | 12px           |
+| `--text-sm`   | `.8125rem`         | 13px           |
+| `--text-base` | `.9375rem`         | 15px           |
+| `--text-md`   | `var(--text-base)` | 15px           |
+| `--text-lg`   | `1.1875rem`        | 19px           |
+| `--text-xl`   | `1.4375rem`        | 23px           |
+| `--text-2xl`  | `1.8125rem`        | 29px           |
+| `--text-3xl`  | `2.3125rem`        | 37px           |
+| `--text-4xl`  | `2.875rem`         | 46px. No kit part uses it. |
+
+**Each text role has a line length.** The kit exports six line tokens in `rem`. Each one is a
+multiple of 4px at a 16px root.
+
+| token            | value     | at a 16px root | what takes it |
+| ---------------- | --------- | -------------- | ------------- |
+| `--line-detail`  | `1rem`    | 16px           | a detail, menu, button, badge or chart axis line |
+| `--line-compact` | `1.25rem` | 20px           | a dense table, code or timeline line |
+| `--line-body`    | `1.5rem`  | 24px           | body text, and a 19px compact heading |
+| `--line-section` | `1.75rem` | 28px           | a section title, a display supporting line |
+| `--line-page`    | `2.25rem` | 36px           | a page title, a standard figure |
+| `--line-display` | `3.5rem`  | 56px           | a hero title, the leading figure |
+
+The ratios `--leading-tight`, `--leading-snug` and `--leading-normal` stay for the callers that
+read them.
 
 ## Labels and titles
 
@@ -149,20 +178,19 @@ The smallest step, `--text-xs`, is 12px. No kit text is smaller.
 text it receives. It does not use `text-transform` or small capitals. A label is written in
 sentence case and renders as written. A word that is capitalised in itself stays that way.
 
-**Seven ranks, each under the one above it.**
+**Six ranks, each under the one above it.**
 
 | rank         | size          | weight              | line-height        | what takes it |
 | ------------ | ------------- | ------------------- | ------------------ | ------------- |
-| `page-title` | `--text-2xl`  | `--weight-bold`     | `1.1`              | the page's `h1` inside `AppShell` |
-| `card-title` | `--text-lg`   | `--weight-semibold` | `--leading-snug`   | a card's title |
-| `group-title` | `--text-lg`  | `--weight-normal`   | `--leading-snug`   | a flat card's title, a card section's title, a drawer's group title |
-| `body`       | `--text-base` | `--weight-normal`   | `--leading-normal` | running text |
+| `page-title` | `--text-2xl`  | `--weight-bold`     | `--line-page`      | the page's `h1` inside `AppShell`, a whole-page empty state's title |
+| `card-title` | `--text-lg`   | `--weight-normal`   | `--line-body`      | a card's title, a flat card's title, a card section's title, a drawer's group title |
+| `body`       | `--text-base` | `--weight-normal`   | `--line-body`      | running text |
 | `label`      | `--text-sm`   | `--weight-medium`   | inherited          | an eyebrow, a table head, a footer column title |
 | `caption`    | `--text-sm`   | `--weight-normal`   | inherited          | a sentence under a specimen, figure or screenshot; a code block's title |
 | `chip`       | `--text-xs`   | `--weight-semibold` | inherited          | a badge, a pill, a version badge |
 
-On the kit's scale, these are 30, 18, 18, 14.5, 13, 13 and 12px. When two ranks share a size,
-their weight separates them. `card-title` and `group-title` are both 18px, and `label` and `caption` are both 13px. Words use body ink, including
+On the kit's scale, these are 29, 19, 15, 13, 13 and 12px. When two ranks share a size,
+their weight separates them: `label` and `caption` are both 13px. Words use body ink, including
 labels and captions. See [Text ink](#text-ink). A group label is outside the ranks: a dropdown's
 group label, a sidebar's section caption and a command palette's group heading. Each is 13px, bold
 and in muted ink, so it stands apart from the rows under it.
@@ -686,7 +714,7 @@ The selection bar's Clear draws 32 high with a 4px clear band inside its edge. I
 reaches 6 above and 6 below it to make 44.
 A wordless button that is a direct child of a toolbar draws 36 or 40 wide. Its layer reaches
 into half of the toolbar's 10px gap on each side to make 44, and the gap does not open
-(src/styles/tap-zone.css:200 `--tap-clear-x: 10px`). To give a lone small, default or
+(src/styles/tap-zone.css:196 `--tap-clear-x: 10px`). To give a lone small, default or
 large button the floor, put it in a toolbar. An extra-small wordless button draws 24 wide, so its layer stays under 44.
 Where a phone user taps it, use `size="sm"` or larger.
 A drawer title that its ellipsis cuts is a target too. Its layer reaches up and down to make 44.

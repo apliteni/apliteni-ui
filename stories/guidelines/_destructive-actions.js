@@ -16,4 +16,6 @@ export const SPEC_CSS = `
     .gl-hovering .ui-dropdown__item.is-danger { background: var(--surface); }
     .gl-hovering--accent .ui-dropdown__item.is-danger .ui-dropdown__label { color: var(--accent); }
     .gl-hovering--pink   .ui-dropdown__item.is-danger .ui-dropdown__label { color: var(--pink); }
+    /* Pin the ghost-danger button into its shout state, because hover cannot be screenshotted. */
+    .gl-hovering--ghost-shout .ui-btn--ghost-danger { color: var(--pink); }
   </style>`;

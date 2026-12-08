@@ -134,8 +134,8 @@
 .ui-card--movable .ui-card__body > .ui-card__title { margin: 0; }
 .ui-card--movable .ui-card__body > .ui-badge { align-self: flex-start; }
 /* The card's action stands in a box one title line high, so its button sits on the centre
-   of the first title line however many lines the title takes. */
-.ui-card__action { display: inline-flex; flex: none; align-items: center; height: calc(var(--text-lg) * var(--leading-snug)); }
+   of the first title line however many lines the title takes. The title line is --line-body. */
+.ui-card__action { display: inline-flex; flex: none; align-items: center; height: var(--line-body); }
 /* The source slot: while a person moves the card, its own place stays as an empty, quiet
    slot of the card's size. The sunken surface marks the track, with no edge and no text. */
 :root[data-theme] .ui-card.ui-card--movable.is-held:not(.ui-card--pad-lg):not(.ui-card--accent):not(.ui-card--live) {
@@ -255,8 +255,8 @@
   font-family: var(--font-sans);
   /* rank: card-title */
   font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-snug);
+  font-weight: var(--weight-normal);
+  line-height: var(--line-body);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -276,6 +276,10 @@
 .ui-card__head > .ui-card__title { flex: 1 1 auto; min-width: 0; margin: 0; }
 .ui-card__tools { display: flex; flex: none; align-items: center; gap: var(--space-1); margin-inline-start: auto; }
 .ui-card__tools:empty { display: none; }
+/* The leading title sits a step down from the card's top edge. At the card
+   title's lighter weight the 24px inset read cramped against the top. The
+   header-line band keeps its own top bleed, so it stays out. why: #987 */
+.ui-card:not(.ui-card--flat) > :is(.ui-card__title, .ui-card__head:not(.ui-card__head--line)):first-child { margin-top: var(--space-2); }
 /* The title of a card that supports its neighbour, such as a document beside the
    data read from it. The size, weight and rank stay the card title's.
    why: docs/foundations.md#text-ink */
@@ -283,7 +287,7 @@
 .ui-card__sub {
   color: var(--text);
   font-size: var(--text-base);
-  line-height: var(--leading-snug);
+  line-height: var(--line-body);
   margin-bottom: var(--space-5);
 }
 /* Setting rows: label + control, divided by a hairline. The 2px side room is part of the
@@ -449,10 +453,10 @@
 .ui-card__section-title {
   color: var(--text);
   font-family: var(--font-sans);
-  /* rank: group-title */
+  /* rank: card-title */
   font-size: var(--text-lg);
   font-weight: var(--weight-normal);
-  line-height: var(--leading-snug);
+  line-height: var(--line-body);
 }
 /* A flat group draws one line under its title, and its first row stands one step under
    the line. A description under the title takes the line instead. #987 */

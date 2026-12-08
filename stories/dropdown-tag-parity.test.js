@@ -126,6 +126,13 @@ function stripReset(css) {
    single ones, so both sides are compared unquoted. */
 const unquote = (v) => String(v).replace(/["']/g, '');
 
+/* jsdom resolves a rem to its 16px root in getComputedStyle, so a token that is
+   now a rem length is read here as the px the computed style answers with. */
+const resolved = (v) => {
+  const rem = /^([\d.]+)rem$/.exec(v);
+  return rem ? `${Number(rem[1]) * 16}px` : v;
+};
+
 /* What the reset owes, and the value a row must resolve to. `div` is the
    reference: it is the tag the factory emits and the one no browser skins. */
 const OWED = {
@@ -137,7 +144,7 @@ const OWED = {
   // Read out of the token file rather than pasted, so a change to the kit's
   // face moves this gate's expectation with it instead of past it.
   'font-family': TOKENS.get('--font-sans'),
-  'font-size': TOKENS.get('--text-base'),
+  'font-size': resolved(TOKENS.get('--text-base')),
   'text-align': 'left',
 };
 

@@ -15,11 +15,11 @@
   min-width: 0;
   /* The sm trigger's block padding and start padding. The value has no box, so it ends at its
      last letter. */
-  padding: 7.2px 0 7.2px 13px;
+  padding: 7px 0 7px 13px;
   /* Transparent, so the value keeps the trigger's height. Forced colours draw it below. */
   border: 1px solid transparent;
   font-size: var(--text-sm);
-  line-height: var(--leading-tight);
+  line-height: var(--line-detail);
   white-space: nowrap;
 }
 /* The one still gradient of two inks. The value draws no box, so the ink alone marks the state.
@@ -46,7 +46,7 @@
 .ui-field > .ui-proposed > .ui-proposed__value {
   padding: var(--space-3) 0 var(--space-3) var(--space-4);
   font-size: var(--text-base);
-  line-height: normal;
+  line-height: var(--line-body);
 }
 /* In a row the part stands on the centre of the first text line, as the ghost select does. */
 .ui-table td > .ui-proposed:first-child {

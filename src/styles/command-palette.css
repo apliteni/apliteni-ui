@@ -122,9 +122,9 @@
      shorthand measures as nothing there.
      */
   padding: 16px 0;
-  line-height: 1.5;
+  line-height: var(--line-body);
   font-family: inherit;
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   font-weight: var(--weight-normal);
   color: var(--text);
   background: none;
@@ -167,6 +167,7 @@
   padding: var(--space-2) var(--space-3) var(--space-1);
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
+  line-height: var(--line-detail);
   /* muted-ink: chrome — names the rows under it; the group's aria-labelledby keeps the name */
   color: var(--muted);
 }
@@ -188,7 +189,7 @@
   align-items: center;
   gap: var(--space-3);
   padding: 8px 12px;
-  line-height: 1.5;
+  line-height: var(--line-body);
   border-radius: var(--radius-sm);
   color: var(--text);
   cursor: pointer;
@@ -223,7 +224,7 @@
 }
 .ui-cmdk__label {
   font-size: var(--text-base);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-normal);
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
@@ -231,6 +232,7 @@
 }
 .ui-cmdk__desc {
   font-size: var(--text-sm);
+  line-height: var(--line-detail);
   /* Body ink: a row's note is how two rows called INV-4812 and
      INV-4809 are told apart, which is not something a reader may skip.
      why: docs/foundations.md#text-ink */
@@ -256,6 +258,8 @@
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-detail);
   color: var(--text);
 }
 
@@ -294,7 +298,7 @@
   background: var(--surface); /* code-bg: inherit — decorative or text-only paint; nothing nested reads a ground from it. */
   font-family: var(--font-sans);
   font-size: var(--text-xs);
-  line-height: 1.5;
+  line-height: var(--line-detail);
   color: var(--text);
   text-align: center;
 }
@@ -304,6 +308,7 @@
   padding: var(--space-6) var(--space-4) var(--space-8);
   text-align: center;
   font-size: var(--text-base);
+  line-height: var(--line-body);
   color: var(--text);
 }
 
@@ -314,6 +319,7 @@
   padding: var(--space-2) var(--space-4);
   border-top: 1px solid var(--border);
   font-size: var(--text-xs);
+  line-height: var(--line-detail);
   color: var(--text);
 }
 .ui-cmdk__foot span { display: inline-flex; align-items: center; gap: 5px; }

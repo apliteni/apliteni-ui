@@ -43,7 +43,7 @@ const GROUPS: { value: TaskGroup; label: string }[] = [
 ];
 
 const Who = ({ id }: { id: string }) => <span className="tasks-who"><Avatar personKey={id} name={person(id).name} size={24} />{person(id).name}</span>;
-const Due = ({ task }: { task: Task }) => { const d = due(task); return <span className={d.late ? 'ui-status--warn' : undefined}>{d.text}</span>; };
+const Due = ({ task }: { task: Task }) => { const d = due(task); return <span className={d.late ? 'ui-eyebrow ui-status--warn' : 'ui-eyebrow'}>{d.text}</span>; };
 const byDue = (a: Task, b: Task) => a.due.localeCompare(b.due) || a.name.localeCompare(b.name);
 
 /** The row menu: Open, Reassign and Copy link. A card adds Due date and the Move to rows. */
@@ -220,7 +220,7 @@ function BoardColumn({ g, rows, group, target, moving, drag, menu, onOpen }: {
   const before = candidate ? tasks.find((t) => byDue(candidate, t) <= 0)?.name : undefined;
   const slot = <CardSlot height={cardHeight} />;
   return <section className="tasks-column" data-group={g.id} aria-label={`${g.label}, ${tasks.length} tasks`}>
-    <div className="ui-card__head tasks-column__head"><h2 className="ui-card__title">{g.label}</h2><span>{tasks.length}</span></div>
+    <div className="ui-card__head tasks-column__head"><h2 className="ui-card__title">{g.label}</h2><span className="ui-columns__count" aria-hidden="true">{tasks.length}</span></div>
     <div className="tasks-column__stack">
       {tasks.map((t) => <Fragment key={t.name}>
         {landing && before === t.name && slot}
@@ -301,7 +301,7 @@ const BoardSkeleton = () => <div className="ui-card-board" role="region" aria-la
 function Reassign({ task, onClose, onSave }: { task: Task; onClose: () => void; onSave: (task: Task, to: string) => void }) {
   const [to, setTo] = useState(task.assignee);
   return <Modal open size="sm" title="Reassign task" onClose={onClose}
-    footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" disabled={to === task.assignee} onClick={() => onSave(task, to)}>Reassign</Button></>}>
+    footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" disabled={to === task.assignee} onClick={() => onSave(task, to)}>Reassign</Button></>}>
     <p>{task.title}</p>
     <Field label="Assignee">{(control) => <Dropdown {...control} variant="select" search={{ placeholder: 'Search people', noun: 'people' }}
       selectedValue={to} value={person(to).name}
