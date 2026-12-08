@@ -276,11 +276,11 @@ item, a caption or a hint. The link takes body ink, so the underline is the cue 
 underlines each `a` element that has no kit class. A kit class starts with `ui-`, or is `brand`. A
 link with an empty class or with your own class, such as `analytics-link`, gets the underline. On
 hover the link keeps its ink and its underline grows to 2px, and the same on press. A hovered link
-never takes the accent. The focus ring keeps the accent. A link in a table cell and an identity link get no underline, as "Links in cells" in
-[components](components.md) says; the focus ring is their cue. A linked Stat band figure gets no
-underline. An anchor that is a kit control, such as a nav row, a button, a menu row, a tab, the back
-link or a card, gets no underline. If your app has its own anchor control with no kit class, give it
-`text-decoration: none`. Any class rule wins.
+never takes the accent. The focus ring takes the text ink. A link in a table cell and an identity
+link get no underline, as "Links in cells" in [components](components.md) says; the focus ring is
+their cue. A linked Stat band figure gets no underline. An anchor that is a kit control, such as a
+nav row, a button, a menu row, a tab, the back link or a card, gets no underline. If your app has
+its own anchor control with no kit class, give it `text-decoration: none`. Any class rule wins.
 
 **A link that stands alone has no underline at rest.** A lone link is not inside a sentence, such as
 a View all link under a card or a link on its own line. Give it `ui-link--quiet`. It takes the ink
