@@ -173,7 +173,7 @@ it('lists the files the consumer holds, with a count and a remove-all', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Remove all' }));
   expect(onRemoveAll).toHaveBeenCalled();
   // No picker while the list is shown: the consumer decides when it is empty again.
-  expect(screen.queryByLabelText('Work samples')).toBeNull();
+  expect(document.querySelector('input[type="file"]')).toBeNull();
 });
 
 it('gives a refused row its retry and remove when the consumer marks the failure retryable', () => {
@@ -187,6 +187,16 @@ it('gives a refused row its retry and remove when the consumer marks the failure
   expect(onRetry).toHaveBeenCalledWith(failed);
   fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
   expect(onRemove).toHaveBeenCalledWith(failed);
+});
+
+it('names the file list and Remove all after the field label, and binds the label only to a live input', () => {
+  const files = [{ name: 'brand-guide.pdf', kind: 'document' as const, status: 'done' as const, size: '1.2 MB' }];
+  const { rerender } = render(<FileField label="Work samples" files={files} onRemoveAll={() => {}} />);
+  expect(screen.getByRole('list', { name: 'Work samples' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Remove all' })).toHaveAccessibleDescription('Work samples');
+  expect(screen.getByText('Work samples')).not.toHaveAttribute('for');
+  rerender(<FileField label="Work samples" files={[]} />);
+  expect(screen.getByLabelText('Work samples', { selector: 'input' })).toHaveAttribute('type', 'file');
 });
 
 it('offers only Remove for a refused file the consumer did not mark retryable', () => {

@@ -3,6 +3,7 @@ import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
 import { Avatar } from './primitives/Avatar';
 import { Modal } from './Modal';
+import { CropStage, cropToFile, fitView, START, type CropView } from './PhotoCrop';
 import './PhotoUpload.css';
 
 export type PhotoUploadState = 'empty' | 'uploading' | 'failed' | 'wrong-type' | 'too-large' | 'saved';
@@ -63,22 +64,29 @@ export function PhotoUpload({ label = 'Photo', src, state, maxBytes = DEFAULT_LI
   const [cropOpen, setCropOpen] = useState(false);
   const [cropFile, setCropFile] = useState<File>();
   const [cropUrl, setCropUrl] = useState<string>();
-  const [zoom, setZoom] = useState(1);
+  const [view, setView] = useState<CropView>(START);
+  const cropImg = useRef<HTMLImageElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const setZoom = (zoom: (z: number) => number) => setView(v => fitView({ ...v, zoom: zoom(v.zoom) }, cropImg.current, stage.current));
   const shown = state ?? localState;
   const choose = (file?: File) => {
     if (!file) return;
     const rejected = photoStateFor(file, maxBytes);
     if (rejected) { setRefused(file.name); setLocalState(rejected); return; }
-    setCropFile(file); setCropUrl(URL.createObjectURL(file)); setZoom(1); setCropOpen(true);
+    setCropFile(file); setCropUrl(URL.createObjectURL(file)); setView(START); setCropOpen(true);
   };
   const closeCrop = () => {
     setCropOpen(false);
     if (cropUrl) URL.revokeObjectURL(cropUrl);
     setCropFile(undefined); setCropUrl(undefined);
   };
-  const saveCrop = () => {
-    if (cropFile) onChange?.(cropFile);
-    if (cropUrl) setPreview(cropUrl);
+  const saveCrop = async () => {
+    if (!cropFile) return;
+    const cropped = await cropToFile(cropFile, cropImg.current, stage.current, view);
+    const url = cropped === cropFile ? cropUrl : URL.createObjectURL(cropped);
+    if (cropUrl && url !== cropUrl) URL.revokeObjectURL(cropUrl);
+    onChange?.(cropped);
+    setPreview(url);
     setLocalState('saved');
     setCropOpen(false); setCropFile(undefined); setCropUrl(undefined);
   };
@@ -102,17 +110,11 @@ export function PhotoUpload({ label = 'Photo', src, state, maxBytes = DEFAULT_LI
     {error && <span className="rx-photo-upload__message" role="alert">{error}</span>}
     <input ref={input} className="ui-sr" type="file" aria-label="Choose a photo" accept="image/png,image/jpeg,image/webp" tabIndex={-1} onChange={onInput} />
     <Modal open={cropOpen} title="Crop photo" onClose={closeCrop} footer={<><Button variant="ghost" onClick={closeCrop}>Cancel</Button><Button variant="primary" onClick={saveCrop}>Save photo</Button></>}>
-      <p>Drag the photo to move it. To use another photo, choose a file.</p>
-      <div className="rx-photo-upload__stage">
-        {cropUrl && <img className="rx-photo-upload__crop" src={cropUrl} alt="" style={{ transform: `scale(${zoom})` }} />}
-        <svg className="rx-photo-upload__mask" width="100%" height="100%" viewBox="0 0 600 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <path fillRule="evenodd" fill="var(--scrim)" d="M0 0H600V450H0Z M131.25 225 a168.75 168.75 0 1 0 337.5 0 a168.75 168.75 0 1 0 -337.5 0Z" />
-          <circle cx="300" cy="225" r="168.75" fill="none" stroke="var(--strong)" strokeWidth="3" />
-        </svg>
-      </div>
+      <p>Drag the photo, or use the arrow keys, to move it. The circle is the saved photo.</p>
+      <CropStage url={cropUrl} view={view} onView={setView} imgRef={cropImg} stageRef={stage} />
       <label className="rx-photo-upload__zoom">
-        <span>Zoom: <span>{zoom.toFixed(1)}×</span></span>
-        <input type="range" min="1" max="3" step="0.1" value={zoom} onChange={event => setZoom(Number(event.currentTarget.value))} onKeyDown={zoomByKey} />
+        <span>Zoom: <span>{view.zoom.toFixed(1)}×</span></span>
+        <input type="range" min="1" max="3" step="0.1" value={view.zoom} onChange={event => { const zoom = Number(event.currentTarget.value); setZoom(() => zoom); }} onKeyDown={zoomByKey} />
       </label>
     </Modal>
   </div>;

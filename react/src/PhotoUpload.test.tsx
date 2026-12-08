@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { vi } from 'vitest';
 import { PhotoUpload } from './PhotoUpload';
+import { clampView, cropRect } from './PhotoCrop';
 
 const sheet = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'PhotoUpload.css'), 'utf8');
 const photo = new File(['demo'], 'portrait.png', { type: 'image/png' });
@@ -76,15 +77,41 @@ it('sends nothing on Cancel and keeps the saved photo', () => {
   expect(screen.getByRole('button', { name: 'Clear photo' })).toBeInTheDocument();
 });
 
-it('sends the chosen file once on Save', () => {
+// JSDOM lays nothing out, so Save keeps the chosen file here. The crop square is
+// proven on cropRect below; the drawn pixels are a browser's question.
+it('sends the chosen file once on Save', async () => {
   const changed = vi.fn();
   render(<PhotoUpload onChange={changed} />);
   const picker = document.querySelector('input[type="file"]') as HTMLInputElement;
   fireEvent.change(picker, { target: { files: [photo] } });
   fireEvent.click(screen.getByRole('button', { name: 'Save photo' }));
+  expect(await screen.findByRole('button', { name: 'Clear photo' })).toBeInTheDocument();
   expect(changed).toHaveBeenCalledTimes(1);
   expect(changed).toHaveBeenCalledWith(photo);
-  expect(screen.getByRole('button', { name: 'Clear photo' })).toBeInTheDocument();
+});
+
+it('moves the photo with the arrow keys on the crop stage', () => {
+  render(<PhotoUpload />);
+  const picker = document.querySelector('input[type="file"]') as HTMLInputElement;
+  fireEvent.change(picker, { target: { files: [photo] } });
+  const stage = screen.getByRole('group', { name: 'Photo position' });
+  fireEvent.keyDown(stage, { key: 'ArrowLeft' });
+  fireEvent.keyDown(stage, { key: 'ArrowUp' });
+  expect(stage.querySelector('img')!.style.transform).toBe('translate(-10px, -10px) scale(1)');
+});
+
+describe('the crop square', () => {
+  // A 600 by 450 stage over a 1200 by 900 photo: the cover fit is 0.5, the circle's radius 168.75.
+  const box = { width: 600, height: 450, nw: 1200, nh: 900 };
+  it('is the circle at the centre at rest', () => {
+    expect(cropRect({ zoom: 1, x: 0, y: 0 }, box)).toEqual({ x: 262.5, y: 112.5, size: 675 });
+  });
+  it('shrinks with the zoom and follows a move', () => {
+    expect(cropRect({ zoom: 2, x: 50, y: 0 }, box)).toEqual({ x: 381.25, y: 281.25, size: 337.5 });
+  });
+  it('stops a move where the photo edge meets the circle', () => {
+    expect(clampView({ zoom: 1, x: 999, y: -999 }, box)).toEqual({ zoom: 1, x: 131.25, y: -56.25 });
+  });
 });
 
 it('zooms the crop by keyboard', () => {
