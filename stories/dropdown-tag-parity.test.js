@@ -42,6 +42,10 @@ const TOKENS = (() => {
     }
   }
   assert.ok(vars.has('--font-sans'), 'no --font-sans on :root — the token file is not being read');
+  // The fixture mounts the row in a panel, so the panel's own pad resolves too.
+  const pad = /\.ui-dropdown__panel\s*\{[^}]*?--ui-dropdown-pad:\s*([^;]+);/.exec(decomment(read('src/styles/dropdown.css')));
+  assert.ok(pad, 'no --ui-dropdown-pad on .ui-dropdown__panel — the row width cannot resolve');
+  vars.set('--ui-dropdown-pad', pad[1].trim());
   return vars;
 })();
 const substitute = (css) => {
@@ -125,6 +129,7 @@ const unquote = (v) => String(v).replace(/["']/g, '');
 /* What the reset owes, and the value a row must resolve to. `div` is the
    reference: it is the tag the factory emits and the one no browser skins. */
 const OWED = {
+  // The panel's content box: a row stands inside the panel pad since #1079.
   width: '100%',
   'background-color': 'rgba(0, 0, 0, 0)',
   'border-top-width': '0px',
@@ -190,4 +195,48 @@ test('the ledger is still accurate — jsdom has still not modelled appearance',
   //     .ui-toast__action have both shipped without it.
   assert.equal(row('button').css('appearance'), 'auto',
     'a <button> row no longer reports appearance: auto — the note above is out of date');
+});
+
+// ---- 3. the row width, measured in a browser ------------------------------
+
+/* jsdom reads the width declaration but lays out nothing, and a <button> at
+ * `width: auto` shrinks to its content where a <div> fills the line (#1061). So
+ * this half lays each tag out in Chromium, in a panel and in a search list, and
+ * asks that the row fill the panel's content box, inside its pad (#1079). Off unless TAG_PARITY=1:
+ * Playwright is not a dependency, and CI does not run it. It measures one light
+ * fixture at 240px with short labels, and no story. */
+const BAND = process.env.TAG_PARITY === '1';
+test('a row of each tag fills the panel content box, in the panel and in a search list', { skip: !BAND }, async () => {
+  const { cssText } = await import('../src/inline.js');
+  const imported = await import(process.env.UI_PLAYWRIGHT || 'playwright');
+  const playwright = imported.default || imported;
+  const browser = await playwright.chromium.launch({ executablePath: process.env.UI_CHROME || undefined, args: ['--no-sandbox'] });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    const rows = Object.values(TAGS).join('').replaceAll(' id="row"', '');
+    await page.setContent(`<html data-theme="light"><head><style>${cssText}</style></head><body>
+      <div class="ui-dropdown open"><div class="ui-dropdown__panel" role="listbox" style="position:static;visibility:visible;opacity:1">${rows}</div></div>
+      <div class="ui-dropdown open"><div class="ui-dropdown__panel" style="position:static;visibility:visible;opacity:1"><div class="ui-dropdown__list" role="listbox">${rows}</div></div></div>
+    </body></html>`);
+    const measured = await page.evaluate(() => [...document.querySelectorAll('.ui-dropdown__item')].map((el) => {
+      const panel = el.closest('.ui-dropdown__panel');
+      const box = panel.getBoundingClientRect();
+      const row = el.getBoundingClientRect();
+      return {
+        where: `${el.tagName.toLowerCase()} in ${el.parentElement.classList.contains('ui-dropdown__list') ? 'a search list' : 'the panel'}`,
+        left: row.left - (box.left + panel.clientLeft),
+        width: row.width,
+        pad: parseFloat(getComputedStyle(panel).paddingLeft),
+        band: panel.clientWidth,
+      };
+    }));
+    assert.equal(measured.length, Object.keys(TAGS).length * 2, 'the fixture laid out a different number of rows');
+    for (const m of measured) {
+      assert.ok(m.pad > 0, 'the panel has no pad, so an inset row cannot be told from a band');
+      assert.ok(Math.abs(m.left - m.pad) < 0.5 && Math.abs(m.width - (m.band - 2 * m.pad)) < 0.5,
+        `the ${m.where} row is ${m.width}px wide at ${m.left}px; the content box is ${m.band - 2 * m.pad}px from ${m.pad}px`);
+    }
+  } finally {
+    await browser.close();
+  }
 });

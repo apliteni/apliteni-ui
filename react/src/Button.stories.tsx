@@ -52,8 +52,11 @@ export const Outline: StoryObj = {
 // why: guidelines/the-page.md#emphasize-one-action
 // Each row holds only its own quiet weight: rest, small, busy and not available.
 const QUIET = ['soft', 'outline', 'secondary', 'ghost'] as const;
-const weights = (title: string) => <>{QUIET.map(variant => <Fragment key={variant}>{specimen(`${title} — ${variant}`, <>
-  <Button variant={variant}>Import</Button>
+// On a card the ghost label hangs its padding, so it starts on the card's text edge.
+const weights = (title: string, onCard = false) => <>{QUIET.map(variant => <Fragment key={variant}>{specimen(`${title} — ${variant}`, <>
+  {onCard && variant === 'ghost'
+    ? <Button variant={variant} style={{ marginInlineStart: 'calc(-1 * (var(--btn-pad-x) + 1px))' }}>Import</Button>
+    : <Button variant={variant}>Import</Button>}
   <Button variant={variant} size="sm">Export</Button>
   <Button variant={variant} busy>Sync</Button>
   <Button variant={variant} disabled>Archive</Button>
@@ -64,8 +67,20 @@ export const QuietWeights: StoryObj = {
     {specimen('Primary, for comparison', <Button variant="primary">Create rule</Button>)}
     {weights('On the page')}
     <Card title="Payouts">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-8)' }}>{weights('On a card')}</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-8)' }}>{weights('On a card', true)}</div>
     </Card>
+  </>),
+};
+
+// A danger button is quiet at rest. Under the pointer and with focus it takes the pink ink and
+// a pink edge, never the accent edge. why: guidelines/destructive-actions.md#quiet-destructive-controls
+export const Danger: StoryObj = {
+  render: () => canvas(<>
+    {specimen('Danger — rest, small and not available', <>
+      <Button variant="danger">Delete invoice</Button>
+      <Button variant="danger" size="sm">Delete draft</Button>
+      <Button variant="danger" disabled>Delete account</Button>
+    </>)}
   </>),
 };
 

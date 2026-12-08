@@ -167,8 +167,9 @@ const RULES = notedRules(SHEETS);
  * label off label: it is bold in muted ink. 16 at #886, which takes the sidebar's
  * section caption off label for the same look. Move it in the commit that adds or
  * drops a note, and say which. 18 at #987, which puts the quiet group title of a
- * flat card, a card section and a drawer group on group-title. */
-const EXPECTED_NOTES = 18;
+ * flat card, a card section and a drawer group on group-title. 17 at #1061, which
+ * drops the dropdown row's status chip: the word is plain text, not a chip. */
+const EXPECTED_NOTES = 17;
 
 test('the table has its seven ranks and every one is taken', () => {
   assert.deepEqual(RANKS.map((r) => r.name),

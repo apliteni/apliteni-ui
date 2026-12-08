@@ -31,7 +31,8 @@ type Strip = { where: string; options: number; dont: boolean; open: boolean; vie
 // The strips the catalogue renders. Set them to the count the failure prints once a change is
 // meant. Of the strips in a don't picture, one has tiles beside a button with no separator: the
 // Component choice don't for the form of a choice.
-const EXPECTED = { strips: 113, donts: 22 };
+// #1027 took the Do strip and the Don't strip out of the Spacing text-edge pair.
+const EXPECTED = { strips: 112, donts: 21 };
 
 // A part the user acts on. A strip's own tiles are not its neighbours.
 const CONTROL = 'button, a[href], input:not([type="hidden"]), select, textarea, [role="button"], [role="tab"], [role="link"], [tabindex="0"]';

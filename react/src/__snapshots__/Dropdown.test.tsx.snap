@@ -1546,16 +1546,18 @@ exports[`keeps the shape the vanilla dropdown agreed on: a menu, named as one ov
     "rows": [
       {
         "badge": "Live",
-        "badgeCls": "is-live ui-dropdown__badge",
+        "badgeCls": "ui-dropdown__badge",
         "cls": "is-selected ui-dropdown__item",
         "desc": null,
         "disabled": null,
         "hidden": false,
         "hook": true,
         "href": null,
-        "icons": [],
+        "icons": [
+          "ui-dropdown__tick",
+        ],
         "label": "v1.2.0",
-        "role": "menuitem",
+        "role": "menuitemradio",
         "selected": null,
         "tabindex": "-1",
         "tag": "DIV",
@@ -1571,7 +1573,9 @@ exports[`keeps the shape the vanilla dropdown agreed on: a menu, named as one ov
         "hidden": false,
         "hook": true,
         "href": null,
-        "icons": [],
+        "icons": [
+          "ui-dropdown__tick",
+        ],
         "label": "v1.1.0",
         "role": "menuitem",
         "selected": null,
@@ -1582,14 +1586,16 @@ exports[`keeps the shape the vanilla dropdown agreed on: a menu, named as one ov
       },
       {
         "badge": "EOL",
-        "badgeCls": "is-warn ui-dropdown__badge",
+        "badgeCls": "ui-dropdown__badge",
         "cls": "ui-dropdown__item",
         "desc": "Last year’s release",
         "disabled": null,
         "hidden": false,
         "hook": true,
         "href": null,
-        "icons": [],
+        "icons": [
+          "ui-dropdown__tick",
+        ],
         "label": "v1.0.0",
         "role": "menuitem",
         "selected": null,
@@ -3112,7 +3118,7 @@ exports[`keeps the shape the vanilla dropdown agreed on: a search field on a sel
     "rows": [
       {
         "badge": "Live",
-        "badgeCls": "is-live ui-dropdown__badge",
+        "badgeCls": "ui-dropdown__badge",
         "cls": "is-selected ui-dropdown__item",
         "desc": null,
         "disabled": null,
@@ -3152,7 +3158,7 @@ exports[`keeps the shape the vanilla dropdown agreed on: a search field on a sel
       },
       {
         "badge": "EOL",
-        "badgeCls": "is-warn ui-dropdown__badge",
+        "badgeCls": "ui-dropdown__badge",
         "cls": "ui-dropdown__item",
         "desc": "Last year’s release",
         "disabled": null,
@@ -3714,7 +3720,7 @@ exports[`keeps the shape the vanilla dropdown agreed on: a select with a name an
     "rows": [
       {
         "badge": "Live",
-        "badgeCls": "is-live ui-dropdown__badge",
+        "badgeCls": "ui-dropdown__badge",
         "cls": "is-selected ui-dropdown__item",
         "desc": null,
         "disabled": null,
@@ -3754,7 +3760,7 @@ exports[`keeps the shape the vanilla dropdown agreed on: a select with a name an
       },
       {
         "badge": "EOL",
-        "badgeCls": "is-warn ui-dropdown__badge",
+        "badgeCls": "ui-dropdown__badge",
         "cls": "ui-dropdown__item",
         "desc": "Last year’s release",
         "disabled": null,
@@ -3909,7 +3915,7 @@ exports[`keeps the shape the vanilla dropdown agreed on: a select, inferred from
     "rows": [
       {
         "badge": "Live",
-        "badgeCls": "is-live ui-dropdown__badge",
+        "badgeCls": "ui-dropdown__badge",
         "cls": "is-selected ui-dropdown__item",
         "desc": null,
         "disabled": null,
@@ -3949,7 +3955,7 @@ exports[`keeps the shape the vanilla dropdown agreed on: a select, inferred from
       },
       {
         "badge": "EOL",
-        "badgeCls": "is-warn ui-dropdown__badge",
+        "badgeCls": "ui-dropdown__badge",
         "cls": "ui-dropdown__item",
         "desc": "Last year’s release",
         "disabled": null,
@@ -4726,7 +4732,7 @@ exports[`keeps the shape the vanilla dropdown agreed on: badges: a live one, a n
     "rows": [
       {
         "badge": "live",
-        "badgeCls": "is-live ui-dropdown__badge",
+        "badgeCls": "ui-dropdown__badge",
         "cls": "ui-dropdown__item",
         "desc": null,
         "disabled": null,
@@ -4744,7 +4750,7 @@ exports[`keeps the shape the vanilla dropdown agreed on: badges: a live one, a n
       },
       {
         "badge": "Beta",
-        "badgeCls": "is-warn ui-dropdown__badge",
+        "badgeCls": "ui-dropdown__badge",
         "cls": "ui-dropdown__item",
         "desc": null,
         "disabled": null,
@@ -4762,7 +4768,7 @@ exports[`keeps the shape the vanilla dropdown agreed on: badges: a live one, a n
       },
       {
         "badge": "New",
-        "badgeCls": "is-neutral ui-dropdown__badge",
+        "badgeCls": "ui-dropdown__badge",
         "cls": "ui-dropdown__item",
         "desc": null,
         "disabled": null,

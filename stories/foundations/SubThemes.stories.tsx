@@ -10,9 +10,8 @@ import { drawnTheme } from '../../.storybook/theme-choice.js';
 const meta: Meta = { title: 'Foundations/Sub-themes', parameters: { layout: 'fullscreen' } };
 export default meta;
 
-// The badge shows the theme, and a theme key is not a label. The kit writes the
-// word for a key rather than styling the key into one.
-// why: docs/foundations.md#labels-and-titles
+// A theme key is a name, not a status: it stays plain text, while the badge keeps the
+// live state beside it. why: guidelines/labels-and-titles.md
 const THEME_WORD = { dark: 'Dark', light: 'Light' } as const;
 
 // This wall's button row is the shape the Accessibility minimums page warns
@@ -31,7 +30,7 @@ function Panel({ name, theme }: { name: keyof typeof ACCENT; theme: 'dark' | 'li
   return <div style={{ ...vars(ACCENT[name][theme]), background: 'var(--bg)', borderRadius: 18, padding: 22, display: 'flex', flexDirection: 'column', gap: 16, boxShadow: 'inset 0 0 0 1px var(--border)' }}>
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
       <span style={{ font: '700 20px/1 var(--font-display)', letterSpacing: '-.01em' }}><span style={{ background: 'linear-gradient(120deg,var(--grad-from),var(--grad-to))', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{name}</span></span>
-      <span style={{ display: 'flex', gap: 6 }}><Badge variant="archive">{THEME_WORD[theme]}</Badge><Badge variant="live">Live</Badge></span>
+      <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}><span>{THEME_WORD[theme]}</span><Badge variant="live">Live</Badge></span>
     </div>
     <div className="ui-card" style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 13 }}>
       <div className="sub__row"><Button variant="primary" size="sm">Primary</Button><Button variant="secondary" size="sm">Secondary</Button><Button variant="ghost" size="sm">Ghost</Button></div>

@@ -124,7 +124,7 @@
   background: transparent;
   color: var(--text);
   cursor: pointer;
-  /* The press moves at 80ms. The hover paint changes at once. why: docs/foundations.md#motion */
+  /* The press shrinks at 80ms. The hover paint changes at once. why: docs/foundations.md#motion */
   transition: transform var(--dur-instant) var(--ease);
 }
 .ui-glyph-action svg { display: block; width: 17px; height: 17px; stroke-width: 2.2; }
@@ -133,7 +133,13 @@
   color: var(--strong);
 }
 .ui-glyph-action:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
-.ui-glyph-action:active:enabled { transform: translateY(1px); }
+.ui-glyph-action:active:enabled {
+  transform: scale(var(--press-scale));
+  background: var(--press-fill); /* code-bg: inherit — the pressed step of the quiet fill. */
+}
+@media (forced-colors: active) {
+  .ui-glyph-action:active:enabled:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
+}
 .ui-glyph-action:disabled {
   /* muted-ink: state — unavailable field action */ color: var(--disabled-ink-bare);
   cursor: not-allowed;
@@ -200,6 +206,10 @@
 
 @supports (corner-shape: squircle) {
   .ui-input, .ui-textarea { corner-shape: squircle; }
+  /* A small field stands in a row of pills. Its 16px corner on a 32px field draws their round
+     end only with the round shape: the squircle drew a squarer field beside the chip. #1079
+     why: docs/foundations.md#control-corners */
+  .ui-input--sm { corner-shape: round; }
 }
 :root[data-theme="light"] .ui-select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='-6 -6 12 12' fill='none' stroke='%235c6270' stroke-width='1.6'%3E%3Cpath d='M-5.09 -2.83L0 2.26l5.09-5.09'/%3E%3C/svg%3E");

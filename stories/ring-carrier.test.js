@@ -391,10 +391,10 @@ const resetUnderBand = (rule, all = rules) => listOf(rule.selector).filter((s) =
     && listOf(later.selector).includes(s.replace(':hover', ':focus-visible')) && !secondBands([later]).length));
 
 test('a hover rule that paints an accent edge stands aside under the band', () => {
-  assert.ok(hoverEdges.length >= 6,
-    `${hoverEdges.length} hover rules paint an accent edge; the kit has at least six `
-    + '(the secondary button, the check box, the social mark, the version button, the '
-    + 'avatar and the Filter control of a filter bar)');
+  // The chip and the Filter control left this list in #1079: they take a field's hover edge.
+  assert.ok(hoverEdges.length >= 5,
+    `${hoverEdges.length} hover rules paint an accent edge; the kit has at least five `
+    + '(the secondary button, the check box, the social mark, the version button and the avatar)');
   const standing = hoverEdges
     .filter((rule) => !/:not\(\s*:focus-visible\s*\)/.test(rule.selector) && !resetUnderBand(rule))
     .map((rule) => `${rule.file}: ${rule.selector}`);
@@ -416,10 +416,14 @@ test('the hover gate rejects an accent edge left standing under the band', () =>
   assert.match(real.selector, /:not\(\s*:focus-visible\s*\)/, 'the real rule stands aside');
   assert.equal(/:not\(\s*:focus-visible\s*\)/.test(real.selector.replaceAll(':not(:focus-visible)', '')), false,
     'stripping the guard from the real rule leaves a selector this gate would name');
-  // The chip's reset under the band, taken away, leaves its accent edge standing.
-  const chip = hoverEdges.find((r) => r.file === 'src/styles/filter-bar.css' && /__chip:has/.test(r.selector));
-  assert.ok(chip && resetUnderBand(chip), 'the filter chip no longer stands aside in a later rule; move this check');
-  const reset = rules.find((r) => r.file === chip.file && /__chip:has\([^)]*:focus-visible\)/.test(r.selector));
+  // The chip's reset under the band, taken away from a chip given back the accent, leaves the
+  // accent edge standing. The kit's chip takes a field's hover edge since #1079.
+  const live = rules.find((r) => r.file === 'src/styles/filter-bar.css' && /__chip:has/.test(r.selector) && /:hover/.test(r.selector));
+  assert.ok(live, 'the filter chip has no pointer rule; move this check');
+  const chip = { ...live, body: live.body.replace(/var\(--field-edge-hover\)/, 'var(--accent)') };
+  const all = rules.map((r) => (r === live ? chip : r));
+  assert.ok(secondBands([chip]).length && resetUnderBand(chip, all), 'the filter chip no longer stands aside in a later rule; move this check');
+  const reset = all.find((r) => r.file === chip.file && /__chip:has\([^)]*:focus-visible\)/.test(r.selector));
   assert.ok(reset, 'the chip has no reset rule to remove');
-  assert.equal(resetUnderBand(chip, rules.filter((r) => r !== reset)), false, 'removing the chip\'s reset is not caught');
+  assert.equal(resetUnderBand(chip, all.filter((r) => r !== reset)), false, 'removing the chip\'s reset is not caught');
 });

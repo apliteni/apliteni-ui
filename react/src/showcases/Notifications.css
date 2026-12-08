@@ -1,10 +1,6 @@
 /* The shell's own hook for its main width, not an override of its rule. */
 .notifications { --ui-app-main: var(--container); }
 
-/* At the bar's end the panel's box is the bell's, so it shrank to its 240px floor and its rows
-   wrapped. Its content's width is the width it takes beside the side nav. */
-.notifications__panel { inline-size: max-content; }
-
 /* The page's glyph leads its row, as the panel's glyph leads its row. */
 .notifications__entry { display: flex; align-items: flex-start; gap: var(--space-3); }
 

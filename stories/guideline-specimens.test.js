@@ -116,11 +116,26 @@ const LAYOUT = {
   spacing: () => {
     const scrolls = [...document.querySelectorAll('.gl-stage .ui-table-scroll')];
     if (!scrolls.length) return ['no table on a stage: the check measured nothing'];
-    return scrolls.flatMap((frame, i) => {
+    const found = scrolls.flatMap((frame, i) => {
       const ground = getComputedStyle(frame.closest('.gl-stage')).backgroundColor;
       const table = getComputedStyle(frame).backgroundColor;
       return table === ground ? [] : [`table ${i + 1}: the table ground ${table} is not the stage's ${ground}`];
     });
+    // #1027: in the text-edge Do, the Attach label starts where the editor's text starts. In the
+    // Don't, it starts on the editor's border.
+    const left = (el) => { const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect().left; };
+    const editor = (k) => document.querySelector(`[data-rule="text-edge"] .gc-cell[data-specimen="${k}"] .ui-card`);
+    const [good, bad] = [editor('do'), editor('dont')];
+    if (!good || !bad) return found.concat(['no text-edge pair: the check measured nothing']);
+    const label = (card) => left(card.querySelector('.ui-btn--ghost .ui-btn__label'));
+    if (Math.abs(label(good) - left(good.querySelector('p'))) > 1) found.push(`text-edge do: the Attach label starts at ${label(good)}, the text at ${left(good.querySelector('p'))}`);
+    if (Math.abs(label(bad) - bad.getBoundingClientRect().left) > 2) found.push(`text-edge don't: the Attach label is not on the border`);
+    // In both editors the toolbar sits one inner gap, 8px, under the text. It once touched it.
+    for (const [k, card] of [['do', good], ['don\'t', bad]]) {
+      const gap = card.querySelector('.ui-toolbar').getBoundingClientRect().top - card.querySelector('p').getBoundingClientRect().bottom;
+      if (Math.abs(gap - 8) > 1) found.push(`text-edge ${k}: the toolbar sits ${gap}px under the text, not 8px`);
+    }
+    return found;
   },
   pagination: () => {
     const feeds = [...document.querySelectorAll('.gp-feed')];
@@ -310,6 +325,8 @@ test('eight guideline specimens hold their layout and answer each key and click'
     await mutate('drawers', '.gd-spaced { row-gap: 0 !important; }', 'to the next row');
     await mutate('drawers', '.gd-spaced { grid-template-columns: minmax(0, 1fr) !important; }', 'not beside its label');
     await mutate('file-drop', '[data-rule="on-drag"] .ui-drop { position: static !important; }', 'accepting panel');
+    await mutate('spacing', '.gl-sp__box > .ui-btn--ghost:first-child { margin-inline-start: 0 !important; }', 'the Attach label starts');
+    await mutate('spacing', '.ui-card > * + .ui-toolbar { margin-top: 0 !important; }', 'the toolbar sits');
     await mutate('going-back', '.gb-head > .ui-back { margin-inline-start: 0 !important; }', 'the arrow starts');
     await mutate('account', '.gc-rule[data-rule="nav"] .gc-cell { flex: 1 1 0 !important; }', 'the good window takes');
     await mutate('account', 'body { min-width: 3000px; }', 'sideways');

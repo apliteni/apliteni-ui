@@ -549,6 +549,35 @@ test('the hover-row check rejects a sheet that loses an end room or a dropped li
   }
 });
 
+/**
+ * A hovered row draws its top and bottom lines as `background-image` (#1065). A later rule
+ * for the same hovered row that sets the `background` shorthand resets that image to none, so
+ * the lines go. Each such rule that changes the fill, such as the drawer's, sets
+ * `background-color` only. A checked row's wash replaces the lines on purpose, and its
+ * selector does not hold `tr:hover:not(.is-target)`.
+ *
+ * Limit: this reads the declarations of table.css after the line rule, not the paint.
+ */
+const EDGE_LINES = 'background-image: linear-gradient(var(--border-strong), var(--border-strong))';
+const hoverShorthands = (css) => {
+  const at = css.indexOf(EDGE_LINES);
+  assert.ok(at > 0, 'the hovered row must draw its edge lines');
+  return [...css.slice(at).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, selector, body]) => selector.includes('tr:hover:not(.is-target)') && /(?:^|[;\s])background\s*:/.test(body))
+    .map(([, selector]) => selector.trim());
+};
+
+test('a hover rule changes the row fill without wiping its edge lines', () => {
+  assert.deepEqual(hoverShorthands(CSS), []);
+});
+
+test('the hover-fill check rejects a drawer row that sets the background shorthand', () => {
+  const mutated = CSS.replace('tr:hover:not(.is-target) > :is(td, th) { background-color: var(--surface); }',
+    'tr:hover:not(.is-target) > :is(td, th) { background: var(--surface); }');
+  assert.notEqual(mutated, CSS, 'the drawer hover rule must exist to be changed');
+  assert.equal(hoverShorthands(mutated).length, 1);
+});
+
 test('the linked end-cell check rejects a row table without its last-cell inset', () => {
   // The flat reading resolves --cell-edge and --cell-gap to the same 12px, so removing the
   // rule changes nothing it can see: the inset is zeroed instead.

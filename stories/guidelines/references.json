@@ -632,7 +632,17 @@
    },
    {
     "file": "src/styles/dropdown.css",
-    "pattern": ".ui-dropdown__group {"
+    "pattern": "font-weight: var(--weight-bold);"
+   }
+  ],
+  "distinct-facts": [
+   {
+    "file": "src/styles/badge.css",
+    "pattern": ".ui-badge { border: 1px solid CanvasText;"
+   },
+   {
+    "file": "src/styles/avatar.css",
+    "pattern": ".ui-avatar:not(.ui-avatar--empty) { border: 1px solid CanvasText; }"
    }
   ]
  },
@@ -1243,7 +1253,8 @@
    },
    {
     "file": "src/styles/badge.css",
-    "pattern": ".ui-badge {"
+    "pattern": "border-radius: var(--radius-pill);",
+    "after": ".ui-badge {"
    }
   ],
   "read-state": [
@@ -1438,7 +1449,7 @@
   "unread-rows": [
    {
     "file": "react/src/dropdown-rows.tsx",
-    "pattern": "export const flushOf"
+    "pattern": "An unread row says so to a screen reader in its label; the dot is for the eye."
    },
    {
     "file": "src/styles/dropdown.css",

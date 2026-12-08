@@ -171,7 +171,7 @@
   color: var(--muted);
 }
 
-/* Row — [icon] [label + description] [badge] [keys]. A <div role="option">, so
+/* Row — [icon] [label + description] [amount] [badge] [keys]. A <div role="option">, so
    the reset a button or a link would need is not needed here. */
 /* The four declarations after `display` are the reset a row written as a
    <button> needs: the browser gives one a 2px outset border, `font: 400
@@ -241,6 +241,15 @@
   min-width: 0;
 }
 
+.ui-cmdk__amount {
+  flex: none;
+  font-size: var(--text-sm);
+  /* Body ink: an amount is a figure the reader compares across rows, not chrome.
+     why: docs/foundations.md#text-ink */
+  color: var(--text);
+  white-space: nowrap;
+}
+
 .ui-cmdk__badge {
   flex: none;
   padding: 2px 8px;
@@ -269,6 +278,7 @@
 .ui-cmdk__item.is-disabled { cursor: default; /* muted-ink: state — unavailable control */ color: var(--disabled-ink-bare); }
 .ui-cmdk__item.is-disabled .ui-cmdk__label,
 .ui-cmdk__item.is-disabled .ui-cmdk__desc,
+.ui-cmdk__item.is-disabled .ui-cmdk__amount,
 .ui-cmdk__item.is-disabled .ui-cmdk__ic { /* muted-ink: state — unavailable control */ color: var(--disabled-ink-bare); }
 
 /* -- Keys, empty state, legend -------------------------------------------- */
@@ -360,6 +370,7 @@
   .ui-cmdk__item.is-active .ui-cmdk__label,
   .ui-cmdk__item.is-active .ui-cmdk__ic,
   .ui-cmdk__item.is-active .ui-cmdk__desc,
+  .ui-cmdk__item.is-active .ui-cmdk__amount,
   .ui-cmdk__item.is-danger.is-active .ui-cmdk__label,
   .ui-cmdk__item.is-danger.is-active .ui-cmdk__ic { color: HighlightText; }
   .ui-cmdk--roomy .ui-cmdk__item.is-active .ui-cmdk__ic { background: none; }

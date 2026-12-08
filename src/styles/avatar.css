@@ -43,3 +43,9 @@
 .ui-avatar--anon { background: var(--surface-3); /* code-bg: inherit — a glyph, no text on it. */ /* muted-ink: glyph — a person with no name */ color: var(--muted); }
 /* No one: a dashed ring of the same size. */
 .ui-avatar--empty { background: none; border: 1px dashed var(--muted); /* muted-ink: glyph — the ring is a mark, not text */ color: var(--muted); }
+
+/* Forced colours drop the fill, so the letters stand bare beside the name. A 1px edge keeps
+   the round mark; the dashed ring of no one keeps its own edge. */
+@media (forced-colors: active) {
+  .ui-avatar:not(.ui-avatar--empty) { border: 1px solid CanvasText; }
+}

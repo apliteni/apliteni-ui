@@ -10,11 +10,13 @@ import { Button } from './primitives/Button';
  */
 export type DropdownRowProps = {
   className: string;
-  role: 'option' | 'menuitem';
+  role: 'option' | 'menuitem' | 'menuitemradio';
   tabIndex: -1;
   'data-dd-item': string;
   'data-value'?: string;
   'aria-selected'?: boolean;
+  /** Only on a choice in a menu: the row is a radio item, and the chosen one is checked. */
+  'aria-checked'?: boolean;
   'aria-disabled'?: true;
   href?: string;
   target?: string;
@@ -44,7 +46,7 @@ export type DropdownItem = {
   avatar?: DropdownAvatar;
   badge?: DropdownBadge;
   /** A row that stays selectable but is no longer current, named by its state word, e.g.
-   *  'Archived'. The word takes the badge slot in state ink, and the trigger shows it after
+   *  'Archived'. The word takes the badge slot in plain text, and the trigger shows it after
    *  the label. Use `disabled` for a row that cannot be picked. */
   muted?: string;
   selected?: boolean;
@@ -63,7 +65,7 @@ export type DropdownItem = {
   /** Archive at the row's end. After the row goes, the focus takes the next row's label. */
   onArchive?: () => void;
   /** A row the reader has not read: a semibold label and the accent dot at the end, with no
-   *  tint. When any row sets it, `true` or `false`, every row runs the full panel width. */
+   *  tint. Every row runs the full panel width now, so the unread row adds only the mark (#1061). */
   unread?: boolean;
 };
 
@@ -122,25 +124,33 @@ export function PanelError({ error, id, role, onRetry }: { error: DropdownError;
   );
 }
 
-// A trailing status badge. A string reading "live" in any case takes the live tone.
+// A trailing status word: plain text, no chip. The tone field stays for callers that
+// still pass it, but the band design draws every status the same (#1061).
 export function RowBadge({ badge }: { badge: DropdownBadge }) {
   const text = typeof badge === 'string' ? badge : badge.text;
-  const given = typeof badge === 'string' ? '' : (badge.tone || '');
-  let tone = given || (/^live$/i.test(String(text)) ? 'live' : 'neutral');
-  if (!given && tone === 'neutral' && /^(?:off|unset|disabled|archive|archived)$/i.test(text)) tone = 'state';
-  return <span className={`ui-dropdown__badge is-${tone}`}>{text}</span>;
+  return <span className="ui-dropdown__badge">{text}</span>;
 }
 
-/** Whether any row states its read state, `true` or `false`. */
-export const flushOf = (rows: DropdownItem[]) => rows.some((it) => typeof it.unread === 'boolean');
 
 /** The external-link sign: the glyph for the eye, the words for a screen reader (#877). */
 export const AWAY_GLYPH = <Glyph name="externalLink" className="ui-dropdown__more" hidden />;
 export const AWAY_WORDS = <span className="ui-sr">, opens in a new tab</span>;
 
+/** A row's role and its chosen state. An option says it with aria-selected. A choice in a menu is
+ *  a radio item, so the chosen one says it with aria-checked (#1079). */
+export function rowState(asOption: boolean, choice: boolean, selected: boolean) {
+  if (asOption) return { role: 'option' as const, 'aria-selected': selected };
+  return choice ? { role: 'menuitemradio' as const, 'aria-checked': selected } : { role: 'menuitem' as const };
+}
+
+/** The check that marks a chosen row, at the row's end. It is hidden for the eye on every other
+ *  row, which keeps its room, so a badge stays in place when its row is chosen (#1079). */
+const TICK = <Glyph name="check" className="ui-dropdown__tick" hidden />;
+
 /** What a row draws inside itself: the mark, the label and its description, the trailing parts.
- *  An unread row says so to a screen reader in its label; the dot is for the eye. */
-export function RowContent({ entry, asOption, sign }: { entry: DropdownItem; asOption: boolean; sign: ReactNode }) {
+ *  An unread row says so to a screen reader in its label; the dot is for the eye.
+ *  `ticked` gives the row the check at its end: every option, and every row of a menu that has a choice. */
+export function RowContent({ entry, ticked, sign }: { entry: DropdownItem; ticked: boolean; sign: ReactNode }) {
   return (
     <>
       {entry.avatar
@@ -160,7 +170,7 @@ export function RowContent({ entry, asOption, sign }: { entry: DropdownItem; asO
       )}
       {mutedOf(entry) ? <RowBadge badge={{ text: mutedOf(entry), tone: 'state' }} />
         : entry.badge ? <RowBadge badge={entry.badge} /> : null}
-      {asOption && <Glyph name="check" className="ui-dropdown__tick" hidden />}
+      {ticked && TICK}
       {sign}
     </>
   );
@@ -181,7 +191,8 @@ export function PartsRow({ entry, props, away, draw, refocus }: {
     'aria-describedby': [entry.description && `${id}d`, entry.aside && `${id}a`].filter(Boolean).join(' ') || undefined,
     children: <>{entry.label}{entry.unread && <span className="ui-sr">, unread</span>}{away.words}</> };
   const Tag = props.href ? 'a' : 'div';
-  const part = { role: props.role, 'data-dd-item': '', tabIndex: -1, 'aria-describedby': label.id };
+  // The radio state belongs to the title; an action or Archive stays a plain menu item.
+  const part = { role: 'menuitem' as const, 'data-dd-item': '', tabIndex: -1, 'aria-describedby': label.id };
   // An action or Archive can take its own button or the whole row away: focus goes back
   // to the row's title, or to the row in its place.
   const act = (run?: () => void) => (e: ReactMouseEvent<HTMLElement>) => {
@@ -201,6 +212,7 @@ export function PartsRow({ entry, props, away, draw, refocus }: {
         )}
       </span>
       {(entry.aside || entry.unread) && <> <PartsAside entry={entry} id={`${id}a`} /></>}
+      {props['aria-checked'] !== undefined && TICK}
       {away.glyph}
       {entry.onArchive && <Button variant="ghost" size="sm" icon="archive" iconOnly className="ui-dropdown__archive" {...part} onClick={act(entry.onArchive)}>Archive</Button>}
     </div>
@@ -239,7 +251,7 @@ export function FitRows({ rows, marked, placeholder }: { rows: DropdownItem[]; m
           as the trigger shows it, with its word. #888 */}
       {rows.map((item, index) => {
         const mark = marked && markOf(item);
-        const badge = mutedOf(item) ? { text: mutedOf(item), tone: 'state' as const } : item.badge;
+        const badge = mutedOf(item) || item.badge;
         return (
           <Fragment key={index}>
             <span className="ui-dropdown__line">

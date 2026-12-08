@@ -1,5 +1,26 @@
 export const RELEASES = [
   {
+    v: '0.243.0', date: '2026-12-05',
+    changes: [
+      ['added', 'The brand icon set now has 20 platform marks, from GitHub and LinkedIn to X, YouTube, Instagram and Bluesky, and an X close mark. ([#1070](https://github.com/apliteni/apliteni-ui/pull/1070))', ['Icon']],
+      ['changed', 'A dropdown row shows a rounded grey band under the pointer. A chosen row shows only its check, with no fill. A row status shows as plain text. ([#1078](https://github.com/apliteni/apliteni-ui/pull/1078), [#1082](https://github.com/apliteni/apliteni-ui/pull/1082))', ['Dropdown']],
+      ['changed', 'In a menu dropdown with a choice, the chosen row shows its check at the row end, as in a select. ([#1082](https://github.com/apliteni/apliteni-ui/pull/1082), [#1084](https://github.com/apliteni/apliteni-ui/pull/1084))', ['Dropdown']],
+      ['changed', 'A text link shows the body ink colour with an underline, which grows thicker on hover. A standalone link shows an underline only on hover. Neither changes colour. ([#1072](https://github.com/apliteni/apliteni-ui/pull/1072), [#1082](https://github.com/apliteni/apliteni-ui/pull/1082))', ['Callout']],
+      ['changed', 'Filter chips, the Filter button and dropdowns show the grey field edge on hover, not the accent, as a search field does. ([#1085](https://github.com/apliteni/apliteni-ui/pull/1085))', ['FilterBar', 'Dropdown']],
+      ['changed', 'A dropdown panel with head actions, unread rows or rows with parts fits its widest row, up to 420px and the room in the view. ([#1084](https://github.com/apliteni/apliteni-ui/pull/1084))', ['Dropdown']],
+      ['changed', 'A small 32px field draws a round corner, as a filter chip does, not the squircle corner. ([#1085](https://github.com/apliteni/apliteni-ui/pull/1085))', ['Fields']],
+      ['changed', 'In a card board, each column title now stands 8px above its first card. ([#1082](https://github.com/apliteni/apliteni-ui/pull/1082), [#1084](https://github.com/apliteni/apliteni-ui/pull/1084))', ['Card']],
+      ['changed', 'In a movable card, the title, the facts row and the status badge stand 8px apart, and the badge keeps its own width. ([#1084](https://github.com/apliteni/apliteni-ui/pull/1084))', ['Card']],
+      ['changed', 'A pressed button shrinks a little and darkens instead of moving down. A hovered link card casts a deeper shadow instead of lifting. ([#1073](https://github.com/apliteni/apliteni-ui/pull/1073))', ['Button', 'Card']],
+      ['changed', 'A hovered table row shows a grey fill with strong lines above and below, and the fill reaches the card edge. Touch screens show no hover. ([#1076](https://github.com/apliteni/apliteni-ui/pull/1076))', ['Table']],
+      ['changed', 'The footer social links use the kit brand marks and keep their accent hover. Brand marks are filled and drawn in the body text colour. ([#1070](https://github.com/apliteni/apliteni-ui/pull/1070))', ['Footer']],
+      ['changed', 'A status, an identifier and a plain value no longer share a look: a status keeps its badge, an identifier the code style, a time or amount stays plain. ([#1068](https://github.com/apliteni/apliteni-ui/pull/1068))', []],
+      ['changed', 'Inside a drawn box a control starts its label on the box padding edge, not the page title edge. A toolbar below card content now sits 8px below it. ([#1038](https://github.com/apliteni/apliteni-ui/pull/1038))', ['Card']],
+      ['changed', 'A form tab beside a sidebar keeps the wide column when the page other tabs are wide, with a one-third sidebar for page actions. ([#1075](https://github.com/apliteni/apliteni-ui/pull/1075))', []],
+      ['fixed', 'The toast stack no longer crashes the page when the viewport is as tall as the page. ([#1071](https://github.com/apliteni/apliteni-ui/pull/1071))', ['Toast']],
+    ],
+  },
+  {
     v: '0.242.0', date: '2026-12-04',
     changes: [
       ['removed', '`Feedback` is removed. Action: to ask for a note on a passage, put a button beside it that opens a `Modal`. ([#1012](https://github.com/apliteni/apliteni-ui/pull/1012))', ['Feedback']],

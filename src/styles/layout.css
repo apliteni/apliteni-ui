@@ -498,6 +498,10 @@
 /* A filter bar inside its table's card sits one inner gap above the table, the
    same step the card title keeps above the bar. why: guidelines/dense-tables.md */
 .ui-card > .ui-toolbar:not(:last-child) { margin-bottom: var(--space-2); }
+/* A control row under content in a card, such as an editor's Send row, belongs to that
+   content, so it sits one inner gap below it. A title's larger margin still wins, as the
+   margins collapse. why: docs/foundations.md#spacing-and-rhythm */
+.ui-card > * + .ui-toolbar { margin-top: var(--space-2); }
 .ui-toolbar > .ui-input,
 .ui-toolbar > .ui-input-group { flex: 1 1 6rem; min-width: 0; }
 /* The line between filter tiles and the next control on a toolbar: the owner, r85. It stands
@@ -794,7 +798,6 @@
 }
 .ui-auth__sub { color: var(--text); font-size: var(--text-base); line-height: 1.55; margin-bottom: 26px; }
 .ui-auth__foot { margin-top: 24px; text-align: center; font-size: var(--text-sm); color: var(--text); }
-.ui-auth__foot a { color: var(--accent); }
 /* #850: "or" keeps its two lines and stands centred at the label rank, with the group gap
    above and below it. why: docs/foundations.md#spacing-and-rhythm */
 .ui-divider { display: flex; align-items: center; gap: 14px; margin: var(--space-10) 0; color: var(--text); font-size: var(--text-sm); font-weight: var(--weight-medium); }
@@ -922,12 +925,11 @@
    A small switch on any toolbar takes it too, so each tile stays square where the row's
    height stretches it. The strip has no track since #979. rev_f2d9bddb40b6/d9, #938 */
 :is(.ui-toolbar:has(> .ui-query) > .ui-seg, .ui-toolbar > .ui-seg--sm) button.ui-seg--icon { min-width: var(--control-height-sm); }
-/* A column head in a board is the card title row. On a touch phone the board itself keeps the
-   row's 12px gap under it, the gap that tap-zone.css gives every title row there. The board
-   region is a keyboard stop, so the tap sheet may not change its size. rev_f2d9bddb40b6/d9, #866 */
-@media (max-width: 560px) and (pointer: coarse) {
-  .ui-card-board .ui-card__head { margin-bottom: var(--space-3); }
-}
+/* A column head in a board is the card title row. It stands the inner gap, 8px, over its own
+   cards, less than the 12px between two cards, so the title groups with its column. The owner
+   found 12px too much in #1079 round 2. The head holds no tools, so the tap sheet does not
+   change it. rev_f2d9bddb40b6/d9, #866 why: docs/foundations.md#spacing-and-rhythm */
+.ui-card-board .ui-card__head { margin-bottom: var(--space-2); }
 @media (max-width: 560px) {
   .ui-toolbar:has(> .ui-query) { flex-wrap: wrap; }
   .ui-toolbar > .ui-query { flex-basis: 100%; max-width: none; }

@@ -22,7 +22,7 @@ const Stage = ({ mod = '', children }: { mod?: string; children: ReactNode }) =>
   <div className={`gl-stage${mod ? ` ${mod}` : ''}`}>{children}</div>;
 
 const PairedActions = ({ cancel }: { cancel: 'ghost' | 'primary' }) => <Stage>
-  <div style={{ display: 'flex', gap: 'var(--space-3)' }}><Button variant={cancel}>Cancel</Button><Button variant="primary">Save</Button></div>
+  <div className="gl-component-choice__pair" style={{ display: 'flex', gap: 'var(--space-3)' }}><Button variant={cancel}>Cancel</Button><Button variant="primary">Save</Button></div>
 </Stage>;
 
 const FILTERS = ['Any', 'Verified', 'Pending'];
@@ -111,5 +111,7 @@ export const ComponentChoice: StoryObj = {
       + '.gl-component-choice__under .ui-drawer{position:absolute;}'
       + '.gl-component-choice__under .ui-drawer__panel{width:calc(100% - var(--space-12));}'
       // The menu column fills the panel, as the shell's own menu drawer has it, so a phone draws no sideways scroll.
-      + '.gl-component-choice__under .ui-nav--side,.gl-component-choice__under .ui-nav--side>*{width:100%;}</style>'} />,
+      + '.gl-component-choice__under .ui-nav--side,.gl-component-choice__under .ui-nav--side>*{width:100%;}'
+      // A quiet control that opens a drawn box hangs its padding, so its label starts on the box's text edge.
+      + '.gl-component-choice__pair>.ui-btn--ghost:first-child{margin-inline-start:calc(-1 * (var(--btn-pad-x) + 1px));}</style>'} />,
 };
