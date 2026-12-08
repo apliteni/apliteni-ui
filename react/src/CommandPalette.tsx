@@ -69,6 +69,18 @@ const Glyph = ({ name, className }: { name: string; className: string }) => (
 const keysOf = (shortcut?: string | string[]) =>
   (shortcut == null ? [] : Array.isArray(shortcut) ? shortcut : [shortcut]);
 
+/** The groups that match the query, and their enabled rows as one flat list in the order
+ *  the rows are drawn, because that is the order the arrows move in — the groups are a
+ *  heading over it and never a second axis. */
+function useShownRows(groups: CommandGroup[], query: string, rank: boolean) {
+  const shown = useMemo(
+    () => (rank ? (rankGroups(groups, query) as CommandGroup[]) : groups).filter((g) => g.items.length),
+    [groups, query, rank],
+  );
+  const rows = useMemo(() => shown.flatMap((g) => g.items).filter((it) => !isDisabled(it)), [shown]);
+  return { shown, rows };
+}
+
 export function CommandPalette({
   open, onClose, groups, onSelect, onNavigate,
   label = 'Command palette', placeholder = 'Search or run a command…',
@@ -86,13 +98,7 @@ export function CommandPalette({
   // holding the last query answers a question the reader has finished asking.
   useEffect(() => { if (open) { setQuery(''); setAt(0); } }, [open]);
 
-  const shown = useMemo(
-    () => (rank ? (rankGroups(groups, query) as CommandGroup[]) : groups).filter((g) => g.items.length),
-    [groups, query, rank],
-  );
-  // One flat list in the order the rows are drawn, because that is the order the
-  // arrows move in — the groups are a heading over it and never a second axis.
-  const rows = useMemo(() => shown.flatMap((g) => g.items).filter((it) => !isDisabled(it)), [shown]);
+  const { shown, rows } = useShownRows(groups, query, rank);
   const active = rows[Math.min(at, rows.length - 1)];
 
   useEffect(() => { setAt(0); }, [query]);

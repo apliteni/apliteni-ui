@@ -105,6 +105,21 @@ const RECORDED: Record<string, { shadow?: number; glue?: number }> = {
 };
 
 const against = { allowed: ALLOWED, recorded: RECORDED, ceiling: GLUE_CEILING, where: 'this gate' };
+
+// No story writes shadow CSS anymore, so the recorded-figure path is proven on a synthetic
+// subject with a recorded figure, through the same problemsIn.
+const MUTANT = {
+  file: 'react/src/Mutant.stories.tsx',
+  againstShadow: {
+    allowed: {} as Record<string, string>,
+    recorded: { 'react/src/Mutant.stories.tsx': { shadow: 2 } },
+    ceiling: GLUE_CEILING,
+    where: 'this gate',
+  },
+  three: 'const M = () => <div style={{ color: "#111", background: "#222", fontSize: "14px" }} />;',
+  one: 'const M = () => <div style={{ color: "#111" }} />;',
+  none: 'const M = () => <div style={{ margin: 0 }} />;',
+};
 const measured = subjects.map((file) => measureStory(file, read(file), tokens));
 
 /** Measure one subject again with its source edited, and ask what went wrong. */
@@ -218,19 +233,7 @@ describe('story CSS', () => {
   });
 
   it('reports a recorded story that grows, shrinks, or comes clean', () => {
-    // No story writes shadow CSS anymore, so this path is proven on a synthetic
-    // subject with a recorded figure, through the same problemsIn.
-    const file = 'react/src/Mutant.stories.tsx';
-    const againstShadow = {
-      allowed: {} as Record<string, string>,
-      recorded: { [file]: { shadow: 2 } },
-      ceiling: GLUE_CEILING,
-      where: 'this gate',
-    };
-    const three = 'const M = () => <div style={{ color: "#111", background: "#222", fontSize: "14px" }} />;';
-    const one = 'const M = () => <div style={{ color: "#111" }} />;';
-    const none = 'const M = () => <div style={{ margin: 0 }} />;';
-
+    const { file, againstShadow, three, one, none } = MUTANT;
     const grown = problemsIn([measureStory(file, three, tokens)], againstShadow);
     expect(grown.join('\n')).toContain('more than the 2 recorded');
 
