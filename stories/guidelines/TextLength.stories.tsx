@@ -50,5 +50,5 @@ export default meta;
 export const TextLength: StoryObj = {
   name: 'Text length',
   render: () => <GuidelinePage content={content} specimens={specimens}
-    css="<style>.gc-except { box-shadow: none; padding-left: 0; }</style>" />,
+    css="<style>.gc-except { box-shadow: none; padding-left: 0; }.gl-stage > .ui-toolbar > .ui-btn--ghost:first-child { margin-inline-start: calc(-1 * (var(--btn-pad-x) + 1px)); }</style>" />,
 };

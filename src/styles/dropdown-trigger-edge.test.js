@@ -574,14 +574,14 @@ test('the reading refuses every way the two edges can come back together', () =>
     // beside it stays correct, so reading `rest` alone goes straight past it.
     ['.ui-dropdown__trigger:focus-visible { border-color: var(--disabled-border); }', 'live-is-off'],
     // The same defect one state along, under the pointer.
-    [{ from: ':hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--control-edge)', to: ':hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--disabled-border)' },
+    [{ from: ':hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--field-edge-hover)', to: ':hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--disabled-border)' },
       'live-is-off'],
     // The invalid edge painted as the off one. #835
     [{ from: ':hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--pink)', to: ':hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--disabled-border)' },
       'live-is-off'],
     // An edge this arithmetic cannot resolve, which must be reported rather than
     // counted as "not the off ink".
-    [{ from: ':hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--control-edge)', to: ':hover:not(:focus-visible) { --ui-dropdown-field-edge: currentColor' },
+    [{ from: ':hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--field-edge-hover)', to: ':hover:not(:focus-visible) { --ui-dropdown-field-edge: currentColor' },
       'unreadable-edge'],
     // A scoped resting edge deep enough to freeze the states beside it — the
     // fault the fix itself could have introduced.
@@ -617,7 +617,7 @@ test('the reading refuses every way the two edges can come back together', () =>
     '.ui-filter-bar__chip .ui-dropdown__trigger { border: 0; }',
     '.ui-dropdown__panel { border-color: var(--disabled-border); }',
     '/* .ui-dropdown__trigger { border-color: var(--border); } */',
-    { from: ':hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--control-edge)', to: ':hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--border-strong)' },
+    { from: ':hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--field-edge-hover)', to: ':hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--border-strong)' },
   ]) {
     assert.deepEqual(findings(readingWith(fine)), [], `false finding on: ${asText(fine)}`);
   }
@@ -629,9 +629,9 @@ test('the sheet still says what the gate reads, so none of this is checking a gh
     `${TRIGGER} no longer takes the kit's live control edge`);
   assert.match(css, /\.ui-dropdown__trigger:disabled[\s\S]{0,400}?border-color:\s*var\(--disabled-border\)/,
     `${TRIGGER}:disabled no longer takes ${OFF_EDGE}`);
-  // A quiet button's answer (#979): the edge stays its own, and the grey fill shows.
-  assert.match(css, /\.ui-dropdown__trigger:enabled:hover:not\(:focus-visible\)\s*\{[^}]*--ui-dropdown-field-edge:\s*var\(--control-edge\)/,
-    'the trigger no longer keeps its own edge under the pointer');
+  // A quiet button's answer (#979): the grey fill shows. The edge takes a field's hover edge (#1079).
+  assert.match(css, /\.ui-dropdown__trigger:enabled:hover:not\(:focus-visible\)\s*\{[^}]*--ui-dropdown-field-edge:\s*var\(--field-edge-hover\)/,
+    'the trigger no longer takes a field\'s hover edge under the pointer');
   assert.match(css, /\.ui-dropdown__trigger:where\(:enabled:not\(\[aria-disabled\]\):hover\)[^{]*\{[^}]*background:\s*var\(--surface-3\)/,
     'the trigger no longer answers the pointer with the quiet fill');
   assert.match(css, /\.ui-dropdown__trigger\[aria-invalid="true"\],\s*\.ui-dropdown__trigger\[aria-invalid="true"\]:hover:not\(:focus-visible\)\s*\{[^}]*--ui-dropdown-field-edge:\s*var\(--pink\)/,

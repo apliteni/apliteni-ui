@@ -47,7 +47,7 @@ const PANES = [
 ];
 const DEVICES = [['This browser', 'Active now in Lisbon'], ['Studio laptop', 'Active 2 days ago in Lisbon'], ['Phone', 'Active yesterday in Lisbon']];
 
-const SettingRow = ({ lab, hint, children }: { lab: string; hint?: string; children?: ReactNode }) =>
+const SettingRow = ({ lab, hint, children }: { lab: string; hint?: ReactNode; children?: ReactNode }) =>
   <div className="ui-card__row"><div><div className="lab">{lab}</div>{hint && <div className="hint">{hint}</div>}</div>{children}</div>;
 
 // The pane holds no card: a card inside the panel is the box the drawer guideline
@@ -107,10 +107,12 @@ const MENU_CSS = `<style>
 const Menu = ({ items }: { items: ReturnType<typeof row>[] }) =>
   <Stage><div className="gas-menu"><AccountMenu {...READER} items={items} current="" /></div></Stage>;
 
-// Each agent beside the token it holds, masked the way a kit page shows one.
-const TOKENS = [['Deploy bot', 'apl_••••7Q2, last used today'], ['Reporting agent', 'apl_••••K4D, last used 2 days ago']];
+// Each agent beside the token it holds, masked the way a kit page shows one. The token is
+// an identifier and takes the code style; the last use is a time and stays plain text.
+// why: guidelines/labels-and-titles.md
+const TOKENS = [['Deploy bot', 'apl_••••7Q2', 'last used today'], ['Reporting agent', 'apl_••••K4D', 'last used 2 days ago']];
 const Tokens = ({ label }: { label: string }) => <Modal nav={<Nav active="agents" />}><Pane cap="Agents & API tokens">
-  {TOKENS.map(([lab, hint]) => <SettingRow key={lab} lab={lab} hint={hint} />)}
+  {TOKENS.map(([lab, token, used]) => <SettingRow key={lab} lab={lab} hint={<><code className="ui-code">{token}</code> {used}</>} />)}
   <div className="gas-acts"><Button variant="primary">{label}</Button></div>
 </Pane></Modal>;
 

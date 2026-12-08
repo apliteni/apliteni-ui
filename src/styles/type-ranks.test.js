@@ -174,8 +174,9 @@ const RULES = notedRules(SHEETS);
  * which puts the whole-page empty state's title on page-title (29/36/700) and moves
  * page-title from a 1.1 ratio to the line-page token. 17 in #987's figures pass, which
  * takes the stat band's own caption off the caption rank: it keeps the detail
- * line, which a rank that inherits its line cannot hold. */
-const EXPECTED_NOTES = 17;
+ * line, which a rank that inherits its line cannot hold. 16 at #1061, which
+ * drops the dropdown row's status chip: the word is plain text, not a chip. */
+const EXPECTED_NOTES = 16;
 
 test('the table has its six ranks and every one is taken', () => {
   assert.deepEqual(RANKS.map((r) => r.name),

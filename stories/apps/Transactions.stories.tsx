@@ -8,6 +8,7 @@ import { DataTable, sortTableRows, type Column, type TableSort } from '../../rea
 import { FilterBar } from '../../react/src/FilterBar';
 import { SearchField } from '../../react/src/SearchField';
 import { StatBand } from '../../react/src/primitives/StatBand';
+import { Card } from '../../react/src/primitives/Card';
 
 const meta: Meta = { title: 'Showcases/Transactions', id: 'apps-transactions', parameters: { layout: 'fullscreen' } };
 export default meta;
@@ -66,11 +67,14 @@ const Transactions = () => {
     <StatBand variant="band" label="Annual cash flow" stats={FIGURES} />
     <div className="ui-toolbar">
       <SearchField size="sm" ariaLabel="Search" placeholder="Description" value={query} onChange={e => setQuery(e.currentTarget.value)} />
-      <div><FilterBar label="Filters" filters={[{ id: 'account', label: 'Account', value: account, items: ACCOUNTS }]}
+      <div><FilterBar size="sm" label="Filters" filters={[{ id: 'account', label: 'Account', value: account, items: ACCOUNTS }]}
         onChange={(_, value) => setAccount(value ?? '')} onClear={() => setAccount('')} /></div>
     </div>
-    <DataTable caption="Recent transactions" scrollLabel="Transactions" columns={COLUMNS} rows={rows} selectable={false} pager={false}
-      pinnedIdentity="description" stickyHeader sort={sort} onSortChange={setSort} empty="No transactions match" />
+    {/* The page's main list is a flat group, so its first column starts on the toolbar's edge. */}
+    <Card elevation="flat">
+      <DataTable caption="Recent transactions" scrollLabel="Transactions" columns={COLUMNS} rows={rows} selectable={false} pager={false}
+        pinnedIdentity="description" stickyHeader sort={sort} onSortChange={setSort} empty="No transactions match" />
+    </Card>
   </DemoShell>;
 };
 

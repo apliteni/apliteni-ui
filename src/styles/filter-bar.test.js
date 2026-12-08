@@ -15,7 +15,7 @@
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { splitSelectorList } from '../../scripts/lib/selector-list.js';
@@ -470,31 +470,63 @@ test('a chip stops at 128px, or at a cap that a product sets around it', () => {
 });
 
 /**
- * Rule: a live chip takes the accent edge while its trigger is under the pointer, pressed or
- * open, and not under the focus ring. The chip takes the trigger's edge away, so before #915 a
- * pointer got no answer. An off trigger is not :enabled, so an off chip keeps its off edge.
+ * Rule: a live chip takes a field's hover edge while its trigger is under the pointer, pressed
+ * or open, and not under the focus ring, so it answers as the search field beside it does. The
+ * chip takes the trigger's edge away, so before #915 a pointer got no answer. Until #1079 the
+ * answer was the accent, while the field beside it took its grey hover edge. An off trigger is
+ * not :enabled, so an off chip keeps its off edge. The add control and a dropdown trigger take
+ * the same hover edge, read from the field's own hover rule.
  * WHAT THIS DOES NOT REACH: paint. stories/filter-chip-width.test.js reads the edge colour
  * under a real pointer.
  */
+const INPUT = decomment(read('input.css'));
+const FIELD_HOVER = valueOf(rules(INPUT).find((r) => splitSelectorList(r.selector).map((s) => s.trim()).includes('.ui-input:hover')).body, '--ui-field-edge');
 const edges = (css) => rules(css).filter((r) => r.selector.startsWith('.ui-filter-bar__chip:has(')
-  && valueOf(r.body, 'border-color') === 'var(--accent)').map((r) => r.selector);
+  && valueOf(r.body, 'border-color') === FIELD_HOVER).map((r) => r.selector);
+const hoverEdge = (css, selector) => valueOf(rules(css).find((r) => r.selector.includes(selector))?.body ?? '', '--ui-dropdown-field-edge');
 const underRing = (css) => {
   const reset = /\.ui-filter-bar__chip:has\(> \.ui-dropdown > \.ui-dropdown__trigger:enabled:focus-visible\) \{ border-color: var\(--control-edge\);[^}]*\}/.exec(css);
-  const last = Math.max(...[...css.matchAll(/\.ui-filter-bar__chip:has\([^{]*\{ border-color: var\(--accent\); \}/g)].map((m) => m.index));
+  const last = Math.max(...[...css.matchAll(/\.ui-filter-bar__chip:has\([^{]*\{ border-color: var\(--field-edge-hover\); \}/g)].map((m) => m.index));
   return Boolean(reset) && reset.index > last;
 };
-test('a live chip takes the accent edge under the pointer, pressed and open, and not under the ring', () => {
+test('a live chip, the add control and a trigger take the field hover edge, and not under the ring', () => {
+  assert.equal(FIELD_HOVER, 'var(--field-edge-hover)', 'the field hover edge moved: read it again');
   const found = edges(BAR);
   for (const state of [':hover', ':active', '.open']) {
-    assert.ok(found.some((s) => s.includes(state)), `no chip rule answers ${state} with the accent edge`);
+    assert.ok(found.some((s) => s.includes(state)), `no chip rule answers ${state} with the field hover edge`);
   }
   for (const s of found) assert.match(s, /:enabled/, `\`${s}\` also paints an off chip`);
+  assert.equal(hoverEdge(BAR, '[data-filter-add] .ui-dropdown__trigger:enabled:hover:not(:focus-visible)'), FIELD_HOVER, 'the add control answers a pointer with another edge');
+  assert.equal(hoverEdge(DROPDOWN, '.ui-dropdown__trigger:enabled:hover:not(:focus-visible)'), FIELD_HOVER, 'a dropdown trigger answers a pointer with another edge');
   // Under the ring the chip takes its resting edge back, in a later rule that ties the answers.
   // A :not() inside :has() is a state the contrast walk cannot host, so the guard is a reset.
   assert.ok(underRing(BAR), 'no later rule gives a chip under the focus ring its resting edge');
   assert.ok(!underRing(BAR.replace(/\.ui-filter-bar__chip:has\([^{]*:focus-visible\) \{ border-color: var\(--control-edge\);[^}]*\}/, '')),
-    'the check passes a chip that keeps the accent edge under the ring');
-  const mutant = BAR.replace(/\.ui-filter-bar__chip:has\([^{]*\{ border-color: var\(--accent\); \}/, '');
-  assert.notEqual(mutant, BAR, 'the mutation found no chip edge rule to remove');
-  assert.deepEqual(edges(mutant), [], 'the check passes a chip with no pointer answer');
+    'the check passes a chip that keeps the hover edge under the ring');
+  const accent = BAR.replace(/(\.ui-filter-bar__chip:has\([^{]*\{ border-color: )var\(--field-edge-hover\)/, '$1var(--accent)');
+  assert.notEqual(accent, BAR, 'the mutation found no chip edge rule to change');
+  assert.deepEqual(edges(accent), [], 'the check passes a chip with the accent edge under the pointer');
+  const quiet = DROPDOWN.replace(/(\.ui-dropdown__trigger:enabled:hover:not\(:focus-visible\) \{ --ui-dropdown-field-edge: )var\(--field-edge-hover\)/, '$1var(--control-edge)');
+  assert.notEqual(hoverEdge(quiet, '.ui-dropdown__trigger:enabled:hover:not(:focus-visible)'), FIELD_HOVER, 'the check passes a trigger that keeps its resting edge');
+});
+
+/**
+ * Rule: a story that sets a small search field passes `size` to the FilterBar of the same
+ * toolbar, because the bar's height is its own size prop, not the page structure. #903, #1079
+ * WHAT THIS DOES NOT REACH: a toolbar is read from its `ui-toolbar` class to the next top-level
+ * declaration, so a bar rendered by a component from another file is not seen. stories/control-height.test.js measures
+ * the pixels.
+ */
+const STORY_DIRS = [['../../stories', true], ['../../react/src', false]];
+const unsizedBars = (src) => [...src.matchAll(/className="ui-toolbar"[\s\S]*?(?=className="ui-toolbar"|\n(?:export |const |function |\/[*/])|$)/g)]
+  .map((m) => m[0]).filter((bar) => /<SearchField\b[^>]*\bsize=(?:"sm"|\{size\})/.test(bar))
+  .flatMap((bar) => [...bar.matchAll(/<FilterBar\b[\s\S]*?\/>/g)].map((t) => t[0]).filter((tag) => !/\bsize=/.test(tag)));
+test('a filter bar beside a small search field in a story passes the small size', () => {
+  const files = STORY_DIRS.flatMap(([dir, deep]) => readdirSync(path.join(here, dir), { recursive: deep })
+    .map(String).filter((f) => /\.tsx$/.test(f) && !/\.test\./.test(f)).map((f) => path.join(dir, f)));
+  const sites = files.filter((f) => /<SearchField\b[^>]*\bsize=/.test(read(f)) && /<FilterBar\b/.test(read(f)));
+  assert.ok(sites.length >= 5, `found ${sites.length} story files with a small search and a filter bar`);
+  assert.deepEqual(files.filter((f) => unsizedBars(read(f)).length), [], 'a small search field stands beside a default filter bar');
+  const mutant = '<div className="ui-toolbar"><SearchField size="sm" /><div><FilterBar label="x" /></div></div>';
+  assert.equal(unsizedBars(mutant).length, 1, 'the check passes a default bar beside a small search field');
 });

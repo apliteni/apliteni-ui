@@ -39,7 +39,8 @@
 //
 //  - a SUBJECT, measured below;
 //  - NO FILL, a rule that takes a fill away (`none`, `transparent`) because the mark is
-//    somewhere else — the underline strip's bar, the folded rail's plate;
+//    somewhere else — the underline strip's bar, the folded rail's plate, the check of a
+//    dropdown's chosen row (the owner took that row's fill off in #1079);
 //  - an ACCENT mark, whose contrast is the accent ledger's subject and
 //    stories/contrast.test.js's, not a step between two surfaces;
 //  - a named EXCLUSION, each with the issue that owns it; none stands today.
@@ -216,11 +217,6 @@ const SUBJECTS = [
   {
     name: 'the row a menu would pick',
     rule: '.ui-dropdown__item.is-active', ground: '--bg-elevated', panel: '.ui-dropdown__panel',
-    paintedBy: '.ui-dropdown__panel, which dropdown.css paints --bg-elevated',
-  },
-  {
-    name: 'the chosen row of a dropdown panel',
-    rule: '.ui-dropdown__item.is-selected', ground: '--bg-elevated', panel: '.ui-dropdown__panel',
     paintedBy: '.ui-dropdown__panel, which dropdown.css paints --bg-elevated',
   },
   {
@@ -419,8 +415,6 @@ const OWN_MARKS = [
   ['.ui-nav__item.is-active .ui-nav__badge.is-neutral', 'a count chip, which takes the card surface to stand off the fill'],
   ['.ui-nav__item.is-active .ui-nav__badge.is-accent', 'a count chip, which takes the card surface to stand off the fill'],
   ['.ui-cmdk--roomy .ui-cmdk__item.is-active .ui-cmdk__ic', 'an icon tile, which takes the card surface to stand off the fill'],
-  ['.ui-dropdown__item.is-active > .ui-dropdown__badge.is-state', 'a state chip, whose muted ink steps to --dim on the fill (#852)'],
-  ['.ui-dropdown__item.is-selected > .ui-dropdown__badge.is-state', 'a state chip, whose muted ink steps to --dim on the fill (#852)'],
 ];
 // A disabled or destructive entry keeps its state ink, so its rule is not an own colour.
 // Read it with :not(...) groups removed: `:not(.is-disabled)` names an ENABLED entry and
@@ -475,7 +469,8 @@ test('every current or selected entry takes the one shared selected style', () =
   assert.equal(pairDeclarations(declaredIn).length, 3, 'tokens.css writes the pair in the two theme blocks and the floating panels\' rule');
   // Coverage: discovery found this many entry rules that declare a checked colour, and the
   // gate checked each one. A new entry, a removed one or a renamed one changes the count.
-  assert.equal(paintedEntries().length, 30, 'discovery found a different set of selected or current entries');
+  // 29 since #1079: the dropdown's chosen row lost its hover rule when it lost its fill.
+  assert.equal(paintedEntries().length, 29, 'discovery found a different set of selected or current entries');
   for (const [pattern, reason] of NON_LIST) {
     assert.ok(rules.some((rule) => selectorsOf(rule.selector).some((sel) => pattern.test(sel))),
       `the non-list part ${pattern} (${reason}) no longer exists; drop it from the allow-list`);
@@ -514,6 +509,21 @@ test('a later rule that removes a selected fill fails this gate', () => {
       `${subject.name}: the reading ignored a removed selection fill`);
     assert.throws(() => against('none', subject.ground, 'light'), /not a colour/);
   }
+});
+
+// #1079: the owner took the fill off a dropdown's chosen row, so its check is the whole mark.
+// The no-fill bucket holds it only while the check shows on that row and on no other.
+const chosenRowMark = (css) => {
+  const fills = fillsOf('.ui-dropdown__item.is-selected', css);
+  const shown = css.some((rule) => selectorsOf(rule.selector).includes('.ui-dropdown__item.is-selected .ui-dropdown__tick')
+    && /visibility\s*:\s*visible/.test(rule.body));
+  const hidden = css.some((rule) => selectorsOf(rule.selector).includes('.ui-dropdown__tick') && /visibility\s*:\s*hidden/.test(rule.body));
+  return { fills, shown, hidden };
+};
+test("a dropdown's chosen row paints no fill, and its check marks it", () => {
+  assert.deepEqual(chosenRowMark(rules), { fills: ['none'], shown: true, hidden: true });
+  const unmarked = rules.map((rule) => ({ ...rule, body: rule.body.replace(/visibility\s*:\s*visible/, 'visibility: hidden') }));
+  assert.equal(chosenRowMark(unmarked).shown, false, 'the reading missed a chosen row with no check');
 });
 
 /** The colour of each 1px edge a selector is given: an inset `box-shadow: inset 0 0 0 1px
@@ -1210,7 +1220,7 @@ const glyphParts = (block, css = rules) => {
 };
 
 const GLYPH_MARKS = [
-  ['.ui-dropdown__tick', 'the check in neutral --text ink, never the accent (rev_32e9894c9f71/d76)'],
+  ['.ui-dropdown__tick', 'the check, neutral --text ink at rest and the chosen row\'s ink (rev_32e9894c9f71/d76)'],
   ['.vopt .vtick', "the version menu's check, the same neutral --text ink (rev_32e9894c9f71/d76)"],
   ['.ui-nav__sign', 'a status sign, which keeps its status ink so the row still says what is wrong (#965)'],
   ['.ui-avatar', "a person's avatar, drawn on its own disc in its own ink"],
@@ -1226,7 +1236,7 @@ const OUTSIDE_ENTRY = [
 const TEXT_MARKS = [
   ['.ui-dropdown__desc', 'a description, which tells two rows apart'],
   ['.ui-dropdown__aside', "a submenu row's current value"],
-  ['.ui-dropdown__badge', 'a badge, a chip with its own ink on its own fill'],
+  ['.ui-dropdown__badge', 'a status word in plain text, which keeps the row\'s text ink at rest'],
   ['.ui-cmdk__desc', 'a description, which tells two rows apart'],
   ['.ui-cmdk__badge', 'a badge, a chip with its own ink and edge'],
   ['.ui-cmdk__key', 'a shortcut key, a key cap with its own ink and edge'],

@@ -591,9 +591,9 @@ test('measured in a browser, four widths and both themes', {
  * pointer, the focus stays in the dropdown while it is open, Escape closes it and gives the
  * focus back to the trigger, no fixed element moves by more than 1px, no box scrolls, the
  * cumulative layout shift stays under 0.1 and the page does not scroll sideways. In the open
- * panel, a hovered row paints the quiet row ground. The chosen row and the search cursor row paint
- * the panel's selected fill, and a chosen row keeps it under the pointer. A focused row that is
- * not chosen paints none (#877, rev_32e9894c9f71/d76, rev_92b7f8a56703/d79).
+ * panel, a hovered row paints the quiet row ground, chosen or not. The search cursor row paints
+ * the panel's selected fill. The chosen row at rest and a focused row paint none, because the
+ * check marks the chosen row (#877, #1079, rev_32e9894c9f71/d76, rev_92b7f8a56703/d79).
  *
  * Off unless DROPDOWN_EDGES=1, as the sweep above is, and it needs web-vitals too:
  *
@@ -663,7 +663,8 @@ const FLOAT_READ = () => {
       const focus = row.matches(':focus-visible');
       const hovered = row.matches(':hover') && !focus;
       const active = row.classList.contains('is-active');
-      const want = hovered ? (chosen ? selected : fill) : active || chosen ? selected : 'rgba(0, 0, 0, 0)';
+      // The chosen row paints no fill since #1079: the check marks it, and the pointer gives it the hover fill.
+      const want = hovered ? fill : active ? selected : 'rgba(0, 0, 0, 0)';
       const got = getComputedStyle(row).backgroundColor;
       const state = [chosen && 'chosen', active && 'search cursor', focus && 'focused', row.matches(':hover') && 'hovered'].filter(Boolean).join(' ') || 'resting';
       return got === want ? [] : [`a ${state} row "${row.textContent.trim()}" paints ${got}, not ${want}`];

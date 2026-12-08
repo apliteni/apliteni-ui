@@ -67,6 +67,8 @@
 .ui-footer__social:hover:not(:focus-visible) { border-color: var(--accent); }
 .ui-footer__social:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
 .ui-footer__social svg { width: 17px; height: 17px; display: block; }
+/* A brand mark sets the body ink on itself, so the link's hover ink stops at the link. This rule is on the mark. */
+.ui-footer__social:hover .ui-icon--brand { color: var(--accent); }
 
 /* Link columns */
 .ui-footer__nav {

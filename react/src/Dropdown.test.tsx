@@ -207,6 +207,7 @@ const CASES: [string, DropdownProps][] = [
   ['a menu with links', { items: [{ label: 'Docs', href: '/docs' }, { label: 'Support', href: 'https://x.test', target: '_blank' }] }],
   ['a select, inferred from a selected item', { items: SELECT }],
   ['a select, named as one', { variant: 'select', items: [{ label: 'One' }, { label: 'Two' }] }],
+  // SELECT sets `selected` on its first row only, so since #1079 that row is a radio item, and every row keeps the check's slot.
   ['a menu, named as one over items that carry values', { variant: 'menu', items: SELECT }],
   ['a select with a name and a value', { ariaLabel: 'Version', value: '1.2.0', items: SELECT }],
   ['a select with a placeholder and nothing picked', { variant: 'select', items: [{ label: 'One' }, { label: 'Two' }], placeholder: 'Pick one…' }],
@@ -326,14 +327,16 @@ describe.each(['light', 'dark'] as const)('a trigger with the button look, in %s
     return { background: parseColour(style.backgroundColor), edge: parseColour(style.borderTopColor) };
   };
 
-  it('takes the grey fill and keeps its own edge under the pointer, pressed and open', () => {
+  // The edge takes a field's hover edge, so a trigger answers as the search field beside it. #1079
+  it('takes the grey fill and the field hover edge under the pointer, pressed and open', () => {
     const rest = paint({});
     expect(rest.background).toEqual(ink('--surface'));
     for (const [state, open] of [['hover', false], ['active', false], ['', true]] as const) {
       cleanup();
       const { background, edge } = paint({}, state, open);
       expect(background).toEqual(ink('--surface-3'));
-      expect(edge).toEqual(rest.edge);
+      expect(edge).toEqual(ink('--field-edge-hover'));
+      expect(edge).not.toEqual(rest.edge);
       expect(edge).not.toEqual(ink('--accent'));
     }
   });
@@ -563,6 +566,64 @@ it('a pick writes itself into the trigger and moves the tick, the way selectOpti
   const rows = rowsOf(dd);
   expect(rows.map((el) => el.getAttribute('aria-selected'))).toEqual(['false', 'true', 'false']);
   expect(rows.map((el) => el.classList.contains('is-selected'))).toEqual([false, true, false]);
+});
+
+// #1079: a chosen row paints no fill, so in a menu too the check marks it, and a screen reader hears
+// it as checked. Without them the row's only mark is its label ink, which is colour alone.
+it('a menu with a chosen row gives it the check and aria-checked, and keeps the other rows unchecked', () => {
+  const items = [{ label: 'Payout', value: 'payout' }, { label: 'Report', value: 'report' }, { label: 'Invite', value: 'invite' }];
+  const { container } = render(<Dropdown variant="menu" ariaLabel="Notifications" defaultOpen selectedValue="report" items={items} />);
+  const rows = rowsOf(container.querySelector('.ui-dropdown')!);
+  expect(rows.map((el) => el.getAttribute('role'))).toEqual(['menuitemradio', 'menuitemradio', 'menuitemradio']);
+  expect(rows.map((el) => el.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false']);
+  expect(rows.map((el) => el.classList.contains('is-selected'))).toEqual([false, true, false]);
+  expect(rows.map((el) => Boolean(el.querySelector('.ui-dropdown__tick')))).toEqual([true, true, true]);
+});
+
+it('a menu with a chosen row with parts checks its title, ticks the row and keeps Archive a menu item', () => {
+  const items = ['payout', 'report'].map((value) => ({ label: value, value, href: `#${value}`, onArchive: () => {} }));
+  const { container } = render(<Dropdown variant="menu" ariaLabel="Notifications" defaultOpen selectedValue="report" items={items} />);
+  const [plain, chosen] = [...container.querySelectorAll<HTMLElement>('.ui-dropdown__item.has-parts')];
+  expect(chosen.classList.contains('is-selected')).toBe(true);
+  for (const [row, checked] of [[plain, 'false'], [chosen, 'true']] as const) {
+    const title = row.querySelector('.ui-dropdown__open')!;
+    expect(title.getAttribute('role')).toBe('menuitemradio');
+    expect(title.getAttribute('aria-checked')).toBe(checked);
+    expect(row.querySelector('.ui-dropdown__tick')).not.toBeNull();
+    expect(within(row).getByRole('menuitem', { name: 'Archive' })).toBeTruthy();
+  }
+});
+
+// #1079 round 2: the check stands at the row's end, after the text, the status word and the time,
+// and before Archive. Limit: the DOM order; src/styles/dropdown-panel.test.js holds the margins.
+it('draws the check after the row\'s text, status word and time, and before Archive', () => {
+  const { container } = render(<Dropdown variant="select" ariaLabel="Version" defaultOpen selectedValue="1"
+    items={[{ label: 'v1', value: '1', description: 'Current', badge: 'Live' }]} />);
+  const kids = (row: Element) => [...row.children].map((el) => el.className.split(' ')[0]);
+  expect(kids(rowsOf(container.querySelector('.ui-dropdown')!)[0])).toEqual(['ui-dropdown__main', 'ui-dropdown__badge', 'ui-dropdown__tick']);
+  cleanup();
+  const parts = render(<Dropdown variant="menu" ariaLabel="Notifications" defaultOpen selectedValue="a"
+    items={[{ label: 'A', value: 'a', href: '#a', icon: 'user', aside: '1 h', onArchive: () => {} }]} />);
+  const row = parts.container.querySelector('.ui-dropdown__item.has-parts')!;
+  expect(kids(row)).toEqual(['ui-dropdown__ic', 'ui-dropdown__main', 'ui-dropdown__aside', 'ui-dropdown__tick', 'ui-btn']);
+});
+
+// #1079 review: a menu that marks only its chosen row with `selected` still keeps one layout.
+// Every row keeps the check's room at its end, so the status words line up.
+it('a menu with one choice row gives every row the check slot, and the check shows only on the chosen row', () => {
+  const { container } = render(<Dropdown variant="menu" ariaLabel="Projects" defaultOpen
+    items={[{ label: 'Name', value: 'name' }, { label: 'Date', value: 'date', selected: true }]} />);
+  const rows = rowsOf(container.querySelector('.ui-dropdown')!);
+  expect(rows.map((el) => Boolean(el.querySelector(':scope > .ui-dropdown__tick')))).toEqual([true, true]);
+  expect(rows.map((el) => el.classList.contains('is-selected'))).toEqual([false, true]);
+  expect(rows.map((el) => [el.getAttribute('role'), el.getAttribute('aria-checked')])).toEqual([['menuitem', null], ['menuitemradio', 'true']]);
+});
+
+it('a menu with no chosen row keeps plain menu items and draws no check', () => {
+  const { container } = render(<Dropdown variant="menu" ariaLabel="Row actions" defaultOpen items={[{ label: 'Edit' }, { label: 'Delete' }]} />);
+  const rows = rowsOf(container.querySelector('.ui-dropdown')!);
+  expect(rows.map((el) => [el.getAttribute('role'), el.getAttribute('aria-checked')])).toEqual([['menuitem', null], ['menuitem', null]]);
+  expect(container.querySelector('.ui-dropdown__tick')).toBeNull();
 });
 
 it('selectedValue controls both the trigger and the tick when a parent retains it', async () => {
@@ -988,15 +1049,15 @@ it('a search dropdown whose rows the caller draws is still filtered and still pi
   expect(picks).toEqual(['Payouts']);
 });
 
-test('state badge ink and generic metadata match the factory classification', () => {
-  const cases: Array<[string | { text: string; tone: string }, string]> = [
-    ['Off', 'state'], ['UNSET', 'state'], ['Disabled', 'state'], ['Archive', 'state'], ['Archived', 'state'],
-    [{ text: 'Off', tone: 'neutral' }, 'neutral'], [{ text: 'Archivado', tone: 'state' }, 'state'],
-    [{ text: 'Off', tone: 'accent' }, 'accent'], ['12 records', 'neutral'], ['Archive guide', 'neutral'], ['Live', 'live'],
+test('a status word is plain text, whatever its string or tone', () => {
+  const cases: Array<string | { text: string; tone: string }> = [
+    'Off', 'UNSET', 'Disabled', 'Archive', 'Archived',
+    { text: 'Off', tone: 'neutral' }, { text: 'Archivado', tone: 'state' },
+    { text: 'Off', tone: 'accent' }, '12 records', 'Archive guide', 'Live',
   ];
-  const { container } = render(<Dropdown items={cases.map(([badge], i) => ({ label: `Option ${i}`, badge }))} />);
+  const { container } = render(<Dropdown items={cases.map((badge, i) => ({ label: `Option ${i}`, badge }))} />);
   expect([...container.querySelectorAll('.ui-dropdown__badge')].map(el => el.className))
-    .toEqual(cases.map(([, tone]) => `ui-dropdown__badge is-${tone}`));
+    .toEqual(cases.map(() => 'ui-dropdown__badge'));
 });
 
 // A muted row (#852): an item that is no longer current and can still be picked, under
@@ -1012,7 +1073,7 @@ const UNITS = [
   ] },
 ];
 
-it('a muted row carries its word in state ink, and the arrows and Enter still pick it', async () => {
+it('a muted row carries its word as plain text, and the arrows and Enter still pick it', async () => {
   const user = userEvent.setup();
   const picks: unknown[] = [];
   const { container } = render(<Dropdown variant="select" ariaLabel="Unit" sections={UNITS} onSelect={(v) => picks.push(v)} />);
@@ -1021,7 +1082,7 @@ it('a muted row carries its word in state ink, and the arrows and Enter still pi
   const cedar = rowsOf(dd)[1];
   // The muted word takes the badge slot, in place of a badge the row also names.
   expect([...cedar.querySelectorAll('.ui-dropdown__badge')].map((el) => [el.className, el.textContent]))
-    .toEqual([['ui-dropdown__badge is-state', 'Archived']]);
+    .toEqual([['ui-dropdown__badge', 'Archived']]);
   expect(cedar.getAttribute('aria-disabled')).toBeNull();
   expect(cedar.textContent).toBe('Cedar StudioArchived');
   // A blank word mutes nothing.
@@ -1056,9 +1117,9 @@ it('in a Field, each hidden row holds its panel row\'s badge', () => {
   expect(lines.map((line) => [line.textContent, line.querySelector('.ui-dropdown__badge')?.className ?? null])).toEqual([
     ['Select…', null],
     ['Birch Studio', null],
-    ['Cedar StudioArchived', 'ui-dropdown__badge is-state'],
+    ['Cedar StudioArchived', 'ui-dropdown__badge'],
     ['Cedar Studio (Archived)', null],
-    ['v1.2.0Beta', 'ui-dropdown__badge is-accent'],
+    ['v1.2.0Beta', 'ui-dropdown__badge'],
   ]);
 });
 

@@ -2,10 +2,12 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ReactNode } from 'react';
 import { GuidelinePage, noop } from '../_guideline';
+import { Avatar } from '../../react/src/primitives/Avatar';
 import { Badge } from '../../react/src/primitives/Badge';
 import { Card } from '../../react/src/primitives/Card';
 import { Dropdown, type DropdownSection } from '../../react/src/Dropdown';
 import { FilterBar } from '../../react/src/FilterBar';
+import { Icon } from '../../react/src/primitives/Icon';
 import { TextField } from '../../react/src/Field';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
 import { loadGuideline } from './_markdown.js';
@@ -22,7 +24,7 @@ const Figure = ({ label, value, children }: { label: string; value: string; chil
 const Band = ({ a, b }: { a: [string, string]; b: [string, string] }) => <Stage>
   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-5)' }}>
     <Figure label={a[0]} value="€4.81M"><Badge variant="success">{a[1]}</Badge></Figure>
-    <Figure label={b[0]} value="14"><Badge variant="danger">{b[1]}</Badge></Figure>
+    <Figure label={b[0]} value="14"><span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)' }}><span className="ui-card__glyph"><Icon name="alert" /></span>{b[1]}</span></Figure>
   </div>
 </Stage>;
 
@@ -54,6 +56,13 @@ const Units = ({ sections }: { sections: DropdownSection[] }) => <Stage><div sty
 </div></Stage>;
 const FLAT: DropdownSection[] = [{ items: UNITS.flatMap((group) => [{ label: group.label!, disabled: true }, ...(group.items || [])]) }];
 
+// A history card's head. The do gives each fact its own kit part; the don't sets the same four
+// facts in the muted caption line. A bare glyph strokes under 1.5px, so the stage glyph takes the
+// card row glyph's box and stroke.
+const row = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-2) var(--space-5)' } as const;
+const pair = { display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)' } as const;
+const History = ({ children }: { children: ReactNode }) => <Stage><Card title="Who pays">{children}</Card></Stage>;
+
 const specimens = [
   { id: 'text-ink', do: () => <Cashflow />,
     dont: () => <Cashflow faded><p className="ui-chart__caption">Income and expenses by month.</p></Cashflow> },
@@ -80,6 +89,16 @@ const specimens = [
     dont: () => <Stage><div className="ui-card"><div className="ui-eyebrow">Top contractors</div>
       <div className="ui-card__sub">Paid out, by counterparty.</div></div></Stage> },
   { id: 'category-compact', do: () => <Units sections={UNITS} />, dont: () => <Units sections={FLAT} /> },
+  { id: 'distinct-facts',
+    do: () => <History><div style={row}>
+      <Badge variant="info">Answer changed</Badge>
+      <span style={pair}><Avatar personKey="alex-morgan" name="Alex Morgan" />Alex Morgan</span>
+      <time dateTime="2026-12-03T16:40">Dec 3, 2026, 4:40 PM</time>
+      <span style={pair}><span className="ui-card__glyph"><Icon name="layers" /></span>At stage 2</span>
+    </div></History>,
+    dont: () => <History><p className="ui-chart__caption" style={row}>
+      <span>Alex Morgan</span><span>Dec 3, 2026, 4:40 PM</span><span>Stage 2 at change</span><span>Answer changed</span>
+    </p></History> },
 ];
 
 const meta: Meta = { title: 'Guidelines/Labels and titles', parameters: { layout: 'fullscreen' } };

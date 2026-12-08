@@ -32,6 +32,8 @@ import { readFileSync } from 'node:fs';
 import CENSUS from './link-underline.census.json';
 import { fileURLToPath } from 'node:url';
 import type { ReactElement } from 'react';
+import { Callout } from './primitives/Callout';
+import { Success } from './Callout.stories';
 // @ts-expect-error -- untyped JS module, shared with the contrast walk.
 import { STYLE_FILES } from '../../stories/lib/contrast.js';
 
@@ -175,6 +177,76 @@ describe('link underline: a lone link', () => {
     expect([lone('./StatBand.stories.tsx:Band', '€ 6,459,401'),
       lone('./Modal.stories.tsx:CollapsedForm', 'Open full page'),
       lone('./KeyValueList.stories.tsx:OneColumn', 'View invoice')]).toEqual([false, true, true]);
+  });
+});
+
+// The ink of a link, compared with the ink of the paragraph around it.
+// It paints no hover, so the hover rules are read from the sheet.
+describe('link ink: body ink, with no accent link at rest', () => {
+  beforeAll(() => useSheet(KIT));
+  const ink = (a: Element) => window.getComputedStyle(a).color;
+  it('gives a text link and a standalone link body ink, and has no accent link class', () => {
+    render(<p>Read <a href="#a">the terms</a>, <a href="#b" className="analytics-link">the report</a>,
+      or <a href="#c" className="ui-link--quiet">View all</a>.</p>);
+    const [plain, own, alone] = document.querySelectorAll('a');
+    const body = ink(document.querySelector('p')!);
+    expect([ink(plain), ink(own), ink(alone)]).toEqual([body, body, body]);
+    expect([plain, own, alone].map(underlined)).toEqual([true, true, false]);
+    expect(KIT).not.toMatch(/ui-link--accent/);
+  });
+  // A tone may change the hover ink of a link, but not its ink at rest. The story has no render
+  // function, so the walk above does not mount it.
+  it('gives the link in the Success callout story body ink at rest', () => {
+    render(<Callout {...Success.args} />);
+    const a = document.querySelector('.ui-callout--success a')!;
+    expect(ink(a)).toBe(ink(a.parentElement!));
+  });
+  // #1079: the owner took the accent off a hovered link. A text link keeps its ink and its
+  // underline grows to 2px; a standalone link keeps its ink and shows its 1px underline.
+  it('keeps the ink on hover, with an underline cue, for a text link and a standalone link', () => {
+    const hover = /(^|\n)([^{}\n]*:is\(:hover, :active\)\)?)\s*\{([^}]*)\}/g;
+    const rules = [...KIT.matchAll(hover)].map((m) => ({ selector: m[2], body: m[3] }));
+    const text = rules.filter((r) => r.selector.startsWith('a:where('));
+    const alone = rules.filter((r) => r.selector.startsWith('.ui-link--quiet'));
+    expect(text.length).toBe(1);
+    expect(alone.length).toBe(1);
+    for (const r of [...text, ...alone]) expect(r.body).not.toMatch(/(^|[\s;])color\s*:/);
+    expect(text[0].body).toMatch(/text-decoration-thickness: 2px/);
+    expect(alone[0].body).toMatch(/text-decoration: underline/);
+    expect(KIT).not.toMatch(/a:is\(:hover, :active\)\)?\s*\{[^}]*--accent/);
+  });
+});
+
+// JSDOM paints no hover and does not sort rules by specificity, so the sheet is read. The state
+// rule of a link in text must stand at (0,0,1) like its rest rule: a consumer's one-class colour
+// rule then wins on hover and press, as docs/foundations.md "Text ink" promises.
+describe('link ink: a consumer rule wins on hover and press', () => {
+  /** The selector of the sheet's hover rule for a link in text. */
+  const selector = (sheet: string) => {
+    const hit = [...sheet.matchAll(/(^|\n)(a:where\([^{]*:is\(:hover, :active\)\)?)\s*\{/g)].map((m) => m[2]);
+    expect(hit.length, 'the hover rule for a link in text is not in the sheet').toBe(1);
+    return hit[0];
+  };
+  /** The selector with each :where() group cut out, which is what is left to count. */
+  const counted = (sel: string) => {
+    let out = '';
+    for (let i = 0; i < sel.length; i++) {
+      if (sel.startsWith(':where(', i)) {
+        let depth = 0;
+        i += ':where'.length;
+        do { if (sel[i] === '(') depth += 1; else if (sel[i] === ')') depth -= 1; i += 1; } while (depth > 0);
+        i -= 1;
+      } else out += sel[i];
+    }
+    return out;
+  };
+  it('counts only the element in the hover rule, so a one-class rule outranks it', () => {
+    expect(counted(selector(KIT))).toBe('a');
+  });
+  it('rejects a hover rule whose state stands outside the :where()', () => {
+    const mutated = KIT.replace(/(\.brand)(\):is\(:hover, :active\))\)( \{)/, '$1)$2$3');
+    expect(mutated, 'the hover rule is not in the sheet').not.toBe(KIT);
+    expect(counted(selector(mutated))).not.toBe('a');
   });
 });
 

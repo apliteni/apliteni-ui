@@ -50,16 +50,16 @@
 
 **Don't:** Float a title halfway between two groups.
 
-## Put text on the column edge
+## Start text on the surface's text edge
 
 <!-- rule: text-edge -->
 
-**Rule:** A control that draws no box starts its first label on the page title's edge.
+**Rule:** A label starts on the text edge of the nearest drawn surface: the page, a card or a box.
 
-**Why:** With nothing drawn around it, an indented label reads as a misaligned line.
+**Why:** A label past that edge reads as part of the frame.
 
-**Do:** Let the view strip's highlight and ring hang into the margin.
+**Do:** Let a quiet control's highlight and ring hang outside the text edge.
 
-**Don't:** Move a filter chip or a table off the column edge.
+**Don't:** Put the Attach label on the editor's border.
 
-**Except:** A quiet trigger that a toolbar wraps to a new row keeps its padding.
+**Except:** A wrapped toolbar's quiet trigger and a table cell keep their padding.

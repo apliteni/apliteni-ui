@@ -13,7 +13,7 @@
  * Limits: it reads declarations and computes no layout. The 390px offsets are measured in
  * Chromium and recorded on the pull request. An underline strip is left out: it has no edge.
  *
- * why: guidelines/spacing.md#put-text-on-the-column-edge
+ * why: guidelines/spacing.md#start-text-on-the-surfaces-text-edge
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

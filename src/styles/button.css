@@ -53,7 +53,7 @@
   background: var(--surface); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */
   color: var(--text);
   white-space: nowrap;
-  /* The press moves at 80ms. The hover paint changes at once. why: docs/foundations.md#motion */
+  /* The press shrinks at 80ms. The hover paint changes at once. why: docs/foundations.md#motion */
   transition: transform var(--dur-instant) var(--ease);
 }
 
@@ -69,7 +69,6 @@
    edge and stays. A ghost button is quiet, so only primary takes the edge. #979
    why: docs/foundations.md#the-focus-ring */
 .ui-btn.ui-btn--primary:hover:not(:focus-visible) { border-color: var(--accent); }
-.ui-btn:active { transform: translateY(1px); }
 
 .ui-btn svg { width: 16px; height: 16px; flex: none; stroke-width: 2.4; }
 
@@ -161,6 +160,30 @@
 }
 /* A pointer hold is also a hover, so the held edge outranks the accent hover edge. */
 .ui-btn.ui-btn--danger[data-holding]:hover { border-color: var(--pink); }
+
+/* A press shrinks the button and takes one tone step. The box keeps its place, and the shrink
+   stays on a touch screen. Reduced motion keeps the tone and drops the shrink. A link has no
+   box to tone, and a hold button's fill is its press. The press rules come after the
+   variants, so a variant's hover fill of the same weight does not outrank them under a pointer.
+   A soft button's hover is already --press-fill, so its press mixes --press-tone of the ink in.
+   why: docs/foundations.md#motion */
+.ui-btn:active { transform: scale(var(--press-scale)); }
+.ui-btn:where(:not(.ui-btn--primary, .ui-btn--link, .ui-btn--danger, [data-hold])):active {
+  background: var(--press-fill); /* code-bg: inherit — the pressed step of a control. */
+}
+.ui-btn.ui-btn--soft:active {
+  background: color-mix(in srgb, var(--press-fill) calc(100% - var(--press-tone)), var(--text)); /* code-bg: inherit — one step past the soft hover fill. */
+}
+.ui-btn.ui-btn--primary:active {
+  background: color-mix(in srgb, var(--accent-strong) calc(100% - var(--press-tone)), var(--color-apliteni-primary-black)); /* code-bg: inherit — the pressed step of the accent fill. */
+}
+.ui-btn.ui-btn--danger:active {
+  /* 20% is raw: the hover wash is 10% of pink, so the press doubles that wash. --press-tone is a share of black. */
+  background: color-mix(in srgb, var(--pink) 20%, transparent); /* code-bg: inherit — the pressed step of the danger wash. */
+}
+@media (forced-colors: active) {
+  .ui-btn:active:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -4px; }
+}
 
 /* -- Sizes -------------------------------------------------------------- */
 /* why: docs/components.md#button */
@@ -370,7 +393,7 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-/* The fill is the press, so the button itself does not also sink. */
+/* The fill is the press, so the button itself does not also shrink. */
 .ui-btn[data-hold]:active { transform: none; }
 /* A copy of the content in the filled paint, cut from the start edge by --hold. */
 .ui-btn__hold-fill {

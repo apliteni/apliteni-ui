@@ -146,17 +146,9 @@ function usePublishedReach(stack: RefObject<HTMLDivElement | null>, count: numbe
       setScroll(element.scrollHeight > box.bottom - (parseFloat(view.getComputedStyle(element).right) || 0));
     };
     publish();
-    // The newest notice is at the bottom, so a stack that scrolls shows it. While a control in the
-    // stack holds the focus, the stack keeps that control in view instead, so a dismissal that
-    // hands the focus on does not hide it.
-    const focus = element.ownerDocument.activeElement;
-    if (focus && focus !== element && element.contains(focus)) {
-      const box = element.getBoundingClientRect();
-      const control = focus.getBoundingClientRect();
-      element.scrollTop += Math.min(0, control.top - box.top) + Math.max(0, control.bottom - box.bottom);
-    } else element.scrollTop = element.scrollHeight;
     // A notice grows when its text wraps and the stack grows with every notice
-    // added, so the height is watched rather than read once.
+    // added, so the height is watched rather than read once. The observer also re-reads the reach
+    // when the stack starts or stops to scroll, because the class moves its top.
     const observer = typeof view.ResizeObserver === 'function' ? new view.ResizeObserver(publish) : undefined;
     observer?.observe(element);
     // An offset in view units, such as 10vh, moves the stack when the view changes size, and the
@@ -172,9 +164,28 @@ function usePublishedReach(stack: RefObject<HTMLDivElement | null>, count: numbe
       observer?.disconnect(); clearTimeout(late); view.removeEventListener('resize', publish);
       element.removeEventListener('transitionend', moved); root.style.removeProperty(REACH);
     };
-    // A new offset moves the stack without a resize, so it publishes the reach again. A stack that
-    // starts or stops to scroll reads it again too, and shows its newest notice.
-  }, [stack, count, offset, scroll]);
+    // `scroll` stays out of the dependencies: the effect writes it and the box it reads moves with
+    // it, so listing it would re-run the effect on its own write and loop when the scroll height
+    // sits on the edge of the box (#1067). The next effect re-reads the reach and the scroll
+    // position when the class changes, and writes no state.
+  }, [stack, count, offset]);
+  // The newest notice is at the bottom, so a stack that starts to scroll shows it. While a control
+  // in the stack holds the focus, the stack keeps that control in view instead, so a dismissal that
+  // hands the focus on does not hide it. The class moved the stack's top, so the reach is read
+  // again here rather than only by the observer above.
+  useLayoutEffect(() => {
+    const element = stack.current;
+    const view = element?.ownerDocument.defaultView;
+    const root = element?.ownerDocument.documentElement;
+    if (!element || !view || !root) return;
+    const box = element.getBoundingClientRect();
+    root.style.setProperty(REACH, `${box.height ? Math.round(view.innerHeight - box.top) : 0}px`);
+    const focus = element.ownerDocument.activeElement;
+    if (focus && focus !== element && element.contains(focus)) {
+      const control = focus.getBoundingClientRect();
+      element.scrollTop += Math.min(0, control.top - box.top) + Math.max(0, control.bottom - box.bottom);
+    } else element.scrollTop = element.scrollHeight;
+  }, [scroll, stack, count, offset]);
   return scroll;
 }
 

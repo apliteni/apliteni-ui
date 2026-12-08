@@ -106,6 +106,8 @@ function boxOf(el: Element): { px: number | null; why: string | null } {
 }
 
 function measure(el: Element) {
+  // A brand mark is filled: each of its paths carries stroke="none", whatever the svg root says.
+  if (el.classList.contains('ui-icon--brand')) return null;
   const paint = strokePaint(el);
   if (paint === 'none') return null;
   const stroke = strokeWidth(el);
@@ -142,6 +144,7 @@ const KNOWN_THIN: Record<string, string> = {
   'span.ui-timeline__marker.ui-timeline__marker--kind.ui-timeline__marker--reversal > span > svg': 'the same marker on a reversal',
   'div.auth-actors > span > svg': 'the consent arrow between the two marks, stroke 1.7 at the default box',
   'div.auth-note > span > svg': 'the consent note glyph, stroke 1.7 at the default box',
+  'div.ui-footer__socials > a.ui-footer__social > svg': 'the Footer email glyph, a 17px kit line glyph at stroke 1.7; it drew the same width before it took the kit glyph',
 };
 
 // Kit rules that size or stroke a glyph no React story draws.

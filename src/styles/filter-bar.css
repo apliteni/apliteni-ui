@@ -40,14 +40,14 @@
 .ui-filter-bar__chip:disabled,
 .ui-filter-bar:disabled .ui-filter-bar__chip { border-color: var(--disabled-border); }
 /* The chip answers its trigger's pointer on its own edge, because it takes the trigger's edge
-   away: --accent under the pointer, while pressed and while its menu is open, as the select
-   answers hover, and at once, as every hover does. It steps aside under the focus ring, as the
+   away: a field's hover edge under the pointer, while pressed and while its menu is open, as
+   the search field beside it answers hover, and at once, as every hover does. #1079 It steps aside under the focus ring, as the
    trigger's own edge does: the later rule gives it back its resting edge. An off trigger is not
    :enabled, so an off chip keeps the off edge. #915
    why: docs/components.md#filter-bar */
 .ui-filter-bar__chip:has(> .ui-dropdown > .ui-dropdown__trigger:enabled:hover),
 .ui-filter-bar__chip:has(> .ui-dropdown > .ui-dropdown__trigger:enabled:active),
-.ui-filter-bar__chip:has(> .ui-dropdown.open > .ui-dropdown__trigger:enabled) { border-color: var(--accent); }
+.ui-filter-bar__chip:has(> .ui-dropdown.open > .ui-dropdown__trigger:enabled) { border-color: var(--field-edge-hover); }
 /* The chip is the field the reader sees, so it takes the field's focus: its edge keeps its ink
    and the ring lies flush outside it. Its trigger fills it and draws no second ring. #877
    why: docs/foundations.md#the-focus-ring */
@@ -161,7 +161,7 @@
    row's least consequential action its loudest box — and off, with its edge down, the one thing
    still looking pressable. The states are
    spelled out because this depth outranks the base rules; the fill needs one rule, because the
-   kit paints it at rest only. Under a pointer it takes the kit's trigger edge, --accent, which
+   kit paints it at rest only. Under a pointer it takes a field's hover edge, as a chip does, which
    steps aside under the band; held at its resting edge, hover and rest were one paint. #496, #518
    why: guidelines/colour-and-theming.md#keep-text-off-grey-fills */
 .ui-filter-bar [data-filter-add] { display: flex; align-self: stretch; }
@@ -178,7 +178,7 @@
 .ui-filter-bar [data-filter-add] .ui-dropdown__trigger svg { width: 16px; height: 16px; flex: none; stroke-width: 2.4; }
 .ui-filter-bar [data-filter-add] .ui-dropdown__trigger:enabled:active:not(:focus-visible),
 .ui-filter-bar [data-filter-add] .ui-dropdown.open > .ui-dropdown__trigger:enabled:not(:focus-visible),
-.ui-filter-bar [data-filter-add] .ui-dropdown__trigger:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--accent); border-color: var(--ui-dropdown-field-edge); }
+.ui-filter-bar [data-filter-add] .ui-dropdown__trigger:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--field-edge-hover); border-color: var(--ui-dropdown-field-edge); }
 .ui-filter-bar [data-filter-add] .ui-dropdown__trigger:disabled { border-color: var(--disabled-border); }
 .ui-filter-bar [data-filter-add] .ui-dropdown__trigger[aria-disabled="true"]:active:not(:focus-visible),
 .ui-filter-bar [data-filter-add] .ui-dropdown__trigger[aria-disabled="true"],

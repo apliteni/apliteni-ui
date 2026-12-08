@@ -21,6 +21,8 @@ export type CommandItem = {
   /** Drawn as <kbd>, never read out: the row already says what it does. */
   shortcut?: string | string[];
   badge?: string;
+  /** A plain-text figure beside the badge, such as an amount; a status keeps the badge. */
+  amount?: string;
   /** A row that goes somewhere. Cmd or Ctrl held on Enter opens it in a tab. */
   href?: string;
   /** A row that destroys something. It must carry `onConfirm`, or it is disabled. */
@@ -203,6 +205,7 @@ export function CommandPalette({
                         <span className="ui-cmdk__label">{item.label}</span>
                         {item.description && <span className="ui-cmdk__desc">{item.description}</span>}
                       </span>
+                      {item.amount && <span className="ui-cmdk__amount">{item.amount}</span>}
                       {item.badge && <span className="ui-cmdk__badge">{item.badge}</span>}
                       {keysOf(item.shortcut).length > 0 && (
                         <span className="ui-cmdk__keys" aria-hidden="true">

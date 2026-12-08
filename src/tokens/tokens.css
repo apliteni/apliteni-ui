@@ -108,6 +108,12 @@
   --dur-med: var(--duration-normal, 0.25s);  /* 250ms — panels, dropdowns */
   --dur-slow: var(--duration-slow, 0.4s);    /* 400ms — enters, reveals */
 
+  /* A press shrinks the control to 98% in --dur-instant and does not move its box. The
+     accent fill takes --press-tone of black for the press. Reduced motion drops the shrink
+     and keeps the tone. why: docs/foundations.md#motion */
+  --press-scale: 0.98;
+  --press-tone: 10%;
+
   --delay-1: 60ms;
   --delay-2: 120ms;
   --delay-3: 180ms;
@@ -120,6 +126,10 @@
   --z-dropdown: 30;
   --z-overlay: 100;
   --z-toast: 200;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --press-scale: 1; }
 }
 
 /* ============================================================================
@@ -386,6 +396,15 @@
   --elev-rest: 0 0 #0000;   /* a card */
   --elev-rail: 0 0 #0000;   /* the shell's rail, cast sideways */
 
+  /* A hovered card casts this at once. Dark has little room for a shadow, so the faint top
+     edge makes the hover read. why: docs/foundations.md#elevation */
+  --elev-hover:
+    0 10px 24px -8px color-mix(in srgb, var(--shadow-ink) 70%, transparent),
+    0 2px 6px -2px color-mix(in srgb, var(--shadow-ink) 55%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--sheen) 7%, transparent);
+  /* The fill of a pressed control that is not an accent fill: the step after --surface-3. */
+  --press-fill: var(--border-strong);
+
   /* Backdrop that dims the page behind an overlay (drawer, modal, composer). */
   --scrim: rgba(0, 0, 0, 0.58);
 
@@ -621,6 +640,10 @@
   --elev-drop:
     0 12px 32px -12px color-mix(in srgb, var(--shadow-ink) 16%, transparent),
     0 1px 8px -3px color-mix(in srgb, var(--shadow-ink) 9%, transparent);
+  --elev-hover:
+    0 4px 6px -1px color-mix(in srgb, var(--shadow-ink) 10%, transparent),
+    0 2px 4px -2px color-mix(in srgb, var(--shadow-ink) 10%, transparent);
+  --press-fill: var(--border-strong);
 
   --scrim: rgba(20, 22, 40, 0.38);
 

@@ -170,15 +170,14 @@ describe('the unread rows (#970)', () => {
     expect(second).not.toHaveClass('is-unread');
     expect(second).toHaveAccessibleName('Report March totals is ready 1 h');
     expect(second.querySelector('.ui-dropdown__unread')).toBeNull();
-    for (const row of rows) expect(row).toHaveClass('is-flush');
   });
 
-  it('rows run full width only when a row states its read state, and never in a search list', () => {
+  it('every row is a full-width band now, so no row needs an is-flush class (#1061)', () => {
     const rows = open([{ ...EVENTS[0], aside: '4 min' }, EVENTS[1]]);
     for (const row of rows) expect(row).not.toHaveClass('is-flush');
     expect(rows[0].querySelector('.ui-dropdown__aside')).toHaveTextContent(/^4 min$/);
     cleanup();
-    for (const row of open([EVENTS[0], { ...EVENTS[1], unread: false }])) expect(row).toHaveClass('is-flush');
+    for (const row of open([EVENTS[0], { ...EVENTS[1], unread: false }])) expect(row).not.toHaveClass('is-flush');
     cleanup();
     for (const row of open([EVENTS[0], { ...EVENTS[1], unread: true }], { search: true })) expect(row).not.toHaveClass('is-flush');
   });
@@ -214,7 +213,7 @@ describe('a row with parts (#970)', () => {
     const band = document.querySelector('.ui-dropdown__item.has-parts')!;
     expect(band.tagName).toBe('DIV');
     expect(band).toHaveAttribute('role', 'presentation');
-    expect(band).toHaveClass('is-unread', 'is-flush');
+    expect(band).toHaveClass('is-unread');
     expect(screen.getAllByRole('menuitem').map((el) => el.getAttribute('aria-label') ?? el.textContent)).toEqual([
       'Payout run PR-204 failed, unread', 'Archive', 'Mira Kade invited you to CMP-88', 'Accept', 'Decline', 'Archive',
       'Report March totals is ready', 'Archive']);

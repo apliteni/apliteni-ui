@@ -219,3 +219,19 @@ for (const mutation of MUTATIONS) {
     assert.notDeepEqual(faults(corners(sheets(mutation)), squircleCorners(sheets(mutation))), []);
   });
 }
+
+/**
+ * Rule: a small field takes the round corner shape where the squircle is supported. Its 16px
+ * corner on a 32px field then draws the round end of the pills in its row; the squircle drew
+ * a squarer field beside the chip. #1079
+ * WHAT THIS DOES NOT REACH: paint. It reads the source, not what an engine draws.
+ */
+const smallRound = (css) => squircleBodies(decomment(css)).bodies
+  .some((body) => /(^|[\s}])\.ui-input--sm\s*\{[^}]*corner-shape:\s*round/.test(body));
+test('a small field keeps the round corner shape beside the pills of its row', () => {
+  const css = read('src/styles/input.css');
+  assert.ok(smallRound(css), 'the small field takes the squircle');
+  const mutant = css.replace(/\n  \.ui-input--sm \{ corner-shape: round; \}/, '');
+  assert.notEqual(mutant, css, 'the mutation found no round shape to remove');
+  assert.ok(!smallRound(mutant), 'the check passes a small field with the squircle');
+});

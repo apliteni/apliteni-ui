@@ -102,7 +102,7 @@ test('an sm button is 32px tall with or without a glyph, level with a pill trigg
 
 // A secondary, outline or soft button answers a pointer with a grey fill and keeps its own edge:
 // no accent at rest, on hover or when pressed. A ghost button takes the grey fill and no edge on hover. Only
-// primary takes the accent edge, and danger its own.
+// primary takes the accent edge, and danger its pink edge (#1027).
 // Keyboard focus draws the kit ring, as on every control; the approved prototype does the same. #979
 // Limit: :hover is read as a class, and the colours are the substituted tokens, not a paint.
 const quietHover = async (theme, variant, sheet = readFileSync(new URL('./button.css', import.meta.url), 'utf8')) => {
@@ -145,6 +145,11 @@ for (const theme of ['light', 'dark']) {
     const ghost = await quietHover(theme, 'ghost');
     assert.equal(ghost.background, grey, 'ghost hover fill');
     assert.equal(ghost.border, 'rgba(0, 0, 0, 0)', 'ghost takes an edge on hover');
+    // A danger button takes its pink edge and ink on hover, never the accent edge. #1027
+    const pink = rgbOf(substitute('var(--pink)', vars));
+    const danger = await quietHover(theme, 'danger');
+    assert.equal(danger.border, pink, 'danger hover edge');
+    assert.equal(danger.color, pink, 'danger hover ink');
   });
 }
 
@@ -154,6 +159,8 @@ test('the check reports the accent hover edge back on a quiet button', async () 
   assert.notEqual(broken, sheet, 'no primary hover edge found to widen');
   const vars = tokensFor('light', 'default');
   assert.equal((await quietHover('light', 'outline', broken)).border, rgbOf(substitute('var(--accent)', vars)));
+  // The 0.235.1 case (#1027): the wide accent edge outranks the danger hover edge.
+  assert.equal((await quietHover('light', 'danger', broken)).border, rgbOf(substitute('var(--accent)', vars)));
   // The review's case (#979): the edge rule listing ghost again.
   const ghosted = sheet.replace('.ui-btn.ui-btn--primary:hover:not(:focus-visible)', '.ui-btn:is(.ui-btn--primary, .ui-btn--ghost):hover:not(:focus-visible)');
   assert.equal((await quietHover('light', 'ghost', ghosted)).border, rgbOf(substitute('var(--accent)', vars)));

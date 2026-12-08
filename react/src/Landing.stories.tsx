@@ -40,7 +40,7 @@ function FeatureDemo({ index }: { index: number }) {
     value={choice === 0 ? 'deck' : 'text'} onChange={(value) => setChoice(value === 'deck' ? 0 : 1)} />;
   if (index === 4) return <Segmented label="Language" size="sm" options={[{ label: 'EN', value: 'en' }, { label: 'RU', value: 'ru' }]}
     value={choice === 0 ? 'en' : 'ru'} onChange={(value) => setChoice(value === 'en' ? 0 : 1)} />;
-  return <><Badge variant="soon">phoenix.2026.002</Badge><Badge variant="live">Live</Badge></>;
+  return <><code className="ui-code">phoenix.2026.002</code><Badge variant="live">Live</Badge></>;
 }
 
 function FeatureCard({ item, index }: { item: typeof features[number]; index: number }) {
@@ -93,7 +93,7 @@ function LandingPage() {
         </div>
       </section>
       <section id="agents" style={{ maxWidth: 900, margin: '0 auto 100px', paddingInline: 26 }}>
-        <Card variant="accent" pad="lg">
+        <Card pad="lg">
           <div className="ui-section-head" style={{ marginBottom: 0, maxWidth: 'none' }}>
             <h2>Give your agent the strategy</h2>
             <p>One command connects an agent over MCP. Scoped to read-only, revocable anytime from your account.</p>
