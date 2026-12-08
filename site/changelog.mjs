@@ -1,5 +1,22 @@
 export const RELEASES = [
   {
+    v: '0.244.0', date: '2026-12-08',
+    changes: [
+      ['changed', 'Type ladder B: the kit moves to a 15px text base with new small and heading steps. Check fixed heights, wrapping and truncation. ([#987](https://github.com/apliteni/apliteni-ui/issues/987), [#1011](https://github.com/apliteni/apliteni-ui/pull/1011))', []],
+      ['changed', 'A field label is 15px in the body ink, set 4px above the field, and all controls in one form or card take one size. ([#1016](https://github.com/apliteni/apliteni-ui/pull/1016))', ['Field']],
+      ['changed', 'A `Modal` footer places a ghost Cancel beside the primary action. ([#1077](https://github.com/apliteni/apliteni-ui/pull/1077))', ['Modal']],
+      ['changed', '`FileDrop` renders each file as a two-line row, and `FileField` is a controlled multi-file field with a list, a count and Remove all. ([#1049](https://github.com/apliteni/apliteni-ui/pull/1049))', ['FileDrop', 'FileField']],
+      ['changed', 'A ghost-danger button shows a light danger wash while it is pressed. ([#1088](https://github.com/apliteni/apliteni-ui/pull/1088))', ['Button']],
+      ['changed', 'The chart period label, footer tagline, sign-in subtitle and scope description use the kit line heights. ([#1088](https://github.com/apliteni/apliteni-ui/pull/1088))', []],
+      ['changed', 'A card that starts with its title gives the title 8px more room above it. ([#987](https://github.com/apliteni/apliteni-ui/issues/987))', ['Card']],
+      ['changed', 'A back link stands 12px above the page title it leads back from, not 20px. ([#987](https://github.com/apliteni/apliteni-ui/issues/987))', []],
+      ['fixed', 'A file field that lists files names its list and its Remove all button after the field label. ([#1089](https://github.com/apliteni/apliteni-ui/pull/1089))', ['Field']],
+      ['deprecated', '`FileField` `onFileChange` is deprecated and kept for one release. Action: move to the controlled `files` and `onFiles`. ([#1049](https://github.com/apliteni/apliteni-ui/pull/1049))', ['FileField']],
+      ['added', 'A ghost-danger `Button` variant. ([#1045](https://github.com/apliteni/apliteni-ui/pull/1045))', ['Button']],
+      ['fixed', 'A chart keeps its readout inside its card, clear of a bar value label and a bar above zero. ([#1048](https://github.com/apliteni/apliteni-ui/pull/1048))', ['Chart']],
+    ],
+  },
+  {
     v: '0.243.0', date: '2026-12-05',
     changes: [
       ['added', 'The brand icon set now has 20 platform marks, from GitHub and LinkedIn to X, YouTube, Instagram and Bluesky, and an X close mark. ([#1070](https://github.com/apliteni/apliteni-ui/pull/1070))', ['Icon']],

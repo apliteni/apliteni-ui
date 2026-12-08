@@ -402,6 +402,12 @@
     "pattern": ".ui-nav__item.is-danger:hover"
    }
   ],
+  "button": [
+   {
+    "file": "src/styles/button.css",
+    "pattern": ".ui-btn--ghost-danger {"
+   }
+  ],
   "wording": [
    {
     "file": "react/src/Confirm.stories.tsx",
@@ -471,7 +477,8 @@
   "three-lines": [
    {
     "file": "src/styles/drawer.css",
-    "pattern": ".ui-drawer__header {"
+    "pattern": ".ui-drawer__header {",
+    "after": ".ui-drawer__header {"
    },
    {
     "file": "src/styles/drawer.css",
@@ -604,7 +611,8 @@
    },
    {
     "file": "src/styles/card.css",
-    "pattern": "rank: card-title"
+    "pattern": "rank: card-title",
+    "after": ".ui-card__title {"
    }
   ],
   "title-is-heading": [
@@ -679,7 +687,7 @@
    {
     "file": "src/styles/table.css",
     "pattern": "padding: var(--space-2) var(--space-3)",
-    "after": ".ui-table--dense :is(tbody, tfoot) th { padding: var(--space-2) var(--space-3); font-size: var(--text-sm); white-space: nowrap; }"
+    "after": ".ui-table--dense :is(tbody, tfoot) th { padding: var(--space-2) var(--space-3); font-size: var(--text-sm); line-height: var(--line-compact); white-space: nowrap; }"
    },
    {
     "file": "stories/table-rhythm.test.js",
@@ -1061,22 +1069,24 @@
   "in-the-row": [
    {
     "file": "src/styles/file-drop.css",
-    "pattern": ".ui-drop__file {"
+    "pattern": ".ui-drop__file {",
+    "after": ".ui-drop__file {"
    },
    {
-    "file": "react/src/FileDrop.tsx",
+    "file": "react/src/FileRow.tsx",
     "pattern": "role=\"progressbar\""
    }
   ],
   "failure": [
    {
     "file": "src/styles/file-drop.css",
-    "pattern": ".ui-drop__error"
+    "pattern": ".ui-drop__error",
+    "after": ".ui-drop__error {"
    },
    {
-    "file": "react/src/FileDrop.tsx",
-    "pattern": "status === 'error' && onRetry",
-    "after": "{(onRemove || (status === 'error' && onRetry)) && <span className=\"ui-drop__actions\">"
+    "file": "react/src/FileRow.tsx",
+    "pattern": "status === 'error' && Boolean(onRetry && file.retryable)",
+    "after": "const retry = status === 'error' && Boolean(onRetry && file.retryable);"
    }
   ],
   "button-path": [

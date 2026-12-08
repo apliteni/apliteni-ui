@@ -15,7 +15,7 @@
   max-width: 100%;
   align-items: center;
   gap: var(--space-1);
-  /* 32px, a small button's height: the line of text alone is 17px tall. On a phone
+  /* 32px, a small button's height: the line of text alone is 16px tall. On a phone
      with touch, tap-zone.css lifts the target to 44px. A pill, as every control. #834
      why: docs/foundations.md#control-corners */
   min-height: var(--space-8);
@@ -24,7 +24,7 @@
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
-  line-height: 1.3;
+  line-height: var(--line-detail);
   text-decoration: none;
 }
 
@@ -41,11 +41,11 @@
    mark. 2.4 paints 1.6. why: docs/foundations.md#icons-and-glyphs */
 .ui-back svg { width: 16px; height: 16px; flex: none; stroke-width: 2.4; }
 
-/* In the page shell it takes the trail's place, and the trail's distance from
-   the title with it. The arrow's stroke starts on the title's edge: the start
-   padding is given back, and the 5px between the glyph's box and its stroke.
-   Only the hover ground stands out past that edge. why: #877 */
-.ui-app__main > .ui-back { margin-bottom: var(--space-5); margin-inline-start: calc(-1 * (var(--space-2) + 5px)); }
+/* In the page shell it takes the trail's place, and sits close to the page
+   title it leads back from, not floating a step above it. The arrow's stroke
+   starts on the title's edge: the start padding is given back, and the 5px
+   between the glyph's box and its stroke. why: #877, #987 */
+.ui-app__main > .ui-back { margin-bottom: var(--space-3); margin-inline-start: calc(-1 * (var(--space-2) + 5px)); }
 
 /* The one part that can run long. It clips rather than wrapping, as .ui-nav__label
    does. why: docs/components.md#back-link */

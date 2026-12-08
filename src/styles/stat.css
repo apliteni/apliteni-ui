@@ -24,13 +24,13 @@
 .ui-stat { display: flex; flex-direction: column; flex: 1 1 0; min-width: min-content; }
 
 /* Takes the label rank's size and weight, but not its inherited leading: a
-   figure's parts are held close, so the label keeps the band's tighter line.
+   figure's parts are held close, so the label keeps the detail line.
    It sits outside the rank table for that one reason, and claims no rank. */
 .ui-stat__label {
   color: var(--text);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
-  line-height: var(--leading-snug);
+  line-height: var(--line-detail);
 }
 
 /* A figure is never broken across lines and never truncated: `€` stays with its
@@ -43,7 +43,7 @@
   font-family: var(--font-display);
   font-size: var(--text-2xl);
   font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
+  line-height: var(--line-page);
   letter-spacing: var(--tracking-tight);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -54,13 +54,13 @@
 .ui-stat__value a { text-decoration: none; }
 
 /* A figure's own words about its value, in the caption rank's size and weight
-   with the band's tighter leading, as the label takes, so it claims no rank.
+   with the detail line, as the label takes, so it claims no rank.
    Body ink on no fill; no tone reaches it, having no change to colour. */
 .ui-stat__caption {
   color: var(--text);
   font-size: var(--text-sm);
   font-weight: var(--weight-normal);
-  line-height: var(--leading-snug);
+  line-height: var(--line-detail);
 }
 
 /* Alone it is the row a change would have taken — the same step down and line
@@ -77,8 +77,8 @@ dd.ui-stat__caption { margin-top: var(--space-2); }
   margin-top: var(--space-2);
   color: var(--text);
   font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  line-height: var(--leading-snug);
+  font-weight: var(--weight-normal);
+  line-height: var(--line-detail);
 }
 .ui-stat__delta svg { width: 14px; height: 14px; flex: none; stroke-width: 2.7; } /* 2.7 of a 24 box drawn at 14px = 1.58 CSS px. docs/foundations.md#icons-and-glyphs */
 /* A change with a tooltip holds its arrow inside the focus target, set as the row sets it.
@@ -121,14 +121,15 @@ dd.ui-stat__caption { contain: inline-size; }
 .ui-stat--bad .ui-stat__trend { color: var(--chip-danger-ink); }
 
 /* The band's caption, above the figures rather than in one: what every change
-   points at. It governs the row, so it takes the caption rank itself and is
-   never set under a caption inside one figure, and its margin is below it. */
+   points at. It governs the row, so it keeps the figure caption's size and
+   detail line and is never set under a caption inside one figure, and its
+   margin is below it. */
 .ui-stats__basis {
   margin: 0 0 var(--space-5);
   color: var(--text);
-  /* rank: caption */
   font-size: var(--text-sm);
   font-weight: var(--weight-normal);
+  line-height: var(--line-detail);
 }
 
 .ui-stats--tiles .ui-stats__list { gap: var(--space-4); }
@@ -141,7 +142,12 @@ dd.ui-stat__caption { contain: inline-size; }
   margin-inline: 0;
 }
 
-.ui-stats--open .ui-stat__value { font-size: var(--text-3xl); }
+/* The leading figure takes the display role; every figure after it keeps the
+   standard figure. The review uses the first result as the leading one. */
+.ui-stats--open .ui-stats__list > .ui-stat:first-child .ui-stat__value {
+  font-size: var(--text-3xl);
+  line-height: var(--line-display);
+}
 
 /* Above 35rem a figure keeps its content width and the row starts at the band's start
    edge, so short figures on a wide screen do not spread across it. The 40px column
@@ -190,10 +196,10 @@ dd.ui-stat__caption { contain: inline-size; }
    not, so they stop fitting 16px apart; what a figure longer than the kit's own
    still does is in docs/components.md#stat-bands. #505 */
 @container (width <= 14rem) {
-  .ui-stats:not(.ui-stats--open) .ui-stats__list > .ui-stat .ui-stat__value { font-size: var(--text-xl); }
+  .ui-stats:not(.ui-stats--open) .ui-stats__list > .ui-stat .ui-stat__value { font-size: var(--text-xl); line-height: var(--line-section); }
 }
 @container (width <= 15rem) {
-  .ui-stats--open .ui-stats__list > .ui-stat .ui-stat__value { font-size: var(--text-2xl); }
+  .ui-stats--open .ui-stats__list > .ui-stat:first-child .ui-stat__value { font-size: var(--text-2xl); line-height: var(--line-page); }
 }
 @container (32rem < width <= 66rem) {
   .ui-stats--open .ui-stats__list:has(> .ui-stat:nth-child(4):last-child) > .ui-stat { flex-basis: 34%; }
@@ -212,24 +218,24 @@ dd.ui-stat__caption { contain: inline-size; }
    their folds. why: docs/components.md#stat-bands, #865 */
 @container (35rem < width <= 42rem) {
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat { flex-basis: auto; }
-  .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-stat__value { font-size: var(--text-xl); }
+  .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-stat__value { font-size: var(--text-xl); line-height: var(--line-section); }
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat > .ui-stat__label { flex: 1 0 auto; }
 }
 @container (28rem < width <= 35rem) {
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) { column-gap: var(--space-4); }
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat { flex-basis: 0; }
-  .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-stat__value { font-size: var(--text-xl); }
+  .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-stat__value { font-size: var(--text-lg); line-height: var(--line-body); }
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat > .ui-stat__label { flex: 1 0 auto; }
 }
 @container (22rem < width <= 28rem) {
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) { column-gap: var(--space-2); }
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat { flex-basis: 0; }
-  .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-stat__value { font-size: var(--text-lg); }
+  .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-stat__value { font-size: var(--text-base); line-height: var(--line-body); }
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat > .ui-stat__label { flex: 1 0 auto; }
 }
 @container (19rem < width <= 22rem) {
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) { column-gap: var(--space-1); }
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat { flex-basis: 0; }
-  .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-stat__value { font-size: var(--text-md); }
+  .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-stat__value { font-size: var(--text-base); line-height: var(--line-body); }
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat > .ui-stat__label { flex: 1 0 auto; }
 }

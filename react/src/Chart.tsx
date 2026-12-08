@@ -19,77 +19,9 @@ import {
   type ChartAreaLook, type ChartDonutLook, type ChartLineLook, type ChartMonthsLook, type ChartSlice,
   type ChartStackedLook, type Layer, type Look, type LookGeometry,
 } from './chart-looks';
+import { anchorScreenBox, placeChartTip } from './chart-tip';
 
-/** The anchor's box on the screen. The anchor is a rect over the mark: from the
- *  mark's top, as tall as a bar, and zero tall for a point. WebKit collapses a
- *  zero-area SVG rect's bounding box to nothing at the svg's origin, which would
- *  pin the readout to the plot's top left. Its screen place is read from its own
- *  `x`/`y`/`width`/`height` through the svg's screen box instead, which every
- *  engine reports. why: #863 */
-function anchorScreenBox(mark: Element): { left: number; top: number; width: number; height: number } {
-  const x = Number(mark.getAttribute('x')) || 0;
-  const y = Number(mark.getAttribute('y')) || 0;
-  const w = Number(mark.getAttribute('width')) || 0;
-  const h = Number(mark.getAttribute('height')) || 0;
-  const svg = mark.closest('svg');
-  const [vbX = 0, vbY = 0, vbW = 0, vbH = 0] = (svg?.getAttribute('viewBox')?.split(/\s+/) ?? []).map(Number);
-  const rect = svg?.getBoundingClientRect();
-  if (rect && vbW > 0 && vbH > 0 && rect.width > 0 && rect.height > 0) {
-    return {
-      left: rect.left + (x - vbX) * (rect.width / vbW),
-      top: rect.top + (y - vbY) * (rect.height / vbH),
-      width: w * (rect.width / vbW),
-      height: h * (rect.height / vbH),
-    };
-  }
-  const fallback = mark.getBoundingClientRect();
-  return { left: fallback.left, top: fallback.top, width: fallback.width, height: fallback.height };
-}
-
-export function placeChartTip(mark: Element, tip: HTMLElement) {
-  const rect = anchorScreenBox(mark);
-  const view = tip.ownerDocument.documentElement;
-  const gap = parseFloat(getComputedStyle(tip).getPropertyValue('--ui-tip-gap')) || 8;
-  const above = rect.top;
-  const below = view.clientHeight - rect.top;
-  // The readout floats over the page, so the view is its outer bound and the
-  // card it opens in its inner one. It is bound by both at once: the view keeps
-  // it on-screen when the card is scrolled out, and the card keeps it inside
-  // the card's content box, inset by the card's padding. The box is their
-  // intersection, and it is also the readout's width, so long text wraps to fit
-  // a narrow card. A chart outside a card keeps only the view.
-  // why: guidelines/charts.md#prefer-above-the-mark
-  const card = mark.closest('.ui-card');
-  const box = card ? cardContentBox(card, view) : { left: 0, right: view.clientWidth };
-  tip.style.maxWidth = `min(var(--prose-caption), ${box.right - box.left}px)`;
-  // The cap wraps long text before either dimension is measured: a wrapped
-  // readout is taller than its unwrapped self, and placing it with the pre-wrap
-  // height would clip it above the view.
-  const isBelow = above < tip.offsetHeight + gap && below > above;
-  tip.classList.toggle('is-below', isBelow);
-  const ideal = rect.left + rect.width / 2 - tip.offsetWidth / 2;
-  const left = Math.max(box.left, Math.min(ideal, box.right - tip.offsetWidth));
-  // A readout below its mark opens under the mark's bottom, clear of the bar it
-  // describes. Where the view is too short for that, it moves up no further
-  // than it must to stay in the view, and never above the mark's top.
-  const y = isBelow
-    ? Math.max(rect.top, Math.min(rect.top + rect.height, view.clientHeight - gap - tip.offsetHeight))
-    : rect.top;
-  tip.style.setProperty('--ui-tip-x', `${rect.left + rect.width / 2}px`);
-  tip.style.setProperty('--ui-tip-y', `${y}px`);
-  tip.style.setProperty('--ui-tip-shift', `${left - ideal}px`);
-}
-
-/** A card's content box in view coordinates — its border box inset by its own
- *  border and padding — intersected with the viewport, so a card scrolled out
- *  of the view cannot push the readout off-screen. */
-function cardContentBox(card: Element, view: HTMLElement) {
-  const rect = card.getBoundingClientRect();
-  const style = getComputedStyle(card);
-  const left = rect.left + (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.paddingLeft) || 0);
-  const right = rect.right - (parseFloat(style.borderRightWidth) || 0) - (parseFloat(style.paddingRight) || 0);
-  return { left: Math.max(0, left), right: Math.min(view.clientWidth, right) };
-}
+export { placeChartTip };
 
 // The paint is src/styles/chart.css, and this module does NOT import it: a kit
 // sheet imported from react/src is re-emitted into react/dist/index.css, which a
@@ -1623,7 +1555,11 @@ export function Chart(props: ChartProps) {
                   )}
                   <rect
                     data-anchor={mark.id} className="ui-chart__anchor"
-                    x={px(mark.x)} y={px(mark.y)} width={px(mark.w)} height={px(mark.h)}
+                    data-under={mark.kind === 'bar' && under.has(mark.id) ? '' : undefined}
+                    x={px(mark.x)}
+                    y={px(mark.y - (mark.kind === 'bar' && printed.has(mark.id) && !under.has(mark.id) ? VALUE_ROOM : 0))}
+                    width={px(mark.w)}
+                    height={px(mark.h + (mark.kind === 'bar' && printed.has(mark.id) ? VALUE_ROOM : 0))}
                   />
                 </g>
               ))}

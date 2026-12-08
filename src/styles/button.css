@@ -1,5 +1,5 @@
 /* ============================================================================
- * Button — .ui-btn  (variants: primary / secondary / soft / outline / ghost / danger / link)
+ * Button — .ui-btn  (variants: primary / secondary / soft / outline / ghost / ghost-danger / danger / link)
  *                   (sizes: xs / sm / md / lg, [icon], [disabled], [aria-busy])
  * ========================================================================== */
 
@@ -7,10 +7,15 @@
   /* The md padding and edge. The button and --btn-height-md both read them. */
   --btn-pad-y-md: 9px;
   --btn-edge-width: 1px;
-  /* The outer height of an md button: one line of --text-sm, the md padding and
-     the edge on each side. A part that takes a button's place uses it, so the
-     row keeps its height. */
-  --btn-height-md: calc(var(--text-sm) * var(--leading-tight) + 2 * var(--btn-pad-y-md) + 2 * var(--btn-edge-width));
+  /* The outer height of an md button: one detail line, the md padding and the edge
+     on each side. A part that takes a button's place uses it, so the row keeps its
+     height. */
+  --btn-height-md: calc(var(--line-detail) + 2 * var(--btn-pad-y-md) + 2 * var(--btn-edge-width));
+  /* The form control height: one body line, 12px above and below it and the edge, the
+     height of a field. A large button and a button in a form take it.
+     why: docs/components.md#one-control-size-in-a-form */
+  --btn-pad-y-lg: var(--space-3);
+  --control-height-form: calc(var(--line-body) + 2 * var(--btn-pad-y-lg) + 2 * var(--btn-edge-width));
   /* The outer height of an sm button, with or without a glyph. It stands level with a
      pill dropdown trigger. #814 */
   --btn-height-sm: var(--space-8);
@@ -28,6 +33,7 @@
   --btn-pad-y: var(--btn-pad-y-md);
   --btn-pad-x: 17px;
   --btn-font: var(--text-sm);
+  --btn-line: var(--line-detail);
 
   display: inline-flex;
   align-items: center;
@@ -36,7 +42,7 @@
   font-family: var(--font-sans);
   font-size: var(--btn-font);
   font-weight: var(--weight-medium);
-  line-height: var(--leading-tight);
+  line-height: var(--btn-line);
   border-radius: var(--radius-pill); /* why: docs/foundations.md#control-corners */
   padding: var(--btn-pad-y) var(--btn-pad-x);
   min-height: var(--btn-height-md);
@@ -90,6 +96,22 @@
   background: var(--surface-3); /* code-bg: inherit — the quiet fill of a control. */
   border-color: transparent;
   color: var(--strong);
+}
+
+/* A ghost-danger button keeps the ghost's no-box rest and turns its ink the danger
+   colour on hover and focus. A destructive control stays quiet at rest and turns
+   --pink on hover (guidelines/destructive-actions.md), so a quiet Remove button
+   beside a primary action needs no exception. */
+.ui-btn--ghost-danger {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text);
+}
+.ui-btn--ghost-danger:hover,
+.ui-btn--ghost-danger:focus-visible {
+  background: transparent;
+  border-color: transparent;
+  color: var(--pink);
 }
 
 /* An outline button draws its edge and no fill, so an icon-only control keeps a
@@ -146,7 +168,7 @@
    A soft button's hover is already --press-fill, so its press mixes --press-tone of the ink in.
    why: docs/foundations.md#motion */
 .ui-btn:active { transform: scale(var(--press-scale)); }
-.ui-btn:where(:not(.ui-btn--primary, .ui-btn--link, .ui-btn--danger, [data-hold])):active {
+.ui-btn:where(:not(.ui-btn--primary, .ui-btn--link, .ui-btn--danger, .ui-btn--ghost-danger, [data-hold])):active {
   background: var(--press-fill); /* code-bg: inherit — the pressed step of a control. */
 }
 .ui-btn.ui-btn--soft:active {
@@ -159,16 +181,35 @@
   /* 20% is raw: the hover wash is 10% of pink, so the press doubles that wash. --press-tone is a share of black. */
   background: color-mix(in srgb, var(--pink) 20%, transparent); /* code-bg: inherit — the pressed step of the danger wash. */
 }
+/* A ghost-danger button has no fill at hover, so its press is the danger hover's 10% wash:
+   its pink ink fails AA on the grey press fill and on the 20% press wash in dark. */
+.ui-btn.ui-btn--ghost-danger:active {
+  background: color-mix(in srgb, var(--pink) 10%, transparent); /* code-bg: inherit — the pressed step of a ghost-danger button. */
+}
 @media (forced-colors: active) {
   .ui-btn:active:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -4px; }
 }
 
 /* -- Sizes -------------------------------------------------------------- */
 /* why: docs/components.md#button */
-.ui-btn--xs { --btn-pad-y: 4.5px; --btn-pad-x: 8px; --btn-font: var(--text-xs); min-width: 24px; min-height: 24px; }
+.ui-btn--xs { --btn-pad-y: var(--space-1); --btn-pad-x: 8px; --btn-font: var(--text-xs); min-width: 24px; min-height: 24px; }
 .ui-btn--xs svg { width: 13px; height: 13px; stroke-width: 2.8; }
 .ui-btn--sm { --btn-pad-y: 6px; --btn-pad-x: 12px; --btn-font: var(--text-sm); min-height: var(--btn-height-sm); }
-.ui-btn--lg { --btn-pad-y: 13px; --btn-pad-x: 24px; --btn-font: var(--text-md); }
+.ui-btn--lg { --btn-pad-y: var(--btn-pad-y-lg); --btn-pad-x: 24px; --btn-font: var(--text-base); --btn-line: var(--line-body); min-height: var(--control-height-form); }
+
+/* One control size in a form. A Modal, a Drawer, a card or the AuthShell card that holds a
+   field is a form, and its default-size buttons take the large size, so each action stands
+   as high as the fields. An explicit sm or xs, a wordless button, a link button, and a
+   toolbar or a filter bar inside the form keep their own size. rev_9c03480b8ff5/d2, #987
+   why: docs/components.md#one-control-size-in-a-form */
+:where(.rx-modal, .ui-drawer, .ui-card, .ui-auth__card):has(.ui-field)
+  .ui-btn:not(.ui-btn--xs, .ui-btn--sm, .ui-btn--icon, .ui-btn--link, :where(.ui-toolbar, .ui-filter-bar) .ui-btn) {
+  --btn-pad-y: var(--btn-pad-y-lg);
+  --btn-pad-x: 24px;
+  --btn-font: var(--text-base);
+  --btn-line: var(--line-body);
+  min-height: var(--control-height-form);
+}
 
 /* Icon-only */
 .ui-btn--icon { --btn-pad-y: var(--btn-pad-y-md); padding: var(--btn-pad-y-md); }
@@ -193,7 +234,9 @@
 }
 /* A ghost button draws no box when it is on, so it draws none when it is off. */
 .ui-btn--ghost:disabled,
-.ui-btn--ghost[aria-disabled="true"] {
+.ui-btn--ghost[aria-disabled="true"],
+.ui-btn--ghost-danger:disabled,
+.ui-btn--ghost-danger[aria-disabled="true"] {
   background: transparent;
   border-color: transparent;
   /* muted-ink: state — unavailable control */ color: var(--disabled-ink-bare);
@@ -248,7 +291,10 @@
 }
 .ui-btn[aria-busy="true"].ui-btn--ghost,
 .ui-btn[aria-busy="true"].ui-btn--ghost:hover,
-.ui-btn[aria-busy="true"].ui-btn--ghost:active {
+.ui-btn[aria-busy="true"].ui-btn--ghost:active,
+.ui-btn[aria-busy="true"].ui-btn--ghost-danger,
+.ui-btn[aria-busy="true"].ui-btn--ghost-danger:hover,
+.ui-btn[aria-busy="true"].ui-btn--ghost-danger:active {
   background: transparent; /* code-bg: inherit — busy paint retains the button's containing gap. */
   border-color: transparent;
   color: var(--text);
@@ -290,7 +336,8 @@
   cursor: not-allowed;
   pointer-events: none;
 }
-.ui-btn--ghost[aria-busy="true"][data-btn-disabled] {
+.ui-btn--ghost[aria-busy="true"][data-btn-disabled],
+.ui-btn--ghost-danger[aria-busy="true"][data-btn-disabled] {
   background: transparent; /* code-bg: inherit — busy+disabled keeps its containing gap. */
   border-color: transparent;
   /* muted-ink: state — busy+disabled ghost */ color: var(--disabled-ink-bare);
@@ -397,7 +444,7 @@
   translate: -50% 0;
   font-size: var(--text-sm);
   font-weight: var(--weight-normal);
-  line-height: var(--leading-tight);
+  line-height: var(--line-detail);
   color: var(--text);
   pointer-events: none;
   visibility: hidden;

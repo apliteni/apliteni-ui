@@ -17,11 +17,11 @@
      carried on read as cut out of it. A chart outside a card names its
      own. */
   --ui-chart-ground: var(--surface);
-  /* The tick's own line box. The axis spans the band the gridlines are drawn
-     in — the plot less the room a stroke needs at each edge — and is half a
-     line box taller at each end, so every tick's middle lands on its gridline
-     without taking a single label out of flow. */
-  --ui-chart-tick: calc(var(--text-xs) * 1.45);
+  /* The tick's own line box: the detail line. The axis spans the band the
+     gridlines are drawn in — the plot less the room a stroke needs at each
+     edge — and is half a line box taller at each end, so every tick's middle
+     lands on its gridline without taking a single label out of flow. */
+  --ui-chart-tick: var(--line-detail);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -97,7 +97,7 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.ui-chart__tick { line-height: 1.45; }
+.ui-chart__tick { line-height: var(--line-detail); }
 
 /* The scroller paints nothing over the data. A mask that faded the hidden side
    also faded the last column, which then read as a smaller value. #742 */
@@ -124,7 +124,7 @@
   color: var(--muted);
   padding-inline: var(--space-1);
   text-align: center;
-  line-height: 1.45;
+  line-height: var(--line-detail);
   overflow-wrap: anywhere;
 }
 /* The bridge prints every step's short name and wraps it at a word break, so a
@@ -367,6 +367,7 @@
   padding: 0;
   list-style: none;
   font-size: var(--text-sm);
+  line-height: var(--line-detail);
 }
 .ui-chart__shares > li { display: contents; }
 .ui-chart__shares-value { color: var(--strong); font-weight: var(--weight-semibold); text-align: right; font-variant-numeric: tabular-nums; }
@@ -387,8 +388,11 @@
    of its row. The figure is the stat band's value. */
 .ui-chart__summary {
   display: grid;
-  gap: var(--space-2);
+  /* The figure and its range menu are one group: a tight step, since the
+     figure's line-height already leaves leading below the number. */
+  gap: var(--space-1);
   font-size: var(--text-base);
+  line-height: var(--line-body);
 }
 .ui-chart__summary > .ui-stat__value { margin: 0; }
 .ui-chart__range {

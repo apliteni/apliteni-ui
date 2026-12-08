@@ -98,22 +98,23 @@ export function probe(cs, name) {
   return (v || '').trim();
 }
 
-/** A single CSS length in px, or null when it is anything else. */
+/** A single CSS length in px, or null when it is anything else. A rem is 16px: the line
+ *  tokens are in rem (#987), and the kit sets no root font size. */
 export const px = (v) => {
-  const m = /^(-?[\d.]+)px$/.exec((v || '').trim());
-  return m ? Number(m[1]) : null;
+  const m = /^(-?[\d.]+)(px|rem)$/.exec((v || '').trim());
+  return m ? Number(m[1]) * (m[2] === 'rem' ? 16 : 1) : null;
 };
 
 /**
  * A length in px from `calc()` and `round()` over px and plain numbers, or null.
- * A filter chip's trigger fills the chip with one (#822). Limit: no %, em or other unit.
+ * A filter chip's trigger fills the chip with one (#822). A rem is 16px. Limit: no %, em or other unit.
  */
 export const pxCalc = (v) => {
   let s = (v || '').trim();
   if (px(s) != null) return px(s);
   if (!/^(calc|round)\(/.test(s) || /[^\d.\s()+\-*/a-z,]/.test(s)) return null;
   const sum = (e) => {
-    const n = e.replace(/(\d)px/g, '$1');
+    const n = e.replace(/([\d.]+)rem/g, (m, r) => String(Number(r) * 16)).replace(/(\d)px/g, '$1');
     if (/[^\d.\s()+\-*/]/.test(n)) return null;
     try { return Function(`"use strict"; return (${n});`)(); } catch { return null; }
   };

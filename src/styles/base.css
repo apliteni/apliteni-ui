@@ -60,7 +60,7 @@ body {
   font-weight: var(--weight-normal);
   /* rank: body */
   font-size: var(--text-base);
-  line-height: var(--leading-normal);
+  line-height: var(--line-body);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -180,6 +180,24 @@ strong {
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
   color: var(--text);
+}
+
+/* Page title and section title as reusable text parts. A page title names the page
+   (29/36/700); a section title divides a page into topics (23/28/600). They reuse the
+   tokens of the shell's page title and its phone step, so the page and section steps
+   hold without a number of their own. why: docs/foundations.md#labels-and-titles */
+.ui-page-title {
+  color: var(--strong);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-page);
+  letter-spacing: var(--tracking-tight);
+}
+.ui-section-title {
+  color: var(--strong);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-section);
 }
 
 /* Sensible default size for inline icons that a parent rule doesn't size.

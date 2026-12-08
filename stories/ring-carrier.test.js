@@ -137,6 +137,7 @@ test('every control that takes the ring takes the offset that places it', () => 
   // 54 -> 55: #979 adds the field action, a glyph at the end of a field.
   // 55 -> 56: #979 rings a choice block, not its mark.
   // 56 -> 51: #1009 removes the feedback widget's four rings and the accent swatch.
+  // #987 added the photo upload control's ring, then removed the control before the release.
   assert.equal(consumers.length, 51, 'ring consumer discovery changed');
   assert.deepEqual(flushProblems(consumers), []);
   assert.ok(consumers.filter((r) => r.file.startsWith('react/')).length >= 3,
@@ -334,6 +335,7 @@ test('a focus rule draws the band and no second accent edge', () => {
   // 54 -> 55: #979 adds the field action.
   // 55 -> 56: #979 rings a choice block, not its mark.
   // 56 -> 51: #1009 removes the feedback widget's four rings and the accent swatch.
+  // #987 added the photo upload control's ring, then removed the control before the release.
   assert.equal(consumers.length, 51, 'ring consumer discovery changed');
   // 18 -> 19: #871 adds the three-column page's columns.
   // 19 -> 20: #907 adds the scrolling toast stack.

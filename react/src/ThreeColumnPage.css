@@ -56,8 +56,8 @@
   font-family: var(--font-sans);
   /* rank: card-title */
   font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-snug);
+  font-weight: var(--weight-normal);
+  line-height: var(--line-body);
   background: none;
   border: 0;
   border-radius: var(--radius-xs);

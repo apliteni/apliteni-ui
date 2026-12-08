@@ -52,7 +52,7 @@ test('a held card leaves an empty source slot, and the target slot is a dashed a
 });
 
 test('the card action stands one title line high, so its button sits on the first line', () => {
-  has(rule(CARD, '.ui-card__action'), 'height: calc(var(--text-lg) * var(--leading-snug))');
+  has(rule(CARD, '.ui-card__action'), 'height: var(--line-body)');
   has(rule(CARD, '.ui-card--movable:focus-visible'), 'outline: var(--ring)');
 });
 

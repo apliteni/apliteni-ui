@@ -83,9 +83,9 @@ it('forwards native values, change events and number keyboard hints', async () =
   expect(screen.getByLabelText('Currency')).toHaveValue('USD');
 });
 
-it('chooses and replaces a file using the focusable native input', async () => {
-  const change = vi.fn();
-  render(<FileField label="Attachment" hint="PDF, up to 5 MB." accept=".pdf" onFileChange={change} required />);
+it('reports every chosen file through the focusable native input and clears it', async () => {
+  const onFiles = vi.fn();
+  render(<FileField label="Attachment" hint="PDF, up to 5 MB." accept=".pdf" onFiles={onFiles} required />);
   const control = screen.getByLabelText(/Attachment/) as HTMLInputElement;
   const user = userEvent.setup();
   await user.tab(); expect(control).toHaveFocus();
@@ -94,34 +94,54 @@ it('chooses and replaces a file using the focusable native input', async () => {
   const first = new File(['first'], 'first.pdf', { type: 'application/pdf' });
   const next = new File(['next'], 'next.pdf', { type: 'application/pdf' });
   await user.upload(control, first);
-  expect(change).toHaveBeenLastCalledWith(first);
-  expect(screen.getByText('Replace file')).toBeInTheDocument();
+  expect(onFiles).toHaveBeenLastCalledWith([first]);
+  expect(control.value).toBe('');
   await user.upload(control, next);
-  expect(control.files?.[0]).toBe(next);
-  expect(screen.queryByText('first.pdf')).toBeNull();
-  expect(screen.getByText('next.pdf')).toBeInTheDocument();
+  expect(onFiles).toHaveBeenLastCalledWith([next]);
+});
+
+it('still hands the deprecated onFileChange the first chosen file', () => {
+  const onFiles = vi.fn();
+  const onFileChange = vi.fn();
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  try {
+    const { container } = render(<FileField label="Attachment" onFiles={onFiles} onFileChange={onFileChange} />);
+    const field = container.querySelector('.ui-file')!;
+    const first = new File(['first'], 'first.pdf');
+    const next = new File(['next'], 'next.pdf');
+    fireEvent.drop(field, { dataTransfer: { files: [first, next] } });
+    expect(onFiles).toHaveBeenCalledWith([first, next]);
+    expect(onFileChange).toHaveBeenCalledWith(first);
+  } finally { warn.mockRestore(); }
+});
+
+it('warns once per mounted field that still uses onFileChange, and never for one without it', () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  try {
+    render(<FileField label="One" onFileChange={() => {}} />);
+    render(<FileField label="Two" onFileChange={() => {}} />);
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(warn.mock.calls[0][0]).toMatch(/onFileChange is deprecated/);
+    render(<FileField label="Three" />);
+    expect(warn).toHaveBeenCalledTimes(2);
+  } finally { warn.mockRestore(); }
 });
 
 // JSDOM cannot open a system picker or supply a native DataTransfer.
-it('handles drag feedback, single-file drops and disabled drops', () => {
-  const change = vi.fn();
+it('handles drag feedback, drops every file, and ignores disabled drops', () => {
+  const onFiles = vi.fn();
   const file = new File(['demo'], 'demo.pdf');
-  class Transfer { files: File[] = []; items = { add: (item: File) => this.files.push(item) }; }
-  vi.stubGlobal('DataTransfer', Transfer);
-  const { container, rerender } = render(<FileField label="Attachment" onFileChange={change} />);
+  const { container, rerender } = render(<FileField label="Attachment" onFiles={onFiles} />);
   const control = screen.getByLabelText('Attachment');
-  Object.defineProperty(control, 'files', { writable: true, value: [] });
-  const zone = container.querySelector('.ui-file')!;
-  fireEvent.dragOver(zone); expect(zone).toHaveClass('is-dragging');
-  fireEvent.dragLeave(zone); expect(zone).not.toHaveClass('is-dragging');
-  fireEvent.drop(zone, { dataTransfer: { files: [file, new File([], 'ignored.pdf')] } });
-  expect(change).toHaveBeenCalledExactlyOnceWith(file);
-  expect((control as HTMLInputElement).files).toEqual([file]);
-  expect(zone).toHaveClass('has-file');
-  rerender(<FileField label="Attachment" disabled onFileChange={change} />);
-  fireEvent.dragOver(zone); expect(zone).not.toHaveClass('is-dragging');
-  fireEvent.drop(zone, { dataTransfer: { files: [file] } });
-  expect(change).toHaveBeenCalledTimes(1);
+  const field = container.querySelector('.ui-file')!;
+  fireEvent.dragOver(field); expect(field).toHaveClass('is-dragging');
+  fireEvent.dragLeave(field); expect(field).not.toHaveClass('is-dragging');
+  fireEvent.drop(field, { dataTransfer: { files: [file, new File([], 'second.pdf')] } });
+  expect(onFiles).toHaveBeenCalledExactlyOnceWith([file, expect.objectContaining({ name: 'second.pdf' })]);
+  rerender(<FileField label="Attachment" disabled onFiles={onFiles} />);
+  fireEvent.dragOver(field); expect(field).not.toHaveClass('is-dragging');
+  fireEvent.drop(field, { dataTransfer: { files: [file] } });
+  expect(onFiles).toHaveBeenCalledTimes(1);
   expect(control).toBeDisabled();
 });
 
@@ -130,14 +150,73 @@ it('has no axe violations across the field variants', async () => {
   expect((await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
 });
 
-it('clears the selected-file display when its native form resets', async () => {
+it('drops the drag state when its native form resets', () => {
   const { container } = render(<form><FileField label="Attachment" /><button type="reset">Reset</button></form>);
-  const user = userEvent.setup();
-  await user.upload(screen.getByLabelText('Attachment'), new File(['demo'], 'demo.pdf'));
-  expect(screen.getByText('demo.pdf')).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'Reset' }));
-  expect(screen.getByText('Choose file')).toBeInTheDocument();
-  expect(container.querySelector('.ui-file')).not.toHaveClass('has-file');
+  const field = container.querySelector('.ui-file')!;
+  fireEvent.dragOver(field); expect(field).toHaveClass('is-dragging');
+  fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+  expect(field).not.toHaveClass('is-dragging');
+});
+
+it('lists the files the consumer holds, with a count and a remove-all', () => {
+  const onRemoveAll = vi.fn();
+  const files = [
+    { name: 'brand-guide.pdf', kind: 'document' as const, status: 'done' as const, size: '1.2 MB' },
+    { name: 'poster-final.png', kind: 'image' as const, status: 'uploading' as const, progress: 30, size: '3.4 MB' },
+  ];
+  render(<FileField label="Work samples" files={files} limit={10} onRemoveAll={onRemoveAll} />);
+  expect(screen.getByText('2 of 10 files, 1 uploading')).toBeInTheDocument();
+  expect(document.querySelector('.ui-drop__name')!.textContent).toBe('brand-guide.pdf');
+  expect(document.querySelector('.ui-drop__name')!).toHaveAttribute('title', 'brand-guide.pdf');
+  expect(screen.getByText('1.2 MB')).toBeInTheDocument();
+  expect(screen.getByText('Uploading 30% of 3.4 MB')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Remove all' }));
+  expect(onRemoveAll).toHaveBeenCalled();
+  // No picker while the list is shown: the consumer decides when it is empty again.
+  expect(document.querySelector('input[type="file"]')).toBeNull();
+});
+
+it('gives a refused row its retry and remove when the consumer marks the failure retryable', () => {
+  const onRetry = vi.fn();
+  const onRemove = vi.fn();
+  const failed = { name: 'poster-final.png', kind: 'image' as const, status: 'error' as const, size: '3.4 MB', error: 'Lost connection', retryable: true };
+  render(<FileField label="Work samples" files={[failed]} onRetry={onRetry} onRemove={onRemove} />);
+  expect(screen.getByText('1 files')).toBeInTheDocument();
+  expect(screen.getByRole('alert')).toHaveTextContent('Lost connection');
+  fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+  expect(onRetry).toHaveBeenCalledWith(failed);
+  fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+  expect(onRemove).toHaveBeenCalledWith(failed);
+});
+
+it('names the file list and Remove all after the field label, and binds the label only to a live input', () => {
+  const files = [{ name: 'brand-guide.pdf', kind: 'document' as const, status: 'done' as const, size: '1.2 MB' }];
+  const { rerender } = render(<FileField label="Work samples" files={files} onRemoveAll={() => {}} />);
+  expect(screen.getByRole('list', { name: 'Work samples' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Remove all' })).toHaveAccessibleDescription('Work samples');
+  expect(screen.getByText('Work samples')).not.toHaveAttribute('for');
+  rerender(<FileField label="Work samples" files={[]} />);
+  expect(screen.getByLabelText('Work samples', { selector: 'input' })).toHaveAttribute('type', 'file');
+});
+
+it('offers only Remove for a refused file the consumer did not mark retryable', () => {
+  const onRetry = vi.fn();
+  const onRemove = vi.fn();
+  const tooLarge = { name: 'poster-final.png', kind: 'image' as const, status: 'error' as const, size: '14.2 MB', error: 'Larger than 10 MB' };
+  render(<FileField label="Work samples" files={[tooLarge]} onRetry={onRetry} onRemove={onRemove} />);
+  expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+  expect(onRemove).toHaveBeenCalledWith(tooLarge);
+  expect(onRetry).not.toHaveBeenCalled();
+});
+
+it('keeps the compact field short, worded as one file, and single-select', () => {
+  const { container } = render(<FileField label="CV" compact />);
+  expect(screen.getByText('Drag a file here')).toBeInTheDocument();
+  expect(screen.getByText('Choose a file')).toBeInTheDocument();
+  expect(screen.getByText('Drop to replace')).toBeInTheDocument();
+  expect(container.querySelector('input[type="file"]')).not.toHaveAttribute('multiple');
 });
 
 it('keeps error text escaped and preserves disabled field attributes', () => {

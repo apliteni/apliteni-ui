@@ -10,7 +10,6 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { splitSelectorList } from '../../scripts/lib/selector-list.js';
 import { AA_TEXT, colourOf, kitCssFor, ratio, substitute, tokensFor } from '../../stories/lib/contrast.js';
-import { sizingRules } from '../../stories/lib/field-zoom.js';
 import { markup } from '../../stories/lib/react-markup.js';
 
 const CSS = readFileSync(new URL('./dropdown.css', import.meta.url), 'utf8');
@@ -290,8 +289,10 @@ test('the open search panel does not transition visibility, so the field can tak
 test('the field is 13px with a mouse, and this sheet does not size it on touch', async () => {
   const rules = sheet();
   const base = rules.find((r) => r.selectorText === '.ui-dropdown__search-input');
-  const resolved = sizingRules(substitute(base.cssText, tokensFor('light')), 'dropdown.css');
-  assert.equal(resolved[0].px, 13, 'a mouse keeps the size the rows use');
+  // The size token is a rem length now, so read the substituted value at its 16px root.
+  const font = /font-size:\s*([^;]+)/.exec(substitute(base.cssText, tokensFor('light')))?.[1]?.trim() ?? '';
+  const rem = /^([\d.]+)rem$/.exec(font);
+  assert.ok(rem && Number(rem[1]) * 16 === 13, `a mouse keeps the size the rows use, not ${font}`);
   const coarse = rules
     .filter((r) => r.media && /\(\s*pointer\s*:\s*coarse\s*\)/.test(r.media.mediaText))
     .flatMap((r) => [...r.cssRules].map((inner) => inner.cssText))

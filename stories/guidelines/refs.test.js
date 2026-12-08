@@ -416,8 +416,9 @@ test('every guideline has packaged Markdown and renders its rule text from it', 
   // 202: Dropdown added row-parts (#970).
   // 215: Cards added twelve rules and Spacing flat-gap (#987).
   // 214: the Success panel left the kit with Match confirmation scale (#1009).
-  // 215: Labels and titles gained distinct-facts (#1044).
-  assert.equal(count, 215, 'update the rule count when adding or removing a rule');
+  // 215: Destructive actions gained quiet-buttons (#1043).
+  // 216: Labels and titles gained distinct-facts (#1044).
+  assert.equal(count, 216, 'update the rule count when adding or removing a rule');
 });
 
 test('Markdown changes reach the renderer, and mismatched specimen ids fail', () => {

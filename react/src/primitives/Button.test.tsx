@@ -16,7 +16,7 @@ it.each([
   expect(classesOfEl(getByRole('button'))).toEqual(expected);
 });
 
-it.each(['outline', 'soft'] as const)('writes the %s variant class list', (variant) => {
+it.each(['outline', 'soft', 'ghost-danger'] as const)('writes the %s variant class list', (variant) => {
   const { getByRole } = render(<Button variant={variant}>Details</Button>);
   expect(classesOfEl(getByRole('button'))).toEqual(['ui-btn', `ui-btn--${variant}`]);
 });
