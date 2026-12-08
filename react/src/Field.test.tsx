@@ -442,8 +442,19 @@ it('names a Dropdown trigger by the field label and then its value, and keeps th
   expect(trigger).toHaveAccessibleName('Owner Avery Example');
   expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
   expect(trigger).toHaveAttribute('aria-expanded', 'false');
-  // The id the consumer passed stays on the outer div, where it was.
-  expect(container.querySelector('.ui-dropdown')!.id).toBe(container.querySelector('label')!.htmlFor);
+  // The id the consumer passed sits on the trigger, so the label's `for` points at it.
+  expect(trigger.id).toBe(container.querySelector('label')!.htmlFor);
+  expect(container.querySelector('.ui-dropdown')).not.toHaveAttribute('id');
+});
+
+it('moves the focus to a Dropdown trigger when the label is clicked', async () => {
+  const user = userEvent.setup();
+  const { container } = owner({});
+  const trigger = screen.getByRole('button', { name: 'Owner Avery Example' });
+  const label = container.querySelector('label')!;
+  expect(label.htmlFor).toBe(trigger.id);
+  await user.click(label);
+  expect(trigger).toHaveFocus();
 });
 
 it('names the panel of a Dropdown in a Field by the label unless it has its own ariaLabel', () => {
@@ -459,7 +470,7 @@ it('names the panel of a Dropdown in a Field by the label unless it has its own 
 });
 
 it('leaves a Dropdown outside a Field, or with another id, named by its own value', () => {
-  render(<>
+  const { container } = render(<>
     <Dropdown variant="select" items={OWNERS} value="Avery Example" id="solo" />
     <Field label="Owner">{() => <Dropdown variant="select" items={OWNERS} value="Jordan Example" />}</Field>
   </>);
@@ -469,6 +480,9 @@ it('leaves a Dropdown outside a Field, or with another id, named by its own valu
     expect(trigger).not.toHaveAttribute('aria-describedby');
     expect(trigger).not.toHaveAttribute('aria-invalid');
   }
+  // The explicit id of a Dropdown outside a Field stays on its outer div, not the trigger.
+  expect(container.querySelector('.ui-dropdown')!.id).toBe('solo');
+  expect(screen.getByRole('button', { name: 'Avery Example' }).id).toBe('');
 });
 
 it('forwards aria-describedby and aria-invalid on a Dropdown that sits in no Field', () => {
