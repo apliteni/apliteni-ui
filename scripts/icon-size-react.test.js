@@ -46,9 +46,10 @@ const rel = (p) => path.relative(root, p).split(path.sep).join('/');
 // Change the count with the sizing rules and explain removals.
 // The shell sizes its head control's glyph (#732) and its band actions' glyph, in a
 // Button and in a dropdown trigger (#847). The Wizard sizes its done check and its
-// blocked alert (#871). PhotoUpload sizes its user glyph, its reveal layer and its
-// badge (#987): three rules on both axes. The seven components own twenty-four sizes.
-const EXPECTED_SUBJECTS = 24;
+// blocked alert (#871). PhotoUpload sizes its reveal layer and its badge (#987): two
+// rules on both axes. Its empty state is the kit Avatar now, which sizes its own glyph,
+// so the user glyph rule went. The seven components own twenty-two sizes.
+const EXPECTED_SUBJECTS = 22;
 
 /* Every directory under react/src the walk refused to enter. SKIP_DIRS prunes by
  * NAME wherever the name turns up, which is what build output needs and what
