@@ -23,8 +23,6 @@ export type { ButtonProps, NativeButtonProps, ButtonLinkProps } from './primitiv
 export { Badge } from './primitives/Badge';
 export { Avatar } from './primitives/Avatar';
 export type { AvatarProps } from './primitives/Avatar';
-export { PhotoUpload } from './PhotoUpload';
-export type { PhotoUploadProps, PhotoUploadState } from './PhotoUpload';
 export { Pill } from './primitives/Pill';
 export type { PillProps } from './primitives/Pill';
 export { StatusDot } from './primitives/StatusDot';

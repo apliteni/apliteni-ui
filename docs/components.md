@@ -99,7 +99,6 @@ what the user sees.
 | A yes or no, or a set of options | `Checkbox`, `CheckList`, `Switch` | [Checkbox and switch](#checkbox-and-switch) |
 | A month, a date or a range | `DatePicker` | [Date picker](#date-picker) |
 | Upload a file | `FileDrop` | [File drop](#file-drop) |
-| Upload one profile image | `PhotoUpload` | [Photo upload](#photo-upload) |
 | Narrow a list or flip a setting | `Segmented` | [Segmented](#segmented) |
 | Show one of several panels | `Tabs` | [Tabs](#tabs) |
 | Filter the rows of a table | `FilterBar` | [Filter bar](#filter-bar) |
@@ -1570,18 +1569,6 @@ beside it. It has no hover, focus or cursor of its own.
 **Forced colours.** The fill goes, and the mark keeps a 1px edge in the text colour at the same size.
 The empty mark keeps its dashed ring. The mark with the name is one look among the facts of a row:
 "Give each kind of fact its own look" in [Labels and titles](../guidelines/labels-and-titles.md).
-
-### Photo upload
-
-`PhotoUpload` lets a person choose one profile image.
-
-```tsx
-<PhotoUpload label="Photo" onChange={savePhoto} />
-```
-
-**What the user sees.** An empty avatar shows Upload on hover or focus. A saved photo shows Change on hover or focus. A tap or a click on the avatar opens the file picker, and the avatar has no badge at rest. A failed upload offers Retry. A wrong type or large file shows its error without Retry. The error names the file that the person chose. If the app sets the state, pass `fileName`. During an upload, pass `progress` from 0 to 100. Without it, the progress ring reports no value. The crop dialog has ghost Cancel and primary Save photo buttons.
-
-**Keyboard and screen reader.** The full avatar is the picker button. Clear photo is a separate button. With touch on a phone, its tap target is 44 by 44 and stops at the avatar's ring. The crop dialog keeps focus until the person saves, cancels or closes it. In the dialog, a drag moves the photo, a click centres the circle on that spot, and the arrow keys move the photo. Save photo sends the square inside the circle as the file.
 
 ### Callout
 
