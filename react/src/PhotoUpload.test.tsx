@@ -1,7 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { vi } from 'vitest';
 import { PhotoUpload } from './PhotoUpload';
 
+const sheet = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'PhotoUpload.css'), 'utf8');
 const photo = new File(['demo'], 'portrait.png', { type: 'image/png' });
 
 it('shows Upload on focus for an empty photo', () => {
@@ -32,14 +36,23 @@ it('offers Retry only for an upload failure', () => {
   expect(screen.getByRole('button', { name: 'Upload failed. Retry.' })).toBeInTheDocument();
   rerender(<PhotoUpload state="wrong-type" />);
   expect(screen.queryByRole('button', { name: 'Upload failed. Retry.' })).toBeNull();
+  expect(screen.getByText('The file is not a PNG, JPG or WebP image. Choose another photo.')).toBeInTheDocument();
+  rerender(<PhotoUpload state="wrong-type" fileName="notes.pdf" />);
   expect(screen.getByText('notes.pdf is not a PNG, JPG or WebP image. Choose another photo.')).toBeInTheDocument();
+});
+
+it('names the chosen file in the wrong-type message', () => {
+  render(<PhotoUpload />);
+  const picker = document.querySelector('input[type="file"]') as HTMLInputElement;
+  fireEvent.change(picker, { target: { files: [new File(['demo'], 'tax-return.pdf', { type: 'application/pdf' })] } });
+  expect(screen.getByRole('alert')).toHaveTextContent('tax-return.pdf is not a PNG, JPG or WebP image. Choose another photo.');
 });
 
 it('refuses a file above the size limit without Retry', () => {
   render(<PhotoUpload maxBytes={1} />);
   const picker = document.querySelector('input[type="file"]') as HTMLInputElement;
   fireEvent.change(picker, { target: { files: [photo] } });
-  expect(screen.getByText('holiday-raw.png is larger than 10 MB. Choose another photo.')).toBeInTheDocument();
+  expect(screen.getByText('portrait.png is larger than 1 B. Choose another photo.')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Upload failed. Retry.' })).toBeNull();
 });
 
@@ -84,4 +97,27 @@ it('zooms the crop by keyboard', () => {
   expect(slider).toHaveValue('1.1');
   fireEvent.keyDown(slider, { key: 'ArrowLeft' });
   expect(slider).toHaveValue('1');
+});
+
+it('reports the upload progress it is given, and no value without it', () => {
+  const { rerender } = render(<PhotoUpload state="uploading" src="/demo-person.png" />);
+  const bar = screen.getByRole('progressbar', { name: 'Uploading photo' });
+  expect(bar).not.toHaveAttribute('aria-valuenow');
+  rerender(<PhotoUpload state="uploading" src="/demo-person.png" progress={70} />);
+  expect(bar).toHaveAttribute('aria-valuenow', '70');
+  expect(bar).toHaveAttribute('aria-valuemin', '0');
+  expect(bar).toHaveAttribute('aria-valuemax', '100');
+});
+
+it('gives the label the field label rule and no type values of its own', () => {
+  render(<PhotoUpload />);
+  expect(screen.getByText('Photo')).toHaveClass('ui-field__label');
+  const labelRules = sheet.split('}').filter(rule => /label/.test(rule.split('{')[0] ?? ''));
+  for (const rule of labelRules) expect(rule).not.toMatch(/font|color|line-height/);
+});
+
+it('opens the Clear photo tap layer to the 44px floor on all sides', () => {
+  const rule = sheet.match(/\.rx-photo-upload__slot > \.ui-btn \{[^}]*\}/)?.[0] ?? '';
+  expect(rule).toMatch(/--tap-clear-x: var\(--tap-gap-bordered, 22px\)/);
+  expect(rule).toMatch(/--tap-clear-y: var\(--tap-gap-bordered, 22px\)/);
 });

@@ -1565,9 +1565,9 @@ beside it. It has no hover, focus or cursor of its own.
 <PhotoUpload label="Photo" onChange={savePhoto} />
 ```
 
-**What the user sees.** An empty avatar shows Upload on hover or focus. A saved photo shows Change on hover or focus. A tap or a click on the avatar opens the file picker, and the avatar has no badge at rest. A failed upload offers Retry. A wrong type or large file shows its error without Retry. The crop dialog has ghost Cancel and primary Save photo buttons.
+**What the user sees.** An empty avatar shows Upload on hover or focus. A saved photo shows Change on hover or focus. A tap or a click on the avatar opens the file picker, and the avatar has no badge at rest. A failed upload offers Retry. A wrong type or large file shows its error without Retry. The error names the file that the person chose. If the app sets the state, pass `fileName`. During an upload, pass `progress` from 0 to 100. Without it, the progress ring reports no value. The crop dialog has ghost Cancel and primary Save photo buttons.
 
-**Keyboard and screen reader.** The full avatar is the picker button. Remove is a separate button. The crop dialog keeps focus until the person saves, cancels or closes it.
+**Keyboard and screen reader.** The full avatar is the picker button. Remove is a separate button. With touch on a phone, its tap target is 44 by 44 and stops at the avatar's ring. The crop dialog keeps focus until the person saves, cancels or closes it.
 
 ### Callout
 

@@ -1,5 +1,6 @@
 .rx-photo-upload { display: grid; gap: var(--space-2); justify-items: start; }
-.rx-photo-upload__label { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--strong); }
+/* The label is a field label. It stands 4px above the avatar, as above a field, inside the 8px gap. */
+.rx-photo-upload > .ui-field__label { margin-bottom: calc(var(--space-1) - var(--space-2)); }
 .rx-photo-upload__slot { position: relative; }
 .rx-photo-upload__control { position: relative; display: grid; place-items: center; inline-size: 96px; block-size: 96px; padding: 0; overflow: visible; border: 1px solid var(--border-strong); border-radius: 50%; background: var(--surface-3); /* code-bg: inherit — control paint; the containing surface is the ground. */ /* muted-ink: glyph — the quiet silhouette of an empty avatar. */ color: var(--muted); cursor: pointer; }
 .rx-photo-upload__control > img { inline-size: 100%; block-size: 100%; border-radius: inherit; object-fit: cover; }
@@ -13,7 +14,11 @@
 /* Only a refused or failed file shows the badge: the strong ink, with the page's own colour as the glyph. */
 .rx-photo-upload__badge { position: absolute; inset-inline-end: -2px; inset-block-end: -2px; display: grid; place-items: center; inline-size: 32px; block-size: 32px; border: 1px solid var(--strong); border-radius: 50%; background: var(--strong); /* code-bg: inherit — a mark badge holds no code. */ color: var(--bg); }
 .rx-photo-upload__badge svg { inline-size: 22px !important; block-size: 22px !important; }
-.rx-photo-upload__slot > .ui-btn { position: absolute; inset-inline-end: -10px; inset-block-start: -10px; }
+.rx-photo-upload__slot > .ui-btn { position: absolute; inset-inline-end: -10px; inset-block-start: -10px; --tap-clear-x: var(--tap-gap-bordered, 22px); --tap-clear-y: var(--tap-gap-bordered, 22px); }
+/* With touch on a phone, the x's 44px tap layer opens on all sides. The x moves 10px out, so the layer stops at the avatar's ring and a tap on the avatar never clears the photo. */
+@media (max-width: 560px) and (pointer: coarse) {
+  .rx-photo-upload__slot > .ui-btn { inset-inline-end: -20px; inset-block-start: -20px; }
+}
 /* A refused or failed file marks the avatar: a dashed circle in the strong ink. */
 .rx-photo-upload[data-state='failed'] .rx-photo-upload__control,
 .rx-photo-upload[data-state='wrong-type'] .rx-photo-upload__control,

@@ -11,45 +11,53 @@ export type PhotoUploadProps = {
   src?: string;
   state?: PhotoUploadState;
   maxBytes?: number;
+  /** The name of the refused file, for a `state` that the app sets. A file that the person chooses names itself. */
+  fileName?: string;
+  /** The upload's progress from 0 to 100. Without it, the uploading state reports no value. */
+  progress?: number;
   onChange?: (file: File | null) => void;
 };
 
 const DEFAULT_LIMIT = 10 * 1024 * 1024;
 const acceptsImage = (file: File) => /^image\/(png|jpeg|webp)$/.test(file.type);
-const errorFor = (state: PhotoUploadState) => state === 'wrong-type' ? 'notes.pdf is not a PNG, JPG or WebP image. Choose another photo.'
-  : state === 'too-large' ? 'holiday-raw.png is larger than 10 MB. Choose another photo.' : undefined;
+const sizeText = (bytes: number) => bytes >= 1024 * 1024 ? `${+(bytes / 1024 / 1024).toFixed(1)} MB`
+  : bytes >= 1024 ? `${+(bytes / 1024).toFixed(1)} KB` : `${bytes} B`;
+const errorFor = (state: PhotoUploadState, maxBytes: number, fileName = 'The file') => state === 'wrong-type' ? `${fileName} is not a PNG, JPG or WebP image. Choose another photo.`
+  : state === 'too-large' ? `${fileName} is larger than ${sizeText(maxBytes)}. Choose another photo.` : undefined;
 const photoStateFor = (file: File, maxBytes: number): PhotoUploadState | undefined => {
   if (!acceptsImage(file)) return 'wrong-type';
   if (file.size > maxBytes) return 'too-large';
 };
 
-type PhotoControlProps = { shown: PhotoUploadState; preview?: string; error?: string; onPick: () => void; onDrop: (event: DragEvent<HTMLButtonElement>) => void };
-type PhotoStatusProps = Pick<PhotoControlProps, 'shown' | 'error'> & { saved: boolean };
-function PhotoStatus({ shown, error, saved }: PhotoStatusProps) {
+type PhotoControlProps = { shown: PhotoUploadState; preview?: string; error?: string; progress?: number; onPick: () => void; onDrop: (event: DragEvent<HTMLButtonElement>) => void };
+type PhotoStatusProps = Pick<PhotoControlProps, 'shown' | 'error' | 'progress'> & { saved: boolean };
+function PhotoStatus({ shown, error, progress, saved }: PhotoStatusProps) {
   const failed = shown === 'failed';
   const layer = !error && !failed && shown !== 'uploading';
   return <>
-    {shown === 'uploading' && <span className="rx-photo-upload__progress" aria-label="Uploading photo, 45%" role="progressbar" aria-valuenow={45} />}
+    {shown === 'uploading' && <span className="rx-photo-upload__progress" aria-label="Uploading photo" role="progressbar"
+      aria-valuemin={progress === undefined ? undefined : 0} aria-valuemax={progress === undefined ? undefined : 100} aria-valuenow={progress} />}
     {layer && <span className="rx-photo-upload__layer" aria-hidden="true"><Icon name="arrowUp" />{saved ? 'Change' : 'Upload'}</span>}
     {failed && <span className="rx-photo-upload__badge" aria-hidden="true"><Icon name="refresh" /></span>}
     {error && <span className="rx-photo-upload__badge" aria-hidden="true"><Icon name="alert" /></span>}
   </>;
 }
-function PhotoControl({ shown, preview, error, onPick, onDrop }: PhotoControlProps) {
+function PhotoControl({ shown, preview, error, progress, onPick, onDrop }: PhotoControlProps) {
   const saved = shown === 'saved';
   const photo = saved || shown === 'uploading' || shown === 'failed';
   const name = saved ? 'Change photo' : error ?? (shown === 'failed' ? 'Upload failed. Retry.' : 'Upload photo');
   return <button className="rx-photo-upload__control" type="button" aria-label={name} disabled={shown === 'uploading'} onClick={onPick}
     onDragOver={event => event.preventDefault()} onDrop={onDrop}>
     {photo ? <img src={preview} alt="" /> : <span className="rx-photo-upload__user"><Icon name="user" /></span>}
-    <PhotoStatus shown={shown} error={error} saved={saved} />
+    <PhotoStatus shown={shown} error={error} progress={progress} saved={saved} />
   </button>;
 }
 
 /** An upload control for one square image. It owns only its display state. */
-export function PhotoUpload({ label = 'Photo', src, state, maxBytes = DEFAULT_LIMIT, onChange }: PhotoUploadProps) {
+export function PhotoUpload({ label = 'Photo', src, state, maxBytes = DEFAULT_LIMIT, fileName, progress, onChange }: PhotoUploadProps) {
   const input = useRef<HTMLInputElement>(null);
   const [localState, setLocalState] = useState<PhotoUploadState>(src ? 'saved' : 'empty');
+  const [refused, setRefused] = useState<string>();
   const [preview, setPreview] = useState(src);
   const [cropOpen, setCropOpen] = useState(false);
   const [cropFile, setCropFile] = useState<File>();
@@ -59,7 +67,7 @@ export function PhotoUpload({ label = 'Photo', src, state, maxBytes = DEFAULT_LI
   const choose = (file?: File) => {
     if (!file) return;
     const rejected = photoStateFor(file, maxBytes);
-    if (rejected) { setLocalState(rejected); return; }
+    if (rejected) { setRefused(file.name); setLocalState(rejected); return; }
     setCropFile(file); setCropUrl(URL.createObjectURL(file)); setZoom(1); setCropOpen(true);
   };
   const closeCrop = () => {
@@ -81,12 +89,12 @@ export function PhotoUpload({ label = 'Photo', src, state, maxBytes = DEFAULT_LI
   };
   const onInput = (event: ChangeEvent<HTMLInputElement>) => { choose(event.currentTarget.files?.[0]); event.currentTarget.value = ''; };
   const onDrop = (event: DragEvent<HTMLButtonElement>) => { event.preventDefault(); choose(event.dataTransfer.files[0]); };
-  const error = errorFor(shown);
+  const error = errorFor(shown, maxBytes, fileName ?? refused);
   const saved = shown === 'saved';
   return <div className="rx-photo-upload" data-state={shown}>
-    <span className="rx-photo-upload__label">{label}</span>
+    <span className="ui-field__label">{label}</span>
     <div className="rx-photo-upload__slot">
-      <PhotoControl shown={shown} preview={preview} error={error} onPick={() => input.current?.click()} onDrop={onDrop} />
+      <PhotoControl shown={shown} preview={preview} error={error} progress={progress} onPick={() => input.current?.click()} onDrop={onDrop} />
       {saved && <Button variant="ghost-danger" size="xs" icon="x" iconOnly aria-label="Clear photo" title="Clear photo"
         onClick={() => { setPreview(undefined); setLocalState('empty'); onChange?.(null); }} />}
     </div>
