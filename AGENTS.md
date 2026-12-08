@@ -210,15 +210,6 @@ It walks the + button and Hide at 10 sizes and on 6 devices, in light and dark. 
 needs a Playwright that knows the Galaxy Z Fold 7. Report the result in the PR. CI runs only the
 source half, in `react/src/CardLayouts.test.tsx`.
 
-## Check the photo upload locally
-
-Before opening a PR that changes `react/src/PhotoUpload.tsx` or its CSS, walk it in a real
-browser. Run `npm run build-storybook` first, then:
-`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js PHOTO_UPLOAD_MATRIX=1 node --test stories/photo-upload-matrix.test.js`
-It walks the avatar button, the crop dialog and the clear button at 10 sizes and on 6 devices,
-in light and dark. Report the result in the PR. CI runs only the source half, in
-`react/src/PhotoUpload.test.tsx`.
-
 ## Check forced colours locally
 
 Before opening a PR that changes a `@media (forced-colors: active)` rule of a dropdown, a table
