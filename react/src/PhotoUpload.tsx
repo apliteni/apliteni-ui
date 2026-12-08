@@ -1,6 +1,7 @@
 import { useRef, useState, type ChangeEvent, type DragEvent, type KeyboardEvent } from 'react';
 import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
+import { Avatar } from './primitives/Avatar';
 import { Modal } from './Modal';
 import './PhotoUpload.css';
 
@@ -48,7 +49,7 @@ function PhotoControl({ shown, preview, error, progress, onPick, onDrop }: Photo
   const name = saved ? 'Change photo' : error ?? (shown === 'failed' ? 'Upload failed. Retry.' : 'Upload photo');
   return <button className="rx-photo-upload__control" type="button" aria-label={name} disabled={shown === 'uploading'} onClick={onPick}
     onDragOver={event => event.preventDefault()} onDrop={onDrop}>
-    {photo ? <img src={preview} alt="" /> : <span className="rx-photo-upload__user"><Icon name="user" /></span>}
+    {photo ? <img src={preview} alt="" /> : <Avatar />}
     <PhotoStatus shown={shown} error={error} progress={progress} saved={saved} />
   </button>;
 }

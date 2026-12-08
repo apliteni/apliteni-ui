@@ -43,7 +43,7 @@
 .ui-footer__tagline {
   margin: 12px 0 0;
   font-size: var(--text-sm);
-  line-height: 1.6;
+  line-height: var(--line-compact);
   color: var(--footer-text);
 }
 

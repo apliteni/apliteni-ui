@@ -2,15 +2,16 @@
 /* The label is a field label. It stands 4px above the avatar, as above a field, inside the 8px gap. */
 .rx-photo-upload > .ui-field__label { margin-bottom: calc(var(--space-1) - var(--space-2)); }
 .rx-photo-upload__slot { position: relative; }
-.rx-photo-upload__control { position: relative; display: grid; place-items: center; inline-size: 96px; block-size: 96px; padding: 0; overflow: visible; border: 1px solid var(--border-strong); border-radius: 50%; background: var(--surface-3); /* code-bg: inherit — control paint; the containing surface is the ground. */ /* muted-ink: glyph — the quiet silhouette of an empty avatar. */ color: var(--muted); cursor: pointer; }
+.rx-photo-upload__control { position: relative; display: grid; place-items: center; inline-size: 96px; block-size: 96px; padding: 0; overflow: visible; border: 1px solid var(--border-strong); border-radius: 50%; background: none; cursor: pointer; }
 .rx-photo-upload__control > img { inline-size: 100%; block-size: 100%; border-radius: inherit; object-fit: cover; }
-.rx-photo-upload__user svg { inline-size: 32px; block-size: 32px; }
+/* The empty state is the kit's avatar with no name, at the control's size. */
+.rx-photo-upload__control > .ui-avatar { --ui-avatar-size: 100%; }
 .rx-photo-upload__control:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
-.rx-photo-upload__layer { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); border-radius: inherit; background: rgba(12, 14, 19, 0.75); color: #fff; font-size: var(--text-sm); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+.rx-photo-upload__layer { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); border-radius: inherit; background: color-mix(in srgb, var(--strong) 75%, transparent); /* code-bg: inherit — a scrim over the photo holds no code. */ color: var(--bg); font-size: var(--text-sm); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
 .rx-photo-upload__layer svg { inline-size: 22px !important; block-size: 22px !important; }
 .rx-photo-upload__control:hover .rx-photo-upload__layer, .rx-photo-upload__control:focus-visible .rx-photo-upload__layer { display: flex; }
-/* The silhouette hides while the reveal layer shows, so the person glyph does not show through the scrim. */
-.rx-photo-upload__control:hover .rx-photo-upload__user, .rx-photo-upload__control:focus-visible .rx-photo-upload__user { display: none; }
+/* The avatar hides while the reveal layer shows, so the person glyph does not show through the scrim. */
+.rx-photo-upload__control:hover > .ui-avatar, .rx-photo-upload__control:focus-visible > .ui-avatar { display: none; }
 /* Only a refused or failed file shows the badge: the strong ink, with the page's own colour as the glyph. */
 .rx-photo-upload__badge { position: absolute; inset-inline-end: -2px; inset-block-end: -2px; display: grid; place-items: center; inline-size: 32px; block-size: 32px; border: 1px solid var(--strong); border-radius: 50%; background: var(--strong); /* code-bg: inherit — a mark badge holds no code. */ color: var(--bg); }
 .rx-photo-upload__badge svg { inline-size: 22px !important; block-size: 22px !important; }
