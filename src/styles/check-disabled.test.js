@@ -1,6 +1,11 @@
 /* Rule: a disabled checkbox or radio reads as unavailable — and keeps reading that
  * way under a pointer. why: #429, guidelines/accessibility-floor.md#disabled-control-legibility
  *
+ * Rule: the Row hover. Under the pointer, a box or a radio and its label are one target: half of
+ * the selected fill stands behind the label, checked or not, and an unchecked box takes the strong
+ * edge. A block keeps its own hover, and only a device with hover shows it.
+ * why: #860 rev_00a8058fcdd5/check-hover, docs/components.md#checkbox-and-switch
+ *
  * The paint is measured where every other disabled control is measured, by
  * stories/guidelines/accessibility-floor.test.js against the specimen #429 added.
  * Two things that walk cannot see are held here: it renders no hover, and it reads
@@ -11,13 +16,22 @@
  * `.ui-select` and `.ui-textarea` also carry unqualified `:hover` rules, outranked
  * by their own later `:disabled` rules at equal specificity — this gate models
  * neither specificity nor source order, so it would miss that pair drifting apart.
+ * The Row hover gate reads the sheet too, so it proves the rules and their `(hover: hover)`
+ * gate, not the paint. stories/choices.test.js rests the pointer on a label in a browser, and
+ * the captures are in the PR. Its fill is 1.07:1 on a white card, under the 1.1:1 of a selected
+ * fill: the owner chose it at that strength in rev_00a8058fcdd5.
+ *
+ * A floating panel re-declares the fill, so the Row hover shows on it: the floating-panel test
+ * reads that rule in tokens.css, and measures half of the fill on `--bg-elevated` in both themes.
+ * Limits: it names the modal, the drawer panel and the other panels of that one rule, so a new
+ * floating surface must join the rule and this list. It resolves tokens, not the browser paint.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { colourOf, parseColour, ratio, tokensFor } from '../../stories/lib/contrast.js';
+import { colourOf, composite, parseColour, ratio, tokensFor } from '../../stories/lib/contrast.js';
 import { splitSelectorList } from '../../scripts/lib/selector-list.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -103,6 +117,110 @@ test('the hover scan rejects every way of writing the leak, and nothing else', (
   ]) {
     assert.equal(caught(fine), false, `false positive on: ${fine}`);
   }
+});
+
+/* The `@media (hover: hover)` bodies of a sheet, and the sheet without them. */
+function hoverGated(css) {
+  const text = blank(css);
+  const inside = [];
+  let outside = '';
+  let from = 0;
+  for (const m of text.matchAll(/@media\s*\(hover:\s*hover\)\s*\{/g)) {
+    if (m.index < from) continue;
+    let depth = 1;
+    let i = m.index + m[0].length;
+    for (; i < text.length && depth > 0; i += 1) depth += text[i] === '{' ? 1 : text[i] === '}' ? -1 : 0;
+    outside += text.slice(from, m.index);
+    inside.push(text.slice(m.index + m[0].length, i - 1));
+    from = i;
+  }
+  return { inside: inside.join('\n'), outside: outside + text.slice(from) };
+}
+
+const ROW_FILL = '.ui-check:not(.ui-check-list--blocks *):has(input:enabled):hover::after';
+const ROW_EDGE = '.ui-check:hover input:enabled:not(:focus-visible)';
+const BLOCK_HOVER = '.ui-check-list--blocks > .ui-check:has(input:enabled):hover:not(:has(input:checked))';
+// A `.ui-check` hover rule outside a block: the label or its box, not `.ui-check-list`.
+const LABEL_HOVER = /(?:^|[\s>+~(])\.ui-check(?![-\w])[^,]*:hover/;
+
+/** Everything the Row hover needs, as one finding per missing piece. */
+function rowHoverFindings(css) {
+  const out = [];
+  const { inside, outside } = hoverGated(css);
+  const body = (sheet, selector) => rules(sheet).filter((r) => splitSelectorList(r.selector).includes(selector)).map((r) => r.body).join(' ');
+  const fill = body(inside, ROW_FILL);
+  if (!fill) out.push('the row fill is not declared under (hover: hover)');
+  const half = /background:\s*([^;]+);/.exec(body(css, BLOCK_HOVER))?.[1].trim();
+  if (!half || !/var\(--selected-fill\) 50%/.test(half)) out.push('the block hover is no longer half of the selected fill');
+  if (fill && /background:\s*([^;]+);/.exec(fill)?.[1].trim() !== half) out.push('the row fill is not the block hover fill');
+  if (fill && !/content:\s*""/.test(fill)) out.push('the row fill draws nothing');
+  if (fill && !/z-index:\s*-1/.test(fill)) out.push('the row fill covers the words');
+  if (!/isolation:\s*isolate/.test(body(inside, '.ui-check:not(.ui-check-list--blocks *)'))) out.push('the row fill can fall behind the card');
+  if (!/border-color:\s*var\(--strong\)/.test(body(inside, ROW_EDGE))) out.push('the pointer on the words leaves the box edge at rest');
+  const ungated = rules(outside).flatMap((r) => splitSelectorList(r.selector))
+    .filter((part) => LABEL_HOVER.test(part) && !part.includes('.ui-check-list--blocks'));
+  for (const part of ungated) out.push(`${part} shows a hover on a touch screen`);
+  return out;
+}
+
+test('the Row hover is declared under (hover: hover) and stays out of a block', () => {
+  assert.deepEqual(rowHoverFindings(INPUT_CSS), []);
+});
+
+test('the Row hover gate rejects each way of losing it', () => {
+  const mutate = (from, to) => {
+    assert.ok(INPUT_CSS.includes(from), `mutation target moved: ${from}`);
+    return INPUT_CSS.replace(from, to);
+  };
+  const survivors = [
+    ['the gate removed', mutate('@media (hover: hover) {\n  .ui-check:hover', '@media (min-width: 0) {\n  .ui-check:hover')],
+    ['the fill reaches a block', INPUT_CSS.replaceAll('.ui-check:not(.ui-check-list--blocks *)', '.ui-check')],
+    ['the fill at full strength', mutate('border-radius: var(--radius-xs);\n    background: color-mix(in srgb, var(--selected-fill) 50%, transparent);', 'border-radius: var(--radius-xs);\n    background: var(--selected-fill);')],
+    ['the fill over the words', mutate('z-index: -1;\n    inset', 'z-index: 0;\n    inset')],
+    ['the fill under the card', mutate('position: relative; isolation: isolate; }', 'position: relative; }')],
+    ['the label edge removed', mutate('.ui-check:hover input:enabled:not(:focus-visible) { border-color: var(--strong); }', '')],
+    ['the box edge back outside the gate', `${INPUT_CSS}\n.ui-check input:enabled:hover:not(:focus-visible) { border-color: var(--strong); }`],
+  ].filter(([, css]) => rowHoverFindings(css).length === 0).map(([name]) => name);
+  assert.deepEqual(survivors, [], 'these changes leave the Row hover looking complete');
+  // A disabled row: the leak scan above catches a fill that lost `:has(input:enabled)`.
+  assert.ok(hoverLeaks(mutate(ROW_FILL, '.ui-check:not(.ui-check-list--blocks *):hover::after')).length > 0,
+    'a row fill on a disabled row passes the leak scan');
+});
+
+/* Elevation: a floating panel re-declares the selected fill as --surface-2, because --surface-3
+ * is 1.04:1 on the dark --bg-elevated, and the Row hover takes half of it. */
+const PANELS = ['.amenu', '.ui-app__drawer', '.ui-cmdk__panel', '.ui-dropdown__panel', '.ui-drawer__panel',
+  '.ui-react-app__menu', '.rx-modal', '.vsw__menu'];
+const ROW_HOVER_FLOOR = 1.07; // the owner's 1.07:1 on a white card, rev_00a8058fcdd5
+const floatingFindings = (tokens) => {
+  const out = [];
+  const rule = rules(tokens).find((r) => /--selected-fill:\s*var\(--surface-[23]\)/.test(r.body) && r.selector.includes('.amenu'));
+  const declared = /--selected-fill:\s*(var\(--surface-\d\))/.exec(rule?.body ?? '')?.[1] ?? 'var(--surface-3)';
+  const listed = rule ? splitSelectorList(rule.selector) : [];
+  for (const panel of PANELS) if (!listed.includes(panel)) out.push(`${panel} does not re-declare the selected fill`);
+  const half = 'color-mix(in srgb, var(--selected-fill) 50%, transparent)';
+  for (const theme of THEMES) {
+    const vars = new Map(tokensFor(theme)).set('--selected-fill', declared);
+    const ground = colourOf('var(--bg-elevated)', vars);
+    const step = ratio(ground, composite(colourOf(half, vars), ground));
+    if (step < ROW_HOVER_FLOOR) out.push(`the Row hover is ${step.toFixed(2)}:1 on --bg-elevated in ${theme}`);
+  }
+  return out;
+};
+
+test('the Row hover shows on a floating panel, in light and in dark', () => {
+  assert.deepEqual(floatingFindings(TOKENS), []);
+});
+
+test('the floating-panel gate rejects a panel that keeps the surface-3 fill', () => {
+  for (const panel of ['.rx-modal', '.ui-drawer__panel']) {
+    const at = TOKENS.indexOf('.amenu,\n.ui-app__drawer,');
+    const dropped = TOKENS.slice(0, at) + TOKENS.slice(at).replace(`${panel},\n`, '');
+    assert.ok(at > 0 && dropped !== TOKENS, `mutation target moved: ${panel}`);
+    assert.equal(floatingFindings(dropped).length, 1, `${panel} dropped from the rule passes`);
+  }
+  assert.ok(floatingFindings(TOKENS.replace(/(\.vsw__menu \{\s*--selected-fill:\s*)var\(--surface-2\)/, '$1var(--surface-3)')).length > 0,
+    'a surface-3 fill on a floating panel passes');
 });
 
 /* The state has to be visible whether the box is empty or marked. An empty box

@@ -1015,9 +1015,12 @@ that takes effect at once. `appearance="blocks"` on `CheckList` draws each optio
 
 **What the user sees.** A resting box has the field fill and a 1px edge that is clear on the page,
 a card, a menu and a hovered row. A checked box, a partial box and a checked radio keep the field
-fill, and take a strong edge and a strong mark, with no accent. In blocks, the whole box toggles the
-option. A chosen block has the grey selected fill and no edge, and the focus ring goes around the
-block. `Checkbox` has no `indeterminate` prop. Set the DOM property
+fill, and take a strong edge and a strong mark, with no accent. Under the pointer, the box and its
+label are one target: a light grey fill, half the selected fill, shows behind both, checked or not,
+and an unchecked box takes the strong edge. The fill does not cover the hint. A disabled option
+shows no hover, and a touch screen shows none. In blocks, the whole box toggles the option, and a
+block keeps its own hover. A chosen block has the grey selected fill and keeps its resting edge,
+and the focus ring goes around the block. `Checkbox` has no `indeterminate` prop. Set the DOM property
 through a ref, and the box shows a short dash. `hint` stands under the label and describes the box.
 A disabled box has the disabled paint of every other control, and dims its hint.
 
