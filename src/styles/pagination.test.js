@@ -212,3 +212,26 @@ test('a glyph step hovers with the quiet fill, clears the accent edge and leaves
   assert.match(r.selector, /:not\([^)]*:disabled/, 'a disabled step would take the hover fill');
   assert.ok(weight(r.selector) > weight(edge.selector), `\`${r.selector}\` does not outweigh \`${edge.selector}\``);
 });
+
+// ---- 4. the rows select is quiet (#904) -------------------------------------
+
+/**
+ * The rows select draws no edge and no ground at rest, as a ghost button does, takes the quiet
+ * fill under the pointer, and leaves the focus ring to the field's own rule. Its limit: it reads
+ * declarations and the weights of selectors, in both themes at once because the tokens are the
+ * same in both. stories/pagination-steps.test.js measures the paint in a browser.
+ */
+test('the rows select takes no edge and no ground at rest, and the quiet fill on hover', () => {
+  const own = rules(CSS).filter((r) => r.selector.includes('.ui-pager__size-select'));
+  const rest = own.find((r) => r.selector === '.ui-pager__size-select');
+  assert.equal(valueOf(rest.body, '--ui-field-edge'), 'transparent');
+  assert.equal(valueOf(rest.body, 'background-color'), 'transparent');
+  const hover = own.find((r) => r.selector.includes(':hover'));
+  assert.ok(hover, 'no hover rule for the rows select');
+  assert.equal(valueOf(hover.body, 'background-color'), 'var(--surface-3)');
+  assert.equal(valueOf(hover.body, '--ui-field-edge'), 'transparent');
+  const field = rules(INPUT).find((r) => /\.ui-select:hover\s*$/.test(r.selector));
+  assert.ok(field, 'input.css no longer has the field hover rule that this one must outweigh');
+  assert.ok(weight(hover.selector) > weight('.ui-select:hover'), `\`${hover.selector}\` does not outweigh the field hover rule`);
+  assert.ok(!own.some((r) => /outline/.test(r.body)), 'the rows select repaints the focus ring');
+});
