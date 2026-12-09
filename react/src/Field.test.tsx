@@ -378,6 +378,13 @@ it('replaces the first room with the drawn width of the text', () => {
   }
 });
 
+it('keeps the value 8px from the text on both sides, across the field border', () => {
+  const css = readRepo('./Field.css');
+  expect(css).toContain('.ui-input-addon__before { inset-inline-start: calc(var(--ui-addon-start, 15px) + 1px); }');
+  expect(css).toContain('.ui-input-addon__after { inset-inline-end: 15px; }');
+  expect(css).toContain('.ui-input-addon > .ui-input:has(~ .ui-input-addon__after) { padding-inline-end: calc(14px + var(--ui-addon-after, 0px) + var(--space-2)); }');
+});
+
 it('wires composed controls with stable unique ids and clears resolved errors', async () => {
   const compose = (error?: string) => <><Field label="Due date" required hint="Use the delivery date." error={error}>{props => <input {...props} type="date" className="ui-input" />}</Field>
     <Field label="Other date" id="other-date">{props => <input {...props} type="date" />}</Field></>;
@@ -497,7 +504,7 @@ it('names a Dropdown trigger by the field label and then its value, and keeps th
   expect(container.querySelector('.ui-dropdown')).not.toHaveAttribute('id');
 });
 
-it('moves the focus to a Dropdown trigger when the label is clicked', async () => {
+it('moves the focus to a Dropdown trigger when the label is clicked, and leaves the panel shut', async () => {
   const user = userEvent.setup();
   const { container } = owner({});
   const trigger = screen.getByRole('button', { name: 'Owner Avery Example' });
@@ -505,6 +512,8 @@ it('moves the focus to a Dropdown trigger when the label is clicked', async () =
   expect(label.htmlFor).toBe(trigger.id);
   await user.click(label);
   expect(trigger).toHaveFocus();
+  expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  expect(container.querySelector('.ui-dropdown')).not.toHaveClass('open');
 });
 
 it('names the panel of a Dropdown in a Field by the label unless it has its own ariaLabel', () => {

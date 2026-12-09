@@ -9,7 +9,7 @@
 .ui-input-addon__before { inset-inline-start: calc(var(--ui-addon-start, 15px) + 1px); }
 .ui-input-addon__after { inset-inline-end: 15px; }
 .ui-input-addon > .ui-input-addon__before ~ .ui-input { padding-inline-start: calc(var(--ui-addon-start, 15px) + var(--ui-addon-before, 0px) + var(--space-2)); }
-.ui-input-addon > .ui-input:has(~ .ui-input-addon__after) { padding-inline-end: calc(15px + var(--ui-addon-after, 0px) + var(--space-2)); }
+.ui-input-addon > .ui-input:has(~ .ui-input-addon__after) { padding-inline-end: calc(14px + var(--ui-addon-after, 0px) + var(--space-2)); }
 .ui-input-addon:has(> .ui-input:disabled) > .ui-input-addon__before,
 .ui-input-addon:has(> .ui-input:disabled) > .ui-input-addon__after {
   /* muted-ink: state — the text of an unavailable field */ color: var(--disabled-ink);
