@@ -6,8 +6,8 @@
 // inline CSS variables. Only the accent family is pinned per panel: `a`
 // --accent, `as` --accent-strong, `ac` --accent-contrast, `p` --purple, `pl`
 // --purple-light, `pm` --purple-mid, `g` --glow-purple, `gf`/`gt` the gradient
-// stops, `ia` --inverse-accent. There is no ring key — --ring is var(--accent) declared once for every
-// accent, so a panel pinning its own would paint a ring the kit no longer has.
+// stops, `ia` --inverse-accent. There is no ring key — the ring takes the text ink (--ring-color is
+// var(--text)), not the accent, so a panel pinning its own would paint a ring the kit no longer has.
 //
 // A HAND-COPIED MIRROR GOES STALE, and this one twice did. So it is no longer
 // trusted: stories/accent-contrast.test.js resolves accentVars() below against

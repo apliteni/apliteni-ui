@@ -276,11 +276,11 @@ item, a caption or a hint. The link takes body ink, so the underline is the cue 
 underlines each `a` element that has no kit class. A kit class starts with `ui-`, or is `brand`. A
 link with an empty class or with your own class, such as `analytics-link`, gets the underline. On
 hover the link keeps its ink and its underline grows to 2px, and the same on press. A hovered link
-never takes the accent. The focus ring keeps the accent. A link in a table cell and an identity link get no underline, as "Links in cells" in
-[components](components.md) says; the focus ring is their cue. A linked Stat band figure gets no
-underline. An anchor that is a kit control, such as a nav row, a button, a menu row, a tab, the back
-link or a card, gets no underline. If your app has its own anchor control with no kit class, give it
-`text-decoration: none`. Any class rule wins.
+never takes the accent. The focus ring takes the text ink. A link in a table cell and an identity
+link get no underline, as "Links in cells" in [components](components.md) says; the focus ring is
+their cue. A linked Stat band figure gets no underline. An anchor that is a kit control, such as a
+nav row, a button, a menu row, a tab, the back link or a card, gets no underline. If your app has
+its own anchor control with no kit class, give it `text-decoration: none`. Any class rule wins.
 
 **A link that stands alone has no underline at rest.** A lone link is not inside a sentence, such as
 a View all link under a card or a link on its own line. Give it `ui-link--quiet`. It takes the ink
@@ -381,7 +381,8 @@ them. Use them only for one bar that must stand out from the page.
 | `--inverse-accent` | The accent's dark value | The accent's light value | `--accent` |
 
 **The accent stays the page's family.** Each accent sets `--inverse-accent` to its own value in
-the other theme, so a bar on an Ocean page shows the Ocean focus ring.
+the other theme, so an accent mark on a bar on an Ocean page stays Ocean. A focus ring on the bar
+takes `--inverse-text`, the bar's own ink, and no accent.
 
 **A list opened from the bar keeps the page theme.** Set an inverse ink on the part that shows
 it, never on the bar itself, so a panel inside the bar does not inherit it.
@@ -485,8 +486,9 @@ fill, because a reader never writes in one. Its ink clears 4.5:1 on that fill, w
 lowest value 5.22:1.
 
 **A selected item is the one exception.** Selection is marked by a background highlight. An
-enabled chosen tile or block takes `--selected-fill` with `--selected-ink` and drops its edge. A
-chosen tile also sets its label in the semibold weight, and shows no check. The fill is 1.14:1 light
+enabled chosen tile takes `--selected-fill` with `--selected-ink` and drops its edge. A chosen
+checkbox or radio block takes the same pair, keeps its resting `--control-edge` and lets its mark
+say the state (#860). A chosen tile also sets its label in the semibold weight, and shows no check. The fill is 1.14:1 light
 and 1.38:1 dark against the page, so the semibold label and the missing edge carry the state. The label reads 16.93:1 light and
 14.06:1 dark. The neutral form is the default, so a view switch, a filter and a setting all stay off
 the page's accent button. Only a product that asks for the accent form takes the primary button's
@@ -540,7 +542,8 @@ its status word and description join the label's selected ink. A disabled or des
 state ink. A hovered row takes half of the fill, and
 the focus ring still marks focus. The fill is `--surface-3`, 1.16:1 on the dark card and 1.14:1 on
 white. A floating panel re-declares it as `--surface-2`, because `--surface-3` is 1.04:1 on the
-dark `--bg-elevated`. That is 1.23:1 in dark and 1.18:1 in light. Use the two tokens for a list of
+dark `--bg-elevated`. That is 1.23:1 in dark and 1.18:1 in light. A modal and a drawer panel are
+floating panels, so a hovered check row there shows half of that: 1.12:1 in dark and 1.09:1 in light. Use the two tokens for a list of
 your own, and set no colour value of your own on it. A segmented control, the TopBar view switch,
 a wizard step, a pager page, a date picker day and a tab keep their own marks.
 
@@ -578,7 +581,7 @@ ladder, rather than against the page.
 
 ## The focus ring
 
-One indicator: a 1px solid accent band, drawn as a real `outline`, with 2px between it and the
+One indicator: a 1px solid band in the text ink, drawn as a real `outline`, with 2px between it and the
 control. There is no halo. The offset is left **unpainted**, so what shows in that 2px is
 whatever surface the control is already standing on.
 
@@ -591,7 +594,7 @@ inside the band. Focus moves no word, because the margin gives that room back.
 
 ```css
 --ring-width: 1px;
---ring-color: var(--accent);
+--ring-color: var(--text);
 --ring-gap-width: 2px;
 --ring: var(--ring-width) solid var(--ring-color);
 --ring-offset: var(--ring-gap-width);
@@ -608,7 +611,10 @@ is drawn flush against the control, closing the gap it is read across:
 
 Tune it at `--ring-width`, `--ring-color` and `--ring-gap-width`. The four values built from them
 are declared once each, at `:root`, and **no surface recomposes any of them**: a direct `--ring`
-override reaches every control. There is no gap colour to hand down.
+override reaches every control. There is no gap colour to hand down. Only two boxes that take the
+other theme's palette compute `--ring-color` and `--ring` again, in the ink of their own ground: the document sheet
+(`.ui-card__page`) in `--text`, and a selection bar control in `--inverse-text`
+(`src/tokens/tokens.css`).
 
 **`--ring-scroll` is the indicator a box takes when its own edges are a surface's edges.** It uses
 the same 2px gap and 1px band, but draws them inward. A scroll region inside a surface is one such
@@ -618,7 +624,7 @@ the next row. You need both values, or the band appears outside the box.
 
 **Every focusable control the kit ships draws the band**, including a roving row the keyboard
 reaches with an arrow key rather than Tab. None falls back to the browser's own outline, which
-ignores the accent and is black in both themes. **Every link draws it too,
+is black in both themes. **Every link draws it too,
 including one of your own with no class on it.** The ring is claimed for the `a` element, so a
 link in running text, a router link and a plain `<a>` used as an action all answer the keyboard
 with the band and take nothing to opt into. A component that rings its own anchor — a table

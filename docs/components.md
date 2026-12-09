@@ -813,20 +813,27 @@ gives the same label, hint and error to a control of your own, such as a `Dropdo
 **What the user sees.** The label stands above the control, then the hint. An error marks the
 control invalid and stands before the hint, so a hint with consent, safety or legal words stays on
 the screen. A required field shows a decorative marker, and the control has the native `required`
-attribute. `TextField` takes `unit` and `icon`. `FileField` takes many files from the picker, a
+attribute. `TextField` takes `icon`. `FileField` takes many files from the picker, a
 drop or a paste, and holds them in a list of two-line rows with a count and Remove all. `accept`
 only filters the system picker, so check the file before you upload it.
+
+**Text before and after the value.** `TextField` takes `before` and `after`: a short text inside
+the field, such as `before="EUR"` or `after="per month"`. The names are not `prefix` and `suffix`,
+because React's input attributes already hold `prefix`. The text is in body ink, and it goes to the
+disabled ink with the field. The value starts or ends 8px from the text. A leading `icon` comes
+first, then the text before the value. The control's description reads the text, so a screen
+reader says "EUR" with the amount. A number field's `unit` is the same text after the value.
 
 **Field actions.** `TextField` takes `action`: `reveal` shows and hides a password, `clear` empties
 the field, and `copy` copies its value. The action is one glyph with no outline at the end of the
 field. Its name is the verb and the label, such as "Show password", and it is also the pointer
 title. The clear cross shows only while the field holds text, and a clear sends `onChange` and
 puts the focus back in the field. The copy glyph turns to a check for 2 seconds, and a status
-region says "Copied" or "Copy failed". A disabled field turns its action off. A field with a `unit`
-takes no action. On a touch screen the glyph has a 44px tap zone inside the field. The field keeps
-the room of its action while no action shows, so it never changes width, and a placeholder runs into
-that room. In Firefox a placeholder stops at the room. Every other action next to a field keeps a
-worded button.
+region says "Copied" or "Copy failed". A disabled field turns its action off. A field with a text
+after the value, or a `unit`, takes no action. On a touch screen the glyph has a 44px tap zone
+inside the field. The field keeps the room of its action while no action shows, so it never
+changes width, and a placeholder runs into that room. In Firefox a placeholder stops at the room.
+Every other action next to a field keeps a worded button.
 
 **Copy after a value.** `CopyButton` puts the same copy glyph right after a value that the user
 cannot edit, such as an account number in a details list. `label` names what it copies, so
@@ -1008,9 +1015,12 @@ that takes effect at once. `appearance="blocks"` on `CheckList` draws each optio
 
 **What the user sees.** A resting box has the field fill and a 1px edge that is clear on the page,
 a card, a menu and a hovered row. A checked box, a partial box and a checked radio keep the field
-fill, and take a strong edge and a strong mark, with no accent. In blocks, the whole box toggles the
-option. A chosen block has the grey selected fill and no edge, and the focus ring goes around the
-block. `Checkbox` has no `indeterminate` prop. Set the DOM property
+fill, and take a strong edge and a strong mark, with no accent. Under the pointer, the box and its
+label are one target: a light grey fill, half the selected fill, shows behind both, checked or not,
+and an unchecked box takes the strong edge. The fill does not cover the hint. A disabled option
+shows no hover, and a touch screen shows none. In blocks, the whole box toggles the option, and a
+block keeps its own hover. A chosen block has the grey selected fill and keeps its resting edge,
+and the focus ring goes around the block. `Checkbox` has no `indeterminate` prop. Set the DOM property
 through a ref, and the box shows a short dash. `hint` stands under the label and describes the box.
 A disabled box has the disabled paint of every other control, and dims its hint.
 
@@ -2057,6 +2067,13 @@ chevron before its word and Next shows one after it.
 Without `pageSizes` the pager shows no rows select. Give `pageSizes` to offer sizes from the kit's
 scale. In the `steps` pager the rows select stands at the far end of the row. In `numbered` and
 `jump` it stands between the count and the steps. `loading` keeps the numbers readable, marks the pager busy and stops input.
+
+The `steps` pager keeps one row at every width. The steps and the rows select do not wrap or shrink.
+A total too long for the row takes more lines in its own place. A word too long for its room
+breaks inside the word, with a hyphen where the browser can hyphenate the page language. So the
+row fits a 320px view. At 560px and below the parts stand 8px apart, and the word "Rows" does not
+show but stays the select's accessible name. The rows select draws no edge and no ground at rest, as
+a ghost button does. It takes the quiet fill under the pointer and keeps the focus ring.
 
 **Scroll back to the table.** Set `scrollOnPageChange` to bring the start of the table into view
 after a press on a step, a page number or the jump box. It is off by default. `true` uses the element

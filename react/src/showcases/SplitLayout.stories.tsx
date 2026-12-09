@@ -56,6 +56,7 @@ export const Default: StoryObj = {
             <p>Reference DEMO-1042, issued 18 September 2026 and due 28 September 2026.</p>
             <p>The work covers interface design, prototype review and developer handoff.</p>
             <p><strong>Total: EUR 1,440.00</strong></p>
+            <p>Payment follows the <a href="#terms">payment terms</a>.</p>
           </article>
           {/* The viewer is the kit's floating bar at the foot of the ground: page steps
               at the start, zoom and download after them, one row that stays over the

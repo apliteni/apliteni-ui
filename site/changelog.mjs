@@ -1,5 +1,15 @@
 export const RELEASES = [
   {
+    v: '0.245.0', date: '2026-12-08',
+    changes: [
+      ['added', 'A `TextField` can show a short text before or after its value, such as a currency or a unit. A screen reader reads the text with the value. ([#1094](https://github.com/apliteni/apliteni-ui/pull/1094))', ['TextField']],
+      ['changed', 'The keyboard focus ring takes the text ink instead of the accent, so it stays clear on every accent and ground. ([#1093](https://github.com/apliteni/apliteni-ui/pull/1093))', []],
+      ['changed', 'A checkbox or radio in a list shows a light grey fill under the pointer, checked or not. A chosen block keeps its 1px edge. ([#1069](https://github.com/apliteni/apliteni-ui/pull/1069))', ['Checkbox']],
+      ['changed', 'The steps pager under a table keeps the count, the steps and the rows select on one row at every screen size. ([#1058](https://github.com/apliteni/apliteni-ui/pull/1058))', ['Pagination']],
+      ['fixed', 'A click on a `Field` label now moves the focus to its `Dropdown`. ([#1095](https://github.com/apliteni/apliteni-ui/pull/1095))', ['Dropdown']],
+    ],
+  },
+  {
     v: '0.244.0', date: '2026-12-08',
     changes: [
       ['changed', 'Type ladder B: the kit moves to a 15px text base with new small and heading steps. Check fixed heights, wrapping and truncation. ([#987](https://github.com/apliteni/apliteni-ui/issues/987), [#1011](https://github.com/apliteni/apliteni-ui/pull/1011))', []],

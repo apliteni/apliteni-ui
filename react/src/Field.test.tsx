@@ -328,6 +328,63 @@ it('keeps adorned controls disabled and preserves errors, hints and numeric unit
   expect(container.querySelector('.ui-input-group__icon')!.children).toHaveLength(1);
 });
 
+// JSDOM draws no text, so this holds the markup, the description and the measured room.
+// The browser gates measure where the text lands.
+it('draws a short text before or after the value, and the control describes it', async () => {
+  const { container } = render(<><TextField label="Amount" before="EUR" defaultValue="1,240.00" hint="Before tax." />
+    <TextField label="Rent" after="per month" action="clear" defaultValue="900" />
+    <TextField label="Weight" type="number" unit="kg" defaultValue={12} /></>);
+  const amount = screen.getByLabelText('Amount');
+  expect(amount).toHaveAccessibleDescription('Before tax. EUR');
+  expect(amount.previousElementSibling).toHaveClass('ui-input-addon__before');
+  expect(amount.parentElement!.style.getPropertyValue('--ui-addon-before')).toBe('3ch');
+  const rent = screen.getByLabelText('Rent');
+  expect(rent).toHaveAccessibleDescription('per month');
+  expect(rent.nextElementSibling).toHaveClass('ui-input-addon__after');
+  // The text after the value takes the end of the field, so the clear cross does not show.
+  expect(screen.queryByRole('button')).toBeNull();
+  // A number field's unit is the same text after the value.
+  const weight = screen.getByLabelText('Weight');
+  expect(weight.parentElement!.className).toBe(rent.parentElement!.className);
+  expect(weight.nextElementSibling).toHaveClass('ui-input-addon__after');
+  expect((await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
+});
+
+it('puts a leading glyph first, then the text before the value, and keeps the copy glyph', () => {
+  const { container } = render(<TextField label="Website" icon="link" before="https://" action="copy" defaultValue="example.test" readOnly />);
+  const group = container.querySelector('.ui-input-group')!;
+  expect(group).toHaveClass('ui-input-addon', 'ui-input-action');
+  expect([...group.children].map(node => node.className))
+    .toEqual(['ui-input-group__icon', 'ui-input-addon__before', 'ui-input ', 'ui-glyph-action', 'ui-sr']);
+  expect(screen.getByRole('button', { name: 'Copy website' })).toBeInTheDocument();
+});
+
+it('replaces the first room with the drawn width of the text', () => {
+  const observed: Element[] = [];
+  let measure = () => {};
+  vi.stubGlobal('ResizeObserver', class { constructor(callback: () => void) { measure = callback; } observe(node: Element) { observed.push(node); } disconnect() {} });
+  const { container } = render(<TextField label="Amount" before="$" after="per hour" />);
+  const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    return { width: this.textContent === '$' ? 8.5 : 54 } as DOMRect;
+  });
+  try {
+    const group = container.querySelector<HTMLElement>('.ui-input-addon')!;
+    expect(observed.map(node => node.textContent)).toEqual(['$', 'per hour']);
+    act(() => measure());
+    expect(group.style.getPropertyValue('--ui-addon-before')).toBe('8.5px');
+    expect(group.style.getPropertyValue('--ui-addon-after')).toBe('54px');
+  } finally {
+    rect.mockRestore();
+  }
+});
+
+it('keeps the value 8px from the text on both sides, across the field border', () => {
+  const css = readRepo('./Field.css');
+  expect(css).toContain('.ui-input-addon__before { inset-inline-start: calc(var(--ui-addon-start, 15px) + 1px); }');
+  expect(css).toContain('.ui-input-addon__after { inset-inline-end: 15px; }');
+  expect(css).toContain('.ui-input-addon > .ui-input:has(~ .ui-input-addon__after) { padding-inline-end: calc(14px + var(--ui-addon-after, 0px) + var(--space-2)); }');
+});
+
 it('wires composed controls with stable unique ids and clears resolved errors', async () => {
   const compose = (error?: string) => <><Field label="Due date" required hint="Use the delivery date." error={error}>{props => <input {...props} type="date" className="ui-input" />}</Field>
     <Field label="Other date" id="other-date">{props => <input {...props} type="date" />}</Field></>;
@@ -442,8 +499,19 @@ it('names a Dropdown trigger by the field label and then its value, and keeps th
   expect(trigger).toHaveAccessibleName('Owner Avery Example');
   expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
   expect(trigger).toHaveAttribute('aria-expanded', 'false');
-  // The id the consumer passed stays on the outer div, where it was.
-  expect(container.querySelector('.ui-dropdown')!.id).toBe(container.querySelector('label')!.htmlFor);
+  // The id the consumer passed sits on the trigger, so the label's `for` points at it.
+  expect(trigger.id).toBe(container.querySelector('label')!.htmlFor);
+  expect(container.querySelector('.ui-dropdown')).not.toHaveAttribute('id');
+});
+
+it('moves the focus to a Dropdown trigger when the label is clicked', async () => {
+  const user = userEvent.setup();
+  const { container } = owner({});
+  const trigger = screen.getByRole('button', { name: 'Owner Avery Example' });
+  const label = container.querySelector('label')!;
+  expect(label.htmlFor).toBe(trigger.id);
+  await user.click(label);
+  expect(trigger).toHaveFocus();
 });
 
 it('names the panel of a Dropdown in a Field by the label unless it has its own ariaLabel', () => {
@@ -459,7 +527,7 @@ it('names the panel of a Dropdown in a Field by the label unless it has its own 
 });
 
 it('leaves a Dropdown outside a Field, or with another id, named by its own value', () => {
-  render(<>
+  const { container } = render(<>
     <Dropdown variant="select" items={OWNERS} value="Avery Example" id="solo" />
     <Field label="Owner">{() => <Dropdown variant="select" items={OWNERS} value="Jordan Example" />}</Field>
   </>);
@@ -469,6 +537,9 @@ it('leaves a Dropdown outside a Field, or with another id, named by its own valu
     expect(trigger).not.toHaveAttribute('aria-describedby');
     expect(trigger).not.toHaveAttribute('aria-invalid');
   }
+  // The explicit id of a Dropdown outside a Field stays on its outer div, not the trigger.
+  expect(container.querySelector('.ui-dropdown')!.id).toBe('solo');
+  expect(screen.getByRole('button', { name: 'Avery Example' }).id).toBe('');
 });
 
 it('forwards aria-describedby and aria-invalid on a Dropdown that sits in no Field', () => {

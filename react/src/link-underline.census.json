@@ -183,7 +183,7 @@
   "./showcases/Notifications.stories.tsx:TopBarZero": [0, 0, 6],
   "./showcases/SelectedRows.stories.tsx:Default": [0, 0, 4],
   "./showcases/SelectedRows.stories.tsx:Phone": [0, 0, 4],
-  "./showcases/SplitLayout.stories.tsx:Default": [0, 0, 4],
+  "./showcases/SplitLayout.stories.tsx:Default": [1, 0, 4],
   "./showcases/Tasks.stories.tsx:Board": [0, 0, 19],
   "./showcases/Tasks.stories.tsx:BoardByAssignee": [0, 0, 19],
   "./showcases/Tasks.stories.tsx:BoardByDueDate": [0, 0, 19],

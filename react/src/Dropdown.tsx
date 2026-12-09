@@ -130,6 +130,22 @@ export type DropdownProps = {
 // A name and the text the trigger shows, without the name twice when the text is the name.
 const named = (name: string, text: string) => (text === name ? name : `${name}: ${text}`);
 
+// The trigger's accessible name: the Field label and then the value inside a Field, its own
+// name and then the value outside one, or the ariaLabel when it names the trigger. #1064
+const triggerName = (
+  fieldName: { label: string } | null,
+  triggerContent: ReactNode,
+  shown: string | null | undefined,
+  placeholder: string,
+  ariaLabel: string | undefined,
+  name: string,
+): string | undefined => {
+  if (fieldName) return `${fieldName.label} ${typeof triggerContent === 'string' ? triggerContent : (shown != null ? shown : placeholder)}`;
+  if (triggerContent != null) return ariaLabel || undefined;
+  if (ariaLabel) return named(name, shown != null ? shown : placeholder);
+  return undefined;
+};
+
 const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(' ');
 
 const isRow = (it: DropdownEntry): it is DropdownItem =>
@@ -243,12 +259,16 @@ export function Dropdown({
   const auto = useId().replace(/:/g, '');
   const uid = id ?? auto;
   // Given the id of the Field around it, the trigger is that field's control: its name is
-  // the label and then its own value, as a native select reads. `for` cannot do it, since
-  // the id stays on the outer div and a label on a button would drop the value.
+  // the label and then its own value, as a native select reads. The trigger takes the id, so
+  // the label's `for` points at the button and a click on the label focuses it.
   const inField = useContext(FieldContext);
   const inForm = Boolean(inField && id === inField.id);
+  // Inside a Field the trigger is the field's control, so it takes the field's id. The name
+  // is written as aria-label in the trigger below, not as a self-referencing aria-labelledby:
+  // once the label natively labels the button, a self-reference stops naming the value.
+  // #1064 why: docs/components.md#fields
   const fieldName = inField && id === inField.id && !(ariaLabel && triggerContent != null)
-    ? { id: `${uid}-trigger`, labelId: inField.labelId, labelledBy: `${inField.labelId} ${uid}-trigger` } : null;
+    ? { id, labelId: inField.labelId, label: inField.label } : null;
   // A trigger named by its own content, with no ariaLabel, also names its panel.
   const byContent = !fieldName && !ariaLabel && triggerContent != null ? `${uid}-trigger` : undefined;
 
@@ -879,7 +899,7 @@ export function Dropdown({
   ) : null;
 
   return (
-    <div className={cx('ui-dropdown', size === 'sm' && 'ui-dropdown--sm', open && 'open')} id={id} ref={root} onKeyDown={onKeyDown}>
+    <div className={cx('ui-dropdown', size === 'sm' && 'ui-dropdown--sm', open && 'open')} id={fieldName ? undefined : id} ref={root} onKeyDown={onKeyDown}>
       <button
         type="button"
         className={cx('ui-dropdown__trigger', ghost && 'ui-dropdown__trigger--ghost', triggerClass)}
@@ -888,12 +908,11 @@ export function Dropdown({
         aria-haspopup={sx ? 'dialog' : listRole}
         aria-expanded={open}
         id={fieldName?.id ?? byContent}
-        // The trigger shows only the value, so outside a Field its name is its own name and
-        // then that value, for a select and a menu alike. #899 why: docs/components.md#dropdown
-        aria-label={triggerContent != null ? ariaLabel || undefined
-          : !fieldName && ariaLabel ? named(name, shown != null ? shown : placeholder) : undefined}
+        // The trigger shows only the value. Inside a Field its name is the label and then
+        // the value; outside a Field it is its own name and then the value, for a select and
+        // a menu alike. #899 why: docs/components.md#dropdown
+        aria-label={triggerName(fieldName, triggerContent, shown, placeholder, ariaLabel, name)}
         title={title}
-        aria-labelledby={fieldName?.labelledBy}
         aria-describedby={describedBy}
         aria-invalid={invalid}
         ref={trigger}
