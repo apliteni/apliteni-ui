@@ -378,6 +378,13 @@ it('replaces the first room with the drawn width of the text', () => {
   }
 });
 
+it('keeps the value 8px from the text on both sides, across the field border', () => {
+  const css = readRepo('./Field.css');
+  expect(css).toContain('.ui-input-addon__before { inset-inline-start: calc(var(--ui-addon-start, 15px) + 1px); }');
+  expect(css).toContain('.ui-input-addon__after { inset-inline-end: 15px; }');
+  expect(css).toContain('.ui-input-addon > .ui-input:has(~ .ui-input-addon__after) { padding-inline-end: calc(14px + var(--ui-addon-after, 0px) + var(--space-2)); }');
+});
+
 it('wires composed controls with stable unique ids and clears resolved errors', async () => {
   const compose = (error?: string) => <><Field label="Due date" required hint="Use the delivery date." error={error}>{props => <input {...props} type="date" className="ui-input" />}</Field>
     <Field label="Other date" id="other-date">{props => <input {...props} type="date" />}</Field></>;
