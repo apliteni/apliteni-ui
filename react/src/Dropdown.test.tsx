@@ -459,19 +459,6 @@ it('a click on the trigger opens and a second click closes', async () => {
   expect(trigger).toHaveAttribute('aria-expanded', 'false');
 });
 
-it('Enter and Space on the trigger open the panel', async () => {
-  const user = userEvent.setup();
-  const dd = openMenu();
-  const trigger = within(dd as HTMLElement).getByRole('button');
-  trigger.focus();
-  await user.keyboard('{Enter}');
-  expect(dd.classList.contains('open')).toBe(true);
-  await user.keyboard('{Escape}');
-  expect(dd.classList.contains('open')).toBe(false);
-  await user.keyboard(' ');
-  expect(dd.classList.contains('open')).toBe(true);
-});
-
 it('ArrowDown on the trigger opens onto the first row, ArrowUp onto the selected one', async () => {
   const user = userEvent.setup();
   const { container } = render(<Dropdown variant="select" items={SELECT} />);

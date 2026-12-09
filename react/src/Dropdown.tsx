@@ -246,7 +246,6 @@ export function Dropdown({
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const pressed = useRef(false);
   const field = useRef<HTMLInputElement>(null);
   const refocus = useRefocus(open, panel, trigger, field);
   // Where the keyboard asked focus to land once the panel is open: an index, or the
@@ -917,17 +916,7 @@ export function Dropdown({
         aria-describedby={describedBy}
         aria-invalid={invalid}
         ref={trigger}
-        onPointerDown={(e) => { if (e.button === 0) pressed.current = true; }}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') pressed.current = true; }}
-        onClick={(e) => {
-          e.stopPropagation();
-          // The label forwards a click with no press before it: a browser marks it trusted,
-          // jsdom gives it detail 1. A scripted click (detail 0, untrusted) is an explicit
-          // open, so only the label's forwarded click is dropped. #979
-          if (!pressed.current && (e.detail !== 0 || e.nativeEvent.isTrusted)) return;
-          pressed.current = false;
-          setOpen(!open);
-        }}
+        onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
       >
         {triggerContent != null ? (typeof triggerContent === 'string' ? <span className="ui-dropdown__text">{triggerContent}</span> : triggerContent) : (
           <span className="ui-dropdown__line">

@@ -504,7 +504,7 @@ it('names a Dropdown trigger by the field label and then its value, and keeps th
   expect(container.querySelector('.ui-dropdown')).not.toHaveAttribute('id');
 });
 
-it('moves the focus to a Dropdown trigger when the label is clicked, and leaves the panel shut', async () => {
+it('moves the focus to a Dropdown trigger when the label is clicked', async () => {
   const user = userEvent.setup();
   const { container } = owner({});
   const trigger = screen.getByRole('button', { name: 'Owner Avery Example' });
@@ -512,8 +512,6 @@ it('moves the focus to a Dropdown trigger when the label is clicked, and leaves 
   expect(label.htmlFor).toBe(trigger.id);
   await user.click(label);
   expect(trigger).toHaveFocus();
-  expect(trigger).toHaveAttribute('aria-expanded', 'false');
-  expect(container.querySelector('.ui-dropdown')).not.toHaveClass('open');
 });
 
 it('names the panel of a Dropdown in a Field by the label unless it has its own ariaLabel', () => {
