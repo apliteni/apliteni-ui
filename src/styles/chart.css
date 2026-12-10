@@ -440,3 +440,39 @@
   /* muted-ink: state — the word that marks a period as not final */
   color: var(--muted);
 }
+
+/* -- the flow -------------------------------------------------------------- */
+
+/* A flow chart draws sources on the left, uses on the right, and one band per
+   flow. Its frame has no axis, so the plot takes the whole frame. */
+.ui-chart--flow .ui-chart__frame { grid-template-columns: minmax(0, 1fr); }
+.ui-chart--flow .ui-chart__plot { min-width: 0; }
+/* A flow's bands are never picked, and a node is picked only when the caller
+   asks for it. */
+.ui-chart--flow [data-mark] { cursor: default; }
+.ui-chart--flow-pick [data-mark^="source:"],
+.ui-chart--flow-pick [data-mark^="use:"] { cursor: pointer; }
+/* A band takes its source's tone: the fade at rest, the full tone when active
+   or picked. A node takes the full tone at rest and the hover step when active.
+   The use nodes are neutral, and the joined node is too. why: docs/components.md#chart */
+.ui-chart__flow { fill: var(--ui-chart-fade); stroke: var(--ui-chart-ground); stroke-width: 1; stroke-linejoin: round; }
+.ui-chart__flow.is-active { fill: var(--ui-chart-tone); }
+.ui-chart__node { fill: var(--ui-chart-tone); stroke: none; }
+.ui-chart__node.is-active { fill: var(--ui-chart-hover); }
+/* The keyboard cursor's mark: a 2px ring of --strong, on the node or the band
+   the arrows are on. The ring is tracked by the component, not :focus-visible,
+   because the arrows light a node and its bands at once and only the cursor's
+   mark may keep the ring. */
+.ui-chart__frame.is-keys .ui-chart__flow.is-cursor,
+.ui-chart__frame.is-keys .ui-chart__node.is-cursor { stroke: var(--strong); stroke-width: 2; stroke-linejoin: round; }
+/* A thin band's pointer target: the band's centre line, 12px wide, so a flow
+   worth a sliver is still a target. */
+.ui-chart__flow-hit { fill: none; stroke: transparent; pointer-events: stroke; }
+
+/* The chart and table views are the same height: the frame stays laid out,
+   invisible, so the table takes its place without moving the card. */
+.ui-chart__views { position: relative; }
+.ui-chart__views > .ui-chart__frame.is-away { visibility: hidden; /* motion: still — the table view takes the frame's place at once */ }
+.ui-chart__views > .ui-chart__data { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr); align-items: start; }
+.ui-chart__views > .ui-chart__data[hidden] { display: none; /* motion: still — the table and the chart swap in one step */ }
+.ui-chart__views > .ui-chart__data > .ui-table-scroll { --ui-table-height: 100%; }

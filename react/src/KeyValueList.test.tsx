@@ -228,7 +228,7 @@ const hoverStep = (table: Element, panel: Element) => {
   return step >= 1.1;
 };
 type Fill = { one: string; fill: string };
-// A checked row keeps its accent wash at rest and takes the stronger wash under the pointer.
+// A checked row takes the quiet fill at rest and keeps it under the pointer.
 // JSDOM ranks a `:has()` rule above an equal one, so the winner is ranked here, by specificity
 // and then by order in the table sheet. LIMIT: table.css only, with each at-rule's condition
 // taken as true, and `background` and `background-color` read as one property.
@@ -276,8 +276,8 @@ it.each(['light', 'dark'])('parts drawer groups by space, stands a heading on a 
     },
     hover: { cell: ['15px', false], hang: ['-7px', '7px'], hoverStep: true },
     selected: {
-      rest: 'color-mix(in srgb, var(--accent) var(--card-tint), var(--table-bg))',
-      hovered: 'color-mix(in srgb, var(--accent) var(--card-tint-hover), var(--table-bg))',
+      rest: 'var(--selected-fill)',
+      hovered: 'var(--selected-fill)',
     },
   });
 });
