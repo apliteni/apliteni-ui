@@ -82,15 +82,97 @@ Knip also lists 126 unlisted dependencies. Almost all are `@storybook/react` and
 
 ## Group 6: app usage of public exports
 
-The react entry exports 81 values. Fifty of them are used by at least one app. Thirty-one are used by no app.
+The react entry exports 81 values. This table marks each one. Used means the app imports it on its default branch.
 
-Used by no app (31): `Pill`, `CardSection`, `CommandPalette`, `sortTableRows`, `LoadMore`, `PAGE_SIZES`, `DEFAULT_PAGE_SIZE`, `ProposedValue`, `RowIdentity`, `SelectionBar`, `Timeline`, `Wizard`, `FileField`, `CopyButton`, `QuerySearch`, `parseQuery`, `readQuery`, `matchQuery`, `findQueryKey`, `QueryError`, `MovableCard`, `CardSlot`, `SplitLayout`, `Footer`, `Success`, `SuccessCheck`, `SidebarNav`, `TopBar`, `ViewSwitch`, `VersionSwitcher`, `AccountMenu`.
+| Export | App usage |
+|---|---|
+| `Icon` | apli.tech, finance2 |
+| `Checkbox` | apli.tech, finance2 |
+| `CheckList` | apli.tech, finance2 |
+| `Switch` | apli.tech, finance2 |
+| `Button` | apli.tech, finance2, handbook |
+| `Badge` | apli.tech, finance2 |
+| `Avatar` | apli.tech, finance2 |
+| `Pill` | no app uses it |
+| `StatusDot` | finance2 |
+| `Card` | apli.tech, finance2 |
+| `CardSection` | no app uses it |
+| `Callout` | apli.tech, finance2, handbook |
+| `StatBand` | apli.tech, finance2 |
+| `Confirm` | apli.tech, finance2 |
+| `Modal` | apli.tech, finance2, handbook |
+| `AccountWindow` | apli.tech, finance2 |
+| `Drawer` | apli.tech, finance2 |
+| `CommandPalette` | no app uses it |
+| `DataTable` | apli.tech, finance2, handbook |
+| `sortTableRows` | no app uses it |
+| `Pagination` | finance2 |
+| `LoadMore` | no app uses it |
+| `PAGE_SIZES` | no app uses it |
+| `DEFAULT_PAGE_SIZE` | no app uses it |
+| `Skeleton` | apli.tech, finance2 |
+| `SkeletonTable` | apli.tech, finance2 |
+| `BusyRegion` | apli.tech, finance2 |
+| `Denied` | apli.tech |
+| `DatePicker` | apli.tech, finance2 |
+| `Dropdown` | apli.tech, finance2, handbook |
+| `ProposedValue` | no app uses it |
+| `BackLink` | apli.tech, finance2 |
+| `NumericValue` | finance2 |
+| `DeltaValue` | finance2 |
+| `RowIdentity` | no app uses it |
+| `Segmented` | apli.tech, finance2 |
+| `FilterBar` | finance2 |
+| `SelectionBar` | no app uses it |
+| `KeyValueList` | apli.tech, finance2 |
+| `DrawerSection` | finance2 |
+| `Snippet` | apli.tech, finance2, handbook |
+| `Tabs` | finance2 |
+| `Timeline` | no app uses it |
+| `Wizard` | no app uses it |
+| `Field` | apli.tech, finance2 |
+| `TextField` | apli.tech, finance2 |
+| `TextArea` | apli.tech, finance2, handbook |
+| `SelectField` | finance2 |
+| `FileField` | no app uses it |
+| `FileDrop` | apli.tech, finance2 |
+| `SearchField` | finance2 |
+| `CopyButton` | no app uses it |
+| `QuerySearch` | no app uses it |
+| `parseQuery` | no app uses it |
+| `readQuery` | no app uses it |
+| `matchQuery` | no app uses it |
+| `findQueryKey` | no app uses it |
+| `QueryError` | no app uses it |
+| `MovableCard` | no app uses it |
+| `CardSlot` | no app uses it |
+| `Toast` | apli.tech, finance2 |
+| `useToast` | apli.tech, finance2 |
+| `AppShell` | apli.tech, finance2 |
+| `AuthShell` | apli.tech, finance2 |
+| `ThreeColumnPage` | finance2 |
+| `SplitLayout` | no app uses it |
+| `Footer` | no app uses it |
+| `EmptyState` | apli.tech, finance2, handbook |
+| `ThemeToggle` | finance2 |
+| `THEME_INIT_SCRIPT` | finance2 |
+| `ThemeChoice` | apli.tech |
+| `Tooltip` | apli.tech, finance2 |
+| `Success` | no app uses it |
+| `SuccessCheck` | no app uses it |
+| `Chart` | apli.tech, finance2 |
+| `SidebarNav` | no app uses it |
+| `TopBar` | no app uses it |
+| `ViewSwitch` | no app uses it |
+| `VersionSwitcher` | no app uses it |
+| `AccountMenu` | no app uses it |
+| `NavTabs` | apli.tech, finance2 |
 
-An export with no app use is not dead. The kit may still use it internally. It is a candidate to make internal.
+Thirty-one values have no app use. An export with no app use is not dead. The kit may still use it internally. It is a candidate to make internal.
 
 The vanilla entry exports 69 values. Six are used by an app: `icon`, `avatarInitials`, `themeIcon`, `transitionMs`, `playEntrance`, `dropdownSnap`. The other 63 are consumed by the react workspace, not by the apps.
 
-The three apps import this many react symbols: `apli.tech` 45, `finance2.apli.tech` 62, `handbook` 9. The full per-app lists sit in `/tmp/apliteni-ui-audit/apps/app-usage.json`.
+Three illustration names are unused: `transactions`, `search` and `agents` in `src/assets/illustrations.js`. No kit story and no app passes them as an `art` name. The other three, `people`, `invoices` and `inbox`, are used.
 
 ## Group 7: tests of candidates and duplicate tests
 
@@ -141,6 +223,8 @@ The run had 2219 tests in 195 files. Wall time was 33.6 seconds.
 | `src/styles/check-partial.test.js` | 1.19s |
 | `site/segmented.test.js` | 1.13s |
 
+No candidate removal removes or shortens any of these 30 files. Two of them change if a public export is removed: `scripts/react-types.test.js` (2.45s) and `src/exports.test.js` (1.27s). Both read the public surface.
+
 ## Group 9: slowest 30 files of `npm test -w react`
 
 The run had 7775 tests in 140 files. Wall time was 266 seconds.
@@ -177,6 +261,8 @@ The run had 7775 tests in 140 files. Wall time was 266 seconds.
 | `react/src/QuerySearch.test.tsx` | 0.77s |
 | `react/src/dashboard-cards.test.tsx` | 0.68s |
 | `react/src/Notifications.test.tsx` | 0.55s |
+
+No candidate removal removes or shortens any of these 30 files. The contrast shards in the list are one walk split over eight files; they are not candidates.
 
 ## Group 10: totals against targets
 
