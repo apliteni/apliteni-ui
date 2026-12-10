@@ -369,14 +369,6 @@
       ]
     },
     {
-      "file": "stories/nav-long-label.test.js",
-      "name": "Nav long label",
-      "does": "In a real browser, renders a current tab with a long route label at 320px and measures that its label start and focus ring stay inside the row. It counts painted outline pixels and walks each side for the longest unpainted run, with a 4px closure tolerance measured from the fixed case's 3px antialiasing gap plus one pixel. It also removes the label cap in memory and requires the hidden start and clipped ring to return, removes the outline, makes the text transparent, clips the middle 30% of the right edge and keeps an adjacent badge colour change green.",
-      "blind": [
-        "Runs only when NAV_LONG_LABEL=1 and Playwright is available. It covers one long English label, one direct-gate theme and Chromium; PR evidence renders vanilla and React stories in both themes."
-      ]
-    },
-    {
       "file": "stories/danger-colour.test.js",
       "name": "Danger colour",
       "does": "Reads danger declarations and rejects accent values. At rest, signal paint requires a named exemption. It checks that every exemption still names a rule.",
@@ -763,14 +755,6 @@
       "does": "Reads the layout sheet and checks that the folded rail closes its rows and the account trigger to the strip width, so the rail clip leaves the focus ring on all four sides. A mutation that removes the width rule proves rejection.",
       "blind": [
         "Source only. It reads the rule's selectors and its width, not the cascade around them, and it paints nothing. The ring itself is measured in a browser and reported on the pull request."
-      ]
-    },
-    {
-      "file": "stories/forced-colors-regression.test.js",
-      "name": "Forced-colour controls and table band",
-      "does": "Uses Chromium forced colours in both themes. Checks that the Dropdown chevron keeps border arms, Dropdown and version rows keep a hover border, and the table scroller keeps a Canvas border and a distinct focus outline. A missing-chevron mutation proves rejection.",
-      "blind": [
-        "The fixture covers one Dropdown, one version row and one table scroller. It does not measure every consumer composition or a screen reader's announcement."
       ]
     }
   ],

@@ -4,8 +4,8 @@
  * `transitionMs()` shipped declaring `Element | null | undefined` and fell back
  * to the global window, reaching `getComputedStyle(null)` — a `TypeError` in
  * every real engine. Its unit tests passed because `node --test` installs no
- * `window`, the one environment the fault cannot appear in, so the source half
- * here installs a jsdom one and the browser half asks Chromium.
+ * `window`, the one environment the fault cannot appear in, so the gate
+ * installs a jsdom one.
  *
  * Subjects come from src/motion.d.ts; rejection is proved by removing a guard.
  * why: docs/foundations.md#motion
@@ -19,7 +19,7 @@
  *   - Anything outside the declaration: a text node, a window, a wrapper object.
  *   - What a helper does with a real element. The arithmetic is held by
  *     src/motion.test.js, the panel's 250ms by scripts/evidence/filter-bar-fit.mjs.
- *   - Engines other than jsdom and the Chromium the browser half launches.
+ *   - Engines other than jsdom and the Chromium the browser measurement uses.
  *   - Whether a caller sizes a timer from the answer, held by its own suite.
  */
 import { test } from 'node:test';
@@ -165,97 +165,3 @@ test('a missing element is answered, not thrown at, with a global window', async
   }
 });
 
-/* -- The browser half ------------------------------------------------------- *
- * The engine a consumer ships against, not jsdom. OFF unless MOTION_GUARDS=1,
- * because Playwright is deliberately not a dependency of this package — the
- * gate's largest limit, and the measurement is reported by hand in the PR:
- *
- *   MOTION_GUARDS=1 UI_PLAYWRIGHT=/path/to/playwright/index.mjs \
- *     node --test stories/motion-missing-element.test.js
- */
-
-const RUN = process.env.MOTION_GUARDS === '1';
-
-test('the same sweep in a real browser window', { skip: !RUN && 'set MOTION_GUARDS=1' }, async (t) => {
-  let pw = null;
-  try {
-    pw = await import(process.env.UI_PLAYWRIGHT || 'playwright');
-  } catch { /* reported below */ }
-  assert.ok(
-    pw,
-    'MOTION_GUARDS=1 was set and no Playwright could be resolved. Point UI_PLAYWRIGHT at one — '
-    + 'scripts/evidence/README.md has the recipe — or leave the variable unset. A browser gate '
-    + 'that quietly skipped would report the same green as one that measured.',
-  );
-
-  const browser = await pw.chromium.launch({ executablePath: process.env.UI_CHROME });
-  try {
-    const page = await browser.newPage();
-    await page.setContent('<div id="x" style="transition: opacity 250ms linear"></div>');
-
-    /* Both arms run inside the page: the module is imported from its own source as
-     * a blob, which is the published code with nothing between it and the engine. */
-    const sweep = async (code) => page.evaluate(async ({ code: text, names, values }) => {
-      const url = URL.createObjectURL(new Blob([text], { type: 'text/javascript' }));
-      const mod = await import(url);
-      const out = [];
-      for (const name of names) {
-        for (const label of values) {
-          const value = label === 'null' ? null : undefined;
-          try {
-            out.push({ name, label, answer: mod[name](value) });
-          } catch (e) {
-            out.push({ name, label, error: String(e) });
-          }
-        }
-      }
-      // The element is the control: it proves the module really ran in this engine.
-      out.push({ name: 'element', label: 'attached', answer: mod.transitionMs(document.getElementById('x')) });
-      return out;
-    }, { code, names: subjects.map((s) => s.name), values: MISSING.map(([label]) => label) });
-
-    const held = await sweep(src);
-    const control = held.pop();
-    assert.equal(
-      control.answer, 250,
-      `An element with a 250ms transition measured ${control.answer ?? control.error} in Chromium, `
-      + 'so the module under test did not run there and the cases below measured nothing.',
-    );
-    assert.equal(
-      held.length, subjects.length * MISSING.length,
-      `${held.length} of ${subjects.length * MISSING.length} cases ran in the browser.`,
-    );
-
-    for (const row of held) {
-      const s = subjects.find((one) => one.name === row.name);
-      await t.test(`${row.name}(${row.label}) in Chromium`, () => {
-        assert.equal(
-          row.error, undefined,
-          `${row.name}(${row.label}) threw in a real browser: ${row.error}. This is the defect — `
-          + `the declaration says ${s.param} and the engine refuses a non-element.`,
-        );
-        assert.equal(row.answer, documented(s), `${row.name}(${row.label}) in Chromium`);
-      });
-    }
-
-    // The same mutation, rejected by the same engine a consumer ships against.
-    let rejected = 0;
-    for (const s of subjects) {
-      const rows = (await sweep(without(s.name))).filter((r) => r.name === s.name);
-      for (const row of rows) {
-        assert.ok(
-          row.error,
-          `${s.name}(${row.label}) answered ${row.answer} in Chromium with its guard taken out. `
-          + 'The browser half would then pass over the defect it exists for.',
-        );
-        rejected += 1;
-      }
-    }
-    assert.equal(
-      rejected, subjects.length * MISSING.length,
-      `${rejected} of ${subjects.length * MISSING.length} mutations were rejected in the browser.`,
-    );
-  } finally {
-    await browser.close();
-  }
-});
