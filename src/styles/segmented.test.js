@@ -1,6 +1,4 @@
-// Source CSS contracts. Nothing here lays anything out: the rendered outcome —
-// two rows at a phone width, one at 1280, no tab past the strip's edge — is
-// measured in a browser by stories/segmented-wrap.test.js.
+// Source CSS contracts. Nothing here lays anything out.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -18,10 +16,7 @@ test('pill strips wrap within their container', () => {
   assert.equal(valueOf('.ui-seg', 'flex-wrap'), 'wrap', 'long pill strips must wrap rather than widen the page');
 });
 
-// What the chosen tab says, read off the sheet. The rendered half — where the
-// bar lands inside the tab, and that a reader can tell the rows apart — is
-// stories/segmented-wrap.test.js's; this file holds the declarations that half
-// depends on, so deleting one fails here without a browser.
+// What the chosen tab says, read off the sheet.
 // Top-level rules only: the forced-colours restatement below repeats these
 // selectors, and reading the two as one would compare a rule against its own
 // exception.
@@ -221,7 +216,7 @@ test('the underline strip draws no rule under its tabs', () => {
   assert.equal(decl(strip, 'border'), undefined);
   assert.equal(decl(ruleBody(baseCss, '.ui-seg--underline button'), 'border-bottom'), undefined, 'no tab reserves a rail');
   // The rows close back to the track's own gap, because a contained highlight
-  // belongs to no row but its own. stories/segmented-wrap.test.js measures it.
+  // belongs to no row but its own.
   assert.equal(decl(strip, 'row-gap'), 'var(--space-1)');
 });
 
@@ -229,7 +224,7 @@ test('underline strips wrap and clip nothing', () => {
   // Both declarations are read, so dropping either one fails here rather than in
   // a screenshot. `overflow: visible` is the initial value, so this catches the
   // declaration going missing and NOT clipping reintroduced by a parent or a
-  // later rule; stories/segmented-wrap.test.js measures the rendered outcome.
+  // later rule.
   assert.equal(valueOf('.ui-seg--underline', 'flex-wrap'), 'wrap', 'underline tabs must wrap rather than hide the ones past the fold');
   assert.equal(valueOf('.ui-seg--underline', 'overflow'), 'visible', 'a scroll box would clip the focus ring against the strip padding');
 });

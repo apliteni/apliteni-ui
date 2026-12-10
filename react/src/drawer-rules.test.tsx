@@ -1,8 +1,7 @@
-// Drawer heading lines without borders around content, on the React stories. The React
-// half of stories/drawer-rules.test.js (#429), over the same reading in
-// stories/lib/drawer-rules.js. Every React story is mounted for real, so a drawer that
-// is open portals into the document and is measured with the rest; a guideline's static
-// picture of the React Drawer is measured as the drawer it shows.
+// Drawer heading lines without borders around content, on the React stories, over the
+// reading in stories/lib/drawer-rules.js. Every React story is mounted for real, so a
+// drawer that is open portals into the document and is measured with the rest; a
+// guideline's static picture of the React Drawer is measured as the drawer it shows.
 /* Coverage limits: consumer content outside this repository is not rendered here. Border
  * presence is checked; group spacing, line weight and colour are not. Shadows, outlines
  * and pseudo-elements are not read as lines. Logical borders assume horizontal,

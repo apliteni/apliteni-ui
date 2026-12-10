@@ -1,17 +1,15 @@
 // The keyboard walk for the React workspace.
 //
 // Share the calculation but check each workspace separately: the reading lives in
-// stories/lib/focus-walk.js and is unit-tested in stories/lib/focus-walk.test.js;
-// the vanilla surfaces are walked in stories/focus-ring.test.js. Same rule as
-// there — Artur refused the browser's own focus outline on #457, so a stop that
-// draws it, or draws an outline of its own instead of the shared ring, fails.
+// stories/lib/focus-walk.js and is unit-tested in stories/lib/focus-walk.test.js.
+// Artur refused the browser's own focus outline on #457, so a stop that draws it, or
+// draws an outline of its own instead of the shared ring, fails.
 //
-// Wider here than the vanilla gate: every *.stories.tsx under react/src is
-// mounted, not three named surfaces. This workspace ships no guideline pages, so
+// Every *.stories.tsx under react/src is mounted, not three named surfaces. This
+// workspace ships no guideline pages, so
 // nothing here draws a counter-example on purpose.
 //
-// WHAT THIS GATE WILL NOT CATCH. The vanilla walk's limits (stories/
-// focus-ring.test.js, header) apply here too. Differences of its own:
+// WHAT THIS GATE WILL NOT CATCH:
 //
 //  - The tree is real, so a portal lands in document.body and is walked with the
 //    rest; the sheet is the kit's plus this workspace's.
@@ -166,13 +164,12 @@ describe('focus ring: React stories', () => {
 //
 // Chrome makes a scroll container a keyboard stop of its own, with no tabindex and
 // no author rule, unless its own children are keyboard-focusable. So an overflowing
-// box has the same claim on the ring as a button. The kit's eight are triaged in
-// stories/focus-ring.test.js; this workspace declares its own, and the sheet
-// it is in is never read there. The subject is discovered from the CSS, so a new
+// box has the same claim on the ring as a button. This workspace declares its own. The
+// subject is discovered from the CSS, so a new
 // overflowing box here is triaged rather than shipping with the browser's outline.
 //
 // Separate coverage, shared calculation: `scrollingSelectors` and `ringRulesFor`
-// are the vanilla gate's reading, over this workspace's sheets.
+// are the reading from stories/lib, over this workspace's sheets.
 const RX_SCROLL_RINGED: Record<string, string> = {
   // Keyed in the order scrollingSelectors reads the sheets, which is their filenames sorted.
   '.rx-account__rail': 'the inward band, on the account window\'s rail. The rail scrolls down '

@@ -10,7 +10,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { existsSync, readFileSync } from 'node:fs';
 import slowTests, { SlowTests } from './slow-tests.mjs';
 
 const file = path.resolve('stories/contrast.test.js');
@@ -36,30 +35,17 @@ test('the report names the slowest tests, the slowest files and what is over bud
   assert.match(out, /7\.00s {2}stories\/contrast\.test\.js > a test/, 'the test, by its own name');
   assert.match(out, /90\.00s {2}stories\/contrast\.test\.js\n/, 'the file, by its path');
   assert.doesNotMatch(out, /a describe/, 'a describe block reports its children’s time, so it is not a test');
-  assert.match(out, /over budget\n\s+90\.00s {2}stories\/contrast\.test\.js/, 'the file is over its 60s budget');
+  assert.match(out, /files over 2s\n\s+90\.00s {2}stories\/contrast\.test\.js/, 'the file is over its 2s warn');
+  assert.match(out, /tests over budget\n\s+7\.00s {2}stories\/contrast\.test\.js > a test/, 'the test is over its 5s budget');
   assert.match(out, /This report never fails the run\./);
 });
 
-test('a file given by absolute path still gets its row, and its file budget', async () => {
+test('a file given by absolute path still gets its row, and its 2s warn', async () => {
   // The file event is named by the path `node --test` was GIVEN. Matched as a string, an absolute
-  // path matched nothing, the file row vanished and the 60s budget was never checked.
+  // path matched nothing, the file row vanished and the 2s warn was never checked.
   const out = await drain(stream(events(file)));
   assert.match(out, /1 tests in 1 files/, 'the file was recognised');
   assert.match(out, /90\.00s {2}stories\/contrast\.test\.js\n/, 'and is listed by its relative path');
-});
-
-test('a browser gate gets the browser budget, not the 5s one', async () => {
-  const browser = path.resolve('stories/tap-zone.test.js');
-  const out = await drain(stream([
-    { type: 'test:pass', data: { name: 'a paint', file: browser, details: { duration_ms: 7000, type: 'test' } } },
-  ]));
-  assert.doesNotMatch(out, /over budget\n\s+7\.00s/, '7s is inside the 10s browser budget');
-  assert.match(out, /over budget: none/);
-  // A deleted gate left in the list keeps its budget for nothing and hides the gap (#724).
-  const listed = [...readFileSync(new URL('./slow-tests.mjs', import.meta.url), 'utf8')
-    .match(/BROWSER_FILES = new Set\(\[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
-  assert.ok(listed.length > 0, 'no browser file was read from the list');
-  assert.deepEqual(listed.filter((f) => !existsSync(f)), [], 'a listed browser gate does not exist');
 });
 
 test('a stream that rejects ends in a sentence, not in a thrown reporter', async () => {

@@ -340,8 +340,7 @@ test('the numeric-header check rejects a sheet that lets them wrap', () => {
 
 // Every cell holds its first line at the top, so a short cell and a wrapped cell start on
 // one line (#806). Limits: jsdom resolves the cascade, not layout, so this proves the
-// declaration reaches every head, body and footer cell. The line positions are measured in
-// Chromium by src/styles/table-top-align.test.js.
+// declaration reaches every head, body and footer cell.
 function checkTopAlign(css) {
   let measured = 0;
   for (const modifier of tableModifiers(css)) {

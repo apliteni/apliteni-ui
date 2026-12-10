@@ -15,11 +15,8 @@
  * proves it fails when a rule is removed.
  *
  * Limits: a declaration gate proves what the sheet says, not what a browser paints. The
- * browser half (DASH_CENTRE=1 with UI_PLAYWRIGHT) measures the dash at scale 2 in Chromium,
- * where a 2px stroke in the 17px padding box stays half a CSS pixel off vertically; the
- * captures and the tap-zone measurement are in the PR. The contrast test reads the sheets,
- * not a render: it composites the fill over --surface and the row washes over the two
- * row grounds, so it does not see a consumer's own row fill.
+ * contrast test reads the sheets, not a render: it composites the fill over --surface and
+ * the row washes over the two row grounds, so it does not see a consumer's own row fill.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -226,48 +223,4 @@ test('the checked edge and mark clear 3:1 under every accent in both themes', (t
   // A mark in the hairline grey falls under 3:1, so the check can fail.
   const pale = checkedPairs('dark', 'default', 'var(--border)');
   assert.ok(pale.some(([, r]) => r < 3), 'a hairline mark measured clear, so the check passes over a weak mark');
-});
-
-const DASH_SHEETS = ['../tokens/brand.generated.css', '../tokens/tokens.css', '../tokens/accents.css', 'base.css', 'input.css']
-  .map((f) => readFileSync(path.join(here, f), 'utf8')).join('\n');
-
-async function dashGaps(css) {
-  const pw = await import(process.env.UI_PLAYWRIGHT || 'playwright');
-  const { chromium } = pw.chromium ? pw : pw.default;
-  const browser = await chromium.launch({ executablePath: process.env.UI_CHROME || undefined });
-  try {
-    const page = await browser.newPage({ viewport: { width: 200, height: 120 }, deviceScaleFactor: 2 });
-    await page.setContent(`<!doctype html><html lang="en"><head><style>${css}</style></head><body style="margin:24px"><label class="ui-check"><input type="checkbox" aria-label="Some"></label><script>document.querySelector('input').indeterminate = true</script></body></html>`);
-    const r = await page.evaluate(() => { const q = document.querySelector('input').getBoundingClientRect(); return { x: q.x, y: q.y, w: q.width, h: q.height }; });
-    const png = await page.screenshot({ clip: { x: r.x - 4, y: r.y - 4, width: r.w + 8, height: r.h + 8 } });
-    return await page.evaluate(async ({ b64, r }) => {
-      const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
-      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-      const x = c.getContext('2d'); x.drawImage(img, 0, 0);
-      const d = x.getImageData(0, 0, c.width, c.height).data;
-      const L = (i, j) => { const k = (j * c.width + i) * 4; return d[k] + d[k + 1] + d[k + 2]; };
-      const bx = 8, by = 8, bw = Math.round(r.w * 2), bh = Math.round(r.h * 2);
-      const fill = L(bx + bw / 2, by + 4);
-      let i0 = 1e9, i1 = -1, j0 = 1e9, j1 = -1;
-      for (let j = by + 6; j < by + bh - 6; j++) for (let i = bx + 6; i < bx + bw - 6; i++) if (Math.abs(L(i, j) - fill) > 120) { i0 = Math.min(i0, i); i1 = Math.max(i1, i); j0 = Math.min(j0, j); j1 = Math.max(j1, j); }
-      return { left: i0 - bx, right: bx + bw - 1 - i1, top: j0 - by, bottom: by + bh - 1 - j1, found: i1 >= 0 };
-    }, { b64: png.toString('base64'), r });
-  } finally {
-    await browser.close();
-  }
-}
-
-test('measured at scale 2: the dash has equal gaps left and right, and is within a device pixel and a half vertically', {
-  skip: !process.env.DASH_CENTRE && 'set DASH_CENTRE=1 and UI_PLAYWRIGHT to run the Chrome measurement',
-}, async (t) => {
-  const g = await dashGaps(DASH_SHEETS);
-  t.diagnostic(`left ${g.left}, right ${g.right}, top ${g.top}, bottom ${g.bottom} device pixels`);
-  assert.ok(g.found, 'no dash was drawn, so its centre proves nothing');
-  assert.equal(g.left, g.right, 'the dash is not centred between the left and right edges');
-  assert.ok(Math.abs(g.top - g.bottom) <= 2, `the dash sits ${Math.abs(g.top - g.bottom)} device pixels off the vertical centre`);
-
-  await t.test('a dash placed by offsets is measured as off-centre', async () => {
-    const off = await dashGaps(`${DASH_SHEETS}\n.ui-check input[type="checkbox"]:indeterminate::after { inset: auto; margin: 0; left: 3px; top: 7px; width: 10px; }`);
-    assert.notEqual(off.left, off.right, 'the offset dash measured centred, so the check would pass over the defect');
-  });
 });

@@ -1,11 +1,10 @@
-// The touch-zoom net over the React workspace: same rule as
-// stories/field-zoom.test.js, same arithmetic, this workspace's own mounting.
-// A React story's render fn calls hooks, so it is mounted rather than called.
+// The touch-zoom net over the React workspace. A React story's render fn calls hooks,
+// so it is mounted rather than called.
 //
 // This workspace publishes its own stylesheet and react/src/index.ts imports the
 // net into it, so the question here is also whether a consumer who takes that
 // sheet alone gets a net at all. Blind spots are on the Accessibility minimums page, beside this
-// gate's name; the vanilla gate's apply here unchanged.
+// gate's name.
 //
 // Share the calculation but check each workspace separately.
 // why: docs/foundations.md#a-field-is-16px-on-a-touch-screen

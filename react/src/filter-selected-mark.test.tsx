@@ -1,6 +1,5 @@
-// The React half of stories/filter-selected-mark.test.js (#429): the subjects are the
-// chosen rows of every filter menu a React story draws, read in a window that carries the
-// kit's sheets, over the same measurements.
+// The chosen rows of every filter menu a React story draws, read in a window that
+// carries the kit's sheets, over the same measurements.
 /* Rule: the chosen value in a filter menu is never marked by colour alone.
  *
  * Since #1079 the chosen row paints no fill: the owner chose the kit's 16px check, in the
