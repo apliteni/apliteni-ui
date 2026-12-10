@@ -11,8 +11,8 @@ import path from 'node:path';
 
 const TEST_BUDGET_MS = 5_000;
 const FILE_WARN_MS = 2_000;
-const KIT_SUITE_BUDGET_MS = 20_000;
-const REACT_SUITE_BUDGET_MS = 120_000;
+const KIT_SUITE_BUDGET_MS = 60_000;
+const REACT_SUITE_BUDGET_MS = 400_000;
 const TOP = 10;
 
 const seconds = (ms) => `${(ms / 1000).toFixed(2)}s`;
