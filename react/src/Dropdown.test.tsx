@@ -626,6 +626,39 @@ it('a menu with no chosen row keeps plain menu items and draws no check', () => 
   expect(container.querySelector('.ui-dropdown__tick')).toBeNull();
 });
 
+it('a multiple dropdown checks rows in place, stays open and names every chosen value', async () => {
+  const user = userEvent.setup();
+  const MISSING = ['Missing unit', 'Missing category', 'Missing date'];
+  function Host() {
+    const [on, setOn] = useState<string[]>([]);
+    return <Dropdown multiple ariaLabel="Missing" placeholder="Missing" items={MISSING.map((label) => ({ label, value: label, selected: on.includes(label) }))}
+      onSelect={(v) => setOn((now) => (now.includes(String(v)) ? now.filter((x) => x !== v) : [...now, String(v)]))} />;
+  }
+  const { container } = render(<Host />);
+  const dd = container.querySelector('.ui-dropdown')!;
+  const trigger = within(dd as HTMLElement).getByRole('button');
+  expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
+  await user.click(trigger);
+  const rows = () => rowsOf(dd);
+  expect(rows().map((el) => [el.getAttribute('role'), el.getAttribute('aria-checked')])).toEqual(MISSING.map(() => ['menuitemcheckbox', 'false']));
+  expect(rows().every((el) => el.firstElementChild?.classList.contains('ui-dropdown__box') && !el.querySelector('.ui-dropdown__tick'))).toBe(true);
+  await user.click(screen.getByText('Missing category'));
+  expect(dd.classList.contains('open'), 'a choice keeps the menu open').toBe(true);
+  expect(dd.querySelector('.ui-dropdown__value')!.textContent).toBe('Missing category');
+  await user.keyboard('{ArrowDown}{ArrowDown}');
+  expect(document.activeElement).toBe(rows()[0]);
+  await user.keyboard('{ }');
+  expect(document.activeElement, 'Space leaves the focus on its row').toBe(rows()[0]);
+  expect(rows().map((el) => el.getAttribute('aria-checked'))).toEqual(['true', 'true', 'false']);
+  expect(dd.querySelector('.ui-dropdown__value')!.textContent).toBe('Missing unit +1');
+  expect(trigger.getAttribute('aria-label')).toBe('Missing: Missing unit, Missing category');
+  await user.keyboard('{ }');
+  expect(rows().map((el) => el.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false']);
+  await user.keyboard('{Escape}');
+  expect(dd.classList.contains('open')).toBe(false);
+  expect(document.activeElement).toBe(trigger);
+});
+
 it('selectedValue controls both the trigger and the tick when a parent retains it', async () => {
   const user = userEvent.setup();
   const picks: unknown[] = [];

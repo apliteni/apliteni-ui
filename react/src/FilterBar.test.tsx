@@ -445,6 +445,30 @@ it('holds every line the chip can print, so a pick does not change its width', (
   // value, so a row whose label differs measures its value, not its label.
   expect(lines('Office: Porto')).toEqual(['Porto', 'Office', 'Lisbon, head office', 'Western Europe']);
   expect(lines('Office: Not in the menu')).toEqual(['Not in the menu', 'Office', 'Lisbon, head office', 'Porto', 'Western Europe']);
+  render(<FilterBar filters={[{ ...office, id: 'many', multiple: true, value: [] }]} {...callbacks()} />);
+  expect(lines('Office: any')).toEqual(['Office', 'Lisbon, head office +2', 'Porto +2', 'Western Europe +2']);
+});
+
+it('holds several values in a multiple filter, keeps its menu open, and Clear all clears it', async () => {
+  const onChangeValues = vi.fn();
+  const missing: Filter = { id: 'missing', label: 'Missing', multiple: true, value: [], items: ['Missing unit', 'Missing category'].map(label => ({ label, value: label })) };
+  function Host() {
+    const [value, setValue] = useState<string[]>([]);
+    return <FilterBar filters={[{ ...missing, value }]} onClear={() => setValue([])} onChange={() => {}}
+      onChangeValues={(id, values) => { onChangeValues(id, values); setValue(values); }} />;
+  }
+  render(<Host />);
+  await userEvent.click(screen.getByRole('button', { name: 'Missing: any' }));
+  await userEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Missing category' }));
+  await userEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Missing unit' }));
+  expect(onChangeValues.mock.calls).toEqual([['missing', ['Missing category']], ['missing', ['Missing unit', 'Missing category']]]);
+  expect(screen.getAllByRole('menuitemcheckbox').map(row => row.getAttribute('aria-checked'))).toEqual(['true', 'true']);
+  const trigger = screen.getByRole('button', { name: 'Missing: Missing unit, Missing category' });
+  expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  expect(trigger.querySelector('.ui-dropdown__value')).toHaveTextContent('Missing unit +1');
+  await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+  expect(screen.getByRole('button', { name: 'Missing: any' }).querySelector('.ui-dropdown__value')).toHaveTextContent('Missing');
+  expect(screen.queryByRole('button', { name: 'Clear all' })).not.toBeInTheDocument();
 });
 
 // DOM only: the cap a filter sets, and the full value where a cut chip keeps it. #915

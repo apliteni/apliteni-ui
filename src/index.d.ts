@@ -8,9 +8,10 @@ export declare function revealCurrentNav(nav: HTMLElement): void;
 /** Scroll a tab row so the link a focus event landed on clears the row's edge. */
 export declare function revealFocusedNav(nav: HTMLElement, target: EventTarget | null): void;
 
-export declare function filterChipText(filter?: { label?: string; value?: string }): string;
-export declare function filterChipName(filter?: { label?: string; value?: string }): string;
-export declare function filterChipUnset(filter?: { value?: string }): boolean;
+export declare function filterChipText(filter?: { label?: string; value?: string | string[] }): string;
+export declare function filterChipName(filter?: { label?: string; value?: string | string[] }): string;
+export declare function filterChipUnset(filter?: { value?: string | string[] }): boolean;
+export declare function filterChipToggle(filter: { value?: string | string[]; items?: unknown[] }, value: unknown): string[];
 export declare function nextFocusStop(host: Element | null | undefined): HTMLElement | null;
 export declare function focusNextStop(host: Element | null | undefined): HTMLElement | null;
 /** The chip's items with the chip's own `value` marked `selected`, so the line the chip
@@ -18,7 +19,7 @@ export declare function focusNextStop(host: Element | null | undefined): HTMLEle
  *  `label` where it has none. Every row's flag is written, so a chip that is unset or
  *  whose value is in no row marks nothing rather than leaving a `selected` the caller
  *  set standing. The caller's array and objects are not written to. */
-export declare function filterChipItems<T>(filter?: { value?: string; items?: T[] }): T[];
+export declare function filterChipItems<T>(filter?: { value?: string | string[]; items?: T[] }): T[];
 
 export declare function segmentedNextIndex(key: string, index: number, length: number): number | null;
 
@@ -35,6 +36,7 @@ export declare const calloutIcons: Record<'neutral' | 'info' | 'success' | 'warn
 /** The kit's own match, asked rather than re-implemented by <Dropdown>. */
 export declare function dropdownMatch(label: unknown, query: unknown): boolean;
 export declare function dropdownFiltering(query: unknown): boolean;
+export declare function dropdownValuesText(values: readonly unknown[] | null | undefined): string;
 /** How tall a floating panel may be: the room between its anchor and the
  *  viewport edge, less `gap` and `inset`. `min` is a floor that spends `inset`,
  *  down to nothing, rather than room past the edge, which does not exist. */

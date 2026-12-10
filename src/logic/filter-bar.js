@@ -9,24 +9,30 @@
  * why: docs/components/tables-and-figures.md#data-table
  */
 
+import { dropdownValuesText } from './dropdown.js';
+
 const text = (v) => (v == null ? '' : String(v));
+const chosenOf = (value) => (Array.isArray(value) ? value : [value]).map(text).filter((v) => v !== '');
+const row = (it) => !!it && it !== '---' && !it.separator;
+const key = (it) => text(it.value != null ? it.value : it.label);
 
 /** No value chosen: absent, null or the empty string. */
 export function filterChipUnset({ value } = {}) {
-  return text(value) === '';
+  return chosenOf(value).length === 0;
 }
 
 /** The one line the chip prints: the value, or the field's name while unset. */
 export function filterChipText(filter = {}) {
-  return filterChipUnset(filter) ? text(filter.label) : text(filter.value);
+  return filterChipUnset(filter) ? text(filter.label) : dropdownValuesText(chosenOf(filter.value));
 }
 
 /** What a reader hears: the field, and its value or the empty state. A filter
  *  with no label is named by its value alone — "undefined" is not a name. */
 export function filterChipName(filter = {}) {
   const field = text(filter.label);
-  if (!field) return text(filter.value);
-  return filterChipUnset(filter) ? `${field}: any` : `${field}: ${text(filter.value)}`;
+  const values = chosenOf(filter.value).join(', ');
+  if (!field) return values;
+  return filterChipUnset(filter) ? `${field}: any` : `${field}: ${values}`;
 }
 
 /* compareDocumentPosition's own flags, without reaching for a `Node` global
@@ -134,10 +140,15 @@ export function focusNextStop(host) {
  *  consumer's own array and objects are not written to. #550
  *  why: docs/components/bars.md#filter-bar */
 export function filterChipItems(filter = {}) {
-  const items = filter.items || [];
-  const chosen = text(filter.value);
-  const row = (it) => !!it && it !== '---' && !it.separator;
-  const key = (it) => text(it.value != null ? it.value : it.label);
-  const inForce = !filterChipUnset(filter) && items.some((it) => row(it) && key(it) === chosen);
-  return items.map((it) => (row(it) ? { ...it, selected: inForce && key(it) === chosen } : it));
+  const chosen = chosenOf(filter.value);
+  return (filter.items || []).map((it) => (row(it) ? { ...it, selected: chosen.includes(key(it)) } : it));
+}
+
+export function filterChipToggle(filter = {}, value) {
+  const pick = text(value);
+  if (pick === '') return [];
+  const chosen = chosenOf(filter.value);
+  const on = chosen.includes(pick) ? chosen.filter((v) => v !== pick) : [...chosen, pick];
+  const order = (filter.items || []).filter(row).map(key);
+  return [...order.filter((v) => on.includes(v)), ...on.filter((v) => !order.includes(v))];
 }

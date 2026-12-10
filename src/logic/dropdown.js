@@ -15,6 +15,12 @@ export const dropdownFiltering = (query) => fold(query).trim() !== '';
 /** Does `label` match `query`? A substring, anywhere, ignoring case and accents. */
 export const dropdownMatch = (label, query) => fold(label).includes(fold(query).trim());
 
+export const dropdownValuesText = (values) => {
+  const shown = (values || []).map((v) => (v == null ? '' : String(v))).filter((v) => v !== '');
+  if (shown.length < 2) return shown[0] || '';
+  return `${shown[0]} +${shown.length - 1}`;
+};
+
 /**
  * How tall a floating panel may be: the room between its anchor and the viewport
  * edge, less the gap it keeps from the anchor and the edge inset it keeps from

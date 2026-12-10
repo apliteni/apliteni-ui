@@ -1,10 +1,12 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import { Dropdown, type DropdownEntry, type DropdownItem } from './Dropdown';
+import { ValuesText } from './dropdown-rows';
 import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
 import { useIsoLayoutEffect } from './dialog';
-import { filterChipText, filterChipName, filterChipUnset, filterChipItems, focusNextStop } from '@apliteni/apliteni-ui';
-export type Filter = { id: string; label: string; /** empty or absent while nothing is chosen; the chip then shows `label` */ value?: string; items: DropdownEntry[]; disabled?: boolean; open?: boolean;
+import { filterChipText, filterChipName, filterChipUnset, filterChipItems, filterChipToggle, focusNextStop, dropdownValuesText } from '@apliteni/apliteni-ui';
+export type Filter = { id: string; label: string; /** empty or absent while nothing is chosen; the chip then shows `label` */ value?: string | string[]; items: DropdownEntry[]; disabled?: boolean; open?: boolean;
+  multiple?: boolean;
   /** The chip's widest width in CSS pixels, with its edge, padding and chevron. Default 128.
    *  A longer value ends with an ellipsis. Not a positive number: the default stays. */
   maxWidth?: number };
@@ -16,6 +18,7 @@ export type FilterBarProps = { filters: Filter[]; label?: string; clearLabel?: s
    *  44px on a touch screen, level with a small SearchField, Dropdown and Button. */
   size?: 'sm';
   onClear: () => void; onChange: (id: string, value: string | undefined) => void;
+  onChangeValues?: (id: string, values: string[]) => void;
   onAdd?: (id: string, value: string | undefined) => void };
 
 // A menu of ten gets a field over it. why: guidelines/component-choice.md#add-dropdown-search
@@ -28,10 +31,20 @@ const isRow = (entry: DropdownEntry): entry is DropdownItem => entry !== '---' &
 // why: docs/components/bars.md#filter-bar
 const chipCap = ({ maxWidth }: Filter) => typeof maxWidth === 'number' && Number.isFinite(maxWidth) && maxWidth > 0
   ? { '--ui-filter-chip-max': `${maxWidth}px` } as CSSProperties : undefined;
-const chipLines = (filter: Filter) => [filterChipText(filter), filter.label, ...(filter.items || []).filter(isRow)
-  .filter(item => String(item.value ?? item.label) !== '').map(item => String(item.value ?? item.label))];
+const chipLines = (filter: Filter) => {
+  const values = (filter.items || []).filter(isRow).map(item => String(item.value ?? item.label)).filter(value => value !== '');
+  const lines = filter.multiple ? values.map(value => dropdownValuesText([value, ...values.slice(1)])) : values;
+  return [filterChipText(filter), filter.label, ...lines];
+};
 
-export function FilterBar({ filters, label = 'Filters', clearLabel = 'Clear all', clearVariant = 'ghost', add, addLabel = 'Filter', size, disabled = false, busy = false, onClear, onChange, onAdd }: FilterBarProps) {
+const ChipValue = ({ filter }: { filter: Filter }) => (filter.multiple && !filterChipUnset(filter)
+  ? <ValuesText values={[filter.value ?? []].flat().filter(Boolean)} className="ui-dropdown__value" />
+  : <span className={filterChipUnset(filter) ? 'ui-dropdown__value is-placeholder' : 'ui-dropdown__value'}>{filterChipText(filter)}</span>);
+const reportPick = (filter: Filter, value: string | number | undefined, item: DropdownItem, { onChange, onChangeValues }: Pick<FilterBarProps, 'onChange' | 'onChangeValues'>) => (filter.multiple
+  ? onChangeValues?.(filter.id, filterChipToggle(filter, value ?? item.label))
+  : onChange(filter.id, value == null ? undefined : String(value)));
+
+export function FilterBar({ filters, label = 'Filters', clearLabel = 'Clear all', clearVariant = 'ghost', add, addLabel = 'Filter', size, disabled = false, busy = false, onClear, onChange, onChangeValues, onAdd }: FilterBarProps) {
   const bar = useRef<HTMLFieldSetElement>(null);
   const focused = useRef<{ id: string | null; index: number } | null>(null);
   // The filter the add menu just asked for. Consumed by the first layout pass after the
@@ -94,14 +107,14 @@ export function FilterBar({ filters, label = 'Filters', clearLabel = 'Clear all'
       {/* The chip's own value is marked in the items its menu gets, so the line
           the chip prints and the row the menu washes cannot disagree — the same
           shared call the vanilla factory makes. why: src/logic/filter-bar.js */}
-      <Dropdown items={filterChipItems(filter)} variant="select" ariaLabel={filterChipName(filter)} title={filterChipName(filter)}
+      <Dropdown items={filterChipItems(filter)} variant={filter.multiple ? 'menu' : 'select'} multiple={filter.multiple} ariaLabel={filterChipName(filter)} title={filterChipName(filter)}
         triggerContent={<span className="ui-filter-bar__fit">
           {[...new Set(chipLines(filter))].map(line => <span key={line} aria-hidden="true">{line}</span>)}
-          <span className={filterChipUnset(filter) ? 'ui-dropdown__value is-placeholder' : 'ui-dropdown__value'}>{filterChipText(filter)}</span>
+          <ChipValue filter={filter} />
         </span>}
         open={!blocked && !filter.disabled && (opened[filter.id] && opened[filter.id].against === filter.open ? opened[filter.id].open : !!filter.open)}
         onOpenChange={open => setOpened(previous => ({ ...previous, [filter.id]: { open, against: filter.open } }))}
-        onSelect={value => { if (!blocked && !filter.disabled) onChange(filter.id, value == null ? undefined : String(value)); }} />
+        onSelect={(value, item) => { if (!blocked && !filter.disabled) reportPick(filter, value, item, { onChange, onChangeValues }); }} />
       {/* A chip has no remove mark, so its chevron sits at its edge. A reader clears a value
           with the menu's first row, or every value with Clear all. why: docs/components/bars.md#filter-bar */}
     </fieldset>)}

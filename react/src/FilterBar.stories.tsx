@@ -100,6 +100,17 @@ export const LongOptions: Story = { render: function Example() {
     </div>
   </div>;
 } };
+export const Multiple: Story = { render: function Example() {
+  const [missing, setMissing] = useState<string[]>(['Missing unit']);
+  const [unit, setUnit] = useState('');
+  return <FilterBar label="Transaction filters" onClear={() => { setMissing([]); setUnit(''); }}
+    onChange={(_, value) => setUnit(value ?? '')} onChangeValues={(_, values) => setMissing(values)}
+    filters={[
+      { id: 'missing', label: 'Missing', multiple: true, value: missing, maxWidth: 168,
+        items: ['Missing unit', 'Missing category', 'Missing receipt'].map(value => ({ label: value, value })) },
+      { id: 'unit', label: 'Unit', value: unit, items: [{ label: 'Any unit', value: '' }, { label: 'Studio', value: 'Studio' }, { label: 'Research', value: 'Research' }] },
+    ]} />;
+} };
 export const Disabled: Story = { args: { disabled: true } };
 export const Empty: Story = { args: { filters: [] } };
 
