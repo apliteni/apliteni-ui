@@ -135,9 +135,9 @@
 }
 .ui-notes--sm .ui-notes__quote { -webkit-line-clamp: 1; font-size: var(--text-xs); line-height: var(--line-detail); }
 
-/* The object words stretch a transparent hit area over the whole row, so a click or a
- * tap on free row space opens the object. The person link and the buttons sit above it. */
-.ui-notes__link--open::after { content: ""; position: absolute; inset: 0px; border-radius: inherit; }
+/* The person link and the buttons sit above the row-wide hit area that the tap-zone
+ * sheet gives the object words below the phone step, as the dropdown's rows with parts
+ * do (#1103). The row's own click handler opens the object on free row space above it. */
 .ui-notes__link--person,
 .ui-notes__row .ui-btn { position: relative; z-index: var(--z-base); }
 

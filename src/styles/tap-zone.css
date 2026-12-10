@@ -254,6 +254,10 @@
     min-width: 0;
     transform: none;
   }
+  /* The object words stretch a transparent hit area over the whole row, so a tap on free
+     row space opens the object. It lives here, not in notification-panel.css, so the sheet
+     only adds to the link's reach, the way the dropdown's rows with parts do (#1103). */
+  .ui-notes__link--open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
   .ui-drop__actions {
     gap: var(--tap-gap) !important;
     --tap-clear-x: var(--tap-gap);

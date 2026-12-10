@@ -201,7 +201,16 @@ function NotificationRow({
   };
 
   return (
-    <li className={cx('ui-notes__row', item.unread && 'is-unread')}>
+    <li
+      className={cx('ui-notes__row', item.unread && 'is-unread')}
+      onClick={(e) => {
+        // Free row space opens the object above the phone step, where the tap-zone
+        // sheet's hit area is not loaded. A link or a button is its own target.
+        if (item.gone) return;
+        if (e.target instanceof Element && e.target.closest('a, button')) return;
+        openObject(item, e);
+      }}
+    >
       <span className="ui-notes__mark">
         <Avatar personKey={item.avatar?.personKey} name={item.avatar?.name} src={item.avatar?.src} size={size === 'md' ? 32 : 24} />
       </span>
