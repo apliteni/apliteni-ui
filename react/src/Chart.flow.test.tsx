@@ -4,6 +4,7 @@
 // layout function and the table's overflow is mocked, the way Chart.test.tsx
 // mocks the scroller's.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useState } from 'react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Chart } from './Chart';
@@ -20,9 +21,15 @@ const model = () => buildFlowModel(FLOWS, 'value', 7, 'Other');
 const flowChart = (extra: Partial<React.ComponentProps<typeof Chart>> = {}) => render(
   <Chart variant="flow" title="Money flow, November 2026" flows={FLOWS} format={eur} {...extra as object} />,
 );
+/** The usage the approved prototype prints: the caller keeps the pick. */
+const ControlledFlow = () => {
+  const [node, setNode] = useState<string | null>(null);
+  return <Chart variant="flow" title="Money flow, November 2026" flows={FLOWS} format={eur}
+    selectable selected={node} onSelect={setNode} />;
+};
 /** A mark's hit area: a node's rect is the mark itself, a band's is its first path. */
 const hitOf = (id: string) => {
-  const mark = plot().querySelector(`[data-mark="${id}"]`) as Element;
+  const mark = [...plot().querySelectorAll('[data-mark]')].find((el) => el.getAttribute('data-mark') === id) as Element;
   return mark.classList.contains('ui-chart__hit') ? mark : mark.querySelector('.ui-chart__hit')!;
 };
 const hoverFlow = (id: string) => fireEvent.mouseMove(hitOf(id));
@@ -89,7 +96,7 @@ it('joins the smallest uses into one neutral Other node at maxNodes 7', () => {
   const other = m.uses[m.uses.length - 1];
   expect(other.value).toBe(500); // Gifts 210 + Bank fees 170 + Subscriptions 120
   expect(other.tone).toBe('neutral');
-  expect(other.id).toBe('use:other');
+  expect(other.id).toBe('use:\u0000other');
   // Every source is kept: there are four, under the seven the cap allows.
   expect(m.sources.map((n) => n.name)).toEqual(['Salary', 'Freelance', 'Dividends', 'Refunds']);
   expect(m.sources.every((n) => n.tone !== 'neutral')).toBe(true);
@@ -105,16 +112,16 @@ it('gives seven kept sources seven tones, none undefined', () => {
 
 it('keeps the joined node id distinct from a node named like otherLabel', () => {
   const flows = [
-    { source: 'Other', use: 'A', value: 100 },
+    { source: 'other', use: 'A', value: 100 },
     { source: 'Next', use: 'A', value: 50 },
     { source: 'Small', use: 'A', value: 10 },
     { source: 'Tiny', use: 'A', value: 5 },
   ];
-  const m = buildFlowModel(flows, 'value', 3, 'Other');
+  const m = buildFlowModel(flows, 'value', 3, 'other');
   const ids = m.sources.map((n) => n.id);
   expect(new Set(ids).size).toBe(ids.length);
-  expect(m.sources.find((n) => n.id === 'source:Other')?.tone).toBe('accent');
-  expect(m.sources.find((n) => n.id === 'source:other')?.tone).toBe('neutral');
+  expect(m.sources.find((n) => n.id === 'source:other')?.tone).toBe('accent');
+  expect(m.sources.find((n) => n.id === 'source:\u0000other')?.tone).toBe('neutral');
 });
 
 it('draws kept nodes in the input order when order is input', () => {
@@ -164,7 +171,7 @@ it('opens the readout on a band or a node with its amount and share', () => {
   expect(screen.getByRole('tooltip').querySelector('.ui-tip__label')).toHaveTextContent('Salary');
   expect(screen.getByRole('tooltip').querySelector('.ui-tip__value')).toHaveTextContent('€4,200');
   expect(screen.getByRole('tooltip').querySelector('.ui-tip__detail')).toHaveTextContent('72.4% of money in');
-  hoverFlow('use:other');
+  hoverFlow('use:\u0000other');
   expect(screen.getByRole('tooltip').querySelector('.ui-tip__label')).toHaveTextContent('Other');
   expect(screen.getByRole('tooltip').querySelector('.ui-tip__detail')).toHaveTextContent('8.6% of money out');
 });
@@ -206,6 +213,17 @@ it('announces a picked node with Selected', () => {
   fireEvent.click(hitOf('source:Salary'));
   expect(onSelect).toHaveBeenCalledWith('source:Salary');
   expect(container.querySelector('.ui-sr[role="status"]')!.textContent).toContain('Selected');
+});
+
+it('keeps the pick and says Selected again on a second press when the caller keeps it', async () => {
+  const user = userEvent.setup();
+  const { container } = render(<ControlledFlow />);
+  await tabToFrame(user);
+  expect(frame()).toHaveFocus();
+  await user.keyboard('{Enter}');
+  await user.keyboard('{Enter}');
+  expect(container.querySelector('.ui-sr[role="status"]')!.textContent).toContain('Selected');
+  expect(container.querySelectorAll('rect.ui-chart__node.is-active'), 'the picked node stays lit').toHaveLength(1);
 });
 
 it('keeps a picked node and its bands lit', () => {

@@ -20,11 +20,10 @@ const MIN_BAND = 2;
 /** The tones the source nodes take in order, the kit's own cycle. The seventh
  *  is neutral, the tone the joined node and the uses take. */
 const SOURCE_TONES: FlowTone[] = ['accent', 'accent-soft', 'info', 'warn', 'good', 'bad', 'neutral'];
-/** The joined node's key, distinct from every caller name, so a flow to a real
- *  node named like `otherLabel` never joins the combined one. */
+/** The joined node's key and id token. Its null character is a name no
+ *  caller string can make, so neither the model nor the id collides with a
+ *  real node named like `otherLabel`. */
 const OTHER = '\u0000other';
-/** The joined node's reserved id token, distinct from a `source:Name` id. */
-const OTHER_ID = 'other';
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const px = (n: number) => Math.round(n * 10) / 10;
@@ -99,7 +98,7 @@ export function buildFlowModel(
     return { source: flow.source, use: flow.use, value: flow.value, share: total > 0 ? flow.value / total : 0 };
   });
   const node = (side: 'source' | 'use', key: string, tone: FlowTone): FlowNode => ({
-    side, id: `${side}:${key === OTHER ? OTHER_ID : key}`, key,
+    side, id: `${side}:${key}`, key,
     name: key === OTHER ? otherLabel : key, tone, value: 0, flows: [],
   });
   const sources = from.keys.map((key, i) => node('source', key, key === OTHER ? 'neutral' : SOURCE_TONES[i]));

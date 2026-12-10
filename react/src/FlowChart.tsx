@@ -66,7 +66,6 @@ type FlowHandlers = {
   selectable?: boolean;
   selected?: string | null;
   onSelect?: (id: string) => void;
-  pick: string | null;
   open: FlowNode | FlowEdge | undefined;
   openId: string | null;
   cursor: Cursor;
@@ -107,10 +106,9 @@ function showMark(mark: FlowNode | FlowEdge | null, keys: boolean, h: FlowHandle
 
 function pickFlow(mark: FlowNode | FlowEdge | undefined, h: FlowHandlers) {
   if (!h.selectable || !mark || !isNode(mark)) return;
-  const next = h.pick === mark.id ? null : mark.id;
-  if (h.selected === undefined) h.ctl.setOwnPick(next);
+  if (h.selected === undefined) h.ctl.setOwnPick(mark.id);
   h.onSelect?.(mark.id);
-  h.ctl.setSaid(`${flowAnnounce(mark, h.env.model, h.env.format)}${next ? '. Selected.' : ''}`);
+  h.ctl.setSaid(`${flowAnnounce(mark, h.env.model, h.env.format)}. Selected.`);
 }
 
 function flowKeyDown(event: ReactKeyboardEvent, h: FlowHandlers) {
@@ -243,7 +241,7 @@ function useFlowInteraction(props: {
   const pick = selected === undefined ? ownPick : selected;
   const open = openId ? byId.get(openId) : undefined;
   const lit = useMemo(() => litMarks(open, selectable && pick ? byId.get(pick) ?? null : null), [open, pick, selectable, byId]);
-  const h: FlowHandlers = { env: { model, lists, format }, byId, selectable, selected, onSelect, pick, open, openId,
+  const h: FlowHandlers = { env: { model, lists, format }, byId, selectable, selected, onSelect, open, openId,
     cursor, dismissed, pointerFocus, ignoreMouseUntil, touchMoved, opening, ctl };
   return { openId, byKeys, cursor, said, open, lit, h };
 }
