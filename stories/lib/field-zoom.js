@@ -16,7 +16,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export const NET = 'src/styles/field-zoom.css';
 
 export const readRepo = (rel) => readFileSync(path.join(root, rel), 'utf8');
-export const decomment = (css) => css.replace(/\/\*[\s\S]*?\*\//g, ' ');
+const decomment = (css) => css.replace(/\/\*[\s\S]*?\*\//g, ' ');
 
 const RULE = /([^{}]+)\{([^{}]*)\}/g;
 

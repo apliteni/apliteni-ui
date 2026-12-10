@@ -13,7 +13,6 @@ export const MONTHS = ['Dec 2024', 'Jan 2025', 'Feb 2025', 'Mar 2025', 'Apr 2025
   'Jun 2025', 'Jul 2025', 'Aug 2025', 'Sep 2025', 'Oct 2025', 'Nov 2025'];
 export const REVENUE = [38240, 40110, 39420, 42810, 41030, 44620, 46210, 45140, 47930, 46820, 49300, 48210];
 export const EXPENSES = [29870, 30410, 31220, 30980, 32140, 31760, 32900, 33410, 32780, 33950, 34120, 31870];
-export const NET = REVENUE.map((r, i) => r - EXPENSES[i]);
 // Made-up refunds, cash balance and collections for the same months, so each readout
 // rule on the Charts guideline draws its own series.
 export const REFUNDS = [3900, 3500, 4300, 3950, 3600, 4600, 4150, 3700, 4800, 4100, 5800, 4200];

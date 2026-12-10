@@ -832,21 +832,6 @@
   padding: clamp(60px, 12vh, 130px) 0 clamp(50px, 9vh, 100px);
   text-align: center;
 }
-.ui-hero__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  line-height: var(--line-detail);
-  letter-spacing: 0.06em;
-  color: var(--purple-mid);
-  background: var(--glow-purple); /* code-bg: inherit — a wash paints over a ground and behind a chip, so the opaque ground below it is the step. */
-  border-radius: 999px;
-  padding: 6px 14px;
-  margin-bottom: 26px;
-  white-space: nowrap;
-}
 .ui-hero__title {
   font-size: var(--text-3xl);
   line-height: var(--line-display);

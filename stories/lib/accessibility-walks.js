@@ -19,9 +19,9 @@ import {
   RULE, decomment, probeGeometry, probe, px, boxOf, glyphOf, windowFor,
 } from './target-geometry.js';
 
-export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const THEMES = ['dark', 'light'];
-export const sheet = () => decomment(STYLE_FILES.map((f) => readFileSync(path.join(root, f), 'utf8')).join('\n'));
+const sheet = () => decomment(STYLE_FILES.map((f) => readFileSync(path.join(root, f), 'utf8')).join('\n'));
 const serialize = (out) => (typeof out === 'string' ? out : (out && out.outerHTML) || null);
 
 /** Every rule in the kit's sheet, as [selector, body] with comments gone. */
@@ -204,20 +204,6 @@ async function walk(win, styles, vars, given, visit) {
 
 
 // ---- 1. the minimum target size -------------------------------------------
-
-/**
- * WCAG 2.5.5, AAA. Not the bar the kit holds everywhere — TARGET_MIN is — and
- * not a number this file chose: it is the floor the rail's 720px block has
- * carried since before #277, where the strip is the whole of the rail and a
- * finger is the only pointer it has.
- *
- * It is measured here and not merely compared, because the two copies of the
- * fold are held equal to each other by stories/apps/shell-states.test.js and
- * equality cannot see a shared value fall: when the 720px block was rewritten
- * the floor went out with it, both gates stayed green, and a row on a phone
- * went from 44px to 31px.
- */
-export const TOUCH_MIN = 44;
 
 /** One at-rule's body, brace-matched. JSDOM resolves no @media, so a rule that
  *  only applies on a phone is lifted out and appended where a browser would

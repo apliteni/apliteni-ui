@@ -11,7 +11,6 @@
   --footer-border: var(--border);
   --footer-link: var(--text);
   --footer-link-hover: var(--strong);
-  --footer-title: var(--strong);
   --footer-text: var(--text);
 
   background: var(--footer-surface); /* code-bg: inherit — transparent footer inherits; the app variant composes its opaque surface. */

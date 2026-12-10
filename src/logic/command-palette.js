@@ -22,7 +22,7 @@ export const SCORE = {
   subsequence: 20,
 };
 
-export const norm = (s) => String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim();
+const norm = (s) => String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim();
 
 // Every character of `q`, in order, somewhere in `s` — "nc" finding "New
 // campaign". The weakest match the kit accepts, and the only one that can pair

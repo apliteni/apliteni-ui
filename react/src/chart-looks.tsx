@@ -180,7 +180,7 @@ function columnRows(g: LookGeometry, i: number): MarkRow[] {
 
 /** A name broken at its spaces into lines no wider than `width`. A word wider
  *  than the line is broken between its letters, so no name is cut. */
-export function wrapName(text: string, width: number, measure: (text: string) => number) {
+function wrapName(text: string, width: number, measure: (text: string) => number) {
   const lines: string[] = [];
   let line = '';
   for (const word of text.split(/\s+/).filter(Boolean)) {

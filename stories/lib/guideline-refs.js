@@ -42,7 +42,7 @@ const lineCommentFile = /\.(?:js|mjs|ts|tsx)$/;
 // comment does not move the block's end. A comment or a template string may
 // cross lines, so the scan carries them. If the anchor line opens no brace by
 // its end, the block is the anchor line alone.
-export function blockEnd(lines, anchorIndex, file) {
+function blockEnd(lines, anchorIndex, file) {
   const lineComments = lineCommentFile.test(file);
   let depth = 0;
   let opened = false;
@@ -80,7 +80,7 @@ export function blockEnd(lines, anchorIndex, file) {
 
 // Locate the line an entry cites and the problems that keep it from resolving.
 // `line` is the 0-based index of the cited line, or -1 when it does not resolve.
-export function locate(fileText, entry) {
+function locate(fileText, entry) {
   const problems = [];
 
   if (entry && Object.prototype.hasOwnProperty.call(entry, 'ref')) {

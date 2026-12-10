@@ -18,17 +18,17 @@ import {
 import { runJobs } from './job-pool.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-export const at = (rel) => path.join(root, rel);
-export const read = (rel) => readFileSync(at(rel), 'utf8');
+const at = (rel) => path.join(root, rel);
+const read = (rel) => readFileSync(at(rel), 'utf8');
 /** Blank a comment out without moving a line, so file:line stays honest. */
-export const decomment = (css) => css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+const decomment = (css) => css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
 
 export const THEMES = [...new Set([...read('src/tokens/tokens.css')
   .matchAll(/:root\[data-theme="([\w-]+)"\]/g)].map((m) => m[1]))];
 
 // ---- the bundle, reconstructed -------------------------------------------
 
-export const REACT_ENTRY = 'react/src/index.ts';
+const REACT_ENTRY = 'react/src/index.ts';
 
 /**
  * The stylesheets tsup concatenates into react/dist/index.css, in that order.
@@ -39,7 +39,7 @@ export const REACT_ENTRY = 'react/src/index.ts';
  * `export … from` are followed: the entry is almost entirely re-exports, and a walk
  * that reads only `import` sees the three nets and stops.
  */
-export function bundleSheets(entry = REACT_ENTRY, from = root) {
+function bundleSheets(entry = REACT_ENTRY, from = root) {
   const atFrom = (rel) => path.join(from, rel);
   const sheets = [];
   const seen = new Set();
@@ -71,8 +71,6 @@ export function bundleSheets(entry = REACT_ENTRY, from = root) {
 
 export const BUNDLE = bundleSheets();
 export const KIT = new Set(STYLE_FILES);
-/** The kit's own sheets, shipped a second time inside the React bundle. */
-export const REEMITTED = BUNDLE.filter((rel) => KIT.has(rel));
 
 // ---- rules, and which of them a cascade ranks ----------------------------
 
@@ -103,7 +101,7 @@ function selectorParts(list) {
  * it is substituted away before any of this reaches a document, and the sheet that
  * declares one is not thereby deciding a property's value.
  */
-export function rankableRules(sheets) {
+function rankableRules(sheets) {
   const out = [];
   for (const rel of sheets) {
     // One nesting level is all the kit writes, and all esbuild emits.
@@ -161,14 +159,12 @@ const normalise = (sel) => sel.replace(/\s+/g, ' ')
   .replace(/(\[[\w-]+)([~^$*|]?=)"([^"]*)"/g, '$1$2$3')
   .replace(/([([])\s+/g, '$1').replace(/\s+([)\]])/g, '$1')
   .trim();
-export const selectorsOf = (css) => [...decomment(css).matchAll(RULE)]
-  .map(([, sel]) => normalise(sel)).filter((sel) => !sel.startsWith('@'));
 
 /** One sheet list, resolved into the dialect JSDOM can rank. */
-export const document_ = (sheets, vars) =>
+const document_ = (sheets, vars) =>
   expandAnchors(desugar(substitute(decomment(sheets.map(read).join('\n')), vars)));
 
-export function window_(css, theme) {
+function window_(css, theme) {
   const quiet = new VirtualConsole();
   quiet.on('jsdomError', () => {});
   return new JSDOM(
@@ -179,7 +175,7 @@ export function window_(css, theme) {
 }
 
 /** Storybook's HTML renderer hands back a string or a node. Accept those two. */
-export function serialize(out) {
+function serialize(out) {
   if (typeof out === 'string') return out;
   if (out && typeof out === 'object') {
     if (typeof out.outerHTML === 'string') return out.outerHTML;
@@ -289,7 +285,7 @@ export async function sweepTheme(bundle, theme, given) {
 }
 
 /** The themes' sweeps, run on threads and added up in theme order. */
-export async function sweep(bundle, given) {
+async function sweep(bundle, given) {
   const reemitted = new Set(bundle.filter((rel) => KIT.has(rel)));
   const rules = rankableRules([...reemitted]);
   const watched = [...watchedProperties(rules)];

@@ -312,25 +312,8 @@ export function keyboardStops(root, extra = []) {
   });
 }
 
-/**
- * The descendants a browser puts in the TAB order — which is the question Chrome
- * asks before it makes a scroll container a keyboard stop of its own: a scroller
- * whose own children are keyboard-focusable is given no stop, because the keyboard
- * already reaches into it. Narrower than `keyboardStops` on purpose: a roving row
- * at `tabindex="-1"` is reached by an arrow key and not by Tab, so it does not
- * spare its container — which is exactly why `.ui-dropdown__list` and
- * `.ui-cmdk__list`, both full of them, are stops. #531
- */
-export function tabbableIn(root) {
-  return [...root.querySelectorAll(FOCUSABLE)].filter((el) => {
-    if (inoperable(el)) return false;
-    const index = el.getAttribute('tabindex');
-    return index === null || Number(index) >= 0;
-  });
-}
-
 /** A short address for one stop: its classes, then whatever names it. */
-export function stopLabel(el) {
+function stopLabel(el) {
   const classes = (typeof el.className === 'string' ? el.className : '').trim();
   const where = el.tagName.toLowerCase() + (classes ? `.${classes.split(/\s+/).join('.')}` : '');
   const name = accessibleName(el);
@@ -342,7 +325,7 @@ export function stopLabel(el) {
  * a link can reach. Not a full accname implementation — it reads no `<label>`
  * element and applies no role-specific content rule.
  */
-export function accessibleName(el) {
+function accessibleName(el) {
   const labelled = el.getAttribute('aria-labelledby');
   if (labelled) {
     const text = labelled.split(/\s+/)
@@ -489,7 +472,7 @@ const KEYFRAME_STEP = /^(?:from|to|-?\d+(?:\.\d+)?%)$/i;
  * competes in that element's cascade, not the stop's, and ranking it against the
  * stop's own declarations would compare two different elements.
  */
-export function paintingRules(sheets) {
+function paintingRules(sheets) {
   const out = [];
   sheets.forEach(({ file, css }, sheet) => {
     for (const match of sheetText(css).matchAll(RULE)) {
