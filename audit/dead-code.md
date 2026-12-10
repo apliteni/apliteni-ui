@@ -199,3 +199,11 @@ Target for tests: 20 percent fewer. Measured test lines are 88,212. Twenty perce
 Target for CI: 7 to 5 minutes. Local test wall time is 33.6 seconds for `npm test` and 266 seconds for `npm test -w react`. That is about 5 minutes of test time. The rest of the CI minute is build and setup.
 
 The dead code found here is small: 786 file lines, 3 class rules, 30 tokens and 91 export keywords. It does not reach the 12,600-line target by itself. The remaining cut must come from showcases, stories and tests, not from dead code alone.
+
+## Commands and results
+
+- `npx knip@6.55.0`: 33 unused files, 91 unused exports, 9 unused exported types, 1 unused devDependency, 126 unlisted dependencies. This file separates the true findings from the false positives.
+- CSS selector search: a script extracted every class selector and custom-property name, then grepped each name across the other sheets and the source files. It found 3 dead classes and 30 dead tokens.
+- `npm test` with a timing reporter: 2219 tests in 195 files, wall 33.6 seconds.
+- `npm test -w react` with a timing reporter: 7775 tests in 140 files, wall 266 seconds.
+- `gh repo clone` of `apliteni/apli.tech`, `apliteni/finance2.apliteni.tech` and `apliteni/handbook` on their default branch: the import lists that give Group 6.
