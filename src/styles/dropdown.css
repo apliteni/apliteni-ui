@@ -153,6 +153,9 @@
   font-size: var(--text-base);
   font-weight: var(--weight-normal);
   line-height: var(--line-body);
+  /* Its own compact block, not the md trigger's: the body line already makes it
+     taller, and the tap layer adds the rest on a touch screen. */
+  padding-block: 7px;
   padding-inline: var(--space-3);
   margin-inline-start: calc(var(--space-3) * -1);
 }

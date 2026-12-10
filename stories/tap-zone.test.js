@@ -1064,7 +1064,7 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
     });
 
     await t.test('a chart head\'s trend without its layer or its clearance is rejected', async () => {
-      const bare = withCss.replace(/\.ui-chart__range > \.ui-tip-host > \.ui-focusable,\s*\.toggle\s*\)::after/, '.toggle\n  )::after');
+      const bare = withCss.replace(/\s*\.ui-chart__range > \.ui-tip-host > \.ui-focusable,/, '');
       const shut = withCss.replace(/\.ui-chart__range > \.ui-tip-host \{[^}]*\}/, '');
       for (const [why, sheet] of [['layer', bare], ['clearance', shut]]) {
         assert.notEqual(sheet, withCss, `The ${why} mutation did not apply, so it proves nothing.`);
