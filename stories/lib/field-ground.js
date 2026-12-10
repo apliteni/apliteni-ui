@@ -29,7 +29,7 @@ export const FIELD = '.ui-input, .ui-select, .ui-textarea, .ui-check input, .ui-
  * are not in FIELD, so this gate does not read them. A query search (#866) is the same
  * field in the same place: the toolbar holds it through the search's own anchor.
  */
-export const FILTER_BAR_FIELD = '.ui-toolbar > .ui-input-group > input.ui-input[type="search"], '
+const FILTER_BAR_FIELD = '.ui-toolbar > .ui-input-group > input.ui-input[type="search"], '
   + '.ui-toolbar > .ui-query > .ui-query__anchor > .ui-input-group > input.ui-input[type="search"]';
 
 /**
@@ -41,10 +41,10 @@ export const FILTER_BAR_FIELD = '.ui-toolbar > .ui-input-group > input.ui-input[
  * The split sign-in's `.ui-auth__pane` is the plain half of a dialog-only page,
  * and its fields stand on it by design (#850), so it is a surface too.
  */
-export const SURFACE = '.ui-card, .ui-auth__card, .ui-auth__pane, .ui-drawer__panel, .rx-modal';
+const SURFACE = '.ui-card, .ui-auth__card, .ui-auth__pane, .ui-drawer__panel, .rx-modal';
 
 export const hex = (colour) => `#${colour.slice(0, 3).map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`;
-export const same = (a, b) => hex(a) === hex(b);
+const same = (a, b) => hex(a) === hex(b);
 
 /**
  * One field's reading, or `null` when its ground is an image — nobody's to measure.

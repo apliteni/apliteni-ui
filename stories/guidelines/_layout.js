@@ -71,7 +71,7 @@ export const GROUND_CSS = `
        width a phone page gives its content (#877). */
     @media (max-width: 720px) { .gl-page { padding: var(--space-6) var(--space-4); } }
   </style>`;
-export const ground = (html) => `<div class="gl-page">${html}</div>`;
+const ground = (html) => `<div class="gl-page">${html}</div>`;
 
 export const PAGE_CSS = `
   <style>

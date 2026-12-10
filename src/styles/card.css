@@ -336,8 +336,7 @@
 :where(:root[data-theme="light"]) .ui-card { --ui-card-row-line: 0px; }
 /* Lines: a hairline and the row padding between rows. Space: no line and no padding,
    and one step of space between rows. #987 why: docs/components.md#card */
-.ui-card--rows-lines,
-.ui-card__section--rows-lines { --ui-card-row-line: 1px; --ui-card-row-pad: var(--space-4); --ui-card-row-gap: 0px; }
+.ui-card--rows-lines { --ui-card-row-line: 1px; --ui-card-row-pad: var(--space-4); --ui-card-row-gap: 0px; }
 .ui-card--rows-space,
 .ui-card__section--rows-space { --ui-card-row-line: 0px; --ui-card-row-pad: 0px; --ui-card-row-gap: var(--space-3); }
 /* A role badge or a row-end glyph follows the content it marks at --space-4, on the

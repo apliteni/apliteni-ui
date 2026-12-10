@@ -29,32 +29,6 @@ const ILLO = {
     <path class="ui-illo__stroke" d="M102 86l11 11"/>
     ${spark(112, 18)}`),
 
-  // A statement with an exchange glyph — Transactions, payouts, ledgers.
-  transactions: svg(`
-    <rect class="ui-illo__fill" x="24" y="32" width="72" height="56" rx="9"/>
-    <rect class="ui-illo__stroke" x="34" y="22" width="72" height="56" rx="9"/>
-    <path class="ui-illo__stroke" d="M46 40h26M46 52h34M46 64h18"/>
-    <path class="ui-illo__stroke" d="M96 46h14l-5-5M110 60H96l5 5"/>
-    ${spark(112, 20)}`),
-
-  // A magnifier over a couple of rows — search / no results.
-  search: svg(`
-    <circle class="ui-illo__fill" cx="58" cy="50" r="30"/>
-    <circle class="ui-illo__stroke" cx="58" cy="50" r="30"/>
-    <path class="ui-illo__stroke" d="M48 44h20M48 54h12"/>
-    <path class="ui-illo__stroke" d="M80 72l17 17"/>
-    ${spark(96, 16)}`),
-
-  // A robot head — Agents, connections, integrations.
-  agents: svg(`
-    <rect class="ui-illo__fill" x="30" y="38" width="64" height="48" rx="13"/>
-    <rect class="ui-illo__stroke" x="40" y="30" width="64" height="48" rx="13"/>
-    <circle class="ui-illo__stroke" cx="60" cy="54" r="4"/>
-    <circle class="ui-illo__stroke" cx="84" cy="54" r="4"/>
-    <path class="ui-illo__stroke" d="M60 66h24"/>
-    <path class="ui-illo__stroke" d="M72 30v-8M72 16v.01"/>
-    ${spark(108, 24)}`),
-
   // A classic inbox tray — generic fallback for "nothing here yet".
   inbox: svg(`
     <path class="ui-illo__fill" d="M30 52h72l-9 28a7 7 0 0 1-6.6 5H45.6a7 7 0 0 1-6.6-5z"/>

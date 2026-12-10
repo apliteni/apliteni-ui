@@ -1,7 +1,7 @@
 // A filter-sized option list for the search stories and the guideline that
 // cites them: long enough to scroll, and named so that a word in the middle of
 // a label ("dollar", "krone") finds several rows.
-export const CURRENCIES = [
+const CURRENCIES = [
   ['Australian dollar', 'AUD'], ['Brazilian real', 'BRL'], ['British pound', 'GBP'],
   ['Canadian dollar', 'CAD'], ['Chinese yuan', 'CNY'], ['Czech koruna', 'CZK'],
   ['Danish krone', 'DKK'], ['Euro', 'EUR'], ['Hong Kong dollar', 'HKD'],

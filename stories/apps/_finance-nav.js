@@ -6,7 +6,7 @@ import { previewHref } from '../lib/story-link.js';
 
 // The two screens this portal has. The report keeps its own place in the rail as
 // well as the dashboard's link into it: guidelines/dashboards-and-reports.md asks for both.
-export const DASHBOARD_STORY = 'apps-finance-dashboard--default';
+const DASHBOARD_STORY = 'apps-finance-dashboard--default';
 export const REPORT_STORY = 'apps-finance-report--default';
 
 // A sale's row on the report; react/src/dashboard-report-refs.test.tsx holds both sides.

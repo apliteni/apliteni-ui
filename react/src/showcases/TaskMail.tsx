@@ -3,7 +3,7 @@ import { KeyValueList } from '../KeyValueList';
 import { digestMail, newTaskMail } from './task-mail';
 import './TaskMail.css';
 
-export type TaskMailKind = 'new' | 'digest';
+type TaskMailKind = 'new' | 'digest';
 export type TaskMailProps = { mail?: TaskMailKind };
 
 /** One task mail as the reader gets it: its envelope, then its plain text and its HTML side by side. */

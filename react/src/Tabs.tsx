@@ -12,7 +12,7 @@ export type TabsProps = {
 };
 
 /** The tab a key moves to from tab `i` of `count`, or undefined for a key a tab row ignores. */
-export function tabKeyIndex(key: string, i: number, count: number): number | undefined {
+function tabKeyIndex(key: string, i: number, count: number): number | undefined {
   switch (key) {
     case 'ArrowRight': return (i + 1) % count;
     case 'ArrowLeft': return (i - 1 + count) % count;

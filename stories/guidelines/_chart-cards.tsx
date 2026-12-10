@@ -85,7 +85,7 @@ export const LineCard = ({ title, series, look = 'labels', legend = false, span 
 // Balance, so no two rules show the same chart. why: #877, owner round r12 d2
 type LineRange = { label: string; days: string[]; values: number[]; trend: string };
 export type LineData = { name: string; ranges: Record<string, LineRange> };
-export const BALANCE: LineData = { name: 'Balance', ranges: {
+const BALANCE: LineData = { name: 'Balance', ranges: {
   30: { label: 'Last 30 days', days: ['1 Nov', '6 Nov', '12 Nov', '18 Nov', '24 Nov', '30 Nov'],
     values: [18000, 21500, 19700, 23800, 22100, 25000], trend: '+38.9%' },
   90: { label: 'Last 90 days', days: ['1 Sep', '16 Sep', '1 Oct', '16 Oct', '1 Nov', '30 Nov'],
