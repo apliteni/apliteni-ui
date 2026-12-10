@@ -74,7 +74,7 @@
 /* Half of what opens a pile is hover. Where the reader has none, the plain
    column keeps every notice visible without one more stop on the page.
    The question is hover, not precision: `(pointer: coarse)` is the kit's field
-   sizing net and answers a different one (stories/field-zoom.test.js).
+   sizing net and answers a different one (react/src/field-zoom.test.tsx).
    Each fanned state is named again rather than left to the shorter selector:
    a tap can still land focus inside the stack, and `:focus-within` above would
    otherwise hand a static card the offset it only has while absolute. This

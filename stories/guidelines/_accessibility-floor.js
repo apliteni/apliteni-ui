@@ -10,7 +10,7 @@ export const BLURB = content.blurb;
 // (the measured-pin rule). Two of the three are settled by a standard. The third
 // is settled by this repo, in #220, because no standard settles it. The fourth,
 // added in #294, is a browser's behaviour rather than a standard, and it is
-// pinned next door in stories/field-zoom.test.js, where the fields are.
+// pinned next door in react/src/field-zoom.test.tsx, where the fields are.
 //
 // Measure behavior instead of matching the source text.
 

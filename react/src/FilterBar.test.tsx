@@ -217,7 +217,7 @@ it('chooses the next enabled chip even when an earlier chip is disabled', () => 
 
 // DOM only: the class and the mark React writes on the chosen row. The paint —
 // the wash, its ratio over the panel and what each state may not take away —
-// is stories/filter-selected-mark.test.js, which reads the one kit declaration
+// is react/src/filter-selected-mark.test.tsx, which reads the one kit declaration
 // both faces load.
 it('marks the row the chip is showing, with no `selected` from the consumer', async () => {
   const props = callbacks();

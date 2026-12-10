@@ -101,7 +101,7 @@ export const CHROME_CSS = `
      1-3px, so a focused selected dot measured one flush 3px accent edge instead of the
      kit's 2px at a 1px offset. Written as \`:not(:focus-visible)\` rather than as a
      box-shadow under \`:focus-visible\`, which would be a second indicator beside the
-     band and is what stories/focus-ring.test.js reads for. #578 */
+     band and is what react/src/focus-ring.test.tsx reads for. #578 */
   .accents button.on:not(:focus-visible) { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
   .accents button:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
 

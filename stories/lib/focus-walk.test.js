@@ -1,6 +1,6 @@
 /* Unit tests for the focus walk's selector reading.
  *
- * The gate that consumes this module is stories/focus-ring.test.js. It judges
+ * The gate that consumes this module is react/src/focus-ring.test.tsx. It judges
  * real surfaces; this file judges the reading, on the selector shapes the kit's
  * sheets actually contain — a state inside :is(), a negated state, a ring painted
  * on a sibling, a ring painted on an ancestor, and a selector list whose commas

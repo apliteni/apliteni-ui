@@ -1,7 +1,6 @@
-// The demo-image reading shared by the two demo-image gates: stories/demo-images.test.js,
-// which walks the vanilla story files until the vanilla kit is removed, and
-// react/src/demo-images.test.tsx, which walks every story the one Storybook serves.
-// Why each rule is what it is: the header of stories/demo-images.test.js.
+// The demo-image reading for the React demo-image gate, react/src/demo-images.test.tsx,
+// which walks every story the one Storybook serves.
+// Why each rule is what it is: the header of react/src/demo-images.test.tsx.
 import { readdirSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';

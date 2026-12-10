@@ -59,7 +59,7 @@
 // showcase and on a card in another, so its accent fill is checked against both grounds
 // in a test of its own.
 // Interaction states (`:hover`, `:focus-visible`) are not discovered — they paint over
-// the mark rather than being it, and stories/focus-ring.test.js owns what focus draws.
+// the mark rather than being it, and react/src/focus-ring.test.tsx owns what focus draws.
 // `@media (forced-colors: active)` is dropped whole: the mode repaints author colours,
 // and a ratio between two system colours is not a number this gate can hold anyone to.
 // This reads the sheets as text and measures no pixels.

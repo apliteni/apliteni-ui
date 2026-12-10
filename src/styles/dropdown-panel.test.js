@@ -281,7 +281,7 @@ test('the open search panel does not transition visibility, so the field can tak
 
 // iOS Safari zooms the page into a focused field whose text is under 16px, and
 // opening the panel focuses this one. What it is sized to on a touch screen is
-// the kit's one net, src/styles/field-zoom.css, held by stories/field-zoom.test.js
+// the kit's one net, src/styles/field-zoom.css, held by react/src/field-zoom.test.tsx
 // over every field the kit renders. This sheet states the mouse size and carries
 // no (pointer: coarse) rule that reaches the field, which is the second answer that
 // could disagree with the net. #294 A touch rule for the trigger in a form field is

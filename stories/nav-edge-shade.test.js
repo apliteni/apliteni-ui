@@ -1,7 +1,7 @@
 /* Rule: a fitting tab row paints only its rule, with no edge cover or shade. It reads
  * the declaration, not the paint, so the browser measurement recorded on the pull
  * request measures a fitted row on the surface ground (#877).
- * why: docs/components.md#tabs
+ * why: docs/components/forms.md#tabs
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
