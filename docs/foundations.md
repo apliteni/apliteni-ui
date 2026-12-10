@@ -281,6 +281,8 @@ link get no underline, as "Links in cells" in [components](components.md) says; 
 their cue. A linked Stat band figure gets no underline. An anchor that is a kit control, such as a
 nav row, a button, a menu row, a tab, the back link or a card, gets no underline. If your app has
 its own anchor control with no kit class, give it `text-decoration: none`. Any class rule wins.
+The notification row is the one exception: its link words have no underline and no bold, take the
+row's own weight and ink, and show the hover fill and the focus ring as their signs.
 
 **A link that stands alone has no underline at rest.** A lone link is not inside a sentence, such as
 a View all link under a card or a link on its own line. Give it `ui-link--quiet`. It takes the ink

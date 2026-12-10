@@ -26,7 +26,7 @@ const FILES = ['src/styles/*.css', 'react/src/*.css'].flatMap((glob) => globSync
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 
 // The scroll areas the shipped sheets declare. Change it with the inventory in the PR.
-const AREAS = 23;
+const AREAS = 24;
 const PHONE = '@media (max-width: 560px)';
 // Bar styles outside base.css, each with its reason. A phone hide is allowed only below 560px.
 const ALLOWED = {
@@ -135,7 +135,7 @@ test('the gate rejects a sheet without the kit thumb', () => {
 
 test('the gate rejects a scroll area it does not count', () => {
   const css = `${SHEETS['src/styles/card.css']}\n.ui-card__body { overflow-y: auto; }`;
-  assert.ok(check({ ...SHEETS, 'src/styles/card.css': css }).some((p) => p.startsWith('found 24 scroll areas')));
+  assert.ok(check({ ...SHEETS, 'src/styles/card.css': css }).some((p) => p.startsWith('found 25 scroll areas')));
 });
 
 // #1009: a table scroll area hides an idle thumb on a screen that hovers, and only there. The

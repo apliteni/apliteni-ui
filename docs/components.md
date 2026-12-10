@@ -1958,6 +1958,47 @@ readout and does not also run the mark's action.
 its description. Escape closes only the readout and keeps the focus on the trigger. The next Escape
 reaches the dialog around it.
 
+### Notification panel
+
+`NotificationPanel` is a bell popover whose rows carry the notification text as parts. The bell
+shows a count of the unread rows. Each row holds the person's name, the object words, the time and
+an Archive button.
+
+```tsx
+<NotificationPanel
+  items={[{
+    id: 'n1', unread: true, time: '09:12',
+    avatar: { personKey: 'maya', name: 'Maya Lin' },
+    parts: [{ kind: 'person', text: 'Maya Lin', href: '#/members/maya' }, ' ',
+      { kind: 'open', text: 'assigned you a review', href: '#/reviews/42' }],
+  }]}
+  onOpen={(item) => open(item)}
+  onOpenActor={(item) => open(item)}
+  onArchive={(item) => archive(item)}
+  onRemoveAll={() => clear()}
+/>
+```
+
+`size` is `sm` or `md`. The panel keeps its own working copy of `items`, so it marks a row read,
+archives and restores a row, and empties itself. The object words open the row's target with
+`onOpen`, mark the row read, and close the panel. The person's name opens the person with
+`onOpenActor` and leaves the row unread. A click or a tap on free row space opens the object too.
+Archive removes the row and shows a toast with Undo, with no confirm. Remove all in the head asks
+for a confirm and has no undo. With no rows, the panel shows an empty state. `error` shows the
+message and a Retry button in the rows' place.
+
+**What the user sees.** The panel floats under the bell, ends at the bell's far edge, and is a
+medium panel wide. Its head holds the title and Remove all, and the list scrolls under the head.
+An unread row shows every word and its time in bold, and a read row shows every word in the normal
+weight. No row shows a dot. A link word has no underline and no bold of its own: the row's own
+weight and ink are its look, and the hover fill and the focus ring are its signs. A row whose
+object is gone shows the object words as plain text and takes no hover fill.
+
+**On a phone.** At 560px and narrower the panel is fixed to the viewport, with a gap on each side.
+
+**Keyboard and screen reader.** The panel takes focus when it opens. Tab walks the links and the
+buttons, and Escape closes the panel. A screen reader hears ", unread" after an unread row's text.
+
 ## Tables and figures
 
 ### Data table
