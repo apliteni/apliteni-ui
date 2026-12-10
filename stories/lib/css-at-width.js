@@ -17,13 +17,13 @@ export const decomment = (css) => css.replace(/\/\*[\s\S]*?\*\//g, ' ');
 /** `(max-width: 720px)`, `(min-width: 561px)`, the range form `(width > 560px)` and their
  *  conjunctions. A part that the caller names in `skip`, such as `(pointer: coarse)`, makes
  *  the block not apply. A sheet is read as a pointer device with full motion and no forced colours,
- *  so `(hover: hover)` applies, and reduced motion and forced colours do not. Anything else is a case a caller cannot judge, so it stops rather
+ *  so `(hover: hover)` and `(forced-colors: none)` apply, and reduced motion and forced colours do not. Anything else is a case a caller cannot judge, so it stops rather
  *  than passing over it. */
 const COMPARE = { '<': (a, b) => a < b, '<=': (a, b) => a <= b, '>': (a, b) => a > b, '>=': (a, b) => a >= b };
 export function mediaApplies(condition, width, skip = []) {
   return condition.split(/\s+and\s+/).map((part) => part.trim()).every((part) => {
     if (part === '(forced-colors: active)' || part === '(prefers-reduced-motion: reduce)' || skip.includes(part)) return false;
-    if (part === '(hover: hover)') return true;
+    if (part === '(hover: hover)' || part === '(forced-colors: none)') return true;
     const range = /^\(width\s*(<=|>=|<|>)\s*(\d+(?:\.\d+)?)px\)$/.exec(part);
     if (range) return COMPARE[range[1]](width, Number(range[2]));
     const m = /^\((max|min)-width:\s*(\d+(?:\.\d+)?)px\)$/.exec(part);

@@ -7,6 +7,7 @@ test('mediaApplies accepts only the width queries the gates use', () => {
   assert.equal(mediaApplies('(max-width: 720px)', 721), false);
   assert.equal(mediaApplies('(min-width: 561px) and (max-width: 720px)', 600), true);
   assert.equal(mediaApplies('(forced-colors: active)', 390), false);
+  assert.equal(mediaApplies('(hover: hover) and (forced-colors: none)', 390), true);
   // The sheet is read for a pointer with full motion: hover applies, reduced motion does not.
   assert.equal(mediaApplies('(hover: hover)', 390), true);
   assert.equal(mediaApplies('(hover: hover)', 390, ['(hover: hover)']), false);

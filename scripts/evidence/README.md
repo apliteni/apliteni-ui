@@ -51,6 +51,18 @@ Each image is one panel open at one end of the row, at 375 and 1280, in both
 themes and both layers. The viewport is the frame on purpose: a panel that is off
 the screen has to look off the screen.
 
+A hovered row in a flat table card is its own subject (#1104). The rig shoots the
+Selected rows showcase off a built Storybook, with one row under the pointer. It
+takes the 10 review sizes in dark, then close views of the row's ends, of a row
+beside a selected row and of forced colours. No automated test compares these
+images. The JSDOM checks in `src/styles/card-bleed.test.js` hold the shape:
+
+```sh
+npm run build-storybook
+node scripts/evidence/row-hover.mjs storybook-static out/ row-hover-after
+# …and a build of /tmp/before for the pair's other side.
+```
+
 The back link's label is its own subject, on its own page (#303) — the link alone
 at 560×340, and the page shell at 390 wide, where a reading column is narrow
 enough for a long destination to reach its edge:

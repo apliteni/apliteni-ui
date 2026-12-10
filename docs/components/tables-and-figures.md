@@ -36,7 +36,7 @@ muted, so put the word that names its state in one of its cells.
 **Row hover.** Under a mouse, a hovered row of a row table takes the grey `--surface-3` fill across
 its full width, and its top and bottom rules turn to `--border-strong`. The fill and the rules
 change at once. The row keeps its height, the text does not move, and a control in the row stays
-at rest. The row's ends are square. A selected row keeps its own wash. Keyboard focus draws the
+at rest. The row's ends are square, except in a flat card. A selected row keeps its own wash. Keyboard focus draws the
 kit's focus ring on the row. In forced colours the row takes a dotted outline. A touch screen shows
 no hover.
 
@@ -95,7 +95,8 @@ the edge, icon or labelled. Where the table scrolls down, a classic scroll bar t
 the right end. Only a row's hover band and a selected row's band reach past the edge. A table, or
 its scroll frame, reaches by its cell padding: 16px, 12px compact and 20px comfortable. At 560px and
 narrower each table reaches 12px. Keep that much room beside the card, as the page's side padding
-does. A selected row's band ends take the card's 12px corner. A hovered row's ends are square.
+does. A selected row's band ends take the card's 12px corner, and a hovered row's band ends take it
+too. The hovered row's rules turn round its ends. In forced colours a hovered row's ends stay square.
 
 **Idle scroll bar.** On a screen that hovers, a table frame hides its scroll bar thumb while idle,
 in a card or not. See [Scroll bars](../foundations.md#scroll-bars).
