@@ -165,6 +165,7 @@
   "./TopBar.stories.tsx:AccountOpen": [0, 0, 6],
   "./TopBar.stories.tsx:DisabledAccountRow": [0, 0, 3],
   "./TopBar.stories.tsx:Full": [0, 0, 6],
+  "./TopBar.stories.tsx:Reading": [0, 0, 7],
   "./TopBar.stories.tsx:SignedOut": [0, 0, 3],
   "./TopBar.stories.tsx:VersionOpen": [0, 0, 6],
   "./showcases/Notifications.stories.tsx:PhonePage": [0, 5, 6],

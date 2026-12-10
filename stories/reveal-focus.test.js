@@ -223,6 +223,10 @@ const LEDGER = {
       + 'revealed — a value or a clearable chip swaps it for the real control. The clear copy is inert '
       + 'and its button carries tabIndex -1, so nothing inside it can take focus',
   },
+  '.topbar--reading .ui-nav__tab-label::after': {
+    noFocus: 'the semibold copy of a tab label that reserves its room in the reading bar is never shown; '
+      + 'it holds text and no control',
+  },
 };
 
 /** Every curtain the sheets declare, as `selector → [where:line]`. */
