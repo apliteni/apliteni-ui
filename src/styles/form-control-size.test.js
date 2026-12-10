@@ -66,6 +66,8 @@ test('the check reports a form whose button keeps the default height', async () 
   assert.notDeepEqual(heights(css.replace(rule, ''), html), WANT, 'the check passes without the form rule');
 });
 
+// Limit: JSDOM lays out no webkit datetime pseudo, so the test reads the declaration that
+// clears the browser's wrapper padding, not a resolved height.
 test('a date input clears the browser wrapper padding, so it matches a text input', () => {
   assert.match(kitStylesheet(), /\.ui-input\[type="date"\]::-webkit-datetime-edit-fields-wrapper\s*\{\s*padding-block:\s*0;\s*\}/);
 });

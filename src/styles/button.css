@@ -139,19 +139,19 @@
 
 .ui-btn--link {
   background: transparent;
-  border-color: transparent;
+  border: 0;
   color: var(--accent);
   padding-inline: 0;
-  font-size: inherit;
-  line-height: inherit;
-  min-height: 0;
+  padding-block: 0;
+  --btn-font: inherit;
+  --btn-line: inherit;
 }
+.ui-btn.ui-btn--link { min-height: 0; }
 .ui-btn--link .ui-btn__label-slot { overflow: visible; }
 .ui-btn--link[aria-busy="true"] .ui-btn__label-slot { overflow: hidden; }
 .ui-btn--link .ui-btn__label { text-decoration: underline; text-underline-offset: 0.2em; }
 .ui-btn.ui-btn--link:hover {
   background: transparent;
-  border-color: transparent;
   color: var(--strong);
 }
 

@@ -324,6 +324,13 @@ const ROWS_FIELD = await markup(({ h, kit }) => {
     h(kit.Segmented, { label: 'View', value: 'table', onChange: noop, options: [{ label: 'Table', value: 'table' }, { label: 'Board', value: 'board' }] }));
 });
 
+const ROWS_FIELD_HINT = await markup(({ h, kit }) => {
+  const noop = () => {};
+  return h('div', { className: 'ui-toolbar' },
+    h(kit.SelectField, { label: 'Currency', hint: 'Base currency' }, h('option', null, 'EUR')),
+    h(kit.Segmented, { label: 'View', value: 'table', onChange: noop, options: [{ label: 'Table', value: 'table' }, { label: 'Board', value: 'board' }] }));
+});
+
 /** Each control in each row, with the first box on its way to the row that does not stretch it. */
 const rowWalk = (css) => {
   const { window } = new JSDOM(`<style>${css}</style>${ROWS}`);
@@ -367,6 +374,18 @@ test('a segmented control beside a labelled field keeps its own height', () => {
   try {
     const seg = window.document.querySelector('.ui-toolbar > .ui-seg');
     assert.equal(window.getComputedStyle(seg).alignSelf, 'end');
+  } finally {
+    window.close();
+  }
+});
+
+test('a segmented control beside a field with a hint stays level with the control', () => {
+  const { window } = new JSDOM(`<style>${SHEETS}</style>${ROWS_FIELD_HINT}`);
+  try {
+    const seg = window.document.querySelector('.ui-toolbar > .ui-seg');
+    const hint = window.document.querySelector('.ui-field__hint');
+    assert.equal(window.getComputedStyle(seg).alignSelf, 'end');
+    assert.equal(window.getComputedStyle(hint).position, 'absolute');
   } finally {
     window.close();
   }

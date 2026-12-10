@@ -405,7 +405,7 @@
 .ui-app__search:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
 /* The same glyph the palette draws in its own search box, at the same box and the
    same stroke: the trigger and the thing it opens are not two search marks.
-   src/styles/command-palette.css:113 `.ui-cmdk__search-ic svg` */
+   src/styles/command-palette.css:114 `.ui-cmdk__search-ic svg` */
 .ui-app__search-ic { display: flex; flex: none; }
 .ui-app__search-ic svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2.2; }
 /* Part of the button's name, so it is squeezed rather than dropped: an ellipsis
@@ -636,6 +636,13 @@
 .ui-toolbar :where(div:has(.ui-filter-bar)) { display: grid; }
 .ui-toolbar > .ui-seg { align-self: stretch; }
 .ui-toolbar:has(> .ui-field) > .ui-seg { align-self: end; }
+.ui-toolbar > .ui-field { position: relative; }
+.ui-toolbar > .ui-field > :is(.ui-field__hint, .ui-field__error) {
+  position: absolute;
+  top: 100%;
+  inset-inline-start: 0;
+  max-width: 100%;
+}
 /* A wordless button on a toolbar is a circle of the row's height. A wrapping row cannot
    give a stretched box a width from its height, so the button takes the height that
    the row gets: a chip's height beside a filter bar, and beside a full field the field's

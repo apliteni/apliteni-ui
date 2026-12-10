@@ -10,6 +10,11 @@ import { substitute, tokensFor } from '../../stories/lib/contrast.js';
 const css = substitute(readFileSync(new URL('./button.css', import.meta.url), 'utf8'),
   tokensFor('dark', 'default'));
 
+// Limit: substitute() collapses a component-local property to its last definition, so the
+// link tests drop --btn-font and --btn-line and let JSDOM resolve them through the cascade.
+const linkCss = substitute(readFileSync(new URL('./button.css', import.meta.url), 'utf8'),
+  (() => { const vars = new Map(tokensFor('dark', 'default')); vars.delete('--btn-font'); vars.delete('--btn-line'); return vars; })());
+
 const glyphs = async (size, sheet = css) => {
   const html = await markup(({ h, kit }) => h(kit.Button, { size, icon: 'copy', iconRight: 'arrowRight' }, 'Copy'));
   const dom = new JSDOM(`<style>${sheet}</style>${html}`);
@@ -45,7 +50,7 @@ test('the check reports an xs glyph that keeps the default size', async () => {
 // pointer, so the sheet's :hover is read as a class. It reads the cascade, not the paint.
 const hovered = async () => {
   const html = await markup(({ h, kit }) => h(kit.Button, { variant: 'link' }, 'Open report'));
-  const dom = new JSDOM(`<style>${css.replaceAll(':hover', '.is-hover')}</style>${html}`);
+  const dom = new JSDOM(`<style>${linkCss.replaceAll(':hover', '.is-hover')}</style>${html}`);
   try {
     const button = dom.window.document.querySelector('.ui-btn--link');
     button.classList.add('is-hover');
@@ -73,18 +78,35 @@ test('a hovered link button underlines its label once, at the label offset', asy
 const inlineLink = async () => {
   const html = await markup(({ h, kit }) => h('p', { style: { fontSize: '18px', lineHeight: '27px' } },
     'Created by ', h(kit.Button, { variant: 'link' }, 'Maya Lindqvist')));
-  const dom = new JSDOM(`<style>${css}</style>${html}`);
+  const dom = new JSDOM(`<style>${linkCss}</style>${html}`);
   try {
     const button = dom.window.document.querySelector('.ui-btn--link');
     const style = dom.window.getComputedStyle(button);
-    return { font: style.fontSize, line: style.lineHeight, min: style.minHeight };
+    return { font: style.fontSize, line: style.lineHeight, min: style.minHeight, pad: style.paddingTop, edge: style.borderTopWidth };
   } finally {
     dom.window.close();
   }
 };
 
-test('a link button in a line of text takes the line size and leading', async () => {
-  assert.deepEqual(await inlineLink(), { font: '18px', line: '27px', min: '0px' });
+test('a link button in a line of text takes the line size and leading, and adds no box', async () => {
+  assert.deepEqual(await inlineLink(), { font: '18px', line: '27px', min: '0px', pad: '0px', edge: '0px' });
+});
+
+const sizedLink = async (size) => {
+  const html = await markup(({ h, kit }) => h(kit.Button, { variant: 'link', size }, 'Open report'));
+  const dom = new JSDOM(`<style>${linkCss}</style>${html}`);
+  try {
+    const button = dom.window.document.querySelector('.ui-btn--link');
+    const style = dom.window.getComputedStyle(button);
+    return { font: style.fontSize, min: style.minHeight };
+  } finally {
+    dom.window.close();
+  }
+};
+
+test('an sm or lg link keeps its size font and no box height', async () => {
+  assert.deepEqual(await sizedLink('sm'), { font: '13px', min: '0px' });
+  assert.deepEqual(await sizedLink('lg'), { font: '15px', min: '0px' });
 });
 
 // An sm button and a pill dropdown trigger stand level at 32px. #814

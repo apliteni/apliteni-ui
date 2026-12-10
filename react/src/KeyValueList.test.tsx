@@ -77,8 +77,8 @@ it('passes native attributes and keeps caller classes', () => {
 it('widens the label column with labelWidth, and keeps two-word labels on one line by default', () => {
   const { container } = render(<KeyValueList rows={[{ label: 'Account number', value: 'DE00' }]} labelWidth="10rem" />);
   expect(container.querySelector('dl')!.style.getPropertyValue('--ui-kv-label')).toBe('10rem');
-  expect(kvSheet()).toContain('grid-template-columns: var(--ui-kv-label, max-content) minmax(0, 1fr)');
-  expect(kvSheet()).toContain('grid-template-columns: repeat(2, var(--ui-kv-label, max-content) minmax(0, 1fr))');
+  expect(kvSheet()).toContain('grid-template-columns: var(--ui-kv-label, minmax(calc(var(--space-6) * 5), calc(var(--space-6) * 8))) minmax(0, 1fr)');
+  expect(kvSheet()).toContain('grid-template-columns: repeat(2, var(--ui-kv-label, minmax(calc(var(--space-6) * 5), calc(var(--space-6) * 8))) minmax(0, 1fr))');
 });
 
 it('has no axe violations for sections, missing and redacted values', async () => {
