@@ -9,12 +9,12 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { CHART_FLOOR, bridgeWalk, chartScale, pointTarget } from '@apliteni/apliteni-ui';
-import { Dropdown } from './Dropdown';
 import { Segmented } from './Segmented';
-import { Tooltip } from './Tooltip';
 import { CardTools } from './primitives/Card';
 import { placeTip } from './tip';
-import { FlowChart, useTextWidth, type ChartFlow, type ChartFlowOrder } from './FlowChart';
+import { FlowChart, type ChartFlow, type ChartFlowOrder } from './FlowChart';
+import { ChartHead, type ChartRange, type ChartTrend } from './chart-head';
+import { useTextWidth } from './chart-measure';
 import {
   LOOK_DEFAULT, Shares, TONE_CYCLE, keyShape, lookBox, lookDrawing, lookMarks, overlaps, pct, point,
   type ChartAreaLook, type ChartDonutLook, type ChartLineLook, type ChartMonthsLook, type ChartSlice,
@@ -128,9 +128,6 @@ type ChartPickable = {
   selected?: number | null;
   onSelect?: (index: number) => void;
 };
-
-export type ChartTrend = { value: string; basis: string };
-export type ChartRange = { value: string; label: string };
 
 /** A series of a line, an area or a stacked chart. Its `shape` is the variant's. */
 export type ChartLookSeries = Omit<ChartSeries, 'shape'>;
@@ -407,8 +404,6 @@ function useTapFloor() {
   }, []);
   return floor;
 }
-
-
 
 /** What a bar is worth: its length, read in the direction its band grows. */
 function barValue(bar: { band: Band; from: number; to: number }) {
@@ -1182,26 +1177,8 @@ export function Chart(props: ChartProps) {
      at the row's end. The trend stands beside the figure it changes, never on
      the plot, and its tooltip says what it is measured against.
      why: guidelines/charts.md#put-the-trend-in-the-charts-head */
-  const shownRange = ranges?.find((r) => r.value === range);
-  const pickRange = ranges && ranges.length > 0 && (
-    <Dropdown variant="select" triggerClass="ui-dropdown__trigger--text" ariaLabel={`${title}, range`}
-      align="start" value={shownRange?.label} selectedValue={range}
-      items={ranges.map((r) => ({ value: r.value, label: r.label }))}
-      onSelect={(value) => onRangeChange?.(String(value))} />
-  );
-  const summary = (figure || trend || pickRange) && (
-    <div className="ui-chart__summary">
-      {figure && <p className="ui-stat__value">{figure}</p>}
-      {(pickRange || trend) && (
-        <div className="ui-chart__range">
-          {pickRange}
-          {trend && (
-            <Tooltip text={trend.basis}><span className="ui-chart__trend">{trend.value}</span></Tooltip>
-          )}
-        </div>
-      )}
-    </div>
-  );
+  const summary = <ChartHead title={title} figure={figure} trend={trend} ranges={ranges} range={range}
+    onRangeChange={onRangeChange} />;
   const noun = look?.layout === 'ring' ? 'slices'
     : look?.layout === 'rows' || look?.layout === 'named' ? 'rows' : 'columns';
 

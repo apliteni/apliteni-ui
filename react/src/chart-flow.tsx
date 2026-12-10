@@ -15,10 +15,16 @@ const FOOT = 4;
 const SLOT = 32;
 const LABEL_GAP = 8;
 const THIN = 12;
-/** The tones the source nodes take in order. The joined node and the uses take neutral. */
-const SOURCE_TONES: FlowTone[] = ['accent', 'accent-soft', 'info', 'warn', 'good', 'bad'];
-/** The joined node's key, distinct from every caller name. */
+/** The least width the band column keeps, so the bands never run backwards. */
+const MIN_BAND = 2;
+/** The tones the source nodes take in order, the kit's own cycle. The seventh
+ *  is neutral, the tone the joined node and the uses take. */
+const SOURCE_TONES: FlowTone[] = ['accent', 'accent-soft', 'info', 'warn', 'good', 'bad', 'neutral'];
+/** The joined node's key, distinct from every caller name, so a flow to a real
+ *  node named like `otherLabel` never joins the combined one. */
 const OTHER = '\u0000other';
+/** The joined node's reserved id token, distinct from a `source:Name` id. */
+const OTHER_ID = 'other';
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const px = (n: number) => Math.round(n * 10) / 10;
@@ -93,7 +99,7 @@ export function buildFlowModel(
     return { source: flow.source, use: flow.use, value: flow.value, share: total > 0 ? flow.value / total : 0 };
   });
   const node = (side: 'source' | 'use', key: string, tone: FlowTone): FlowNode => ({
-    side, id: `${side}:${key === OTHER ? otherLabel : key}`, key,
+    side, id: `${side}:${key === OTHER ? OTHER_ID : key}`, key,
     name: key === OTHER ? otherLabel : key, tone, value: 0, flows: [],
   });
   const sources = from.keys.map((key, i) => node('source', key, key === OTHER ? 'neutral' : SOURCE_TONES[i]));
@@ -123,6 +129,8 @@ export type PlacedNode = FlowNode & {
   slotTop: number; slot: number; h: number; y: number;
   x: number; textX: number; labelY: number; amountY: number;
   hitX: number; hitW: number;
+  /** The name as drawn, shortened with an ellipsis when the gutter is capped. */
+  label: string;
 };
 
 export type PlacedBand = FlowEdge & {
@@ -155,6 +163,21 @@ const fitScale = (model: FlowModel, room: number, gap: number) => {
   return low;
 };
 
+/** A label shortened to fit `max` px, with an ellipsis. The readout and the
+ *  text alternative keep the full name. */
+const fitLabel = (text: string, max: number, measure: FlowMeasure) => {
+  if (measure(text, 'regular') <= max) return text;
+  if (max <= 0) return '';
+  let lo = 0;
+  let hi = text.length;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (measure(text.slice(0, mid) + '…', 'regular') <= max) lo = mid;
+    else hi = mid - 1;
+  }
+  return lo > 0 ? text.slice(0, lo) + '…' : '…';
+};
+
 /**
  * The boxes the flow chart draws in. `nodeWidth` and `nodeGap` are clamped so
  * that no node label meets its neighbour and the bands keep some width.
@@ -185,9 +208,14 @@ export function flowLayout(
     for (const n of nodes) widest = Math.max(widest, measure(n.name, 'regular'), measure(format(n.value), 'semibold'));
     return widest + LABEL_GAP;
   };
-  const left = gutter(model.sources);
-  const right = gutter(model.uses);
-  const nodeW = Math.max(2, Math.min(nodeWidth, Math.max(2, Math.floor((plotWidth - left - right) / 2))));
+  const rawLeft = gutter(model.sources);
+  const rawRight = gutter(model.uses);
+  const nodeW = Math.max(2, Math.min(nodeWidth, Math.max(2, Math.floor((plotWidth - rawLeft - rawRight) / 2))));
+  // A long name can make the two gutters wider than the plot. Cap each so the
+  // bands keep MIN_BAND px, and shorten the labels that no longer fit.
+  const cap = Math.max(0, (plotWidth - 2 * nodeW - MIN_BAND) / 2);
+  const left = Math.min(rawLeft, cap);
+  const right = Math.min(rawRight, cap);
   const x0 = left + nodeW;
   const x1 = plotWidth - right - nodeW;
   const bend = (x0 + x1) / 2;
@@ -195,6 +223,7 @@ export function flowLayout(
     const p = placed.get(n)!;
     const isSource = n.side === 'source';
     return { ...p,
+      label: fitLabel(n.name, (isSource ? left : right) - LABEL_GAP, measure),
       x: isSource ? left : x1,
       textX: isSource ? 0 : x1 + nodeW + LABEL_GAP,
       labelY: p.slotTop + p.slot / 2 - 4,
@@ -225,9 +254,7 @@ export function flowLayout(
   return { width: plotWidth, height: plotHeight, nodes, bands, x0, x1, bend, nodeW, gap };
 }
 
-const isNode = (mark: FlowNode | FlowEdge): mark is FlowNode => 'side' in mark;
-
-export { isNode };
+export const isNode = (mark: FlowNode | FlowEdge): mark is FlowNode => 'side' in mark;
 
 /** The list a mark belongs to. */
 export const listOf = (mark: FlowNode | FlowEdge): 'source' | 'flow' | 'use' =>

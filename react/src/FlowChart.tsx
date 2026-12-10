@@ -12,6 +12,7 @@ import { createPortal } from 'react-dom';
 import { Segmented } from './Segmented';
 import { CardTools } from './primitives/Card';
 import { placeTip } from './tip';
+import { ChartHead, type ChartRange, type ChartTrend } from './chart-head';
 import { useTextWidth } from './chart-measure';
 import { placeChartTip } from './chart-tip';
 import {
@@ -20,7 +21,6 @@ import {
   type FlowModel, type FlowNode,
 } from './chart-flow';
 
-export { useTextWidth } from './chart-measure';
 export type { ChartFlow, ChartFlowOrder } from './chart-flow';
 
 /** The plot's height when the caller names none. */
@@ -45,6 +45,11 @@ export type FlowChartProps = {
   otherLabel?: string;
   nodeWidth?: number;
   nodeGap?: number;
+  figure?: string;
+  trend?: ChartTrend;
+  ranges?: readonly ChartRange[];
+  range?: string;
+  onRangeChange?: (value: string) => void;
 };
 
 type FlowCtl = {
@@ -105,6 +110,7 @@ function pickFlow(mark: FlowNode | FlowEdge | undefined, h: FlowHandlers) {
   const next = h.pick === mark.id ? null : mark.id;
   if (h.selected === undefined) h.ctl.setOwnPick(next);
   h.onSelect?.(mark.id);
+  h.ctl.setSaid(`${flowAnnounce(mark, h.env.model, h.env.format)}${next ? '. Selected.' : ''}`);
 }
 
 function flowKeyDown(event: ReactKeyboardEvent, h: FlowHandlers) {
@@ -295,6 +301,8 @@ export function FlowChart(props: FlowChartProps) {
   return (
     <div className={cx('ui-chart', 'ui-chart--flow', props.selectable && 'ui-chart--flow-pick', props.className)}
       style={{ '--ui-chart-h': `${f.plotHeight}px` } as CSSProperties}>
+      <ChartHead title={props.title} figure={props.figure} trend={props.trend} ranges={props.ranges}
+        range={props.range} onRangeChange={props.onRangeChange} />
       {f.toCard && createPortal(f.viewSwitch, f.toCard)}
       {f.showTable && !f.toCard && <div className="ui-chart__head">{f.viewSwitch}</div>}
       <div className="ui-chart__views">
@@ -366,7 +374,7 @@ function FlowPlot(props: {
               lit.has(node.id) && 'is-active', byKeys && openId === node.id && 'is-cursor')}
               x={node.x} y={node.y} width={nodeW} height={node.h}
               rx={Math.min(2, nodeW / 4, node.h / 2)} />
-            <text className="ui-chart__text" x={node.textX} y={node.labelY}>{node.name}</text>
+            <text className="ui-chart__text" x={node.textX} y={node.labelY}>{node.label}</text>
             <text className="ui-chart__text ui-chart__text--strong" x={node.textX} y={node.amountY}>{format(node.value)}</text>
           </g>
         ))}

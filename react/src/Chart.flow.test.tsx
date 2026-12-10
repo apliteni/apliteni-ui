@@ -66,6 +66,21 @@ it('clamps nodeGap and nodeWidth so rows and bands keep their room', () => {
   expect(layout.nodeW).toBeGreaterThanOrEqual(2);
 });
 
+it('caps the gutters and shortens long names so the bands keep width at 390', () => {
+  const m = buildFlowModel(
+    [{ source: 'A very long source name that overflows', use: 'A very long use name that overflows too', value: 100 }],
+    'value', 7, 'Other');
+  const layout = flowLayout(m, 390, 400, 8, 8, measure, eur);
+  expect(layout.x1 - layout.x0).toBeGreaterThanOrEqual(2);
+  for (const n of layout.nodes) {
+    const widest = measure(n.label);
+    if (n.side === 'source') expect(n.textX + widest).toBeLessThanOrEqual(layout.x0);
+    else expect(n.textX + widest).toBeLessThanOrEqual(390);
+  }
+  expect(layout.nodes[0].label).not.toBe('A very long source name that overflows');
+  expect(layout.nodes[0].label.endsWith('…')).toBe(true);
+});
+
 /* -- the model ------------------------------------------------------------- */
 
 it('joins the smallest uses into one neutral Other node at maxNodes 7', () => {
@@ -74,10 +89,32 @@ it('joins the smallest uses into one neutral Other node at maxNodes 7', () => {
   const other = m.uses[m.uses.length - 1];
   expect(other.value).toBe(500); // Gifts 210 + Bank fees 170 + Subscriptions 120
   expect(other.tone).toBe('neutral');
-  expect(other.id).toBe('use:Other');
+  expect(other.id).toBe('use:other');
   // Every source is kept: there are four, under the seven the cap allows.
   expect(m.sources.map((n) => n.name)).toEqual(['Salary', 'Freelance', 'Dividends', 'Refunds']);
   expect(m.sources.every((n) => n.tone !== 'neutral')).toBe(true);
+});
+
+it('gives seven kept sources seven tones, none undefined', () => {
+  const flows = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((s) => ({ source: s, use: 'Use', value: 10 }));
+  const m = buildFlowModel(flows, 'value', 7, 'Other');
+  expect(m.sources).toHaveLength(7);
+  expect(m.sources.every((n) => n.tone !== undefined)).toBe(true);
+  expect(new Set(m.sources.map((n) => n.tone)).size).toBe(7);
+});
+
+it('keeps the joined node id distinct from a node named like otherLabel', () => {
+  const flows = [
+    { source: 'Other', use: 'A', value: 100 },
+    { source: 'Next', use: 'A', value: 50 },
+    { source: 'Small', use: 'A', value: 10 },
+    { source: 'Tiny', use: 'A', value: 5 },
+  ];
+  const m = buildFlowModel(flows, 'value', 3, 'Other');
+  const ids = m.sources.map((n) => n.id);
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(m.sources.find((n) => n.id === 'source:Other')?.tone).toBe('accent');
+  expect(m.sources.find((n) => n.id === 'source:other')?.tone).toBe('neutral');
 });
 
 it('draws kept nodes in the input order when order is input', () => {
@@ -95,6 +132,15 @@ it('clamps maxNodes to the 3..7 the tones and the joined node allow', () => {
 });
 
 /* -- the name, and the data without a pointer ------------------------------ */
+
+it('draws the head figure in the flow chart, and none when no figure is given', () => {
+  const withFigure = flowChart({ figure: '€5,800' });
+  expect(withFigure.container.querySelector('.ui-chart__summary')).not.toBeNull();
+  expect(withFigure.container.querySelector('.ui-stat__value')).toHaveTextContent('€5,800');
+  cleanup();
+  const plain = flowChart();
+  expect(plain.container.querySelector('.ui-chart__summary')).toBeNull();
+});
 
 it('names the chart, lists every flow, and says how to step through it', () => {
   flowChart();
@@ -118,7 +164,7 @@ it('opens the readout on a band or a node with its amount and share', () => {
   expect(screen.getByRole('tooltip').querySelector('.ui-tip__label')).toHaveTextContent('Salary');
   expect(screen.getByRole('tooltip').querySelector('.ui-tip__value')).toHaveTextContent('€4,200');
   expect(screen.getByRole('tooltip').querySelector('.ui-tip__detail')).toHaveTextContent('72.4% of money in');
-  hoverFlow('use:Other');
+  hoverFlow('use:other');
   expect(screen.getByRole('tooltip').querySelector('.ui-tip__label')).toHaveTextContent('Other');
   expect(screen.getByRole('tooltip').querySelector('.ui-tip__detail')).toHaveTextContent('8.6% of money out');
 });
@@ -152,6 +198,14 @@ it('picks a node with a click and with Enter, never a band', async () => {
   expect(frame()).toHaveFocus();
   await user.keyboard('{Enter}');
   expect(onSelect).toHaveBeenCalledWith('source:Salary');
+});
+
+it('announces a picked node with Selected', () => {
+  const onSelect = vi.fn();
+  const { container } = flowChart({ selectable: true, onSelect });
+  fireEvent.click(hitOf('source:Salary'));
+  expect(onSelect).toHaveBeenCalledWith('source:Salary');
+  expect(container.querySelector('.ui-sr[role="status"]')!.textContent).toContain('Selected');
 });
 
 it('keeps a picked node and its bands lit', () => {

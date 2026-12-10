@@ -34,6 +34,7 @@ const eur = (value: number) => `${value < 0 ? '−' : ''}€${Math.abs(value).to
 /** The flow props the owner asked to tune in Storybook, one control each. */
 type FlowArgs = {
   title: string;
+  figure: string;
   order: ChartFlowOrder;
   maxNodes: number;
   otherLabel: string;
@@ -48,8 +49,8 @@ type FlowArgs = {
 function FlowDemo(props: FlowArgs) {
   const [node, setNode] = useState<string | null>(null);
   return (
-    <Card title="Money flow">
-      <Chart variant="flow" flows={FLOWS} format={eur} title={props.title}
+    <Card title="Money flow, November 2026">
+      <Chart variant="flow" flows={FLOWS} format={eur} title={props.title} figure={props.figure}
         order={props.order} maxNodes={props.maxNodes} otherLabel={props.otherLabel}
         nodeWidth={props.nodeWidth} nodeGap={props.nodeGap} table={props.table}
         selectable={props.selectable} selected={node}
@@ -64,11 +65,12 @@ const meta: Meta<typeof FlowDemo> = {
   component: FlowDemo,
   excludeStories: ['FLOWS'],
   args: {
-    title: 'Money flow, November 2026', order: 'value', maxNodes: 7, otherLabel: 'Other',
+    title: 'Money flow, November 2026', figure: '€5,800', order: 'value', maxNodes: 7, otherLabel: 'Other',
     nodeWidth: 8, nodeGap: 8, table: true, selectable: false,
   },
   argTypes: {
     title: { control: 'text' },
+    figure: { control: 'text' },
     order: { control: 'inline-radio', options: ['value', 'input'] },
     maxNodes: { control: { type: 'range', min: 3, max: 7, step: 1 } },
     otherLabel: { control: 'text' },
@@ -91,9 +93,9 @@ export const FlowSelectable: Story = {
   render: function FlowSelectableStory() {
     const [node, setNode] = useState<string | null>(null);
     return (
-      <Card title="Money flow" sub="Pick a source or a use to drill into">
+      <Card title="Money flow, November 2026" sub="Pick a source or a use to drill into">
         <Chart variant="flow" title="Money flow, November 2026, selectable"
-          flows={FLOWS} format={eur} selectable selected={node} onSelect={setNode} />
+          flows={FLOWS} format={eur} figure="€5,800" selectable selected={node} onSelect={setNode} />
       </Card>
     );
   },

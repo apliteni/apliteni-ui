@@ -2228,7 +2228,9 @@ is the most nodes a side keeps, from 3 to 7. The smallest nodes join one node on
 `otherLabel`, `Other` by default. `nodeWidth` and `nodeGap` set the node width and the gap between
 nodes, both 8px by default, and are clamped so no label overlaps another or a band. `selectable`,
 `selected` and `onSelect` pick a node: `selected` is the node's id, `source:Name` or `use:Name`, and
-a band is never picked. The readout of a node or a band says its amount and its share of the whole.
+a band is never picked. The joined node's id is the reserved `source:other` or `use:other`, whatever
+`otherLabel` prints, so a node named `Other` never collides with it. The readout of a node or a band
+says its amount and its share of the whole.
 The table shows one row for each flow, and keeps the chart's height: it scrolls inside a named
 region with a sticky header, and that region is a Tab stop only while it overflows.
 
