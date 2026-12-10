@@ -42,8 +42,7 @@ export type ChartPeriod = {
   /**
    * The period is not final. `incomplete` is the period still running,
    * `projected` a future one, and `true` any other estimate. The readout and
-   * the table name the state. A `projected` period draws as a ghost mark, and
-   * the chart at rest prints one `Projected` label from the first of them.
+   * the table name the state.
    */
   estimated?: ChartEstimate;
   /** Why it is not final. Printed in the readout and in the table. */
@@ -298,14 +297,13 @@ const LABEL_GAP = 8;
 const TEXT_SIZE = 12;
 /** The room a bar's value takes past its bar: one line of the tick's box and the gap. */
 const VALUE_ROOM = Math.ceil(TEXT_SIZE * 1.45) + TEXT_GAP;
-/** The room the "Projected" group label takes over the plot: --space-8. Its
- *  baseline is at --space-4 and the boundary starts at --space-6. */
 const GROUP_ROOM = 32;
 const GROUP_BASELINE = 16;
 const BOUNDARY_TOP = 24;
 const GROUP_WORDS = 'Projected';
 /** The ground between two bars that share a column. */
 const LANE_GAP = 2;
+const GHOST_SOLID_BELOW = 8;
 
 /** What the table prints where the caller gave no value, as the kit's numeric
  *  value formatter does. */
@@ -789,8 +787,6 @@ export function Chart(props: ChartProps) {
   const boxHeight = Math.max(plotHeight, floor);
   const boxTop = -(boxHeight - plotHeight) / 2;
   const span = scale.max - scale.min || 1;
-  /* The first projected period, where the bars chart draws its boundary and
-     the "Projected" group label over the plot. */
   const groupFrom = fit ? columns.findIndex((c) => c.projected) : -1;
   /* The group a column draws, and one bar's slot inside it. The cap is the
      mark's, so two bars in a column take two caps and the gap between them;
@@ -1468,9 +1464,6 @@ export function Chart(props: ChartProps) {
                   x1="0" x2={px(plotWidth)} y1={px(y(0))} y2={px(y(0))} />
               )}
 
-              {/* One solid boundary before the first projected period, and the
-                  words over that group. The readout and the table name each
-                  period's state. why: docs/components/tables-and-figures.md#chart */}
               {groupFrom >= 0 && (
                 <>
                   <line className="ui-chart__boundary"
@@ -1484,7 +1477,9 @@ export function Chart(props: ChartProps) {
               {marks.filter((m) => m.kind === 'bar').map((mark) => (
                 <path key={`bar-${mark.id}`} d={barPath(mark)}
                   className={cx('ui-chart__bar', `ui-chart__tone--${mark.tone}`, mark.estimated && 'is-estimated',
-                    columns[mark.column]?.projected && 'is-projected', mark.id === openId && 'is-active')} />
+                    columns[mark.column]?.projected && 'is-projected',
+                    columns[mark.column]?.projected && mark.w < GHOST_SOLID_BELOW && 'is-narrow',
+                    mark.id === openId && 'is-active')} />
               ))}
 
               {/* A bar's value over its end, or under a bar that grows down from zero. */}

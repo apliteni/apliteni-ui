@@ -617,8 +617,6 @@ it('prints the unfinished state in the readout instead of a comparison, and draw
     .toEqual(['Income', 'Spend', 'Net']);
 });
 
-// #841: an unfinished period keeps the solid mark every other period draws, and
-// the words under the plot say which periods are not final.
 const forecast: ChartPeriod[] = [
   { label: 'Oct 2026' }, { label: 'Nov 2026', estimated: 'incomplete' },
   { label: 'Dec 2026', estimated: 'projected' }, { label: 'Jan 2027', estimated: 'projected' },
@@ -649,25 +647,29 @@ it('keeps the series fill and a solid edge on an estimated period that is not pr
   expect(segments).toHaveLength(3);
 });
 
-it('draws a projected period as a ghost on a bars, a line and a rows chart, and the running one as a normal mark', () => {
-  const sheet = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: readRepo('../../src/styles/chart.css') }));
-  onTestFinished(() => sheet.remove());
-  const dash = (root: Element, selector: string) => [...root.querySelectorAll(selector)].map((el) => getComputedStyle(el).getPropertyValue('stroke-dasharray').trim());
-  expect(dash(forecastChart().container, 'path.ui-chart__bar'), 'Dec, Jan and Feb draw a dashed edge, the running Nov does not')
-    .toEqual(['none', 'none', '4 3', '4 3', '4 3']);
+it('draws a projected period as a ghost on a bars, a line and a rows chart, and the running one as a normal mark', async () => {
+  const sheet = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `:root { --chart-good: green; --chart-good-fade: pink; --text: black; }\n${readRepo('../../src/styles/chart.css')}` }));
+  onTestFinished(() => { sheet.remove(); vi.restoreAllMocks(); });
+  const paint = (el: Element, ...props: string[]) => props.map((p) => getComputedStyle(el).getPropertyValue(p).trim()).join(' ');
+  const dash = (root: Element, selector: string) => [...root.querySelectorAll(selector)].map((el) => paint(el, 'stroke-dasharray'));
+  expect(dash(forecastChart().container, 'path.ui-chart__bar'), 'Dec, Jan and Feb draw a dashed edge, the running Nov does not').toEqual(['none', 'none', '4 3', '4 3', '4 3']);
   expect(dash(document.body, 'line.ui-chart__line'), 'the line dashes from the running month on').toEqual(['none', '3 5', '3 5', '3 5']);
+  const feb = document.querySelectorAll('path.ui-chart__bar.is-projected')[2], rest = paint(feb, 'fill');
+  hover('in-4');
+  expect(paint(feb, 'fill'), 'the active ghost changes its fill, not only its edge').not.toBe(rest);
+  await tabToFrame(userEvent.setup());
+  fireEvent.keyDown(frame(), { key: 'End' });
+  expect(paint(feb, 'stroke-width', 'stroke-dasharray'), 'the focused ghost takes the solid 2px ring of a solid bar').toBe('2 none');
   cleanup();
   expect(dash(render(<Chart variant="line" title="Cash" periods={forecast.slice(0, 4)} series={costs} format={eur} />).container, 'line.ui-chart__line')).toEqual(['none', '3 5', '3 5', 'none', '3 5', '3 5']);
-  cleanup();
-  expect(dash(render(<Chart title="Cash" look="rows" periods={forecast} series={forecastSeries.slice(0, 1)} format={eur} />).container, 'path.ui-chart__bar'))
-    .toEqual(['none', 'none', '4 3', '4 3', '4 3']);
-  cleanup();
-  expect(dash(render(<Chart variant="spark" title="Cash" periods={forecast} series={forecastSeries.slice(1)} format={eur} />).container, 'line.ui-chart__line'),
-    'a sparkline dashes its projected stretch too').toEqual(['none', '3 5', '3 5', '3 5']);
+  expect(dash(render(<Chart title="Cash" look="rows" periods={forecast} series={forecastSeries.slice(0, 1)} format={eur} />).container, 'path.ui-chart__bar')).toEqual(['none', 'none', '4 3', '4 3', '4 3']);
+  expect(dash(render(<Chart variant="spark" title="Cash" periods={forecast} series={forecastSeries.slice(1)} format={eur} />).container, 'line.ui-chart__line'), 'a sparkline dashes its projected stretch too').toEqual(['none', '3 5', '3 5', '3 5']);
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(154);
+  const narrow = render(<Chart title="Cash" format={eur} periods={Array.from({ length: 24 }, (_, i) => (i > 20 ? forecast[4] : { label: `M${i}` }))}
+    series={[{ id: 'in', name: 'Cash in', values: Array(24).fill(10), tone: 'good' }]} />).container.querySelectorAll('path.ui-chart__bar.is-projected');
+  expect([...narrow].map((el) => paint(el, 'stroke-width', 'stroke-dasharray')), 'a narrow ghost draws a solid 1px edge, so two edges never merge').toEqual(Array(3).fill('1 none'));
 });
 
-// The owner struck the words under the plot from the accepted picture, so a
-// chart at rest prints no state: the readouts and the table name it.
 const restingWords = (root: Element) => root.textContent!.toLowerCase();
 
 it('prints only the one "Projected" label around the plot while no readout is open', () => {
@@ -697,9 +699,7 @@ it('reads the state with the same word in the hover, keyboard and table readouts
     .toEqual(['Incomplete', 'Projected', 'Projected', 'Projected — from the signed contracts']);
 });
 
-// #1105: one solid line stands before the first projected period, and "Projected"
-// stands over that group, not over the running period. JSDOM has no layout, so the
-// plot is the unmeasured 48px a column; the drawn pixels are in the PR captures.
+// JSDOM has no layout, so the plot is the unmeasured 48px a column; the drawn pixels are in the PR captures.
 it('draws one solid boundary and the word "Projected" before the first projected period', () => {
   const { container } = forecastChart();
   const svg = container.querySelector('.ui-chart__svg')!;

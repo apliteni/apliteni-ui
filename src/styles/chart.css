@@ -188,6 +188,7 @@
   stroke-width: 1.5;
   stroke-dasharray: 4 3;
 }
+.ui-chart__bar.is-projected.is-narrow { stroke-width: 1; stroke-dasharray: none; }
 /* Every mark draws at full strength, at rest and while another mark is active,
    so each tone keeps its 3:1 on the card and the page. A dim cannot keep it: the
    weakest tone, info on the dark card, is 3.15:1 at full strength. The mark that
@@ -198,12 +199,14 @@
 .ui-chart__bar.is-active, .ui-chart__segment.is-active, .ui-chart__dot.is-active {
   --ui-chart-tone: var(--ui-chart-hover);
 }
+.ui-chart__bar.is-projected.is-active { fill: color-mix(in srgb, var(--ui-chart-fade) 75%, var(--text)); }
 /* While keyboard focus is in the chart, the active bar, stacked part or slice
    also takes a 2px ring of --strong, so the focus has a mark of its own. */
 .ui-chart__frame:focus-visible .ui-chart__bar.is-active,
 .ui-chart__frame:focus-visible .ui-chart__segment.is-active {
   stroke: var(--strong);
   stroke-width: 2;
+  stroke-dasharray: none;
   stroke-linejoin: round;
 }
 /* The ramp's two stops, which an area uses to fade over its own values. Each
@@ -317,9 +320,6 @@
 .ui-chart__text { fill: var(--text); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .ui-chart__value { text-anchor: middle; }
 .ui-chart__value--below { dominant-baseline: hanging; }
-/* The boundary before the first projected period, and the words over
-   that group. The line keeps the old 2px ring width on purpose (#885), in the
-   neutral chart tone, and solid: a dash would read as a mark of its own. */
 .ui-chart__boundary { stroke: var(--chart-neutral); stroke-width: 2; }
 .ui-chart__group { font-weight: var(--weight-medium); }
 .ui-chart__text--strong { fill: var(--strong); font-weight: var(--weight-semibold); }
