@@ -52,7 +52,7 @@ test('a checked table row paints the quiet grey fill, not the accent wash', { sk
       await page.evaluate(() => {
         const style = document.createElement('style');
         style.textContent = '.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) '
-          + 'tbody tr:has(> .ui-table__selection :checked) > :is(td, th) '
+          + 'tbody tr:not(.is-target):has(> .ui-table__selection :checked) > :is(td, th) '
           + '{ background: color-mix(in srgb, var(--accent) var(--card-tint), var(--table-bg)); }';
         document.head.append(style);
       });

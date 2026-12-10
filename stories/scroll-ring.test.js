@@ -447,11 +447,11 @@ const PERMITTED_FORCED = {
       + 'block draws no outline and no shadow and answers no focus. The padding gives the border its pixel back. #1065',
     props: ['--ui-hover-line', 'border-block', 'padding-top', 'padding-bottom'],
   },
-  '.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked) > :is(td, th)': {
-    why: 'forced colours drop the selected row\'s quiet fill, so the row\'s cells take a Highlight '
-      + 'border above and below, the system selection colour, told apart from the hovered row\'s '
-      + 'CanvasText border. It draws no outline and no shadow and answers no focus. The padding gives the border its pixel back. #1065',
-    props: ['--ui-selected-line', 'border-block', 'padding-top', 'padding-bottom'],
+  '.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:not(.is-target):has(> .ui-table__selection :checked) > :is(td, th)': {
+    why: 'forced colours drop the selected row\'s quiet fill, so the row\'s cells take the system '
+      + 'selection fill Highlight and its text takes HighlightText, the shared selected pair. It '
+      + 'draws no outline and no shadow and answers no focus. #1065',
+    props: ['forced-color-adjust', 'background', 'color'],
   },
   '.ui-avatar:not(.ui-avatar--empty)': {
     why: 'forced colours drop the mark\'s fill, so its letters would stand bare beside the name. '

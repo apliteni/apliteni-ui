@@ -588,6 +588,32 @@ test('the linked end-cell check rejects a row table without its last-cell inset'
 });
 
 /**
+ * A checked target row keeps its accent wash. The target mark is a GROUND a reader landed
+ * on, so it must win over the selected fill: the quiet fill must not take the landing mark
+ * off a checked row. The target rules therefore keep their base selectors (no `:has(:checked)`
+ * gate), and the selected rules skip `.is-target`. The three table kinds are the row table,
+ * a dense zebra table, and a table without hover; in each a checked target row keeps the
+ * wash and takes no selected fill. Limit: this reads the selectors and matches them against
+ * fixtures; the browser gate reads the paint.
+ */
+test('a checked target row keeps its accent wash in the row, dense zebra and plain tables', () => {
+  const mark = '.ui-table tbody tr.is-target > :is(td, th)';
+  const selected = '.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:not(.is-target):has(> .ui-table__selection :checked) > :is(td, th)';
+  assert.ok(CSS.includes(mark), 'the target rule no longer marks every target row');
+  assert.ok(CSS.includes(selected), 'the selected rule no longer skips a target row');
+  const dom = new JSDOM([
+    '<table class="ui-table ui-table--hover"><tbody><tr class="is-target"><td class="ui-table__selection"><input type="checkbox" checked></td><td>Fee</td></tr></tbody></table>',
+    '<table class="ui-table ui-table--hover ui-table--zebra ui-table--dense"><tbody><tr class="is-target"><td class="ui-table__selection"><input type="checkbox" checked></td><td>Fee</td></tr></tbody></table>',
+    '<table class="ui-table"><tbody><tr class="is-target"><td class="ui-table__selection"><input type="checkbox" checked></td><td>Fee</td></tr></tbody></table>',
+  ].join('')).window.document;
+  for (const table of dom.querySelectorAll('table')) {
+    const cell = table.querySelector('tr.is-target td:last-child');
+    assert.ok(cell.matches(mark), `${table.className}: the checked target row lost its mark`);
+    assert.ok(!cell.matches(selected), `${table.className}: the checked target row takes the selected fill`);
+  }
+});
+
+/**
  * A box that scrolls a table sideways shows no scrollbar at 560px and below, and keeps it
  * above. The subjects are every rule of the card and table sheets that sets `overflow` or
  * `overflow-x` to `auto` or `scroll`, so a scroll box added later is a subject the day it
