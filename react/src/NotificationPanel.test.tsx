@@ -52,16 +52,23 @@ it('keeps a row unread when the person opens', () => {
   expect(person.closest('li')).toHaveClass('is-unread');
 });
 
+it('opens the object from free row space and marks the row read', () => {
+  const onOpen = vi.fn();
+  renderPanel({ onOpen });
+  const row = screen.getAllByRole('listitem')[0];
+  fireEvent.click(row);
+  expect(onOpen).toHaveBeenCalledWith(items[0]);
+  expect(row).not.toHaveClass('is-unread');
+  expect(row.closest('.ui-dropdown')).not.toHaveClass('open');
+});
+
 it('renders an unread row bold and a read row in the normal weight, with no dot', () => {
   const { container } = renderPanel();
   const rows = screen.getAllByRole('listitem');
   expect(rows[0]).toHaveClass('is-unread');
   expect(rows[1]).not.toHaveClass('is-unread');
-  // A link word takes the row's own weight, so an unread row's link carries no bold
-  // class of its own: the unread rule boldens the text, and the link inherits it.
   expect(rows[0].querySelector('.ui-notes__link')).toHaveClass('ui-notes__link--person');
   expect(rows[1].querySelector('.ui-notes__link')).toHaveClass('ui-notes__link--open');
-  // No dot anywhere, in any row.
   expect(container.querySelector('.ui-dot')).toBeNull();
 });
 
@@ -100,6 +107,21 @@ it('empties the panel after the Remove all confirm', () => {
   expect(screen.getByText('No notifications')).toBeInTheDocument();
 });
 
+it('names the confirm for one row with Remove all', () => {
+  render(<NotificationPanel items={[items[0]]} defaultOpen />);
+  fireEvent.click(screen.getByRole('button', { name: 'Remove all' }));
+  const modal = screen.getByRole('alertdialog');
+  expect(within(modal).getByText('Remove all 1 notification?')).toBeInTheDocument();
+});
+
+it('puts the focus on the panel after Remove all', () => {
+  renderPanel();
+  fireEvent.click(screen.getByRole('button', { name: 'Remove all' }));
+  const modal = screen.getByRole('alertdialog');
+  fireEvent.click(within(modal).getByRole('button', { name: 'Remove all' }));
+  expect(document.activeElement).toBe(screen.getByRole('dialog'));
+});
+
 it('keeps the panel behind the confirm when it is cancelled', () => {
   renderPanel();
   fireEvent.click(screen.getByRole('button', { name: 'Remove all' }));
@@ -112,6 +134,12 @@ it('keeps the panel behind the confirm when it is cancelled', () => {
 it('names the trigger with its unread count', () => {
   renderPanel({ defaultOpen: false });
   expect(screen.getByRole('button', { name: 'Notifications, 2 unread' })).toHaveAttribute('aria-expanded', 'false');
+});
+
+it('names a count above 99 as 99+ unread', () => {
+  const many = Array.from({ length: 120 }, (_, i) => ({ id: `m${i}`, unread: true, parts: ['run'] }));
+  render(<NotificationPanel items={many} defaultOpen={false} />);
+  expect(screen.getByRole('button', { name: 'Notifications, 99+ unread' })).toBeInTheDocument();
 });
 
 it('has no axe violations when open', async () => {

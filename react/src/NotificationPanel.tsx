@@ -1,59 +1,42 @@
-import { useCallback, useId, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
 import { Button } from './primitives/Button';
 import { Avatar } from './primitives/Avatar';
 import { Icon } from './primitives/Icon';
 import { Confirm } from './Confirm';
 import { Toast, useToast } from './Toast';
 
-/** Plain words between the links. A bare string stands for the same thing. */
 export type NotificationText = { kind: 'text'; text: string };
-/** The person's name: a link that opens the person and leaves the row unread. */
 export type NotificationPerson = { kind: 'person'; text: string; href: string };
-/** The object words: the row's main target. A click or a tap on free row space opens it. */
 export type NotificationObject = { kind: 'open'; text: string; href: string };
 export type NotificationPart = NotificationText | NotificationPerson | NotificationObject | string;
 
-/** A small button under the row's text, such as Accept and a ghost Decline. */
 export type NotificationRowAction = { label: string; variant?: 'secondary' | 'ghost'; onClick: () => void };
 
 export type NotificationItem = {
   id: string;
-  /** The row's words as parts, read in order. A string is plain text. */
   parts: NotificationPart[];
-  /** The person mark at the row's start. `personKey` picks the hue, `name` the letters. */
   avatar?: { personKey?: string | number; name?: string | null; src?: string };
   time?: string;
   unread?: boolean;
-  /** An optional quote under the text, clamped to one line in the small size. */
   quote?: string;
   actions?: [NotificationRowAction] | [NotificationRowAction, NotificationRowAction];
-  /** The object is gone: the `open` words are plain text and the row opens nothing. */
   gone?: boolean;
 };
 
 export type NotificationError = { message: string; onRetry: () => void };
 
 export type NotificationPanelProps = {
-  /** The notifications. The panel keeps its own working copy, so it can mark a row read,
-   *  archive and restore it, and empty the panel. */
   items: NotificationItem[];
-  /** Row size. `sm` is 13px text, `md` is 15px text and a 32px mark. */
   size?: 'sm' | 'md';
   title?: string;
   emptyTitle?: string;
   emptyText?: string;
   error?: NotificationError;
-  /** The object opened. The panel closes and the row becomes read. */
   onOpen?: (item: NotificationItem) => void;
-  /** The person opened. The panel closes and the row stays unread. */
   onOpenActor?: (item: NotificationItem) => void;
-  /** Archive ran. The row leaves, a toast with Undo shows, and no confirm is asked. */
   onArchive?: (item: NotificationItem) => void;
-  /** Undo ran. The archived row is back in its place. */
   onArchiveUndo?: (item: NotificationItem) => void;
-  /** Remove all confirmed. The panel empties with no undo. */
   onRemoveAll?: () => void;
-  /** Controlled: the host owns the open state. */
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -64,8 +47,6 @@ const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(' ')
 
 const keyId = (id: string) => id.replace(/[^\w-]/g, '') || 'row';
 
-/** The panel stands just below the bell: the number is the top it takes when fixed on a
- *  phone, and the room below it caps its height everywhere. */
 function usePlacement(
   open: boolean,
   panel: RefObject<HTMLDivElement | null>,
@@ -90,8 +71,6 @@ function usePlacement(
   }, [open, panel, trigger]);
 }
 
-/** Escape and a click outside close the panel. While the Remove-all confirm is open, the
- *  modal owns the keyboard and the outside, so the panel stays put behind it. */
 function useDismiss(
   open: boolean,
   setOpen: (next: boolean) => void,
@@ -111,6 +90,8 @@ function useDismiss(
       if (confirmOpen) return;
       const target = e.target as Node;
       if (root.current?.contains(target)) return;
+      // Why: the toast is a portal outside the root, and Undo must keep the panel open.
+      if (target instanceof Element && target.closest('.ui-toast-stack')) return;
       setOpen(false);
     };
     doc.addEventListener('keydown', onKey);
@@ -122,7 +103,6 @@ function useDismiss(
   }, [open, setOpen, confirmOpen, root, trigger]);
 }
 
-/** After a row leaves, the focus takes the next row's open link, else the panel. */
 function useRefocusAfterArchive(
   notes: NotificationItem[],
   open: boolean,
@@ -146,7 +126,6 @@ type RowHandlers = {
   onArchive: (item: NotificationItem) => void;
 };
 
-/** Archive a row, and put its Undo toast up. The undo call re-inserts the row in place. */
 function useArchive(
   notes: NotificationItem[],
   setNotes: (updater: (prev: NotificationItem[]) => NotificationItem[]) => void,
@@ -166,6 +145,7 @@ function useArchive(
       action: {
         label: 'Undo',
         onClick: () => {
+          refocus.current = index;
           setNotes((prev) => {
             const next = [...prev];
             next.splice(Math.min(index, next.length), 0, item);
@@ -204,11 +184,10 @@ function NotificationRow({
     <li
       className={cx('ui-notes__row', item.unread && 'is-unread')}
       onClick={(e) => {
-        // Free row space opens the object above the phone step, where the tap-zone
-        // sheet's hit area is not loaded. A link or a button is its own target.
         if (item.gone) return;
         if (e.target instanceof Element && e.target.closest('a, button')) return;
-        openObject(item, e);
+        // Why: the tap-zone sheet owns the row-wide hit area below the phone step, so links stay their own targets here.
+        onOpenObject(item, e);
       }}
     >
       <span className="ui-notes__mark">
@@ -244,8 +223,7 @@ function NotificationTrigger({
 }: { count: number; open: boolean; onToggle: () => void; trigger: RefObject<HTMLButtonElement | null> }) {
   const shown = count > 99 ? '99+' : String(count);
   const bellName = 'Notifications';
-  const countText = count ? `, ${count} unread` : '';
-  const title = `${bellName}${countText}`;
+  const countText = count > 0 ? `, ${shown} unread` : '';
   return (
     <button
       type="button"
@@ -253,7 +231,7 @@ function NotificationTrigger({
       aria-haspopup="dialog"
       aria-expanded={open}
       aria-label={bellName + countText}
-      title={title}
+      title={bellName + countText}
       ref={trigger}
       onClick={(e) => { e.stopPropagation(); onToggle(); }}
     >
@@ -322,6 +300,7 @@ function Panel({
 
   const [notes, setNotes] = useState<NotificationItem[]>(() => items);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [justRemovedAll, setJustRemovedAll] = useState(false);
 
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -337,6 +316,12 @@ function Panel({
   useLayoutEffect(() => {
     if (open) panel.current?.focus();
   }, [open, panel]);
+
+  useEffect(() => {
+    if (!justRemovedAll) return;
+    setJustRemovedAll(false);
+    panel.current?.focus();
+  }, [justRemovedAll]);
 
   const openObject = (item: NotificationItem, e: ReactMouseEvent) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -359,7 +344,7 @@ function Panel({
     setConfirmOpen(false);
     setNotes([]);
     onRemoveAll?.();
-    panel.current?.focus();
+    setJustRemovedAll(true);
   };
 
   const handlers: RowHandlers = { onOpenObject: openObject, onOpenActor: openActor, onArchive: archive };
@@ -381,7 +366,7 @@ function Panel({
       </div>
       <Confirm
         open={confirmOpen}
-        title={notes.length === 1 ? 'Remove 1 notification?' : `Remove all ${notes.length} notifications?`}
+        title={notes.length === 1 ? 'Remove all 1 notification?' : `Remove all ${notes.length} notifications?`}
         body="You cannot undo this."
         confirmLabel="Remove all"
         cancelLabel="Keep notifications"

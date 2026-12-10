@@ -135,6 +135,7 @@
   "./NavTabs.stories.tsx:Pill": [0, 0, 4],
   "./NavTabs.stories.tsx:Underline": [0, 0, 4],
   "./NotificationPanel.stories.tsx:Closed": [0, 0, 5],
+  "./NotificationPanel.stories.tsx:ManyUnread": [0, 0, 240],
   "./NotificationPanel.stories.tsx:Medium": [0, 0, 5],
   "./NotificationPanel.stories.tsx:Small": [0, 0, 5],
   "./SidebarNav.stories.tsx:ActiveBadge": [0, 0, 3],

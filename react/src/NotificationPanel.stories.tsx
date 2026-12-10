@@ -30,10 +30,15 @@ const items: NotificationItem[] = [
   },
 ];
 
-// The bell sits at the end of the canvas, as it does in a top bar, so the panel hangs
-// left from it and stays on the canvas. The panel is absolutely placed.
+const many: NotificationItem[] = Array.from({ length: 120 }, (_, i) => ({
+  id: `many-${i}`,
+  unread: true,
+  time: '09:12',
+  parts: [{ kind: 'person', text: `Person ${i}`, href: '#/members/person' }, ' ', { kind: 'open', text: `sent run ${i}`, href: '#/runs/run' }],
+}));
+
 const Stage = ({ children }: { children: ReactNode }) => (
-  <div style={{ display: 'flex', justifyContent: 'flex-end', padding: 24, minHeight: 460 }}>
+  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-start', padding: 24, minHeight: 460 }}>
     {children}
   </div>
 );
@@ -56,6 +61,7 @@ export const FailedLoad: Story = {
   args: { items: [], error: { message: 'Notifications did not load.', onRetry: () => {} } },
   render: (args) => open(args),
 };
+export const ManyUnread: Story = { args: { items: many }, render: (args) => open(args) };
 export const Closed: Story = {
   render: (args) => <Stage><NotificationPanel {...args} /></Stage>,
 };

@@ -1967,7 +1967,7 @@ medium panel wide. Its head holds the title and Remove all, and the list scrolls
 An unread row shows every word and its time in bold, and a read row shows every word in the normal
 weight. No row shows a dot. A link word has no underline and no bold of its own: the row's own
 weight and ink are its look, and the hover fill and the focus ring are its signs. A row whose
-object is gone shows the object words as plain text.
+object is gone shows the object words as plain text and takes no hover fill.
 
 **On a phone.** At 560px and narrower the panel is fixed to the viewport, with a gap on each side.
 

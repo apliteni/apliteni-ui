@@ -1,14 +1,3 @@
-/* ============================================================================
- * Notification panel — a popover from a bell button whose rows hold links and
- * buttons inside their text. The list part is `.ui-notes`; the bell, the count
- * and the panel are `.ui-notification__*`. The panel borrows the dropdown
- * panel's floating paint, so it sits inside a `.ui-dropdown` root and opens
- * with the root's `.open` class.
- *
- * why: docs/components.md#notification-panel
- * ========================================================================== */
-
-/* The bell is a ghost icon button; the count pill hangs off its top-right corner. */
 .ui-notification__trigger { position: relative; }
 .ui-notification.open > .ui-notification__trigger { background: var(--surface-3); /* code-bg: inherit — the bell's open fill, as a dropdown trigger keeps it. */ }
 .ui-notification__count {
@@ -30,8 +19,6 @@
   background: var(--signal-solid-danger); /* code-bg: inherit — a count, not a surface a chip stands on. */
 }
 
-/* The panel caps at a medium panel and the room below the bell, and it scrolls its
- * list inside the panel while the head stays put. */
 .ui-dropdown__panel.ui-notification__panel {
   display: flex;
   flex-direction: column;
@@ -53,10 +40,10 @@
     inset-inline: var(--space-4);
     top: var(--ui-notification-top, 64px);
     inline-size: auto;
+    max-inline-size: none;
   }
 }
 
-/* The list of rows, a `ul`. */
 .ui-notes {
   list-style: none;
   margin: 0;
@@ -85,13 +72,10 @@
   padding: var(--space-2) var(--space-3);
   font-size: var(--text-sm);
 }
-/* The row takes a fill under the pointer. A person link or a button has a fill of its
- * own, so the row gives its fill back while the pointer is on one. */
 .ui-notes__row:hover { background: var(--surface-2); /* code-bg: inherit — the row carries no chip; its fill is a hover, not a ground. */ }
 .ui-notification__panel > .ui-notes .ui-notes__row:hover { background: var(--float-row-fill); /* code-bg: inherit — the panel row's own hover fill, not a ground a chip stands on. */ }
 .ui-notes__row:hover:has(.ui-btn:hover, .ui-notes__link--person:hover) { background: none; }
-/* A row whose object is gone has no open link and opens nothing, so it takes no fill. */
-.ui-notes__row:not(:has(.ui-notes__link--open)):hover { background: none; }
+.ui-notification__panel > .ui-notes .ui-notes__row:where(:not(:has(.ui-notes__link--open))):hover { background: none; }
 
 .ui-notes__mark { flex: none; width: var(--ui-notes-mark); display: inline-flex; }
 .ui-notes__main {
@@ -105,9 +89,6 @@
 .ui-notes--sm .ui-notes__main { gap: 0; }
 .ui-notes__text { margin: 0; overflow-wrap: anywhere; }
 
-/* Each link draws no underline and takes the row's own ink and weight: 700 in an unread
- * row, the normal weight in a read row. The fill under the pointer and the kit ring are
- * the link's signs. One rule holds the look, so a later change is one line (#1103). */
 .ui-notes__link {
   padding-inline: calc(var(--space-1) / 2);
   margin-inline: calc(var(--space-1) / -2);
@@ -120,7 +101,6 @@
 .ui-notes__link--person:hover { background: var(--surface-2); /* code-bg: inherit — the person link's own hover fill, not a ground a chip stands on. */ }
 .ui-notes__link--person:active { background: var(--press-fill); }
 
-/* Unread: every word and the time are bold. Read: every word takes the normal weight. */
 .ui-notes__row.is-unread .ui-notes__text { color: var(--strong); font-weight: var(--weight-bold); }
 .ui-notes__row.is-unread .ui-notes__time { color: var(--strong); font-weight: var(--weight-bold); }
 
@@ -135,9 +115,6 @@
 }
 .ui-notes--sm .ui-notes__quote { -webkit-line-clamp: 1; font-size: var(--text-xs); line-height: var(--line-detail); }
 
-/* The person link and the buttons sit above the row-wide hit area that the tap-zone
- * sheet gives the object words below the phone step, as the dropdown's rows with parts
- * do (#1103). The row's own click handler opens the object on free row space above it. */
 .ui-notes__link--person,
 .ui-notes__row .ui-btn { position: relative; z-index: var(--z-base); }
 
@@ -146,12 +123,9 @@
   line-height: var(--ui-notes-line);
 }
 
-/* Archive stands at the row's end, hanging its padding out so its glyph meets the row's
- * text edge, and draws its ring inward, as the dropdown row's Archive does. */
 .ui-notes__archive {
   flex: none;
   margin-block: calc((var(--ui-notes-mark) - var(--btn-height-sm)) / 2);
   margin-inline-end: calc(-1 * (var(--btn-pad-y) + 1px));
 }
 .ui-notes__archive:focus-visible { outline: var(--ring-scroll); outline-offset: var(--ring-scroll-offset); }
-
