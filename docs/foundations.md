@@ -69,6 +69,14 @@ small controls is `--tap-gap` (20px), and the view strip wraps its rows `--space
 A label starts on the text edge of the nearest drawn surface: the page column, a card, a panel or
 a box.
 
+## Control height ladder
+
+Every control draws at one of four heights. **The steps:** xs 24px, sm 32px, md 36px and
+lg 50px. xs is a button or an icon button in a table row. sm is for toolbars and dense
+panels. md is the default outside a form. lg is for forms. On a touch screen a step under
+50px keeps its height, and an invisible 44px layer takes the finger around it; lg already
+reaches the floor and has no layer.
+
 ## Control corners
 
 **Every control that a reader presses is a pill.** This covers each button size, each dropdown
