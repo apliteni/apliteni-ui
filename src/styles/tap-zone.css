@@ -1,6 +1,6 @@
-/* apliteni-ui — the tap zone. Below the phone step, to a coarse pointer, a
- * control that draws smaller than --tap-min carries a transparent layer that
- * reaches the floor, and no control is drawn any bigger. Zones alone do not
+/* apliteni-ui — the tap zone. To a coarse pointer, a control that draws
+ * smaller than --tap-min carries a transparent layer that reaches the floor,
+ * and no control is drawn any bigger. Zones alone do not
  * finish it: a layer takes HALF the clear space its container declares, so
  * where the kit packs small controls closer than that, the GAP opens to
  * --tap-gap. The controls keep their size; the space between them grows.
@@ -8,7 +8,7 @@
  * Read LAST, after every component sheet — see src/index.css — because each
  * opening overrides a gap one of them already set.
  *
- * why: docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step
+ * why: docs/foundations.md#a-tap-reaches-the-floor-on-a-touch-screen
  * Held by stories/tap-zone.test.js, measured in a browser at 390.
  */
 
@@ -43,7 +43,7 @@
   --tap-clear-y: 0px;
 }
 
-@media (max-width: 560px) and (pointer: coarse) {
+@media (pointer: coarse) {
   /* The containing block for every layer below. `.ui-btn` already has it; the
      rest take it only inside this query, because `position: relative` lifts a
      control over the in-flow one beside it and that changes who wins a shared
@@ -85,7 +85,9 @@
     .ui-back,
     .ui-query__remove,
     .ui-chart__range > .ui-tip-host > .ui-focusable,
-    .toggle
+    .toggle,
+    /* A field's layer, drawn on the wrapper around its input or select. */
+    .ui-tap
   )::after {
     content: "";
     position: absolute;
@@ -95,6 +97,13 @@
     width: min(max(100%, var(--tap-min)), calc(100% + var(--tap-clear-x)));
     height: min(max(100%, var(--tap-min)), calc(100% + var(--tap-clear-y)));
   }
+
+  /* A field's layer sits behind its text, so a tap on the band above or below the field
+     still lands on the wrapper and can put the caret in the field. The clearance is the
+     room the field's own text and the label or hint around it leave: enough to reach the
+     floor, never past the next target. */
+  .ui-tap { isolation: isolate; --tap-clear-y: var(--tap-gap); }
+  .ui-tap::after { z-index: -1; }
 
   /* ::after on these is spoken for — the tick and the dot, the toast close's
      glyph plate — so the existing ::before grows, floored at --tap-aa. The
@@ -413,14 +422,12 @@
     --tap-clear-x: calc(var(--space-3, 12px) + 2px);
     --tap-clear-y: calc(var(--space-3, 12px) + 2px);
   }
-}
 
-/* The steps pager keeps the floor on every touch screen, as docs/components.md#pagination
-   promises, so this one block has no width clause. Its steps are fixed 32px squares with a 1px
-   edge. The row opens across to 44 less the drawn step, and each layer takes 6px past its edge,
-   half the gap. Down, the layer takes 6px above and below the step. The steps keep their size,
-   and a mouse sees no change. #877 */
-@media (pointer: coarse) {
+  /* The steps pager keeps the floor on every touch screen, as docs/components.md#pagination
+     promises. Its steps are fixed 32px squares with a 1px edge. The row opens across to 44
+     less the drawn step, and each layer takes 6px past its edge, half the gap. Down, the
+     layer takes 6px above and below the step. The steps keep their size, and a mouse sees
+     no change. #877 */
   .ui-pager--steps .ui-pager__steps {
     column-gap: var(--space-3, 12px) !important;
     --tap-clear-x: calc(var(--space-3, 12px) + 2px);

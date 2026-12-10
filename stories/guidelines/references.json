@@ -21,7 +21,7 @@
   "filter-bar": [
    {
     "file": "react/src/FilterBar.tsx",
-    "pattern": "<fieldset ref={bar} className={size === 'sm' ? 'ui-filter-bar ui-filter-bar--sm' : 'ui-filter-bar'}"
+    "pattern": "<fieldset ref={bar} className={`ui-filter-bar${size === 'sm' ? ' ui-filter-bar--sm' : ''}${size === 'lg' ? ' ui-filter-bar--lg' : ''}`}"
    },
    {
     "file": "src/styles/filter-bar.css",
@@ -59,7 +59,7 @@
    },
    {
     "file": "src/styles/tap-zone.css",
-    "pattern": "@media (max-width: 560px) and (pointer: coarse)"
+    "pattern": "@media (pointer: coarse)"
    }
   ],
   "tap-spacing": [

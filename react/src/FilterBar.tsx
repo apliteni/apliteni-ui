@@ -14,7 +14,7 @@ export type FilterBarProps = { filters: Filter[]; label?: string; clearLabel?: s
   add?: AddFilter[]; addLabel?: string;
   /** `sm` gives the chips, Filter and Clear all the small control height: 32px with a mouse,
    *  44px on a touch screen, level with a small SearchField, Dropdown and Button. */
-  size?: 'sm';
+  size?: 'sm' | 'md' | 'lg';
   onClear: () => void; onChange: (id: string, value: string | undefined) => void;
   onAdd?: (id: string, value: string | undefined) => void };
 
@@ -81,7 +81,7 @@ export function FilterBar({ filters, label = 'Filters', clearLabel = 'Clear all'
     if (target) target.focus();
     else focusNextStop(bar.current);
   });
-  return <div><fieldset ref={bar} className={size === 'sm' ? 'ui-filter-bar ui-filter-bar--sm' : 'ui-filter-bar'} data-filter-bar="" disabled={blocked} aria-busy={busy || undefined} tabIndex={-1}
+  return <div><fieldset ref={bar} className={`ui-filter-bar${size === 'sm' ? ' ui-filter-bar--sm' : ''}${size === 'lg' ? ' ui-filter-bar--lg' : ''}`} data-filter-bar="" disabled={blocked} aria-busy={busy || undefined} tabIndex={-1}
     onBlur={event => {
       if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) focused.current = null;
     }}>

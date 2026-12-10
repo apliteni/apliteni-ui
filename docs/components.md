@@ -931,8 +931,8 @@ state, so the check never sets a disabled option. A long value ends in an ellips
 title shows it in full.
 
 **Size.** In a `Field` the part has the height of a text input. Elsewhere it has the 32px size of a
-row control, and as the first part of a table cell its value starts on the column edge. Below 560px
-on a touch screen, the check and the dismiss mark keep a 44px tap zone. The part stays on one line.
+row control, and as the first part of a table cell its value starts on the column edge. On a touch
+screen, the check and the dismiss mark keep a 44px tap zone. The part stays on one line.
 In a table, set the column's `width` to its widest state, the value with its check and dismiss mark,
 so an act moves no column and no row.
 
@@ -1121,8 +1121,8 @@ row. `neutral` is a deprecated no-op kept for compatibility, and goes at the nex
 `icon` draws a glyph before its label. With `iconOnly`, the glyph is the whole button, and the label
 is its name and its hover title. The wordless choice draws a 32px tile around the 20px view icon,
 which is larger than the 16px lead of a labelled option. Below the phone step it keeps a 44px tap
-zone outside the tile, as the back link does. A small wordless switch on a toolbar is 32px with a
-mouse and 44px on a touch screen.
+zone outside the tile, as the back link does. A small wordless switch on a toolbar is 32px, and on
+a touch screen its tap layer gives 44px.
 
 **What the user sees.** Each option is a square-cornered tile with a 1px edge. By default the
 chosen tile has the grey selected fill, no edge and a semibold label, with no accent. It shows no
@@ -1198,7 +1198,7 @@ and `onAdd` add a Filter control after the chips. Its menu holds one section for
 the bar does not show, with a search field from ten values. When you add the filter in the same
 update, the focus goes to the new chip. `clearLabel`, `clearVariant` and `addLabel` change the words
 and the look. `size="sm"` gives the chips, Filter and Clear all the
-[small control height](#toolbar). Without `size`, a chip is 40px high.
+[small control height](#toolbar). Without `size`, a chip is 36px high.
 
 **What the user sees.** A chip shows only the chosen value, or the filter name without a value. Each
 chip takes the width of its longest value, up to its cap. The cap is 128px, with the chip's edge,
@@ -1249,10 +1249,10 @@ of the title row instead, as on the task page.
 **What the user sees.** Each control on a toolbar line has the same height, so a button beside a
 field has the same top and bottom edge. Do not change the size of a control to make it fit. A small
 row gives each control `size="sm"`: the search field, the filter bar, a dropdown, a Segmented and a
-button. They are 32px high with a mouse and 44px on a touch screen, so a small field reaches the
-tap floor by its own height. A wordless small button is a circle of that height. The size prop sets the height, not the page structure. So a search field or a
+button. They are 32px high, and on a touch screen the tap layer gives each 44px. A wordless small
+button is a circle of that height. The size prop sets the height, not the page structure. So a search field or a
 filter bar in a wrapper, or on a line of its own outside the toolbar, keeps it. On a touch screen a
-small button or Segmented takes 44px as a direct child of `.ui-toolbar`. Without React, the classes
+small button or Segmented keeps 32px as a direct child of `.ui-toolbar`, and its tap layer gives 44px. Without React, the classes
 are `.ui-input--sm`, `.ui-filter-bar--sm`, `.ui-dropdown--sm`, `.ui-seg--sm` and `.ui-btn--sm`. The
 small search field stops at 320px. `.ui-toolbar--split` puts the last control at the end of the row,
 also on a phone.
@@ -1260,8 +1260,8 @@ also on a phone.
 A small [query search](#query-search) takes `size="sm"`, and its chips are then a small filter bar.
 In a toolbar the query search takes the free width up to 560px, and its chips grow it downwards. So Group by and the
 view switch stay level with its field, and the view switch stands at the end of the row. Each
-wordless view option is as wide as the row's control height: 32px with a mouse and 44px on a touch
-screen (`src/styles/layout.css`). So on a touch phone each option meets the 44px tap floor itself.
+wordless view option is as wide as the row's control height: 32px. On a touch phone each option's
+tap layer reaches the 44px floor itself.
 
 **Room on the screen.** The row wraps only when the text field would be narrower than 6rem. At 560px
 and below, each search field takes the full line and the other controls wrap under it. The toolbar

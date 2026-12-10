@@ -67,7 +67,7 @@ it('generates unique stable ids and adds a linked error beside the hint', () => 
   // The error is the new thing, so it sits closest to the control.
   const field = control.closest('.ui-field');
   expect([...field!.children].map(node => node.className))
-    .toEqual(['ui-field__label', 'ui-input is-invalid ', 'ui-field__error', 'ui-field__hint']);
+    .toEqual(['ui-field__label', 'ui-tap', 'ui-field__error', 'ui-field__hint']);
 });
 
 it('forwards native values, change events and number keyboard hints', async () => {

@@ -28,7 +28,7 @@ exports[`keeps the complete field structure and native attributes the vanilla fi
     },
     {
       "attrs": {
-        "class": "ui-input-group",
+        "class": "ui-tap ui-input-group",
       },
       "children": [
         {
@@ -128,35 +128,43 @@ exports[`keeps the complete field structure and native attributes the vanilla fi
     },
     {
       "attrs": {
-        "aria-describedby": "message",
-        "class": "ui-select",
-        "id": "control",
-        "name": "currency",
-        "required": "",
+        "class": "ui-tap",
       },
       "children": [
         {
           "attrs": {
-            "value": "EUR",
+            "aria-describedby": "message",
+            "class": "ui-select",
+            "id": "control",
+            "name": "currency",
+            "required": "",
           },
           "children": [
-            "EUR",
+            {
+              "attrs": {
+                "value": "EUR",
+              },
+              "children": [
+                "EUR",
+              ],
+              "selected": false,
+              "tag": "OPTION",
+            },
+            {
+              "attrs": {
+                "value": "USD",
+              },
+              "children": [
+                "USD",
+              ],
+              "selected": true,
+              "tag": "OPTION",
+            },
           ],
-          "selected": false,
-          "tag": "OPTION",
-        },
-        {
-          "attrs": {
-            "value": "USD",
-          },
-          "children": [
-            "USD",
-          ],
-          "selected": true,
-          "tag": "OPTION",
+          "tag": "SELECT",
         },
       ],
-      "tag": "SELECT",
+      "tag": "SPAN",
     },
     {
       "attrs": {
@@ -257,17 +265,25 @@ exports[`keeps the complete field structure and native attributes the vanilla fi
     },
     {
       "attrs": {
-        "aria-describedby": "message",
-        "class": "ui-input",
-        "id": "control",
-        "name": "name",
-        "placeholder": "Name",
-        "required": "",
-        "type": "text",
-        "value": "Demo",
+        "class": "ui-tap",
       },
-      "children": [],
-      "tag": "INPUT",
+      "children": [
+        {
+          "attrs": {
+            "aria-describedby": "message",
+            "class": "ui-input",
+            "id": "control",
+            "name": "name",
+            "placeholder": "Name",
+            "required": "",
+            "type": "text",
+            "value": "Demo",
+          },
+          "children": [],
+          "tag": "INPUT",
+        },
+      ],
+      "tag": "DIV",
     },
     {
       "attrs": {

@@ -687,15 +687,15 @@ zoom back out.
 A bare `input { font-size: 20px !important; }` has the same specificity as the net. It works
 only while your stylesheet loads after the kit's.
 
-**A small field is the full field on a touch screen.** With a mouse, `SearchField size="sm"` is
-32px high with `--text-sm`. On a touch screen it is 44px high with 16px text, so it reaches the
-tap floor by its own height. The small filter bar, dropdown and toolbar button stand the same
-height, because each reads `--control-height-sm`: 32px with a mouse and 44px on a touch screen.
-On a touch screen the small size never takes a field under 16px text or under 44px.
+**A small field keeps its size on a touch screen.** With a mouse, `SearchField size="sm"` is
+32px high with `--text-sm`. On a touch screen it stays 32px high with 16px text, and the tap
+layer reaches the floor around it. The small filter bar, dropdown and toolbar button stand the
+same height, because each reads `--control-height-sm`: 32px. On a touch screen the small size
+never takes a field under 16px text, and its layer never under 44px.
 
-## A tap reaches the floor below the phone step
+## A tap reaches the floor on a touch screen
 
-A finger covers more area than a cursor. Below the phone step, the kit's own small controls
+A finger covers more area than a cursor. To a coarse pointer, the kit's own small controls
 measure under 44px on at least one axis. **Two floors:** `--tap-min` is 44, the target the
 sheet aims for, and `--tap-aa` is 24, WCAG 2.5.8, which the kit keeps at every width.
 
@@ -712,15 +712,16 @@ Otherwise, their targets stay at the size they draw.
 unless it cannot overflow. Only a row whose marks are each a fixed square, a drawer header,
 or a dense table's action cell opens across. Some families get no layer. The Accessibility
 minimums page names all of them. Rows that share an edge have no space outside a row for a
-layer. `input`, `select` and `textarea` generate no pseudo-element and use their own height.
+layer. A field's layer sits on the wrapper around its input or select, because neither
+generates a pseudo-element of its own.
 A back link draws 32 high, and its layer reaches 6 above and 6 below it to make 44.
-A filter chip draws 40 high and has no remove mark. Its trigger's layer reaches 2 past the chip
+A filter chip draws 36 high and has no remove mark. Its trigger's layer reaches 4 past the chip
 on each side to make 44.
 The selection bar's Clear draws 32 high with a 4px clear band inside its edge. Its layer
 reaches 6 above and 6 below it to make 44.
 A wordless button that is a direct child of a toolbar draws 36 or 40 wide. Its layer reaches
 into half of the toolbar's 10px gap on each side to make 44, and the gap does not open
-(src/styles/tap-zone.css:196 `--tap-clear-x: 10px`). To give a lone small, default or
+(src/styles/tap-zone.css:205 `--tap-clear-x: 10px`). To give a lone small, default or
 large button the floor, put it in a toolbar. An extra-small wordless button draws 24 wide, so its layer stays under 44.
 Where a phone user taps it, use `size="sm"` or larger.
 A drawer title that its ellipsis cuts is a target too. Its layer reaches up and down to make 44.
@@ -730,13 +731,12 @@ a range menu, so its layer reaches 44 and stops at the figure above it.
 A stat band's change with a tooltip has no layer. On a touch phone it is a 44 by 44 target
 in the layout, so its figure is taller there.
 
-The whole system applies only below 560px with a coarse pointer, because a coarse pointer has
-no hover. Two parts are exceptions. The steps of the `steps` pager keep the floor on every touch
-screen: the steps stand 12px apart, and each layer reaches 6px past its 32px step. With a mouse
-the steps stand 4px apart at every width. A field action, such as the eye or the clear cross,
-also keeps the floor on every touch screen. It draws a 32px disc, and its layer reaches 6px past
-the disc to make 44. The layer stays inside the field, which is 44px or more high on a touch
-screen. `--tap-min` is a token, and you can move it.
+The whole system applies to a coarse pointer, because a coarse pointer has no hover. The steps
+of the `steps` pager keep the floor on every touch screen: the steps stand 12px apart, and each
+layer reaches 6px past its 32px step. With a mouse the steps stand 4px apart at every width. A
+field action, such as the eye or the clear cross, also keeps the floor on every touch screen. It
+draws a 32px disc, and its layer reaches 6px past the disc to make 44. The layer stays inside the
+field, which is at least 36px high there. `--tap-min` is a token, and you can move it.
 
 **A row that already has the room opens nothing.** The shell's band stays a 52px row, and its
 controls reach 44px targets in the room that the band already has.
@@ -752,7 +752,7 @@ Both containers declare `--space-3` of clearance. Half of 12px gives each side 6
 but the theme switch's layer stops at the 44px floor, 5px from its drawn edge.
 The account button draws 32px with a 1px border, so it declares 2px more clearance, and its
 layer reaches 6px past its edge to make 44. On a touch phone the gap before the account opens
-from 8px to 12px, so the two layers do not meet. Above 560px, the topbar keeps its single 52px row
+from 8px to 12px, so the two layers do not meet. With a mouse the topbar keeps its single 52px row
 and 14px gaps, and the transparent tap layer does not apply.
 
 ## Icons and glyphs

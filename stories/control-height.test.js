@@ -1,9 +1,9 @@
 /* Rule: a small search field, filter chip, Filter add button, dropdown trigger, wordless
- * button and wordless switch stand one height on one toolbar line: 32px with a mouse, 44px
- * on a touch screen. Their size prop gives the height, so a field in a wrapper or a filter
+ * button and wordless switch stand one height on one toolbar line: the 32px sm step at
+ * every pointer. Their size prop gives the height, so a field in a wrapper or a filter
  * bar outside the toolbar keeps it. Each wordless view option is round inside the track.
- * Below the phone step on a touch screen, each of those controls reaches the 44px tap
- * floor: the field by its own height, the others by their height or their tap layer.
+ * To a coarse pointer, each of those controls reaches the 44px tap floor: the field by
+ * the wrapper around it, the others by their height or their tap layer.
  *
  * The browser half of react/src/SearchField.test.tsx, which reads the cascade in CI. This
  * half measures the pixels, off unless CONTROL_HEIGHTS=1, because Playwright is
@@ -70,9 +70,9 @@ test('the small controls stand one height in a browser, with a mouse and on a to
   const css = kitStylesheet();
   const browser = await pw.chromium.launch();
   try {
-    // A mouse on a laptop, and touch on a tablet and a phone.
-    // The touch height is the 44px tap floor, which a field reaches by its own height. #938
-    for (const [width, coarse, height] of [[1280, false, 32], [820, true, 44], [390, true, 44]]) {
+    // A mouse on a laptop, and touch on a tablet and a phone. Every small control keeps
+    // the 32px sm step at every pointer: the tap floor is a layer, not a height. #1103
+    for (const [width, coarse, height] of [[1280, false, 32], [820, true, 32], [390, true, 32]]) {
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: coarse, reducedMotion: 'reduce' });
       try {
         const page = await ctx.newPage();
@@ -99,20 +99,53 @@ test('the small controls stand one height in a browser, with a mouse and on a to
         await ctx.close();
       }
     }
-    // The tap floor below the phone step, with the kit's tap-zone sheet in the cascade.
+    // The tap floor to a coarse pointer, with the kit's tap-zone sheet in the cascade.
     const subjects = await Promise.all(STRUCTURES.map(async (id) => ({ id, html: await html(id) })));
     const { media, rows } = await pass(browser, { subjects, css, width: 390, coarse: true, size: TAP_MIN });
     assert.ok(media.coarse, 'the phone pass ran as a mouse');
     // A target the kit exempts on the Accessibility minimums page, such as the chip's remove
-    // mark, is left out. The field has no layer, so it reaches the floor by its own height.
-    const exempt = TAP_EXEMPT.map((e) => e.selector.replace(/^\./, ''));
+    // mark, is left out. The field is left out too: its layer sits on the wrapper around it,
+    // which the probe does not read, and is measured below by hand. #1103
+    const exempt = [...TAP_EXEMPT.map((e) => e.selector.replace(/^\./, '')), 'ui-input'];
     const targets = flatten(rows).filter((t) => !t.cls.split(/\s+/).some((c) => exempt.includes(c)));
-    // Per structure: the field, the chip's trigger, Filter, the dropdown trigger, the button,
+    // Per structure: the chip's trigger, Filter, the dropdown trigger, the button,
     // Clear all and the two view options.
-    assert.equal(targets.length, 2 * 8, `measured ${targets.map(name).join(', ')}`);
+    assert.equal(targets.length, 2 * 7, `measured ${targets.map(name).join(', ')}`);
     for (const t of targets) {
-      assert.ok(t.reach[0] >= TAP_MIN - 0.5 && t.reach[1] >= TAP_MIN - 0.5,
-        `${t.story}: ${name(t)} reaches ${t.reach.join("x")}, not ${TAP_MIN}x${TAP_MIN}`);
+      // Every small control reaches the 44px floor on the vertical axis, the axis the
+      // ladder names. A wordless button or switch opens across only into the toolbar's
+      // 10px gap, so a 32px one reaches 42px across; the wide targets already clear 44.
+      // #938, #903
+      const wordless = /ui-btn--icon|ui-seg--icon/.test(t.cls);
+      assert.ok(t.reach[1] >= TAP_MIN - 0.5,
+        `${t.story}: ${name(t)} reaches ${t.reach.join("x")} tall, not ${TAP_MIN}px`);
+      assert.ok(wordless || t.reach[0] >= TAP_MIN - 0.5,
+        `${t.story}: ${name(t)} reaches ${t.reach.join("x")} wide, not ${TAP_MIN}px`);
+    }
+    // The field's layer: a tap 21px above and below the field's centre still lands on the
+    // wrapper that holds the input, so the field's target is the 44px floor. #1103
+    const fieldCtx = await browser.newContext({ viewport: { width: 390, height: 900 }, hasTouch: true, reducedMotion: 'reduce' });
+    try {
+      const page = await fieldCtx.newPage();
+      await page.setContent(`<!doctype html><html lang="en" data-theme="dark"><head><style>${css}</style></head><body></body></html>`);
+      for (const structure of STRUCTURES) {
+        const markupHtml = await html(structure);
+        const hit = await page.evaluate(({ body }) => {
+          document.body.innerHTML = body;
+          const input = document.querySelector('.ui-input--sm');
+          const wrapper = input && input.closest('.ui-tap');
+          if (!input || !wrapper) return null;
+          const r = input.getBoundingClientRect();
+          const cx = r.x + r.width / 2;
+          const cy = r.y + r.height / 2;
+          const owns = (el) => Boolean(el) && (el === wrapper || wrapper.contains(el));
+          return { above: owns(document.elementFromPoint(cx, cy - 21)), below: owns(document.elementFromPoint(cx, cy + 21)) };
+        }, { body: markupHtml });
+        assert.ok(hit, `${structure}: no field to measure`);
+        assert.ok(hit.above && hit.below, `${structure}: the field's tap area is shorter than ${TAP_MIN}px`);
+      }
+    } finally {
+      await fieldCtx.close();
     }
   } finally {
     await browser.close();

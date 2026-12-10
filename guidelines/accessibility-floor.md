@@ -12,29 +12,29 @@
 
 **Except:** WCAG 2.5.8 permits spacing, equivalent controls, inline text, user-agent sizes and essential presentation. An overlay must not reach its neighbours.
 
-## Tap target on a phone
+## Tap target on a touch screen
 
 <!-- rule: tap-zone -->
 
-**Rule:** Below the phone step, reach 44x44 with a transparent layer outside the control, never by growing the control.
+**Rule:** To a coarse pointer, reach 44x44 with a transparent layer outside the control, never by growing the control.
 
-**Why:** A finger covers more than a cursor, and a control that grows on a phone moves the page a reader already knows.
+**Why:** A finger covers more than a cursor, and a control that grows on a touch screen moves the page a reader already knows.
 
 **Do:** Centre a transparent layer on the control and let it stop at half the gap to the nearest neighbour.
 
 **Don't:** Grow the drawn control to 44 and push out every row that holds one.
 
-**Except:** Only a coarse pointer gets the layer, or a cursor lights a control it is not over. Rows that share an edge, such as a menu, a dense table or a settings list, stay as drawn. A field has no layer and reaches the floor by its own height. A field's glyph action takes a 44 layer on every touch screen. A stat band's change grows to 44 in its row.
+**Except:** Only a coarse pointer gets the layer, or a cursor lights a control it is not over. Rows that share an edge, such as a menu, a dense table or a settings list, stay as drawn. A field's layer sits on the wrapper around it, not on the field itself. A field's glyph action takes a 44 layer on every touch screen. A stat band's change grows to 44 in its row.
 
 ## Space between small targets
 
 <!-- rule: tap-spacing -->
 
-**Rule:** Below the phone step, open a row of small controls to 44 minus their drawn size, so both tap zones fit between the drawn edges.
+**Rule:** To a coarse pointer, open a row of small controls to 44 minus their drawn size, so both tap zones fit between the drawn edges.
 
 **Why:** A zone reaches half the gap before it crosses its neighbour's edge, so the gap decides if either control reaches the floor.
 
-**Do:** Open a row of 24px marks to 20px on a phone, where both zones fit and neither mark changes size.
+**Do:** Open a row of 24px marks to 20px, where both zones fit and neither mark changes size.
 
 **Don't:** Keep the desktop 8px and let the control written later in the markup win the overlap.
 
