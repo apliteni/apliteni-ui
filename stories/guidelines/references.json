@@ -40,7 +40,7 @@
    {
     "file": "src/styles/button.css",
     "pattern": ".ui-btn--sm",
-    "after": ".ui-btn--sm { --btn-pad-y: 6px; --btn-pad-x: 12px; --btn-font: var(--text-sm); --btn-line: var(--line-detail); min-height: var(--btn-height-sm); }"
+    "after": ".ui-btn--sm { --btn-pad-y: 6px; --btn-pad-x: 12px; --btn-font: var(--text-sm); min-height: var(--btn-height-sm); }"
    },
    {
     "file": "src/styles/input.css",

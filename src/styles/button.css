@@ -139,24 +139,18 @@
 
 .ui-btn--link {
   background: transparent;
-  border: 0;
+  border-color: transparent;
   color: var(--accent);
   padding-inline: 0;
-  padding-block: 0;
 }
-.ui-btn.ui-btn--link { min-height: var(--tap-aa); }
 .ui-btn--link .ui-btn__label-slot { overflow: visible; }
 .ui-btn--link[aria-busy="true"] .ui-btn__label-slot { overflow: hidden; }
 .ui-btn--link .ui-btn__label { text-decoration: underline; text-underline-offset: 0.2em; }
 .ui-btn.ui-btn--link:hover {
   background: transparent;
+  border-color: transparent;
   color: var(--strong);
 }
-:where(p, li, td, dd, div) .ui-btn--link {
-  --btn-font: inherit;
-  --btn-line: inherit;
-}
-:where(p, li, td, dd, div) .ui-btn.ui-btn--link { min-height: 0; }
 
 .ui-btn--danger { color: var(--text); }
 .ui-btn--danger:hover, .ui-btn--danger:focus-visible, .ui-btn--danger[data-holding] {
@@ -198,9 +192,9 @@
 
 /* -- Sizes -------------------------------------------------------------- */
 /* why: docs/components/actions.md#button */
-.ui-btn--xs { --btn-pad-y: var(--space-1); --btn-pad-x: 8px; --btn-font: var(--text-xs); --btn-line: var(--line-detail); min-width: 24px; min-height: 24px; }
+.ui-btn--xs { --btn-pad-y: var(--space-1); --btn-pad-x: 8px; --btn-font: var(--text-xs); min-width: 24px; min-height: 24px; }
 .ui-btn--xs svg { width: 13px; height: 13px; stroke-width: 2.8; }
-.ui-btn--sm { --btn-pad-y: 6px; --btn-pad-x: 12px; --btn-font: var(--text-sm); --btn-line: var(--line-detail); min-height: var(--btn-height-sm); }
+.ui-btn--sm { --btn-pad-y: 6px; --btn-pad-x: 12px; --btn-font: var(--text-sm); min-height: var(--btn-height-sm); }
 .ui-btn--lg { --btn-pad-y: var(--btn-pad-y-lg); --btn-pad-x: 24px; --btn-font: var(--text-base); --btn-line: var(--line-body); min-height: var(--control-height-form); }
 
 /* One control size in a form. A Modal, a Drawer, a card or the AuthShell card that holds a

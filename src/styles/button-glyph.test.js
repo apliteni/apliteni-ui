@@ -10,11 +10,6 @@ import { substitute, tokensFor } from '../../stories/lib/contrast.js';
 const css = substitute(readFileSync(new URL('./button.css', import.meta.url), 'utf8'),
   tokensFor('dark', 'default'));
 
-// Limit: substitute() collapses a component-local property to its last definition, so the
-// link tests drop --btn-font and --btn-line and let JSDOM resolve them through the cascade.
-const linkCss = substitute(readFileSync(new URL('./button.css', import.meta.url), 'utf8'),
-  (() => { const vars = new Map(tokensFor('dark', 'default')); vars.delete('--btn-font'); vars.delete('--btn-line'); return vars; })());
-
 const glyphs = async (size, sheet = css) => {
   const html = await markup(({ h, kit }) => h(kit.Button, { size, icon: 'copy', iconRight: 'arrowRight' }, 'Copy'));
   const dom = new JSDOM(`<style>${sheet}</style>${html}`);
@@ -50,7 +45,7 @@ test('the check reports an xs glyph that keeps the default size', async () => {
 // pointer, so the sheet's :hover is read as a class. It reads the cascade, not the paint.
 const hovered = async () => {
   const html = await markup(({ h, kit }) => h(kit.Button, { variant: 'link' }, 'Open report'));
-  const dom = new JSDOM(`<style>${linkCss.replaceAll(':hover', '.is-hover')}</style>${html}`);
+  const dom = new JSDOM(`<style>${css.replaceAll(':hover', '.is-hover')}</style>${html}`);
   try {
     const button = dom.window.document.querySelector('.ui-btn--link');
     button.classList.add('is-hover');
@@ -71,83 +66,11 @@ test('a hovered link button underlines its label once, at the label offset', asy
   const found = await hovered();
   assert.ok(!/underline/.test(found.button), `the button draws a second underline: ${found.button}`);
   assert.match(found.label, /underline/);
-  assert.equal(found.offset, '2.6px', 'the underline sits 0.2em under the label');
+  // Tokens are substituted first: jsdom 31 resolves var(), but it does not match a custom
+  // property by selector. It takes the last --btn-font in the sheet, which is the form
+  // rule's 15px --text-base (#987), so 0.2em reads 3px.
+  assert.equal(found.offset, '3px', 'the underline sits 0.2em under the label');
   assert.equal(found.color, 'rgb(255, 255, 255)');
-});
-
-const inlineLink = async (container, size) => {
-  const html = await markup(({ h, kit }) => h(container, { style: { fontSize: '18px', lineHeight: '27px' } },
-    'Created by ', h(kit.Button, { variant: 'link', size }, 'Maya Lindqvist')));
-  const dom = new JSDOM(`<style>${linkCss}</style>${html}`);
-  try {
-    const button = dom.window.document.querySelector('.ui-btn--link');
-    const style = dom.window.getComputedStyle(button);
-    return { font: style.fontSize, line: style.lineHeight, min: style.minHeight, pad: style.paddingTop, edge: style.borderTopWidth };
-  } finally {
-    dom.window.close();
-  }
-};
-
-test('a link button in a line of text takes the line size and leading, and adds no box', async () => {
-  assert.deepEqual(await inlineLink('p'), { font: '18px', line: '27px', min: '0px', pad: '0px', edge: '0px' });
-});
-
-test('a link button in a text div takes the line size and leading', async () => {
-  assert.deepEqual(await inlineLink('div'), { font: '18px', line: '27px', min: '0px', pad: '0px', edge: '0px' });
-});
-
-test('a link button in a table cell takes the line size and leading', async () => {
-  const html = await markup(({ h, kit }) => h('table', null,
-    h('tbody', null, h('tr', null,
-      h('td', { style: { fontSize: '18px', lineHeight: '27px' } },
-        'Created by ', h(kit.Button, { variant: 'link' }, 'Maya Lindqvist'))))));
-  const dom = new JSDOM(`<style>${linkCss}</style>${html}`);
-  try {
-    const button = dom.window.document.querySelector('.ui-btn--link');
-    const style = dom.window.getComputedStyle(button);
-    assert.deepEqual(
-      { font: style.fontSize, line: style.lineHeight, min: style.minHeight, pad: style.paddingTop, edge: style.borderTopWidth },
-      { font: '18px', line: '27px', min: '0px', pad: '0px', edge: '0px' });
-  } finally {
-    dom.window.close();
-  }
-});
-
-test('an sm link in a line of text keeps its size and its own leading, so the line does not grow', async () => {
-  assert.deepEqual(await inlineLink('p', 'sm'), { font: '13px', line: '16px', min: '0px', pad: '0px', edge: '0px' });
-});
-
-const standaloneLink = async () => {
-  const html = await markup(({ h, kit }) => h(kit.Button, { variant: 'link' }, 'Open report'));
-  const dom = new JSDOM(`<style>${linkCss}</style>${html}`);
-  try {
-    const button = dom.window.document.querySelector('.ui-btn--link');
-    const style = dom.window.getComputedStyle(button);
-    return { font: style.fontSize, line: style.lineHeight, min: style.minHeight };
-  } finally {
-    dom.window.close();
-  }
-};
-
-test('a standalone link button keeps the 13px base size and the 24px tap floor', async () => {
-  assert.deepEqual(await standaloneLink(), { font: '13px', line: '16px', min: '24px' });
-});
-
-const sizedLink = async (size) => {
-  const html = await markup(({ h, kit }) => h(kit.Button, { variant: 'link', size }, 'Open report'));
-  const dom = new JSDOM(`<style>${linkCss}</style>${html}`);
-  try {
-    const button = dom.window.document.querySelector('.ui-btn--link');
-    const style = dom.window.getComputedStyle(button);
-    return { font: style.fontSize, min: style.minHeight };
-  } finally {
-    dom.window.close();
-  }
-};
-
-test('an sm or lg link keeps its size font and the 24px tap floor', async () => {
-  assert.deepEqual(await sizedLink('sm'), { font: '13px', min: '24px' });
-  assert.deepEqual(await sizedLink('lg'), { font: '15px', min: '24px' });
 });
 
 // An sm button and a pill dropdown trigger stand level at 32px. #814

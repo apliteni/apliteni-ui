@@ -35,8 +35,7 @@ dark panel takes `outline`, not `soft`, because the soft fill measures 1.04:1 on
 decorative content before the label, and it wins over `icon`. `block` fills the row.
 
 **Links.** With `href`, the button is an `<a>` with the button classes. Without `href`, it is a
-`<button type="button">`. Refs and native attributes go to the element that it draws. A link button
-inside a line of text takes the size and leading of its line, and cuts no letter tails.
+`<button type="button">`. Refs and native attributes go to the element that it draws.
 
 **Icon-only buttons.** With `iconOnly`, the glyph is the whole button. The button copies its string
 children, or else its icon name, into `aria-label` and `title`. An `aria-label` that you set is also
