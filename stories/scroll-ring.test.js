@@ -447,6 +447,12 @@ const PERMITTED_FORCED = {
       + 'block draws no outline and no shadow and answers no focus. The padding gives the border its pixel back. #1065',
     props: ['--ui-hover-line', 'border-block', 'padding-top', 'padding-bottom'],
   },
+  '.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked) > :is(td, th)': {
+    why: 'forced colours drop the selected row\'s quiet fill, so the row\'s cells take a Highlight '
+      + 'border above and below, the system selection colour, told apart from the hovered row\'s '
+      + 'CanvasText border. It draws no outline and no shadow and answers no focus. The padding gives the border its pixel back. #1065',
+    props: ['--ui-selected-line', 'border-block', 'padding-top', 'padding-bottom'],
+  },
   '.ui-avatar:not(.ui-avatar--empty)': {
     why: 'forced colours drop the mark\'s fill, so its letters would stand bare beside the name. '
       + 'A 1px CanvasText border keeps the round mark inside its fixed box. The mark takes no '

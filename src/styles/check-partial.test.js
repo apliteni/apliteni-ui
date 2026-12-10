@@ -182,8 +182,9 @@ test('a chosen block keeps its resting edge with the selected fill and ink', () 
 /* The fill the sheet declares, read back so a changed fill is measured. */
 const SHEET_FILL = /background:\s*([^;]+);/.exec(bodyOf(INPUT_CSS, '.ui-check input:checked') ?? '')?.[1];
 /* The selected-row fills, discovered from table.css. A checked row takes the quiet fill at
-   rest and keeps it under the pointer, where the rule paints it as background-color. */
-const WASHES = rules(TABLE_CSS).filter((r) => r.selector.includes('.ui-table__selection :checked') && /background(?:-color)?\s*:/.test(r.body))
+   rest and keeps it under the pointer, where the rule paints it as background-color. The
+   target row's :not(:has(:checked)) rules name the checked box too, so they are left out. */
+const WASHES = rules(TABLE_CSS).filter((r) => r.selector.includes('.ui-table__selection :checked') && !r.selector.includes('.is-target') && /background(?:-color)?\s*:/.test(r.body))
   .map((r) => ({ state: /:hover/.test(r.selector) ? 'hovered selected row' : 'selected row', fill: /background(?:-color)?\s*:\s*([^;]+)/.exec(r.body)[1].trim() }));
 
 /** Every pair under 3:1 in one theme and accent, the lowest of each pair, and how many pairs were read. */

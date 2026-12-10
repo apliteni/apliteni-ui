@@ -264,29 +264,6 @@ const LEDGER = [{
     + 'carries a short status line, not reference prose with identifiers in it.',
 }, {
   id: 'B',
-  selectors: [
-    '.ui-table tbody tr.is-target > :is(td, th)',
-    '.ui-table--hover tbody tr.is-target:hover > :is(td, th)',
-    '.ui-table--zebra.ui-table--hover tbody tr.is-target:hover > :is(td, th)',
-    '.ui-table--pinned tbody tr.is-target > :is(.ui-table__identity, .ui-table__selection)',
-    '.ui-table--pinned.ui-table--hover tbody tr.is-target:hover > :is(.ui-table__identity, .ui-table__selection)',
-    '.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:not(.is-target):has(> .ui-table__selection :checked) > :is(td, th)',
-    '.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:not(.is-target):has(> .ui-table__selection :checked):hover > :is(td, th)',
-  ],
-  themes: ['dark', 'light'],
-  where: (where) => /\.ui-drawer \.ui-drawer__section/.test(where) || /\.amenu,/.test(where) || /\.ui-card__viewer > \.ui-table-scroll/.test(where),
-  count: 21,
-  worst: 1.0699,
-  why: 'A selected row and a target row take the quiet fill --selected-fill (#1065), and their '
-    + 'chip keeps the plain table ground --table-bg. In a card the pair clears the 1.1 floor, but a '
-    + 'container that re-points one of the two tokens lands them within 1.1: a drawer group hands its '
-    + 'table --drawer-surface, a floating panel hands its rows --surface-2, and a document viewer hands '
-    + 'its table --surface-2. The chip\'s ink is --text on its own surface, which clears AA by a wide '
-    + 'margin; this gate measures the chip\'s surface step, not its text. Not closed here because the '
-    + 'two tokens are the owner\'s design: the fill is the shared selected fill, and the chip keeps the '
-    + 'plain table ground.',
-}, {
-  id: 'C',
   washLight: true,
   // 3315 -> 3225: the strong chosen pill left the grounds (#979), and with it its 18 washes in
   // 5 contexts. No reading moved.
@@ -295,10 +272,10 @@ const LEDGER = [{
   // 3884 -> 3776: #1009 removes the feedback composer ground, 90 pairs in the five contexts of
   // main and 18 more in the flat row table card.
   // 3776 -> 3579: #1009 removes the success panel, and its wash leaves the grounds, 197 pairs.
-  // 3579 -> 4413: #1065 turns the selected and target rows into the quiet fill --selected-fill,
-  // and --selected-fill becomes a ground token, so the floating panels that re-point it add a
-  // seventh context; every wash-over-ground pair in light is re-measured there.
-  count: 4413,
+  // 3579 -> 4168: #1065 writes --selected-fill into the selected rows, and --selected-fill
+  // becomes a ground token, so the floating panels that re-point it add a seventh context;
+  // every wash-over-ground pair in light is re-measured there.
+  count: 4168,
   worst: 1.0982364,
   why: 'The white page (#850) lifts every translucent wash and status fill toward white in '
     + 'LIGHT, and the kit\'s rule against a grey chip (#455) leaves no reading surface that '
@@ -341,9 +318,7 @@ test('the chip gate discovers every ground, wash, context and theme', () => {
   // 43 -> 42: #979 paints a chosen tile with the selected fill, which hands a chip its containing
   // surface, so the strong chosen pill is no ground of its own any more.
   // 42 -> 41: #1009 removes the feedback composer.
-  // 41 -> 46: #1065 turns the selected and target rows into the quiet fill --selected-fill, an
-  // opaque surface, so the target row and its pinned cell are grounds of their own now.
-  assert.equal(grounds.length, 46, 'painted-ground discovery changed; #1009 removes the feedback composer; the code block reads the hand-off and is no ground of its own (#800); the row table of #770 adds its hover and two selected fills; the branch-added .ui-card__page hands an inline code chip var(--bg) in the design-variable sheet; a drawer group adds its dark and light row hover (#811); #850 adds the split auth shell and its plain pane as page-ground containers; and #850\'s review restores the dark card, accent and live paints, and #850\'s .ui-float-bar joins the floating surfaces on the elevated step. A new painted container must say which surface it hands an inline code chip, or carry the note saying it hands nothing on');
+  assert.equal(grounds.length, 41, 'painted-ground discovery changed; #1009 removes the feedback composer; the code block reads the hand-off and is no ground of its own (#800); the row table of #770 adds its hover and two selected fills; the branch-added .ui-card__page hands an inline code chip var(--bg) in the design-variable sheet; a drawer group adds its dark and light row hover (#811); #850 adds the split auth shell and its plain pane as page-ground containers; and #850\'s review restores the dark card, accent and live paints, and #850\'s .ui-float-bar joins the floating surfaces on the elevated step. A new painted container must say which surface it hands an inline code chip, or carry the note saying it hands nothing on');
   // The page entry is named, not discovered, so it is held against the rule that paints it.
   const bodyRule = rulesIn('src/styles/base.css').find((rule) => rule.selector === 'body');
   assert.equal(paintOf(bodyRule.body), PAGE.paint, 'the page no longer paints var(--bg); re-read PAGE');
@@ -365,7 +340,7 @@ test('the chip gate discovers every ground, wash, context and theme', () => {
   // 5: a drawer group re-points --table-bg and --table-code-bg to the drawer's ground (#811).
   // 6: a flat card that frames a row table is the page, so it re-points the card's grounds and
   // chips to the page's (#1009).
-  // 7: #1065 writes --selected-fill into the selected and target rows, so the floating panels that
+  // 7: #1065 writes --selected-fill into the selected rows, so the floating panels that
   // re-point it hand the rows a second fill and become a context of their own.
   assert.equal(contexts.length, 7, 'a container re-points a ground variable; say what a chip inside it takes');
   assert.ok(grounds.some(({ selector }) => selector === ':root'), 'the page is a painted ground and is measured with the rest');
@@ -492,16 +467,11 @@ const blockGrounds = [...new Set(handOffs.filter(({ selector }) => !selector.inc
  * gives the code block the quiet fill --surface-3, so the shaded pairs now measure 4.05-4.25
  * instead of the grey page's 4.15-4.36; the same cause, the same 13% shade, re-measured on
  * the new ground.
- * The one dark pair is a drawer group (#811). There --table-bg is the raised drawer ground,
- * lighter than a card in dark, so a keyword under the dark shade's peak falls to 4.13. Only
- * a code block in a selected row of a drawer table stands on that ground. LIMIT: the same
- * peak, so text further in clears more. Every other dark pair clears AA.
  * A flat card that frames a row table (#1009) is the page, so in light it takes the page's
  * twelve pairs, at the same values and for the same cause. */
 const AMENU_WHERE = 'inside .amenu,\n.ui-app__drawer,\n.ui-cmdk__panel,\n.ui-dropdown__panel,\n.ui-drawer__panel,\n.ui-react-app__menu,\n.rx-modal,\n.vsw__menu';
 
 const ACCEPTED = [
-  'dark inside .ui-drawer .ui-drawer__section var(--table-bg) shaded .k 4.13',
   'light the page var(--code-chip-page) shaded .k 4.05',
   'light the page var(--code-chip-page) shaded .f 4.25',
   'light the page var(--code-chip-page) shaded .u 4.25',
@@ -520,9 +490,6 @@ const ACCEPTED = [
   'light inside .ui-card__viewer > .ui-table-scroll var(--code-chip-surface) shaded .k 4.05',
   'light inside .ui-card__viewer > .ui-table-scroll var(--code-chip-surface) shaded .f 4.25',
   'light inside .ui-card__viewer > .ui-table-scroll var(--code-chip-surface) shaded .u 4.25',
-  'light inside .ui-card__viewer > .ui-table-scroll var(--table-bg) shaded .k 3.91',
-  'light inside .ui-card__viewer > .ui-table-scroll var(--table-bg) shaded .f 4.10',
-  'light inside .ui-card__viewer > .ui-table-scroll var(--table-bg) shaded .u 4.10',
   'light inside .ui-card__viewer > .ui-table-scroll var(--wash-code-bg) shaded .k 4.05',
   'light inside .ui-card__viewer > .ui-table-scroll var(--wash-code-bg) shaded .f 4.25',
   'light inside .ui-card__viewer > .ui-table-scroll var(--wash-code-bg) shaded .u 4.25',
@@ -621,7 +588,7 @@ test('a code block\'s inks clear AA on every surface it is handed, except the re
   // The chip inks win over the older --green and --cyan rules on the plain block.
   assert.equal(inks.get('light').get('.s'), 'var(--chip-success-ink)');
   assert.equal(inks.get('light').get('.f'), 'var(--chip-info-ink)');
-  assert.equal(blockGrounds.length, 6, 'a hand-off gives a code block a new surface; it is measured below');
+  assert.equal(blockGrounds.length, 5, 'a hand-off gives a code block a new surface; it is measured below');
   assert.deepEqual(lowInks(codeRules), ACCEPTED, 'a code ink misses 4.5:1, or an accepted failure moved or cleared');
 });
 

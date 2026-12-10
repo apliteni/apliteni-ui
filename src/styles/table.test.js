@@ -553,7 +553,7 @@ test('the hover-row check rejects a sheet that loses an end room or a dropped li
  * A hovered row draws its top and bottom lines as `background-image` (#1065). A later rule
  * for the same hovered row that sets the `background` shorthand resets that image to none, so
  * the lines go. Each such rule that changes the fill, such as the drawer's, sets
- * `background-color` only. A checked row's wash replaces the lines on purpose, and its
+ * `background-color` only. A checked row keeps its fill and takes the lines, and its
  * selector does not hold `tr:hover:not(.is-target)`.
  *
  * Limit: this reads the declarations of table.css after the line rule, not the paint.
