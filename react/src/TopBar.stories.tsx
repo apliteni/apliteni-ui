@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { TopBar, ViewSwitch, VersionSwitcher, AccountMenu, type Version } from './TopBar';
 import { ThemeToggle } from './ThemeToggle';
+import { NavTabs, type NavTabItem } from './NavTabs';
 
 const VERSIONS: Version[] = [
   { value: 'phoenix.2026.002', label: 'phoenix.2026.002', badge: 'live' },
@@ -52,4 +53,45 @@ export const DisabledAccountRow: StoryObj = {
       { label: 'Available page', value: 'available', href: '#available' },
       { label: 'Unavailable page', value: 'unavailable', href: '#unavailable', disabled: true },
     ]} />} /></KeepTheme>,
+};
+
+const SECTIONS: NavTabItem[] = [
+  { id: 'mission', label: 'Mission' },
+  { id: 'values', label: 'Values' },
+  { id: 'strategy', label: 'Strategy' },
+];
+const PART = (title: string, id: string) => (
+  <section className="ui-read__part ui-stack" id={id} aria-labelledby={`${id}-title`}>
+    <h2 className="ui-section-title" id={`${id}-title`}>{title}</h2>
+    <p>{title} paragraph one. A long reading paragraph runs over several lines at the widest column, and over more lines on a phone. It keeps the page tall enough for the bar to travel.</p>
+    <p>{title} paragraph two. A usual paragraph of reading text.</p>
+    <p>{title} paragraph three. A short paragraph.</p>
+    <p>{title} paragraph four. A long reading paragraph runs over several lines at the widest column, and over more lines on a phone.</p>
+  </section>
+);
+
+export const Reading: StoryObj<{ hideOnScroll: boolean }> = {
+  name: 'Reading bar',
+  args: { hideOnScroll: true },
+  render: ({ hideOnScroll }) => {
+    const [version, setVersion] = useState(VERSIONS[0].value);
+    return <KeepTheme><div className="ui-read" id="top">
+      <TopBar reading hideOnScroll={hideOnScroll} word="Handbook" brandHref="#top"
+        view={<NavTabs items={SECTIONS} active="mission" aria-label="Sections" ariaCurrent="location" />}
+        version={<VersionSwitcher versions={VERSIONS} value={version} onChange={setVersion} align="end" />}
+        account={<AccountMenu name="Ada Lovelace" email="ada@apliteni.com" withTheme
+          items={[
+            { label: 'Connect agent', value: 'agent', icon: 'plug' },
+            { label: 'Feedback', value: 'feedback', icon: 'chat' },
+          ]} />} />
+      <main className="ui-read__col">
+        <div className="ui-read__head"><h1 className="ui-page-title">Apliteni Strategy</h1></div>
+        <div className="ui-stack">
+          {PART('Mission', 'mission')}
+          {PART('Values', 'values')}
+          {PART('Strategy', 'strategy')}
+        </div>
+      </main>
+    </div></KeepTheme>;
+  },
 };

@@ -22,6 +22,20 @@ it('draws the signed-out bar when no account is given', () => {
   const { container } = render(<TopBar />);
   expect(container.querySelector('.acct')).toBeNull();
 });
+it('adds the reading class and goes away on scroll down, back on scroll up', () => {
+  const { container } = render(<TopBar reading hideOnScroll />);
+  const bar = container.querySelector('header')!;
+  expect(bar).toHaveClass('topbar', 'topbar--reading');
+  Object.defineProperty(bar, 'offsetHeight', { value: 52, configurable: true });
+  let y = 0;
+  Object.defineProperty(window, 'scrollY', { get: () => y, configurable: true });
+  y = 200;
+  fireEvent.scroll(window);
+  expect(bar).toHaveClass('is-away');
+  y = 100;
+  fireEvent.scroll(window);
+  expect(bar).not.toHaveClass('is-away');
+});
 it('takes a brand of the caller and forwards native attributes', () => {
   render(<TopBar id="bar" className="mine" brand={<b>Mine</b>} />);
   expect(document.getElementById('bar')).toHaveClass('topbar', 'mine');
@@ -94,6 +108,11 @@ it('keeps the vanilla version panel and row structure', () => {
   expect(container.querySelectorAll('.vsw__menu .vopt')).toHaveLength(2);
   expect(container.querySelector('.vsw__menu .vopt .vtick')).toBeInTheDocument();
 });
+it('hangs the version menu from the given edge', () => {
+  const { container } = render(<VersionSwitcher versions={VERSIONS} value="a2" align="end" defaultOpen />);
+  expect(container.querySelector('.vsw__menu')).toHaveClass('is-end');
+  expect(render(<VersionSwitcher versions={VERSIONS} value="a2" defaultOpen />).container.querySelector('.vsw__menu')).not.toHaveClass('is-end');
+});
 
 it('opens the account menu from the avatar, with the reader, the pages and Sign out', async () => {
   const user = userEvent.setup();
@@ -149,4 +168,21 @@ it('falls back to the address for the avatar mark and closes on Escape', async (
   expect(avatar).toHaveAttribute('aria-expanded', 'true');
   await fireEvent.keyDown(avatar, { key: 'Escape' });
   expect(avatar).toHaveAttribute('aria-expanded', 'false');
+});
+it('offers a Theme row that swaps the menu for Auto/Light/Dark and back', async () => {
+  const media = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal('matchMedia', () => media);
+  const user = userEvent.setup();
+  render(<AccountMenu name="Ada Lovelace" email="ada@apliteni.com" withTheme defaultOpen />);
+  const menu = screen.getByRole('menu');
+  const themeRow = within(menu).getByRole('menuitem', { name: /Theme/ });
+  expect(themeRow).toHaveAttribute('aria-haspopup', 'menu');
+  await user.click(themeRow);
+  expect(within(menu).getByRole('menuitemradio', { name: 'Auto' })).toHaveAttribute('aria-checked', 'true');
+  await user.click(within(menu).getByRole('menuitem', { name: /Back from Theme/ }));
+  expect(within(menu).getByRole('menuitem', { name: 'Preferences' })).toBeInTheDocument();
+  await user.click(within(menu).getByRole('menuitem', { name: /Theme/ }));
+  await user.click(within(menu).getByRole('menuitemradio', { name: 'Light' }));
+  expect(document.documentElement).toHaveAttribute('data-theme', 'light');
+  expect(within(menu).getByRole('menuitem', { name: 'Preferences' })).toBeInTheDocument();
 });

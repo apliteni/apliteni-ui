@@ -291,7 +291,8 @@ accent bar in the underline appearance. A disabled item is text that the user ca
 of zero stays visible. A null or empty badge is not drawn.
 
 **Keyboard and screen reader.** The tabs are native links, and the current one has
-`aria-current="page"`. When the keyboard reaches a tab, the row scrolls to show the tab and its full
+`aria-current="page"`. `ariaCurrent="location"` marks it instead, as a reading bar's section links do.
+When the keyboard reaches a tab, the row scrolls to show the tab and its full
 focus band, and the page does not move. A row that overflows and has only disabled tabs is one
 keyboard stop. In forced colours, both appearances keep a visible mark on the current tab.
 
@@ -348,6 +349,30 @@ named by `current` with the selected style: the strong ink on a quiet fill. Its 
 same ink, and the row keeps the fill under the pointer. In forced colours the row takes the
 system highlight. Its button's name is "Account". The
 initials on the button are hidden from assistive technology, as the [Avatar](#avatar) mark is.
+
+`reading` turns the bar into the reading bar of a documentation page: one row of 52px, two rows of
+104px up to 720px, standing on the page column (`--measure`) and stuck to the top. Wrap the page in
+`.ui-read`, and put its column in `.ui-read__col`, its title in `.ui-read__head` and each section in
+`.ui-read__part`, with the text line `--prose-dense`. The `view` slot takes a `NavTabs` of the
+sections, with `ariaCurrent="location"`. Its labels keep their room when the current link changes.
+`hideOnScroll` hides the bar on scroll down and brings it back on scroll up, and returns it when the
+keyboard reaches a control in it. `VersionSwitcher` takes `align="end"` so its menu stays in the
+window at the bar's end. `AccountMenu` takes `withTheme` to add the Theme row, whose Auto, Light and
+Dark submenu sits in the same panel.
+
+```tsx
+<div className="ui-read">
+  <TopBar reading hideOnScroll word="Handbook" brandHref="#top"
+    view={<NavTabs items={sections} active="mission" ariaCurrent="location" />}
+    version={<VersionSwitcher versions={versions} value="v3" align="end" />}
+    account={<AccountMenu name="Dana Reyes" email="dana@example.com" withTheme
+      items={[{ label: 'Connect agent', value: 'agent', icon: 'plug' }, { label: 'Feedback', value: 'feedback', icon: 'chat' }]} />} />
+  <main className="ui-read__col">
+    <div className="ui-read__head"><h1 className="ui-page-title">Strategy</h1></div>
+    <section className="ui-read__part" id="mission">…</section>
+  </main>
+</div>
+```
 
 ### Auth shell
 

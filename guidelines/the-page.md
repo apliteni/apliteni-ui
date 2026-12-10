@@ -4,7 +4,7 @@
 
 <!-- rule: layout -->
 
-**Rule:** Use one shell layout throughout the product: the rail alone, or the rail with a bar holding search and the reader’s menu.
+**Rule:** Use one shell layout throughout the product: the rail alone, the rail with a bar holding search and the reader’s menu, or the reading bar. Use the reading bar only for a product of reading pages with at most four sections: the bar holds the logo, the section links, the version menu and the account button, it can go away when the reader scrolls down and return when the reader scrolls up. Draw the section links as plain links with a line under the current one, never as a switch.
 
 **Why:** Readers learn where search and account controls are once.
 
