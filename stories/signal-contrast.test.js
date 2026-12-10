@@ -156,7 +156,7 @@ const GATED = [
   // out is a row of this menu since #286, so the state a reader with no pointer
   // reaches it in is read here rather than left to the hover above it.
   { file: '../src/styles/dropdown.css', selector: '.ui-dropdown__item.is-danger:focus-visible .ui-dropdown__label', on: 'var(--surface)' },
-  { file: '../src/styles/topbar.css', selector: '.amenu a.aout:hover', on: 'var(--surface)' },
+  { file: '../src/styles/topbar.css', selector: '.amenu a.aout:hover .ui-dropdown__label', on: 'var(--surface)' },
   { file: '../site/changelog.html', selector: '.tag--removed', on: 'var(--bg)' },
   { file: '../site/changelog.html', selector: '.ui-badge--breaking', on: 'var(--bg)' },
 ];

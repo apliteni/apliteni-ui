@@ -414,6 +414,13 @@ Before opening a PR that changes `src/styles/topbar.css`'s phone rules or the sh
 `UI_PLAYWRIGHT=… TOPBAR_ROWS=1 node --test src/styles/topbar-rows.test.js`
 Report the result in the PR. CI skips this check because Playwright is not a dependency.
 
+## Check the reading bar rows locally
+
+Before opening a PR that changes the reading bar's rows or the `--ui-app-top` rules in
+`src/styles/topbar.css`, measure them in a real browser:
+`UI_PLAYWRIGHT=… READING_ROWS=1 node --test src/styles/topbar-reading.test.js`
+Report the result in the PR. CI skips this check because Playwright is not a dependency.
+
 ## Check the phone account window locally
 
 Before opening a PR that changes the 560px rules of `react/src/AccountWindow.css` or React
