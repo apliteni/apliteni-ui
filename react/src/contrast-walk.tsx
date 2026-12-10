@@ -414,7 +414,7 @@ describe('contrast: React coverage', () => {
   });
 
   it('measured interaction states from the rendered catalogue', () => {
-    process.stdout.write(`contrast[react] states: ${stateCounts.targets} targets, ${stateCounts.judged} pairs, ${(stateCounts.elapsed / 1000).toFixed(2)} added seconds\n`);
+    console.log(`contrast[react] states: ${stateCounts.targets} targets, ${stateCounts.judged} pairs, ${(stateCounts.elapsed / 1000).toFixed(2)} added seconds`);
     expect(stateCounts.targets).toBeGreaterThan(0);
     expect(stateCounts.judged).toBeGreaterThan(0);
   });

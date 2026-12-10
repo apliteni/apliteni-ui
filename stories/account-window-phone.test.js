@@ -38,7 +38,7 @@
  * The last action is Escape, and the window must close. onCLS does not count a shift within
  * 500ms of an input, so the window's box is read after each action as well. A mutation puts
  * back the content height and must be caught. Light theme and the default accent only.
- * why: docs/components.md#account-window
+ * why: docs/components/overlays.md#account-window
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

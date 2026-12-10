@@ -183,8 +183,8 @@ describe('LoadMore after a load', () => {
     await waitFor(() => expect(status).toHaveTextContent('Load more: in progress'));
     rerender(<LoadMore shown={50} hasMore onLoad={() => {}} />);
     await waitFor(() => expect(status).toHaveTextContent(/^$/));
-    const docs = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../docs/components.md'), 'utf8');
-    const section = docs.slice(docs.indexOf('### Load more'), docs.indexOf('### Stat bands'));
+    const docs = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../docs/components/tables-and-figures.md'), 'utf8');
+    const section = docs.slice(docs.indexOf('## Load more'), docs.indexOf('## Stat bands'));
     expect(section.replace(/\s+/g, ' ')).toContain('the busy button says "Load more: in progress" once. At the end it says nothing');
   });
 

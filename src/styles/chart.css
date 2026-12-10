@@ -8,7 +8,7 @@
  *   .ui-chart__plot    the drawing and its column labels
  *   .ui-chart__data    the same numbers as a table
  * The component sets --ui-chart-h, the plot's height, which the axis matches.
- * why: docs/components.md#chart
+ * why: docs/components/tables-and-figures.md#chart
  * ========================================================================== */
 
 .ui-chart {
@@ -39,7 +39,7 @@
 .ui-chart--spark .ui-chart__frame { grid-template-columns: minmax(0, 1fr); }
 /* The box, not the drawing: a phone target does not fit in 32px. Written here
    rather than left to the height attribute, which `.ui-stat__trend svg` beats.
-   why: docs/components.md#chart */
+   why: docs/components/tables-and-figures.md#chart */
 .ui-chart--spark .ui-chart__svg { height: var(--ui-chart-box); }
 
 /* -- the legend ------------------------------------------------------------ */
@@ -188,7 +188,7 @@
    the pointer, a tap or the arrow keys make active takes its tone's hover step
    instead: a darker shade in light, a lighter one in dark. A bar, a stacked part,
    a slice and a point of a line, an area or a spark take it. The change is at
-   once, as every hover in the kit is. why: docs/components.md#chart */
+   once, as every hover in the kit is. why: docs/components/tables-and-figures.md#chart */
 .ui-chart__bar.is-active, .ui-chart__segment.is-active, .ui-chart__dot.is-active {
   --ui-chart-tone: var(--ui-chart-hover);
 }

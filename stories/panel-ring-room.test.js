@@ -54,7 +54,7 @@
 //   be guesswork. stories/focus-ring.test.js is the gate that asks every stop for a
 //   ring; this one asks the panel to let it be drawn.
 //
-// why: docs/components.md#dropdown
+// why: docs/components/actions.md#dropdown
 // Weaken the rule and confirm that its test fails.
 
 import test from 'node:test';

@@ -43,7 +43,7 @@ const searchOf = (action: SelectionBarAction, rows: number) =>
  * How many actions, from the first, stand on the bar. All of them when they fit in `room`.
  * Otherwise More takes the end, and the rest go into it. `more` is More's width with the
  * gap before it, and `gap` is the gap between two actions. Widths in px.
- * why: docs/components.md#selection-bar
+ * why: docs/components/bars.md#selection-bar
  */
 export function fitActions(widths: number[], room: number, more: number, gap: number): number {
   const span = (shown: number) => widths.slice(0, shown).reduce((sum, width, index) => sum + width + (index ? gap : 0), 0);
@@ -190,7 +190,7 @@ export function SelectionBar({ count, actions, onAction, onClear, noun = 'rows',
   const slot = useRef<HTMLDivElement>(null);
   const measure = useRef<HTMLDivElement>(null);
   // The bar comes in after the page has loaded and goes out with its last count, but a bar
-  // that comes with the page is there at once. why: docs/components.md#selection-bar
+  // that comes with the page is there at once. why: docs/components/bars.md#selection-bar
   const { mounted, shown: entered } = usePresence(count > 0, room, bar, { appear: false });
   const held = useRef(count);
   if (count > 0) held.current = count;

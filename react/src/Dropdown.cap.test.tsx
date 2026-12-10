@@ -24,7 +24,7 @@ const rowsOf = (dd: Element) => [...dd.querySelectorAll<HTMLElement>('[data-dd-i
 // edge, and the room is a number the wiring has to measure. React has wiring of
 // its own, so it measures it too — from the same dropdownHeightFit(), so the two
 // cannot disagree about where a panel ends.
-// why: docs/components.md#dropdown
+// why: docs/components/actions.md#dropdown
 
 /** A phone, with the trigger's own bottom `bottom` px down a `view`px-tall screen. */
 function phone(bottom: number, view = 844) {

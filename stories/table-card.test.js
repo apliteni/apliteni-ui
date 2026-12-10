@@ -33,7 +33,7 @@
  * text edge and header rule checks, and fails a story whose table it does not measure. Limit: a
  * table under an open layer takes no hover, so its band's ends and fill are not read.
  * Dark theme and the default accent only.
- * why: docs/components.md#data-table
+ * why: docs/components/tables-and-figures.md#data-table
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -11,7 +11,7 @@
    last thing the page holds, so the page ends where the panel ends; this 1px spot
    lets it scroll that far. It stays through the fade and until the reader has scrolled
    out of it, so closing does not move the field, and it paints nothing.
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 .ui-dropdown[style*="--ui-dropdown-reach"]::after {
   content: "";
   position: absolute;
@@ -48,14 +48,14 @@
 }
 /* The small dropdown, `.ui-dropdown--sm`: its trigger takes the small control height, level
    with a small search field, filter bar and button. 32px with a mouse, 44px on a touch screen.
-   #903, #938 why: docs/components.md#dropdown */
+   #903, #938 why: docs/components/actions.md#dropdown */
 .ui-dropdown--sm > .ui-dropdown__trigger { min-height: var(--control-height-sm); }
 /* The trigger has a quiet button's look, so it answers as a quiet button does: the grey fill
    under the pointer, while pressed and while its panel is open, and a field's hover edge, with no
    accent, so it answers as the search field beside it does. #1079 Pressed and open keep the hover answer, so a press and an open menu show. The :where()
    holds the fill at the resting rule's weight, so a trigger that a chip, a band or a row draws
    with no ground keeps its own. An off trigger takes no fill. #915 #979
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 .ui-dropdown__trigger:enabled:active:not(:focus-visible),
 .ui-dropdown.open > .ui-dropdown__trigger:enabled:not(:focus-visible),
 .ui-dropdown__trigger:enabled:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--field-edge-hover); border-color: var(--ui-dropdown-field-edge); }
@@ -66,7 +66,7 @@
    marks the control. The pointer and an open panel give it the fill of a hovered table row:
    the ghost button's --surface is a card's own ground and shows no change there. The invalid,
    focus and off rules below come later, so they keep their edges. #888
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 /* --ui-dropdown-hang is the trigger's start padding: a form or a table pulls the trigger back by it. */
 .ui-dropdown:has(> .ui-dropdown__trigger--ghost) { --ui-dropdown-hang: 13px; }
 .ui-dropdown__trigger--ghost { background: transparent; border-color: transparent; padding-inline-start: var(--ui-dropdown-hang); }
@@ -80,7 +80,7 @@
 /* The kit's invalid edge, on a Dropdown or a DatePicker that a Field marks invalid, also
    under the pointer. The hover selector ties live hover at (0,4,0) and comes later, and the
    off rules below tie it and come later still, so an off trigger keeps the off edge. #835
-   why: docs/components.md#fields */
+   why: docs/components/forms.md#fields */
 .ui-dropdown__trigger[aria-invalid="true"]:active:not(:focus-visible),
 .ui-dropdown.open > .ui-dropdown__trigger[aria-invalid="true"]:not(:focus-visible),
 .ui-dropdown__trigger[aria-invalid="true"],
@@ -93,7 +93,7 @@
 .ui-dropdown__trigger[aria-haspopup="menu"]:focus-visible { outline-offset: var(--ring-offset); }
 /* A trigger drawn as a ghost button, such as the menu on a movable card, keeps the ghost
    button's open look at rest: no fill and no edge. The pointer still gets the edge above.
-   #866, rev_c072f0f9bb83/d6. why: docs/components.md#movable-card */
+   #866, rev_c072f0f9bb83/d6. why: docs/components/content-and-status.md#movable-card */
 .ui-dropdown__trigger.ui-btn--ghost { background: transparent; border-color: transparent; }
 /* Off. The off hover-not-focus and pressed selectors are (0,4,0), tied with live hover and the
    invalid press, and later. A press stays on when the pointer leaves the trigger, so the pressed
@@ -138,7 +138,7 @@
    reads inline with the text around it. The edge stays transparent at rest, and the
    hover edge, the ring and the off paint above are the trigger's own. The negative
    start margin puts the words on the text edge of the surface.
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 .ui-dropdown__trigger--text {
   background: transparent; /* code-bg: inherit — the containing surface is the ground of a text trigger. */
   border-color: transparent;
@@ -153,7 +153,7 @@
 /* Chevron — border caret that flips when the container is .open. Its ink is an L
    on a rotated square, so centring the BOX leaves the mark off centre; --caret-off
    is that gap, derived rather than typed.
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 .ui-dropdown__chevron {
   --caret: 8px;
   --caret-ink: 1.6px;
@@ -178,19 +178,19 @@
 .ui-dropdown__panel {
   /* One number for the trigger-to-panel offset, read by both edges here and by
      the portal's JS, so an upward panel cannot drift from a downward one.
-     why: docs/components.md#dropdown */
+     why: docs/components/actions.md#dropdown */
   --ui-dropdown-gap: 9px;
   /* The least a panel keeps between itself and the edge of the view it is laid out
      in. The wiring reads it off the panel and moves the panel along the inline axis
      when the edge `align` asked for does not fit; a page wanting a panel flush with
      the screen's edge sets it to 0.
-     why: docs/components.md#dropdown */
+     why: docs/components/actions.md#dropdown */
   --ui-dropdown-edge: 8px;
   /* The least height a capped panel keeps before it would rather spend the edge
      inset above than shrink further — three rows or so. Below it the panel
      still ends at or before the edge; it never spends room past the edge to
      reach this floor, because that room does not exist. #489
-     why: docs/components.md#dropdown */
+     why: docs/components/actions.md#dropdown */
   --ui-dropdown-min: 120px;
   /* The tallest a panel grows before it scrolls inside itself. It is the figure the
      reference systems settle on, 256 to 300px, and the one `scroll` and the search
@@ -199,12 +199,12 @@
      shows 7 whole rows and half of the eighth in a plain list, 4 and a half with a
      description line, 5 and a half under a search field and 3 and a half with both.
      A consumer asks for another cap with `scroll: <n>`.
-     why: docs/components.md#dropdown */
+     why: docs/components/actions.md#dropdown */
   --ui-dropdown-max: 300px;
   /* Named for the same reason the offset is: a block pinned to an edge has to
      bleed back through it, and #306 is a page copying the number by hand. The
      --radius-xs inset, less the 1px border, so a row stands 6px inside the edge.
-     why: docs/components.md#dropdown */
+     why: docs/components/actions.md#dropdown */
   --ui-dropdown-pad: 5px;
   /* The panel states its own role rather than inheriting one, because `portal:
      true` moves it onto <body> and an inherited face is then decided by where
@@ -226,7 +226,7 @@
      240. The wiring writes the property off the LAYOUT viewport; the fallback is
      for a page whose JS has not run, and is a classic scrollbar's width too
      generous, because `100vw` counts a scrollbar the panel's own box does not.
-     why: docs/components.md#dropdown */
+     why: docs/components/actions.md#dropdown */
   max-width: var(--ui-dropdown-ceiling, calc(100vw - 2 * var(--ui-dropdown-edge)));
   /* And this is what holds an IN-PLACE one, whose room is its trigger's block: a
      shrink-to-fit box is its min-content wide at the least, and one 70-character
@@ -260,7 +260,7 @@
      means nothing has measured yet, which is a server-rendered page before
      hydration — so the fallback promises the same thing at a coarser grain, the
      viewport less the edge inset at each end.
-     why: docs/components.md#dropdown */
+     why: docs/components/actions.md#dropdown */
   max-height: min(
     var(--ui-dropdown-cap, var(--ui-dropdown-max)),
     var(--ui-dropdown-fit, 100dvh),
@@ -274,7 +274,7 @@
   visibility: hidden;
   /* Drawn for the whole of the fade out, so the rows do not vanish mid-fade — and a
      box that is drawn is a box that is hit. The open rules take this back.
-     why: docs/components.md#dropdown */
+     why: docs/components/actions.md#dropdown */
   pointer-events: none;
   transform: translateY(-6px);
   transition:
@@ -293,7 +293,7 @@
 /* On a phone, the panel keeps the page's 16px margin at the shell fold, or the wider
    safe-area inset, the gap the phone account window keeps. Registered as a length so
    the wiring reads one number, not the max() expression. #808
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 @property --ui-dropdown-edge { syntax: "<length>"; inherits: true; initial-value: 8px; }
 @media (max-width: 720px) {
   .ui-dropdown__panel { --ui-dropdown-edge: max(var(--space-4), env(safe-area-inset-left), env(safe-area-inset-right)); }
@@ -310,19 +310,19 @@
 /* The wiring lifts a panel out of the Modal or Drawer body, or any other scrolling box,
    that it sits in. Fixed, it opens over the body and its footer the way a portalled
    panel does, the body does not scroll, and the wiring writes its edges from the
-   trigger's. The value is the side it opens on. why: docs/components.md#dropdown */
+   trigger's. The value is the side it opens on. why: docs/components/actions.md#dropdown */
 .ui-dropdown__panel[data-dd-lifted] { position: fixed; }
 .ui-dropdown__panel[data-dd-lifted="up"] { transform: translateY(6px); }
 
 /* A search list that carries the consumer's own cap keeps it, and the panel is that cap
    and the search field over it. The wiring writes the sum as --ui-dropdown-fit; this
-   lifts the standard cap out of its way. why: docs/components.md#dropdown */
+   lifts the standard cap out of its way. why: docs/components/actions.md#dropdown */
 .ui-dropdown__panel--search:has(> .ui-dropdown__list[style*="--ui-dropdown-cap"]) { --ui-dropdown-max: 100dvh; }
 
 /* A shut panel is still laid out, and a box that is laid out counts towards the
    scroll of the body or page it sits in. The wiring collapses it once its fade is
    over and gives the box back before the next open measures it. The width stays, so
-   the horizontal fit reads the same number. why: docs/components.md#dropdown */
+   the horizontal fit reads the same number. why: docs/components/actions.md#dropdown */
 .ui-dropdown__panel[data-dd-shut] {
   max-height: 0;
   padding-block: 0;
@@ -344,7 +344,7 @@
    them, and a consumer who set `bottom` and left our `top` standing got a
    fourteen-pixel panel. The entry travel is mirrored too, so the panel arrives
    from the trigger whichever way it opens.
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 .ui-dropdown__panel.is-up {
   top: auto;
   bottom: calc(100% + var(--ui-dropdown-gap));
@@ -355,7 +355,7 @@
 /* Open, the panel is visible AT ONCE: `visibility` is off the list, so it is not
    held at `hidden` for the frame a key opens the panel in — the frame the focus
    call happens in. Closing still fades on every property it always did.
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 .ui-dropdown.open .ui-dropdown__panel,
 .ui-dropdown__panel--portal.is-open { transition-property: opacity, transform; }
 
@@ -363,7 +363,7 @@
    property of its own still transitions the inherited `visibility`, so it is hidden in
    the frame openDropdown() focuses into it — #519. Keyed on the data hook, because the
    topbar's two menus open on the same wiring and keep their own CSS.
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 @media (prefers-reduced-motion: reduce) {
   .open > [data-dropdown-panel] *,
   [data-dropdown-panel].is-open * { transition: none !important; }
@@ -374,7 +374,7 @@
    selector above stops matching the moment it leaves the trigger's subtree, so
    its open state is a class of its own; the wiring writes the viewport
    coordinates inline, and these `auto`s are what it writes over.
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 .ui-dropdown__panel--portal {
   position: fixed;
   top: auto; right: auto; bottom: auto; left: auto;
@@ -382,7 +382,7 @@
 .ui-dropdown__panel--portal.is-open { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
 
 /* The panel and the search list take the kit's scroll bar from base.css. Their track stops
-   short of the rounded corners. rev_32e9894c9f71/d76 why: docs/components.md#dropdown */
+   short of the rounded corners. rev_32e9894c9f71/d76 why: docs/components/actions.md#dropdown */
 .ui-dropdown__panel::-webkit-scrollbar-track,
 .ui-dropdown__list::-webkit-scrollbar-track { margin-block: var(--radius-xl); }
 
@@ -390,14 +390,14 @@
    <a href> or a <button>: `is-selected` and __tick below mean a row gets
    chosen, and choosing is a button's job. So the tag's own styling is reset
    here, the way .ui-nav__item resets it, and the three render identically.
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 .ui-dropdown__item {
   display: flex;
   gap: var(--space-3);
   align-items: center;
   /* An inset row inside the panel pad. The width is written out, because a <button> row at
      `width: auto` shrinks to its content. The owner took the band back in #1079.
-     why: docs/components.md#dropdown */
+     why: docs/components/actions.md#dropdown */
   width: 100%;
   padding: var(--space-3);
   border: 0;
@@ -491,7 +491,7 @@
 /* A row that opens a submenu (#736): the current value at the trailing edge in body ink,
    then a chevron. The submenu is a second panel beside this one, or, in a panel marked
    is-sub, the only rows showing.
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 .ui-dropdown__aside { margin-left: auto; flex: none; font-size: var(--text-xs); color: var(--text); }
 /* #900: the theme row's aside shows the current theme name, whose text width changes as the
    reader switches. A stable min-width and right alignment keep the chevron and name in place. */
@@ -546,7 +546,7 @@
 .ui-dropdown__item.is-selected.is-disabled { /* muted-ink: state — unavailable option on the chosen row's tint */ color: var(--disabled-ink); }
 /* Body ink at rest, --pink on the way to being pressed. Both states, not hover alone:
    the ring says where the reader is, not that this row ends something.
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 .ui-dropdown__item.is-danger .ui-dropdown__label { color: var(--text); }
 .ui-dropdown__item.is-danger:hover .ui-dropdown__label,
 .ui-dropdown__item.is-danger:focus-visible .ui-dropdown__label { color: var(--pink); }
@@ -571,7 +571,7 @@
 
 /* Optional pinned head/foot blocks — symmetrical: one inner padding, and each
    bleeding to the edge it sits on, lining the edge it faces.
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 .ui-dropdown__panel > .ui-dropdown__head,
 .ui-dropdown__panel > .ui-dropdown__foot {
   padding: 11px 13px;
@@ -602,7 +602,7 @@
 /* A head with actions: the title at the start, one or two small buttons at the end. The
    12px gap is 44px less the 32px button, so two tap zones fit between the drawn edges.
    A head without actions keeps its own layout, such as the AppShell account panel's.
-   #970 why: docs/components.md#dropdown */
+   #970 why: docs/components/actions.md#dropdown */
 .ui-dropdown__panel > .ui-dropdown__head:has(> .ui-dropdown__head-actions) {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: var(--space-2) var(--space-3);
@@ -625,7 +625,7 @@
    picks it. The row takes the hover ground while the pointer is on the label, and the label's
    focus ring, inward, so the row is still one target. Each button keeps its own hover. A chosen
    row paints no fill since #1079, so it follows the same rule.
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 .ui-dropdown__item.has-parts { cursor: default; }
 .ui-dropdown__item.has-parts:hover:not(:has(> .ui-dropdown__main > .ui-dropdown__open:hover)) { background: none; }
 /* The label's box reaches the 24px target floor: 4px on each side of the 16px menu line. The
@@ -646,7 +646,7 @@
 .ui-dropdown__archive:focus-visible { outline: var(--ring-scroll); outline-offset: var(--ring-scroll-offset); }
 
 /* A failed load, in place of the rows: one line on the row's grid, with its padding and gap.
-   The danger glyph leads, and Retry stands at the end. #970 why: docs/components.md#dropdown */
+   The danger glyph leads, and Retry stands at the end. #970 why: docs/components/actions.md#dropdown */
 .ui-dropdown__error { display: flex; align-items: center; gap: 11px; padding: 9px 12px; }
 .ui-dropdown__error > .ui-dropdown__ic { color: var(--status-danger-ink); }
 .ui-dropdown__error > .ui-btn { margin-inline-start: auto; flex: none; }
@@ -655,7 +655,7 @@
    reader types. The rows move into a list of their own, so the field stays put
    while the list scrolls. Every rule below keys on a class only the search
    variant emits, so the plain dropdown renders as it did.
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 /* A column, so the panel's own avail-based max-height (above) lands on the rows
    and not on the field: the field and the empty-state block keep their content
    height, and the list — the child that can overflow — gives up the room they
@@ -730,7 +730,7 @@
 /* A picker of people. A mark leads the trigger and each row; with no value the trigger
    shows the dashed ring beside the placeholder in the placeholder ink. The mark's own
    margins give back the room it takes, so the trigger keeps its height.
-   why: docs/components.md#avatar */
+   why: docs/components/content-and-status.md#avatar */
 .ui-dropdown__trigger .ui-avatar {
   --ui-avatar-pull: 4px;
   --ui-avatar-pull-start: 10px;
@@ -741,16 +741,16 @@
 
 /* The shown value and each hidden measurement row keep one line and one gap, so a
    form dropdown measures its value exactly as it draws it.
-   why: docs/components.md#fields */
+   why: docs/components/forms.md#fields */
 .ui-dropdown__line { display: inline-flex; align-items: center; gap: 8px; min-inline-size: 0; }
 
 /* A form dropdown fits its longest option, up to the field width. Its panel is at
-   least as wide as its trigger. why: docs/components.md#fields */
+   least as wide as its trigger. why: docs/components/forms.md#fields */
 .ui-field > .ui-dropdown { display: inline-grid; grid-template-columns: minmax(0, max-content); max-width: 100%; }
 /* The hidden rows live inside the trigger, so they inherit its size at every
    breakpoint and draw the same mark and classes as the shown value. A row longer
    than the field truncates inside the trigger, so it never widens the page.
-   why: docs/components.md#fields */
+   why: docs/components/forms.md#fields */
 .ui-field > .ui-dropdown > .ui-dropdown__trigger > .ui-dropdown__fit {
   grid-area: 1 / 1;
   display: grid; grid-template-columns: minmax(0, max-content);
@@ -759,7 +759,7 @@
 .ui-field > .ui-dropdown > .ui-dropdown__trigger > .ui-dropdown__fit > * { grid-area: 1 / 1; }
 /* The panel is as wide as the trigger, so a hidden row holds its panel row's badge, and every
    line keeps room for the row's check: the 16px mark and its 8px gap. Then each label in the
-   panel stays on one line. #888 why: docs/components.md#fields */
+   panel stays on one line. #888 why: docs/components/forms.md#fields */
 .ui-field > .ui-dropdown > .ui-dropdown__trigger .ui-dropdown__line { padding-inline-end: calc(var(--space-4) + var(--space-2)); }
 .ui-field > .ui-dropdown > .ui-dropdown__trigger > .ui-dropdown__line { grid-area: 1 / 1; }
 .ui-field > .ui-dropdown > .ui-dropdown__trigger > .ui-dropdown__chevron { grid-area: 1 / 2; }
@@ -773,7 +773,7 @@
 }
 /* In a form the trigger takes the text input's block padding and type, so the two
    stand at one height. It keeps the pill, and the input has the field corner. #812, #836
-   why: docs/components.md#fields */
+   why: docs/components/forms.md#fields */
 @property --ui-dropdown-line { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .ui-field > .ui-dropdown > .ui-dropdown__trigger {
   grid-area: 1 / 1; max-width: 100%;
@@ -796,7 +796,7 @@
 }
 /* The chosen value takes the text input's regular weight and normal spacing. No colour:
    the value keeps --strong, a disabled value its off ink and a placeholder its muted ink.
-   rev_67189e20ee1f/d5 why: docs/components.md#fields */
+   rev_67189e20ee1f/d5 why: docs/components/forms.md#fields */
 .ui-field > .ui-dropdown > .ui-dropdown__trigger .ui-dropdown__value { font-weight: var(--weight-normal); letter-spacing: normal; }
 /* The mark stands as far from the left edge as from the top and bottom edges. */
 .ui-field > .ui-dropdown > .ui-dropdown__trigger .ui-avatar {
@@ -815,7 +815,7 @@
    it by its own start padding. On a phone a form keeps 12px, so the pill and its ring stay
    inside the 16px page margin. In a row the trigger stands on the centre of the first text
    line and the row keeps its height, as a row's icon button does. #888
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 .ui-field > .ui-dropdown:has(> .ui-dropdown__trigger--ghost) {
   --ui-dropdown-hang: var(--space-4);
   margin-inline-start: calc(var(--ui-dropdown-hang) * -1);
@@ -837,7 +837,7 @@
    The floor stops at the panel's ceiling, so the panel stays inside the view. A panel
    lifted out of a Modal or Drawer body is fixed, so its 100% is the view: the wiring
    writes the trigger's width as --ui-dropdown-anchor. #924
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 .ui-field > .ui-dropdown > .ui-dropdown__panel.ui-dropdown__panel--search {
   min-inline-size: min(max(var(--ui-dropdown-anchor, 100%), 280px), var(--ui-dropdown-ceiling, calc(100vw - 2 * var(--ui-dropdown-edge))));
 }
@@ -852,7 +852,7 @@
    so the pill and its ring stay inside the 16px page margin. A setting row and an open row keep
    their control beside the label on a phone, so they are left out. Limit: a trigger that a
    toolbar or a setting row wraps to a new line for lack of room keeps its padding. #987
-   why: docs/components.md#dropdown */
+   why: docs/components/actions.md#dropdown */
 .ui-toolbar > .ui-dropdown:first-child:has(> .ui-dropdown__trigger--ghost) { margin-inline-start: calc(var(--ui-dropdown-hang) * -1); }
 @media (max-width: 560px) {
   :is(.ui-toolbar > .ui-dropdown:first-child,

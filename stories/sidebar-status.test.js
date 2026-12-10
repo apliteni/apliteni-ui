@@ -24,7 +24,7 @@
  * the names, the sign and the first tap in JSDOM. stories/sidebar-edges.test.js measures the
  * rows' edges, and stories/tap-zone.test.js the 44px tap floor. No story has a status group with
  * no glyph, so the dot on that group is held in JSDOM, by the selector it matches.
- * why: docs/components.md#sidebar-navigation
+ * why: docs/components/page-structure.md#sidebar-navigation
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

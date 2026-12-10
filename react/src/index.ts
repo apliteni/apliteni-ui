@@ -59,7 +59,7 @@ export type { LoadMoreProps } from './LoadMore';
 // skipLibCheck off, `any` with it on). The declaration that ships now names
 // only itself. `readonly`, because the scale is the kit's answer and not an
 // array a call site may push a fourth step onto.
-// why: docs/components.md#pagination
+// why: docs/components/tables-and-figures.md#pagination
 import { PAGE_SIZES as KIT_PAGE_SIZES, DEFAULT_PAGE_SIZE as KIT_DEFAULT_PAGE_SIZE } from '@apliteni/apliteni-ui';
 
 export const PAGE_SIZES: readonly number[] = KIT_PAGE_SIZES;

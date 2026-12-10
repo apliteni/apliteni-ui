@@ -7,7 +7,7 @@ import { useIsoLayoutEffect } from '../dialog';
 // The React face of statBand(). Same classes, same <dl>, same rules; the one
 // difference is that `value` and `trend` take React nodes, so a figure can be a
 // link to its drill-down and a trend can be an interactive chart.
-// why: docs/components.md#stat-bands
+// why: docs/components/tables-and-figures.md#stat-bands
 
 export type StatTone = 'good' | 'bad' | 'neutral';
 export type StatVariant = 'band' | 'tiles' | 'open';
@@ -51,7 +51,7 @@ const hasChange = (d?: StatDelta): d is StatDelta & { value: string } => !!d && 
 
 // The row under the value, as the factory builds it, in one line: the caption,
 // the change, then what the change is measured against.
-// why: docs/components.md#stat-bands
+// why: docs/components/tables-and-figures.md#stat-bands
 function ContextRow({ caption, delta, basisId }: { caption?: string; delta?: StatDelta; basisId?: string }) {
   if (!hasChange(delta)) return caption ? <dd className="ui-stat__caption">{caption}</dd> : null;
   // The trailing space is read, where the gap beside it is only drawn.
@@ -74,7 +74,7 @@ function ContextRow({ caption, delta, basisId }: { caption?: string; delta?: Sta
 // A fold gives each figure a share of the row, such as 34% for two to a row; with no share
 // every figure is meant for one row. More rows than that means a figure wrapped alone, and
 // then every figure stacks, as a fold stacks them. A band that is not laid out, as in jsdom,
-// has one row. why: docs/components.md#stat-bands, #944
+// has one row. why: docs/components/tables-and-figures.md#stat-bands, #944
 function stackOnWrap(list: HTMLElement): boolean {
   // A new width moves the value's size and the gaps, and a value in that move still has its
   // old size. So the band keeps its rows until the move ends, and reads them at its end.

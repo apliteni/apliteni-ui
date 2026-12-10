@@ -6,7 +6,7 @@ import type { Column, TableSort } from './columns';
 // The absence of a sort, as a value: the order is whatever the rows arrived in.
 const NO_SORT = { key: undefined, dir: -1 } as const;
 
-// why: docs/components.md#data-table
+// why: docs/components/tables-and-figures.md#data-table
 // Every path returns a copy. Values must be comparable with JavaScript < and >.
 export function sortTableRows<T>(rows: T[], sort: TableSort<T>): T[] {
   if (sort.key === undefined) return [...rows];

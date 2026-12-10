@@ -4,7 +4,7 @@
  * Rule: the Row hover. Under the pointer, a box or a radio and its label are one target: half of
  * the selected fill stands behind the label, checked or not, and an unchecked box takes the strong
  * edge. A block keeps its own hover, and only a device with hover shows it.
- * why: #860 rev_00a8058fcdd5/check-hover, docs/components.md#checkbox-and-switch
+ * why: #860 rev_00a8058fcdd5/check-hover, docs/components/forms.md#checkbox-and-switch
  *
  * The paint is measured where every other disabled control is measured, by
  * stories/guidelines/accessibility-floor.test.js against the specimen #429 added.

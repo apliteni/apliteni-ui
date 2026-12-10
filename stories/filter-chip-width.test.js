@@ -32,7 +32,7 @@
  * web-vitals' onCLS, which does not count a shift within 500ms of an input, so the gate also
  * reads the card's top under the bar after each action. The focus after a reload is not
  * checked: a bar that turns off drops the focus of its own controls, and that is outside #885.
- * why: docs/components.md#filter-bar
+ * why: docs/components/bars.md#filter-bar
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

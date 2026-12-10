@@ -1,12 +1,12 @@
 /* Date and month picker — only what a calendar adds to the dropdown's shell.
-   why: docs/components.md#date-picker */
+   why: docs/components/forms.md#date-picker */
 
 /* The panel is the grid's own width: neither squeezed below it nor held above
    it. `max-content`, because a box hanging off the trigger shrinks to it and the
    shortcuts would spill out of the grid beside them; `min-width: 0`, because the
    kit's 240px floor is the measure a list of option rows needs and a month grid
    is 136px — the floor left 80px of empty panel right of Mar, Jun, Sep and Dec.
-   why: docs/components.md#date-picker
+   why: docs/components/forms.md#date-picker
    A reader needs the whole calendar, so the list's 300px cap does not apply. The room and
    the view still limit the panel. #1006 */
 .ui-datepicker__panel {
@@ -19,7 +19,7 @@
 
 /* In a field too: the field rule makes a list as wide as its trigger, and that squeezed
    the day grid, so the weekday names and the month caption wrapped. #1006
-   why: docs/components.md#date-picker */
+   why: docs/components/forms.md#date-picker */
 .ui-field > .ui-dropdown > .ui-dropdown__panel.ui-datepicker__panel { inline-size: max-content; }
 
 .ui-datepicker__body { display: flex; align-items: flex-start; gap: var(--space-4); }
@@ -241,7 +241,7 @@
 }
 
 /* The room the sheet keeps below the chosen period when it opens scrolled to it.
-   DatePicker.tsx reads it. #835 why: docs/components.md#date-picker */
+   DatePicker.tsx reads it. #835 why: docs/components/forms.md#date-picker */
 .ui-datepicker__body.is-sheet .ui-datepicker__opt { scroll-margin-bottom: var(--space-5); }
 
 /* -- In a phone popover ---------------------------------------------------- */

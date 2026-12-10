@@ -25,7 +25,7 @@
  * web-vitals' onCLS, which does not count a shift within 500ms of an input. The source half
  * is in react/src/Drawer.test.tsx and reads the cascade on every side and size; this half
  * measures the right-hand md drawer that the stories open.
- * why: docs/components.md#drawer
+ * why: docs/components/overlays.md#drawer
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

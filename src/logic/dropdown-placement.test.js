@@ -2,7 +2,7 @@
  *
  * #536 made a chip print its value alone, so #484's bound to the trigger left a
  * 48px menu breaking options mid-letter — #549.
- * why: docs/components.md#filter-bar
+ * why: docs/components/bars.md#filter-bar
  *
  * WHAT THIS GATE DOES NOT REACH:
  *   - Layout: rects are supplied here. That a real menu lands where this says is

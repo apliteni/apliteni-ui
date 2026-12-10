@@ -2,7 +2,7 @@
 // beside a figure. The arithmetic is the kit's (src/logic/chart.js), the readout
 // is the kit's tooltip, and the paint is the kit's tokens — this file owns the
 // pixels, the keyboard and the markup, and nothing else.
-// why: docs/components.md#chart
+// why: docs/components/tables-and-figures.md#chart
 import {
   useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
   type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type RefObject,
@@ -783,7 +783,7 @@ export function Chart(props: ChartProps) {
    * a point near the top read 28 x 19.4 where its attributes said 28 x 32. The
    * line keeps the height it is drawn at and is centred in the taller box, so
    * the reader sees the same sparkline and the target is whole.
-   * why: docs/components.md#chart
+   * why: docs/components/tables-and-figures.md#chart
    */
   const boxHeight = Math.max(plotHeight, floor);
   const boxTop = -(boxHeight - plotHeight) / 2;
@@ -1079,7 +1079,7 @@ export function Chart(props: ChartProps) {
   };
 
   // Escape dismisses the mark it was pressed on; the readout comes back on the
-  // next one, not on that one. why: docs/components.md#tooltip
+  // next one, not on that one. why: docs/components/overlays.md#tooltip
   const show = (id: string | null | undefined) => {
     if (!id) { setOpenId(null); return; }
     if (dismissed.current === id) return;
@@ -1239,7 +1239,7 @@ export function Chart(props: ChartProps) {
   };
   /** A wrap label sits in a scrolled column. Where the scroll cuts a column at
    *  its edge, the name hides, so a name is whole or gone, never half.
-   *  why: docs/components.md#chart */
+   *  why: docs/components/tables-and-figures.md#chart */
   const whole = (i: number) => {
     if (!overflows) return true;
     const left = i * colWidth;
@@ -1353,7 +1353,7 @@ export function Chart(props: ChartProps) {
         {/* While the plot overflows, this box is a named region and a Tab stop
             after the frame, with the kit's ring, so a reader can scroll it with
             the keyboard. While it fits, it stays out of the tab order.
-            why: docs/components.md#chart */}
+            why: docs/components/tables-and-figures.md#chart */}
         <div
           ref={scroller}
           className={cx('ui-chart__scroll', overflows && 'ui-focusable')}
@@ -1469,7 +1469,7 @@ export function Chart(props: ChartProps) {
 
               {/* One solid boundary before the first period that is not final, and
                   the words over that group. The readout and the table name each
-                  period's state. why: docs/components.md#chart */}
+                  period's state. why: docs/components/tables-and-figures.md#chart */}
               {groupFrom >= 0 && (
                 <>
                   <line className="ui-chart__boundary"
@@ -1505,7 +1505,7 @@ export function Chart(props: ChartProps) {
                   which is how the dots already separate themselves from the line:
                   it buys the line its 3:1 against whatever it crosses, and the
                   bars it crosses are now its own hue.
-                  why: docs/components.md#chart */}
+                  why: docs/components/tables-and-figures.md#chart */}
               {(['casing', 'stroke'] as const).map((layer) => lines.flatMap(
                 (line) => line.values.slice(1).map((value, i) => (
                   Number.isFinite(value) && Number.isFinite(line.values[i]) ? (
@@ -1625,7 +1625,7 @@ export function Chart(props: ChartProps) {
               them. A browser makes an overflowing box keyboard-focusable on its
               own, so the box is named and takes the kit's inward band rather
               than the browser's outline.
-              why: docs/components.md#chart */}
+              why: docs/components/tables-and-figures.md#chart */}
           <div
             className="ui-table-scroll" role="region" tabIndex={0}
             aria-label={`${title}, as a table. Scroll for more columns.`}

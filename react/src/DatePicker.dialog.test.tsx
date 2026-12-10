@@ -1,5 +1,5 @@
 // A <DatePicker> in a Modal or a Drawer, split from DatePicker.test.tsx for the file limit.
-// The panel is lifted over the body as a <Dropdown> panel is. why: docs/components.md#date-picker
+// The panel is lifted over the body as a <Dropdown> panel is. why: docs/components/forms.md#date-picker
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

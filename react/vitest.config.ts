@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import { kitAlias } from './kit-alias';
 import { SlowTests } from '../scripts/slow-tests.mjs';
+import { QuietReporter } from '../scripts/quiet-tests.mjs';
 
 export default defineConfig({
   resolve: { alias: kitAlias },
@@ -8,6 +9,6 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
-    reporters: ['default', new SlowTests()],
+    reporters: [new QuietReporter(), new SlowTests()],
   },
 });

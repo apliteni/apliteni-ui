@@ -25,7 +25,7 @@
  * Its limits: one engine, the light theme and the default accent. The layout shift is
  * web-vitals' onCLS, which does not count a shift within 500ms of an input. The source half is
  * in react/src/Toast.test.tsx.
- * why: docs/components.md#toast
+ * why: docs/components/content-and-status.md#toast
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

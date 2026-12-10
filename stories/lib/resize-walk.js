@@ -10,7 +10,7 @@
  * Its limits: the drag is Playwright's mouse, so a touch drag is not walked. The keys and the
  * drag move one line. A double click is read as the line's first width. The ring is read as the
  * line's computed outline style.
- * why: docs/components.md#three-column-page
+ * why: docs/components/page-structure.md#three-column-page
  */
 
 // A line that resizes: a separator that names the pane it sizes. A menu's separator names none.

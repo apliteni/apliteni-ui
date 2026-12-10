@@ -62,7 +62,7 @@ function acquireAnnouncer(doc: Document) {
   };
 }
 
-// why: docs/components.md#hold-to-confirm
+// why: docs/components/actions.md#hold-to-confirm
 const HOLD_MS = 1000, TAP_MS = 300, STEP_MS = 250, TWICE_MS = 3000;
 const HOLD_HELP = 'Hold to confirm, or press twice.';
 

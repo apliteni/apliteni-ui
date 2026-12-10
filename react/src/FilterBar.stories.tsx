@@ -44,7 +44,7 @@ export const Busy: Story = { args: { busy: true } };
 // The office member's first value spells its label "Lisbon" differently from the value the
 // chip prints, "Lisbon, head office", so the walk sees a chip whose longest line is a value
 // and not a label. Each first row has an empty value, so a pick of it clears that chip.
-// why: docs/components.md#filter-bar
+// why: docs/components/bars.md#filter-bar
 const MEMBERS = [
   { id: 'office', label: 'Office', any: 'Any office', values: [{ label: 'Lisbon', value: 'Lisbon, head office' }, 'Porto', 'Remote'] },
   { id: 'team', label: 'Team', any: 'Any team', values: ['Individual CEO', 'Company overhead', 'Orbit Notes'] },
@@ -76,7 +76,7 @@ export const Reloading: Story = { render: function Example() {
 // other three keep the 128px default. A longer value ends with an ellipsis, and the hover title,
 // the name and the menu keep it whole. stories/filter-chip-width.test.js measures it. The
 // values are fabricated. rev_99e68cf9f521/d64, #915
-// why: docs/components.md#filter-bar
+// why: docs/components/bars.md#filter-bar
 const LEDGER = [
   { id: 'month', label: 'Month', maxWidth: 144, values: ['May 2026', 'June 2026', 'September 2026'] },
   { id: 'unit', label: 'Unit', values: ['Studio', 'Research', 'International operations'] },
@@ -135,7 +135,7 @@ const Chip = ({ id, name, ...rest }: { id: string; name: string } & Partial<Drop
    the shut-panel residue of #467 came back in React alone. The end-aligned chip
    goes first because an end-anchored panel grows backwards, so a chip at the
    row's start has the least room behind it.
-   why: docs/components.md#filter-bar */
+   why: docs/components/bars.md#filter-bar */
 export const Composed: Story = { render: () => (
   <fieldset className="ui-filter-bar" data-filter-bar="">
     <legend className="ui-filter-bar__legend">Composed filters</legend>

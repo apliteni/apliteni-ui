@@ -31,7 +31,7 @@
  * web-vitals' onCLS, which does not count a shift within 500ms of an input. The scroll walk reads the end of a smooth scroll, not its path,
  * and the story has no AppShell bar to clear: react/src/Pagination.test.tsx holds that offset. react/src/Pagination.test.tsx holds the classes and the
  * focus return in JSDOM. stories/tap-zone.test.js measures the 44px tap floor.
- * why: docs/components.md#pagination
+ * why: docs/components/tables-and-figures.md#pagination
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

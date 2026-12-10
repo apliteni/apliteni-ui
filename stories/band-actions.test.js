@@ -31,7 +31,7 @@
  * 1280 and 390 in each theme, under the default accent only, and it does not prove which
  * layer is drawn on top: the focus ring under the count is seen in the PR's pictures. Search's words are read only in a band
  * with no sidebar: with one, search shrinks first by design, and below 560px it is a glyph.
- * why: docs/components.md#page-shell
+ * why: docs/components/page-structure.md#page-shell
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

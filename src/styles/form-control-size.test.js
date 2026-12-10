@@ -6,7 +6,7 @@
  *
  * It reads the cascade in jsdom, which matches :has() and resolves min-height through var().
  * It does not lay out the boxes: CONTROL_HEIGHTS measures the pixels in a browser.
- * why: docs/components.md#one-control-size-in-a-form
+ * why: docs/components/forms.md#one-control-size-in-a-form
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

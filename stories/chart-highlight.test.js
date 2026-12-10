@@ -32,7 +32,7 @@
  * The layout shift is web-vitals' onCLS, which does not count a shift within 500ms of an input.
  * The check counts the shift the walk adds. Some chart stories shift at load on a phone or a low
  * landscape window, on main too, and the highlight cannot cause or cure that.
- * why: docs/components.md#chart
+ * why: docs/components/tables-and-figures.md#chart
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

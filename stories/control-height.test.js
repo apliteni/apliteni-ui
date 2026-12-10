@@ -18,7 +18,7 @@
  * holds the outer options of a two-option switch. A middle option of a longer switch reaches
  * only its own box. #938
  *
- * why: docs/components.md#toolbar
+ * why: docs/components/bars.md#toolbar
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

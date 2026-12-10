@@ -353,7 +353,7 @@ These fill ratios describe separation, not text contrast.
   therefore drawn by its edge. On the page ground, a disabled field measures 1.12:1, because
   the light page is now as white as the field's fill, so only the edge draws the box.
   **Put a form on a named surface: a card, a drawer panel or a modal.** A filter bar above a table is the one exception. See
-  [Forms](components.md#fields).
+  [Forms](components/forms.md#fields).
 - **The box reports the state, so a field that is off draws the fainter edge of the two.** The
   same two tokens paint a button, so a button that is off drops a rung with the field.
 - **A disabled select carries the kit's own paint and no fade**, also in Chromium, which fades

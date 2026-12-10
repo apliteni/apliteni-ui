@@ -160,7 +160,7 @@ test('both floors are tokens, each written once', () => {
 });
 
 /* The one block with no width clause: the steps pager promises the floor on every touch
- * screen (docs/components.md#pagination). Each selector in it must name that pager, so no other
+ * screen (docs/components/tables-and-figures.md#pagination). Each selector in it must name that pager, so no other
  * row grows a layer on a tablet. */
 const TOUCH_ONLY = '.ui-pager--steps';
 const queryProblems = (sheet) => [...sheet.matchAll(/@media\s*([^{]+)\{/g)].flatMap((m) => {
@@ -388,11 +388,11 @@ const opened = containers
  * entry is a container this sheet declares, so a renamed row fails here first. `part` is the class
  * of the control it promises: the account's open menu stands in it too, and its rows are menu rows. */
 const FLOOR_ROWS = [
-  { within: '.ui-pager--steps .ui-pager__steps', part: 'ui-pager__step', widths: [390, 820], why: 'docs/components.md#pagination' },
+  { within: '.ui-pager--steps .ui-pager__steps', part: 'ui-pager__step', widths: [390, 820], why: 'docs/components/tables-and-figures.md#pagination' },
   { within: '.topbar__in .acct', part: 'avatar', widths: [390], why: 'docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step' },
   { within: '.topbar__in', part: 'toggle', widths: [390], why: 'docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step' },
-  { within: '.ui-dropdown__head-actions', part: 'ui-btn', widths: [390], why: 'docs/components.md#dropdown' },
-  { within: '.ui-dropdown__item.has-parts', part: 'ui-btn', widths: [390], why: 'docs/components.md#dropdown' },
+  { within: '.ui-dropdown__head-actions', part: 'ui-btn', widths: [390], why: 'docs/components/actions.md#dropdown' },
+  { within: '.ui-dropdown__item.has-parts', part: 'ui-btn', widths: [390], why: 'docs/components/actions.md#dropdown' },
 ];
 
 test('each kit row that promises the floor is a container this sheet declares', () => {

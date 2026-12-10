@@ -47,7 +47,7 @@
  * path. The logo edge is its box: the mark paints 0.75px inside it. An edge is off when
  * it is more than half a pixel from its column. A sub-item keeps the indent of its list
  * and is not measured. A custom `brand` is not measured.
- * why: docs/components.md#page-shell
+ * why: docs/components/page-structure.md#page-shell
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

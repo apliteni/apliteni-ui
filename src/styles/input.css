@@ -27,7 +27,7 @@
   font-family: var(--font-sans);
   font-size: var(--text-base);
   /* One body line, 12px above and below it and the edge: a 50px field, the form control
-     height. why: docs/components.md#one-control-size-in-a-form */
+     height. why: docs/components/forms.md#one-control-size-in-a-form */
   line-height: var(--line-body);
   color: var(--strong);
   /* Fields use the card surface and an edge in both themes.
@@ -114,7 +114,7 @@
 
 /* A field action: one glyph with no outline, at the end of a field or right after a value the
    reader cannot edit. A 32px disc of the quiet fill shows on hover. The field's own edge frames
-   it, so it draws none. #979 why: docs/components.md#fields */
+   it, so it draws none. #979 why: docs/components/forms.md#fields */
 .ui-glyph-action {
   appearance: none;
   position: relative;
@@ -284,7 +284,7 @@
    gives an unchecked box the strong edge. Half of the selected fill stands behind the label,
    checked or not, as a block and a sidebar row show it. The fill covers only the label, which a
    click toggles, so a hint stays outside it. A block keeps its own hover. A touch screen has no
-   hover. #860 rev_00a8058fcdd5/check-hover why: docs/components.md#checkbox-and-switch */
+   hover. #860 rev_00a8058fcdd5/check-hover why: docs/components/forms.md#checkbox-and-switch */
 @media (hover: hover) {
   .ui-check:hover input:enabled:not(:focus-visible) { border-color: var(--strong); }
   .ui-check:not(.ui-check-list--blocks *) { position: relative; isolation: isolate; }
@@ -411,7 +411,7 @@
    line inside it. The chosen block takes the one selected style and keeps its resting edge, as
    the owner asked on #860, and its mark says the state, so a block needs no check of its own. The focus ring moves from the
    mark to the block. The label's ::after covers the whole block, so the hint line also
-   toggles the box. #979 why: docs/components.md#checkbox-and-switch */
+   toggles the box. #979 why: docs/components/forms.md#checkbox-and-switch */
 .ui-check-list--blocks { align-items: stretch; gap: var(--space-2); }
 .ui-check-list--blocks > .ui-check,
 .ui-check-list--blocks > .ui-check-item {
@@ -484,7 +484,7 @@
    dropdown. With a mouse it has the dense rows' 13px text. On a touch screen it keeps 16px
    text, because iOS zooms into a field under 16px. rev_1bef7d7c3b22/d5, #832, #903 The group's
    42px left padding outranks the side padding here, so the glyph keeps its place. #822
-   why: docs/components.md#search-field */
+   why: docs/components/forms.md#search-field */
 @media not (pointer: coarse) {
   .ui-input--sm {
     font-size: var(--text-sm);

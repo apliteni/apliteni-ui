@@ -21,7 +21,7 @@
  * not a finger on glass, and no screen keyboard opens. The layout shift is web-vitals' onCLS,
  * which does not count a shift within 500ms of an input. The source half of the one height is
  * src/styles/form-control-size.test.js.
- * why: docs/components.md#one-control-size-in-a-form
+ * why: docs/components/forms.md#one-control-size-in-a-form
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

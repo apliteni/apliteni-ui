@@ -24,7 +24,7 @@
  * web-vitals' onCLS, which does not count a shift within 500ms of an input. The fixed elements
  * are the acted value's first letter and, in the table, the last row. A neighbour field in a
  * wrapping form row may move when the acted field changes its width. The source half is in
- * react/src/ProposedValue.test.tsx. why: docs/components.md#proposed-value
+ * react/src/ProposedValue.test.tsx. why: docs/components/forms.md#proposed-value
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

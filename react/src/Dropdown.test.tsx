@@ -1107,7 +1107,7 @@ it('a caller-owned selection shows a muted row with its word in the trigger', ()
 // The panel in a Field is as wide as its trigger, and the trigger is as wide as its widest
 // hidden row. So a hidden row holds what its panel row draws after the label: the badge, or
 // a muted row's state word. A muted row also measures its words as the trigger shows them. #888
-// why: docs/components.md#fields
+// why: docs/components/forms.md#fields
 // LIMITS: JSDOM lays nothing out, so the room each line keeps for the check, and the widths,
 // are DROPDOWN_EDGES=1's, in stories/dropdown-contain.test.js.
 it('in a Field, each hidden row holds its panel row\'s badge', () => {
@@ -1130,7 +1130,7 @@ it('in a Field, each hidden row holds its panel row\'s badge', () => {
 // numbers the stylesheet reads, writing them again when the viewport moves, and
 // giving a search panel's inline pin back on close. Each of the three was a defect
 // this component shipped while the vanilla wiring did not.
-// why: docs/components.md#filter-bar
+// why: docs/components/bars.md#filter-bar
 //
 // LIMITS: JSDOM lays nothing out, so the row and the dropdown are given rects and
 // the panel the width a browser would have bounded it to. That a rendered menu

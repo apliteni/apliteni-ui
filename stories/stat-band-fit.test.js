@@ -32,7 +32,7 @@
  * count a shift within 500ms of an input.
  * The source half of the ranges is in src/styles/stat.test.js, and of the sort in
  * react/src/transactions.test.tsx.
- * why: docs/components.md#stat-bands, #865
+ * why: docs/components/tables-and-figures.md#stat-bands, #865
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

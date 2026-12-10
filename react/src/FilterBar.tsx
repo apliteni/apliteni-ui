@@ -23,9 +23,9 @@ const SEARCH_AT = 10;
 const isRow = (entry: DropdownEntry): entry is DropdownItem => entry !== '---' && !(entry as { separator?: boolean }).separator;
 // Every line the chip can print: its own, the field's name, and the value each row would
 // print after a pick. A row with an empty value puts the name back, so it adds no line. The
-// chip takes the width of the longest. why: docs/components.md#filter-bar
+// chip takes the width of the longest. why: docs/components/bars.md#filter-bar
 // A cap of the filter's own goes on its chip, where the sheet's fallback reads it.
-// why: docs/components.md#filter-bar
+// why: docs/components/bars.md#filter-bar
 const chipCap = ({ maxWidth }: Filter) => typeof maxWidth === 'number' && Number.isFinite(maxWidth) && maxWidth > 0
   ? { '--ui-filter-chip-max': `${maxWidth}px` } as CSSProperties : undefined;
 const chipLines = (filter: Filter) => [filterChipText(filter), filter.label, ...(filter.items || []).filter(isRow)
@@ -77,7 +77,7 @@ export function FilterBar({ filters, label = 'Filters', clearLabel = 'Clear all'
     // goes — the add control while the row still draws one, then the bar itself
     // while it still holds chips, since emptied of both it draws no box and the
     // ring would sit on a 0-height line — and checks that it arrived.
-    // why: docs/components.md#filter-bar
+    // why: docs/components/bars.md#filter-bar
     if (target) target.focus();
     else focusNextStop(bar.current);
   });
@@ -90,7 +90,7 @@ export function FilterBar({ filters, label = 'Filters', clearLabel = 'Clear all'
       onFocus={() => { focused.current = { id: filter.id, index }; }}>
       <legend className="ui-filter-bar__legend">{filter.label}</legend>
       {/* The chip prints one line; the field's name reaches a reader through the
-          trigger's name and the chip's own legend. why: docs/components.md#data-table */}
+          trigger's name and the chip's own legend. why: docs/components/tables-and-figures.md#data-table */}
       {/* The chip's own value is marked in the items its menu gets, so the line
           the chip prints and the row the menu washes cannot disagree — the same
           shared call the vanilla factory makes. why: src/logic/filter-bar.js */}
@@ -103,7 +103,7 @@ export function FilterBar({ filters, label = 'Filters', clearLabel = 'Clear all'
         onOpenChange={open => setOpened(previous => ({ ...previous, [filter.id]: { open, against: filter.open } }))}
         onSelect={value => { if (!blocked && !filter.disabled) onChange(filter.id, value == null ? undefined : String(value)); }} />
       {/* A chip has no remove mark, so its chevron sits at its edge. A reader clears a value
-          with the menu's first row, or every value with Clear all. why: docs/components.md#filter-bar */}
+          with the menu's first row, or every value with Clear all. why: docs/components/bars.md#filter-bar */}
     </fieldset>)}
     {/* Its onFocus clears the restore target, so nothing a controlled change does to the
         chips takes focus off this trigger. */}
@@ -119,7 +119,7 @@ export function FilterBar({ filters, label = 'Filters', clearLabel = 'Clear all'
         }} />
     </div>}
     {/* Shown only once there is something to clear, as a quiet text button. The
-        vanilla factory carries the reasoning. why: docs/components.md#filter-bar */}
+        vanilla factory carries the reasoning. why: docs/components/bars.md#filter-bar */}
     {filters.some(filter => !filterChipUnset(filter))
       ? <span data-filter-clear="" onFocus={() => { focused.current = { id: null, index: 0 }; }}><Button size="sm" variant={clearVariant} onClick={() => { if (!blocked) onClear(); }}>{clearLabel}</Button></span>
       // With chips and nothing to clear, Clear all keeps its room and draws nothing.
