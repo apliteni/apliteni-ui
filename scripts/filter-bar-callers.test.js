@@ -7,7 +7,7 @@
  * `onRemove`. It leaves FileDrop's own `onRemove` alone, because that one is
  * real and lives on a FileDrop element.
  *
- * why: docs/components.md#filter-bar
+ * why: docs/components/bars.md#filter-bar
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

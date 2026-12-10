@@ -32,7 +32,7 @@
  * load, which grows with the host's load, is not judged. WebKit reports no layout-shift
  * entries, so the WebKit walk judges no layout shift. The source half is in react/src/showcases/Tasks.test.tsx and
  * src/styles/task-page.test.js.
- * why: docs/components.md#movable-card, docs/components.md#query-search
+ * why: docs/components/content-and-status.md#movable-card, docs/components/forms.md#query-search
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

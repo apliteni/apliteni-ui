@@ -2,7 +2,7 @@
  * the pill hangs into the room before it. It starts its row first in a toolbar, and on a phone
  * first in the title-row tools, under a full-width toolbar field, or stacked in a card row.
  * On a phone it hangs 12px, so the pill and its focus ring stay inside the 16px page margin.
- * A ghost trigger that does not start its row keeps its place, as in a setting row on a phone. why: docs/components.md#dropdown, #987
+ * A ghost trigger that does not start its row keeps its place, as in a setting row on a phone. why: docs/components/actions.md#dropdown, #987
  *
  * Limits: the source half reads the declarations in dropdown.css, not the cascade. The browser
  * half (GHOST_EDGE=1 with UI_PLAYWRIGHT, optionally UI_CHROME) draws kit markup from react/dist

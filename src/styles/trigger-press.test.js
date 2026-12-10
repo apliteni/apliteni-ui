@@ -9,7 +9,7 @@
  * pointer on one of them needs the pressed trigger and the trigger of an open menu in a rule
  * of the same sheet with the same paint. It reads selectors, not the cascade; the filter chip's edge is read in
  * filter-bar.test.js and in a browser in stories/filter-chip-width.test.js.
- * why: docs/components.md#dropdown
+ * why: docs/components/actions.md#dropdown
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

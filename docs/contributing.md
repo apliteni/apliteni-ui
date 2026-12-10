@@ -12,7 +12,7 @@ Run that last line before you open a pull request.
 
 The kit's own promises are in [components.md](components.md) and
 [foundations.md](foundations.md); the design rules for a screen are in
-[guidelines](../guidelines/overview.md). [AGENTS.md](../AGENTS.md) holds the rules an agent
+[guidelines](../guidelines/INDEX.md). [AGENTS.md](../AGENTS.md) holds the rules an agent
 follows.
 
 ```
@@ -157,6 +157,8 @@ any new component to `COMPONENTS` with its id checked against `storybook-static/
 and run `node --test site/changelog.test.js` and `node site/build.mjs`.
 
 ## Releasing
+
+Open an issue, create a branch from `main`, and link the issue in your pull request.
 
 Bump `package.json` and `package-lock.json` and add the changelog entry in the same pull
 request. Merging the bump is what starts the release: `tag-on-bump` tags the commit and

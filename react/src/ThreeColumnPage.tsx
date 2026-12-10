@@ -51,7 +51,7 @@ export type ThreeColumnPageProps = {
 
 // The limits of a resized column in px. Column 1: 200px, the tablet list floor, to --panel-sm.
 // Column 2: 240px to --panel-md. The open child keeps --panel-sm. The space of the page area
-// lowers each maximum. why: docs/components.md#three-column-page
+// lowers each maximum. why: docs/components/page-structure.md#three-column-page
 const FIRST = [200, 320] as const;
 const SECOND = [240, 420] as const;
 const OPEN = 320;

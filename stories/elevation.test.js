@@ -550,8 +550,8 @@ test('a surface put on the floating step without the rung is refused', () => {
     'the kit\'s own elevated surfaces do not all carry the rung');
 });
 
-/* dark's two numbers are the "a + b" row of docs/reviews/295-popover-variants.html,
- * which is what the decision on #309 was taken against. light's are what the level
+/* dark's two numbers are the "a + b" row that #295's survey measured, which is
+ * what the decision on #309 was taken against. light's are what the level
  * line and the drop of the pictures approved on #730 measure: one line, no inner line,
  * and a faint drop. The gate holds the floor, not the value: a treatment that measures
  * better is fine. */

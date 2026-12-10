@@ -26,7 +26,7 @@ export type ColumnResizerProps = {
 
 /** The line between two panes, as a separator that a pointer drags and the arrow keys move.
  *  It stands over the 1px line that the pane after it draws. Only a page that resizes draws it.
- *  why: docs/components.md#three-column-page */
+ *  why: docs/components/page-structure.md#three-column-page */
 export function ColumnResizer({ value, min, max, controls, labelledBy, onChange, onReset, focusAway }: ColumnResizerProps) {
   const self = useRef<HTMLDivElement>(null);
   const away = useRef(focusAway);

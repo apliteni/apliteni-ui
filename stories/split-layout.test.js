@@ -35,7 +35,7 @@
  * and skips a control whose centre is outside the window. The ring check reads the outline
  * against each box that clips and the window. It does not see a ring drawn as a shadow, a cut by
  * clip-path, or a sticky element painted over the ring.
- * why: docs/components.md#split-layout
+ * why: docs/components/page-structure.md#split-layout
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

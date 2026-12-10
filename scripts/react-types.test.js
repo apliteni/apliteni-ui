@@ -6,7 +6,7 @@
  * whose @ts-expect-error holds that a Dropdown takes no `label` (#899). The clean compile
  * below fails when one of them stops refusing; its case markers and mutation are Button's.
  *
- * why: docs/components.md#button
+ * why: docs/components/actions.md#button
  *
  * Three of them — forwarding the exported `ButtonProps` back in, reading
  * `ComponentProps<typeof Button>`, and `Button.displayName` — compiled on 0.59.0 and

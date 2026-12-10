@@ -25,7 +25,7 @@
  * focus, web-vitals' onCLS stays under 0.1 and the page does not scroll sideways (#929).
  * It needs UI_WEB_VITALS. Its limits: one engine, light only, and onCLS does not count a
  * shift within 500ms of an input.
- * why: docs/components.md#page-shell
+ * why: docs/components/page-structure.md#page-shell
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

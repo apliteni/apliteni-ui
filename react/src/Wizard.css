@@ -1,7 +1,7 @@
 /* Ordered steps. Each row is a sidebar row (.ui-nav__item), so hover, the open step's
    plate and the focus ring are the rail's own. The mark says the state by its shape and
    the word under the name says it again, so no state rests on colour alone.
-   why: docs/components.md#wizard */
+   why: docs/components/content-and-status.md#wizard */
 .ui-wizard {
   display: flex;
   flex-direction: column;

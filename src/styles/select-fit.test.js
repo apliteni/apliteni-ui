@@ -1,6 +1,6 @@
 /* Rule: a native select in a form field fits its longest option, capped at the field
  * width. A short list does not fill the field, and a long option does not outgrow it.
- * why: docs/components.md#fields, #874
+ * why: docs/components/forms.md#fields, #874
  *
  * Limits: the source half reads declarations. The browser half (SELECT_FIT=1 with
  * UI_PLAYWRIGHT, optionally UI_CHROME) draws a native select inside a field in Chromium

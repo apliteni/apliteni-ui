@@ -5,7 +5,7 @@ const SIDES = [['before', 'ui-input-addon__before'], ['after', 'ui-input-addon__
 /**
  * The room of a short text inside a field, before or after the value. The first paint
  * reserves 1ch for each character. Then the drawn width replaces it, also when a font
- * loads or a touch screen sets 16px text. why: docs/components.md#fields
+ * loads or a touch screen sets 16px text. why: docs/components/forms.md#fields
  */
 export function useAddonRoom(before?: string, after?: string) {
   const group = useRef<HTMLDivElement>(null);

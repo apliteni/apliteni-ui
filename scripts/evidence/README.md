@@ -1,8 +1,13 @@
 # The evidence rig
 
-Every image under `docs/evidence/rail-*.png`, `docs/evidence/nav-collapsed-*.png`,
-`docs/evidence/dropdown-*.png`, `docs/evidence/back-label-*.png`,
-`docs/evidence/react-*.png` and `docs/evidence/295-floating/` is produced here.
+Every image once committed under `docs/evidence/` is produced here — the rail,
+nav, dropdown, back-label and react shots, and the floating step. The committed
+copies were removed with `docs/evidence/`; the last commits that held them are
+[#286](https://github.com/apliteni/apliteni-ui/tree/cad9fe23/docs/evidence),
+[#313](https://github.com/apliteni/apliteni-ui/tree/c1368058/docs/evidence),
+[#315](https://github.com/apliteni/apliteni-ui/tree/fa38497c/docs/evidence),
+[#316](https://github.com/apliteni/apliteni-ui/tree/a162922a/docs/evidence) and
+[#314](https://github.com/apliteni/apliteni-ui/tree/341240d6/docs/evidence/295-floating).
 Round 9's review said the rig "still has no producer committed, so I cannot
 reproduce ten of them"; this is that producer, and everything shot since is shot
 with it.
@@ -83,8 +88,8 @@ not, the count and the box are the answer.
 the only committed shot with a `.ui-dropdown__head` in it.
 
 `float.mjs` is the floating step's pair, added for #309. Four subjects in both
-themes at 1440 and 390. Two are the frame set
-`docs/reviews/295-popover-variants.html` measured the decision against — the
+themes at 1440 and 390. Two are the frame set that #295's survey measured the
+decision against — the
 kit's dropdown panel held open over a card, and a popover holding a small form.
 Two more were added by the #314 review, because they are the surfaces that carry
 their own inner line rather than the neutral one: the drawer, whose line runs in
@@ -132,18 +137,20 @@ pair. A fifth argument names one rule's heading instead, for a page whose change
 rule is not the first that draws a pair, and a sixth is a comma-separated list of
 viewport widths, 1200 by default. A width other than the default is in the file
 name, because a specimen pair that drops single-file on a phone is two pictures;
-the default keeps its bare name, so the commands below still shoot the images
-committed under it. #310's caption
-evidence is these two calls, eight images:
+the default keeps its bare name, so the commands below still shoot the images it
+committed. #310's caption evidence is these two calls, eight images; their
+committed copies were removed with `docs/evidence/` — last commit
+[#563](https://github.com/apliteni/apliteni-ui/tree/a0eb65cd/docs/evidence/caption-rank):
 
 ```sh
-node scripts/evidence/guideline.mjs .           docs/evidence/caption-rank after
-node scripts/evidence/guideline.mjs /tmp/before docs/evidence/caption-rank before
+node scripts/evidence/guideline.mjs .           out/caption-rank after
+node scripts/evidence/guideline.mjs /tmp/before out/caption-rank before
 node scripts/evidence/guideline.mjs . out/ after accessibility-floor "Status labels" 1280,390
 ```
 
 `react.mjs` is the same rig pointed at the React workspace's own Storybook build,
-which is where `docs/evidence/react-*.png` comes from. A React component needs a
+which is where the react shots came from (last commit
+[#316](https://github.com/apliteni/apliteni-ui/tree/a162922a/docs/evidence)). A React component needs a
 bundler and `shot.html` has none, so the subject is the built story rather than a
 page that imports the factories:
 
@@ -180,7 +187,8 @@ is on the launch or the context rather than in a shot:
   switches: one raster pass per frame, and no re-raster of a tile already drawn.
 
 Four runs of fourteen frames agree to the byte with those on, and the last of them
-against what is committed under `docs/evidence/react-*.png`. A subject that has to
+against the committed react shots (last commit
+[#316](https://github.com/apliteni/apliteni-ui/tree/a162922a/docs/evidence)). A subject that has to
 open itself is opened by the rig with a real click once the page has settled: the
 dropdown panel freezes the width the whole list needs as it opens, so a panel open
 before the webfaces land freezes a width measured in the fallback.

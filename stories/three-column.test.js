@@ -37,7 +37,7 @@
  * web-vitals' onCLS, which does not count a shift within 500ms of an input, so a shift
  * that a press causes on purpose is not measured. The month close page opens no layer, so
  * there Escape is checked to leave the focus and the depth as they were.
- * why: docs/components.md#three-column-page
+ * why: docs/components/page-structure.md#three-column-page
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

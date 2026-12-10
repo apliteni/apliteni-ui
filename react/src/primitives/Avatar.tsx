@@ -15,7 +15,7 @@ export type AvatarProps = {
 
 // The React face of avatar(): the same classes and the same markup. It is decoration beside
 // the name it stands for, so it is hidden from assistive technology.
-// why: docs/components.md#avatar
+// why: docs/components/content-and-status.md#avatar
 export function Avatar({ personKey, name, src, size = 24, empty = false }: AvatarProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);

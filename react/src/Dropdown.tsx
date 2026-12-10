@@ -40,9 +40,9 @@ const inPanel = (node: Node | null) => {
 // there rather than a drift. The one rule that is not re-expressed at all is the
 // search match: dropdownMatch() is imported, so a list a server rendered and the
 // same list after a keystroke hide the same rows.
-// why: docs/components.md#dropdown
-// why: docs/components.md#dropdown
-// why: docs/components.md#dropdown
+// why: docs/components/actions.md#dropdown
+// why: docs/components/actions.md#dropdown
+// why: docs/components/actions.md#dropdown
 
 export type { DropdownAvatar, DropdownBadge, DropdownError, DropdownHead, DropdownHeadAction, DropdownItem, DropdownRowAction } from './dropdown-rows';
 
@@ -228,7 +228,7 @@ export function Dropdown({
   const open = openProp ?? selfOpen;
   // A panel opens on the other side when its own side cannot hold it and the other has
   // more room, as a lifted panel does. Kept after the close, so the panel fades out where
-  // it stood. why: docs/components.md#dropdown
+  // it stood. why: docs/components/actions.md#dropdown
   const [flipped, setFlipped] = useState(false);
   const up = (direction === 'up') !== flipped;
   // The row picked in this component, and the caller's own selection it was picked
@@ -250,7 +250,7 @@ export function Dropdown({
   const refocus = useRefocus(open, panel, trigger, field);
   // Where the keyboard asked focus to land once the panel is open: an index, or the
   // selected row. Read in a layout effect, because the rows have to be styled open
-  // before one of them can take focus. why: docs/components.md#dropdown
+  // before one of them can take focus. why: docs/components/actions.md#dropdown
   const landOn = useRef<number | 'selected' | null>(null);
   // The pointer's last position. A move event carrying the one it already had is the
   // browser's own after a scroll, not the reader's, and it would take the active row
@@ -266,7 +266,7 @@ export function Dropdown({
   // Inside a Field the trigger is the field's control, so it takes the field's id. The name
   // is written as aria-label in the trigger below, not as a self-referencing aria-labelledby:
   // once the label natively labels the button, a self-reference stops naming the value.
-  // #1064 why: docs/components.md#fields
+  // #1064 why: docs/components/forms.md#fields
   const fieldName = inField && id === inField.id && !(ariaLabel && triggerContent != null)
     ? { id, labelId: inField.labelId, label: inField.label } : null;
   // A trigger named by its own content, with no ariaLabel, also names its panel.
@@ -322,7 +322,7 @@ export function Dropdown({
      * menu out of its row. So the boxes laid out in the row are observed too, and
      * the mutation that moved the chip is watched. wireDropdown() answers the same
      * way and states the limit the two leave.
-     * why: docs/components.md#filter-bar */
+     * why: docs/components/bars.md#filter-bar */
     const view = root.current?.ownerDocument?.defaultView;
     // Which menus are fitted, and so which row to observe, is the kit's answer.
     const row = filterPanelRow(root.current);
@@ -445,7 +445,7 @@ export function Dropdown({
   const shown = value != null ? value
     : (isSelect ? shownOf(selectedValue !== undefined ? controlled : picked ?? given) : null);
   // A picker of people leads the trigger with the chosen row's mark, and with no value a
-  // dashed ring beside the placeholder. why: docs/components.md#avatar
+  // dashed ring beside the placeholder. why: docs/components/content-and-status.md#avatar
   const marked = isSelect && rows.some((it) => it.avatar);
   const chosen = marked
     ? (value != null ? rows.find((it) => it.label === value) : (selectedValue !== undefined ? controlled : picked ?? given))
@@ -506,7 +506,7 @@ export function Dropdown({
 
   /* An open panel has its box; a shut one gives it back once its fade is over, so it
    * adds no scroll room. Ordered before the sizing below, which measures the box.
-   * why: docs/components.md#dropdown */
+   * why: docs/components/actions.md#dropdown */
   useIsoLayoutEffect(() => {
     const el = panel.current;
     if (!el || !root.current) return undefined;
@@ -523,7 +523,7 @@ export function Dropdown({
    * a field-less menu, focusing a row before the cap is applied can scroll the
    * page to bring that row into view — moving the trigger and measuring the cap
    * against its new, wrong position. Sizing first keeps the trigger where the
-   * cap is measured from. why: docs/components.md#dropdown
+   * cap is measured from. why: docs/components/actions.md#dropdown
    */
   useIsoLayoutEffect(() => {
     const dd = root.current;
@@ -641,14 +641,14 @@ export function Dropdown({
    * than re-implemented; what this half owns is when it is asked. Shut as well as
    * open, because a shut panel is `visibility: hidden` and still laid out, and a
    * laid-out box counts towards the page's scrollable width.
-   * why: docs/components.md#dropdown */
+   * why: docs/components/actions.md#dropdown */
   useIsoLayoutEffect(() => {
     const el = panel.current;
     /* A filter row's panels are its own: that row bounds them, which is what
        dropdownViewportFit() returns `null` for, and the effect above is the one
        that fits them. Declined here rather than inside the fit, so a chip's menu is
        not watched for an answer it never gets — ddInFilterRow() is the same
-       sentence on the other half. why: docs/components.md#filter-bar */
+       sentence on the other half. why: docs/components/bars.md#filter-bar */
     if (!el || el.closest('.ui-filter-bar')) return;
     const fit = () => {
       // A lifted panel is placed by dropdownLift(), from its trigger.
@@ -910,7 +910,7 @@ export function Dropdown({
         id={fieldName?.id ?? byContent}
         // The trigger shows only the value. Inside a Field its name is the label and then
         // the value; outside a Field it is its own name and then the value, for a select and
-        // a menu alike. #899 why: docs/components.md#dropdown
+        // a menu alike. #899 why: docs/components/actions.md#dropdown
         aria-label={triggerName(fieldName, triggerContent, shown, placeholder, ariaLabel, name)}
         title={title}
         aria-describedby={describedBy}

@@ -10,7 +10,7 @@
  * text edge and focus ring at 1280 and 390 are recorded on the pull request. The compact and
  * comfortable tables pad by their own steps, so they are left out.
  *
- * why: docs/components.md#card
+ * why: docs/components/content-and-status.md#card
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

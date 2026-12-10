@@ -43,7 +43,7 @@ export type SplitLayoutProps = {
 };
 
 // The first pane takes --panel-sm to --measure when it is resized, and the preview keeps
-// --panel-sm. The space of the layout lowers the maximum. why: docs/components.md#split-layout
+// --panel-sm. The space of the layout lowers the maximum. why: docs/components/page-structure.md#split-layout
 const PANE = [320, 860] as const;
 const PREVIEW = 320;
 // The panes split above 860px, so the line shows only there.
@@ -155,7 +155,7 @@ export function SplitLayout({
   const go = (to: SplitLayoutZoom) => { if (zoom === undefined) setOwn(to); onZoomChange?.(to); };
 
   // A zoom step at its end turns disabled and the browser drops the focus to <body>, so the
-  // focus goes to the other step. why: docs/components.md#split-layout
+  // focus goes to the other step. why: docs/components/page-structure.md#split-layout
   const pressed = useRef<{ from: HTMLButtonElement; to: HTMLButtonElement | null } | null>(null);
   const out = useRef<HTMLButtonElement>(null);
   const into = useRef<HTMLButtonElement>(null);

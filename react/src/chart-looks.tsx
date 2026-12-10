@@ -3,7 +3,7 @@
 // draws its signed bars across. Chart.tsx owns the keyboard, the readout,
 // the live region and the table; this file owns each look's geometry and the
 // SVG it draws.
-// why: docs/components.md#chart
+// why: docs/components/tables-and-figures.md#chart
 import type { CSSProperties, ReactNode } from 'react';
 import type { ChartTone, Mark, MarkRow } from './Chart';
 

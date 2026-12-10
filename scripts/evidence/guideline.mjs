@@ -8,8 +8,8 @@
  *   widths is a comma-separated list of viewport widths, 1200 by default. A
  *   width other than the default is in the file name, because a page whose
  *   specimen pair drops single-file on a phone is two pictures, not one. The
- *   default keeps its bare name so the images already committed under
- *   docs/evidence/ stay reproducible by the command that shot them.
+ *   default keeps its bare name so the images the command shot stay
+ *   reproducible.
  *
  * why: scripts/evidence/README.md
  */

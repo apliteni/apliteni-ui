@@ -39,7 +39,7 @@
  * element the page fixes, except the readout, which follows its mark. The Storybook canvas has
  * none of its own, so on these stories the check finds nothing to read. The layout shift is
  * web-vitals' onCLS, which does not count a shift within 500ms of an input. The source half is in react/src/Chart.test.tsx.
- * why: docs/components.md#chart
+ * why: docs/components/tables-and-figures.md#chart
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

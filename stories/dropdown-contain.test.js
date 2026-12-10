@@ -14,7 +14,7 @@
  * supplies; no right-to-left row, the kit claiming no RTL support; not the block
  * axis, which is #255's; and not a filter row's panels, which
  * stories/filter-bar-fit.test.js measures.
- * why: docs/components.md#dropdown
+ * why: docs/components/actions.md#dropdown
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -612,7 +612,7 @@ test('measured in a browser, four widths and both themes', {
  *
  * Its limits: one engine and the default accent. The layout shift is web-vitals' onCLS,
  * which does not count a shift within 500ms of an input.
- * why: docs/components.md#dropdown
+ * why: docs/components/actions.md#dropdown
  */
 const FLOAT_STORY = 'react-dropdown-placement--in-a-form';
 const FLOAT_SIZES = [[390, 844], [844, 390], [820, 1180], [1280, 800], [1920, 1080], [360, 800], [466, 678], [984, 1016], [1536, 864], [2560, 1440]];
@@ -857,7 +857,7 @@ test('in a Modal or a Drawer, each key and click opens the panel over the body a
  *
  * Its limits: one engine, 1280×800 in a Modal and a Drawer, the light theme and a system
  * font file in place of the kit's own. It needs DejaVu Sans at the path below.
- * why: docs/components.md#dropdown
+ * why: docs/components/actions.md#dropdown
  */
 const LATE_FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';
 test('in a Modal or a Drawer, a late font does not move the trigger, and the open panel stays in its place', {
@@ -937,7 +937,7 @@ test('in a Modal or a Drawer, a late font does not move the trigger, and the ope
  * Its limits: one engine, the light theme and the default accent. The month grid is 214px tall
  * and the day grid is about 276px. The layout shift is web-vitals' onCLS, which does not count a
  * shift within 500ms of an input.
- * why: docs/components.md#date-picker
+ * why: docs/components/forms.md#date-picker
  */
 const DP_STORY = 'react-date-picker--in-drawer';
 
@@ -1136,7 +1136,7 @@ test('a DatePicker near the end of a Drawer opens its calendar in full, over the
  *
  * Its limits: one engine, the light theme and the default accent. A story places its
  * panel in the page, not in a Modal or a Drawer, which the walk above measures.
- * why: docs/components.md#dropdown
+ * why: docs/components/actions.md#dropdown
  */
 // The step's focus: `row` is a menu row, `head` is a head action, and `trigger` is the trigger.
 const PART_READ = () => {
@@ -1298,7 +1298,7 @@ test('the menu panel parts keep the keys in the open panel at ten sizes and on s
  * page keeps it. A touch press cannot leave its target in Playwright, so a touch device is
  * walked with the mouse. The filter chip is not walked: its trigger draws no edge, and a chip
  * goes off only with its fieldset, which src/styles/filter-bar.test.js holds.
- * why: docs/components.md#dropdown
+ * why: docs/components/actions.md#dropdown
  */
 const OFF_STORY = 'react-fields--form-row-invalid';
 const OFF_CASES = ['default', 'ghost', 'text'].flatMap((variant) => ['native', 'aria'].map((spelling) => ({ variant, spelling })));
@@ -1441,7 +1441,7 @@ test('a pressed off trigger keeps its off edge when the pointer leaves it, in bo
  * stays on one line, and measures again.
  *
  * Its limits: one engine, the light theme and the default type scale.
- * why: docs/components.md#dropdown
+ * why: docs/components/actions.md#dropdown
  */
 const ASIDE_READ = (label) => [...document.querySelectorAll('.ui-dropdown__item.is-unread')].flatMap((row) => {
   const mid = (r) => r.top + r.height / 2;

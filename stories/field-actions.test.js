@@ -33,7 +33,7 @@
  * clipboard permission, so it reads the Copied path; react/src/Field.test.tsx holds Copy failed.
  * The layout shift is web-vitals' onCLS, which does not count a shift within 500ms of an input.
  * stories/tap-zone.test.js measures the 44px tap floor, and react/src/focus-ring.test.tsx the
- * ring. why: docs/components.md#fields
+ * ring. why: docs/components/forms.md#fields
  *
  * It also measures the place of a glyph (#979 design review). A glyph after a value, outside a
  * field, starts 8px after the last word and stands on the centre line of that word's line, and

@@ -33,7 +33,7 @@ const NONE = '';
 /**
  * A select that can hold a proposed value. Set and empty show a ghost select. Proposed shows
  * the value in a still gradient, a check that applies it and a mark that dismisses it.
- * why: docs/components.md#proposed-value
+ * why: docs/components/forms.md#proposed-value
  */
 export function ProposedValue({
   items, value, proposed, onChange, onDismiss, applyVariant = 'secondary', none = 'None', ariaLabel, id, disabled,

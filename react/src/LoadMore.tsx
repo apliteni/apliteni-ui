@@ -5,7 +5,7 @@ import { Callout } from './primitives/Callout';
 // The part under a list that adds the next page under the rows (#969). With `auto` the same
 // part also loads by itself when it comes near the view, for a feed with nothing under it.
 // Its button stays the keyboard path. Give it to DataTable as `pager={<LoadMore … />}`.
-// why: docs/components.md#load-more
+// why: docs/components/tables-and-figures.md#load-more
 
 export type LoadMoreProps = {
   /** Rows on screen now. Only a screen reader hears the count, as "75 requests". */

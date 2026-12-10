@@ -415,7 +415,7 @@
   }
 }
 
-/* The steps pager keeps the floor on every touch screen, as docs/components.md#pagination
+/* The steps pager keeps the floor on every touch screen, as docs/components/tables-and-figures.md#pagination
    promises, so this one block has no width clause. Its steps are fixed 32px squares with a 1px
    edge. The row opens across to 44 less the drawn step, and each layer takes 6px past its edge,
    half the gap. Down, the layer takes 6px above and below the step. The steps keep their size,

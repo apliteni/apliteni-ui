@@ -2,7 +2,7 @@
 // module owns the geometry that opens it over a mark. That geometry is the
 // anchor's screen box, the card's content box, and the flip above or below the
 // mark. Chart.tsx holds the markup, the keyboard and the paint.
-// why: docs/components.md#chart
+// why: docs/components/tables-and-figures.md#chart
 
 /** The anchor's box on the screen. The anchor is a rect over the mark: from the
  *  mark's top, as tall as a bar, and zero tall for a point. WebKit collapses a

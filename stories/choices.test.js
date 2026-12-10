@@ -31,7 +31,7 @@
  * src/styles/segmented.test.js and src/styles/check-partial.test.js, the 44px tap floor by
  * stories/tap-zone.test.js, and the ring by react/src/focus-ring.test.tsx. The layout shift is
  * web-vitals' onCLS, which does not count a shift within 500ms of an input.
- * why: docs/components.md#segmented
+ * why: docs/components/forms.md#segmented
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

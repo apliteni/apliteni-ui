@@ -9,7 +9,7 @@ export type Column<T> = {
    * "Invoice 1162" with the number linked looks the same to a selector, and filling that
    * one would put the number on a line of its own. The header cell is never marked — it
    * holds a label, or a sort button that keeps its own ring.
-   * why: docs/components.md#data-table
+   * why: docs/components/tables-and-figures.md#data-table
    */
   linked?: boolean;
   /** Renders this column's body cells as row headers (`th scope="row"`), as the kit's compact table does. */
@@ -28,6 +28,6 @@ export type PinnedIdentity<T> = boolean | (keyof T & string);
 export const CELL_CLASS = { title: 'ui-table__title', code: 'ui-table__code', long: 'ui-table__long', strong: 'ui-table__num--strong', act: 'ui-table__act' } as const;
 
 // `true` pins column 0, as it always has. A key pins the column that carries it,
-// so a date can stand before the pinned identity. why: docs/components.md#data-table
+// so a date can stand before the pinned identity. why: docs/components/tables-and-figures.md#data-table
 export const pinnedColumn = <T,>(pinnedIdentity: PinnedIdentity<T> | undefined, key: keyof T & string, index: number) =>
   pinnedIdentity === true ? index === 0 : pinnedIdentity === key;

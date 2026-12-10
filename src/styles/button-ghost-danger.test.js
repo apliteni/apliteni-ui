@@ -3,7 +3,7 @@
 // no box, and the bare disabled ink. The contrast of that ink is measured in
 // stories/signal-contrast.test.js; this file reads the cascade, not the paint.
 //
-// why: docs/components.md#button, guidelines/destructive-actions.md
+// why: docs/components/actions.md#button, guidelines/destructive-actions.md
 //
 // Limit: :hover and :focus-visible are read as classes in JSDOM, and the colours
 // are the substituted tokens, not a rendered paint.

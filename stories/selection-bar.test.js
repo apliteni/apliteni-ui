@@ -44,7 +44,7 @@
  * does not compare where the bar stands, because a new window size moves it. The source half is
  * in react/src/SelectionBar.test.tsx and react/src/showcases/SelectedRows.test.tsx, and the
  * pick's effect on the rows is proved there, not here.
- * why: docs/components.md#selection-bar
+ * why: docs/components/bars.md#selection-bar
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
