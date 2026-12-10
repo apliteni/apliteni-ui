@@ -69,6 +69,31 @@ export const Select: StoryObj<typeof Dropdown> = {
   },
 };
 
+const MISSING: DropdownItem[] = [
+  { label: 'Missing unit', value: 'unit' },
+  { label: 'Missing category', value: 'category' },
+  { label: 'Missing receipt', value: 'receipt', disabled: true },
+  { label: 'Missing date', value: 'date', disabled: true, selected: true },
+];
+
+export const Multiple: StoryObj<typeof Dropdown> = {
+  render: () => {
+    const [on, setOn] = useState(['unit']);
+    return (
+      <Stage>
+        <Dropdown
+          multiple
+          ariaLabel="Missing"
+          placeholder="Missing"
+          items={MISSING.map((it) => (it.disabled ? it : { ...it, selected: on.includes(String(it.value)) }))}
+          onSelect={(value) => setOn((now) => (now.includes(String(value)) ? now.filter((v) => v !== value) : [...now, String(value)]))}
+          defaultOpen
+        />
+      </Stage>
+    );
+  },
+};
+
 // The case #304 was opened for: every row is a router link, and the arrows still move.
 // A plain <a> with a prop of its own stands in for the router's <Link>.
 const Link = ({ to, ...rest }: { to: string } & React.ComponentPropsWithoutRef<'a'>) => (

@@ -37,6 +37,7 @@ export declare const calloutIcons: Record<'neutral' | 'info' | 'success' | 'warn
 export declare function dropdownMatch(label: unknown, query: unknown): boolean;
 export declare function dropdownFiltering(query: unknown): boolean;
 export declare function dropdownValuesText(values: readonly unknown[] | null | undefined): string;
+export declare function dropdownValuesName(values: readonly unknown[] | null | undefined): string;
 /** How tall a floating panel may be: the room between its anchor and the
  *  viewport edge, less `gap` and `inset`. `min` is a floor that spends `inset`,
  *  down to nothing, rather than room past the edge, which does not exist. */

@@ -24,14 +24,14 @@ type Story = StoryObj<typeof FilterBar>;
 export const Controlled: Story = { render: function Example(args) {
   const [items, setItems] = useState(args.filters);
   return <FilterBar {...args} filters={items}
-    onClear={() => setItems([])} onChange={(id, value) => setItems(items.map(f => f.id === id ? { ...f, value: value ?? '' } : f))} />;
+    onClear={() => setItems([])} onChange={(id, value) => setItems(items.map(f => f.id === id && !f.multiple ? { ...f, value: value ?? '' } : f))} />;
 } };
 // A chip with nothing chosen shows the field it filters; a chosen one shows the value.
 export const Unset: Story = { args: { filters: [{ id: 'listing', label: 'Listing', items: [{ label: 'Any listing', value: '' }, { label: 'Primary', value: 'Primary' }] }, ...filters] } };
 export const Adding: Story = { args: { add: catalogue }, render: function Example(args) {
   const [items, setItems] = useState(args.filters);
   return <FilterBar {...args} filters={items}
-    onClear={() => setItems([])} onChange={(id, value) => setItems(items.map(f => f.id === id ? { ...f, value: value ?? '' } : f))}
+    onClear={() => setItems([])} onChange={(id, value) => setItems(items.map(f => f.id === id && !f.multiple ? { ...f, value: value ?? '' } : f))}
     onAdd={(id, value) => {
       const entry = catalogue.find(f => f.id === id);
       if (entry) setItems(current => [...current, { ...entry, value: value ?? '' }]);
@@ -104,9 +104,9 @@ export const Multiple: Story = { render: function Example() {
   const [missing, setMissing] = useState<string[]>(['Missing unit']);
   const [unit, setUnit] = useState('');
   return <FilterBar label="Transaction filters" onClear={() => { setMissing([]); setUnit(''); }}
-    onChange={(_, value) => setUnit(value ?? '')} onChangeValues={(_, values) => setMissing(values)}
+    onChange={(_, value) => setUnit(value ?? '')}
     filters={[
-      { id: 'missing', label: 'Missing', multiple: true, value: missing, maxWidth: 168,
+      { id: 'missing', label: 'Missing', multiple: true, value: missing, maxWidth: 168, onChangeValues: setMissing,
         items: ['Missing unit', 'Missing category', 'Missing receipt'].map(value => ({ label: value, value })) },
       { id: 'unit', label: 'Unit', value: unit, items: [{ label: 'Any unit', value: '' }, { label: 'Studio', value: 'Studio' }, { label: 'Research', value: 'Research' }] },
     ]} />;

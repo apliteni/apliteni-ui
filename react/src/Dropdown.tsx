@@ -5,13 +5,13 @@ import {
 } from 'react';
 import {
   dropdownMatch, dropdownFiltering, filterPanelFit, transitionMs, dropdownViewportFit,
-  dropdownHeightFit, dropdownLift, dropdownSide, dropdownReveal, dropdownRest, dropdownSnap, filterPanelRow, dropdownValuesText,
+  dropdownHeightFit, dropdownLift, dropdownSide, dropdownReveal, dropdownRest, dropdownSnap, filterPanelRow, dropdownValuesText, dropdownValuesName,
 } from '@apliteni/apliteni-ui';
 import { useIsoLayoutEffect } from './dialog';
 import { Avatar } from './primitives/Avatar';
 import { FieldContext } from './fieldContext';
 import {
-  AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, rowState, shownOf, ValuesText, type DropdownError, type DropdownHead, type DropdownItem,
+  AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, rowState, shownOf, TriggerValue, type DropdownError, type DropdownHead, type DropdownItem,
   type DropdownRowProps,
 } from './dropdown-rows';
 
@@ -151,13 +151,8 @@ const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(' ')
 
 const checkedOf = (multiple: boolean, value: string | undefined, rows: DropdownItem[]) => {
   const labels = multiple && value == null ? rows.filter((it) => it.selected).map((it) => it.label) : [];
-  return labels.length ? { labels, text: dropdownValuesText(labels), heard: labels.join(', ') } : null;
+  return labels.length ? { labels, text: dropdownValuesText(labels), heard: dropdownValuesName(labels) } : null;
 };
-
-function TriggerValue({ checked, text, placeholder }: { checked: string[] | undefined; text: string; placeholder: boolean }) {
-  if (checked) return <ValuesText values={checked} className="ui-dropdown__value" />;
-  return <span className={cx('ui-dropdown__value', placeholder && 'is-placeholder')}>{text}</span>;
-}
 
 const isRow = (it: DropdownEntry): it is DropdownItem =>
   Boolean(it) && it !== '---' && !(it as { separator?: boolean }).separator;

@@ -113,8 +113,11 @@ search field.
 has the role `menuitemcheckbox`. You own the chosen rows: mark each one `selected`, and answer
 `onSelect`, which gets the value and the row of each toggle. The panel stays open after a toggle, and
 the focus stays on the row. Space and Enter toggle the row, and Escape closes the panel. The trigger
-shows the first chosen value and a count of the others, such as "Missing unit +1", and its name
-holds every chosen value. When to use it: [Dropdown](../../guidelines/dropdown.md).
+shows the first chosen value and a count of the others, such as "Missing unit +1". Its name starts
+with that text and then gives each value that the count holds, such as "Missing unit +1, Missing
+category". Under the pointer an empty box takes the strong edge. In forced colours a checked box
+takes the highlight colours, and an unavailable box takes the gray text colour. On a touch screen
+each row is at least 44px high. When to use it: [Dropdown](../../guidelines/dropdown.md).
 
 ```tsx
 <Dropdown multiple ariaLabel="Missing" placeholder="Missing"

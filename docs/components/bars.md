@@ -21,8 +21,8 @@ and the look. `size="sm"` gives the chips, Filter and Clear all the
 [small control height](#toolbar). Without `size`, a chip is 40px high.
 
 **Several values.** A filter with `multiple: true` holds a list of values in `value`. Its menu shows a
-checkbox on each row and stays open after each toggle. A toggle calls `onChangeValues` with the
-filter's `id` and the new list, in the order of its rows. A row with an empty value clears the list.
+checkbox on each row and stays open after each toggle. Such a filter must have its own
+`onChangeValues`, and a toggle calls it with the new list, in the order of its rows. A row with an empty value clears the list.
 The chip shows the first value and a count of the others, such as "Missing unit +1". When the chip
 is too narrow, the first value ends with an ellipsis and the count stays. Clear all calls
 `onClear`, so set the list to `[]` there.

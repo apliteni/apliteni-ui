@@ -418,6 +418,9 @@
   line-height: var(--line-detail);
   color: var(--text);
 }
+@media (pointer: coarse) {
+  .ui-dropdown__item { min-height: var(--tap-min, 44px); }
+}
 /* A hovered row takes the quiet neutral ground. Hover is a fill and an outline means focus,
    so a hovered row draws no edge. rev_32e9894c9f71/d76 why: docs/foundations.md#elevation */
 .ui-dropdown__item[aria-expanded="true"],
@@ -492,9 +495,16 @@
 .ui-dropdown__item.is-disabled > .ui-dropdown__box { background: var(--disabled-surface); border-color: var(--disabled-border); /* code-bg: inherit — control paint inside the box; no chip is written in it. */ }
 .ui-dropdown__item.is-disabled.is-selected > .ui-dropdown__box { background: var(--disabled-ink); border-color: var(--disabled-ink); }
 .ui-dropdown__item.is-disabled.is-selected > .ui-dropdown__box::after { border-color: var(--disabled-surface); }
+@media (hover: hover) {
+  .ui-dropdown__item:not(.is-selected, .is-disabled):hover:not(:focus-visible) > .ui-dropdown__box { border-color: var(--strong); }
+}
 @media (forced-colors: active) {
+  .ui-dropdown__item.is-selected > .ui-dropdown__box { background: Highlight; }
   .ui-dropdown__item.is-selected > .ui-dropdown__box,
   .ui-dropdown__item.is-selected > .ui-dropdown__box::after { border-color: HighlightText; }
+  .ui-dropdown__item.is-disabled > .ui-dropdown__box,
+  .ui-dropdown__item.is-disabled.is-selected > .ui-dropdown__box,
+  .ui-dropdown__item.is-disabled.is-selected > .ui-dropdown__box::after { border-color: GrayText; }
 }
 .ui-dropdown__item.is-selected :is(.ui-dropdown__badge, .ui-dropdown__desc) { color: var(--selected-ink); }
 /* A leading or a trailing glyph takes the row's ink. A disabled or destructive row keeps

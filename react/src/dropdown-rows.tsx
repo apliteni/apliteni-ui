@@ -231,12 +231,15 @@ function PartsAside({ entry, id }: { entry: DropdownItem; id: string }) {
   );
 }
 
-export const ValuesText = ({ values, className }: { values: string[]; className: string }) => (
-  <span className={`${className} ui-dropdown__values`}>
-    <span>{values[0]}</span>
-    {values.length > 1 && <span>{dropdownValuesText(values).slice(values[0].length)}</span>}
-  </span>
-);
+export function TriggerValue({ checked, text, placeholder }: { checked: string[] | undefined; text: string; placeholder: boolean }) {
+  if (!checked?.length) return <span className={placeholder ? 'ui-dropdown__value is-placeholder' : 'ui-dropdown__value'}>{text}</span>;
+  return (
+    <span className="ui-dropdown__value ui-dropdown__values">
+      <span>{checked[0]}</span>
+      {checked.length > 1 && <span>{dropdownValuesText(checked).slice(checked[0].length)}</span>}
+    </span>
+  );
+}
 
 /** A muted row's state word, or nothing for a blank one. */
 const mutedOf = (it: DropdownItem | undefined) => it?.muted?.trim() || '';

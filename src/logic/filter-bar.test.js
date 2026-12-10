@@ -23,7 +23,8 @@ test('a filter that holds several values prints the first and a count, and toggl
   assert.equal(filterChipText({ label: 'Missing', value: [] }), 'Missing');
   assert.equal(filterChipText({ label: 'Missing', value: ['Missing unit'] }), 'Missing unit');
   assert.equal(filterChipText(filter), 'Missing category +1');
-  assert.equal(filterChipName(filter), 'Missing: Missing category, Missing unit');
+  assert.equal(filterChipName(filter), 'Missing: Missing category +1, Missing unit');
+  assert.equal(filterChipName({ ...filter, value: ['Missing unit'] }), 'Missing: Missing unit');
   assert.deepEqual(filterChipItems(filter).map((it) => it.selected), [false, true, true, false]);
   assert.deepEqual(filterChipToggle(filter, 'Missing date'), ['Missing unit', 'Missing category', 'Missing date']);
   assert.deepEqual(filterChipToggle(filter, 'Missing unit'), ['Missing category']);

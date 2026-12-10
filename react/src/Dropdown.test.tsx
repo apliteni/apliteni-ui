@@ -651,12 +651,74 @@ it('a multiple dropdown checks rows in place, stays open and names every chosen 
   expect(document.activeElement, 'Space leaves the focus on its row').toBe(rows()[0]);
   expect(rows().map((el) => el.getAttribute('aria-checked'))).toEqual(['true', 'true', 'false']);
   expect(dd.querySelector('.ui-dropdown__value')!.textContent).toBe('Missing unit +1');
-  expect(trigger.getAttribute('aria-label')).toBe('Missing: Missing unit, Missing category');
+  expect(trigger.getAttribute('aria-label')).toBe('Missing: Missing unit +1, Missing category');
   await user.keyboard('{ }');
   expect(rows().map((el) => el.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false']);
   await user.keyboard('{Escape}');
   expect(dd.classList.contains('open')).toBe(false);
   expect(document.activeElement).toBe(trigger);
+});
+
+describe('the box of a multiple row', () => {
+  const { vars } = kitCssFor('light');
+  const sheetOf = (kept: (condition: string) => boolean, source = readFileSync(join(dirname(expect.getState().testPath!), '../../src/styles/dropdown.css'), 'utf8')) => {
+    const css = source.replace(/\/\*[\s\S]*?\*\//g, ' ');
+    let out = '';
+    let from = 0;
+    for (let at = css.indexOf('@'); at >= 0; at = css.indexOf('@', from)) {
+      const open = css.indexOf('{', at);
+      let end = open + 1;
+      for (let depth = 1; depth; end++) depth += css[end] === '{' ? 1 : css[end] === '}' ? -1 : 0;
+      out += css.slice(from, at) + (kept(css.slice(at, open).trim()) ? css.slice(open + 1, end - 1) : '');
+      from = end;
+    }
+    return desugar(out + css.slice(from)).replace(/::after/g, ' > .tick');
+  };
+  const rows = (css: string, state = '') => {
+    const sheet = document.createElement('style');
+    sheet.textContent = css;
+    document.head.appendChild(sheet);
+    const { container } = render(<Dropdown multiple ariaLabel="Missing" open onOpenChange={() => {}} items={[
+      { label: 'Missing unit', value: 'unit', selected: true }, { label: 'Missing category', value: 'category' },
+      { label: 'Missing receipt', value: 'receipt', disabled: true }, { label: 'Missing date', value: 'date', disabled: true, selected: true }]} />);
+    const read = rowsOf(container).map((row) => {
+      if (state) row.setAttribute('data-ui-state', state);
+      const box = row.querySelector('.ui-dropdown__box')!;
+      box.appendChild(document.createElement('i')).className = 'tick';
+      const tick = getComputedStyle(box.querySelector('.tick')!);
+      return { row, box: getComputedStyle(box), tick };
+    }).map(({ row, box, tick }) => ({ row: getComputedStyle(row).minHeight, ground: box.backgroundColor, edge: box.borderTopColor, tick: tick.borderRightColor }));
+    sheet.remove();
+    cleanup();
+    return read;
+  };
+  const forced = (source?: string) => {
+    const read = rows(sheetOf((condition) => condition === '@media (forced-colors: active)', source).replace(/var\(--[\w-]+\)/g, 'rgb(1, 2, 3)'));
+    return read.map(({ ground, edge, tick }) => ({ ground: ground === 'rgb(1, 2, 3)' ? 'Canvas' : ground, edge: edge === 'rgb(1, 2, 3)' ? 'CanvasText' : edge, tick: tick === 'rgb(1, 2, 3)' ? 'CanvasText' : tick }));
+  };
+
+  it('keeps its tick on a system pair in forced colours, and goes GrayText when off', () => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    const colour = (name: string) => { probe.style.color = name; return getComputedStyle(probe).color; };
+    const [highlight, highlightText, grayText, canvas] = ['Highlight', 'HighlightText', 'GrayText', 'Canvas'].map(colour);
+    probe.remove();
+    const pairs = forced().map(({ ground, edge, tick }) => [ground, edge, tick].map((c) => (c === 'Canvas' ? canvas : c)));
+    expect(pairs).toEqual([[highlight, highlightText, highlightText], expect.anything(), [canvas, grayText, expect.anything()], [canvas, grayText, grayText]]);
+    const old = forced(readFileSync(join(dirname(expect.getState().testPath!), '../../src/styles/dropdown.css'), 'utf8')
+      .replace('\n  .ui-dropdown__item.is-selected > .ui-dropdown__box { background: Highlight; }', ''));
+    expect(old[0].ground, 'a Canvas box under a HighlightText tick is the defect this rule fixes').toBe('Canvas');
+    expect(old[0].tick).toBe(highlightText);
+  });
+
+  it('takes the strong edge under the pointer, and is a tap tall on a coarse pointer', () => {
+    const hovered = rows(substitute(sheetOf((condition) => condition === '@media (hover: hover)'), vars), 'hover');
+    const strong = parseColour(substitute('var(--strong)', vars));
+    expect(parseColour(hovered[1].edge)).toEqual(strong);
+    expect(parseColour(hovered[2].edge)).not.toEqual(strong);
+    expect(parseColour(rows(substitute(sheetOf(() => false), vars), 'hover')[1].edge)).not.toEqual(strong);
+    expect(rows(substitute(sheetOf((condition) => condition === '@media (pointer: coarse)'), vars)).map(({ row }) => row)).toEqual(['44px', '44px', '44px', '44px']);
+    expect(rows(substitute(sheetOf(() => false), vars))[0].row).not.toBe('44px');
+  });
 });
 
 it('selectedValue controls both the trigger and the tick when a parent retains it', async () => {

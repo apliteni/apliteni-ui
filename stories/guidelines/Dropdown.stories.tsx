@@ -44,13 +44,13 @@ const Prefixed = () =>
 
 const MISSING = ['Missing unit', 'Missing category', 'Missing receipt'];
 const Several = () =>
-  <div className="gl-stage gl-stage--menu">
-    <Dropdown multiple ariaLabel="Missing" placeholder="Missing" open onOpenChange={noop} onSelect={noop}
-      items={MISSING.map((label, i) => ({ label, value: label, selected: i < 2 }))} />
+  <div className="gl-stage gl-stage--triggers">
+    <FilterBar onChange={noop} onClear={noop} filters={[{ id: 'missing', label: 'Missing', multiple: true, maxWidth: 200,
+      value: MISSING.slice(0, 2), onChangeValues: noop, items: MISSING.map(label => ({ label, value: label })) }]} />
   </div>;
 const OneEach = () =>
   <div className="gl-stage gl-stage--triggers">
-    <FilterBar onChange={noop} onClear={noop} filters={MISSING.slice(0, 2).map(label => ({ id: label, label, value: label,
+    <FilterBar onChange={noop} onClear={noop} filters={MISSING.slice(0, 2).map(label => ({ id: label, label, value: label, maxWidth: 200,
       items: [{ label: 'Any', value: '' }, { label, value: label }] }))} />
   </div>;
 

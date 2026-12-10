@@ -9,7 +9,7 @@
  * why: docs/components/tables-and-figures.md#data-table
  */
 
-import { dropdownValuesText } from './dropdown.js';
+import { dropdownValuesText, dropdownValuesName } from './dropdown.js';
 
 const text = (v) => (v == null ? '' : String(v));
 const chosenOf = (value) => (Array.isArray(value) ? value : [value]).map(text).filter((v) => v !== '');
@@ -30,7 +30,7 @@ export function filterChipText(filter = {}) {
  *  with no label is named by its value alone — "undefined" is not a name. */
 export function filterChipName(filter = {}) {
   const field = text(filter.label);
-  const values = chosenOf(filter.value).join(', ');
+  const values = dropdownValuesName(chosenOf(filter.value));
   if (!field) return values;
   return filterChipUnset(filter) ? `${field}: any` : `${field}: ${values}`;
 }

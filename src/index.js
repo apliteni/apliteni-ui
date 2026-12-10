@@ -13,7 +13,7 @@ export { calloutIcons } from './logic/callout.js';
 export { CHART_FLOOR, chartScale, bridgeWalk, pointTarget } from './logic/chart.js';
 export { codeLanguages, codeTokens, hlCode, hlShell } from './logic/code.js';
 export { SCORE, rankGroups, rankCommands, scoreCommand, paletteHotkey } from './logic/command-palette.js';
-export { dropdownMatch, dropdownFiltering, dropdownAvail, dropdownValuesText } from './logic/dropdown.js';
+export { dropdownMatch, dropdownFiltering, dropdownAvail, dropdownValuesText, dropdownValuesName } from './logic/dropdown.js';
 export {
   DD_MENU_FLOOR, filterPanelRow, filterPanelFit, dropdownHeightFit, dropdownLift, dropdownSide,
   dropdownReveal, dropdownRest, dropdownSnap, dropdownViewportFit,
