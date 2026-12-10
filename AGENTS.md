@@ -41,14 +41,11 @@ checkout was installed without that script, run `npm run build` first. Otherwise
 `react/dist is not built`.
 
 While you work, run `node --test <file>` for the files you changed. Run both suites once
-for the pull request, on a Linux host where you have one. Their budgets: `npm test` 20s,
-`npm test -w react` 120s. The budget is a ceiling with room for a busier machine, not the
-best time anyone has seen; a run outside it means the machine was loaded or the suite grew.
-
-Each suite run ends with its ten slowest tests and files, a warning for a file over 2
-seconds, a test over 5 seconds, and a suite over its budget. That report never fails a run.
-Keep a suite inside its budget by making its slowest tests faster. Do not serialise the
-machine's test runs behind a lock.
+for the pull request, on a Linux host where you have one. `make check` ends each suite with
+a speed report that prints WARN lines for slow files and for a suite over its budget. The
+budgets live in `scripts/slow-tests.mjs`. A warning never fails the run, and the kit suite
+is over its budget on purpose until the speed PR lands. Keep a suite inside its budget by
+making its slowest tests faster. Do not serialise the machine's test runs behind a lock.
 
 The contrast walk is dealt to half the machine's cores. Set `CONTRAST_SHARDS=1` to walk in
 one thread when you need the stack of a story that threw, and run

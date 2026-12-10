@@ -660,10 +660,7 @@ test('a busy numbered pager keeps the quiet fill, semibold weight and readable i
 
 // Forced-colour coverage is limited to these sheets and the fixtures below.
 // Discovery includes state rules without fills and pseudo-elements. Child paint
-// belongs to its selected parent. The source half checks the declared system-colour fill.
-// The browser half checks the cascade and measures computed outlines,
-// the fill against Canvas and the label against the fill, not Windows themes or screenshot pixels.
-// Run it with SELECTED_FORCED=1 and UI_PLAYWRIGHT pointing at Playwright.
+// belongs to its selected parent. This file checks the declared system-colour fill.
 const forcedFiles = ['nav', 'layout', 'command-palette', 'segmented', 'pagination'];
 const forcedSource = forcedFiles.map((name) => readFileSync(path.join(root, `src/styles/${name}.css`), 'utf8')).join('\n');
 const readRules = (css) => [...decomment(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)]

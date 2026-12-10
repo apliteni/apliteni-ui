@@ -635,8 +635,7 @@ describe('band actions', () => {
 });
 
 // The open sidebar and the phone menu have two columns (#869). jsdom lays nothing out, so
-// the edges are read from the stylesheets; stories/sidebar-edges.test.js measures them in
-// Chromium.
+// the edges are read from the stylesheets.
 describe('sidebar columns', () => {
   it('the phone menu head starts with the mark', () => {
     for (const layout of ['topbar', 'rail'] as const) {
@@ -648,7 +647,7 @@ describe('sidebar columns', () => {
     }
   });
 
-  // The CI half of stories/sidebar-edges.test.js: the edges as the declarations add up.
+  // The edges as the declarations add up.
   // It reads the rules by their selectors, so it does not see a rule that overrides them.
   it('puts each symbol at 24px and each name at 62px in the open rail, and at 99px and 137px in the phone menu', () => {
     const sheets = read('../../src/styles/layout.css') + read('./AppShell.css') + read('../../src/styles/drawer.css');

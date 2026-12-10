@@ -1,7 +1,6 @@
-/* The rig behind stories/dropdown-contain.test.js: every React story that draws a
- * dropdown, put in front of a real browser at four widths and both themes, and asked where
- * its panel's two inline edges land — shut, and again with each trigger open.
- * Nothing is asserted here; the gate next door does the asserting.
+/* Shared dropdown-fit rig: the widths, themes and slack the fit tests share, a
+ * static server, the mutation that shifts a panel off, and the in-page measure
+ * of where a panel's two inline edges land.
  * why: docs/components/actions.md#dropdown
  */
 import path from 'node:path';

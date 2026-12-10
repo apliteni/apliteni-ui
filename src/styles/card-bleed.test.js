@@ -31,8 +31,7 @@
  * - in a flat card, a row table and its frame bleed by the reach, and their header rule leaves
  *   the bleed out: the end header cells draw it as a background that their padding holds in
  *   from the band's ends, and draw no bottom border. JSDOM drops a background-size with
- *   calc(), so the size is read from the declaration in table.css, and
- *   stories/table-card.test.js measures the drawn ends,
+ *   calc(), so the size is read from the declaration in table.css,
  * - a card that holds a row table keeps its 12px corners at the top, and in a flat card a
  *   selected row's end cells take the same corner. A hovered row shares the selector, and
  *   JSDOM has no :hover,

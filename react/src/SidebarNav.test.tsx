@@ -168,8 +168,7 @@ it('clears entrance state if the browser never sends animationend', () => {
   } finally { vi.useRealTimers(); }
 });
 
-// A status sign on a group row and on a link row (#965). jsdom has no layout: the folded
-// and phone places of the sign are measured by stories/sidebar-edges.test.js.
+// A status sign on a group row and on a link row (#965). jsdom has no layout.
 const syncs = { text: '3 failed syncs' };
 const withStatus: SidebarNavItem[] = [{ id: 'workspace', label: 'Workspace', icon: 'user', status: syncs,
   items: [{ id: 'members', label: 'Members' }, { id: 'connections', label: 'Connections', status: syncs }] }];
@@ -220,7 +219,7 @@ it('opens the readout on keyboard focus and on the first tap, and the next tap o
 });
 
 // The fold's dot, read as nav.css writes it: jsdom has no layout, so this checks which row
-// the selector takes, not that the dot paints. The folded rail is walked by stories/sidebar-status.test.js.
+// the selector takes, not that the dot paints.
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 const dot = (row: Element) => {
   const rule = read('../../src/styles/nav.css')

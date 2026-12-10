@@ -1,8 +1,7 @@
 /* Rule: below the phone step a coarse pointer gets 44x44 where the layout has
  * the room, nothing is drawn differently, and no control loses a tap it had.
  *
- * The source half runs in CI and reads src/styles/tap-zone.css. The browser
- * measurement is reported by hand in the pull request.
+ * This file reads src/styles/tap-zone.css in CI.
  *
  * Discover subjects from source and check the coverage count.
  * why: docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step
@@ -331,13 +330,10 @@ const blockAt = (text, from) => {
  * A story that packs the kit's controls closer than the kit's own rows has to
  * open its own room, and this sheet cannot do it for them: it may only name
  * classes the kit ships, which a specimen's own layout class is not. So the
- * specimen declares --tap-clear-x / --tap-clear-y at the phone step and the
- * browser half below holds it to the floor — the gap the review of #492 found,
- * where a green run said nothing about a new positive example whose switches
- * measured 44x26.
+ * specimen declares --tap-clear-x / --tap-clear-y at the phone step.
  *
- * Discovered, never listed, for the reason the story sweep is: a specimen that
- * opens its own room is measured the day it does.
+ * Discovered, never listed, so a new positive example is still held to the
+ * floor the day it is added.
  */
 const storyContainers = storyJs.flatMap((rel) => {
   const text = decomment(read(`stories/${rel}`));
@@ -602,8 +598,7 @@ test('the pass pairing allows only a target cut at a scroll edge to be in one ru
   // The mutation half of #1009's pairing: a target the sheet removes from the middle of a
   // story still fails, and only one already cut across at a scroll region's edge passes.
   const { pairPasses } = await import('./lib/tap-zone.js');
-  // Limit: the targets are fabricated with their `cuts`. What the probe records in a
-  // browser is measured only by the TAP_ZONES half.
+  // Limit: the targets are fabricated with their `cuts`.
   const t = (label, cuts = []) => ({ story: 's', tag: 'button', cls: 'ui-btn', text: '', label, cuts });
   const both = [t('Apply A'), t('Apply B')];
   const edge = pairPasses([...both, t('Apply C', ['scroll'])], both);
@@ -678,7 +673,7 @@ test('the shrink check reads a side on a half pixel as one sample either way', a
 
 /* A filter chip has no remove mark, so its trigger is the chip's one control and reads the
  * bar's clearance. A chip that zeroed it kept the trigger at its 30px box on a phone. Limit:
- * this reads the sheet's declarations only; the browser half below measures the reach. #885 */
+ * this reads the sheet's declarations only. #885 */
 const chipClearance = (sheet) => [...sheet.matchAll(/([^{}]*)\{([^{}]*)\}/g)]
   .filter((m) => /\.ui-filter-bar__chip\b/.test(m[1]) && /--tap-clear-[xy]\s*:/.test(m[2]))
   .map((m) => m[1].trim());

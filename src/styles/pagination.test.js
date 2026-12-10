@@ -219,7 +219,7 @@ test('a glyph step hovers with the quiet fill, clears the accent edge and leaves
  * The rows select draws no edge and no ground at rest, as a ghost button does, takes the quiet
  * fill under the pointer, and leaves the focus ring to the field's own rule. Its limit: it reads
  * declarations and the weights of selectors, in both themes at once because the tokens are the
- * same in both. stories/pagination-steps.test.js measures the paint in a browser.
+ * same in both.
  */
 test('the rows select takes no edge and no ground at rest, and the quiet fill on hover', () => {
   const own = rules(CSS).filter((r) => r.selector.includes('.ui-pager__size-select'));

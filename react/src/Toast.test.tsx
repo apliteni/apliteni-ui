@@ -259,8 +259,8 @@ it('has no axe violations in compact non-dismissible presentation', async () => 
 
 /* Collapsing a stack into a pile.
  *
- * The geometry is the kit's own and is measured in src/logic/toast-stack.test.js;
- * the sheet's half is walked in stories/toast-pile.test.js. What is left for this
+ * The geometry is the kit's own and is measured in react/src/lib/toast-stack.test.ts;
+ * the sheet's half is walked in react/src/lib/toast-pile-sheet.test.ts. What is left for this
  * file is the provider's part: which notices are in the pile and which one is
  * in front. JSDOM lays nothing out, so the heights below are stubbed — the
  * offsets themselves are a browser question. */

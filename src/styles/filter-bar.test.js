@@ -399,8 +399,7 @@ test('the filter row height is a whole pixel', () => {
  * every sheet index.css imports, in its order.
  *
  * WHAT THIS DOES NOT REACH: layout. JSDOM lays out nothing and does not resolve var(), so this
- * reads which declaration wins, not the widths. stories/filter-chip-width.test.js measures the
- * widths in a browser.
+ * reads which declaration wins, not the widths.
  */
 const CHIPS = await markup(({ h, kit }) => {
   const noop = () => {};
@@ -457,8 +456,7 @@ test('a chip has the inner space of a select: 13px before the text and 11px afte
  * Rule: a chip stops at 128px, or at the cap a product sets on the chip or on any box around it.
  * The 128px is the fallback of the chip's own var(), so no kit rule may declare the custom
  * property: a declaration on the bar hid a cap set on the toolbar, which is #915.
- * WHAT THIS DOES NOT REACH: layout and var() resolution. stories/filter-chip-width.test.js
- * measures the caps in a browser.
+ * WHAT THIS DOES NOT REACH: layout and var() resolution.
  */
 const declares = (css) => rules(css).filter((r) => valueOf(r.body, '--ui-filter-chip-max') !== null).map((r) => r.selector);
 const chipCap = (css) => valueOf(rules(css).find((r) => r.selector === '.ui-filter-bar__chip' && valueOf(r.body, 'max-inline-size'))?.body ?? '', 'max-inline-size');
@@ -477,8 +475,7 @@ test('a chip stops at 128px, or at a cap that a product sets around it', () => {
  * answer was the accent, while the field beside it took its grey hover edge. An off trigger is
  * not :enabled, so an off chip keeps its off edge. The add control and a dropdown trigger take
  * the same hover edge, read from the field's own hover rule.
- * WHAT THIS DOES NOT REACH: paint. stories/filter-chip-width.test.js reads the edge colour
- * under a real pointer.
+ * WHAT THIS DOES NOT REACH: paint.
  */
 const INPUT = decomment(read('input.css'));
 const FIELD_HOVER = valueOf(rules(INPUT).find((r) => splitSelectorList(r.selector).map((s) => s.trim()).includes('.ui-input:hover')).body, '--ui-field-edge');
@@ -515,8 +512,7 @@ test('a live chip, the add control and a trigger take the field hover edge, and 
  * Rule: a story that sets a small search field passes `size` to the FilterBar of the same
  * toolbar, because the bar's height is its own size prop, not the page structure. #903, #1079
  * WHAT THIS DOES NOT REACH: a toolbar is read from its `ui-toolbar` class to the next top-level
- * declaration, so a bar rendered by a component from another file is not seen. stories/control-height.test.js measures
- * the pixels.
+ * declaration, so a bar rendered by a component from another file is not seen.
  */
 const STORY_DIRS = [['../../stories', true], ['../../react/src', false]];
 const unsizedBars = (src) => [...src.matchAll(/className="ui-toolbar"[\s\S]*?(?=className="ui-toolbar"|\n(?:export |const |function |\/[*/])|$)/g)]

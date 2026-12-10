@@ -139,8 +139,7 @@ test('the gate rejects a scroll area it does not count', () => {
 });
 
 // #1009: a table scroll area hides an idle thumb on a screen that hovers, and only there. The
-// thumb comes back under the pointer and with focus inside. It reads the declarations;
-// stories/table-card.test.js reads the painted thumb in Chromium.
+// thumb comes back under the pointer and with focus inside. It reads the declarations.
 const IDLE = /@media \(hover: hover\) \{\s*:is\(\.ui-table-scroll, \.ui-card:has\(> \.ui-table\)\):not\(:hover, :focus-within\)::-webkit-scrollbar-thumb \{ background-color: transparent; \}/;
 export const idleProblems = (base) => {
   const problems = [];

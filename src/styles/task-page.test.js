@@ -3,8 +3,7 @@
  * both themes, its two slots are drawn from existing tokens, the menu on a card is a ghost
  * button at rest, a board scrolls sideways with the scroll band, and the toolbar keeps the
  * search, Group by and View on one line above 560px. Read as text, because the package
- * ships CSS as its artifact. The paint and the drag are measured in a browser by
- * stories/task-page.test.js.
+ * ships CSS as its artifact.
  * why: docs/components/content-and-status.md#movable-card, docs/components/forms.md#query-search
  */
 import { test } from 'node:test';
@@ -76,7 +75,7 @@ test('the toolbar keeps the query search, Group by and View on one line above 56
 });
 
 // The owner found the status badge tight under the facts and the column title too far from its
-// cards (#1079 round 2). Limit: the declarations; stories/task-page.test.js draws the board.
+// cards (#1079 round 2). Limit: the declarations.
 test('a movable card spaces its parts by the inner gap, and a column title stands the inner gap over its cards', () => {
   const body = rule(CARD, '.ui-card--movable .ui-card__body');
   for (const decl of ['display: flex', 'flex-direction: column', 'gap: var(--space-2)']) has(body, decl);
