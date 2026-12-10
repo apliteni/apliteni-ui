@@ -15,7 +15,7 @@ import { Tooltip } from './Tooltip';
 import { CardTools } from './primitives/Card';
 import { placeTip } from './tip';
 import {
-  LOOK_DEFAULT, Shares, TONE_CYCLE, keyShape, lookBox, lookDrawing, lookMarks, overlaps, pct, point,
+  LOOK_DEFAULT, Shares, TONE_CYCLE, keyShape, lookBox, lookDrawing, lookMarks, overlaps, pct, point, seamOf,
   type ChartAreaLook, type ChartDonutLook, type ChartLineLook, type ChartMonthsLook, type ChartSlice,
   type ChartStackedLook, type Layer, type Look, type LookGeometry,
 } from './chart-looks';
@@ -42,8 +42,8 @@ export type ChartPeriod = {
   /**
    * The period is not final. `incomplete` is the period still running,
    * `projected` a future one, and `true` any other estimate. The readout and
-   * the table name the state; the chart at rest prints only the group's
-   * `Not final` label above the unfinished group, not a word per period.
+   * the table name the state. A `projected` period draws as a ghost mark, and
+   * the chart at rest prints one `Projected` label from the first of them.
    */
   estimated?: ChartEstimate;
   /** Why it is not final. Printed in the readout and in the table. */
@@ -164,7 +164,7 @@ export type ChartProps = ChartCommon & (
 
 /** `state` is the word the chart prints for a period that is not final. */
 type Column = {
-  label: string; short: string; estimated: boolean; state?: string; note?: string;
+  label: string; short: string; estimated: boolean; projected: boolean; state?: string; note?: string;
   /** The readout compares the period with the one before it. */
   compare: boolean;
 };
@@ -298,12 +298,12 @@ const LABEL_GAP = 8;
 const TEXT_SIZE = 12;
 /** The room a bar's value takes past its bar: one line of the tick's box and the gap. */
 const VALUE_ROOM = Math.ceil(TEXT_SIZE * 1.45) + TEXT_GAP;
-/** The room the "Not final" group label takes over the plot: --space-8. Its
+/** The room the "Projected" group label takes over the plot: --space-8. Its
  *  baseline is at --space-4 and the boundary starts at --space-6. */
 const GROUP_ROOM = 32;
 const GROUP_BASELINE = 16;
 const BOUNDARY_TOP = 24;
-const GROUP_WORDS = 'Not final';
+const GROUP_WORDS = 'Projected';
 /** The ground between two bars that share a column. */
 const LANE_GAP = 2;
 
@@ -316,6 +316,7 @@ const px = (n: number) => Math.round(n * 10) / 10;
 const STATE_WORD = { incomplete: 'Incomplete', projected: 'Projected' } as const;
 const columnOf = (p: ChartPeriod | ChartBridgeStep, fallback: string): Column => ({
   label: p.label, short: p.short || fallback, estimated: Boolean(p.estimated), note: p.note,
+  projected: p.estimated === 'projected',
   compare: !('compare' in p) || p.compare !== false,
   state: !p.estimated ? undefined : p.estimated === true ? 'Estimated' : STATE_WORD[p.estimated],
 });
@@ -634,7 +635,7 @@ function donutFrame(
       values: [Number.isFinite(s.value) ? s.value : Number.NaN], from: [from], to: [total > 0 ? at / total : 0],
     };
   });
-  const columns = slices.map((s) => ({ label: s.name, short: s.name, estimated: false, compare: false }));
+  const columns = slices.map((s) => ({ label: s.name, short: s.name, estimated: false, projected: false, compare: false }));
   return {
     columns,
     scale: { min: 0, max: 1, step: 1, ticks: [] },
@@ -788,9 +789,9 @@ export function Chart(props: ChartProps) {
   const boxHeight = Math.max(plotHeight, floor);
   const boxTop = -(boxHeight - plotHeight) / 2;
   const span = scale.max - scale.min || 1;
-  /* The first period that is not final, where the bars chart draws its
-     boundary and the "Not final" group label over the plot. */
-  const groupFrom = fit ? columns.findIndex((c) => c.estimated) : -1;
+  /* The first projected period, where the bars chart draws its boundary and
+     the "Projected" group label over the plot. */
+  const groupFrom = fit ? columns.findIndex((c) => c.projected) : -1;
   /* The group a column draws, and one bar's slot inside it. The cap is the
      mark's, so two bars in a column take two caps and the gap between them;
      the share is the column's, so a narrow column still keeps its ground. */
@@ -1467,8 +1468,8 @@ export function Chart(props: ChartProps) {
                   x1="0" x2={px(plotWidth)} y1={px(y(0))} y2={px(y(0))} />
               )}
 
-              {/* One solid boundary before the first period that is not final, and
-                  the words over that group. The readout and the table name each
+              {/* One solid boundary before the first projected period, and the
+                  words over that group. The readout and the table name each
                   period's state. why: docs/components/tables-and-figures.md#chart */}
               {groupFrom >= 0 && (
                 <>
@@ -1482,8 +1483,8 @@ export function Chart(props: ChartProps) {
 
               {marks.filter((m) => m.kind === 'bar').map((mark) => (
                 <path key={`bar-${mark.id}`} d={barPath(mark)}
-                  className={cx('ui-chart__bar', `ui-chart__tone--${mark.tone}`,
-                    mark.estimated && 'is-estimated', mark.id === openId && 'is-active')} />
+                  className={cx('ui-chart__bar', `ui-chart__tone--${mark.tone}`, mark.estimated && 'is-estimated',
+                    columns[mark.column]?.projected && 'is-projected', mark.id === openId && 'is-active')} />
               ))}
 
               {/* A bar's value over its end, or under a bar that grows down from zero. */}
@@ -1512,8 +1513,7 @@ export function Chart(props: ChartProps) {
                     <line
                       key={`${line.id}-${layer}-${i}`}
                       className={layer === 'casing' ? 'ui-chart__line-casing'
-                        : cx('ui-chart__line', `ui-chart__tone--${line.tone}`,
-                          (columns[i]?.estimated || columns[i + 1]?.estimated) && 'is-estimated')}
+                        : cx('ui-chart__line', `ui-chart__tone--${line.tone}`, seamOf(columns[i], columns[i + 1]))}
                       x1={px(centre(i))} y1={px(y(line.values[i]))}
                       x2={px(centre(i + 1))} y2={px(y(value))}
                     />

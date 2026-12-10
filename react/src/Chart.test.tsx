@@ -12,7 +12,7 @@
 // react/src/Chart.contrast.test.tsx. Screen-reader speech is not run — the live
 // region's text is read from the DOM. A bar is a path rather than a rect, so the
 // geometry assertions read its box back out of the `d` with boxOf().
-import { describe, expect, it, afterEach, vi } from 'vitest';
+import { describe, expect, it, afterEach, onTestFinished, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
@@ -632,7 +632,7 @@ const forecastChart = (extra: Partial<React.ComponentProps<typeof Chart>> = {}) 
   <Chart title="Cash" periods={forecast} series={forecastSeries} format={eur} {...extra as object} />,
 );
 
-it('keeps the series fill and a solid edge on unfinished periods', () => {
+it('keeps the series fill and a solid edge on an estimated period that is not projected', () => {
   const { container } = months();
   const bars = [...container.querySelectorAll('path.ui-chart__bar')];
   const april = bars.filter((b) => b.classList.contains('is-estimated'));
@@ -643,20 +643,36 @@ it('keeps the series fill and a solid edge on unfinished periods', () => {
       'an unfinished bar keeps the paint every final bar of its series has').toBe(final.getAttribute('style'));
   }
   const css = readRepo('../../src/styles/chart.css');
-  expect(css, 'no mark draws a dash: not a bar, a line, a segment or a key').not.toContain('dasharray');
   expect(css, 'no rule restyles an unfinished mark').not.toContain('is-estimated');
   expect(container.querySelectorAll('pattern'), 'no hatch is declared').toHaveLength(0);
   const segments = [...container.querySelectorAll('line.ui-chart__line')];
   expect(segments).toHaveLength(3);
 });
 
+it('draws a projected period as a ghost on a bars, a line and a rows chart, and the running one as a normal mark', () => {
+  const sheet = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: readRepo('../../src/styles/chart.css') }));
+  onTestFinished(() => sheet.remove());
+  const dash = (root: Element, selector: string) => [...root.querySelectorAll(selector)].map((el) => getComputedStyle(el).getPropertyValue('stroke-dasharray').trim());
+  expect(dash(forecastChart().container, 'path.ui-chart__bar'), 'Dec, Jan and Feb draw a dashed edge, the running Nov does not')
+    .toEqual(['none', 'none', '4 3', '4 3', '4 3']);
+  expect(dash(document.body, 'line.ui-chart__line'), 'the line dashes from the running month on').toEqual(['none', '3 5', '3 5', '3 5']);
+  cleanup();
+  expect(dash(render(<Chart variant="line" title="Cash" periods={forecast.slice(0, 4)} series={costs} format={eur} />).container, 'line.ui-chart__line')).toEqual(['none', '3 5', '3 5', 'none', '3 5', '3 5']);
+  cleanup();
+  expect(dash(render(<Chart title="Cash" look="rows" periods={forecast} series={forecastSeries.slice(0, 1)} format={eur} />).container, 'path.ui-chart__bar'))
+    .toEqual(['none', 'none', '4 3', '4 3', '4 3']);
+  cleanup();
+  expect(dash(render(<Chart variant="spark" title="Cash" periods={forecast} series={forecastSeries.slice(1)} format={eur} />).container, 'line.ui-chart__line'),
+    'a sparkline dashes its projected stretch too').toEqual(['none', '3 5', '3 5', '3 5']);
+});
+
 // The owner struck the words under the plot from the accepted picture, so a
 // chart at rest prints no state: the readouts and the table name it.
 const restingWords = (root: Element) => root.textContent!.toLowerCase();
 
-it('prints no state words around the plot while no readout is open', () => {
+it('prints only the one "Projected" label around the plot while no readout is open', () => {
   const { container } = forecastChart();
-  expect(restingWords(container), 'no state words at rest').not.toMatch(/incomplete|projected|estimated/);
+  expect(restingWords(container).match(/incomplete|projected|estimated/g), 'one label at rest, not a word per period').toEqual(['projected']);
   cleanup();
   expect(restingWords(months().container), 'a plain estimate prints no word either').not.toMatch(/estimated/);
 });
@@ -681,20 +697,20 @@ it('reads the state with the same word in the hover, keyboard and table readouts
     .toEqual(['Incomplete', 'Projected', 'Projected', 'Projected — from the signed contracts']);
 });
 
-// #841, Forecast boundary: one solid line stands before the first period that is
-// not final, and "Not final" stands over that group. JSDOM has no layout, so the
+// #1105: one solid line stands before the first projected period, and "Projected"
+// stands over that group, not over the running period. JSDOM has no layout, so the
 // plot is the unmeasured 48px a column; the drawn pixels are in the PR captures.
-it('draws one solid boundary and the words "Not final" before the first unfinished period', () => {
+it('draws one solid boundary and the word "Projected" before the first projected period', () => {
   const { container } = forecastChart();
   const svg = container.querySelector('.ui-chart__svg')!;
   const lines = svg.querySelectorAll('line.ui-chart__boundary');
   expect(lines, 'one boundary').toHaveLength(1);
   const columnWidth = Number(svg.getAttribute('width')) / forecast.length;
-  expect(Number(lines[0].getAttribute('x1')), 'before Nov, the incomplete period').toBeCloseTo(columnWidth, 1);
+  expect(Number(lines[0].getAttribute('x1')), 'before Dec, the first projected period').toBeCloseTo(2 * columnWidth, 1);
   expect(lines[0].getAttribute('x1')).toBe(lines[0].getAttribute('x2'));
   const label = svg.querySelector('text.ui-chart__group')!;
-  expect(label).toHaveTextContent(/^Not final$/);
-  expect(Number(label.getAttribute('x')), 'the words stand over the group').toBeGreaterThan(columnWidth);
+  expect(label).toHaveTextContent(/^Projected$/);
+  expect(Number(label.getAttribute('x')), 'the word stands over the projected periods').toBeGreaterThan(2 * columnWidth);
   const top = Math.min(...[...svg.querySelectorAll('path.ui-chart__bar')].map((b) => boxOf(b).y));
   expect(top, 'the bars stay under the words').toBeGreaterThan(Number(lines[0].getAttribute('y1')));
   const css = readRepo('../../src/styles/chart.css');
@@ -708,20 +724,23 @@ it('draws one solid boundary and the words "Not final" before the first unfinish
     series={forecastSeries} format={eur} />).container;
   expect(plain.querySelector('.ui-chart__boundary, .ui-chart__group'), 'none when every period is final').toBeNull();
   cleanup();
+  expect(render(<Chart title="Cash" periods={forecast.slice(0, 2)} series={forecastSeries} format={eur} />).container
+    .querySelector('.ui-chart__boundary, .ui-chart__group'), 'none for a running period alone').toBeNull();
+  cleanup();
   const line = render(<Chart variant="line" title="Cash" periods={forecast} series={costs} format={eur} />).container;
   expect(line.querySelector('.ui-chart__boundary'), 'the months chart draws it').toBeNull();
 });
 
 // #842: the label is drawn at --weight-medium and was measured at the body
 // weight, so in a 154px plot its last letters ran past the plot's edge.
-it('keeps the words "Not final" inside a narrow plot, measured at their own weight', () => {
+it('keeps the word "Projected" inside a narrow plot, measured at its own weight', () => {
   const ctx = { font: '', measureText(text: string) { return { width: text.length * (this.font.startsWith('500') ? 6 : 5) }; } };
   vi.stubGlobal('OffscreenCanvas', class { getContext() { return ctx; } });
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(154);
   const { container } = render(<Chart title="Cash" format={eur}
     periods={forecast.map((p, i) => (i < 4 ? { label: p.label } : p))} series={forecastSeries} />);
   const label = container.querySelector('text.ui-chart__group')!;
-  expect(Number(label.getAttribute('x')) + 'Not final'.length * 6, 'the label ends inside the plot')
+  expect(Number(label.getAttribute('x')) + 'Projected'.length * 6, 'the label ends inside the plot')
     .toBeLessThanOrEqual(154);
   vi.unstubAllGlobals();
 });
@@ -1312,13 +1331,6 @@ it('draws no bar for a missing rows value, and refuses a series the rows look ca
   err.mockRestore();
   expect(() => render(<Chart title="M" look="rows" format={eur} periods={[]} series={[]} />),
     'an empty rows look draws nothing and does not throw').not.toThrow();
-});
-
-it('keeps the unfinished stretch of a sparkline one solid stroke', () => {
-  const { container } = render(<Chart variant="spark" title="Cash" periods={forecast}
-    series={forecastSeries.slice(1)} format={eur} />);
-  expect(container.querySelector('line.ui-chart__line.is-estimated'), 'the line stays one solid stroke')
-    .not.toBeNull();
 });
 
 /* -- the printed category labels -------------------------------------------
