@@ -54,7 +54,7 @@ export const FinanceData = {
 };
 
 // A badge gives the status of the record, and an ink word gives a second status in the same
-// row (#814). Two rows are selected, so the words also stand on the selected wash.
+// row (#814). Two rows are selected, so the words also stand on the selected fill.
 type Transfer = { name: string; date: string; amount: string; tone: string; status: string; matchTone: string; match: string };
 const TRANSFERS: Transfer[] = [
   ['Kestrel Print Co.', '2026-10-02', '4,800.00', 'success', 'Paid', 'success', 'Matched'],

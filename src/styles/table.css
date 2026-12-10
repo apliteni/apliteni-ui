@@ -263,16 +263,13 @@
    The ground and the ring paint together on arrival: `landOnRow()` focuses the row, so a
    reader must see both at once, not the ring now and the ground only after they tab away.
 
-   The wash is the accent over the table's own ground: the family `tbody tr:hover` already
-   uses for "this row", one step up from its 8% so the two are told apart. 12% is the
-   strongest step that keeps an accent link inside the row above 4.5:1 — 4.60:1 at the worst
-   of the eight accent/theme cells, against 4.45:1 at 14%. It paints cells rather than the
-   row, because the hover and zebra rules paint cells and would otherwise cover it; the two
-   hover selectors are repeated with .is-target so a pointer passing over the row does not
-   take its mark off.
+   The quiet fill is the same grey a selected row takes, so the landed row reads as a
+   selected row and not as the hovered row. It paints cells rather than the row, because the
+   hover and zebra rules paint cells and would otherwise cover it; the two hover selectors
+   are repeated with .is-target so a pointer passing over the row does not take its mark off.
    why: Artur, round r34; guidelines/dashboards-and-reports.md#link-each-reference-to-its-row
    held by: stories/dashboard-report-refs.test.js, for landOnRow() marking the right row and
-   only the right row; stories/contrast.test.js, for the wash's contrast, now that
+   only the right row; stories/contrast.test.js, for the fill's contrast, now that
    stories/components/Table.stories.js:FinanceData renders a row wearing the mark at rest.
    Neither gate reads paint against focus: the ground and the ring share no selector and no
    condition, which is why one cannot switch the other off, and that is proved by the PR's
@@ -280,13 +277,13 @@
 .ui-table tbody tr.is-target > :is(td, th),
 .ui-table--hover tbody tr.is-target:hover > :is(td, th),
 .ui-table--zebra.ui-table--hover tbody tr.is-target:hover > :is(td, th) {
-  background: color-mix(in srgb, var(--accent) 12%, transparent); /* code-bg: inherit — this translucent wash leaves the chip on its opaque ground. */
+  background: var(--selected-fill);
 }
-/* A pinned cell lays the wash over its own ground, or the columns that scroll under it
+/* A pinned cell paints the quiet fill on its own ground, or the columns that scroll under it
    show through. #736 */
 .ui-table--pinned tbody tr.is-target > :is(.ui-table__identity, .ui-table__selection),
 .ui-table--pinned.ui-table--hover tbody tr.is-target:hover > :is(.ui-table__identity, .ui-table__selection) {
-  background: linear-gradient(color-mix(in srgb, var(--accent) 12%, transparent)) var(--table-bg);
+  background: var(--selected-fill);
 }
 
 /* A focused row draws the shared ring inward, like its containing scroll region.
@@ -357,7 +354,7 @@
 }
 /* The surface belongs to the box that scrolls, and the row fills repeat that same surface.
    The sticky header and pinned column keep their paint: they hide what scrolls beneath
-   them. A target row keeps its wash. */
+   them. A target row keeps its quiet fill. */
 .ui-table-scroll > .ui-table,
 .ui-table-scroll > .ui-table tbody :where(tr:not(.is-target)) > td:not(.ui-table__identity, .ui-table__selection) { background-color: transparent; }
 @media (hover: hover) {
@@ -618,17 +615,16 @@ a.ui-identity:hover { color: var(--strong); }
    it keeps full ink. Its size and weight set it below the name. */
 .ui-table__sub { display: block; font-size: var(--text-sm); font-weight: var(--weight-normal); color: var(--text); line-height: var(--line-detail); }
 
-/* Row states. Hover is a quiet neutral fill. A selected row takes an accent wash, one step
-   stronger under the pointer. Each fill is opaque and square, so a pinned cell still covers
-   the columns that scroll under it. A target row keeps its own wash. The wash is a tinted
-   card's strength: 5% in light, where 9% read too strong beside the checked box (#814), and 9% in
-   dark, where at 8% an inline code chip on the dark page loses its 1.1:1 step. */
+/* Row states. Hover is a quiet neutral fill. A selected row takes the quiet fill, the same
+   grey, and under the pointer it keeps the fill and takes the hover rules. Each fill is
+   opaque and square, so a pinned cell still covers the columns that scroll under it. A
+   target row keeps its own quiet fill. */
 .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover > :is(td, th) { border-radius: 0; }
 /* The hovered row takes one grey fill, --surface-3, on its cells, with its top and
    bottom rules in --border-strong. A hover table has no row rule at rest, so each rule is a 1px
    background line on the cells: the row keeps its height and nothing moves. A touch screen has
-   no hover. A selected row's own wash comes later in the cascade and replaces the lines, and a
-   target row keeps its own mark. Forced colours drop both, so they take a border below. #1065 */
+   no hover. A selected row's own quiet fill comes later in the cascade and keeps the lines,
+   and a target row keeps its own mark. Forced colours drop both, so they take a border below. #1065 */
 @media (hover: hover) {
   .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target) > :is(td, th) {
     background-color: var(--surface-3);
@@ -648,8 +644,16 @@ a.ui-identity:hover { color: var(--strong); }
     padding-bottom: calc(var(--space-2) - var(--ui-hover-line));
   }
 }
-.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:not(.is-target):has(> .ui-table__selection :checked) > :is(td, th) { background: color-mix(in srgb, var(--accent) var(--card-tint), var(--table-bg)); }
-.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:not(.is-target):has(> .ui-table__selection :checked):hover > :is(td, th) { background: color-mix(in srgb, var(--accent) var(--card-tint-hover), var(--table-bg)); }
+.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:not(.is-target):has(> .ui-table__selection :checked) > :is(td, th) { background: var(--selected-fill); color: var(--selected-ink); }
+@media (hover: hover) {
+  .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:not(.is-target):has(> .ui-table__selection :checked):hover > :is(td, th) {
+    background-color: var(--selected-fill);
+    background-image: linear-gradient(var(--border-strong), var(--border-strong)), linear-gradient(var(--border-strong), var(--border-strong));
+    background-position: top, bottom;
+    background-size: 100% 1px;
+    background-repeat: no-repeat;
+  }
+}
 
 /* Icon row actions: 32px buttons in a cell as wide as its buttons, so a row keeps its
    height. The glyph, not the button, meets the end cell's edge. The top padding centres a

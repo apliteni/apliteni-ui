@@ -18,7 +18,7 @@
  * browser half (DASH_CENTRE=1 with UI_PLAYWRIGHT) measures the dash at scale 2 in Chromium,
  * where a 2px stroke in the 17px padding box stays half a CSS pixel off vertically; the
  * captures and the tap-zone measurement are in the PR. The contrast test reads the sheets,
- * not a render: it composites the fill over --surface and the row washes over the two
+ * not a render: it composites the fill over --surface and the row fills over the two
  * row grounds, so it does not see a consumer's own row fill.
  */
 import { test } from 'node:test';
@@ -181,9 +181,10 @@ test('a chosen block keeps its resting edge with the selected fill and ink', () 
 
 /* The fill the sheet declares, read back so a changed fill is measured. */
 const SHEET_FILL = /background:\s*([^;]+);/.exec(bodyOf(INPUT_CSS, '.ui-check input:checked') ?? '')?.[1];
-/* The selected-row washes, discovered from table.css as the status-word gate does. */
-const WASHES = rules(TABLE_CSS).filter((r) => r.selector.includes('.ui-table__selection :checked') && /background\s*:/.test(r.body))
-  .map((r) => ({ state: /:hover/.test(r.selector) ? 'hovered selected row' : 'selected row', fill: /background\s*:\s*([^;]+)/.exec(r.body)[1].trim() }));
+/* The selected-row fills, discovered from table.css. A checked row takes the quiet fill at
+   rest and keeps it under the pointer, where the rule paints it as background-color. */
+const WASHES = rules(TABLE_CSS).filter((r) => r.selector.includes('.ui-table__selection :checked') && /background(?:-color)?\s*:/.test(r.body))
+  .map((r) => ({ state: /:hover/.test(r.selector) ? 'hovered selected row' : 'selected row', fill: /background(?:-color)?\s*:\s*([^;]+)/.exec(r.body)[1].trim() }));
 
 /** Every pair under 3:1 in one theme and accent, the lowest of each pair, and how many pairs were read. */
 function checkedPairs(theme, accent, ink = 'var(--strong)') {
@@ -205,7 +206,7 @@ function checkedPairs(theme, accent, ink = 'var(--strong)') {
  * selected row and on a hovered selected row; a row is the card's --surface or --table-bg. */
 test('the checked edge and mark clear 3:1 under every accent in both themes', (t) => {
   assert.equal(SHEET_FILL, FILL, 'the checked fill is not the fill this gate measures');
-  assert.deepEqual(WASHES.map((w) => w.state).sort(), ['hovered selected row', 'selected row'], 'the selected washes were not found in table.css');
+  assert.deepEqual(WASHES.map((w) => w.state).sort(), ['hovered selected row', 'selected row'], 'the selected fills were not found in table.css');
   assert.ok(ACCENTS.length >= 4, `only ${ACCENTS.length} accents discovered`);
   const failures = [];
   let measured = 0;

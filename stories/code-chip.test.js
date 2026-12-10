@@ -264,17 +264,27 @@ const LEDGER = [{
     + 'carries a short status line, not reference prose with identifiers in it.',
 }, {
   id: 'B',
-  selectors: ['.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:not(.is-target):has(> .ui-table__selection :checked) > :is(td, th)'],
-  themes: ['light'],
-  worst: 1.084,
-  why: 'A selected row in LIGHT takes the tinted card\'s strength, --card-tint 5% (#814, '
-    + 'rev_136bd26bc559/d23): the owner found the 9% wash too strong beside the checked box. '
-    + 'The row lands at #f8f5fc, so the white chip it is handed measures 1.079-1.083 in the four '
-    + 'contexts, under the 1.1 floor. Measured by hand under the other accents too: 1.080 '
-    + 'phoenix, 1.079 ocean, 1.076 emerald, so the limit holds for every accent and this gate '
-    + 'reads only the default. The same row under the pointer takes 8% and clears the floor at '
-    + '1.126 or more, and dark keeps 9%. Not closed here because the only cure is the stronger '
-    + 'wash the owner refused. The chip keeps its white surface, so its ink pair does not change.',
+  selectors: [
+    '.ui-table tbody tr.is-target > :is(td, th)',
+    '.ui-table--hover tbody tr.is-target:hover > :is(td, th)',
+    '.ui-table--zebra.ui-table--hover tbody tr.is-target:hover > :is(td, th)',
+    '.ui-table--pinned tbody tr.is-target > :is(.ui-table__identity, .ui-table__selection)',
+    '.ui-table--pinned.ui-table--hover tbody tr.is-target:hover > :is(.ui-table__identity, .ui-table__selection)',
+    '.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:not(.is-target):has(> .ui-table__selection :checked) > :is(td, th)',
+    '.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:not(.is-target):has(> .ui-table__selection :checked):hover > :is(td, th)',
+  ],
+  themes: ['dark', 'light'],
+  where: (where) => /\.ui-drawer \.ui-drawer__section/.test(where) || /\.amenu,/.test(where) || /\.ui-card__viewer > \.ui-table-scroll/.test(where),
+  count: 21,
+  worst: 1.0699,
+  why: 'A selected row and a target row take the quiet fill --selected-fill (#1065), and their '
+    + 'chip keeps the plain table ground --table-bg. In a card the pair clears the 1.1 floor, but a '
+    + 'container that re-points one of the two tokens lands them within 1.1: a drawer group hands its '
+    + 'table --drawer-surface, a floating panel hands its rows --surface-2, and a document viewer hands '
+    + 'its table --surface-2. The chip\'s ink is --text on its own surface, which clears AA by a wide '
+    + 'margin; this gate measures the chip\'s surface step, not its text. Not closed here because the '
+    + 'two tokens are the owner\'s design: the fill is the shared selected fill, and the chip keeps the '
+    + 'plain table ground.',
 }, {
   id: 'C',
   washLight: true,
@@ -285,7 +295,10 @@ const LEDGER = [{
   // 3884 -> 3776: #1009 removes the feedback composer ground, 90 pairs in the five contexts of
   // main and 18 more in the flat row table card.
   // 3776 -> 3579: #1009 removes the success panel, and its wash leaves the grounds, 197 pairs.
-  count: 3579,
+  // 3579 -> 4413: #1065 turns the selected and target rows into the quiet fill --selected-fill,
+  // and --selected-fill becomes a ground token, so the floating panels that re-point it add a
+  // seventh context; every wash-over-ground pair in light is re-measured there.
+  count: 4413,
   worst: 1.0982364,
   why: 'The white page (#850) lifts every translucent wash and status fill toward white in '
     + 'LIGHT, and the kit\'s rule against a grey chip (#455) leaves no reading surface that '
@@ -299,9 +312,12 @@ const LEDGER = [{
     + 'stronger wash, both rules the kit has already decided against.',
 }];
 
-const accepts = (finding) => LEDGER.some((entry) => (entry.washLight
-  ? finding.theme === 'light' && finding.selector.includes(' over ')
-  : entry.themes.includes(finding.theme) && entry.selectors.includes(finding.selector)));
+const matches = (entry, finding) => {
+  if (entry.washLight) return finding.theme === 'light' && finding.selector.includes(' over ');
+  if (!entry.themes.includes(finding.theme) || !entry.selectors.includes(finding.selector)) return false;
+  return entry.where ? entry.where(finding.where) : true;
+};
+const accepts = (finding) => LEDGER.some((entry) => matches(entry, finding));
 
 test('the ground discovery refuses a painted container that hands a chip nothing', () => {
   // The mutation the discovery is for: a new painted container, with no note and no
@@ -325,7 +341,9 @@ test('the chip gate discovers every ground, wash, context and theme', () => {
   // 43 -> 42: #979 paints a chosen tile with the selected fill, which hands a chip its containing
   // surface, so the strong chosen pill is no ground of its own any more.
   // 42 -> 41: #1009 removes the feedback composer.
-  assert.equal(grounds.length, 41, 'painted-ground discovery changed; #1009 removes the feedback composer; the code block reads the hand-off and is no ground of its own (#800); the row table of #770 adds its hover and two selected fills; the branch-added .ui-card__page hands an inline code chip var(--bg) in the design-variable sheet; a drawer group adds its dark and light row hover (#811); #850 adds the split auth shell and its plain pane as page-ground containers; and #850\'s review restores the dark card, accent and live paints, and #850\'s .ui-float-bar joins the floating surfaces on the elevated step. A new painted container must say which surface it hands an inline code chip, or carry the note saying it hands nothing on');
+  // 41 -> 46: #1065 turns the selected and target rows into the quiet fill --selected-fill, an
+  // opaque surface, so the target row and its pinned cell are grounds of their own now.
+  assert.equal(grounds.length, 46, 'painted-ground discovery changed; #1009 removes the feedback composer; the code block reads the hand-off and is no ground of its own (#800); the row table of #770 adds its hover and two selected fills; the branch-added .ui-card__page hands an inline code chip var(--bg) in the design-variable sheet; a drawer group adds its dark and light row hover (#811); #850 adds the split auth shell and its plain pane as page-ground containers; and #850\'s review restores the dark card, accent and live paints, and #850\'s .ui-float-bar joins the floating surfaces on the elevated step. A new painted container must say which surface it hands an inline code chip, or carry the note saying it hands nothing on');
   // The page entry is named, not discovered, so it is held against the rule that paints it.
   const bodyRule = rulesIn('src/styles/base.css').find((rule) => rule.selector === 'body');
   assert.equal(paintOf(bodyRule.body), PAGE.paint, 'the page no longer paints var(--bg); re-read PAGE');
@@ -347,7 +365,9 @@ test('the chip gate discovers every ground, wash, context and theme', () => {
   // 5: a drawer group re-points --table-bg and --table-code-bg to the drawer's ground (#811).
   // 6: a flat card that frames a row table is the page, so it re-points the card's grounds and
   // chips to the page's (#1009).
-  assert.equal(contexts.length, 6, 'a container re-points a ground variable; say what a chip inside it takes');
+  // 7: #1065 writes --selected-fill into the selected and target rows, so the floating panels that
+  // re-point it hand the rows a second fill and become a context of their own.
+  assert.equal(contexts.length, 7, 'a container re-points a ground variable; say what a chip inside it takes');
   assert.ok(grounds.some(({ selector }) => selector === ':root'), 'the page is a painted ground and is measured with the rest');
   for (const { file, selector } of grounds) {
     assert.ok(pickFor(selector), `${file}: ${selector} paints a ground and never hands an inline code chip a surface`);
@@ -379,17 +399,15 @@ test('an inline code chip keeps a step on every ground the kit draws, in both th
   const unexplained = findings.filter((finding) => !accepts(finding));
   assert.deepEqual(unexplained, [], `a chip disappears on a ground nobody accepted: ${JSON.stringify(unexplained)}`);
   for (const entry of LEDGER) {
-    const rows = findings.filter((finding) => (entry.washLight
-      ? finding.theme === 'light' && finding.selector.includes(' over ')
-      : entry.themes.includes(finding.theme) && entry.selectors.includes(finding.selector)));
-    const expected = entry.washLight ? entry.count : entry.themes.length * entry.selectors.length * contexts.length;
+    const rows = findings.filter((finding) => matches(entry, finding));
+    const expected = entry.count ?? entry.themes.length * entry.selectors.length * contexts.length;
     assert.equal(rows.length, expected,
       `ledger ${entry.id} no longer describes what the sheets do; re-read the pairs before changing the count`);
     assert.ok(Math.max(...rows.map(({ step }) => step)) <= entry.worst,
       `ledger ${entry.id} is worse than it says (${rows.map(({ step }) => step.toFixed(3)).join(', ')} against ${entry.worst})`);
     assert.ok(entry.why.length > 200, `ledger ${entry.id} needs a reason a reader can act on`);
   }
-  assert.equal(findings.length, LEDGER.reduce((n, e) => n + (e.washLight ? e.count : e.themes.length * e.selectors.length * contexts.length), 0),
+  assert.equal(findings.length, LEDGER.reduce((n, e) => n + (e.count ?? e.themes.length * e.selectors.length * contexts.length), 0),
     'an accepted ground stopped failing; take it out of the ledger');
 });
 
@@ -480,6 +498,8 @@ const blockGrounds = [...new Set(handOffs.filter(({ selector }) => !selector.inc
  * peak, so text further in clears more. Every other dark pair clears AA.
  * A flat card that frames a row table (#1009) is the page, so in light it takes the page's
  * twelve pairs, at the same values and for the same cause. */
+const AMENU_WHERE = 'inside .amenu,\n.ui-app__drawer,\n.ui-cmdk__panel,\n.ui-dropdown__panel,\n.ui-drawer__panel,\n.ui-react-app__menu,\n.rx-modal,\n.vsw__menu';
+
 const ACCEPTED = [
   'dark inside .ui-drawer .ui-drawer__section var(--table-bg) shaded .k 4.13',
   'light the page var(--code-chip-page) shaded .k 4.05',
@@ -554,6 +574,18 @@ const ACCEPTED = [
   'light inside .ui-card.ui-card--flat:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) var(--wash-code-bg) shaded .k 4.05',
   'light inside .ui-card.ui-card--flat:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) var(--wash-code-bg) shaded .f 4.25',
   'light inside .ui-card.ui-card--flat:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) var(--wash-code-bg) shaded .u 4.25',
+  `light ${AMENU_WHERE} var(--code-chip-page) shaded .k 4.05`,
+  `light ${AMENU_WHERE} var(--code-chip-page) shaded .f 4.25`,
+  `light ${AMENU_WHERE} var(--code-chip-page) shaded .u 4.25`,
+  `light ${AMENU_WHERE} var(--code-chip-surface) shaded .k 4.05`,
+  `light ${AMENU_WHERE} var(--code-chip-surface) shaded .f 4.25`,
+  `light ${AMENU_WHERE} var(--code-chip-surface) shaded .u 4.25`,
+  `light ${AMENU_WHERE} var(--table-code-bg) shaded .k 4.05`,
+  `light ${AMENU_WHERE} var(--table-code-bg) shaded .f 4.25`,
+  `light ${AMENU_WHERE} var(--table-code-bg) shaded .u 4.25`,
+  `light ${AMENU_WHERE} var(--wash-code-bg) shaded .k 4.05`,
+  `light ${AMENU_WHERE} var(--wash-code-bg) shaded .f 4.25`,
+  `light ${AMENU_WHERE} var(--wash-code-bg) shaded .u 4.25`,
 ];
 
 /** Every ink below 4.5:1, flat and under the shade's peak, for these code.css rules. */

@@ -1971,7 +1971,7 @@ muted, so put the word that names its state in one of its cells.
 **Row hover.** Under a mouse, a hovered row of a row table takes the grey `--surface-3` fill across
 its full width, and its top and bottom rules turn to `--border-strong`. The fill and the rules
 change at once. The row keeps its height, the text does not move, and a control in the row stays
-at rest. The row's ends are square. A selected row keeps its own wash. Keyboard focus draws the
+at rest. The row's ends are square. A selected row keeps its own quiet fill. Keyboard focus draws the
 kit's focus ring on the row. In forced colours the row takes a dotted outline. A touch screen shows
 no hover.
 
