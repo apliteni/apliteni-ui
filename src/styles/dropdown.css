@@ -512,15 +512,19 @@
    chosen row's Highlight, and they set text on a Canvas backplate. So the title, the glyphs and
    Archive opt out and take HighlightText, the Highlight pair, as a current nav row does. Archive's
    ring takes it too, as the system ring is Highlight. Under the pointer Archive keeps the system
-   button pair and ring. #970 */
+   button pair and ring. #970 A disabled chosen row has no band, so its Archive is GrayText on
+   Canvas with a CanvasText ring. #1106 */
 @media (forced-colors: active) {
   .ui-dropdown__item.is-selected:not(.is-disabled) .ui-dropdown__label,
   .ui-dropdown__item.is-selected:not(.is-disabled, .is-danger) > :is(.ui-dropdown__ic, .ui-dropdown__more),
-  .ui-dropdown__item.is-selected .ui-dropdown__archive:not(:hover) { forced-color-adjust: none; color: HighlightText; }
+  .ui-dropdown__item.is-selected:not(.is-disabled) .ui-dropdown__archive:not(:hover) { forced-color-adjust: none; color: HighlightText; }
   /* After the check's --selected-ink rule, so the system pair wins at equal specificity. */
   .ui-dropdown__item.is-selected .ui-dropdown__tick { color: inherit; }
-  .ui-dropdown__item.is-selected .ui-dropdown__archive:not(:hover) {
+  .ui-dropdown__item.is-selected:not(.is-disabled) .ui-dropdown__archive:not(:hover) {
     background: transparent; border-color: HighlightText; --ring: var(--ring-width) solid HighlightText; --ring-scroll: var(--ring);
+  }
+  .ui-dropdown__item.is-disabled.is-selected .ui-dropdown__archive:not(:hover) {
+    forced-color-adjust: none; color: GrayText; background: Canvas; border-color: GrayText; --ring: var(--ring-width) solid CanvasText; --ring-scroll: var(--ring);
   }
 }
 

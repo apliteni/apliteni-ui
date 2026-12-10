@@ -699,6 +699,18 @@ describe('the box of a multiple row', () => {
       ground: ground === 'rgb(1, 2, 3)' ? 'Canvas' : ground, edge: edge === 'rgb(1, 2, 3)' ? 'CanvasText' : edge, tick: tick === 'rgb(1, 2, 3)' ? 'CanvasText' : tick }));
   };
 
+  const archives = (css: string) => {
+    const sheet = document.head.appendChild(document.createElement('style'));
+    sheet.textContent = css;
+    const { container } = render(<Dropdown ariaLabel="Missing" open onOpenChange={() => {}} items={[
+      { label: 'Missing unit', value: 'unit', selected: true, onArchive: () => {} },
+      { label: 'Missing date', value: 'date', disabled: true, selected: true, onArchive: () => {} }]} />);
+    const read = [...container.querySelectorAll('.ui-dropdown__archive')].map((el) => getComputedStyle(el)).map((s) => [s.color, s.backgroundColor, s.borderTopColor]);
+    sheet.remove();
+    cleanup();
+    return read;
+  };
+
   it('keeps its tick on a system pair in forced colours, and goes GrayText when off', () => {
     const probe = document.body.appendChild(document.createElement('i'));
     const colour = (name: string) => { probe.style.color = name; return getComputedStyle(probe).color; };
@@ -708,6 +720,8 @@ describe('the box of a multiple row', () => {
     expect(pairs).toEqual([[highlight, highlightText, highlightText], expect.anything(), [canvas, grayText, expect.anything()], [canvas, grayText, grayText]]);
     expect(forced().map(({ band, ink }) => [band === 'Canvas' ? canvas : band, ink]), 'only an enabled chosen row takes the Highlight band; an off row is GrayText on Canvas')
       .toEqual([[highlight, highlightText], [canvas, 'CanvasText'], [canvas, grayText], [canvas, grayText]]);
+    expect(archives(sheetOf((condition) => condition === '@media (forced-colors: active)')), 'Archive of an off chosen row is GrayText on Canvas, not HighlightText')
+      .toEqual([[highlightText, 'rgba(0, 0, 0, 0)', highlightText], [grayText, canvas, grayText]]);
     const old = forced(readFileSync(join(dirname(expect.getState().testPath!), '../../src/styles/dropdown.css'), 'utf8')
       .replace('\n  .ui-dropdown__item.is-selected:not(.is-disabled) > .ui-dropdown__box { background: Highlight; }', ''));
     expect(old[0].ground, 'a Canvas box under a HighlightText tick is the defect this rule fixes').toBe('Canvas');
