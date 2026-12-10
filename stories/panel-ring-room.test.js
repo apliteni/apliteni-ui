@@ -288,7 +288,7 @@ const panelsIn = (text, file = 'a source') => {
   // TopBar.tsx. AppShell's user panel was a `panelClass` prop in the vanilla shell
   // too, so it is not a marked panel here either.
   if (file.includes('TopBar.tsx')) {
-    for (const m of src.matchAll(/panelClass\s*=\s*['"]([a-z][\w-]*)['"]/g)) found.push(m[1]);
+    for (const m of src.matchAll(/panelClass\s*=\s*\{?\s*['"`]([a-z][\w-]*)/g)) found.push(m[1]);
   }
   return [...new Set(found)].sort();
 };

@@ -81,6 +81,8 @@ export const RECORDED = {
   'labels-and-titles.md': 552,
   'layout-and-density.md': 318,
   'state-set.md': 299,
+  // 899, then 967 for the reading bar's layout rule, the design round #810 text taken word for word.
+  'the-page.md': 967,
 };
 
 /* A word is a whitespace-separated token holding a letter or a digit, so an em

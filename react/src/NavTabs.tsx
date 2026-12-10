@@ -17,12 +17,14 @@ export type NavTabsProps = Omit<ComponentPropsWithoutRef<'nav'>, 'children'> & {
   items: readonly NavTabItem[];
   active?: string;
   variant?: 'underline' | 'pill';
+  /** The aria-current value the active tab takes. `location` is the reading-mode value. */
+  ariaCurrent?: 'page' | 'location';
   /** Spread linkProps onto the router link, including children. */
   renderLink?: (item: NavTabItem, linkProps: ComponentPropsWithoutRef<'a'>) => ReactNode;
 };
 
 export const NavTabs = forwardRef<HTMLElement, NavTabsProps>(function NavTabs({
-  items, active, variant = 'underline', renderLink, className, onFocus,
+  items, active, variant = 'underline', renderLink, ariaCurrent = 'page', className, onFocus,
   'aria-label': ariaLabel = 'Tabs', ...rest
 }, ref) {
   const navRef = useRef<HTMLElement>(null);
@@ -50,7 +52,7 @@ export const NavTabs = forwardRef<HTMLElement, NavTabsProps>(function NavTabs({
         const badge = item.badge != null && typeof item.badge === 'object'
           ? item.badge : { text: item.badge, tone: undefined };
         const inner = <>
-          <span className="ui-nav__tab-label">{item.label}</span>
+          <span className="ui-nav__tab-label" data-label={item.label}>{item.label}</span>
           {badge.text != null && badge.text !== '' &&
             <span className={`ui-nav__badge is-${badge.tone || 'neutral'}`}>{badge.text}</span>}
         </>;
@@ -62,7 +64,7 @@ export const NavTabs = forwardRef<HTMLElement, NavTabsProps>(function NavTabs({
           className: ['ui-nav__tab', current && 'is-active'].filter(Boolean).join(' '),
           href: safeUrl(item.href || `#${item.id}`),
           target: item.target,
-          'aria-current': current ? 'page' : undefined,
+          'aria-current': current ? ariaCurrent : undefined,
           children: inner,
         };
         return <Fragment key={item.id}>{renderLink ? renderLink(item, linkProps) : <a {...linkProps} />}</Fragment>;
