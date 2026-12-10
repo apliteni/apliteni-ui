@@ -142,6 +142,9 @@
   border-color: transparent;
   color: var(--accent);
   padding-inline: 0;
+  font-size: inherit;
+  line-height: inherit;
+  min-height: 0;
 }
 .ui-btn--link .ui-btn__label-slot { overflow: visible; }
 .ui-btn--link[aria-busy="true"] .ui-btn__label-slot { overflow: hidden; }

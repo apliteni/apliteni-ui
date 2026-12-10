@@ -2,10 +2,10 @@
   display: grid;
   column-gap: var(--space-4);
   margin: 0;
-  grid-template-columns: calc(var(--space-6) * 5) minmax(0, 1fr);
+  grid-template-columns: var(--ui-kv-label, max-content) minmax(0, 1fr);
 }
 .ui-kv--two-columns {
-  grid-template-columns: repeat(2, calc(var(--space-6) * 5) minmax(0, 1fr));
+  grid-template-columns: repeat(2, var(--ui-kv-label, max-content) minmax(0, 1fr));
 }
 .ui-kv__hidden {
   display: inline-flex;

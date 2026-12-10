@@ -74,6 +74,13 @@ it('passes native attributes and keeps caller classes', () => {
   expect(container.querySelector('dl')).toHaveAttribute('aria-label', 'Facts');
 });
 
+it('widens the label column with labelWidth, and keeps two-word labels on one line by default', () => {
+  const { container } = render(<KeyValueList rows={[{ label: 'Account number', value: 'DE00' }]} labelWidth="10rem" />);
+  expect(container.querySelector('dl')!.style.getPropertyValue('--ui-kv-label')).toBe('10rem');
+  expect(kvSheet()).toContain('grid-template-columns: var(--ui-kv-label, max-content) minmax(0, 1fr)');
+  expect(kvSheet()).toContain('grid-template-columns: repeat(2, var(--ui-kv-label, max-content) minmax(0, 1fr))');
+});
+
 it('has no axe violations for sections, missing and redacted values', async () => {
   const { container } = render(<main><DrawerSection title="Details"><KeyValueList rows={[
     { label: 'Amount', value: '€ 120' }, { label: 'Account', redacted: true }, { label: 'Note' },

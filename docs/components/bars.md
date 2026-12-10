@@ -67,7 +67,9 @@ of the title row instead, as on the task page.
 ```
 
 **What the user sees.** Each control on a toolbar line has the same height, so a button beside a
-field has the same top and bottom edge. Do not change the size of a control to make it fit. A small
+field has the same top and bottom edge. A `Segmented` beside a labelled field keeps its own 32px
+height and stands level with the field's control, not its label. Do not change the size of a control to
+make it fit. A small
 row gives each control `size="sm"`: the search field, the filter bar, a dropdown, a Segmented and a
 button. They are 32px high with a mouse and 44px on a touch screen, so a small field reaches the
 tap floor by its own height. A wordless small button is a circle of that height. The size prop sets the height, not the page structure. So a search field or a

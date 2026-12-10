@@ -85,6 +85,7 @@ export function check(sheets) {
   const base = rules.filter((r) => r.file === 'src/styles/base.css');
   const kit = (selector, pattern) => base.some((r) => r.at.length === 0 && r.selectors.includes(selector) && pattern.test(r.body));
   if (!kit('::-webkit-scrollbar', /width\s*:\s*var\(--space-2\)/) || !kit('::-webkit-scrollbar', /height\s*:\s*var\(--space-2\)/)) problems.push('base.css has no 8px kit bar');
+  if (!kit('html', /scrollbar-gutter\s*:\s*stable/)) problems.push('base.css reserves no scrollbar room on html');
   if (!kit('::-webkit-scrollbar-track', /background\s*:\s*transparent/)) problems.push('base.css has no clear kit track');
   if (!kit('::-webkit-scrollbar-thumb', /background\s*:\s*var\(--muted\)/) || !kit('::-webkit-scrollbar-thumb', /border-radius\s*:\s*var\(--radius-pill\)/)) problems.push('base.css has no neutral pill kit thumb');
   if (!base.some((r) => r.at.includes('@supports not selector(::-webkit-scrollbar)') && /scrollbar-color\s*:\s*var\(--muted\)\s+transparent/.test(r.body))) problems.push('base.css has no thin bar for an engine without the parts');
@@ -131,6 +132,12 @@ test('the gate rejects a sheet without the kit thumb', () => {
   const css = SHEETS['src/styles/base.css'].replace('background: var(--muted) padding-box;', 'background: var(--accent) padding-box;');
   assert.notEqual(css, SHEETS['src/styles/base.css']);
   assert.ok(check({ ...SHEETS, 'src/styles/base.css': css }).includes('base.css has no neutral pill kit thumb'));
+});
+
+test('the gate rejects a page that reserves no scrollbar room', () => {
+  const css = SHEETS['src/styles/base.css'].replace('scrollbar-gutter: stable;', '');
+  assert.notEqual(css, SHEETS['src/styles/base.css']);
+  assert.ok(check({ ...SHEETS, 'src/styles/base.css': css }).includes('base.css reserves no scrollbar room on html'));
 });
 
 test('the gate rejects a scroll area it does not count', () => {

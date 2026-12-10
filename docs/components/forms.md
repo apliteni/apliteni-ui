@@ -79,11 +79,17 @@ not move.
 and on the page ground that edge is too faint. See
 [Colour and contrast](../foundations.md#colour-and-contrast). A filter bar is the one exception.
 
+**An error on its own.** `FieldError` draws the field's error, alert glyph and all, under a control
+that `Field` does not wrap, such as a `FileDrop` with no file yet or an action in a list. Give it an
+`id`, put the `id` in the control's `aria-describedby`, and set `aria-invalid` on the control. The
+error has `role="alert"`, as a field error does.
+
 ## One control size in a form
 
-A form has one control height: 50px. A text input, a select, a text area's first line, a field
-dropdown and a file field are 50px high. A button of the default size in a form is also 50px high,
-with a 15px label. You do not set a size for this.
+A form has one control height: 50px. A text input, a date input, a select, a text area's first
+line, a field dropdown and a file field are 50px high. A button of the default size in a form is
+also 50px high, with a 15px label. You do not set a size for this. A date input drops the browser's
+extra wrapper padding, so it is the same height as a text input in Chrome.
 
 The kit reads its own form parts: a `Modal`, a `Drawer`, a `Card` and the sign-in card. When one of
 them holds a field, its default-size buttons take the large size. A `<form>` element of your own

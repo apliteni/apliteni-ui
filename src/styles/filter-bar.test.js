@@ -317,6 +317,13 @@ const ROW = '.ui-toolbar, .ui-drop__actions';
 const CONTROL = '.ui-input-group, .ui-input, .ui-filter-bar__chip, .ui-dropdown__trigger, .ui-seg, .ui-btn';
 const DEFAULT = new Set(['', 'auto', 'normal', 'stretch']);
 
+const ROWS_FIELD = await markup(({ h, kit }) => {
+  const noop = () => {};
+  return h('div', { className: 'ui-toolbar' },
+    h(kit.SelectField, { label: 'Currency' }, h('option', null, 'EUR')),
+    h(kit.Segmented, { label: 'View', value: 'table', onChange: noop, options: [{ label: 'Table', value: 'table' }, { label: 'Board', value: 'board' }] }));
+});
+
 /** Each control in each row, with the first box on its way to the row that does not stretch it. */
 const rowWalk = (css) => {
   const { window } = new JSDOM(`<style>${css}</style>${ROWS}`);
@@ -353,6 +360,16 @@ test('a control row: every control is found', () => {
 test('a control row: every control takes the row\'s height and centre', () => {
   const loose = rowWalk(SHEETS).filter((c) => c.loose);
   assert.deepEqual(loose, [], 'a control keeps its own height in a row, so it sits off the field\'s centre');
+});
+
+test('a segmented control beside a labelled field keeps its own height', () => {
+  const { window } = new JSDOM(`<style>${SHEETS}</style>${ROWS_FIELD}`);
+  try {
+    const seg = window.document.querySelector('.ui-toolbar > .ui-seg');
+    assert.equal(window.getComputedStyle(seg).alignSelf, 'end');
+  } finally {
+    window.close();
+  }
 });
 
 test('a control row: the walk refuses each box that keeps its own height', () => {

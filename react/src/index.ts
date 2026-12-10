@@ -100,6 +100,8 @@ export { Field, TextField, TextArea, SelectField, FileField } from './Field';
 export { FileDrop } from './FileDrop';
 export type { FileDropProps, FileDropFile, FileDropStatus, FileDropKind } from './FileDrop';
 export type { FieldProps, FieldControlProps, TextFieldProps, TextAreaProps, SelectFieldProps, FileFieldProps } from './Field';
+export { FieldError } from './FieldError';
+export type { FieldErrorProps } from './FieldError';
 export { SearchField } from './SearchField';
 export { CopyButton } from './FieldAction';
 export type { CopyButtonProps } from './FieldAction';

@@ -66,11 +66,25 @@ test('a hovered link button underlines its label once, at the label offset', asy
   const found = await hovered();
   assert.ok(!/underline/.test(found.button), `the button draws a second underline: ${found.button}`);
   assert.match(found.label, /underline/);
-  // Tokens are substituted first: jsdom 31 resolves var(), but it does not match a custom
-  // property by selector. It takes the last --btn-font in the sheet, which is the form
-  // rule's 15px --text-base (#987), so 0.2em reads 3px.
-  assert.equal(found.offset, '3px', 'the underline sits 0.2em under the label');
+  assert.equal(found.offset, '3.2px', 'the underline sits 0.2em under the label');
   assert.equal(found.color, 'rgb(255, 255, 255)');
+});
+
+const inlineLink = async () => {
+  const html = await markup(({ h, kit }) => h('p', { style: { fontSize: '18px', lineHeight: '27px' } },
+    'Created by ', h(kit.Button, { variant: 'link' }, 'Maya Lindqvist')));
+  const dom = new JSDOM(`<style>${css}</style>${html}`);
+  try {
+    const button = dom.window.document.querySelector('.ui-btn--link');
+    const style = dom.window.getComputedStyle(button);
+    return { font: style.fontSize, line: style.lineHeight, min: style.minHeight };
+  } finally {
+    dom.window.close();
+  }
+};
+
+test('a link button in a line of text takes the line size and leading', async () => {
+  assert.deepEqual(await inlineLink(), { font: '18px', line: '27px', min: '0px' });
 });
 
 // An sm button and a pill dropdown trigger stand level at 32px. #814

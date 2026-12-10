@@ -65,3 +65,7 @@ test('the check reports a form whose button keeps the default height', async () 
   const html = await markup(SURFACES.Card);
   assert.notDeepEqual(heights(css.replace(rule, ''), html), WANT, 'the check passes without the form rule');
 });
+
+test('a date input clears the browser wrapper padding, so it matches a text input', () => {
+  assert.match(kitStylesheet(), /\.ui-input\[type="date"\]::-webkit-datetime-edit-fields-wrapper\s*\{\s*padding-block:\s*0;\s*\}/);
+});
