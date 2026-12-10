@@ -223,6 +223,10 @@ const LEDGER = {
       + 'revealed — a value or a clearable chip swaps it for the real control. The clear copy is inert '
       + 'and its button carries tabIndex -1, so nothing inside it can take focus',
   },
+  '.ui-chart__views > .ui-chart__frame.is-away': {
+    noFocus: 'the chart frame hides while its table view is shown. The view switch keeps the focus when '
+      + 'the chart returns, so nothing is focused into the frame',
+  },
 };
 
 /** Every curtain the sheets declare, as `selector → [where:line]`. */
