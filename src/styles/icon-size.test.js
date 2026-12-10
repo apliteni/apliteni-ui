@@ -73,7 +73,9 @@ const src = path.resolve(here, '..');
 // 72 (#1009): the feedback widget's six glyph sizes left the kit with it.
 // 74 (#987): the file row's type tile and its reason line size their glyphs — a
 // width and a height in each rule — in place of the removed `.ui-drop__state svg` mark.
-const EXPECTED_SUBJECTS = 74;
+// 72 (#810): the account menu row's glyph went from a hand-sized SVG to the kit's
+// `.ui-dropdown__ic` box, which sizes itself — a width and a height in one rule.
+const EXPECTED_SUBJECTS = 72;
 
 const SHEETS = kitSheetNames(src);
 
