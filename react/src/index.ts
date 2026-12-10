@@ -112,6 +112,11 @@ export { MovableCard, CardSlot } from './MovableCard';
 export type { MovableCardProps } from './MovableCard';
 export { Toast, useToast } from './Toast';
 export type { ToastNotice, ToastProps } from './Toast';
+export { NotificationPanel } from './NotificationPanel';
+export type {
+  NotificationPanelProps, NotificationItem, NotificationPart, NotificationText,
+  NotificationPerson, NotificationObject, NotificationRowAction, NotificationError,
+} from './NotificationPanel';
 
 
 export { AppShell } from './AppShell';
