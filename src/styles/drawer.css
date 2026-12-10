@@ -19,7 +19,8 @@
   --drawer-h: 45vh;    /* top|bottom panels: height */
 
   position: fixed;
-  inset: 0;
+  inset-block: 0;
+  left: 0;
   width: 100vw;
   z-index: var(--z-overlay);
   pointer-events: none; /* container never blocks; scrim/panel opt back in */

@@ -71,13 +71,13 @@ test('a hovered link button underlines its label once, at the label offset', asy
   const found = await hovered();
   assert.ok(!/underline/.test(found.button), `the button draws a second underline: ${found.button}`);
   assert.match(found.label, /underline/);
-  assert.equal(found.offset, '3.2px', 'the underline sits 0.2em under the label');
+  assert.equal(found.offset, '2.6px', 'the underline sits 0.2em under the label');
   assert.equal(found.color, 'rgb(255, 255, 255)');
 });
 
-const inlineLink = async () => {
+const inlineLink = async (size) => {
   const html = await markup(({ h, kit }) => h('p', { style: { fontSize: '18px', lineHeight: '27px' } },
-    'Created by ', h(kit.Button, { variant: 'link' }, 'Maya Lindqvist')));
+    'Created by ', h(kit.Button, { variant: 'link', size }, 'Maya Lindqvist')));
   const dom = new JSDOM(`<style>${linkCss}</style>${html}`);
   try {
     const button = dom.window.document.querySelector('.ui-btn--link');
@@ -90,6 +90,26 @@ const inlineLink = async () => {
 
 test('a link button in a line of text takes the line size and leading, and adds no box', async () => {
   assert.deepEqual(await inlineLink(), { font: '18px', line: '27px', min: '0px', pad: '0px', edge: '0px' });
+});
+
+test('an sm link in a line of text keeps its size and its own leading, so the line does not grow', async () => {
+  assert.deepEqual(await inlineLink('sm'), { font: '13px', line: '16px', min: '0px', pad: '0px', edge: '0px' });
+});
+
+const standaloneLink = async () => {
+  const html = await markup(({ h, kit }) => h(kit.Button, { variant: 'link' }, 'Open report'));
+  const dom = new JSDOM(`<style>${linkCss}</style>${html}`);
+  try {
+    const button = dom.window.document.querySelector('.ui-btn--link');
+    const style = dom.window.getComputedStyle(button);
+    return { font: style.fontSize, line: style.lineHeight, min: style.minHeight };
+  } finally {
+    dom.window.close();
+  }
+};
+
+test('a standalone link button keeps the 13px base size', async () => {
+  assert.deepEqual(await standaloneLink(), { font: '13px', line: '16px', min: '0px' });
 });
 
 const sizedLink = async (size) => {

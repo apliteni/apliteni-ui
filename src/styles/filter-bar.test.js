@@ -373,7 +373,8 @@ test('a segmented control beside a labelled field keeps its own height', () => {
   const { window } = new JSDOM(`<style>${SHEETS}</style>${ROWS_FIELD}`);
   try {
     const seg = window.document.querySelector('.ui-toolbar > .ui-seg');
-    assert.equal(window.getComputedStyle(seg).alignSelf, 'end');
+    assert.equal(window.getComputedStyle(seg).alignSelf, 'flex-start');
+    assert.equal(window.getComputedStyle(seg).marginTop, '28px');
   } finally {
     window.close();
   }
@@ -384,8 +385,9 @@ test('a segmented control beside a field with a hint stays level with the contro
   try {
     const seg = window.document.querySelector('.ui-toolbar > .ui-seg');
     const hint = window.document.querySelector('.ui-field__hint');
-    assert.equal(window.getComputedStyle(seg).alignSelf, 'end');
-    assert.equal(window.getComputedStyle(hint).position, 'absolute');
+    assert.equal(window.getComputedStyle(seg).alignSelf, 'flex-start');
+    assert.equal(window.getComputedStyle(seg).marginTop, '28px');
+    assert.equal(window.getComputedStyle(hint).position, 'static');
   } finally {
     window.close();
   }

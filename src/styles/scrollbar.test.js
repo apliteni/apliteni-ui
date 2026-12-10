@@ -97,6 +97,11 @@ export function check(sheets) {
     if (fixed.length === 0 || !fixed.some((r) => /width\s*:\s*100vw/.test(r.body))) {
       problems.push(`${selector} (${file}) does not cover the full window beside a stable scrollbar gutter`);
     }
+    if (!fixed.some((r) => /(?:^|;)\s*left\s*:\s*0\b/.test(r.body)
+      && !/(?:^|;)\s*right\s*:/.test(r.body)
+      && !/(?:^|;)\s*inset\s*:/.test(r.body))) {
+      problems.push(`${selector} (${file}) anchors both edges in RTL, leaving the gutter strip open`);
+    }
   }
   if (!kit('::-webkit-scrollbar-track', /background\s*:\s*transparent/)) problems.push('base.css has no clear kit track');
   if (!kit('::-webkit-scrollbar-thumb', /background\s*:\s*var\(--muted\)/) || !kit('::-webkit-scrollbar-thumb', /border-radius\s*:\s*var\(--radius-pill\)/)) problems.push('base.css has no neutral pill kit thumb');
@@ -156,6 +161,12 @@ test('the gate rejects an overlay that stops at the scrollbar gutter', () => {
   const css = SHEETS['src/styles/drawer.css'].replace('width: 100vw;', '');
   assert.notEqual(css, SHEETS['src/styles/drawer.css']);
   assert.ok(check({ ...SHEETS, 'src/styles/drawer.css': css }).includes('.ui-drawer (src/styles/drawer.css) does not cover the full window beside a stable scrollbar gutter'));
+});
+
+test('the gate rejects an overlay that anchors both edges in RTL', () => {
+  const css = SHEETS['src/styles/drawer.css'].replace('inset-block: 0;\n  left: 0;', 'inset: 0;');
+  assert.notEqual(css, SHEETS['src/styles/drawer.css']);
+  assert.ok(check({ ...SHEETS, 'src/styles/drawer.css': css }).includes('.ui-drawer (src/styles/drawer.css) anchors both edges in RTL, leaving the gutter strip open'));
 });
 
 test('the gate rejects a scroll area it does not count', () => {

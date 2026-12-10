@@ -10,7 +10,8 @@
   --confirm-w: var(--panel-md);
 
   position: fixed;
-  inset: 0;
+  inset-block: 0;
+  left: 0;
   width: 100vw;
   /* Top of the overlay stack — one above the palette, two above the drawer: a
      confirm asks a question about whichever of them opened it, so it has to be

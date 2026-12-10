@@ -304,7 +304,7 @@ it('puts the text and the glyphs of a small row on one centre', () => {
   const trigger = row.querySelector('.ui-toolbar > .ui-dropdown > .ui-dropdown__trigger')!;
   const button = declared('button.css', row.querySelector('.ui-btn')!);
   expect(button('line-height')).toEqual(['all var(--btn-line)']);
-  expect(button('--btn-line')).toEqual(['all var(--line-detail)']);
+  expect(button('--btn-line')).toEqual(['all var(--line-detail)', 'all var(--line-detail)']);
   expect(declared('dropdown.css', trigger)('line-height')).toEqual(['all var(--line-detail)']);
   // A chip is a fieldset, so its trigger fills it on every pointer: the touch chip's text sat 2px high.
   expect(declared('filter-bar.css', row.querySelector('.ui-filter-bar__chip .ui-dropdown__trigger')!)('min-height'))
