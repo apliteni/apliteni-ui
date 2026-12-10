@@ -150,8 +150,7 @@ it('has no axe violations for a list with hints', async () => {
 });
 
 // #979: blocks keep the list's markup and add one class. JSDOM draws no layer, so the hint's
-// click reaches the box through the label here only because the test clicks the label's words;
-// the browser half, stories/choices.test.js, taps the hint line itself.
+// click reaches the box through the label here only because the test clicks the label's words.
 it('draws blocks with the same markup and semantics as a list', async () => {
   const { container } = render(<CheckList legend="Payout plan" appearance="blocks">
     <Checkbox type="radio" name="plan" label="Weekly" hint="Every Monday." defaultChecked />

@@ -217,7 +217,7 @@ it('chooses the next enabled chip even when an earlier chip is disabled', () => 
 
 // DOM only: the class and the mark React writes on the chosen row. The paint —
 // the wash, its ratio over the panel and what each state may not take away —
-// is stories/filter-selected-mark.test.js, which reads the one kit declaration
+// is react/src/filter-selected-mark.test.tsx, which reads the one kit declaration
 // both faces load.
 it('marks the row the chip is showing, with no `selected` from the consumer', async () => {
   const props = callbacks();
@@ -447,8 +447,7 @@ it('holds every line the chip can print, so a pick does not change its width', (
   expect(lines('Office: Not in the menu')).toEqual(['Not in the menu', 'Office', 'Lisbon, head office', 'Porto', 'Western Europe']);
 });
 
-// DOM only: the cap a filter sets, and the full value where a cut chip keeps it. A browser
-// measures the cap and the ellipsis: stories/filter-chip-width.test.js. #915
+// DOM only: the cap a filter sets, and the full value where a cut chip keeps it. #915
 it('puts a filter\'s own cap on its chip, keeps the default for a bad one, and keeps the full value in the title', () => {
   const long = 'Professional advisory services';
   const make = (id: string, maxWidth?: number): Filter => ({ id, label: 'Category', value: long, maxWidth, items: [{ label: long, value: long }] });

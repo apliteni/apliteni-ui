@@ -1,5 +1,4 @@
-/* Rule (the React half of stories/dashboard-report-refs.test.js, #429, read off the TSX
- * screens): a reference the Dashboard shows resolves to a row in the
+/* Rule (read off the TSX screens): a reference the Dashboard shows resolves to a row in the
  * Report it links to, and the Dashboards and reports guideline prints
  * those same rows with the same figures and the same status.
  *

@@ -1108,8 +1108,8 @@ it('a caller-owned selection shows a muted row with its word in the trigger', ()
 // hidden row. So a hidden row holds what its panel row draws after the label: the badge, or
 // a muted row's state word. A muted row also measures its words as the trigger shows them. #888
 // why: docs/components/forms.md#fields
-// LIMITS: JSDOM lays nothing out, so the room each line keeps for the check, and the widths,
-// are DROPDOWN_EDGES=1's, in stories/dropdown-contain.test.js.
+// LIMITS: JSDOM lays nothing out, so this reads neither the room each line keeps for the
+// check nor the widths.
 it('in a Field, each hidden row holds its panel row\'s badge', () => {
   const items = [...UNITS[0].items, { label: 'v1.2.0', value: '1.2.0', badge: { text: 'Beta', tone: 'accent' as const } }];
   const { container } = render(<Field label="Unit">{(control) => <Dropdown {...control} variant="select" items={items} />}</Field>);
@@ -1661,8 +1661,7 @@ describe('reduced motion: the panel the keyboard opens', () => {
 
 /* #572: the panel stays inside the view it is laid out in, shut as well as open.
  * This half owns WHEN the fit is asked and that its answer lands on the panel; the
- * arithmetic is the kit's own and is swept by stories/dropdown-contain.test.js,
- * and where a real panel lands is measured in a browser there too.
+ * arithmetic is the kit's own.
  *
  * JSDOM lays nothing out, so the two boxes the fit reads are supplied here. */
 function laidOut(where: { panelLeft: number; panelWidth?: number; view?: number }) {

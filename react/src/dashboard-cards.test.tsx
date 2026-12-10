@@ -3,8 +3,7 @@
 // menu, the switch and the chart are optional parts of a chart card, and a card owns
 // its range only when the page has no period control for the same data.
 //
-// Limits: JSDOM lays nothing out, so the card's keys, clicks and taps at each size are
-// the browser half's question, in stories/dashboard-card.test.js.
+// Limits: JSDOM lays nothing out.
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import * as stories from '../../stories/guidelines/Charts.stories';

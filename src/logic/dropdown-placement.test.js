@@ -237,7 +237,7 @@ test('an asking menu takes the chip arithmetic and gives a chip none of it', () 
   assert.equal(filterPanelFit(at(0, 1000, 0, false, '320px')).floor, 320);
 });
 
-/* -- The viewport fit, swept (moved from stories/dropdown-contain.test.js, #429) ------- */
+/* -- The viewport fit, swept ------- */
 /* -- The arithmetic, swept -------------------------------------------------- */
 /* Subjects are a sweep rather than a list: every trigger position along a row, at
  * each width the issue names, for both of the edges `align` offers and for both
@@ -405,7 +405,7 @@ test('this gate rejects a panel hung from its trigger and never measured', () =>
 });
 
 
-/* -- The stylesheet half (moved from stories/dropdown-contain.test.js, #429) -- */
+/* -- The stylesheet half -- */
 const SHEET = readFileSync(new URL('../styles/dropdown.css', import.meta.url), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
 
@@ -429,7 +429,7 @@ test('the gap a panel keeps from the view\'s edge is one named number', () => {
  * the gap; a showcase or a story that sets the edge to 0 or a panel 100vw wide takes it
  * away. Limits: it reads the declarations, not layout, and only the stylesheets under
  * react/src and stories. A <style> block or style= attribute is not read here; the
- * story-css gates reject those. The real-browser half is DROPDOWN_EDGES. */
+ * story-css gates reject those. */
 function cssFiles(dir) {
   return readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.css') && !f.includes('node_modules'))
     .map((f) => fileURLToPath(new URL(f, dir)));

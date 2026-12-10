@@ -1,7 +1,6 @@
 // Source CSS contract: the top bar's view switch is a view switch, so its
 // current view takes the neutral selected fill — the strong ink on the surface,
-// never the accent. The rendered half is stories/topbar-rows.test.js's; this
-// file holds the declaration that half depends on, so deleting it fails here
+// never the accent. This file holds the declaration, so deleting it fails here
 // without a browser.
 // why: guidelines/colour-and-theming.md, "Use the neutral form for a view switch"
 import { test } from 'node:test';

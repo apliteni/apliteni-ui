@@ -1,7 +1,6 @@
 // The Keyboard story's own layout, read in JSDOM. JSDOM lays nothing out, so this
 // reads the story's styles: a grid with a fixed 300px track made the page 402px
-// wide in a 360px window. The browser half, stories/datepicker-keyboard-fit.test.js,
-// measures the overflow and the columns.
+// wide in a 360px window.
 import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
 import { composeStories } from '@storybook/react';

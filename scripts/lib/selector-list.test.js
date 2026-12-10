@@ -155,7 +155,6 @@ const VALUE_SPLITS = [
   ['stories/motion-tokens.test.js', 'd.value', 'a transition value'],
   ['src/styles/button-press.test.js', 'style.transitionProperty', 'a transition property list'],
   ['src/styles/button-press.test.js', 'style.transitionDuration', 'a transition duration list'],
-  ['stories/surface-spacing-sweep.test.js', ')', 'a comma-separated story id list'],
 ];
 
 /** Every literal comma split in the trees `npm test` walks, as file + receiver. */

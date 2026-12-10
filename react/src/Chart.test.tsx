@@ -1123,7 +1123,7 @@ it('steps a rows look with every arrow, and reads each row\'s full name and valu
   // #908 review, finding 3: End steps to a row under a short landscape view.
   // The row's hit area scrolls into view before the readout is placed, and the
   // page scroll that move makes keeps the readout open. Limits: JSDOM has no
-  // layout, so the browser half in stories/chart-fit.test.js reads the boxes.
+  // layout.
   const scrolled: Element[] = [];
   Element.prototype.scrollIntoView = function scrollIntoView(this: Element) { scrolled.push(this); };
   fireEvent.keyDown(frame(), { key: 'End' });
@@ -1183,7 +1183,7 @@ it('steps a rows look with every arrow, and reads each row\'s full name and valu
 // the queued reveal moved the page when it stopped. The hold ends at its time
 // limit and cancels the reveal, and a scroll of a box that does not hold the
 // chart does not keep it on. Limits: the limit's callback is called directly,
-// as JSDOM moves no page; stories/chart-fit.test.js walks a real wheel.
+// as JSDOM moves no page.
 it('bounds the hold of a Tab entry in time, and to the boxes that hold the chart', async () => {
   const user = userEvent.setup();
   const timers = vi.spyOn(window, 'setTimeout');
@@ -1906,8 +1906,7 @@ it('opens the keyboard readout on a column in view when the plot opens at its en
 // re-place reads. A design review of 9924a393: the browser's move of the frame
 // into view on Tab closed the readout that the focus opened. That move ends
 // after two frames with no scroll, and the reader's scroll after it closes the
-// readout. Limits: JSDOM moves no page, so stories/chart-fit.test.js reads the
-// boxes in a browser.
+// readout. Limits: JSDOM moves no page.
 it('keeps the keyboard readout open when the chart\'s own plot scrolls, and closes it on a page scroll', async () => {
   const user = userEvent.setup();
   const { container } = months();

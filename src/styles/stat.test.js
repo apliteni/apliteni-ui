@@ -544,7 +544,7 @@ test('only the open band\'s leading figure takes the display role', async () => 
  * 19.25rem is the 308px list of the dark card at a 390px window.
  *
  * WHAT THIS DOES NOT REACH: whether three figures fit in that row. jsdom lays
- * nothing out; stories/stat-band-fit.test.js measures it in a browser. */
+ * nothing out. */
 test('a band of up to three figures keeps one row above 19rem, as the specification records', async () => {
   const table = /^A `band` of up to three figures[\s\S]*?\n\n((?:\|.*\n)+)/m.exec(COMPONENTS_DOC);
   assert.ok(table, 'docs/components.md has no table for the compact band');

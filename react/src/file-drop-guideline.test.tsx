@@ -1,6 +1,5 @@
 // The File drop guideline page: one switch above the on-drag pair sets both pictures, and the
-// Do target names what its panel takes (#877, rev_410ee3d67d2b/d13). JSDOM lays nothing out,
-// so where the target lands is stories/guideline-specimens.test.js's question.
+// Do target names what its panel takes (#877, rev_410ee3d67d2b/d13). JSDOM lays nothing out.
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { FileDrop } from '../../stories/guidelines/FileDrop.stories';

@@ -1,6 +1,5 @@
 // The steps pager's status (#953): the total and the noun a consumer gives, with the page for a
-// screen reader. The numbered and jump pagers keep the row range. This reads the DOM in JSDOM;
-// stories/pagination-steps.test.js reads the status in a browser after each key and click.
+// screen reader. The numbered and jump pagers keep the row range. This reads the DOM in JSDOM.
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';

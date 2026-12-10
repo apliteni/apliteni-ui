@@ -5,7 +5,7 @@ import { HeaderLine } from './CardLayouts.stories';
 
 afterEach(cleanup);
 
-// #987: the source half of stories/card-tools-matrix.test.js. The + button names itself aloud
+// #987: the + button names itself aloud
 // and on hover, and Hide folds the body of the header-line card away and brings it back.
 const Story = (HeaderLine as { render: () => ReactElement }).render;
 

@@ -40,7 +40,7 @@ export const Adding: Story = { args: { add: catalogue }, render: function Exampl
 export const Busy: Story = { args: { busy: true } };
 // A bar that reloads its rows after each change, as an app does: the bar is off during the
 // load. Each chip keeps the width of its longest value, so the card under the bar does not
-// move. stories/filter-chip-width.test.js walks it. #885
+// move. #885
 // The office member's first value spells its label "Lisbon" differently from the value the
 // chip prints, "Lisbon, head office", so the walk sees a chip whose longest line is a value
 // and not a label. Each first row has an empty value, so a pick of it clears that chip.
@@ -74,7 +74,7 @@ export const Reloading: Story = { render: function Example() {
 // and a 192px control. Each chip keeps the room of its longest value up to its cap, so a pick
 // does not move the row. Month and Category set a cap of their own with `maxWidth`, and the
 // other three keep the 128px default. A longer value ends with an ellipsis, and the hover title,
-// the name and the menu keep it whole. stories/filter-chip-width.test.js measures it. The
+// the name and the menu keep it whole. The
 // values are fabricated. rev_99e68cf9f521/d64, #915
 // why: docs/components/bars.md#filter-bar
 const LEDGER = [

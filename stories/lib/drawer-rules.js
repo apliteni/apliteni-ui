@@ -1,6 +1,6 @@
 // What a drawer panel draws inside itself: a line under each group heading and no borders
-// around content. Shared by the vanilla gate (stories/drawer-rules.test.js) and the React
-// one (react/src/drawer-rules.test.tsx), which walk their own stories.
+// around content. Shared by the React gate (react/src/drawer-rules.test.tsx), which walks
+// its own stories.
 import { selectorPath } from './contrast.js';
 
 const drawn = (cs, side) => parseFloat(cs.getPropertyValue(`border-${side}-width`)) > 0

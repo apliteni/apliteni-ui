@@ -133,8 +133,7 @@ it('references a shared caption, with a local basis taking precedence', () => {
 
 // jsdom lays nothing out, so each figure's top comes from `layout`, by its place in the list,
 // and `share` is the flex-basis a fold would give it. A stacked list gives each figure its own
-// row. A stand-in ResizeObserver lets a test give the band a new width. Its limit: the browser
-// half, which reads the rows Chromium makes, is stories/stat-band-fit.test.js. #944
+// row. A stand-in ResizeObserver lets a test give the band a new width. #944
 function laidOut(layout: { tops: number[]; share: string; width: number }) {
   const notify = new Set<() => void>();
   vi.stubGlobal('ResizeObserver', class {

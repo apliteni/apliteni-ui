@@ -1,6 +1,6 @@
 // What a scroll region's focus indicator IS, resolved from the source CSS.
 //
-// stories/focus-ring.test.js triages the boxes and says which carry a ring; this
+// react/src/focus-ring.test.tsx triages the boxes and says which carry a ring; this
 // file says what each one draws and that exactly one indicator is drawn per focus.
 // The two readings are separate on purpose: a triage that reads "a rule answers this
 // box" cannot tell the kit's outward band from the inward one a scroll region takes,

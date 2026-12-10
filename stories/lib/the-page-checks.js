@@ -76,9 +76,8 @@ export const CHECKS = {
   },
 
   // Each section row of a sidebar has an icon, so the icons make one column from the logo
-  // to the avatar (#869). A row with no icon puts its label on that column. The column's
-  // edges are measured in a browser by stories/sidebar-edges.test.js, because a copied
-  // document has no layout. A sub-item keeps the indent of its list and is not read.
+  // to the avatar (#869). A row with no icon puts its label on that column.
+  // A sub-item keeps the indent of its list and is not read.
   'sidebar-column'(s) {
     return [...s.doc.querySelectorAll('nav.ui-nav--side .ui-nav__item:not(.ui-nav__item--sub)')]
       .filter((row) => !row.querySelector('.ui-nav__ic'))

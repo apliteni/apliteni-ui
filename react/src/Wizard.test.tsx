@@ -18,7 +18,7 @@ const final = (over: Partial<WizardFinal> = {}): WizardFinal =>
 const rows = () => within(screen.getByRole('list', { name: 'Month checks' })).getAllByRole('button', { name: /, step \d+ of \d+$/ });
 
 // The name starts with the visible words, so a voice command that says them reaches the
-// step (axe's label-content-name-mismatch). stories/three-column.test.js runs that rule.
+// step (axe's label-content-name-mismatch).
 it('names each step by its visible words, its state and its place, in an ordered list', () => {
   render(<Wizard label="Month checks" steps={steps(['done', 'blocked', 'todo'])} final={final()} />);
   expect(screen.getByRole('list', { name: 'Month checks' }).tagName).toBe('OL');

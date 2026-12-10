@@ -58,7 +58,7 @@ test('export at the row end: below the phone step the end control stays in the r
   assert.match(group[1], /min-width:\s*0/, 'without this the group cannot shrink to the basis it was given');
   // #831: a segmented track before the end control grew to the basis and drew an
   // empty end, 225px of track for 131px of options at 390. Only the track stops at
-  // its content. A filter group keeps growing, which control-row-edges.test.js measures.
+  // its content. A filter group keeps growing.
   assert.doesNotMatch(group[1], /max-width/, 'a filter group before the end control must keep growing');
   assert.match(seg ? seg[1] : '', /max-width:\s*max-content/,
     'a segmented track before the end control must stop at its options\' width');

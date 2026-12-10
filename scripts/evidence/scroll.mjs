@@ -40,7 +40,7 @@ const THEMES = ['dark', 'light'];
 const PAD = 18;
 
 /**
- * The boxes the kit makes scrollable, as stories/focus-ring.test.js triages them.
+ * The boxes the kit makes scrollable, as react/src/focus-ring.test.tsx triages them.
  * `box` is the scroller and `stop` is whether the browser is expected to make it a
  * keyboard stop. Every ringed box draws its own band after #531 round r30, so the
  * frame is the scroller itself; `scrollTo` moves a subject's content before the shot,

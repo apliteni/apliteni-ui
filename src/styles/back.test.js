@@ -71,8 +71,7 @@ test('the link is a 32px pill', () => {
 });
 
 // #834: on a phone with touch the tap layer takes the 32px link to the 44px floor. Read
-// as text, so it proves the declarations, not the hit area: stories/tap-zone.test.js
-// measures that in a browser with TAP_ZONES=1.
+// as text, so it proves the declarations, not the hit area.
 test('on a phone with touch the link carries a tap layer that reaches 44px', () => {
   const tap = decomment(read('tap-zone.css'));
   const list = (re) => splitSelectorList(re.exec(tap)?.[1] ?? '').map((s) => s.trim());
@@ -87,8 +86,7 @@ test('on a phone with touch the link carries a tap layer that reaches 44px', () 
 
 // #877: in the page shell the arrow starts on the title's edge, as a stacked back link does in
 // GOV.UK, Material and Primer. The margin gives back the start padding and the 5px before the
-// chevron's stroke in its 16px box. Read as text: stories/guideline-specimens.test.js
-// measures the edges in a browser.
+// chevron's stroke in its 16px box. Read as text.
 test("in the page shell the arrow starts on the title's edge", () => {
   const base = rules.find((r) => r.selector === '.ui-back');
   const start = /padding\s*:\s*0 var\(--space-\d+\) 0 var\(--(space-\d+)\)/.exec(base.body)?.[1];
