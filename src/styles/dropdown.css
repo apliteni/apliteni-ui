@@ -429,9 +429,9 @@
   .ui-dropdown__item:hover { border: 1px solid Highlight; padding: 8px 11px; }
   /* The tint is gone in forced colours, so the chosen row takes the system highlight. It
      keeps it under the pointer and as the search cursor, or its HighlightText tick is lost. */
-  .ui-dropdown__item.is-selected,
-  .ui-dropdown__item.is-selected:hover:not(:focus-visible),
-  .ui-dropdown__item.is-selected.is-active { background: Highlight; color: HighlightText; }
+  .ui-dropdown__item.is-selected:not(.is-disabled),
+  .ui-dropdown__item.is-selected:not(.is-disabled):hover:not(:focus-visible),
+  .ui-dropdown__item.is-selected:not(.is-disabled).is-active { background: Highlight; color: HighlightText; }
   /* A chosen row's ring stands on its own Highlight ground, so the system Highlight ring would
      meet itself. It takes HighlightText, the pair's other half, as Archive does in a chosen row (#970).
      Only the focused row sets it, so a control inside the row keeps its own ring. #1018 */
@@ -496,11 +496,11 @@
   .ui-dropdown__item:not(.is-selected):not(.is-disabled):hover:not(:focus-visible) > .ui-dropdown__box { border-color: var(--strong); }
 }
 @media (forced-colors: active) {
-  .ui-dropdown__item.is-selected > .ui-dropdown__box { background: Highlight; }
-  .ui-dropdown__item.is-selected > .ui-dropdown__box,
-  .ui-dropdown__item.is-selected > .ui-dropdown__box::after { border-color: HighlightText; }
+  .ui-dropdown__item.is-selected:not(.is-disabled) > .ui-dropdown__box { background: Highlight; }
+  .ui-dropdown__item.is-selected:not(.is-disabled) > .ui-dropdown__box,
+  .ui-dropdown__item.is-selected:not(.is-disabled) > .ui-dropdown__box::after { border-color: HighlightText; }
   .ui-dropdown__item.is-disabled > .ui-dropdown__box,
-  .ui-dropdown__item.is-disabled.is-selected > .ui-dropdown__box,
+  .ui-dropdown__item.is-disabled.is-selected > .ui-dropdown__box { background: Canvas; border-color: GrayText; }
   .ui-dropdown__item.is-disabled.is-selected > .ui-dropdown__box::after { border-color: GrayText; }
 }
 .ui-dropdown__item.is-selected :is(.ui-dropdown__badge, .ui-dropdown__desc) { color: var(--selected-ink); }
@@ -514,11 +514,11 @@
    ring takes it too, as the system ring is Highlight. Under the pointer Archive keeps the system
    button pair and ring. #970 */
 @media (forced-colors: active) {
-  .ui-dropdown__item.is-selected .ui-dropdown__label,
+  .ui-dropdown__item.is-selected:not(.is-disabled) .ui-dropdown__label,
   .ui-dropdown__item.is-selected:not(.is-disabled, .is-danger) > :is(.ui-dropdown__ic, .ui-dropdown__more),
   .ui-dropdown__item.is-selected .ui-dropdown__archive:not(:hover) { forced-color-adjust: none; color: HighlightText; }
   /* After the check's --selected-ink rule, so the system pair wins at equal specificity. */
-  .ui-dropdown__item.is-selected .ui-dropdown__tick { color: HighlightText; }
+  .ui-dropdown__item.is-selected .ui-dropdown__tick { color: inherit; }
   .ui-dropdown__item.is-selected .ui-dropdown__archive:not(:hover) {
     background: transparent; border-color: HighlightText; --ring: var(--ring-width) solid HighlightText; --ring-scroll: var(--ring);
   }
@@ -580,6 +580,10 @@
 /* The chosen row's tint takes the option ink to 3.36:1, so a chosen option that became
    unavailable takes the plain disabled ink: 4.55:1 or more on the tint. #888 */
 .ui-dropdown__item.is-selected.is-disabled { /* muted-ink: state — unavailable option on the chosen row's tint */ color: var(--disabled-ink); }
+@media (forced-colors: active) {
+  .ui-dropdown__item.is-disabled,
+  .ui-dropdown__item.is-selected.is-disabled { color: GrayText; }
+}
 /* Body ink at rest, --pink on the way to being pressed. Both states, not hover alone:
    the ring says where the reader is, not that this row ends something.
    why: docs/components/actions.md#dropdown */

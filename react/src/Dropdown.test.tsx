@@ -687,14 +687,16 @@ describe('the box of a multiple row', () => {
       box.appendChild(document.createElement('i')).className = 'tick';
       const tick = getComputedStyle(box.querySelector('.tick')!);
       return { row, box: getComputedStyle(box), tick };
-    }).map(({ row, box, tick }) => ({ row: getComputedStyle(row).minHeight, ground: box.backgroundColor, edge: box.borderTopColor, tick: tick.borderRightColor }));
+    }).map(({ row, box, tick }) => ({ row: getComputedStyle(row).minHeight, band: getComputedStyle(row).backgroundColor, ink: getComputedStyle(row.querySelector('.ui-dropdown__label')!).color,
+      ground: box.backgroundColor, edge: box.borderTopColor, tick: tick.borderRightColor }));
     sheet.remove();
     cleanup();
     return read;
   };
   const forced = (source?: string) => {
     const read = rows(sheetOf((condition) => condition === '@media (forced-colors: active)', source).replace(/var\(--[\w-]+\)/g, 'rgb(1, 2, 3)'));
-    return read.map(({ ground, edge, tick }) => ({ ground: ground === 'rgb(1, 2, 3)' ? 'Canvas' : ground, edge: edge === 'rgb(1, 2, 3)' ? 'CanvasText' : edge, tick: tick === 'rgb(1, 2, 3)' ? 'CanvasText' : tick }));
+    return read.map(({ band, ink, ground, edge, tick }) => ({ band: band === 'rgba(0, 0, 0, 0)' ? 'Canvas' : band, ink: ink === 'rgb(1, 2, 3)' ? 'CanvasText' : ink,
+      ground: ground === 'rgb(1, 2, 3)' ? 'Canvas' : ground, edge: edge === 'rgb(1, 2, 3)' ? 'CanvasText' : edge, tick: tick === 'rgb(1, 2, 3)' ? 'CanvasText' : tick }));
   };
 
   it('keeps its tick on a system pair in forced colours, and goes GrayText when off', () => {
@@ -704,8 +706,10 @@ describe('the box of a multiple row', () => {
     probe.remove();
     const pairs = forced().map(({ ground, edge, tick }) => [ground, edge, tick].map((c) => (c === 'Canvas' ? canvas : c)));
     expect(pairs).toEqual([[highlight, highlightText, highlightText], expect.anything(), [canvas, grayText, expect.anything()], [canvas, grayText, grayText]]);
+    expect(forced().map(({ band, ink }) => [band === 'Canvas' ? canvas : band, ink]), 'only an enabled chosen row takes the Highlight band; an off row is GrayText on Canvas')
+      .toEqual([[highlight, highlightText], [canvas, 'CanvasText'], [canvas, grayText], [canvas, grayText]]);
     const old = forced(readFileSync(join(dirname(expect.getState().testPath!), '../../src/styles/dropdown.css'), 'utf8')
-      .replace('\n  .ui-dropdown__item.is-selected > .ui-dropdown__box { background: Highlight; }', ''));
+      .replace('\n  .ui-dropdown__item.is-selected:not(.is-disabled) > .ui-dropdown__box { background: Highlight; }', ''));
     expect(old[0].ground, 'a Canvas box under a HighlightText tick is the defect this rule fixes').toBe('Canvas');
     expect(old[0].tick).toBe(highlightText);
   });
