@@ -12,14 +12,14 @@
 .ui-react-app__menu .ui-nav__item { min-height: 44px; }
 /* The phone menu is portalled to the page, outside .ui-app, so its list, its head and the
    account carry the shell's measures, and the account trigger keeps its rail look.
-   why: docs/components.md#page-shell */
+   why: docs/components/page-structure.md#page-shell */
 .ui-app__drawer,
 .ui-react-app__menu,
 .ui-drawer__panel:has(> .ui-drawer__footer > .ui-app__drawer) > .ui-drawer__header { --ui-nav-col: 216px; --ui-nav-strip: 41px; --ui-app-av: 30px; }
 /* The open rail's two columns go on in the phone menu (#869): the mark, the row glyphs
    and the avatar start one --space-2 inside the row fill, and the product name,
    the labels and the account name one --space-2 after a symbol box as wide as the avatar.
-   layout.css draws the same columns on the rail. why: docs/components.md#page-shell */
+   layout.css draws the same columns on the rail. why: docs/components/page-structure.md#page-shell */
 .ui-react-app .ui-app__rail .ui-react-app__mark,
 .ui-drawer__mark > .ui-react-app__mark { display: inline-flex; width: var(--ui-app-av); }
 .ui-drawer__panel:has(> .ui-drawer__footer > .ui-app__drawer) > .ui-drawer__header { padding-inline-start: calc(var(--space-5) + var(--space-2)); }
@@ -28,7 +28,7 @@
 :is(.ui-react-app__menu, .ui-drawer__body > .ui-app__drawer) .ui-nav__cap { padding-inline: var(--space-2); }
 .ui-app__drawer .ui-app__av { margin-inline-start: var(--space-2); }
 /* The menu is no form: the account stays at the panel's foot, as on the rail, so the
-   body fills the space a form drawer leaves under its footer. why: docs/components.md#page-shell */
+   body fills the space a form drawer leaves under its footer. why: docs/components/page-structure.md#page-shell */
 .ui-drawer__panel:has(> .ui-drawer__footer > .ui-app__drawer) > .ui-drawer__body { flex-grow: 1; }
 .ui-app__drawer .ui-app__user-trigger {
   width: 100%;

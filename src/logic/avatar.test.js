@@ -2,7 +2,7 @@
 // letters on every hue in both themes. The hues are fixed values, so no accent moves a
 // ratio: reading the tokens is the whole measurement. The mark's markup is held by the
 // React Avatar's own tests (react/src/primitives/Avatar.test.tsx).
-// why: docs/components.md#avatar
+// why: docs/components/content-and-status.md#avatar
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

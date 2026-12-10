@@ -1,7 +1,7 @@
 // The query language of <QuerySearch>: typed qualifiers such as `state:open`, `@name` for a
 // person, quoted or plain words for the title, and AND, OR and parentheses in a grouped
 // expression. The app gives the keys and their values, so the parser holds no domain data.
-// why: docs/components.md#query-search
+// why: docs/components/forms.md#query-search
 
 /** One value that a key accepts, as the suggestion menu shows it. */
 export type QueryValue = { value: string; label: string; hint?: string };

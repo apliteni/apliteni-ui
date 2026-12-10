@@ -12,7 +12,7 @@
  *
  * One panel answers to the row rather than to its trigger: see unrooted(). #496
  *
- * why: docs/components.md#filter-bar
+ * why: docs/components/bars.md#filter-bar
  */
 
 /* State what this test cannot measure.

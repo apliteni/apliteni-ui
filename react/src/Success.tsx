@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type SVGAttributes } from 'react';
 
-export type SuccessMark = 'line' | 'circled';
+type SuccessMark = 'line' | 'circled';
 export type SuccessCheckProps = Omit<SVGAttributes<SVGSVGElement>, 'children'> & {
   /** `line` is the bare Lucide check and draws itself on; `circled` is Lucide
    *  circle-check-big at 20px, the kit's label size, drawn at rest. */
@@ -33,7 +33,7 @@ export type SuccessProps = Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'child
   check?: SuccessMark;
   title?: string;
   /** One short line under the title, or nothing. There is no eyebrow tier.
-   *  why: docs/components.md#success-confirmations */
+   *  why: docs/components/content-and-status.md#success-confirmations */
   body?: string;
   /** Removed: a confirmation carries one title and at most one line. Typed as
    *  `never` so a caller still passing it is told where it went rather than

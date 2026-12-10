@@ -2,7 +2,7 @@
  * running text line with a hard cell edge, never a layout row squeezed to fit. Below the
  * phone step (560px) nothing is pinned: the cell scrolls with its row and keeps its whole
  * text (rev_1982326c19de/d88).
- * why: docs/components.md#data-table, #500, #513 */
+ * why: docs/components/tables-and-figures.md#data-table, #500, #513 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -405,7 +405,7 @@ test('the gate rejects the pin or the cut put back on a phone', () => {
 /**
  * `#kit` is marked `.ui-table__linked`, so its link is the row's handle: below the fold the
  * cell hands its padding over and the link's box is the cell's.
- * why: docs/components.md#data-table, #500
+ * why: docs/components/tables-and-figures.md#data-table, #500
  *
  * Limits: JSDOM draws no boxes, so these are the values the cascade leaves. Which ring each shape takes is read in
  * src/styles/table-focus.test.js, because `:focus-visible` matches nothing here.

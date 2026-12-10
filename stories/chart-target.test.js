@@ -7,7 +7,7 @@
  * a trend with. The browser measurement is reported by hand in the pull
  * request.
  *
- * why: docs/components.md#chart
+ * why: docs/components/tables-and-figures.md#chart
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

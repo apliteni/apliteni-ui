@@ -5,7 +5,7 @@
  * search, Group by and View on one line above 560px. Read as text, because the package
  * ships CSS as its artifact. The paint and the drag are measured in a browser by
  * stories/task-page.test.js.
- * why: docs/components.md#movable-card, docs/components.md#query-search
+ * why: docs/components/content-and-status.md#movable-card, docs/components/forms.md#query-search
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

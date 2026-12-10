@@ -3,7 +3,7 @@
 Use this page when you write CSS of your own beside the kit, or when you need to know what a
 component keeps on every screen. The kit ships these values, and every component meets these
 minimums. [components.md](components.md) tells you which component to use and how. The design
-rules for a screen are in [the guidelines](../guidelines/overview.md). The issue that settled a
+rules for a screen are in [the guidelines](../guidelines/INDEX.md). The issue that settled a
 number explains why it has that value.
 
 Everything here is a CSS custom property that you can read and re-point. Take the tokens from
@@ -353,7 +353,7 @@ These fill ratios describe separation, not text contrast.
   therefore drawn by its edge. On the page ground, a disabled field measures 1.12:1, because
   the light page is now as white as the field's fill, so only the edge draws the box.
   **Put a form on a named surface: a card, a drawer panel or a modal.** A filter bar above a table is the one exception. See
-  [Forms](components.md#fields).
+  [Forms](components/forms.md#fields).
 - **The box reports the state, so a field that is off draws the fainter edge of the two.** The
   same two tokens paint a button, so a button that is off drops a rung with the field.
 - **A disabled select carries the kit's own paint and no fade**, also in Chromium, which fades

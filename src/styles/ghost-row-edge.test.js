@@ -2,7 +2,7 @@
  * the pill hangs into the room before it. It starts its row first in a toolbar, and on a phone
  * first in the title-row tools, under a full-width toolbar field, or stacked in a card row.
  * On a phone it hangs 12px, so the pill and its focus ring stay inside the 16px page margin.
- * A ghost trigger that does not start its row keeps its place, as in a setting row on a phone. why: docs/components.md#dropdown, #987
+ * A ghost trigger that does not start its row keeps its place, as in a setting row on a phone. why: docs/components/actions.md#dropdown, #987
  *
  * Limits: it reads the declarations in dropdown.css, not the cascade.
  * The value stands 1px in, behind the trigger's transparent edge, as it does in a form field.

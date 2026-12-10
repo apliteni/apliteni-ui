@@ -8,7 +8,7 @@
  * row the hover ground any row takes and draws no outline, and focus adds no ground under
  * the kit's band in the ink, an `outline` since #578, rather than a native one (#457). Subjects are swept from the stories, not listed,
  * and a sweep that finds none fails.
- * why: docs/components.md#filter-bar,
+ * why: docs/components/bars.md#filter-bar,
  *      guidelines/accessibility-floor.md#status-labels
  */
 

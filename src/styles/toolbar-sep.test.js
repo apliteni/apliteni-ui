@@ -15,7 +15,7 @@ import { composite, parseColour, ratio, tokensFor } from '../../stories/lib/cont
 const css = readFileSync(new URL('./layout.css', import.meta.url), 'utf8');
 const rule = (sheet) => sheet.match(/(?:^|\n)\.ui-toolbar__sep\s*\{([^}]*)\}/)?.[1];
 const decl = (body, prop) => body.match(new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([^;]+)`))?.[1].trim();
-const docs = readFileSync(new URL('../../docs/components.md', import.meta.url), 'utf8');
+const docs = readFileSync(new URL('../../docs/components/bars.md', import.meta.url), 'utf8');
 
 /** Problems with the separator rule, or [] when it is the line the docs describe. */
 export function ruleProblems(sheet) {

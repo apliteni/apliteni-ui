@@ -45,7 +45,7 @@
  * main area only. The boxes and the scroll width are measured in Chromium and recorded on
  * the pull request.
  *
- * why: docs/components.md#card
+ * why: docs/components/content-and-status.md#card
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -281,7 +281,7 @@ test('the docs no longer say that a plain light card draws no box', () => {
   // 0.190.0 wrote this in the elevation and card sections, and #987 put the box back.
   // Limits: the check reads the two pages for the old sentences, not for every wording.
   const OLD = /(plain|light|lone) card (draws|paints) (no (box|fill)|none)|a card is a\s+grouping of space/i;
-  for (const page of ['../../docs/foundations.md', '../../docs/components.md']) {
+  for (const page of ['../../docs/foundations.md', '../../docs/components/content-and-status.md']) {
     const stale = read(page).split(/\n\s*\n/).filter((block) => OLD.test(block.replace(/\s+/g, ' ')));
     assert.deepEqual(stale, [], `${page} still says that a plain card draws no box`);
   }

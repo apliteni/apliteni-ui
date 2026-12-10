@@ -1,6 +1,6 @@
 /* Rule: a selectable table gives its selection column the width of its box, not a share of
  * the free width, so the first data column starts straight after the box.
- * why: #636, docs/components.md#data-table
+ * why: #636, docs/components/tables-and-figures.md#data-table
  *
  * Limits: it reads the sheet, so it proves what is declared and not what is drawn.
  *

@@ -13,7 +13,7 @@
  * with the reset gone, the transcribed rule wins here exactly as the UA sheet
  * wins there.
  *
- * why: docs/components.md#dropdown
+ * why: docs/components/actions.md#dropdown
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -10,7 +10,7 @@ type GlyphActionProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | '
 /**
  * A field action: one glyph with no outline that shows, hides, clears or copies one value.
  * It stands at the end of a field or right after a value the reader cannot edit.
- * why: docs/components.md#fields
+ * why: docs/components/forms.md#fields
  */
 export function GlyphAction({ glyph, name, className, ...props }: GlyphActionProps) {
   return <button type="button" {...props} className={['ui-glyph-action', className].filter(Boolean).join(' ')}

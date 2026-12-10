@@ -1,7 +1,7 @@
 // What a stat band owes its reader: every change says what it is measured against,
 // in reachable text or in its tooltip, and a caption leads the figures it captions.
 // The gate over it is react/src/stat-basis.test.tsx, which walks every story.
-// why: docs/components.md#stat-bands
+// why: docs/components/tables-and-figures.md#stat-bands
 
 // Allowed shared descriptions are a band caption or a direct `data-period-basis`
 // child beside a pressed segment. The attribute is the author's period claim.

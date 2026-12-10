@@ -8,7 +8,7 @@
  * The source half reads the sheet in CI with a mutation per declaration. The
  * browser measurement is reported by hand in the pull request.
  *
- * why: docs/components.md#file-drop
+ * why: docs/components/forms.md#file-drop
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

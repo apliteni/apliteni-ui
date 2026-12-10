@@ -74,12 +74,12 @@
 
 /* An action with a timer. Its ring is the first part of the button and empties as the time
    runs out. The ring takes the action's ink, so the arc keeps 3:1 on its track. #907
-   why: docs/components.md#toast */
+   why: docs/components/content-and-status.md#toast */
 .ui-toast__action--timed { display: inline-flex; align-items: center; gap: var(--space-2); }
 .ui-toast__ring { flex: none; width: var(--space-4); height: var(--space-4); rotate: -90deg; color: var(--toast-action-ink); }
 .ui-toast__ring-arc { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 100; }
 /* The track is the full ring behind the arc, so the ring keeps its shape as the arc empties. It
-   mixes the arc's ink into the notice ground, so the arc stays clearly darker. why: docs/components.md#toast */
+   mixes the arc's ink into the notice ground, so the arc stays clearly darker. why: docs/components/content-and-status.md#toast */
 .ui-toast__ring-track { fill: none; stroke: currentColor; stroke-width: 2; /* muted-ink: glyph — the track is the ring's backdrop, a soft mix of the action ink */ color: color-mix(in srgb, currentColor 35%, var(--surface)); }
 .ui-toast__ring-arc.is-running { animation: ui-toast-ring var(--toast-dur, 5s) linear forwards; /* motion: ambient — the ring spends the notice's dismiss timer, as the line does */ }
 

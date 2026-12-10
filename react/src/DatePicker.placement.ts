@@ -1,7 +1,7 @@
 // Where an open <DatePicker> popover stands: in the page flow it hangs from its trigger,
 // and in a body that scrolls it is lifted over the body. A lifted calendar that fits on
 // neither side asks for the sheet. Split from DatePicker.tsx for the file limit.
-// why: docs/components.md#date-picker
+// why: docs/components/forms.md#date-picker
 import { useCallback, useState, type RefObject } from 'react';
 import { dropdownHeightFit, dropdownLift, dropdownRest, dropdownViewportFit } from '@apliteni/apliteni-ui';
 import { useIsoLayoutEffect } from './dialog';
@@ -31,7 +31,7 @@ export function useSheetChoice(sheet: boolean | undefined, phone: boolean, open:
 export function useCalendarPlacement({ root, panel, trigger }: Boxes, { open, asSheet, align, sheet }: State, onNoRoom: () => void) {
   // An open popover has its box; a shut one gives it back once its fade is over,
   // marked `data-dd-shut` exactly as a shut Dropdown is. It runs before the placement
-  // below, so an open measures the panel with its box. why: docs/components.md#dropdown
+  // below, so an open measures the panel with its box. why: docs/components/actions.md#dropdown
   useIsoLayoutEffect(() => {
     const el = panel.current;
     if (!el || !root.current) return undefined;
@@ -50,7 +50,7 @@ export function useCalendarPlacement({ root, panel, trigger }: Boxes, { open, as
     // A Modal or Drawer body, or any other box that scrolls, clips at its edge, so there
     // the panel is lifted over it, opens on the side with room and takes the room it has,
     // as a <Dropdown> panel does. A calendar is read whole, so it opens above when only
-    // part of it fits below and above has more room. #832, #1006 why: docs/components.md#date-picker
+    // part of it fits below and above has more room. #832, #1006 why: docs/components/forms.md#date-picker
     const whole = { whole: true };
     // The room that the lifted panel has on its side, or null for a panel in the page flow.
     const lift = () => {

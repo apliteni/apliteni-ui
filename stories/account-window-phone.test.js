@@ -11,7 +11,7 @@
  * full-screen block #795 replaced and the content height #885 replaced. The browser
  * measurement is reported by hand in the pull request.
  *
- * why: docs/components.md#account-window
+ * why: docs/components/overlays.md#account-window
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

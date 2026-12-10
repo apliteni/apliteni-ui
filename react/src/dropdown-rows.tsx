@@ -94,7 +94,7 @@ export type DropdownHeadAction = { label: string; icon?: 'checkCheck' | 'gear'; 
 export type DropdownHead = { title: string; actions?: [DropdownHeadAction] | [DropdownHeadAction, DropdownHeadAction] };
 
 /** The head's actions are menu items, so the arrows reach them before the rows.
- *  why: docs/components.md#dropdown */
+ *  why: docs/components/actions.md#dropdown */
 export function PanelHead({ head, role, onAction }: { head: DropdownHead; role?: 'menuitem'; onAction: (a: DropdownHeadAction) => void }) {
   return (
     <div className="ui-dropdown__head" role="presentation">
@@ -113,7 +113,7 @@ export function PanelHead({ head, role, onAction }: { head: DropdownHead; role?:
 
 /** The failed load on one line: the danger glyph, the message and Retry. A menu may own
  *  only its items, so the line is no alert: Retry is the item, and the message describes it.
- *  why: docs/components.md#dropdown */
+ *  why: docs/components/actions.md#dropdown */
 export function PanelError({ error, id, role, onRetry }: { error: DropdownError; id: string; role?: 'menuitem'; onRetry: () => void }) {
   return (
     <div className="ui-dropdown__error" role="presentation">
@@ -126,7 +126,7 @@ export function PanelError({ error, id, role, onRetry }: { error: DropdownError;
 
 // A trailing status word: plain text, no chip. The tone field stays for callers that
 // still pass it, but the band design draws every status the same (#1061).
-export function RowBadge({ badge }: { badge: DropdownBadge }) {
+function RowBadge({ badge }: { badge: DropdownBadge }) {
   const text = typeof badge === 'string' ? badge : badge.text;
   return <span className="ui-dropdown__badge">{text}</span>;
 }
@@ -179,7 +179,7 @@ export function RowContent({ entry, ticked, sign }: { entry: DropdownItem; ticke
 /** A row with parts: a band that holds its label, its text, one or two actions and Archive.
  *  A link cannot hold a button, so the band is no link and shows no hand: the label is the link
  *  or the item that picks the row. Each part is a menu item, so the arrows reach them in order.
- *  why: docs/components.md#dropdown */
+ *  why: docs/components/actions.md#dropdown */
 export function PartsRow({ entry, props, away, draw, refocus }: {
   entry: DropdownItem; props: DropdownRowProps; refocus: (label: HTMLElement | null) => void;
   away: { glyph: ReactNode; words: ReactNode };
@@ -230,7 +230,7 @@ function PartsAside({ entry, id }: { entry: DropdownItem; id: string }) {
 }
 
 /** A muted row's state word, or nothing for a blank one. */
-export const mutedOf = (it: DropdownItem | undefined) => it?.muted?.trim() || '';
+const mutedOf = (it: DropdownItem | undefined) => it?.muted?.trim() || '';
 
 /** The trigger's words for a chosen row: a muted row keeps its state word there too. */
 export const shownOf = (it: DropdownItem | undefined) => (mutedOf(it) ? `${it?.label} (${mutedOf(it)})` : it?.label);

@@ -39,7 +39,7 @@
 // - Whether a row is big enough to hit is stories/tap-zone.test.js's question. This one
 //   asks the opposite: whether anything claims a hit area it does not draw.
 //
-// why: docs/components.md#page-shell
+// why: docs/components/page-structure.md#page-shell
 // Weaken the rule and confirm that its test fails.
 
 import test from 'node:test';

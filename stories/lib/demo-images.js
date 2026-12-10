@@ -167,7 +167,7 @@ const escapeLiteral = (s) => s.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 // Only the pattern syntax Storybook's config actually uses is translated: `*`,
 // `?`, `**/` and `@(a|b)`. Anything else throws, because a glob this cannot
 // read would match nothing and report full coverage of an empty set.
-export function globToRegExp(glob) {
+function globToRegExp(glob) {
   if (UNREADABLE_GLOB.test(glob)) {
     throw new Error(`pattern syntax this gate does not read: ${glob} — teach it rather than walking nothing`);
   }
@@ -203,7 +203,7 @@ function patternFromRoot(pattern) {
 }
 
 /** Which of `files` (repo-relative) the config's globs serve. */
-export function matchStoryFiles(patterns, files) {
+function matchStoryFiles(patterns, files) {
   const matchers = patterns.map((p) => globToRegExp(patternFromRoot(p)));
   return [...new Set(files.filter((f) => matchers.some((re) => re.test(f))))].sort();
 }

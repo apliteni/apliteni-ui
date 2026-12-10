@@ -34,7 +34,7 @@ export const linkTarget = (href) => {
 /** The globals the frame is holding, spelled the way a preview URL spells them. The
  *  theme is read from the choice rather than the resolved value: `auto` is a value the
  *  global can hold, and resolving it here would freeze it. */
-export const globalsParam = (root) => {
+const globalsParam = (root) => {
   const theme = root?.getAttribute?.('data-theme-choice') || root?.getAttribute?.('data-theme');
   const accent = root?.getAttribute?.('data-accent');
   return [theme && `theme:${theme}`, accent && `accent:${accent}`].filter(Boolean).join(';');
@@ -46,7 +46,7 @@ export const globalsParam = (root) => {
  *  The manager appends its query AFTER the fragment it navigates to — measured as
  *  `?path=/story/apps-finance-report--default#sale-sal-1039&globals=theme:light&globals=theme:light`,
  *  globals twice over — so the row is the part of the fragment before that query starts. */
-export const askedRow = (win) => {
+const askedRow = (win) => {
   let hash = '';
   try { if (win.parent !== win) hash = win.parent.location.hash; } catch { /* a ref's manager is not ours to read */ }
   return (hash || win.location.hash).replace(/^#/, '').split(/[&?]/)[0];
@@ -59,7 +59,7 @@ export const LANDED = 'is-target';
  *  The manager keeps one preview frame and swaps stories inside it, so without this a
  *  reader who followed "All sales" from the dashboard's exceptions card arrived
  *  part-way down the ledger, at whatever offset they had left behind. */
-export const landOnTop = (win) => {
+const landOnTop = (win) => {
   for (const was of win.document.querySelectorAll(`.${LANDED}`)) was.classList.remove(LANDED);
   win.scrollTo?.(0, 0);
 };

@@ -3,7 +3,7 @@
  *   .ui-stats--tiles  one card per figure — the default
  *   .ui-stats--band   one card, figures divided by space
  *   .ui-stats--open   no surface and no rule; space and a larger value divide
- * why: docs/components.md#stat-bands
+ * why: docs/components/tables-and-figures.md#stat-bands
  * ========================================================================== */
 
 /* The band lays out from the width of its own box, not the window's: a band in
@@ -166,7 +166,7 @@ dd.ui-stat__caption { contain: inline-size; }
    count stacks. The widths are where four and three tiles of `€ 6,459,401`
    stop fitting, and the open band's larger value moves them out. A longer
    figure would wrap alone, so React StatBand then stacks every figure.
-   why: docs/components.md#stat-bands */
+   why: docs/components/tables-and-figures.md#stat-bands */
 @container (28rem < width <= 56rem) {
   .ui-stats:not(.ui-stats--open) .ui-stats__list:has(> .ui-stat:nth-child(4):last-child) > .ui-stat { flex-basis: 34%; }
 }
@@ -194,7 +194,7 @@ dd.ui-stat__caption { contain: inline-size; }
    and 19px past a specimen cell. Below its own width the value takes the rank
    under it. A width each, because a tile pads its figure and an open band does
    not, so they stop fitting 16px apart; what a figure longer than the kit's own
-   still does is in docs/components.md#stat-bands. #505 */
+   still does is in docs/components/tables-and-figures.md#stat-bands. #505 */
 @container (width <= 14rem) {
   .ui-stats:not(.ui-stats--open) .ui-stats__list > .ui-stat .ui-stat__value { font-size: var(--text-xl); line-height: var(--line-section); }
 }
@@ -215,7 +215,7 @@ dd.ui-stat__caption { contain: inline-size; }
    rank at a time and the columns close up. The gaps let three values of -€9,999,999 fit
    at each range's lower edge, with hinted glyphs too. At 19rem or below the folds stack it.
    These come after the folds, which have the same weight. Tiles and an open band keep
-   their folds. why: docs/components.md#stat-bands, #865 */
+   their folds. why: docs/components/tables-and-figures.md#stat-bands, #865 */
 @container (35rem < width <= 42rem) {
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat { flex-basis: auto; }
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-stat__value { font-size: var(--text-xl); line-height: var(--line-section); }

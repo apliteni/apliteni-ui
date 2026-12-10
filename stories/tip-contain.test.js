@@ -1,7 +1,7 @@
 /* Rule: an open readout shows whole, and opening it changes the size of nothing. An
  * ancestor too small to hold it, such as a pinned name cell that cuts its text on a
  * phone, does not cut it, and no sticky cell paints over it (#814).
- * docs/components.md#tooltip states it.
+ * docs/components/overlays.md#tooltip states it.
  *
  * Limits: the source half finds the story files that render a React Tooltip, which
  * are the subjects of the browser measurement recorded on the pull request. It does

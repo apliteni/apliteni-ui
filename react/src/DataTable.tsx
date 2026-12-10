@@ -22,7 +22,7 @@ type SelectionProps =
 // arm, and `total: null` — the honest answer from a caller who cannot count —
 // requires `hasMore` in its place, because whether a page follows this one is
 // then the only thing left that a control can be computed from.
-// why: docs/components.md#data-table
+// why: docs/components/tables-and-figures.md#data-table
 type PagerProps =
   | { page?: never; onPageChange?: (page: number) => void; total?: never; hasMore?: never }
   | { page: number; onPageChange: (page: number) => void; total: number; hasMore?: boolean }
@@ -82,7 +82,7 @@ export function DataTable<T extends { name: string }>({
   // A wide table is reached by scrolling it, and by nothing else. The region is a
   // named keyboard stop and draws the kit's inward ring, so a trackpad, a finger
   // and the arrow keys all get to the far columns; the pair of buttons that used to
-  // stand above it is retired. why: docs/components.md#data-table
+  // stand above it is retired. why: docs/components/tables-and-figures.md#data-table
   const scrollable = stickyHeader || pinnedIdentity;
   const sized = columns.some((c) => c.width);
   const table = useRef<HTMLTableElement>(null);

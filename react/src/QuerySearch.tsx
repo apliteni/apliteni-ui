@@ -194,7 +194,7 @@ function QueryChips({ chips, keys, size, chipsLabel, edit, remove, onEscape, onC
  * A search field that reads typed qualifiers. It suggests keys, then values or people, and
  * a known filter becomes a chip that a person can edit or remove. The field keeps the
  * focus while the arrow keys move the active suggestion.
- * why: docs/components.md#query-search
+ * why: docs/components/forms.md#query-search
  */
 export function QuerySearch({ keys, value, onChange, ariaLabel, placeholder, size, chipsLabel = 'Active filters',
   peopleStatus, onRetryPeople, defaultOpen = false, defaultActive = -1, defaultChecked = false }: QuerySearchProps) {

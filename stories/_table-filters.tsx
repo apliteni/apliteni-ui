@@ -3,7 +3,7 @@ import { FilterBar } from '../react/src/FilterBar';
 import { SearchField } from '../react/src/SearchField';
 
 /** One chip: its name, the value that means no filter, and the cell it reads. */
-export type Facet<Row> = { id: string; label: string; any: string; of: (row: Row) => string };
+type Facet<Row> = { id: string; label: string; any: string; of: (row: Row) => string };
 type Options<Row> = { search: string; placeholder: string; label: string; text: (row: Row) => string; facets: Facet<Row>[]; width?: string; size?: 'sm' };
 
 /** The filter bar every long table has directly above it: a search field and the chips

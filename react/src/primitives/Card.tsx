@@ -92,7 +92,7 @@ export type CardSectionProps = {
 
 /** One part of a card, such as a figure or the closing figures under it. Two sections
  *  stand apart with a line across the card, and the last one stands at the card's end.
- *  why: docs/components.md#card */
+ *  why: docs/components/content-and-status.md#card */
 export function CardSection({ title, level = 3, rows, children }: CardSectionProps) {
   const n = Number(level);
   const Heading = `h${[2, 3, 4, 5, 6].includes(n) ? n : 3}` as 'h3';

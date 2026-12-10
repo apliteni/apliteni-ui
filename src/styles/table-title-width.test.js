@@ -1,6 +1,6 @@
 /* Rule: a title cell keeps a floor of 20 characters, or a pinned column's ceiling when that
  * is smaller, and a column's set width holds while its rows reload, a title column too.
- * why: #832, docs/components.md#data-table
+ * why: #832, docs/components/tables-and-figures.md#data-table
  *
  * Limits: it reads the sheet, so it proves what is declared and not what is drawn. That
  * DataTable gives a sized column's cells width auto is held in react/src/DataTable.test.tsx.

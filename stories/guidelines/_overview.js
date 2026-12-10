@@ -89,12 +89,12 @@ const ENTRIES = [
 // bundles no Storybook internals; react/src/guidelines.test.tsx holds the two in step.
 const sanitize = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const words = (key) => (String(key).match(/[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+/g) || []).join('-');
-export const storyId = ({ title, name, id }) =>
+const storyId = ({ title, name, id }) =>
   `${sanitize(id ?? title)}--${sanitize(words(name))}`;
 
 // `./` resolves against /iframe.html, so this is the manager URL in dev and in
 // a static build alike. Whoever renders it needs target="_top".
-export const storyHref = (entry) => `./?path=/story/${storyId(entry)}`;
+const storyHref = (entry) => `./?path=/story/${storyId(entry)}`;
 
 export const PAGES = ENTRIES.map(([content, title, name, group, summary, id]) => ({
   title: content.TITLE,

@@ -49,6 +49,7 @@
     "guidelines",
     "react/README.md",
     "docs/components.md",
+    "docs/components",
     "docs/foundations.md",
     "TRADEMARK.md"
   ],
@@ -60,7 +61,7 @@
     "build-storybook": "storybook build -o storybook-static",
     "build": "npm run build --workspace react",
     "prepare": "npm run build",
-    "test": "for d in src stories site scripts; do [ -d \"$d\" ] || { echo \"npm test: no such directory: $d\" >&2; exit 1; }; done; node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./scripts/slow-tests.mjs --test-reporter-destination=stdout 'src/**/*.test.js' 'stories/**/*.test.js' 'site/**/*.test.js' 'scripts/**/*.test.js'",
+    "test": "for d in src stories site scripts; do [ -d \"$d\" ] || { echo \"npm test: no such directory: $d\" >&2; exit 1; }; done; node --test --test-reporter=./scripts/quiet-tests.mjs --test-reporter-destination=stdout --test-reporter=./scripts/slow-tests.mjs --test-reporter-destination=stdout 'src/**/*.test.js' 'stories/**/*.test.js' 'site/**/*.test.js' 'scripts/**/*.test.js'",
     "check:words": "node scripts/word-budget.mjs",
     "tokens:sync": "node scripts/sync-brand-tokens.mjs",
     "tokens:check": "node scripts/sync-brand-tokens.mjs --check",

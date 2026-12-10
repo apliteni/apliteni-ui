@@ -657,10 +657,6 @@
  "_layout-and-density.js": {
   "container": [
    {
-    "file": "src/styles/base.css",
-    "pattern": "max-width: var(--container)"
-   },
-   {
     "file": "src/styles/topbar.css",
     "pattern": "max-width: var(--container)"
    },

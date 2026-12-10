@@ -9,7 +9,7 @@ import { Icon } from './primitives/Icon'; // Prev and Next show Lucide's chevron
 // source of truth for every class name here, and Pagination.test.tsx compares
 // the two shape by shape — a rule this file expresses differently from
 // src/components/pagination.js is a failure there rather than a drift.
-// why: docs/components.md#pagination
+// why: docs/components/tables-and-figures.md#pagination
 
 export type PaginationProps = {
   page?: number;
@@ -81,7 +81,7 @@ const countOf = (rows: number, noun: PaginationProps['totalLabel'] = ROWS) => {
 // The fixed bars a page scrolls under: the AppShell's top bar and its band. Both are 0 outside it.
 const cover = (el: Element) => ['--ui-app-top', '--ui-app-band']
   .reduce((sum, name) => sum + (parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0), 0);
-/** Bring the start of `el` into view, if a reader has scrolled past it. why: docs/components.md#pagination */
+/** Bring the start of `el` into view, if a reader has scrolled past it. why: docs/components/tables-and-figures.md#pagination */
 function scrollToStart(el: HTMLElement) {
   const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
   let box = el.parentElement;
@@ -101,7 +101,7 @@ const scrollTarget = (nav: HTMLElement | null, option: PaginationProps['scrollOn
 // A browser drops focus to <body> from a control that turns disabled. Once
 // the page has arrived, a pressed step gets focus back, or the nearest live
 // step does. Only focus a press lost; never while loading, never into the rows.
-// why: docs/components.md#pagination
+// why: docs/components/tables-and-figures.md#pagination
 function useStepFocus(nav: RefObject<HTMLElement | null>, pressed: RefObject<HTMLButtonElement | null>, at: number, loading: boolean) {
   useEffect(() => {
     const was = pressed.current;

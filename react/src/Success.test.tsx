@@ -46,7 +46,7 @@ it('keeps its decoration hidden and carries no backdrop layer', () => {
  * Limits: it counts tiers, not words. `body` is one element whatever length of
  * line is put in it.
  *
- * why: docs/components.md#success-confirmations
+ * why: docs/components/content-and-status.md#success-confirmations
  */
 const tiers = (container: HTMLElement) =>
   [...container.querySelector('.ui-sx__content')!.children]
@@ -115,7 +115,7 @@ it('lets SuccessCheck pick its own mark, defaulting to the line', () => {
 });
 
 // A bare <a> took the browser's own outline, which #457 rejected, until #587 put the
-// element on the kit's shared ring list — src/styles/base.css:235 `a:focus-visible,`. So
+// element on the kit's shared ring list — src/styles/base.css:234 `a:focus-visible,`. So
 // the action asserted here is the plain anchor the README now tells a caller to write,
 // with no focus class on it. jsdom paints nothing: that the SELECTOR reaches every link
 // the catalogue draws is held by stories/inline-link-ring.test.js, and the band itself is

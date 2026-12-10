@@ -7,12 +7,7 @@
 
 :root {
   /* -- Brand ramp (theme-invariant hues) ---------------------------------- */
-  --purple-900: #4c1f94;
-  --purple-700: #6a2dcc;
   --purple-500: #9b5dff;
-  --purple-400: #b479ff;
-  --cyan-500:   #20dcf5;
-  --green-500:  #98ff8f;
 
   /* -- Radius scale ------------------------------------------------------- */
   --radius-xs: 6px;
@@ -86,8 +81,6 @@
   --line-display: 3.5rem;    /* 56px: hero, leading figure */
 
   --tracking-tight: -0.01em;
-  --tracking-normal: 0;
-  --tracking-wide: 0.04em;
   --tracking-caps: 0.14em; /* nothing in the kit reads it since #268; consumer rules still may */
 
   /* -- Motion -------------------------------------------------------------
@@ -328,7 +321,7 @@
   /* Person hues: the eight fills an Avatar takes from a hash of the person's key. Fixed
      values and not accent tints, so a person keeps one hue under every accent and in
      every app. Each is an existing kit value for this theme, and --signal-solid-ink
-     holds 4.5:1 on all eight. why: docs/components.md#avatar */
+     holds 4.5:1 on all eight. why: docs/components/content-and-status.md#avatar */
   --person-0: #bd8cff;
   --person-1: #5ab0ff;
   --person-2: #20dcf5;
@@ -410,7 +403,7 @@
 
   /* Chart series tones (#740, the "Soft fade" palette), the same under every accent. A tone is the bar's data
      end and clears 3:1 on the card and the page; its -fade is the bar's base, a tint
-     of the tone that does not clear 3:1 on the card by design. why: docs/components.md#chart */
+     of the tone that does not clear 3:1 on the card by design. why: docs/components/tables-and-figures.md#chart */
   --chart-accent: #347bcd;
   --chart-accent-fade: #2b5185;
   --chart-accent-soft: #26a7a9;
@@ -428,7 +421,7 @@
   /* A tone's hover step, which the active mark takes while a pointer, a tap or the
      arrow keys make it active. Here it is the tone mixed 25% towards white, which
      reads as stronger on the dark card. It clears 3:1 on the card and the page.
-     why: docs/components.md#chart */
+     why: docs/components/tables-and-figures.md#chart */
   --chart-accent-hover: #679cda;
   --chart-accent-soft-hover: #5cbdbf;
   --chart-bad-hover: #e68f99;

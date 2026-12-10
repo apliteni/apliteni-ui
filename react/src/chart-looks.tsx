@@ -3,7 +3,7 @@
 // draws its signed bars across. Chart.tsx owns the keyboard, the readout,
 // the live region and the table; this file owns each look's geometry and the
 // SVG it draws.
-// why: docs/components.md#chart
+// why: docs/components/tables-and-figures.md#chart
 import type { CSSProperties, ReactNode } from 'react';
 import type { ChartTone, Mark, MarkRow } from './Chart';
 
@@ -180,7 +180,7 @@ function columnRows(g: LookGeometry, i: number): MarkRow[] {
 
 /** A name broken at its spaces into lines no wider than `width`. A word wider
  *  than the line is broken between its letters, so no name is cut. */
-export function wrapName(text: string, width: number, measure: (text: string) => number) {
+function wrapName(text: string, width: number, measure: (text: string) => number) {
   const lines: string[] = [];
   let line = '';
   for (const word of text.split(/\s+/).filter(Boolean)) {

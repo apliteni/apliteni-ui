@@ -16,7 +16,7 @@ test('the stylesheet keeps no rule for the tier the markup no longer has', () =>
  * Limits: this reads the declaration, it does not paint. It proves the sheet states
  * the number, not that a browser draws it.
  *
- * why: docs/components.md#success-confirmations
+ * why: docs/components/content-and-status.md#success-confirmations
  */
 const sizeOf = (css, selector) => {
   const rule = new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`).exec(css);

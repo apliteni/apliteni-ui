@@ -20,7 +20,7 @@ const MANIFEST = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
 const DIST = join(ROOT, 'react/dist/index.js');
 
 /** The file the root package.json exports a specifier of this package as, or null. */
-export function kitTarget(specifier) {
+function kitTarget(specifier) {
   if (specifier !== MANIFEST.name && !specifier.startsWith(`${MANIFEST.name}/`)) return null;
   const sub = `.${specifier.slice(MANIFEST.name.length)}`;
   const entry = MANIFEST.exports[sub];

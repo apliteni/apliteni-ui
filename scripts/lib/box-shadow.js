@@ -238,7 +238,7 @@ export const FLAT = '0 0 #0000';
  *  Negative means the layer is still inside the surface there and that side gets nothing,
  *  which is what left a card's top edge bare at the first pass of #490.
  *  why: docs/foundations.md#elevation */
-export function trailingReach(layer, axis = 'y') {
+function trailingReach(layer, axis = 'y') {
   const g = geometryOf(layer);
   return g.blur / 2 - (Math.abs(g.spread) + g[axis]);
 }

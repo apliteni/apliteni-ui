@@ -12,7 +12,7 @@ import { ThreeColumnPage, type ThreeColumnDepth, type ThreeColumnMenu } from '..
 type File = { name: string; day: string; owner: string; size: string; text: string[] };
 type Folder = { name: string; files: File[] };
 const f = (name: string, day: string, owner: string, size: string, ...text: string[]): File => ({ name, day, owner, size, text });
-export const FOLDERS: Folder[] = [
+const FOLDERS: Folder[] = [
   { name: 'Projects', files: [
     f('Brief', '22 Nov', 'Alex Example', '18 KB', 'The brief names the goal, the people and the dates.', 'Read it before you start a new task.'),
     f('Plan', '24 Nov', 'Sam Sample', '42 KB', 'The plan has three stages: draft, review and release.', 'Each stage has one owner and one date.'),

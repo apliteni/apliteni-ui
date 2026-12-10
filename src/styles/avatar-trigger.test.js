@@ -1,6 +1,6 @@
 /* Rule: a picker trigger holding a mark is as high as a trigger without one. In a field
  * that is 42px: the 16px line, 12px of padding on each side and the 1px edges. #812
- * why: docs/components.md#avatar
+ * why: docs/components/content-and-status.md#avatar
  *
  * The mark is 24px and gives back room with a negative block margin on each side, so the
  * row stays as tall as the 16px value line. A pull of 3px left the row 18px and the

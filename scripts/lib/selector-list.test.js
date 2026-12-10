@@ -150,7 +150,6 @@ const VALUE_SPLITS = [
   ['scripts/font-loading.test.js', 'stack', 'a font-family stack'],
   ['src/motion.js', ')', 'a transition duration list'],
   ['src/styles/typeface-roles.test.js', ']', 'a font-family stack'],
-  ['stories/lib/accent-paint.js', ']', 'a gradient stop list'],
   ['stories/lib/css-at-width.js', ')', 'a media-query condition list'],
   ['stories/motion-missing-element.test.js', 'params', 'an animation timing parameter list'],
   ['stories/motion-tokens.test.js', 'd.value', 'a transition value'],

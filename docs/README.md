@@ -27,8 +27,8 @@ Two are for someone working on the kit:
 
 The design rules for a screen are a Storybook section rather than a page here: what one page
 may hold, colour and theming, the full state set, component choice, destructive actions,
-microcopy and tone. [guidelines/overview.md](../guidelines/overview.md) is their index, and it
-also lists the rules the kit has yet to meet.
+microcopy and tone. [guidelines/INDEX.md](../guidelines/INDEX.md) is their index, and it
+names every page and when to read it.
 
 ## Where a decision gets recorded
 
