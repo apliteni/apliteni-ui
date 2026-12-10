@@ -2,13 +2,13 @@
 
 Human setup is described in [README.md](README.md#contribute). Before changing
 components, read [foundations](docs/foundations.md), [components](docs/components.md)
-and the [guidelines](guidelines/overview.md).
+and the [guidelines](guidelines/INDEX.md).
 
 ## Design review
 
 A design review of this repository takes its system from this file. The declared system is the kit.
 It has four parts. These are [foundations](docs/foundations.md), [components](docs/components.md),
-the [guidelines](guidelines/overview.md) and the token files that the package exports as `./tokens`,
+the [guidelines](guidelines/INDEX.md) and the token files that the package exports as `./tokens`,
 `./accents` and `./brand`. Resolve a token to its real value in those files.
 
 A showcase or a component story may place kit parts with layout glue. Its own CSS for paint, type or

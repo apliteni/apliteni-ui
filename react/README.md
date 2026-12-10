@@ -14,12 +14,9 @@ you next change it.
 
 ## Install (as a consumer)
 
-```bash
-npm install @apliteni/apliteni-ui react react-dom
-```
-
-The kit declares no dependency on `react` or `react-dom`, so install them yourself
-(18 or newer). Miss them and the import fails with a module-not-found error.
+`npm install @apliteni/apliteni-ui react react-dom`, and install React 18 or newer
+yourself. The full install and contribute steps are in [the README](../README.md#install)
+and [contributing.md](https://github.com/apliteni/apliteni-ui/blob/main/docs/contributing.md).
 
 ## Use
 

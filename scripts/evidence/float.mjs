@@ -1,5 +1,5 @@
 /* The floating step's evidence, before and after. Same rig as shoot.mjs; the two
- * subjects are the ones docs/reviews/295-popover-variants.html measured.
+ * subjects are the ones #295's survey measured.
  *
  * argv: <checkout> <outDir> [prefix=after] [only]
  * why: scripts/evidence/README.md

@@ -295,8 +295,9 @@ function restated(rest, state) {
  *
  * WHAT THIS DOES NOT REACH: layout. JSDOM lays out nothing and skips the phone query,
  * so this reads which boxes stretch at a desktop width, not the heights. The split
- * row's phone end is held in toolbar-split.test.js, and the measured heights are in
- * docs/evidence/768-row-align. */
+ * row's phone end is held in toolbar-split.test.js, and the measured heights were
+ * in docs/evidence/768-row-align — last commit
+ * https://github.com/apliteni/apliteni-ui/tree/21a2fed9/docs/evidence/768-row-align. */
 const SHEETS = [...ENTRY.matchAll(/@import\s+"([^"]+)"/g)].map((m) => read(path.join('..', m[1]))).join('\n');
 const ROWS = await markup(({ h, kit }) => {
   const noop = () => {};

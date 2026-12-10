@@ -69,7 +69,8 @@ test('export at the row end: below the phone step the end control stays in the r
  * control takes a chip's height, which the toolbar names from the filter bar's sheet.
  *
  * WHAT THIS DOES NOT REACH: paint, for the same reason as above. The measured heights
- * and centres are in docs/evidence/768-row-align. */
+ * and centres were in docs/evidence/768-row-align — last commit
+ * https://github.com/apliteni/apliteni-ui/tree/21a2fed9/docs/evidence/768-row-align. */
 const endBesideChips = (layout, filterBar) => {
   const phone = [...layout.matchAll(/@media \(max-width: 560px\)\s*\{([\s\S]*?)\n\}/g)].map((m) => m[1]).join('\n');
   // A small bar's row is excluded: its end control takes the small height by its own size. #903

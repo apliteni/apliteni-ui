@@ -2,7 +2,7 @@
 
 This page tells you which component to use for a screen, how to call it and what the user sees.
 [foundations.md](foundations.md) gives the tokens and the floors that every component keeps. The
-design rules for a screen are in [the guidelines](../guidelines/overview.md). React's notes are in
+design rules for a screen are in [the guidelines](../guidelines/INDEX.md). React's notes are in
 [react/README.md](../react/README.md).
 
 ```tsx

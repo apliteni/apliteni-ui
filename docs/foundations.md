@@ -3,7 +3,7 @@
 Use this page when you write CSS of your own beside the kit, or when you need to know what a
 component keeps on every screen. The kit ships these values, and every component meets these
 minimums. [components.md](components.md) tells you which component to use and how. The design
-rules for a screen are in [the guidelines](../guidelines/overview.md). The issue that settled a
+rules for a screen are in [the guidelines](../guidelines/INDEX.md). The issue that settled a
 number explains why it has that value.
 
 Everything here is a CSS custom property that you can read and re-point. Take the tokens from

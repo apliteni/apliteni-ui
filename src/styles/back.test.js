@@ -12,7 +12,8 @@ import { splitSelectorList } from '../../scripts/lib/selector-list.js';
  * Read as text, because the package ships CSS as its artifact: the first two are
  * `var()` values, which jsdom resolves to nothing, and the third is an ellipsis,
  * which needs a layout jsdom does not have. What the clip looks like when a
- * browser does the layout is docs/evidence/back-label-long-*.png.
+ * browser does the layout was committed under docs/evidence/back-label-long-*.png
+ * — last commit https://github.com/apliteni/apliteni-ui/tree/fa38497c/docs/evidence.
  * why: docs/components/page-structure.md#back-link
  */
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -113,7 +114,8 @@ test("the destination's name clips to one line rather than wrapping", () => {
   // And the link itself needs a ceiling. `width: fit-content` resolves to at
   // least the box's own min-content, which a `nowrap` label makes the whole
   // destination name — so without this the four declarations above are dead and
-  // the link pushes through the column. Measured: docs/evidence/back-label-*.png.
+  // the link pushes through the column. Measured in docs/evidence/back-label-*.png
+  // — last commit https://github.com/apliteni/apliteni-ui/tree/fa38497c/docs/evidence.
   const base = rules.find((r) => r.selector === '.ui-back');
   assert.equal(decl(base, 'max-width'), '100%');
 });
