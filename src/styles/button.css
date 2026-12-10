@@ -144,7 +144,7 @@
   padding-inline: 0;
   padding-block: 0;
 }
-.ui-btn.ui-btn--link { min-height: 0; }
+.ui-btn.ui-btn--link { min-height: var(--tap-aa); }
 .ui-btn--link .ui-btn__label-slot { overflow: visible; }
 .ui-btn--link[aria-busy="true"] .ui-btn__label-slot { overflow: hidden; }
 .ui-btn--link .ui-btn__label { text-decoration: underline; text-underline-offset: 0.2em; }
@@ -152,10 +152,11 @@
   background: transparent;
   color: var(--strong);
 }
-:where(p, li, dd, dt, h1, h2, h3, h4, h5, h6, blockquote, figcaption, caption, address, label, span, em, strong, small, cite, q) .ui-btn--link {
+:where(p, li, td, dd, div) .ui-btn--link {
   --btn-font: inherit;
   --btn-line: inherit;
 }
+:where(p, li, td, dd, div) .ui-btn.ui-btn--link { min-height: 0; }
 
 .ui-btn--danger { color: var(--text); }
 .ui-btn--danger:hover, .ui-btn--danger:focus-visible, .ui-btn--danger[data-holding] {

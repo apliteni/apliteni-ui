@@ -635,7 +635,6 @@
    These sit below the phone shell because guideline references cite the lines above. #768 */
 .ui-toolbar :where(div:has(.ui-filter-bar)) { display: grid; }
 .ui-toolbar > .ui-seg { align-self: stretch; }
-.ui-toolbar:has(> .ui-field) > .ui-seg { align-self: flex-start; margin-top: calc(var(--line-body) + var(--space-1)); }
 /* A wordless button on a toolbar is a circle of the row's height. A wrapping row cannot
    give a stretched box a width from its height, so the button takes the height that
    the row gets: a chip's height beside a filter bar, and beside a full field the field's

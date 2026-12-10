@@ -75,8 +75,8 @@ test('a hovered link button underlines its label once, at the label offset', asy
   assert.equal(found.color, 'rgb(255, 255, 255)');
 });
 
-const inlineLink = async (size) => {
-  const html = await markup(({ h, kit }) => h('p', { style: { fontSize: '18px', lineHeight: '27px' } },
+const inlineLink = async (container, size) => {
+  const html = await markup(({ h, kit }) => h(container, { style: { fontSize: '18px', lineHeight: '27px' } },
     'Created by ', h(kit.Button, { variant: 'link', size }, 'Maya Lindqvist')));
   const dom = new JSDOM(`<style>${linkCss}</style>${html}`);
   try {
@@ -89,11 +89,32 @@ const inlineLink = async (size) => {
 };
 
 test('a link button in a line of text takes the line size and leading, and adds no box', async () => {
-  assert.deepEqual(await inlineLink(), { font: '18px', line: '27px', min: '0px', pad: '0px', edge: '0px' });
+  assert.deepEqual(await inlineLink('p'), { font: '18px', line: '27px', min: '0px', pad: '0px', edge: '0px' });
+});
+
+test('a link button in a text div takes the line size and leading', async () => {
+  assert.deepEqual(await inlineLink('div'), { font: '18px', line: '27px', min: '0px', pad: '0px', edge: '0px' });
+});
+
+test('a link button in a table cell takes the line size and leading', async () => {
+  const html = await markup(({ h, kit }) => h('table', null,
+    h('tbody', null, h('tr', null,
+      h('td', { style: { fontSize: '18px', lineHeight: '27px' } },
+        'Created by ', h(kit.Button, { variant: 'link' }, 'Maya Lindqvist'))))));
+  const dom = new JSDOM(`<style>${linkCss}</style>${html}`);
+  try {
+    const button = dom.window.document.querySelector('.ui-btn--link');
+    const style = dom.window.getComputedStyle(button);
+    assert.deepEqual(
+      { font: style.fontSize, line: style.lineHeight, min: style.minHeight, pad: style.paddingTop, edge: style.borderTopWidth },
+      { font: '18px', line: '27px', min: '0px', pad: '0px', edge: '0px' });
+  } finally {
+    dom.window.close();
+  }
 });
 
 test('an sm link in a line of text keeps its size and its own leading, so the line does not grow', async () => {
-  assert.deepEqual(await inlineLink('sm'), { font: '13px', line: '16px', min: '0px', pad: '0px', edge: '0px' });
+  assert.deepEqual(await inlineLink('p', 'sm'), { font: '13px', line: '16px', min: '0px', pad: '0px', edge: '0px' });
 });
 
 const standaloneLink = async () => {
@@ -108,8 +129,8 @@ const standaloneLink = async () => {
   }
 };
 
-test('a standalone link button keeps the 13px base size', async () => {
-  assert.deepEqual(await standaloneLink(), { font: '13px', line: '16px', min: '0px' });
+test('a standalone link button keeps the 13px base size and the 24px tap floor', async () => {
+  assert.deepEqual(await standaloneLink(), { font: '13px', line: '16px', min: '24px' });
 });
 
 const sizedLink = async (size) => {
@@ -124,9 +145,9 @@ const sizedLink = async (size) => {
   }
 };
 
-test('an sm or lg link keeps its size font and no box height', async () => {
-  assert.deepEqual(await sizedLink('sm'), { font: '13px', min: '0px' });
-  assert.deepEqual(await sizedLink('lg'), { font: '15px', min: '0px' });
+test('an sm or lg link keeps its size font and the 24px tap floor', async () => {
+  assert.deepEqual(await sizedLink('sm'), { font: '13px', min: '24px' });
+  assert.deepEqual(await sizedLink('lg'), { font: '15px', min: '24px' });
 });
 
 // An sm button and a pill dropdown trigger stand level at 32px. #814

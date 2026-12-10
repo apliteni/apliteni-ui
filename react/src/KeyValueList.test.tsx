@@ -11,7 +11,7 @@ import { tokensFor, substitute, kitCssFor, parseColour, ratio, desugar } from '.
 import { specificity, selectorList, sheetText } from '../../stories/lib/focus-walk.js';
 import { KeyValueList, DrawerSection } from './KeyValueList';
 import { WideDrawer, CopyIdentifier } from './KeyValueList.stories';
-import type { CSSProperties, ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { Dropdown } from './Dropdown';
 import { SelectField, TextField } from './Field';
 
@@ -72,25 +72,6 @@ it('passes native attributes and keeps caller classes', () => {
   expect(container.querySelector('section')).toHaveClass('ui-drawer__section', 'custom-section');
   expect(container.querySelector('dl')).toHaveClass('ui-kv--two-columns', 'custom-list');
   expect(container.querySelector('dl')).toHaveAttribute('aria-label', 'Facts');
-});
-
-it('widens the label column with labelWidth, and sizes it to its widest label by default', () => {
-  const { container } = render(<KeyValueList rows={[{ label: 'Account number', value: 'DE00' }]} labelWidth="10rem" />);
-  expect(container.querySelector('dl')!.style.getPropertyValue('--ui-kv-label')).toBe('10rem');
-  expect(kvSheet()).toContain('grid-template-columns: var(--ui-kv-label, fit-content(calc(var(--space-6) * 8))) minmax(0, 1fr)');
-  expect(kvSheet()).toContain('grid-template-columns: repeat(2, var(--ui-kv-label, fit-content(calc(var(--space-6) * 8))) minmax(0, 1fr))');
-});
-
-it('keeps one value edge across lists in one drawer through the shared label width', () => {
-  const { container } = render(
-    <section style={{ '--ui-kv-label': '9rem' } as CSSProperties}>
-      <KeyValueList rows={[{ label: 'Reference', value: 'INV-1001' }]} />
-      <KeyValueList rows={[{ label: 'Account number', value: 'DE00' }]} />
-    </section>
-  );
-  const lists = [...container.querySelectorAll('dl.ui-kv')];
-  expect(lists).toHaveLength(2);
-  for (const list of lists) expect(getComputedStyle(list).getPropertyValue('--ui-kv-label')).toBe('9rem');
 });
 
 it('has no axe violations for sections, missing and redacted values', async () => {

@@ -64,9 +64,7 @@ panel.
 
 **What the user sees.** The panel slides in over a scrim. The body groups by heading.
 `DrawerSection` puts a heading on a 1px line, and groups stand 32px apart. `KeyValueList` shows label
-and value pairs, in one or two columns. A value stays beside its label. The label column is as wide
-as its widest label, so a two-word label stays on one line while the window has room. `labelWidth`
-sets the column to a width of your own, such as `10rem`. An icon button at the end of
+and value pairs, in one or two columns. A value stays beside its label. An icon button at the end of
 a value, such as a copy button, stays on the value's line. Nothing in a drawer draws a card, a row
 rule or an `<hr>`. The actions stay outside the scrolling body. Under reduced motion the panel does
 not slide.
