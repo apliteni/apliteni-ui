@@ -418,9 +418,6 @@
   line-height: var(--line-detail);
   color: var(--text);
 }
-@media (pointer: coarse) {
-  .ui-dropdown__item { min-height: var(--tap-min, 44px); }
-}
 /* A hovered row takes the quiet neutral ground. Hover is a fill and an outline means focus,
    so a hovered row draws no edge. rev_32e9894c9f71/d76 why: docs/foundations.md#elevation */
 .ui-dropdown__item[aria-expanded="true"],
@@ -496,7 +493,7 @@
 .ui-dropdown__item.is-disabled.is-selected > .ui-dropdown__box { background: var(--disabled-ink); border-color: var(--disabled-ink); }
 .ui-dropdown__item.is-disabled.is-selected > .ui-dropdown__box::after { border-color: var(--disabled-surface); }
 @media (hover: hover) {
-  .ui-dropdown__item:not(.is-selected, .is-disabled):hover:not(:focus-visible) > .ui-dropdown__box { border-color: var(--strong); }
+  .ui-dropdown__item:not(.is-selected):not(.is-disabled):hover:not(:focus-visible) > .ui-dropdown__box { border-color: var(--strong); }
 }
 @media (forced-colors: active) {
   .ui-dropdown__item.is-selected > .ui-dropdown__box { background: Highlight; }
@@ -847,6 +844,9 @@
    why: docs/foundations.md#a-field-is-16px-on-a-touch-screen */
 @media (pointer: coarse) {
   .ui-field > .ui-dropdown > .ui-dropdown__trigger { font-size: 16px; }
+}
+@media (pointer: coarse) {
+  .ui-dropdown__item { min-height: var(--tap-min, 44px); }
 }
 
 /* A ghost trigger has no edge to show where it starts, so its value starts on the column
