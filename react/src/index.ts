@@ -140,6 +140,7 @@ export { Chart } from './Chart';
 export type {
   ChartProps, ChartTone, ChartPeriod, ChartEstimate, ChartSeries, ChartBridgeStep, ChartBridgeTones, ChartLookSeries,
 } from './Chart';
+export type { ChartFlow, ChartFlowOrder } from './chart-flow';
 export type {
   ChartLineLook, ChartAreaLook, ChartStackedLook, ChartDonutLook, ChartMonthsLook, ChartSlice,
 } from './chart-looks';
