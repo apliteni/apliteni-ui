@@ -726,6 +726,7 @@ a.ui-identity:hover { color: var(--strong); }
   border-end-end-radius: var(--radius-md);
 }
 @media (hover: hover) and (forced-colors: none) {
+  :is(.ui-card--flat > .ui-table, .ui-card--flat > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target, :has(> .ui-table__selection :checked)) { background-color: transparent; }
   :is(.ui-card--flat > .ui-table, .ui-card--flat > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target, :has(> .ui-table__selection :checked)) > :is(td:first-child, td:last-child, th:first-child, th:last-child) {
     --ui-hover-arc: var(--surface-3) calc(var(--radius-md) - 1.5px), transparent calc(var(--radius-md) - 0.5px);
     --ui-hover-fill: linear-gradient(var(--surface-3), var(--surface-3));
@@ -745,6 +746,7 @@ a.ui-identity:hover { color: var(--strong); }
     border-end-end-radius: var(--radius-md);
     background-position: right top, right bottom, calc(100% - 1px) center, left center, center;
   }
+  .ui-card--flat > .ui-table-scroll:focus-visible > .ui-table--pinned.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target, :has(> .ui-table__selection :checked)) > :is(td, th):first-child { clip-path: inset(0 0 0 calc(var(--ring-gap-width) + var(--ring-width)) round calc(var(--radius-md) - var(--ring-gap-width) - var(--ring-width)) 0 0 calc(var(--radius-md) - var(--ring-gap-width) - var(--ring-width))); }
 }
 .ui-card > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))):first-child { margin-top: calc(-1 * var(--ui-card-pad-block)); }
 .ui-card > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))):last-child { margin-bottom: calc(-1 * var(--ui-card-pad-block)); }

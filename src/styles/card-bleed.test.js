@@ -34,8 +34,10 @@
  *   calc(), so the size is read from the declaration in table.css,
  * - a card that holds a row table keeps its 12px corners at the top, and in a flat card a
  *   selected or hovered row's end cells take the same corner. A hovered row's end cells draw
- *   its rules round that corner, and its rules run under a cell's border. JSDOM has no
- *   :hover, so the gate reads `:hover` in table.css as the class of one row,
+ *   its rules round that corner, and its rules run under a cell's border. The hovered row
+ *   paints no ground of its own, and while a pinned frame holds the ring, the clip of its
+ *   first cell keeps the round start. JSDOM has no :hover or :focus-visible, so the gate
+ *   reads each in table.css as a class,
  * - the soft line of `.ui-hairline` draws only on a light block with no box, such as a
  *   flat card, and never in a boxed card or in dark.
  *
@@ -77,6 +79,7 @@ const PAGE = `<div class="ui-app"><main class="ui-app__main"><h1>Campaigns</h1>
   <section class="ui-card" id="viewer"><div class="ui-card__viewer"><div class="ui-toolbar"></div></div></section>
   <section class="ui-card ui-card--flat" id="flat"><table class="ui-table ui-table--hover">${ROWS}</table></section>
   <section class="ui-card ui-card--flat" id="flat-frame"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></section>
+  <section class="ui-card ui-card--flat" id="flat-ring"><div class="ui-table-scroll ringed"><table class="ui-table ui-table--hover ui-table--pinned">${ROWS}</table></div></section>
   <section class="ui-card ui-card--flat ui-card--pad-sm" id="flat-sm"><table class="ui-table ui-table--hover">${ROWS}</table></section>
   <section class="ui-card ui-card--flat" id="flat-row"><div class="ui-card__row"><div>Weekly summary</div></div></section>
   <section class="ui-card ui-hairline" id="closing">Revoke access</section>
@@ -96,7 +99,7 @@ const clear = (colour) => /^rgba\(0, 0, 0, 0\)$|^transparent$|\/\s*0\)$/.test(co
 
 /** Every finding for the sheets in both themes at each width, and the count of cases read. */
 export function checkBleed(given = SHEETS, widths = WIDTHS) {
-  const sheets = { ...given, table: given.table.replaceAll(':hover', '.hovered') };
+  const sheets = { ...given, table: given.table.replaceAll(':hover', '.hovered').replaceAll(':focus-visible', '.ringed') };
   const problems = [];
   let measured = 0;
   for (const theme of ['light', 'dark']) for (const width of widths) {
@@ -148,7 +151,10 @@ export function checkBleed(given = SHEETS, widths = WIDTHS) {
         if (hoverEnds.some((r) => r !== radius)) problems.push(at(`#${id}: the hovered row's band ends are ${hoverEnds.join(' and ')}`));
         if (hovered.some((cell) => (cell.backgroundImage.match(/radial-gradient/g) || []).length !== 2)) problems.push(at(`#${id}: the hovered row's rules stop short of its round ends`));
         if (hovered.some((cell) => cell.backgroundOrigin !== 'border-box')) problems.push(at(`#${id}: the hovered row's rules break at a cell's border`));
+        if (!clear(getComputedStyle(card.querySelector('tr.hovered')).backgroundColor)) problems.push(at(`#${id}: the hovered row's own ground shows behind its round ends`));
       }
+      const ringed = getComputedStyle(document.querySelector('#flat-ring tr.hovered').firstElementChild).clipPath;
+      if (!/^inset\(.* round /.test(ringed)) problems.push(at(`#flat-ring: the ring's clip cuts the hovered row's round start square, as ${ringed}`));
       // A card that holds a row table keeps its 12px corners at the top, plain or flat (#1009).
       for (const id of ['rows', 'frame', 'flat', 'flat-frame']) {
         const cs = getComputedStyle(document.getElementById(id));
@@ -245,6 +251,8 @@ test('the bleed check rejects the hangs, bleeds, insets and lost box of 0.190.0'
     ['the hovered band ends', swap('table', '    --ui-hover-x: 100%;\n    border-start-start-radius: var(--radius-md);', '    --ui-hover-x: 100%;\n    border-start-start-radius: 0;'), "#flat-frame: the hovered row's band ends are 0px", 1280],
     ['the hovered rules', swap('table', 'radial-gradient(circle at var(--ui-hover-x) 0, var(--ui-hover-arc)), ', ''), "#flat: the hovered row's rules stop short of its round ends", 1280],
     // An inset rule whose background fills the cell again runs to the band's ends.
+    ['the hovered row ground', swap('table', ':has(> .ui-table__selection :checked)) { background-color: transparent; }', ':has(> .ui-table__selection :checked)) { }'), "#flat: the hovered row's own ground shows behind its round ends", 1280],
+    ['the hovered ring clip', swap('table', ' round calc(var(--radius-md) - var(--ring-gap-width) - var(--ring-width)) 0 0 calc(var(--radius-md) - var(--ring-gap-width) - var(--ring-width)))', ')'), "#flat-ring: the ring's clip cuts the hovered row's round start square", 1280],
     ['the hovered rule origin', swap('table', '    background-repeat: no-repeat;\n    background-origin: border-box;\n', '    background-repeat: no-repeat;\n'), "#flat-frame: the hovered row's rules break at a cell's border", 1280],
     ['the header rule size', swap('table', '  background-size: calc(100% - var(--cell-edge)) 1px;', '  background-size: 100% 1px;'), "#flat: the header rule runs past the card's text edge", 1280],
     // A viewer that stops bleeding does the same.

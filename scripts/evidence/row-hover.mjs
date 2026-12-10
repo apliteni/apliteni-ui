@@ -16,7 +16,7 @@ const ORIGIN = 'http://storybook.test';
 
 const browser = await chromium.launch({ executablePath: process.env.UI_CHROME });
 
-async function hovered({ width, height, theme, scale = 1, row = 'Test plan', forced = false }) {
+async function hovered({ width, height, theme, scale = 1, row = 'Test plan', forced = false, narrow = false, ring = false }) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, timezoneId: 'UTC', forcedColors: forced ? 'active' : 'none' });
   await ctx.route(`${ORIGIN}/**`, async (route) => {
     const file = path.join(built, decodeURIComponent(new URL(route.request().url()).pathname));
@@ -32,6 +32,10 @@ async function hovered({ width, height, theme, scale = 1, row = 'Test plan', for
   await target.waitFor();
   await page.evaluate(() => document.fonts.ready);
   await target.scrollIntoViewIfNeeded();
+  const frame = page.locator('.ui-table-scroll');
+  if (narrow) await frame.evaluate((el) => { el.closest('.ui-card').style.maxWidth = '430px'; });
+  if (narrow && !ring) await frame.evaluate((el) => { el.scrollLeft = 30; });
+  while (ring && !(await frame.evaluate((el) => el === document.activeElement))) await page.keyboard.press('Tab');
   await target.hover();
   return { ctx, page, target };
 }
@@ -48,9 +52,9 @@ try {
     await ctx.close();
   }
   for (const theme of ['dark', 'light']) {
-    for (const [name, row, forced] of [['ends', 'Test plan', false], ['beside-selected', 'Access checklist', false], ['forced', 'Test plan', true]]) {
+    for (const [name, row, forced, narrow, ring] of [['ends', 'Test plan', false], ['beside-selected', 'Access checklist', false], ['forced', 'Test plan', true], ['scrolled', 'Test plan', false, true], ['ring', 'Test plan', false, true, true]]) {
       if (forced && theme === 'light') continue;
-      const { ctx, page, target } = await hovered({ width: 1280, height: 800, theme, scale: 2, row, forced });
+      const { ctx, page, target } = await hovered({ width: 1280, height: 800, theme, scale: 2, row, forced, narrow, ring });
       const frame = await page.locator('.ui-table-scroll').boundingBox();
       const box = await target.boundingBox();
       await save(page, `${theme}-${name}`, { x: frame.x, y: box.y - 60, width: frame.width, height: box.height + 120 });

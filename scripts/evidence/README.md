@@ -54,7 +54,9 @@ the screen has to look off the screen.
 A hovered row in a flat table card is its own subject (#1104). The rig shoots the
 Selected rows showcase off a built Storybook, with one row under the pointer. It
 takes the 10 review sizes in dark, then close views of the row's ends, of a row
-beside a selected row and of forced colours. No automated test compares these
+beside a selected row and of forced colours. Two more close views cap the card at
+430px: one scrolls the frame 30px sideways, and one presses Tab until the frame
+holds the ring. No automated test compares these
 images. The JSDOM checks in `src/styles/card-bleed.test.js` hold the shape:
 
 ```sh
