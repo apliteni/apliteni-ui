@@ -25,7 +25,7 @@ export const MAIL_TOKENS = {
 } as const;
 const T = Object.fromEntries(Object.entries(MAIL_TOKENS).map(([k, [, v]]) => [k, v])) as { [K in keyof typeof MAIL_TOKENS]: (typeof MAIL_TOKENS)[K][1] };
 
-export const SENDER = 'Acme Finance';
+const SENDER = 'Acme Finance';
 export const ALL_TASKS_URL = 'https://finance.example.com/tasks?assignee=me';
 
 export type Mail = { title: string; from: string; to: string; sent: string; subject: string; preheader: string; text: string; html: string };

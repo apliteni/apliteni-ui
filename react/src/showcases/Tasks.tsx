@@ -15,9 +15,9 @@ import {
 } from './tasks-data';
 import './Tasks.css';
 
-export type TaskView = 'table' | 'board';
-export type TaskGroup = 'status' | 'assignee' | 'due';
-export type TaskLoad = 'ready' | 'empty' | 'loading' | 'error';
+type TaskView = 'table' | 'board';
+type TaskGroup = 'status' | 'assignee' | 'due';
+type TaskLoad = 'ready' | 'empty' | 'loading' | 'error';
 export type TasksProps = {
   view?: TaskView;
   group?: TaskGroup;

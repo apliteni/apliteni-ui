@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type SVGAttributes } from 'react';
 
-export type SuccessMark = 'line' | 'circled';
+type SuccessMark = 'line' | 'circled';
 export type SuccessCheckProps = Omit<SVGAttributes<SVGSVGElement>, 'children'> & {
   /** `line` is the bare Lucide check and draws itself on; `circled` is Lucide
    *  circle-check-big at 20px, the kit's label size, drawn at rest. */

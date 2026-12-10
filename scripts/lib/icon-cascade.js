@@ -19,7 +19,7 @@ import { JSDOM } from 'jsdom';
  * in a cascade of its own that `width` never enters, so foldLogicalDims()
  * rewrites it onto its physical counterpart before anything is measured. */
 export const DIMS = ['width', 'height'];
-export const LOGICAL_DIMS = new Map([['inline-size', 'width'], ['block-size', 'height']]);
+const LOGICAL_DIMS = new Map([['inline-size', 'width'], ['block-size', 'height']]);
 
 /** Both spellings, for the checks that read a rule before it has been folded. */
 export const SIZING_PROPS = [...DIMS, ...LOGICAL_DIMS.keys()];
@@ -62,7 +62,7 @@ export const blankStrings = (css) => {
  * on a dev machine and never in CI: site/public/ is gitignored and holds the
  * built Storybook, so a developer who has run a build would have every sweep
  * below harvest `<svg class="…">` out of that bundle. */
-export const SKIP_DIRS = new Set(['node_modules', 'dist', 'public', 'storybook-static']);
+const SKIP_DIRS = new Set(['node_modules', 'dist', 'public', 'storybook-static']);
 
 /* Every file under `dir`, depth-first, build output excluded. Pruning is by NAME
  * and applies at any depth; pass `skipped` an array and every directory refused
@@ -208,7 +208,7 @@ export function selectorParts(selectorText) {
  * combinator in front of it. `.a>svg` and `.a > svg` are the same two compounds:
  * split on whitespace the first is one token, `svg` is not its leaf, and the
  * rule deciding the icon looks like a rule about nothing. */
-export function compoundsOf(sel) {
+function compoundsOf(sel) {
   const out = [];
   let cur = '';
   let comb = '';
@@ -225,7 +225,7 @@ export function compoundsOf(sel) {
 }
 
 /** The compound a selector actually selects — `svg` out of `.rx-tbl>svg`. */
-export const leafOf = (sel) => compoundsOf(sel.trim()).pop()?.[1] ?? '';
+const leafOf = (sel) => compoundsOf(sel.trim()).pop()?.[1] ?? '';
 
 /** A compound with every functional pseudo's argument list emptied out. */
 const withoutArgs = (compound) => {
@@ -626,7 +626,7 @@ export const UNRESOLVED = 'ui-unresolved-interpolation';
  * stories/foundations/Iconography.stories.js uses. Anything else (a call, an
  * expression, a single-quoted const, one imported from elsewhere) becomes
  * UNRESOLVED, which is a failure only if it lands inside an icon-sizing rule. */
-export function resolveInterpolations(body, source, depth = 0) {
+function resolveInterpolations(body, source, depth = 0) {
   return body.replace(/\$\{([^}]*)\}/g, (_whole, expr) => {
     const name = expr.trim();
     if (depth < 4 && /^[A-Za-z_$][\w$]*$/.test(name)) {

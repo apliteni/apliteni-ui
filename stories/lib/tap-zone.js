@@ -680,7 +680,7 @@ export async function settle(browser, { subjects, css, width, coarse, rounds = 6
  * kit untouched and call that a green.
  */
 /** The tallest page the rig lays out. A control below it has no reach to measure. */
-export const VIEW_CAP = 20000;
+const VIEW_CAP = 20000;
 
 export async function pass(browser, { subjects, css, width, coarse, size, interior = 8, families = [], within = [], rounds = 6, viewportHeight }) {
   const ctx = await browser.newContext({
@@ -788,7 +788,7 @@ export const shrinks = (b, a, size) => {
 };
 
 /** True when every ancestor that cuts the target across scrolls on the inline axis. */
-export const cutAtScroll = (t) => (t.cuts ?? []).length > 0 && t.cuts.every((c) => c === 'scroll');
+const cutAtScroll = (t) => (t.cuts ?? []).length > 0 && t.cuts.every((c) => c === 'scroll');
 
 /**
  * The two passes' targets, paired by story, name, label and order. A target only in

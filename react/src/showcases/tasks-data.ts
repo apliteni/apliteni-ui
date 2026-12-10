@@ -7,7 +7,7 @@ export type Person = { id: string; name: string };
 // `name` is the row key that the kit table needs. It holds the task id.
 export type Task = { name: string; title: string; assignee: string; status: Status; due: string; act?: never };
 
-export const TODAY = '2026-11-26';
+const TODAY = '2026-11-26';
 export const TASK_URL = 'https://finance.example.com/tasks/';
 export const SETTINGS_URL = 'https://finance.example.com/settings/notifications';
 
@@ -26,7 +26,7 @@ export const PEOPLE: Person[] = [
   { id: 'p6', name: 'Lea Brandt' },
 ];
 /** The person who reads the page. */
-export const ME = PEOPLE[0];
+const ME = PEOPLE[0];
 
 export const TASKS: Task[] = [
   { name: 'T-118', title: 'Match the October bank statement', assignee: 'p1', status: 'todo', due: '2026-11-23' },

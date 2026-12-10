@@ -183,7 +183,7 @@ export const inNet = (rule) => rule.at.some((p) => REDUCE.test(p));
 
 // The state hooks a selector names: a class or attribute that a script or the
 // platform switches. A compound is the same element with or without one.
-export const HOOKS = [
+const HOOKS = [
   '[hidden]', '[open]', ':checked', '.is-open', '.open', '.show', '.is-visible', '.is-leaving', '.is-revealed',
   '.is-collapsed', '.is-selected', '.is-active', '.is-up', '.is-seen', '[data-view',
 ];

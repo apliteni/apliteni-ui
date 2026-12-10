@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { kitSheetNames } from '../../scripts/lib/icon-cascade.js';
 
-export const blankComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+const blankComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
 
 /** Every selector whose rule claims the label or the chip rank, with where it says so. */
 export const rankedSelectors = (dir) => kitSheetNames(dir).flatMap((rel) => {

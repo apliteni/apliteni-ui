@@ -27,7 +27,7 @@ export type AppShellGroup = { label: string; sections: (AppShellSection & { item
 /** The sidebar takes group labels or sub-items, never both (#843). */
 type AppShellNav = { sections: AppShellSection[]; groups?: never } | { groups: AppShellGroup[]; sections?: never };
 /** A product's own row in the account menu, such as Account settings or Support (#736). */
-export type AppShellAccountItem = { label: string; icon?: string; href?: string; onSelect?: () => void;
+type AppShellAccountItem = { label: string; icon?: string; href?: string; onSelect?: () => void;
   /** A link to another site: it opens in a new tab and ends with the external-link glyph (#877). */
   external?: boolean };
 export type AppShellProps = AppShellNav & {

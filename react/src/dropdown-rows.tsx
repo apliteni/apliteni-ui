@@ -126,7 +126,7 @@ export function PanelError({ error, id, role, onRetry }: { error: DropdownError;
 
 // A trailing status word: plain text, no chip. The tone field stays for callers that
 // still pass it, but the band design draws every status the same (#1061).
-export function RowBadge({ badge }: { badge: DropdownBadge }) {
+function RowBadge({ badge }: { badge: DropdownBadge }) {
   const text = typeof badge === 'string' ? badge : badge.text;
   return <span className="ui-dropdown__badge">{text}</span>;
 }
@@ -230,7 +230,7 @@ function PartsAside({ entry, id }: { entry: DropdownItem; id: string }) {
 }
 
 /** A muted row's state word, or nothing for a blank one. */
-export const mutedOf = (it: DropdownItem | undefined) => it?.muted?.trim() || '';
+const mutedOf = (it: DropdownItem | undefined) => it?.muted?.trim() || '';
 
 /** The trigger's words for a chosen row: a muted row keeps its state word there too. */
 export const shownOf = (it: DropdownItem | undefined) => (mutedOf(it) ? `${it?.label} (${mutedOf(it)})` : it?.label);

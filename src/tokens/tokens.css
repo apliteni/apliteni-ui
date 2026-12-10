@@ -7,12 +7,7 @@
 
 :root {
   /* -- Brand ramp (theme-invariant hues) ---------------------------------- */
-  --purple-900: #4c1f94;
-  --purple-700: #6a2dcc;
   --purple-500: #9b5dff;
-  --purple-400: #b479ff;
-  --cyan-500:   #20dcf5;
-  --green-500:  #98ff8f;
 
   /* -- Radius scale ------------------------------------------------------- */
   --radius-xs: 6px;
@@ -86,8 +81,6 @@
   --line-display: 3.5rem;    /* 56px: hero, leading figure */
 
   --tracking-tight: -0.01em;
-  --tracking-normal: 0;
-  --tracking-wide: 0.04em;
   --tracking-caps: 0.14em; /* nothing in the kit reads it since #268; consumer rules still may */
 
   /* -- Motion -------------------------------------------------------------

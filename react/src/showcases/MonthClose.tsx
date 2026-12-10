@@ -41,7 +41,7 @@ export function monthChecks(stage: MonthCloseStage, onAct: () => void): WizardSt
 }
 
 /** The check to work on at a stage, or the final step's id. */
-export const workingCheck = (stage: MonthCloseStage) => CHECKS[STAGES.indexOf(stage)]?.id ?? 'final';
+const workingCheck = (stage: MonthCloseStage) => CHECKS[STAGES.indexOf(stage)]?.id ?? 'final';
 
 export function MonthCloseChecks({ stage, onStage, month = 'October', open, onOpenChange }: {
   stage: MonthCloseStage; onStage: (stage: MonthCloseStage) => void; month?: string; open?: string; onOpenChange?: (id: string) => void }) {

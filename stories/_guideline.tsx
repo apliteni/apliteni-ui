@@ -172,7 +172,7 @@ const Cell = ({ kind, caption, children }: { kind: 'do' | 'dont'; caption: strin
   </div>;
 
 /** The rule's full address: this page's address with the rule's id as the fragment. */
-export const ruleAddress = (id: string) => {
+const ruleAddress = (id: string) => {
   const url = new URL(window.location.href);
   url.hash = id;
   return url.href;

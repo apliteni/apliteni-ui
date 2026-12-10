@@ -23,7 +23,7 @@ class ToolBoundary extends React.Component {
   }
 }
 
-export const InspectorToggle = () => {
+const InspectorToggle = () => {
   const [globals, updateGlobals] = useGlobals();
   const ready = Boolean(globals) && 'inspect' in globals;
   const on = globals?.inspect === 'on';
