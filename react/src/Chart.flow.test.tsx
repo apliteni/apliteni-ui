@@ -5,6 +5,7 @@
 // mocks the scroller's.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Chart } from './Chart';
@@ -29,7 +30,7 @@ const ControlledFlow = () => {
 };
 /** A mark's hit area: a node's rect is the mark itself, a band's is its first path. */
 const hitOf = (id: string) => {
-  const mark = [...plot().querySelectorAll('[data-mark]')].find((el) => el.getAttribute('data-mark') === id) as Element;
+  const mark = plot().querySelector(`[data-mark="${id}"]`) as Element;
   return mark.classList.contains('ui-chart__hit') ? mark : mark.querySelector('.ui-chart__hit')!;
 };
 const hoverFlow = (id: string) => fireEvent.mouseMove(hitOf(id));
@@ -96,7 +97,7 @@ it('joins the smallest uses into one neutral Other node at maxNodes 7', () => {
   const other = m.uses[m.uses.length - 1];
   expect(other.value).toBe(500); // Gifts 210 + Bank fees 170 + Subscriptions 120
   expect(other.tone).toBe('neutral');
-  expect(other.id).toBe('use:\u0000other');
+  expect(other.id).toBe('use-other');
   // Every source is kept: there are four, under the seven the cap allows.
   expect(m.sources.map((n) => n.name)).toEqual(['Salary', 'Freelance', 'Dividends', 'Refunds']);
   expect(m.sources.every((n) => n.tone !== 'neutral')).toBe(true);
@@ -121,7 +122,17 @@ it('keeps the joined node id distinct from a node named like otherLabel', () => 
   const ids = m.sources.map((n) => n.id);
   expect(new Set(ids).size).toBe(ids.length);
   expect(m.sources.find((n) => n.id === 'source:other')?.tone).toBe('accent');
-  expect(m.sources.find((n) => n.id === 'source:\u0000other')?.tone).toBe('neutral');
+  expect(m.sources.find((n) => n.id === 'source-other')?.tone).toBe('neutral');
+});
+
+it('writes the joined id in printable characters the HTML parser keeps', () => {
+  const html = renderToStaticMarkup(
+    <Chart variant="flow" title="Money flow, November 2026" flows={FLOWS} format={eur} />,
+  );
+  expect(html, 'no null character reaches the markup').not.toContain('\u0000');
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  expect(doc.querySelector('[data-mark="use-other"]'), 'the joined use node keeps its printable id').not.toBeNull();
+  expect(doc.querySelector('[data-anchor="use-other"]'), 'the anchor keeps the same printable id').not.toBeNull();
 });
 
 it('draws kept nodes in the input order when order is input', () => {
@@ -171,7 +182,7 @@ it('opens the readout on a band or a node with its amount and share', () => {
   expect(screen.getByRole('tooltip').querySelector('.ui-tip__label')).toHaveTextContent('Salary');
   expect(screen.getByRole('tooltip').querySelector('.ui-tip__value')).toHaveTextContent('€4,200');
   expect(screen.getByRole('tooltip').querySelector('.ui-tip__detail')).toHaveTextContent('72.4% of money in');
-  hoverFlow('use:\u0000other');
+  hoverFlow('use-other');
   expect(screen.getByRole('tooltip').querySelector('.ui-tip__label')).toHaveTextContent('Other');
   expect(screen.getByRole('tooltip').querySelector('.ui-tip__detail')).toHaveTextContent('8.6% of money out');
 });
