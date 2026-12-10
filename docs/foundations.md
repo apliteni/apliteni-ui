@@ -743,8 +743,8 @@ The whole system applies to a coarse pointer, because a coarse pointer has no ho
 of the `steps` pager keep the floor on every touch screen: the steps stand 12px apart, and each
 layer reaches 6px past its 32px step. With a mouse the steps stand 4px apart at every width. A
 field action, such as the eye or the clear cross, also keeps the floor on every touch screen. It
-draws a 32px disc, and its layer reaches 6px past the disc to make 44. The layer stays inside the
-field, which is at least 36px high there. `--tap-min` is a token, and you can move it.
+draws a 32px disc, and its layer reaches 6px past the disc to make 44. On a 32px or a 36px field
+the layer reaches 6px or 4px past the field's edge. `--tap-min` is a token, and you can move it.
 
 **A row that already has the room opens nothing.** The shell's band stays a 52px row, and its
 controls reach 44px targets in the room that the band already has.

@@ -1252,9 +1252,9 @@ row gives each control `size="sm"`: the search field, the filter bar, a dropdown
 button. They are 32px high, and on a touch screen the tap layer gives each 44px. A wordless small
 button is a circle of that height. The size prop sets the height, not the page structure. So a search field or a
 filter bar in a wrapper, or on a line of its own outside the toolbar, keeps it. On a touch screen a
-small button or Segmented keeps 32px as a direct child of `.ui-toolbar`, and its tap layer gives 44px. Without React, the classes
-are `.ui-input--sm`, `.ui-filter-bar--sm`, `.ui-dropdown--sm`, `.ui-seg--sm` and `.ui-btn--sm`. The
-small search field stops at 320px. `.ui-toolbar--split` puts the last control at the end of the row,
+small button or Segmented keeps 32px as a direct child of `.ui-toolbar`, and its tap layer gives 44px. Without React, the classes are `.ui-input--sm`, `.ui-filter-bar--sm`, `.ui-dropdown--sm`, `.ui-seg--sm` and `.ui-btn--sm`, and the medium step is `.ui-input--md`, `.ui-dropdown--md` and so on.
+A field without React wraps its input in `.ui-tap`, the wrapper that carries the 44px layer:
+`<span class="ui-tap"><input class="ui-input ui-input--sm"></span>`. The small search field stops at 320px. `.ui-toolbar--split` puts the last control at the end of the row,
 also on a phone.
 
 A small [query search](#query-search) takes `size="sm"`, and its chips are then a small filter bar.

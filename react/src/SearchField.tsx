@@ -39,7 +39,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
     <span className="ui-input-group__icon" dangerouslySetInnerHTML={{ __html: icon('search') }} />
     <input ref={setRef} {...props} type="search" aria-label={ariaLabel}
       onInput={event => { track(event); props.onInput?.(event); }}
-      className={['ui-input', size === 'sm' && 'ui-input--sm', size === 'lg' && 'ui-input--lg', className].filter(Boolean).join(' ')} />
+      className={['ui-input', size === 'sm' && 'ui-input--sm', size === 'md' && 'ui-input--md', size === 'lg' && 'ui-input--lg', className].filter(Boolean).join(' ')} />
     {hasText && !props.disabled && !props.readOnly && <GlyphAction glyph="x" name="Clear search"
       onClick={() => { if (input.current) clearInput(input.current); }} />}
   </div>;

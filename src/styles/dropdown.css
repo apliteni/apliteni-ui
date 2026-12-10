@@ -153,9 +153,10 @@
   font-size: var(--text-base);
   font-weight: var(--weight-normal);
   line-height: var(--line-body);
-  /* Its own compact block, not the md trigger's: the body line already makes it
-     taller, and the tap layer adds the rest on a touch screen. */
-  padding-block: 7px;
+  /* The text trigger's own block, not the md trigger's 9px: its body line already
+     stands taller, and 5px of padding keeps the trigger at the 36px md step
+     (5 + 24 line + 5 + 2 edges). why: docs/components.md#dropdown */
+  padding-block: 5px;
   padding-inline: var(--space-3);
   margin-inline-start: calc(var(--space-3) * -1);
 }
@@ -796,7 +797,7 @@
 /* A field dropdown of the default size takes the large step in a form, as the field beside it.
    Outside a form it keeps the trigger's medium step. why: docs/components.md#one-control-size-in-a-form */
 :where(.rx-modal, .ui-drawer, .ui-card, .ui-auth__card):has(.ui-field)
-  .ui-field > .ui-dropdown:not(.ui-dropdown--sm, .ui-dropdown--lg) > .ui-dropdown__trigger {
+  .ui-field > .ui-dropdown:not(.ui-dropdown--sm, .ui-dropdown--md, .ui-dropdown--lg) > .ui-dropdown__trigger {
   padding: var(--space-3) var(--space-4);
   font-size: var(--text-base); line-height: var(--line-body);
 }

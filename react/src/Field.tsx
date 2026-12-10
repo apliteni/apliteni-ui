@@ -133,7 +133,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
     type={action === 'reveal' && shown ? 'text' : type} aria-describedby={describedBy}
     inputMode={type === 'number' ? 'decimal' : props.inputMode}
     onInput={event => { track(event); props.onInput?.(event); }}
-    className={`ui-input${size === 'sm' ? ' ui-input--sm' : ''}${size === 'lg' ? ' ui-input--lg' : ''}${error ? ' is-invalid' : ''} ${className}`} />;
+    className={`ui-input${size === 'sm' ? ' ui-input--sm' : ''}${size === 'md' ? ' ui-input--md' : ''}${size === 'lg' ? ' ui-input--lg' : ''}${error ? ' is-invalid' : ''} ${className}`} />;
   const end = <ActionEnd {...{ action, id, label, input, shown, hasText }} onToggle={() => setShown(!shown)}
     disabled={props.disabled} readOnly={props.readOnly} />;
   return <Frame {...{ id, label, hint, error, required }}>
@@ -156,9 +156,16 @@ export function SelectField({ label, hint, error, required, size, className = ''
   const id = useId();
   const select = useRef<HTMLSelectElement | null>(null);
   return <Frame {...{ id, label, hint, error, required }}>
-    <span className="ui-tap" onClick={() => select.current?.focus()}>
+    <span className="ui-tap" onClick={(event) => {
+      if (event.target !== select.current) {
+        select.current?.focus();
+        if (typeof select.current?.showPicker === 'function') {
+          try { select.current.showPicker(); } catch { /* no picker in this engine: the focus stays */ }
+        }
+      }
+    }}>
       <select ref={select} {...props} {...wiring(id, hint, error)} required={required}
-        className={`ui-select${size === 'sm' ? ' ui-select--sm' : ''}${size === 'lg' ? ' ui-select--lg' : ''}${error ? ' is-invalid' : ''} ${className}`}>{children}</select>
+        className={`ui-select${size === 'sm' ? ' ui-select--sm' : ''}${size === 'md' ? ' ui-select--md' : ''}${size === 'lg' ? ' ui-select--lg' : ''}${error ? ' is-invalid' : ''} ${className}`}>{children}</select>
     </span>
   </Frame>;
 }

@@ -12,8 +12,9 @@ export type Filter = { id: string; label: string; /** empty or absent while noth
 export type AddFilter = { id: string; label: string; items: DropdownEntry[] };
 export type FilterBarProps = { filters: Filter[]; label?: string; clearLabel?: string; clearVariant?: 'ghost' | 'secondary' | 'link'; disabled?: boolean; busy?: boolean;
   add?: AddFilter[]; addLabel?: string;
-  /** `sm` gives the chips, Filter and Clear all the small control height: 32px with a mouse,
-   *  44px on a touch screen, level with a small SearchField, Dropdown and Button. */
+  /** `sm` gives the chips, Filter and Clear all the small control height, 32px at every
+   *  pointer, level with a small SearchField, Dropdown and Button; a coarse pointer gets
+   *  the 44px tap layer. */
   size?: 'sm' | 'md' | 'lg';
   onClear: () => void; onChange: (id: string, value: string | undefined) => void;
   onAdd?: (id: string, value: string | undefined) => void };

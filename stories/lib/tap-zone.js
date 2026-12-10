@@ -295,6 +295,8 @@ export const PROBE = ({ html, size, interior, families, within }) => {
     '[role="link"]',
     // The switch's own input is 0x0 and visually hidden; the label is the target.
     '.ui-switch',
+    // A field's layer sits on its wrapper, a plain div with no role.
+    '.ui-tap',
   ].join(',');
 
   // The part of a box that the ancestors which clip it leave drawn. A row a scroll panel

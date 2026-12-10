@@ -284,12 +284,14 @@ export function Pagination({
       middle = (
         <span className="ui-pager__jump">
           <label htmlFor={`${uid}-jump`}>Page</label>
-          <input className="ui-input ui-pager__jump-input" id={`${uid}-jump`} type="number"
-            min={1} max={last as number} disabled={loading}
-            value={drafting ? draft : String(at)}
-            onChange={(e) => { setDrafting(true); setDraft(e.target.value); }}
-            onBlur={(e) => leaveJump(e.relatedTarget as Element | null)}
-            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitJump(); } }} />
+          <span className="ui-tap">
+            <input className="ui-input ui-input--sm ui-pager__jump-input" id={`${uid}-jump`} type="number"
+              min={1} max={last as number} disabled={loading}
+              value={drafting ? draft : String(at)}
+              onChange={(e) => { setDrafting(true); setDraft(e.target.value); }}
+              onBlur={(e) => leaveJump(e.relatedTarget as Element | null)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitJump(); } }} />
+          </span>
           <span className="ui-pager__jump-of">of {fmt(last as number)}</span>
         </span>
       );
@@ -319,10 +321,12 @@ export function Pagination({
       {sizes.length ? (
         <div className="ui-pager__size">
           <label className="ui-pager__size-label" htmlFor={`${uid}-size`}>Rows</label>
-          <select className="ui-select ui-pager__size-select" id={`${uid}-size`} disabled={loading}
-            value={size} onChange={(e) => onPageSizeChange?.(Number(e.target.value))}>
-            {sizes.map((s) => <option key={s} value={s}>{fmt(s)}</option>)}
-          </select>
+          <span className="ui-tap">
+            <select className="ui-select ui-select--sm ui-pager__size-select" id={`${uid}-size`} disabled={loading}
+              value={size} onChange={(e) => onPageSizeChange?.(Number(e.target.value))}>
+              {sizes.map((s) => <option key={s} value={s}>{fmt(s)}</option>)}
+            </select>
+          </span>
         </div>
       ) : null}
       {kind === 'steps' ? null : steps}

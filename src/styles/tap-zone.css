@@ -99,10 +99,10 @@
   }
 
   /* A field's layer sits behind its text, so a tap on the band above or below the field
-     still lands on the wrapper and can put the caret in the field. The clearance is the
-     room the field's own text and the label or hint around it leave: enough to reach the
-     floor, never past the next target. */
-  .ui-tap { isolation: isolate; --tap-clear-y: var(--tap-gap); }
+     still lands on the wrapper and can put the caret in the field. The container that
+     holds the field declares its clearance, so the layer stops at half the gap to the
+     next target; a toolbar opens the row and declares --tap-gap. #1103 */
+  .ui-tap { isolation: isolate; }
   .ui-tap::after { z-index: -1; }
 
   /* ::after on these is spoken for — the tick and the dot, the toast close's
@@ -212,6 +212,8 @@
      mark's zone 9px inside `Revoke`. Nothing down, because a dense table's
      rows share an edge and its padding is not clearance to spend. */
   .ui-table__act .ui-btn + .ui-btn { margin-inline-start: var(--tap-gap) !important; }
+  /* A tooltip host wraps each row action, so the gap opens on the hosts. #1103 */
+  .ui-table__act .ui-tip-host + .ui-tip-host { margin-inline-start: var(--tap-gap) !important; }
 
   /* A file drop's pair opens both ways: the row's own floor leaves clearance
      under a button shorter than the target, and the panel's padding is below. */
@@ -250,7 +252,10 @@
     --tap-clear-x: var(--tap-gap);
     --tap-clear-y: var(--tap-gap);
   }
-  .ui-table__act { --tap-clear-x: var(--tap-gap); --tap-clear-y: 0px; }
+  /* A 24px row button's layer measures from its padding box, so the 2px its edge
+     takes needs adding back: --tap-gap-bordered. A 32px one reaches the floor
+     either way. Nothing down, as the comment above states. #1103 */
+  .ui-table__act { --tap-clear-x: var(--tap-gap-bordered); --tap-clear-y: 0px; }
   /* A proposed value's check and dismiss mark open both ways, as a file drop's pair does: the
      field or the row around them has the room, and in a narrow cell they wrap below the value. #888 */
   .ui-proposed__acts {

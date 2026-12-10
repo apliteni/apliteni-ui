@@ -527,7 +527,7 @@
 /* A field of the default size in a form takes the large step, as a default button does.
    why: docs/components.md#one-control-size-in-a-form */
 :where(.rx-modal, .ui-drawer, .ui-card, .ui-auth__card):has(.ui-field)
-  .ui-input:not(.ui-input--sm, .ui-input--lg) {
+  .ui-input:not(.ui-input--sm, .ui-input--md, .ui-input--lg) {
   height: var(--control-height-form);
   min-height: var(--control-height-form);
   font-size: var(--text-base);
@@ -535,7 +535,7 @@
   padding: var(--space-3) 15px;
 }
 :where(.rx-modal, .ui-drawer, .ui-card, .ui-auth__card):has(.ui-field)
-  .ui-select:not(.ui-select--sm, .ui-select--lg) {
+  .ui-select:not(.ui-select--sm, .ui-select--md, .ui-select--lg) {
   height: var(--control-height-form);
   min-height: var(--control-height-form);
   font-size: var(--text-base);

@@ -898,7 +898,7 @@ export function Dropdown({
   ) : null;
 
   return (
-    <div className={cx('ui-dropdown', size === 'sm' && 'ui-dropdown--sm', size === 'lg' && 'ui-dropdown--lg', open && 'open')} id={fieldName ? undefined : id} ref={root} onKeyDown={onKeyDown}>
+    <div className={cx('ui-dropdown', size === 'sm' && 'ui-dropdown--sm', size === 'md' && 'ui-dropdown--md', size === 'lg' && 'ui-dropdown--lg', open && 'open')} id={fieldName ? undefined : id} ref={root} onKeyDown={onKeyDown}>
       <button
         type="button"
         className={cx('ui-dropdown__trigger', ghost && 'ui-dropdown__trigger--ghost', triggerClass)}

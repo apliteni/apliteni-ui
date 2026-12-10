@@ -20,14 +20,10 @@ const PASSED_ON = /^(?:inherit|var\(--[\w-]+-font\))$/;
 // A field trigger matches the zoom net's flat 16px on a touch screen, so a host scale
 // does not move it off the input beside it. #812
 const FIELD_TRIGGER = '.ui-field > .ui-dropdown > .ui-dropdown__trigger';
-// A wordless button beside a full field measures the field's 16px line box on a touch
-// screen, so its circle is the field's height. It shows no text at that size. #831
-const FIELD_CIRCLE = '.ui-toolbar:has(> .ui-input-group > .ui-input:not(.ui-input--sm), > .ui-input:not(.ui-input--sm)) > .ui-btn--icon:not(.ui-btn--xs, .ui-btn--sm)';
 const KEPT = [
   // iOS zooms into a field under 16px. docs/foundations.md#a-field-is-16px-on-a-touch-screen
   { file: 'field-zoom.css', value: '16px !important' },
   { file: 'dropdown.css', selector: FIELD_TRIGGER, value: '16px' },
-  { file: 'layout.css', selector: FIELD_CIRCLE, value: '16px' },
   // A proposed value takes the field trigger's size, so Apply moves no letter. #888
   { file: 'ProposedValue.css', selector: '.ui-field > .ui-proposed > .ui-proposed__value', value: '16px' },
   // A text before or after the value takes the field's size, so it stays on the value's line. #979

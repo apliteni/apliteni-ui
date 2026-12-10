@@ -70,7 +70,7 @@
 .ui-wizard__reason { margin: 0; max-width: var(--prose-caption); color: var(--text); font-size: var(--text-base); line-height: var(--line-body); }
 
 /* A finger needs the tap gap between the rows and the actions under them. */
-@media (max-width: 560px) and (pointer: coarse) {
+@media (pointer: coarse) {
   .ui-wizard,
   .ui-wizard__panel,
   .ui-wizard__final { gap: var(--tap-gap); --tap-clear-y: var(--tap-gap); }

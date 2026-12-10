@@ -23,6 +23,7 @@
   --control-height-xs: var(--space-6);
   --control-height-sm: var(--btn-height-sm);
   --control-height-md: var(--btn-height-md);
+  --control-height-lg: var(--control-height-form);
 }
 
 .ui-btn {
@@ -207,11 +208,11 @@
   min-height: var(--control-height-form);
 }
 
-/* Icon-only */
-.ui-btn--icon { --btn-pad-y: var(--btn-pad-y-md); padding: var(--btn-pad-y-md); min-width: var(--btn-height-md); }
-.ui-btn--icon.ui-btn--xs { --btn-pad-y: 4.5px; padding: 4.5px; min-width: 24px; }
-.ui-btn--icon.ui-btn--sm { --btn-pad-y: 7px; padding: 7px; min-width: var(--btn-height-sm); }
-.ui-btn--icon.ui-btn--lg { min-width: var(--control-height-form); }
+/* Icon-only: a square of the step it stands on. why: docs/components.md#button */
+.ui-btn--icon { --btn-pad-y: var(--btn-pad-y-md); padding: var(--btn-pad-y-md); min-width: var(--control-height-md); }
+.ui-btn--icon.ui-btn--xs { --btn-pad-y: 4.5px; padding: 4.5px; min-width: var(--control-height-xs); }
+.ui-btn--icon.ui-btn--sm { --btn-pad-y: 7px; padding: 7px; min-width: var(--control-height-sm); }
+.ui-btn--icon.ui-btn--lg { min-width: var(--control-height-lg); }
 
 .ui-btn--block { width: 100%; }
 
