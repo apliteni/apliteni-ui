@@ -41,8 +41,8 @@ checkout was installed without that script, run `npm run build` first. Otherwise
 `react/dist is not built`.
 
 While you work, run `node --test <file>` for the files you changed. Run both suites once
-for the pull request, on a Linux host where you have one. Their budgets: `npm test` 60s,
-`npm test -w react` 6m40s. The budget is a ceiling with room for a busier machine, not the
+for the pull request, on a Linux host where you have one. Their budgets: `npm test` 20s,
+`npm test -w react` 120s. The budget is a ceiling with room for a busier machine, not the
 best time anyone has seen; a run outside it means the machine was loaded or the suite grew.
 
 Each suite run ends with its ten slowest tests and files, a warning for a file over 2
