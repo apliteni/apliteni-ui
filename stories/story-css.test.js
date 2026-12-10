@@ -119,7 +119,7 @@ const sourceAmong = (invented = {}) => (file) => invented[file]
  * lower bound, so the gate fails when the reading stops reaching something rather than
  * when the collection grows. #429 PR 5b re-audited: the vanilla stories left, and the
  * React showcases are the subjects. #758 removed the Signal contrast page. #850 removed
- * the Stock screener showcase. #791 removed the dead _gallery.js support module. */
+ * the Stock screener showcase. */
 const FOUND = { subjects: 16, served: 47, declarations: 55, carriers: 7, sheets: 0 };
 
 const tokens = kitTokenNames(

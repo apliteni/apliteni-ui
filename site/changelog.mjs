@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.246.0', date: '2026-12-10',
+    changes: [
+      ['removed', 'The `transactions`, `search` and `agents` illustrations are removed. An `illo()` call with these names, or any unknown name, now returns the inbox picture. ([#1108](https://github.com/apliteni/apliteni-ui/pull/1108))', []],
+    ],
+  },
+  {
     v: '0.245.0', date: '2026-12-08',
     changes: [
       ['added', 'A `TextField` can show a short text before or after its value, such as a currency or a unit. A screen reader reads the text with the value. ([#1094](https://github.com/apliteni/apliteni-ui/pull/1094))', ['TextField']],
