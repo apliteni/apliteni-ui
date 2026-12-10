@@ -9,8 +9,7 @@
  *   width other than the default is in the file name, because a page whose
  *   specimen pair drops single-file on a phone is two pictures, not one. The
  *   default keeps its bare name so the images the command shot stay
- *   reproducible. Their committed copies lived under docs/evidence/ until
- *   removed — last commit https://github.com/apliteni/apliteni-ui/tree/46bbe109/docs/evidence.
+ *   reproducible.
  *
  * why: scripts/evidence/README.md
  */
