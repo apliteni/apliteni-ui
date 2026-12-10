@@ -1,11 +1,8 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Chart } from './Chart';
-import type { ChartFlow } from './chart-flow';
+import type { ChartFlow, ChartFlowOrder } from './chart-flow';
 import { Card } from './primitives/Card';
-
-const meta: Meta<typeof Chart> = { id: 'react-chart-flow', title: 'Components/Chart flow', component: Chart, excludeStories: ['FLOWS'] };
-export default meta;
 
 /* Money moving from four sources into nine uses, the shape #878 draws: the
    largest sources and uses stay named, the smallest join one "Other" node on
@@ -34,20 +31,63 @@ export const FLOWS: ChartFlow[] = [
 
 const eur = (value: number) => `${value < 0 ? '−' : ''}€${Math.abs(value).toLocaleString('en-US')}`;
 
-/** Sources on the left, uses on the right, one band per flow. The readout names
- *  a node's or a band's amount and its share of the whole; the table under the
- *  same switch keeps the chart's height and scrolls its rows. */
-export const Flow: StoryObj = {
-  render: () => (
-    <Card title="Money flow">
-      <Chart variant="flow" title="Money flow, November 2026" format={eur} flows={FLOWS} />
-    </Card>
-  ),
+/** The flow props the owner asked to tune in Storybook, one control each. */
+type FlowArgs = {
+  title: string;
+  order: ChartFlowOrder;
+  maxNodes: number;
+  otherLabel: string;
+  nodeWidth: number;
+  nodeGap: number;
+  table: boolean;
+  selectable: boolean;
 };
+
+/** The playground chart: every prop has a control, so the owner can try the
+ *  orders, the node cap, the Other name and the node size at once. */
+function FlowDemo(props: FlowArgs) {
+  const [node, setNode] = useState<string | null>(null);
+  return (
+    <Card title="Money flow">
+      <Chart variant="flow" flows={FLOWS} format={eur} title={props.title}
+        order={props.order} maxNodes={props.maxNodes} otherLabel={props.otherLabel}
+        nodeWidth={props.nodeWidth} nodeGap={props.nodeGap} table={props.table}
+        selectable={props.selectable} selected={node}
+        onSelect={props.selectable ? setNode : undefined} />
+    </Card>
+  );
+}
+
+const meta: Meta<typeof FlowDemo> = {
+  id: 'react-chart-flow',
+  title: 'Components/Chart flow',
+  component: FlowDemo,
+  excludeStories: ['FLOWS'],
+  args: {
+    title: 'Money flow, November 2026', order: 'value', maxNodes: 7, otherLabel: 'Other',
+    nodeWidth: 8, nodeGap: 8, table: true, selectable: false,
+  },
+  argTypes: {
+    title: { control: 'text' },
+    order: { control: 'inline-radio', options: ['value', 'input'] },
+    maxNodes: { control: { type: 'range', min: 3, max: 7, step: 1 } },
+    otherLabel: { control: 'text' },
+    nodeWidth: { control: { type: 'range', min: 1, max: 24, step: 1 } },
+    nodeGap: { control: { type: 'range', min: 1, max: 24, step: 1 } },
+    table: { control: 'boolean' },
+    selectable: { control: 'boolean' },
+  },
+};
+export default meta;
+type Story = StoryObj<typeof FlowDemo>;
+
+/** Sources on the left, uses on the right, one band per flow. Every flow prop
+ *  has a control here. */
+export const Flow: Story = { render: (args) => <FlowDemo {...args} /> };
 
 /** A node is pickable when the caller asks: Enter and a click pick a source or
  *  a use, and a band is never picked. The picked node and its bands light up. */
-export const FlowSelectable: StoryObj = {
+export const FlowSelectable: Story = {
   render: function FlowSelectableStory() {
     const [node, setNode] = useState<string | null>(null);
     return (
