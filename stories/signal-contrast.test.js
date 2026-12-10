@@ -231,7 +231,7 @@ const STATUS_WORDS = [...sourceOf('../src/styles/badge.css').matchAll(RULE)]
   .map(([, sel, body]) => ({ selector: sel.trim(), ink: /(?:^|;)\s*color\s*:\s*([^;]+)/.exec(body)?.[1].trim() }))
   .filter((r) => /^\.ui-status--[\w-]+$/.test(r.selector) && r.ink);
 const SELECTED_FILLS = [...sourceOf('../src/styles/table.css').matchAll(RULE)]
-  .filter(([sel, , body]) => sel.includes('.ui-table__selection :checked') && /background\s*:\s*var\(--selected-fill\)/.test(body))
+  .filter(([sel, , body]) => sel.includes('.ui-table__selection :checked') && !sel.includes('.is-target') && /background\s*:/.test(body))
   .map(([, , body]) => ({ state: 'selected', fill: /background\s*:\s*([^;]+)/.exec(body)[1].trim() }));
 
 test('the status-word gate measures every tone on every row ground', () => {

@@ -269,8 +269,8 @@
    of the eight accent/theme cells, against 4.45:1 at 14%. It paints cells rather than the
    row, because the hover and zebra rules paint cells and would otherwise cover it; the two
    hover selectors are repeated with .is-target so a pointer passing over the row does not
-   take its mark off. A checked target row keeps this wash, because the selected rules
-   below skip `.is-target`.
+   take its mark off. A selected row keeps its own quiet fill, so the wash gives way to a
+   checked row.
    why: Artur, round r34; guidelines/dashboards-and-reports.md#link-each-reference-to-its-row
    held by: stories/dashboard-report-refs.test.js, for landOnRow() marking the right row and
    only the right row; stories/contrast.test.js, for the fill's contrast, now that
@@ -278,15 +278,15 @@
    Neither gate reads paint against focus: the ground and the ring share no selector and no
    condition, which is why one cannot switch the other off, and that is proved by the PR's
    browser captures rather than by a gate. PR #552 code review, finding F6. */
-.ui-table tbody tr.is-target > :is(td, th),
-.ui-table--hover tbody tr.is-target:hover > :is(td, th),
-.ui-table--zebra.ui-table--hover tbody tr.is-target:hover > :is(td, th) {
+.ui-table tbody tr.is-target:not(:has(> .ui-table__selection :checked)) > :is(td, th),
+.ui-table--hover tbody tr.is-target:not(:has(> .ui-table__selection :checked)):hover > :is(td, th),
+.ui-table--zebra.ui-table--hover tbody tr.is-target:not(:has(> .ui-table__selection :checked)):hover > :is(td, th) {
   background: color-mix(in srgb, var(--accent) 12%, transparent); /* code-bg: inherit — this translucent wash leaves the chip on its opaque ground. */
 }
 /* A pinned cell lays the wash over its own ground, or the columns that scroll under it
    show through. #736 */
-.ui-table--pinned tbody tr.is-target > :is(.ui-table__identity, .ui-table__selection),
-.ui-table--pinned.ui-table--hover tbody tr.is-target:hover > :is(.ui-table__identity, .ui-table__selection) {
+.ui-table--pinned tbody tr.is-target:not(:has(> .ui-table__selection :checked)) > :is(.ui-table__identity, .ui-table__selection),
+.ui-table--pinned.ui-table--hover tbody tr.is-target:not(:has(> .ui-table__selection :checked)):hover > :is(.ui-table__identity, .ui-table__selection) {
   background: linear-gradient(color-mix(in srgb, var(--accent) 12%, transparent)) var(--table-bg);
 }
 
@@ -648,23 +648,14 @@ a.ui-identity:hover { color: var(--strong); }
     padding-bottom: calc(var(--space-2) - var(--ui-hover-line));
   }
 }
-.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:not(.is-target):has(> .ui-table__selection :checked) > :is(td, th) { background: var(--selected-fill); color: var(--selected-ink); }
+.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked) > :is(td, th) { background: var(--selected-fill); color: var(--selected-ink); }
 @media (hover: hover) {
-  .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:not(.is-target):has(> .ui-table__selection :checked):hover > :is(td, th) {
+  .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked):hover > :is(td, th) {
     background-color: var(--selected-fill);
     background-image: linear-gradient(var(--border-strong), var(--border-strong)), linear-gradient(var(--border-strong), var(--border-strong));
     background-position: top, bottom;
     background-size: 100% 1px;
     background-repeat: no-repeat;
-  }
-}
-/* Forced colours drop the quiet fill, so the selected row's cells take the system
-   selection fill and its text takes the system selection text colour. */
-@media (forced-colors: active) {
-  .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:not(.is-target):has(> .ui-table__selection :checked) > :is(td, th) {
-    forced-color-adjust: none;
-    background: Highlight;
-    color: HighlightText;
   }
 }
 

@@ -818,11 +818,10 @@
 }
 /* The row table hovers on --surface-3, and a chip there keeps the card surface. A selected
  * row takes the quiet fill --selected-fill, and a chip there keeps the card surface too, so
- * the step stays at or above 1.1 in every context. A checked target row keeps its accent
- * wash, so these selected rules skip it. */
+ * the step stays at or above 1.1 in every context. */
 .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target) > :is(td, th) { --code-bg: var(--surface); }
-.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:not(.is-target):has(> .ui-table__selection :checked) > :is(td, th),
-.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:not(.is-target):has(> .ui-table__selection :checked):hover > :is(td, th) { --code-bg: var(--surface); }
+.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked) > :is(td, th),
+.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked):hover > :is(td, th) { --code-bg: var(--surface); }
 /* A hovered row in a drawer group takes --surface in dark, so a chip there keeps the page.
    The drawer adds no weight, so a checked row keeps the hand-off above. */
 :where(.ui-drawer .ui-drawer__section) .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target) > :is(td, th) { --code-bg: var(--code-chip-surface); }
