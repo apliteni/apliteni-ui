@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { prism, safeUrl, icon, themeIcon, ACCOUNT_NAV } from '@apliteni/apliteni-ui';
-import { Dropdown, type DropdownEntry } from './Dropdown';
+import { Dropdown, closeDropdowns, type DropdownEntry } from './Dropdown';
 import { useThemeChoice, type Theme } from './ThemeToggle';
 
 export type TopBarProps = Omit<ComponentPropsWithoutRef<'header'>, 'children'> & {
@@ -28,8 +29,10 @@ export function TopBar({
   brand, word = 'Strategy', brandHref = '/', view, version, theme, account, reading, hideOnScroll, className, ...rest
 }: TopBarProps) {
   const bar = useRef<HTMLElement>(null);
+  const [away, setAway] = useState(false);
+  const awayRef = useRef(false);
   useEffect(() => {
-    if (!hideOnScroll) return;
+    if (!hideOnScroll) { awayRef.current = false; setAway(false); return; }
     const el = bar.current;
     if (!el) return;
     let last = window.scrollY;
@@ -37,20 +40,23 @@ export function TopBar({
     const place = () => {
       const y = window.scrollY;
       const down = y > last;
-      const was = el.classList.contains('is-away');
+      const was = awayRef.current;
       if (y === last) return;
       if (down !== (last > turn)) turn = last;
       last = y;
-      const away = y > el.offsetHeight && !el.querySelector(':focus-visible')
+      const next = y > el.offsetHeight && !el.querySelector(':focus-visible')
         && (down ? was || y - turn > 8 : was && turn - y < 8);
-      el.classList.toggle('is-away', away);
+      if (next && !was) closeDropdowns();
+      awayRef.current = next;
+      setAway(next);
     };
-    const keep = () => el.classList.remove('is-away');
+    const keep = () => { awayRef.current = false; setAway(false); };
     const tab = (e: KeyboardEvent) => {
-      if (e.key !== 'Tab' || !el.classList.contains('is-away')) return;
+      if (e.key !== 'Tab' || !awayRef.current) return;
       // Why: a browser scrolls a focused control to the middle of the window, so the bar comes back before the Tab key moves focus into it.
       el.style.transition = 'none';
-      el.classList.remove('is-away');
+      flushSync(() => setAway(false));
+      awayRef.current = false;
       el.getBoundingClientRect();
       el.style.transition = '';
     };
@@ -61,10 +67,11 @@ export function TopBar({
       window.removeEventListener('scroll', place);
       el.removeEventListener('focusin', keep);
       document.removeEventListener('keydown', tab, true);
+      el.style.transition = '';
     };
   }, [hideOnScroll]);
   return (
-    <header {...rest} ref={bar} className={['topbar', reading && 'topbar--reading', className].filter(Boolean).join(' ')}>
+    <header {...rest} ref={bar} className={['topbar', reading && 'topbar--reading', away && 'is-away', className].filter(Boolean).join(' ')}>
       <div className="topbar__in">
         {brand ?? (
           <a className="brand" href={safeUrl(brandHref)} aria-label={`Apliteni ${word}`}>
@@ -202,7 +209,7 @@ export function AccountMenu({
     e.stopPropagation();
   };
   useEffect(() => {
-    if (sub) subList.current?.querySelector<HTMLElement>('[role="menuitemradio"]')?.focus();
+    if (sub) subList.current?.querySelector<HTMLElement>('[role="menuitemradio"][aria-checked="true"]')?.focus();
     else if (refocus.current) { refocus.current = false; themeRow.current?.focus(); }
   }, [sub]);
   const choices = <div ref={subList} role="menu" aria-label="Theme" className="ui-dropdown__sub"
@@ -241,8 +248,8 @@ export function AccountMenu({
         </> : <a {...props} href={item.disabled ? undefined : item.href ? safeUrl(item.href)
           : item.value === 'sign-out' && onSignOut ? undefined : safeUrl(item.value === 'sign-out' ? '#logout' : `#${item.value}`)}
           className={[props.className, !item.disabled && item.value === current && 'cur', item.value === 'sign-out' && 'aout'].filter(Boolean).join(' ')}>
-          {item.icon && <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: icon(item.icon) }} />}
-          {item.label}
+          {item.icon && glyph(icon(item.icon), 'ui-dropdown__ic')}
+          <span className="ui-dropdown__main"><span className="ui-dropdown__label">{item.label}</span></span>
         </a>}
         onSelect={(value, item) => {
           if (item.value === 'sign-out') onSignOut?.();

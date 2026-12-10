@@ -36,6 +36,31 @@ it('adds the reading class and goes away on scroll down, back on scroll up', () 
   fireEvent.scroll(window);
   expect(bar).not.toHaveClass('is-away');
 });
+it('drops the away state when hideOnScroll turns off while the bar is away', () => {
+  let y = 0;
+  Object.defineProperty(window, 'scrollY', { get: () => y, configurable: true });
+  const { container, rerender } = render(<TopBar reading hideOnScroll />);
+  const bar = container.querySelector('header')!;
+  Object.defineProperty(bar, 'offsetHeight', { value: 52, configurable: true });
+  y = 200;
+  fireEvent.scroll(window);
+  expect(bar).toHaveClass('is-away');
+  rerender(<TopBar reading hideOnScroll={false} />);
+  expect(bar).not.toHaveClass('is-away');
+});
+it('closes an open menu when the bar goes away', () => {
+  let y = 0;
+  Object.defineProperty(window, 'scrollY', { get: () => y, configurable: true });
+  render(<TopBar reading hideOnScroll account={<AccountMenu name="Ada Lovelace" email="ada@apliteni.com" defaultOpen />} />);
+  const bar = document.querySelector('header')!;
+  Object.defineProperty(bar, 'offsetHeight', { value: 52, configurable: true });
+  const avatar = screen.getByRole('button', { name: 'Account' });
+  expect(avatar).toHaveAttribute('aria-expanded', 'true');
+  y = 200;
+  fireEvent.scroll(window);
+  expect(bar).toHaveClass('is-away');
+  expect(avatar).toHaveAttribute('aria-expanded', 'false');
+});
 it('takes a brand of the caller and forwards native attributes', () => {
   render(<TopBar id="bar" className="mine" brand={<b>Mine</b>} />);
   expect(document.getElementById('bar')).toHaveClass('topbar', 'mine');
@@ -185,4 +210,15 @@ it('offers a Theme row that swaps the menu for Auto/Light/Dark and back', async 
   await user.click(within(menu).getByRole('menuitemradio', { name: 'Light' }));
   expect(document.documentElement).toHaveAttribute('data-theme', 'light');
   expect(within(menu).getByRole('menuitem', { name: 'Preferences' })).toBeInTheDocument();
+});
+it('focuses the chosen theme row when the submenu opens again', async () => {
+  const media = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal('matchMedia', () => media);
+  const user = userEvent.setup();
+  render(<AccountMenu name="Ada Lovelace" email="ada@apliteni.com" withTheme defaultOpen />);
+  const menu = screen.getByRole('menu');
+  await user.click(within(menu).getByRole('menuitem', { name: /Theme/ }));
+  await user.click(within(menu).getByRole('menuitemradio', { name: 'Light' }));
+  await user.click(within(menu).getByRole('menuitem', { name: /Theme/ }));
+  expect(within(menu).getByRole('menuitemradio', { name: 'Light' })).toHaveFocus();
 });

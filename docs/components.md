@@ -354,7 +354,7 @@ initials on the button are hidden from assistive technology, as the [Avatar](#av
 104px up to 720px, standing on the page column (`--measure`) and stuck to the top. Wrap the page in
 `.ui-read`, and put its column in `.ui-read__col`, its title in `.ui-read__head` and each section in
 `.ui-read__part`, with the text line `--prose-dense`. The `view` slot takes a `NavTabs` of the
-sections, with `ariaCurrent="location"`. Its labels keep their room when the current link changes.
+sections, with `ariaCurrent="location"`. The caller sets `active` to the section in view as the reader scrolls. Its labels keep their room when the current link changes.
 `hideOnScroll` hides the bar on scroll down and brings it back on scroll up, and returns it when the
 keyboard reaches a control in it. `VersionSwitcher` takes `align="end"` so its menu stays in the
 window at the bar's end. `AccountMenu` takes `withTheme` to add the Theme row, whose Auto, Light and

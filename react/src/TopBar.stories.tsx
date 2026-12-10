@@ -60,24 +60,51 @@ const SECTIONS: NavTabItem[] = [
   { id: 'values', label: 'Values' },
   { id: 'strategy', label: 'Strategy' },
 ];
-const PART = (title: string, id: string) => (
+const texts = {
+  long: (title: string) => `${title} paragraph. A long reading paragraph runs over several lines at the widest column and over more lines on a phone, so the page stays tall enough for the reading bar to travel and each section link to earn its turn.`,
+  usual: (title: string) => `${title} paragraph. A usual paragraph of reading text sits between the longer blocks and keeps the page easy to skim.`,
+  short: (title: string) => `${title}, a short paragraph.`,
+};
+type Kind = keyof typeof texts;
+const PART = (title: string, id: string, kinds: Kind[]) => (
   <section className="ui-read__part ui-stack" id={id} aria-labelledby={`${id}-title`}>
     <h2 className="ui-section-title" id={`${id}-title`}>{title}</h2>
-    <p>{title} paragraph one. A long reading paragraph runs over several lines at the widest column, and over more lines on a phone. It keeps the page tall enough for the bar to travel.</p>
-    <p>{title} paragraph two. A usual paragraph of reading text.</p>
-    <p>{title} paragraph three. A short paragraph.</p>
-    <p>{title} paragraph four. A long reading paragraph runs over several lines at the widest column, and over more lines on a phone.</p>
+    {kinds.map((kind, i) => <p key={i}>{texts[kind](title)}</p>)}
   </section>
 );
+const READING_SECTIONS: Record<string, Kind[]> = {
+  mission: ['long', 'usual', 'short', 'usual', 'long'],
+  values: ['usual', 'long', 'usual', 'short', 'usual', 'long', 'usual', 'short', 'usual', 'long', 'usual', 'short', 'usual', 'long'],
+  strategy: ['usual', 'short', 'usual', 'long', 'usual', 'short', 'usual', 'long', 'usual', 'short', 'usual', 'long', 'usual', 'short'],
+};
 
 export const Reading: StoryObj<{ hideOnScroll: boolean }> = {
   name: 'Reading bar',
-  args: { hideOnScroll: true },
+  args: { hideOnScroll: false },
   render: ({ hideOnScroll }) => {
     const [version, setVersion] = useState(VERSIONS[0].value);
+    const [current, setCurrent] = useState(SECTIONS[0].id);
+    useEffect(() => {
+      const pick = () => {
+        const line = window.innerHeight / 3;
+        let id = SECTIONS[0].id;
+        for (const section of SECTIONS) {
+          const el = document.getElementById(section.id);
+          if (el && el.getBoundingClientRect().top <= line) id = section.id;
+        }
+        setCurrent(id);
+      };
+      pick();
+      window.addEventListener('scroll', pick, { passive: true });
+      window.addEventListener('resize', pick);
+      return () => {
+        window.removeEventListener('scroll', pick);
+        window.removeEventListener('resize', pick);
+      };
+    }, []);
     return <KeepTheme><div className="ui-read" id="top">
       <TopBar reading hideOnScroll={hideOnScroll} word="Handbook" brandHref="#top"
-        view={<NavTabs items={SECTIONS} active="mission" aria-label="Sections" ariaCurrent="location" />}
+        view={<NavTabs items={SECTIONS} active={current} aria-label="Sections" ariaCurrent="location" />}
         version={<VersionSwitcher versions={VERSIONS} value={version} onChange={setVersion} align="end" />}
         account={<AccountMenu name="Ada Lovelace" email="ada@apliteni.com" withTheme
           items={[
@@ -87,9 +114,9 @@ export const Reading: StoryObj<{ hideOnScroll: boolean }> = {
       <main className="ui-read__col">
         <div className="ui-read__head"><h1 className="ui-page-title">Apliteni Strategy</h1></div>
         <div className="ui-stack">
-          {PART('Mission', 'mission')}
-          {PART('Values', 'values')}
-          {PART('Strategy', 'strategy')}
+          {PART('Mission', 'mission', READING_SECTIONS.mission)}
+          {PART('Values', 'values', READING_SECTIONS.values)}
+          {PART('Strategy', 'strategy', READING_SECTIONS.strategy)}
         </div>
       </main>
     </div></KeepTheme>;
