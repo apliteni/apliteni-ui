@@ -462,13 +462,17 @@ English can choose the correct form.
 | `fieldAction(verb, label)` | Show password, Hide password, Clear name, Copy payment link | The field action of `TextField` and the name of `CopyButton`. `verb` is `show`, `hide`, `clear` or `copy` |
 | `copied`, `copyFailed` | Copied, Copy failed | The status after a copy in `CopyButton` and `Snippet` |
 | `copyCode` | Copy code | The copy button of `Snippet` |
-| `edit`, `add` | Edit, Add | The link of a `KeyValueList` setting row that opens its modal. Add shows when the row has no value |
+| `edit`, `add`, `change` | Edit, Add, Change | The link of a `KeyValueList` setting row that opens its modal. Add shows when the row has no value, and Change on a secret |
 | `factTitle(verb, label)` | Edit billing email, Add phone | The title of the modal that a `KeyValueList` setting row opens. `verb` is `edit` or `add` |
-| `save`, `cancel` | Save, Cancel | The buttons of the modal that a `KeyValueList` setting row opens |
-| `locked` | Locked | The spoken name of the lock glyph on a `KeyValueList` setting row |
+| `update`, `cancel` | Update, Cancel | The buttons of the modal that a `KeyValueList` setting row opens |
+| `saving`, `saved`, `notSaved` | Saving…, Saved, Error: Not saved. | The save status on the line of a `KeyValueList` setting row's link |
+| `hidden` | Hidden | The spoken name of the mask of a secret on a `KeyValueList` setting row |
+| `about(label)` | About legal name | The info button of a `locked` `KeyValueList` setting row |
+| `requestChange`, `sendRequest` | Request change, Send request | The link of a `locked` setting row and the button of its request modal |
+| `requestTitle(label)`, `newValue(label)` | Request a change to legal name, New legal name | The title and the field of the request modal |
 | `fileCount(count, limit, uploading)` | 2 of 5 files, 1 uploading | The count above the list of `FileField`. `limit` is `undefined` when the field has no limit |
 | `removeAll` | Remove all | The button above the list of `FileField` |
-| `remove`, `retry` | Remove, Retry | The buttons of a file row in `FileField` and `FileDrop` |
+| `remove`, `retry` | Remove, Retry | The buttons of a file row in `FileField` and `FileDrop`. `retry` is also the link after a failed save of a `KeyValueList` setting row |
 | `uploading`, `uploadFailed` | Uploading, Upload failed | The state of a file row |
 | `uploadProgress(status, percent, size)` | Uploading 40% of 2 MB | The second line of a file row while it uploads |
 | `dragFile`, `dragFiles` | Drag a file here, Drag files here | The drop area of `FileField`, for one file and for more files |

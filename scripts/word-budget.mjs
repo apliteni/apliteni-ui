@@ -62,7 +62,7 @@ export const WORDS_PER_RULE = 60;
  * wrote it is not a decision anybody made. */
 export const RECORDED = {
   'accessibility-floor.md': 787,
-  'account-and-settings.md': 351,
+  'account-and-settings.md': 349,
   // The owner's replacement text of Match the shape to the task, taken word for word from
   // the design round of #987, beside the field-action rule of #979.
   'button-labels.md': 408,

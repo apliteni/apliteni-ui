@@ -13,26 +13,28 @@
   gap: var(--space-1);
   color: var(--text);
 }
-.ui-kv__hidden svg,
-.ui-kv__lock svg {
+.ui-kv__hidden svg {
   width: var(--space-4);
   height: var(--space-4);
   stroke-width: 2.25;
 }
 .ui-kv--settings { display: block; }
 .ui-kv--settings dd { margin: 0; }
-.ui-kv__lock {
-  display: inline-flex;
-  vertical-align: middle;
-  margin-inline-start: var(--space-2);
-  color: var(--text);
+.ui-kv--settings > .ui-card__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-1) var(--space-5);
 }
-.ui-kv__lock svg { display: block; }
 .ui-card > .ui-card__title + .ui-kv--settings > .ui-card__row:first-child,
 .ui-card > .ui-card__head + .ui-kv--settings > .ui-card__row:first-child,
 .ui-card > .ui-card__sub + .ui-kv--settings > .ui-card__row:first-child { padding-top: 0; }
-.ui-kv__end-value { min-width: 0; max-width: calc(var(--measure) / 3); text-align: end; overflow-wrap: anywhere; }
-.ui-kv__action { margin-inline-start: var(--space-3); }
+.ui-kv__about { margin-block: calc((var(--control-height-xs) - 1lh) / -2); margin-inline-start: var(--space-1); vertical-align: middle; }
+.ui-kv__end { min-width: 0; overflow-wrap: anywhere; }
+.ui-kv__line { display: block; }
+.ui-kv__act { display: flex; align-items: center; gap: var(--space-3); min-height: 1lh; margin-top: var(--space-1); white-space: nowrap; }
+.ui-kv__status { color: var(--text); }
+.ui-kv__status--failed { color: var(--pink); }
 @media (max-width: 560px) {
   /* Two pairs to a row cannot fit on a phone, so only that variant stacks. A
      single column keeps its value beside its label: the pair stays on one row
@@ -44,7 +46,5 @@
   .ui-kv--two-columns > .ui-drawer__row {
     display: block;
   }
-  .ui-kv--settings .ui-card__end { align-self: stretch; }
-  .ui-kv--settings .ui-card__end > .ui-btn--link { margin-inline-start: auto; }
-  .ui-kv__end-value { text-align: start; }
+  .ui-kv--settings > .ui-card__row { grid-template-columns: minmax(0, 1fr); }
 }

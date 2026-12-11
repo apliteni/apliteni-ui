@@ -120,44 +120,52 @@ and half of it at 560px or narrower. In a narrower row the control drops under i
 Put the label in a `<label class="lab">` that names the control.
 
 **Facts in setting rows.** `KeyValueList` with `form="settings"` draws its rows as card rows. Put
-it in a `Card` with `rows="lines"`. Each row has a `label` and a `hint` at the start. The `value` and
-its actions stand at the end. A long value wraps at one third of the reading column. On a phone
-the value stands under the hint, and the Edit link stands on the row's end edge.
+it in a `Card` with `rows="lines"`, one card for each group of a settings page. The page holds no
+field, switch or Save button. Each row has a `label` and a `hint` at the start. The `value` stands
+as text in a second column, and the row's link stands under it with a chevron. On a phone the value
+stands under the hint. An array `value` shows one line for each item, such as an address or a list
+of emails.
 
 ```tsx
-<Card elevation="flat" title="Company" rows="lines">
+<Card elevation="flat" title="Account" rows="lines">
   <KeyValueList form="settings" rows={[
-    { label: 'Legal name', value: 'Northwind Studio Ltd', locked: 'Fixed after sign-up.' },
-    { label: 'API key', hint: 'Connects your own tools.', value: key, mask: '•••• 4821', copy: true },
-    { label: 'Trading name', hint: 'Shows in the page header.', value: name, onSave: saveName },
+    { label: 'Display name', hint: 'Other people see this name.', value: name, onSave: saveName },
+    { label: 'Legal name', value: 'Sam Rivera', locked: 'Support changes it.', onRequest: sendRequest },
+    { label: 'Password', mask: '••••••••••', onEdit: openPasswordModal },
   ]} />
 </Card>
 ```
 
-- `copy` puts a copy glyph after the value. It copies the value, also while the value is hidden.
-- `mask` shows in place of the value. A show glyph shows the value, and a hide glyph hides it again.
-- `locked` puts a lock glyph after the label, and its reason in place of the hint. The row has no
-  Edit link.
-- `onSave` puts an Edit link at the end, or Add when the row has no value. The link opens a
-  `Modal` with a form. Its title names the fact, such as "Edit billing email". The form holds one
-  field with the row's label and hint, and the footer holds Cancel and Save.
+- `onSave` puts an Edit link under the value, or Add when the row has no value. The link opens a
+  `Modal` with a form. Its title names the fact, such as "Edit display name". The form holds one
+  field with the row's label and hint, and the footer holds Cancel and Update.
 - `type`, `inputMode` and `autoComplete` go to the field, so that a phone shows the right keyboard
-  and fills a known value, such as `type: 'email'` and `autoComplete: 'email'`.
-- `multiline` makes the field a `TextArea`, so that a long value, such as an address, shows whole
-  on a phone. Enter still saves, and Shift+Enter adds a new line. A `multiline` field takes
-  `autoComplete` but not `type` or `inputMode`.
-- Enter in the field saves. Escape and Cancel close the modal with no change.
-- `onSave` gets the typed text.
-- To keep the modal open with an error line under the field, return the error text. You can also
-  throw an `Error` with that text.
-- When `onSave` returns a promise, Save shows that it is busy until the promise ends. The modal
-  stays open while Save is busy.
-- When the modal closes before the promise ends, the row ignores the result.
-- After a save, the modal closes. Put the new value in `rows`, and show a toast that says what
-  changed, such as "Billing email saved". The row does not show the toast, because your screen
-  holds the `Toast` stack.
-- After Save or Cancel, the focus goes back to the Edit or Add link.
-- A row with no value and no `onSave` shows a dash.
+  and fills a known value. `multiline` makes the field a `TextArea`. Enter updates, and
+  Shift+Enter adds a new line.
+- `parts` gives a fact of several parts, such as an address, one field for each part. A part with
+  `options` is a select. `onSave` gets the typed text, and the text of each part in order.
+- Escape and Cancel close the modal with no change. After Update or Cancel, the focus goes back to
+  the link.
+- To keep the modal open with an error line, return the error text from `onSave` at once, or throw
+  an `Error` with that text.
+- Otherwise Update closes the modal at once. Put the new value in `rows` before `onSave` returns.
+  While the promise that `onSave` returns waits, the line of the link says "Saving…", and then
+  "Saved". A promise that ends with an error text or rejects shows "Error: Not saved." and Retry
+  on the same line. The row keeps the new value. Retry sends the same value again.
+- The status is a live region and keeps the row's height. A new save of the row replaces its
+  status, and the row ignores the answer of an earlier save. Show no toast after a row save.
+- `locked` puts an info button after the label. The button opens the note under the hint, and
+  Escape or a press outside closes it. The row has no Edit link.
+- `onRequest` on a `locked` row adds Request change. It opens a modal with one empty field and
+  Send request. Send request waits for the promise, and keeps the modal open on an error. After
+  the request, show a toast.
+- `mask` with no `value` is a secret: the row shows the mask, and the page never has the value.
+  The link says Change. `mask` with a `value` shows the mask, a show glyph shows the value, and a
+  hide glyph hides it again. `copy` puts a copy glyph after the value.
+- `onEdit` lets your screen own the modal, for a list or a group of switches, check boxes and
+  radio buttons. Show the group as short lines, such as "A summary email every week". Set
+  `status` to `saving`, `saved` or `failed` from your save, and give `onRetry`.
+- A row with no value and no link shows a dash.
 
 **An open row.** `ui-card__row--open` makes a whole row one link or button that opens its record,
 such as a modal, a drawer or a detail page. Use an `<a>` or a `<button>`, with `<span>` parts inside. Its

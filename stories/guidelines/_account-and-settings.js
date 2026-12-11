@@ -57,9 +57,6 @@ export const SPEC_CSS = `
        shell, in the flow at the cell's width, with the nav beside the pane. why: #877 */
     .gas-modal__panel { width: auto; max-height: none; transform: none; transition: none; }
     .gas-modal__body { display: flex; min-height: var(--gas-body, 300px); }
-    /* The one-field don't shows a pane with a single row in it, so its body needs
-       no room for five. The floor is the variable, not a second panel. */
-    .gas-modal--short { --gas-body: 100px; }
     /* One body height across the pair, so the half with no navigation is cut where
        its scroll begins — the fault the rule is about, drawn rather than described. */
     .gas-modal--nav .gas-modal__body { height: 330px; min-height: 0; }
