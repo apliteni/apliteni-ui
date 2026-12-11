@@ -28,13 +28,16 @@
 //    scans document.body.
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ReactElement } from 'react';
 import { CONTRAST_PARTS } from './contrast-parts';
 import {
   AA_LARGE, AA_TEXT, composite, desugar, effectiveBackground, groupFindings,
-  hasOwnText, kitCssFor, parseColour, ratio, selectorPath, stateBases, stateTargets, substitute, tokensFor,
+  hasOwnText, kitCssFor, parseColour, ratio, selectorPath, STYLE_FILES, stateBases, stateTargets, substitute, TOKEN_FILES, tokensFor,
   // stories/lib/contrast.js is plain JS outside this workspace's tsconfig. It is
   // imported for its arithmetic, which is unit-tested in stories/lib/contrast.test.js.
   // @ts-expect-error -- untyped JS module, deliberately shared across the two gates.
@@ -130,8 +133,48 @@ function sheetFor(theme: Theme): { kit: string; local: string } {
   const local = cssFiles.map((f) => desugar(substitute(readLocal(f), vars))).join('\n');
   return { kit, local };
 }
-const SHEETS = Object.fromEntries(THEMES.map((t) => [t, sheetFor(t)])) as Record<
-  Theme, { kit: string; local: string }>;
+// Parse the sheets once and share them with the eight shard processes. Each
+// shard is its own vitest worker, so the shared form is one file in the temp
+// dir. The key is the bytes that produced it; the first shard to load writes
+// the file and the rest read it instead of re-parsing the same two sheets.
+const SHEET_KEY = (() => {
+  // Vite rewrites a literal new URL(..., import.meta.url) into an asset URL, so
+  // the path goes through a variable, the way readLocal does.
+  const up = '../../';
+  const root = fileURLToPath(new URL(up, import.meta.url));
+  const files = [
+    ...STYLE_FILES.map((f) => path.join(root, f)),
+    ...TOKEN_FILES.map((f) => path.join(root, f)),
+    ...cssFiles.map((f) => fileURLToPath(new URL(f, import.meta.url))),
+  ].sort();
+  const hash = createHash('sha1');
+  for (const file of files) {
+    hash.update(`${file}\0`);
+    hash.update(readFileSync(file));
+    hash.update('\0');
+  }
+  return hash.digest('hex');
+})();
+
+const SHEETS = (() => {
+  const cacheFile = path.join(os.tmpdir(), 'apliteni-ui-contrast-sheets.json');
+  try {
+    if (existsSync(cacheFile)) {
+      const saved = JSON.parse(readFileSync(cacheFile, 'utf8'));
+      if (saved.key === SHEET_KEY) {
+        return saved.sheets as Record<Theme, { kit: string; local: string }>;
+      }
+    }
+  } catch {
+    // Fall through to a fresh parse on a torn or stale file.
+  }
+  const sheets = Object.fromEntries(THEMES.map((t) => [t, sheetFor(t)])) as Record<
+    Theme, { kit: string; local: string }>;
+  const tmp = `${cacheFile}.${process.pid}`;
+  writeFileSync(tmp, JSON.stringify({ key: SHEET_KEY, sheets }));
+  renameSync(tmp, cacheFile);
+  return sheets;
+})();
 const sheetText = (t: Theme) => `${SHEETS[t].kit}\n/* --- react/src --- */\n${SHEETS[t].local}`;
 
 const STATE_BASES = Object.fromEntries(THEMES.map((theme) => [theme, stateBases(sheetText(theme))]));
