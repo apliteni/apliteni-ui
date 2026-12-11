@@ -1,4 +1,5 @@
-import { render } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { act, fireEvent, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import VANILLA from './callout.vanilla.json';
 import { Callout, type CalloutVariant } from './Callout';
@@ -78,4 +79,101 @@ it.each([
   if (value === null) element.removeAttribute(attribute);
   else element.setAttribute(attribute, value);
   expect(() => expectSameSubtree(container.firstElementChild!, VANILLA.saved[variant], variant)).toThrow();
+});
+
+function bannerPage(onDismiss = vi.fn(), title: ReactNode = 'Scheduled reports') {
+  const view = render(
+    <div>
+      <Callout title={title} level={3} onDismiss={onDismiss} media={<svg data-testid="picture" />}
+        actions={<Button size="sm">Schedule a report</Button>}>
+        Send a report to your team each Monday.
+      </Callout>
+      <section tabIndex={-1} aria-label="Reports"><a href="#r1">Monthly revenue</a></section>
+    </div>,
+  );
+  return { ...view, onDismiss, banner: view.container.querySelector('.ui-callout--banner') as HTMLElement };
+}
+
+function reduceMotion(reduce: boolean) {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: reduce && query.includes('reduce'), media: query }));
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+it('draws a banner with a heading, text, one action, a picture and a close button, and no tone glyph', () => {
+  const { banner, getByRole, getByTestId } = bannerPage();
+  expect(getByRole('region', { name: 'Scheduled reports' })).toBe(banner);
+  expect(getByRole('heading', { level: 3, name: 'Scheduled reports' })).toHaveClass('ui-card__title');
+  expect(banner.querySelector('.ui-callout__text')).toHaveTextContent('Send a report to your team each Monday.');
+  expect(banner.querySelector('.ui-callout__actions')).toContainElement(getByRole('button', { name: 'Schedule a report' }));
+  expect(banner.querySelector('.ui-callout__media')).toContainElement(getByTestId('picture'));
+  expect(getByRole('button', { name: 'Close' })).toHaveClass('ui-callout__close');
+  expect(banner.querySelector('.ui-callout__icon')).toBeNull();
+  expect(banner).not.toHaveAttribute('role');
+});
+
+it.each([undefined, '', false] as const)('keeps the plain callout when the title is %s', title => {
+  const { container } = render(<Callout title={title}>Saved.</Callout>);
+  expectSameSubtree(container.firstElementChild!, VANILLA.default);
+});
+
+it('draws no close button on a banner without onDismiss', () => {
+  const { getByRole, queryByRole } = render(<Callout title="Scheduled reports">Send a report each Monday.</Callout>);
+  expect(getByRole('region', { name: 'Scheduled reports' })).toHaveClass('ui-callout--banner');
+  expect(queryByRole('button')).toBeNull();
+});
+
+it('removes the banner at once under reduced motion and moves the focus to the content after it', async () => {
+  reduceMotion(true);
+  const user = userEvent.setup();
+  const { banner, onDismiss, getByRole } = bannerPage();
+  await user.click(getByRole('button', { name: 'Close' }));
+  expect(banner).not.toBeInTheDocument();
+  expect(onDismiss).toHaveBeenCalledOnce();
+  expect(getByRole('region', { name: 'Reports' })).toHaveFocus();
+});
+
+it('folds the banner, then removes it when its height transition ends', () => {
+  reduceMotion(false);
+  const { banner, onDismiss, getByRole } = bannerPage();
+  fireEvent.click(getByRole('button', { name: 'Close' }));
+  fireEvent.click(getByRole('button', { name: 'Close' }));
+  expect(banner).toHaveClass('is-folding');
+  expect(banner.style.height).toBe('0px');
+  expect(onDismiss).not.toHaveBeenCalled();
+  const opacityEnd = new Event('transitionend');
+  Object.defineProperty(opacityEnd, 'propertyName', { value: 'opacity' });
+  act(() => { banner.dispatchEvent(opacityEnd); });
+  expect(banner).toBeInTheDocument();
+  const heightEnd = new Event('transitionend');
+  Object.defineProperty(heightEnd, 'propertyName', { value: 'height' });
+  act(() => { banner.dispatchEvent(heightEnd); });
+  expect(banner).not.toBeInTheDocument();
+  expect(onDismiss).toHaveBeenCalledOnce();
+  expect(getByRole('region', { name: 'Reports' })).toHaveFocus();
+});
+
+it('moves the focus to the first control after the banner when the next block takes no focus itself', async () => {
+  reduceMotion(true);
+  const user = userEvent.setup();
+  const { getByRole } = render(
+    <main>
+      <div><Callout title="Scheduled reports" onDismiss={() => {}}>Send a report each Monday.</Callout></div>
+      <p>No reports yet.</p>
+      <div><a href="#new">New report</a></div>
+    </main>,
+  );
+  await user.click(getByRole('button', { name: 'Close' }));
+  expect(getByRole('link', { name: 'New report' })).toHaveFocus();
+});
+
+it('closes a banner with nothing to focus after it and leaves the focus on the page', async () => {
+  reduceMotion(true);
+  const user = userEvent.setup();
+  const onDismiss = vi.fn();
+  const { getByRole, queryByRole } = render(<Callout title="Scheduled reports" onDismiss={onDismiss}>Send a report each Monday.</Callout>);
+  await user.click(getByRole('button', { name: 'Close' }));
+  expect(queryByRole('region')).toBeNull();
+  expect(onDismiss).toHaveBeenCalledOnce();
+  expect(document.body).toHaveFocus();
 });
