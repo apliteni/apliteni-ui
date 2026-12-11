@@ -3,8 +3,7 @@
 // menu, the switch and the chart are optional parts of a chart card, and a card owns
 // its range only when the page has no period control for the same data.
 //
-// Limits: JSDOM lays nothing out, so the card's keys, clicks and taps at each size are
-// the browser half's question, in stories/dashboard-card.test.js.
+// Limits: JSDOM lays nothing out.
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import * as stories from '../../stories/guidelines/Charts.stories';
@@ -95,7 +94,7 @@ describe('the chart cards on Dashboards and reports', () => {
     expect([pagePeriods(dont), dont.querySelectorAll(MENU).length]).toEqual([1, 1]);
   });
 
-  // The kinds are the variants of docs/components.md#chart, with the bars chart in both looks.
+  // The kinds are the variants of docs/components/tables-and-figures.md#chart, with the bars chart in both looks.
   const KINDS = ['bars', 'bars rows', 'line', 'area', 'stacked', 'donut', 'bridge', 'spark'];
   const kindOf = (chart: Element) => {
     const variant = [...chart.classList].find(c => /^ui-chart--[a-z]+$/.test(c))!.slice('ui-chart--'.length);

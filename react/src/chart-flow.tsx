@@ -2,7 +2,7 @@
 // and one band per flow whose width is the flow's amount. A band takes the
 // colour of its source, and the use nodes are neutral. FlowChart.tsx owns the
 // markup, the keyboard and the readout; this module owns the arithmetic.
-// why: docs/components.md#chart
+// why: docs/components/tables-and-figures.md#chart
 
 export type ChartFlow = { source: string; use: string; value: number };
 export type ChartFlowOrder = 'value' | 'input';

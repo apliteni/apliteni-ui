@@ -1,0 +1,185 @@
+# Overlays
+
+## Modal
+
+`Modal` holds a short form or a question that must finish before the user goes on. A record beside
+its list takes a [drawer](#drawer), and a destructive question takes [`Confirm`](#confirm).
+
+```tsx
+<Modal open={open} title="Rename workspace" onClose={close}
+  footer={<><Button onClick={close}>Cancel</Button><Button variant="primary" onClick={save}>Save</Button></>}>
+  <TextField label="Name" defaultValue={name} />
+</Modal>
+```
+
+**What the user sees.** A raised surface over a deep scrim, at most 96% of the viewport high. The
+body scrolls and is a keyboard stop, so a keyboard reader can reach it with Tab and scroll it. The
+title, the close control and the footer stay visible. The title is an `h2`. `initialFocusRef`
+chooses the first focus. `size="sm"` gives a 360px panel for a short sign-in form. Without `size`,
+the panel has the default wide size. While it closes, it keeps the title, the body and the footer
+that it showed while open. So a form that clears its state on close does not change the panel's
+height as it leaves.
+
+**On a phone.** At 560px and narrower, with a coarse pointer, each footer button has a 44px tap zone,
+and the buttons keep their drawn size.
+
+## Confirm
+
+`Confirm` stops the page before a destructive action. When the user can confirm on the button
+itself, use [hold to confirm](actions.md#hold-to-confirm).
+
+```tsx
+<Confirm open={open} title="Delete 3 invoices?" body="This cannot be undone." danger
+  confirmLabel="Delete" cancelLabel="Keep" busy={deleting} onConfirm={remove} onCancel={close} />
+```
+
+It is an `alertdialog`. The safe action gets the focus and stands before the committing action.
+`onConfirm` only reports the press. You save, show errors and close. The answers are the footer
+buttons of a [`Modal`](#modal), with its phone tap zone.
+
+## Drawer
+
+`Drawer` shows or changes one record without leaving the list that opened it. A task with more than
+one record takes a page. When a flow needs a drawer or a page: [Drawer](../../guidelines/drawer.md).
+
+```tsx
+<Drawer open={open} title="Invoice INV-1162" onClose={close} footer={<Button>Edit</Button>}>
+  <DrawerSection title="Details">
+    <KeyValueList rows={[{ label: 'Customer', value: 'Northwind' }, { label: 'Due', value: '14 Aug 2026' }]} />
+  </DrawerSection>
+</Drawer>
+```
+
+`side` is `right`, `left`, `top` or `bottom`. `size` is `sm`, `md` or `lg`. `status` puts the state
+of the record, such as one `Badge`, directly after the title. `headerActions` puts controls at the
+end of the header, before the close button. `mark` puts a mark, such as a product logo, before the
+title. Screen readers skip it, and the title stays the drawer's name. While the drawer closes, it
+keeps the content that it showed while open, as a `Modal` does.
+
+**A long title.** The title stays on one line. A long title ends in an ellipsis before the status,
+and the status, the actions and the close button stay whole. A cut title is a Tab stop. On hover, on
+focus and on a tap, it shows the full title in a readout below it. The dialog keeps the full title as
+its name. If a focused title fits again, such as after the window widens, the focus moves to the
+panel.
+
+**What the user sees.** The panel slides in over a scrim. The body groups by heading.
+`DrawerSection` puts a heading on a 1px line, and groups stand 32px apart. `KeyValueList` shows label
+and value pairs, in one or two columns. A value stays beside its label. An icon button at the end of
+a value, such as a copy button, stays on the value's line. Nothing in a drawer draws a card, a row
+rule or an `<hr>`. The actions stay outside the scrolling body. Under reduced motion the panel does
+not slide.
+
+**Save next to the form.** The body takes only the height of its content. In a short drawer the
+footer stands directly under the last group, so put the form in the last group and its Save in
+`footer`. A long body fills the panel and scrolls, and the footer stays at the panel's end. The space
+below the footer of a short drawer is the panel's surface.
+
+**A key figure.** Put a `<dl class="ui-drawer__figure">` in a first group with no heading. Its `<dd>`
+holds a `.ui-drawer__figure-value` at 23px, with a status badge beside it.
+
+**A table in a drawer.** It takes the 13px text of the drawer, a semibold head and no lines between
+rows. Its first and last columns line up with the drawer text.
+
+**Keyboard and screen reader.** A screen reader hears each label with its value. Escape that a
+tooltip or a picker already used closes only that overlay. The next Escape closes the drawer.
+
+## Account window
+
+`AccountWindow` is an account area of several groups. An account area of only a profile and a few
+preferences takes a Profile page and a Preferences page in the app shell, opened from the account
+menu, with no second navigation column:
+[Account and settings](../../guidelines/account-and-settings.md).
+
+```tsx
+<AccountWindow open={open} onClose={close} reader={{ name: 'Dana Reyes', email: 'dana@example.com' }}
+  sections={[{ id: 'profile', label: 'Profile', icon: 'user', content: <Profile /> }]} />
+```
+
+You give the reader and the sections. The window draws the scrim, the close control, the section
+title and the rail. `section` with `onSectionChange` controls the open section. `defaultSection`
+leaves it to the window.
+
+**What the user sees.** A window 1024px wide and 76% of the viewport high, with a rail of sections
+and the reader at the top. The rail is a panel from the top edge to the bottom edge, with one line
+toward the section. In dark its ground is the card, one step under the window. In light the window
+and the card are both white, so the line and the full height show the panel. The open section has
+the strong ink on a quiet fill, with no accent. When the section changes, the pane
+mounts again, so a half-filled form does not follow the user. At 560px and below, the window floats
+with a gap on each side and takes the full height of the screen, so a section change does not change
+its height. On a phone the window opens on the section and shows one section. Its head row holds a
+back button named Sections, the section title and the close control. The back button opens the
+screen of sections, which holds the reader, the close control and the rail, with the open section
+marked. The screen of sections fills the window with the panel's ground and draws no line. A press
+on a section opens it.
+
+**Keyboard and screen reader.** Each rail row is a button with `aria-current`. The section body is a
+region named by the section title. On a phone, the back button moves focus to the marked section,
+and a press on a section moves focus to the back button. Escape closes the window from each screen.
+
+## Tooltip
+
+`Tooltip` shows a word or a value when the user rests on or focuses a mark, such as the name of an
+icon button or the value of a chart bar. Do not put a value only in a tooltip. When a value may be in
+a readout: [Charts](../../guidelines/charts.md).
+
+```tsx
+<Tooltip control text="Download PDF"><Button variant="ghost" icon="download" iconOnly>Download PDF</Button></Tooltip>
+<Tooltip label="Revenue" value="€12,400" detail="August 2026"><span tabIndex={0}>€12.4k</span></Tooltip>
+```
+
+`label`, `value` and `detail` are the parts, and empty parts are hidden. `text` is a short form of
+`label`. `placement` is `top` or `bottom`. Use `control` when the child is one control that names
+itself: the readout then adds no Tab stop and no description. With `readoutFirst`, the first touch or pen tap on
+the control opens the readout and does not run the control. The next tap runs it. A readout with no
+words does not open, and it does not hold a tap.
+
+**What the user sees.** A pointer that rests for 300ms opens the readout, and it closes at once when
+the pointer leaves. Within 300ms after one closes, the next opens at once. The readout is in the top
+layer, over a sticky cell. It stays inside the viewport, at least 8px from each edge, and moves with
+a scroll or a resize. It never moves anything else on the page. On a touch screen, a tap opens the
+readout and does not also run the mark's action.
+
+**Keyboard and screen reader.** Keyboard focus opens the readout at once, and the trigger gets it as
+its description. Escape closes only the readout and keeps the focus on the trigger. The next Escape
+reaches the dialog around it.
+
+## Notification panel
+
+`NotificationPanel` is a bell popover whose rows carry the notification text as parts. The bell
+shows a count of the unread rows. Each row holds the person's name, the object words, the time and
+an Archive button.
+
+```tsx
+<NotificationPanel
+  items={[{
+    id: 'n1', unread: true, time: '09:12',
+    avatar: { personKey: 'maya', name: 'Maya Lin' },
+    parts: [{ kind: 'person', text: 'Maya Lin', href: '#/members/maya' }, ' ',
+      { kind: 'open', text: 'assigned you a review', href: '#/reviews/42' }],
+  }]}
+  onOpen={(item) => open(item)}
+  onOpenActor={(item) => open(item)}
+  onArchive={(item) => archive(item)}
+  onRemoveAll={() => clear()}
+/>
+```
+
+`size` is `sm` or `md`. The panel keeps its own working copy of `items`, so it marks a row read,
+archives and restores a row, and empties itself. The object words open the row's target with
+`onOpen`, mark the row read, and close the panel. The person's name opens the person with
+`onOpenActor` and leaves the row unread. A click or a tap on free row space opens the object too.
+Archive removes the row and shows a toast with Undo, with no confirm. Remove all in the head asks
+for a confirm and has no undo. With no rows, the panel shows an empty state. `error` shows the
+message and a Retry button in the rows' place.
+
+**What the user sees.** The panel floats under the bell, ends at the bell's far edge, and is a
+medium panel wide. Its head holds the title and Remove all, and the list scrolls under the head.
+An unread row shows every word and its time in bold, and a read row shows every word in the normal
+weight. No row shows a dot. A link word has no underline and no bold of its own: the row's own
+weight and ink are its look, and the hover fill and the focus ring are its signs. A row whose
+object is gone shows the object words as plain text and takes no hover fill.
+
+**On a phone.** At 560px and narrower the panel is fixed to the viewport, with a gap on each side.
+
+**Keyboard and screen reader.** The panel takes focus when it opens. Tab walks the links and the
+buttons, and Escape closes the panel. A screen reader hears ", unread" after an unread row's text.

@@ -42,6 +42,18 @@ const Prefixed = () =>
       triggerContent={<span className="ui-dropdown__line"><span>Unit</span><span className="ui-dropdown__value">Engine team</span></span>} />
   </div>;
 
+const MISSING = ['Missing unit', 'Missing category', 'Missing receipt'];
+const Several = () =>
+  <div className="gl-stage gl-stage--triggers">
+    <FilterBar onChange={noop} onClear={noop} filters={[{ id: 'missing', label: 'Missing', multiple: true, maxWidth: 200,
+      value: MISSING.slice(0, 2), onChangeValues: noop, items: MISSING.map(label => ({ label, value: label })) }]} />
+  </div>;
+const OneEach = () =>
+  <div className="gl-stage gl-stage--triggers">
+    <FilterBar onChange={noop} onClear={noop} filters={MISSING.slice(0, 2).map(label => ({ id: label, label, value: label, maxWidth: 200,
+      items: [{ label: 'Any', value: '' }, { label, value: label }] }))} />
+  </div>;
+
 // Fabricated demo events for the menu panel parts (#970). Each panel is open in the flow.
 const EVENTS: DropdownItem[] = [
   { label: 'Payout run PR-204 failed', value: 'payout', icon: 'circleX', description: 'The bank refused 2 transfers.', aside: '4 min' },
@@ -75,6 +87,7 @@ const Parts = ({ parts = true }: { parts?: boolean }) => <Panel head={{ title: '
 const specimens = [
   { id: 'group-labels', do: () => <Picker />, dont: () => <Picker flat /> },
   { id: 'trigger-value', do: () => <Named />, dont: () => <Prefixed /> },
+  { id: 'multiple', do: () => <Several />, dont: () => <OneEach /> },
   { id: 'panel-error', do: () => <Failed />, dont: () => <FailedAsEmpty /> },
   { id: 'panel-head', do: () => <Head />, dont: () => <ActionBelow /> },
   { id: 'unread-rows', do: () => <Unread />, dont: () => <Unread marked={false} /> },

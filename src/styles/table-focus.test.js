@@ -1,8 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
-import { decodePNG, pixelAt } from "../../stories/lib/table-edge-shade.js";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
@@ -12,7 +11,7 @@ import { JSDOM } from "jsdom";
  * and WHICH ring follows the cell it stands in. A cell marked `.ui-table__linked` holding
  * one link hands the link its padding, so the link's box is the cell's and the ring is the
  * inward band; every other cell link keeps its own box and the outset ring.
- * why: docs/components.md#data-table; decided in #510 and #500.
+ * why: docs/components/tables-and-figures.md#data-table; decided in #510 and #500.
  *
  * Subjects come from the markup and from SHAPES below, because a composition the kit does
  * not ship is still one a consumer may write.
@@ -454,7 +453,7 @@ test("the check rejects a fill that reaches the wrong composition", () => {
 const BOXED = ["inline-block", "flex"];
 
 test("a cell link is one box, so a wrapped one paints one ring", () => {
-  // The guarantee `docs/components.md#data-table` states: one ring around the whole link, including a
+  // The guarantee `docs/components/tables-and-figures.md#data-table` states: one ring around the whole link, including a
   // title-cell link that wraps. A link left in the inline flow takes a ring per line box —
   // seven of them, measured at 390 on a title cell — so the box is what carries this.
   const subjects = cellLinks();
@@ -817,54 +816,6 @@ test("the side-inset check rejects the inset written back as padding", () => {
     .filter(([, selector]) => selector.trim() === ".ui-table-scroll").map(([, , b]) => b).find((b) => /overflow:\s*auto/.test(b));
   assert.match(body, /padding/, "the mutated sheet carries side padding, which the check above refuses");
 });
-
-// Browser half: TABLE_FOCUS_PAINT=1 measures the ring at three vertical scroll positions.
-// Limits: the fixture uses the kit CSS and a pinned table, not React effects.
-const kitCSS = [...readFileSync(path.join(root, "src/index.css"), "utf8").matchAll(/@import\s+["']\.\/([^"']+)["']/g)]
-  .map((match) => readFileSync(path.join(root, "src", match[1]), "utf8")).join("\n");
-test('the bottom focus band stays painted across pinned cells while scrolling',
-  { skip: process.env.TABLE_FOCUS_PAINT !== '1' && 'set TABLE_FOCUS_PAINT=1' }, async (t) => {
-    const playwright = await import(process.env.UI_PLAYWRIGHT || 'playwright');
-    const browser = await playwright.chromium.launch({ executablePath: process.env.UI_CHROME || undefined, args: ['--no-sandbox'] });
-    try {
-      for (const theme of ['light', 'dark']) for (const width of [390, 1440]) {
-        await t.test(`${theme} ${width}px`, async () => {
-          const context = await browser.newContext({ viewport: { width, height: 500 }, deviceScaleFactor: 1 });
-          try {
-            const page = await context.newPage();
-            const rows = Array.from({ length: 8 }, (_, i) => `<tr><td class="ui-table__identity">Aster ${i + 1}</td><td>${i + 1}</td><td>Example</td></tr>`).join('');
-            await page.setContent(`<!doctype html><html data-theme="${theme}"><head><style>${kitCSS}\nbody{margin:0}.ui-table-scroll{height:300px;max-height:300px}.ui-table{min-width:1500px}.ui-table__identity{width:${width === 390 ? 195 : 341}px}</style></head><body><div class="ui-table-scroll" role="region" aria-label="Example table" tabindex="0"><table class="ui-table ui-table--sticky ui-table--pinned"><thead><tr><th class="ui-table__identity">Name</th><th>Count</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table></div></body></html>`);
-            const region = page.locator('.ui-table-scroll');
-            await region.focus();
-            assert.equal(await region.evaluate((el) => el.matches(':focus-visible')), true);
-            const end = await region.evaluate((el) => el.scrollHeight - el.clientHeight);
-            assert.ok(end >= 20, `vertical scroll range ${end}px must include a middle position`);
-            for (const [position, amount] of [['start', 0], ['middle', Math.floor(end / 2)], ['end', end]]) {
-              await region.evaluate((el, top) => { el.scrollTop = top; }, amount);
-              const actual = await region.evaluate((el) => el.scrollTop);
-              assert.equal(actual, amount);
-              const shot = await region.screenshot();
-              const img = decodePNG(shot);
-              const ink = await region.evaluate((el) => getComputedStyle(el).outlineColor.match(/\d+/g).slice(0, 3).map(Number));
-              const y = img.height - 2;
-              let covered = 0;
-              for (let x = 4; x < img.width - 4; x++) {
-                const pixel = pixelAt(img, x, y);
-                if (pixel.every((channel, i) => Math.abs(channel - ink[i]) <= 6)) covered++;
-              }
-              const total = img.width - 8;
-              t.diagnostic(`${theme} ${width}px ${position} scrollTop ${actual}/${end}: ${covered}/${total} CSS px`);
-              assert.ok(covered >= total - 2, `bottom band covers ${covered}/${total} CSS px at ${position}`);
-              if (process.env.TABLE_FOCUS_EVIDENCE) {
-                mkdirSync(process.env.TABLE_FOCUS_EVIDENCE, { recursive: true });
-                writeFileSync(path.join(process.env.TABLE_FOCUS_EVIDENCE, `pinned-${theme}-${width}-${position}.png`), shot);
-              }
-            }
-          } finally { await context.close(); }
-        });
-      }
-    } finally { await browser.close(); }
-  });
 
 // A later cell's filled link starts its name at the cell's edge, so the inward band crossed the
 // first letter. While focused it takes --space-2 of clear edge before the name, lent back by

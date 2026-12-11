@@ -59,7 +59,7 @@ export type { LoadMoreProps } from './LoadMore';
 // skipLibCheck off, `any` with it on). The declaration that ships now names
 // only itself. `readonly`, because the scale is the kit's answer and not an
 // array a call site may push a fourth step onto.
-// why: docs/components.md#pagination
+// why: docs/components/tables-and-figures.md#pagination
 import { PAGE_SIZES as KIT_PAGE_SIZES, DEFAULT_PAGE_SIZE as KIT_DEFAULT_PAGE_SIZE } from '@apliteni/apliteni-ui';
 
 export const PAGE_SIZES: readonly number[] = KIT_PAGE_SIZES;
@@ -100,6 +100,8 @@ export { Field, TextField, TextArea, SelectField, FileField } from './Field';
 export { FileDrop } from './FileDrop';
 export type { FileDropProps, FileDropFile, FileDropStatus, FileDropKind } from './FileDrop';
 export type { FieldProps, FieldControlProps, TextFieldProps, TextAreaProps, SelectFieldProps, FileFieldProps } from './Field';
+export { FieldError } from './FieldError';
+export type { FieldErrorProps } from './FieldError';
 export { SearchField } from './SearchField';
 export { CopyButton } from './FieldAction';
 export type { CopyButtonProps } from './FieldAction';
@@ -156,3 +158,5 @@ export { TopBar, ViewSwitch, VersionSwitcher, AccountMenu } from './TopBar';
 export type { TopBarProps, ViewSwitchProps, ViewSwitchItem, VersionSwitcherProps, Version, AccountMenuProps } from './TopBar';
 export { NavTabs } from './NavTabs';
 export type { NavTabsProps, NavTabItem, NavTabBadge } from './NavTabs';
+export { KitWordsProvider } from './KitWords';
+export type { KitWords } from './KitWords';

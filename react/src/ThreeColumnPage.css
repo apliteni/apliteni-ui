@@ -1,7 +1,7 @@
 /* A column browser in the shell's full-width main: the parents, the children of the selected
    parent, and the open child. The columns stand on the page ground, with no card box. The
    separators are the divider's line: 1px of --border, from the band to the foot.
-   why: docs/components.md#three-column-page */
+   why: docs/components/page-structure.md#three-column-page */
 /* The page area is the query container: three columns show only where the area has room for
    them, so an open sidebar on a small laptop gives two columns, as a tablet does. */
 .ui-columns-area { container: ui-columns / inline-size; flex: 1 1 auto; min-width: 0; }

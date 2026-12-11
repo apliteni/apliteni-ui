@@ -24,7 +24,7 @@
  *  - It does not judge the decision. A note with a real rule id and a well-formed answer
  *    passes; whether the owner said yes is the reviewer's to check.
  *
- * why: docs/components.md#proposed-value
+ * why: docs/components/forms.md#proposed-value
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

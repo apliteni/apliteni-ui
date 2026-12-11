@@ -1,7 +1,7 @@
 /* ProposedValue: a value that the app proposes and the user has not applied. It takes the
  * place of a ghost select: the value, then a check that applies it, then a mark that
  * dismisses it. The value has the box and the type of the trigger it replaces, so Apply
- * moves no letter. why: docs/components.md#proposed-value */
+ * moves no letter. why: docs/components/forms.md#proposed-value */
 .ui-proposed {
   display: inline-flex;
   align-items: center;

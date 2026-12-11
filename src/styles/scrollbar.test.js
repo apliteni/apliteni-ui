@@ -85,6 +85,24 @@ export function check(sheets) {
   const base = rules.filter((r) => r.file === 'src/styles/base.css');
   const kit = (selector, pattern) => base.some((r) => r.at.length === 0 && r.selectors.includes(selector) && pattern.test(r.body));
   if (!kit('::-webkit-scrollbar', /width\s*:\s*var\(--space-2\)/) || !kit('::-webkit-scrollbar', /height\s*:\s*var\(--space-2\)/)) problems.push('base.css has no 8px kit bar');
+  if (!kit('html', /scrollbar-gutter\s*:\s*stable/)) problems.push('base.css reserves no scrollbar room on html');
+  const overlays = [
+    { selector: '.ui-drawer', file: 'src/styles/drawer.css' },
+    { selector: '.ui-confirm', file: 'src/styles/confirm.css' },
+    { selector: '.ui-cmdk', file: 'src/styles/command-palette.css' },
+    { selector: '.rx-scrim', file: 'react/src/Modal.css' },
+  ];
+  for (const { selector, file } of overlays) {
+    const fixed = rules.filter((r) => r.file === file && r.selectors.includes(selector) && /position\s*:\s*fixed/.test(r.body));
+    if (fixed.length === 0 || !fixed.some((r) => /width\s*:\s*100vw/.test(r.body))) {
+      problems.push(`${selector} (${file}) does not cover the full window beside a stable scrollbar gutter`);
+    }
+    if (!fixed.some((r) => /(?:^|;)\s*left\s*:\s*0\b/.test(r.body)
+      && !/(?:^|;)\s*right\s*:/.test(r.body)
+      && !/(?:^|;)\s*inset\s*:/.test(r.body))) {
+      problems.push(`${selector} (${file}) anchors both edges in RTL, leaving the gutter strip open`);
+    }
+  }
   if (!kit('::-webkit-scrollbar-track', /background\s*:\s*transparent/)) problems.push('base.css has no clear kit track');
   if (!kit('::-webkit-scrollbar-thumb', /background\s*:\s*var\(--muted\)/) || !kit('::-webkit-scrollbar-thumb', /border-radius\s*:\s*var\(--radius-pill\)/)) problems.push('base.css has no neutral pill kit thumb');
   if (!base.some((r) => r.at.includes('@supports not selector(::-webkit-scrollbar)') && /scrollbar-color\s*:\s*var\(--muted\)\s+transparent/.test(r.body))) problems.push('base.css has no thin bar for an engine without the parts');
@@ -133,14 +151,31 @@ test('the gate rejects a sheet without the kit thumb', () => {
   assert.ok(check({ ...SHEETS, 'src/styles/base.css': css }).includes('base.css has no neutral pill kit thumb'));
 });
 
+test('the gate rejects a page that reserves no scrollbar room', () => {
+  const css = SHEETS['src/styles/base.css'].replace('scrollbar-gutter: stable;', '');
+  assert.notEqual(css, SHEETS['src/styles/base.css']);
+  assert.ok(check({ ...SHEETS, 'src/styles/base.css': css }).includes('base.css reserves no scrollbar room on html'));
+});
+
+test('the gate rejects an overlay that stops at the scrollbar gutter', () => {
+  const css = SHEETS['src/styles/drawer.css'].replace('width: 100vw;', '');
+  assert.notEqual(css, SHEETS['src/styles/drawer.css']);
+  assert.ok(check({ ...SHEETS, 'src/styles/drawer.css': css }).includes('.ui-drawer (src/styles/drawer.css) does not cover the full window beside a stable scrollbar gutter'));
+});
+
+test('the gate rejects an overlay that anchors both edges in RTL', () => {
+  const css = SHEETS['src/styles/drawer.css'].replace('inset-block: 0;\n  left: 0;', 'inset: 0;');
+  assert.notEqual(css, SHEETS['src/styles/drawer.css']);
+  assert.ok(check({ ...SHEETS, 'src/styles/drawer.css': css }).includes('.ui-drawer (src/styles/drawer.css) anchors both edges in RTL, leaving the gutter strip open'));
+});
+
 test('the gate rejects a scroll area it does not count', () => {
   const css = `${SHEETS['src/styles/card.css']}\n.ui-card__body { overflow-y: auto; }`;
   assert.ok(check({ ...SHEETS, 'src/styles/card.css': css }).some((p) => p.startsWith('found 25 scroll areas')));
 });
 
 // #1009: a table scroll area hides an idle thumb on a screen that hovers, and only there. The
-// thumb comes back under the pointer and with focus inside. It reads the declarations;
-// stories/table-card.test.js reads the painted thumb in Chromium.
+// thumb comes back under the pointer and with focus inside. It reads the declarations.
 const IDLE = /@media \(hover: hover\) \{\s*:is\(\.ui-table-scroll, \.ui-card:has\(> \.ui-table\)\):not\(:hover, :focus-within\)::-webkit-scrollbar-thumb \{ background-color: transparent; \}/;
 export const idleProblems = (base) => {
   const problems = [];

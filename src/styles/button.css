@@ -13,13 +13,13 @@
   --btn-height-md: calc(var(--line-detail) + 2 * var(--btn-pad-y-md) + 2 * var(--btn-edge-width));
   /* The form control height: one body line, 12px above and below it and the edge, the
      height of a field. A large button and a button in a form take it.
-     why: docs/components.md#one-control-size-in-a-form */
+     why: docs/components/forms.md#one-control-size-in-a-form */
   --btn-pad-y-lg: var(--space-3);
   --control-height-form: calc(var(--line-body) + 2 * var(--btn-pad-y-lg) + 2 * var(--btn-edge-width));
   /* The outer height of an sm button, with or without a glyph. It stands level with a
      pill dropdown trigger. #814 */
   --btn-height-sm: var(--space-8);
-  /* The control height ladder: xs, sm, md and lg. why: docs/components.md#button */
+  /* The control height ladder: xs, sm, md and lg. why: docs/components/actions.md#button */
   --control-height-xs: var(--space-6);
   --control-height-sm: var(--btn-height-sm);
   --control-height-md: var(--btn-height-md);
@@ -122,7 +122,7 @@
 
 /* A soft button is the quiet fill with no edge. Its hover is one step darker. On a
    dark floating panel the fill measures 1.04:1, so a panel takes the outline button.
-   why: docs/components.md#button */
+   why: docs/components/actions.md#button */
 .ui-btn--soft {
   background: var(--surface-3); /* code-bg: inherit — the quiet fill of a control. */
   border-color: transparent;
@@ -188,7 +188,7 @@
 }
 
 /* -- Sizes -------------------------------------------------------------- */
-/* why: docs/components.md#button */
+/* why: docs/components/actions.md#button */
 .ui-btn--xs { --btn-pad-y: calc(var(--space-1) - var(--btn-edge-width)); --btn-pad-x: 8px; --btn-font: var(--text-xs); min-width: 24px; min-height: 24px; }
 .ui-btn--xs svg { width: 13px; height: 13px; stroke-width: 2.8; }
 .ui-btn--sm { --btn-pad-y: 6px; --btn-pad-x: 12px; --btn-font: var(--text-sm); min-height: var(--btn-height-sm); }
@@ -198,7 +198,7 @@
    field is a form, and its default-size buttons take the large size, so each action stands
    as high as the fields. An explicit sm or xs, a wordless button, a link button, and a
    toolbar or a filter bar inside the form keep their own size. rev_9c03480b8ff5/d2, #987
-   why: docs/components.md#one-control-size-in-a-form */
+   why: docs/components/forms.md#one-control-size-in-a-form */
 :where(.rx-modal, .ui-drawer, .ui-card, .ui-auth__card):has(.ui-field)
   .ui-btn:not(.ui-btn--xs, .ui-btn--sm, .ui-btn--icon, .ui-btn--link, :where(.ui-toolbar, .ui-filter-bar) .ui-btn) {
   --btn-pad-y: var(--btn-pad-y-lg);
@@ -208,7 +208,7 @@
   min-height: var(--control-height-form);
 }
 
-/* Icon-only: a square of the step it stands on. why: docs/components.md#button */
+/* Icon-only: a square of the step it stands on. why: docs/components/actions.md#button */
 .ui-btn--icon { --btn-pad-y: var(--btn-pad-y-md); padding: var(--btn-pad-y-md); min-width: var(--control-height-md); }
 .ui-btn--icon.ui-btn--xs { --btn-pad-y: 4.5px; padding: 4.5px; min-width: var(--control-height-xs); }
 .ui-btn--icon.ui-btn--sm { --btn-pad-y: 7px; padding: 7px; min-width: var(--control-height-sm); }
@@ -260,7 +260,7 @@
    contrast table shows that. The box was reverted and this ink shipped.
    Held by src/styles/button-disabled.test.js. */
 
-/* why: docs/components.md#button */
+/* why: docs/components/actions.md#button */
 .ui-btn { position: relative; }
 .ui-btn[aria-busy="true"] { pointer-events: none; }
 .ui-btn[aria-busy="true"][data-btn-wired] {
@@ -389,7 +389,7 @@
 }
 
 /* -- Hold to confirm ---------------------------------------------------- */
-/* why: docs/components.md#hold-to-confirm */
+/* why: docs/components/actions.md#hold-to-confirm */
 .ui-btn[data-hold] {
   touch-action: none;
   user-select: none;

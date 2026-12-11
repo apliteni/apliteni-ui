@@ -208,7 +208,7 @@ it('is the small control height with 13px text at every pointer', () => {
 // Limits: JSDOM lays out nothing, so this reads each control's resolved height floor,
 // `height` or `min-height`, not its pixels. A control whose content is taller than the
 // floor is not seen. It reads at JSDOM's 1024px width, and it rewrites the pointer query
-// to pick a mode. stories/control-height.test.js measures the pixels in a browser.
+// to pick a mode.
 const KIT = readRepo('../../src/index.css').split('\n').map(line => /@import\s+"\.\/(.+?)"/.exec(line)?.[1])
   .filter(Boolean).map(rel => readRepo(`../../src/${rel}`)).join('\n');
 const forPointer = (coarse: boolean) => coarse

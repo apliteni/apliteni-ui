@@ -1,7 +1,7 @@
 /* A short text inside the field, before or after the value, in body ink. The value keeps
    the drawn width of the text and an 8px gap. A leading glyph comes first. 15px and 42px
    are the field's own text insets, without and with the glyph. #979
-   why: docs/components.md#fields */
+   why: docs/components/forms.md#fields */
 .ui-input-addon { position: relative; display: flex; align-items: center; }
 .ui-input-addon.ui-input-group { --ui-addon-start: 42px; }
 .ui-input-addon__before,

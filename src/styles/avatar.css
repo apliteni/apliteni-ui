@@ -1,6 +1,6 @@
 /* Avatar — a person's round mark. Solid fill in the person's hue, the letters in the
    solid-signal ink. Only the part's own paint is here: a control that holds one keeps
-   its own cursor, hover and ring. why: docs/components.md#avatar */
+   its own cursor, hover and ring. why: docs/components/content-and-status.md#avatar */
 .ui-avatar {
   --ui-avatar-size: 24px;
   --ui-avatar-hue: var(--person-0);

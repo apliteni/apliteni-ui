@@ -2,7 +2,7 @@
 // the column charts (Chart.tsx) and the flow chart (FlowChart.tsx) draw it, so
 // the two keep one head. The figure is drawn large, the trend stands beside it
 // with the basis in its tooltip, and the range menu is the kit's text dropdown.
-// why: docs/components.md#chart
+// why: docs/components/tables-and-figures.md#chart
 import { Dropdown } from './Dropdown';
 import { Tooltip } from './Tooltip';
 

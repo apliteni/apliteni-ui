@@ -139,14 +139,14 @@ const PAINT = new RegExp(`^(?:${[
 ].join('|')})$`);
 
 /** A kit class, the only naming the kit publishes. */
-export const KIT_CLASS = /\.ui-[A-Za-z0-9_-]+/;
+const KIT_CLASS = /\.ui-[A-Za-z0-9_-]+/;
 
 /* The custom properties the kit asks a consumer to set. `--ring-gap` and `--ring` are
  * docs/foundations.md#the-focus-ring: a surface of its own has to say what colour its
  * gap sits on. `--ui-table-height` is the `var(--ui-table-height, 70vh)` fallback in
  * src/styles/table.css, which exists to be answered. Setting one of these is using the
  * kit, not overriding it. */
-export const KNOBS = new Set(['--ring', '--ring-gap', '--ring-gap-width', '--ui-table-height']);
+const KNOBS = new Set(['--ring', '--ring-gap', '--ring-gap-width', '--ui-table-height']);
 
 /** Every `--name` the kit's token sheets declare, read from their text. */
 export function kitTokenNames(...sheets) {
@@ -169,7 +169,7 @@ const COLOURISH = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color-m
  * @param {Set<string>} kitTokens  every token name the kit declares
  * @returns {'glue'|'placement'|'shadow'|'unknown'}
  */
-export function classify({ selector, property, value }, kitTokens) {
+function classify({ selector, property, value }, kitTokens) {
   if (property.startsWith('--')) {
     if (KNOBS.has(property)) return 'glue';
     if (kitTokens.has(property)) return 'shadow';
@@ -498,7 +498,7 @@ function objectDeclarations(body, scope, seen = []) {
  *
  * @returns {Array<{css?: string, unreadable?: string, line: number}>}
  */
-export function styleSheets(source) {
+function styleSheets(source) {
   const { clean: src, mask } = scan(source, 'js');
   const strings = stringBindings(src, mask);
   const found = [];
@@ -570,7 +570,7 @@ const DECLARATION_AT = /^@(?:(?:-[a-z]+-)?keyframes|font-face|page|property|coun
  *
  * @returns {Array<{selector: string, decls: object[], line: number, media: string|null}>}
  */
-export function rulesIn(sheet, firstLine = 1) {
+function rulesIn(sheet, firstLine = 1) {
   const { clean: css, mask } = scan(sheet, 'css');
   const lineOf = (index) => firstLine + css.slice(0, index).split('\n').length - 1;
   const firstWord = (index, text) => index + text.length - text.trimStart().length;
@@ -694,7 +694,7 @@ function classesIn(tag) {
  *
  * @returns {Array<{selector: string, decls: Array<{property?: string, value?: string, unreadable?: string}>, line: number}>}
  */
-export function inlineStyles(source) {
+function inlineStyles(source) {
   const { clean: src, mask } = scan(source, 'js');
   const scope = objectBindings(src, mask);
   const found = [];

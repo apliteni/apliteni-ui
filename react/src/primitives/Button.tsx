@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type HTMLAttributes, type RefAttributes, type ReactElement, type ReactNode, type SyntheticEvent, type KeyboardEvent } from 'react';
 import { Icon } from './Icon';
+import { useKitWords } from '../KitWords';
 
 type ButtonOptions = {
   variant?: 'primary' | 'secondary' | 'soft' | 'outline' | 'ghost' | 'ghost-danger' | 'danger' | 'link';
@@ -62,11 +63,15 @@ function acquireAnnouncer(doc: Document) {
   };
 }
 
-// why: docs/components.md#hold-to-confirm
+// why: docs/components/actions.md#hold-to-confirm
 const HOLD_MS = 1000, TAP_MS = 300, STEP_MS = 250, TWICE_MS = 3000;
-const HOLD_HELP = 'Hold to confirm, or press twice.';
 
 const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(' ');
+
+function HoldWords({ helpId }: { helpId: string }) {
+  const words = useKitWords();
+  return <><span className="ui-btn__hold-hint" aria-hidden="true">{words.holdHint}</span><span id={helpId} hidden>{words.holdHelp}</span></>;
+}
 
 export const Button = forwardRef<ButtonElement, RootProps>(function Button({
   variant = 'secondary', size = 'md', icon, leading, iconRight, iconOnly, block, busy, completionMessage, children, hold, onConfirm,
@@ -294,8 +299,7 @@ export const Button = forwardRef<ButtonElement, RootProps>(function Button({
           {!iconOnly && renderedChildren != null && <span className="ui-btn__label-slot"><span className="ui-btn__label">{renderedChildren}</span></span>}
           {iconRight && <Icon name={iconRight} />}
         </span>
-        <span className="ui-btn__hold-hint" aria-hidden="true">Hold to confirm</span>
-        <span id={holdHelpId} hidden>{HOLD_HELP}</span>
+        <HoldWords helpId={holdHelpId} />
       </>}
     </Root>
   );

@@ -9,8 +9,7 @@ import { MonthClose, type MonthCloseStage } from './showcases/MonthClose';
 
 // Limits: JSDOM has no layout and does not apply media queries. The DOM half reads the
 // landmarks, the header row, the depth, the back link and the focus. matchMedia is stubbed to
-// pick the width. The CSS half reads the column rules as text. stories/three-column.test.js
-// measures them in a real browser.
+// pick the width. The CSS half reads the column rules as text.
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'ThreeColumnPage.css'), 'utf8');
@@ -115,7 +114,6 @@ it('goes one step down the chain from a row that calls open, with or without dep
 });
 
 // Limits: JSDOM has no layout, so the page area is a stubbed ResizeObserver entry.
-// stories/three-column.test.js measures the columns beside an open sidebar in a browser.
 it('shows two columns in a page area of 860px or less, even in a wide window', () => {
   let report: ResizeObserverCallback = () => {};
   vi.stubGlobal('ResizeObserver', class { constructor(fn: ResizeObserverCallback) { report = fn; } observe() {} disconnect() {} });
@@ -150,8 +148,7 @@ it('caps the title menu at its scroll height and draws a link row as a link', ()
 });
 
 // Limits: JSDOM does not follow a link's address, so this checks that the link keeps the
-// parent's address through the click and the depth changes after it. stories/three-column.test.js
-// reads the address that the browser lands on.
+// parent's address through the click and the depth changes after it.
 it('changes the depth only after the browser has followed the parent\'s address', async () => {
   at(390);
   const onDepthChange = vi.fn();
@@ -449,8 +446,7 @@ it('replaces the checks and the rows when the reader selects another month', () 
   expect(workHeading()).toBe('Sources');
 });
 
-// Limits: JSDOM lays nothing out, so this reads the cells. stories/three-column.test.js
-// checks in a browser that the table fits column 3.
+// Limits: JSDOM lays nothing out, so this reads the cells.
 it('lets the payee wrap, puts the unit in the header, and a search with no rows offers to clear the filters', () => {
   render(<MonthClose />);
   // The document stands under the payee, so the table needs one column less.
@@ -473,7 +469,7 @@ it('lets the payee wrap, puts the unit in the header, and a search with no rows 
 });
 
 // Limits: JSDOM lays nothing out, so the page area is a stubbed ResizeObserver entry and a drag
-// is a pointer event's clientX. stories/three-column.test.js drags the lines in a browser.
+// is a pointer event's clientX.
 const sized = (width: number) => {
   let report: ResizeObserverCallback = () => {};
   vi.stubGlobal('ResizeObserver', class { constructor(fn: ResizeObserverCallback) { report = fn; } observe() {} disconnect() {} });

@@ -4,7 +4,7 @@
 // Accepted shapes are a figure basis, a band caption, a period-control basis, or a kit
 // Tooltip with a screen-reader basis; a hover `title` does not count. Every React story is walked, so a new band becomes a
 // subject by default.
-// why: docs/components.md#stat-bands
+// why: docs/components/tables-and-figures.md#stat-bands
 import type { ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';

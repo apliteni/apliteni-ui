@@ -1,7 +1,6 @@
 // The optional scroll back to the table after a page change (#953), for <Pagination> and for
 // the <DataTable> that passes it on. JSDOM has no layout, so each case stubs the start's
-// getBoundingClientRect and reads the scroll call. The real scroll is walked in a browser by
-// stories/pagination-steps.test.js.
+// getBoundingClientRect and reads the scroll call.
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';

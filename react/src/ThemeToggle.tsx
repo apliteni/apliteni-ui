@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { themeIcon } from '@apliteni/apliteni-ui';
+import { useKitWords } from './KitWords';
 import './ThemeToggle.css';
 
 const STORAGE_KEY = 'apliteni-strategy-theme';
@@ -59,10 +60,12 @@ export type ThemeToggleProps = {
 /** The saved theme, its words, a switch to the next one and a setter for any one.
  *  ThemeToggle cycles; the AppShell account menu's Theme submenu sets (#732, #736). */
 export function useThemeChoice() {
+  const words = useKitWords();
   const theme = useSyncExternalStore(subscribe, snapshot, () => 'auto' as const);
   const next = theme === 'dark' ? 'light' : theme === 'light' ? 'auto' : 'dark';
-  const label = theme === 'auto' ? 'Auto' : theme === 'light' ? 'Light' : 'Dark';
-  const name = `Theme: ${label}. Switch to ${next}.`;
+  const labels: Record<Theme, string> = { auto: words.themeAuto, light: words.themeLight, dark: words.themeDark };
+  const label = labels[theme];
+  const name = words.themeSwitch(label, labels[next]);
   const set = (choice: Theme) => {
     const nextTheme = choice === 'auto' ? (window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : choice;
     document.documentElement.setAttribute('data-theme-choice', choice);
@@ -104,13 +107,13 @@ export function useThemeChoice() {
     }
   };
   const toggle = () => set(next);
-  return { theme, next, label, name, toggle, set };
+  return { theme, next, label, labels, name, words, toggle, set };
 }
 
 export function ThemeToggle({ labelled = false }: ThemeToggleProps) {
-  const { theme, label, name, toggle } = useThemeChoice();
+  const { theme, label, name, words, toggle } = useThemeChoice();
   const button = <button type="button" className="toggle" aria-label={name} title={name} onClick={toggle}>
     <span className="ic" aria-hidden="true" dangerouslySetInnerHTML={{ __html: themeIcon(theme) }} />
   </button>;
-  return labelled ? <span className="ui-theme-toggle">{button}<span>{label} theme</span></span> : button;
+  return labelled ? <span className="ui-theme-toggle">{button}<span>{words.themeShown(label)}</span></span> : button;
 }

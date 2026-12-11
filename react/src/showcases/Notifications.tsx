@@ -16,7 +16,7 @@ type Action = { label: string; variant?: 'ghost'; done: string };
 type Note = { id: string; glyph: string; title: string; sub: string; time: string; unread: boolean; text: string;
   path: string; record: string; section: string; actions?: Action[] };
 export type NotificationsLoad = 'loading' | 'unread' | 'read' | 'empty' | 'error';
-export type NotificationsPage = 'campaigns' | 'notifications' | 'record';
+type NotificationsPage = 'campaigns' | 'notifications' | 'record';
 
 /* Fabricated demo notifications. The first three are unread, so the bell counts 3.
    A circled glyph is a state, so a failed run and a finished export take one. Each opens its record's own page,

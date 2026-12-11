@@ -3,7 +3,7 @@
 // phone width. Chromium checks the shipped stylesheet on the React TopBar's reading
 // markup at the two ends. It is opt-in, because Playwright is no dependency here:
 // READING_ROWS=1 with UI_PLAYWRIGHT (and optionally UI_CHROME).
-// why: docs/components.md#top-bar
+// why: docs/components/page-structure.md#top-bar
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { markup } from '../../stories/lib/react-markup.js';

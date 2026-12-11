@@ -11,7 +11,7 @@ const MONTHS = [
 ];
 export const PERIODS = ['3M', '6M', '1Y', 'All'];
 const lengths = { '3M': 3, '6M': 6, '1Y': 12, All: 24 };
-export const money = value => `${value < 0 ? '−' : ''}${Math.abs(value).toLocaleString('en-US')} €`;
+const money = value => `${value < 0 ? '−' : ''}${Math.abs(value).toLocaleString('en-US')} €`;
 const total = rows => rows.reduce((sum, row) => sum.map((n, i) => n + row[i]), [0, 0]);
 
 export function cashflowStats(period = '1Y', trends = false) {

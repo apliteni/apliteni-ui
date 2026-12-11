@@ -223,8 +223,7 @@ it('keeps the inverse ink off the bar box, so its lists keep the page theme', ()
 // share a centre. The gap is the same at the side and the top, and the parts stand at the top,
 // so a wrapped count keeps the gaps. The words keep their side padding on each line, and Clear
 // takes the pill's corner, because it stands in the corner with no inset. The pill's edge is
-// drawn inside it, so the pill is as tall as the control at the other end. The browser half,
-// stories/selection-bar.test.js, measures the gaps and the corners. rev_972adb4864fb/d80, d81
+// drawn inside it, so the pill is as tall as the control at the other end. rev_972adb4864fb/d80, d81
 it('gives the bar, the pill and Clear corners that share a centre', () => {
   const css = read('./SelectionBar.css').replace(/\/\*[\s\S]*?\*\//g, '');
   const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];

@@ -1,7 +1,7 @@
 /* A query search: the field, its suggestion panel and its chips under the field.
    The panel is placed on the whole search, so it opens under the chips and never covers
    their edit or remove controls. The panel is as wide as the field.
-   why: docs/components.md#query-search */
+   why: docs/components/forms.md#query-search */
 .ui-query { position: relative; min-width: 0; }
 .ui-dropdown.ui-query__anchor { position: static; display: flex; width: 100%; }
 .ui-query__anchor > .ui-input-group { width: 100%; min-width: 0; }

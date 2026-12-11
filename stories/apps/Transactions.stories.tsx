@@ -1,6 +1,6 @@
 // A list of money movements under its own figures: a band of three amounts, then the
 // table's search and filter, then the table. On a phone the band keeps one row, and the
-// controls sit one group gap under it. why: docs/components.md#stat-bands, #865
+// controls sit one group gap under it. why: docs/components/tables-and-figures.md#stat-bands, #865
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { DemoShell, type DemoNavItem } from './_demo-shell';

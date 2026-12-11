@@ -5,8 +5,8 @@
  * with no field keeps the default button. rev_9c03480b8ff5/d2, #987
  *
  * It reads the cascade in jsdom, which matches :has() and resolves min-height through var().
- * It does not lay out the boxes: CONTROL_HEIGHTS measures the pixels in a browser.
- * why: docs/components.md#one-control-size-in-a-form
+ * It does not lay out the boxes.
+ * why: docs/components/forms.md#one-control-size-in-a-form
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -64,4 +64,10 @@ test('the check reports a form whose button keeps the default height', async () 
   assert.match(css, rule, 'the form rule is not in the kit sheet');
   const html = await markup(SURFACES.Card);
   assert.notDeepEqual(heights(css.replace(rule, ''), html), WANT, 'the check passes without the form rule');
+});
+
+// Limit: JSDOM lays out no webkit datetime pseudo, so the test reads the declaration that
+// clears the browser's wrapper padding, not a resolved height.
+test('a date input clears the browser wrapper padding, so it matches a text input', () => {
+  assert.match(kitStylesheet(), /\.ui-input\[type="date"\]::-webkit-datetime-edit-fields-wrapper\s*\{\s*padding-block:\s*0;\s*\}/);
 });

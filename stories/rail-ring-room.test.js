@@ -33,7 +33,7 @@
 // - The band, not its offset. A subject is a box that paints the reference band. The
 //   rail rows draw it inward since #789, so the 3px of room asked for here is more than
 //   a row needs. The rule still holds for any box in the rail that draws it outward.
-// - Whether the row takes the ring AT ALL is stories/focus-ring.test.js's question.
+// - Whether the row takes the ring AT ALL is react/src/focus-ring.test.tsx's question.
 //   This gate reads only the rows that already draw it, and a rail whose rows lost
 //   their ring entirely would leave this one with nothing to measure — which is what
 //   the count below is for.
@@ -57,7 +57,7 @@
 //   different answer and it is not this gate's subject; its ring was measured and
 //   reported on #575.
 //
-// why: docs/components.md#dropdown
+// why: docs/components/actions.md#dropdown
 // Weaken the rule and confirm that its test fails.
 
 import test from 'node:test';
@@ -260,7 +260,7 @@ for (const theme of ['light', 'dark']) {
       .map((el) => `.${[...el.classList].join('.')}`);
     assert.deepEqual(missing, [],
       `${theme}: ${missing.length} row(s) of the folded rail draw no ring, so nothing here measures them: `
-      + `${missing.join(', ')}. stories/focus-ring.test.js is the gate that asks a stop for a ring.`);
+      + `${missing.join(', ')}. react/src/focus-ring.test.tsx is the gate that asks a stop for a ring.`);
   });
 }
 

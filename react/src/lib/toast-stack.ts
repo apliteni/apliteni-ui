@@ -2,7 +2,7 @@
  * and the functions that measure a live stack and publish that geometry.
  * The sheet (Toast.css) picks between the two positions on :hover and
  * :focus-within; nothing here listens for either.
- * why: docs/components.md#toast */
+ * why: docs/components/content-and-status.md#toast */
 
 export const TOAST_PEEK = 8;          // px of each card showing above the one in front
 export const TOAST_SCALE_STEP = 0.04; // how much smaller each tier is drawn
@@ -10,7 +10,7 @@ export const TOAST_TIERS = 2;         // tiers behind the front card; older noti
 export const TOAST_PILE_MIN = 2;      // one notice is not a pile
 export const TOAST_GAP = 12;          // the fanned column's gap, held to .ui-toast-stack by test
 
-export type ToastPileCard = {
+type ToastPileCard = {
   depth: number; tier: number; scale: number; lift: number; fan: number; box: number; natural: number;
 };
 export type ToastPileGeometry = { cards: ToastPileCard[]; collapsedHeight: number; fannedHeight: number };
@@ -51,7 +51,7 @@ export function toastPileGeometry(heights: readonly number[], gap = TOAST_GAP): 
 }
 
 /** The notices of a stack, oldest first: the order the provider renders. */
-export const pileCards = (stack: Element): HTMLElement[] =>
+const pileCards = (stack: Element): HTMLElement[] =>
   [...stack.children].filter((el): el is HTMLElement => el.classList.contains('ui-toast'));
 
 /* How tall a notice is when nothing holds it short. A resting back card is held
@@ -68,7 +68,7 @@ const naturalHeight = (card: HTMLElement) => {
 };
 
 /** Measure `stack` and write the geometry its sheet reads. Safe to call again. */
-export function applyToastPile(stack: HTMLElement | null): ToastPileGeometry | null {
+function applyToastPile(stack: HTMLElement | null): ToastPileGeometry | null {
   if (!stack) return null;
   const cards = pileCards(stack);
   const geometry = toastPileGeometry(cards.map(naturalHeight));

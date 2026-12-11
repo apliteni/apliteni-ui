@@ -6,12 +6,11 @@ import { SidebarNav, type SidebarNavSections, type SidebarNavStatus } from './Si
 import { BackLink } from './BackLink';
 import { CommandPalette, type CommandItem, type CommandPaletteProps } from './CommandPalette';
 import { Drawer } from './Drawer';
-import { AccountMenu, ownGlyphs } from './AccountMenu';
-import { Dropdown } from './Dropdown';
+import { AccountMenu, BarAccountMenu } from './AccountMenu';
 import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
-import { Avatar } from './primitives/Avatar';
 import { ThemeToggle } from './ThemeToggle';
+import { useKitWords } from './KitWords';
 import './AppShell.css';
 
 /** A row that goes somewhere: a section, or a sub-item under one. */
@@ -27,7 +26,7 @@ export type AppShellGroup = { label: string; sections: (AppShellSection & { item
 /** The sidebar takes group labels or sub-items, never both (#843). */
 type AppShellNav = { sections: AppShellSection[]; groups?: never } | { groups: AppShellGroup[]; sections?: never };
 /** A product's own row in the account menu, such as Account settings or Support (#736). */
-export type AppShellAccountItem = { label: string; icon?: string; href?: string; onSelect?: () => void;
+type AppShellAccountItem = { label: string; icon?: string; href?: string; onSelect?: () => void;
   /** A link to another site: it opens in a new tab and ends with the external-link glyph (#877). */
   external?: boolean };
 export type AppShellProps = AppShellNav & {
@@ -104,8 +103,8 @@ function PageHead({ back, title, lede, actions, tools, head, band }: Pick<AppShe
 
 export function AppShell({ sections, groups, pathname, title, children, word = 'apliteni-ui', brand, layout = 'topbar', drawerSide,
   brandHref = '/', width = 'centered', back, lede, actions, tools, head, bandControl, headControl, bandActions, account, accountItems = [], onSignOut,
-  searchLabel = 'Search or run a command…',
-  defaultCollapsed = false, palette, onNavigate, renderLink }: AppShellProps) {
+  searchLabel, defaultCollapsed = false, palette, onNavigate, renderLink }: AppShellProps) {
+  const words = useKitWords({ search: searchLabel });
   const uid = useId();
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [search, setSearch] = useState(false);
@@ -172,7 +171,7 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
       } };
       return renderLink ? renderLink(section, linkProps) : <a {...linkProps} />;
     }} />;
-  const foldLabel = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+  const foldLabel = collapsed ? words.expandSidebar : words.collapseSidebar;
   // A section list is drawn when it has somewhere to go, at every width. One section
   // and no back link is the page already on screen: the list would mark that row
   // current on every page it reaches, spending the shell's one accent signal on a
@@ -216,13 +215,13 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
   </main>;
 
   if (layout === 'rail') return <div className={`ui-app ui-react-app${collapsed ? ' is-collapsed' : ''}`}>
-    <div className="ui-app__rail" role="region" aria-label="Sidebar">
+    <div className="ui-app__rail" role="region" aria-label={words.sidebar}>
       <div className="ui-app__head">{lockup}{foldControl}</div>
-      {sidebar('Sections')}
+      {sidebar(words.sections)}
       {accountBlock()}
     </div>
     <header className="ui-app__bar ui-app__bar--phone">
-      <Button ref={menuButton} variant="ghost" icon="menu" iconOnly aria-label="Menu" className="ui-app__menu"
+      <Button ref={menuButton} variant="ghost" icon="menu" iconOnly aria-label={words.menu} className="ui-app__menu"
         aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)} />
       <a className="ui-app__brand ui-app__brand--band" href={brandHref} aria-label={word}>
         {brand ?? <i aria-hidden="true" className="ui-react-app__mark" dangerouslySetInnerHTML={{ __html: prism(`${uid}-band`, 24) }} />}
@@ -231,7 +230,7 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
     {page}
     <Drawer open={menu} onClose={() => setMenu(false)} title={word} mark={drawerMark}
       side={drawerSide ?? 'left'} size="sm" footer={<div className="ui-app__drawer">{accountBlock()}</div>}>
-      <div className="ui-app__drawer">{sidebar('Menu sections')}</div>
+      <div className="ui-app__drawer">{sidebar(words.menuSections)}</div>
     </Drawer>
   </div>;
 
@@ -243,10 +242,10 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
   const ends = bandActions && <div className="ui-react-app__band-actions">{bandActions}</div>;
   const control = bandControl && <div className="ui-react-app__control" inert={collapsed}>{bandControl}</div>;
   return <div className={`ui-app ui-app--topbar ui-react-app${collapsed ? ' is-collapsed' : ''}`}>
-    {navigable && <div className="ui-app__rail" role="region" aria-label="Sidebar">
+    {navigable && <div className="ui-app__rail" role="region" aria-label={words.sidebar}>
       <div className="ui-app__head">{lockup}{foldControl}</div>
       {control}
-      {sidebar('Sections')}
+      {sidebar(words.sections)}
       {accountBlock(true)}
     </div>}
     <div className="ui-app__well">
@@ -261,30 +260,25 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
         </> : lockup}
         <button type="button" className="ui-app__search" aria-haspopup="dialog" onClick={() => setSearch(true)}>
           <span className="ui-app__search-ic"><Icon name="search" /></span>
-          <span className="ui-app__search-txt">{searchLabel}</span>
+          <span className="ui-app__search-txt">{words.search}</span>
           <kbd className="ui-cmdk__key">{paletteHotkey()}</kbd>
         </button>
         <span className="ui-app__bar-gap" />
         {navigable && ends}
-        {navigable ? <Button ref={menuButton} variant="ghost" icon="menu" iconOnly aria-label="Menu" className="ui-app__menu"
+        {navigable ? <Button ref={menuButton} variant="ghost" icon="menu" iconOnly aria-label={words.menu} className="ui-app__menu"
           aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)} /> : <>
           {bandControl && <span className="ui-react-app__band-control">{bandControl}</span>}
           {headControl && <span className="ui-react-app__band-control">{headControl}</span>}
           {ends}
           <ThemeToggle />
-          <div className="ui-app__user ui-app__user--bar"><Dropdown variant="menu" align="end" chevron={false}
-            title={`Signed in as ${account.name}, ${account.email}`} triggerClass="ui-app__user-trigger" panelClass="ui-app__user-panel"
-            triggerContent={<><span className="ui-sr">{`Signed in as ${account.name}, ${account.email}`}</span><span className="ui-app__av" aria-hidden="true"><Avatar personKey={account.email || account.name} name={account.name} size={32} /></span></>}
-            header={<div className="ui-dropdown__head"><b>{account.name}</b><span>{account.email}</span></div>}
-            items={[...ownItems, { label: 'Sign out', value: 'sign-out', icon: ownGlyphs(ownItems) ? 'logout' : undefined, danger: true }]} onSelect={pick} />
-          </div>
+          <BarAccountMenu account={account} items={ownItems} onSelect={pick} />
         </>}
       </header>
       {page}
     </div>
     {navigable && <Drawer open={menu} onClose={() => setMenu(false)} title={word} mark={drawerMark} side={drawerSide ?? 'right'} size="sm" initialFocusRef={firstRow}
       headerActions={headSlot} footer={<div className="ui-app__drawer">{accountBlock(true, true)}</div>}>
-      <div className="ui-react-app__menu" ref={menuBody}>{bandControl && <div className="ui-react-app__control">{bandControl}</div>}{sidebar('Menu sections')}</div>
+      <div className="ui-react-app__menu" ref={menuBody}>{bandControl && <div className="ui-react-app__control">{bandControl}</div>}{sidebar(words.menuSections)}</div>
     </Drawer>}
     <CommandPalette {...(palette ?? { groups: groups
       ? groups.map(group => ({ label: group.label, items: group.sections.map(({ href, label, icon }) => ({ id: href, href, label, icon })) }))

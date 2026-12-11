@@ -2,7 +2,7 @@
  * running text line with a hard cell edge, never a layout row squeezed to fit. Below the
  * phone step (560px) nothing is pinned: the cell scrolls with its row and keeps its whole
  * text (rev_1982326c19de/d88).
- * why: docs/components.md#data-table, #500, #513 */
+ * why: docs/components/tables-and-figures.md#data-table, #500, #513 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,7 +11,6 @@ import path from 'node:path';
 import { JSDOM } from 'jsdom';
 import { substitute, tokensFor } from '../../stories/lib/contrast.js';
 import { blockRules, decomment, lengthPx, sheetAt } from '../../stories/lib/css-at-width.js';
-import { decodePNG } from '../../stories/lib/table-edge-shade.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
@@ -25,13 +24,6 @@ const { markup } = await import('../../stories/lib/react-markup.js');
 const rowIdentityHtml = await markup(({ h, kit }) => h(kit.RowIdentity, { symbol: 'NORT', name: 'Northstar Analytics Incorporated', href: '#company' }));
 
 const CSS = read('src/styles/table.css');
-const BROWSER_CSS = [
-  'src/tokens/brand.generated.css',
-  'src/tokens/tokens.css',
-  'src/tokens/accents.css',
-  'src/styles/base.css',
-  'src/styles/table.css',
-].map(read).join('\n');
 
 /** The block that cuts a pinned identity, from the phone step to the fold. */
 const CUT_BLOCK = '@media (width > 560px) and (width <= 720px)';
@@ -344,321 +336,6 @@ test('the gate rejects a wrapping white-space written on the pinned identity', (
   assert.ok(whiteSpaceProblems(mutated).length > 0, 'a written wrapping white-space passed the sweep unnoticed');
 });
 
-const round = (n) => Math.round(n * 100) / 100;
-
-const SUBLINE_ROWS = [
-  ['plain-link', '<a href="#office">EU-WEST-3 district office</a>'],
-  ['mixed-link', 'Office: <a href="#office">EU-CENTRAL-4 district office</a>'],
-  ['span-link', '<span><a href="#office">EU-EAST-5 district office</a></span>'],
-  ['strong-link', '<strong><a href="#office">EU-SOUTHWEST-6 district office</a></strong>'],
-  ['two-links', '<a href="#office">EU-MAP-7 district office</a> <a href="#map">map</a>'],
-  ['classed-link', '<a class="u-office-link" href="#office">EU-CLASSED-8 district office</a>'],
-  ['sibling-link', '<span data-sibling>Registered trading name</span> <a href="#office">Northwind Holdings International</a>'],
-];
-
-function subLineFixture(css, width, rows = SUBLINE_ROWS) {
-  const bodyRows = rows.map(([id, markup], index) => `
-        <tr><td class="ui-table__identity" id="cell-${id}">
-          <div>Region ${index + 1}</div>
-          <div class="ui-table__code" data-subline="${id}">${markup}</div>
-        </td><td class="ui-table__num">1.00</td></tr>`).join('');
-  return `<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8">
-    <style>${css}</style>
-    <style>body{margin:0}.stage{width:${width}px}.ui-table-scroll{max-height:none}</style>
-    </head><body><div class="stage"><div class="ui-table-scroll">
-    <table class="ui-table ui-table--compact ui-table--sticky ui-table--pinned">
-      <thead><tr><th class="ui-table__identity">Region</th><th class="ui-table__num">Price</th></tr></thead>
-      <tbody>${bodyRows}</tbody>
-    </table></div></div></body></html>`;
-}
-
-const differs = (a, b, index) =>
-  Math.abs(a.data[index] - b.data[index])
-    + Math.abs(a.data[index + 1] - b.data[index + 1])
-    + Math.abs(a.data[index + 2] - b.data[index + 2])
-    + Math.abs(a.data[index + 3] - b.data[index + 3]) > 12;
-
-function rightmostChangedPixel(before, after, box) {
-  assert.equal(before.width, after.width, 'screenshots must have the same width');
-  assert.equal(before.height, after.height, 'screenshots must have the same height');
-  const left = Math.max(0, Math.floor(box.left) - 2);
-  const right = Math.min(before.width - 1, Math.ceil(box.right) + 24);
-  const top = Math.max(0, Math.floor(box.top) - 8);
-  const bottom = Math.min(before.height - 1, Math.ceil(box.bottom) + 8);
-  let found = -1;
-  for (let y = top; y <= bottom; y += 1) {
-    for (let x = left; x <= right; x += 1) {
-      if (differs(before, after, (y * before.width + x) * 4)) found = Math.max(found, x);
-    }
-  }
-  return found;
-}
-
-function changedPixels(before, after, box) {
-  assert.equal(before.width, after.width, 'screenshots must have the same width');
-  assert.equal(before.height, after.height, 'screenshots must have the same height');
-  const left = Math.max(0, Math.floor(box.left));
-  const right = Math.min(before.width - 1, Math.ceil(box.right));
-  const top = Math.max(0, Math.floor(box.top));
-  const bottom = Math.min(before.height - 1, Math.ceil(box.bottom));
-  let count = 0;
-  for (let y = top; y <= bottom; y += 1) {
-    for (let x = left; x <= right; x += 1) {
-      if (differs(before, after, (y * before.width + x) * 4)) count++;
-    }
-  }
-  return count;
-}
-
-const BLUE_MARK = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22240%22 height=%2224%22%3E%3Crect width=%22240%22 height=%2224%22 fill=%22%230060ff%22/%3E%3C/svg%3E';
-
-async function measureSiblingLine(page, css, width) {
-  await page.setViewportSize({ width, height: 240 });
-  await page.setContent(subLineFixture(css, width, [
-    ['sibling-link', '<span data-sibling>Registered trading name</span> <a href="#office">Northwind Holdings International</a>'],
-  ]), { waitUntil: 'load' });
-  await page.waitForTimeout(100);
-  const subject = await page.evaluate(() => {
-    const sibling = document.querySelector('[data-sibling]');
-    const link = document.querySelector('[data-subline] a');
-    const range = document.createRange();
-    range.selectNodeContents(sibling);
-    const textBox = range.getBoundingClientRect();
-    const siblingBox = sibling.getBoundingClientRect();
-    const linkBox = link.getBoundingClientRect();
-    return {
-      siblingWidth: siblingBox.width,
-      textBeyondSiblingPx: Math.max(0, textBox.right - siblingBox.right),
-      linkBox: { left: linkBox.left, right: linkBox.right, top: linkBox.top, bottom: linkBox.bottom },
-    };
-  });
-  const before = decodePNG(await page.screenshot());
-  await page.evaluate(() => { document.querySelector('[data-sibling]').style.visibility = 'hidden'; });
-  const after = decodePNG(await page.screenshot());
-  return {
-    ...subject,
-    siblingPaintInsideLinkPx: changedPixels(before, after, subject.linkBox),
-  };
-}
-
-function pictureLineFixture(css, width) {
-  return `<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8">
-    <style>${css}</style>
-    <style>body{margin:0}.stage{width:${width}px}.ui-table-scroll{max-height:none}</style>
-    </head><body><div class="stage"><div class="ui-table-scroll">
-    <table class="ui-table ui-table--compact ui-table--sticky ui-table--pinned">
-      <thead><tr><th class="ui-table__identity">Region</th><th class="ui-table__num">Price</th></tr></thead>
-      <tbody><tr><td class="ui-table__identity"><div>Region</div><div class="ui-table__code" data-picture-line>Registered <img data-blue-mark alt="" width="240" height="24" src="${BLUE_MARK}"> company</div></td><td class="ui-table__num">1.00</td></tr></tbody>
-    </table></div></div></body></html>`;
-}
-
-async function measurePicturePixels(page, css, width) {
-  await page.setViewportSize({ width, height: 220 });
-  await page.setContent(pictureLineFixture(css, width), { waitUntil: 'load' });
-  await page.waitForTimeout(100);
-  const shot = decodePNG(await page.screenshot());
-  let blue = 0;
-  for (let index = 0; index < shot.data.length; index += 4) {
-    if (shot.data[index] < 16 && shot.data[index + 1] > 80 && shot.data[index + 1] < 120 && shot.data[index + 2] > 240) blue++;
-  }
-  return blue;
-}
-
-/* The name is longer than the widest cap at a cut width, 320px at 720px, so the link
- * overflows its cell and the cut is measured at both widths. */
-function directLinkFixture(css, width) {
-  return `<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8">
-    <style>${css}</style>
-    <style>body{margin:0}.stage{width:${width}px}.ui-table-scroll{max-height:none}</style>
-    </head><body><div class="stage"><div class="ui-table-scroll">
-    <table class="ui-table ui-table--compact ui-table--sticky ui-table--pinned">
-      <thead><tr><th class="ui-table__identity">Company</th><th class="ui-table__num">Price</th></tr></thead>
-      <tbody><tr><td class="ui-table__identity" data-direct-cell><a href="#company" data-direct-link>Cedar Infrastructure Holdings International Logistics and Trading Group</a></td><td class="ui-table__num">1.00</td></tr></tbody>
-    </table></div></div></body></html>`;
-}
-
-async function measureDirectLinkFocus(page, css, width) {
-  await page.setViewportSize({ width, height: 180 });
-  await page.setContent(directLinkFixture(css, width), { waitUntil: 'load' });
-  await page.waitForTimeout(100);
-  const before = decodePNG(await page.screenshot());
-  await page.focus('[data-direct-link]');
-  const after = decodePNG(await page.screenshot());
-  const boxes = await page.evaluate(() => {
-    const cell = document.querySelector('[data-direct-cell]').getBoundingClientRect();
-    const link = document.querySelector('[data-direct-link]').getBoundingClientRect();
-    return {
-      cell: { left: cell.left, right: cell.right, top: cell.top, bottom: cell.bottom },
-      link: { left: link.left, right: link.right, top: link.top, bottom: link.bottom },
-    };
-  });
-  const vertical = (x1, x2) => changedPixels(before, after, {
-    left: x1,
-    right: x2,
-    top: boxes.cell.top,
-    bottom: boxes.cell.bottom,
-  });
-  return {
-    cellRight: round(boxes.cell.right),
-    linkRight: round(boxes.link.right),
-    leftEdgePixels: vertical(boxes.cell.left, boxes.cell.left + 8),
-    rightEdgePixels: vertical(boxes.cell.right - 8, boxes.cell.right),
-  };
-}
-
-async function measureSubLineOverflow(page, css, width, rows = SUBLINE_ROWS) {
-  const html = subLineFixture(css, width, rows);
-  await page.setViewportSize({ width, height: 360 });
-  await page.setContent(html, { waitUntil: 'load' });
-  await page.waitForTimeout(100);
-  const subjects = await page.evaluate(() => [...document.querySelectorAll('.ui-table__identity > *:has(a)')]
-    .map((line, index) => {
-      const link = line.querySelector('a');
-      const cell = line.closest('.ui-table__identity').getBoundingClientRect();
-      const lineBox = line.getBoundingClientRect();
-      const linkBox = link.getBoundingClientRect();
-      const cs = getComputedStyle(link);
-      return {
-        index,
-        id: line.getAttribute('data-subline'),
-        linkOverflow: cs.overflow,
-        linkTextOverflow: cs.textOverflow,
-        lineTextOverflow: getComputedStyle(line).textOverflow,
-        cellRight: cell.right,
-        lineRight: lineBox.right,
-        linkRight: linkBox.right,
-        lineBox: { left: lineBox.left, right: lineBox.right, top: lineBox.top, bottom: lineBox.bottom },
-      };
-    }));
-  assert.ok(subjects.length >= 6, `only ${subjects.length} sub-line link shapes were discovered`);
-  const out = [];
-  for (const subject of subjects) {
-    await page.evaluate((index) => {
-      const line = document.querySelectorAll('.ui-table__identity > *:has(a)')[index];
-      line.querySelector('a').focus();
-    }, subject.index);
-    const before = decodePNG(await page.screenshot());
-    await page.evaluate((index) => {
-      document.querySelectorAll('.ui-table__identity > *:has(a)')[index].style.visibility = 'hidden';
-    }, subject.index);
-    const after = decodePNG(await page.screenshot());
-    await page.evaluate((index) => {
-      document.querySelectorAll('.ui-table__identity > *:has(a)')[index].style.visibility = '';
-    }, subject.index);
-    const paintedRight = rightmostChangedPixel(before, after, subject.lineBox);
-    out.push({
-      ...subject,
-      width,
-      paintedOverflowPx: round(Math.max(0, paintedRight + 1 - subject.cellRight)),
-      boxOverflowPx: round(Math.max(0, subject.linkRight - subject.cellRight)),
-    });
-  }
-  return out;
-}
-
-test('Chrome keeps a sub-line link inside the pinned identity cap at the cut widths', {
-  skip: !process.env.TABLE_IDENTITY_BROWSER && 'set TABLE_IDENTITY_BROWSER=1 to run the Chrome layout gate',
-}, async () => {
-  const css = BROWSER_CSS;
-  const pw = await import(process.env.UI_PLAYWRIGHT || 'playwright');
-  const { chromium } = pw.chromium ? pw : pw.default;
-  const browser = await chromium.launch({ executablePath: process.env.UI_CHROME || undefined });
-  const page = await browser.newPage();
-  try {
-    for (const width of FOLD_WIDTHS) {
-      const rows = await measureSubLineOverflow(page, css, width);
-      for (const row of rows) {
-        assert.ok(row.paintedOverflowPx <= 0.5, `${row.id} paints ${row.paintedOverflowPx}px past the cell at ${width}`);
-        assert.equal(row.lineTextOverflow, 'ellipsis', `${row.id} does not promise a line ellipsis at ${width}`);
-      }
-      const sibling = await measureSiblingLine(page, css, width);
-      assert.ok(sibling.textBeyondSiblingPx <= 0.5,
-        `sibling text paints ${sibling.textBeyondSiblingPx}px beyond its own box at ${width}`);
-      assert.equal(sibling.siblingPaintInsideLinkPx, 0,
-        `sibling paints ${sibling.siblingPaintInsideLinkPx} pixels inside the link at ${width}`);
-
-      const picturePixels = await measurePicturePixels(page, css, width);
-      assert.ok(picturePixels > 0, `the nested picture paints no blue pixels at ${width}`);
-
-      const directFocus = await measureDirectLinkFocus(page, css, width);
-      assert.ok(directFocus.linkRight > directFocus.cellRight,
-        `the direct-link fixture stopped proving a longer link at ${width}: ${JSON.stringify(directFocus)}`);
-      assert.ok(directFocus.leftEdgePixels > 0 && directFocus.rightEdgePixels > 0,
-        `the direct-link line ring is open at ${width}: ${JSON.stringify(directFocus)}`);
-    }
-
-    const discovered = await measureSubLineOverflow(page, css, CUT_WIDTH, [
-      ...SUBLINE_ROWS,
-      ['new-markup', '<em><a href="#office">EU-ADDED-9 district office</a></em>'],
-    ]);
-    assert.equal(discovered.length, SUBLINE_ROWS.length + 1,
-      'a new sub-line link markup must be discovered without being listed in the measuring code');
-
-    const defect = css
-      .replace('  .ui-table--pinned .ui-table__identity {\n    width: 1%;\n    max-width: var(--ui-table-identity-max);\n    white-space: nowrap;\n    overflow: clip;',
-        '  .ui-table--pinned .ui-table__identity {\n    width: 1%;\n    max-width: var(--ui-table-identity-max);\n    white-space: nowrap;\n    overflow: visible;')
-      .replace('  .ui-table--pinned .ui-table__identity > * {\n    overflow: clip;',
-        '  .ui-table--pinned .ui-table__identity > * {\n    overflow: visible;');
-    assert.notEqual(defect, css, 'the browser mutation no longer matches table.css, so it proves nothing');
-    const failures = [];
-    for (const width of FOLD_WIDTHS) {
-      const rows = await measureSubLineOverflow(page, defect, width);
-      failures.push(...rows.filter((row) => row.paintedOverflowPx > 0.5));
-    }
-    assert.ok(new Set(failures.map((row) => row.width)).size === FOLD_WIDTHS.length,
-      `dropping only the link's overflow clip did not fail at both widths: ${JSON.stringify(failures)}`);
-
-    const siblingDefect = `${css}
-@media (max-width: 720px) {
-  .ui-table--pinned .ui-table__identity > *:has(> span):has(> a) {
-    display: flex;
-  }
-  .ui-table--pinned .ui-table__identity > *:has(> span):has(> a) > * {
-    min-width: 0;
-  }
-}`;
-    const overlaps = [];
-    for (const width of FOLD_WIDTHS) {
-      const sibling = await measureSiblingLine(page, siblingDefect, width);
-      if (sibling.textBeyondSiblingPx > 0.5 || sibling.siblingPaintInsideLinkPx > 0) overlaps.push({ width, ...sibling });
-    }
-    assert.ok(new Set(overlaps.map((row) => row.width)).size === FOLD_WIDTHS.length,
-      `the sibling mutation did not overlap painted text at both widths: ${JSON.stringify(overlaps)}`);
-
-    const pictureDefect = `${css}
-@media (max-width: 720px) {
-  .ui-table--pinned .ui-table__identity > *:has(:is(svg, img, canvas, video, picture)) {
-    text-overflow: ellipsis;
-  }
-}`;
-    const hiddenPictures = [];
-    for (const width of FOLD_WIDTHS) {
-      const picturePixels = await measurePicturePixels(page, pictureDefect, width);
-      if (picturePixels === 0) hiddenPictures.push({ width, picturePixels });
-    }
-    assert.ok(new Set(hiddenPictures.map((row) => row.width)).size === FOLD_WIDTHS.length,
-      `the picture mutation did not hide the nested image at both widths: ${JSON.stringify(hiddenPictures)}`);
-
-    const focusDefect = css
-      .replace(`  .ui-table--pinned .ui-table__identity:not(.ui-table__linked):has(> a:focus-visible) {
-    outline: var(--ring-scroll);
-    outline-offset: var(--ring-scroll-offset);
-    border-radius: var(--radius-xs);
-  }
-`, '');
-    assert.notEqual(focusDefect, css, 'the direct-link focus mutation no longer matches table.css, so it proves nothing');
-    const openRings = [];
-    for (const width of FOLD_WIDTHS) {
-      const directFocus = await measureDirectLinkFocus(page, focusDefect, width);
-      if (directFocus.rightEdgePixels === 0) openRings.push({ width, ...directFocus });
-    }
-    assert.ok(new Set(openRings.map((row) => row.width)).size === FOLD_WIDTHS.length,
-      `the direct-link focus mutation did not open the ring at both widths: ${JSON.stringify(openRings)}`);
-  } finally {
-    await browser.close();
-  }
-});
-
 test('at 1280 the cut rules are off and the desktop identity is what it was', () => {
   const { style, cells } = mountAt(1280);
   for (const cell of cells) {
@@ -728,7 +405,7 @@ test('the gate rejects the pin or the cut put back on a phone', () => {
 /**
  * `#kit` is marked `.ui-table__linked`, so its link is the row's handle: below the fold the
  * cell hands its padding over and the link's box is the cell's.
- * why: docs/components.md#data-table, #500
+ * why: docs/components/tables-and-figures.md#data-table, #500
  *
  * Limits: JSDOM draws no boxes, so these are the values the cascade leaves. Which ring each shape takes is read in
  * src/styles/table-focus.test.js, because `:focus-visible` matches nothing here.

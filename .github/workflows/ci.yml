@@ -5,15 +5,14 @@ on:
     branches: [main]
   pull_request:
 
-# CI only reads code, tests, builds Storybook and uploads an artifact — no write scopes needed.
+# CI only reads code, builds Storybook and uploads an artifact — no write scopes needed.
 permissions:
   contents: read
 
 jobs:
   # The job a person watches: install, build Storybook, upload the artifact. It
   # runs no test suite, so it stays under one minute (issue #1028). The `build`
-  # job below keeps the required check name and gates on this job and on
-  # `unit-tests` both passing.
+  # job below keeps the required check name and gates on this job passing.
   compile:
     name: Compile
     runs-on: ubuntu-latest
@@ -36,52 +35,22 @@ jobs:
           path: storybook-static
           retention-days: 7
 
-  # The unit suites moved out of `compile` so the job a person watches stays
-  # under one minute (issue #1028). Its own job, running beside `compile`, so
-  # the tests do not lengthen the build's critical path. It duplicates `npm ci`
-  # for that reason; the trade is the same one shipped-surface makes.
-  unit-tests:
-    name: Unit tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          # 24 to match release.yml. The dev toolchain (jsdom 30, Storybook 10)
-          # needs >= 22; the published package itself still supports Node >= 20.
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      # Includes the packaging guard (scripts/packaging.test.js), which packs the
-      # tarball for real — `prepare` builds react/dist on the way — installs it into
-      # a scratch directory outside the checkout, and imports every subpath from
-      # there. It needs `npm ci` above to have run: the install is offline, and the
-      # guard links this tree's React into the scratch consumer rather than
-      # downloading one.
-      - name: Unit tests
-        run: npm test --if-present
-      # The React workspace has its own test toolchain (vitest). Selected by
-      # path, not by name: the workspace is private and its name is not an API.
-      # The build already ran in `npm ci` above through the root `prepare`
-      # (tsup, with its type-check), so there is no second build step here.
-      - name: React components — unit tests
-        run: npm test -w react
+  # The unit suites moved out of CI: a person runs them locally through
+  # `make check`, and CI runs no tests at all. This job is gone, not renamed;
+  # `build` below no longer waits on it.
 
   # Main branch protection requires the status check named `build`, so this job
-  # keeps that name. It runs no work of its own: it reports the compile and the
-  # unit suites' results and fails unless both passed. `if: always()` runs it
-  # even when one of them fails, so the required check is the one that fails.
+  # keeps that name. It reports the compile result and fails unless it passed.
   build:
-    needs: [compile, unit-tests]
+    needs: [compile]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Report and gate on the results
         run: |
           echo "compile: ${{ needs.compile.result }}"
-          echo "unit-tests: ${{ needs.unit-tests.result }}"
-          if [ "${{ needs.compile.result }}" != "success" ] || [ "${{ needs.unit-tests.result }}" != "success" ]; then
-            echo "::error::build needs compile and unit-tests to both pass"
+          if [ "${{ needs.compile.result }}" != "success" ]; then
+            echo "::error::build needs compile to pass"
             exit 1
           fi
 

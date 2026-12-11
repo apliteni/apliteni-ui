@@ -72,7 +72,7 @@ export function useFocusReveal() {
 // sideways (card.css `.ui-card:has(> .ui-table)`). The card is then the scroll region, so it
 // takes the name and keyboard access the `.ui-table-scroll` frame takes. The attributes are
 // written on the card and removed when the table leaves, because the card's own render does
-// not know the table. why: docs/components.md#data-table
+// not know the table. why: docs/components/tables-and-figures.md#data-table
 export function useCardRegion(table: TableRef, scrollable: unknown, scrollLabel: string,
   { reveal, press }: ReturnType<typeof useFocusReveal>) {
   useEffect(() => {

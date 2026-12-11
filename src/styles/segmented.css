@@ -104,7 +104,7 @@
 
 /* Underline tabs wrap for the reason the pills above do — #435 — and draw no
    rule of their own: the chosen tab carries the selection. #527, #545
-   why: docs/components.md#segmented */
+   why: docs/components/forms.md#segmented */
 .ui-seg--underline { flex-wrap: wrap; overflow: visible; row-gap: var(--space-1); column-gap: var(--space-1); align-self: stretch; justify-self: stretch; background: transparent; border-radius: 0; padding: var(--space-1); max-width: 100%; }
 /* `anywhere` is the half `break-word` cannot do: it lowers the tab's min-content
    width, so one unbreakable word narrows rather than widening the page. The
@@ -121,7 +121,7 @@
    stood here cancelled the accent outline the pill rule gave every chosen button;
    #578 round r34 took that outline off, so there is nothing left to cancel — and
    nothing outranking the kit's focus rule, which is why the restatement under the
-   bar is gone with it. why: docs/components.md#segmented */
+   bar is gone with it. why: docs/components/forms.md#segmented */
 .ui-seg--underline button.is-active,
 .ui-seg--underline button[aria-checked="true"],
 .ui-seg--underline button[aria-pressed="true"] {

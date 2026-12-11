@@ -2,7 +2,7 @@
  * that holds their place. The band owns the fold, measured and pinned in
  * src/styles/stat.test.js, so what is left to hold here is that the screen uses it and
  * brings no layout of its own. The React half of stories/apps/finance-kpis.test.js (#429).
- * why: docs/components.md#stat-bands */
+ * why: docs/components/tables-and-figures.md#stat-bands */
 import type { ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';

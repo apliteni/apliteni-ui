@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
 import { vi } from 'vitest';
 import { nextFocusStop } from '@apliteni/apliteni-ui';
-import { FilterBar, type AddFilter, type Filter, type FilterBarProps } from './FilterBar';
+import { FilterBar, type AddFilter, type Filter, type FilterBarProps, type MultipleFilter } from './FilterBar';
 
 const filters: Filter[] = ['Region', 'Status'].map(label => ({ id: label, label, value: 'All', items: [{ label: 'All', value: 'all' }, { label: 'Active', value: 'active' }] }));
 const callbacks = () => ({ onClear: vi.fn(), onChange: vi.fn() });
@@ -217,7 +217,7 @@ it('chooses the next enabled chip even when an earlier chip is disabled', () => 
 
 // DOM only: the class and the mark React writes on the chosen row. The paint —
 // the wash, its ratio over the panel and what each state may not take away —
-// is stories/filter-selected-mark.test.js, which reads the one kit declaration
+// is react/src/filter-selected-mark.test.tsx, which reads the one kit declaration
 // both faces load.
 it('marks the row the chip is showing, with no `selected` from the consumer', async () => {
   const props = callbacks();
@@ -445,10 +445,35 @@ it('holds every line the chip can print, so a pick does not change its width', (
   // value, so a row whose label differs measures its value, not its label.
   expect(lines('Office: Porto')).toEqual(['Porto', 'Office', 'Lisbon, head office', 'Western Europe']);
   expect(lines('Office: Not in the menu')).toEqual(['Not in the menu', 'Office', 'Lisbon, head office', 'Porto', 'Western Europe']);
+  // @ts-expect-error -- a multiple filter without onChangeValues would drop each pick.
+  const silent: MultipleFilter = { ...office, id: 'none', multiple: true, value: [] };
+  expect(silent.onChangeValues).toBeUndefined();
+  render(<FilterBar filters={[{ ...office, id: 'many', multiple: true, value: [], onChangeValues: () => {} }]} {...callbacks()} />);
+  expect(lines('Office: any')).toEqual(['Office', 'Lisbon, head office +2', 'Porto +2', 'Western Europe +2']);
 });
 
-// DOM only: the cap a filter sets, and the full value where a cut chip keeps it. A browser
-// measures the cap and the ellipsis: stories/filter-chip-width.test.js. #915
+it('holds several values in a multiple filter, keeps its menu open, and Clear all clears it', async () => {
+  const onChangeValues = vi.fn();
+  const missing: Omit<MultipleFilter, 'onChangeValues'> = { id: 'missing', label: 'Missing', multiple: true, value: [], items: ['Missing unit', 'Missing category'].map(label => ({ label, value: label })) };
+  function Host() {
+    const [value, setValue] = useState<string[]>([]);
+    return <FilterBar filters={[{ ...missing, value, onChangeValues: (values: string[]) => { onChangeValues(values); setValue(values); } }]} onClear={() => setValue([])} onChange={() => {}} />;
+  }
+  render(<Host />);
+  await userEvent.click(screen.getByRole('button', { name: 'Missing: any' }));
+  await userEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Missing category' }));
+  await userEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Missing unit' }));
+  expect(onChangeValues.mock.calls).toEqual([[['Missing category']], [['Missing unit', 'Missing category']]]);
+  expect(screen.getAllByRole('menuitemcheckbox').map(row => row.getAttribute('aria-checked'))).toEqual(['true', 'true']);
+  const trigger = screen.getByRole('button', { name: 'Missing: Missing unit +1, Missing category' });
+  expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  expect(trigger.querySelector('.ui-dropdown__value')).toHaveTextContent('Missing unit +1');
+  await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+  expect(screen.getByRole('button', { name: 'Missing: any' }).querySelector('.ui-dropdown__value')).toHaveTextContent('Missing');
+  expect(screen.queryByRole('button', { name: 'Clear all' })).not.toBeInTheDocument();
+});
+
+// DOM only: the cap a filter sets, and the full value where a cut chip keeps it. #915
 it('puts a filter\'s own cap on its chip, keeps the default for a bad one, and keeps the full value in the title', () => {
   const long = 'Professional advisory services';
   const make = (id: string, maxWidth?: number): Filter => ({ id, label: 'Category', value: long, maxWidth, items: [{ label: long, value: long }] });

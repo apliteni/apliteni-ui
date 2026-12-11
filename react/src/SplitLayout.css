@@ -1,6 +1,6 @@
 /* A page split under the top bar: the content takes 60% and the preview 40%, from the band to
    the foot. Neither pane is a card. The preview pane is the document ground from edge to edge.
-   Put it in AppShell with width="full". why: docs/components.md#split-layout */
+   Put it in AppShell with width="full". why: docs/components/page-structure.md#split-layout */
 .ui-split {
   display: grid;
   /* A layout that resizes gives the first pane's width in px. */

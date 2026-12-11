@@ -3,13 +3,14 @@ import { DEFAULT_PAGE_SIZE } from '@apliteni/apliteni-ui';
 import { prefersReducedMotion } from '@apliteni/apliteni-ui/motion';
 import { Crossfade } from './Crossfade';
 import { Button } from './primitives/Button';
-import { Icon } from './primitives/Icon'; // Prev and Next show Lucide's chevrons, as the DatePicker's steps do
+import { Icon } from './primitives/Icon';
+import { useKitWords, type KitWords } from './KitWords'; // Prev and Next show Lucide's chevrons, as the DatePicker's steps do
 
 // The React face of the kit's pagination() factory. The vanilla output is the
 // source of truth for every class name here, and Pagination.test.tsx compares
 // the two shape by shape — a rule this file expresses differently from
 // src/components/pagination.js is a failure there rather than a drift.
-// why: docs/components.md#pagination
+// why: docs/components/tables-and-figures.md#pagination
 
 export type PaginationProps = {
   page?: number;
@@ -71,17 +72,19 @@ export const sizeOf = (v: unknown, fallback: number): number => {
   return asked > 0 ? asked : fallback;
 };
 const fmt = (n: number) => n.toLocaleString('en-US');
-const ROWS = ['row', 'rows'] as const;
 /** The steps pager's count: the total and its noun, the noun for one when the total is 1. */
-const countOf = (rows: number, noun: PaginationProps['totalLabel'] = ROWS) => {
+const countOf = (rows: number, noun: PaginationProps['totalLabel'], words: KitWords) => {
+  if (noun === undefined) return words.rowCount(rows, fmt(rows));
   const [one, many] = typeof noun === 'string' ? [noun, noun] : noun;
   return `${fmt(rows)} ${rows === 1 ? one : many}`;
 };
+const stepWord = (words: KitWords, name: string) =>
+  ({ First: words.pagerFirst, Prev: words.pagerPrev, Next: words.pagerNext, Last: words.pagerLast } as Record<string, string>)[name];
 
 // The fixed bars a page scrolls under: the AppShell's top bar and its band. Both are 0 outside it.
 const cover = (el: Element) => ['--ui-app-top', '--ui-app-band']
   .reduce((sum, name) => sum + (parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0), 0);
-/** Bring the start of `el` into view, if a reader has scrolled past it. why: docs/components.md#pagination */
+/** Bring the start of `el` into view, if a reader has scrolled past it. why: docs/components/tables-and-figures.md#pagination */
 function scrollToStart(el: HTMLElement) {
   const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
   let box = el.parentElement;
@@ -101,7 +104,7 @@ const scrollTarget = (nav: HTMLElement | null, option: PaginationProps['scrollOn
 // A browser drops focus to <body> from a control that turns disabled. Once
 // the page has arrived, a pressed step gets focus back, or the nearest live
 // step does. Only focus a press lost; never while loading, never into the rows.
-// why: docs/components.md#pagination
+// why: docs/components/tables-and-figures.md#pagination
 function useStepFocus(nav: RefObject<HTMLElement | null>, pressed: RefObject<HTMLButtonElement | null>, at: number, loading: boolean) {
   useEffect(() => {
     const was = pressed.current;
@@ -122,12 +125,12 @@ function useStepFocus(nav: RefObject<HTMLElement | null>, pressed: RefObject<HTM
 // The steps strip: circular ghost glyphs with no Last (#953). The strip follows the count, so
 // on page 1 First keeps its place hidden, and Prev and Next stay under the pointer. #877
 // why: guidelines/button-labels.md#earn-a-wordless-button
-function glyphStep(name: string, target: number, loading: boolean, end: boolean, onClick: (e: { currentTarget: HTMLButtonElement }) => void) {
+function glyphStep(name: string, target: number, loading: boolean, end: boolean, onClick: (e: { currentTarget: HTMLButtonElement }) => void, words: KitWords) {
   const props = { variant: 'ghost', size: 'sm', className: 'ui-pager__step', 'data-page': target, disabled: loading || end, onClick } as const;
-  if (name === 'Prev') return <Button {...props} key="prev" iconOnly icon="chevronLeft" aria-label="Previous page" />;
-  if (name === 'Next') return <Button {...props} key="next" iconOnly icon="chevronRight" aria-label="Next page" />;
+  if (name === 'Prev') return <Button {...props} key="prev" iconOnly icon="chevronLeft" aria-label={words.previousPage} />;
+  if (name === 'Next') return <Button {...props} key="next" iconOnly icon="chevronRight" aria-label={words.nextPage} />;
   if (name !== 'First') return null;
-  return <Button {...props} key="first" iconOnly icon="chevronsLeft" aria-label="First page" aria-hidden={end ? true : undefined} />;
+  return <Button {...props} key="first" iconOnly icon="chevronsLeft" aria-label={words.firstPage} aria-hidden={end ? true : undefined} />;
 }
 
 /**
@@ -135,14 +138,14 @@ function glyphStep(name: string, target: number, loading: boolean, end: boolean,
  * alone (#953), and the page is for a screen reader, so a page turn still announces where the
  * reader is. Numbered and jump keep the row range.
  */
-function statusOf(kind: string, at: number, size: number, count: { rows: number; last: number } | null, noun: PaginationProps['totalLabel']): [string, string | null] {
-  if (!count) return [`Page ${fmt(at)}`, null];
+function statusOf(kind: string, at: number, size: number, count: { rows: number; last: number } | null, noun: PaginationProps['totalLabel'], words: KitWords): [string, string | null] {
+  if (!count) return [words.pageNumber(fmt(at)), null];
   const { rows, last } = count;
-  if (kind === 'steps') return [countOf(rows, noun), rows ? `, page ${fmt(at)} of ${fmt(last)}` : null];
+  if (kind === 'steps') return [countOf(rows, noun, words), rows ? `, ${words.pageOfPages(fmt(at), fmt(last))}` : null];
   const from = (at - 1) * size + 1;
   const to = Math.min(at * size, rows);
-  if (rows === 0) return ['0 of 0', null];
-  return [from === to ? `${fmt(from)} of ${fmt(rows)}` : `${fmt(from)}–${fmt(to)} of ${fmt(rows)}`, null];
+  if (rows === 0) return [words.rowRange('0', '0', '0'), null];
+  return [words.rowRange(fmt(from), fmt(to), fmt(rows)), null];
 }
 
 /** Page 1, the last page, the current page with a neighbour each side; `null` for a cut run. */
@@ -163,10 +166,11 @@ function slotsFor(page: number, pageCount: number): (number | null)[] {
 
 export function Pagination({
   page = 1, pageSize, total = null, hasMore = false, pageSizes = null,
-  variant = 'steps', totalLabel, label = 'Pagination', loading = false, id,
+  variant = 'steps', totalLabel, label, loading = false, id,
   onPageChange, onPageSizeChange, scrollOnPageChange = false,
 }: PaginationProps) {
   const auto = useId();
+  const words = useKitWords({ pagination: label });
   // The jump input holds what the reader is typing until they commit it, so a
   // half-typed "1" on the way to "15" cannot turn the page under them.
   const [draft, setDraft] = useState('');
@@ -217,7 +221,7 @@ export function Pagination({
   // the factory returns the empty string, this renders nothing.
   if (single && !sizes.length) return null;
 
-  const [status, where] = statusOf(kind, at, size, counted ? { rows: rows as number, last: last as number } : null, totalLabel);
+  const [status, where] = statusOf(kind, at, size, counted ? { rows: rows as number, last: last as number } : null, totalLabel, words);
 
   const go = (n: number) => {
     onPageChange?.(n);
@@ -226,12 +230,12 @@ export function Pagination({
   };
   const step = (label_: string, target: number, disabled: boolean) => {
     const onClick = (e: { currentTarget: HTMLButtonElement }) => { pressed.current = e.currentTarget; go(target); };
-    if (kind === 'steps') return glyphStep(label_, target, loading, disabled, onClick);
+    if (kind === 'steps') return glyphStep(label_, target, loading, disabled, onClick, words);
     // A control at an end is disabled and stays where it is: removing it slides
     // the next control under a pointer already travelling toward it.
     return <button key={label_} type="button" className={`${SECONDARY_SM} ui-pager__step`} data-page={target}
       disabled={loading || disabled} aria-disabled={loading || disabled ? true : undefined}
-      onClick={onClick}>{label_ === 'Prev' && <Icon name="chevronLeft" />}{label_}{label_ === 'Next' && <Icon name="chevronRight" />}</button>;
+      onClick={onClick}>{label_ === 'Prev' && <Icon name="chevronLeft" />}{stepWord(words, label_)}{label_ === 'Next' && <Icon name="chevronRight" />}</button>;
   };
 
   const atStart = at === 1;
@@ -287,7 +291,7 @@ export function Pagination({
     } else if (kind === 'jump') {
       middle = (
         <span className="ui-pager__jump">
-          <label htmlFor={`${uid}-jump`}>Page</label>
+          <label htmlFor={`${uid}-jump`}>{words.jumpPage}</label>
           <span className="ui-tap" onClick={() => jumpInput.current?.focus()}>
             <input ref={jumpInput} className="ui-input ui-input--sm ui-pager__jump-input" id={`${uid}-jump`} type="number"
               min={1} max={last as number} disabled={loading}
@@ -296,7 +300,7 @@ export function Pagination({
               onBlur={(e) => leaveJump(e.relatedTarget as Element | null)}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitJump(); } }} />
           </span>
-          <span className="ui-pager__jump-of">of {fmt(last as number)}</span>
+          <span className="ui-pager__jump-of">{words.jumpOf(fmt(last as number))}</span>
         </span>
       );
     }
@@ -314,7 +318,7 @@ export function Pagination({
   return (
     <nav ref={nav}
       className={cx('ui-pager', `ui-pager--${kind}`, !counted && 'ui-pager--open', single && 'ui-pager--single')}
-      aria-label={label} aria-busy={loading ? true : undefined}>
+      aria-label={words.pagination} aria-busy={loading ? true : undefined}>
       {/* The only live region in the strip: numbers, size control and four
           buttons all announcing would read one page turn out four times. */}
       <p className="ui-pager__status" aria-live="polite" aria-atomic="true">
@@ -324,7 +328,7 @@ export function Pagination({
       {kind === 'steps' ? steps : null}
       {sizes.length ? (
         <div className="ui-pager__size">
-          <label className="ui-pager__size-label" htmlFor={`${uid}-size`}>Rows</label>
+          <label className="ui-pager__size-label" htmlFor={`${uid}-size`}>{words.rowsPerPage}</label>
           <span className="ui-tap" onClick={(event) => {
             if (event.target !== sizeSelect.current) {
               sizeSelect.current?.focus();

@@ -6,8 +6,7 @@ import axe from 'axe-core';
 import { Tasks } from './Tasks';
 import { SEARCH_STATES, type SearchState } from './tasks-data';
 
-// jsdom lays nothing out, so the drag, the sideways scroll and the slots are measured in
-// Chromium and WebKit by stories/task-page.test.js. These tests cover the page's state.
+// jsdom lays nothing out; these tests cover the page's state.
 beforeEach(() => window.history.replaceState(null, '', '/'));
 afterEach(cleanup);
 

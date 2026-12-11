@@ -14,12 +14,9 @@ you next change it.
 
 ## Install (as a consumer)
 
-```bash
-npm install @apliteni/apliteni-ui react react-dom
-```
-
-The kit declares no dependency on `react` or `react-dom`, so install them yourself
-(18 or newer). Miss them and the import fails with a module-not-found error.
+`npm install @apliteni/apliteni-ui react react-dom`, and install React 18 or newer
+yourself. The full install and contribute steps are in [the README](../README.md#install)
+and [contributing.md](https://github.com/apliteni/apliteni-ui/blob/main/docs/contributing.md).
 
 ## Use
 
@@ -43,7 +40,7 @@ fill its container, and `appearance="underline"` draws the underline strip inste
 of the pill track; omit all three for the standard pill. Options support
 `ariaLabel` and `disabled`; `disabled` on the toolbar disables every choice. What
 each presentation guarantees is in
-docs/components.md#segmented.
+docs/components/forms.md#segmented.
 Reach for it when a choice filters or switches a view in place; use `Tabs` when the
 choice owns a panel, and links when it changes the page.
 
@@ -270,7 +267,7 @@ panel is a child of the trigger's container, so a dropdown inside `.ui-app__rail
 `SelectionBar` is the bar for the selected rows of a table. Render it after the table and pass
 `count`, `actions`, `onAction` and `onClear`. `noun` names the rows in the region name and the
 announcement. `clearLabel`, `moreLabel` and `label` change the words. `place` is `centre` or
-`start`. What the bar guarantees is in docs/components.md#selection-bar.
+`start`. What the bar guarantees is in docs/components/bars.md#selection-bar.
 
 An action is `{ id, label, items?, search?, disabled? }`. With `items`, the action opens a list and
 a pick calls `onAction(id, value)` at once. The value is the row's `value`, or its label. Without
@@ -301,7 +298,7 @@ pixels to change the cap of its chip:
 
 A longer value ends with an ellipsis. The hover title, the trigger's name and the menu keep the
 full value. A `maxWidth` that is not a positive number keeps the default. To change every chip,
-set `--ui-filter-chip-max` on the bar or on a box around it. See docs/components.md#filter-bar.
+set `--ui-filter-chip-max` on the bar or on a box around it. See docs/components/bars.md#filter-bar.
 
 ## BackLink
 
@@ -328,7 +325,7 @@ because it is what the `javascript:` guard reads.
 860px, the reader drags the line between two columns, or moves it with the arrow keys. The
 widths stay until a reload. To keep them longer, save them from `onResize` and give them back
 in the width prop. The limits and the keys are in
-[docs/components.md](../docs/components.md#three-column-page).
+[docs/components.md](../docs/components/page-structure.md#three-column-page).
 
 ```tsx
 const [widths, setWidths] = useState(() => savedWidths() ?? undefined);
@@ -645,7 +642,7 @@ Its accessible name is the label and then the chosen value. Outside a `Field`,
 `type="search"` input, and no visible label, so the row keeps the height of the
 unlabelled controls beside it. `ariaLabel` is required and is the control's only
 name. It forwards its ref and the native input props, and `className` joins
-`.ui-input`. There is no clear button — see docs/components.md#search-field for why.
+`.ui-input`. There is no clear button — see docs/components/forms.md#search-field for why.
 
 ```tsx
 <div className="ui-toolbar">
@@ -948,10 +945,11 @@ one series at text size with no axis, for a stat band's `trend` slot. The `line`
 The numbers are yours and so is the wording. `format` prints exact values in the readout, the
 live region and the table; `formatAxis` prints the ticks, which are whole units, and defaults
 to `format`. A `bars-below` series takes positive magnitudes and is drawn under the zero line.
-A period marked `estimated` keeps its solid mark in the series ink. `estimated: 'incomplete'` marks
-the period that is still running, `'projected'` a future period, and `true` any other estimate.
-A bars chart draws one solid line before the first period that is not final, with "Not final"
-over that group. The readout and the optional table say "Incomplete", "Projected" or
+`estimated: 'incomplete'` marks the period that is still running, `'projected'` a future period,
+and `true` any other estimate. An incomplete or estimated period keeps its solid mark in the series
+ink. A projected period draws as a ghost mark: a dashed edge in the series ink over a light fill,
+or a dashed line. A bars chart draws one solid line before the first projected period, with
+"Projected" over the projected periods. The readout and the optional table say "Incomplete", "Projected" or
 "Estimated", followed by the `note`. A period with `compare: false` shows its value in the
 readout with no comparison. A bars chart fits its card and does not scroll: it draws every bar,
 prints fewer month names where they do not fit, and no two printed names overlap. `values` prints

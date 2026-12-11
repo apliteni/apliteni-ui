@@ -163,7 +163,6 @@ const allFound = files.flatMap((file) => {
     .filter((s) => typeof s.render === 'function');
 });
 
-export { CONTRAST_PARTS };
 /** Deal the stories over `parts` hands in turn. The ledger's stories stay on the first hand. */
 function dealStories(parts: number): string[][] {
   const hands: string[][] = Array.from({ length: parts }, () => []);
@@ -414,7 +413,7 @@ describe('contrast: React coverage', () => {
   });
 
   it('measured interaction states from the rendered catalogue', () => {
-    process.stdout.write(`contrast[react] states: ${stateCounts.targets} targets, ${stateCounts.judged} pairs, ${(stateCounts.elapsed / 1000).toFixed(2)} added seconds\n`);
+    console.log(`contrast[react] states: ${stateCounts.targets} targets, ${stateCounts.judged} pairs, ${(stateCounts.elapsed / 1000).toFixed(2)} added seconds`);
     expect(stateCounts.targets).toBeGreaterThan(0);
     expect(stateCounts.judged).toBeGreaterThan(0);
   });

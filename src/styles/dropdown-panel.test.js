@@ -2,7 +2,7 @@
 // which way the panel opens, the gap and padding it reads, the caret, and the
 // portalled panel's own rules. JSDOM has no layout, so nothing here is measured.
 //
-// why: docs/components.md#dropdown
+// why: docs/components/actions.md#dropdown
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -169,7 +169,7 @@ test('a block bleeding through the panel reads the padding, never a number of it
 // box and centring the box leaves the mark off centre — measured in Chrome at
 // dSF 8: 1.75px low closed, 3.88px high open, against the trigger's middle.
 // Both halves of the fix are read here, because either one alone leaves it wrong.
-// why: docs/components.md#dropdown
+// why: docs/components/actions.md#dropdown
 test('the caret is centred in both states, and shifted in page space', () => {
   const closed = RULES.find((r) => splitSelectorList(r.selector).includes('.ui-dropdown__chevron'));
   const open = RULES.find((r) => splitSelectorList(r.selector).includes('.ui-dropdown.open .ui-dropdown__chevron'));
@@ -281,7 +281,7 @@ test('the open search panel does not transition visibility, so the field can tak
 
 // iOS Safari zooms the page into a focused field whose text is under 16px, and
 // opening the panel focuses this one. What it is sized to on a touch screen is
-// the kit's one net, src/styles/field-zoom.css, held by stories/field-zoom.test.js
+// the kit's one net, src/styles/field-zoom.css, held by react/src/field-zoom.test.tsx
 // over every field the kit renders. This sheet states the mouse size and carries
 // no (pointer: coarse) rule that reaches the field, which is the second answer that
 // could disagree with the net. #294 A touch rule for the trigger in a form field is
@@ -388,7 +388,7 @@ test('a chosen row with parts paints no fill and shows its check, at rest or wit
 // 1.1:1 floor of a selected fill and from a hovered row. The chosen row paints no fill, so its
 // label, check, status word and description keep 4.5:1 in the selected ink on the panel, on the
 // hover grey and on the cursor fill. LIMITS: token values only, sRGB mixing as colourOf reads it.
-// The rendered rows are DROPDOWN_EDGES=1's and the contrast walk's.
+// The rendered rows are the contrast walk's.
 test('the selected fill and the chosen row\'s ink clear the floors in every theme and accent', () => {
   const accents = ['default', ...new Set([...ACCENTS_CSS.matchAll(/\[data-accent="([\w-]+)"\]/g)].map((m) => m[1]))];
   assert.equal(accents.length, 4, `measured ${accents.length} accents, not 4`);
@@ -449,7 +449,7 @@ test('the check stands at the row\'s end, and a row name and a group label start
 });
 
 // A notification list fitted its trigger's box, so its titles wrapped word by word (#1079 round 2).
-// Limit: the declarations only; the browser walk in stories/dropdown-contain.test.js keeps it in view.
+// Limit: the declarations only.
 test('a notification list fits its widest row, up to a medium panel and the view\'s room', () => {
   for (const selector of ['.ui-dropdown__panel:where(:has(> .ui-dropdown__head > .ui-dropdown__head-actions))',
     '.ui-dropdown__panel:where(:has(.ui-dropdown__item.is-unread))', '.ui-dropdown__panel:where(:has(.ui-dropdown__item.has-parts))']) {

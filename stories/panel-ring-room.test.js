@@ -51,10 +51,10 @@
 //   hand-written into an example page is not read; those pages compose the factories.
 // - It does not ask whether the rows take the ring at all. `.ui-dropdown__item:focus-visible`
 //   never names `.vsw__menu`, so pairing a panel to its rows from the selectors alone would
-//   be guesswork. stories/focus-ring.test.js is the gate that asks every stop for a
+//   be guesswork. react/src/focus-ring.test.tsx is the gate that asks every stop for a
 //   ring; this one asks the panel to let it be drawn.
 //
-// why: docs/components.md#dropdown
+// why: docs/components/actions.md#dropdown
 // Weaken the rule and confirm that its test fails.
 
 import test from 'node:test';

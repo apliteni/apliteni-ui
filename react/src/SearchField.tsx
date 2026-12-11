@@ -22,7 +22,7 @@ export type SearchFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type
  *
  * While the field holds text, a kit cross at its end clears it and gives the field the
  * focus. `input.css` hides the browser's own cross, so the field shows one.
- * why: docs/components.md#search-field
+ * why: docs/components/forms.md#search-field
  */
 export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
   { ariaLabel, size, width, className, ...props }, ref,

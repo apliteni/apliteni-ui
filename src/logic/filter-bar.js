@@ -6,27 +6,33 @@
  *
  * `value` is display text: it is the chip's only visible line, so a consumer
  * answers a change with text a reader can read, not a raw code.
- * why: docs/components.md#data-table
+ * why: docs/components/tables-and-figures.md#data-table
  */
 
+import { dropdownValuesText, dropdownValuesName } from './dropdown.js';
+
 const text = (v) => (v == null ? '' : String(v));
+const chosenOf = (value) => (Array.isArray(value) ? value : [value]).map(text).filter((v) => v !== '');
+const row = (it) => !!it && it !== '---' && !it.separator;
+const key = (it) => text(it.value != null ? it.value : it.label);
 
 /** No value chosen: absent, null or the empty string. */
 export function filterChipUnset({ value } = {}) {
-  return text(value) === '';
+  return chosenOf(value).length === 0;
 }
 
 /** The one line the chip prints: the value, or the field's name while unset. */
 export function filterChipText(filter = {}) {
-  return filterChipUnset(filter) ? text(filter.label) : text(filter.value);
+  return filterChipUnset(filter) ? text(filter.label) : dropdownValuesText(chosenOf(filter.value));
 }
 
 /** What a reader hears: the field, and its value or the empty state. A filter
  *  with no label is named by its value alone — "undefined" is not a name. */
 export function filterChipName(filter = {}) {
   const field = text(filter.label);
-  if (!field) return text(filter.value);
-  return filterChipUnset(filter) ? `${field}: any` : `${field}: ${text(filter.value)}`;
+  const values = dropdownValuesName(chosenOf(filter.value));
+  if (!field) return values;
+  return filterChipUnset(filter) ? `${field}: any` : `${field}: ${values}`;
 }
 
 /* compareDocumentPosition's own flags, without reaching for a `Node` global
@@ -92,7 +98,7 @@ function focusStops(host) {
  *  last chip keeps no box the focus ring can sit on, so with no control of its own
  *  left the focus has to leave rather than land on a line with no height.
  *  `focusNextStop()` acts on this same list.
- *  why: docs/components.md#filter-bar */
+ *  why: docs/components/bars.md#filter-bar */
 export function nextFocusStop(host) {
   return focusStops(host)[0] || null;
 }
@@ -106,7 +112,7 @@ export function nextFocusStop(host) {
  *  the row, which is what a bar with an add control draws, else outside the bar.
  *  Being reachable is not taking the focus: each candidate is asked and then
  *  checked. #518
- *  why: docs/components.md#filter-bar */
+ *  why: docs/components/bars.md#filter-bar */
 export function focusNextStop(host) {
   const doc = host && host.ownerDocument;
   if (!doc) return null;
@@ -132,12 +138,17 @@ export function focusNextStop(host) {
  *  consumer wrote them left whatever they had marked standing — a menu checking
  *  `All`, `aria-selected="true"` on it, under a chip printing `Asia`. The
  *  consumer's own array and objects are not written to. #550
- *  why: docs/components.md#filter-bar */
+ *  why: docs/components/bars.md#filter-bar */
 export function filterChipItems(filter = {}) {
-  const items = filter.items || [];
-  const chosen = text(filter.value);
-  const row = (it) => !!it && it !== '---' && !it.separator;
-  const key = (it) => text(it.value != null ? it.value : it.label);
-  const inForce = !filterChipUnset(filter) && items.some((it) => row(it) && key(it) === chosen);
-  return items.map((it) => (row(it) ? { ...it, selected: inForce && key(it) === chosen } : it));
+  const chosen = chosenOf(filter.value);
+  return (filter.items || []).map((it) => (row(it) ? { ...it, selected: chosen.includes(key(it)) } : it));
+}
+
+export function filterChipToggle(filter = {}, value) {
+  const pick = text(value);
+  if (pick === '') return [];
+  const chosen = chosenOf(filter.value);
+  const on = chosen.includes(pick) ? chosen.filter((v) => v !== pick) : [...chosen, pick];
+  const order = (filter.items || []).filter(row).map(key);
+  return [...order.filter((v) => on.includes(v)), ...on.filter((v) => !order.includes(v))];
 }

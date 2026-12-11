@@ -144,7 +144,7 @@ export function inlineLocals(body) {
 /** Settle each rule that reads a field's own edge property, through `inlineLocals`, before the
  *  walk reads the sheet. The edge is a per-element state, not a token, so a substitution would
  *  give every field the last value written anywhere. Limit: as `inlineLocals`. */
-export const settleEdges = (css) => css.replace(/\{([^{}]*field-edge\)[^{}]*)\}/g, (whole, body) => `{${inlineLocals(body)}}`);
+const settleEdges = (css) => css.replace(/\{([^{}]*field-edge\)[^{}]*)\}/g, (whole, body) => `{${inlineLocals(body)}}`);
 
 /** Substitute var() until a pass changes nothing (tokens reference tokens). */
 export function substitute(css, vars) {
@@ -509,11 +509,21 @@ export function effectiveBackground(el, win, styleOf = (node) => win.getComputed
 
 // ---- the walk -------------------------------------------------------------
 
-/** The kit's CSS for one theme/accent, fully resolved and rewritten. */
+/** The kit's CSS for one theme/accent, fully resolved and rewritten.
+ *
+ * Pure over (theme, accent) and the most expensive call in the style-rule
+ * sweeps, so the result is remembered: a sweep that measures the same theme and
+ * accent across many grounds parses the sheet once, not once per ground. */
+const kitCssMemo = new Map();
 export function kitCssFor(theme, accent = 'default') {
+  const key = `${theme}:${accent}`;
+  const hit = kitCssMemo.get(key);
+  if (hit) return hit;
   const vars = tokensFor(theme, accent);
   const raw = decomment(STYLE_FILES.map(read).join('\n'));
-  return { vars, css: expandAnchors(desugar(substitute(specialiseContextual(settleEdges(raw)), vars))) };
+  const result = { vars, css: expandAnchors(desugar(substitute(specialiseContextual(settleEdges(raw)), vars))) };
+  kitCssMemo.set(key, result);
+  return result;
 }
 
 /** The element a state tag sits on, given the text in front of the tag.
@@ -634,7 +644,7 @@ export function groupFindings(records) {
  * walk does and has to agree with it about what a story that builds a node
  * rather than a string renders to.
  */
-export function serialize(out) {
+function serialize(out) {
   if (typeof out === 'string') return out;
   if (out && typeof out === 'object') {
     if (typeof out.outerHTML === 'string') return out.outerHTML;
@@ -707,20 +717,10 @@ export function stateTargets(root, bases) {
 }
 
 /** The renderable stories a module exports, in export order. The walk and the catalogue share this rule. */
-export function renderableStories(mod) {
+function renderableStories(mod) {
   const def = mod.default || {};
   return Object.entries(mod).filter(([name, story]) => name !== 'default' && story
     && typeof story === 'object' && typeof (story.render || def.render) === 'function');
-}
-
-/** Every story id (`file:Export`) the catalogue ships, in the order the walk meets them. */
-export async function catalogueIds(files = storyFiles) {
-  const ids = [];
-  for (const rel of files) {
-    const mod = await import(path.join(root, 'stories', rel));
-    for (const [name] of renderableStories(mod)) ids.push(`${rel}:${name}`);
-  }
-  return ids;
 }
 
 export async function walkStories({
@@ -921,7 +921,7 @@ const MAX_SHARDS = 8;
  *
  * Measured before the catalogue grew by one story file; the ratio is what matters here.
  */
-export function walkShards(files = storyFiles) {
+function walkShards(files = storyFiles) {
   const asked = Number(process.env.CONTRAST_SHARDS);
   if (Number.isInteger(asked) && asked > 0) return Math.max(1, Math.min(asked, files.length));
   const cores = availableParallelism();
@@ -1019,7 +1019,3 @@ export async function walkCells({
     throw error;
   }
 }
-
-/** One cell, walked across threads. Same answer as walkStories. */
-export const walkStoriesParallel = ({ theme, accent = 'default', ...rest } = {}) =>
-  walkCells({ cells: [{ theme, accent }], ...rest });

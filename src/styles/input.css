@@ -27,7 +27,7 @@
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   /* One detail line, 9px above and below it and the edge: a 36px field, the medium step
-     and the default height outside a form. why: docs/components.md#one-control-size-in-a-form */
+     and the default height outside a form. why: docs/components/forms.md#one-control-size-in-a-form */
   line-height: var(--line-detail);
   color: var(--strong);
   /* Fields use the card surface and an edge in both themes.
@@ -102,6 +102,8 @@
   display: none;
 }
 
+.ui-input[type="date"]::-webkit-datetime-edit-fields-wrapper { padding-block: 0; }
+
 /* Input with a leading icon / adornment */
 .ui-input-group { position: relative; display: flex; align-items: center; }
 /* A field's tap layer lives on a wrapper, because an input or select draws no pseudo-element.
@@ -126,7 +128,7 @@
 
 /* A field action: one glyph with no outline, at the end of a field or right after a value the
    reader cannot edit. A 32px disc of the quiet fill shows on hover. The field's own edge frames
-   it, so it draws none. #979 why: docs/components.md#fields */
+   it, so it draws none. #979 why: docs/components/forms.md#fields */
 .ui-glyph-action {
   appearance: none;
   position: relative;
@@ -292,7 +294,7 @@
    gives an unchecked box the strong edge. Half of the selected fill stands behind the label,
    checked or not, as a block and a sidebar row show it. The fill covers only the label, which a
    click toggles, so a hint stays outside it. A block keeps its own hover. A touch screen has no
-   hover. #860 rev_00a8058fcdd5/check-hover why: docs/components.md#checkbox-and-switch */
+   hover. #860 rev_00a8058fcdd5/check-hover why: docs/components/forms.md#checkbox-and-switch */
 @media (hover: hover) {
   .ui-check:hover input:enabled:not(:focus-visible) { border-color: var(--strong); }
   .ui-check:not(.ui-check-list--blocks *) { position: relative; isolation: isolate; }
@@ -419,7 +421,7 @@
    line inside it. The chosen block takes the one selected style and keeps its resting edge, as
    the owner asked on #860, and its mark says the state, so a block needs no check of its own. The focus ring moves from the
    mark to the block. The label's ::after covers the whole block, so the hint line also
-   toggles the box. #979 why: docs/components.md#checkbox-and-switch */
+   toggles the box. #979 why: docs/components/forms.md#checkbox-and-switch */
 .ui-check-list--blocks { align-items: stretch; gap: var(--space-2); }
 .ui-check-list--blocks > .ui-check,
 .ui-check-list--blocks > .ui-check-item {
@@ -441,6 +443,10 @@
 }
 .ui-check-list--blocks > .ui-check:has(input:disabled),
 .ui-check-list--blocks > .ui-check-item:has(input:disabled) { border-color: var(--disabled-border); cursor: not-allowed; }
+@media (forced-colors: active) {
+  .ui-check:has(input:disabled),
+  .ui-check-list--blocks > .ui-check:has(input:disabled) { color: GrayText; }
+}
 .ui-check-list--blocks > .ui-check:has(> input:focus-visible),
 .ui-check-list--blocks > .ui-check-item:has(> .ui-check > input:focus-visible) { outline: var(--ring); outline-offset: var(--ring-offset); }
 .ui-check-list--blocks .ui-check input:focus-visible { outline: none; }
@@ -490,13 +496,13 @@
 
 /* The default field is the medium step, 36px. A fixed height holds it on a touch screen,
    where field-zoom.css gives 16px text and the input's natural line box would otherwise
-   grow the content past the 16px detail line. why: docs/components.md#one-control-size-in-a-form */
+   grow the content past the 16px detail line. why: docs/components/forms.md#one-control-size-in-a-form */
 .ui-input:not(.ui-input--sm, .ui-input--lg) { height: var(--control-height-md); min-height: var(--control-height-md); }
 .ui-select:not(.ui-select--sm, .ui-select--lg) { height: var(--control-height-md); min-height: var(--control-height-md); }
 /* The small field: the small control height, level with a small button, filter bar and
    dropdown. On a touch screen it keeps 16px text, because iOS zooms into a field under 16px
    (field-zoom.css). The group's 42px left padding outranks the side padding here, so the
-   glyph keeps its place. #822 why: docs/components.md#search-field */
+   glyph keeps its place. #822 why: docs/components/forms.md#search-field */
 .ui-input--sm {
   height: var(--control-height-sm);
   min-height: var(--control-height-sm);
@@ -508,7 +514,7 @@
   min-height: var(--control-height-sm);
   padding-block: 0;
 }
-/* The large field: 50px, the form control height. why: docs/components.md#one-control-size-in-a-form */
+/* The large field: 50px, the form control height. why: docs/components/forms.md#one-control-size-in-a-form */
 .ui-input--lg {
   height: var(--control-height-form);
   min-height: var(--control-height-form);
@@ -525,7 +531,7 @@
   padding-inline-start: 15px;
 }
 /* A field of the default size in a form takes the large step, as a default button does.
-   why: docs/components.md#one-control-size-in-a-form */
+   why: docs/components/forms.md#one-control-size-in-a-form */
 :where(.rx-modal, .ui-drawer, .ui-card, .ui-auth__card):has(.ui-field)
   .ui-input:not(.ui-input--sm, .ui-input--md, .ui-input--lg) {
   height: var(--control-height-form);

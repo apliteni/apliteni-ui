@@ -6,7 +6,7 @@
  * whose @ts-expect-error holds that a Dropdown takes no `label` (#899). The clean compile
  * below fails when one of them stops refusing; its case markers and mutation are Button's.
  *
- * why: docs/components.md#button
+ * why: docs/components/actions.md#button
  *
  * Three of them — forwarding the exported `ButtonProps` back in, reading
  * `ComponentProps<typeof Button>`, and `Button.displayName` — compiled on 0.59.0 and
@@ -91,7 +91,8 @@ test('taking the union overload and displayName back out is caught, case by case
   try {
     /* The copy reaches Icon in the real tree, and the fixture's './Button' resolves to
      * the copy beside it, so the mutated declarations are what gets compiled. */
-    let mutated = readFileSync(source, 'utf8').replace("from './Icon'", "from '../src/primitives/Icon'");
+    let mutated = readFileSync(source, 'utf8').replace("from './Icon'", "from '../src/primitives/Icon'")
+      .replace("from '../KitWords'", "from '../src/KitWords'");
     for (const line of [
       '  (props: ButtonProps & RefAttributes<ButtonElement>): ReactElement;\n',
       '  displayName?: string;\n',

@@ -2,7 +2,7 @@
 // the right, and one band per flow. The model and the geometry are chart-flow's;
 // the paint is the kit's tokens and src/styles/chart.css. Chart.tsx owns the
 // other variants; this file owns the flow's hooks and its two surfaces.
-// why: docs/components.md#chart
+// why: docs/components/tables-and-figures.md#chart
 import {
   useCallback, useContext, useId, useLayoutEffect, useMemo, useRef, useState,
   type CSSProperties, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent,

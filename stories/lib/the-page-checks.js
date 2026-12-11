@@ -26,10 +26,10 @@ export const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '
 // hover readout at all, and `inOverlay` could not exclude one. A selector that
 // matches nothing reads exactly like a rule nothing breaks, which is why
 // `the overlay selectors are classes the kit really writes` is below.
-export const OVERLAY_ROOTS = ['.ui-drawer', '.ui-confirm', '.ui-cmdk', '.ui-tip'];
+const OVERLAY_ROOTS = ['.ui-drawer', '.ui-confirm', '.ui-cmdk', '.ui-tip'];
 // A toast has no closed state: it is appended when it is shown and removed after.
-export const OPEN = ['.ui-drawer.is-open', '.ui-confirm.is-open', '.ui-cmdk.is-open', '.ui-tip.is-open', '.ui-toast'];
-export const inOverlay = (el) => OVERLAY_ROOTS.some((sel) => el.closest(sel));
+const OPEN = ['.ui-drawer.is-open', '.ui-confirm.is-open', '.ui-cmdk.is-open', '.ui-tip.is-open', '.ui-toast'];
+const inOverlay = (el) => OVERLAY_ROOTS.some((sel) => el.closest(sel));
 
 // ---- one check per rule --------------------------------------------------
 //
@@ -76,9 +76,8 @@ export const CHECKS = {
   },
 
   // Each section row of a sidebar has an icon, so the icons make one column from the logo
-  // to the avatar (#869). A row with no icon puts its label on that column. The column's
-  // edges are measured in a browser by stories/sidebar-edges.test.js, because a copied
-  // document has no layout. A sub-item keeps the indent of its list and is not read.
+  // to the avatar (#869). A row with no icon puts its label on that column.
+  // A sub-item keeps the indent of its list and is not read.
   'sidebar-column'(s) {
     return [...s.doc.querySelectorAll('nav.ui-nav--side .ui-nav__item:not(.ui-nav__item--sub)')]
       .filter((row) => !row.querySelector('.ui-nav__ic'))

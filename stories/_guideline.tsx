@@ -163,7 +163,7 @@ export const Ground = ({ css = '', children }: { css?: string; children: ReactNo
 </>;
 
 // data-specimen names which half a cell is, so a gate that measures specimens
-// can leave the don'ts out: stories/drawer-rules.test.js reads it.
+// can leave the don'ts out: react/src/drawer-rules.test.tsx reads it.
 const Cell = ({ kind, caption, children }: { kind: 'do' | 'dont'; caption: string; children: ReactNode }) =>
   <div className="gc-cell" data-specimen={kind}>
     <div>{kind === 'do' ? <Badge variant="live">Do</Badge> : <Badge variant="danger">Don’t</Badge>}</div>
@@ -172,7 +172,7 @@ const Cell = ({ kind, caption, children }: { kind: 'do' | 'dont'; caption: strin
   </div>;
 
 /** The rule's full address: this page's address with the rule's id as the fragment. */
-export const ruleAddress = (id: string) => {
+const ruleAddress = (id: string) => {
   const url = new URL(window.location.href);
   url.hash = id;
   return url.href;

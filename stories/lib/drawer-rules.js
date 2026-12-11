@@ -1,22 +1,22 @@
 // What a drawer panel draws inside itself: a line under each group heading and no borders
-// around content. Shared by the vanilla gate (stories/drawer-rules.test.js) and the React
-// one (react/src/drawer-rules.test.tsx), which walk their own stories.
+// around content. Shared by the React gate (react/src/drawer-rules.test.tsx), which walks
+// its own stories.
 import { selectorPath } from './contrast.js';
 
-export const drawn = (cs, side) => parseFloat(cs.getPropertyValue(`border-${side}-width`)) > 0
+const drawn = (cs, side) => parseFloat(cs.getPropertyValue(`border-${side}-width`)) > 0
   && cs.getPropertyValue(`border-${side}-style`) !== 'none'
   && !/^(transparent|rgba\(\s*0,\s*0,\s*0,\s*0\s*\))$/.test(cs.getPropertyValue(`border-${side}-color`).trim());
 
-export const isRule = (cs) => (drawn(cs, 'top') || drawn(cs, 'bottom')) && !(drawn(cs, 'left') && drawn(cs, 'right'));
-export const fourSided = (cs) => ['top', 'bottom', 'left', 'right'].every((side) => drawn(cs, side));
+const isRule = (cs) => (drawn(cs, 'top') || drawn(cs, 'bottom')) && !(drawn(cs, 'left') && drawn(cs, 'right'));
+const fourSided = (cs) => ['top', 'bottom', 'left', 'right'].every((side) => drawn(cs, side));
 
 /* -- Logical borders, as jsdom cannot read them -------------------------------- */
 
-export const SIDE = { 'block-start': 'top', 'block-end': 'bottom', 'inline-start': 'left', 'inline-end': 'right' };
-export const AXIS = { block: ['top', 'bottom'], inline: ['left', 'right'] };
+const SIDE = { 'block-start': 'top', 'block-end': 'bottom', 'inline-start': 'left', 'inline-end': 'right' };
+const AXIS = { block: ['top', 'bottom'], inline: ['left', 'right'] };
 
 /** Split a value on whitespace outside brackets: `1px rgb(0 0 0)` is two words. */
-export const words = (value) => {
+const words = (value) => {
   const out = [];
   let buf = '';
   let depth = 0;
@@ -49,16 +49,16 @@ export const physical = (css) => css.replace(
 
 /* -- One panel ----------------------------------------------------------------- */
 
-export const CONTROL = 'input, select, textarea, button, a[href], [role="button"], [role="switch"], [role="checkbox"], '
+const CONTROL = 'input, select, textarea, button, a[href], [role="button"], [role="switch"], [role="checkbox"], '
   + '[role="radio"], [role="textbox"], [role="combobox"], [contenteditable]';
 // A popup menu and a caret drawn with two borders are paint of a control, not a box or a rule.
-export const POPUP = '.ui-dropdown__panel, .ui-dropdown__chevron';
-export const SLOT = '.ui-drawer__header, .ui-drawer__body, .ui-drawer__footer';
+const POPUP = '.ui-dropdown__panel, .ui-dropdown__chevron';
+const SLOT = '.ui-drawer__header, .ui-drawer__body, .ui-drawer__footer';
 // A kit table draws its own lines, and the Drawers guideline lets a table stand in a group.
-export const TABLE = '.ui-table';
+const TABLE = '.ui-table';
 
 /** A group heading: the one element inside the body that stands on a line. */
-export const heading = (el) => el.classList.contains('ui-drawer__section-title');
+const heading = (el) => el.classList.contains('ui-drawer__section-title');
 
 /** What one panel draws inside itself, and what it fails to draw, as plain data. */
 export function measure(win, panel, where) {
@@ -95,7 +95,7 @@ export function measure(win, panel, where) {
 }
 
 // Two groups, the shape the heading line is about, for the faults that need one.
-export const GROUPS = '<section class="ui-drawer__section"><h3 class="ui-drawer__section-title">One</h3>'
+const GROUPS = '<section class="ui-drawer__section"><h3 class="ui-drawer__section-title">One</h3>'
   + '<dl class="ui-drawer__rows"><div class="ui-drawer__row"><dt>Amount</dt><dd>12.00</dd></div></dl></section>'
   + '<section class="ui-drawer__section"><h3 class="ui-drawer__section-title">Two</h3>'
   + '<dl class="ui-drawer__rows"><div class="ui-drawer__row"><dt>Source</dt><dd>Bank feed</dd></div></dl></section>';

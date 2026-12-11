@@ -595,8 +595,8 @@
     "pattern": "in sentence case like every"
    },
    {
-    "file": "react/src/ThemeToggle.tsx",
-    "pattern": "const name = `Theme:"
+    "file": "react/src/KitWords.tsx",
+    "pattern": "themeSwitch: (current, next) => `Theme: "
    },
    {
     "file": "stories/guidelines/letter-case.test.js",
@@ -656,10 +656,6 @@
  },
  "_layout-and-density.js": {
   "container": [
-   {
-    "file": "src/styles/base.css",
-    "pattern": "max-width: var(--container)"
-   },
    {
     "file": "src/styles/topbar.css",
     "pattern": "max-width: var(--container)"
@@ -776,8 +772,8 @@
  "_microcopy.js": {
   "state-not-destination": [
    {
-    "file": "react/src/ThemeToggle.tsx",
-    "pattern": "const name = `Theme:"
+    "file": "react/src/KitWords.tsx",
+    "pattern": "themeSwitch: (current, next) => `Theme: "
    },
    {
     "file": "react/src/ThemeToggle.tsx",
@@ -1140,7 +1136,7 @@
    },
    {
     "file": "react/src/TopBar.tsx",
-    "pattern": "label: 'Sign out'"
+    "pattern": "'---', { label: words.signOut"
    }
   ],
   "in-row": [
@@ -1454,6 +1450,16 @@
    {
     "file": "src/styles/dropdown.css",
     "pattern": ".ui-dropdown__head-actions {"
+   }
+  ],
+  "multiple": [
+   {
+    "file": "react/src/dropdown-rows.tsx",
+    "pattern": "if (multiple) return { role: 'menuitemcheckbox' as const, 'aria-checked': selected };"
+   },
+   {
+    "file": "src/styles/dropdown.css",
+    "pattern": ".ui-dropdown__item.is-selected > .ui-dropdown__box { border-color: var(--selected-ink); }"
    }
   ],
   "unread-rows": [

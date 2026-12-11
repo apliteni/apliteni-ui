@@ -324,8 +324,7 @@ describe('guideline pages in React: Colour and theming', () => {
 });
 
 /* Each Going back specimen is a page: the shell's column holds the way back, the title row
- * and the page's content, in that order (#877). Where the link lands is the browser gate's
- * question, in stories/guideline-specimens.test.js. */
+ * and the page's content, in that order (#877). */
 describe('guideline pages in React: Going back', () => {
   const page = pages.find(p => p.file.endsWith('/GoingBack.stories.tsx'))!;
   it('draws every specimen as a page with its content under the title', () => {

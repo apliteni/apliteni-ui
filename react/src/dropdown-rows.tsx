@@ -1,5 +1,5 @@
 import { Fragment, useId, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
-import { icon } from '@apliteni/apliteni-ui';
+import { icon, dropdownValuesText } from '@apliteni/apliteni-ui';
 import { Avatar } from './primitives/Avatar';
 import { Button } from './primitives/Button';
 
@@ -10,7 +10,7 @@ import { Button } from './primitives/Button';
  */
 export type DropdownRowProps = {
   className: string;
-  role: 'option' | 'menuitem' | 'menuitemradio';
+  role: 'option' | 'menuitem' | 'menuitemradio' | 'menuitemcheckbox';
   tabIndex: -1;
   'data-dd-item': string;
   'data-value'?: string;
@@ -94,7 +94,7 @@ export type DropdownHeadAction = { label: string; icon?: 'checkCheck' | 'gear'; 
 export type DropdownHead = { title: string; actions?: [DropdownHeadAction] | [DropdownHeadAction, DropdownHeadAction] };
 
 /** The head's actions are menu items, so the arrows reach them before the rows.
- *  why: docs/components.md#dropdown */
+ *  why: docs/components/actions.md#dropdown */
 export function PanelHead({ head, role, onAction }: { head: DropdownHead; role?: 'menuitem'; onAction: (a: DropdownHeadAction) => void }) {
   return (
     <div className="ui-dropdown__head" role="presentation">
@@ -113,7 +113,7 @@ export function PanelHead({ head, role, onAction }: { head: DropdownHead; role?:
 
 /** The failed load on one line: the danger glyph, the message and Retry. A menu may own
  *  only its items, so the line is no alert: Retry is the item, and the message describes it.
- *  why: docs/components.md#dropdown */
+ *  why: docs/components/actions.md#dropdown */
 export function PanelError({ error, id, role, onRetry }: { error: DropdownError; id: string; role?: 'menuitem'; onRetry: () => void }) {
   return (
     <div className="ui-dropdown__error" role="presentation">
@@ -126,7 +126,7 @@ export function PanelError({ error, id, role, onRetry }: { error: DropdownError;
 
 // A trailing status word: plain text, no chip. The tone field stays for callers that
 // still pass it, but the band design draws every status the same (#1061).
-export function RowBadge({ badge }: { badge: DropdownBadge }) {
+function RowBadge({ badge }: { badge: DropdownBadge }) {
   const text = typeof badge === 'string' ? badge : badge.text;
   return <span className="ui-dropdown__badge">{text}</span>;
 }
@@ -138,8 +138,9 @@ export const AWAY_WORDS = <span className="ui-sr">, opens in a new tab</span>;
 
 /** A row's role and its chosen state. An option says it with aria-selected. A choice in a menu is
  *  a radio item, so the chosen one says it with aria-checked (#1079). */
-export function rowState(asOption: boolean, choice: boolean, selected: boolean) {
+export function rowState(asOption: boolean, choice: boolean, selected: boolean, multiple = false) {
   if (asOption) return { role: 'option' as const, 'aria-selected': selected };
+  if (multiple) return { role: 'menuitemcheckbox' as const, 'aria-checked': selected };
   return choice ? { role: 'menuitemradio' as const, 'aria-checked': selected } : { role: 'menuitem' as const };
 }
 
@@ -150,9 +151,10 @@ const TICK = <Glyph name="check" className="ui-dropdown__tick" hidden />;
 /** What a row draws inside itself: the mark, the label and its description, the trailing parts.
  *  An unread row says so to a screen reader in its label; the dot is for the eye.
  *  `ticked` gives the row the check at its end: every option, and every row of a menu that has a choice. */
-export function RowContent({ entry, ticked, sign }: { entry: DropdownItem; ticked: boolean; sign: ReactNode }) {
+export function RowContent({ entry, ticked, box = false, sign }: { entry: DropdownItem; ticked: boolean; box?: boolean; sign: ReactNode }) {
   return (
     <>
+      {box && <span className="ui-dropdown__box" aria-hidden="true" />}
       {entry.avatar
         ? <Avatar personKey={entry.avatar.key} name={entry.avatar.name} src={entry.avatar.src} empty={entry.avatar.empty} />
         : entry.icon && <Glyph name={entry.icon} className="ui-dropdown__ic" />}
@@ -179,7 +181,7 @@ export function RowContent({ entry, ticked, sign }: { entry: DropdownItem; ticke
 /** A row with parts: a band that holds its label, its text, one or two actions and Archive.
  *  A link cannot hold a button, so the band is no link and shows no hand: the label is the link
  *  or the item that picks the row. Each part is a menu item, so the arrows reach them in order.
- *  why: docs/components.md#dropdown */
+ *  why: docs/components/actions.md#dropdown */
 export function PartsRow({ entry, props, away, draw, refocus }: {
   entry: DropdownItem; props: DropdownRowProps; refocus: (label: HTMLElement | null) => void;
   away: { glyph: ReactNode; words: ReactNode };
@@ -229,8 +231,18 @@ function PartsAside({ entry, id }: { entry: DropdownItem; id: string }) {
   );
 }
 
+export function TriggerValue({ checked, text, placeholder }: { checked: string[] | undefined; text: string; placeholder: boolean }) {
+  if (!checked?.length) return <span className={placeholder ? 'ui-dropdown__value is-placeholder' : 'ui-dropdown__value'}>{text}</span>;
+  return (
+    <span className="ui-dropdown__value ui-dropdown__values">
+      <span>{checked[0]}</span>
+      {checked.length > 1 && <span>{dropdownValuesText(checked).slice(checked[0].length)}</span>}
+    </span>
+  );
+}
+
 /** A muted row's state word, or nothing for a blank one. */
-export const mutedOf = (it: DropdownItem | undefined) => it?.muted?.trim() || '';
+const mutedOf = (it: DropdownItem | undefined) => it?.muted?.trim() || '';
 
 /** The trigger's words for a chosen row: a muted row keeps its state word there too. */
 export const shownOf = (it: DropdownItem | undefined) => (mutedOf(it) ? `${it?.label} (${mutedOf(it)})` : it?.label);

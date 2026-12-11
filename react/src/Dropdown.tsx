@@ -5,13 +5,13 @@ import {
 } from 'react';
 import {
   dropdownMatch, dropdownFiltering, filterPanelFit, transitionMs, dropdownViewportFit,
-  dropdownHeightFit, dropdownLift, dropdownSide, dropdownReveal, dropdownRest, dropdownSnap, filterPanelRow,
+  dropdownHeightFit, dropdownLift, dropdownSide, dropdownReveal, dropdownRest, dropdownSnap, filterPanelRow, dropdownValuesText, dropdownValuesName,
 } from '@apliteni/apliteni-ui';
 import { useIsoLayoutEffect } from './dialog';
 import { Avatar } from './primitives/Avatar';
 import { FieldContext } from './fieldContext';
 import {
-  AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, rowState, shownOf, type DropdownError, type DropdownHead, type DropdownItem,
+  AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, rowState, shownOf, TriggerValue, type DropdownError, type DropdownHead, type DropdownItem,
   type DropdownRowProps,
 } from './dropdown-rows';
 
@@ -40,9 +40,9 @@ const inPanel = (node: Node | null) => {
 // there rather than a drift. The one rule that is not re-expressed at all is the
 // search match: dropdownMatch() is imported, so a list a server rendered and the
 // same list after a keystroke hide the same rows.
-// why: docs/components.md#dropdown
-// why: docs/components.md#dropdown
-// why: docs/components.md#dropdown
+// why: docs/components/actions.md#dropdown
+// why: docs/components/actions.md#dropdown
+// why: docs/components/actions.md#dropdown
 
 export type { DropdownAvatar, DropdownBadge, DropdownError, DropdownHead, DropdownHeadAction, DropdownItem, DropdownRowAction } from './dropdown-rows';
 
@@ -79,6 +79,7 @@ export type DropdownProps = {
   placeholder?: string;
   /** Inferred from the items when it is left out, exactly as the factory infers it. */
   variant?: 'select' | 'menu';
+  multiple?: boolean;
   items?: DropdownEntry[];
   /** Grouped alternative to `items`. */
   sections?: DropdownSection[];
@@ -146,6 +147,11 @@ const triggerName = (
 };
 
 const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(' ');
+
+const checkedOf = (multiple: boolean, value: string | undefined, rows: DropdownItem[]) => {
+  const labels = multiple && value == null ? rows.filter((it) => it.selected).map((it) => it.label) : [];
+  return labels.length ? { labels, text: dropdownValuesText(labels), heard: dropdownValuesName(labels) } : null;
+};
 
 const isRow = (it: DropdownEntry): it is DropdownItem =>
   Boolean(it) && it !== '---' && !(it as { separator?: boolean }).separator;
@@ -217,7 +223,7 @@ const SEARCH_DEFAULTS = {
 };
 
 export function Dropdown({
-  value, selectedValue, placeholder = 'Select…', variant, items, sections,
+  value, selectedValue, placeholder = 'Select…', variant, multiple = false, items, sections,
   head, header, footer, error, triggerContent, triggerClass = '', ghost = false, disabled = false, chevron = true,
   size, align = 'start', direction = 'down', scroll = false, search = false,
   ariaLabel, title, id, panelClass = '',
@@ -228,7 +234,7 @@ export function Dropdown({
   const open = openProp ?? selfOpen;
   // A panel opens on the other side when its own side cannot hold it and the other has
   // more room, as a lifted panel does. Kept after the close, so the panel fades out where
-  // it stood. why: docs/components.md#dropdown
+  // it stood. why: docs/components/actions.md#dropdown
   const [flipped, setFlipped] = useState(false);
   const up = (direction === 'up') !== flipped;
   // The row picked in this component, and the caller's own selection it was picked
@@ -250,7 +256,7 @@ export function Dropdown({
   const refocus = useRefocus(open, panel, trigger, field);
   // Where the keyboard asked focus to land once the panel is open: an index, or the
   // selected row. Read in a layout effect, because the rows have to be styled open
-  // before one of them can take focus. why: docs/components.md#dropdown
+  // before one of them can take focus. why: docs/components/actions.md#dropdown
   const landOn = useRef<number | 'selected' | null>(null);
   // The pointer's last position. A move event carrying the one it already had is the
   // browser's own after a scroll, not the reader's, and it would take the active row
@@ -266,7 +272,7 @@ export function Dropdown({
   // Inside a Field the trigger is the field's control, so it takes the field's id. The name
   // is written as aria-label in the trigger below, not as a self-referencing aria-labelledby:
   // once the label natively labels the button, a self-reference stops naming the value.
-  // #1064 why: docs/components.md#fields
+  // #1064 why: docs/components/forms.md#fields
   const fieldName = inField && id === inField.id && !(ariaLabel && triggerContent != null)
     ? { id, labelId: inField.labelId, label: inField.label } : null;
   // A trigger named by its own content, with no ariaLabel, also names its panel.
@@ -322,7 +328,7 @@ export function Dropdown({
      * menu out of its row. So the boxes laid out in the row are observed too, and
      * the mutation that moved the chip is watched. wireDropdown() answers the same
      * way and states the limit the two leave.
-     * why: docs/components.md#filter-bar */
+     * why: docs/components/bars.md#filter-bar */
     const view = root.current?.ownerDocument?.defaultView;
     // Which menus are fitted, and so which row to observe, is the kit's answer.
     const row = filterPanelRow(root.current);
@@ -418,8 +424,8 @@ export function Dropdown({
     placeholder: given_.placeholder || counted || SEARCH_DEFAULTS.placeholder,
     label: given_.label || counted,
   } : null;
-  const isSelect = variant === 'select'
-    || (variant == null && rows.some((it) => it.selected || it.value != null));
+  const isSelect = !multiple && (variant === 'select'
+    || (variant == null && rows.some((it) => it.selected || it.value != null)));
   const listRole = isSelect ? 'listbox' : 'menu';
   // With a field in it the panel is a dialog — a listbox may own only options and
   // groups — and every row inside becomes an option, a row carrying an href included.
@@ -442,17 +448,20 @@ export function Dropdown({
   }, [givenKey, pick]);
   const picked = pickedKey != null ? rows.find((it) => keyOf(it) === pickedKey) : undefined;
   const controlled = selectedValue !== undefined ? rows.find((it) => it.value === selectedValue) : undefined;
-  const shown = value != null ? value
-    : (isSelect ? shownOf(selectedValue !== undefined ? controlled : picked ?? given) : null);
+  const checked = checkedOf(multiple, value, rows);
+  const shown = value ?? checked?.text
+    ?? (isSelect ? shownOf(selectedValue !== undefined ? controlled : picked ?? given) : null);
   // A picker of people leads the trigger with the chosen row's mark, and with no value a
-  // dashed ring beside the placeholder. why: docs/components.md#avatar
+  // dashed ring beside the placeholder. why: docs/components/content-and-status.md#avatar
   const marked = isSelect && rows.some((it) => it.avatar);
   const chosen = marked
     ? (value != null ? rows.find((it) => it.label === value) : (selectedValue !== undefined ? controlled : picked ?? given))
     : undefined;
   // After a pick the tick follows it, the way selectOption() rewrites the panel —
   // and like it, a disabled row keeps the state it was rendered with.
-  const selectedOf = (it: DropdownItem) => (selectedValue !== undefined
+  const selectedOf = (it: DropdownItem) => (multiple
+    ? !!it.selected
+    : selectedValue !== undefined
     ? it.value === selectedValue
     : pickedKey != null
     ? (it.disabled ? !!it.selected : keyOf(it) === pickedKey)
@@ -506,7 +515,7 @@ export function Dropdown({
 
   /* An open panel has its box; a shut one gives it back once its fade is over, so it
    * adds no scroll room. Ordered before the sizing below, which measures the box.
-   * why: docs/components.md#dropdown */
+   * why: docs/components/actions.md#dropdown */
   useIsoLayoutEffect(() => {
     const el = panel.current;
     if (!el || !root.current) return undefined;
@@ -523,7 +532,7 @@ export function Dropdown({
    * a field-less menu, focusing a row before the cap is applied can scroll the
    * page to bring that row into view — moving the trigger and measuring the cap
    * against its new, wrong position. Sizing first keeps the trigger where the
-   * cap is measured from. why: docs/components.md#dropdown
+   * cap is measured from. why: docs/components/actions.md#dropdown
    */
   useIsoLayoutEffect(() => {
     const dd = root.current;
@@ -641,14 +650,14 @@ export function Dropdown({
    * than re-implemented; what this half owns is when it is asked. Shut as well as
    * open, because a shut panel is `visibility: hidden` and still laid out, and a
    * laid-out box counts towards the page's scrollable width.
-   * why: docs/components.md#dropdown */
+   * why: docs/components/actions.md#dropdown */
   useIsoLayoutEffect(() => {
     const el = panel.current;
     /* A filter row's panels are its own: that row bounds them, which is what
        dropdownViewportFit() returns `null` for, and the effect above is the one
        that fits them. Declined here rather than inside the fit, so a chip's menu is
        not watched for an answer it never gets — ddInFilterRow() is the same
-       sentence on the other half. why: docs/components.md#filter-bar */
+       sentence on the other half. why: docs/components/bars.md#filter-bar */
     if (!el || el.closest('.ui-filter-bar')) return;
     const fit = () => {
       // A lifted panel is placed by dropdownLift(), from its trigger.
@@ -748,6 +757,7 @@ export function Dropdown({
 
   const choose = (item: DropdownItem, e: ReactMouseEvent) => {
     if (item.disabled) { e.preventDefault(); return; }
+    if (multiple) { onSelect?.(item.value, item); return; }
     if (isSelect && selectedValue === undefined) setPick({ key: keyOf(item), against: givenKey });
     onSelect?.(item.value, item);
     setOpen(false);
@@ -846,7 +856,7 @@ export function Dropdown({
         disabled && 'is-disabled', entry.danger && 'is-danger', entry.unread && 'is-unread',
         Boolean(sx) && open && entry === active && 'is-active'),
       'data-dd-item': '',
-      ...rowState(asOption, choiceOf(entry), selected),
+      ...rowState(asOption, choiceOf(entry), selected, multiple),
       tabIndex: -1,
       ...(entry.value != null ? { 'data-value': String(entry.value) } : null),
       ...(disabled ? { 'aria-disabled': true as const } : null),
@@ -854,7 +864,7 @@ export function Dropdown({
       ...away.props,
       ...(sx ? { id: rowIds.get(entry), hidden: hiddenBy(entry) || undefined } : null),
       onClick: (e: ReactMouseEvent) => choose(entry, e),
-      children: <RowContent entry={entry} ticked={asOption || slotted} sign={away.sign} />,
+      children: <RowContent entry={entry} ticked={!multiple && (asOption || slotted)} box={multiple} sign={away.sign} />,
     };
     if (entry.actions || entry.onArchive) {
       // Keyed by the row, so the parts of a row that goes go with it, and the focus with them.
@@ -910,8 +920,8 @@ export function Dropdown({
         id={fieldName?.id ?? byContent}
         // The trigger shows only the value. Inside a Field its name is the label and then
         // the value; outside a Field it is its own name and then the value, for a select and
-        // a menu alike. #899 why: docs/components.md#dropdown
-        aria-label={triggerName(fieldName, triggerContent, shown, placeholder, ariaLabel, name)}
+        // a menu alike. #899 why: docs/components/actions.md#dropdown
+        aria-label={triggerName(fieldName, triggerContent, checked?.heard ?? shown, placeholder, ariaLabel, name)}
         title={title}
         aria-describedby={describedBy}
         aria-invalid={invalid}
@@ -923,7 +933,7 @@ export function Dropdown({
             {marked && (chosen?.avatar
               ? <Avatar personKey={chosen.avatar.key} name={chosen.avatar.name} src={chosen.avatar.src} empty={chosen.avatar.empty} />
               : <Avatar empty />)}
-            <span className={cx('ui-dropdown__value', marked && !chosen && 'is-placeholder')}>{shown != null ? shown : placeholder}</span>
+            <TriggerValue checked={checked?.labels} text={shown ?? placeholder} placeholder={marked && !chosen} />
           </span>
         )}
         {chevron && <span className="ui-dropdown__chevron" aria-hidden="true" />}
@@ -970,7 +980,7 @@ export function Dropdown({
                 onChange={(e) => { setQuery(e.target.value); setActiveKey(null); }}
               />
             </div>
-            <div className="ui-dropdown__list" role="listbox" id={listId} aria-label={name} style={cap}>
+            <div className="ui-dropdown__list" role="listbox" id={listId} aria-label={name} aria-multiselectable={multiple || undefined} style={cap}>
               {body}
             </div>
             <div

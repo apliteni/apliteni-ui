@@ -120,7 +120,7 @@ const sourceAmong = (invented = {}) => (file) => invented[file]
  * when the collection grows. #429 PR 5b re-audited: the vanilla stories left, and the
  * React showcases are the subjects. #758 removed the Signal contrast page. #850 removed
  * the Stock screener showcase. */
-const FOUND = { subjects: 16, served: 47, declarations: 58, carriers: 7, sheets: 0 };
+const FOUND = { subjects: 16, served: 47, declarations: 55, carriers: 7, sheets: 0 };
 
 const tokens = kitTokenNames(
   read('src/tokens/tokens.css'),

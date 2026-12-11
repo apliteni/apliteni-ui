@@ -2,7 +2,7 @@
 // beside a figure. The arithmetic is the kit's (src/logic/chart.js), the readout
 // is the kit's tooltip, and the paint is the kit's tokens — this file owns the
 // pixels, the keyboard and the markup, and nothing else.
-// why: docs/components.md#chart
+// why: docs/components/tables-and-figures.md#chart
 import {
   useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
   type CSSProperties, type KeyboardEvent as ReactKeyboardEvent,
@@ -16,7 +16,7 @@ import { FlowChart, type ChartFlow, type ChartFlowOrder } from './FlowChart';
 import { ChartHead, type ChartRange, type ChartTrend } from './chart-head';
 import { useTextWidth } from './chart-measure';
 import {
-  LOOK_DEFAULT, Shares, TONE_CYCLE, keyShape, lookBox, lookDrawing, lookMarks, overlaps, pct, point,
+  LOOK_DEFAULT, Shares, TONE_CYCLE, keyShape, lookBox, lookDrawing, lookMarks, overlaps, pct, point, seamOf,
   type ChartAreaLook, type ChartDonutLook, type ChartLineLook, type ChartMonthsLook, type ChartSlice,
   type ChartStackedLook, type Layer, type Look, type LookGeometry,
 } from './chart-looks';
@@ -43,8 +43,7 @@ export type ChartPeriod = {
   /**
    * The period is not final. `incomplete` is the period still running,
    * `projected` a future one, and `true` any other estimate. The readout and
-   * the table name the state; the chart at rest prints only the group's
-   * `Not final` label above the unfinished group, not a word per period.
+   * the table name the state.
    */
   estimated?: ChartEstimate;
   /** Why it is not final. Printed in the readout and in the table. */
@@ -190,7 +189,7 @@ export type ChartProps = ChartCommon & (ChartColumnVariants | ChartFlowVariant);
 
 /** `state` is the word the chart prints for a period that is not final. */
 type Column = {
-  label: string; short: string; estimated: boolean; state?: string; note?: string;
+  label: string; short: string; estimated: boolean; projected: boolean; state?: string; note?: string;
   /** The readout compares the period with the one before it. */
   compare: boolean;
 };
@@ -324,14 +323,13 @@ const LABEL_GAP = 8;
 const TEXT_SIZE = 12;
 /** The room a bar's value takes past its bar: one line of the tick's box and the gap. */
 const VALUE_ROOM = Math.ceil(TEXT_SIZE * 1.45) + TEXT_GAP;
-/** The room the "Not final" group label takes over the plot: --space-8. Its
- *  baseline is at --space-4 and the boundary starts at --space-6. */
 const GROUP_ROOM = 32;
 const GROUP_BASELINE = 16;
 const BOUNDARY_TOP = 24;
-const GROUP_WORDS = 'Not final';
+const GROUP_WORDS = 'Projected';
 /** The ground between two bars that share a column. */
 const LANE_GAP = 2;
+const GHOST_SOLID_BELOW = 8;
 
 /** What the table prints where the caller gave no value, as the kit's numeric
  *  value formatter does. */
@@ -342,6 +340,7 @@ const px = (n: number) => Math.round(n * 10) / 10;
 const STATE_WORD = { incomplete: 'Incomplete', projected: 'Projected' } as const;
 const columnOf = (p: ChartPeriod | ChartBridgeStep, fallback: string): Column => ({
   label: p.label, short: p.short || fallback, estimated: Boolean(p.estimated), note: p.note,
+  projected: p.estimated === 'projected',
   compare: !('compare' in p) || p.compare !== false,
   state: !p.estimated ? undefined : p.estimated === true ? 'Estimated' : STATE_WORD[p.estimated],
 });
@@ -616,7 +615,7 @@ function donutFrame(
       values: [Number.isFinite(s.value) ? s.value : Number.NaN], from: [from], to: [total > 0 ? at / total : 0],
     };
   });
-  const columns = slices.map((s) => ({ label: s.name, short: s.name, estimated: false, compare: false }));
+  const columns = slices.map((s) => ({ label: s.name, short: s.name, estimated: false, projected: false, compare: false }));
   return {
     columns,
     scale: { min: 0, max: 1, step: 1, ticks: [] },
@@ -781,14 +780,12 @@ export function Chart(props: ChartProps) {
    * a point near the top read 28 x 19.4 where its attributes said 28 x 32. The
    * line keeps the height it is drawn at and is centred in the taller box, so
    * the reader sees the same sparkline and the target is whole.
-   * why: docs/components.md#chart
+   * why: docs/components/tables-and-figures.md#chart
    */
   const boxHeight = Math.max(plotHeight, floor);
   const boxTop = -(boxHeight - plotHeight) / 2;
   const span = scale.max - scale.min || 1;
-  /* The first period that is not final, where the bars chart draws its
-     boundary and the "Not final" group label over the plot. */
-  const groupFrom = fit ? columns.findIndex((c) => c.estimated) : -1;
+  const groupFrom = fit ? columns.findIndex((c) => c.projected) : -1;
   /* The group a column draws, and one bar's slot inside it. The cap is the
      mark's, so two bars in a column take two caps and the gap between them;
      the share is the column's, so a narrow column still keeps its ground. */
@@ -1077,7 +1074,7 @@ export function Chart(props: ChartProps) {
   };
 
   // Escape dismisses the mark it was pressed on; the readout comes back on the
-  // next one, not on that one. why: docs/components.md#tooltip
+  // next one, not on that one. why: docs/components/overlays.md#tooltip
   const show = (id: string | null | undefined) => {
     if (!id) { setOpenId(null); return; }
     if (dismissed.current === id) return;
@@ -1213,7 +1210,7 @@ export function Chart(props: ChartProps) {
   };
   /** A wrap label sits in a scrolled column. Where the scroll cuts a column at
    *  its edge, the name hides, so a name is whole or gone, never half.
-   *  why: docs/components.md#chart */
+   *  why: docs/components/tables-and-figures.md#chart */
   const whole = (i: number) => {
     if (!overflows) return true;
     const left = i * colWidth;
@@ -1327,7 +1324,7 @@ export function Chart(props: ChartProps) {
         {/* While the plot overflows, this box is a named region and a Tab stop
             after the frame, with the kit's ring, so a reader can scroll it with
             the keyboard. While it fits, it stays out of the tab order.
-            why: docs/components.md#chart */}
+            why: docs/components/tables-and-figures.md#chart */}
         <div
           ref={scroller}
           className={cx('ui-chart__scroll', overflows && 'ui-focusable')}
@@ -1441,9 +1438,6 @@ export function Chart(props: ChartProps) {
                   x1="0" x2={px(plotWidth)} y1={px(y(0))} y2={px(y(0))} />
               )}
 
-              {/* One solid boundary before the first period that is not final, and
-                  the words over that group. The readout and the table name each
-                  period's state. why: docs/components.md#chart */}
               {groupFrom >= 0 && (
                 <>
                   <line className="ui-chart__boundary"
@@ -1456,8 +1450,10 @@ export function Chart(props: ChartProps) {
 
               {marks.filter((m) => m.kind === 'bar').map((mark) => (
                 <path key={`bar-${mark.id}`} d={barPath(mark)}
-                  className={cx('ui-chart__bar', `ui-chart__tone--${mark.tone}`,
-                    mark.estimated && 'is-estimated', mark.id === openId && 'is-active')} />
+                  className={cx('ui-chart__bar', `ui-chart__tone--${mark.tone}`, mark.estimated && 'is-estimated',
+                    columns[mark.column]?.projected && 'is-projected',
+                    columns[mark.column]?.projected && mark.w < GHOST_SOLID_BELOW && 'is-narrow',
+                    mark.id === openId && 'is-active')} />
               ))}
 
               {/* A bar's value over its end, or under a bar that grows down from zero. */}
@@ -1479,15 +1475,14 @@ export function Chart(props: ChartProps) {
                   which is how the dots already separate themselves from the line:
                   it buys the line its 3:1 against whatever it crosses, and the
                   bars it crosses are now its own hue.
-                  why: docs/components.md#chart */}
+                  why: docs/components/tables-and-figures.md#chart */}
               {(['casing', 'stroke'] as const).map((layer) => lines.flatMap(
                 (line) => line.values.slice(1).map((value, i) => (
                   Number.isFinite(value) && Number.isFinite(line.values[i]) ? (
                     <line
                       key={`${line.id}-${layer}-${i}`}
                       className={layer === 'casing' ? 'ui-chart__line-casing'
-                        : cx('ui-chart__line', `ui-chart__tone--${line.tone}`,
-                          (columns[i]?.estimated || columns[i + 1]?.estimated) && 'is-estimated')}
+                        : cx('ui-chart__line', `ui-chart__tone--${line.tone}`, seamOf(columns[i], columns[i + 1]))}
                       x1={px(centre(i))} y1={px(y(line.values[i]))}
                       x2={px(centre(i + 1))} y2={px(y(value))}
                     />
@@ -1599,7 +1594,7 @@ export function Chart(props: ChartProps) {
               them. A browser makes an overflowing box keyboard-focusable on its
               own, so the box is named and takes the kit's inward band rather
               than the browser's outline.
-              why: docs/components.md#chart */}
+              why: docs/components/tables-and-figures.md#chart */}
           <div
             className="ui-table-scroll" role="region" tabIndex={0}
             aria-label={`${title}, as a table. Scroll for more columns.`}

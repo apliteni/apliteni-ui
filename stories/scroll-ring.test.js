@@ -1,6 +1,6 @@
 // What a scroll region's focus indicator IS, resolved from the source CSS.
 //
-// stories/focus-ring.test.js triages the boxes and says which carry a ring; this
+// react/src/focus-ring.test.tsx triages the boxes and says which carry a ring; this
 // file says what each one draws and that exactly one indicator is drawn per focus.
 // The two readings are separate on purpose: a triage that reads "a rule answers this
 // box" cannot tell the kit's outward band from the inward one a scroll region takes,
@@ -331,11 +331,12 @@ const PERMITTED_FORCED = {
     why: 'forced colours remove the quiet hover fill. A Highlight border restores pointer feedback, while reduced padding keeps the row and text in place.',
     props: ['border', 'padding'],
   },
-  '.ui-dropdown__item.is-selected, .ui-dropdown__item.is-selected:hover:not(:focus-visible), .ui-dropdown__item.is-selected.is-active': {
+  '.ui-dropdown__item.is-selected:not(.is-disabled), .ui-dropdown__item.is-selected:not(.is-disabled):hover:not(:focus-visible), .ui-dropdown__item.is-selected:not(.is-disabled).is-active': {
     why: 'forced colours remove the chosen row\'s tint, so the row takes Highlight and its tick '
-      + 'HighlightText, also under the pointer and as the search cursor. `:focus-visible` is '
+      + 'HighlightText, also under the pointer and as the search cursor. A disabled chosen row '
+      + 'takes no Highlight, so its GrayText label stays on Canvas. `:focus-visible` is '
       + 'there only inside :not(), to outrank the normal hover rule. It draws no outline or '
-      + 'shadow, and the focused row keeps its ring. #888',
+      + 'shadow, and the focused row keeps its ring. #888 #1106',
     props: ['background', 'color'],
   },
   '.ui-dropdown__item.is-selected:focus-visible': {
@@ -402,6 +403,12 @@ const PERMITTED_FORCED = {
       + 'shadow. It touches no tab row or scroll region. #619',
     props: ['border-color'],
   },
+  '.ui-check:has(input:disabled), .ui-check-list--blocks > .ui-check:has(input:disabled)': {
+    why: 'forced colours replace the disabled ink of an unavailable check label with CanvasText, '
+      + 'so the label names GrayText to match its box. It is text ink on a disabled control, '
+      + 'takes no focus, and draws no outline or shadow. It touches no tab row or scroll region. #1106',
+    props: ['color'],
+  },
   '.ui-check input[type="radio"]:disabled:checked::after': {
     why: 'forced colours drop the radio dot, which is a fill, so an unavailable radio names '
       + 'GrayText for it. It is a fill on a disabled control, takes no focus, and draws no '
@@ -435,7 +442,7 @@ const PERMITTED_FORCED = {
       + 'takes no focus and belongs to no scroll region. #1044',
     props: ['border', 'padding'],
   },
-  '.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target):not(:focus-visible) > :is(td, th)': {
+  '.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target):not(:focus-visible) > :is(td, th)': {
     why: 'forced colours drop the hovered row\'s fill and its two background lines, so the row\'s cells '
       + 'take a CanvasText border above and below. A focused row is left out and keeps its ring, so the '
       + 'block draws no outline and no shadow and answers no focus. The padding gives the border its pixel back. #1065',

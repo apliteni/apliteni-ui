@@ -69,6 +69,31 @@ export const Select: StoryObj<typeof Dropdown> = {
   },
 };
 
+const MISSING: DropdownItem[] = [
+  { label: 'Missing unit', value: 'unit' },
+  { label: 'Missing category', value: 'category' },
+  { label: 'Missing receipt', value: 'receipt', disabled: true },
+  { label: 'Missing date', value: 'date', disabled: true, selected: true },
+];
+
+export const Multiple: StoryObj<typeof Dropdown> = {
+  render: () => {
+    const [on, setOn] = useState(['unit']);
+    return (
+      <Stage>
+        <Dropdown
+          multiple
+          ariaLabel="Missing"
+          placeholder="Missing"
+          items={MISSING.map((it) => (it.disabled ? it : { ...it, selected: on.includes(String(it.value)) }))}
+          onSelect={(value) => setOn((now) => (now.includes(String(value)) ? now.filter((v) => v !== value) : [...now, String(value)]))}
+          defaultOpen
+        />
+      </Stage>
+    );
+  },
+};
+
 // The case #304 was opened for: every row is a router link, and the arrows still move.
 // A plain <a> with a prop of its own stands in for the router's <Link>.
 const Link = ({ to, ...rest }: { to: string } & React.ComponentPropsWithoutRef<'a'>) => (
@@ -196,7 +221,7 @@ export const Closed: StoryObj<typeof Dropdown> = {
  * the row's end has nowhere to put one at 1280 either; the row only makes that
  * true at every width. Shut, because a shut panel is laid out too — and because
  * the containment is the same question in both states.
- * why: docs/components.md#dropdown */
+ * why: docs/components/actions.md#dropdown */
 const Ends = ({ children }: { children: React.ReactNode }) => (
   <div style={{
     display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-3)',
@@ -326,7 +351,7 @@ export const PersonPickerFailedPhoto: StoryObj<typeof Dropdown> = {
 };
 
 // A form dropdown whose rows carry a badge. The panel is as wide as the trigger, so the
-// trigger makes room for each row's badge and check. why: docs/components.md#fields
+// trigger makes room for each row's badge and check. why: docs/components/forms.md#fields
 // The release candidate's long badge makes its row the widest, so the trigger must fit the badge.
 const RELEASES: DropdownEntry[] = [
   { label: 'v1.3.0', value: '1.3.0', badge: 'Release candidate' },
@@ -350,7 +375,7 @@ export const FieldWithBadges: StoryObj<typeof Dropdown> = {
 
 // A unit list with two categories, where an archived unit stays selectable. The Dropdown
 // marks it with `muted`; the native select writes the same word into the option text.
-// The units are fabricated. why: docs/components.md#dropdown
+// The units are fabricated. why: docs/components/actions.md#dropdown
 const UNITS = [
   { label: 'Studios', items: [
     { label: 'Birch Studio', value: 'birch' },

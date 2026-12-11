@@ -626,6 +626,119 @@ it('a menu with no chosen row keeps plain menu items and draws no check', () => 
   expect(container.querySelector('.ui-dropdown__tick')).toBeNull();
 });
 
+it('a multiple dropdown checks rows in place, stays open and names every chosen value', async () => {
+  const user = userEvent.setup();
+  const MISSING = ['Missing unit', 'Missing category', 'Missing date'];
+  function Host() {
+    const [on, setOn] = useState<string[]>([]);
+    return <Dropdown multiple ariaLabel="Missing" placeholder="Missing" items={MISSING.map((label) => ({ label, value: label, selected: on.includes(label) }))}
+      onSelect={(v) => setOn((now) => (now.includes(String(v)) ? now.filter((x) => x !== v) : [...now, String(v)]))} />;
+  }
+  const { container } = render(<Host />);
+  const dd = container.querySelector('.ui-dropdown')!;
+  const trigger = within(dd as HTMLElement).getByRole('button');
+  expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
+  await user.click(trigger);
+  const rows = () => rowsOf(dd);
+  expect(rows().map((el) => [el.getAttribute('role'), el.getAttribute('aria-checked')])).toEqual(MISSING.map(() => ['menuitemcheckbox', 'false']));
+  expect(rows().every((el) => el.firstElementChild?.classList.contains('ui-dropdown__box') && !el.querySelector('.ui-dropdown__tick'))).toBe(true);
+  await user.click(screen.getByText('Missing category'));
+  expect(dd.classList.contains('open'), 'a choice keeps the menu open').toBe(true);
+  expect(dd.querySelector('.ui-dropdown__value')!.textContent).toBe('Missing category');
+  await user.keyboard('{ArrowDown}{ArrowDown}');
+  expect(document.activeElement).toBe(rows()[0]);
+  await user.keyboard('{ }');
+  expect(document.activeElement, 'Space leaves the focus on its row').toBe(rows()[0]);
+  expect(rows().map((el) => el.getAttribute('aria-checked'))).toEqual(['true', 'true', 'false']);
+  expect(dd.querySelector('.ui-dropdown__value')!.textContent).toBe('Missing unit +1');
+  expect(trigger.getAttribute('aria-label')).toBe('Missing: Missing unit +1, Missing category');
+  await user.keyboard('{ }');
+  expect(rows().map((el) => el.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false']);
+  await user.keyboard('{Escape}');
+  expect(dd.classList.contains('open')).toBe(false);
+  expect(document.activeElement).toBe(trigger);
+});
+
+describe('the box of a multiple row', () => {
+  const { vars } = kitCssFor('light');
+  const sheetOf = (kept: (condition: string) => boolean, source = readFileSync(join(dirname(expect.getState().testPath!), '../../src/styles/dropdown.css'), 'utf8')) => {
+    const css = source.replace(/\/\*[\s\S]*?\*\//g, ' ');
+    let out = '';
+    let from = 0;
+    for (let at = css.indexOf('@'); at >= 0; at = css.indexOf('@', from)) {
+      const open = css.indexOf('{', at);
+      let end = open + 1;
+      for (let depth = 1; depth; end++) depth += css[end] === '{' ? 1 : css[end] === '}' ? -1 : 0;
+      out += css.slice(from, at) + (kept(css.slice(at, open).trim()) ? css.slice(open + 1, end - 1) : '');
+      from = end;
+    }
+    return desugar(out + css.slice(from)).replace(/::after/g, ' > .tick');
+  };
+  const rows = (css: string, state = '') => {
+    const sheet = document.createElement('style');
+    sheet.textContent = css;
+    document.head.appendChild(sheet);
+    const { container } = render(<Dropdown multiple ariaLabel="Missing" open onOpenChange={() => {}} items={[
+      { label: 'Missing unit', value: 'unit', selected: true }, { label: 'Missing category', value: 'category' },
+      { label: 'Missing receipt', value: 'receipt', disabled: true }, { label: 'Missing date', value: 'date', disabled: true, selected: true }]} />);
+    const read = rowsOf(container).map((row) => {
+      if (state) row.setAttribute('data-ui-state', state);
+      const box = row.querySelector('.ui-dropdown__box')!;
+      box.appendChild(document.createElement('i')).className = 'tick';
+      const tick = getComputedStyle(box.querySelector('.tick')!);
+      return { row, box: getComputedStyle(box), tick };
+    }).map(({ row, box, tick }) => ({ row: getComputedStyle(row).minHeight, band: getComputedStyle(row).backgroundColor, ink: getComputedStyle(row.querySelector('.ui-dropdown__label')!).color,
+      ground: box.backgroundColor, edge: box.borderTopColor, tick: tick.borderRightColor }));
+    sheet.remove();
+    cleanup();
+    return read;
+  };
+  const forced = (source?: string) => {
+    const read = rows(sheetOf((condition) => condition === '@media (forced-colors: active)', source).replace(/var\(--[\w-]+\)/g, 'rgb(1, 2, 3)'));
+    return read.map(({ band, ink, ground, edge, tick }) => ({ band: band === 'rgba(0, 0, 0, 0)' ? 'Canvas' : band, ink: ink === 'rgb(1, 2, 3)' ? 'CanvasText' : ink,
+      ground: ground === 'rgb(1, 2, 3)' ? 'Canvas' : ground, edge: edge === 'rgb(1, 2, 3)' ? 'CanvasText' : edge, tick: tick === 'rgb(1, 2, 3)' ? 'CanvasText' : tick }));
+  };
+
+  const archives = (css: string) => {
+    const sheet = document.head.appendChild(document.createElement('style'));
+    sheet.textContent = css;
+    const { container } = render(<Dropdown ariaLabel="Missing" open onOpenChange={() => {}} items={[
+      { label: 'Missing unit', value: 'unit', selected: true, onArchive: () => {} },
+      { label: 'Missing date', value: 'date', disabled: true, selected: true, onArchive: () => {} }]} />);
+    const read = [...container.querySelectorAll('.ui-dropdown__archive')].map((el) => getComputedStyle(el)).map((s) => [s.color, s.backgroundColor, s.borderTopColor]);
+    sheet.remove();
+    cleanup();
+    return read;
+  };
+
+  it('keeps its tick on a system pair in forced colours, and goes GrayText when off', () => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    const colour = (name: string) => { probe.style.color = name; return getComputedStyle(probe).color; };
+    const [highlight, highlightText, grayText, canvas] = ['Highlight', 'HighlightText', 'GrayText', 'Canvas'].map(colour);
+    probe.remove();
+    const pairs = forced().map(({ ground, edge, tick }) => [ground, edge, tick].map((c) => (c === 'Canvas' ? canvas : c)));
+    expect(pairs).toEqual([[highlight, highlightText, highlightText], expect.anything(), [canvas, grayText, expect.anything()], [canvas, grayText, grayText]]);
+    expect(forced().map(({ band, ink }) => [band === 'Canvas' ? canvas : band, ink]), 'only an enabled chosen row takes the Highlight band; an off row is GrayText on Canvas')
+      .toEqual([[highlight, highlightText], [canvas, 'CanvasText'], [canvas, grayText], [canvas, grayText]]);
+    expect(archives(sheetOf((condition) => condition === '@media (forced-colors: active)')), 'Archive of an off chosen row is GrayText on Canvas, not HighlightText')
+      .toEqual([[highlightText, 'rgba(0, 0, 0, 0)', highlightText], [grayText, canvas, grayText]]);
+    const old = forced(readFileSync(join(dirname(expect.getState().testPath!), '../../src/styles/dropdown.css'), 'utf8')
+      .replace('\n  .ui-dropdown__item.is-selected:not(.is-disabled) > .ui-dropdown__box { background: Highlight; }', ''));
+    expect(old[0].ground, 'a Canvas box under a HighlightText tick is the defect this rule fixes').toBe('Canvas');
+    expect(old[0].tick).toBe(highlightText);
+  });
+
+  it('takes the strong edge under the pointer, and is a tap tall on a coarse pointer', () => {
+    const hovered = rows(substitute(sheetOf((condition) => condition === '@media (hover: hover)'), vars), 'hover');
+    const strong = parseColour(substitute('var(--strong)', vars));
+    expect(parseColour(hovered[1].edge)).toEqual(strong);
+    expect(parseColour(hovered[2].edge)).not.toEqual(strong);
+    expect(parseColour(rows(substitute(sheetOf(() => false), vars), 'hover')[1].edge)).not.toEqual(strong);
+    expect(rows(substitute(sheetOf((condition) => condition === '@media (pointer: coarse)'), vars)).map(({ row }) => row)).toEqual(['44px', '44px', '44px', '44px']);
+    expect(rows(substitute(sheetOf(() => false), vars))[0].row).not.toBe('44px');
+  });
+});
+
 it('selectedValue controls both the trigger and the tick when a parent retains it', async () => {
   const user = userEvent.setup();
   const picks: unknown[] = [];
@@ -1107,9 +1220,9 @@ it('a caller-owned selection shows a muted row with its word in the trigger', ()
 // The panel in a Field is as wide as its trigger, and the trigger is as wide as its widest
 // hidden row. So a hidden row holds what its panel row draws after the label: the badge, or
 // a muted row's state word. A muted row also measures its words as the trigger shows them. #888
-// why: docs/components.md#fields
-// LIMITS: JSDOM lays nothing out, so the room each line keeps for the check, and the widths,
-// are DROPDOWN_EDGES=1's, in stories/dropdown-contain.test.js.
+// why: docs/components/forms.md#fields
+// LIMITS: JSDOM lays nothing out, so this reads neither the room each line keeps for the
+// check nor the widths.
 it('in a Field, each hidden row holds its panel row\'s badge', () => {
   const items = [...UNITS[0].items, { label: 'v1.2.0', value: '1.2.0', badge: { text: 'Beta', tone: 'accent' as const } }];
   const { container } = render(<Field label="Unit">{(control) => <Dropdown {...control} variant="select" items={items} />}</Field>);
@@ -1130,7 +1243,7 @@ it('in a Field, each hidden row holds its panel row\'s badge', () => {
 // numbers the stylesheet reads, writing them again when the viewport moves, and
 // giving a search panel's inline pin back on close. Each of the three was a defect
 // this component shipped while the vanilla wiring did not.
-// why: docs/components.md#filter-bar
+// why: docs/components/bars.md#filter-bar
 //
 // LIMITS: JSDOM lays nothing out, so the row and the dropdown are given rects and
 // the panel the width a browser would have bounded it to. That a rendered menu
@@ -1661,8 +1774,7 @@ describe('reduced motion: the panel the keyboard opens', () => {
 
 /* #572: the panel stays inside the view it is laid out in, shut as well as open.
  * This half owns WHEN the fit is asked and that its answer lands on the panel; the
- * arithmetic is the kit's own and is swept by stories/dropdown-contain.test.js,
- * and where a real panel lands is measured in a browser there too.
+ * arithmetic is the kit's own.
  *
  * JSDOM lays nothing out, so the two boxes the fit reads are supplied here. */
 function laidOut(where: { panelLeft: number; panelWidth?: number; view?: number }) {

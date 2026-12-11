@@ -1,7 +1,6 @@
 // The Microcopy guideline page: each specimen prints the name a screen reader says under its
 // control, and the good switch and the Dismiss button answer a press. Split from
-// guidelines.test.tsx, which is at its line cap. JSDOM lays nothing out, so where a specimen
-// lands is stories/guideline-specimens.test.js's question.
+// guidelines.test.tsx, which is at its line cap. JSDOM lays nothing out.
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Microcopy } from '../../stories/guidelines/Microcopy.stories';

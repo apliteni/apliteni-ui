@@ -1,5 +1,5 @@
-// The touch-zoom net, read rather than assumed — shared by the two gates over it,
-// stories/field-zoom.test.js and react/src/field-zoom.test.tsx.
+// The touch-zoom net, read rather than assumed — shared by the gate over it,
+// react/src/field-zoom.test.tsx.
 //
 // Both ask the same two questions of a field: does the net's own selector reach
 // it, and what sizes it. Only the mounting differs, which is why the walks are
@@ -16,7 +16,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export const NET = 'src/styles/field-zoom.css';
 
 export const readRepo = (rel) => readFileSync(path.join(root, rel), 'utf8');
-export const decomment = (css) => css.replace(/\/\*[\s\S]*?\*\//g, ' ');
+const decomment = (css) => css.replace(/\/\*[\s\S]*?\*\//g, ' ');
 
 const RULE = /([^{}]+)\{([^{}]*)\}/g;
 

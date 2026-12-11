@@ -3,7 +3,7 @@
 // draws its signed bars across. Chart.tsx owns the keyboard, the readout,
 // the live region and the table; this file owns each look's geometry and the
 // SVG it draws.
-// why: docs/components.md#chart
+// why: docs/components/tables-and-figures.md#chart
 import type { CSSProperties, ReactNode } from 'react';
 import type { ChartTone, Mark, MarkRow } from './Chart';
 
@@ -52,7 +52,7 @@ export type LookGeometry = {
   look: Look;
   /** Prefixes the ids this drawing defines, so two charts on a page never share one. */
   uid: string;
-  labels: { label: string; short: string; estimated: boolean }[];
+  labels: { label: string; short: string; estimated: boolean; projected: boolean }[];
   plotWidth: number; plotHeight: number; colWidth: number;
   pad: number; target: number; floor: number;
   y: (value: number) => number;
@@ -68,6 +68,8 @@ export const pct = (share: number) => `${Math.round(share * 100)}%`;
 const px = (n: number) => Math.round(n * 10) / 10;
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 const tone = (t: ChartTone) => `ui-chart__tone--${t}`;
+export const seamOf = (...cols: ({ estimated: boolean; projected: boolean } | undefined)[]) =>
+  cx(cols.some((c) => c?.estimated) && 'is-estimated', cols.some((c) => c?.projected) && 'is-projected');
 
 /** A point marker of radius `r`: a ring of its tone around the ground, on a
  *  casing of the ground as wide as the old filled point, so the ring touches
@@ -180,7 +182,7 @@ function columnRows(g: LookGeometry, i: number): MarkRow[] {
 
 /** A name broken at its spaces into lines no wider than `width`. A word wider
  *  than the line is broken between its letters, so no name is cut. */
-export function wrapName(text: string, width: number, measure: (text: string) => number) {
+function wrapName(text: string, width: number, measure: (text: string) => number) {
   const lines: string[] = [];
   let line = '';
   for (const word of text.split(/\s+/).filter(Boolean)) {
@@ -422,8 +424,7 @@ function linesDrawing(g: LookGeometry, open: number | null) {
   const edges = curves ? look.layers.flatMap((layer, k) => layer.to.slice(1).map((_, i) => (
     finite(layer, i) && finite(layer, i + 1) ? (
       <path key={`edge-${layer.id}-${i}`}
-        className={cx('ui-chart__line', tone(layer.tone),
-          (labels[i]?.estimated || labels[i + 1]?.estimated) && 'is-estimated')}
+        className={cx('ui-chart__line', tone(layer.tone), seamOf(labels[i], labels[i + 1]))}
         d={`M${px(centre(i))} ${px(y(at(layer, i)))}${bend(k, i)}`} />
     ) : null)))
     /* Over a fill, every casing before any stroke, as a line over bars has: the
@@ -433,8 +434,7 @@ function linesDrawing(g: LookGeometry, open: number | null) {
       .flatMap((part) => look.layers.flatMap((layer) => layer.to.slice(1).map((_, k) => (
     finite(layer, k) && finite(layer, k + 1) ? (
       <line key={`${part}-${layer.id}-${k}`}
-        className={part === 'casing' ? 'ui-chart__line-casing' : cx('ui-chart__line', tone(layer.tone),
-          (labels[k]?.estimated || labels[k + 1]?.estimated) && 'is-estimated')}
+        className={part === 'casing' ? 'ui-chart__line-casing' : cx('ui-chart__line', tone(layer.tone), seamOf(labels[k], labels[k + 1]))}
         x1={px(centre(k))} y1={px(y(at(layer, k)))} x2={px(centre(k + 1))} y2={px(y(at(layer, k + 1)))} />
     ) : null))));
   const points = (look.variant === 'line' && look.look === 'points') || curves;
@@ -637,7 +637,7 @@ function namedDrawing(g: LookGeometry, open: number | null, pick: number | null)
             return (
               <path d={acrossBar(from, end, row.bar, NAMED.bar, barCorner(NAMED.bar))}
                 className={cx('ui-chart__bar', tone(layer.tone), g.labels[i].estimated && 'is-estimated',
-                  open === i && 'is-active')} />
+                  g.labels[i].projected && 'is-projected', open === i && 'is-active')} />
             );
           })()}
         </g>

@@ -2,7 +2,7 @@
 // browser measures a word; where no canvas can (server-rendered, or a test
 // environment) a figure is taken as 0.62 of the text size, which is wider than
 // any figure of the kit's face, so an estimate never prints over its neighbour.
-// why: docs/components.md#chart
+// why: docs/components/tables-and-figures.md#chart
 import { useEffect, useMemo, useState, type RefObject } from 'react';
 
 /** The text size the plot's words are drawn at: --text-xs. A measure reads the

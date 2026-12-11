@@ -11,7 +11,7 @@
 .ui-toast-stack.rx-toast-stack.ui-toast-stack--collapsed { pointer-events: auto; }
 /* A column taller than the view stops 16px below its top and scrolls, so every notice stays in
    reach on a short screen. The provider sets the class only while the notices do not fit, because
-   the scroll box clips each notice's shadow. why: docs/components.md#toast */
+   the scroll box clips each notice's shadow. why: docs/components/content-and-status.md#toast */
 .ui-toast-stack.rx-toast-stack.rx-toast-stack--scroll {
   top: var(--space-4);
   overflow-x: hidden;
@@ -74,7 +74,7 @@
 /* Half of what opens a pile is hover. Where the reader has none, the plain
    column keeps every notice visible without one more stop on the page.
    The question is hover, not precision: `(pointer: coarse)` is the kit's field
-   sizing net and answers a different one (stories/field-zoom.test.js).
+   sizing net and answers a different one (react/src/field-zoom.test.tsx).
    Each fanned state is named again rather than left to the shorter selector:
    a tap can still land focus inside the stack, and `:focus-within` above would
    otherwise hand a static card the offset it only has while absolute. This

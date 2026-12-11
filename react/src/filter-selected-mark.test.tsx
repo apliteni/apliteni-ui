@@ -1,6 +1,5 @@
-// The React half of stories/filter-selected-mark.test.js (#429): the subjects are the
-// chosen rows of every filter menu a React story draws, read in a window that carries the
-// kit's sheets, over the same measurements.
+// The chosen rows of every filter menu a React story draws, read in a window that
+// carries the kit's sheets, over the same measurements.
 /* Rule: the chosen value in a filter menu is never marked by colour alone.
  *
  * Since #1079 the chosen row paints no fill: the owner chose the kit's 16px check, in the
@@ -9,7 +8,7 @@
  * row the hover ground any row takes and draws no outline, and focus adds no ground under
  * the kit's band in the ink, an `outline` since #578, rather than a native one (#457). Subjects are swept from the stories, not listed,
  * and a sweep that finds none fails.
- * why: docs/components.md#filter-bar,
+ * why: docs/components/bars.md#filter-bar,
  *      guidelines/accessibility-floor.md#status-labels
  */
 
@@ -49,7 +48,7 @@ type Story = { render?: (args: unknown, ctx: unknown) => ReactElement; args?: Re
 type StoryModule = { default?: Story } & Record<string, unknown>;
 const modules = import.meta.glob<StoryModule>(['./**/*.stories.tsx', '../../stories/**/*.stories.tsx'], { eager: true });
 const THEMES = ['light', 'dark'];
-const CHOSEN = '.ui-filter-bar .ui-dropdown__item.is-selected';
+const CHOSEN = '.ui-filter-bar .ui-dropdown__item.is-selected[role="option"]';
 /* The stories that draw a filter bar today render 24 chosen rows between them
  * per theme, across 7 stories. The floor is the count, so a story that drops
  * its filter bar fails here. */

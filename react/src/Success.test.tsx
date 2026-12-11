@@ -46,7 +46,7 @@ it('keeps its decoration hidden and carries no backdrop layer', () => {
  * Limits: it counts tiers, not words. `body` is one element whatever length of
  * line is put in it.
  *
- * why: docs/components.md#success-confirmations
+ * why: docs/components/content-and-status.md#success-confirmations
  */
 const tiers = (container: HTMLElement) =>
   [...container.querySelector('.ui-sx__content')!.children]

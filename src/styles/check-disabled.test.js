@@ -4,7 +4,7 @@
  * Rule: the Row hover. Under the pointer, a box or a radio and its label are one target: half of
  * the selected fill stands behind the label, checked or not, and an unchecked box takes the strong
  * edge. A block keeps its own hover, and only a device with hover shows it.
- * why: #860 rev_00a8058fcdd5/check-hover, docs/components.md#checkbox-and-switch
+ * why: #860 rev_00a8058fcdd5/check-hover, docs/components/forms.md#checkbox-and-switch
  *
  * The paint is measured where every other disabled control is measured, by
  * stories/guidelines/accessibility-floor.test.js against the specimen #429 added.
@@ -17,8 +17,7 @@
  * by their own later `:disabled` rules at equal specificity — this gate models
  * neither specificity nor source order, so it would miss that pair drifting apart.
  * The Row hover gate reads the sheet too, so it proves the rules and their `(hover: hover)`
- * gate, not the paint. stories/choices.test.js rests the pointer on a label in a browser, and
- * the captures are in the PR. Its fill is 1.07:1 on a white card, under the 1.1:1 of a selected
+ * gate, not the paint. Its fill is 1.07:1 on a white card, under the 1.1:1 of a selected
  * fill: the owner chose it at that strength in rev_00a8058fcdd5.
  *
  * A floating panel re-declares the fill, so the Row hover shows on it: the floating-panel test

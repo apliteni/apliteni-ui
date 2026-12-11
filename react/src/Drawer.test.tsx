@@ -108,8 +108,7 @@ it('opens as a modal dialog named by its title, portalled to the body', () => {
 // #868: the record's state stands directly after the title, and a long title ends in an
 // ellipsis before it. A cut title is a Tab stop whose readout shows the whole title.
 // Limits: jsdom lays nothing out, so the cut is stubbed through scrollWidth and clientWidth,
-// and the cascade is read, not the widths. stories/drawer-footer.test.js measures the
-// header in Chromium.
+// and the cascade is read, not the widths.
 describe('the status after the title', () => {
   const LONG = 'Northwind Supply EUR operating account, daily bank statement';
   const rel = '../../src/styles/drawer.css';
@@ -227,7 +226,7 @@ describe('the status after the title', () => {
 // saves (#887): the body takes its content height and gives up space only to scroll. The
 // shell's menu keeps its account at the panel's foot, so its body fills the panel.
 // Limits: jsdom resolves the cascade, not layout, so this proves the flex values reach the
-// body on every side and size. stories/drawer-footer.test.js measures the footer in Chromium.
+// body on every side and size.
 describe('the footer follows the body', () => {
   const sheet = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
   const kit = (css: string) => {

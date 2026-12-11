@@ -6,6 +6,7 @@ import { TableBody } from './data-table/Body';
 import { SelectPageCell, SelectRowCell } from './data-table/Selection';
 import { useTablePaging } from './data-table/paging';
 import { PagerBox, TablePager, type TotalLabel } from './data-table/Pager';
+import { useKitWords } from './KitWords';
 import './DataTable.css';
 
 export type { Column, TableSort } from './data-table/columns';
@@ -22,7 +23,7 @@ type SelectionProps =
 // arm, and `total: null` — the honest answer from a caller who cannot count —
 // requires `hasMore` in its place, because whether a page follows this one is
 // then the only thing left that a control can be computed from.
-// why: docs/components.md#data-table
+// why: docs/components/tables-and-figures.md#data-table
 type PagerProps =
   | { page?: never; onPageChange?: (page: number) => void; total?: never; hasMore?: never }
   | { page: number; onPageChange: (page: number) => void; total: number; hasMore?: boolean }
@@ -39,7 +40,7 @@ export type DataTableProps<T> = {
   footer?: ReactNode;
   /** A caption read by assistive technology only. */
   caption?: string;
-  dense?: boolean; density?: 'default' | 'dense' | 'compact' | 'comfortable'; stickyHeader?: boolean;
+  dense?: boolean; density?: 'default' | 'dense' | 'compact' | 'comfortable'; stickyHeader?: boolean; scroll?: boolean;
   /** `true` pins column 0. A column key pins that column, so a date can stand before the pinned identity. At 560px and below no column is pinned, and the whole table scrolls. */
   pinnedIdentity?: PinnedIdentity<T>; scrollLabel?: string; empty?: ReactNode;
   pageSize?: number; pageSizes?: readonly number[] | null; onPageSizeChange?: (size: number) => void;
@@ -73,24 +74,25 @@ const tableClass = ({ hover, zebra, dense, density, stickyHeader, pinnedIdentity
 }) => ['ui-table', hover && 'ui-table--hover', zebra && 'ui-table--zebra', (density === 'dense' || (!density && dense)) && 'ui-table--dense', density === 'compact' && 'ui-table--compact', density === 'comfortable' && 'ui-table--comfortable', stickyHeader && 'ui-table--sticky', pinnedIdentity && 'ui-table--pinned'].filter(Boolean).join(' ');
 
 export function DataTable<T extends { name: string }>({
-  columns, rows, zebra = false, hover = true, rowState, footer, caption, dense = false, density, stickyHeader = false, pinnedIdentity = false, scrollLabel = 'Table', empty = 'No rows', pageSize, pageSizes = null, onPageSizeChange, pager = true,
+  columns, rows, zebra = false, hover = true, rowState, footer, caption, dense = false, density, stickyHeader = false, scroll = false, pinnedIdentity = false, scrollLabel, empty, pageSize, pageSizes = null, onPageSizeChange, pager = true,
   pagerLabel, pagerTotalLabel, scrollOnPageChange, loading = false,
   selectable = true, selected = new Set<string>(),
   onToggle = () => {}, onTogglePage = () => {}, sort: controlledSort, onSortChange,
   page: controlledPage, onPageChange, total, hasMore = false,
 }: DataTableProps<T>) {
+  const words = useKitWords({ table: scrollLabel });
   // A wide table is reached by scrolling it, and by nothing else. The region is a
   // named keyboard stop and draws the kit's inward ring, so a trackpad, a finger
   // and the arrow keys all get to the far columns; the pair of buttons that used to
-  // stand above it is retired. why: docs/components.md#data-table
-  const scrollable = stickyHeader || pinnedIdentity;
+  // stand above it is retired. why: docs/components/tables-and-figures.md#data-table
+  const scrollable = scroll || stickyHeader || pinnedIdentity;
   const sized = columns.some((c) => c.width);
   const table = useRef<HTMLTableElement>(null);
   const strip = usePagerStrip(table, columns, rows);
   const { frame, overflows } = useFrameOverflow(table, scrollable);
   const focusReveal = useFocusReveal();
   const { reveal, press } = focusReveal;
-  useCardRegion(table, scrollable, scrollLabel, focusReveal);
+  useCardRegion(table, scrollable, words.table, focusReveal);
   const ownPager = pager === true;
   const paging = useTablePaging({ columns, rows, controlledSort, onSortChange, controlledPage, onPageChange, pageSize, onPageSizeChange, whole: !ownPager });
   const { slice } = paging;
@@ -102,7 +104,7 @@ export function DataTable<T extends { name: string }>({
       {/* The rows stay on screen while the next page is fetched, and the table
           says so. A reader who cannot see it otherwise meets a table that is
           silently either current or stale, with no way to tell which. */}
-      <Wrap {...(scrollable ? { ref: frame, className: 'ui-table-scroll', role: 'region', 'aria-label': scrollLabel, tabIndex: overflows ? 0 : undefined, onFocus: reveal, onPointerDown: press(true), onPointerUp: press(false), onPointerCancel: press(false) } : {})}>
+      <Wrap {...(scrollable ? { ref: frame, className: 'ui-table-scroll', role: 'region', 'aria-label': words.table, tabIndex: overflows ? 0 : undefined, onFocus: reveal, onPointerDown: press(true), onPointerUp: press(false), onPointerCancel: press(false) } : {})}>
       <table ref={table} className={tableClass({ hover, zebra, dense, density, stickyHeader, pinnedIdentity })}
         aria-busy={loading || undefined}>
         {caption ? <caption className="ui-sr">{caption}</caption> : null}

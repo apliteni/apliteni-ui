@@ -1,5 +1,5 @@
 // A <DatePicker> in a Modal or a Drawer, split from DatePicker.test.tsx for the file limit.
-// The panel is lifted over the body as a <Dropdown> panel is. why: docs/components.md#date-picker
+// The panel is lifted over the body as a <Dropdown> panel is. why: docs/components/forms.md#date-picker
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -12,7 +12,7 @@ const BODY = '.rx-modal__body, .ui-drawer__body';
 /** A dialog body from 100px to 800px of an 844px view, with a 276px calendar and the
  *  trigger's bottom at `at.bottom`, which a test may move. The panel is as tall as its
  *  room lets it be, and scrolls the rest. JSDOM lays nothing out, so this holds the
- *  wiring; stories/dropdown-contain.test.js measures the placement in a browser. */
+ *  wiring. */
 function layout(at: { bottom: number }, moving = false, view = 844) {
   vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(view);
   const box = (top: number, end: number, width = 280) =>

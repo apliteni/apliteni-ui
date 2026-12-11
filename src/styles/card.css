@@ -70,7 +70,7 @@
 /* A flat card groups content with space alone, in both themes. It has no visible edge,
    so it keeps no inset either: its text, a table and a viewer start on the column edge,
    as the page title does. It comes after the padding modifiers, so it keeps no inset with
-   them either. #987 why: docs/components.md#card */
+   them either. #987 why: docs/components/content-and-status.md#card */
 .ui-card--flat {
   --ui-card-ground: var(--bg);
   --ui-card-inset: 0px;
@@ -105,7 +105,7 @@
    must show its own box. The edge answers the pointer, and the card never lifts, because
    a transform would move the fixed menu that it opens. The selector outranks a flat
    card, and it leaves out the padded, accent and live cards.
-   #866, rev_c072f0f9bb83/d6. why: docs/components.md#movable-card */
+   #866, rev_c072f0f9bb83/d6. why: docs/components/content-and-status.md#movable-card */
 :root[data-theme] .ui-card.ui-card--movable:not(.ui-card--pad-lg):not(.ui-card--accent):not(.ui-card--live) {
   --ui-card-ground: var(--surface);
   /* A code chip on the card takes the card's chip surface, as on a plain card. */
@@ -335,7 +335,7 @@
 :where(:root[data-theme="light"]),
 :where(:root[data-theme="light"]) .ui-card { --ui-card-row-line: 0px; }
 /* Lines: a hairline and the row padding between rows. Space: no line and no padding,
-   and one step of space between rows. #987 why: docs/components.md#card */
+   and one step of space between rows. #987 why: docs/components/content-and-status.md#card */
 .ui-card--rows-lines,
 .ui-card__section--rows-lines { --ui-card-row-line: 1px; --ui-card-row-pad: var(--space-4); --ui-card-row-gap: 0px; }
 .ui-card--rows-space,
@@ -370,7 +370,7 @@
 
 /* A setting row: a label and one short control, such as a select, side by side while the
    label keeps 8rem. The control takes a third of the row, and half on a phone. In a
-   narrower row it drops under its label whole. #987 why: docs/components.md#card */
+   narrower row it drops under its label whole. #987 why: docs/components/content-and-status.md#card */
 .ui-card__row--setting > :last-child:not(:first-child) { flex: 0 0 calc(100% / 3); min-width: 0; }
 @media (max-width: 560px) {
   .ui-card__row--setting { flex-direction: row; align-items: center; }
@@ -382,7 +382,7 @@
    Its end, a status or a glyph, stands on the row's end edge at every width. Under the
    pointer it takes the band of a hover table in a card: the band reaches past the text edge
    by the cell padding and has the card's corner, and the text stays on the text edge. In a
-   flat group the band reaches into the page's margin. #987 why: docs/components.md#card */
+   flat group the band reaches into the page's margin. #987 why: docs/components/content-and-status.md#card */
 .ui-card__row--open {
   --ui-card-row-reach: var(--space-4);
   box-sizing: border-box;
@@ -429,7 +429,7 @@
 
 /* A card section: one part of a card, such as a figure and the closing figures under it.
    It runs to the card's sides, so the line between two sections crosses the whole card.
-   why: docs/components.md#card */
+   why: docs/components/content-and-status.md#card */
 .ui-card__section { margin-inline: calc(-1 * var(--ui-card-inset)); padding-inline: var(--ui-card-inset); }
 .ui-card__section + .ui-card__section {
   margin-top: var(--space-6);
@@ -520,7 +520,7 @@
    block's top edge, with one inner gap of air under it. The ::before draws straight where
    a border would follow the rounded corner. A boxed card is already separate, so the line
    draws only on a block with no box, such as a flat card. Dark draws none. #987
-   why: docs/components.md#card, guidelines/dashboards-and-reports.md */
+   why: docs/components/content-and-status.md#card, guidelines/dashboards-and-reports.md */
 :root[data-theme="light"] .ui-hairline:not(.ui-card:not(.ui-card--flat))::before {
   content: "";
   display: block;

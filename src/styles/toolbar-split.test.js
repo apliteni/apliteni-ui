@@ -58,7 +58,7 @@ test('export at the row end: below the phone step the end control stays in the r
   assert.match(group[1], /min-width:\s*0/, 'without this the group cannot shrink to the basis it was given');
   // #831: a segmented track before the end control grew to the basis and drew an
   // empty end, 225px of track for 131px of options at 390. Only the track stops at
-  // its content. A filter group keeps growing, which control-row-edges.test.js measures.
+  // its content. A filter group keeps growing.
   assert.doesNotMatch(group[1], /max-width/, 'a filter group before the end control must keep growing');
   assert.match(seg ? seg[1] : '', /max-width:\s*max-content/,
     'a segmented track before the end control must stop at its options\' width');
@@ -69,7 +69,8 @@ test('export at the row end: below the phone step the end control stays in the r
  * control takes a chip's height, which the toolbar names from the filter bar's sheet.
  *
  * WHAT THIS DOES NOT REACH: paint, for the same reason as above. The measured heights
- * and centres are in docs/evidence/768-row-align. */
+ * and centres were in docs/evidence/768-row-align — last commit
+ * https://github.com/apliteni/apliteni-ui/tree/21a2fed9/docs/evidence/768-row-align. */
 const endBesideChips = (layout, filterBar) => {
   const phone = [...layout.matchAll(/@media \(max-width: 560px\)\s*\{([\s\S]*?)\n\}/g)].map((m) => m[1]).join('\n');
   // A small bar's row is excluded: its end control takes the small height by its own size. #903

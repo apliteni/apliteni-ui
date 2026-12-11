@@ -222,8 +222,7 @@ it('splits 60 and 40 under the band, and stacks at 860px with sticky tools and a
 });
 
 // Limits: JSDOM lays nothing out, so the layout's width is a stubbed clientWidth that a stubbed
-// ResizeObserver reports, and a drag is a pointer event's clientX. stories/split-layout.test.js
-// drags the line in a browser.
+// ResizeObserver reports, and a drag is a pointer event's clientX.
 // The layout is as wide as the window, or narrower, as beside an open sidebar.
 const wide = (width: number, room = width) => {
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: width <= Number(/max-width: (\d+)px/.exec(query)?.[1] ?? 0), addEventListener() {}, removeEventListener() {} }));

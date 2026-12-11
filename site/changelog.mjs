@@ -1,5 +1,24 @@
 export const RELEASES = [
   {
+    v: '0.247.0', date: '2026-12-11',
+    changes: [
+      ['added', 'A `DataTable` with `scroll` puts a plain table in a named scroll frame. On a phone, a wide table then scrolls in its frame, and the page does not. ([#1124](https://github.com/apliteni/apliteni-ui/pull/1124))', ['DataTable']],
+      ['added', 'A `Column` takes `className` for its header cell and its body cells. ([#1124](https://github.com/apliteni/apliteni-ui/pull/1124))', ['DataTable']],
+      ['added', 'A `Dropdown` with `multiple` shows checkbox rows that stay open after each choice. The trigger names the chosen values. ([#1113](https://github.com/apliteni/apliteni-ui/pull/1113))', ['Dropdown']],
+      ['added', 'A `FilterBar` filter with `multiple` holds a list of values and reports it through its own `onChangeValues`. Clear all clears it. ([#1113](https://github.com/apliteni/apliteni-ui/pull/1113))', ['FilterBar', 'Dropdown']],
+      ['added', '`KitWordsProvider` gives the kit the words of your language: the shell, menus, dialogs, tables, fields, the date picker, the pager, the footer and more. ([#1125](https://github.com/apliteni/apliteni-ui/pull/1125))', []],
+      ['changed', 'Only a table frame with a sticky header caps its height. Any other frame grows with its rows. To cap a frame, set `--ui-table-height`. ([#1124](https://github.com/apliteni/apliteni-ui/pull/1124))', ['DataTable']],
+      ['changed', 'A `Chart` draws a projected period as a dashed ghost mark, and its label reads "Projected". The running period stays a normal mark. ([#1114](https://github.com/apliteni/apliteni-ui/pull/1114))', ['Chart']],
+      ['removed', 'The `transactions`, `search` and `agents` illustrations are gone. An `illo()` call with an unknown name now shows the inbox picture. ([#1108](https://github.com/apliteni/apliteni-ui/pull/1108))', []],
+      ['fixed', 'A date input is the same height as a text input in Chrome. ([#1111](https://github.com/apliteni/apliteni-ui/pull/1111))', ['Field']],
+      ['fixed', '`FieldError` shows the error under a control that `Field` does not wrap. ([#1111](https://github.com/apliteni/apliteni-ui/pull/1111))', ['Field']],
+      ['fixed', 'The page keeps room for the scrollbar, so it does not move when a scrollbar comes. ([#1111](https://github.com/apliteni/apliteni-ui/pull/1111))', []],
+      ['fixed', 'In a flat table card, a hovered row has the same round ends as a selected row, and its rules turn round them. ([#1112](https://github.com/apliteni/apliteni-ui/pull/1112))', ['Table']],
+      ['fixed', 'A table frame in a `BusyRegion` in a card reaches the card edges, and the card corners when the region starts or ends the card. ([#1124](https://github.com/apliteni/apliteni-ui/pull/1124))', ['DataTable']],
+      ['fixed', 'The row that says a table is empty takes no hover fill. In plain markup, give that row the `ui-table__empty` class. ([#1124](https://github.com/apliteni/apliteni-ui/pull/1124))', ['Table']],
+    ],
+  },
+  {
     v: '0.246.0', date: '2026-12-11',
     changes: [
       ['added', 'A new `NotificationPanel` opens from a bell with the unread count. It has read and unread rows, Archive with Undo, and Remove all. ([#1117](https://github.com/apliteni/apliteni-ui/pull/1117))', ['NotificationPanel']],

@@ -8,11 +8,9 @@
 //
 // Limits. JSDOM reads the cascade of src/styles/chart.css but paints nothing, so
 // this reads each painted part's computed paint, ring and strength and not the
-// colour a reader sees. The browser half, stories/chart-highlight.test.js, walks
-// each kind in Chromium, and the captures on the pull request carry the paint. A
-// painted part is an SVG shape with a tone class, so a new kind of mark joins the
-// walk by its tone. JSDOM matches :focus-visible on every focus, so the pointer
-// half here holds no focus. The browser half checks that a click shows no ring.
+// colour a reader sees. A painted part is an SVG shape with a tone class.
+// JSDOM matches :focus-visible on every focus, so the pointer
+// half here holds no focus.
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { readFileSync } from 'node:fs';

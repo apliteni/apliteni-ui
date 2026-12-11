@@ -1,11 +1,10 @@
-// Demo-image gate for the one Storybook (#429, PR 4): every <img> a story draws must
-// name bytes that decode. The reading and its reasons are stories/demo-images.test.js's,
-// shared through stories/lib/demo-images.js; that gate walks the vanilla story files
-// until they are removed, and this one walks the stories .storybook/main.js serves.
+// Demo-image gate for the one Storybook: every <img> a story draws must name bytes
+// that decode. The reading is shared through stories/lib/demo-images.js; this gate walks
+// the stories .storybook/main.js serves.
 //
 // Discover subjects from source and check the coverage count.
 //
-// Limits: jsdom, not a browser, as on the vanilla side. A story is rendered through its
+// Limits: jsdom, not a browser. A story is rendered through its
 // `render` or as its meta component with its args; a play function is not run, so an
 // image a play function adds is unread.
 import { readFileSync, existsSync } from 'node:fs';

@@ -1,7 +1,7 @@
 /* The account window: Modal's shell and motion, wider, of a fixed height, with a rail panel.
  * The panel runs from the top edge to the bottom edge on the card ground, one rung under the
  * window in dark, with one rail line toward the pane. The current row takes the shared selected style.
- * why: docs/components.md#account-window */
+ * why: docs/components/overlays.md#account-window */
 .rx-modal.rx-account {
   /* --container less a 48px gutter at each side: the 1024px window of the reference. */
   width: min(calc(var(--container) - var(--space-12) * 2), 96vw);

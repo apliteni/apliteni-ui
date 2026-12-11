@@ -12,8 +12,9 @@ import { splitSelectorList } from '../../scripts/lib/selector-list.js';
  * Read as text, because the package ships CSS as its artifact: the first two are
  * `var()` values, which jsdom resolves to nothing, and the third is an ellipsis,
  * which needs a layout jsdom does not have. What the clip looks like when a
- * browser does the layout is docs/evidence/back-label-long-*.png.
- * why: docs/components.md#back-link
+ * browser does the layout was committed under docs/evidence/back-label-long-*.png
+ * — last commit https://github.com/apliteni/apliteni-ui/tree/fa38497c/docs/evidence.
+ * why: docs/components/page-structure.md#back-link
  */
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(path.join(here, rel), 'utf8');
@@ -70,8 +71,7 @@ test('the link is a 32px pill', () => {
 });
 
 // #834: on a phone with touch the tap layer takes the 32px link to the 44px floor. Read
-// as text, so it proves the declarations, not the hit area: stories/tap-zone.test.js
-// measures that in a browser with TAP_ZONES=1.
+// as text, so it proves the declarations, not the hit area.
 test('on a phone with touch the link carries a tap layer that reaches 44px', () => {
   const tap = decomment(read('tap-zone.css'));
   const list = (re) => splitSelectorList(re.exec(tap)?.[1] ?? '').map((s) => s.trim());
@@ -86,8 +86,7 @@ test('on a phone with touch the link carries a tap layer that reaches 44px', () 
 
 // #877: in the page shell the arrow starts on the title's edge, as a stacked back link does in
 // GOV.UK, Material and Primer. The margin gives back the start padding and the 5px before the
-// chevron's stroke in its 16px box. Read as text: stories/guideline-specimens.test.js
-// measures the edges in a browser.
+// chevron's stroke in its 16px box. Read as text.
 test("in the page shell the arrow starts on the title's edge", () => {
   const base = rules.find((r) => r.selector === '.ui-back');
   const start = /padding\s*:\s*0 var\(--space-\d+\) 0 var\(--(space-\d+)\)/.exec(base.body)?.[1];
@@ -113,7 +112,8 @@ test("the destination's name clips to one line rather than wrapping", () => {
   // And the link itself needs a ceiling. `width: fit-content` resolves to at
   // least the box's own min-content, which a `nowrap` label makes the whole
   // destination name — so without this the four declarations above are dead and
-  // the link pushes through the column. Measured: docs/evidence/back-label-*.png.
+  // the link pushes through the column. Measured in docs/evidence/back-label-*.png
+  // — last commit https://github.com/apliteni/apliteni-ui/tree/fa38497c/docs/evidence.
   const base = rules.find((r) => r.selector === '.ui-back');
   assert.equal(decl(base, 'max-width'), '100%');
 });

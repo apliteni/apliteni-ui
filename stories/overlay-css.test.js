@@ -215,8 +215,7 @@ test('a React modal paints above a drawer', () => {
 // the name paints at the rail's level. Below the band, a sticky bar or a pinned table head,
 // the search field covered the name (#965). Above a dropdown panel, a modal, a drawer or a
 // toast, the name would cover them. The page topbar stays over the rail, so its menus drop
-// over the rail. Its limits: it reads the declared levels, and a browser compares paint
-// order only in stories/sidebar-edges.test.js. why: docs/components.md#page-shell
+// over the rail. Its limits: it reads the declared levels. why: docs/components/page-structure.md#page-shell
 test('a folded rail\'s floating names paint over the page and under every overlay', () => {
   const levels = zTokens();
   const level = (file, sel) => {
@@ -252,7 +251,7 @@ test('a folded rail\'s floating names paint over the page and under every overla
 //
 // Every menu the kit ships, not just the dropdown's own panel: the fixes key on
 // `.ui-dropdown__panel` and two of the three menus are written in another sheet.
-// why: docs/components.md#dropdown
+// why: docs/components/actions.md#dropdown
 const MENUS = [
   {
     file: 'src/styles/dropdown.css',

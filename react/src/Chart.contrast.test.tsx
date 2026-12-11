@@ -6,7 +6,7 @@
 // Tones are discovered from the stylesheet and their names from the component's
 // own union, so a tone added to one and not the other fails before it can ship a
 // colour nobody measured.
-// why: #740, docs/components.md#chart
+// why: #740, docs/components/tables-and-figures.md#chart
 //
 // Limits: the ratios are the stylesheet's values, not painted pixels, so
 // antialiasing, the ramp between the two ends, host overrides and a consumer's
@@ -133,6 +133,15 @@ describe('the chart\'s tones', () => {
         + `graphic bar. The tightest row in the matrix is ${tightest.where} at `
         + `${tightest.value.toFixed(2)}:1`).toBeGreaterThanOrEqual(AA_LARGE);
     }
+  });
+
+  it('draws a projected bar\'s dashed edge in its strong tone at full strength, over the fade', () => {
+    const rule = /\.ui-chart__bar\.is-projected\s*\{([^}]*)\}/.exec(CHART_CSS)?.[1];
+    expect(rule, 'the projected bar rule was not found in src/styles/chart.css').toBeTruthy();
+    expect(rule, 'the edge is the strong tone that the rows above measure on both grounds')
+      .toMatch(/(^|[\s;])stroke:\s*var\(--ui-chart-tone\)/);
+    expect(rule, 'the fill is the fade, which carries no value and stays under the floor').toMatch(/fill:\s*var\(--ui-chart-fade\)/);
+    expect(rule, 'the edge draws at full strength').not.toMatch(/opacity/);
   });
 
   /* Rejection, twice: once for a colour under the bar, and once for a value the

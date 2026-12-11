@@ -24,6 +24,18 @@
 
 **Don't:** Show Unit before Engine team inside the trigger.
 
+## Choose several values
+
+<!-- rule: multiple -->
+
+**Rule:** Set `multiple` when a reader can choose more than one value of one field.
+
+**Why:** Checkbox rows stay open, so one visit picks every value.
+
+**Do:** Check Missing unit and Missing category in one chip, shown as Missing unit +1.
+
+**Don't:** Add a chip for each missing field.
+
 ## Show a failed load in the panel
 
 <!-- rule: panel-error -->

@@ -3,7 +3,7 @@
 Use this page when you write CSS of your own beside the kit, or when you need to know what a
 component keeps on every screen. The kit ships these values, and every component meets these
 minimums. [components.md](components.md) tells you which component to use and how. The design
-rules for a screen are in [the guidelines](../guidelines/overview.md). The issue that settled a
+rules for a screen are in [the guidelines](../guidelines/INDEX.md). The issue that settled a
 number explains why it has that value.
 
 Everything here is a CSS custom property that you can read and re-point. Take the tokens from
@@ -363,7 +363,7 @@ These fill ratios describe separation, not text contrast.
   therefore drawn by its edge. On the page ground, a disabled field measures 1.12:1, because
   the light page is now as white as the field's fill, so only the edge draws the box.
   **Put a form on a named surface: a card, a drawer panel or a modal.** A filter bar above a table is the one exception. See
-  [Forms](components.md#fields).
+  [Forms](components/forms.md#fields).
 - **The box reports the state, so a field that is off draws the fainter edge of the two.** The
   same two tokens paint a button, so a button that is off drops a rung with the field.
 - **A disabled select carries the kit's own paint and no fade**, also in Chromium, which fades
@@ -406,7 +406,8 @@ page bar draws the frame, and the drop does not show on the dark page.
 
 **Every scroll area shows one scroll bar: a thin, rounded, neutral thumb on a clear track.** The
 thumb is `--muted`, the bar is `--space-2` (8px) wide and the ends are `--radius-pill`. It is the
-same rule in both themes, and it adds no token. The page itself keeps its themed bar. On a phone, at
+same rule in both themes, and it adds no token. The page itself keeps its themed bar, and it reserves
+the scrollbar room at all times, so the page does not move sideways when a scrollbar comes. On a phone, at
 560px and below, a table frame, a table card and a card board show no bar, because they scroll
 under a finger. Wider, on a screen that hovers, a table frame and a table card hide the thumb while
 they are idle and show it under the pointer and while focus is inside. The bar keeps its width, so

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type FormEvent, type RefObject } from 'react';
 import { Icon } from './primitives/Icon';
+import { useKitWords } from './KitWords';
 
 type GlyphActionProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'aria-label' | 'title' | 'children'> & {
   glyph: string;
@@ -10,7 +11,7 @@ type GlyphActionProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | '
 /**
  * A field action: one glyph with no outline that shows, hides, clears or copies one value.
  * It stands at the end of a field or right after a value the reader cannot edit.
- * why: docs/components.md#fields
+ * why: docs/components/forms.md#fields
  */
 export function GlyphAction({ glyph, name, className, ...props }: GlyphActionProps) {
   return <button type="button" {...props} className={['ui-glyph-action', className].filter(Boolean).join(' ')}
@@ -39,6 +40,7 @@ export function CopyButton(props: CopyButtonProps) {
 
 /** The copy glyph and its status region, bare, for the end of a field. */
 export function CopyGlyph({ value, label, disabled, onCopy }: CopyButtonProps) {
+  const words = useKitWords();
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const request = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -61,9 +63,9 @@ export function CopyGlyph({ value, label, disabled, onCopy }: CopyButtonProps) {
 
   // The region ships empty: a role="status" inserted with its text is silent on several screen readers.
   return <>
-    <GlyphAction glyph={status !== 'copied' ? 'copy' : 'check'} name={actionName('Copy', label)} disabled={disabled} onClick={copy} />
+    <GlyphAction glyph={status !== 'copied' ? 'copy' : 'check'} name={words.fieldAction('copy', label)} disabled={disabled} onClick={copy} />
     <span className="ui-sr" role="status" aria-live="polite">
-      {status === 'copied' ? 'Copied' : status === 'failed' ? 'Copy failed' : ''}
+      {status === 'copied' ? words.copied : status === 'failed' ? words.copyFailed : ''}
     </span>
   </>;
 }
@@ -91,10 +93,4 @@ export function useHasText(input: RefObject<HTMLInputElement | null>, value: unk
     hasText: value !== undefined ? String(value) !== '' : typed,
     track: (event: FormEvent<HTMLInputElement>) => setTyped(event.currentTarget.value !== ''),
   };
-}
-
-/** "Payment link" names its action "Copy payment link". An acronym such as "API key" keeps its case. */
-export function actionName(verb: string, label: string) {
-  const lower = /^[A-Z][a-z]/.test(label) ? label[0].toLowerCase() + label.slice(1) : label;
-  return `${verb} ${lower}`;
 }

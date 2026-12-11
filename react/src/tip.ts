@@ -2,7 +2,7 @@
 // whole reason it is a module: a chart that copied this would drift from the
 // placement the specification states, and the flip test is the part that drifts
 // first.
-// why: docs/components.md#tooltip
+// why: docs/components/overlays.md#tooltip
 
 const TIP_GAP = 8;
 
@@ -18,7 +18,7 @@ const TIP_GAP = 8;
  *
  * Otherwise `host` must be the box the readout is positioned in: the three custom
  * properties below are written in its coordinates.
- * why: docs/components.md#tooltip
+ * why: docs/components/overlays.md#tooltip
  */
 export function placeTip(host: HTMLElement, mark: Element, tip: HTMLElement, placement: 'top' | 'bottom' = 'top'): void {
   const mrect = mark.getBoundingClientRect();

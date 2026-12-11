@@ -8,9 +8,10 @@ export declare function revealCurrentNav(nav: HTMLElement): void;
 /** Scroll a tab row so the link a focus event landed on clears the row's edge. */
 export declare function revealFocusedNav(nav: HTMLElement, target: EventTarget | null): void;
 
-export declare function filterChipText(filter?: { label?: string; value?: string }): string;
-export declare function filterChipName(filter?: { label?: string; value?: string }): string;
-export declare function filterChipUnset(filter?: { value?: string }): boolean;
+export declare function filterChipText(filter?: { label?: string; value?: string | string[] }): string;
+export declare function filterChipName(filter?: { label?: string; value?: string | string[] }): string;
+export declare function filterChipUnset(filter?: { value?: string | string[] }): boolean;
+export declare function filterChipToggle(filter: { value?: string | string[]; items?: unknown[] }, value: unknown): string[];
 export declare function nextFocusStop(host: Element | null | undefined): HTMLElement | null;
 export declare function focusNextStop(host: Element | null | undefined): HTMLElement | null;
 /** The chip's items with the chip's own `value` marked `selected`, so the line the chip
@@ -18,7 +19,7 @@ export declare function focusNextStop(host: Element | null | undefined): HTMLEle
  *  `label` where it has none. Every row's flag is written, so a chip that is unset or
  *  whose value is in no row marks nothing rather than leaving a `selected` the caller
  *  set standing. The caller's array and objects are not written to. */
-export declare function filterChipItems<T>(filter?: { value?: string; items?: T[] }): T[];
+export declare function filterChipItems<T>(filter?: { value?: string | string[]; items?: T[] }): T[];
 
 export declare function segmentedNextIndex(key: string, index: number, length: number): number | null;
 
@@ -35,6 +36,8 @@ export declare const calloutIcons: Record<'neutral' | 'info' | 'success' | 'warn
 /** The kit's own match, asked rather than re-implemented by <Dropdown>. */
 export declare function dropdownMatch(label: unknown, query: unknown): boolean;
 export declare function dropdownFiltering(query: unknown): boolean;
+export declare function dropdownValuesText(values: readonly unknown[] | null | undefined): string;
+export declare function dropdownValuesName(values: readonly unknown[] | null | undefined): string;
 /** How tall a floating panel may be: the room between its anchor and the
  *  viewport edge, less `gap` and `inset`. `min` is a floor that spends `inset`,
  *  down to nothing, rather than room past the edge, which does not exist. */
@@ -68,7 +71,7 @@ export declare function filterPanelFit(
  *  a panel changes the width a shift is calculated from. `at` gives the box a
  *  caller is about to write instead, which is how the portal's placement asks.
  *  `null` when there is nothing to measure, or inside a `.ui-filter-bar`, which
- *  bounds its own panels. why: docs/components.md#dropdown */
+ *  bounds its own panels. why: docs/components/actions.md#dropdown */
 export declare function dropdownViewportFit(
   panel: Element | null | undefined,
   at?: { left: number; width: number },
@@ -76,7 +79,7 @@ export declare function dropdownViewportFit(
 /** How tall a panel may be: the room between its trigger (inside `dd`) and the
  *  viewport edge, from the same dropdownAvail() dropdownViewportFit's `max`
  *  shares its calculation with. `null` when there is nothing to measure.
- *  why: docs/components.md#dropdown */
+ *  why: docs/components/actions.md#dropdown */
 export declare function dropdownHeightFit(
   dd: Element | null | undefined,
   panel: Element | null | undefined,
@@ -84,7 +87,7 @@ export declare function dropdownHeightFit(
 /** Stop an open panel's height where it cuts a row through the middle, so the list
  *  reads as going on: the smaller of its cap and its measured room. Call it with the
  *  panel laid out and its room written.
- *  why: docs/components.md#dropdown */
+ *  why: docs/components/actions.md#dropdown */
 export declare function dropdownSnap(
   dd: Element | null | undefined,
   panel: Element | null | undefined,
@@ -92,7 +95,7 @@ export declare function dropdownSnap(
 /** The side an open panel opens on: `configured`, true for above the trigger, unless
  *  that side cannot hold the panel's floor and the other side has more room. The floor
  *  of a `whole` panel is all of it and its edge.
- *  why: docs/components.md#dropdown */
+ *  why: docs/components/actions.md#dropdown */
 export declare function dropdownSide(
   dd: Element | null | undefined,
   panel: Element | null | undefined,
@@ -102,7 +105,7 @@ export declare function dropdownSide(
 /** Lift an open panel out of the Modal or Drawer body, or any other scrolling box, that
  *  it sits in, so it opens over the body the way a portalled panel does and the body does
  *  not scroll, or put a lifted one back. `whole` is dropdownSide()'s. Returns whether
- *  the panel is lifted. why: docs/components.md#dropdown */
+ *  the panel is lifted. why: docs/components/actions.md#dropdown */
 export declare function dropdownLift(
   dd: Element | null | undefined,
   panel: Element | null | undefined,
@@ -110,14 +113,14 @@ export declare function dropdownLift(
 ): boolean;
 /** Keep the room under an open panel on a page, and scroll the page to show the row
  *  that End focused. A lifted panel scrolls nothing. Returns the distance scrolled, 0 when
- *  nothing moved. why: docs/components.md#dropdown */
+ *  nothing moved. why: docs/components/actions.md#dropdown */
 export declare function dropdownReveal(
   dd: Element | null | undefined,
   panel: Element | null | undefined,
 ): number;
 /** Give an open panel its box, and take the box away from a shut one once its fade is
  *  over, so a shut panel adds no scroll room. Returns a function that cancels a
- *  collapse still waiting. why: docs/components.md#dropdown */
+ *  collapse still waiting. why: docs/components/actions.md#dropdown */
 export declare function dropdownRest(
   dd: Element | null | undefined,
   panel: Element | null | undefined,

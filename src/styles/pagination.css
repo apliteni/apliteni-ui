@@ -38,7 +38,7 @@
    or shrink. The count is the one part that gives way: a count too long takes a second line in
    its own place. At 560px and below the gap goes to 8px, and the word "Rows" leaves the row but
    stays the select's accessible name. A word of the count too long for its room breaks inside
-   the word, with a hyphen where the engine has the language, so the row fits a 320px view. stories/pagination-steps.test.js holds the row. */
+   the word, with a hyphen where the engine has the language, so the row fits a 320px view. */
 .ui-pager--steps,
 .ui-pager--steps .ui-pager__steps { flex-wrap: nowrap; }
 .ui-pager--steps .ui-pager__steps,
@@ -211,7 +211,7 @@
    `.ui-nav .ui-nav__item` in nav.css. Storybook ships no `a:link`, so the "Pages
    as links" story cannot show it — which is why the rule is stated rather than
    discovered.
-   why: docs/components.md#pagination */
+   why: docs/components/tables-and-figures.md#pagination */
 a.ui-pager__step,
 a.ui-pager__page { color: var(--text); }
 a.ui-pager__step:hover,

@@ -657,7 +657,6 @@ it('gives the sortable label the rules that let it give way, and the caret none 
 
 // A wrapped header keeps its sort mark on the first line, beside the start of the label (#806).
 // Limits: jsdom resolves the cascade, not layout, so this proves the button's declaration.
-// The mark's position is measured in Chromium by src/styles/table-top-align.test.js.
 it('holds the sort mark on the first line of a wrapped header', () => {
   render(<DataTable columns={columns} rows={rows} selectable={false} pager={false} />);
   const buttons = within(screen.getAllByRole('row')[0]).getAllByRole('button');

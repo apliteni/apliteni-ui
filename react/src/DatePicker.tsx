@@ -7,6 +7,7 @@ import { Drawer } from './Drawer';
 import { useIsoLayoutEffect } from './dialog';
 import { useCalendarPlacement, useSheetChoice } from './DatePicker.placement';
 import { FieldContext } from './fieldContext';
+import { useKitWords, type KitWords } from './KitWords';
 import './DatePicker.css';
 
 // The kit's date and month picker. It wears the dropdown's shell — the same
@@ -14,8 +15,8 @@ import './DatePicker.css';
 // opens — and adds only the grid inside it, so a picker and a select beside it
 // are the same control at rest. The panel is a dialog rather than a listbox
 // because a calendar is a grid, and a listbox may own only options.
-// why: docs/components.md#dropdown
-// why: docs/components.md#date-picker
+// why: docs/components/actions.md#dropdown
+// why: docs/components/forms.md#date-picker
 
 /**
  * `'month'` and `'range'` work in whole months, `'day'` and `'day-range'` in
@@ -223,6 +224,10 @@ type Cell = {
   disabled: boolean;
 };
 
+const emptyText = (words: KitWords, grain: Grain, picksRange: boolean) => (picksRange
+  ? (grain === 'month' ? words.selectPeriod : words.selectDates)
+  : (grain === 'month' ? words.selectMonth : words.selectDate));
+
 export function DatePicker({
   mode = 'month',
   value, defaultValue = null, onChange,
@@ -234,6 +239,7 @@ export function DatePicker({
   open: openProp, defaultOpen = false, onOpenChange,
   size,
 }: DatePickerProps) {
+  const words = useKitWords();
   const grain: Grain = mode === 'day' || mode === 'day-range' ? 'day' : 'month';
   // Which of the two questions the grid is asking. The grain and the span are
   // separate: either grain can be picked as one period or as a range, and every
@@ -357,7 +363,7 @@ export function DatePicker({
   // again once the fonts are ready and a frame has laid them out, unless the reader has
   // touched the sheet first. Scroll anchoring moves the body by itself when the font
   // lands, so the reader's input is the signal, not the scroll position. #835
-  // why: docs/components.md#date-picker
+  // why: docs/components/forms.md#date-picker
   const reveal = useRef(false);
   const chosen = useRef<HTMLElement | null>(null);
   useIsoLayoutEffect(() => { reveal.current = open && asSheet; }, [open, asSheet]);
@@ -570,8 +576,8 @@ export function DatePicker({
       const from = text(span.start);
       const to = text(span.end);
       if (from && to) return from === to ? from : `${from} ${EN_DASH} ${to}`;
-      if (from) return `From ${from}`;
-      if (to) return `Until ${to}`;
+      if (from) return words.dateFrom(from);
+      if (to) return words.dateUntil(to);
       return null;
     }
     const index = toIndex(picked, grain);
@@ -579,9 +585,7 @@ export function DatePicker({
     return grain === 'month' ? names.monthYear.format(at(index)) : names.day.format(at(index));
   }, [picksRange, grain, span.start, span.end, picked, names, at]);
 
-  const empty = placeholder ?? (picksRange
-    ? (grain === 'month' ? 'Select a period' : 'Select dates')
-    : (grain === 'month' ? 'Select a month' : 'Select a date'));
+  const empty = placeholder ?? emptyText(words, grain, picksRange);
   const name = ariaLabel || empty;
   // A sheet covers the field, so its title says which field it belongs to. #832
   const inField = useContext(FieldContext);
@@ -597,22 +601,22 @@ export function DatePicker({
   // supplies are "This year" and "Previous year", and two buttons reading
   // "Previous year" in one dialog is one name for two different moves.
   // why: guidelines/going-back.md
-  const stepBack = `${grain === 'month' ? 'Previous year' : 'Previous month'}, ${pageName(page - 1)}`;
-  const stepOn = `${grain === 'month' ? 'Next year' : 'Next month'}, ${pageName(page + 1)}`;
+  const stepBack = (grain === 'month' ? words.previousYear : words.previousMonth)(pageName(page - 1));
+  const stepOn = (grain === 'month' ? words.nextYear : words.nextMonth)(pageName(page + 1));
 
   function state(cell: Cell) {
     const parts = [cell.name];
-    if (cell.index === todayIndex) parts.push(grain === 'month' ? 'this month' : 'today');
+    if (cell.index === todayIndex) parts.push(grain === 'month' ? words.thisMonth : words.today);
     if (picksRange) {
-      if (cell.index === edges[0] && cell.index === edges[1]) parts.push('selected');
-      else if (cell.index === edges[0]) parts.push('range start');
-      else if (cell.index === edges[1]) parts.push('range end');
-      else if (inSpan(cell.index)) parts.push('in range');
+      if (cell.index === edges[0] && cell.index === edges[1]) parts.push(words.selected);
+      else if (cell.index === edges[0]) parts.push(words.rangeStart);
+      else if (cell.index === edges[1]) parts.push(words.rangeEnd);
+      else if (inSpan(cell.index)) parts.push(words.inRange);
     } else if (isPicked(cell.index)) {
       // The pick lives on the gridcell's aria-selected, which is the wrapper and
       // not the element focus lands on, so without this the reader arrowing onto
       // the month they chose hears exactly what they hear on every other month.
-      parts.push('selected');
+      parts.push(words.selected);
     }
     return parts.join(', ');
   }
@@ -626,7 +630,7 @@ export function DatePicker({
   const calendar = (
     <div className={cx('ui-datepicker__body', asSheet && 'is-sheet')}>
       {picksRange && presets?.length ? (
-        <div className="ui-datepicker__presets" role="group" aria-label="Period shortcuts">
+        <div className="ui-datepicker__presets" role="group" aria-label={words.periodShortcuts}>
           {presets.map((preset) => {
             // A shortcut the bounds leave nothing of is off rather than absent:
             // the reader sees which periods the host offers either way.
@@ -738,7 +742,7 @@ export function DatePicker({
       onKeyDown={(e) => {
         if (asSheet || !open || e.key !== 'Escape') return;
         // Mark it handled so a dialog around the picker lets this Escape close
-        // only the calendar, wherever focus is inside the picker. why: docs/components.md#drawer
+        // only the calendar, wherever focus is inside the picker. why: docs/components/overlays.md#drawer
         e.preventDefault();
         close.current(false);
         trigger.current?.focus();
@@ -783,7 +787,7 @@ export function DatePicker({
           // Mounted while closed so the panel can fade out the way every other
           // dropdown in the kit does, and inert while it is, so a grid nobody
           // opened is out of the tab order, out of the pointer's way and out of
-          // the accessibility tree. why: docs/components.md#dropdown
+          // the accessibility tree. why: docs/components/actions.md#dropdown
           inert={!open}
           onClick={(e: ReactMouseEvent) => e.stopPropagation()}
         >

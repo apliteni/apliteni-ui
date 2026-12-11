@@ -125,7 +125,7 @@ it must support, and how to handle colour and wording. The kit follows these rul
 The guidelines ship as Markdown in the package and are also available as a Storybook
 section.
 
-- [guidelines/overview.md](guidelines/overview.md) — the index, and the rules the kit has yet to meet.
+- [guidelines/INDEX.md](guidelines/INDEX.md) — the index of every guideline page and when to read it.
 - [guidelines/the-page.md](guidelines/the-page.md) — read this one before designing a screen.
 - [Guidelines in Storybook](https://ui.apli.tech/storybook/?path=/story/guidelines-overview--overview) — the same pages with live specimens.
 
@@ -140,32 +140,10 @@ section.
 
 ## Contribute
 
-Use Node 20 or newer. Install [jq](https://jqlang.github.io/jq/), then run:
-
-```bash
-npm ci
-npm run storybook
-npm test && npm test -w react && npm run build-storybook && node site/build.mjs
-```
-
-Run the final command before opening a PR.
-
-Add a general, composable kit component only when both conditions are true: existing
-components cannot provide it without copying markup or logic, and it contains no
-domain-specific data or rules. If any condition is missing, compose the UI from existing components and add a
-Storybook showcase.
-
-To add a component, put its token-based CSS in `src/styles/`. Include that CSS in
-`src/index.css` and in both the `styles` map and `cssText` in `src/inline.js`. Put the
-React component in `react/src/`; each one needs a test and a story that use the shared
-classes and tokens. Shared logic the React components take from the root entry lives in
-`src/logic/` and is exported from `src/index.js`. The [guidelines](guidelines/overview.md)
-define the design rules.
-
-Open an issue, create a branch from `main`, and link the issue in your PR. If you change a
-published file, including this README, bump the version in `package.json` and
-`package-lock.json`, and add an entry to `site/changelog.mjs`. Merging that version bump
-starts the release workflow. Do not push a tag or publish manually.
+Use Node 20 or newer and install [jq](https://jqlang.github.io/jq/). The commands, the
+component checklist and the release steps are in
+[contributing.md](https://github.com/apliteni/apliteni-ui/blob/main/docs/contributing.md).
+Open an issue, create a branch from `main`, and link the issue in your pull request.
 [AGENTS.md](https://github.com/apliteni/apliteni-ui/blob/main/AGENTS.md) describes the review, data-handling and release checks.
 
 ## License

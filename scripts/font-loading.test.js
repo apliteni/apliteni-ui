@@ -77,17 +77,14 @@ const loaders = () => {
 const familiesIn = (query) => [...query.matchAll(/family=([^&:]+)(?::wght@([^&]*))?/g)]
   .map((m) => [decodeURIComponent(m[1]).replace(/\+/g, ' '), m[2] ?? '']);
 
-/* Thirteen files load fonts today: the Storybook preview iframe, the Storybook
+/* Eleven files load fonts today: the Storybook preview iframe, the Storybook
  * manager chrome, the two site pages, the snippet in README.md that tells a
- * consumer what to put in their own <head>, the two review prototypes —
- * docs/reviews/270-back-control/variants.html (#270) and
- * docs/reviews/275-page-limits.html (#275), which draw their screenshots in the
- * kit's own faces — and the four evidence pages, scripts/evidence/shot.html (#286,
- * the rail), scripts/evidence/float.html (#309, the floating step),
- * scripts/evidence/guideline.html (#310, the guideline pages) and
- * scripts/evidence/back.html (#303, the back link): a shot taken in the fallback
- * faces is a shot of a different kit, so each loads them and waits on
- * document.fonts.ready. The twelfth is scripts/evidence/react.mjs (#304), the same
+ * consumer what to put in their own <head>, and the four evidence pages,
+ * scripts/evidence/shot.html (#286, the rail), scripts/evidence/float.html (#309,
+ * the floating step), scripts/evidence/guideline.html (#310, the guideline pages)
+ * and scripts/evidence/back.html (#303, the back link): a shot taken in the
+ * fallback faces is a shot of a different kit, so each loads them and waits on
+ * document.fonts.ready. The tenth is scripts/evidence/react.mjs (#304), the same
  * rig pointed at the React Storybook's build, which imports the kit's stylesheet
  * and no faces of its own. The readme is a subject on purpose —
  * it is the copy of this list that lives outside the repository, in every app
@@ -96,29 +93,24 @@ const familiesIn = (query) => [...query.matchAll(/family=([^&:]+)(?::wght@([^&]*
  * empty sweep passes as loudly as a full one. */
 // The React preview now loads the same faces as the vanilla preview, so it was
 // not a separate loader; with one Storybook (#429 PR 5b) the react preview is gone.
-// The fourteenth is scripts/evidence/focus.html (#482, the keyboard focus rig): a ring
+// The twelfth is scripts/evidence/focus.html (#482, the keyboard focus rig): a ring
 // is shot around real type, and in the fallback faces it would be a ring around a
-// different control. It returns to 13 if that rig is ever deleted.
-// The fifteenth is scripts/evidence/levels.html, the #490 producer's shot page.
-// The sixteenth is scripts/evidence/code-chip.html, the #537 shot page for the
+// different control. It returns to 11 if that rig is ever deleted.
+// The thirteenth is scripts/evidence/levels.html, the #490 producer's shot page.
+// The fourteenth is scripts/evidence/code-chip.html, the #537 shot page for the
 // inline code chip — a rig page, loading the same two families as the others.
-// The seventeenth and eighteenth are #531's scroll-container rig:
+// The fifteenth and sixteenth are #531's scroll-container rig:
 // scripts/evidence/scroll.html for the subjects it builds from the kit's factories,
 // and scripts/evidence/scroll.mjs, which adds the same link to the React Storybook
 // build it shoots the modal off — react.mjs's reason, and react.mjs's own entry
 // above is the same line.
-// The nineteenth is scripts/evidence/file-drop.mjs, the #507 shot producer: it
+// The seventeenth is scripts/evidence/file-drop.mjs, the #507 shot producer: it
 // writes its own page rather than serving a committed one, so the link is in the
 // script. Same two families, for the same reason as every rig above.
-// The twentieth is stories/row-height.test.js, which is a gate rather than a rig:
-// #566's review found it measuring a file name's width in whatever the engine
-// falls back to, and a name line is exactly as wide as the font drawing it. Its
-// browser half now builds its page with the same link and fails when the families
-// do not arrive, so it belongs on this list like any other page.
-// The twenty-first is scripts/evidence/tones.html (#453, the badge and callout tone
+// The eighteenth is scripts/evidence/tones.html (#453, the badge and callout tone
 // family): the chips are small type on a soft fill, so the faces are part of what
 // the shot is of.
-const EXPECTED_LOADERS = 20;
+const EXPECTED_LOADERS = 17;
 
 test('every page that loads a font loads every family the tokens name', () => {
   const want = webfonts();

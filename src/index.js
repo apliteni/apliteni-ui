@@ -13,12 +13,12 @@ export { calloutIcons } from './logic/callout.js';
 export { CHART_FLOOR, chartScale, bridgeWalk, pointTarget } from './logic/chart.js';
 export { codeLanguages, codeTokens, hlCode, hlShell } from './logic/code.js';
 export { SCORE, rankGroups, rankCommands, scoreCommand, paletteHotkey } from './logic/command-palette.js';
-export { dropdownMatch, dropdownFiltering, dropdownAvail } from './logic/dropdown.js';
+export { dropdownMatch, dropdownFiltering, dropdownAvail, dropdownValuesText, dropdownValuesName } from './logic/dropdown.js';
 export {
   DD_MENU_FLOOR, filterPanelRow, filterPanelFit, dropdownHeightFit, dropdownLift, dropdownSide,
   dropdownReveal, dropdownRest, dropdownSnap, dropdownViewportFit,
 } from './logic/dropdown-placement.js';
-export { filterChipText, filterChipName, filterChipUnset, filterChipItems, nextFocusStop, focusNextStop } from './logic/filter-bar.js';
+export { filterChipText, filterChipName, filterChipUnset, filterChipItems, filterChipToggle, nextFocusStop, focusNextStop } from './logic/filter-bar.js';
 export { observeNavFit, revealCurrentNav, revealFocusedNav } from './logic/nav.js';
 export { PAGE_SIZES, DEFAULT_PAGE_SIZE } from './logic/pagination.js';
 export { segmentedNextIndex } from './logic/segmented.js';

@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { prism, safeUrl, icon, themeIcon, ACCOUNT_NAV } from '@apliteni/apliteni-ui';
 import { Dropdown, closeDropdowns, type DropdownEntry } from './Dropdown';
 import { useThemeChoice, type Theme } from './ThemeToggle';
+import { useKitWords } from './KitWords';
 
 export type TopBarProps = Omit<ComponentPropsWithoutRef<'header'>, 'children'> & {
   /** The lockup. Left out, the bar draws the Apliteni mark and `word`. */
@@ -190,6 +191,7 @@ const glyph = (svg: string, className: string) => <span className={className} ar
 export function AccountMenu({
   name, email, items = ACCOUNT_ITEMS, current = 'prefs', signOutHref, onSignOut, onSelect, defaultOpen, withTheme,
 }: AccountMenuProps) {
+  const words = useKitWords();
   const mark = initialsOf(name, email);
   const theme = useThemeChoice();
   const [sub, setSub] = useState(false);
@@ -230,11 +232,11 @@ export function AccountMenu({
       <Dropdown variant="menu" align="end" chevron={false} triggerClass="avatar" panelClass={`amenu${sub ? ' is-sub' : ''}`} defaultOpen={defaultOpen}
         // The initials are decoration beside the name "Account", as the kit's Avatar is, so
         // they leave the accessibility tree: a name must hold the visible text it labels.
-        ariaLabel="Account"
+        ariaLabel={words.account}
         onOpenChange={(next) => { if (!next) setSub(false); }}
         triggerContent={<span className="ui-dropdown__text" aria-hidden="true">{mark}</span>}
         header={<div className="ahead"><span className="avatar">{mark}</span><span className="aw"><span className="anm">{name}</span><span className="aem" title={email}>{email}</span></span></div>}
-        items={[...items, ...(withTheme ? [{ label: 'Theme', value: 'theme' } as DropdownEntry] : []), '---', { label: 'Sign out', icon: 'logout', value: 'sign-out', href: signOutHref }]}
+        items={[...items, ...(withTheme ? [{ label: 'Theme', value: 'theme' } as DropdownEntry] : []), '---', { label: words.signOut, icon: 'logout', value: 'sign-out', href: signOutHref }]}
         row={(item, props) => item.value === 'theme' ? <>
           <div {...props} ref={themeRow} aria-haspopup="menu" aria-expanded={sub}
             onClick={(e) => { e.stopPropagation(); setSub((v) => !v); }}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type Keyboard
 import { createPortal } from 'react-dom';
 import { rankGroups, icon, safeUrl } from '@apliteni/apliteni-ui';
 import { DialogScope, dismissOnScrim, useDialog } from './dialog';
+import { useKitWords } from './KitWords';
 
 // The React face of the kit's commandPalette() factory. The vanilla output is
 // the source of truth for every class name here, and CommandPalette.test.tsx
@@ -9,7 +10,7 @@ import { DialogScope, dismissOnScrim, useDialog } from './dialog';
 // src/components/command-palette.js is a failure there rather than a drift. The
 // ranking is not re-implemented at all: rankGroups() is imported from the kit,
 // so a product cannot get one order in a server render and another in React.
-// why: docs/components.md#command-palette
+// why: docs/components/actions.md#command-palette
 
 export type CommandItem = {
   id: string;
@@ -83,10 +84,10 @@ function useShownRows(groups: CommandGroup[], query: string, rank: boolean) {
 
 export function CommandPalette({
   open, onClose, groups, onSelect, onNavigate,
-  label = 'Command palette', placeholder = 'Search or run a command…',
-  empty = 'No matches', density = 'compact', hint = true,
+  label, placeholder, empty, density = 'compact', hint = true,
   rank = true, onQueryChange,
 }: CommandPaletteProps) {
+  const words = useKitWords({ commandPalette: label, search: placeholder, noMatches: empty });
   const uid = useId().replace(/:/g, '');
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -154,7 +155,7 @@ export function CommandPalette({
           className="ui-cmdk__panel"
           role="dialog"
           aria-modal="true"
-          aria-label={label}
+          aria-label={words.commandPalette}
           tabIndex={-1}
           ref={panel}
           onKeyDown={onKeyDown}
@@ -168,16 +169,16 @@ export function CommandPalette({
               aria-autocomplete="list"
               aria-expanded
               aria-controls={listId}
-              aria-label={label}
+              aria-label={words.commandPalette}
               aria-activedescendant={active ? rowId(uid, shown, active) : undefined}
-              placeholder={placeholder}
+              placeholder={words.search}
               value={query}
               autoComplete="off"
               spellCheck={false}
               onChange={(e) => { setQuery(e.target.value); onQueryChange?.(e.target.value); }}
             />
           </div>
-          <div className="ui-cmdk__list" id={listId} role="listbox" aria-label={`${label} results`}>
+          <div className="ui-cmdk__list" id={listId} role="listbox" aria-label={words.paletteResults(words.commandPalette)}>
             {shown.map((group, gi) => (
               <div
                 key={group.label ?? `g${gi}`}
@@ -229,18 +230,17 @@ export function CommandPalette({
           {/* Always in the DOM and hidden while there are rows, the way the vanilla
               factory renders it: an element that appears is an element a screen
               reader may or may not notice, and the count beside it is what says so. */}
-          <p className="ui-cmdk__empty" hidden={countOf(shown) > 0}>{empty}</p>
+          <p className="ui-cmdk__empty" hidden={countOf(shown) > 0}>{words.noMatches}</p>
           {/* The count and never the rows: a region holding the list would read all
               of it out again on every keystroke. */}
           <p className="ui-sr" role="status" aria-live="polite">
-            {countOf(shown) === 0 ? 'No results'
-              : `${countOf(shown)} result${countOf(shown) === 1 ? '' : 's'}`}
+            {words.resultCount(countOf(shown))}
           </p>
           {hint && (
             <div className="ui-cmdk__foot" aria-hidden="true">
-              <span><kbd className="ui-cmdk__key">↑</kbd><kbd className="ui-cmdk__key">↓</kbd> move</span>
-              <span><kbd className="ui-cmdk__key">↵</kbd> run</span>
-              <span><kbd className="ui-cmdk__key">esc</kbd> close</span>
+              <span><kbd className="ui-cmdk__key">↑</kbd><kbd className="ui-cmdk__key">↓</kbd> {words.hintMove}</span>
+              <span><kbd className="ui-cmdk__key">↵</kbd> {words.hintRun}</span>
+              <span><kbd className="ui-cmdk__key">esc</kbd> {words.hintClose}</span>
             </div>
           )}
         </div>

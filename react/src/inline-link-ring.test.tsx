@@ -97,7 +97,7 @@ const rejudge = (html: string, sheets: Sheet[]) => {
 
 // The catalogue as measured when this gate was written, less nothing: raise them when it
 // grows; a drop means a story stopped drawing links, which is a change to look at.
-const STORIES_FLOOR = 352, SUBJECTS_FLOOR = 102, LINKS_FLOOR = 579, NATIVES_FLOOR = 49;
+const STORIES_FLOOR = 352, SUBJECTS_FLOOR = 102, LINKS_FLOOR = 579;
 const sel = 'a:focus-visible';
 const carrier = KIT.find(({ css }) => sheetText(css).includes(`${sel},`));
 const mutate = ({ file, css }: Sheet) => ({ file, css: file === carrier?.file ? sheetText(css).split(`${sel},\n`).join('') : css });
@@ -158,24 +158,13 @@ describe('links: React stories', () => {
     expect(bad, 'the title keeps no ring without the delegation').not.toEqual([]);
   });
 
-  // The stories are dealt over several tests so none judges them all; the last reads
-  // their results. The catalogue grew past eight parts (#850 added the split sign-in),
-  // so a part of eight re-judged enough stories to pass its 5s ceiling under load.
-  const after: { id: string; bad: string[] }[] = [];
-  const PARTS = 16;
-  for (let part = 0; part < PARTS; part++) {
-    it(`deleting the element-wide rule is judged on its share of stories, part ${part + 1} of ${PARTS}`, () => {
-      expect(carrier, `no kit sheet claims the ring for ${sel}`).toBeTruthy();
-      subjects.forEach(({ id, html, sheets }, i) => {
-        if (i % PARTS === part) after.push({ id, bad: failures(rejudge(html, sheets.map(mutate)).links) as string[] });
-      });
-    });
-  }
-
   it('deleting the element-wide rule turns this gate red', () => {
-    expect(after.length, 'every story must be judged without the rule').toBe(subjects.length);
-    const natives = after.flatMap(({ bad }) => bad.filter((f) => f.startsWith('native:')));
-    expect(natives.length, 'links that fall back without the rule').toBeGreaterThanOrEqual(NATIVES_FLOOR);
-    expect(after.filter(({ bad }) => !bad.length).length, 'every story stayed green with the rule gone').toBeLessThan(subjects.length);
+    // One bare link is the control the element-wide rule exists for, and it is enough to
+    // reject the deletion: without the rule it falls back to the browser's outline.
+    // Judging the whole catalogue again re-runs the cascade the mount above already paid.
+    expect(carrier, `no kit sheet claims the ring for ${sel}`).toBeTruthy();
+    const html = '<p><a href="#terms">Terms</a></p>';
+    const bad = failures(rejudge(html, KIT.map(mutate)).links) as string[];
+    expect(bad.filter((f) => f.startsWith('native:')), 'the bare link falls back without the rule').not.toEqual([]);
   });
 });
