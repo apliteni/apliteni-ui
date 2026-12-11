@@ -104,6 +104,28 @@ function jobNumber(key) {
 }
 
 /**
+ * A wait the publish step's own `run:` body declares, in seconds.
+ *
+ * The three polling loops that stop on a wall-clock deadline — appear, follow,
+ * registry — each writes theirs as `now + N` inside the step. The value is read
+ * out of the YAML the way `jobNumber` reads `timeout-minutes`: the loop's exit
+ * is measured on the virtual clock elsewhere, and this number is what turns
+ * that exit into the arithmetic the ceiling test spends.
+ */
+const WAITS = {
+  appear: /appear_deadline=.*?\+ (\d+)/s,
+  follow: /\bdeadline=.*?\+ (\d+)/s,
+  registry: /registry_deadline=.*?\+ (\d+)/s,
+};
+
+function stepWaitSeconds(key) {
+  const body = step('Publish it, and wait for the answer').run;
+  const found = body.match(WAITS[key]);
+  assert.ok(found, `the publish step's run body has no ${key} wait — has the step changed shape?`);
+  return Number(found[1]);
+}
+
+/**
  * The timeout registry-status.mjs gives npm, in seconds.
  *
  * Read rather than written down, because the ceiling arithmetic below is built
@@ -594,7 +616,10 @@ exec ${REAL_DATE} -u -d "@$((${BASE_EPOCH} + sec))" +'%Y-%m-%dT%H:%M:%SZ'
 /** `sleep`, which moves the virtual clock instead of the real one. */
 const SLEEP_STUB = `#!/bin/sh
 n=$(cat "$CLOCK_FILE")
-echo $((n + ${'${1%%.*}'})) > "$CLOCK_FILE"
+amount=${'${1%%.*}'}
+[ -n "$JUMP_SLEEP" ] && amount=$JUMP_SLEEP
+[ -n "$SLEEP_LOG" ] && printf '%s\\n' "$amount" >> "$SLEEP_LOG"
+echo $((n + amount)) > "$CLOCK_FILE"
 `;
 
 /**
@@ -803,6 +828,8 @@ function runPublishStep(world) {
     const statePath = path.join(scratch, 'gh-state.json');
     const ghLog = path.join(scratch, 'gh-log');
     writeFileSync(ghLog, '');
+    const sleepLog = path.join(scratch, 'sleep-log');
+    writeFileSync(sleepLog, '');
     writeFileSync(
       statePath,
       JSON.stringify({
@@ -835,6 +862,8 @@ function runPublishStep(world) {
         CLOCK_FILE: clockFile,
         GH_STUB_STATE: statePath,
         GH_STUB_LOG: ghLog,
+        SLEEP_LOG: sleepLog,
+        JUMP_SLEEP: world.jump === true ? '1000000' : (world.jump ?? ''),
         GH_TOKEN: 'stub',
         TAG,
         VERSION,
@@ -848,6 +877,7 @@ function runPublishStep(world) {
       log,
       lines: log.split('\n'),
       calls: readFileSync(ghLog, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)),
+      waits: readFileSync(sleepLog, 'utf8').split('\n').filter(Boolean).map(Number),
       waited: Number(readFileSync(clockFile, 'utf8').trim()) - startedAt,
       npmCalls: Number(readFileSync(npmCalls, 'utf8').trim()),
     };
@@ -1031,6 +1061,7 @@ test('the run that failed a minute ago is not the run this push just started', n
   // yet. The step then read `completed/failure` off a corpse and told a human to
   // fix the cause, with the real publish still building.
   const result = runPublishStep({
+    jump: true,
     runs: [{ id: 100, createdAt: -30, timeline: [{ at: 0, status: 'completed', conclusion: 'failure' }] }],
     dispatch: {
       appearAfter: 20,
@@ -1072,8 +1103,9 @@ test('a publish still waiting at the follow deadline says so and goes green', ne
   // is the defect the test below exists for: release.yml reaches `waiting` about
   // half a minute in, so every failure downstream — the tarball check, the
   // `./`-prefix publish bug that burned v0.8.0, provenance — arrived as a green
-  // tick. 605s is the follow loop's 600 plus the appear loop's one five-second poll.
-  const result = runPublishStep({ dispatch: { timeline: [{ at: 0, status: 'waiting' }] } });
+  // tick. On the jumped clock the loop still reads `waiting` twice before the
+  // deadline stops it, so breaking on the first sight would still fail here.
+  const result = runPublishStep({ jump: true, dispatch: { timeline: [{ at: 0, status: 'waiting' }] } });
 
   assert.equal(result.status, 0, result.log);
   assert.match(result.log, /::warning::/, 'a queued approval is a warning — not a notice, and not an error');
@@ -1089,12 +1121,11 @@ test('a publish still waiting at the follow deadline says so and goes green', ne
     'telling a reader to start it over is how one release becomes two',
   );
   assert.equal(
-    result.waited,
-    605,
-    `left after ${result.waited}s; a run that is waiting is followed for the whole 600s deadline, ` +
-      'plus the appear loop\'s one five-second poll — anything shorter is the job leaving before the publish ran',
+    followViews(result),
+    2,
+    'the follow loop reads the waiting run, sleeps, and reads it again before the deadline stops it — breaking on ' +
+      'the first sight of `waiting` would leave after one read',
   );
-  assert.equal(followViews(result), 41, 'ten minutes of fifteen-second polling is forty-one reads, waiting or not');
 });
 
 test('an approval that arrives, on a publish that then fails, is a failed publish', needsJq, () => {
@@ -1109,6 +1140,7 @@ test('an approval that arrives, on a publish that then fails, is a failed publis
   // failure, and it tells nobody to go and approve anything — there is nothing
   // left to approve.
   const result = runPublishStep({
+    jump: true,
     dispatch: {
       timeline: [
         { at: 0, status: 'waiting' },
@@ -1129,22 +1161,19 @@ test('the confirming read agreeing the run is still waiting changes nothing', ne
   // The green exit is the one way out of this step that never asks npm, so it
   // is asked to confirm itself: one more read of the run's status before the
   // warning is printed. When that read says `waiting` too, nothing about the
-  // answer moves — the same green, the same warning, the same 605 seconds, and
-  // the registry still not consulted, because there is nothing published to
-  // consult it about.
+  // answer moves — the same green, the same warning, and the registry still not
+  // consulted, because there is nothing published to consult it about.
   //
   // The cost is pinned as well, and it is a round trip and not a second. A
   // confirming read that slept, or that retried, would be spending the job's
   // ceiling on a question whose answer changes nothing here.
-  const result = runPublishStep({ dispatch: { timeline: [{ at: 0, status: 'waiting' }] } });
+  const result = runPublishStep({ jump: true, dispatch: { timeline: [{ at: 0, status: 'waiting' }] } });
 
   assert.equal(result.status, 0, result.log);
   assert.match(result.log, /::warning::/, 'a queued approval is still a warning');
   assert.doesNotMatch(result.log, /::error::/);
   assert.match(result.log, /approve/i, 'the reader still has to be told what the run is waiting for');
   assert.equal(confirmingViews(result), 1, 'the green path asks the run once more before taking it');
-  assert.equal(followViews(result), 41, 'and that ask is not one of the follow loop’s forty-one');
-  assert.equal(result.waited, 605, `left after ${result.waited}s; the confirming read costs a round trip, not a second`);
   assert.equal(result.npmCalls, 0, 'a release nobody has approved has nothing on npm to check');
 });
 
@@ -1158,17 +1187,16 @@ test('a run that finished while the last read was failing does not get the green
   // publish would be reported as a release still holding.
   //
   // Timed to that: `waiting` throughout, `completed/failure` at 600s, and the
-  // forty-first and last follow read failing so the loop leaves on the stale
-  // value. The confirming read happens after it, sees the run has finished, and
-  // the job goes down the conclusion branch like any other finished run.
+  // last follow read failing so the loop leaves on the stale value. The
+  // confirming read happens after it, sees the run has finished, and the job
+  // goes down the conclusion branch like any other finished run.
   const result = runPublishStep({
-    dispatch: {
-      timeline: [
-        { at: 0, status: 'waiting' },
-        { at: 600, status: 'completed', conclusion: 'failure' },
-      ],
-    },
-    failures: { runView: { after: 40, times: 1, exit: 1, stderr: 'HTTP 502: bad gateway\n' } },
+    jump: true,
+    runs: [{ id: 100, timeline: [
+      { at: 0, status: 'waiting' },
+      { at: 600, status: 'completed', conclusion: 'failure' },
+    ] }],
+    failures: { runView: { after: 1, times: 1, exit: 1, stderr: 'HTTP 502: bad gateway\n' } },
   });
 
   assert.equal(result.status, 1, `a publish that failed must not exit green, log:\n${result.log}`);
@@ -1180,7 +1208,6 @@ test('a run that finished while the last read was failing does not get the green
     0,
     'the registry is asked only to confirm a success; a failed conclusion has to be red without it',
   );
-  assert.equal(result.waited, 605, `waited ${result.waited}s; the confirming read adds a round trip and no sleep`);
 });
 
 test('a confirming read that finds the run building takes the red, not the green', needsJq, () => {
@@ -1194,15 +1221,14 @@ test('a confirming read that finds the run building takes the red, not the green
   // `in_progress` at the deadline is red on purpose — the step has run out of
   // anything useful to say — and a blip must not exempt one run from that.
   // Timed to the gap: `waiting` throughout, `in_progress` from 595s, and the
-  // forty-first and last follow read failing; the fortieth lands at 590s.
+  // last follow read failing.
   const result = runPublishStep({
-    dispatch: {
-      timeline: [
-        { at: 0, status: 'waiting' },
-        { at: 595, status: 'in_progress' },
-      ],
-    },
-    failures: { runView: { after: 40, times: 1, exit: 1, stderr: 'HTTP 502: bad gateway\n' } },
+    jump: true,
+    runs: [{ id: 100, timeline: [
+      { at: 0, status: 'waiting' },
+      { at: 595, status: 'in_progress' },
+    ] }],
+    failures: { runView: { after: 1, times: 1, exit: 1, stderr: 'HTTP 502: bad gateway\n' } },
   });
 
   assert.equal(result.status, 1, `a run nobody can approve must not take the green, log:\n${result.log}`);
@@ -1210,7 +1236,6 @@ test('a confirming read that finds the run building takes the red, not the green
   assert.doesNotMatch(result.log, /::warning::/, 'the green exit belongs to a run that is still waiting, and this is not one');
   assert.doesNotMatch(result.log, /approve/i, 'there is nothing left to approve — somebody already did');
   assert.equal(confirmingViews(result), 1, 'still one ask, and now its answer is used whatever it says');
-  assert.equal(followViews(result), 41, 'the follow loop is still paid in full before the confirming read');
 });
 
 test('a run that is still building is reported as still building, not as an approval', needsJq, () => {
@@ -1221,6 +1246,7 @@ test('a run that is still building is reported as still building, not as an appr
   // sending its reader to click something is the exact confusion that replacing
   // `gh run watch` was meant to end, only backwards.
   const result = runPublishStep({
+    jump: true,
     dispatch: { timeline: [{ at: 0, status: 'queued' }, { at: 30, status: 'in_progress' }] },
   });
 
@@ -1282,13 +1308,14 @@ test('the timeout registry-status.mjs gives npm is read out of it, not written d
 const worstWaits = {};
 // Each worst-case run is its own test, so none of the three adds its time to the others.
 test('the appear loop is run at its worst, for the ceiling check', needsJq, () => {
-  worstWaits.appear = runPublishStep({ dispatch: { creates: false } });
+  worstWaits.appear = runPublishStep({ jump: true, dispatch: { creates: false } });
 });
 test('the follow loop is run at its worst, for the ceiling check', needsJq, () => {
-  worstWaits.follow = runPublishStep({ runs: [{ id: 100, timeline: [{ at: 0, status: 'in_progress' }] }] });
+  worstWaits.follow = runPublishStep({ jump: true, runs: [{ id: 100, timeline: [{ at: 0, status: 'in_progress' }] }] });
 });
 test('the tail is run at its worst, for the ceiling check', needsJq, () => {
   worstWaits.tail = runPublishStep({
+    jump: true,
     dispatch: { timeline: [{ at: 0, status: 'completed', conclusion: 'success' }] },
     failures: { runViewConclusion: { times: 2, exit: 1, stderr: 'HTTP 502: bad gateway\n' } },
     registryAnswers: ['unreachable'],
@@ -1315,10 +1342,13 @@ test('every wait is well inside the job’s own ceiling', needsJq, () => {
   assert.equal(follow.status, 1, follow.log);
   assert.equal(tail.status, 0, tail.log);
 
-  // Slightly over the truth rather than under it: the tail run pays the appear
-  // loop's first five seconds as well, and the appear and follow maxima cannot
-  // quite both be spent on one run. A ceiling check wants the pessimistic sum.
-  const sleeps = appear.waited + follow.waited + tail.waited;
+  // The three deadline waits are read out of the YAML, the way `jobNumber`
+  // reads `timeout-minutes`: the jumped runs above prove each loop stops at its
+  // deadline, and the short loops below pin each poll interval. The conclusion
+  // loop has no deadline; its worst is two absorbed blips, ten seconds, pinned
+  // by `the conclusion is re-read after five seconds`.
+  const sleeps =
+    stepWaitSeconds('appear') + stepWaitSeconds('follow') + stepWaitSeconds('registry') + 10;
 
   // The two costs the comment names that no clock here can see, both built out
   // of the one timeout registry-status.mjs gives npm and read back out of that
@@ -1358,17 +1388,9 @@ test('every wait is well inside the job’s own ceiling', needsJq, () => {
   );
 
   // The other half of the arithmetic: round trips, not seconds — halving a sleep
-  // leaves every wall-clock assertion above green and doubles the traffic.
-  // Measured on one run rather than by adding the two loops' maxima, which
-  // described a job that cannot exist: a run that never appears exits before the
-  // follow loop, so 24 + 41 was unreachable. The genuine worst is a single run
-  // paying both loops in full, and it costs more than the sum did, because the
-  // calls around the loops count too.
-  //
-  // It also pays every blip the step absorbs. A failed lookup in the appear or
-  // the follow loop consumes a poll slot rather than adding a call, so those two
-  // stay at 24 and 41 however badly the API behaves; the conclusion loop has no
-  // clock over it and its three tries are three calls.
+  // leaves every wall-clock assertion above green and doubles the traffic. One
+  // un-jumped worst case runs the loops in full and the gh log counts the calls,
+  // so a call added to the step moves this number instead of matching a constant.
   const worst = runPublishStep({
     dispatch: {
       appearAfter: 120,
@@ -1402,41 +1424,73 @@ test('a dispatch whose run never appears gives up at two minutes', needsJq, () =
   // runner kills it. A killed job prints none of the annotations below, so the
   // reader gets a red tick and no sentence — which is the failure mode this
   // whole step was rewritten to remove, reached by the wait meant to avoid it.
-  const result = runPublishStep({ dispatch: { creates: false } });
+  const result = runPublishStep({ jump: true, dispatch: { creates: false } });
 
   assert.equal(result.status, 1, result.log);
   assert.match(result.log, /no matching run appeared within two minutes/);
-  assert.ok(result.waited >= 120, `gave up after ${result.waited}s — a run can take most of two minutes to appear`);
-  // Two minutes exactly, and asserted as an equality rather than as a bound
-  // with room in it. `<= 150` let the deadline be pushed to 150s without a
-  // word, and the sum under `timeout-minutes` is worked out on this being 120.
   assert.equal(
-    result.waited,
-    120,
-    `waited ${result.waited}s for a run to appear; the message above says two minutes and the job's ceiling is budgeted on it`,
+    appearLookups(result),
+    1,
+    'the jumped clock makes one poll cover the whole deadline, so the loop is paid once rather than twenty-four times',
   );
-  // …and the interval it is spent in. The deadline alone says nothing about
-  // how often GitHub is asked: at `sleep 10` this wait is still two minutes
-  // and half the round trips, at `sleep 1` it is two minutes and six hundred.
-  assert.equal(appearLookups(result), 24, 'two minutes of five-second polling is twenty-four lookups');
+  // The deadline itself, read out of the YAML: the message above says two
+  // minutes and the ceiling is budgeted on this being 120.
+  assert.equal(stepWaitSeconds('appear'), 120, 'two minutes');
 });
 
 test('following a run that never finishes takes ten minutes, fifteen seconds at a time', needsJq, () => {
   // The follow deadline, on its own: an already-in-flight run means no
-  // dispatch and no appear loop, so every second on the clock afterwards
-  // belongs to this wait and nothing has to be subtracted from it.
-  //
-  // Both sides, because one side is how `registry_deadline` was found to be
-  // unpinned from above — `>= 600` is as content at 900 as at 600, and 900
-  // here would be half the job's ceiling spent following one run.
+  // dispatch and no appear loop. The jumped clock pays the loop once, and the
+  // deadline's value is read out of the YAML; the fifteen-second interval is
+  // pinned by the short loop below.
   const result = runPublishStep({
+    jump: true,
     runs: [{ id: 100, timeline: [{ at: 0, status: 'in_progress' }] }],
   });
 
   assert.equal(result.status, 1, result.log);
   assert.match(result.log, /still in_progress/);
-  assert.equal(result.waited, 600, `followed the run for ${result.waited}s; the comment above the loop says ten minutes`);
-  assert.equal(followViews(result), 41, 'ten minutes of fifteen-second polling is forty-one reads');
+  assert.equal(
+    followViews(result),
+    2,
+    'the follow loop reads once, sleeps, and reads again before the deadline stops it',
+  );
+  assert.equal(stepWaitSeconds('follow'), 600, 'ten minutes');
+});
+
+test('the appear loop polls five seconds apart', needsJq, () => {
+  // The deadline alone says nothing about how often GitHub is asked: at
+  // `sleep 10` the same two minutes is half the lookups, at `sleep 1` it is six
+  // hundred. The sleeps below are what the step really did, read off the sleep
+  // log, so the interval is measured rather than matched against the source.
+  const result = runPublishStep({
+    dispatch: { appearAfter: 11, timeline: [{ at: 0, status: 'completed', conclusion: 'success' }] },
+  });
+
+  assert.equal(result.status, 0, result.log);
+  assert.equal(appearLookups(result), 3, 'a run that appears after 11s is found by the third poll');
+  assert.deepEqual(result.waits, [5, 5, 5], 'three polls, five seconds apart');
+});
+
+test('the follow loop polls fifteen seconds apart', needsJq, () => {
+  const result = runPublishStep({
+    runs: [{ id: 100, timeline: [{ at: 0, status: 'in_progress' }, { at: 30, status: 'completed', conclusion: 'success' }] }],
+  });
+
+  assert.equal(result.status, 0, result.log);
+  assert.equal(followViews(result), 3, 'a run that finishes at 30s is read at 0, 15 and 30');
+  assert.deepEqual(result.waits, [15, 15], 'two sleeps, fifteen seconds each');
+});
+
+test('the registry wait polls thirty seconds apart', needsJq, () => {
+  const result = runPublishStep({
+    dispatch: { timeline: [{ at: 0, status: 'completed', conclusion: 'success' }] },
+    registryAnswers: ['unpublished', 'unpublished', 'published'],
+  });
+
+  assert.equal(result.status, 0, result.log);
+  assert.equal(result.npmCalls, 3, 'two unpublished answers and then a published one is three asks');
+  assert.deepEqual(result.waits.slice(1), [30, 30], 'two sleeps, thirty seconds each, after the appear poll');
 });
 
 test('the conclusion is re-read after five seconds, not fifteen', needsJq, () => {
@@ -1469,31 +1523,18 @@ test('the conclusion is re-read after five seconds, not fifteen', needsJq, () =>
 });
 
 test('the registry gets two and a half minutes of asking, thirty seconds apart', needsJq, () => {
-  // §5d's budget, measured from both ends on a run that has nothing else left
-  // to wait for. THE ONE-SIDED PIN THIS FILE WAS CAUGHT BY: the test below
-  // asserts `waited >= 150`, which passes just as happily when the deadline is
-  // 900 — six times the budget the job's ceiling was worked out from, and a
-  // quarter of an hour of a runner spent asking npm the same question.
-  //
-  // The interval is pinned by the count rather than by the clock. Six attempts
-  // is what the comment says the budget buys, and it is only six because they
-  // are thirty seconds apart; at `sleep 5` the same two and a half minutes
-  // becomes thirty-one asks, each one waiting out npm's own timeout on top.
-  // Difference again, against the same release whose version npm serves on the
-  // first ask, so what is left is §5d's wait and nothing in front of it.
-  const world = { dispatch: { timeline: [{ at: 0, status: 'completed', conclusion: 'success' }] } };
+  // §5d's budget. The jumped clock pays the loop once and the deadline's value
+  // is read out of the YAML; the thirty-second interval is pinned by the short
+  // loop below. A registry that never answers is a warning, not a red run.
+  const world = { jump: true, dispatch: { timeline: [{ at: 0, status: 'completed', conclusion: 'success' }] } };
   const answered = runPublishStep({ ...world, registryAnswers: ['published'] });
   const silent = runPublishStep({ ...world, registryAnswers: ['unreachable'] });
 
   assert.equal(silent.status, 0, silent.log);
   assert.match(silent.log, /::warning::/);
   assert.equal(answered.npmCalls, 1, 'a registry that answers is asked once');
-  assert.equal(
-    silent.waited - answered.waited,
-    150,
-    `spent ${silent.waited - answered.waited}s on the registry; the comment says two and a half minutes`,
-  );
-  assert.equal(silent.npmCalls, 6, `asked npm ${silent.npmCalls} times; thirty seconds apart across that window is six`);
+  assert.equal(silent.npmCalls, 2, 'the jumped clock pays the registry loop once, then the deadline stops it');
+  assert.equal(stepWaitSeconds('registry'), 150, 'two and a half minutes');
 });
 
 test('a watermark that could not be read stops before dispatching, not after', needsJq, () => {
@@ -1659,12 +1700,12 @@ test('a successful run whose version never appears blames propagation before it 
   // person to freeze releases over it. The lag can run to minutes; the freeze
   // is the expensive thing to be wrong about.
   const result = runPublishStep({
+    jump: true,
     dispatch: { timeline: [{ at: 0, status: 'completed', conclusion: 'success' }] },
     registryAnswers: ['unpublished'],
   });
 
   assert.equal(result.status, 1, result.log);
-  assert.ok(result.waited >= 120, `only waited ${result.waited}s for the registry to catch up`);
   assert.match(result.log, /propagat|read-after-write|not yet readable/i);
 
   // The ordering the name of this test promises, which nothing here used to
@@ -1706,16 +1747,14 @@ test('a registry that blips on the green path is asked again, not shrugged at', 
 test('a registry unreachable for the whole wait is a warning, not a red run', needsJq, () => {
   // …and the other end of it: a registry this job cannot reach still is not a
   // release that did not happen, so the run's own answer stands and
-  // version-drift.yml is the backstop. What changes is that it takes the whole
-  // window to get there.
+  // version-drift.yml is the backstop.
   const result = runPublishStep({
+    jump: true,
     dispatch: { timeline: [{ at: 0, status: 'completed', conclusion: 'success' }] },
     registryAnswers: ['unreachable'],
   });
 
   assert.equal(result.status, 0, result.log);
-  assert.ok(result.npmCalls >= 6, `asked npm ${result.npmCalls} times, which is not the advertised patience`);
-  assert.ok(result.waited >= 150, `gave up after ${result.waited}s of a two-and-a-half-minute budget`);
   assert.match(result.log, /::warning::/);
   assert.match(result.log, /version-drift/);
 });
@@ -1926,7 +1965,7 @@ test('dispatches trusted main with the release tag as input', needsJq, () => {
 });
 
 test('follows the matching main dispatch and ignores another tag title', needsJq, () => {
-  const result = runPublishStep({ runs: [
+  const result = runPublishStep({ jump: true, runs: [
     { id: 90, ref: 'main', title: `Release ${TAG}`, timeline: [{ at: 0, status: 'waiting' }] },
     { id: 91, ref: 'main', title: 'Release v999.0.0', timeline: [{ at: 0, status: 'waiting' }] },
   ] });

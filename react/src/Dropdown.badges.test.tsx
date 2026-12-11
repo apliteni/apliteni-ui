@@ -47,12 +47,15 @@ describe('a dropdown status word is plain text', () => {
     expect(SUBJECTS.length, 'the stories and the fixtures').toBeGreaterThan(5);
   });
 
-  for (const theme of ['light', 'dark']) {
-    for (const [name, build] of SUBJECTS) {
-      it(`${name}, ${theme}`, () => {
+  for (const [name, build] of SUBJECTS) {
+    // Mount the story once and check both themes on the one tree: the theme is
+    // a data-theme attribute and a sheet swap, never a different render.
+    it(`${name}`, () => {
+      const { container } = render(build());
+      for (const theme of ['light', 'dark']) {
+        document.querySelector('style[data-badge-test]')?.remove();
         sheet(theme);
         const { vars } = kitCssFor(theme);
-        const { container } = render(build());
         const bodyInk = rgbOf(substitute(vars.get('--text'), vars));
         const selectedInk = rgbOf(substitute(vars.get('--selected-ink'), vars));
         for (const word of container.querySelectorAll('.ui-dropdown__badge')) {
@@ -71,7 +74,7 @@ describe('a dropdown status word is plain text', () => {
             expect(getComputedStyle(el).color, `${name}: the chosen status and description take the selected ink`).toBe(selectedInk);
           }
         }
-      });
-    }
+      }
+    });
   }
 });
