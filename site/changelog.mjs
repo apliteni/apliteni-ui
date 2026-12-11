@@ -1,5 +1,17 @@
 export const RELEASES = [
   {
+    v: '0.246.0', date: '2026-12-11',
+    changes: [
+      ['added', 'A `NotificationPanel` opens from a bell that shows the unread count. Its rows show read and unread, the words of a row can be links, Archive has Undo, and Remove all clears the list. ([#1117](https://github.com/apliteni/apliteni-ui/pull/1117))', ['NotificationPanel']],
+      ['added', 'A `Chart` with `variant="flow"` shows where money came from and where it went: sources on the left, uses on the right, and one band for each flow, as wide as its amount. Small nodes can join into one Other node. ([#1115](https://github.com/apliteni/apliteni-ui/pull/1115))', ['Chart']],
+      ['added', 'A `TopBar` with `reading` is a bar for a product of reading pages: the logo, up to four section links, the version menu and the account button. It is one row on a wide screen and two rows on a phone. With `hideOnScroll`, the bar goes away when you scroll down and comes back when you scroll up. ([#1119](https://github.com/apliteni/apliteni-ui/pull/1119))', ['TopBar', 'NavTabs', 'VersionSwitcher']],
+      ['added', 'Four new glyphs: `transfer`, `bank`, `receipt` and `grip`. ([#1121](https://github.com/apliteni/apliteni-ui/pull/1121))', []],
+      ['changed', 'Every control draws at one of four heights: 24, 32, 36 and 50 px. On a touch screen, a control under 50 px keeps its height, and an invisible 44 px area around it takes the finger. If your product sets its own 44 px height for small fields on touch, you can remove that rule. ([#1118](https://github.com/apliteni/apliteni-ui/pull/1118))', []],
+      ['changed', 'A selected table row takes the quiet grey fill in place of the accent wash. ([#1116](https://github.com/apliteni/apliteni-ui/pull/1116))', ['Table']],
+      ['changed', 'The `Dropdown` story Row parts shows only the parts of a row, in two rows. ([#1123](https://github.com/apliteni/apliteni-ui/pull/1123))', ['Dropdown']],
+    ],
+  },
+  {
     v: '0.245.0', date: '2026-12-08',
     changes: [
       ['added', 'A `TextField` can show a short text before or after its value, such as a currency or a unit. A screen reader reads the text with the value. ([#1094](https://github.com/apliteni/apliteni-ui/pull/1094))', ['TextField']],
