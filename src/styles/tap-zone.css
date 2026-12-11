@@ -105,6 +105,13 @@
   .ui-tap { isolation: isolate; }
   .ui-tap::after { z-index: -1; }
 
+  /* A field's label and hint leave the room around its control: the label's
+     --space-1 margin above and the hint's 7px margin below. Half of --space-3
+     on each side is 6px, so a 32px sm field's layer reaches the 44px floor and
+     stops short of the label's text and the hint. A 36px md field needs 4px a
+     side, so it reaches the floor inside the same room. #1103 */
+  .ui-field { --tap-clear-y: var(--space-3, 12px); }
+
   /* ::after on these is spoken for — the tick and the dot, the toast close's
      glyph plate — so the existing ::before grows, floored at --tap-aa. The
      floor is load-bearing: `100%` is the PADDING box, 16 on a 19px checkbox

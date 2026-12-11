@@ -77,10 +77,11 @@ const subjects = async () => {
       out.push(await subject(`${control} ${size}`, size, selector, carrier, render, size === 'xs' ? row : toolbar));
     }
   }
-  // A field in a form keeps its own md or lg step instead of being promoted to 50 px. #1103
+  // A field in a form keeps its own md or lg step instead of being promoted to 50 px, and
+  // its sm or md step still reaches the 44 px floor through the field's own clearance. #1103
   for (const [control, , selector, carrier, render] of CASES) {
     if (!['TextField', 'SelectField'].includes(control)) continue;
-    for (const size of ['md', 'lg']) {
+    for (const size of ['sm', 'md', 'lg']) {
       out.push(await subject(`${control} ${size} in a form`, size, selector, carrier, render, form));
     }
   }
@@ -118,7 +119,7 @@ test('every control stands on the height ladder at every pointer, and reaches th
             assert.ok(measured, `${s.id}: ${s.selector} rendered nothing`);
             assert.equal(Math.round(measured.drawn * 100) / 100, LADDER[s.size],
               `${s.id}: drawn ${measured.drawn}px, off the ${LADDER[s.size]}px ladder step`);
-            if (coarse && s.context === 'toolbar' && (s.size === 'sm' || s.size === 'md')) {
+            if (coarse && (s.context === 'toolbar' || s.context === 'form') && (s.size === 'sm' || s.size === 'md')) {
               assert.ok(Number.isFinite(measured.layerHeight) && measured.layerHeight >= TAP_MIN - 0.5,
                 `${s.id}: a touch target ${measured.layerHeight}px high, below ${TAP_MIN}px`);
             }
