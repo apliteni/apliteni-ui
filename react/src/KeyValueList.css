@@ -13,11 +13,26 @@
   gap: var(--space-1);
   color: var(--text);
 }
-.ui-kv__hidden svg {
+.ui-kv__hidden svg,
+.ui-kv__lock svg {
   width: var(--space-4);
   height: var(--space-4);
   stroke-width: 2.25;
 }
+.ui-kv--settings { display: block; }
+.ui-kv--settings dd { margin: 0; }
+.ui-kv__lock {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-inline-start: var(--space-2);
+  color: var(--text);
+}
+.ui-kv__lock svg { display: block; }
+.ui-kv__end-value { min-width: 0; text-align: end; overflow-wrap: anywhere; }
+.ui-kv__action { margin-inline-start: var(--space-3); }
+.ui-kv__edit { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-3); min-width: 0; }
+.ui-kv__edit .ui-field { flex: 1 1 calc(var(--measure) / 4); max-width: calc(var(--measure) / 2); min-width: 0; }
+.ui-kv__edit .ui-field__label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 560px) {
   /* Two pairs to a row cannot fit on a phone, so only that variant stacks. A
      single column keeps its value beside its label: the pair stays on one row
@@ -29,4 +44,5 @@
   .ui-kv--two-columns > .ui-drawer__row {
     display: block;
   }
+  .ui-kv__end-value { text-align: start; }
 }

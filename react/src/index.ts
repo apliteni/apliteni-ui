@@ -87,7 +87,7 @@ export * from './FilterBar';
 export { SelectionBar } from './SelectionBar';
 export type { SelectionBarProps, SelectionBarAction } from './SelectionBar';
 export { KeyValueList, DrawerSection } from './KeyValueList';
-export type { KeyValueRow, KeyValueListProps, DrawerSectionProps } from './KeyValueList';
+export type { KeyValueRow, KeyValueSetting, KeyValueListProps, DrawerSectionProps } from './KeyValueList';
 export { Snippet } from './Snippet';
 export type { SnippetProps } from './Snippet';
 export { Tabs } from './Tabs';

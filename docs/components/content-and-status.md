@@ -119,6 +119,33 @@ while the label has at least 8rem (128px), also on a phone. The control takes a 
 and half of it at 560px or narrower. In a narrower row the control drops under its label whole.
 Put the label in a `<label class="lab">` that names the control.
 
+**Facts in setting rows.** `KeyValueList` with `form="settings"` draws its rows as card rows. Put
+it in a `Card` with `rows="lines"`. Each row has a `label` and a `hint` at the start. The `value` and
+its actions stand at the end. On a phone they stand under the hint.
+
+```tsx
+<Card elevation="flat" title="Company" rows="lines">
+  <KeyValueList form="settings" rows={[
+    { label: 'Legal name', value: 'Northwind Studio Ltd', locked: 'Fixed after sign-up.' },
+    { label: 'API key', hint: 'Connects your own tools.', value: key, mask: '•••• 4821', copy: true },
+    { label: 'Trading name', hint: 'Shows in the page header.', value: name, onSave: saveName },
+  ]} />
+</Card>
+```
+
+- `copy` puts a copy glyph after the value. It copies the value, also while the value is hidden.
+- `mask` shows in place of the value. A show glyph shows the value, and a hide glyph hides it again.
+- `locked` puts a lock glyph after the label, and its reason in place of the hint. The row has no
+  Edit link.
+- `onSave` puts an Edit link at the end, or Add when the row has no value. The link opens a field
+  with Save and Cancel in the same row, with no overlay. Enter saves and Escape cancels. One field is
+  open at a time.
+- `onSave` gets the typed text. To keep the field open with an error line under it, return the
+  error text, or throw an `Error` with it. A promise is awaited, and Save shows that it is busy. When
+  the save ends, put the new value in `rows` and show your own toast. After Save or Cancel, the
+  focus goes back to the Edit link.
+- A row with no value and no `onSave` shows a dash.
+
 **An open row.** `ui-card__row--open` makes a whole row one link or button that opens its record,
 such as a modal, a drawer or a detail page. Use an `<a>` or a `<button>`, with `<span>` parts inside. Its
 end, a `.ui-card__end` with a status or a `.ui-card__glyph`, stands on the row's end edge at every
