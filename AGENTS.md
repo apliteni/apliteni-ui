@@ -154,6 +154,13 @@ Before opening a PR that changes the reading bar's rows or the `--ui-app-top` ru
 `UI_PLAYWRIGHT=… READING_ROWS=1 node --test src/styles/topbar-reading.test.js`
 Report the result in the PR. CI skips this check because Playwright is not a dependency.
 
+## Check the pager scroll locally
+
+Before opening a PR that changes the pager's focus return, `scrollOnPageChange`, or the focus
+reveal of a table in a card, build Storybook with `npm run build-storybook`. Then run:
+`UI_PLAYWRIGHT=… PAGER_SCROLL=1 node --test stories/pager-scroll.test.js`
+Report the result in the PR. CI runs only its source half because Playwright is not a dependency.
+
 ## Check the setting rows locally
 
 Before opening a PR that changes the setting rows of `KeyValueList`, run its device walk in a real

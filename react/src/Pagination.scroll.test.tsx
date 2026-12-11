@@ -1,8 +1,9 @@
 // The optional scroll back to the table after a page change (#953), for <Pagination> and for
 // the <DataTable> that passes it on. JSDOM has no layout, so each case stubs the start's
 // getBoundingClientRect and reads the scroll call.
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { DataTable, type Column } from './DataTable';
 import { Pagination, type PaginationProps } from './Pagination';
@@ -86,5 +87,44 @@ it('scrolls back to the start of its table after a step press, only when asked (
     }
   } finally {
     scrollBy.mockRestore();
+  }
+});
+
+it('returns focus to the pressed step without scrolling after a load, only when asked', async () => {
+  const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+  const press = async (scroll: PaginationProps['scrollOnPageChange']) => {
+    focus.mockClear();
+    function Harness() {
+      const [page, setPage] = useState(4);
+      const [loading, setLoading] = useState(false);
+      return <>
+        <Pagination page={page} pageSize={10} total={400} loading={loading} scrollOnPageChange={scroll}
+          onPageChange={(p) => { setPage(p); setLoading(true); }} />
+        <button onClick={() => setLoading(false)}>Arrived</button>
+      </>;
+    }
+    const { unmount } = render(<Harness />);
+    const next = screen.getByRole('button', { name: 'Next page' });
+    next.focus();
+    await userEvent.keyboard('{Enter}');
+    // Focus and blur a spare input, so the focus falls to the body, as a lost press does.
+    const sink = document.createElement('input');
+    document.body.appendChild(sink);
+    sink.focus();
+    sink.blur();
+    sink.remove();
+    focus.mockClear();
+    await act(async () => { screen.getByRole('button', { name: 'Arrived' }).click(); });
+    expect(document.activeElement).toBe(next);
+    unmount();
+    return focus.mock.calls
+      .map((args, i) => (focus.mock.instances[i] === next ? args[0] : null))
+      .filter((option) => option !== null);
+  };
+  try {
+    expect(await press(true)).toEqual([{ preventScroll: true }]);
+    expect(await press(false)).toEqual([undefined]);
+  } finally {
+    focus.mockRestore();
   }
 });
