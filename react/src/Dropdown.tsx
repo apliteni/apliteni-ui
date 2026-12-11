@@ -198,6 +198,7 @@ function useRefocus(open: boolean, panel: RefObject<HTMLElement | null>, trigger
 // close while it is open, because a click on another trigger stops at that trigger and
 // never reaches this one's outside-click handler.
 const openNow = new Set<() => void>();
+export const closeDropdowns = () => { for (const close of [...openNow]) close(); };
 
 // While an input method is composing, its keys commit or steer the text rather than
 // driving the list. Safari's committing Enter carries keyCode 229, not isComposing.

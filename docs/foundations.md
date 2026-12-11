@@ -289,6 +289,8 @@ link get no underline, as "Links in cells" in [components](components.md) says; 
 their cue. A linked Stat band figure gets no underline. An anchor that is a kit control, such as a
 nav row, a button, a menu row, a tab, the back link or a card, gets no underline. If your app has
 its own anchor control with no kit class, give it `text-decoration: none`. Any class rule wins.
+The notification row is the one exception: its link words have no underline and no bold, take the
+row's own weight and ink, and show the hover fill and the focus ring as their signs.
 
 **A link that stands alone has no underline at rest.** A lone link is not inside a sentence, such as
 a View all link under a card or a link on its own line. Give it `ui-link--quiet`. It takes the ink
@@ -329,9 +331,9 @@ Light success has a stronger aim of **7:1** on its fill. It measures 7.17:1. The
 status pairs meet 4.5:1 but do not all meet 7:1. Dark danger measures at least 6.30:1 on these
 three grounds.
 
-**A status word has its own ink in light.** A word with no fill stands on a selected row's accent
-wash, so `--status-warn-ink`, `--status-info-ink` and `--status-danger-ink` are deeper than the
-chip inks. They measure at least 7.01:1 on a plain, a selected and a selected hover row under
+**A status word has its own ink in light.** A word with no fill stands on a selected row's quiet
+fill, so `--status-warn-ink`, `--status-info-ink` and `--status-danger-ink` are deeper than the
+chip inks. They measure at least 7.01:1 on a plain and a selected row under
 every accent. In dark they are the chip inks, at 7.42:1 or more.
 
 **Archive has little contrast to spare.** Its muted ink measures 4.64:1 on the light page

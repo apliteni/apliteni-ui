@@ -122,6 +122,20 @@ export const TARGET_EXEMPT = [
       + 'once, which is its own decision rather than this page’s. It is not story chrome: the '
       + 'walk reads the kit’s own lockup wherever a story renders one.',
   },
+  {
+    control: 'a.ui-notes__link.ui-notes__link--person',
+    why: 'A person’s name inside a notification row’s sentence, a word link in running text. '
+      + 'WCAG 2.5.8 exempts a target that is part of a sentence, and the row’s own object link '
+      + 'covers the row as the primary target. Measured at 20px in the small row, where the line '
+      + 'is --line-compact. The fill under the pointer and the ring are the link’s signs.',
+  },
+  {
+    control: 'a.ui-notes__link.ui-notes__link--open',
+    why: 'The object words of a notification row, a word link in running text whose transparent '
+      + '::after covers the whole row, so a tap on free row space opens the object. WCAG 2.5.8 '
+      + 'exempts a target that is part of a sentence. The walk reads the word’s own 20px box in '
+      + 'the small row, where the line is --line-compact; the row itself is 44px or more.',
+  },
 ];
 
 /**

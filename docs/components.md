@@ -291,7 +291,8 @@ accent bar in the underline appearance. A disabled item is text that the user ca
 of zero stays visible. A null or empty badge is not drawn.
 
 **Keyboard and screen reader.** The tabs are native links, and the current one has
-`aria-current="page"`. When the keyboard reaches a tab, the row scrolls to show the tab and its full
+`aria-current="page"`. `ariaCurrent="location"` marks it instead, as a reading bar's section links do.
+When the keyboard reaches a tab, the row scrolls to show the tab and its full
 focus band, and the page does not move. A row that overflows and has only disabled tabs is one
 keyboard stop. In forced colours, both appearances keep a visible mark on the current tab.
 
@@ -348,6 +349,30 @@ named by `current` with the selected style: the strong ink on a quiet fill. Its 
 same ink, and the row keeps the fill under the pointer. In forced colours the row takes the
 system highlight. Its button's name is "Account". The
 initials on the button are hidden from assistive technology, as the [Avatar](#avatar) mark is.
+
+`reading` turns the bar into the reading bar of a documentation page: one row of 52px, two rows of
+104px up to 720px, standing on the page column (`--measure`) and stuck to the top. Wrap the page in
+`.ui-read`, and put its column in `.ui-read__col`, its title in `.ui-read__head` and each section in
+`.ui-read__part`, with the text line `--prose-dense`. The `view` slot takes a `NavTabs` of the
+sections, with `ariaCurrent="location"`. The caller sets `active` to the section in view as the reader scrolls. Its labels keep their room when the current link changes.
+`hideOnScroll` hides the bar on scroll down and brings it back on scroll up, and returns it when the
+keyboard reaches a control in it. `VersionSwitcher` takes `align="end"` so its menu stays in the
+window at the bar's end. `AccountMenu` takes `withTheme` to add the Theme row, whose Auto, Light and
+Dark submenu sits in the same panel.
+
+```tsx
+<div className="ui-read">
+  <TopBar reading hideOnScroll word="Handbook" brandHref="#top"
+    view={<NavTabs items={sections} active="mission" ariaCurrent="location" />}
+    version={<VersionSwitcher versions={versions} value="v3" align="end" />}
+    account={<AccountMenu name="Dana Reyes" email="dana@example.com" withTheme
+      items={[{ label: 'Connect agent', value: 'agent', icon: 'plug' }, { label: 'Feedback', value: 'feedback', icon: 'chat' }]} />} />
+  <main className="ui-read__col">
+    <div className="ui-read__head"><h1 className="ui-page-title">Strategy</h1></div>
+    <section className="ui-read__part" id="mission">…</section>
+  </main>
+</div>
+```
 
 ### Auth shell
 
@@ -1933,6 +1958,47 @@ readout and does not also run the mark's action.
 its description. Escape closes only the readout and keeps the focus on the trigger. The next Escape
 reaches the dialog around it.
 
+### Notification panel
+
+`NotificationPanel` is a bell popover whose rows carry the notification text as parts. The bell
+shows a count of the unread rows. Each row holds the person's name, the object words, the time and
+an Archive button.
+
+```tsx
+<NotificationPanel
+  items={[{
+    id: 'n1', unread: true, time: '09:12',
+    avatar: { personKey: 'maya', name: 'Maya Lin' },
+    parts: [{ kind: 'person', text: 'Maya Lin', href: '#/members/maya' }, ' ',
+      { kind: 'open', text: 'assigned you a review', href: '#/reviews/42' }],
+  }]}
+  onOpen={(item) => open(item)}
+  onOpenActor={(item) => open(item)}
+  onArchive={(item) => archive(item)}
+  onRemoveAll={() => clear()}
+/>
+```
+
+`size` is `sm` or `md`. The panel keeps its own working copy of `items`, so it marks a row read,
+archives and restores a row, and empties itself. The object words open the row's target with
+`onOpen`, mark the row read, and close the panel. The person's name opens the person with
+`onOpenActor` and leaves the row unread. A click or a tap on free row space opens the object too.
+Archive removes the row and shows a toast with Undo, with no confirm. Remove all in the head asks
+for a confirm and has no undo. With no rows, the panel shows an empty state. `error` shows the
+message and a Retry button in the rows' place.
+
+**What the user sees.** The panel floats under the bell, ends at the bell's far edge, and is a
+medium panel wide. Its head holds the title and Remove all, and the list scrolls under the head.
+An unread row shows every word and its time in bold, and a read row shows every word in the normal
+weight. No row shows a dot. A link word has no underline and no bold of its own: the row's own
+weight and ink are its look, and the hover fill and the focus ring are its signs. A row whose
+object is gone shows the object words as plain text and takes no hover fill.
+
+**On a phone.** At 560px and narrower the panel is fixed to the viewport, with a gap on each side.
+
+**Keyboard and screen reader.** The panel takes focus when it opens. Tab walks the links and the
+buttons, and Escape closes the panel. A screen reader hears ", unread" after an unread row's text.
+
 ## Tables and figures
 
 ### Data table
@@ -1971,7 +2037,7 @@ muted, so put the word that names its state in one of its cells.
 **Row hover.** Under a mouse, a hovered row of a row table takes the grey `--surface-3` fill across
 its full width, and its top and bottom rules turn to `--border-strong`. The fill and the rules
 change at once. The row keeps its height, the text does not move, and a control in the row stays
-at rest. The row's ends are square. A selected row keeps its own wash. Keyboard focus draws the
+at rest. The row's ends are square. A selected row keeps its own quiet fill. Keyboard focus draws the
 kit's focus ring on the row. In forced colours the row takes a dotted outline. A touch screen shows
 no hover.
 
@@ -2209,6 +2275,7 @@ chart, so change `variant="months"` to `variant="bars"` or remove it.
 | `area` | `periods`, `series` | `flat`, each series from zero; `curves`, each series from zero as a smooth curve with a point on each value; `stacked`; `share`, each column is 100% | `stacked` |
 | `stacked` | `periods`, `series` | `columns`; `share`, each column is 100%; `rows`, a bar for each period | `columns` |
 | `donut` | `slices` | `thin`, the total in the centre; `table`, a list of the shares beside the ring; `labels`, the name, value and share at each slice | `table` |
+| `flow` | `flows` | none: sources on the left, uses on the right, one band per flow | |
 
 `area`, `stacked` and `donut` take only values of 0 or more. A negative value throws a `RangeError`.
 A stacked look reads a missing value as zero. The readout of a stacked or a share look lists each
@@ -2218,6 +2285,20 @@ values. Use `curves` for two or three series that the user compares by shape, no
 slice says its value and its share of the whole. A donut has no `selectable`. A point on a line or
 an area is a ring of its series colour around the card's ground. The active value of the `points`
 look has a larger ring.
+
+**The flow chart.** `flows` is a list of `{ source, use, value }`, which is one whole: the money in
+is the money out. The chart draws the sources on the left and the uses on the right, and one band
+joins each source to each use, with the band's width as the flow's value. `order` names the order
+the nodes are drawn in: `value` puts the largest first, `input` keeps the order of `flows`. `maxNodes`
+is the most nodes a side keeps, from 3 to 7. The smallest nodes join one node on each side, named
+`otherLabel`, `Other` by default. `nodeWidth` and `nodeGap` set the node width and the gap between
+nodes, both 8px by default, and are clamped so no label overlaps another or a band. `selectable`,
+`selected` and `onSelect` pick a node: `selected` is the node's id, `source:Name` or `use:Name`, and
+a band is never picked. The joined node's id is reserved and can never equal a node's name, so a node
+named like `otherLabel` never collides with it. The readout of a node or a band
+says its amount and its share of the whole.
+The table shows one row for each flow, and keeps the chart's height: it scrolls inside a named
+region with a sticky header, and that region is a Tab stop only while it overflows.
 
 **The head.** `figure` puts the main figure over the plot, at the size of a stat band's value.
 `ranges`, `range` and `onRangeChange` add a range picker under it: the words and an arrow, with no
@@ -2258,6 +2339,8 @@ keyboard focus is in the chart, the active bar, stacked part or slice also takes
 full strength at rest and while another mark is active, so every tone keeps 3:1 on the card and the
 page. A dim cannot keep it, because `info` on the dark card is 3.15:1 at full strength. The change
 is at once, with no transition. It is the same in every variant, look and tone, in both themes.
+A flow band is the one mark that draws its fade at rest, so its full tone marks the active band;
+a flow node draws its tone at rest and its hover step while active, like every other mark.
 
 **Labels.** In `bridge`, the chart prints every step's `short` name under its step, and a name that
 does not fit its column wraps at a word break. A bridge column is as wide as its widest word, so a

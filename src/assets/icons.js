@@ -264,6 +264,10 @@ export const iconOnlyAllowed = {
   // A menu panel row's Archive, decided by Artur on #970 round 4: "always visible", and a
   // wordless button in the kit. Only a row with parts may carry it; iconOnlyPanelRow holds that.
   archive: 'archive a notification, at the end of a menu panel row',
+  // A notification trigger, decided by Artur on #1103: the bell stands alone, and
+  // the unread count rides on it, so the control is wordless and shows its name
+  // on hover and focus like the shell's chrome.
+  bell: 'open the notifications, with the unread count on it',
   // A field's show and hide actions, chosen by Artur on #979: the eye at the end of a
   // password field shows the value, and the crossed eye hides it again.
   eye: 'show the value of a field',
@@ -310,6 +314,7 @@ export const iconOnlyNames = {
   checkCheck: ['mark'],
   gear: ['preferences'],
   archive: ['archive'],
+  bell: ['notifications'],
   eye: ['show'],
   eyeOff: ['hide'],
 };

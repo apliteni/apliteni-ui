@@ -77,6 +77,10 @@ function inlineText(node: Node, skip: Element): string {
 }
 
 export function kindOf(a: Element): Kind {
+  // A notification row's link has no underline at rest: the hover fill and the focus
+  // ring are its signs, as docs/foundations.md "Text ink" records. It reads as a
+  // control, as a menu-row link does.
+  if (a.classList.contains('ui-notes__link')) return 'control';
   if (a.closest('.ui-table') && a.closest('td, th')) return 'table';
   if (display(a) !== 'inline') return 'control';
   let block: Element | null = a.parentElement;

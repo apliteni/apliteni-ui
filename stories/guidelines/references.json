@@ -1234,7 +1234,7 @@
    },
    {
     "file": "src/styles/table.css",
-    "pattern": ".ui-table tbody tr.is-target > :is(td, th),"
+    "pattern": ".ui-table tbody tr.is-target:not(:has(> .ui-table__selection :checked)) > :is(td, th),"
    },
    {
     "file": "stories/lib/story-link.js",

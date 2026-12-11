@@ -469,8 +469,8 @@ test('every current or selected entry takes the one shared selected style', () =
   assert.equal(pairDeclarations(declaredIn).length, 3, 'tokens.css writes the pair in the two theme blocks and the floating panels\' rule');
   // Coverage: discovery found this many entry rules that declare a checked colour, and the
   // gate checked each one. A new entry, a removed one or a renamed one changes the count.
-  // 29 since #1079: the dropdown's chosen row lost its hover rule when it lost its fill.
-  assert.equal(paintedEntries().length, 29, 'discovery found a different set of selected or current entries');
+  // 31 since #810: the account menu's current row gained glyph and label ink rules.
+  assert.equal(paintedEntries().length, 31, 'discovery found a different set of selected or current entries');
   for (const [pattern, reason] of NON_LIST) {
     assert.ok(rules.some((rule) => selectorsOf(rule.selector).some((sel) => pattern.test(sel))),
       `the non-list part ${pattern} (${reason}) no longer exists; drop it from the allow-list`);
@@ -1359,7 +1359,7 @@ test('a glyph in a current or selected entry takes the row\'s ink', () => {
     'discovery found a different set of entry kinds');
   const parts = allParts();
   // Coverage: the parts the CSS draws in the blocks of the entry kinds.
-  assert.deepEqual([...parts.keys()].sort(), ['.amenu a', '.ui-cmdk__ic', '.ui-cmdk__search-ic', '.ui-dropdown__ic',
+  assert.deepEqual([...parts.keys()].sort(), ['.ui-cmdk__ic', '.ui-cmdk__search-ic', '.ui-dropdown__ic',
     '.ui-dropdown__more', '.ui-dropdown__search-ic', '.ui-dropdown__tick', '.ui-dropdown__trigger', '.ui-nav__caret', '.ui-nav__ic',
     '.ui-nav__item::after', '.ui-nav__sign', '.vopt .vtick'], 'discovery found a different set of glyph parts');
   const answered = new Set(OUTSIDE_ENTRY.map(([part]) => part));
@@ -1394,7 +1394,7 @@ test('the glyph-ink gate rejects a glyph that keeps another ink', () => {
       return css.replaceAll(':is(.ui-dropdown__ic, .ui-dropdown__more)', '.ui-dropdown__ic');
     }, /dropdown chosen external link.*ui-dropdown__more draws/],
     ['the search cursor icon keeps --muted', without(/,\s*\.ui-dropdown__item\.is-active:not\(\.is-disabled, \.is-danger\) > :is\(\.ui-dropdown__ic, \.ui-dropdown__more\)(?= \{)/), /dropdown search cursor row.*draws/],
-    ['the account menu glyph stays dimmed', without(/\.amenu a\.cur svg \{ opacity: 1; \}/), /TopBar account menu current page.*opacity 0\.85/],
+    ['the account menu glyph stays muted', without(/\.amenu a\.cur :is\(\.ui-dropdown__ic, \.ui-dropdown__label\),\s*/), /TopBar account menu current page.*ui-dropdown__ic draws/],
     ['the group caret keeps --muted', without(/\.ui-nav__toggle\.is-current:not\(\.is-disabled\) \.ui-nav__caret \{ border-color: currentColor; \}/), /current nav group.*ui-nav__caret draws/],
     ['the folded dot stays dimmed', without(/\.ui-nav--side\.is-collapsed \.ui-nav__item:is\(\.is-active, \.is-current\):not\(:has\(\.ui-nav__ic\)\)::after \{ opacity: 1; \}/), /folded nav row with no icon.*::after is at opacity 0\.62/],
     ['a palette icon in the accent', plus('.ui-cmdk .ui-cmdk__item.is-active .ui-cmdk__ic { color: rgb(120, 80, 255); }'), /command palette active row.*draws/],

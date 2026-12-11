@@ -19,6 +19,13 @@ it('uses a labelled navigation landmark and native links, with no panel roles', 
   expect(screen.queryByRole('tablist')).toBeNull();
   expect(screen.queryByRole('tabpanel')).toBeNull();
 });
+it('marks the active tab with the given aria-current value and the label for stable width', () => {
+  render(<NavTabs items={items} active="summary" ariaCurrent="location" />);
+  const current = screen.getByRole('link', { name: 'Summary' });
+  expect(current).toHaveAttribute('aria-current', 'location');
+  expect(current.querySelector('.ui-nav__tab-label')).toHaveAttribute('data-label', 'Summary');
+  expect(screen.getByRole('link', { name: /Payouts\s*0/ })).not.toHaveAttribute('aria-current');
+});
 it('keeps disabled items out of keyboard navigation and updates current state from props', async () => {
   const user = userEvent.setup();
   const { rerender } = render(<NavTabs items={items} active="exports" />);
