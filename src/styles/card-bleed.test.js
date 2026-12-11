@@ -76,11 +76,12 @@ const PAGE = `<div class="ui-app"><main class="ui-app__main"><h1>Campaigns</h1>
   <section class="ui-card" id="rows"><table class="ui-table ui-table--hover">${ROWS}</table></section>
   <section class="ui-card" id="frame"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></section>
   <section class="ui-card" id="dense"><div class="ui-table-scroll"><table class="ui-table ui-table--hover ui-table--dense">${ROWS}</table></div></section>
-  <section class="ui-card" id="busy"><div class="ui-busy"><div class="ui-busy__body"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></div></div></section>
+  <section class="ui-card" id="busy"><div class="ui-busy"><span class="ui-sr">Rows loaded</span><div class="ui-busy__body"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></div></div></section>
   <section class="ui-card" id="viewer"><div class="ui-card__viewer"><div class="ui-toolbar"></div></div></section>
   <section class="ui-card ui-card--flat" id="flat"><table class="ui-table ui-table--hover">${ROWS}</table></section>
   <section class="ui-card ui-card--flat" id="flat-frame"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></section>
-  <section class="ui-card ui-card--flat" id="flat-busy"><div class="ui-busy"><div class="ui-busy__body"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></div></div></section>
+  <section class="ui-card ui-card--flat" id="flat-busy"><div class="ui-busy"><span class="ui-sr">Rows loaded</span><div class="ui-busy__body"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></div></div></section>
+  <section class="ui-card" id="busy-titled"><h2 class="ui-card__title">Campaigns</h2><div class="ui-busy"><span class="ui-sr">Rows loaded</span><div class="ui-busy__body"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></div></div></section>
   <section class="ui-card ui-card--flat" id="flat-ring"><div class="ui-table-scroll ringed"><table class="ui-table ui-table--hover ui-table--pinned">${ROWS}</table></div></section>
   <section class="ui-card ui-card--flat ui-card--pad-sm" id="flat-sm"><table class="ui-table ui-table--hover">${ROWS}</table></section>
   <section class="ui-card ui-card--flat" id="flat-row"><div class="ui-card__row"><div>Weekly summary</div></div></section>
@@ -160,6 +161,13 @@ export function checkBleed(given = SHEETS, widths = WIDTHS) {
       const ringed = getComputedStyle(document.querySelector('#flat-ring tr.hovered').firstElementChild).clipPath;
       if (!/^inset\(.* round /.test(ringed)) problems.push(at(`#flat-ring: the ring's clip cuts the hovered row's round start square, as ${ringed}`));
       // A card that holds a row table keeps its 12px corners at the top, plain or flat (#1009).
+      const edges = (id) => { const cs = getComputedStyle(framed(document.getElementById(id))); return [cs.marginTop, cs.marginBottom, cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius]; };
+      for (const [direct, busy] of [['frame', 'busy'], ['flat-frame', 'flat-busy']]) {
+        if (direct === 'frame' && edges(direct)[1] === '0px') problems.push(at(`#${direct}: the frame stops short of the card's bottom edge`));
+        if (edges(busy).join() !== edges(direct).join()) problems.push(at(`#${busy}: the frame's top, bottom and corners are ${edges(busy).join(' ')}, not ${edges(direct).join(' ')} as in #${direct}`));
+      }
+      const titled = edges('busy-titled');
+      if (titled.slice(0, 1).concat(titled.slice(2, 4)).some((v) => v !== '0px')) problems.push(at(`#busy-titled: a frame under the title moves up or rounds its top, as ${titled.join(' ')}`));
       for (const id of ['rows', 'frame', 'flat', 'flat-frame']) {
         const cs = getComputedStyle(document.getElementById(id));
         const top = [cs.borderTopLeftRadius, cs.borderTopRightRadius];

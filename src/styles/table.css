@@ -549,10 +549,7 @@ a.ui-identity:hover { color: var(--strong); }
 /* The marked column holds running text at any width. Two classes outrank the nowrap of
    --dense, --compact and __title. The floor keeps a note a readable paragraph when the table
    is wider than its frame, so the frame scrolls instead of the note collapsing to one word. */
-.ui-table td.ui-table__long { white-space: normal; min-width: 20ch; }
-@media (max-width: 560px) {
-  .ui-table td.ui-table__long { min-width: var(--panel-sm); }
-}
+.ui-table td.ui-table__long { white-space: normal; min-width: var(--panel-sm); }
 
 
 /* ============================================================================
@@ -752,8 +749,8 @@ a.ui-identity:hover { color: var(--strong); }
   }
   :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll:focus-visible > .ui-table--pinned.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, :has(> .ui-table__selection :checked)) > :is(td, th):first-child { clip-path: inset(0 0 0 calc(var(--ring-gap-width) + var(--ring-width)) round calc(var(--radius-md) - var(--ring-gap-width) - var(--ring-width)) 0 0 calc(var(--radius-md) - var(--ring-gap-width) - var(--ring-width))); }
 }
-.ui-card > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))):first-child { margin-top: calc(-1 * var(--ui-card-pad-block)); }
-.ui-card > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))):last-child { margin-bottom: calc(-1 * var(--ui-card-pad-block)); }
+.ui-card > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))):first-child, :is(.ui-card, :where(.ui-card > .ui-busy:first-child > .ui-busy__body)) > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)):first-child { margin-top: calc(-1 * var(--ui-card-pad-block)); }
+.ui-card > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))):last-child, :is(.ui-card, :where(.ui-card > .ui-busy:last-child > .ui-busy__body)) > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)):last-child { margin-bottom: calc(-1 * var(--ui-card-pad-block)); }
 .ui-card--fit > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))) { width: auto; max-width: calc(100% + 2 * var(--ui-card-inset)); }
 /* A frame's cap also holds its two bands, so a flat fit card does not scroll its short table. #987 */
 :is(.ui-card--fit, :where(.ui-card--fit > .ui-busy > .ui-busy__body)) > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) { max-width: calc(100% + 2 * max(var(--ui-card-inset), var(--space-1))); }
@@ -771,8 +768,10 @@ a.ui-identity:hover { color: var(--strong); }
 :is(.ui-card, :where(.ui-card > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) thead th { padding-top: calc(var(--space-3) - var(--space-1)); }
 :is(.ui-card, :where(.ui-card > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense).ui-table--compact thead th { padding-top: calc(var(--space-2) - var(--space-1)); }
 /* The frame's corners follow the card's, so a fill in the first or last row does too. */
-:is(.ui-card, :where(.ui-card > .ui-busy > .ui-busy__body)) > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)):first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
-:is(.ui-card, :where(.ui-card > .ui-busy > .ui-busy__body)) > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)):last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+:where(.ui-card > .ui-busy:first-child), :where(.ui-card > .ui-busy:first-child > .ui-busy__body) { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+:where(.ui-card > .ui-busy:last-child), :where(.ui-card > .ui-busy:last-child > .ui-busy__body) { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+:is(.ui-card, :where(.ui-card > .ui-busy:first-child > .ui-busy__body)) > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)):first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+:is(.ui-card, :where(.ui-card > .ui-busy:last-child > .ui-busy__body)) > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)):last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
 .ui-card > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: var(--ui-card-inset); }
 /* A frame has no side band, so the fill and the rules reach the card's edge and the end cells hold the room. */
 :is(.ui-card, :where(.ui-card > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: max(var(--space-1), var(--ui-card-inset)); }

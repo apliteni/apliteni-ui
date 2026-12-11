@@ -1021,15 +1021,13 @@ test('the frame caps its height only around a sticky header', () => {
   } finally { dom.window.close(); }
 });
 
-test('a running-text column keeps its 320px floor on a phone only', () => {
+test('a running-text column keeps its 320px floor at every window width, so a narrow frame scrolls', () => {
   const floor = (width) => {
     const dom = frameAt(width, '<table class="ui-table ui-table--dense"><tbody><tr><td class="ui-table__long">Note</td></tr></tbody></table>');
     try { return dom.window.getComputedStyle(dom.window.document.querySelector('td')).minWidth; } finally { dom.window.close(); }
   };
-  const phone = /--panel-sm:\s*(\d+px)/.exec(TOKEN_CSS)[1];
-  assert.equal(floor(390), phone);
-  assert.equal(floor(560), phone);
-  for (const width of [561, 1280]) assert.ok(parseFloat(floor(width)) < parseFloat(phone) / 2, `${width}px: two running-text columns fit a laptop card, not at ${floor(width)}`);
+  const paragraph = /--panel-sm:\s*(\d+px)/.exec(TOKEN_CSS)[1];
+  for (const width of [390, 560, 561, 1280, 2560]) assert.equal(floor(width), paragraph, `${width}px: a window width cannot tell a narrow card from a wide one`);
 });
 
 test('the row that says a table is empty takes no hover fill', () => {

@@ -1,4 +1,8 @@
 import { render, screen } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import type { ReactElement } from 'react';
+import { SparkInScrollingTable } from './Chart.stories';
 import { DataTable, type Column } from './DataTable';
 
 type Row = { name: string; clicks: number };
@@ -32,5 +36,17 @@ describe('the table frame, the empty row and the column class', () => {
     expect(screen.getByRole('columnheader', { name: 'Name' })).not.toHaveClass('clicks-col');
     expect([...container.querySelectorAll('tbody td.clicks-col')].map((td) => td.textContent)).toEqual(['10', '30']);
     expect(container.querySelectorAll('tbody td.ui-table__num.clicks-col')).toHaveLength(2);
+  });
+  it('caps the frame of the Spark in scrolling table story, so its last spark sits at the edge of a scrolling frame', () => {
+    const style = document.createElement('style');
+    style.textContent = readFileSync(join(dirname(expect.getState().testPath!), '../../src/styles/table.css'), 'utf8');
+    document.head.append(style);
+    try {
+      const Story = SparkInScrollingTable.render as () => ReactElement;
+      render(<Story />);
+      expect(getComputedStyle(screen.getByRole('region', { name: 'Cash trends' })).maxHeight).not.toBe('none');
+    } finally {
+      style.remove();
+    }
   });
 });

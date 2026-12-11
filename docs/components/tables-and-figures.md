@@ -21,9 +21,7 @@ a table with no rows, "No rows" by default. `caption` names the table for assist
 on a phone.
 
 **Columns.** `cell` is `title`, `code`, `long`, `strong` or `act`. A `title` column takes the free
-width and is never narrower than 20 characters. A `long` column holds running text. It is at least
-`--panel-sm` wide at 560px and narrower, and at least 20 characters wide above 560px, so two `long`
-columns fit a card on a laptop. A `width` such as `'12ch'` holds while the rows
+width and is never narrower than 20 characters. A `width` such as `'12ch'` holds while the rows
 reload or are empty, so the columns do not move when data arrives. Set the narrow columns and leave
 the title column unset. `className` adds your class to the header cell and the body cells of the
 column. `rowHeader` draws the body cells as `th scope="row"`. `linked` marks a column
