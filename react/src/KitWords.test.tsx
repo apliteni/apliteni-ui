@@ -1,0 +1,135 @@
+import { afterEach, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { AccountMenu, AccountWindow, AppShell, Button, CommandPalette, DataTable, Drawer, KitWordsProvider, Modal, ThemeToggle, type KitWords } from './index';
+
+afterEach(cleanup);
+
+const many = (count: number, one: string, few: string, other: string) => {
+  const ten = count % 10, hundred = count % 100;
+  if (ten === 1 && hundred !== 11) return one;
+  return ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14) ? few : other;
+};
+
+const russian: KitWords = {
+  signedInAs: (name, email) => `Вы вошли как ${name}, ${email}`,
+  signOut: 'Выйти',
+  account: 'Аккаунт',
+  theme: 'Тема',
+  themeAuto: 'Авто',
+  themeLight: 'Светлая',
+  themeDark: 'Тёмная',
+  themeSwitch: (current, next) => `Тема: ${current}. Включить: ${next}.`,
+  themeShown: (current) => `Тема: ${current}`,
+  backFrom: (label) => `Назад из раздела ${label}`,
+  collapseSidebar: 'Свернуть панель',
+  expandSidebar: 'Развернуть панель',
+  sidebar: 'Боковая панель',
+  sections: 'Разделы',
+  menu: 'Меню',
+  menuSections: 'Разделы меню',
+  close: 'Закрыть',
+  search: 'Найти или выполнить команду…',
+  commandPalette: 'Палитра команд',
+  paletteResults: (label) => `${label}: результаты`,
+  noMatches: 'Ничего не найдено',
+  resultCount: (count) => (count === 0 ? 'Нет результатов' : `${count} ${many(count, 'результат', 'результата', 'результатов')}`),
+  hintMove: 'выбрать',
+  hintRun: 'выполнить',
+  hintClose: 'закрыть',
+  table: 'Таблица',
+  noRows: 'Нет строк',
+  loadingRows: 'Загрузка строк…',
+  selectAllRows: 'Выбрать все строки на странице',
+  selectRow: (name) => `Выбрать ${name}`,
+  holdHint: 'Удерживайте для подтверждения',
+  holdHelp: 'Удерживайте или нажмите дважды.',
+};
+
+const account = { name: 'Анна Ли', email: 'анна@почта.рф' };
+const sections = [{ href: '/', label: 'Задачи', icon: 'home' }, { href: '/done', label: 'Готово', icon: 'check' }];
+const inRussian = (ui: ReactNode) => render(<KitWordsProvider words={russian}>{ui}</KitWordsProvider>);
+
+const english = () => {
+  const named = [...document.body.querySelectorAll('*')].flatMap((el) =>
+    ['aria-label', 'title', 'placeholder'].map((name) => el.getAttribute(name) ?? ''));
+  const shown = [...document.body.querySelectorAll('*')].filter((el) => !el.closest('kbd') && !el.closest('svg'))
+    .flatMap((el) => [...el.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE).map((node) => node.textContent ?? ''));
+  return [...named, ...shown].filter((text) => /[A-Za-z]{2,}/.test(text));
+};
+
+it('draws the topbar shell, its account menu, its Theme submenu, the menu drawer and the palette in Russian', () => {
+  inRussian(<AppShell sections={sections} pathname="/" title="Задачи" word="Продукт" account={account} onSignOut={() => {}} />);
+  fireEvent.click(screen.getAllByRole('button', { name: 'Вы вошли как Анна Ли, анна@почта.рф' })[0]);
+  fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: /^Тема/ }));
+  expect(screen.getByRole('menu', { name: 'Тема' })).toHaveTextContent('АвтоСветлаяТёмная');
+  fireEvent.click(screen.getByRole('button', { name: 'Меню' }));
+  fireEvent.click(screen.getByRole('button', { name: /^Найти или выполнить команду…/ }));
+  expect(screen.getByRole('combobox', { name: 'Палитра команд' })).toHaveAttribute('placeholder', 'Найти или выполнить команду…');
+  expect(screen.getByRole('status')).toHaveTextContent('2 результата');
+  expect(english()).toEqual([]);
+});
+
+it('draws the rail shell and the shell with one section, its theme toggle and its bar menu in Russian', () => {
+  inRussian(<AppShell layout="rail" sections={sections} pathname="/" title="Задачи" word="Продукт" account={account} onSignOut={() => {}} />);
+  expect(screen.getByRole('button', { name: 'Свернуть панель' })).toBeInTheDocument();
+  cleanup();
+  inRussian(<AppShell sections={sections.slice(0, 1)} pathname="/" title="Задачи" word="Продукт" account={account} onSignOut={() => {}} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Вы вошли как Анна Ли, анна@почта.рф' }));
+  expect(screen.getByRole('menuitem', { name: 'Выйти' })).toBeInTheDocument();
+  expect(english()).toEqual([]);
+});
+
+it('counts the palette rows with the plural forms of the given language', () => {
+  const items = Array.from({ length: 21 }, (_, i) => ({ id: `${i}`, label: `Команда ${i + 1}` }));
+  const { rerender } = inRussian(<CommandPalette open onClose={() => {}} groups={[{ items }]} />);
+  expect(screen.getByRole('status')).toHaveTextContent('21 результат');
+  for (const [count, words] of [[5, '5 результатов'], [1, '1 результат'], [0, 'Нет результатов']] as const) {
+    rerender(<KitWordsProvider words={russian}><CommandPalette open onClose={() => {}} groups={[{ items: items.slice(0, count) }]} /></KitWordsProvider>);
+    expect(screen.getByRole('status')).toHaveTextContent(words);
+  }
+  expect(screen.getByText('Ничего не найдено')).toBeInTheDocument();
+  expect(english()).toEqual([]);
+});
+
+it('draws Modal, AccountWindow, Drawer, DataTable, Button hold, ThemeToggle and the top bar account menu in Russian', () => {
+  inRussian(<>
+    <ThemeToggle labelled />
+    <AccountMenu name="Анна Ли" email="анна@почта.рф" items={[{ label: 'Профиль', value: 'profile' }]} defaultOpen />
+    <Button hold onConfirm={() => {}}>Удалить</Button>
+    <DataTable columns={[{ key: 'name', label: 'Имя' }]} rows={[]} loading stickyHeader />
+    <DataTable columns={[{ key: 'name', label: 'Имя' }]} rows={[{ name: 'Счёт' }]} selected={new Set()} onToggle={() => {}} onTogglePage={() => {}} />
+    <Modal open title="Окно" onClose={() => {}}>Текст</Modal>
+    <AccountWindow open onClose={() => {}} reader={account} sections={[{ id: 'me', label: 'Профиль', content: 'Данные' }]} />
+    <Drawer open title="Панель" onClose={() => {}}>Текст</Drawer>
+  </>);
+  expect(screen.getByText('Загрузка строк…')).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Таблица' })).toBeInTheDocument();
+  expect(screen.getByRole('checkbox', { name: 'Выбрать Счёт' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Удалить' })).toHaveAccessibleDescription('Удерживайте или нажмите дважды.');
+  expect(screen.getByRole('dialog', { name: 'Аккаунт' })).toBeInTheDocument();
+  expect(english()).toEqual([]);
+});
+
+it('keeps a prop over the provider words, and English for a key that the provider leaves out', () => {
+  inRussian(<>
+    <AppShell sections={sections} pathname="/" title="Задачи" account={account} onSignOut={() => {}} searchLabel="Поиск" />
+    <DataTable columns={[{ key: 'name', label: 'Имя' }]} rows={[]} empty="Пусто" scrollLabel="Счета" stickyHeader selectable={false} />
+    <Drawer open title="Панель" onClose={() => {}} closeLabel="Скрыть">Текст</Drawer>
+    <AccountWindow open onClose={() => {}} reader={account} label="Профиль" sections={[{ id: 'me', label: 'Данные', content: 'Данные' }]} />
+  </>);
+  expect(screen.getByText('Поиск')).toBeInTheDocument();
+  expect(screen.getByText('Пусто')).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Счета' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Скрыть' })).toBeInTheDocument();
+  expect(screen.getByRole('dialog', { name: 'Профиль' })).toBeInTheDocument();
+  cleanup();
+  inRussian(<CommandPalette open onClose={() => {}} groups={[]} placeholder="Команда" label="Команды" empty="Пусто" />);
+  expect(screen.getByRole('combobox', { name: 'Команды' })).toHaveAttribute('placeholder', 'Команда');
+  expect(screen.getByRole('listbox', { name: 'Команды: результаты' })).toBeInTheDocument();
+  expect(screen.getByText('Пусто')).toBeInTheDocument();
+  cleanup();
+  render(<KitWordsProvider words={{ close: 'Закрыть' }}><Modal open title="Окно" onClose={() => {}}>Текст</Modal><Button hold onConfirm={() => {}}>Удалить</Button></KitWordsProvider>);
+  expect(screen.getByRole('button', { name: 'Закрыть' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Удалить' })).toHaveAccessibleDescription('Hold to confirm, or press twice.');
+});

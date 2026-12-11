@@ -130,7 +130,7 @@ what the user sees.
 
 ## Component pages
 
-- [Page structure](components/page-structure.md) — page shell, back link, route tabs, sidebar, top bar, auth shell, three-column page, split layout, footer.
+- [Page structure](components/page-structure.md) — page shell, back link, route tabs, sidebar, top bar, auth shell, three-column page, split layout, footer, kit words.
 - [Actions](components/actions.md) — button, hold to confirm, dropdown, command palette.
 - [Forms](components/forms.md) — fields, proposed value, search, query search, checkbox and switch, date picker, file drop, segmented, theme choice, tabs.
 - [Bars](components/bars.md) — filter bar, toolbar, floating bar, selection bar.

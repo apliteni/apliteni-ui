@@ -381,3 +381,59 @@ The `slim` and `app` footers draw only the legal row: `legal`, `legalLinks` and 
 `full` footer adds the brand, the `tagline`, the link `columns` and the `social` links. Its columns
 stand side by side above the phone width and stack on a phone. `brand={false}` hides the whole brand
 block. Set `word` and `legal`, because their defaults are `Strategy` and "© <year> Apliteni".
+
+## Kit words
+
+`KitWordsProvider` gives the kit the words of your language. Put it around your app once. Each key
+that you leave out keeps its English text. A prop of a component, such as `searchLabel`,
+`closeLabel`, `placeholder`, `label`, `empty` or `scrollLabel`, wins over the provider.
+
+```tsx
+import { KitWordsProvider, type KitWords } from '@apliteni/apliteni-ui/react';
+
+const words: Partial<KitWords> = {
+  signOut: 'Выйти',
+  close: 'Закрыть',
+  resultCount: (count) => (count === 0 ? 'Нет результатов' : `${count} ${plural(count)}`),
+};
+
+<KitWordsProvider words={words}><App /></KitWordsProvider>
+```
+
+A key that holds a value from the screen is a function, so each language puts the value where its
+grammar needs it. `resultCount` gets the number of rows, so a language with more plural forms than
+English can choose the correct form.
+
+| Key | English text | Where it shows |
+|-----|--------------|----------------|
+| `signedInAs(name, email)` | Signed in as Dana Reyes, dana@example.com | The name of the account button in `AppShell` |
+| `signOut` | Sign out | The last row of each account menu |
+| `account` | Account | The name of the `AccountMenu` button and of `AccountWindow` |
+| `theme` | Theme | The Theme row of the account menu and its submenu |
+| `themeAuto`, `themeLight`, `themeDark` | Auto, Light, Dark | The theme names in the account menu and in `ThemeToggle` |
+| `themeSwitch(current, next)` | Theme: Dark. Switch to light. | The name of `ThemeToggle` |
+| `themeShown(current)` | Dark theme | The words beside a `labelled` `ThemeToggle` |
+| `backFrom(label)` | Back from Theme | The back row of the Theme submenu on a phone |
+| `collapseSidebar`, `expandSidebar` | Collapse sidebar, Expand sidebar | The fold button of `AppShell` |
+| `sidebar` | Sidebar | The name of the `AppShell` sidebar |
+| `sections` | Sections | The `AppShell` section list, and the back button of `AccountWindow` on a phone |
+| `menu` | Menu | The menu button of `AppShell` on a phone |
+| `menuSections` | Menu sections | The section list in the `AppShell` menu drawer |
+| `close` | Close | The close button of `Modal`, `AccountWindow` and `Drawer` |
+| `search` | Search or run a command… | The `AppShell` search trigger and the `CommandPalette` field |
+| `commandPalette` | Command palette | The name of the `CommandPalette` field |
+| `paletteResults(label)` | Command palette results | The name of the `CommandPalette` list |
+| `noMatches` | No matches | The `CommandPalette` text when no row matches |
+| `resultCount(count)` | No results, 1 result, 4 results | The count that a screen reader hears in `CommandPalette` |
+| `hintMove`, `hintRun`, `hintClose` | move, run, close | The key hints at the foot of `CommandPalette` |
+| `table` | Table | The name of a `DataTable` that scrolls |
+| `noRows` | No rows | The `DataTable` row when there are no rows |
+| `loadingRows` | Loading rows… | The `DataTable` row while `loading` is on and there are no rows |
+| `selectAllRows` | Select all rows on this page | The `DataTable` box that selects the page |
+| `selectRow(name)` | Select Invoice 12 | The `DataTable` box of one row |
+| `holdHint` | Hold to confirm | The words above a `hold` `Button` |
+| `holdHelp` | Hold to confirm, or press twice. | The description of a `hold` `Button` |
+
+The key caps in the palette, such as `esc` and `Ctrl K`, are the names on the keyboard and do not
+change. `Pagination` and `ThemeChoice` do not read the provider. Some of their words are English
+only.
