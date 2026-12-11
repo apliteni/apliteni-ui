@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { AccountMenu, AccountWindow, AppShell, BusyRegion, Button, CommandPalette, CopyButton, DataTable, DatePicker, Denied, Drawer, FileField, Footer, KitWordsProvider, Modal, Snippet, TextField, ThemeToggle, type KitWords } from './index';
+import { AccountMenu, AccountWindow, AppShell, BusyRegion, Button, CommandPalette, CopyButton, DataTable, DatePicker, Denied, Drawer, FileField, Footer, KitWordsProvider, Modal, Pagination, Snippet, TextField, ThemeChoice, ThemeToggle, type KitWords } from './index';
 
 afterEach(cleanup);
 
@@ -19,6 +19,7 @@ const russian: KitWords = {
   themeAuto: 'Авто',
   themeLight: 'Светлая',
   themeDark: 'Тёмная',
+  themeSystem: 'Системная',
   themeSwitch: (current, next) => `Тема: ${current}. Включить: ${next}.`,
   themeShown: (current) => `Тема: ${current}`,
   backFrom: (label) => `Назад из раздела ${label}`,
@@ -85,6 +86,21 @@ const russian: KitWords = {
   loaded: 'Загружено',
   noAccess: 'Нет доступа',
   needs: 'Нужно',
+  pagination: 'Страницы',
+  firstPage: 'Первая страница',
+  previousPage: 'Предыдущая страница',
+  nextPage: 'Следующая страница',
+  pagerFirst: 'Первая',
+  pagerPrev: 'Назад',
+  pagerNext: 'Вперёд',
+  pagerLast: 'Последняя',
+  pageNumber: (page) => `Страница ${page}`,
+  pageOfPages: (page, last) => `страница ${page} из ${last}`,
+  rowCount: (count, shown) => `${shown} ${many(count, 'строка', 'строки', 'строк')}`,
+  rowRange: (from, to, total) => (from === to ? `${from} из ${total}` : `${from}–${to} из ${total}`),
+  jumpPage: 'Страница',
+  jumpOf: (last) => `из ${last}`,
+  rowsPerPage: 'Строк',
 };
 
 const account = { name: 'Анна Ли', email: 'анна@почта.рф' };
@@ -138,7 +154,7 @@ it('draws Modal, AccountWindow, Drawer, DataTable, Button hold, ThemeToggle and 
     <ThemeToggle labelled />
     <AccountMenu name="Анна Ли" email="анна@почта.рф" items={[{ label: 'Профиль', value: 'profile' }]} defaultOpen />
     <Button hold onConfirm={() => {}}>Удалить</Button>
-    <DataTable columns={[{ key: 'name', label: 'Имя' }]} rows={[]} loading stickyHeader />
+    <DataTable columns={[{ key: 'name', label: 'Имя' }]} rows={[]} loading stickyHeader selectable={false} />
     <DataTable columns={[{ key: 'name', label: 'Имя' }]} rows={[{ name: 'Счёт' }]} selected={new Set()} onToggle={() => {}} onTogglePage={() => {}} />
     <Modal open title="Окно" onClose={() => {}}>Текст</Modal>
     <AccountWindow open onClose={() => {}} reader={account} sections={[{ id: 'me', label: 'Профиль', content: 'Данные' }]} />
@@ -206,4 +222,24 @@ it('draws Field, FileField, CopyButton, Snippet, DatePicker, Footer, BusyRegion 
 it('keeps an empty DataTable row empty when empty is null', () => {
   render(<DataTable columns={[{ key: 'name', label: 'Name' }]} rows={[]} empty={null} selectable={false} />);
   expect(screen.getAllByRole('cell')[0]).toBeEmptyDOMElement();
+});
+
+it('draws Pagination and ThemeChoice in Russian, and keeps their props over the provider', () => {
+  inRussian(<>
+    <Pagination total={21} page={2} pageSize={10} />
+    <Pagination variant="numbered" total={95} page={5} pageSize={10} pageSizes={[10, 25]} />
+    <Pagination variant="jump" total={95} page={5} pageSize={10} />
+    <Pagination total={null} page={3} hasMore />
+    <ThemeChoice />
+  </>);
+  expect(screen.getByText('21 строка')).toBeInTheDocument();
+  expect(screen.getByText(', страница 2 из 3')).toBeInTheDocument();
+  expect(screen.getAllByText('41–50 из 95')).toHaveLength(2);
+  expect(screen.getByText('Страница 3')).toBeInTheDocument();
+  expect(screen.getByRole('radio', { name: 'Системная' })).toBeInTheDocument();
+  expect(english()).toEqual([]);
+  cleanup();
+  inRussian(<><Pagination total={5} pageSize={2} label="Счета" totalLabel={['счёт', 'счета']} /><ThemeChoice label="Вид" /></>);
+  expect(screen.getByRole('navigation', { name: 'Счета' })).toHaveTextContent('5 счета');
+  expect(screen.getByRole('radiogroup', { name: 'Вид' })).toBeInTheDocument();
 });

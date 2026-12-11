@@ -409,8 +409,9 @@ English can choose the correct form.
 | `signedInAs(name, email)` | Signed in as Dana Reyes, dana@example.com | The name of the account button in `AppShell` |
 | `signOut` | Sign out | The last row of each account menu |
 | `account` | Account | The name of the `AccountMenu` button and of `AccountWindow` |
-| `theme` | Theme | The Theme row of the account menu and its submenu |
-| `themeAuto`, `themeLight`, `themeDark` | Auto, Light, Dark | The theme names in the account menu and in `ThemeToggle` |
+| `theme` | Theme | The Theme row of the account menu and its submenu, and the name of `ThemeChoice` |
+| `themeAuto`, `themeLight`, `themeDark` | Auto, Light, Dark | The theme names in the account menu and in `ThemeToggle`. `ThemeChoice` uses Light and Dark too |
+| `themeSystem` | System | The first card of `ThemeChoice` |
 | `themeSwitch(current, next)` | Theme: Dark. Switch to light. | The name of `ThemeToggle` |
 | `themeShown(current)` | Dark theme | The words beside a `labelled` `ThemeToggle` |
 | `backFrom(label)` | Back from Theme | The back row of the Theme submenu on a phone |
@@ -456,6 +457,15 @@ English can choose the correct form.
 | `loading`, `loaded` | Loading…, Loaded | What a screen reader hears from `BusyRegion` |
 | `noAccess` | You don’t have access | The title of `Denied` |
 | `needs` | Needs | The word before the permission in `Denied` |
+| `pagination` | Pagination | The name of `Pagination` |
+| `firstPage`, `previousPage`, `nextPage` | First page, Previous page, Next page | The glyph steps of the `steps` pager |
+| `pagerFirst`, `pagerPrev`, `pagerNext`, `pagerLast` | First, Prev, Next, Last | The steps of the `numbered` and `jump` pagers |
+| `pageNumber(page)` | Page 3 | The status of a pager with no total |
+| `pageOfPages(page, last)` | page 2 of 3 | What a screen reader hears after the count of the `steps` pager |
+| `rowCount(count, shown)` | 1 row, 4,812 rows | The count of the `steps` pager. `shown` is the formatted number. A `totalLabel` prop wins |
+| `rowRange(from, to, total)` | 41–50 of 95, 0 of 0 | The status of the `numbered` and `jump` pagers. `from` and `to` are the same on a page with one row |
+| `jumpPage`, `jumpOf(last)` | Page, of 10 | The page box of the `jump` pager |
+| `rowsPerPage` | Rows | The page size control of `Pagination` |
 
 `DatePicker` takes the names of months and days from its `locale` prop, such as `locale="ru"`.
 
@@ -463,7 +473,7 @@ These words do not change with the provider:
 
 - The key caps in the palette, such as `esc` and `Ctrl K`. They are the names on the keyboard.
 - The brand words of `Footer`, such as Apliteni and the `word` prop. They are names.
-- The words of `Pagination`, `ThemeChoice`, `QuerySearch`, `FilterBar`, `SearchField`, `Dropdown`,
-  `SelectionBar`, `LoadMore`, `EmptyState`, `Success`, `Toast`, `Wizard`, `Timeline`,
-  `SidebarNav`, `SplitLayout`, `KeyValueList`, `Chart`, and the `label` and `dropLabel` of
-  `FileDrop`. Issue 791 names other parts, so the provider does not cover these parts yet.
+- The numbers of `Pagination`. They have the English form, such as 4,812.
+- The words of `QuerySearch`, `FilterBar`, `SearchField`, `Dropdown`, `SelectionBar`, `LoadMore`,
+  `EmptyState`, `Success`, `Toast`, `Wizard`, `Timeline`, `SidebarNav`, `SplitLayout`,
+  `KeyValueList`, `Chart`, and the `label` and `dropLabel` of `FileDrop`. Issue 791 names other parts, so the provider does not cover these parts yet.

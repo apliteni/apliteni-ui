@@ -10,6 +10,7 @@ export type KitWords = {
   themeAuto: string;
   themeLight: string;
   themeDark: string;
+  themeSystem: string;
   themeSwitch: (current: string, next: string) => string;
   themeShown: (current: string) => string;
   backFrom: (label: string) => string;
@@ -76,6 +77,21 @@ export type KitWords = {
   loaded: string;
   noAccess: string;
   needs: string;
+  pagination: string;
+  firstPage: string;
+  previousPage: string;
+  nextPage: string;
+  pagerFirst: string;
+  pagerPrev: string;
+  pagerNext: string;
+  pagerLast: string;
+  pageNumber: (page: string) => string;
+  pageOfPages: (page: string, last: string) => string;
+  rowCount: (count: number, shown: string) => string;
+  rowRange: (from: string, to: string, total: string) => string;
+  jumpPage: string;
+  jumpOf: (last: string) => string;
+  rowsPerPage: string;
 };
 
 const VERBS: Record<FieldActionVerb, string> = { show: 'Show', hide: 'Hide', clear: 'Clear', copy: 'Copy' };
@@ -89,6 +105,7 @@ const ENGLISH: KitWords = {
   themeAuto: 'Auto',
   themeLight: 'Light',
   themeDark: 'Dark',
+  themeSystem: 'System',
   themeSwitch: (current, next) => `Theme: ${current}. Switch to ${next.toLowerCase()}.`,
   themeShown: (current) => `${current} theme`,
   backFrom: (label) => `Back from ${label}`,
@@ -156,6 +173,21 @@ const ENGLISH: KitWords = {
   loaded: 'Loaded',
   noAccess: 'You don’t have access',
   needs: 'Needs',
+  pagination: 'Pagination',
+  firstPage: 'First page',
+  previousPage: 'Previous page',
+  nextPage: 'Next page',
+  pagerFirst: 'First',
+  pagerPrev: 'Prev',
+  pagerNext: 'Next',
+  pagerLast: 'Last',
+  pageNumber: (page) => `Page ${page}`,
+  pageOfPages: (page, last) => `page ${page} of ${last}`,
+  rowCount: (count, shown) => `${shown} ${count === 1 ? 'row' : 'rows'}`,
+  rowRange: (from, to, total) => (from === to ? `${from} of ${total}` : `${from}–${to} of ${total}`),
+  jumpPage: 'Page',
+  jumpOf: (last) => `of ${last}`,
+  rowsPerPage: 'Rows',
 };
 
 const KitWordsContext = createContext<KitWords>(ENGLISH);
