@@ -138,9 +138,13 @@ the value stands under the hint, and the Edit link stands on the row's end edge.
 - `mask` shows in place of the value. A show glyph shows the value, and a hide glyph hides it again.
 - `locked` puts a lock glyph after the label, and its reason in place of the hint. The row has no
   Edit link.
-- `onSave` puts an Edit link at the end, or Add when the row has no value. The link opens a small
+- `onSave` puts an Edit link at the end, or Add when the row has no value. The link opens a
   `Modal` with a form. Its title names the fact, such as "Edit billing email". The form holds one
   field with the row's label and hint, and the footer holds Cancel and Save.
+- `type`, `inputMode` and `autoComplete` go to the field, so that a phone shows the right keyboard
+  and fills a known value, such as `type: 'email'` and `autoComplete: 'email'`.
+- `multiline` makes the field a `TextArea`, so that a long value, such as an address, shows whole
+  on a phone. Enter still saves.
 - Enter in the field saves. Escape and Cancel close the modal with no change.
 - `onSave` gets the typed text.
 - To keep the modal open with an error line under the field, return the error text. You can also

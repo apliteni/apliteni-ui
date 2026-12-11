@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Icon } from './primitives/Icon';
 import { Button } from './primitives/Button';
-import { TextField } from './Field';
+import { TextArea, TextField, type TextFieldProps } from './Field';
 import { CopyGlyph, GlyphAction } from './FieldAction';
 import { useKitWords, type FactVerb } from './KitWords';
 import { Modal } from './Modal';
@@ -20,8 +20,9 @@ export type KeyValueSetting = {
   mask?: string;
   copy?: boolean;
   locked?: string;
+  multiline?: boolean;
   onSave?: (value: string) => string | void | Promise<string | void>;
-};
+} & Pick<TextFieldProps, 'type' | 'inputMode' | 'autoComplete'>;
 
 type ListProps = Omit<ComponentPropsWithoutRef<'dl'>, 'children'>;
 
@@ -86,6 +87,19 @@ function useFactEdit(rows: readonly KeyValueSetting[]) {
 
 type FactEdit = ReturnType<typeof useFactEdit>;
 
+function submitOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
+  if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+  event.preventDefault();
+  event.currentTarget.form?.requestSubmit();
+}
+
+function FactField({ row, edit }: { row: KeyValueSetting; edit: FactEdit }) {
+  const field = { label: row.label, hint: row.hint, value: edit.draft, error: edit.error, autoComplete: row.autoComplete };
+  return row.multiline
+    ? <TextArea {...field} onKeyDown={submitOnEnter} onChange={event => edit.setDraft(event.target.value)} />
+    : <TextField {...field} type={row.type} inputMode={row.inputMode} onChange={event => edit.setDraft(event.target.value)} />;
+}
+
 function FactModal({ row, edit }: { row?: KeyValueSetting; edit: FactEdit }) {
   const words = useKitWords();
   const form = useId();
@@ -93,11 +107,11 @@ function FactModal({ row, edit }: { row?: KeyValueSetting; edit: FactEdit }) {
     event.preventDefault();
     void edit.save();
   };
-  return <Modal open={row != null} size="sm" title={row ? words.factTitle(edit.verb, row.label) : ''} onClose={edit.close}
+  return <Modal open={row != null} title={row ? words.factTitle(edit.verb, row.label) : ''} onClose={edit.close}
     footer={<><Button variant="ghost" onClick={edit.close}>{words.cancel}</Button>
       <Button variant="primary" type="submit" form={form} busy={edit.saving} completionMessage="">{words.save}</Button></>}>
     {row && <form id={form} onSubmit={submit}>
-      <TextField label={row.label} hint={row.hint} value={edit.draft} error={edit.error} onChange={event => edit.setDraft(event.target.value)} />
+      <FactField row={row} edit={edit} />
     </form>}
   </Modal>;
 }

@@ -125,6 +125,20 @@ async function walk(browser, device, vitals, port) {
   state = await check(page, 'save', state);
   assert.equal(state.focus, 'Edit Trading name', 'Save does not give the focus back to Edit');
   await page.getByText('Northwind Labs').waitFor();
+
+  const fields = [['Edit Address', 'Address'], ['Edit Billing email', 'Billing email'], ['Add Phone', 'Phone']];
+  const opened = {};
+  for (const [link, label] of fields) {
+    await press(button(link));
+    const input = page.getByRole('dialog').getByRole('textbox', { name: label });
+    await input.waitFor();
+    opened[label] = await input.evaluate((el) => ({ hidden: Math.max(el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight), type: el.type, inputMode: el.inputMode, autocomplete: el.autocomplete }));
+    await page.keyboard.press('Escape');
+    await page.getByRole('dialog').waitFor({ state: 'detached' });
+  }
+  assert.ok(opened.Address.hidden <= 0, `the address field hides ${opened.Address.hidden}px of its value`);
+  assert.deepEqual([opened['Billing email'].type, opened['Billing email'].autocomplete], ['email', 'email']);
+  assert.deepEqual([opened.Phone.inputMode, opened.Phone.autocomplete], ['tel', 'tel']);
   await context.close();
 }
 

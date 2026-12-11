@@ -65,6 +65,7 @@ it('opens a modal form that names the fact, with its field and hint, and saves w
   expect(field).toHaveValue('Northwind');
   expect(field).toHaveAccessibleDescription('Shows in the page header.');
   expect(field.closest('form')).toBeInTheDocument();
+  expect(dialog).not.toHaveClass('rx-modal--sm');
   expect(document.querySelector('.ui-kv--settings input')).toBeNull();
   expect([...dialog.querySelectorAll('.rx-modal__foot button')].map(button => button.textContent)).toEqual(['Cancel', 'Save']);
   expect(within(dialog).getByRole('button', { name: 'Save' })).toHaveClass('ui-btn--primary');
@@ -74,6 +75,21 @@ it('opens a modal form that names the fact, with its field and hint, and saves w
   expect(onSave).toHaveBeenCalledWith('Northwind Labs');
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.getByRole('button', { name: 'Edit Trading name' })).toHaveFocus();
+});
+
+it('opens a long fact in a text area that shows the whole value and saves with Enter', async () => {
+  const user = userEvent.setup();
+  const onSave = vi.fn();
+  const address = 'Unit 4, Harbour Works, 12 Quay Street, Eastbrook EB1 2AB';
+  render(<KeyValueList form="settings" rows={[{ label: 'Address', hint: 'Shows on each invoice.', value: address, multiline: true, onSave }]} />);
+  await user.click(screen.getByRole('button', { name: 'Edit Address' }));
+  const field = within(screen.getByRole('dialog', { name: 'Edit address' })).getByRole('textbox', { name: 'Address' });
+  expect(field.tagName).toBe('TEXTAREA');
+  expect(field).toHaveFocus();
+  expect(field).toHaveAccessibleDescription('Shows on each invoice.');
+  await user.type(field, ' Rear{Enter}');
+  expect(onSave).toHaveBeenCalledWith(`${address} Rear`);
+  expect(screen.queryByRole('dialog')).toBeNull();
 });
 
 it('cancels with Escape or Cancel, saves nothing, and gives the focus back to the link', async () => {
@@ -153,11 +169,14 @@ it('shows the saved value that the caller puts back in the rows, and the toast t
       setPhone(value);
       toast({ tone: 'success', title: 'Phone saved' });
     };
-    return <KeyValueList form="settings" rows={[{ label: 'Phone', value: phone, onSave: save }]} />;
+    return <KeyValueList form="settings" rows={[{ label: 'Phone', value: phone, inputMode: 'tel', autoComplete: 'tel', onSave: save }]} />;
   }
   render(<Toast><Facts /></Toast>);
   await user.click(screen.getByRole('button', { name: 'Add Phone' }));
-  await user.type(within(screen.getByRole('dialog', { name: 'Add phone' })).getByRole('textbox', { name: 'Phone' }), '+44 20 7946 0000{Enter}');
+  const field = within(screen.getByRole('dialog', { name: 'Add phone' })).getByRole('textbox', { name: 'Phone' });
+  expect(field).toHaveAttribute('inputmode', 'tel');
+  expect(field).toHaveAttribute('autocomplete', 'tel');
+  await user.type(field, '+44 20 7946 0000{Enter}');
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(document.querySelector('.ui-kv__end-value')).toHaveTextContent('+44 20 7946 0000');
   expect(screen.getByRole('button', { name: 'Edit Phone' })).toHaveFocus();
