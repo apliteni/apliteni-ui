@@ -71,6 +71,18 @@ async function walk(browser, device, vitals, port) {
   const edit = button('Edit Trading name');
   await edit.waitFor();
   let state = await check(page, 'load', await page.evaluate(readPage));
+  const rows = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('.ui-kv--settings > .ui-card__row')];
+    const measure = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--measure'));
+    return {
+      firstTop: getComputedStyle(rows[0]).paddingTop,
+      widest: Math.max(...rows.map((row) => row.querySelector('.ui-kv__end-value')?.getBoundingClientRect().width ?? 0)) - measure / 3,
+      editEdges: new Set(rows.map((row) => row.querySelector('.ui-btn--link')?.getBoundingClientRect().right).filter(Boolean).map(Math.round)).size,
+    };
+  });
+  assert.equal(rows.firstTop, '0px', 'the first row keeps its top padding under the card title');
+  assert.ok(rows.widest <= 0.5, `a value is ${rows.widest}px wider than a third of the reading column`);
+  assert.equal(rows.editEdges, 1, 'the Edit and Add links do not end on one edge');
 
   await press(button('Show API key'));
   await page.getByText('nw_live_8f2c41d09b7e4821').waitFor();

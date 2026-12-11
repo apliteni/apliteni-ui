@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect, userEvent, within } from 'storybook/test';
 import { KeyValueList } from './KeyValueList';
 import { Card } from './primitives/Card';
 import { Toast, useToast } from './Toast';
@@ -30,3 +31,44 @@ function CompanyFacts() {
 export const Company: StoryObj = {
   render: () => <div style={{ maxWidth: 'var(--measure)' }}><Toast><CompanyFacts /></Toast></div>,
 };
+
+type Canvas = ReturnType<typeof within>;
+const played = (steps: (canvas: Canvas) => Promise<void>): StoryObj => ({
+  ...Company,
+  play: async ({ canvasElement }) => steps(within(canvasElement)),
+});
+const editTradingName = async (canvas: Canvas) => {
+  await userEvent.click(canvas.getByRole('button', { name: 'Edit Trading name' }));
+  await userEvent.clear(canvas.getByRole('textbox', { name: 'Trading name' }));
+};
+
+export const Copied = played(async (canvas) => {
+  const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => {} } });
+  try {
+    await userEvent.click(canvas.getByRole('button', { name: 'Copy customer ID' }));
+    await expect(await canvas.findByText('Copied')).toBeInTheDocument();
+  } finally {
+    if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard);
+    else Reflect.deleteProperty(navigator, 'clipboard');
+  }
+});
+export const Shown = played(async (canvas) => {
+  await userEvent.click(canvas.getByRole('button', { name: 'Show API key' }));
+  await expect(canvas.getByText('nw_live_8f2c41d09b7e4821')).toBeVisible();
+});
+export const Edit = played(async (canvas) => {
+  await userEvent.click(canvas.getByRole('button', { name: 'Edit Trading name' }));
+  await expect(canvas.getByRole('textbox', { name: 'Trading name' })).toHaveFocus();
+});
+export const SaveError = played(async (canvas) => {
+  await editTradingName(canvas);
+  await userEvent.keyboard('{Enter}');
+  await expect(await canvas.findByRole('alert')).toHaveTextContent('Enter the trading name.');
+});
+export const Saved = played(async (canvas) => {
+  await editTradingName(canvas);
+  await userEvent.keyboard('Northwind Labs{Enter}');
+  await expect(await within(document.body).findByText('Trading name saved')).toBeInTheDocument();
+  await expect(canvas.getByText('Northwind Labs')).toBeInTheDocument();
+});

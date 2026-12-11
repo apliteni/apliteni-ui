@@ -121,7 +121,8 @@ Put the label in a `<label class="lab">` that names the control.
 
 **Facts in setting rows.** `KeyValueList` with `form="settings"` draws its rows as card rows. Put
 it in a `Card` with `rows="lines"`. Each row has a `label` and a `hint` at the start. The `value` and
-its actions stand at the end. On a phone they stand under the hint.
+its actions stand at the end. A long value wraps at one third of the reading column. On a phone
+the value stands under the hint, and the Edit link stands on the row's end edge.
 
 ```tsx
 <Card elevation="flat" title="Company" rows="lines">
@@ -140,10 +141,13 @@ its actions stand at the end. On a phone they stand under the hint.
 - `onSave` puts an Edit link at the end, or Add when the row has no value. The link opens a field
   with Save and Cancel in the same row, with no overlay. Enter saves and Escape cancels. One field is
   open at a time.
-- `onSave` gets the typed text. To keep the field open with an error line under it, return the
-  error text, or throw an `Error` with it. A promise is awaited, and Save shows that it is busy. When
-  the save ends, put the new value in `rows` and show your own toast. After Save or Cancel, the
-  focus goes back to the Edit link.
+- `onSave` gets the typed text.
+- To keep the field open with an error line under it, return the error text. You can also throw an
+  `Error` with that text.
+- When `onSave` returns a promise, Save shows that it is busy until the promise ends.
+- When the field closes before the promise ends, the row ignores the result.
+- After a save, put the new value in `rows`. Show your own toast.
+- After Save or Cancel, the focus goes back to the Edit link.
 - A row with no value and no `onSave` shows a dash.
 
 **An open row.** `ui-card__row--open` makes a whole row one link or button that opens its record,

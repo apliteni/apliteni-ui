@@ -4,7 +4,9 @@ import { afterEach, expect, it, vi } from 'vitest';
 import axe from 'axe-core';
 import { useState, type ReactElement } from 'react';
 import { KeyValueList, type KeyValueSetting } from './KeyValueList';
-import { Company } from './KeyValueList.settings.stories';
+import * as states from './KeyValueList.settings.stories';
+
+const { Company } = states;
 
 afterEach(cleanup);
 
@@ -114,6 +116,26 @@ it('keeps the field open with the error line that the save returns or throws, an
   expect(onSave).toHaveBeenCalledTimes(3);
 });
 
+it('drops a save that ends after Cancel or after another row opens', async () => {
+  const user = userEvent.setup();
+  const answers: ((problem?: string) => void)[] = [];
+  const onSave = () => new Promise<string | void>(resolve => { answers.push(resolve); });
+  render(<KeyValueList form="settings" rows={settingRows(onSave)} />);
+  await user.click(screen.getByRole('button', { name: 'Edit Trading name' }));
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  await user.click(screen.getByRole('button', { name: 'Add Phone' }));
+  const save = screen.getByRole('button', { name: 'Save' });
+  expect(save).not.toHaveAttribute('aria-busy');
+  await act(async () => answers[0]());
+  expect(screen.getByRole('textbox', { name: 'Phone' })).toHaveFocus();
+  await user.click(save);
+  await user.keyboard('{Escape}');
+  await act(async () => answers[1]('The server is busy.'));
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.queryByRole('textbox')).toBeNull();
+});
+
 it('shows the saved value that the caller puts back in the rows', async () => {
   const user = userEvent.setup();
   function Facts() {
@@ -138,14 +160,7 @@ it('has no axe violations in setting rows, at rest and with a field open on its 
   expect((await axe.run(container, rules)).violations).toEqual([]);
 });
 
-it('the setting rows story saves a fact and says so in a toast', async () => {
-  const user = userEvent.setup();
-  render((Company.render as () => ReactElement)());
-  await user.click(screen.getByRole('button', { name: 'Edit Trading name' }));
-  await user.clear(screen.getByRole('textbox', { name: 'Trading name' }));
-  await user.keyboard('{Enter}');
-  expect(await screen.findByRole('alert')).toHaveTextContent('Enter the trading name.');
-  await user.type(screen.getByRole('textbox', { name: 'Trading name' }), 'Northwind Labs{Enter}');
-  expect(await screen.findByText('Trading name saved')).toBeInTheDocument();
-  expect(screen.getByText('Northwind Labs')).toBeInTheDocument();
+it.each(['Copied', 'Shown', 'Edit', 'SaveError', 'Saved'] as const)('the %s story reaches its state of the approved design', async (name) => {
+  const { container } = render((Company.render as () => ReactElement)());
+  await (states[name].play as (context: { canvasElement: HTMLElement }) => Promise<void>)({ canvasElement: container });
 });

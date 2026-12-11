@@ -47,24 +47,32 @@ function useFactEdit(rows: readonly KeyValueSetting[]) {
   const field = useRef<HTMLInputElement>(null);
   const links = useRef(new Map<number, HTMLElement>());
   const closed = useRef<number | null>(null);
+  const session = useRef(0);
 
   useEffect(() => {
     if (editing != null) field.current?.focus();
     else if (closed.current != null) links.current.get(closed.current)?.focus();
   }, [editing]);
+  useEffect(() => () => { session.current++; }, []);
 
+  const reset = () => {
+    session.current++;
+    setError(undefined);
+    setSaving(false);
+  };
   const open = (index: number) => {
+    reset();
     setEditing(index);
     setDraft(rows[index].value ?? '');
-    setError(undefined);
   };
   const close = () => {
+    reset();
     closed.current = editing;
     setEditing(null);
-    setError(undefined);
   };
   const save = async (row: KeyValueSetting) => {
     if (saving) return;
+    const started = session.current;
     let problem: string | void;
     try {
       const result = row.onSave?.(draft);
@@ -72,9 +80,9 @@ function useFactEdit(rows: readonly KeyValueSetting[]) {
       problem = await result;
     } catch (thrown) {
       problem = thrown instanceof Error ? thrown.message : String(thrown);
-    } finally {
-      setSaving(false);
     }
+    if (started !== session.current) return;
+    setSaving(false);
     if (problem) setError(problem);
     else close();
   };
