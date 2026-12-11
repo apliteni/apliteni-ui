@@ -1,6 +1,6 @@
-/* apliteni-ui — the tap zone. Below the phone step, to a coarse pointer, a
- * control that draws smaller than --tap-min carries a transparent layer that
- * reaches the floor, and no control is drawn any bigger. Zones alone do not
+/* apliteni-ui — the tap zone. To a coarse pointer, a control that draws
+ * smaller than --tap-min carries a transparent layer that reaches the floor,
+ * and no control is drawn any bigger. Zones alone do not
  * finish it: a layer takes HALF the clear space its container declares, so
  * where the kit packs small controls closer than that, the GAP opens to
  * --tap-gap. The controls keep their size; the space between them grows.
@@ -8,7 +8,7 @@
  * Read LAST, after every component sheet — see src/index.css — because each
  * opening overrides a gap one of them already set.
  *
- * why: docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step
+ * why: docs/foundations.md#a-tap-reaches-the-floor-on-a-touch-screen
  * Held by stories/tap-zone.test.js, measured in a browser at 390.
  */
 
@@ -43,7 +43,7 @@
   --tap-clear-y: 0px;
 }
 
-@media (max-width: 560px) and (pointer: coarse) {
+@media (pointer: coarse) {
   /* The containing block for every layer below. `.ui-btn` already has it; the
      rest take it only inside this query, because `position: relative` lifts a
      control over the in-flow one beside it and that changes who wins a shared
@@ -85,7 +85,9 @@
     .ui-back,
     .ui-query__remove,
     .ui-chart__range > .ui-tip-host > .ui-focusable,
-    .toggle
+    .toggle,
+    /* A field's layer, drawn on the wrapper around its input or select. */
+    .ui-tap
   )::after {
     content: "";
     position: absolute;
@@ -95,6 +97,20 @@
     width: min(max(100%, var(--tap-min)), calc(100% + var(--tap-clear-x)));
     height: min(max(100%, var(--tap-min)), calc(100% + var(--tap-clear-y)));
   }
+
+  /* A field's layer sits behind its text, so a tap on the band above or below the field
+     still lands on the wrapper and can put the caret in the field. The container that
+     holds the field declares its clearance, so the layer stops at half the gap to the
+     next target; a toolbar opens the row and declares --tap-gap. #1103 */
+  .ui-tap { isolation: isolate; }
+  .ui-tap::after { z-index: -1; }
+
+  /* A field's label and hint leave the room around its control: the label's
+     --space-1 margin above and the hint's 7px margin below. Half of --space-3
+     on each side is 6px, so a 32px sm field's layer reaches the 44px floor and
+     stops short of the label's text and the hint. A 36px md field needs 4px a
+     side, so it reaches the floor inside the same room. #1103 */
+  .ui-field { --tap-clear-y: var(--space-3, 12px); }
 
   /* ::after on these is spoken for — the tick and the dot, the toast close's
      glyph plate — so the existing ::before grows, floored at --tap-aa. The
@@ -203,6 +219,8 @@
      mark's zone 9px inside `Revoke`. Nothing down, because a dense table's
      rows share an edge and its padding is not clearance to spend. */
   .ui-table__act .ui-btn + .ui-btn { margin-inline-start: var(--tap-gap) !important; }
+  /* A tooltip host wraps each row action, so the gap opens on the hosts. #1103 */
+  .ui-table__act .ui-tip-host + .ui-tip-host { margin-inline-start: var(--tap-gap) !important; }
 
   /* A file drop's pair opens both ways: the row's own floor leaves clearance
      under a button shorter than the target, and the panel's padding is below. */
@@ -236,12 +254,37 @@
   /* A bordered button's layer measures from its padding box, 2px short across, so the title's
      zone took the edge pixels that the round corners leave out. */
   .ui-dropdown__item.has-parts .ui-btn::after { min-width: calc(100% + 2px); }
+  /* A notification row holds a row-wide open link and small buttons over it, the way a
+     dropdown item with parts does. The row opens clearance for its buttons, and a bordered
+     button's layer is raised the 2px its round corners leave out. */
+  .ui-notes__row {
+    --tap-clear-x: calc(var(--tap-min) - var(--btn-height-sm) + 2px);
+    --tap-clear-y: calc(var(--tap-min) - var(--btn-height-sm) + 2px);
+  }
+  .ui-notes__row .ui-btn::after { min-width: calc(100% + 2px); }
+  /* A notification row's small size grows to the floor, and the archive's layer fills the
+     row's height so its zone reaches 44px without growing the drawn button. */
+  .ui-notes--sm .ui-notes__row { min-height: var(--tap-min); }
+  .ui-notes__row .ui-notes__archive::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--btn-height-sm) - var(--tap-min)) / 2 - var(--btn-edge-width));
+    min-width: 0;
+    transform: none;
+  }
+  /* The object words stretch a transparent hit area over the whole row, so a tap on free
+     row space opens the object. It lives here, not in notification-panel.css, so the sheet
+     only adds to the link's reach, the way the dropdown's rows with parts do (#1103). */
+  .ui-notes__link--open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
   .ui-drop__actions {
     gap: var(--tap-gap) !important;
     --tap-clear-x: var(--tap-gap);
     --tap-clear-y: var(--tap-gap);
   }
-  .ui-table__act { --tap-clear-x: var(--tap-gap); --tap-clear-y: 0px; }
+  /* A 24px row button's layer measures from its padding box, so the 2px its edge
+     takes needs adding back: --tap-gap-bordered. A 32px one reaches the floor
+     either way. Nothing down, as the comment above states. #1103 */
+  .ui-table__act { --tap-clear-x: var(--tap-gap-bordered); --tap-clear-y: 0px; }
   /* A proposed value's check and dismiss mark open both ways, as a file drop's pair does: the
      field or the row around them has the room, and in a narrow cell they wrap below the value. #888 */
   .ui-proposed__acts {
@@ -413,14 +456,12 @@
     --tap-clear-x: calc(var(--space-3, 12px) + 2px);
     --tap-clear-y: calc(var(--space-3, 12px) + 2px);
   }
-}
 
-/* The steps pager keeps the floor on every touch screen, as docs/components/tables-and-figures.md#pagination
-   promises, so this one block has no width clause. Its steps are fixed 32px squares with a 1px
-   edge. The row opens across to 44 less the drawn step, and each layer takes 6px past its edge,
-   half the gap. Down, the layer takes 6px above and below the step. The steps keep their size,
-   and a mouse sees no change. #877 */
-@media (pointer: coarse) {
+  /* The steps pager keeps the floor on every touch screen, as docs/components/tables-and-figures.md#pagination
+     promises. Its steps are fixed 32px squares with a 1px edge. The row opens across to 44
+     less the drawn step, and each layer takes 6px past its edge, half the gap. Down, the
+     layer takes 6px above and below the step. The steps keep their size, and a mouse sees
+     no change. #877 */
   .ui-pager--steps .ui-pager__steps {
     column-gap: var(--space-3, 12px) !important;
     --tap-clear-x: calc(var(--space-3, 12px) + 2px);

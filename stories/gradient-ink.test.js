@@ -47,8 +47,8 @@ const GROUNDS = {
   zebra: 'var(--surface-2)',
   'hovered row': 'var(--surface-3)',
   table: 'var(--table-bg)',
-  'selected row': 'color-mix(in srgb, var(--accent) var(--card-tint), var(--table-bg))',
-  'selected row, hovered': 'color-mix(in srgb, var(--accent) var(--card-tint-hover), var(--table-bg))',
+  'selected row': 'var(--selected-fill)',
+  'selected row, hovered': 'var(--selected-fill)',
 };
 
 /** A subject this gate does not measure, and why. */

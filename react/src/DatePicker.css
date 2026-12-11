@@ -63,7 +63,7 @@
 
 /* Relative because the phone step hangs the 44px tap layer off this cell, and
    a carrier with no containing block measures against whatever ancestor is
-   positioned. why: docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step */
+   positioned. why: docs/foundations.md#a-tap-reaches-the-floor-on-a-touch-screen */
 .ui-datepicker__opt {
   position: relative;
   flex: 1;
@@ -223,7 +223,7 @@
   overflow-x: auto;
   scroll-padding-inline: var(--space-1);
   /* Block padding is the tap layer's room as well as the ring's.
-     why: docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step */
+     why: docs/foundations.md#a-tap-reaches-the-floor-on-a-touch-screen */
   padding: var(--space-3) var(--space-1);
   border-inline-end: 0;
   border-block-end: 1px solid var(--border);

@@ -138,8 +138,8 @@ state, so the check never sets a disabled option. A long value ends in an ellips
 title shows it in full.
 
 **Size.** In a `Field` the part has the height of a text input. Elsewhere it has the 32px size of a
-row control, and as the first part of a table cell its value starts on the column edge. Below 560px
-on a touch screen, the check and the dismiss mark keep a 44px tap zone. The part stays on one line.
+row control, and as the first part of a table cell its value starts on the column edge. On a touch
+screen, the check and the dismiss mark keep a 44px tap zone. The part stays on one line.
 In a table, set the column's `width` to its widest state, the value with its check and dismiss mark,
 so an act moves no column and no row.
 
@@ -328,8 +328,8 @@ row. `neutral` is a deprecated no-op kept for compatibility, and goes at the nex
 `icon` draws a glyph before its label. With `iconOnly`, the glyph is the whole button, and the label
 is its name and its hover title. The wordless choice draws a 32px tile around the 20px view icon,
 which is larger than the 16px lead of a labelled option. Below the phone step it keeps a 44px tap
-zone outside the tile, as the back link does. A small wordless switch on a toolbar is 32px with a
-mouse and 44px on a touch screen.
+zone outside the tile, as the back link does. A small wordless switch on a toolbar is 32px, and on
+a touch screen its tap layer gives 44px.
 
 **What the user sees.** Each option is a square-cornered tile with a 1px edge. By default the
 chosen tile has the grey selected fill, no edge and a semibold label, with no accent. It shows no

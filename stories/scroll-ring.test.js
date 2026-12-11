@@ -350,12 +350,6 @@ const PERMITTED_FORCED = {
     why: 'forced colours remove the quiet hover fill. A Highlight border restores pointer feedback, while reduced padding keeps the row and text in place.',
     props: ['border', 'padding'],
   },
-  '.amenu a:hover': {
-    why: 'the account row takes the dropdown row\'s 1px Highlight hover border. Its own wider '
-      + 'padding would outrank the dropdown row\'s reduced padding, so this padding keeps the '
-      + 'row and text in place. It draws no outline. #824',
-    props: ['padding'],
-  },
   '.ui-dropdown__unread.ui-dot': {
     why: 'forced colours drop the accent of the unread row\'s dot, the mark beside its weight. '
       + 'It keeps its paint in the text colour. It takes no focus. #970',

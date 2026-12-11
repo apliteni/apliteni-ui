@@ -552,7 +552,7 @@ test('the hover-row check rejects a sheet that loses an end room or a dropped li
  * A hovered row draws its top and bottom lines as `background-image` (#1065). A later rule
  * for the same hovered row that sets the `background` shorthand resets that image to none, so
  * the lines go. Each such rule that changes the fill, such as the drawer's, sets
- * `background-color` only. A checked row's wash replaces the lines on purpose, and its
+ * `background-color` only. A checked row keeps its fill and takes the lines, and its
  * selector does not hold `tr:hover:not(.is-target)`.
  *
  * Limit: this reads the declarations of table.css after the line rule, not the paint.
@@ -584,6 +584,48 @@ test('the linked end-cell check rejects a row table without its last-cell inset'
     `${ROW_TABLE} td.ui-table__linked:last-child > :is(a:not([class]), a.ui-identity):only-child { padding-right: 0; }`);
   assert.notEqual(without, CSS);
   assert.throws(() => checkLinkedHoverInset(without));
+});
+
+/**
+ * A selected target row takes the quiet fill, not the accent wash, in every table kind, and
+ * a target row that is not selected keeps its accent wash. The target rule therefore yields
+ * to a checked box (`:not(:has(:checked))`), and the selected rule covers a target row too
+ * (no `:not(.is-target)`). The three table kinds are the row table, a dense zebra table, and
+ * a table without hover; in each a checked target row takes no accent wash, and in the row
+ * table it takes the quiet fill. Limit: this reads the selectors and matches them against
+ * fixtures; the browser gate reads the paint.
+ */
+test('a selected target row takes the quiet fill and an unselected one keeps its wash', () => {
+  const mark = '.ui-table tbody tr.is-target:not(:has(> .ui-table__selection :checked)) > :is(td, th)';
+  const selected = '.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked) > :is(td, th)';
+  assert.ok(CSS.includes(mark), 'the target rule no longer yields to a checked row');
+  assert.ok(CSS.includes(selected), 'the selected rule no longer covers a checked target row');
+  const rowTable = (table) => table.classList.contains('ui-table--hover')
+    && !table.classList.contains('ui-table--zebra') && !table.classList.contains('ui-table--dense');
+  const dom = new JSDOM([
+    '<table class="ui-table ui-table--hover"><tbody>'
+      + '<tr class="is-target"><td class="ui-table__selection"><input type="checkbox" checked></td><td>Fee</td></tr>'
+      + '<tr class="is-target"><td class="ui-table__selection"><input type="checkbox"></td><td>Tax</td></tr>'
+      + '</tbody></table>',
+    '<table class="ui-table ui-table--hover ui-table--zebra ui-table--dense"><tbody>'
+      + '<tr class="is-target"><td class="ui-table__selection"><input type="checkbox" checked></td><td>Fee</td></tr>'
+      + '<tr class="is-target"><td class="ui-table__selection"><input type="checkbox"></td><td>Tax</td></tr>'
+      + '</tbody></table>',
+    '<table class="ui-table"><tbody>'
+      + '<tr class="is-target"><td class="ui-table__selection"><input type="checkbox" checked></td><td>Fee</td></tr>'
+      + '<tr class="is-target"><td class="ui-table__selection"><input type="checkbox"></td><td>Tax</td></tr>'
+      + '</tbody></table>',
+  ].join('')).window.document;
+  for (const table of dom.querySelectorAll('table')) {
+    const checked = table.querySelector('tr.is-target:has(input:checked) td:last-child');
+    const unchecked = table.querySelector('tr.is-target:not(:has(input:checked)) td:last-child');
+    assert.ok(!checked.matches(mark), `${table.className}: a selected target row takes the accent wash`);
+    assert.ok(unchecked.matches(mark), `${table.className}: an unselected target row lost its accent wash`);
+    if (rowTable(table)) {
+      assert.ok(checked.matches(selected), `${table.className}: a selected target row lost the quiet fill`);
+      assert.ok(!unchecked.matches(selected), `${table.className}: an unselected target row takes the quiet fill`);
+    }
+  }
 });
 
 /**

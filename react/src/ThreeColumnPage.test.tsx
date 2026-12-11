@@ -269,7 +269,7 @@ it('holds the widths: column 1 240px, column 2 26% from 260px to --panel-sm, col
 
 it('shows two neighbour columns in a page area of 860px and one column at 560px, and only at those widths', () => {
   const queries = [...css.matchAll(/@(media|container) ([^{]+)\{/g)].map(m => `${m[1]} ${m[2].trim()}`);
-  expect(queries).toEqual(['container ui-columns (max-width: 860px)', 'media (max-width: 560px)', 'media (max-width: 560px) and (pointer: coarse)']);
+  expect(queries).toEqual(['container ui-columns (max-width: 860px)', 'media (max-width: 560px)', 'media (pointer: coarse)']);
   // The page area, not the window, is the container, so an open sidebar counts.
   expect(css).toMatch(/\.ui-columns-area \{ container: ui-columns \/ inline-size;/);
   const block = (q: string) => css.slice(css.indexOf(q)).split(/\n}\n/)[0];
@@ -285,8 +285,8 @@ it('shows two neighbour columns in a page area of 860px and one column at 560px,
 
 // Limits: JSDOM lays nothing out, so this reads the tap layer and the gap as declarations.
 // stories/tap-zone.test.js measures the layer in a browser.
-it('gives each row a 44px target on a touch phone', () => {
-  const touch = css.slice(css.indexOf('@media (max-width: 560px) and (pointer: coarse)'));
+it('gives each row a 44px target on a touch screen', () => {
+  const touch = css.slice(css.indexOf('@media (pointer: coarse)'));
   expect(touch).toMatch(/\.ui-columns__list > \.ui-nav__list \{ gap: var\(--tap-gap\); --tap-clear-y: var\(--tap-gap\); \}/);
   expect(touch).toMatch(/\.ui-columns__list \.ui-nav__item::after,\n  \.ui-columns__head \.ui-columns__menu::after \{[^}]*height: min\(max\(100%, var\(--tap-min\)\), calc\(100% \+ var\(--tap-clear-y\)\)\);/);
   // The title menu: its layer stands on the button, in the 56px header row's clear space.

@@ -137,12 +137,9 @@
   overflow: hidden;
 }
 
-/* A chip's height, 40px, named so every chip and a control on a line of its own stand as
-   tall. A toolbar names it too, for the control at the end of a split row. A whole pixel: a
-   fractional line moved a scrolled table below it off the pixel its hit test uses. #768 It
-   was a large line box rounded up, and it is the same 40px as a length, so a type step
-   does not move the row. #987 */
-.ui-filter-bar, .ui-toolbar { --ui-filter-row-h: var(--space-10); }
+/* A chip's height, 36px, named so every chip and a control on a line of its own stand as
+   tall. A toolbar names it too, for the control at the end of a split row. #768, #1103 */
+.ui-filter-bar, .ui-toolbar { --ui-filter-row-h: var(--control-height-md); }
 /* The small bar, `.ui-filter-bar--sm`: its chips, Filter and Clear all take the small
    control height, level with a small search field, button and dropdown, wherever the bar
    stands. The chip and Filter give up their block padding, because Filter's 16px glyph and
@@ -151,6 +148,7 @@
    fieldset. The page structure no longer sets it. #822, #903
    why: docs/components/bars.md#filter-bar */
 .ui-filter-bar--sm { --ui-filter-row-h: var(--control-height-sm); }
+.ui-filter-bar--lg, .ui-toolbar:has(.ui-filter-bar--lg) { --ui-filter-row-h: var(--control-height-form); }
 .ui-filter-bar--sm .ui-filter-bar__chip { padding-block: 0; }
 .ui-filter-bar--sm .ui-filter-bar__chip .ui-dropdown__trigger { min-height: calc(var(--ui-filter-row-h) - 2px); }
 .ui-filter-bar--sm [data-filter-clear] button { min-height: var(--ui-filter-row-h); }
@@ -166,9 +164,8 @@
    why: guidelines/colour-and-theming.md#keep-text-off-grey-fills */
 .ui-filter-bar [data-filter-add] { display: flex; align-self: stretch; }
 .ui-filter-bar [data-filter-add] .ui-dropdown { display: flex; }
-/* In a toolbar the chips, the add control and Clear all fill the line, so they stand as
-   tall as the field beside them and share its centre. #768 */
-.ui-toolbar .ui-filter-bar { align-items: stretch; }
+/* In a toolbar the chips, the add control and Clear all each take the row height by their own
+   min-height, so they stand as tall as the field beside them and share its centre. #768, #1103 */
 .ui-toolbar .ui-filter-bar [data-filter-clear] { display: flex; }
 /* Clear all keeps a chip's height when it wraps to a line of its own, so a wider gap
    that moves it to the next line does not change its size. */

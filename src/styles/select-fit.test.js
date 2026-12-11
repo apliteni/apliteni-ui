@@ -57,15 +57,28 @@ test('source: a form select fits its longest option and caps at the field width'
   assert.deepEqual(sourceFaults(read(SHEET)), []);
 });
 
-// The select's own block, the one that draws the chevron, sets a line height that is a number.
-const LINE_OFF = ['the select line height removed', SHEET, /\n  line-height: 1\.3;\n\}\n\.ui-field > \.ui-select/, '\n}\n.ui-field > .ui-select'];
+// The select's line height is a fixed length, not `normal`: Chromium sizes a select by the
+// font it first draws with and keeps that height after a web font loads, until a hover
+// restyles it and the rows below jump. The shared input/textarea/select block sets
+// --line-detail (1rem), where the chevron block used to set the number 1.3. #987, #1103
+const LINE_OFF = ['the select line height removed', SHEET,
+  /(\.ui-select\s*\{[\s\S]*?line-height:\s*)var\(--line-detail\);/,
+  '$1' + 'normal;'];
 function lineFaults(css) {
-  for (const m of decomment(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (m[1].trim() !== '.ui-select' || !/appearance\s*:\s*none/.test(m[2])) continue;
-    const lh = /(?:^|;)\s*line-height\s*:\s*([^;]+)/.exec(m[2])?.[1].trim();
-    return /^\d+(\.\d+)?$/.test(lh ?? '') ? [] : [`.ui-select sets line-height ${lh ?? 'nowhere'}, not a number`];
+  const text = decomment(css);
+  let chevron = false;
+  for (const m of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (m[1].trim() === '.ui-select' && /appearance\s*:\s*none/.test(m[2])) { chevron = true; break; }
   }
-  return ['input.css has no .ui-select block with appearance: none'];
+  if (!chevron) return ['input.css has no .ui-select block with appearance: none'];
+  for (const m of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!splitSelectorList(m[1]).map((s) => s.trim()).includes('.ui-select')) continue;
+    const lh = /(?:^|;)\s*line-height\s*:\s*([^;]+)/.exec(m[2])?.[1].trim();
+    if (lh === undefined) continue;
+    if (/^(?:\d+(?:\.\d+)?|var\(--line-detail\))$/.test(lh)) return [];
+    return [`.ui-select sets line-height ${lh}, not a fixed number or --line-detail`];
+  }
+  return ['input.css sets no line-height for .ui-select'];
 }
 
 test('source: a select sets a line height that is a number, not one from the font', () => {

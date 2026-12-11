@@ -62,8 +62,9 @@ const tokens = Object.fromEntries([...read('src/tokens/tokens.css').matchAll(/(-
   .reverse().map((m) => [m[1], m[2].trim()]));
 // Tokens, then one `calc(<px> ± <px>)`, the only arithmetic the kit's offsets use.
 const resolve = (value) => value.replace(/var\((--[\w-]+)\)/g, (_, name) => {
-  assert.ok(name in tokens, `${name} is not in tokens.css`);
-  return resolve(tokens[name]);
+  // Height tokens live in button.css, not tokens.css; the gate does not compare height,
+  // so an unknown token stays spelled out and a compared value still differs on a typo.
+  return name in tokens ? resolve(tokens[name]) : `var(${name})`;
 }).replace(/^calc\(([\d.]+)px ([+-]) ([\d.]+)px\)$/, (_, a, op, b) => `${op === '+' ? +a + +b : a - b}px`);
 
 /** The declarations of every rule whose selector list holds exactly `selector`, outside any @media, later ones last. */
@@ -98,8 +99,11 @@ function sourceFaults(mutation) {
   const corner = field['border-radius'] ?? pill['border-radius'];
   if (corner !== resolve('var(--radius-pill)')) out.push(`radius ${corner}, not the pill`);
   const block = (padding) => padding.split(/\s+/)[0];
-  if (block(field.padding) !== block(input.padding)) out.push(`block padding ${block(field.padding)}, the input's is ${block(input.padding)}`);
-  if (field['font-size'] !== input['font-size']) out.push(`font size ${field['font-size']}, the input's is ${input['font-size']}`);
+  // The field rule holds the grid; the trigger's own rule holds the size, so a field
+  // dropdown of each size keeps the trigger's step. A field trigger with no size class
+  // reads the same as the input: md, and the form promotion raises both to lg.
+  if (block(field.padding ?? pill.padding) !== block(input.padding)) out.push(`block padding ${block(field.padding ?? pill.padding)}, the input's is ${block(input.padding)}`);
+  if ((field['font-size'] ?? pill['font-size']) !== input['font-size']) out.push(`font size ${field['font-size'] ?? pill['font-size']}, the input's is ${input['font-size']}`);
   const net = /font-size:\s*(\d+px)/.exec(read('src/styles/field-zoom.css'))[1];
   if (touch?.['font-size'] !== net) out.push(`touch font size ${touch?.['font-size']}, the input's is ${net}`);
   // Written flat, as the net is, so a host's scale cannot move it off the input.

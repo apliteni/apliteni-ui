@@ -176,3 +176,28 @@ export const SmallFiltersOwnLine: StoryObj = {
     </div>;
   },
 };
+
+// The large size: the field and the trigger take the form step, and the default wordless
+// button takes it beside them, so the row is one height of 50px. #1103
+export const LargeToolbar: StoryObj = {
+  name: 'Toolbar at the large size',
+  render: function Render() {
+    const [query, setQuery] = useState('');
+    const [currency, setCurrency] = useState('');
+    const term = query.trim().toLowerCase();
+    const rows = INVOICES.filter((row) =>
+      (term === '' || `${row.name} ${row.number}`.toLowerCase().includes(term)));
+
+    return <div className="ui-app__body">
+      <div className="ui-toolbar">
+        <SearchField size="lg" ariaLabel="Search invoices" placeholder="Vendor or number"
+          value={query} onChange={(e) => setQuery(e.currentTarget.value)} />
+        <Dropdown variant="select" size="lg" ariaLabel="Currency" onSelect={(value) => setCurrency(String(value))}
+          items={CURRENCIES.map((item) => ({ ...item, selected: item.value === currency }))} />
+        <Button iconOnly icon="download">Export invoices</Button>
+      </div>
+      <Card><DataTable columns={columns} rows={rows} density="dense" pager={false} selectable={false} stickyHeader
+        scrollLabel="Invoices" /></Card>
+    </div>;
+  },
+};

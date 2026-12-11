@@ -127,7 +127,7 @@
   .ui-selection-bar { width: 100%; justify-content: space-between; gap: var(--space-1); }
 }
 /* A finger gets the floor from transparent zones; the controls keep their size. */
-@media (max-width: 560px) and (pointer: coarse) {
+@media (pointer: coarse) {
   .ui-selection-bar,
   .ui-selection-bar__actions { gap: var(--tap-gap); --tap-clear-x: var(--tap-gap); --tap-clear-y: var(--space-4); }
   /* Clear's layer starts inside its 4px band, so it takes 20 of the 32px between its padding

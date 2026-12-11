@@ -32,7 +32,7 @@ type Strip = { where: string; options: number; dont: boolean; open: boolean; vie
 // meant. Of the strips in a don't picture, one has tiles beside a button with no separator: the
 // Component choice don't for the form of a choice.
 // #1027 took the Do strip and the Don't strip out of the Spacing text-edge pair.
-const EXPECTED = { strips: 113, donts: 21 };
+const EXPECTED = { strips: 115, donts: 21 };
 
 // A part the user acts on. A strip's own tiles are not its neighbours.
 const CONTROL = 'button, a[href], input:not([type="hidden"]), select, textarea, [role="button"], [role="tab"], [role="link"], [tabindex="0"]';

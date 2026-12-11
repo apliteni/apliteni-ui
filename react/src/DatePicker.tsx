@@ -79,6 +79,8 @@ export type DatePickerProps = {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** `sm` is the dense row, `md` the default and `lg` the form step. */
+  size?: 'sm' | 'md' | 'lg';
 };
 
 type Grain = 'month' | 'day';
@@ -235,6 +237,7 @@ export function DatePicker({
   'aria-describedby': describedBy, 'aria-invalid': invalid,
   align = 'start', locale = 'en-GB', weekStartsOn = 1, today, sheet,
   open: openProp, defaultOpen = false, onOpenChange,
+  size,
 }: DatePickerProps) {
   const words = useKitWords();
   const grain: Grain = mode === 'day' || mode === 'day-range' ? 'day' : 'month';
@@ -735,7 +738,7 @@ export function DatePicker({
     // `open` on the root whichever form the panel takes, so the trigger's
     // chevron flips for the sheet as it does for the popover. The panel rules
     // it also switches on have no panel to find while the sheet is up.
-    <div className={cx('ui-dropdown', 'ui-datepicker', open && 'open')} ref={root}
+    <div className={cx('ui-dropdown', 'ui-datepicker', size === 'sm' && 'ui-dropdown--sm', size === 'lg' && 'ui-dropdown--lg', open && 'open')} ref={root}
       onKeyDown={(e) => {
         if (asSheet || !open || e.key !== 'Escape') return;
         // Mark it handled so a dialog around the picker lets this Escape close

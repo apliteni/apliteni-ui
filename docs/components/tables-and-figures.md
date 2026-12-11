@@ -37,7 +37,7 @@ muted, so put the word that names its state in one of its cells.
 **Row hover.** Under a mouse, a hovered row of a row table takes the grey `--surface-3` fill across
 its full width, and its top and bottom rules turn to `--border-strong`. The fill and the rules
 change at once. The row keeps its height, the text does not move, and a control in the row stays at
-rest. The row's ends are square, except in a flat card. A selected row keeps its own wash. Keyboard
+rest. The row's ends are square, except in a flat card. A selected row keeps its own quiet fill. Keyboard
 focus draws the kit's focus ring on the row. In forced colours the row takes a dotted outline. A
 touch screen shows no hover. The row that says the table has no rows takes no hover fill. In your
 own table markup, give that row the `ui-table__empty` class.
@@ -283,6 +283,7 @@ chart, so change `variant="months"` to `variant="bars"` or remove it.
 | `area` | `periods`, `series` | `flat`, each series from zero; `curves`, each series from zero as a smooth curve with a point on each value; `stacked`; `share`, each column is 100% | `stacked` |
 | `stacked` | `periods`, `series` | `columns`; `share`, each column is 100%; `rows`, a bar for each period | `columns` |
 | `donut` | `slices` | `thin`, the total in the centre; `table`, a list of the shares beside the ring; `labels`, the name, value and share at each slice | `table` |
+| `flow` | `flows` | none: sources on the left, uses on the right, one band per flow | |
 
 `area`, `stacked` and `donut` take only values of 0 or more. A negative value throws a `RangeError`.
 A stacked look reads a missing value as zero. The readout of a stacked or a share look lists each
@@ -292,6 +293,20 @@ values. Use `curves` for two or three series that the user compares by shape, no
 slice says its value and its share of the whole. A donut has no `selectable`. A point on a line or
 an area is a ring of its series colour around the card's ground. The active value of the `points`
 look has a larger ring.
+
+**The flow chart.** `flows` is a list of `{ source, use, value }`, which is one whole: the money in
+is the money out. The chart draws the sources on the left and the uses on the right, and one band
+joins each source to each use, with the band's width as the flow's value. `order` names the order
+the nodes are drawn in: `value` puts the largest first, `input` keeps the order of `flows`. `maxNodes`
+is the most nodes a side keeps, from 3 to 7. The smallest nodes join one node on each side, named
+`otherLabel`, `Other` by default. `nodeWidth` and `nodeGap` set the node width and the gap between
+nodes, both 8px by default, and are clamped so no label overlaps another or a band. `selectable`,
+`selected` and `onSelect` pick a node: `selected` is the node's id, `source:Name` or `use:Name`, and
+a band is never picked. The joined node's id is reserved and can never equal a node's name, so a node
+named like `otherLabel` never collides with it. The readout of a node or a band
+says its amount and its share of the whole.
+The table shows one row for each flow, and keeps the chart's height: it scrolls inside a named
+region with a sticky header, and that region is a Tab stop only while it overflows.
 
 **The head.** `figure` puts the main figure over the plot, at the size of a stat band's value.
 `ranges`, `range` and `onRangeChange` add a range picker under it: the words and an arrow, with no
@@ -333,6 +348,8 @@ full strength at rest and while another mark is active, so every tone keeps 3:1 
 page. The light fill of a projected period is the one exception to the 3:1: its edge keeps 3:1, and
 its fill does not. A dim cannot keep 3:1, because `info` on the dark card is 3.15:1 at full strength. The change
 is at once, with no transition. It is the same in every variant, look and tone, in both themes.
+A flow band is the one mark that draws its fade at rest, so its full tone marks the active band;
+a flow node draws its tone at rest and its hover step while active, like every other mark.
 
 **Labels.** In `bridge`, the chart prints every step's `short` name under its step, and a name that
 does not fit its column wraps at a word break. A bridge column is as wide as its widest word, so a

@@ -186,6 +186,8 @@
   border-radius: var(--radius-lg); /* The one-line field corner, as .ui-input. #836 */
   text-align: center;
 }
+/* The jump input's tap wrapper keeps the field's 8ch width, not the wrapper's flex fill. #1103 */
+.ui-pager__jump .ui-tap { flex: none; width: 8ch; }
 
 @supports (corner-shape: squircle) {
   .ui-pager__jump-input { corner-shape: squircle; }

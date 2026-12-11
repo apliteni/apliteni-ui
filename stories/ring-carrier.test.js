@@ -100,6 +100,9 @@ const FLUSH = [
   ['src/styles/dropdown.css', '.ui-dropdown__search-input:focus-visible'],
   ['src/styles/dropdown.css', '.ui-dropdown__trigger:focus-visible'],
   ['src/styles/filter-bar.css', '.ui-filter-bar__chip:has('],
+  // A notification row's link has its own padding box, so the band sits flush on
+  // that box, as the base link rule does not on a bare text link (#1103).
+  ['src/styles/notification-panel.css', '.ui-notes__link:focus-visible'],
 ];
 function flush(rule) { return FLUSH.some(([file, part]) => rule.file === file && rule.selector.includes(part)); }
 const flushProblems = (subjects) => FLUSH.flatMap(([file, part]) => {
@@ -138,7 +141,8 @@ test('every control that takes the ring takes the offset that places it', () => 
   // 55 -> 56: #979 rings a choice block, not its mark.
   // 56 -> 51: #1009 removes the feedback widget's four rings and the accent swatch.
   // #987 added the photo upload control's ring, then removed the control before the release.
-  assert.equal(consumers.length, 51, 'ring consumer discovery changed');
+  // 51 -> 52: #1103 rings a notification row's link, a boxed link that keeps the flush band.
+  assert.equal(consumers.length, 52, 'ring consumer discovery changed');
   assert.deepEqual(flushProblems(consumers), []);
   assert.ok(consumers.filter((r) => r.file.startsWith('react/')).length >= 3,
     'the walk stopped reading react/src: the sort header, the row-selection checkbox, '
@@ -197,7 +201,8 @@ test('every scroll region that takes the inward band takes its offset too', () =
   // 1px away would cut an outward band.
   // 23 -> 25: #970 rings a row with parts on its band when its title has the focus, and its hung
   // Archive inward, for the same panel edge.
-  assert.equal(scrollRules.length, 25,
+  // 25 -> 26: #1103 rings a notification row's Archive inward, for the same panel edge.
+  assert.equal(scrollRules.length, 26,
     'scroll-ring consumer discovery changed; name the scroll region that was added or removed');
   assert.equal(scrollRules.filter((r) => r.file.startsWith('react/')).length, 6,
     'React\'s modal body, the picker\'s shortcut row, the account rail, the three-column page\'s columns, '
@@ -342,14 +347,16 @@ test('a focus rule draws the band and no second accent edge', () => {
   // 55 -> 56: #979 rings a choice block, not its mark.
   // 56 -> 51: #1009 removes the feedback widget's four rings and the accent swatch.
   // #987 added the photo upload control's ring, then removed the control before the release.
-  assert.equal(consumers.length, 51, 'ring consumer discovery changed');
+  // 51 -> 52: #1103 rings a notification row's link.
+  assert.equal(consumers.length, 52, 'ring consumer discovery changed');
   // 18 -> 19: #871 adds the three-column page's columns.
   // 19 -> 20: #907 adds the scrolling toast stack.
   // 20 -> 21: #903 adds the split layout's panes.
   // 21 -> 22: #866 adds the card board.
   // 22 -> 23: #970 adds a menu panel's hung ghost buttons.
   // 23 -> 25: #970 adds a row with parts and its hung Archive.
-  assert.equal(scrollRules.length, 25, 'scroll-ring consumer discovery changed');
+  // 25 -> 26: #1103 adds a notification row's hung Archive.
+  assert.equal(scrollRules.length, 26, 'scroll-ring consumer discovery changed');
   assert.deepEqual(secondBands([...consumers, ...scrollRules]), []);
 });
 

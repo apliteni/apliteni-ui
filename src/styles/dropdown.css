@@ -43,13 +43,21 @@
   border: 1px solid var(--ui-dropdown-field-edge);
   border-radius: var(--radius-pill);
   /* The button's 16px detail line, so the two texts share a baseline. #822, #987 This block
-     padding, between two steps, and the edge hold the pill at 32px, level with an sm button. #814 */
-  line-height: var(--line-detail); padding: 7px 11px 7px 13px;
+     padding, between two steps, and the edge hold the pill at 36px, level with an md button. #814 */
+  line-height: var(--line-detail); padding: 9px 11px 9px 13px;
 }
-/* The small dropdown, `.ui-dropdown--sm`: its trigger takes the small control height, level
-   with a small search field, filter bar and button. 32px with a mouse, 44px on a touch screen.
-   #903, #938 why: docs/components/actions.md#dropdown */
-.ui-dropdown--sm > .ui-dropdown__trigger { min-height: var(--control-height-sm); }
+/* The size steps: sm, md and lg, named by the trigger's size prop. md is the base. #1103 */
+.ui-dropdown--sm > .ui-dropdown__trigger {
+  min-height: var(--control-height-sm);
+  height: var(--control-height-sm);
+  padding-block: 7px;
+}
+.ui-dropdown--lg > .ui-dropdown__trigger {
+  min-height: var(--control-height-form);
+  font-size: var(--text-base);
+  line-height: var(--line-body);
+  padding: var(--space-3) var(--space-4);
+}
 /* The trigger has a quiet button's look, so it answers as a quiet button does: the grey fill
    under the pointer, while pressed and while its panel is open, and a field's hover edge, with no
    accent, so it answers as the search field beside it does. #1079 Pressed and open keep the hover answer, so a press and an open menu show. The :where()
@@ -148,6 +156,10 @@
   font-size: var(--text-base);
   font-weight: var(--weight-normal);
   line-height: var(--line-body);
+  /* The text trigger's own block, not the md trigger's 9px: its body line already
+     stands taller, and 5px of padding keeps the trigger at the 36px md step
+     (5 + 24 line + 5 + 2 edges). why: docs/components/actions.md#dropdown */
+  padding-block: 5px;
   padding-inline: var(--space-3);
   margin-inline-start: calc(var(--space-3) * -1);
 }
@@ -822,11 +834,16 @@
 .ui-field > .ui-dropdown > .ui-dropdown__trigger {
   grid-area: 1 / 1; max-width: 100%;
   display: grid; grid-template-columns: minmax(0, max-content) max-content;
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--text-base); line-height: var(--line-body);
   min-inline-size: 0;
   /* The value line, as a length the mark below can read. */
   --ui-dropdown-line: 1lh;
+}
+/* A field dropdown of the default size takes the large step in a form, as the field beside it.
+   Outside a form it keeps the trigger's medium step. why: docs/components/forms.md#one-control-size-in-a-form */
+:where(.rx-modal, .ui-drawer, .ui-card, .ui-auth__card):has(.ui-field)
+  .ui-field > .ui-dropdown:not(.ui-dropdown--sm, .ui-dropdown--md, .ui-dropdown--lg) > .ui-dropdown__trigger {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-base); line-height: var(--line-body);
 }
 /* A long value keeps one line from the left and ends in an ellipsis, as the select
    does, so the trigger keeps the input's height at every length. */

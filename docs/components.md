@@ -135,7 +135,7 @@ what the user sees.
 - [Forms](components/forms.md) — fields, proposed value, search, query search, checkbox and switch, date picker, file drop, segmented, theme choice, tabs.
 - [Bars](components/bars.md) — filter bar, toolbar, floating bar, selection bar.
 - [Content and status](components/content-and-status.md) — card, movable card, badge and avatar, callout, toast, success, loading, empty state, snippet, timeline, wizard, icon.
-- [Overlays](components/overlays.md) — modal, confirm, drawer, account window, tooltip.
+- [Overlays](components/overlays.md) — modal, confirm, drawer, account window, tooltip, notification panel.
 - [Tables and figures](components/tables-and-figures.md) — data table, pagination, load more, stat bands, chart, table values.
 - [Shared helpers](components/shared-helpers.md) — escaping and URLs.
 

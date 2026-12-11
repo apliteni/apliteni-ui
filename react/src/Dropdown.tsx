@@ -98,9 +98,8 @@ export type DropdownProps = {
   /** The trigger is off: no stop, no panel, the kit's unavailable paint. #580 */
   disabled?: boolean;
   chevron?: boolean;
-  /** `sm` gives the trigger the small control height: 32px with a mouse, 44px on a touch
-   *  screen, level with a small SearchField, FilterBar and Button. */
-  size?: 'sm';
+  /** `sm` is the dense row, `md` the default and `lg` the form step. */
+  size?: 'sm' | 'md' | 'lg';
   /** The edge the panel hugs. */
   align?: 'start' | 'end';
   /** `'up'` opens into the space above the trigger. */
@@ -205,6 +204,7 @@ function useRefocus(open: boolean, panel: RefObject<HTMLElement | null>, trigger
 // close while it is open, because a click on another trigger stops at that trigger and
 // never reaches this one's outside-click handler.
 const openNow = new Set<() => void>();
+export const closeDropdowns = () => { for (const close of [...openNow]) close(); };
 
 // While an input method is composing, its keys commit or steer the text rather than
 // driving the list. Safari's committing Enter carries keyCode 229, not isComposing.
@@ -909,7 +909,7 @@ export function Dropdown({
   ) : null;
 
   return (
-    <div className={cx('ui-dropdown', size === 'sm' && 'ui-dropdown--sm', open && 'open')} id={fieldName ? undefined : id} ref={root} onKeyDown={onKeyDown}>
+    <div className={cx('ui-dropdown', size === 'sm' && 'ui-dropdown--sm', size === 'md' && 'ui-dropdown--md', size === 'lg' && 'ui-dropdown--lg', open && 'open')} id={fieldName ? undefined : id} ref={root} onKeyDown={onKeyDown}>
       <button
         type="button"
         className={cx('ui-dropdown__trigger', ghost && 'ui-dropdown__trigger--ghost', triggerClass)}

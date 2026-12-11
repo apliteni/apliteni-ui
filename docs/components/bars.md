@@ -18,7 +18,7 @@ and `onAdd` add a Filter control after the chips. Its menu holds one section for
 the bar does not show, with a search field from ten values. When you add the filter in the same
 update, the focus goes to the new chip. `clearLabel`, `clearVariant` and `addLabel` change the words
 and the look. `size="sm"` gives the chips, Filter and Clear all the
-[small control height](#toolbar). Without `size`, a chip is 40px high.
+[small control height](#toolbar). Without `size`, a chip is 36px high.
 
 **Several values.** A filter with `multiple: true` holds a list of values in `value`. Its menu shows a
 checkbox on each row and stays open after each toggle. Such a filter must have its own
@@ -76,19 +76,19 @@ of the title row instead, as on the task page.
 **What the user sees.** Each control on a toolbar line has the same height, so a button beside a
 field has the same top and bottom edge. Do not change the size of a control to make it fit. A small
 row gives each control `size="sm"`: the search field, the filter bar, a dropdown, a Segmented and a
-button. They are 32px high with a mouse and 44px on a touch screen, so a small field reaches the
-tap floor by its own height. A wordless small button is a circle of that height. The size prop sets the height, not the page structure. So a search field or a
+button. They are 32px high, and on a touch screen the tap layer gives each 44px. A wordless small
+button is a circle of that height. The size prop sets the height, not the page structure. So a search field or a
 filter bar in a wrapper, or on a line of its own outside the toolbar, keeps it. On a touch screen a
-small button or Segmented takes 44px as a direct child of `.ui-toolbar`. Without React, the classes
-are `.ui-input--sm`, `.ui-filter-bar--sm`, `.ui-dropdown--sm`, `.ui-seg--sm` and `.ui-btn--sm`. The
-small search field stops at 320px. `.ui-toolbar--split` puts the last control at the end of the row,
+small button or Segmented keeps 32px as a direct child of `.ui-toolbar`, and its tap layer gives 44px. Without React, the classes are `.ui-input--sm`, `.ui-filter-bar--sm`, `.ui-dropdown--sm`, `.ui-seg--sm` and `.ui-btn--sm`, and the medium step is `.ui-input--md`, `.ui-dropdown--md` and so on.
+A field without React wraps its input in `.ui-tap`, the wrapper that carries the 44px layer:
+`<span class="ui-tap"><input class="ui-input ui-input--sm"></span>`. The small search field stops at 320px. `.ui-toolbar--split` puts the last control at the end of the row,
 also on a phone.
 
 A small [query search](forms.md#query-search) takes `size="sm"`, and its chips are then a small filter bar.
 In a toolbar the query search takes the free width up to 560px, and its chips grow it downwards. So Group by and the
 view switch stay level with its field, and the view switch stands at the end of the row. Each
-wordless view option is as wide as the row's control height: 32px with a mouse and 44px on a touch
-screen (`src/styles/layout.css`). So on a touch phone each option meets the 44px tap floor itself.
+wordless view option is as wide as the row's control height: 32px. On a touch phone each option's
+tap layer reaches the 44px floor itself.
 
 **Room on the screen.** The row wraps only when the text field would be narrower than 6rem. At 560px
 and below, each search field takes the full line and the other controls wrap under it. The toolbar

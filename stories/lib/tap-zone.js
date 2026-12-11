@@ -9,7 +9,7 @@
  *
  * Nothing is asserted here. The gate next door does the asserting.
  *
- * why: docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step
+ * why: docs/foundations.md#a-tap-reaches-the-floor-on-a-touch-screen
  */
 import path from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
@@ -281,7 +281,7 @@ export async function rowFixtures() {
  * drawn box belong to somebody else. The third is kept as points rather than a
  * count so the gate can ask whether a control LOST one it used to own.
  *
- * why: docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step
+ * why: docs/foundations.md#a-tap-reaches-the-floor-on-a-touch-screen
  */
 export const PROBE = ({ html, size, interior, families, within }) => {
   document.body.innerHTML = html;
@@ -295,6 +295,8 @@ export const PROBE = ({ html, size, interior, families, within }) => {
     '[role="link"]',
     // The switch's own input is 0x0 and visually hidden; the label is the target.
     '.ui-switch',
+    // A field's layer sits on its wrapper, a plain div with no role.
+    '.ui-tap',
   ].join(',');
 
   // The part of a box that the ancestors which clip it leave drawn. A row a scroll panel
