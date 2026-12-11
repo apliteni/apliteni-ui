@@ -58,7 +58,8 @@ export function useFrameOverflow(table: TableRef, scrollable: unknown) {
 // fully hidden, so a Tab to a control that shows in part leaves it cut. A focus that
 // the keyboard or a script moves brings the whole control in. A pointer's focus is left
 // alone, so a click does not move its target. The frame and a card that scrolls the
-// table both do this.
+// table both do this. The card reveals only a target inside the table: the pager below it
+// returns its focus with preventScroll, and a reveal there would move the page.
 export function useFocusReveal() {
   const pressed = useRef(false);
   const reveal = (e: { target: EventTarget | null }) => {

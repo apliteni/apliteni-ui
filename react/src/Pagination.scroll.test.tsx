@@ -107,6 +107,7 @@ it('returns focus to the pressed step without scrolling after a load, only when 
     const next = screen.getByRole('button', { name: 'Next page' });
     next.focus();
     await userEvent.keyboard('{Enter}');
+    // Focus and blur a spare input, so the focus falls to the body, as a lost press does.
     const sink = document.createElement('input');
     document.body.appendChild(sink);
     sink.focus();
