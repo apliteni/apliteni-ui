@@ -259,6 +259,33 @@ A short notice after an action is a [toast](#toast).
 `variant` is `neutral`, `info`, `success`, `warn` or `danger`. Success, danger and warn take a
 circled status glyph. Info and neutral take `info`. Pass `icon` when the tone does not say enough.
 
+### Banner
+
+A banner tells the user about something new on the page, such as a feature that they have not
+used. A `title` makes the callout a banner.
+
+```tsx
+<Callout title="Scheduled reports" level={2} onDismiss={hideBanner}
+  actions={<Button size="sm">Schedule a report</Button>}
+  media={<div aria-hidden="true" dangerouslySetInnerHTML={{ __html: illo('inbox') }} />}>
+  Send a report to your team each Monday.
+</Callout>
+```
+
+**What the user sees.** The banner stands on the raised card surface, with its edge and its
+shadow. The heading is a card title, an `h2` unless `level` says otherwise. Under it are the text
+and the actions. Keep the text to two lines and give one quiet button, because the page already
+has its primary action. `media` stands at the end, and it leaves at 560px and below. A banner has
+no tone and no glyph, so `variant` and `icon` do nothing on it.
+
+**Close.** `onDismiss` adds a close button with the kit word for close. A press fades the banner
+in 150ms, then folds its height in 250ms, so the content under it moves up one time. In a kit
+stack, the fold also takes back the gap of the stack. Then the banner is gone, and the kit calls
+`onDismiss`. Under reduced motion the banner goes at once. The focus moves to the next block
+after the banner when that block takes the focus, or else to the first control after the
+banner. To give the focus to the whole next block, give it `tabIndex={-1}`, a name and the class
+`.ui-focusable`, so that it wears the kit focus ring.
+
 ## Toast
 
 A toast is a short notice that an action finished or failed. A message that the user must read

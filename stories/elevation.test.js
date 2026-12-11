@@ -120,8 +120,8 @@ test('the sweep sees every box-shadow the kit ships', () => {
 // 27 -> 29: #987's soft card drops the cast to `none`, and its raised card rests on --elev-rest.
 // 29 -> 25: #1009 removes the feedback widget's three and the accent swatch's band.
 // 25 -> 26: a hovered link card casts --elev-hover at once, and no longer lifts, #1063.
-  assert.equal(sweep.length, 26,
-    `the kit's stylesheets declare ${sweep.length} box-shadow rules, not the pinned 26. `
+  assert.equal(sweep.length, 27,
+    `the kit's stylesheets declare ${sweep.length} box-shadow rules, not the pinned 27. `
     + 'Adding or removing one is fine — move the number, and check the new declaration '
     + 'against docs/foundations.md#elevation.');
   assert.ok(new Set(sweep.map((d) => d.file)).size >= 8,
@@ -180,7 +180,7 @@ test('the only cast shadow under src/ is a rung of the ladder', () => {
   // such a rule from the surfaces around them.
   const got = Object.fromEntries([...rungs].map(([layer, n]) => [layer, n / THEMES.length]));
   assert.deepStrictEqual(got, {
-    'var(--elev-rest)': 4,   // .ui-card (dark), .ui-card__page, .ui-card--movable (#866) and .ui-card--raised (#987)
+    'var(--elev-rest)': 5,   // .ui-card (dark), .ui-card__page, .ui-card--movable (#866), .ui-card--raised (#987) and .ui-callout--banner
     'var(--elev-rail)': 1,   // .ui-app__rail
     'var(--elev-drop)': 12,  // the floating surfaces, each saying it once
     'var(--elev-hover)': 1,  // .ui-card--interactive:hover, a state and not a level (#1063)
