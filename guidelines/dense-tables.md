@@ -8,7 +8,7 @@
 
 **Rule:** Put tables on a white surface in light mode and the base canvas in dark mode.
 
-**Do:** Mark a hovered row with a grey fill and strong rules above and below.
+**Do:** Mark a hovered data row with a grey fill and strong rules above and below.
 
 **Don't:** Add a grey zebra.
 
@@ -54,7 +54,7 @@
 
 <!-- rule: units -->
 
-**Why:** A value without a readable unit leaves readers guessing whether it means euros, percent or a count.
+**Why:** Without a readable unit, readers guess whether a value means euros, percent or a count.
 
 **Rule:** Keep units smaller and in body ink.
 
@@ -84,9 +84,9 @@
 
 **Rule:** Scroll columns instead of squeezing them.
 
-**Do:** Use a named keyboard-focusable scroll region with a sticky header and pinned identity column.
+**Do:** Use a named keyboard-focusable scroll region, adding a sticky header and pinned identity column when needed.
 
-**Don't:** Squeeze columns until values are unreadable or silently remove data.
+**Don't:** Squeeze columns unreadably, silently remove data, or cap a table's height without a sticky header.
 
 **Except:** On a phone, a table stays a table and scrolls sideways with no pinned column. Never turn its rows into cards.
 
@@ -106,7 +106,7 @@
 
 <!-- rule: top-align -->
 
-**Why:** When one cell wraps, values centred in the taller row no longer sit on the line they belong to.
+**Why:** When one cell wraps, values centred in the taller row leave the line they belong to.
 
 **Rule:** Align every cell, header and sort mark with the first line of its row.
 
@@ -122,7 +122,7 @@
 
 **Rule:** Keep the table stable while results update.
 
-**Do:** Retain rows and column widths while refreshing, report busy state, distinguish no data from no matches and errors, and preserve focus when filters change.
+**Do:** Keep rows and column widths while refreshing, report busy state, tell no data from no matches and errors, and keep focus when filters change.
 
 **Don't:** Replace the table with a blank state or move focus without telling the reader why.
 

@@ -11,7 +11,7 @@ export function TableBody<T extends { name: string }>({ columns, rows, sized, pi
   const words = useKitWords();
   return (
     <tbody>
-      {!rows.length && <tr><td colSpan={columns.length + (selection ? 1 : 0)}>{loading ? words.loadingRows : empty === undefined ? words.noRows : empty}</td></tr>}
+      {!rows.length && <tr className="ui-table__empty"><td colSpan={columns.length + (selection ? 1 : 0)}>{loading ? words.loadingRows : empty === undefined ? words.noRows : empty}</td></tr>}
       {rows.map((r) => (
         <tr key={r.name}
           className={rowState?.(r) ? `is-${rowState(r)}` : undefined}>
@@ -23,7 +23,7 @@ export function TableBody<T extends { name: string }>({ columns, rows, sized, pi
               // cell gives up its claim on the rest of the row, so the edges hold when the
               // rows arrive: the free room goes to the unsized columns in both states. #832
               <Cell key={c.key} scope={c.rowHeader ? 'row' : undefined} style={c.width || (sized && c.cell === 'title') ? { width: 'auto' } : undefined}
-                className={[c.num && 'ui-table__num', c.cell && CELL_CLASS[c.cell], pinnedColumn(pinnedIdentity, c.key, columnIndex) && 'ui-table__identity', c.linked && 'ui-table__linked'].filter(Boolean).join(' ') || undefined}>
+                className={[c.num && 'ui-table__num', c.cell && CELL_CLASS[c.cell], pinnedColumn(pinnedIdentity, c.key, columnIndex) && 'ui-table__identity', c.linked && 'ui-table__linked', c.className].filter(Boolean).join(' ') || undefined}>
                 {c.render ? c.render(r) : String(r[c.key])}
               </Cell>
             );

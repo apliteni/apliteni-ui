@@ -46,7 +46,7 @@ export function TableHead<T>({ columns, sort, sortIsKnown, onSort, pinnedIdentit
           // role="button" ON the <th>, which threw away the columnheader role and put
           // aria-sort on a role that forbids it.
           <th key={c.key} scope="col"
-            className={[pinnedColumn(pinnedIdentity, c.key, columnIndex) && 'ui-table__identity', c.num && 'ui-table__num', c.sortable && 'rx-sortable'].filter(Boolean).join(' ')}
+            className={[pinnedColumn(pinnedIdentity, c.key, columnIndex) && 'ui-table__identity', c.num && 'ui-table__num', c.sortable && 'rx-sortable', c.className].filter(Boolean).join(' ')}
             aria-sort={ariaSort(c, sort, sortIsKnown)}>
             {c.sortable
               ? (

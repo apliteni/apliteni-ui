@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { DataTable, sortTableRows, type Column, type TableSort } from './DataTable';
 import { Badge } from './primitives/Badge';
 import { Card } from './primitives/Card';
+import { BusyRegion } from './Loading';
 import { useTableFilters } from '../../stories/_table-filters';
 
 type Row = { name: string; status: string; clicks: number };
@@ -185,4 +186,44 @@ export const SetWidths: StoryObj = {
     {/* No filter bar: five rows, all on view. why: guidelines/dense-tables.md#give-a-long-table-its-filter-bar */}
     <Card title="Loaded"><DataTable columns={sizedColumns} rows={rows} selectable={false} pager={false} /></Card>
   </div>,
+};
+
+type Note = { name: string; brief: string; review: string; clicks: number };
+const notes: Note[] = [
+  { name: 'Nutra — DE push', brief: 'Push the spring offer to returning buyers in the north.', review: 'The landing page loads slowly on older phones. Check the image sizes.', clicks: 48210 },
+  { name: 'Sweeps — BR pop', brief: 'Test two prize pages against the current one for a week.', review: 'The second prize page wins on sign-ups. Keep it for the next round.', clicks: 91032 },
+  { name: 'Dating — FR native', brief: 'Move the budget from the weekend to weekday evenings.', review: 'Weekday evenings bring more replies. The cost per reply stays the same.', clicks: 33890 },
+];
+const noteColumns: Column<Note>[] = [
+  { key: 'name', label: 'Campaign', cell: 'title' },
+  { key: 'brief', label: 'Brief', cell: 'long' },
+  { key: 'review', label: 'Review', cell: 'long' },
+  { key: 'clicks', label: 'Clicks', num: true, width: '10ch', render: (r) => r.clicks.toLocaleString() },
+];
+export const ScrollFrame: StoryObj = {
+  parameters: FULL_WIDTH,
+  render: function Render() {
+    const { bar, shown } = useTableFilters(notes, { search: 'Search notes', placeholder: 'Campaign or note', label: 'Note filters', text: (r) => `${r.name} ${r.brief} ${r.review}`, facets: [] });
+    return <div className="ui-card-stack">
+      {bar}
+      <Card title="Campaign notes">
+        <BusyRegion busy={false} message="Notes loaded">
+          <DataTable columns={noteColumns} rows={shown} selectable={false} pager={false} empty="No notes match" scroll scrollLabel="Campaign notes" />
+        </BusyRegion>
+      </Card>
+    </div>;
+  },
+};
+
+export const LongFrame: StoryObj = {
+  parameters: FULL_WIDTH,
+  render: function Render() {
+    const { bar, shown } = useCampaignFilters(serverRows.slice(0, 40));
+    return <div className="ui-card-stack">
+      {bar}
+      <div className="ui-card">
+        <DataTable columns={columns} rows={shown} selectable={false} pager={false} empty="No campaigns match" pinnedIdentity scrollLabel="Campaigns" />
+      </div>
+    </div>;
+  },
 };

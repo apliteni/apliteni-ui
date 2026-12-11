@@ -21,6 +21,7 @@ export type Column<T> = {
    * change, so a reload does not move the columns. Longer content still widens it. #832
    */
   width?: string;
+  className?: string;
 };
 export type TableSort<T> = { key: (keyof T & string) | undefined; dir: 1 | -1 };
 export type PinnedIdentity<T> = boolean | (keyof T & string);

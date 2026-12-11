@@ -534,8 +534,8 @@ test('a hovered row keeps room inside its fill and no line crosses its corners',
 });
 
 test('the hover-row check rejects a sheet that loses an end room or a dropped line', () => {
-  const headerLine = ',\n.ui-table--hover:not(.ui-table--zebra) thead:has(+ tbody > tr:first-child:hover) > tr > th';
-  const rowAbove = '.ui-table--hover:not(.ui-table--zebra) tbody tr:has(+ tr:hover) > :is(td, th),\n';
+  const headerLine = ',\n.ui-table--hover:not(.ui-table--zebra) thead:has(+ tbody > tr:first-child:hover:not(:where(.ui-table__empty))) > tr > th';
+  const rowAbove = '.ui-table--hover:not(.ui-table--zebra) tbody tr:has(+ tr:hover:not(:where(.ui-table__empty))) > :is(td, th),\n';
   const variantRoom = /:where\(\.ui-table--hover:not\(\.ui-table--zebra\)\):is\(\.ui-table--dense, \.ui-table--compact\) :is\(th, td\):last-child \{[^}]*\}/;
   for (const [name, mutated] of [
     ['row table line', CSS.replace(`${ROW_TABLE} tbody > tr > :is(td, th) { border-bottom: 0; }`, '')],
@@ -562,7 +562,7 @@ const hoverShorthands = (css) => {
   const at = css.indexOf(EDGE_LINES);
   assert.ok(at > 0, 'the hovered row must draw its edge lines');
   return [...css.slice(at).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    .filter(([, selector, body]) => selector.includes('tr:hover:not(.is-target)') && /(?:^|[;\s])background\s*:/.test(body))
+    .filter(([, selector, body]) => selector.includes('tr:hover:not(:where(.ui-table__empty)):not(.is-target)') && /(?:^|[;\s])background\s*:/.test(body))
     .map(([, selector]) => selector.trim());
 };
 
@@ -571,8 +571,8 @@ test('a hover rule changes the row fill without wiping its edge lines', () => {
 });
 
 test('the hover-fill check rejects a drawer row that sets the background shorthand', () => {
-  const mutated = CSS.replace('tr:hover:not(.is-target) > :is(td, th) { background-color: var(--surface); }',
-    'tr:hover:not(.is-target) > :is(td, th) { background: var(--surface); }');
+  const mutated = CSS.replace('tr:hover:not(:where(.ui-table__empty)):not(.is-target) > :is(td, th) { background-color: var(--surface); }',
+    'tr:hover:not(:where(.ui-table__empty)):not(.is-target) > :is(td, th) { background: var(--surface); }');
   assert.notEqual(mutated, CSS, 'the drawer hover rule must exist to be changed');
   assert.equal(hoverShorthands(mutated).length, 1);
 });
@@ -968,11 +968,13 @@ const SHAPES = {
   'a vanilla zebra table in a card': '<div class="ui-card"><table class="ui-table ui-table--zebra"></table></div>',
   'a React dense table in a card': '<div class="ui-card"><div class="ui-table-scroll">'
     + '<table class="ui-table ui-table--dense"></table></div></div>',
+  'a React dense table in a busy region in a card': '<div class="ui-card"><div class="ui-busy"><div class="ui-busy__body">'
+    + '<div class="ui-table-scroll"><table class="ui-table ui-table--dense"></table></div></div></div></div>',
 };
 
 function bleedReaches(css, shapes = SHAPES) {
   const selectors = rulesIn(css)
-    .filter(({ selector, body }) => selector.startsWith('.ui-card >') && /margin-inline/.test(body))
+    .filter(({ selector, body }) => /^(\.ui-card >|:is\(\.ui-card, )/.test(selector) && /margin-inline/.test(body))
     .map(({ selector }) => selector);
   assert.ok(selectors.length >= 2, `the card bleed is gone from the sheet: ${selectors.length} rule(s)`);
   const missed = [];
@@ -1001,4 +1003,57 @@ test('the bleed gate rejects a wrapper that puts the table out of reach', () => 
     'a table one wrapper further from the card must be reported',
   );
   assert.throws(() => bleedReaches(CSS.replace(/margin-inline/g, 'margin-left')), /card bleed is gone/);
+});
+
+const TOKEN_CSS = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../tokens/tokens.css"), "utf8");
+const frameAt = (width, html) => new JSDOM(`<style>${flatAt(TOKEN_CSS, width)}${flatAt(CSS, width)}</style>${html}`);
+
+test('the frame caps its height only around a sticky header', () => {
+  const dom = frameAt(1280, '<div class="ui-table-scroll" id="pinned"><table class="ui-table ui-table--pinned"></table></div>'
+    + '<div class="ui-table-scroll" id="plain"><table class="ui-table"></table></div>'
+    + '<div class="ui-table-scroll" id="sticky"><table class="ui-table ui-table--sticky ui-table--pinned"></table></div>');
+  try {
+    const { document, getComputedStyle } = dom.window;
+    const cap = (id) => getComputedStyle(document.getElementById(id)).maxHeight;
+    assert.equal(cap('pinned'), 'none', 'a pinned table grows with the page');
+    assert.equal(cap('plain'), 'none', 'a plain frame grows with the page');
+    assert.ok(Math.abs(parseFloat(cap('sticky')) - dom.window.innerHeight * 0.7) < 0.01, 'a sticky header sticks inside a capped frame');
+  } finally { dom.window.close(); }
+});
+
+test('a running-text column keeps its 320px floor at every window width, so a narrow frame scrolls', () => {
+  const floor = (width) => {
+    const dom = frameAt(width, '<table class="ui-table ui-table--dense"><tbody><tr><td class="ui-table__long">Note</td></tr></tbody></table>');
+    try { return dom.window.getComputedStyle(dom.window.document.querySelector('td')).minWidth; } finally { dom.window.close(); }
+  };
+  const paragraph = /--panel-sm:\s*(\d+px)/.exec(TOKEN_CSS)[1];
+  for (const width of [390, 560, 561, 1280, 2560]) assert.equal(floor(width), paragraph, `${width}px: a window width cannot tell a narrow card from a wide one`);
+});
+
+test('the row that says a table is empty takes no hover fill', () => {
+  const css = substitute(CSS, tokensFor('light', 'default')).replace(/:hover\b/g, '.is-probe-hover');
+  const empty = (hovered) => `<tbody><tr class="ui-table__empty${hovered ? ' is-probe-hover' : ''}"><td colspan="2">No rows</td></tr></tbody>`;
+  const head = '<thead><tr><th>Campaign</th><th>Clicks</th></tr></thead>';
+  const shapes = {
+    plain: (body) => `<table class="ui-table ui-table--hover">${head}${body}</table>`,
+    dense: (body) => `<table class="ui-table ui-table--hover ui-table--dense">${head}${body}</table>`,
+    frame: (body) => `<div class="ui-table-scroll"><table class="ui-table ui-table--hover">${head}${body}</table></div>`,
+    flat: (body) => `<section class="ui-card ui-card--flat"><table class="ui-table ui-table--hover">${head}${body}</table></section>`,
+  };
+  const paint = (style) => [style.backgroundColor, style.backgroundImage, style.borderTopLeftRadius, style.borderBottomColor, style.borderBottomWidth].join(' ');
+  let measured = 0;
+  for (const [name, shape] of Object.entries(shapes)) {
+    const dom = new JSDOM(`<style>${css}</style><div id="rest">${shape(empty(false))}</div><div id="hover">${shape(empty(true))}</div>`
+      + `<div id="data">${shape('<tbody><tr class="is-probe-hover"><td>Demo</td><td>12</td></tr></tbody>')}</div>`);
+    try {
+      const { document, getComputedStyle } = dom.window;
+      const at = (id, part) => getComputedStyle(document.querySelector(`#${id} ${part}`));
+      for (const part of ['tbody tr', 'tbody td', 'thead th']) {
+        assert.equal(paint(at('hover', part)), paint(at('rest', part)), `${name}: the hovered empty row changes the ${part} paint`);
+      }
+      assert.notEqual(at('data', 'tbody td').backgroundColor, at('rest', 'tbody td').backgroundColor, `${name}: a hovered data row keeps its fill`);
+      measured++;
+    } finally { dom.window.close(); }
+  }
+  assert.equal(measured, Object.keys(shapes).length, 'every shape must be measured');
 });

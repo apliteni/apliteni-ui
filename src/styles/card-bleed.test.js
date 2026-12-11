@@ -76,9 +76,12 @@ const PAGE = `<div class="ui-app"><main class="ui-app__main"><h1>Campaigns</h1>
   <section class="ui-card" id="rows"><table class="ui-table ui-table--hover">${ROWS}</table></section>
   <section class="ui-card" id="frame"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></section>
   <section class="ui-card" id="dense"><div class="ui-table-scroll"><table class="ui-table ui-table--hover ui-table--dense">${ROWS}</table></div></section>
+  <section class="ui-card" id="busy"><div class="ui-busy"><span class="ui-sr">Rows loaded</span><div class="ui-busy__body"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></div></div></section>
   <section class="ui-card" id="viewer"><div class="ui-card__viewer"><div class="ui-toolbar"></div></div></section>
   <section class="ui-card ui-card--flat" id="flat"><table class="ui-table ui-table--hover">${ROWS}</table></section>
   <section class="ui-card ui-card--flat" id="flat-frame"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></section>
+  <section class="ui-card ui-card--flat" id="flat-busy"><div class="ui-busy"><span class="ui-sr">Rows loaded</span><div class="ui-busy__body"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></div></div></section>
+  <section class="ui-card" id="busy-titled"><h2 class="ui-card__title">Campaigns</h2><div class="ui-busy"><span class="ui-sr">Rows loaded</span><div class="ui-busy__body"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></div></div></section>
   <section class="ui-card ui-card--flat" id="flat-ring"><div class="ui-table-scroll ringed"><table class="ui-table ui-table--hover ui-table--pinned">${ROWS}</table></div></section>
   <section class="ui-card ui-card--flat ui-card--pad-sm" id="flat-sm"><table class="ui-table ui-table--hover">${ROWS}</table></section>
   <section class="ui-card ui-card--flat" id="flat-row"><div class="ui-card__row"><div>Weekly summary</div></div></section>
@@ -93,6 +96,8 @@ function side(getComputedStyle, el, end) {
   const s = getComputedStyle(el);
   return { margin: px(s[`margin${end}`]), border: px(s[`border${end}Width`]), padding: px(s[`padding${end}`]) };
 }
+
+const framed = (card) => card.querySelector(':scope > .ui-busy > .ui-busy__body > *') ?? card.firstElementChild;
 
 /** True when a computed colour paints nothing: transparent, or an alpha of 0. */
 const clear = (colour) => /^rgba\(0, 0, 0, 0\)$|^transparent$|\/\s*0\)$/.test(colour);
@@ -109,9 +114,9 @@ export function checkBleed(given = SHEETS, widths = WIDTHS) {
       const { document, getComputedStyle } = dom.window;
       const at = (what) => `${theme} ${width}px ${what}`;
       const radius = getComputedStyle(document.documentElement).getPropertyValue('--radius-md').trim();
-      for (const id of ['rows', 'frame', 'dense', 'viewer']) {
+      for (const id of ['rows', 'frame', 'busy', 'dense', 'viewer']) {
         const card = document.getElementById(id);
-        const part = card.firstElementChild;
+        const part = framed(card);
         const c = side(getComputedStyle, card, 'Left');
         const bleed = -side(getComputedStyle, part, 'Left').margin;
         const hang = -c.margin;
@@ -119,22 +124,22 @@ export function checkBleed(given = SHEETS, widths = WIDTHS) {
         // The one geometry in both themes, so nothing moves when the theme changes (#900).
         if (c.padding !== SPACE_6) problems.push(at(`#${id}: the side inset moved to ${c.padding}px`));
         if (hang !== 0) problems.push(at(`#${id}: the card hangs ${hang}px past the column`));
-        if (['rows', 'frame'].includes(id) && bleed !== c.padding) problems.push(at(`#${id}: the part bleeds ${bleed}px through a ${c.padding}px side inset`));
+        if (['rows', 'frame', 'busy'].includes(id) && bleed !== c.padding) problems.push(at(`#${id}: the part bleeds ${bleed}px through a ${c.padding}px side inset`));
         if (id === 'viewer' && bleed !== c.padding) problems.push(at(`#viewer: the viewer bleeds ${bleed}px through a ${c.padding}px side inset`));
         measured += 1;
       }
       // A flat card that frames a row table hangs by the reach and pads by it, so its text edge
       // is the column's edge, and only a row's band reaches past it (#1009).
-      for (const id of ['flat', 'flat-frame']) {
+      for (const id of ['flat', 'flat-frame', 'flat-busy']) {
         const card = document.getElementById(id);
-        const part = card.firstElementChild;
+        const part = framed(card);
         const c = side(getComputedStyle, card, 'Left');
         const bleed = -side(getComputedStyle, part, 'Left').margin;
         const hang = -c.margin;
         if (c.border + c.padding - hang !== 0) problems.push(at(`#${id}: the card's text edge sits ${c.border + c.padding - hang}px off the page's content edge`));
         if (!(bleed > 0 && bleed === c.padding)) problems.push(at(`#${id}: the part bleeds ${bleed}px through a ${c.padding}px reach`));
         // The end cell, and the frame's side band, give the bleed back to the text edge.
-        const given = side(getComputedStyle, card.querySelector('th'), 'Left').padding + (id === 'flat-frame' ? side(getComputedStyle, part, 'Left').border : 0);
+        const given = side(getComputedStyle, card.querySelector('th'), 'Left').padding + (part.classList.contains('ui-table-scroll') ? side(getComputedStyle, part, 'Left').border : 0);
         if (given !== bleed) problems.push(at(`#${id}: the first column sits ${bleed - given}px off the card's text edge`));
         // The header rule starts on the text edge, so only a band reaches past it.
         const th = getComputedStyle(card.querySelector('th'));
@@ -156,6 +161,13 @@ export function checkBleed(given = SHEETS, widths = WIDTHS) {
       const ringed = getComputedStyle(document.querySelector('#flat-ring tr.hovered').firstElementChild).clipPath;
       if (!/^inset\(.* round /.test(ringed)) problems.push(at(`#flat-ring: the ring's clip cuts the hovered row's round start square, as ${ringed}`));
       // A card that holds a row table keeps its 12px corners at the top, plain or flat (#1009).
+      const edges = (id) => { const cs = getComputedStyle(framed(document.getElementById(id))); return [cs.marginTop, cs.marginBottom, cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius]; };
+      for (const [direct, busy] of [['frame', 'busy'], ['flat-frame', 'flat-busy']]) {
+        if (direct === 'frame' && edges(direct)[1] === '0px') problems.push(at(`#${direct}: the frame stops short of the card's bottom edge`));
+        if (edges(busy).join() !== edges(direct).join()) problems.push(at(`#${busy}: the frame's top, bottom and corners are ${edges(busy).join(' ')}, not ${edges(direct).join(' ')} as in #${direct}`));
+      }
+      const titled = edges('busy-titled');
+      if (titled.slice(0, 1).concat(titled.slice(2, 4)).some((v) => v !== '0px')) problems.push(at(`#busy-titled: a frame under the title moves up or rounds its top, as ${titled.join(' ')}`));
       for (const id of ['rows', 'frame', 'flat', 'flat-frame']) {
         const cs = getComputedStyle(document.getElementById(id));
         const top = [cs.borderTopLeftRadius, cs.borderTopRightRadius];
@@ -212,7 +224,7 @@ export function checkBleed(given = SHEETS, widths = WIDTHS) {
 test('a card and its parts keep one geometry in both themes, so a theme change moves nothing', () => {
   const { problems, measured } = checkBleed();
   assert.deepEqual(problems, []);
-  assert.equal(measured, 2 * WIDTHS.length * 11, 'every theme, width and part must be measured');
+  assert.equal(measured, 2 * WIDTHS.length * 12, 'every theme, width and part must be measured');
 });
 
 test('the bleed check rejects the hangs, bleeds, insets and lost box of 0.190.0', () => {
@@ -275,7 +287,7 @@ test('the bleed check rejects the hangs, bleeds, insets and lost box of 0.190.0'
     ['the flat table margins', swap('table', 'margin-top: calc(-1 * var(--ui-card-pad-block));', 'margin-top: calc(-1 * var(--space-6));'), '#flat: the table hangs 24/0px out', 1280],
     // The flat card's table takes the row table card's reach and end cells (#1009).
     ['the flat cell inset', swap('table', '{ --cell-edge: var(--cell-gap); }', '{ --cell-edge: var(--space-6); }'), "#flat: the first column's text stands 8px", 1280],
-    ['the flat frame inset', swap('table', '.ui-card--flat > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: var(--cell-gap); }\n/* #900', '.ui-card--flat > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: var(--space-6); }\n/* #900'), "#flat-frame: the first column's text stands 8px", 1280],
+    ['the flat frame inset', swap('table', ':is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: var(--cell-gap); }\n/* #900', ':is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) { --cell-edge: var(--space-6); }\n/* #900'), "#flat-frame: the first column's text stands 8px", 1280],
     // A frame that keeps its 4px side bands again sets the text 4px inside the card's edge.
     ['the flat frame band', swap('table', '{ border-width: var(--space-1) 0 0; }', '{ border-width: var(--space-1) var(--space-1) 0; }'), "#flat-frame: the first column's text stands 4px", 1280],
     ['the flat phone cell', swap('table', ':is(*, .ui-table--comfortable)) { --ui-table-reach: var(--space-3); }', ':is(*, .ui-table--comfortable)) { --ui-table-reach: var(--space-4); }'), "#flat: the first column's text stands -4px", 390],

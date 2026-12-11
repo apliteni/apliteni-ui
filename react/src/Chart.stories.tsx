@@ -108,7 +108,7 @@ export const SparkInScrollingTable: StoryObj = {
     return <Card>
       <div className="ui-filter-bar"><SearchField ariaLabel="Filter accounts" value={query} onChange={(event) => setQuery(event.currentTarget.value)} /></div>
       <div className="ui-table-scroll" role="region" aria-label="Cash trends">
-      <table className="ui-table ui-table--hover">
+      <table className="ui-table ui-table--hover ui-table--sticky">
         <thead><tr><th scope="col">Account</th><th scope="col">Cash trend</th></tr></thead>
         <tbody>
           {accounts.map((i) => (

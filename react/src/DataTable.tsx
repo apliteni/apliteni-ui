@@ -40,7 +40,7 @@ export type DataTableProps<T> = {
   footer?: ReactNode;
   /** A caption read by assistive technology only. */
   caption?: string;
-  dense?: boolean; density?: 'default' | 'dense' | 'compact' | 'comfortable'; stickyHeader?: boolean;
+  dense?: boolean; density?: 'default' | 'dense' | 'compact' | 'comfortable'; stickyHeader?: boolean; scroll?: boolean;
   /** `true` pins column 0. A column key pins that column, so a date can stand before the pinned identity. At 560px and below no column is pinned, and the whole table scrolls. */
   pinnedIdentity?: PinnedIdentity<T>; scrollLabel?: string; empty?: ReactNode;
   pageSize?: number; pageSizes?: readonly number[] | null; onPageSizeChange?: (size: number) => void;
@@ -74,7 +74,7 @@ const tableClass = ({ hover, zebra, dense, density, stickyHeader, pinnedIdentity
 }) => ['ui-table', hover && 'ui-table--hover', zebra && 'ui-table--zebra', (density === 'dense' || (!density && dense)) && 'ui-table--dense', density === 'compact' && 'ui-table--compact', density === 'comfortable' && 'ui-table--comfortable', stickyHeader && 'ui-table--sticky', pinnedIdentity && 'ui-table--pinned'].filter(Boolean).join(' ');
 
 export function DataTable<T extends { name: string }>({
-  columns, rows, zebra = false, hover = true, rowState, footer, caption, dense = false, density, stickyHeader = false, pinnedIdentity = false, scrollLabel, empty, pageSize, pageSizes = null, onPageSizeChange, pager = true,
+  columns, rows, zebra = false, hover = true, rowState, footer, caption, dense = false, density, stickyHeader = false, scroll = false, pinnedIdentity = false, scrollLabel, empty, pageSize, pageSizes = null, onPageSizeChange, pager = true,
   pagerLabel, pagerTotalLabel, scrollOnPageChange, loading = false,
   selectable = true, selected = new Set<string>(),
   onToggle = () => {}, onTogglePage = () => {}, sort: controlledSort, onSortChange,
@@ -85,7 +85,7 @@ export function DataTable<T extends { name: string }>({
   // named keyboard stop and draws the kit's inward ring, so a trackpad, a finger
   // and the arrow keys all get to the far columns; the pair of buttons that used to
   // stand above it is retired. why: docs/components/tables-and-figures.md#data-table
-  const scrollable = stickyHeader || pinnedIdentity;
+  const scrollable = scroll || stickyHeader || pinnedIdentity;
   const sized = columns.some((c) => c.width);
   const table = useRef<HTMLTableElement>(null);
   const strip = usePagerStrip(table, columns, rows);
