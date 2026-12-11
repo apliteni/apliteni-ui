@@ -134,6 +134,9 @@
   /* muted-ink: state — unavailable control */ color: var(--disabled-ink-bare);
 }
 .ui-dropdown__value { color: var(--strong); font-weight: 600; letter-spacing: 0.01em; }
+.ui-dropdown__values { display: flex; min-width: 0; }
+.ui-dropdown__values > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-dropdown__values > :nth-child(2) { flex: none; white-space: pre; }
 /* A text trigger: its words and the caret stand on the surface, with no pill, so it
    reads inline with the text around it. The edge stays transparent at rest, and the
    hover edge, the ring and the off paint above are the trigger's own. The negative
@@ -426,9 +429,9 @@
   .ui-dropdown__item:hover { border: 1px solid Highlight; padding: 8px 11px; }
   /* The tint is gone in forced colours, so the chosen row takes the system highlight. It
      keeps it under the pointer and as the search cursor, or its HighlightText tick is lost. */
-  .ui-dropdown__item.is-selected,
-  .ui-dropdown__item.is-selected:hover:not(:focus-visible),
-  .ui-dropdown__item.is-selected.is-active { background: Highlight; color: HighlightText; }
+  .ui-dropdown__item.is-selected:not(.is-disabled),
+  .ui-dropdown__item.is-selected:not(.is-disabled):hover:not(:focus-visible),
+  .ui-dropdown__item.is-selected:not(.is-disabled).is-active { background: Highlight; color: HighlightText; }
   /* A chosen row's ring stands on its own Highlight ground, so the system Highlight ring would
      meet itself. It takes HighlightText, the pair's other half, as Archive does in a chosen row (#970).
      Only the focused row sets it, so a control inside the row keeps its own ring. #1018 */
@@ -467,6 +470,39 @@
 .ui-dropdown__tick svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.4; }
 .ui-dropdown__item.is-selected .ui-dropdown__tick { visibility: visible; color: var(--selected-ink); } /* motion: still — a mark inside a row whose highlight changes at once; picking it closes the panel, which fades out over --dur-med */
 .ui-dropdown__item.is-selected .ui-dropdown__label { color: var(--selected-ink); }
+.ui-dropdown__box {
+  position: relative;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-xs);
+  background: var(--field-bg); /* code-bg: inherit — control paint inside the box; no chip is written in it. */
+}
+.ui-dropdown__item.is-selected > .ui-dropdown__box { border-color: var(--selected-ink); }
+.ui-dropdown__item.is-selected > .ui-dropdown__box::after {
+  content: "";
+  position: absolute;
+  left: 5.5px; top: 2px;
+  width: 5px; height: 10px;
+  border: solid var(--selected-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg); /* motion: still — the turn is the tick's shape, not travel; it lands at once with the box's fill */
+}
+.ui-dropdown__item.is-disabled > .ui-dropdown__box { background: var(--disabled-surface); border-color: var(--disabled-border); /* code-bg: inherit — control paint inside the box; no chip is written in it. */ }
+.ui-dropdown__item.is-disabled.is-selected > .ui-dropdown__box { background: var(--disabled-ink); border-color: var(--disabled-ink); }
+.ui-dropdown__item.is-disabled.is-selected > .ui-dropdown__box::after { border-color: var(--disabled-surface); }
+@media (hover: hover) {
+  .ui-dropdown__item:not(.is-selected):not(.is-disabled):hover:not(:focus-visible) > .ui-dropdown__box { border-color: var(--strong); }
+}
+@media (forced-colors: active) {
+  .ui-dropdown__item.is-selected:not(.is-disabled) > .ui-dropdown__box { background: Highlight; }
+  .ui-dropdown__item.is-selected:not(.is-disabled) > .ui-dropdown__box,
+  .ui-dropdown__item.is-selected:not(.is-disabled) > .ui-dropdown__box::after { border-color: HighlightText; }
+  .ui-dropdown__item.is-disabled > .ui-dropdown__box,
+  .ui-dropdown__item.is-disabled.is-selected > .ui-dropdown__box { background: Canvas; border-color: GrayText; }
+  .ui-dropdown__item.is-disabled.is-selected > .ui-dropdown__box::after { border-color: GrayText; }
+}
 .ui-dropdown__item.is-selected :is(.ui-dropdown__badge, .ui-dropdown__desc) { color: var(--selected-ink); }
 /* A leading or a trailing glyph takes the row's ink. A disabled or destructive row keeps
    its state ink. #877 */
@@ -476,15 +512,19 @@
    chosen row's Highlight, and they set text on a Canvas backplate. So the title, the glyphs and
    Archive opt out and take HighlightText, the Highlight pair, as a current nav row does. Archive's
    ring takes it too, as the system ring is Highlight. Under the pointer Archive keeps the system
-   button pair and ring. #970 */
+   button pair and ring. #970 A disabled chosen row has no band, so its Archive is GrayText on
+   Canvas with a CanvasText ring. #1106 */
 @media (forced-colors: active) {
-  .ui-dropdown__item.is-selected .ui-dropdown__label,
+  .ui-dropdown__item.is-selected:not(.is-disabled) .ui-dropdown__label,
   .ui-dropdown__item.is-selected:not(.is-disabled, .is-danger) > :is(.ui-dropdown__ic, .ui-dropdown__more),
-  .ui-dropdown__item.is-selected .ui-dropdown__archive:not(:hover) { forced-color-adjust: none; color: HighlightText; }
+  .ui-dropdown__item.is-selected:not(.is-disabled) .ui-dropdown__archive:not(:hover) { forced-color-adjust: none; color: HighlightText; }
   /* After the check's --selected-ink rule, so the system pair wins at equal specificity. */
-  .ui-dropdown__item.is-selected .ui-dropdown__tick { color: HighlightText; }
-  .ui-dropdown__item.is-selected .ui-dropdown__archive:not(:hover) {
+  .ui-dropdown__item.is-selected .ui-dropdown__tick { color: inherit; }
+  .ui-dropdown__item.is-selected:not(.is-disabled) .ui-dropdown__archive:not(:hover) {
     background: transparent; border-color: HighlightText; --ring: var(--ring-width) solid HighlightText; --ring-scroll: var(--ring);
+  }
+  .ui-dropdown__item.is-disabled.is-selected .ui-dropdown__archive:not(:hover) {
+    forced-color-adjust: none; color: GrayText; background: Canvas; border-color: GrayText; --ring: var(--ring-width) solid CanvasText; --ring-scroll: var(--ring);
   }
 }
 
@@ -544,6 +584,10 @@
 /* The chosen row's tint takes the option ink to 3.36:1, so a chosen option that became
    unavailable takes the plain disabled ink: 4.55:1 or more on the tint. #888 */
 .ui-dropdown__item.is-selected.is-disabled { /* muted-ink: state — unavailable option on the chosen row's tint */ color: var(--disabled-ink); }
+@media (forced-colors: active) {
+  .ui-dropdown__item.is-disabled,
+  .ui-dropdown__item.is-selected.is-disabled { color: GrayText; }
+}
 /* Body ink at rest, --pink on the way to being pressed. Both states, not hover alone:
    the ring says where the reader is, not that this row ends something.
    why: docs/components/actions.md#dropdown */
@@ -808,6 +852,9 @@
    why: docs/foundations.md#a-field-is-16px-on-a-touch-screen */
 @media (pointer: coarse) {
   .ui-field > .ui-dropdown > .ui-dropdown__trigger { font-size: 16px; }
+}
+@media (pointer: coarse) {
+  .ui-dropdown__item { min-height: var(--tap-min, 44px); }
 }
 
 /* A ghost trigger has no edge to show where it starts, so its value starts on the column

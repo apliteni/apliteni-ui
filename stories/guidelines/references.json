@@ -1452,6 +1452,16 @@
     "pattern": ".ui-dropdown__head-actions {"
    }
   ],
+  "multiple": [
+   {
+    "file": "react/src/dropdown-rows.tsx",
+    "pattern": "if (multiple) return { role: 'menuitemcheckbox' as const, 'aria-checked': selected };"
+   },
+   {
+    "file": "src/styles/dropdown.css",
+    "pattern": ".ui-dropdown__item.is-selected > .ui-dropdown__box { border-color: var(--selected-ink); }"
+   }
+  ],
   "unread-rows": [
    {
     "file": "react/src/dropdown-rows.tsx",

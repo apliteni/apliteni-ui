@@ -509,11 +509,21 @@ export function effectiveBackground(el, win, styleOf = (node) => win.getComputed
 
 // ---- the walk -------------------------------------------------------------
 
-/** The kit's CSS for one theme/accent, fully resolved and rewritten. */
+/** The kit's CSS for one theme/accent, fully resolved and rewritten.
+ *
+ * Pure over (theme, accent) and the most expensive call in the style-rule
+ * sweeps, so the result is remembered: a sweep that measures the same theme and
+ * accent across many grounds parses the sheet once, not once per ground. */
+const kitCssMemo = new Map();
 export function kitCssFor(theme, accent = 'default') {
+  const key = `${theme}:${accent}`;
+  const hit = kitCssMemo.get(key);
+  if (hit) return hit;
   const vars = tokensFor(theme, accent);
   const raw = decomment(STYLE_FILES.map(read).join('\n'));
-  return { vars, css: expandAnchors(desugar(substitute(specialiseContextual(settleEdges(raw)), vars))) };
+  const result = { vars, css: expandAnchors(desugar(substitute(specialiseContextual(settleEdges(raw)), vars))) };
+  kitCssMemo.set(key, result);
+  return result;
 }
 
 /** The element a state tag sits on, given the text in front of the tag.

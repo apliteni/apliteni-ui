@@ -48,7 +48,7 @@ type Story = { render?: (args: unknown, ctx: unknown) => ReactElement; args?: Re
 type StoryModule = { default?: Story } & Record<string, unknown>;
 const modules = import.meta.glob<StoryModule>(['./**/*.stories.tsx', '../../stories/**/*.stories.tsx'], { eager: true });
 const THEMES = ['light', 'dark'];
-const CHOSEN = '.ui-filter-bar .ui-dropdown__item.is-selected';
+const CHOSEN = '.ui-filter-bar .ui-dropdown__item.is-selected[role="option"]';
 /* The stories that draw a filter bar today render 24 chosen rows between them
  * per theme, across 7 stories. The floor is the count, so a story that drops
  * its filter bar fails here. */

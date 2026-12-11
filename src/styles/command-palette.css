@@ -23,7 +23,9 @@
   --cmdk-list-h: 332px;
 
   position: fixed;
-  inset: 0;
+  inset-block: 0;
+  left: 0;
+  width: 100vw;
   /* One above the drawer, one below the confirm: a palette is summoned
      deliberately and must be seen, so it paints over a drawer that was already
      open; a confirm is a question about what is under it and paints over both. */

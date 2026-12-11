@@ -5,13 +5,13 @@ import {
 } from 'react';
 import {
   dropdownMatch, dropdownFiltering, filterPanelFit, transitionMs, dropdownViewportFit,
-  dropdownHeightFit, dropdownLift, dropdownSide, dropdownReveal, dropdownRest, dropdownSnap, filterPanelRow,
+  dropdownHeightFit, dropdownLift, dropdownSide, dropdownReveal, dropdownRest, dropdownSnap, filterPanelRow, dropdownValuesText, dropdownValuesName,
 } from '@apliteni/apliteni-ui';
 import { useIsoLayoutEffect } from './dialog';
 import { Avatar } from './primitives/Avatar';
 import { FieldContext } from './fieldContext';
 import {
-  AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, rowState, shownOf, type DropdownError, type DropdownHead, type DropdownItem,
+  AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, rowState, shownOf, TriggerValue, type DropdownError, type DropdownHead, type DropdownItem,
   type DropdownRowProps,
 } from './dropdown-rows';
 
@@ -79,6 +79,7 @@ export type DropdownProps = {
   placeholder?: string;
   /** Inferred from the items when it is left out, exactly as the factory infers it. */
   variant?: 'select' | 'menu';
+  multiple?: boolean;
   items?: DropdownEntry[];
   /** Grouped alternative to `items`. */
   sections?: DropdownSection[];
@@ -147,6 +148,11 @@ const triggerName = (
 };
 
 const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(' ');
+
+const checkedOf = (multiple: boolean, value: string | undefined, rows: DropdownItem[]) => {
+  const labels = multiple && value == null ? rows.filter((it) => it.selected).map((it) => it.label) : [];
+  return labels.length ? { labels, text: dropdownValuesText(labels), heard: dropdownValuesName(labels) } : null;
+};
 
 const isRow = (it: DropdownEntry): it is DropdownItem =>
   Boolean(it) && it !== '---' && !(it as { separator?: boolean }).separator;
@@ -217,7 +223,7 @@ const SEARCH_DEFAULTS = {
 };
 
 export function Dropdown({
-  value, selectedValue, placeholder = 'Select…', variant, items, sections,
+  value, selectedValue, placeholder = 'Select…', variant, multiple = false, items, sections,
   head, header, footer, error, triggerContent, triggerClass = '', ghost = false, disabled = false, chevron = true,
   size, align = 'start', direction = 'down', scroll = false, search = false,
   ariaLabel, title, id, panelClass = '',
@@ -418,8 +424,8 @@ export function Dropdown({
     placeholder: given_.placeholder || counted || SEARCH_DEFAULTS.placeholder,
     label: given_.label || counted,
   } : null;
-  const isSelect = variant === 'select'
-    || (variant == null && rows.some((it) => it.selected || it.value != null));
+  const isSelect = !multiple && (variant === 'select'
+    || (variant == null && rows.some((it) => it.selected || it.value != null)));
   const listRole = isSelect ? 'listbox' : 'menu';
   // With a field in it the panel is a dialog — a listbox may own only options and
   // groups — and every row inside becomes an option, a row carrying an href included.
@@ -442,8 +448,9 @@ export function Dropdown({
   }, [givenKey, pick]);
   const picked = pickedKey != null ? rows.find((it) => keyOf(it) === pickedKey) : undefined;
   const controlled = selectedValue !== undefined ? rows.find((it) => it.value === selectedValue) : undefined;
-  const shown = value != null ? value
-    : (isSelect ? shownOf(selectedValue !== undefined ? controlled : picked ?? given) : null);
+  const checked = checkedOf(multiple, value, rows);
+  const shown = value ?? checked?.text
+    ?? (isSelect ? shownOf(selectedValue !== undefined ? controlled : picked ?? given) : null);
   // A picker of people leads the trigger with the chosen row's mark, and with no value a
   // dashed ring beside the placeholder. why: docs/components/content-and-status.md#avatar
   const marked = isSelect && rows.some((it) => it.avatar);
@@ -452,7 +459,9 @@ export function Dropdown({
     : undefined;
   // After a pick the tick follows it, the way selectOption() rewrites the panel —
   // and like it, a disabled row keeps the state it was rendered with.
-  const selectedOf = (it: DropdownItem) => (selectedValue !== undefined
+  const selectedOf = (it: DropdownItem) => (multiple
+    ? !!it.selected
+    : selectedValue !== undefined
     ? it.value === selectedValue
     : pickedKey != null
     ? (it.disabled ? !!it.selected : keyOf(it) === pickedKey)
@@ -748,6 +757,7 @@ export function Dropdown({
 
   const choose = (item: DropdownItem, e: ReactMouseEvent) => {
     if (item.disabled) { e.preventDefault(); return; }
+    if (multiple) { onSelect?.(item.value, item); return; }
     if (isSelect && selectedValue === undefined) setPick({ key: keyOf(item), against: givenKey });
     onSelect?.(item.value, item);
     setOpen(false);
@@ -846,7 +856,7 @@ export function Dropdown({
         disabled && 'is-disabled', entry.danger && 'is-danger', entry.unread && 'is-unread',
         Boolean(sx) && open && entry === active && 'is-active'),
       'data-dd-item': '',
-      ...rowState(asOption, choiceOf(entry), selected),
+      ...rowState(asOption, choiceOf(entry), selected, multiple),
       tabIndex: -1,
       ...(entry.value != null ? { 'data-value': String(entry.value) } : null),
       ...(disabled ? { 'aria-disabled': true as const } : null),
@@ -854,7 +864,7 @@ export function Dropdown({
       ...away.props,
       ...(sx ? { id: rowIds.get(entry), hidden: hiddenBy(entry) || undefined } : null),
       onClick: (e: ReactMouseEvent) => choose(entry, e),
-      children: <RowContent entry={entry} ticked={asOption || slotted} sign={away.sign} />,
+      children: <RowContent entry={entry} ticked={!multiple && (asOption || slotted)} box={multiple} sign={away.sign} />,
     };
     if (entry.actions || entry.onArchive) {
       // Keyed by the row, so the parts of a row that goes go with it, and the focus with them.
@@ -911,7 +921,7 @@ export function Dropdown({
         // The trigger shows only the value. Inside a Field its name is the label and then
         // the value; outside a Field it is its own name and then the value, for a select and
         // a menu alike. #899 why: docs/components/actions.md#dropdown
-        aria-label={triggerName(fieldName, triggerContent, shown, placeholder, ariaLabel, name)}
+        aria-label={triggerName(fieldName, triggerContent, checked?.heard ?? shown, placeholder, ariaLabel, name)}
         title={title}
         aria-describedby={describedBy}
         aria-invalid={invalid}
@@ -923,7 +933,7 @@ export function Dropdown({
             {marked && (chosen?.avatar
               ? <Avatar personKey={chosen.avatar.key} name={chosen.avatar.name} src={chosen.avatar.src} empty={chosen.avatar.empty} />
               : <Avatar empty />)}
-            <span className={cx('ui-dropdown__value', marked && !chosen && 'is-placeholder')}>{shown != null ? shown : placeholder}</span>
+            <TriggerValue checked={checked?.labels} text={shown ?? placeholder} placeholder={marked && !chosen} />
           </span>
         )}
         {chevron && <span className="ui-dropdown__chevron" aria-hidden="true" />}
@@ -970,7 +980,7 @@ export function Dropdown({
                 onChange={(e) => { setQuery(e.target.value); setActiveKey(null); }}
               />
             </div>
-            <div className="ui-dropdown__list" role="listbox" id={listId} aria-label={name} style={cap}>
+            <div className="ui-dropdown__list" role="listbox" id={listId} aria-label={name} aria-multiselectable={multiple || undefined} style={cap}>
               {body}
             </div>
             <div
