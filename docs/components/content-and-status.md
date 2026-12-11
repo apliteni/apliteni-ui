@@ -252,7 +252,8 @@ in 150ms, then folds its height in 250ms, so the content under it moves up one t
 stack, the fold also takes back the gap of the stack. Then the banner is gone, and the kit calls
 `onDismiss`. Under reduced motion the banner goes at once. The focus moves to the next block
 after the banner when that block takes the focus, or else to the first control after the
-banner. To give the focus to the whole next block, give it `tabIndex={-1}` and a name.
+banner. To give the focus to the whole next block, give it `tabIndex={-1}`, a name and the class
+`.ui-focusable`, so that it wears the kit focus ring.
 
 ## Toast
 

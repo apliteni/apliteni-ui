@@ -43,6 +43,10 @@ const readPage = () => {
     media: media ? getComputedStyle(media).display : null,
     sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     focus: document.activeElement?.getAttribute('aria-label') ?? null,
+    ring: document.activeElement?.matches(':focus-visible')
+      ? [getComputedStyle(document.activeElement).outlineStyle, getComputedStyle(document.activeElement).outlineOffset]
+      : null,
+    kitRing: ['solid', getComputedStyle(document.documentElement).getPropertyValue('--ring-offset').trim()],
     cls: window.__cls ?? 0,
     fixed,
     width: innerWidth,
@@ -120,7 +124,9 @@ test('the Callout banner closes by key, by pointer and under reduced motion on e
             checkRest(name, before);
             await closeBy(how, page);
             await page.locator('.ui-callout--banner').waitFor({ state: 'detached' });
-            checkClosed(name, before, await page.evaluate(readPage));
+            const after = await page.evaluate(readPage);
+            checkClosed(name, before, after);
+            if (how === 'key') assert.deepEqual(after.ring, after.kitRing, `${name}: the list does not wear the kit focus ring`);
           } finally {
             await ctx.close();
           }

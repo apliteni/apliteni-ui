@@ -29,7 +29,7 @@ function BannerPage({ title }: { title: string }) {
         media={<div aria-hidden="true" dangerouslySetInnerHTML={{ __html: illo('inbox') }} />}>
         Send a report to your team each Monday. Choose the report, the people and the time.
       </Callout>
-      <section tabIndex={-1} aria-label="Reports">
+      <section className="ui-focusable" tabIndex={-1} aria-label="Reports">
         <Card title="Reports" elevation="flat" rows="space">
           {reports.map(r => <div className="ui-card__row" key={r.name}>
             <div className="lab">{r.name}</div>
