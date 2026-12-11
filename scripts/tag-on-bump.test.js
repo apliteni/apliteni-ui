@@ -1388,20 +1388,30 @@ test('every wait is well inside the job’s own ceiling', needsJq, () => {
   );
 
   // The other half of the arithmetic: round trips, not seconds — halving a sleep
-  // leaves every wall-clock assertion above green and doubles the traffic.
-  // Derived from the same deadlines and the poll intervals the short loops below
-  // pin, because a jumped run pays each loop once and no longer counts them.
-  const roundTrips =
-    3 + // in-flight search, watermark read, dispatch
-    stepWaitSeconds('appear') / 5 + // 24 appear lookups
-    stepWaitSeconds('follow') / 15 + 1 + // 41 follow reads — the first, plus one per sleep
-    1 + // the url read
-    1 + // the confirming read
-    3; // three tries at the conclusion
+  // leaves every wall-clock assertion above green and doubles the traffic. One
+  // un-jumped worst case runs the loops in full and the gh log counts the calls,
+  // so a call added to the step moves this number instead of matching a constant.
+  const worst = runPublishStep({
+    dispatch: {
+      appearAfter: 120,
+      timeline: [
+        { at: 0, status: 'waiting' },
+        { at: 720, status: 'completed', conclusion: 'failure' },
+      ],
+    },
+    failures: {
+      runView: { after: 40, times: 1, exit: 1, stderr: 'HTTP 502: bad gateway\n' },
+      runViewConclusion: { times: 2, exit: 1, stderr: 'HTTP 502: bad gateway\n' },
+    },
+  });
+  assert.equal(worst.status, 1, worst.log);
+  assert.equal(appearLookups(worst), 24, 'the appear loop has to be paid in full for this to be the worst case');
+  assert.equal(followViews(worst), 41, '…and the follow loop too');
+  assert.equal(confirmingViews(worst), 1, '…and the confirming read has to be reached, which the stale `waiting` does');
   assert.equal(
-    roundTrips,
+    worst.calls.length,
     73,
-    `the worst single job makes ${roundTrips} API round trips; the job-level comment says seventy-odd. ` +
+    `the worst single job makes ${worst.calls.length} API round trips; the job-level comment says seventy-odd. ` +
       'That is the in-flight search, the watermark read, the dispatch, 24 appear lookups, 41 follow reads, the url ' +
       'read, the confirming read and three tries at the conclusion — every one of them a call to an API with a ' +
       'rate limit on it.',

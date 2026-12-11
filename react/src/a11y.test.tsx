@@ -24,10 +24,11 @@ const AXE_OPTS: axe.RunOptions = {
   // JSDOM gives a frame no window that axe can reach. The browser axe run reads the frame.
   iframes: false,
 };
-// One theme only. The only axe rule in the runOnly set that reads colour is
-// color-contrast, and it is off; every other rule reads structure, names and
-// size, which a data-theme attribute cannot change. Two themes would run axe
-// twice over the same DOM and double the suite's longest file.
+// One theme only. The test loads no stylesheet, so a data-theme attribute
+// changes no computed style; color-contrast is off, and link-in-text-block, the
+// other rule in the runOnly set that reads colour, reads the same browser
+// defaults under either theme. Two themes would run axe twice over the same DOM
+// and double the suite's longest file.
 const THEMES = ['light'];
 
 type Story = { render?: (args: unknown, ctx: unknown) => ReactElement; args?: Record<string, unknown> };
