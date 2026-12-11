@@ -396,7 +396,8 @@ page bar draws the frame, and the drop does not show on the dark page.
 
 **Every scroll area shows one scroll bar: a thin, rounded, neutral thumb on a clear track.** The
 thumb is `--muted`, the bar is `--space-2` (8px) wide and the ends are `--radius-pill`. It is the
-same rule in both themes, and it adds no token. The page itself keeps its themed bar. On a phone, at
+same rule in both themes, and it adds no token. The page itself keeps its themed bar, and it reserves
+the scrollbar room at all times, so the page does not move sideways when a scrollbar comes. On a phone, at
 560px and below, a table frame, a table card and a card board show no bar, because they scroll
 under a finger. Wider, on a screen that hovers, a table frame and a table card hide the thumb while
 they are idle and show it under the pointer and while focus is inside. The bar keeps its width, so
