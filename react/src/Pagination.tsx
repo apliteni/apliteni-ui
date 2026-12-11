@@ -174,6 +174,10 @@ export function Pagination({
   const nav = useRef<HTMLElement>(null);
   // The step the reader last pressed, until the page it asked for has arrived.
   const pressed = useRef<HTMLButtonElement | null>(null);
+  // The jump field and the rows select, so a tap on their band focuses them the
+  // way a field's wrapper does. #1103
+  const jumpInput = useRef<HTMLInputElement | null>(null);
+  const sizeSelect = useRef<HTMLSelectElement | null>(null);
 
   const uid = id ?? auto;
   const kind = VARIANTS.includes(variant) ? variant : 'steps';
@@ -284,12 +288,14 @@ export function Pagination({
       middle = (
         <span className="ui-pager__jump">
           <label htmlFor={`${uid}-jump`}>Page</label>
-          <input className="ui-input ui-pager__jump-input" id={`${uid}-jump`} type="number"
-            min={1} max={last as number} disabled={loading}
-            value={drafting ? draft : String(at)}
-            onChange={(e) => { setDrafting(true); setDraft(e.target.value); }}
-            onBlur={(e) => leaveJump(e.relatedTarget as Element | null)}
-            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitJump(); } }} />
+          <span className="ui-tap" onClick={() => jumpInput.current?.focus()}>
+            <input ref={jumpInput} className="ui-input ui-input--sm ui-pager__jump-input" id={`${uid}-jump`} type="number"
+              min={1} max={last as number} disabled={loading}
+              value={drafting ? draft : String(at)}
+              onChange={(e) => { setDrafting(true); setDraft(e.target.value); }}
+              onBlur={(e) => leaveJump(e.relatedTarget as Element | null)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitJump(); } }} />
+          </span>
           <span className="ui-pager__jump-of">of {fmt(last as number)}</span>
         </span>
       );
@@ -319,10 +325,19 @@ export function Pagination({
       {sizes.length ? (
         <div className="ui-pager__size">
           <label className="ui-pager__size-label" htmlFor={`${uid}-size`}>Rows</label>
-          <select className="ui-select ui-pager__size-select" id={`${uid}-size`} disabled={loading}
-            value={size} onChange={(e) => onPageSizeChange?.(Number(e.target.value))}>
-            {sizes.map((s) => <option key={s} value={s}>{fmt(s)}</option>)}
-          </select>
+          <span className="ui-tap" onClick={(event) => {
+            if (event.target !== sizeSelect.current) {
+              sizeSelect.current?.focus();
+              if (typeof sizeSelect.current?.showPicker === 'function') {
+                try { sizeSelect.current.showPicker(); } catch { /* no picker in this engine: the focus stays */ }
+              }
+            }
+          }}>
+            <select ref={sizeSelect} className="ui-select ui-select--sm ui-pager__size-select" id={`${uid}-size`} disabled={loading}
+              value={size} onChange={(e) => onPageSizeChange?.(Number(e.target.value))}>
+              {sizes.map((s) => <option key={s} value={s}>{fmt(s)}</option>)}
+            </select>
+          </span>
         </div>
       ) : null}
       {kind === 'steps' ? null : steps}

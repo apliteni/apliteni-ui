@@ -11,7 +11,7 @@
  *   TAP_ZONES=1 node --test stories/tap-zone.test.js
  *
  * Discover subjects from source and check the coverage count.
- * why: docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step
+ * why: docs/foundations.md#a-tap-reaches-the-floor-on-a-touch-screen
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -159,37 +159,32 @@ test('both floors are tokens, each written once', () => {
   );
 });
 
-/* The one block with no width clause: the steps pager promises the floor on every touch
- * screen (docs/components.md#pagination). Each selector in it must name that pager, so no other
- * row grows a layer on a tablet. */
-const TOUCH_ONLY = '.ui-pager--steps';
+/* A layer answers to the pointer, never the window width: #1103 moved the tap floor to
+ * every touch screen, so a tablet held in both hands gets the same 44px a phone does. A
+ * transparent layer is a hover surface too, so the pointer clause is what removes the side
+ * effect of a mouse lighting a control it is not over. */
 const queryProblems = (sheet) => [...sheet.matchAll(/@media\s*([^{]+)\{/g)].flatMap((m) => {
   const q = m[1].trim();
   if (!/\(pointer:\s*coarse\)/.test(q)) return [`"${q}" does not ask about the pointer`];
-  if (/max-width:\s*560px/.test(q)) return [];
-  const selectors = [...blockAt(sheet, m.index).matchAll(/([^{}]+)\{[^{}]*\}/g)].flatMap((r) => splitSelectorList(r[1].trim()));
-  if (!selectors.length) return [`"${q}" holds no rule`];
-  return selectors.filter((sel) => !sel.startsWith(`${TOUCH_ONLY} `)).map((sel) => `"${q}" gives ${sel} a layer at every width`);
+  if (/max-width/.test(q)) return [`"${q}" gates a layer on the window width, not the pointer`];
+  return [];
 });
 
-test('the query asks about the pointer as well as the width', () => {
+test('every layer is gated on the pointer, never the window width', () => {
   const queries = [...css.matchAll(/@media\s*([^{]+)\{/g)].map((m) => m[1].trim());
   assert.ok(queries.length > 0, `${SHEET} has no @media block, so the layer is live everywhere.`);
-  assert.equal(queries.filter((q) => !/max-width:\s*560px/.test(q)).length, 1,
-    `${SHEET} has one block with no width clause, for the steps pager.`);
   assert.deepEqual(
     queryProblems(css), [],
-    `${SHEET} gates a layer on a query that a desktop window dragged narrow also matches, or on `
-    + 'a tablet row the kit does not promise. A transparent layer is a hover surface too, so with '
-    + 'a mouse the control lights up with the cursor 8px off it. A coarse pointer has no hover, '
-    + 'so the clause that earns the layer is the clause that removes the side effect. The phone '
-    + 'step is 560px — the list is in docs/foundations.md#breakpoints and '
-    + 'stories/breakpoints.test.js holds it.',
+    `${SHEET} gates a layer on a query that asks nothing about the pointer, or on a window `
+    + 'width. A transparent layer is a hover surface too, so with a mouse the control lights '
+    + 'up with the cursor 8px off it. A coarse pointer has no hover, so the pointer clause is '
+    + 'the clause that earns the layer and removes the side effect. #1103 moved the floor to '
+    + 'every touch screen, so no width clause remains.',
   );
-  // A tablet layer on another row is refused.
-  const wider = css.replace('.ui-pager--steps .ui-pager__step::after', '.ui-pager--steps .ui-pager__step::after, .ui-tabs__tab::after');
-  assert.notEqual(wider, css, 'the mutation did not apply');
-  assert.deepEqual(queryProblems(wider), ['"(pointer: coarse)" gives .ui-tabs__tab::after a layer at every width']);
+  // A width clause is refused.
+  const narrowed = css.replace('(pointer: coarse)', '(pointer: coarse) and (max-width: 560px)');
+  assert.notEqual(narrowed, css, 'the mutation did not apply');
+  assert.deepEqual(queryProblems(narrowed), ['"(pointer: coarse) and (max-width: 560px)" gates a layer on the window width, not the pointer']);
 });
 
 /** The selectors a `::after` layer is declared on, and the ones given a containing block. */
@@ -389,8 +384,8 @@ const opened = containers
  * of the control it promises: the account's open menu stands in it too, and its rows are menu rows. */
 const FLOOR_ROWS = [
   { within: '.ui-pager--steps .ui-pager__steps', part: 'ui-pager__step', widths: [390, 820], why: 'docs/components.md#pagination' },
-  { within: '.topbar__in .acct', part: 'avatar', widths: [390], why: 'docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step' },
-  { within: '.topbar__in', part: 'toggle', widths: [390], why: 'docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step' },
+  { within: '.topbar__in .acct', part: 'avatar', widths: [390], why: 'docs/foundations.md#a-tap-reaches-the-floor-on-a-touch-screen' },
+  { within: '.topbar__in', part: 'toggle', widths: [390], why: 'docs/foundations.md#a-tap-reaches-the-floor-on-a-touch-screen' },
   { within: '.ui-dropdown__head-actions', part: 'ui-btn', widths: [390], why: 'docs/components.md#dropdown' },
   { within: '.ui-dropdown__item.has-parts', part: 'ui-btn', widths: [390], why: 'docs/components.md#dropdown' },
 ];
@@ -550,7 +545,7 @@ test('the guideline page carries both rules, and its specimen redraws the real e
 test('this gate rejects a sheet that drops the pointer clause', () => {
   // The mutation the source half exists to catch, run against the checker rather
   // than asserted about it. why: AGENTS.md, new gates prove their own rejection.
-  const mutated = css.replace('and (pointer: coarse)', '');
+  const mutated = css.replace('(pointer: coarse)', '');
   const queries = [...mutated.matchAll(/@media\s*([^{]+)\{/g)].map((m) => m[1].trim());
   assert.ok(
     queries.some((q) => !/\(pointer:\s*coarse\)/.test(q)),
@@ -1069,7 +1064,7 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
     });
 
     await t.test('a chart head\'s trend without its layer or its clearance is rejected', async () => {
-      const bare = withCss.replace(/\.ui-chart__range > \.ui-tip-host > \.ui-focusable,\s*\.toggle\s*\)::after/, '.toggle\n  )::after');
+      const bare = withCss.replace(/\s*\.ui-chart__range > \.ui-tip-host > \.ui-focusable,/, '');
       const shut = withCss.replace(/\.ui-chart__range > \.ui-tip-host \{[^}]*\}/, '');
       for (const [why, sheet] of [['layer', bare], ['clearance', shut]]) {
         assert.notEqual(sheet, withCss, `The ${why} mutation did not apply, so it proves nothing.`);
@@ -1477,12 +1472,12 @@ test('measured at 390 on a coarse pointer', { skip: !RUN && 'set TAP_ZONES=1' },
       assert.deepEqual(short, [],
         `${short.length} control(s) in a row that a reader page promises at ${TAP_MIN}x${TAP_MIN} miss it.`);
 
-      // The mutations: the account's 2px and 12px gap and the pager's touch block taken away,
+      // The mutations: the account's 2px and 12px gap and the pager's clearance taken away,
       // which is the sheet as #953 shipped it. Each must come back short. Without the account's
       // block the two layers meet in the 8px gap, and in this rig the account wins the shared
       // strip, so the theme switch is the one that comes back short.
       const noAccount = withCss.replace(/\.topbar__in \.acct \{[^}]*\}/, '');
-      const noPager = withCss.replace(/@media \(pointer: coarse\) \{\s*\.ui-pager--steps[\s\S]*?\n\}/, '');
+      const noPager = withCss.replace(/  \.ui-pager--steps \.ui-pager__steps \{\s*column-gap:[^}]*\}/, '');
       assert.notEqual(noAccount, withCss, 'the account mutation did not apply');
       assert.notEqual(noPager, withCss, 'the pager mutation did not apply');
       const with390 = () => subjects.filter((s2) => /ui-pager--steps|topbar__in/.test(s2.html));

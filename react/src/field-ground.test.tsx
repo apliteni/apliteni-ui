@@ -107,7 +107,8 @@ const THEMES = ['dark', 'light'] as const;
 // Then the payouts search of the two AppShell Account menu words stories (#877).
 // Then the Pagination story of #961, and the six text fields of the DatePicker In Drawer story (#1006).
 // Then the payouts search of the three AppShell group status stories (#965), the requests search of the six Load more stories (#969), six field action fields and a small SearchField with a value (#979), and the nine marks of the Fields RadioList, RadioBlocks and CheckboxBlocks stories (#979). Then the flat Card story's switch, and the search of the Segmented Filter in a toolbar story (#987). The two Period picker search fields went with the showcase (#987). Then the search field of the Iconography set, now a kit SearchField in a toolbar (#1039). Then the eight fields of the Fields Text before and after stories (#979). Then the rows select of the Pagination Scroll to table story (#904).
-const FIELD_COUNT = 275;
+// Then the two text fields and two selects of the Fields Sizes story, and the search field of the SearchField large toolbar story (#1103).
+const FIELD_COUNT = 280;
 
 // Measured in this workspace by the test at the foot of this file, not borrowed
 // from the vanilla gate's table. The two agree, which is what says both halves read

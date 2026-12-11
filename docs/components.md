@@ -291,7 +291,8 @@ accent bar in the underline appearance. A disabled item is text that the user ca
 of zero stays visible. A null or empty badge is not drawn.
 
 **Keyboard and screen reader.** The tabs are native links, and the current one has
-`aria-current="page"`. When the keyboard reaches a tab, the row scrolls to show the tab and its full
+`aria-current="page"`. `ariaCurrent="location"` marks it instead, as a reading bar's section links do.
+When the keyboard reaches a tab, the row scrolls to show the tab and its full
 focus band, and the page does not move. A row that overflows and has only disabled tabs is one
 keyboard stop. In forced colours, both appearances keep a visible mark on the current tab.
 
@@ -348,6 +349,30 @@ named by `current` with the selected style: the strong ink on a quiet fill. Its 
 same ink, and the row keeps the fill under the pointer. In forced colours the row takes the
 system highlight. Its button's name is "Account". The
 initials on the button are hidden from assistive technology, as the [Avatar](#avatar) mark is.
+
+`reading` turns the bar into the reading bar of a documentation page: one row of 52px, two rows of
+104px up to 720px, standing on the page column (`--measure`) and stuck to the top. Wrap the page in
+`.ui-read`, and put its column in `.ui-read__col`, its title in `.ui-read__head` and each section in
+`.ui-read__part`, with the text line `--prose-dense`. The `view` slot takes a `NavTabs` of the
+sections, with `ariaCurrent="location"`. The caller sets `active` to the section in view as the reader scrolls. Its labels keep their room when the current link changes.
+`hideOnScroll` hides the bar on scroll down and brings it back on scroll up, and returns it when the
+keyboard reaches a control in it. `VersionSwitcher` takes `align="end"` so its menu stays in the
+window at the bar's end. `AccountMenu` takes `withTheme` to add the Theme row, whose Auto, Light and
+Dark submenu sits in the same panel.
+
+```tsx
+<div className="ui-read">
+  <TopBar reading hideOnScroll word="Handbook" brandHref="#top"
+    view={<NavTabs items={sections} active="mission" ariaCurrent="location" />}
+    version={<VersionSwitcher versions={versions} value="v3" align="end" />}
+    account={<AccountMenu name="Dana Reyes" email="dana@example.com" withTheme
+      items={[{ label: 'Connect agent', value: 'agent', icon: 'plug' }, { label: 'Feedback', value: 'feedback', icon: 'chat' }]} />} />
+  <main className="ui-read__col">
+    <div className="ui-read__head"><h1 className="ui-page-title">Strategy</h1></div>
+    <section className="ui-read__part" id="mission">…</section>
+  </main>
+</div>
+```
 
 ### Auth shell
 
@@ -931,8 +956,8 @@ state, so the check never sets a disabled option. A long value ends in an ellips
 title shows it in full.
 
 **Size.** In a `Field` the part has the height of a text input. Elsewhere it has the 32px size of a
-row control, and as the first part of a table cell its value starts on the column edge. Below 560px
-on a touch screen, the check and the dismiss mark keep a 44px tap zone. The part stays on one line.
+row control, and as the first part of a table cell its value starts on the column edge. On a touch
+screen, the check and the dismiss mark keep a 44px tap zone. The part stays on one line.
 In a table, set the column's `width` to its widest state, the value with its check and dismiss mark,
 so an act moves no column and no row.
 
@@ -1121,8 +1146,8 @@ row. `neutral` is a deprecated no-op kept for compatibility, and goes at the nex
 `icon` draws a glyph before its label. With `iconOnly`, the glyph is the whole button, and the label
 is its name and its hover title. The wordless choice draws a 32px tile around the 20px view icon,
 which is larger than the 16px lead of a labelled option. Below the phone step it keeps a 44px tap
-zone outside the tile, as the back link does. A small wordless switch on a toolbar is 32px with a
-mouse and 44px on a touch screen.
+zone outside the tile, as the back link does. A small wordless switch on a toolbar is 32px, and on
+a touch screen its tap layer gives 44px.
 
 **What the user sees.** Each option is a square-cornered tile with a 1px edge. By default the
 chosen tile has the grey selected fill, no edge and a semibold label, with no accent. It shows no
@@ -1198,7 +1223,7 @@ and `onAdd` add a Filter control after the chips. Its menu holds one section for
 the bar does not show, with a search field from ten values. When you add the filter in the same
 update, the focus goes to the new chip. `clearLabel`, `clearVariant` and `addLabel` change the words
 and the look. `size="sm"` gives the chips, Filter and Clear all the
-[small control height](#toolbar). Without `size`, a chip is 40px high.
+[small control height](#toolbar). Without `size`, a chip is 36px high.
 
 **What the user sees.** A chip shows only the chosen value, or the filter name without a value. Each
 chip takes the width of its longest value, up to its cap. The cap is 128px, with the chip's edge,
@@ -1249,19 +1274,19 @@ of the title row instead, as on the task page.
 **What the user sees.** Each control on a toolbar line has the same height, so a button beside a
 field has the same top and bottom edge. Do not change the size of a control to make it fit. A small
 row gives each control `size="sm"`: the search field, the filter bar, a dropdown, a Segmented and a
-button. They are 32px high with a mouse and 44px on a touch screen, so a small field reaches the
-tap floor by its own height. A wordless small button is a circle of that height. The size prop sets the height, not the page structure. So a search field or a
+button. They are 32px high, and on a touch screen the tap layer gives each 44px. A wordless small
+button is a circle of that height. The size prop sets the height, not the page structure. So a search field or a
 filter bar in a wrapper, or on a line of its own outside the toolbar, keeps it. On a touch screen a
-small button or Segmented takes 44px as a direct child of `.ui-toolbar`. Without React, the classes
-are `.ui-input--sm`, `.ui-filter-bar--sm`, `.ui-dropdown--sm`, `.ui-seg--sm` and `.ui-btn--sm`. The
-small search field stops at 320px. `.ui-toolbar--split` puts the last control at the end of the row,
+small button or Segmented keeps 32px as a direct child of `.ui-toolbar`, and its tap layer gives 44px. Without React, the classes are `.ui-input--sm`, `.ui-filter-bar--sm`, `.ui-dropdown--sm`, `.ui-seg--sm` and `.ui-btn--sm`, and the medium step is `.ui-input--md`, `.ui-dropdown--md` and so on.
+A field without React wraps its input in `.ui-tap`, the wrapper that carries the 44px layer:
+`<span class="ui-tap"><input class="ui-input ui-input--sm"></span>`. The small search field stops at 320px. `.ui-toolbar--split` puts the last control at the end of the row,
 also on a phone.
 
 A small [query search](#query-search) takes `size="sm"`, and its chips are then a small filter bar.
 In a toolbar the query search takes the free width up to 560px, and its chips grow it downwards. So Group by and the
 view switch stay level with its field, and the view switch stands at the end of the row. Each
-wordless view option is as wide as the row's control height: 32px with a mouse and 44px on a touch
-screen (`src/styles/layout.css`). So on a touch phone each option meets the 44px tap floor itself.
+wordless view option is as wide as the row's control height: 32px. On a touch phone each option's
+tap layer reaches the 44px floor itself.
 
 **Room on the screen.** The row wraps only when the text field would be narrower than 6rem. At 560px
 and below, each search field takes the full line and the other controls wrap under it. The toolbar
@@ -1933,6 +1958,47 @@ readout and does not also run the mark's action.
 its description. Escape closes only the readout and keeps the focus on the trigger. The next Escape
 reaches the dialog around it.
 
+### Notification panel
+
+`NotificationPanel` is a bell popover whose rows carry the notification text as parts. The bell
+shows a count of the unread rows. Each row holds the person's name, the object words, the time and
+an Archive button.
+
+```tsx
+<NotificationPanel
+  items={[{
+    id: 'n1', unread: true, time: '09:12',
+    avatar: { personKey: 'maya', name: 'Maya Lin' },
+    parts: [{ kind: 'person', text: 'Maya Lin', href: '#/members/maya' }, ' ',
+      { kind: 'open', text: 'assigned you a review', href: '#/reviews/42' }],
+  }]}
+  onOpen={(item) => open(item)}
+  onOpenActor={(item) => open(item)}
+  onArchive={(item) => archive(item)}
+  onRemoveAll={() => clear()}
+/>
+```
+
+`size` is `sm` or `md`. The panel keeps its own working copy of `items`, so it marks a row read,
+archives and restores a row, and empties itself. The object words open the row's target with
+`onOpen`, mark the row read, and close the panel. The person's name opens the person with
+`onOpenActor` and leaves the row unread. A click or a tap on free row space opens the object too.
+Archive removes the row and shows a toast with Undo, with no confirm. Remove all in the head asks
+for a confirm and has no undo. With no rows, the panel shows an empty state. `error` shows the
+message and a Retry button in the rows' place.
+
+**What the user sees.** The panel floats under the bell, ends at the bell's far edge, and is a
+medium panel wide. Its head holds the title and Remove all, and the list scrolls under the head.
+An unread row shows every word and its time in bold, and a read row shows every word in the normal
+weight. No row shows a dot. A link word has no underline and no bold of its own: the row's own
+weight and ink are its look, and the hover fill and the focus ring are its signs. A row whose
+object is gone shows the object words as plain text and takes no hover fill.
+
+**On a phone.** At 560px and narrower the panel is fixed to the viewport, with a gap on each side.
+
+**Keyboard and screen reader.** The panel takes focus when it opens. Tab walks the links and the
+buttons, and Escape closes the panel. A screen reader hears ", unread" after an unread row's text.
+
 ## Tables and figures
 
 ### Data table
@@ -1971,7 +2037,7 @@ muted, so put the word that names its state in one of its cells.
 **Row hover.** Under a mouse, a hovered row of a row table takes the grey `--surface-3` fill across
 its full width, and its top and bottom rules turn to `--border-strong`. The fill and the rules
 change at once. The row keeps its height, the text does not move, and a control in the row stays
-at rest. The row's ends are square. A selected row keeps its own wash. Keyboard focus draws the
+at rest. The row's ends are square. A selected row keeps its own quiet fill. Keyboard focus draws the
 kit's focus ring on the row. In forced colours the row takes a dotted outline. A touch screen shows
 no hover.
 
@@ -2209,6 +2275,7 @@ chart, so change `variant="months"` to `variant="bars"` or remove it.
 | `area` | `periods`, `series` | `flat`, each series from zero; `curves`, each series from zero as a smooth curve with a point on each value; `stacked`; `share`, each column is 100% | `stacked` |
 | `stacked` | `periods`, `series` | `columns`; `share`, each column is 100%; `rows`, a bar for each period | `columns` |
 | `donut` | `slices` | `thin`, the total in the centre; `table`, a list of the shares beside the ring; `labels`, the name, value and share at each slice | `table` |
+| `flow` | `flows` | none: sources on the left, uses on the right, one band per flow | |
 
 `area`, `stacked` and `donut` take only values of 0 or more. A negative value throws a `RangeError`.
 A stacked look reads a missing value as zero. The readout of a stacked or a share look lists each
@@ -2218,6 +2285,20 @@ values. Use `curves` for two or three series that the user compares by shape, no
 slice says its value and its share of the whole. A donut has no `selectable`. A point on a line or
 an area is a ring of its series colour around the card's ground. The active value of the `points`
 look has a larger ring.
+
+**The flow chart.** `flows` is a list of `{ source, use, value }`, which is one whole: the money in
+is the money out. The chart draws the sources on the left and the uses on the right, and one band
+joins each source to each use, with the band's width as the flow's value. `order` names the order
+the nodes are drawn in: `value` puts the largest first, `input` keeps the order of `flows`. `maxNodes`
+is the most nodes a side keeps, from 3 to 7. The smallest nodes join one node on each side, named
+`otherLabel`, `Other` by default. `nodeWidth` and `nodeGap` set the node width and the gap between
+nodes, both 8px by default, and are clamped so no label overlaps another or a band. `selectable`,
+`selected` and `onSelect` pick a node: `selected` is the node's id, `source:Name` or `use:Name`, and
+a band is never picked. The joined node's id is reserved and can never equal a node's name, so a node
+named like `otherLabel` never collides with it. The readout of a node or a band
+says its amount and its share of the whole.
+The table shows one row for each flow, and keeps the chart's height: it scrolls inside a named
+region with a sticky header, and that region is a Tab stop only while it overflows.
 
 **The head.** `figure` puts the main figure over the plot, at the size of a stat band's value.
 `ranges`, `range` and `onRangeChange` add a range picker under it: the words and an arrow, with no
@@ -2258,6 +2339,8 @@ keyboard focus is in the chart, the active bar, stacked part or slice also takes
 full strength at rest and while another mark is active, so every tone keeps 3:1 on the card and the
 page. A dim cannot keep it, because `info` on the dark card is 3.15:1 at full strength. The change
 is at once, with no transition. It is the same in every variant, look and tone, in both themes.
+A flow band is the one mark that draws its fade at rest, so its full tone marks the active band;
+a flow node draws its tone at rest and its hover step while active, like every other mark.
 
 **Labels.** In `bridge`, the chart prints every step's `short` name under its step, and a name that
 does not fit its column wraps at a word break. A bridge column is as wide as its widest word, so a

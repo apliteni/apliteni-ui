@@ -441,11 +441,14 @@ export const UnreadRows: StoryObj<typeof Dropdown> = {
   },
 };
 
-// Rows with parts: the title is the link, the failed payout holds Retry, and each row ends with
-// Archive. Each event keeps its own time and unread mark, so Archive changes no other row.
-const PART_EVENTS: DropdownItem[] = (EVENTS as DropdownItem[]).map((e, i) => ({ ...e, href: `#${e.value}`,
-  aside: ['4 min', '1 h', 'Yesterday'][i], unread: i < 2,
-  actions: e.value === 'payout' ? [{ label: 'Retry', onClick: () => {} }] : undefined }));
+// Rows with parts, and nothing else: the title is the link, the failed payout holds Retry, and
+// each row ends with its time and Archive. No icons, no head and no unread marks (#1087):
+// UnreadRows and HeadActions show those.
+const PART_EVENTS: DropdownItem[] = [
+  { label: 'Payout run PR-204 failed', value: 'payout', href: '#payout', description: 'The bank refused 2 transfers.',
+    aside: '4 min', actions: [{ label: 'Retry', onClick: () => {} }] },
+  { label: 'Report March totals is ready', value: 'report', href: '#report', aside: 'Yesterday' },
+];
 
 function PartsPanel() {
   const [gone, setGone] = useState<string[]>([]);
@@ -453,8 +456,7 @@ function PartsPanel() {
     .map((e) => ({ ...e, onArchive: () => setGone((g) => [...g, String(e.value)]) }));
   return (
     <Stage>
-      <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Notifications" defaultOpen items={rows}
-        head={{ title: 'Notifications' }} />
+      <Dropdown variant="menu" ariaLabel="Notifications" triggerContent="Notifications" defaultOpen items={rows} />
     </Stage>
   );
 }

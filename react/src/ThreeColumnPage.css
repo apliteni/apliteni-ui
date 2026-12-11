@@ -101,11 +101,11 @@
   .ui-columns__head, .ui-columns__body { padding-inline: var(--space-4); }
   .ui-columns__list { padding-inline: var(--space-1); }
 }
-/* A touch phone: the rows draw 35px and the title menu 33px, so each carries the kit's
+/* A touch screen: the rows draw 35px and the title menu 33px, so each carries the kit's
    transparent tap layer, which reaches 44px into the clear space around it and keeps the
    drawn size. The header row is 56px, so its clear space holds the title menu's layer.
    why: guidelines/spacing.md#widen-inner-gaps-on-a-touch-phone */
-@media (max-width: 560px) and (pointer: coarse) {
+@media (pointer: coarse) {
   .ui-columns__list > .ui-nav__list { gap: var(--tap-gap); --tap-clear-y: var(--tap-gap); }
   .ui-columns__head { --tap-clear-y: var(--space-3); }
   .ui-columns__head .ui-columns__menu { position: relative; }

@@ -25,10 +25,10 @@
 .ui-textarea,
 .ui-select {
   font-family: var(--font-sans);
-  font-size: var(--text-base);
-  /* One body line, 12px above and below it and the edge: a 50px field, the form control
-     height. why: docs/components.md#one-control-size-in-a-form */
-  line-height: var(--line-body);
+  font-size: var(--text-sm);
+  /* One detail line, 9px above and below it and the edge: a 36px field, the medium step
+     and the default height outside a form. why: docs/components.md#one-control-size-in-a-form */
+  line-height: var(--line-detail);
   color: var(--strong);
   /* Fields use the card surface and an edge in both themes.
      why: docs/foundations.md#elevation */
@@ -36,9 +36,12 @@
   /* A state sets the edge's ink at once, and focus keeps it. why: docs/foundations.md#motion */
   --ui-field-edge: var(--field-edge);
   border: 1px solid var(--ui-field-edge);
-  padding: 12px 15px;
+  padding: 9px 12px;
   width: 100%;
 }
+/* A text area keeps the large step: one body line and 12px padding, so its first line
+   stands 50px high as a field in a form does. */
+.ui-textarea { font-size: var(--text-base); line-height: var(--line-body); padding: 12px 15px; }
 /* A one-line field has the large field corner. A text area has the larger message corner.
    The select is a control the reader presses, so it keeps the pill below. #836
    why: docs/foundations.md#control-corners */
@@ -101,6 +104,15 @@
 
 /* Input with a leading icon / adornment */
 .ui-input-group { position: relative; display: flex; align-items: center; }
+/* A field's tap layer lives on a wrapper, because an input or select draws no pseudo-element.
+   The wrapper is a flex row, so a bare control fills it and a group keeps its parts on one line.
+   why: docs/foundations.md#a-tap-reaches-the-floor-on-a-touch-screen */
+.ui-tap { position: relative; display: flex; min-width: 0; }
+.ui-tap > .ui-input { width: 100%; min-width: 0; }
+.ui-tap > .ui-select { min-width: 0; }
+/* A pill select in a field keeps its natural width, as the unwrapped select did. */
+.ui-field > .ui-tap:has(> .ui-select) { width: fit-content; max-width: 100%; }
+.ui-field > .ui-tap > .ui-select { width: fit-content; max-width: 100%; }
 .ui-input-group .ui-input { padding-left: 42px; }
 .ui-input-group__icon {
   position: absolute;
@@ -164,7 +176,7 @@
   .ui-input-action > .ui-input.ui-input--sm:not(:has(~ .ui-glyph-action))::placeholder { margin-inline-end: calc(var(--space-3) - var(--space-6) - var(--space-2)); }
 }
 /* On each touch screen a clear 44px layer sits on the disc. It stays inside the field, which
-   is 44px or more high there. why: guidelines/accessibility-floor.md#tap-target-on-a-phone */
+   is 44px or more high there. why: guidelines/accessibility-floor.md#tap-target-on-a-touch-screen */
 @media (pointer: coarse) {
   .ui-glyph-action::after {
     content: "";
@@ -203,10 +215,6 @@
   background-position: right 15px center;
   padding-right: 40px;
   cursor: pointer;
-  /* A number, not `normal`: Chromium sizes a select by the font it first draws with and keeps
-     that height after a web font loads, until a hover restyles it and the rows below jump.
-     1.3 is the line of IBM Plex Sans, so the select keeps about 45px. #987 */
-  line-height: 1.3;
 }
 .ui-field > .ui-select { width: fit-content; max-width: 100%; }
 
@@ -480,20 +488,59 @@
 .ui-switch input:focus-visible + .ui-switch__track { outline: var(--ring); outline-offset: var(--ring-offset); }
 .ui-switch input:disabled + .ui-switch__track { opacity: 0.5; cursor: not-allowed; }
 
+/* The default field is the medium step, 36px. A fixed height holds it on a touch screen,
+   where field-zoom.css gives 16px text and the input's natural line box would otherwise
+   grow the content past the 16px detail line. why: docs/components.md#one-control-size-in-a-form */
+.ui-input:not(.ui-input--sm, .ui-input--lg) { height: var(--control-height-md); min-height: var(--control-height-md); }
+.ui-select:not(.ui-select--sm, .ui-select--lg) { height: var(--control-height-md); min-height: var(--control-height-md); }
 /* The small field: the small control height, level with a small button, filter bar and
-   dropdown. With a mouse it has the dense rows' 13px text. On a touch screen it keeps 16px
-   text, because iOS zooms into a field under 16px. rev_1bef7d7c3b22/d5, #832, #903 The group's
-   42px left padding outranks the side padding here, so the glyph keeps its place. #822
-   why: docs/components.md#search-field */
-@media not (pointer: coarse) {
-  .ui-input--sm {
-    font-size: var(--text-sm);
-    line-height: var(--line-detail);
-    min-height: var(--control-height-sm);
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-lg); /* why: docs/foundations.md#control-corners */
-  }
+   dropdown. On a touch screen it keeps 16px text, because iOS zooms into a field under 16px
+   (field-zoom.css). The group's 42px left padding outranks the side padding here, so the
+   glyph keeps its place. #822 why: docs/components.md#search-field */
+.ui-input--sm {
+  height: var(--control-height-sm);
+  min-height: var(--control-height-sm);
+  padding-block: 0;
+  border-radius: var(--radius-lg); /* why: docs/foundations.md#control-corners */
 }
-@media (pointer: coarse) {
-  .ui-input--sm { height: var(--control-height-sm); min-height: var(--control-height-sm); padding-block: 0; }
+.ui-select--sm {
+  height: var(--control-height-sm);
+  min-height: var(--control-height-sm);
+  padding-block: 0;
+}
+/* The large field: 50px, the form control height. why: docs/components.md#one-control-size-in-a-form */
+.ui-input--lg {
+  height: var(--control-height-form);
+  min-height: var(--control-height-form);
+  font-size: var(--text-base);
+  line-height: var(--line-body);
+  padding: var(--space-3) 15px;
+}
+.ui-select--lg {
+  height: var(--control-height-form);
+  min-height: var(--control-height-form);
+  font-size: var(--text-base);
+  line-height: var(--line-body);
+  padding-block: var(--space-3);
+  padding-inline-start: 15px;
+}
+/* A field of the default size in a form takes the large step, as a default button does.
+   why: docs/components.md#one-control-size-in-a-form */
+:where(.rx-modal, .ui-drawer, .ui-card, .ui-auth__card):has(.ui-field)
+  .ui-input:not(.ui-input--sm, .ui-input--md, .ui-input--lg) {
+  height: var(--control-height-form);
+  min-height: var(--control-height-form);
+  font-size: var(--text-base);
+  line-height: var(--line-body);
+  padding-block: var(--space-3);
+  padding-inline-end: 15px;
+}
+:where(.rx-modal, .ui-drawer, .ui-card, .ui-auth__card):has(.ui-field)
+  .ui-select:not(.ui-select--sm, .ui-select--md, .ui-select--lg) {
+  height: var(--control-height-form);
+  min-height: var(--control-height-form);
+  font-size: var(--text-base);
+  line-height: var(--line-body);
+  padding-block: var(--space-3);
+  padding-inline-start: 15px;
 }

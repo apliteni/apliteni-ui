@@ -108,7 +108,7 @@ const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
  * drawing clips to 19 is not a target. `min` is the floor it keeps where the
  * column has room. A narrower column owns the whole column instead, so no point
  * answers for the period beside it.
- * why: guidelines/accessibility-floor.md#tap-target-on-a-phone
+ * why: guidelines/accessibility-floor.md#tap-target-on-a-touch-screen
  *
  * @param {{x: number, y: number}} point the point's centre
  * @param {object} limits

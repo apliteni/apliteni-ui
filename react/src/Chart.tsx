@@ -5,15 +5,16 @@
 // why: docs/components.md#chart
 import {
   useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
-  type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type RefObject,
+  type CSSProperties, type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { CHART_FLOOR, bridgeWalk, chartScale, pointTarget } from '@apliteni/apliteni-ui';
-import { Dropdown } from './Dropdown';
 import { Segmented } from './Segmented';
-import { Tooltip } from './Tooltip';
 import { CardTools } from './primitives/Card';
 import { placeTip } from './tip';
+import { FlowChart, type ChartFlow, type ChartFlowOrder } from './FlowChart';
+import { ChartHead, type ChartRange, type ChartTrend } from './chart-head';
+import { useTextWidth } from './chart-measure';
 import {
   LOOK_DEFAULT, Shares, TONE_CYCLE, keyShape, lookBox, lookDrawing, lookMarks, overlaps, pct, point,
   type ChartAreaLook, type ChartDonutLook, type ChartLineLook, type ChartMonthsLook, type ChartSlice,
@@ -116,16 +117,17 @@ type ChartCommon = {
   ranges?: readonly ChartRange[];
   range?: string;
   onRangeChange?: (value: string) => void;
+  className?: string;
+};
+
+/** The choice of a column chart: Enter and a click pick a column. */
+type ChartPickable = {
   /** Let Enter and a click pick a column. */
   selectable?: boolean;
   /** The picked column, when the caller keeps that state. */
   selected?: number | null;
   onSelect?: (index: number) => void;
-  className?: string;
 };
-
-export type ChartTrend = { value: string; basis: string };
-export type ChartRange = { value: string; label: string };
 
 /** A series of a line, an area or a stacked chart. Its `shape` is the variant's. */
 export type ChartLookSeries = Omit<ChartSeries, 'shape'>;
@@ -134,7 +136,7 @@ export type ChartLookSeries = Omit<ChartSeries, 'shape'>;
  *  its first column with it. Defaults to `Period`. It does not group the data. */
 type Grouping = { grouping?: string };
 
-export type ChartProps = ChartCommon & (
+type ChartColumnVariants =
   | {
     /** `months` is the deprecated name of `bars` and draws the same chart. */
     variant?: 'bars' | 'months'; periods: readonly ChartPeriod[]; series: readonly ChartSeries[];
@@ -147,20 +149,44 @@ export type ChartProps = ChartCommon & (
      *  fit its bar's room is left out; the readout and the table keep it.
      *  The `rows` look prints no value. */
     values?: boolean;
-  } & Grouping
-  | { variant: 'spark'; periods: readonly ChartPeriod[]; series: readonly ChartSeries[] }
-  | { variant: 'bridge'; steps: readonly ChartBridgeStep[]; tones?: ChartBridgeTones }
-  | { variant: 'line'; look?: ChartLineLook; periods: readonly ChartPeriod[]; series: readonly ChartLookSeries[] } & Grouping
-  | { variant: 'area'; look?: ChartAreaLook; periods: readonly ChartPeriod[]; series: readonly ChartLookSeries[] } & Grouping
-  | { variant: 'stacked'; look?: ChartStackedLook; periods: readonly ChartPeriod[]; series: readonly ChartLookSeries[] } & Grouping
+  } & Grouping & ChartPickable
+  | { variant: 'spark'; periods: readonly ChartPeriod[]; series: readonly ChartSeries[] } & ChartPickable
+  | { variant: 'bridge'; steps: readonly ChartBridgeStep[]; tones?: ChartBridgeTones } & ChartPickable
+  | { variant: 'line'; look?: ChartLineLook; periods: readonly ChartPeriod[]; series: readonly ChartLookSeries[] } & Grouping & ChartPickable
+  | { variant: 'area'; look?: ChartAreaLook; periods: readonly ChartPeriod[]; series: readonly ChartLookSeries[] } & Grouping & ChartPickable
+  | { variant: 'stacked'; look?: ChartStackedLook; periods: readonly ChartPeriod[]; series: readonly ChartLookSeries[] } & Grouping & ChartPickable
   | {
     variant: 'donut'; look?: ChartDonutLook; slices: readonly ChartSlice[];
     /** What the whole is called in the centre and in the side list. Defaults to `Total`. */
     totalLabel?: string;
     /** A slice is a part of one whole, so there is no column to pick. */
     selectable?: never; selected?: never; onSelect?: never;
-  }
-);
+  };
+
+/** The flow variant: Enter and a click pick a node, never a band. */
+type ChartFlowVariant = {
+    /** `flow` draws sources on the left, uses on the right, and one band per
+     *  flow whose width is the flow's amount. */
+    variant: 'flow';
+    flows: readonly ChartFlow[];
+    /** The order the kept nodes are drawn in: `value` largest first, `input` the order of `flows`. */
+    order?: ChartFlowOrder;
+    /** The most nodes a side keeps, 3 to 7. The smallest nodes join one `otherLabel` node. */
+    maxNodes?: number;
+    /** The name of the joined node. Defaults to `Other`. */
+    otherLabel?: string;
+    /** A node's width and the gap between two nodes, in CSS px. Default 8, clamped so no label overlaps. */
+    nodeWidth?: number;
+    nodeGap?: number;
+  } & {
+    /** Let Enter and a click pick a node. A band is never picked. */
+    selectable?: boolean;
+    /** The picked node's id, `source:Name` or `use:Name`, when the caller keeps that state. */
+    selected?: string | null;
+    onSelect?: (id: string) => void;
+  };
+
+export type ChartProps = ChartCommon & (ChartColumnVariants | ChartFlowVariant);
 
 /** `state` is the word the chart prints for a period that is not final. */
 type Column = {
@@ -247,7 +273,7 @@ const TARGET = 24;
  * both; a line's point is a box over that band and is the one mark the kit has
  * to grow. It is grown here rather than in the sheet because an SVG target is
  * geometry a browser computes from attributes, not a layer CSS can lay over it.
- * why: guidelines/accessibility-floor.md#tap-target-on-a-phone
+ * why: guidelines/accessibility-floor.md#tap-target-on-a-touch-screen
  */
 const TAP_FLOOR = 44;
 const PHONE_MAX = 560;
@@ -377,50 +403,6 @@ function useTapFloor() {
     return () => query.removeEventListener?.('change', read);
   }, []);
   return floor;
-}
-
-/**
- * How wide a word is drawn in the chart's font, so a value or a period label is
- * printed only where it fits. A browser measures it; where no canvas can
- * (server-rendered, or a test environment) a figure is taken as 0.62 of the text
- * size, which is wider than any figure of the kit's face, so an estimate never
- * prints a word over its neighbour. The width is rounded up unless the caller
- * asks for the exact one: a collision check reads the exact drawn span, while a
- * fit or an edge decision keeps the conservative figure.
- */
-function useTextWidth(host: RefObject<HTMLElement | null>) {
-  const [face, setFace] = useState<{ regular: string; medium: string; semibold: string } | null>(null);
-  // A web font that arrives after the first draw changes every width.
-  const [loaded, setLoaded] = useState(0);
-  useEffect(() => {
-    const el = host.current;
-    if (!el || typeof OffscreenCanvas === 'undefined') return;
-    const style = getComputedStyle(el);
-    // The group label is drawn at --weight-medium and the picked period at
-    // --weight-semibold; both are wider than the body weight.
-    // The plot's words take the frame's size, --text-xs, which a consumer may set
-    // other than 12px; a width measured at 12px would wrap a 13px name too late.
-    const size = parseFloat(style.fontSize) || TEXT_SIZE;
-    const font = (weight: string) => `${weight} ${size}px ${style.fontFamily}`;
-    setFace({
-      regular: font(style.fontWeight),
-      medium: font(style.getPropertyValue('--weight-medium').trim() || '500'),
-      semibold: font(style.getPropertyValue('--weight-semibold').trim() || '600'),
-    });
-    let live = true;
-    el.ownerDocument.fonts?.ready.then(() => { if (live) setLoaded((n) => n + 1); });
-    return () => { live = false; };
-  }, [host]);
-  return useMemo(() => {
-    void loaded;
-    const ctx = face ? new OffscreenCanvas(1, 1).getContext('2d') : null;
-    return (text: string, weight: 'regular' | 'medium' | 'semibold' = 'regular', exact = false) => {
-      if (!ctx || !face) return text.length * TEXT_SIZE * 0.62;
-      ctx.font = face[weight];
-      const width = ctx.measureText(text).width;
-      return exact ? width : Math.ceil(width);
-    };
-  }, [face, loaded]);
 }
 
 /** What a bar is worth: its length, read in the direction its band grows. */
@@ -676,7 +658,23 @@ function KeyMark({ shape }: { shape: Key['shape'] }) {
   );
 }
 
+/** Pick a column: Enter and a click choose it when the caller asked to pick. */
+function chooseColumn(
+  column: number, selectable: boolean | undefined, selected: number | null | undefined,
+  setOwnPick: (value: number | null) => void, onSelect: ((index: number) => void) | undefined,
+) {
+  if (!selectable) return;
+  if (selected === undefined) setOwnPick(column);
+  onSelect?.(column);
+}
+
+/** The widest bar in px for the chart's layout. */
+function barCap(fit: boolean, variant: string) {
+  return fit ? FIT_MAX : variant === 'bridge' ? BAR_MAX_BRIDGE : BAR_MAX;
+}
+
 export function Chart(props: ChartProps) {
+  if (props.variant === 'flow') return <FlowChart {...props} />;
   const {
     title, format, formatAxis = format, height, table, legend: keyed = false, selectable, selected,
     onSelect, className, figure, trend, ranges, range, onRangeChange,
@@ -795,7 +793,7 @@ export function Chart(props: ChartProps) {
      mark's, so two bars in a column take two caps and the gap between them;
      the share is the column's, so a narrow column still keeps its ground. */
   const lanes = Math.max(1, ...frame.bars.map((b) => b.lanes));
-  const cap = fit ? FIT_MAX : variant === 'bridge' ? BAR_MAX_BRIDGE : BAR_MAX;
+  const cap = barCap(fit, variant);
   const groupWidth = fit
     ? Math.max(lanes * 2, Math.min(colWidth * FIT_SHARE, cap * lanes + LANE_GAP * (lanes - 1)))
     : Math.max(4, Math.min(colWidth * BAR_SHARE, colWidth - 6, cap * lanes + LANE_GAP * (lanes - 1)));
@@ -1127,12 +1125,6 @@ export function Chart(props: ChartProps) {
     }
   };
 
-  const choose = (column: number) => {
-    if (!selectable) return;
-    if (selected === undefined) setOwnPick(column);
-    onSelect?.(column);
-  };
-
   const onKeyDown = (event: ReactKeyboardEvent) => {
     // The scroll box inside the frame keeps its own keys for native scrolling.
     if (event.target !== event.currentTarget) return;
@@ -1148,7 +1140,7 @@ export function Chart(props: ChartProps) {
     }
     if ((event.key === 'Enter' || event.key === ' ') && selectable) {
       event.preventDefault();
-      choose(cursor);
+      chooseColumn(cursor, selectable, selected, setOwnPick, onSelect);
       announce(cursor, cursor);
     }
   };
@@ -1185,26 +1177,8 @@ export function Chart(props: ChartProps) {
      at the row's end. The trend stands beside the figure it changes, never on
      the plot, and its tooltip says what it is measured against.
      why: guidelines/charts.md#put-the-trend-in-the-charts-head */
-  const shownRange = ranges?.find((r) => r.value === range);
-  const pickRange = ranges && ranges.length > 0 && (
-    <Dropdown variant="select" triggerClass="ui-dropdown__trigger--text" ariaLabel={`${title}, range`}
-      align="start" value={shownRange?.label} selectedValue={range}
-      items={ranges.map((r) => ({ value: r.value, label: r.label }))}
-      onSelect={(value) => onRangeChange?.(String(value))} />
-  );
-  const summary = (figure || trend || pickRange) && (
-    <div className="ui-chart__summary">
-      {figure && <p className="ui-stat__value">{figure}</p>}
-      {(pickRange || trend) && (
-        <div className="ui-chart__range">
-          {pickRange}
-          {trend && (
-            <Tooltip text={trend.basis}><span className="ui-chart__trend">{trend.value}</span></Tooltip>
-          )}
-        </div>
-      )}
-    </div>
-  );
+  const summary = <ChartHead title={title} figure={figure} trend={trend} ranges={ranges} range={range}
+    onRangeChange={onRangeChange} />;
   const noun = look?.layout === 'ring' ? 'slices'
     : look?.layout === 'rows' || look?.layout === 'named' ? 'rows' : 'columns';
 
@@ -1423,7 +1397,7 @@ export function Chart(props: ChartProps) {
                 if (!mark) return;
                 setCursor(mark.column);
                 if (opened) { announce(mark.column); return; }
-                choose(mark.column);
+                chooseColumn(mark.column, selectable, selected, setOwnPick, onSelect);
                 announce(mark.column, selectable ? mark.column : pick);
               }}
             >

@@ -252,7 +252,7 @@ it('a coarse pointer below the phone step grows a point to 44, inside its own co
   expect(hitBox('net-1'), 'the point reaches the phone floor').toMatchObject({ w: 44, h: 44 });
   // And takes it out of its own column only. A 48px column holds a 44px target
   // with two pixels to spare each side, so no month's point answers for the one
-  // beside it. why: guidelines/accessibility-floor.md#tap-target-on-a-phone
+  // beside it. why: guidelines/accessibility-floor.md#tap-target-on-a-touch-screen
   const [a, b] = [hitBox('net-1'), hitBox('net-2')];
   expect(a.x + a.w, `${a.x + a.w} reached into the next column, which starts at ${b.x}`)
     .toBeLessThanOrEqual(b.x);

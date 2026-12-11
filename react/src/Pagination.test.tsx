@@ -10,10 +10,10 @@
 //
 // What this does NOT hold: the `id` seeds React makes itself. Its default comes from
 // useId(), so two pagers on one page cannot collide; the id a caller GIVES is held below.
-import { act, render, screen, cleanup } from '@testing-library/react';
+import { act, render, screen, cleanup, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import { PAGE_SIZES, DEFAULT_PAGE_SIZE } from '@apliteni/apliteni-ui';
 import { Pagination, type PaginationProps } from './Pagination';
 import { Button } from './primitives/Button';
@@ -251,6 +251,31 @@ it('reports a size the reader picked', async () => {
     onPageSizeChange={(s) => seen.push(s)} />);
   await userEvent.selectOptions(screen.getByLabelText('Rows'), '25');
   expect(seen).toEqual([25]);
+});
+
+it('a tap on the band around the jump field or the rows select reaches the control', async () => {
+  // The .ui-tap wrapper takes the tap above and below a small field, so a tap on the
+  // band must focus the control the way a form field's wrapper does, and a select must
+  // open its picker where the engine has one. #1103
+  const showPicker = vi.fn();
+  const select = window.HTMLSelectElement.prototype as HTMLSelectElement & { showPicker?: () => void };
+  const had = typeof select.showPicker === 'function';
+  select.showPicker = showPicker;
+  try {
+    render(<Pagination page={5} pageSize={10} total={400} variant="jump" pageSizes={PAGE_SIZES} />);
+    const jumpWrap = document.querySelector('.ui-pager__jump .ui-tap')!;
+    const jump = screen.getByLabelText('Page');
+    fireEvent.click(jumpWrap);
+    expect(document.activeElement).toBe(jump);
+
+    const sizeWrap = document.querySelector('.ui-pager__size .ui-tap')!;
+    const size = screen.getByLabelText('Rows');
+    fireEvent.click(sizeWrap);
+    expect(document.activeElement).toBe(size);
+    expect(showPicker).toHaveBeenCalled();
+  } finally {
+    if (had) select.showPicker = showPicker; else delete select.showPicker;
+  }
 });
 
 it("takes the kit's page sizes rather than numbers of its own", () => {

@@ -38,6 +38,9 @@ const THEMES = ['light', 'dark'];
 const STORIES = [
   ['guidelines-cards--cards-page', [['text', '#link-ink-text a', '2px'], ['alone', 'a.ui-link--quiet', 'auto']]],
   ['react-callout--success', [['success', '.ui-callout--success a', '2px']]],
+  // A notification row's link has no underline at rest or under the pointer: the hover
+  // fill and the focus ring are its signs, as docs/foundations.md "Text ink" records.
+  ['react-notification-panel--small', [['notes', '.ui-notes__link--open', 'auto']]],
 ];
 const LINK_COUNT = STORIES.reduce((n, [, links]) => n + links.length, 0);
 
@@ -92,15 +95,16 @@ async function check(page, at, selector, before, want, found) {
 // Rest, then the pointer or a tap, then the key and Escape, for one link.
 async function walk(page, label, touch, found, seen, links) {
   for (const [kind, selector, thick] of links) {
+    const underlined = kind !== 'alone' && kind !== 'notes';
     const at = `${label} ${kind}`;
     const link = page.locator(selector).first();
     await link.scrollIntoViewIfNeeded();
-    let before = await check(page, `${at} rest`, selector, null, { ink: 'body', line: kind !== 'alone' }, found);
+    let before = await check(page, `${at} rest`, selector, null, { ink: 'body', line: underlined }, found);
     if (touch) await link.tap({ timeout: 5000 }); else await link.hover({ timeout: 5000 });
-    before = await check(page, `${at} ${touch ? 'tap' : 'hover'}`, selector, before, { ink: 'body', line: true, thick }, found);
+    before = await check(page, `${at} ${touch ? 'tap' : 'hover'}`, selector, before, { ink: 'body', line: underlined, thick: kind === 'notes' ? undefined : thick }, found);
     if (!touch) {
       await page.mouse.down();
-      before = await check(page, `${at} press`, selector, before, { ink: 'body', line: true, thick }, found);
+      before = await check(page, `${at} press`, selector, before, { ink: 'body', line: underlined, thick: kind === 'notes' ? undefined : thick }, found);
       await page.mouse.up();
       await page.mouse.move(0, 0);
     }

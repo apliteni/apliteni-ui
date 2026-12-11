@@ -426,14 +426,15 @@ test('a head-only glyph goes wordless in a menu panel head and nowhere else', ()
 });
 
 // #970 round 4 lets a menu panel row with parts carry `archive` wordless, and nothing else does.
-// React Dropdown's row draws it, so its one call site is that row.
-const ROW = 'react/src/dropdown-rows.tsx';
-const outsideRow = (sites) => sites.filter((c) => iconOnlyPanelRow.includes(c.glyph) && c.file !== ROW)
+// React Dropdown's row draws it, and the notification panel's row is the same row with parts,
+// so both files may draw it. Its other call sites stay refused.
+const ROW_FILES = ['react/src/dropdown-rows.tsx', 'react/src/NotificationPanel.tsx'];
+const outsideRow = (sites) => sites.filter((c) => iconOnlyPanelRow.includes(c.glyph) && !ROW_FILES.includes(c.file))
   .map((c) => `${c.file}:${c.line} — wordless “${c.glyph}” outside a menu panel row`);
 
 test('a row-only glyph goes wordless in a menu panel row and nowhere else', () => {
   assert.deepEqual(outsideRow(callSites), []);
-  assert.ok(callSites.some((c) => c.file === ROW && c.glyph === 'archive' && c.name === 'Archive'),
+  assert.ok(callSites.some((c) => c.file === 'react/src/dropdown-rows.tsx' && c.glyph === 'archive' && c.name === 'Archive'),
     'the row\'s wordless Archive dropped out of the walk');
   assert.ok(iconOnlyPanelRow.every((g) => Object.hasOwn(iconOnlyAllowed, g) && GLYPHS.has(g)),
     'a row-only glyph must be a kit glyph on the closed list');

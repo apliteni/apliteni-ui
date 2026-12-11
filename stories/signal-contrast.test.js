@@ -156,7 +156,7 @@ const GATED = [
   // out is a row of this menu since #286, so the state a reader with no pointer
   // reaches it in is read here rather than left to the hover above it.
   { file: '../src/styles/dropdown.css', selector: '.ui-dropdown__item.is-danger:focus-visible .ui-dropdown__label', on: 'var(--surface)' },
-  { file: '../src/styles/topbar.css', selector: '.amenu a.aout:hover', on: 'var(--surface)' },
+  { file: '../src/styles/topbar.css', selector: '.amenu a.aout:hover .ui-dropdown__label', on: 'var(--surface)' },
   { file: '../site/changelog.html', selector: '.tag--removed', on: 'var(--bg)' },
   { file: '../site/changelog.html', selector: '.ui-badge--breaking', on: 'var(--bg)' },
 ];
@@ -222,22 +222,22 @@ for (const theme of ['dark', 'light']) {
 
 /* ---- status words on a table row, under every accent -----------------------
  * A status word is tone ink with no fill, read in a table row (#814). The row is
- * --table-bg, or the --surface a card gives it, and a checked row of a row table takes an
- * accent wash, so every accent is a separate ground. The tones and the washes are
- * discovered from the sheets. Limits: this reads tokens, not a render, so it does
+ * --table-bg, or the --surface a card gives it, and a checked row of a row table takes the
+ * quiet fill, so there is one selected ground. The tones and the fill are discovered from
+ * the sheets. Limits: this reads tokens, not a render, so it does
  * not see a consumer's own row fill; the walk in react/src/contrast-walk.tsx
  * measures the rendered story under the default accent only. */
 const STATUS_WORDS = [...sourceOf('../src/styles/badge.css').matchAll(RULE)]
   .map(([, sel, body]) => ({ selector: sel.trim(), ink: /(?:^|;)\s*color\s*:\s*([^;]+)/.exec(body)?.[1].trim() }))
   .filter((r) => /^\.ui-status--[\w-]+$/.test(r.selector) && r.ink);
-const WASHES = [...sourceOf('../src/styles/table.css').matchAll(RULE)]
-  .filter(([sel, , body]) => sel.includes('.ui-table__selection :checked') && /background\s*:/.test(body))
-  .map(([, sel, body]) => ({ state: /:hover/.test(sel) ? 'selected, hover' : 'selected', fill: /background\s*:\s*([^;]+)/.exec(body)[1].trim() }));
+const SELECTED_FILLS = [...sourceOf('../src/styles/table.css').matchAll(RULE)]
+  .filter(([sel, , body]) => sel.includes('.ui-table__selection :checked') && !sel.includes('.is-target') && /background\s*:/.test(body))
+  .map(([, , body]) => ({ state: 'selected', fill: /background\s*:\s*([^;]+)/.exec(body)[1].trim() }));
 
 test('the status-word gate measures every tone on every row ground', () => {
   assert.deepEqual(STATUS_WORDS.map((r) => r.selector).sort(),
     ['.ui-status--danger', '.ui-status--info', '.ui-status--neutral', '.ui-status--success', '.ui-status--warn']);
-  assert.deepEqual(WASHES.map((w) => w.state).sort(), ['selected', 'selected, hover'], 'the selected washes were not found in table.css');
+  assert.deepEqual(SELECTED_FILLS.map((w) => w.state).sort(), ['selected'], 'the selected fill was not found in table.css');
   assert.ok(STATUS_ACCENTS.length >= 4, `only ${STATUS_ACCENTS.length} accents discovered`);
   assert.deepEqual(DEEPENED.map((r) => r.selector).sort(), ['.ui-status--danger', '.ui-status--info', '.ui-status--warn']);
 });
@@ -250,7 +250,7 @@ function statusFailures(theme, accent, words = STATUS_WORDS, floor = AA) {
   for (const tableBg of [sharedTokensFor(theme, accent).get('--table-bg'), 'var(--surface)']) {
     const vars = new Map(sharedTokensFor(theme, accent)).set('--table-bg', tableBg);
     const row = colourOf(tableBg, vars);
-    const grounds = [{ state: 'plain', rgb: row }, ...WASHES.map((w) => ({ state: w.state, rgb: compositeRgba(colourOf(w.fill, vars), row) }))];
+    const grounds = [{ state: 'plain', rgb: row }, ...SELECTED_FILLS.map((w) => ({ state: w.state, rgb: compositeRgba(colourOf(w.fill, vars), row) }))];
     for (const { selector, ink } of words) {
       for (const ground of grounds) {
         const r = ratio(compositeRgba(colourOf(ink, vars), ground.rgb), ground.rgb);
@@ -266,8 +266,8 @@ for (const theme of ['dark', 'light']) {
   for (const accent of STATUS_ACCENTS) {
     test(`every status word clears WCAG AA on a plain and a selected row — ${theme} ${accent}`, () => {
       const { failures, measured } = statusFailures(theme, accent);
-      // Five tones on three grounds over two row surfaces: fewer means a sweep lost its sheet.
-      assert.ok(measured >= 30, `measured ${measured} status-word pairs, not 30`);
+      // Five tones on two grounds over two row surfaces: fewer means a sweep lost its sheet.
+      assert.ok(measured >= 20, `measured ${measured} status-word pairs, not 20`);
       assert.deepEqual(failures, []);
     });
   }
@@ -282,7 +282,7 @@ const DEEPENED = STATUS_WORDS.filter((r) => /^var\(--status-/.test(r.ink));
 for (const accent of STATUS_ACCENTS) {
   test(`the deepened status words reach the 7:1 body aim on every row ground — light ${accent}`, () => {
     const { failures, measured } = statusFailures('light', accent, DEEPENED, BODY_AIM);
-    assert.ok(measured >= 18, `measured ${measured} deepened status-word pairs, not 18`);
+    assert.ok(measured >= 12, `measured ${measured} deepened status-word pairs, not 12`);
     assert.deepEqual(failures, []);
   });
 }

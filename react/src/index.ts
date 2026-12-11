@@ -112,6 +112,11 @@ export { MovableCard, CardSlot } from './MovableCard';
 export type { MovableCardProps } from './MovableCard';
 export { Toast, useToast } from './Toast';
 export type { ToastNotice, ToastProps } from './Toast';
+export { NotificationPanel } from './NotificationPanel';
+export type {
+  NotificationPanelProps, NotificationItem, NotificationPart, NotificationText,
+  NotificationPerson, NotificationObject, NotificationRowAction, NotificationError,
+} from './NotificationPanel';
 
 
 export { AppShell } from './AppShell';
@@ -140,6 +145,7 @@ export { Chart } from './Chart';
 export type {
   ChartProps, ChartTone, ChartPeriod, ChartEstimate, ChartSeries, ChartBridgeStep, ChartBridgeTones, ChartLookSeries,
 } from './Chart';
+export type { ChartFlow, ChartFlowOrder } from './chart-flow';
 export type {
   ChartLineLook, ChartAreaLook, ChartStackedLook, ChartDonutLook, ChartMonthsLook, ChartSlice,
 } from './chart-looks';
