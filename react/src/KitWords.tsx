@@ -1,4 +1,6 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
+
+export type FieldActionVerb = 'show' | 'hide' | 'clear' | 'copy';
 
 export type KitWords = {
   signedInAs: (name: string, email: string) => string;
@@ -33,7 +35,51 @@ export type KitWords = {
   selectRow: (name: string) => string;
   holdHint: string;
   holdHelp: string;
+  fieldAction: (verb: FieldActionVerb, label: string) => string;
+  copied: string;
+  copyFailed: string;
+  copyCode: string;
+  fileCount: (count: number, limit: number | undefined, uploading: number) => string;
+  removeAll: string;
+  remove: string;
+  retry: string;
+  uploading: string;
+  uploadFailed: string;
+  uploadProgress: (status: string, percent: number, size: string | undefined) => string;
+  dragFile: string;
+  dragFiles: string;
+  orFile: string;
+  orFiles: string;
+  dropFile: string;
+  dropFiles: string;
+  chooseFile: string;
+  chooseFiles: string;
+  selectMonth: string;
+  selectPeriod: string;
+  selectDate: string;
+  selectDates: string;
+  dateFrom: (date: string) => string;
+  dateUntil: (date: string) => string;
+  previousYear: (year: string) => string;
+  nextYear: (year: string) => string;
+  previousMonth: (month: string) => string;
+  nextMonth: (month: string) => string;
+  periodShortcuts: string;
+  today: string;
+  thisMonth: string;
+  selected: string;
+  rangeStart: string;
+  rangeEnd: string;
+  inRange: string;
+  footer: string;
+  loading: string;
+  loaded: string;
+  noAccess: string;
+  needs: string;
 };
+
+const VERBS: Record<FieldActionVerb, string> = { show: 'Show', hide: 'Hide', clear: 'Clear', copy: 'Copy' };
+const lowerFirst = (label: string) => (/^[A-Z][a-z]/.test(label) ? label[0].toLowerCase() + label.slice(1) : label);
 
 const ENGLISH: KitWords = {
   signedInAs: (name, email) => `Signed in as ${name}, ${email}`,
@@ -68,6 +114,48 @@ const ENGLISH: KitWords = {
   selectRow: (name) => `Select ${name}`,
   holdHint: 'Hold to confirm',
   holdHelp: 'Hold to confirm, or press twice.',
+  fieldAction: (verb, label) => `${VERBS[verb]} ${lowerFirst(label)}`,
+  copied: 'Copied',
+  copyFailed: 'Copy failed',
+  copyCode: 'Copy code',
+  fileCount: (count, limit, uploading) =>
+    `${count}${limit === undefined ? '' : ` of ${limit}`} files${uploading ? `, ${uploading} uploading` : ''}`,
+  removeAll: 'Remove all',
+  remove: 'Remove',
+  retry: 'Retry',
+  uploading: 'Uploading',
+  uploadFailed: 'Upload failed',
+  uploadProgress: (status, percent, size) => `${status} ${percent}%${size ? ` of ${size}` : ''}`,
+  dragFile: 'Drag a file here',
+  dragFiles: 'Drag files here',
+  orFile: 'or',
+  orFiles: 'or paste an image, or',
+  dropFile: 'Drop to replace',
+  dropFiles: 'Drop to add files',
+  chooseFile: 'Choose a file',
+  chooseFiles: 'Choose files',
+  selectMonth: 'Select a month',
+  selectPeriod: 'Select a period',
+  selectDate: 'Select a date',
+  selectDates: 'Select dates',
+  dateFrom: (date) => `From ${date}`,
+  dateUntil: (date) => `Until ${date}`,
+  previousYear: (year) => `Previous year, ${year}`,
+  nextYear: (year) => `Next year, ${year}`,
+  previousMonth: (month) => `Previous month, ${month}`,
+  nextMonth: (month) => `Next month, ${month}`,
+  periodShortcuts: 'Period shortcuts',
+  today: 'today',
+  thisMonth: 'this month',
+  selected: 'selected',
+  rangeStart: 'range start',
+  rangeEnd: 'range end',
+  inRange: 'in range',
+  footer: 'Footer',
+  loading: 'Loading…',
+  loaded: 'Loaded',
+  noAccess: 'You don’t have access',
+  needs: 'Needs',
 };
 
 const KitWordsContext = createContext<KitWords>(ENGLISH);
@@ -80,5 +168,7 @@ export function useKitWords(props: Partial<KitWords> = {}): KitWords {
 }
 
 export function KitWordsProvider({ words, children }: { words: Partial<KitWords>; children?: ReactNode }) {
-  return <KitWordsContext.Provider value={useKitWords(words)}>{children}</KitWordsContext.Provider>;
+  const outer = useContext(KitWordsContext);
+  const value = useMemo(() => ({ ...outer, ...given(words) }), [outer, words]);
+  return <KitWordsContext.Provider value={value}>{children}</KitWordsContext.Provider>;
 }

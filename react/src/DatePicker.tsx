@@ -7,6 +7,7 @@ import { Drawer } from './Drawer';
 import { useIsoLayoutEffect } from './dialog';
 import { useCalendarPlacement, useSheetChoice } from './DatePicker.placement';
 import { FieldContext } from './fieldContext';
+import { useKitWords, type KitWords } from './KitWords';
 import './DatePicker.css';
 
 // The kit's date and month picker. It wears the dropdown's shell — the same
@@ -221,6 +222,10 @@ type Cell = {
   disabled: boolean;
 };
 
+const emptyText = (words: KitWords, grain: Grain, picksRange: boolean) => (picksRange
+  ? (grain === 'month' ? words.selectPeriod : words.selectDates)
+  : (grain === 'month' ? words.selectMonth : words.selectDate));
+
 export function DatePicker({
   mode = 'month',
   value, defaultValue = null, onChange,
@@ -231,6 +236,7 @@ export function DatePicker({
   align = 'start', locale = 'en-GB', weekStartsOn = 1, today, sheet,
   open: openProp, defaultOpen = false, onOpenChange,
 }: DatePickerProps) {
+  const words = useKitWords();
   const grain: Grain = mode === 'day' || mode === 'day-range' ? 'day' : 'month';
   // Which of the two questions the grid is asking. The grain and the span are
   // separate: either grain can be picked as one period or as a range, and every
@@ -567,8 +573,8 @@ export function DatePicker({
       const from = text(span.start);
       const to = text(span.end);
       if (from && to) return from === to ? from : `${from} ${EN_DASH} ${to}`;
-      if (from) return `From ${from}`;
-      if (to) return `Until ${to}`;
+      if (from) return words.dateFrom(from);
+      if (to) return words.dateUntil(to);
       return null;
     }
     const index = toIndex(picked, grain);
@@ -576,9 +582,7 @@ export function DatePicker({
     return grain === 'month' ? names.monthYear.format(at(index)) : names.day.format(at(index));
   }, [picksRange, grain, span.start, span.end, picked, names, at]);
 
-  const empty = placeholder ?? (picksRange
-    ? (grain === 'month' ? 'Select a period' : 'Select dates')
-    : (grain === 'month' ? 'Select a month' : 'Select a date'));
+  const empty = placeholder ?? emptyText(words, grain, picksRange);
   const name = ariaLabel || empty;
   // A sheet covers the field, so its title says which field it belongs to. #832
   const inField = useContext(FieldContext);
@@ -594,22 +598,22 @@ export function DatePicker({
   // supplies are "This year" and "Previous year", and two buttons reading
   // "Previous year" in one dialog is one name for two different moves.
   // why: guidelines/going-back.md
-  const stepBack = `${grain === 'month' ? 'Previous year' : 'Previous month'}, ${pageName(page - 1)}`;
-  const stepOn = `${grain === 'month' ? 'Next year' : 'Next month'}, ${pageName(page + 1)}`;
+  const stepBack = (grain === 'month' ? words.previousYear : words.previousMonth)(pageName(page - 1));
+  const stepOn = (grain === 'month' ? words.nextYear : words.nextMonth)(pageName(page + 1));
 
   function state(cell: Cell) {
     const parts = [cell.name];
-    if (cell.index === todayIndex) parts.push(grain === 'month' ? 'this month' : 'today');
+    if (cell.index === todayIndex) parts.push(grain === 'month' ? words.thisMonth : words.today);
     if (picksRange) {
-      if (cell.index === edges[0] && cell.index === edges[1]) parts.push('selected');
-      else if (cell.index === edges[0]) parts.push('range start');
-      else if (cell.index === edges[1]) parts.push('range end');
-      else if (inSpan(cell.index)) parts.push('in range');
+      if (cell.index === edges[0] && cell.index === edges[1]) parts.push(words.selected);
+      else if (cell.index === edges[0]) parts.push(words.rangeStart);
+      else if (cell.index === edges[1]) parts.push(words.rangeEnd);
+      else if (inSpan(cell.index)) parts.push(words.inRange);
     } else if (isPicked(cell.index)) {
       // The pick lives on the gridcell's aria-selected, which is the wrapper and
       // not the element focus lands on, so without this the reader arrowing onto
       // the month they chose hears exactly what they hear on every other month.
-      parts.push('selected');
+      parts.push(words.selected);
     }
     return parts.join(', ');
   }
@@ -623,7 +627,7 @@ export function DatePicker({
   const calendar = (
     <div className={cx('ui-datepicker__body', asSheet && 'is-sheet')}>
       {picksRange && presets?.length ? (
-        <div className="ui-datepicker__presets" role="group" aria-label="Period shortcuts">
+        <div className="ui-datepicker__presets" role="group" aria-label={words.periodShortcuts}>
           {presets.map((preset) => {
             // A shortcut the bounds leave nothing of is off rather than absent:
             // the reader sees which periods the host offers either way.

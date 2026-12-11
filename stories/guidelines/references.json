@@ -595,8 +595,8 @@
     "pattern": "in sentence case like every"
    },
    {
-    "file": "react/src/ThemeToggle.tsx",
-    "pattern": "const name = `Theme:"
+    "file": "react/src/KitWords.tsx",
+    "pattern": "themeSwitch: (current, next) => `Theme: "
    },
    {
     "file": "stories/guidelines/letter-case.test.js",
@@ -772,8 +772,8 @@
  "_microcopy.js": {
   "state-not-destination": [
    {
-    "file": "react/src/ThemeToggle.tsx",
-    "pattern": "const name = `Theme:"
+    "file": "react/src/KitWords.tsx",
+    "pattern": "themeSwitch: (current, next) => `Theme: "
    },
    {
     "file": "react/src/ThemeToggle.tsx",
@@ -1136,7 +1136,7 @@
    },
    {
     "file": "react/src/TopBar.tsx",
-    "pattern": "label: 'Sign out'"
+    "pattern": "'---', { label: words.signOut"
    }
   ],
   "in-row": [

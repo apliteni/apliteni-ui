@@ -11,7 +11,7 @@ export function TableBody<T extends { name: string }>({ columns, rows, sized, pi
   const words = useKitWords();
   return (
     <tbody>
-      {!rows.length && <tr><td colSpan={columns.length + (selection ? 1 : 0)}>{loading ? words.loadingRows : empty ?? words.noRows}</td></tr>}
+      {!rows.length && <tr><td colSpan={columns.length + (selection ? 1 : 0)}>{loading ? words.loadingRows : empty === undefined ? words.noRows : empty}</td></tr>}
       {rows.map((r) => (
         <tr key={r.name}
           className={rowState?.(r) ? `is-${rowState(r)}` : undefined}>

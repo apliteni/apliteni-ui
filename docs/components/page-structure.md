@@ -433,7 +433,37 @@ English can choose the correct form.
 | `selectRow(name)` | Select Invoice 12 | The `DataTable` box of one row |
 | `holdHint` | Hold to confirm | The words above a `hold` `Button` |
 | `holdHelp` | Hold to confirm, or press twice. | The description of a `hold` `Button` |
+| `fieldAction(verb, label)` | Show password, Hide password, Clear name, Copy payment link | The field action of `TextField` and the name of `CopyButton`. `verb` is `show`, `hide`, `clear` or `copy` |
+| `copied`, `copyFailed` | Copied, Copy failed | The status after a copy in `CopyButton` and `Snippet` |
+| `copyCode` | Copy code | The copy button of `Snippet` |
+| `fileCount(count, limit, uploading)` | 2 of 5 files, 1 uploading | The count above the list of `FileField`. `limit` is `undefined` when the field has no limit |
+| `removeAll` | Remove all | The button above the list of `FileField` |
+| `remove`, `retry` | Remove, Retry | The buttons of a file row in `FileField` and `FileDrop` |
+| `uploading`, `uploadFailed` | Uploading, Upload failed | The state of a file row |
+| `uploadProgress(status, percent, size)` | Uploading 40% of 2 MB | The second line of a file row while it uploads |
+| `dragFile`, `dragFiles` | Drag a file here, Drag files here | The drop area of `FileField`, for one file and for more files |
+| `orFile`, `orFiles` | or, or paste an image, or | The words between the drop text and the choose button |
+| `dropFile`, `dropFiles` | Drop to replace, Drop to add files | The drop area of `FileField` while a file is over it |
+| `chooseFile`, `chooseFiles` | Choose a file, Choose files | The choose button of `FileField` |
+| `selectMonth`, `selectPeriod`, `selectDate`, `selectDates` | Select a month, Select a period, Select a date, Select dates | The `DatePicker` trigger with no value, for each `mode` |
+| `dateFrom(date)`, `dateUntil(date)` | From 2 Mar 2026, Until 31 Mar 2026 | A `DatePicker` range with one end only |
+| `previousYear(year)`, `nextYear(year)` | Previous year, 2025 | The step buttons of a `DatePicker` in month mode |
+| `previousMonth(month)`, `nextMonth(month)` | Previous month, February 2026 | The step buttons of a `DatePicker` in day mode |
+| `periodShortcuts` | Period shortcuts | The name of the preset group of `DatePicker` |
+| `today`, `thisMonth` | today, this month | Added to the name of the current day or month in `DatePicker` |
+| `selected`, `rangeStart`, `rangeEnd`, `inRange` | selected, range start, range end, in range | Added to the name of a `DatePicker` cell |
+| `footer` | Footer | The name of the link list of `Footer` |
+| `loading`, `loaded` | Loading…, Loaded | What a screen reader hears from `BusyRegion` |
+| `noAccess` | You don’t have access | The title of `Denied` |
+| `needs` | Needs | The word before the permission in `Denied` |
 
-The key caps in the palette, such as `esc` and `Ctrl K`, are the names on the keyboard and do not
-change. `Pagination` and `ThemeChoice` do not read the provider. Some of their words are English
-only.
+`DatePicker` takes the names of months and days from its `locale` prop, such as `locale="ru"`.
+
+These words do not change with the provider:
+
+- The key caps in the palette, such as `esc` and `Ctrl K`. They are the names on the keyboard.
+- The brand words of `Footer`, such as Apliteni and the `word` prop. They are names.
+- The words of `Pagination`, `ThemeChoice`, `QuerySearch`, `FilterBar`, `SearchField`, `Dropdown`,
+  `SelectionBar`, `LoadMore`, `EmptyState`, `Success`, `Toast`, `Wizard`, `Timeline`,
+  `SidebarNav`, `SplitLayout`, `KeyValueList`, `Chart`, and the `label` and `dropLabel` of
+  `FileDrop`. Issue 791 names other parts, so the provider does not cover these parts yet.

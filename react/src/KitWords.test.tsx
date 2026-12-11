@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { AccountMenu, AccountWindow, AppShell, Button, CommandPalette, DataTable, Drawer, KitWordsProvider, Modal, ThemeToggle, type KitWords } from './index';
+import { AccountMenu, AccountWindow, AppShell, BusyRegion, Button, CommandPalette, CopyButton, DataTable, DatePicker, Denied, Drawer, FileField, Footer, KitWordsProvider, Modal, Snippet, TextField, ThemeToggle, type KitWords } from './index';
 
 afterEach(cleanup);
 
@@ -44,6 +44,47 @@ const russian: KitWords = {
   selectRow: (name) => `Выбрать ${name}`,
   holdHint: 'Удерживайте для подтверждения',
   holdHelp: 'Удерживайте или нажмите дважды.',
+  fieldAction: (verb, label) => `${{ show: 'Показать', hide: 'Скрыть', clear: 'Очистить', copy: 'Копировать' }[verb]}: ${label}`,
+  copied: 'Скопировано',
+  copyFailed: 'Не удалось скопировать',
+  copyCode: 'Копировать код',
+  fileCount: (count, limit, uploading) => `Файлов: ${count}${limit === undefined ? '' : ` из ${limit}`}${uploading ? `, загружается: ${uploading}` : ''}`,
+  removeAll: 'Удалить все',
+  remove: 'Удалить',
+  retry: 'Повторить',
+  uploading: 'Загрузка',
+  uploadFailed: 'Не удалось загрузить',
+  uploadProgress: (status, percent, size) => `${status} ${percent}%${size ? ` из ${size}` : ''}`,
+  dragFile: 'Перетащите файл сюда',
+  dragFiles: 'Перетащите файлы сюда',
+  orFile: 'или',
+  orFiles: 'или вставьте картинку, или',
+  dropFile: 'Отпустите, чтобы заменить',
+  dropFiles: 'Отпустите, чтобы добавить',
+  chooseFile: 'Выбрать файл',
+  chooseFiles: 'Выбрать файлы',
+  selectMonth: 'Выберите месяц',
+  selectPeriod: 'Выберите период',
+  selectDate: 'Выберите дату',
+  selectDates: 'Выберите даты',
+  dateFrom: (date) => `С ${date}`,
+  dateUntil: (date) => `До ${date}`,
+  previousYear: (year) => `Прошлый год, ${year}`,
+  nextYear: (year) => `Следующий год, ${year}`,
+  previousMonth: (month) => `Прошлый месяц, ${month}`,
+  nextMonth: (month) => `Следующий месяц, ${month}`,
+  periodShortcuts: 'Быстрый выбор периода',
+  today: 'сегодня',
+  thisMonth: 'этот месяц',
+  selected: 'выбрано',
+  rangeStart: 'начало периода',
+  rangeEnd: 'конец периода',
+  inRange: 'в периоде',
+  footer: 'Подвал',
+  loading: 'Загрузка…',
+  loaded: 'Загружено',
+  noAccess: 'Нет доступа',
+  needs: 'Нужно',
 };
 
 const account = { name: 'Анна Ли', email: 'анна@почта.рф' };
@@ -132,4 +173,37 @@ it('keeps a prop over the provider words, and English for a key that the provide
   render(<KitWordsProvider words={{ close: 'Закрыть' }}><Modal open title="Окно" onClose={() => {}}>Текст</Modal><Button hold onConfirm={() => {}}>Удалить</Button></KitWordsProvider>);
   expect(screen.getByRole('button', { name: 'Закрыть' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Удалить' })).toHaveAccessibleDescription('Hold to confirm, or press twice.');
+});
+
+it('draws Field, FileField, CopyButton, Snippet, DatePicker, Footer, BusyRegion and Denied in Russian', () => {
+  inRussian(<>
+    <TextField label="Пароль" action="reveal" />
+    <TextField label="Имя" action="clear" defaultValue="Анна" />
+    <TextField label="Ключ" action="copy" />
+    <CopyButton value="1" label="Номер" />
+    <FileField label="Файлы" limit={5} onRemove={() => {}} onRetry={() => {}} onRemoveAll={() => {}} files={[
+      { name: 'отчёт.док', size: '2 МБ', status: 'uploading', progress: 40 },
+      { name: 'счёт.док', status: 'error', retryable: true }]} />
+    <FileField label="Документ" compact />
+    <FileField label="Документы" />
+    <Snippet label="Команда" code="эхо" />
+    <DatePicker mode="day-range" locale="ru" today="2026-03-10" defaultOpen defaultRange={{ start: '2026-03-02', end: null }}
+      presets={[{ label: 'Март', range: { start: '2026-03-01', end: '2026-03-31' } }]} />
+    <DatePicker mode="month" locale="ru" today="2026-03" defaultOpen />
+    <Footer word="Продукт" legal="© Компания" brand={false} columns={[{ title: 'Раздел', links: [{ label: 'Помощь', href: '/' }] }]} />
+    <BusyRegion busy>Данные</BusyRegion>
+    <Denied need="админ" />
+  </>);
+  expect(screen.getByRole('button', { name: 'Показать: Пароль' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Очистить: Имя' })).toBeInTheDocument();
+  expect(screen.getByText('Файлов: 2 из 5, загружается: 1')).toBeInTheDocument();
+  expect(screen.getByText('Загрузка 40% из 2 МБ')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /^Прошлый месяц, / })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /^С / })).toBeInTheDocument();
+  expect(english()).toEqual([]);
+});
+
+it('keeps an empty DataTable row empty when empty is null', () => {
+  render(<DataTable columns={[{ key: 'name', label: 'Name' }]} rows={[]} empty={null} selectable={false} />);
+  expect(screen.getAllByRole('cell')[0]).toBeEmptyDOMElement();
 });

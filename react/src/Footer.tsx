@@ -1,5 +1,6 @@
 import { useId, type HTMLAttributes, type ReactNode } from 'react';
 import { icon as kitIcon, prism, safeUrl } from '@apliteni/apliteni-ui';
+import { useKitWords } from './KitWords';
 
 export type FooterLink = { label: string; href?: string; target?: string };
 export type FooterColumn = { title?: string; links: FooterLink[] };
@@ -48,6 +49,7 @@ export function Footer({
   legal = `© ${new Date().getFullYear()} Apliteni`, legalLinks = [], switcher, className, ...rest
 }: FooterProps) {
   const uid = useId();
+  const words = useKitWords();
   const cls = ['ui-footer', `ui-footer--${variant}`, className].filter(Boolean).join(' ');
   const bar = <Legal legal={legal} legalLinks={legalLinks} switcher={switcher} />;
   if (variant !== 'full') {
@@ -68,7 +70,7 @@ export function Footer({
           })}
         </div>}
       </div>}
-      {(links || columns.length > 0) && <nav className="ui-footer__nav" aria-label="Footer">
+      {(links || columns.length > 0) && <nav className="ui-footer__nav" aria-label={words.footer}>
         {links ?? columns.map(({ title, links: columnLinks }, i) => <div key={title ?? i} className="ui-footer__col">
           {title && <h2 className="ui-footer__col-title">{title}</h2>}
           <ul className="ui-footer__links">
