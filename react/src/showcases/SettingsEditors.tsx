@@ -110,14 +110,14 @@ export function EmailsModal({ open, emails, onClose, onChange }: EmailsProps) {
   return <Modal open={open} title="Emails" onClose={onClose} footer={!adding && <Button variant="primary" onClick={onClose}>Done</Button>}>
     <p>You can log in with your verified addresses. Each change saves at once.</p>
     <div>
-      {emails.map((email, at) => <div key={email} className="ui-card__row">
+      {emails.map((email, at) => <div key={email} className="ui-card__row"><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)', width: '100%' }}>
         <span>{email}{at === 0 && <> <Badge>Primary</Badge></>}</span>
         <Dropdown variant="menu" ariaLabel={`Options for ${email}`} title="Options"
           triggerClass="ui-btn ui-btn--sm ui-btn--icon ui-btn--ghost" triggerContent={<span aria-hidden="true" dangerouslySetInnerHTML={{ __html: icon('moreHorizontal') }} />}
           chevron={false} align="end" onSelect={action => pick(email, action)}
           items={at === 0 ? [{ label: 'Remove (the primary address stays)', value: 'remove', disabled: true }]
             : [{ label: 'Make primary', value: 'primary' }, { label: 'Remove', value: 'remove', danger: true }]} />
-      </div>)}
+      </div></div>)}
     </div>
     {adding
       ? <form className="ui-stack" onSubmit={add}>
