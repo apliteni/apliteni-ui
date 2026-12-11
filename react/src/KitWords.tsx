@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 
 export type FieldActionVerb = 'show' | 'hide' | 'clear' | 'copy';
+export type FactVerb = 'edit' | 'add';
 
 export type KitWords = {
   signedInAs: (name: string, email: string) => string;
@@ -42,6 +43,7 @@ export type KitWords = {
   copyCode: string;
   edit: string;
   add: string;
+  factTitle: (verb: FactVerb, label: string) => string;
   save: string;
   cancel: string;
   locked: string;
@@ -143,6 +145,7 @@ const ENGLISH: KitWords = {
   copyCode: 'Copy code',
   edit: 'Edit',
   add: 'Add',
+  factTitle: (verb, label) => `${verb === 'edit' ? 'Edit' : 'Add'} ${lowerFirst(label)}`,
   save: 'Save',
   cancel: 'Cancel',
   locked: 'Locked',

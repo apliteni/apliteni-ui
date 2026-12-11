@@ -51,6 +51,7 @@ const russian: KitWords = {
   copyCode: 'Копировать код',
   edit: 'Изменить',
   add: 'Добавить',
+  factTitle: (verb, label) => `${verb === 'edit' ? 'Изменить' : 'Добавить'}: ${label}`,
   save: 'Сохранить',
   cancel: 'Отмена',
   locked: 'Заблокировано',
@@ -230,6 +231,7 @@ it('draws Field, FileField, CopyButton, Snippet, DatePicker, Footer, BusyRegion,
   expect(screen.getByText('Заблокировано')).toHaveClass('ui-sr');
   expect(screen.getByRole('button', { name: 'Добавить Телефон' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Изменить Сайт' }));
+  expect(screen.getByRole('dialog', { name: 'Изменить: Сайт' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Сохранить' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Отмена' })).toBeInTheDocument();
   expect(english()).toEqual([]);

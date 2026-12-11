@@ -462,8 +462,9 @@ English can choose the correct form.
 | `fieldAction(verb, label)` | Show password, Hide password, Clear name, Copy payment link | The field action of `TextField` and the name of `CopyButton`. `verb` is `show`, `hide`, `clear` or `copy` |
 | `copied`, `copyFailed` | Copied, Copy failed | The status after a copy in `CopyButton` and `Snippet` |
 | `copyCode` | Copy code | The copy button of `Snippet` |
-| `edit`, `add` | Edit, Add | The link of a `KeyValueList` setting row that opens its field. Add shows when the row has no value |
-| `save`, `cancel` | Save, Cancel | The buttons of the field that a `KeyValueList` setting row opens |
+| `edit`, `add` | Edit, Add | The link of a `KeyValueList` setting row that opens its modal. Add shows when the row has no value |
+| `factTitle(verb, label)` | Edit billing email, Add phone | The title of the modal that a `KeyValueList` setting row opens. `verb` is `edit` or `add` |
+| `save`, `cancel` | Save, Cancel | The buttons of the modal that a `KeyValueList` setting row opens |
 | `locked` | Locked | The spoken name of the lock glyph on a `KeyValueList` setting row |
 | `fileCount(count, limit, uploading)` | 2 of 5 files, 1 uploading | The count above the list of `FileField`. `limit` is `undefined` when the field has no limit |
 | `removeAll` | Remove all | The button above the list of `FileField` |

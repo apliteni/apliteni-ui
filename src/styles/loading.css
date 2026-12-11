@@ -14,8 +14,7 @@
 /* Visually hidden, still read aloud. The kit had no such utility, and the live
    region needs one: its message is for assistive tech only — the sighted
    reader is already looking at the skeleton. */
-.ui-sr,
-.ui-kv__edit .ui-field__label {
+.ui-sr {
   position: absolute;
   width: 1px;
   height: 1px;

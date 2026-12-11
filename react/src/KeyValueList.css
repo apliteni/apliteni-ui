@@ -33,8 +33,6 @@
 .ui-card > .ui-card__sub + .ui-kv--settings > .ui-card__row:first-child { padding-top: 0; }
 .ui-kv__end-value { min-width: 0; max-width: calc(var(--measure) / 3); text-align: end; overflow-wrap: anywhere; }
 .ui-kv__action { margin-inline-start: var(--space-3); }
-.ui-kv__edit { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-3); min-width: 0; }
-.ui-kv__edit .ui-field { flex: 1 1 calc(var(--measure) / 4); max-width: calc(var(--measure) / 2); min-width: 0; }
 @media (max-width: 560px) {
   /* Two pairs to a row cannot fit on a phone, so only that variant stacks. A
      single column keeps its value beside its label: the pair stays on one row

@@ -1,9 +1,10 @@
-import { useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Icon } from './primitives/Icon';
 import { Button } from './primitives/Button';
-import { TextField } from './Field';
+import { TextArea, TextField, type TextFieldProps } from './Field';
 import { CopyGlyph, GlyphAction } from './FieldAction';
-import { useKitWords } from './KitWords';
+import { useKitWords, type FactVerb } from './KitWords';
+import { Modal } from './Modal';
 import './KeyValueList.css';
 
 export type KeyValueRow = {
@@ -14,13 +15,14 @@ export type KeyValueRow = {
 
 export type KeyValueSetting = {
   label: string;
-  hint?: ReactNode;
+  hint?: string;
   value?: string;
   mask?: string;
   copy?: boolean;
   locked?: string;
+  multiline?: boolean;
   onSave?: (value: string) => string | void | Promise<string | void>;
-};
+} & Pick<TextFieldProps, 'type' | 'inputMode' | 'autoComplete'>;
 
 type ListProps = Omit<ComponentPropsWithoutRef<'dl'>, 'children'>;
 
@@ -41,18 +43,12 @@ function detail({ value, redacted }: KeyValueRow) {
 
 function useFactEdit(rows: readonly KeyValueSetting[]) {
   const [editing, setEditing] = useState<number | null>(null);
+  const [verb, setVerb] = useState<FactVerb>('edit');
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
-  const field = useRef<HTMLInputElement>(null);
-  const links = useRef(new Map<number, HTMLElement>());
-  const closed = useRef<number | null>(null);
   const session = useRef(0);
 
-  useEffect(() => {
-    if (editing != null) field.current?.focus();
-    else if (closed.current != null) links.current.get(closed.current)?.focus();
-  }, [editing]);
   useEffect(() => () => { session.current++; }, []);
 
   const reset = () => {
@@ -63,19 +59,19 @@ function useFactEdit(rows: readonly KeyValueSetting[]) {
   const open = (index: number) => {
     reset();
     setEditing(index);
+    setVerb(rows[index].value ? 'edit' : 'add');
     setDraft(rows[index].value ?? '');
   };
   const close = () => {
     reset();
-    closed.current = editing;
     setEditing(null);
   };
-  const save = async (row: KeyValueSetting) => {
-    if (saving) return;
+  const save = async () => {
+    if (saving || editing == null) return;
     const started = session.current;
     let problem: string | void;
     try {
-      const result = row.onSave?.(draft);
+      const result = rows[editing].onSave?.(draft);
       if (result instanceof Promise) setSaving(true);
       problem = await result;
     } catch (thrown) {
@@ -86,36 +82,41 @@ function useFactEdit(rows: readonly KeyValueSetting[]) {
     if (problem) setError(problem);
     else close();
   };
-  const keys = (row: KeyValueSetting) => (event: KeyboardEvent) => {
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      close();
-    } else if (event.key === 'Enter' && event.target === field.current) {
-      event.preventDefault();
-      void save(row);
-    }
-  };
-  const link = (index: number) => (node: HTMLElement | null) => {
-    if (node) links.current.set(index, node);
-    else links.current.delete(index);
-  };
-  return { editing, draft, setDraft, error, saving, field, open, close, save, keys, link };
+  return { editing, verb, draft, setDraft, error, saving, open, close, save };
 }
 
 type FactEdit = ReturnType<typeof useFactEdit>;
 
-function FactField({ row, edit }: { row: KeyValueSetting; edit: FactEdit }) {
-  const words = useKitWords();
-  return <dd className="ui-kv__edit" onKeyDown={edit.keys(row)}>
-    <TextField ref={edit.field} label={row.label} size="sm" value={edit.draft} error={edit.error} onChange={event => edit.setDraft(event.target.value)} />
-    <div className="ui-toolbar">
-      <Button variant="primary" size="sm" busy={edit.saving} completionMessage="" onClick={() => void edit.save(row)}>{words.save}</Button>
-      <Button variant="ghost" size="sm" onClick={edit.close}>{words.cancel}</Button>
-    </div>
-  </dd>;
+function submitOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
+  if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+  event.preventDefault();
+  event.currentTarget.form?.requestSubmit();
 }
 
-type FactEndProps = { row: KeyValueSetting; lab: string; shown: boolean; onToggle: () => void; onEdit: () => void; link: (node: HTMLElement | null) => void };
+function FactField({ row, edit }: { row: KeyValueSetting; edit: FactEdit }) {
+  const field = { label: row.label, hint: row.hint, value: edit.draft, error: edit.error, autoComplete: row.autoComplete };
+  return row.multiline
+    ? <TextArea {...field} onKeyDown={submitOnEnter} onChange={event => edit.setDraft(event.target.value)} />
+    : <TextField {...field} type={row.type} inputMode={row.inputMode} onChange={event => edit.setDraft(event.target.value)} />;
+}
+
+function FactModal({ row, edit }: { row?: KeyValueSetting; edit: FactEdit }) {
+  const words = useKitWords();
+  const form = useId();
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void edit.save();
+  };
+  return <Modal open={row != null} title={row ? words.factTitle(edit.verb, row.label) : ''} onClose={edit.close}
+    footer={<><Button variant="ghost" onClick={edit.close}>{words.cancel}</Button>
+      <Button variant="primary" type="submit" form={form} busy={edit.saving} completionMessage="">{words.save}</Button></>}>
+    {row && <form id={form} onSubmit={submit}>
+      <FactField row={row} edit={edit} />
+    </form>}
+  </Modal>;
+}
+
+type FactEndProps = { row: KeyValueSetting; lab: string; shown: boolean; onToggle: () => void; onEdit: () => void };
 
 function FactGlyphs({ row, masked, onToggle }: { row: KeyValueSetting; masked: boolean; onToggle: () => void }) {
   const words = useKitWords();
@@ -126,14 +127,14 @@ function FactGlyphs({ row, masked, onToggle }: { row: KeyValueSetting; masked: b
   </span>;
 }
 
-function FactEnd({ row, lab, shown, onToggle, onEdit, link }: FactEndProps) {
+function FactEnd({ row, lab, shown, onToggle, onEdit }: FactEndProps) {
   const words = useKitWords();
   const masked = row.mask != null && !shown;
   const value = row.value ? masked ? row.mask : row.value : null;
   return <dd className="ui-card__end">
     {value != null && <span className="ui-kv__end-value">{value}<FactGlyphs row={row} masked={masked} onToggle={onToggle} /></span>}
     {row.onSave && row.locked == null
-      ? <Button ref={link} variant="link" size="sm" id={`${lab}-edit`} aria-labelledby={`${lab}-edit ${lab}`}
+      ? <Button variant="link" size="sm" id={`${lab}-edit`} aria-labelledby={`${lab}-edit ${lab}`}
         className={row.value ? 'ui-kv__action' : undefined} onClick={onEdit}>{row.value ? words.edit : words.add}</Button>
       : value == null && '—'}
   </dd>;
@@ -158,11 +159,9 @@ function SettingRows({ rows, className, ...rest }: ListProps & { rows: readonly 
             && <span className="ui-kv__lock"><Icon name="lock" /><span className="ui-sr">{words.locked}</span></span>}</div>
           {(row.locked ?? row.hint) != null && <div className="hint">{row.locked ?? row.hint}</div>}
         </dt>
-        {edit.editing === index
-          ? <FactField row={row} edit={edit} />
-          : <FactEnd row={row} lab={`${id}-${index}`} shown={shown.has(index)} onToggle={() => toggle(index)}
-            onEdit={() => edit.open(index)} link={edit.link(index)} />}
+        <FactEnd row={row} lab={`${id}-${index}`} shown={shown.has(index)} onToggle={() => toggle(index)} onEdit={() => edit.open(index)} />
       </div>)}
+      <FactModal row={edit.editing == null ? undefined : rows[edit.editing]} edit={edit} />
     </dl>
   );
 }

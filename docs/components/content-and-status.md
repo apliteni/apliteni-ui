@@ -138,16 +138,25 @@ the value stands under the hint, and the Edit link stands on the row's end edge.
 - `mask` shows in place of the value. A show glyph shows the value, and a hide glyph hides it again.
 - `locked` puts a lock glyph after the label, and its reason in place of the hint. The row has no
   Edit link.
-- `onSave` puts an Edit link at the end, or Add when the row has no value. The link opens a field
-  with Save and Cancel in the same row, with no overlay. Enter saves and Escape cancels. One field is
-  open at a time.
+- `onSave` puts an Edit link at the end, or Add when the row has no value. The link opens a
+  `Modal` with a form. Its title names the fact, such as "Edit billing email". The form holds one
+  field with the row's label and hint, and the footer holds Cancel and Save.
+- `type`, `inputMode` and `autoComplete` go to the field, so that a phone shows the right keyboard
+  and fills a known value, such as `type: 'email'` and `autoComplete: 'email'`.
+- `multiline` makes the field a `TextArea`, so that a long value, such as an address, shows whole
+  on a phone. Enter still saves, and Shift+Enter adds a new line. A `multiline` field takes
+  `autoComplete` but not `type` or `inputMode`.
+- Enter in the field saves. Escape and Cancel close the modal with no change.
 - `onSave` gets the typed text.
-- To keep the field open with an error line under it, return the error text. You can also throw an
-  `Error` with that text.
-- When `onSave` returns a promise, Save shows that it is busy until the promise ends.
-- When the field closes before the promise ends, the row ignores the result.
-- After a save, put the new value in `rows`. Show your own toast.
-- After Save or Cancel, the focus goes back to the Edit link.
+- To keep the modal open with an error line under the field, return the error text. You can also
+  throw an `Error` with that text.
+- When `onSave` returns a promise, Save shows that it is busy until the promise ends. The modal
+  stays open while Save is busy.
+- When the modal closes before the promise ends, the row ignores the result.
+- After a save, the modal closes. Put the new value in `rows`, and show a toast that says what
+  changed, such as "Billing email saved". The row does not show the toast, because your screen
+  holds the `Toast` stack.
+- After Save or Cancel, the focus goes back to the Edit or Add link.
 - A row with no value and no `onSave` shows a dash.
 
 **An open row.** `ui-card__row--open` makes a whole row one link or button that opens its record,
