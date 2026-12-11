@@ -645,7 +645,7 @@
   min-width: var(--ui-filter-row-h);
   min-height: var(--ui-filter-row-h);
 }
-.ui-toolbar:has(> .ui-input-group > .ui-input--lg, > .ui-input--lg) > .ui-btn--icon:not(.ui-btn--xs, .ui-btn--sm) {
+.ui-toolbar:has(> .ui-input-group > .ui-input--lg, > .ui-tap > .ui-input--lg, > .ui-input--lg) > .ui-btn--icon:not(.ui-btn--xs, .ui-btn--sm) {
   min-width: var(--control-height-form);
   min-height: var(--control-height-form);
 }

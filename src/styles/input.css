@@ -532,7 +532,8 @@
   min-height: var(--control-height-form);
   font-size: var(--text-base);
   line-height: var(--line-body);
-  padding: var(--space-3) 15px;
+  padding-block: var(--space-3);
+  padding-inline-end: 15px;
 }
 :where(.rx-modal, .ui-drawer, .ui-card, .ui-auth__card):has(.ui-field)
   .ui-select:not(.ui-select--sm, .ui-select--md, .ui-select--lg) {

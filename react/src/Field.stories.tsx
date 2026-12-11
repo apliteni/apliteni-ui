@@ -168,3 +168,15 @@ export const FormRowLongValue: StoryObj = { parameters: { layout: 'fullscreen' }
   <TextField label="Task" defaultValue="Pay the studio invoice" />
   <Field label="Office">{control => <Dropdown {...control} variant="select" items={OFFICES} value={OFFICES[0].label} selectedValue="northwind" />}</Field>
 </>) };
+// The medium and large steps, so a page can see them side by side. A field in a card keeps
+// its explicit size: the form promotion leaves the md and lg classes alone. #1103
+export const Sizes: StoryObj = { parameters: { layout: 'fullscreen' }, render: () => formPage(<div className="ui-stack">
+  {fieldRow(<>
+    <TextField label="Medium field" size="md" placeholder="36px" />
+    <SelectField label="Medium select" size="md"><option>EUR</option><option>USD</option></SelectField>
+  </>)}
+  {fieldRow(<>
+    <TextField label="Large field" size="lg" placeholder="50px" />
+    <SelectField label="Large select" size="lg"><option>EUR</option><option>USD</option></SelectField>
+  </>)}
+</div>, 'lg') };
