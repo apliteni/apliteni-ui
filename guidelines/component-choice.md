@@ -68,6 +68,20 @@
 
 **Except:** A 2-option wordless view switch may stand beside a search, dropdown or filter bar. Long labels take radio buttons or checkboxes.
 
+## Give a form one control size
+
+<!-- rule: form-control-size -->
+
+**Rule:** Every field, select and button takes the large 50px step.
+
+**Why:** Mixed heights break the column the eye scans.
+
+**Do:** A field, a select and a Save button, each 50px.
+
+**Don't:** A small select and button under the large field.
+
+**Except:** Size the bar to the rows keeps bars small; Size a field to its input sizes the width.
+
 ## Open a panel at its control
 
 <!-- rule: panel-origin -->

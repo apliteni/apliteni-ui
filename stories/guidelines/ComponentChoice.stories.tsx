@@ -7,6 +7,7 @@ import { Callout } from '../../react/src/primitives/Callout';
 import { Card } from '../../react/src/primitives/Card';
 import { DataTable, type Column } from '../../react/src/DataTable';
 import { Dropdown, type DropdownProps } from '../../react/src/Dropdown';
+import { SelectField, TextField } from '../../react/src/Field';
 import { Segmented } from '../../react/src/Segmented';
 import { SelectionBar } from '../../react/src/SelectionBar';
 import { SidebarNav } from '../../react/src/SidebarNav';
@@ -71,6 +72,18 @@ const Rows = ({ bar }: { bar: boolean }) => {
   </Stage>;
 };
 
+// A form in a card: the field, the select and the Save button share the large step.
+// The don't gives the select and the button an explicit sm under the large field.
+const FormSize = ({ small = false }: { small?: boolean }) => <Stage>
+  <Card title="New invoice"><div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+    <TextField label="Invoice number" defaultValue="INV-1042" />
+    <SelectField label="Status" size={small ? 'sm' : undefined} defaultValue="draft">
+      <option>Draft</option><option>Sent</option><option>Paid</option>
+    </SelectField>
+    <div><Button variant="primary" size={small ? 'sm' : undefined}>Save</Button></div>
+  </div></Card>
+</Stage>;
+
 const specimens = [
   { id: 'paired-actions', do: () => <PairedActions cancel="ghost" />, dont: () => <PairedActions cancel="primary" /> },
   { id: 'interrupt',
@@ -87,6 +100,7 @@ const specimens = [
     dont: () => <Stage><Tabs label="Status filter" value="Pending" onChange={noop}
       items={FILTERS.map(label => ({ value: label, label, panel: null }))} /></Stage> },
   { id: 'choice-form', do: () => <ScopeRow />, dont: () => <ScopeRow separator={false} /> },
+  { id: 'form-control-size', do: () => <FormSize />, dont: () => <FormSize small /> },
   { id: 'panel-origin', do: () => <MenuOrigin side="right" />, dont: () => <MenuOrigin side="left" /> },
   { id: 'dropdown-search',
     do: () => <Typed query="dollar"><Currency panelClass="gl-component-choice__search-panel" search={{ placeholder: 'Search currencies' }} /></Typed>,

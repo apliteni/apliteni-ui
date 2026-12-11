@@ -384,6 +384,18 @@
     "file": "src/styles/dropdown.css",
     "pattern": ".ui-dropdown__none {"
    }
+  ],
+  "form-control-size": [
+   {
+    "file": "src/styles/input.css",
+    "pattern": "height: var(--control-height-form);",
+    "after": ".ui-input--lg {"
+   },
+   {
+    "file": "src/styles/button.css",
+    "pattern": "min-height: var(--control-height-form);",
+    "after": ".ui-btn:not(.ui-btn--xs, .ui-btn--sm, .ui-btn--icon, .ui-btn--link, :where(.ui-toolbar, .ui-filter-bar) .ui-btn) {"
+   }
   ]
  },
  "_destructive-actions.js": {
