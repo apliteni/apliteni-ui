@@ -163,21 +163,22 @@ const CASH_IN = [31200, 33850, 30410, 35120, 36240, 29980, 37310, 38860, 40120, 
   41830, 44910, 43060, 47720, 45530, 40370, 49640, 52190, 31400, 54500, 56000, 51500];
 
 /** Look A, with a value on each bar and no comparison in the readout (#841).
- *  One solid line stands before November, the running month, and "Not final"
- *  stands over it and the three projected months. Every bar stays one flat tone,
- *  final or projected; the readout and the table say
- *  "Incomplete" or "Projected". */
-export const Forecast: StoryObj = {
-  render: () => (
-    <Card title="Revenue">
-      <Chart title="Revenue by month, with three projected months"
-        periods={YEAR_AHEAD.map((label, i) => notFinal(label, i, YEAR_AHEAD.length))}
-        series={[{ id: 'revenue', name: 'Revenue', tone: 'accent',
-          values: [44120, 47310, 45240, 50390, 48070, 42650, 52280, 55010, 39180, 57500, 59600, 54000] }]}
-        format={eur} formatAxis={eurAxis} values />
-    </Card>
-  ),
-};
+ *  November is the running month and stays a normal bar. One solid line stands
+ *  before December, and "Projected" stands over the three projected months,
+ *  which draw as ghost bars. The readout and the table say "Incomplete" or
+ *  "Projected". */
+const forecast = (line: boolean) => () => (
+  <Card title="Revenue">
+    <Chart {...(line ? { variant: 'line' as const } : { values: true })}
+      title="Revenue by month, with three projected months"
+      periods={YEAR_AHEAD.map((label, i) => notFinal(label, i, YEAR_AHEAD.length))}
+      series={[{ id: 'revenue', name: 'Revenue', tone: 'accent',
+        values: [44120, 47310, 45240, 50390, 48070, 42650, 52280, 55010, 39180, 57500, 59600, 54000] }]}
+      format={eur} formatAxis={eurAxis} />
+  </Card>
+);
+export const Forecast: StoryObj = { render: forecast(false) };
+export const ForecastLine: StoryObj = { render: forecast(true) };
 
 /** Twenty-four months in a plot 154px wide (#841). Every bar is drawn and
  *  nothing scrolls. A value prints where it fits at the 12px text size, so here

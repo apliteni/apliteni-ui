@@ -9,7 +9,7 @@
  * from a drawer is a question about the drawer.
  * why: docs/foundations.md#motion */
 .rx-scrim { /* code-bg: inherit — The dialog supplies the ground for every focusable control. */
-  position: fixed; inset: 0; background: color-mix(in srgb, var(--shadow-ink) 82%, transparent);
+  position: fixed; inset-block: 0; left: 0; width: 100vw; background: color-mix(in srgb, var(--shadow-ink) 82%, transparent);
   display: grid; place-items: center; z-index: calc(var(--z-overlay) + 1);
   opacity: 0; transition: opacity var(--dur-med) var(--ease); }
 .rx-scrim.is-open { opacity: 1; }
