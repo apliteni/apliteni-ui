@@ -20,6 +20,14 @@ export interface StatDelta {
   direction?: 'up' | 'down' | 'flat';
 }
 
+export type StatMeterTone = 'warn' | 'bad';
+
+export interface StatMeter {
+  value: number;
+  limit: number;
+  tone?: StatMeterTone;
+}
+
 export interface StatFigure {
   label: string;
   value: ReactNode;
@@ -29,6 +37,7 @@ export interface StatFigure {
   caption?: string;
   delta?: StatDelta;
   trend?: ReactNode;
+  meter?: StatMeter;
 }
 
 export interface StatBandProps {
@@ -67,6 +76,23 @@ function ContextRow({ caption, delta, basisId }: { caption?: string; delta?: Sta
         : <><Icon name={GLYPH[dir]} /><span className="ui-stat__change">{delta.value}</span></>}
       {own ? <>{' '}<span className="ui-stat__basis">{own}</span></> : null}
     </dd>
+  );
+}
+
+const METER_TONES: readonly string[] = ['warn', 'bad'] satisfies StatMeterTone[];
+
+function Meter({ meter, label, value, caption }: { meter: StatMeter; label: string; value: ReactNode; caption?: string }) {
+  const limit = Math.max(0, meter.limit);
+  const now = Math.min(Math.max(0, meter.value), limit);
+  const share = limit ? Math.round((now / limit) * 100) : meter.value > 0 ? 100 : 0;
+  const text = [typeof value === 'string' || typeof value === 'number' ? String(value) : '', caption ?? '']
+    .filter(Boolean).join(', ');
+  const tone = meter.tone && METER_TONES.includes(meter.tone) ? `ui-meter--${meter.tone}` : '';
+  return (
+    <span className={['ui-meter', tone].filter(Boolean).join(' ')} role="meter" aria-label={label}
+      aria-valuemin={0} aria-valuemax={limit} aria-valuenow={now} aria-valuetext={text || undefined}>
+      <span className="ui-meter__fill" style={{ inlineSize: `${share}%` }} />
+    </span>
   );
 }
 
@@ -151,6 +177,7 @@ export function StatBand({ stats, variant = 'tiles', basis, basisId: sharedBasis
               <dt className="ui-stat__label">{s.label}</dt>
               <dd className="ui-stat__value"><Crossfade value={s.value} /></dd>
               <ContextRow caption={s.caption} delta={s.delta} basisId={basisId} />
+              {s.meter ? <dd className="ui-stat__trend"><Meter meter={s.meter} label={s.label} value={s.value} caption={s.caption} /></dd> : null}
               {s.trend ? <dd className="ui-stat__trend">{s.trend}</dd> : null}
             </div>
           );

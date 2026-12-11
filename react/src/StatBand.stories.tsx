@@ -108,3 +108,14 @@ export const NothingToCompare: StoryObj = {
     />
   ),
 };
+
+export const Meter: StoryObj = {
+  render: () => (
+    <StatBand label="Plan usage" stats={[
+      { label: 'Spend this month', value: '€3,120', caption: '62% of €5,000', meter: { value: 3120, limit: 5000 } },
+      { label: 'Storage', value: '47.5 GB', caption: '95% of 50 GB', meter: { value: 47.5, limit: 50, tone: 'warn' } },
+      { label: 'Seats', value: '27', caption: '2 over 25', meter: { value: 27, limit: 25, tone: 'bad' } },
+      { label: 'API calls', value: '0', caption: '0% of 10,000', meter: { value: 0, limit: 10000 } },
+    ]} />
+  ),
+};

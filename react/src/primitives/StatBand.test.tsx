@@ -131,6 +131,31 @@ it('references a shared caption, with a local basis taking precedence', () => {
   expect([...bands[1].querySelectorAll('.ui-stat__delta')].every(delta => delta.getAttribute('aria-describedby') === 'local-band-basis')).toBe(true);
 });
 
+it('a meter reads its value, its limit and its text, and stops full over the limit', () => {
+  const { getAllByRole } = render(<StatBand stats={[
+    { label: 'Spend', value: '€3,120', caption: '62% of €5,000', meter: { value: 3120, limit: 5000 } },
+    { label: 'Storage', value: '47.5 GB', meter: { value: 47.5, limit: 50, tone: 'warn' } },
+    { label: 'Seats', value: '27', caption: '2 over 25', meter: { value: 27, limit: 25, tone: 'bad' } },
+    { label: 'Calls', value: <a href="/calls">0</a>, meter: { value: -4, limit: 100 } },
+    { label: 'Trial', value: '3', caption: '3 over none', meter: { value: 3, limit: 0, tone: 'nope' as 'bad' } },
+  ]} />);
+  const read = (m: HTMLElement) => ({
+    name: m.getAttribute('aria-label'),
+    range: [m.getAttribute('aria-valuemin'), m.getAttribute('aria-valuenow'), m.getAttribute('aria-valuemax')].join(' '),
+    text: m.getAttribute('aria-valuetext'),
+    classes: m.className,
+    fill: (m.querySelector('.ui-meter__fill') as HTMLElement).style.inlineSize,
+    row: m.parentElement?.className,
+  });
+  expect(getAllByRole('meter').map(read)).toEqual([
+    { name: 'Spend', range: '0 3120 5000', text: '€3,120, 62% of €5,000', classes: 'ui-meter', fill: '62%', row: 'ui-stat__trend' },
+    { name: 'Storage', range: '0 47.5 50', text: '47.5 GB', classes: 'ui-meter ui-meter--warn', fill: '95%', row: 'ui-stat__trend' },
+    { name: 'Seats', range: '0 25 25', text: '27, 2 over 25', classes: 'ui-meter ui-meter--bad', fill: '100%', row: 'ui-stat__trend' },
+    { name: 'Calls', range: '0 0 100', text: null, classes: 'ui-meter', fill: '0%', row: 'ui-stat__trend' },
+    { name: 'Trial', range: '0 0 0', text: '3, 3 over none', classes: 'ui-meter', fill: '100%', row: 'ui-stat__trend' },
+  ]);
+});
+
 // jsdom lays nothing out, so each figure's top comes from `layout`, by its place in the list,
 // and `share` is the flex-basis a fold would give it. A stacked list gives each figure its own
 // row. A stand-in ResizeObserver lets a test give the band a new width. #944

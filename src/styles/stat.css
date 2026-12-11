@@ -120,6 +120,24 @@ dd.ui-stat__caption { contain: inline-size; }
 .ui-stat--good .ui-stat__trend { color: var(--chip-success-ink); }
 .ui-stat--bad .ui-stat__trend { color: var(--chip-danger-ink); }
 
+.ui-meter {
+  --ui-meter-tone: var(--chart-accent);
+  --ui-meter-fade: var(--chart-accent-fade);
+  display: flex;
+  block-size: calc(var(--space-1) * 1.5); /* Why: the 6px of the file drop track, between two spacing steps */
+  border-radius: var(--radius-pill);
+  background: var(--surface-2); /* code-bg: inherit — a meter track holds no focus target. */
+  overflow: hidden;
+}
+.ui-meter--warn { --ui-meter-tone: var(--chart-warn); --ui-meter-fade: var(--chart-warn-fade); }
+.ui-meter--bad { --ui-meter-tone: var(--chart-bad); --ui-meter-fade: var(--chart-bad-fade); }
+.ui-meter__fill { flex: none; background: linear-gradient(to right, var(--ui-meter-fade), var(--ui-meter-tone)); }
+[dir="rtl"] .ui-meter__fill { background: linear-gradient(to left, var(--ui-meter-fade), var(--ui-meter-tone)); }
+@media (forced-colors: active) {
+  .ui-meter { border: 1px solid CanvasText; }
+  .ui-meter__fill { background: Highlight; }
+}
+
 /* The band's caption, above the figures rather than in one: what every change
    points at. It governs the row, so it keeps the figure caption's size and
    detail line and is never set under a caption inside one figure, and its
@@ -156,6 +174,7 @@ dd.ui-stat__caption { contain: inline-size; }
    no room. #928 */
 @container (35rem < width) {
   .ui-stat { flex: 0 1 auto; }
+  .ui-meter { min-inline-size: calc(var(--space-16) * 2); }
   .ui-stats--tiles .ui-stats__list { column-gap: var(--space-10); }
   .ui-stat__delta .ui-stat__caption,
   .ui-stat__basis { width: auto; }
