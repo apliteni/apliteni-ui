@@ -109,6 +109,22 @@ the panel. `disabled` turns the trigger off: no keyboard stop, no panel and the 
 `size="sm"` gives the trigger the [small control height](bars.md#toolbar), for a toolbar beside a small
 search field.
 
+**Several values.** `multiple` lets the user check more than one row. Each row shows a checkbox and
+has the role `menuitemcheckbox`. You own the chosen rows: mark each one `selected`, and answer
+`onSelect`, which gets the value and the row of each toggle. The panel stays open after a toggle, and
+the focus stays on the row. Space and Enter toggle the row, and Escape closes the panel. The trigger
+shows the first chosen value and a count of the others, such as "Missing unit +1". Its name starts
+with that text and then gives each value that the count holds, such as "Missing unit +1, Missing
+category". Under the pointer an empty box takes the strong edge. In forced colours a checked box
+takes the highlight colours, and an unavailable box takes the gray text colour. On a touch screen
+each row is at least 44px high. When to use it: [Dropdown](../../guidelines/dropdown.md).
+
+```tsx
+<Dropdown multiple ariaLabel="Missing" placeholder="Missing"
+  items={fields.map(f => ({ label: f, value: f, selected: missing.includes(f) }))}
+  onSelect={value => toggleMissing(value)} />
+```
+
 **Ghost trigger.** `ghost` draws the trigger with no edge and no ground at rest. It keeps the
 chevron, the focus ring and the invalid edge. Off, it draws no box and shows the off ink. In a field
 and as the first part of a table cell, its value starts on the column edge, and the pill hangs into

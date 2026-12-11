@@ -1,5 +1,5 @@
 import { Fragment, useId, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
-import { icon } from '@apliteni/apliteni-ui';
+import { icon, dropdownValuesText } from '@apliteni/apliteni-ui';
 import { Avatar } from './primitives/Avatar';
 import { Button } from './primitives/Button';
 
@@ -10,7 +10,7 @@ import { Button } from './primitives/Button';
  */
 export type DropdownRowProps = {
   className: string;
-  role: 'option' | 'menuitem' | 'menuitemradio';
+  role: 'option' | 'menuitem' | 'menuitemradio' | 'menuitemcheckbox';
   tabIndex: -1;
   'data-dd-item': string;
   'data-value'?: string;
@@ -138,8 +138,9 @@ export const AWAY_WORDS = <span className="ui-sr">, opens in a new tab</span>;
 
 /** A row's role and its chosen state. An option says it with aria-selected. A choice in a menu is
  *  a radio item, so the chosen one says it with aria-checked (#1079). */
-export function rowState(asOption: boolean, choice: boolean, selected: boolean) {
+export function rowState(asOption: boolean, choice: boolean, selected: boolean, multiple = false) {
   if (asOption) return { role: 'option' as const, 'aria-selected': selected };
+  if (multiple) return { role: 'menuitemcheckbox' as const, 'aria-checked': selected };
   return choice ? { role: 'menuitemradio' as const, 'aria-checked': selected } : { role: 'menuitem' as const };
 }
 
@@ -150,9 +151,10 @@ const TICK = <Glyph name="check" className="ui-dropdown__tick" hidden />;
 /** What a row draws inside itself: the mark, the label and its description, the trailing parts.
  *  An unread row says so to a screen reader in its label; the dot is for the eye.
  *  `ticked` gives the row the check at its end: every option, and every row of a menu that has a choice. */
-export function RowContent({ entry, ticked, sign }: { entry: DropdownItem; ticked: boolean; sign: ReactNode }) {
+export function RowContent({ entry, ticked, box = false, sign }: { entry: DropdownItem; ticked: boolean; box?: boolean; sign: ReactNode }) {
   return (
     <>
+      {box && <span className="ui-dropdown__box" aria-hidden="true" />}
       {entry.avatar
         ? <Avatar personKey={entry.avatar.key} name={entry.avatar.name} src={entry.avatar.src} empty={entry.avatar.empty} />
         : entry.icon && <Glyph name={entry.icon} className="ui-dropdown__ic" />}
@@ -225,6 +227,16 @@ function PartsAside({ entry, id }: { entry: DropdownItem; id: string }) {
     <span className="ui-dropdown__aside">
       {entry.aside && <span id={id}>{entry.aside}</span>}
       {entry.unread && <span className="ui-dot ui-dropdown__unread" aria-hidden="true" />}
+    </span>
+  );
+}
+
+export function TriggerValue({ checked, text, placeholder }: { checked: string[] | undefined; text: string; placeholder: boolean }) {
+  if (!checked?.length) return <span className={placeholder ? 'ui-dropdown__value is-placeholder' : 'ui-dropdown__value'}>{text}</span>;
+  return (
+    <span className="ui-dropdown__value ui-dropdown__values">
+      <span>{checked[0]}</span>
+      {checked.length > 1 && <span>{dropdownValuesText(checked).slice(checked[0].length)}</span>}
     </span>
   );
 }

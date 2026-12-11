@@ -435,6 +435,10 @@
 }
 .ui-check-list--blocks > .ui-check:has(input:disabled),
 .ui-check-list--blocks > .ui-check-item:has(input:disabled) { border-color: var(--disabled-border); cursor: not-allowed; }
+@media (forced-colors: active) {
+  .ui-check:has(input:disabled),
+  .ui-check-list--blocks > .ui-check:has(input:disabled) { color: GrayText; }
+}
 .ui-check-list--blocks > .ui-check:has(> input:focus-visible),
 .ui-check-list--blocks > .ui-check-item:has(> .ui-check > input:focus-visible) { outline: var(--ring); outline-offset: var(--ring-offset); }
 .ui-check-list--blocks .ui-check input:focus-visible { outline: none; }

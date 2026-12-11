@@ -469,8 +469,7 @@ test('every current or selected entry takes the one shared selected style', () =
   assert.equal(pairDeclarations(declaredIn).length, 3, 'tokens.css writes the pair in the two theme blocks and the floating panels\' rule');
   // Coverage: discovery found this many entry rules that declare a checked colour, and the
   // gate checked each one. A new entry, a removed one or a renamed one changes the count.
-  // 29 since #1079: the dropdown's chosen row lost its hover rule when it lost its fill.
-  assert.equal(paintedEntries().length, 29, 'discovery found a different set of selected or current entries');
+  assert.equal(paintedEntries().length, 32, 'discovery found a different set of selected or current entries');
   for (const [pattern, reason] of NON_LIST) {
     assert.ok(rules.some((rule) => selectorsOf(rule.selector).some((sel) => pattern.test(sel))),
       `the non-list part ${pattern} (${reason}) no longer exists; drop it from the allow-list`);

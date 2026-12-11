@@ -94,6 +94,9 @@ function partialFindings(css) {
   ]) {
     if (!/border-color:\s*GrayText/.test(bodyOf(css, selector) ?? '')) out.push(`${selector} has no GrayText edge in forced colours`);
   }
+  for (const selector of ['.ui-check:has(input:disabled)', '.ui-check-list--blocks > .ui-check:has(input:disabled)']) {
+    if (!/(?:^|[\s;])color:\s*GrayText/.test(bodyOf(css, selector) ?? '')) out.push(`${selector} has no GrayText label in forced colours`);
+  }
   for (const [selector, ink] of [['.ui-check input[type="radio"]:enabled:checked::after', 'CanvasText'], ['.ui-check input[type="radio"]:disabled:checked::after', 'GrayText']]) {
     if (!new RegExp(`background:\\s*${ink}`).test(bodyOf(css, selector) ?? '')) out.push(`${selector} has no ${ink} dot in forced colours`);
   }
@@ -135,6 +138,7 @@ test('the sweep rejects each way of losing the partial paint', () => {
     ['dash placed by offsets', mutate('  inset: 0;\n  margin: auto;\n  width: 11px; height: 0;', '  left: 3px; top: 7px;\n  width: 11px; height: 0;')],
     ['forced-colours checked edge removed', mutate('.ui-check input:disabled:is(:checked, :indeterminate),\n', '')],
     ['forced-colours partial edge outranked', mutate('  .ui-check input[type="checkbox"]:disabled:is(:checked, :indeterminate),\n  .ui-table__selection input[type="checkbox"]:disabled,', '  .ui-table__selection input[type="checkbox"]:disabled,')],
+    ['forced-colours label left on CanvasText', mutate('.ui-check-list--blocks > .ui-check:has(input:disabled) { color: GrayText; }', '.ui-check-list--blocks > .ui-check:has(input:disabled) { color: CanvasText; }')],
     ['forced-colours edge removed', mutate('{ border-color: GrayText; }\n  .ui-check input[type="checkbox"]:disabled:is', '{ border-color: CanvasText; }\n  .ui-check input[type="checkbox"]:disabled:is')],
   ].filter(([, css]) => !caught(css)).map(([name]) => name);
   assert.deepEqual(survivors, [], 'these removals leave the partial paint looking complete');

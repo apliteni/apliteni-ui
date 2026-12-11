@@ -331,11 +331,12 @@ const PERMITTED_FORCED = {
     why: 'forced colours remove the quiet hover fill. A Highlight border restores pointer feedback, while reduced padding keeps the row and text in place.',
     props: ['border', 'padding'],
   },
-  '.ui-dropdown__item.is-selected, .ui-dropdown__item.is-selected:hover:not(:focus-visible), .ui-dropdown__item.is-selected.is-active': {
+  '.ui-dropdown__item.is-selected:not(.is-disabled), .ui-dropdown__item.is-selected:not(.is-disabled):hover:not(:focus-visible), .ui-dropdown__item.is-selected:not(.is-disabled).is-active': {
     why: 'forced colours remove the chosen row\'s tint, so the row takes Highlight and its tick '
-      + 'HighlightText, also under the pointer and as the search cursor. `:focus-visible` is '
+      + 'HighlightText, also under the pointer and as the search cursor. A disabled chosen row '
+      + 'takes no Highlight, so its GrayText label stays on Canvas. `:focus-visible` is '
       + 'there only inside :not(), to outrank the normal hover rule. It draws no outline or '
-      + 'shadow, and the focused row keeps its ring. #888',
+      + 'shadow, and the focused row keeps its ring. #888 #1106',
     props: ['background', 'color'],
   },
   '.ui-dropdown__item.is-selected:focus-visible': {
@@ -407,6 +408,12 @@ const PERMITTED_FORCED = {
       + 'the box edge. It is a border on a disabled box, takes no focus, and draws no outline or '
       + 'shadow. It touches no tab row or scroll region. #619',
     props: ['border-color'],
+  },
+  '.ui-check:has(input:disabled), .ui-check-list--blocks > .ui-check:has(input:disabled)': {
+    why: 'forced colours replace the disabled ink of an unavailable check label with CanvasText, '
+      + 'so the label names GrayText to match its box. It is text ink on a disabled control, '
+      + 'takes no focus, and draws no outline or shadow. It touches no tab row or scroll region. #1106',
+    props: ['color'],
   },
   '.ui-check input[type="radio"]:disabled:checked::after': {
     why: 'forced colours drop the radio dot, which is a fill, so an unavailable radio names '
