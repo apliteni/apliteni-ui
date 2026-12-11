@@ -8,13 +8,51 @@
 // that scenario proves and which shipped defect it exists for — a release the
 // job called green, a deadline read from the wrong side. Moved to a document
 // they would stop being reachable from the assertion that holds them.
-import { test } from 'node:test';
+import { test as nodeTest } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+// Two ceilings keep a stuck step bounded: each spawned step gets its own
+// timeout, and every test gets a node:test timeout as the outer net for a
+// loop that never spawns. A real hang fails in seconds instead of hours.
+const STEP_TIMEOUT_MS = 20_000;
+const TEST_TIMEOUT_MS = 30_000;
+
+/**
+ * node:test `test`, with a per-test timeout on every test.
+ *
+ * Handles the two forms this file uses: `test(name, fn)` and
+ * `test(name, {skip}, fn)`.
+ */
+function test(name, optionsOrFn, maybeFn) {
+  const fn = typeof optionsOrFn === 'function' ? optionsOrFn : maybeFn;
+  const options = typeof optionsOrFn === 'function' ? {} : (optionsOrFn ?? {});
+  return nodeTest(name, { timeout: TEST_TIMEOUT_MS, ...options }, fn);
+}
+
+/**
+ * Fail the test rather than let a spawned step fall through to the real gh or
+ * npm. `bin` is first on PATH, so resolving the name inside that same PATH
+ * proves the stub shadows the real binary; a missing stub fails here, before
+ * the step could reach the network.
+ */
+function assertStubsFirstOnPath(bin, names) {
+  const pathEnv = `${bin}${path.delimiter}${process.env.PATH}`;
+  const resolved = execFileSync(
+    'sh',
+    ['-c', `for n in ${names.join(' ')}; do command -v "$n" || { echo "missing stub: $n" >&2; exit 1; }; done`],
+    { encoding: 'utf8', timeout: STEP_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PATH: pathEnv } },
+  ).trim().split('\n');
+  assert.deepEqual(
+    resolved,
+    names.map((n) => path.join(bin, n)),
+    `the step's ${names.join(', ')} must resolve to the stubs in ${bin}, not the real binaries`,
+  );
+}
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const workflowPath = path.join(root, '.github/workflows/tag-on-bump.yml');
@@ -219,7 +257,7 @@ const VERSION = '0.10.0';
 const TAG = `v${VERSION}`;
 
 /** Where the real git lives, for the pass-through in the stub below. */
-const REAL_GIT = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
+const REAL_GIT = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8', timeout: STEP_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
 /**
  * An `npm` that answers a different thing each time it is called.
@@ -271,10 +309,10 @@ function runPlanStep({ published, registryAnswers, tagAt, breakPeelLookup = fals
   try {
     const remote = path.join(scratch, 'remote.git');
     const work = path.join(scratch, 'work');
-    const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: 'pipe' });
+    const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', timeout: STEP_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'pipe'] });
 
-    execFileSync('git', ['init', '--quiet', '--bare', '-b', 'main', remote]);
-    execFileSync('git', ['init', '--quiet', '-b', 'main', work]);
+    execFileSync('git', ['init', '--quiet', '--bare', '-b', 'main', remote], { timeout: STEP_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'pipe'] });
+    execFileSync('git', ['init', '--quiet', '-b', 'main', work], { timeout: STEP_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'pipe'] });
     writeFileSync(
       path.join(work, 'package.json'),
       JSON.stringify({ name: '@apliteni/apliteni-ui', version: VERSION }, null, 2),
@@ -306,6 +344,8 @@ function runPlanStep({ published, registryAnswers, tagAt, breakPeelLookup = fals
     const answers =
       registryAnswers ?? [published === 'unreachable' ? 'unreachable' : published ? 'published' : 'unpublished'];
     const npmCalls = writeNpmStub(bin, scratch, answers);
+    writeFileSync(path.join(bin, 'gh'), GH_STUB);
+    chmodSync(path.join(bin, 'gh'), 0o755);
 
     // Retries are the behaviour under test, not the waiting — so `sleep`
     // returns at once. It writes down what it was asked to wait for, though:
@@ -329,6 +369,7 @@ function runPlanStep({ published, registryAnswers, tagAt, breakPeelLookup = fals
 
     const outputFile = path.join(scratch, 'step-output');
     writeFileSync(outputFile, '');
+    assertStubsFirstOnPath(bin, ['gh', 'npm']);
     const run = spawnSync('bash', ['-c', step('Decide whether this push is a release').run], {
       cwd: work,
       encoding: 'utf8',
@@ -338,6 +379,7 @@ function runPlanStep({ published, registryAnswers, tagAt, breakPeelLookup = fals
         GITHUB_SHA: git(work, 'rev-parse', 'HEAD').trim(),
         GITHUB_OUTPUT: outputFile,
       },
+      timeout: STEP_TIMEOUT_MS,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
 
@@ -563,6 +605,7 @@ test('a version that is not semver stops before anything is written', () => {
       cwd: scratch,
       encoding: 'utf8',
       env: { ...process.env, GITHUB_SHA: 'deadbeef', GITHUB_OUTPUT: outputFile },
+      timeout: STEP_TIMEOUT_MS,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
 
@@ -593,7 +636,7 @@ const CLOCK_EPOCH = '2026-01-01T00:00:00Z';
 const BASE_EPOCH = Date.parse(CLOCK_EPOCH) / 1000;
 
 /** Where the real date lives, so the stub's own fallback formatting does not call itself. */
-const REAL_DATE = execFileSync('sh', ['-c', 'command -v date'], { encoding: 'utf8' }).trim();
+const REAL_DATE = execFileSync('sh', ['-c', 'command -v date'], { encoding: 'utf8', timeout: STEP_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
 const DATE_STUB = `#!/bin/sh
 now=$(cat "$CLOCK_FILE")
@@ -768,7 +811,7 @@ function jqRequirement({ hasJq, ci }) {
   return ci ? 'fail' : 'skip';
 }
 
-const HAS_JQ = spawnSync('sh', ['-c', 'command -v jq'], { encoding: 'utf8' }).status === 0;
+const HAS_JQ = spawnSync('sh', ['-c', 'command -v jq'], { encoding: 'utf8', timeout: STEP_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'pipe'] }).status === 0;
 const JQ = jqRequirement({ hasJq: HAS_JQ, ci: Boolean(process.env.CI) });
 if (JQ === 'fail') {
   throw new Error(
@@ -853,6 +896,7 @@ function runPublishStep(world) {
     executable(path.join(bin, 'sleep'), SLEEP_STUB);
     const npmCalls = writeNpmStub(bin, scratch, world.registryAnswers ?? ['published']);
 
+    assertStubsFirstOnPath(bin, ['gh', 'npm']);
     const run = spawnSync('bash', ['-c', step('Publish it, and wait for the answer').run], {
       cwd: work,
       encoding: 'utf8',
@@ -868,6 +912,7 @@ function runPublishStep(world) {
         TAG,
         VERSION,
       },
+      timeout: STEP_TIMEOUT_MS,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
 
@@ -954,7 +999,9 @@ function runReleaseStep({ release = false, failures = {} } = {}) {
     writeFileSync(path.join(scratch, 'release-notes.md'), `## ${TAG}\n\nwhat changed\n`);
     writeFileSync(statePath, JSON.stringify({ runs: [], release, failures, warnings: {} }));
     executable(path.join(bin, 'gh'), GH_STUB);
+    writeNpmStub(bin, scratch, ['published']);
 
+    assertStubsFirstOnPath(bin, ['gh', 'npm']);
     const run = spawnSync('bash', ['-c', step('Cut the Release').run], {
       cwd: scratch,
       encoding: 'utf8',
@@ -966,6 +1013,7 @@ function runReleaseStep({ release = false, failures = {} } = {}) {
         GH_TOKEN: 'stub',
         TAG,
       },
+      timeout: STEP_TIMEOUT_MS,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
 
@@ -1002,7 +1050,9 @@ function runRollbackStep({ release = true, failures = {} } = {}) {
     writeFileSync(statePath, JSON.stringify({ runs: [], release, failures, warnings: {} }));
     executable(path.join(bin, 'gh'), GH_STUB);
     executable(path.join(bin, 'git'), GIT_STUB);
+    writeNpmStub(bin, scratch, ['published']);
 
+    assertStubsFirstOnPath(bin, ['gh', 'npm']);
     const run = spawnSync('bash', ['-c', step('Undo the tag if the Release never got made').run], {
       cwd: scratch,
       encoding: 'utf8',
@@ -1015,6 +1065,7 @@ function runRollbackStep({ release = true, failures = {} } = {}) {
         GH_TOKEN: 'stub',
         TAG,
       },
+      timeout: STEP_TIMEOUT_MS,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
 
@@ -1973,4 +2024,21 @@ test('follows the matching main dispatch and ignores another tag title', needsJq
   assert.equal(dispatched(result), false);
   assert.ok(result.calls.some(c => c[0] === 'run' && c[1] === 'view' && c[2] === '90'));
   assert.equal(result.calls.some(c => c[0] === 'run' && c[1] === 'view' && c[2] === '91'), false);
+});
+
+test('a step that outlives its timeout is killed in seconds, not left to hang', () => {
+  // The proof this fail-fast actually fails fast. spawnSync with a timeout must
+  // kill a child that sleeps past it and return an error, so a `gh` or `npm`
+  // call that hangs cannot hold the suite open for hours. If someone drops the
+  // timeout option, this test hangs with it.
+  const started = Date.now();
+  const run = spawnSync('bash', ['-c', 'sleep 30'], {
+    encoding: 'utf8',
+    timeout: 2_000,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  const elapsed = Date.now() - started;
+  assert.ok(run.error, `a child that outlives its timeout must come back with an error; status=${run.status}`);
+  assert.equal(run.error.code, 'ETIMEDOUT');
+  assert.ok(elapsed < 15_000, `the timeout must fire in seconds, measured ${elapsed}ms`);
 });
