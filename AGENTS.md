@@ -161,6 +161,20 @@ reveal of a table in a card, build Storybook with `npm run build-storybook`. The
 `UI_PLAYWRIGHT=… PAGER_SCROLL=1 node --test stories/pager-scroll.test.js`
 Report the result in the PR. CI runs only its source half because Playwright is not a dependency.
 
+## Check the banner close locally
+
+Before opening a PR that changes the Callout banner or its close, close it in a real browser:
+`npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js CALLOUT_BANNER=1 node --test stories/callout-banner.test.js`.
+It closes the banner by key, by pointer and under reduced motion at the 10 PR sizes, on the
+iPhone Duo inner screen of 890×626 and on the
+Galaxy Z Fold 7, Fold 7 Cover, Flip 7 and Flip 7 Cover. `CALLOUT_BANNER=phone` runs the phone
+in portrait and landscape only. Report the result in the PR. CI skips this check because
+Playwright is not a dependency.
+It checks Chromium only, in the light theme with the default accent. The banner holds no focus,
+so Escape does nothing to it. The story has no fixed element. `onCLS` leaves out a shift within
+500ms after an input, so the layout-shift check covers the load and the page at rest.
+
 ## Check the code smell limits locally
 
 `.smells.json` records the limits of the React workspace's TypeScript: function lines, complexity,

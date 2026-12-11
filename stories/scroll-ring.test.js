@@ -448,6 +448,18 @@ const PERMITTED_FORCED = {
       + 'block draws no outline and no shadow and answers no focus. The padding gives the border its pixel back. #1065',
     props: ['--ui-hover-line', 'border-block', 'padding-top', 'padding-bottom'],
   },
+  '.ui-meter': {
+    why: 'forced colours drop the meter track\'s fill, so the length of the whole limit would not show. '
+      + 'A 1px CanvasText border draws the track inside its own box. The meter takes no focus and '
+      + 'belongs to no scroll region. #979',
+    props: ['border'],
+  },
+  '.ui-meter__fill': {
+    why: 'forced colours remove gradient images, so the share of the limit in use would vanish. '
+      + 'The fill takes Highlight in place of its gradient. It takes no focus and belongs to no '
+      + 'scroll region. #979',
+    props: ['background'],
+  },
   '.ui-avatar:not(.ui-avatar--empty)': {
     why: 'forced colours drop the mark\'s fill, so its letters would stand bare beside the name. '
       + 'A 1px CanvasText border keeps the round mark inside its fixed box. The mark takes no '

@@ -132,7 +132,7 @@ test('the packaged Overview links every Markdown page and Storybook reads that i
   // 214: the Success panel left the kit with Match confirmation scale (#1009).
   // 215: Destructive actions gained quiet-buttons (#1043).
   // 216: Labels and titles gained distinct-facts (#1044).
-  assert.equal(rules, 218);
+  assert.equal(rules, 219);
   // Each is named. The unread row weight and the dropdown error part landed in #970, so
   // no rule waits on the kit now.
   const gaps = PAGES.flatMap(page => page.gaps);
