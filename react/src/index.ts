@@ -32,7 +32,7 @@ export type { CardProps, CardSectionProps } from './primitives/Card';
 export { Callout } from './primitives/Callout';
 export type { CalloutProps, CalloutVariant } from './primitives/Callout';
 export { StatBand } from './primitives/StatBand';
-export type { StatBandProps, StatFigure, StatDelta, StatTone, StatVariant } from './primitives/StatBand';
+export type { StatBandProps, StatFigure, StatDelta, StatTone, StatVariant, StatMeter, StatMeterTone } from './primitives/StatBand';
 export { Confirm } from './Confirm';
 export type { ConfirmProps } from './Confirm';
 export { Modal } from './Modal';
