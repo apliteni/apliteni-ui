@@ -82,6 +82,7 @@ const russian: KitWords = {
   rangeEnd: 'конец периода',
   inRange: 'в периоде',
   footer: 'Подвал',
+  legal: 'Правовая информация',
   loading: 'Загрузка…',
   loaded: 'Загружено',
   noAccess: 'Нет доступа',
@@ -206,7 +207,7 @@ it('draws Field, FileField, CopyButton, Snippet, DatePicker, Footer, BusyRegion 
     <DatePicker mode="day-range" locale="ru" today="2026-03-10" defaultOpen defaultRange={{ start: '2026-03-02', end: null }}
       presets={[{ label: 'Март', range: { start: '2026-03-01', end: '2026-03-31' } }]} />
     <DatePicker mode="month" locale="ru" today="2026-03" defaultOpen />
-    <Footer word="Продукт" legal="© Компания" brand={false} columns={[{ title: 'Раздел', links: [{ label: 'Помощь', href: '/' }] }]} />
+    <Footer word="Продукт" legal="© Компания" legalLinks={[{ label: 'Условия', href: '/' }]} brand={false} columns={[{ title: 'Раздел', links: [{ label: 'Помощь', href: '/' }] }]} />
     <BusyRegion busy>Данные</BusyRegion>
     <Denied need="админ" />
   </>);

@@ -73,6 +73,7 @@ export type KitWords = {
   rangeEnd: string;
   inRange: string;
   footer: string;
+  legal: string;
   loading: string;
   loaded: string;
   noAccess: string;
@@ -169,6 +170,7 @@ const ENGLISH: KitWords = {
   rangeEnd: 'range end',
   inRange: 'in range',
   footer: 'Footer',
+  legal: 'Legal',
   loading: 'Loading…',
   loaded: 'Loaded',
   noAccess: 'You don’t have access',

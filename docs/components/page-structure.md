@@ -454,6 +454,7 @@ English can choose the correct form.
 | `today`, `thisMonth` | today, this month | Added to the name of the current day or month in `DatePicker` |
 | `selected`, `rangeStart`, `rangeEnd`, `inRange` | selected, range start, range end, in range | Added to the name of a `DatePicker` cell |
 | `footer` | Footer | The name of the link list of `Footer` |
+| `legal` | Legal | The name of the legal link list of `Footer` |
 | `loading`, `loaded` | Loading…, Loaded | What a screen reader hears from `BusyRegion` |
 | `noAccess` | You don’t have access | The title of `Denied` |
 | `needs` | Needs | The word before the permission in `Denied` |
@@ -476,4 +477,8 @@ These words do not change with the provider:
 - The numbers of `Pagination`. They have the English form, such as 4,812.
 - The words of `QuerySearch`, `FilterBar`, `SearchField`, `Dropdown`, `SelectionBar`, `LoadMore`,
   `EmptyState`, `Success`, `Toast`, `Wizard`, `Timeline`, `SidebarNav`, `SplitLayout`,
-  `KeyValueList`, `Chart`, and the `label` and `dropLabel` of `FileDrop`. Issue 791 names other parts, so the provider does not cover these parts yet.
+  `KeyValueList`, `Chart`, and the `label` and `dropLabel` of `FileDrop`.
+- The names View of `ViewSwitch` and Version of `VersionSwitcher` in `TopBar`, Tabs of `NavTabs`,
+  and Zoom, Zoom in and Zoom out of the `SplitLayout` zoom buttons.
+
+Issue 791 names other parts, so the provider does not cover the parts of the last two items yet.

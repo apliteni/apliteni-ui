@@ -35,9 +35,10 @@ const SOCIAL_ICONS: Record<NonNullable<FooterSocial['icon']>, string> = {
 const escapeText = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function Legal({ legal, legalLinks, switcher }: Pick<FooterProps, 'legal' | 'legalLinks' | 'switcher'>) {
+  const words = useKitWords();
   return <div className="ui-footer__bar">
     <span className="ui-footer__legal">{legal}</span>
-    {legalLinks && legalLinks.length > 0 && <nav className="ui-footer__legal-links" aria-label="Legal">
+    {legalLinks && legalLinks.length > 0 && <nav className="ui-footer__legal-links" aria-label={words.legal}>
       {legalLinks.map(({ label, href: to }) => <a key={label} href={safeUrl(to ?? '#')}>{label}</a>)}
     </nav>}
     {switcher ? <div className="ui-footer__switcher">{switcher}</div> : null}
