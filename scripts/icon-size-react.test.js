@@ -47,8 +47,8 @@ const rel = (p) => path.relative(root, p).split(path.sep).join('/');
 // The shell sizes its head control's glyph (#732) and its band actions' glyph, in a
 // Button and in a dropdown trigger (#847). The Wizard sizes its done check and its
 // blocked alert (#871). PhotoUpload came and went in #987: Artur removed it before the
-// release, with its four sizes. The six components own eighteen sizes.
-const EXPECTED_SUBJECTS = 18;
+// release, with its four sizes. KeyValueList also sizes its lock glyph. The six components own twenty sizes.
+const EXPECTED_SUBJECTS = 20;
 
 /* Every directory under react/src the walk refused to enter. SKIP_DIRS prunes by
  * NAME wherever the name turns up, which is what build output needs and what

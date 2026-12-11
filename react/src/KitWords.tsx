@@ -40,6 +40,11 @@ export type KitWords = {
   copied: string;
   copyFailed: string;
   copyCode: string;
+  edit: string;
+  add: string;
+  save: string;
+  cancel: string;
+  locked: string;
   fileCount: (count: number, limit: number | undefined, uploading: number) => string;
   removeAll: string;
   remove: string;
@@ -136,6 +141,11 @@ const ENGLISH: KitWords = {
   copied: 'Copied',
   copyFailed: 'Copy failed',
   copyCode: 'Copy code',
+  edit: 'Edit',
+  add: 'Add',
+  save: 'Save',
+  cancel: 'Cancel',
+  locked: 'Locked',
   fileCount: (count, limit, uploading) =>
     `${count}${limit === undefined ? '' : ` of ${limit}`} files${uploading ? `, ${uploading} uploading` : ''}`,
   removeAll: 'Remove all',
