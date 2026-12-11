@@ -1,6 +1,7 @@
 import { useId, useRef, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from './primitives/Button';
+import { useKitWords } from './KitWords';
 import { DialogScope, dismissOnScrim, useDialog, useHeldWhileLeaving, usePresence } from './dialog';
 import './Modal.css';
 
@@ -17,6 +18,7 @@ export type ModalProps = {
 // Modal.css transitions on.
 export function Modal({ open, onClose, initialFocusRef, role = 'dialog', size, ...content }: ModalProps) {
   const { title, footer, children } = useHeldWhileLeaving(open, content);
+  const words = useKitWords();
   const id = useId();
   const titleId = `${id}-title`;
   const bodyId = `${id}-body`;
@@ -34,7 +36,7 @@ export function Modal({ open, onClose, initialFocusRef, role = 'dialog', size, .
           aria-describedby={role === 'alertdialog' ? bodyId : undefined} tabIndex={-1} ref={panel}>
           <div className="rx-modal__head">
             <h2 className="rx-modal__title" id={titleId}>{title}</h2>
-            <Button variant="ghost" size="sm" iconOnly icon="x" aria-label="Close" title="Close" onClick={onClose} />
+            <Button variant="ghost" size="sm" iconOnly icon="x" aria-label={words.close} title={words.close} onClick={onClose} />
           </div>
           <div className="rx-modal__body" id={bodyId} ref={body} tabIndex={0}>{children}</div>
           {footer && <div className="rx-modal__foot">{footer}</div>}

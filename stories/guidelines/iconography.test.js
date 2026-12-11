@@ -78,15 +78,24 @@ const insideDont = (spans, at) => spans.some(([a, b]) => at >= a && at <= b);
  * A name is read from `label` or `aria-label`, whichever sits nearest — the same
  * nearest-wins rule the glyph uses, for the same reason. A name given as an
  * expression (`aria-label={copyLabel}`) is resolved through the default of the
- * identifier it names, which is how both Snippet copy buttons are read. A quoted
- * key (`'aria-label':`) is read too. A name left unread is a problem, not a skip.
+ * identifier it names. A kit word (`aria-label={words.copyCode}`) is resolved through
+ * its English text in react/src/KitWords.tsx, which is how both Snippet copy buttons
+ * are read. A quoted key (`'aria-label':`) is read too. A name left unread is a
+ * problem, not a skip.
  */
 const NAME = /\b(?:aria-)?label['"]?\s*[:=]\s*('[^']*'|"[^"]*"|\{[^}]*\}|`[^`]*`)/g;
 const IDENT = /[A-Za-z_$][\w$]*/g;
+const KIT_WORDS = readFileSync(path.join(root, 'react/src/KitWords.tsx'), 'utf8');
+const kitWord = (raw, words) => {
+  const key = /^\{\s*words\.(\w+)\s*\}$/.exec(raw)?.[1];
+  return key && new RegExp(`^\\s*${key}: '([^']+)'`, 'm').exec(words)?.[1];
+};
 
 /** The name a value spells, resolving an expression through its default. */
-const readName = (raw, text) => {
+const readName = (raw, text, words = KIT_WORDS) => {
   if (raw === undefined) return {};
+  const english = kitWord(raw, words);
+  if (english) return { name: english, nameFrom: 'kit words' };
   if (/^['"][^'"]*['"]$/.test(raw) && !raw.includes('${')) {
     return { name: raw.slice(1, -1), nameFrom: 'literal' };
   }
@@ -293,9 +302,17 @@ test('the walk reaches the call sites it is meant to review', () => {
   assert.ok(wordless > 0,
     'no hand-written wordless control found, so the second spelling is dead and a control '
     + 'written the way snippet() writes one would go unreviewed');
-  assert.ok(callSites.some((c) => c.nameFrom === 'default'),
-    'no name was resolved through a prop default, so both Snippet copy buttons — the only '
-    + 'controls that name themselves from a variable — dropped out of the name read');
+  assert.ok(callSites.some((c) => c.nameFrom === 'kit words'),
+    'no name was resolved through the English kit words, so both Snippet copy buttons and the '
+    + 'close and menu buttons dropped out of the name read');
+});
+
+test('a kit word that names a glyph for another job turns the gate red', () => {
+  const site = (words) => ({ file: 'react/src/Modal.tsx', line: 1, glyph: 'x', how: 'icon-only', ...readName('{words.close}', '', words) });
+  assert.deepEqual(listProblems([site(KIT_WORDS)]), []);
+  const settings = KIT_WORDS.replace("close: 'Close'", "close: 'Settings'");
+  assert.notEqual(settings, KIT_WORDS, 'the close word moved, so this mutation tests nothing');
+  assert.equal(listProblems([site(settings)]).length, 1, 'a close button named Settings passed');
 });
 
 // #474 gave the kit two wordless controls written the second way. Naming them is
@@ -314,8 +331,8 @@ test('the second spelling reaches both Snippet copy buttons', () => {
 // search, and copy with its copied check.
 test('the third spelling reaches each field action in each state', () => {
   const found = callSites.filter((c) => c.how === 'field action').map((c) => `${c.file} ${c.glyph} ${c.name}`);
-  for (const action of ['react/src/Field.tsx eye Show', 'react/src/Field.tsx eyeOff Hide', 'react/src/Field.tsx x Clear',
-    'react/src/SearchField.tsx x Clear search', 'react/src/FieldAction.tsx copy Copy', 'react/src/FieldAction.tsx check Copy']) {
+  for (const action of ['react/src/Field.tsx eye show', 'react/src/Field.tsx eyeOff hide', 'react/src/Field.tsx x clear',
+    'react/src/SearchField.tsx x Clear search', 'react/src/FieldAction.tsx copy copy', 'react/src/FieldAction.tsx check copy']) {
     assert.ok(found.includes(action), `${action} is not in the walk — found: ${found.join(', ') || 'nothing'}`);
   }
   assert.equal(fieldActions, found.length);
@@ -326,7 +343,7 @@ test('the third spelling reaches each field action in each state', () => {
 // cannot read must each turn the gate red.
 test('a wrong state or an unreadable field action turns the gate red', () => {
   const field = readFileSync(path.join(root, 'react/src/Field.tsx'), 'utf8');
-  const tag = "glyph={!shown ? 'eye' : 'eyeOff'} name={actionName(!shown ? 'Show' : 'Hide', label)}";
+  const tag = "glyph={!shown ? 'eye' : 'eyeOff'} name={words.fieldAction(!shown ? 'show' : 'hide', label)}";
   assert.ok(field.includes(tag), 'the reveal tag moved, so the mutations below test nothing');
   const run = (text) => {
     const { sites, unreadable } = fieldActionSites(text, 'react/src/Field.tsx');
@@ -335,10 +352,10 @@ test('a wrong state or an unreadable field action turns the gate red', () => {
   assert.deepEqual(run(field), []);
   assert.equal(run(field.replace(tag, tag.replace("'eyeOff'", "'gear'"))).length, 1, 'a gear hide glyph passed');
   assert.equal(run(field.replace(tag, tag.replace("'eye' :", "'gear' :"))).length, 1, 'a gear show glyph passed');
-  assert.equal(run(field.replace(tag, tag.replace("'Hide'", "'Remove'"))).length, 1, 'a wrong hide name passed');
+  assert.equal(run(field.replace(tag, tag.replace("'hide'", "'remove'"))).length, 1, 'a wrong hide name passed');
   assert.equal(run(field.replace(tag, tag.replace("{!shown ? 'eye' : 'eyeOff'}", '{glyphFor(shown)}'))).length, 1,
     'a glyph from a call passed unread');
-  assert.equal(run(field.replace(tag, tag.replace('actionName(!shown', 'actionName(shown'))).length, 1,
+  assert.equal(run(field.replace(tag, tag.replace('fieldAction(!shown', 'fieldAction(shown'))).length, 1,
     'a name ternary on another condition passed unpaired');
   const closing = field.replace('onClick={onToggle} />;', 'onClick={onToggle}></GlyphAction>;');
   assert.notEqual(closing, field, 'the reveal tag no longer closes itself the way this mutation reads');

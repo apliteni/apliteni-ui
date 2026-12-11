@@ -3,7 +3,8 @@ import { esc, icon } from '@apliteni/apliteni-ui';
 import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
 import { FieldContext } from './fieldContext';
-import { actionName, clearInput, CopyGlyph, GlyphAction, useHasText } from './FieldAction';
+import { clearInput, CopyGlyph, GlyphAction, useHasText } from './FieldAction';
+import { useKitWords } from './KitWords';
 import { useAddonRoom } from './FieldAddon';
 import { FileRow } from './FileRow';
 import type { FileDropFile } from './FileDrop';
@@ -88,11 +89,12 @@ type ActionEndProps = {
 
 // The one glyph at the end of a field. The cross shows only while there is text to clear. #979
 function ActionEnd({ action, id, label, input, shown, onToggle, hasText, disabled, readOnly }: ActionEndProps) {
-  if (action === 'reveal') return <GlyphAction glyph={!shown ? 'eye' : 'eyeOff'} name={actionName(!shown ? 'Show' : 'Hide', label)}
+  const words = useKitWords();
+  if (action === 'reveal') return <GlyphAction glyph={!shown ? 'eye' : 'eyeOff'} name={words.fieldAction(!shown ? 'show' : 'hide', label)}
     aria-controls={id} disabled={disabled} onClick={onToggle} />;
   if (action === 'copy') return <CopyGlyph label={label} disabled={disabled} value={() => input.current?.value ?? ''} />;
   if (action !== 'clear' || !hasText || disabled || readOnly) return null;
-  return <GlyphAction glyph="x" name={actionName('Clear', label)} aria-controls={id}
+  return <GlyphAction glyph="x" name={words.fieldAction('clear', label)} aria-controls={id}
     onClick={() => { if (input.current) clearInput(input.current); }} />;
 }
 
@@ -197,9 +199,8 @@ export function FileField({ label, hint, error, required, disabled, files, onFil
   }, []);
   const list = files ?? [];
   const uploading = list.filter((f) => (f.status ?? 'uploading') === 'uploading').length;
-  const count = limit !== undefined
-    ? `${list.length} of ${limit} files${uploading ? `, ${uploading} uploading` : ''}`
-    : `${list.length} files${uploading ? `, ${uploading} uploading` : ''}`;
+  const words = useKitWords();
+  const count = words.fileCount(list.length, limit, uploading);
   const take = (chosen: File[]) => {
     if (!chosen.length || disabled) return;
     onFiles?.(chosen);
@@ -226,7 +227,7 @@ export function FileField({ label, hint, error, required, disabled, files, onFil
         ? <>
           {!compact && <div className="ui-file__head">
             <span className="ui-file__count">{count}</span>
-            {onRemoveAll && <Button onClick={onRemoveAll} disabled={disabled} aria-describedby={labelId}>Remove all</Button>}
+            {onRemoveAll && <Button onClick={onRemoveAll} disabled={disabled} aria-describedby={labelId}>{words.removeAll}</Button>}
           </div>}
           <ul className="ui-file__rows" aria-labelledby={labelId}>
             {list.map((f, i) => <li key={i}>
@@ -240,13 +241,13 @@ export function FileField({ label, hint, error, required, disabled, files, onFil
           <span className="ui-file__glyph"><Icon name="upload" /></span>
           <span className="ui-file__words">
             <span className="ui-file__idle">
-              <strong>{compact ? 'Drag a file here' : 'Drag files here'}</strong>
-              {compact ? ' or' : ' or paste an image, or'}
+              <strong>{compact ? words.dragFile : words.dragFiles}</strong>
+              {' '}{compact ? words.orFile : words.orFiles}
             </span>
-            <strong className="ui-file__drop">{compact ? 'Drop to replace' : 'Drop to add files'}</strong>
+            <strong className="ui-file__drop">{compact ? words.dropFile : words.dropFiles}</strong>
           </span>
           <span className="ui-file__choose">
-            <span className="ui-btn ui-btn--secondary" aria-hidden="true" aria-disabled={disabled || undefined}>{compact ? 'Choose a file' : 'Choose files'}</span>
+            <span className="ui-btn ui-btn--secondary" aria-hidden="true" aria-disabled={disabled || undefined}>{compact ? words.chooseFile : words.chooseFiles}</span>
             <input {...props} {...wiring(id, hint, error)} ref={input} type="file" multiple={!compact} required={required} disabled={disabled}
               className={`ui-file__input ${className}`}
               onClick={event => event.stopPropagation()}

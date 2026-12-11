@@ -1,15 +1,17 @@
 import type { ReactNode } from 'react';
+import { useKitWords } from '../KitWords';
 import { CELL_CLASS, pinnedColumn, type Column, type PinnedIdentity } from './columns';
 
 export function TableBody<T extends { name: string }>({ columns, rows, sized, pinnedIdentity, rowState, empty, loading, selection }: {
   columns: Column<T>[]; rows: T[]; sized: boolean; pinnedIdentity: PinnedIdentity<T>;
-  rowState?: (row: T) => 'target' | 'dead' | undefined; empty: ReactNode; loading: boolean;
+  rowState?: (row: T) => 'target' | 'dead' | undefined; empty?: ReactNode; loading: boolean;
   /** The selection cell of a row, or nothing for a table without selection. */
   selection?: (row: T) => ReactNode;
 }) {
+  const words = useKitWords();
   return (
     <tbody>
-      {!rows.length && <tr><td colSpan={columns.length + (selection ? 1 : 0)}>{loading ? 'Loading rows…' : empty}</td></tr>}
+      {!rows.length && <tr><td colSpan={columns.length + (selection ? 1 : 0)}>{loading ? words.loadingRows : empty === undefined ? words.noRows : empty}</td></tr>}
       {rows.map((r) => (
         <tr key={r.name}
           className={rowState?.(r) ? `is-${rowState(r)}` : undefined}>

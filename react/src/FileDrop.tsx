@@ -48,7 +48,7 @@ const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(' ')
 
 export function FileDrop({
   label = 'Upload', note, title, multiple, accept, dropLabel = 'Drop to upload',
-  removeLabel = 'Remove', retryLabel = 'Retry',
+  removeLabel, retryLabel,
   file, dragging, disabled, onFile, onFiles, onRemove, onRetry, children, className,
 }: FileDropProps) {
   const input = useRef<HTMLInputElement>(null);

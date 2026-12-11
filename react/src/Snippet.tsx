@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from './primitives/Icon';
+import { useKitWords } from './KitWords';
 
 export type SnippetProps = {
   /** Optional bar title; a block with no title keeps the copy action in flow
@@ -19,7 +20,8 @@ export type SnippetProps = {
   copyLabel?: string;
 };
 
-export function Snippet({ label, code = '', children, copy = true, reveal = false, wrap = false, onCopy, copyLabel = 'Copy code' }: SnippetProps) {
+export function Snippet({ label, code = '', children, copy = true, reveal = false, wrap = false, onCopy, copyLabel }: SnippetProps) {
+  const words = useKitWords({ copyCode: copyLabel });
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const request = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -56,15 +58,15 @@ export function Snippet({ label, code = '', children, copy = true, reveal = fals
     <button
       type="button"
       className="ui-snippet__copy"
-      aria-label={copyLabel}
-      title={copyLabel}
+      aria-label={words.copyCode}
+      title={words.copyCode}
       onClick={handleCopy}
     >
       <Icon name={status !== 'copied' ? 'copy' : 'check'} />
-      {status === 'copied' && <span className="ui-snippet__copied">Copied</span>}
+      {status === 'copied' && <span className="ui-snippet__copied">{words.copied}</span>}
     </button>
     <span className="ui-sr ui-snippet__status" role="status" aria-live="polite">
-      {status === 'copied' ? 'Copied' : status === 'failed' ? 'Copy failed' : ''}
+      {status === 'copied' ? words.copied : status === 'failed' ? words.copyFailed : ''}
     </span>
   </>;
 

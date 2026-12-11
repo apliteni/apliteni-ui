@@ -91,7 +91,8 @@ test('taking the union overload and displayName back out is caught, case by case
   try {
     /* The copy reaches Icon in the real tree, and the fixture's './Button' resolves to
      * the copy beside it, so the mutated declarations are what gets compiled. */
-    let mutated = readFileSync(source, 'utf8').replace("from './Icon'", "from '../src/primitives/Icon'");
+    let mutated = readFileSync(source, 'utf8').replace("from './Icon'", "from '../src/primitives/Icon'")
+      .replace("from '../KitWords'", "from '../src/KitWords'");
     for (const line of [
       '  (props: ButtonProps & RefAttributes<ButtonElement>): ReactElement;\n',
       '  displayName?: string;\n',

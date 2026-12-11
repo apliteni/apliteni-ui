@@ -1,5 +1,6 @@
 import { useId, type HTMLAttributes, type ReactNode } from 'react';
 import { icon as kitIcon, prism, safeUrl } from '@apliteni/apliteni-ui';
+import { useKitWords } from './KitWords';
 
 export type FooterLink = { label: string; href?: string; target?: string };
 export type FooterColumn = { title?: string; links: FooterLink[] };
@@ -34,9 +35,10 @@ const SOCIAL_ICONS: Record<NonNullable<FooterSocial['icon']>, string> = {
 const escapeText = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function Legal({ legal, legalLinks, switcher }: Pick<FooterProps, 'legal' | 'legalLinks' | 'switcher'>) {
+  const words = useKitWords();
   return <div className="ui-footer__bar">
     <span className="ui-footer__legal">{legal}</span>
-    {legalLinks && legalLinks.length > 0 && <nav className="ui-footer__legal-links" aria-label="Legal">
+    {legalLinks && legalLinks.length > 0 && <nav className="ui-footer__legal-links" aria-label={words.legal}>
       {legalLinks.map(({ label, href: to }) => <a key={label} href={safeUrl(to ?? '#')}>{label}</a>)}
     </nav>}
     {switcher ? <div className="ui-footer__switcher">{switcher}</div> : null}
@@ -48,6 +50,7 @@ export function Footer({
   legal = `© ${new Date().getFullYear()} Apliteni`, legalLinks = [], switcher, className, ...rest
 }: FooterProps) {
   const uid = useId();
+  const words = useKitWords();
   const cls = ['ui-footer', `ui-footer--${variant}`, className].filter(Boolean).join(' ');
   const bar = <Legal legal={legal} legalLinks={legalLinks} switcher={switcher} />;
   if (variant !== 'full') {
@@ -68,7 +71,7 @@ export function Footer({
           })}
         </div>}
       </div>}
-      {(links || columns.length > 0) && <nav className="ui-footer__nav" aria-label="Footer">
+      {(links || columns.length > 0) && <nav className="ui-footer__nav" aria-label={words.footer}>
         {links ?? columns.map(({ title, links: columnLinks }, i) => <div key={title ?? i} className="ui-footer__col">
           {title && <h2 className="ui-footer__col-title">{title}</h2>}
           <ul className="ui-footer__links">
