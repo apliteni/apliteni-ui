@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Icon } from './primitives/Icon';
 import { DialogScope, dismissOnScrim, useDialog, useHeldWhileLeaving, usePresence } from './dialog';
 import { Tooltip } from './Tooltip';
+import { useKitWords } from './KitWords';
 
 export type DrawerProps = {
   open: boolean;
@@ -29,8 +30,9 @@ export type DrawerProps = {
 // dialogs and the enter/exit wait are ./dialog's, shared with Modal; the scope tells a
 // dialog rendered inside this one that it sits above it.
 export function Drawer({
-  open, onClose, side = 'right', size = 'md', closeLabel = 'Close', initialFocusRef, ...content
+  open, onClose, side = 'right', size = 'md', closeLabel, initialFocusRef, ...content
 }: DrawerProps) {
+  const words = useKitWords({ close: closeLabel });
   const { title, mark, footer, status, headerActions, children } = useHeldWhileLeaving(open, content);
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -77,7 +79,7 @@ export function Drawer({
               {status && <span className="ui-drawer__status">{status}</span>}
             </div>
             {headerActions && <div className="ui-drawer__actions">{headerActions}</div>}
-            <button type="button" className="ui-drawer__close" aria-label={closeLabel} onClick={onClose}>
+            <button type="button" className="ui-drawer__close" aria-label={words.close} onClick={onClose}>
               <Icon name="x" />
             </button>
           </header>

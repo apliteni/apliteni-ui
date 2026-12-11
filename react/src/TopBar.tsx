@@ -1,6 +1,7 @@
 import { Fragment, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { prism, safeUrl, icon, ACCOUNT_NAV } from '@apliteni/apliteni-ui';
 import { Dropdown, type DropdownEntry } from './Dropdown';
+import { useKitWords } from './KitWords';
 
 export type TopBarProps = Omit<ComponentPropsWithoutRef<'header'>, 'children'> & {
   /** The lockup. Left out, the bar draws the Apliteni mark and `word`. */
@@ -135,16 +136,17 @@ const ACCOUNT_ITEMS: DropdownEntry[] = ACCOUNT_NAV.map((item: { id: string; icon
 export function AccountMenu({
   name, email, items = ACCOUNT_ITEMS, current = 'prefs', signOutHref, onSignOut, onSelect, defaultOpen,
 }: AccountMenuProps) {
+  const words = useKitWords();
   const mark = initialsOf(name, email);
   return (
     <div className="acct on">
       <Dropdown variant="menu" align="end" chevron={false} triggerClass="avatar" panelClass="amenu" defaultOpen={defaultOpen}
         // The initials are decoration beside the name "Account", as the kit's Avatar is, so
         // they leave the accessibility tree: a name must hold the visible text it labels.
-        ariaLabel="Account"
+        ariaLabel={words.account}
         triggerContent={<span className="ui-dropdown__text" aria-hidden="true">{mark}</span>}
         header={<div className="ahead"><span className="avatar">{mark}</span><span className="aw"><span className="anm">{name}</span><span className="aem" title={email}>{email}</span></span></div>}
-        items={[...items, '---', { label: 'Sign out', icon: 'logout', value: 'sign-out', href: signOutHref }]}
+        items={[...items, '---', { label: words.signOut, icon: 'logout', value: 'sign-out', href: signOutHref }]}
         row={(item, props) => <a {...props} href={item.disabled ? undefined : item.href ? safeUrl(item.href)
           : item.value === 'sign-out' && onSignOut ? undefined : safeUrl(item.value === 'sign-out' ? '#logout' : `#${item.value}`)}
           className={[props.className, !item.disabled && item.value === current && 'cur', item.value === 'sign-out' && 'aout'].filter(Boolean).join(' ')}>

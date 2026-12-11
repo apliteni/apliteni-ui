@@ -381,3 +381,104 @@ The `slim` and `app` footers draw only the legal row: `legal`, `legalLinks` and 
 `full` footer adds the brand, the `tagline`, the link `columns` and the `social` links. Its columns
 stand side by side above the phone width and stack on a phone. `brand={false}` hides the whole brand
 block. Set `word` and `legal`, because their defaults are `Strategy` and "© <year> Apliteni".
+
+## Kit words
+
+`KitWordsProvider` gives the kit the words of your language. Put it around your app once. Each key
+that you leave out keeps its English text. A prop of a component, such as `searchLabel`,
+`closeLabel`, `placeholder`, `label`, `empty` or `scrollLabel`, wins over the provider.
+
+```tsx
+import { KitWordsProvider, type KitWords } from '@apliteni/apliteni-ui/react';
+
+const words: Partial<KitWords> = {
+  signOut: 'Выйти',
+  close: 'Закрыть',
+  resultCount: (count) => (count === 0 ? 'Нет результатов' : `${count} ${plural(count)}`),
+};
+
+<KitWordsProvider words={words}><App /></KitWordsProvider>
+```
+
+A key that holds a value from the screen is a function, so each language puts the value where its
+grammar needs it. `resultCount` gets the number of rows, so a language with more plural forms than
+English can choose the correct form.
+
+| Key | English text | Where it shows |
+|-----|--------------|----------------|
+| `signedInAs(name, email)` | Signed in as Dana Reyes, dana@example.com | The name of the account button in `AppShell` |
+| `signOut` | Sign out | The last row of each account menu |
+| `account` | Account | The name of the `AccountMenu` button and of `AccountWindow` |
+| `theme` | Theme | The Theme row of the account menu and its submenu, and the name of `ThemeChoice` |
+| `themeAuto`, `themeLight`, `themeDark` | Auto, Light, Dark | The theme names in the account menu and in `ThemeToggle`. `ThemeChoice` uses Light and Dark too |
+| `themeSystem` | System | The first card of `ThemeChoice` |
+| `themeSwitch(current, next)` | Theme: Dark. Switch to light. | The name of `ThemeToggle` |
+| `themeShown(current)` | Dark theme | The words beside a `labelled` `ThemeToggle` |
+| `backFrom(label)` | Back from Theme | The back row of the Theme submenu on a phone |
+| `collapseSidebar`, `expandSidebar` | Collapse sidebar, Expand sidebar | The fold button of `AppShell` |
+| `sidebar` | Sidebar | The name of the `AppShell` sidebar |
+| `sections` | Sections | The `AppShell` section list, and the back button of `AccountWindow` on a phone |
+| `menu` | Menu | The menu button of `AppShell` on a phone |
+| `menuSections` | Menu sections | The section list in the `AppShell` menu drawer |
+| `close` | Close | The close button of `Modal`, `AccountWindow` and `Drawer` |
+| `search` | Search or run a command… | The `AppShell` search trigger and the `CommandPalette` field |
+| `commandPalette` | Command palette | The name of the `CommandPalette` field |
+| `paletteResults(label)` | Command palette results | The name of the `CommandPalette` list |
+| `noMatches` | No matches | The `CommandPalette` text when no row matches |
+| `resultCount(count)` | No results, 1 result, 4 results | The count that a screen reader hears in `CommandPalette` |
+| `hintMove`, `hintRun`, `hintClose` | move, run, close | The key hints at the foot of `CommandPalette` |
+| `table` | Table | The name of a `DataTable` that scrolls |
+| `noRows` | No rows | The `DataTable` row when there are no rows |
+| `loadingRows` | Loading rows… | The `DataTable` row while `loading` is on and there are no rows |
+| `selectAllRows` | Select all rows on this page | The `DataTable` box that selects the page |
+| `selectRow(name)` | Select Invoice 12 | The `DataTable` box of one row |
+| `holdHint` | Hold to confirm | The words above a `hold` `Button` |
+| `holdHelp` | Hold to confirm, or press twice. | The description of a `hold` `Button` |
+| `fieldAction(verb, label)` | Show password, Hide password, Clear name, Copy payment link | The field action of `TextField` and the name of `CopyButton`. `verb` is `show`, `hide`, `clear` or `copy` |
+| `copied`, `copyFailed` | Copied, Copy failed | The status after a copy in `CopyButton` and `Snippet` |
+| `copyCode` | Copy code | The copy button of `Snippet` |
+| `fileCount(count, limit, uploading)` | 2 of 5 files, 1 uploading | The count above the list of `FileField`. `limit` is `undefined` when the field has no limit |
+| `removeAll` | Remove all | The button above the list of `FileField` |
+| `remove`, `retry` | Remove, Retry | The buttons of a file row in `FileField` and `FileDrop` |
+| `uploading`, `uploadFailed` | Uploading, Upload failed | The state of a file row |
+| `uploadProgress(status, percent, size)` | Uploading 40% of 2 MB | The second line of a file row while it uploads |
+| `dragFile`, `dragFiles` | Drag a file here, Drag files here | The drop area of `FileField`, for one file and for more files |
+| `orFile`, `orFiles` | or, or paste an image, or | The words between the drop text and the choose button |
+| `dropFile`, `dropFiles` | Drop to replace, Drop to add files | The drop area of `FileField` while a file is over it |
+| `chooseFile`, `chooseFiles` | Choose a file, Choose files | The choose button of `FileField` |
+| `selectMonth`, `selectPeriod`, `selectDate`, `selectDates` | Select a month, Select a period, Select a date, Select dates | The `DatePicker` trigger with no value, for each `mode` |
+| `dateFrom(date)`, `dateUntil(date)` | From 2 Mar 2026, Until 31 Mar 2026 | A `DatePicker` range with one end only |
+| `previousYear(year)`, `nextYear(year)` | Previous year, 2025 | The step buttons of a `DatePicker` in month mode |
+| `previousMonth(month)`, `nextMonth(month)` | Previous month, February 2026 | The step buttons of a `DatePicker` in day mode |
+| `periodShortcuts` | Period shortcuts | The name of the preset group of `DatePicker` |
+| `today`, `thisMonth` | today, this month | Added to the name of the current day or month in `DatePicker` |
+| `selected`, `rangeStart`, `rangeEnd`, `inRange` | selected, range start, range end, in range | Added to the name of a `DatePicker` cell |
+| `footer` | Footer | The name of the link list of `Footer` |
+| `legal` | Legal | The name of the legal link list of `Footer` |
+| `loading`, `loaded` | Loading…, Loaded | What a screen reader hears from `BusyRegion` |
+| `noAccess` | You don’t have access | The title of `Denied` |
+| `needs` | Needs | The word before the permission in `Denied` |
+| `pagination` | Pagination | The name of `Pagination` |
+| `firstPage`, `previousPage`, `nextPage` | First page, Previous page, Next page | The glyph steps of the `steps` pager |
+| `pagerFirst`, `pagerPrev`, `pagerNext`, `pagerLast` | First, Prev, Next, Last | The steps of the `numbered` and `jump` pagers |
+| `pageNumber(page)` | Page 3 | The status of a pager with no total |
+| `pageOfPages(page, last)` | page 2 of 3 | What a screen reader hears after the count of the `steps` pager |
+| `rowCount(count, shown)` | 1 row, 4,812 rows | The count of the `steps` pager. `shown` is the formatted number. A `totalLabel` prop wins |
+| `rowRange(from, to, total)` | 41–50 of 95, 0 of 0 | The status of the `numbered` and `jump` pagers. `from` and `to` are the same on a page with one row |
+| `jumpPage`, `jumpOf(last)` | Page, of 10 | The page box of the `jump` pager |
+| `rowsPerPage` | Rows | The page size control of `Pagination` |
+
+`DatePicker` takes the names of months and days from its `locale` prop, such as `locale="ru"`.
+
+These words do not change with the provider:
+
+- The key caps in the palette, such as `esc` and `Ctrl K`. They are the names on the keyboard.
+- The brand words of `Footer`, such as Apliteni and the `word` prop. They are names.
+- The numbers of `Pagination`. They have the English form, such as 4,812.
+- The words of `QuerySearch`, `FilterBar`, `SearchField`, `Dropdown`, `SelectionBar`, `LoadMore`,
+  `EmptyState`, `Success`, `Toast`, `Wizard`, `Timeline`, `SidebarNav`, `SplitLayout`,
+  `KeyValueList`, `Chart`, and the `label` and `dropLabel` of `FileDrop`.
+- The names View of `ViewSwitch` and Version of `VersionSwitcher` in `TopBar`, Tabs of `NavTabs`,
+  and Zoom, Zoom in and Zoom out of the `SplitLayout` zoom buttons.
+
+Issue 791 names other parts, so the provider does not cover the parts of the last two items yet.

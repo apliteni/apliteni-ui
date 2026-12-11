@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Icon } from './primitives/Icon';
+import { useKitWords } from './KitWords';
 
 // The React half of components/loading.js — same classes, same contract, so a
 // screen built either way looks and announces identically.
@@ -77,8 +78,9 @@ export type BusyRegionProps = {
 };
 
 export function BusyRegion({
-  busy, label = 'Loading…', message = 'Loaded', placeholder, className, children,
+  busy, label, message, placeholder, className, children,
 }: BusyRegionProps) {
+  const words = useKitWords({ loading: label, loaded: message });
   return (
     <div
       className={cx('ui-busy', className)}
@@ -86,7 +88,7 @@ export function BusyRegion({
       aria-live="polite"
       aria-busy={busy}
     >
-      <span className="ui-sr">{busy ? label : message}</span>
+      <span className="ui-sr">{busy ? words.loading : words.loaded}</span>
       <div className="ui-busy__body">
         {busy ? (placeholder ?? <Skeleton lines={3} />) : children}
       </div>
@@ -109,14 +111,15 @@ export type DeniedProps = {
 // the region, and as a whole page nothing changed to announce. Two live regions
 // racing over one event is how a screen says things twice.
 export function Denied({
-  title = 'You don’t have access', sub, need, icon = 'lock', className, children,
+  title, sub, need, icon = 'lock', className, children,
 }: DeniedProps) {
+  const words = useKitWords({ noAccess: title });
   return (
     <div className={cx('ui-denied', className)}>
       <div className="ui-denied__seal"><Icon name={icon} /></div>
-      <div className="ui-denied__title">{title}</div>
+      <div className="ui-denied__title">{words.noAccess}</div>
       {sub && <div className="ui-denied__sub">{sub}</div>}
-      {need && <div className="ui-denied__need">Needs <code className="ui-code">{need}</code></div>}
+      {need && <div className="ui-denied__need">{words.needs} <code className="ui-code">{need}</code></div>}
       {children && <div className="ui-denied__actions">{children}</div>}
     </div>
   );

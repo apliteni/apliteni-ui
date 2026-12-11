@@ -5,14 +5,15 @@ import { useIsoLayoutEffect } from './dialog';
 import { Dropdown, type DropdownItem } from './Dropdown';
 import { Avatar } from './primitives/Avatar';
 import { useThemeChoice, type Theme } from './ThemeToggle';
+import { useKitWords } from './KitWords';
 import type { AppShellProps } from './AppShell';
 
-const THEMES: [Theme, string][] = [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']];
+const THEMES: Theme[] = ['auto', 'light', 'dark'];
 const glyph = (svg: string, className: string) => <span className={className} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />;
 
 /** The menu's own rows, Theme and Sign out, carry a glyph only when a product row does,
  *  or when there is no product row. A menu of words stays a menu of words (#877). */
-export const ownGlyphs = (items: readonly { icon?: string }[]) => !items.length || items.some((item) => item.icon);
+const ownGlyphs = (items: readonly { icon?: string }[]) => !items.length || items.some((item) => item.icon);
 
 /* The account menu. With the theme, its Theme row opens a submenu of the three choices
    (#736): a flyout beside the panel on the rail, or in place of the rows, under a back
@@ -92,16 +93,16 @@ export function AccountMenu({ account, items, onSelect, withTheme, inPlace, away
     e.preventDefault();
     e.stopPropagation();
   };
-  const choices = <div ref={list} role="menu" aria-label="Theme" className="ui-dropdown__sub"
+  const choices = <div ref={list} role="menu" aria-label={theme.words.theme} className="ui-dropdown__sub"
     onKeyDown={subKeys} onClick={(e) => e.stopPropagation()}>
-    {inPlace && <div role="menuitem" tabIndex={-1} className="ui-dropdown__item" aria-label="Back from Theme" onClick={close}>
+    {inPlace && <div role="menuitem" tabIndex={-1} className="ui-dropdown__item" aria-label={theme.words.backFrom(theme.words.theme)} onClick={close}>
       {glyph(icon('chevronLeft'), 'ui-dropdown__ic')}
-      <span className="ui-dropdown__main"><span className="ui-dropdown__label">Theme</span></span>
+      <span className="ui-dropdown__main"><span className="ui-dropdown__label">{theme.words.theme}</span></span>
     </div>}
-    {THEMES.map(([value, label]) => <div key={value} role="menuitemradio" aria-checked={theme.theme === value} tabIndex={-1}
+    {THEMES.map((value) => <div key={value} role="menuitemradio" aria-checked={theme.theme === value} tabIndex={-1}
       className={`ui-dropdown__item${theme.theme === value ? ' is-selected' : ''}`} onClick={() => { theme.set(value); close(); }}>
       {glyphs && glyph(themeIcon(value), 'ui-dropdown__ic')}
-      <span className="ui-dropdown__main"><span className="ui-dropdown__label">{label}</span></span>
+      <span className="ui-dropdown__main"><span className="ui-dropdown__label">{theme.labels[value]}</span></span>
       {glyph(icon('check'), 'ui-dropdown__tick')}
     </div>)}
   </div>;
@@ -112,16 +113,16 @@ export function AccountMenu({ account, items, onSelect, withTheme, inPlace, away
     onOpenChange={(next) => { setOpen(next); if (!next) setSub(false); }}
     // The trigger is named by its content, not by aria-label: an aria-label must hold the
     // visible text, and the initials and the stacked lines are visible text of their own.
-    triggerContent={<><span className="ui-sr">{`Signed in as ${account.name}, ${account.email}`}</span><span className="ui-app__av" aria-hidden="true">
+    triggerContent={<><span className="ui-sr">{theme.words.signedInAs(account.name, account.email)}</span><span className="ui-app__av" aria-hidden="true">
       <Avatar personKey={account.email || account.name} name={account.name} size={32} />
     </span><span className="ui-app__who" aria-hidden="true"><b>{account.name}</b><span>{account.email}</span></span></>}
-    items={[...items, ...(withTheme ? [{ label: 'Theme', value: 'theme' }, '---' as const] : []), { label: 'Sign out', value: 'sign-out', icon: glyphs ? 'logout' : undefined, danger: true }]}
+    items={[...items, ...(withTheme ? [{ label: theme.words.theme, value: 'theme' }, '---' as const] : []), { label: theme.words.signOut, value: 'sign-out', icon: glyphs ? 'logout' : undefined, danger: true }]}
     row={(item, props) => item.value === 'theme' ? <>
       <div {...props} ref={themeRow} aria-haspopup="menu" aria-expanded={sub}
         onClick={() => setSub((open) => !open)}
         onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); setSub(true); } }}>
         {glyphs && glyph(themeIcon(theme.theme), 'ui-dropdown__ic')}
-        <span className="ui-dropdown__main"><span className="ui-dropdown__label">Theme</span></span>
+        <span className="ui-dropdown__main"><span className="ui-dropdown__label">{theme.words.theme}</span></span>
         <span className="ui-dropdown__aside">{theme.label}</span>
         {glyph(icon('chevronRight'), 'ui-dropdown__more')}
       </div>
@@ -129,5 +130,18 @@ export function AccountMenu({ account, items, onSelect, withTheme, inPlace, away
         className="ui-dropdown__panel ui-dropdown__panel--portal ui-dropdown__panel--sub is-open">{choices}</div>, document.body))}
     </> : props.href ? <a {...props} /> : <div {...props} />}
     onSelect={onSelect} />
+  </div>;
+}
+
+export function BarAccountMenu({ account, items, onSelect }: {
+  account: AppShellProps['account']; items: DropdownItem[]; onSelect: (value: string | number | undefined) => void;
+}) {
+  const words = useKitWords();
+  const name = words.signedInAs(account.name, account.email);
+  return <div className="ui-app__user ui-app__user--bar"><Dropdown variant="menu" align="end" chevron={false}
+    title={name} triggerClass="ui-app__user-trigger" panelClass="ui-app__user-panel"
+    triggerContent={<><span className="ui-sr">{name}</span><span className="ui-app__av" aria-hidden="true"><Avatar personKey={account.email || account.name} name={account.name} size={32} /></span></>}
+    header={<div className="ui-dropdown__head"><b>{account.name}</b><span>{account.email}</span></div>}
+    items={[...items, { label: words.signOut, value: 'sign-out', icon: ownGlyphs(items) ? 'logout' : undefined, danger: true }]} onSelect={onSelect} />
   </div>;
 }
