@@ -154,6 +154,17 @@ Before opening a PR that changes the reading bar's rows or the `--ui-app-top` ru
 `UI_PLAYWRIGHT=… READING_ROWS=1 node --test src/styles/topbar-reading.test.js`
 Report the result in the PR. CI skips this check because Playwright is not a dependency.
 
+## Check the setting rows locally
+
+Before opening a PR that changes the setting rows of `KeyValueList`, run its device walk in a real
+browser on a fresh `npm run build-storybook`:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js KV_SETTINGS=phone node --test stories/kv-settings.test.js`
+`KV_SETTINGS=phone` runs the phone in portrait and landscape. `KV_SETTINGS=full` adds the iPad, the
+ten review sizes, the Galaxy Z fold and flip devices and the iPhone Duo. Set `UI_CHROME` when the
+Chromium of that Playwright is not installed. The walk reads Chromium only, in the light theme with
+the default accent. Report the result in the PR. CI skips this check because Playwright is not a
+dependency.
+
 ## Check the banner close locally
 
 Before opening a PR that changes the Callout banner or its close, close it in a real browser:

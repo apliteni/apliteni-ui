@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { AccountMenu, AccountWindow, AppShell, BusyRegion, Button, CommandPalette, CopyButton, DataTable, DatePicker, Denied, Drawer, FileField, Footer, KitWordsProvider, Modal, Pagination, Snippet, TextField, ThemeChoice, ThemeToggle, type KitWords } from './index';
+import { AccountMenu, AccountWindow, AppShell, BusyRegion, Button, CommandPalette, CopyButton, DataTable, DatePicker, Denied, Drawer, FileField, Footer, KeyValueList, KitWordsProvider, Modal, Pagination, Snippet, TextField, ThemeChoice, ThemeToggle, type KitWords } from './index';
 
 afterEach(cleanup);
 
@@ -49,6 +49,11 @@ const russian: KitWords = {
   copied: 'Скопировано',
   copyFailed: 'Не удалось скопировать',
   copyCode: 'Копировать код',
+  edit: 'Изменить',
+  add: 'Добавить',
+  save: 'Сохранить',
+  cancel: 'Отмена',
+  locked: 'Заблокировано',
   fileCount: (count, limit, uploading) => `Файлов: ${count}${limit === undefined ? '' : ` из ${limit}`}${uploading ? `, загружается: ${uploading}` : ''}`,
   removeAll: 'Удалить все',
   remove: 'Удалить',
@@ -192,7 +197,7 @@ it('keeps a prop over the provider words, and English for a key that the provide
   expect(screen.getByRole('button', { name: 'Удалить' })).toHaveAccessibleDescription('Hold to confirm, or press twice.');
 });
 
-it('draws Field, FileField, CopyButton, Snippet, DatePicker, Footer, BusyRegion and Denied in Russian', () => {
+it('draws Field, FileField, CopyButton, Snippet, DatePicker, Footer, BusyRegion, Denied and setting rows in Russian', () => {
   inRussian(<>
     <TextField label="Пароль" action="reveal" />
     <TextField label="Имя" action="clear" defaultValue="Анна" />
@@ -210,6 +215,11 @@ it('draws Field, FileField, CopyButton, Snippet, DatePicker, Footer, BusyRegion 
     <Footer word="Продукт" legal="© Компания" legalLinks={[{ label: 'Условия', href: '/' }]} brand={false} columns={[{ title: 'Раздел', links: [{ label: 'Помощь', href: '/' }] }]} />
     <BusyRegion busy>Данные</BusyRegion>
     <Denied need="админ" />
+    <KeyValueList form="settings" rows={[
+      { label: 'Название', value: 'Норд', locked: 'Только поддержка.' },
+      { label: 'Телефон', value: '', onSave: () => {} },
+      { label: 'Сайт', value: 'норд.рф', onSave: () => {} },
+    ]} />
   </>);
   expect(screen.getByRole('button', { name: 'Показать: Пароль' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Очистить: Имя' })).toBeInTheDocument();
@@ -217,6 +227,11 @@ it('draws Field, FileField, CopyButton, Snippet, DatePicker, Footer, BusyRegion 
   expect(screen.getByText('Загрузка 40% из 2 МБ')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /^Прошлый месяц, / })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /^С / })).toBeInTheDocument();
+  expect(screen.getByText('Заблокировано')).toHaveClass('ui-sr');
+  expect(screen.getByRole('button', { name: 'Добавить Телефон' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Изменить Сайт' }));
+  expect(screen.getByRole('button', { name: 'Сохранить' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Отмена' })).toBeInTheDocument();
   expect(english()).toEqual([]);
 });
 
