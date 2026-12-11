@@ -14,16 +14,19 @@ take a [`KeyValueList`](overlays.md#drawer). Do not lay a table out as cards on 
 ```
 
 Each row needs a `name`, which is also the key of a selection. A column has `key` and `label`, and
-can have `num`, `sortable`, `render`, `cell`, `width`, `linked` and `rowHeader`. A `label` can hold
-React content, such as a [`Tooltip`](overlays.md#tooltip). `empty` is the text of a table with no rows, "No
-rows" by default. `caption` names the table for assistive technology. `footer` takes totals rows.
+can have `num`, `sortable`, `render`, `cell`, `width`, `className`, `linked` and `rowHeader`. A
+`label` can hold React content, such as a [`Tooltip`](overlays.md#tooltip). `empty` is the text of
+a table with no rows, "No rows" by default. `caption` names the table for assistive technology. `footer` takes totals rows.
 `DataTable` takes no `className`. `stack` is deprecated and does nothing: a table scrolls sideways
 on a phone.
 
 **Columns.** `cell` is `title`, `code`, `long`, `strong` or `act`. A `title` column takes the free
-width and is never narrower than 20 characters. A `width` such as `'12ch'` holds while the rows
+width and is never narrower than 20 characters. A `long` column holds running text. It is at least
+`--panel-sm` wide at 560px and narrower, and at least 20 characters wide above 560px, so two `long`
+columns fit a card on a laptop. A `width` such as `'12ch'` holds while the rows
 reload or are empty, so the columns do not move when data arrives. Set the narrow columns and leave
-the title column unset. `rowHeader` draws the body cells as `th scope="row"`. `linked` marks a column
+the title column unset. `className` adds your class to the header cell and the body cells of the
+column. `rowHeader` draws the body cells as `th scope="row"`. `linked` marks a column
 whose cells hold one link and nothing else: the link then fills the cell and its ring is the cell.
 
 **Look.** `zebra`, `hover` (on by default) and `density` (`dense`, `compact` or `comfortable`)
@@ -38,15 +41,21 @@ its full width, and its top and bottom rules turn to `--border-strong`. The fill
 change at once. The row keeps its height, the text does not move, and a control in the row stays at
 rest. The row's ends are square, except in a flat card. A selected row keeps its own wash. Keyboard
 focus draws the kit's focus ring on the row. In forced colours the row takes a dotted outline. A
-touch screen shows no hover.
+touch screen shows no hover. The row that says the table has no rows takes no hover fill. In your
+own table markup, give that row the `ui-table__empty` class.
 
 **Status words.** A second status in the same row is an ink word: `.ui-status--success`, `--danger`,
 `--warn`, `--info` or `--neutral`. Each is at least 4.5:1 on a plain or a selected row.
 
-**Scrolling.** With `stickyHeader` or `pinnedIdentity`, the table stands in a named scroll region.
-`scrollLabel` names the region, `Table` by default. Use the subject of the table, such as `Invoices`,
-and name the gesture only when the columns overflow at every width. A table wider than its frame
-scrolls sideways, and the page does not.
+**Scrolling.** With `scroll`, `stickyHeader` or `pinnedIdentity`, the table stands in a named scroll
+region. `scroll` gives a plain table the region alone, with no sticky header and no pinned column.
+Use it for a wide table that is not the direct child of a card, so that on a phone the table
+scrolls and the page does not. `scrollLabel` names the region, `Table` by default. Use the subject of
+the table, such as `Invoices`, and name the gesture only when the columns overflow at every width. A
+table wider than its frame scrolls sideways, and the page does not. Only a region with
+`stickyHeader` caps its height, at 70% of the window or at `--ui-table-height`, because the header
+sticks inside the region. Any other region grows with its rows, so a long table scrolls with the
+page and has no second scroll.
 
 `pinnedIdentity` pins the first column, or the column whose key you give. The pinned column draws its
 divider only when the region can scroll. When the region is scrolled, the next column's text stops
@@ -82,7 +91,8 @@ draws the ring inside its edge, so the arrow keys, a trackpad and a finger reach
 When the content fits, also after a resize, the region is not a Tab stop. A control in the region
 that takes the focus by keyboard or by script scrolls fully into view.
 
-**In a card.** The table reaches the card's edges, and its end cells keep the card's text edge. A hovered row's fill and rules run to the card's edge, also in a scroll frame. At
+**In a card.** The table reaches the card's edges, and its end cells keep the card's text edge. A hovered row's fill and rules run to the card's edge, also in a scroll frame. A scroll frame in a
+`BusyRegion` in a card reaches the card's edges in the same way. At
 560px and narrower, a row table's end cells pad by 16px, so its first column starts 8px outside the
 card's text edge. The card keeps its 12px corners at the top too. To end the card at the table's
 content, see [Card](content-and-status.md#card).

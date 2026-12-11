@@ -448,7 +448,7 @@ const PERMITTED_FORCED = {
       + 'takes no focus and belongs to no scroll region. #1044',
     props: ['border', 'padding'],
   },
-  '.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(.is-target):not(:focus-visible) > :is(td, th)': {
+  '.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target):not(:focus-visible) > :is(td, th)': {
     why: 'forced colours drop the hovered row\'s fill and its two background lines, so the row\'s cells '
       + 'take a CanvasText border above and below. A focused row is left out and keeps its ring, so the '
       + 'block draws no outline and no shadow and answers no focus. The padding gives the border its pixel back. #1065',
