@@ -72,15 +72,15 @@
 
 <!-- rule: form-control-size -->
 
-**Rule:** Every field, select and button takes the large 50px step.
+**Rule:** Give a form's fields, selects and buttons one large step.
 
 **Why:** Mixed heights break the column the eye scans.
 
-**Do:** A field, a select and a Save button, each 50px.
+**Do:** All at the large step.
 
-**Don't:** A small select and button under the large field.
+**Don't:** Small controls under a large field.
 
-**Except:** Size the bar to the rows keeps bars small; Size a field to its input sizes the width.
+**Except:** Bars follow Size the bar to the rows on the Dense tables page. Width follows Size a field to its input on the Text length page.
 
 ## Open a panel at its control
 

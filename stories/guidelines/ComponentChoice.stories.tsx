@@ -72,12 +72,10 @@ const Rows = ({ bar }: { bar: boolean }) => {
   </Stage>;
 };
 
-// A form in a card: the field, the select and the Save button share the large step.
-// The don't gives the select and the button an explicit sm under the large field.
 const FormSize = ({ small = false }: { small?: boolean }) => <Stage>
   <Card title="New invoice"><div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-    <TextField label="Invoice number" defaultValue="INV-1042" />
-    <SelectField label="Status" size={small ? 'sm' : undefined} defaultValue="draft">
+    <TextField label="Invoice number" defaultValue="INV-1042" style={{ width: '8rem' }} />
+    <SelectField label="Status" size={small ? 'sm' : undefined} defaultValue="draft" style={{ width: '8rem' }}>
       <option>Draft</option><option>Sent</option><option>Paid</option>
     </SelectField>
     <div><Button variant="primary" size={small ? 'sm' : undefined}>Save</Button></div>

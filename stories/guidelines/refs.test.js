@@ -418,7 +418,6 @@ test('every guideline has packaged Markdown and renders its rule text from it', 
   // 214: the Success panel left the kit with Match confirmation scale (#1009).
   // 215: Destructive actions gained quiet-buttons (#1043).
   // 216: Labels and titles gained distinct-facts (#1044).
-  // 219: Component choice gained form-control-size (#1009).
   assert.equal(count, 219, 'update the rule count when adding or removing a rule');
 });
 
