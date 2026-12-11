@@ -414,8 +414,8 @@ it('gives the scrolling body a keyboard stop', () => {
 // it 8px. stories/tap-zone.test.js measures a Confirm's foot at 390 in Chromium.
 it('opens the foot to a coarse pointer, so each foot button reaches the 44px tap floor', () => {
   const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
-  const phone = read('./Modal.css').match(/@media \(max-width: 560px\) and \(pointer: coarse\) \{([^]*?)\n\}/)?.[1] ?? '';
-  const clear = phone.match(/\.rx-modal__foot \{[^}]*--tap-clear-y: var\((--tap-[\w-]+)\);/)?.[1];
+  const touch = read('./Modal.css').match(/@media \(pointer: coarse\) \{([^]*?)\n\}/)?.[1] ?? '';
+  const clear = touch.match(/\.rx-modal__foot \{[^}]*--tap-clear-y: var\((--tap-[\w-]+)\);/)?.[1];
   expect(clear, 'Modal.css gives the foot no coarse-pointer clearance').toBeDefined();
   const px = Number(read('../../src/styles/tap-zone.css').match(new RegExp(`${clear}: var\\(--space-\\d+, (\\d+)px\\)`))?.[1]);
   expect(36 + px).toBeGreaterThanOrEqual(44);

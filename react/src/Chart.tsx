@@ -273,7 +273,7 @@ const TARGET = 24;
  * both; a line's point is a box over that band and is the one mark the kit has
  * to grow. It is grown here rather than in the sheet because an SVG target is
  * geometry a browser computes from attributes, not a layer CSS can lay over it.
- * why: guidelines/accessibility-floor.md#tap-target-on-a-phone
+ * why: guidelines/accessibility-floor.md#tap-target-on-a-touch-screen
  */
 const TAP_FLOOR = 44;
 const PHONE_MAX = 560;

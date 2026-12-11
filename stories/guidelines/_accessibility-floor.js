@@ -175,10 +175,11 @@ export const TAP_EXEMPT = [
   },
   {
     selector: '.ui-select',
-    why: 'A `select` generates no pseudo-element in any browser the kit targets, with or '
-      + 'without `appearance: none`, so it cannot carry a layer at all. It measures 42px '
-      + 'tall \u2014 two short \u2014 and is reached by its own height or not at all. The '
-      + 'same is true of `input` and `textarea`; both already draw taller than the floor.',
+    why: 'A `select` generates no pseudo-element, so its layer sits on the `.ui-tap` '
+      + 'wrapper around it and the probe reads the wrapper, not the select. The select\u2019s '
+      + 'own box stays its drawn height \u2014 32px small, 36px medium \u2014 and the wrapper\u2019s '
+      + 'reach is measured by hand in control-height and control-ladder. The same is true of '
+      + '`input` and `textarea`, whose wrapper carries the layer the same way.',
   },
   {
     selector: '.ui-table__act',
@@ -210,8 +211,8 @@ export const SPEC_CSS = `
       background: var(--surface-2); outline: 1.5px dashed var(--pink); }
 
     /* The phone floor's two pairs. The layer src/styles/tap-zone.css declares is
-       live only below the phone step and only to a coarse pointer, so on this
-       page there is nothing to reveal the way .gl-target reveals the checkbox's.
+       live only to a coarse pointer, so on this page there is nothing to reveal
+       the way .gl-target reveals the checkbox's.
        These cells redraw it at reading width instead, with the SAME expression
        the sheet writes — stories/tap-zone.test.js reads both and fails if the
        two drift — and a dashed edge so the invisible thing can be seen. */

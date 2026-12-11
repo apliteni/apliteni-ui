@@ -1479,7 +1479,7 @@ describe('the hover edge', () => {
 
 /* The tap zone, from this side.
  *
- * `src/styles/tap-zone.css` carries the kit's 44px floor below the phone step,
+ * `src/styles/tap-zone.css` carries the kit's 44px floor to a coarse pointer,
  * and its browser half sweeps `stories/*.stories.js` through a vanilla page —
  * it reports `.ui-datepicker__opt: 0 seen`, because this component is React
  * only and has no vanilla story to render. So the declarations are held here
@@ -1488,14 +1488,14 @@ describe('the hover edge', () => {
  * What it does not reach: the pixels. JSDOM lays nothing out, so the measured
  * zone is reported by hand in the pull request, as that gate's own comment
  * asks.
- * why: docs/foundations.md#a-tap-reaches-the-floor-below-the-phone-step */
-describe('the tap zone below the phone step', () => {
+ * why: docs/foundations.md#a-tap-reaches-the-floor-on-a-touch-screen */
+describe('the tap zone to a coarse pointer', () => {
   const sheet = read('../../src/styles/tap-zone.css').replace(/\/\*[\s\S]*?\*\//g, '');
 
   /** The coarse-pointer block of a sheet, or null. Takes the sheet, so the
    *  mutation case below can run this same reading over its mutant. */
   const coarseOf = (css: string) =>
-    /@media \(max-width: 560px\) and \(pointer: coarse\) \{([\s\S]*)\n\}/.exec(css);
+    /@media \(pointer: coarse\) \{([\s\S]*)\n\}/.exec(css);
   /** The selectors of one `:where(…)` list in that block, by what follows it. */
   const listIn = (css: string, after: string) => {
     const block = coarseOf(css);

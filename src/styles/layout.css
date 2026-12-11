@@ -484,7 +484,7 @@
    squeezed under that basis — 6rem, about as narrow as a placeholder plus a word
    of what you typed. min-width:0 keeps an input's automatic minimum (its `size`
    attribute, ~20 characters) from setting a floor well above the basis. */
-.ui-toolbar { display: flex; flex-wrap: wrap; gap: 10px; }
+.ui-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 /* A control row belongs to the block it narrows rather than standing beside it,
    so it sits one inner gap above that block, closer than the stack's gap between
    two blocks that are each their own subject. Both page stacks, so a filter bar
@@ -628,57 +628,37 @@
 }
 
 /* -- One height for a row of controls -------------------------------------- */
-/* Every control on a toolbar line takes the line's height, so it shares the field's
-   centre too. The plain boxes around a filter bar and a segmented track take back the
-   stretch they leave out elsewhere. The phone step's split end keeps its own height,
-   but beside a filter bar it takes a chip's height and so the first line's centre.
-   These sit below the phone shell because guideline references cite the lines above. #768 */
+/* A toolbar centres its children and no longer stretches them: a button beside a form
+   field keeps its own 36px and shares the field's centre. The plain box around a filter
+   bar is a grid, and a segmented track centres too. The phone step's split end keeps its
+   own height, but beside a filter bar it takes a chip's height and so the first line's
+   centre. These sit below the phone shell because guideline references cite the lines
+   above. #768, #1103 */
 .ui-toolbar :where(div:has(.ui-filter-bar)) { display: grid; }
-.ui-toolbar > .ui-seg { align-self: stretch; }
+.ui-toolbar > .ui-seg { align-self: center; }
 /* A wordless button on a toolbar is a circle of the row's height. A wrapping row cannot
    give a stretched box a width from its height, so the button takes the height that
-   the row gets: a chip's height beside a filter bar, and beside a full field the field's
-   own height, which is the line box of the field's text, its 12px padding and its edge.
-   On a touch screen a full field has 16px text. A small row gives the button size="sm". #831, #903
+   the row gets: a chip's height beside a filter bar, and beside a large field the field's
+   lg step. A medium field leaves the button at its own md step. #831, #903, #1103
    why: docs/foundations.md#control-corners */
 .ui-toolbar:has(.ui-filter-bar:not(.ui-filter-bar--sm)) > .ui-btn--icon:not(.ui-btn--xs, .ui-btn--sm) {
   min-width: var(--ui-filter-row-h);
   min-height: var(--ui-filter-row-h);
 }
-/* The two pointers have separate queries, because the fine rule's selector is the more
-   specific one and would win on a touch screen too. */
-@media not (pointer: coarse) {
-  .ui-toolbar:has(> .ui-input-group > .ui-input:not(.ui-input--sm), > .ui-input:not(.ui-input--sm)) > .ui-btn--icon:not(.ui-btn--xs, .ui-btn--sm) {
-    font-size: var(--text-base);
-    line-height: normal;
-    min-width: calc(1lh + 26px);
-    min-height: calc(1lh + 26px);
-  }
-}
-@media (pointer: coarse) {
-  .ui-toolbar:has(> .ui-input-group > .ui-input:not(.ui-input--sm), > .ui-input:not(.ui-input--sm)) > .ui-btn--icon:not(.ui-btn--xs, .ui-btn--sm) {
-    font-size: 16px;
-    line-height: normal;
-    min-width: calc(1lh + 26px);
-    min-height: calc(1lh + 26px);
-  }
+.ui-toolbar:has(> .ui-input-group > .ui-input--lg, > .ui-tap > .ui-input--lg, > .ui-input--lg) > .ui-btn--icon:not(.ui-btn--xs, .ui-btn--sm) {
+  min-width: var(--control-height-form);
+  min-height: var(--control-height-form);
 }
 @media (max-width: 560px) {
   .ui-toolbar--split:has(.ui-filter-bar:not(.ui-filter-bar--sm)) > :last-child { min-height: var(--ui-filter-row-h); }
 }
-/* On a touch screen a small button or segmented control on a toolbar line takes the small
-   control height, and a wordless one is a circle of it. A small search field, filter bar
-   and dropdown take that height by their own size, so no other control on the row sets it.
-   With a mouse a small button is that height already. #822, #832, #903
-   why: docs/components.md#toolbar */
-@media (pointer: coarse) {
-  .ui-toolbar > :is(.ui-btn--sm, .ui-seg--sm) { min-height: var(--control-height-sm); }
-  .ui-toolbar > .ui-btn--icon.ui-btn--sm { min-width: var(--control-height-sm); }
-}
+/* A small search field, filter bar, dropdown and button each take the small control height by
+   their own size, so no other control on the row sets it. why: docs/components.md#toolbar */
 /* On a touch screen a dropdown trigger alone on a toolbar line takes a chip's height too,
-   not its own 32px, so every control under the full field is one height. #822 */
+   not its own 32px, so every control under the full field is one height. The sm step keeps
+   its own 32px, a step of the ladder. #822, #1103 */
 @media (pointer: coarse) {
-  .ui-toolbar > .ui-dropdown { min-height: var(--ui-filter-row-h); }
+  .ui-toolbar > .ui-dropdown:not(.ui-dropdown--sm) { min-height: var(--ui-filter-row-h); }
 }
 /* A small search field stops at the width of a small panel, and the free width goes
    before the last control. A full-size field still takes the free width. At one column

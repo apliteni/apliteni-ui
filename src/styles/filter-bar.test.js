@@ -288,13 +288,13 @@ function restated(rest, state) {
 }
 
 /* One row, one height (#768): a chip beside the search field stood 39.16px against the
- * field's 45px and sat 2.92px higher. Every control on a toolbar line, and both file
- * drop actions, must reach the row through boxes that stretch on the cross axis, so it
- * takes the line's height and centre. The rows come from the React kit, and the
- * cascade from every sheet index.css imports, in its order.
+ * field's 45px and sat 2.92px higher. A toolbar now centres its children and no longer
+ * stretches them (#1103), so a control keeps its own size and shares the row's centre. The
+ * filter bar's parts and both file drop actions still stretch inside their own box. The rows
+ * come from the React kit, and the cascade from every sheet index.css imports, in its order.
  *
  * WHAT THIS DOES NOT REACH: layout. JSDOM lays out nothing and skips the phone query,
- * so this reads which boxes stretch at a desktop width, not the heights. The split
+ * so this reads which boxes centre or stretch at a desktop width, not the heights. The split
  * row's phone end is held in toolbar-split.test.js, and the measured heights are in
  * docs/evidence/768-row-align. */
 const SHEETS = [...ENTRY.matchAll(/@import\s+"([^"]+)"/g)].map((m) => read(path.join('..', m[1]))).join('\n');
@@ -314,9 +314,10 @@ const ROWS = await markup(({ h, kit }) => {
 });
 const ROW = '.ui-toolbar, .ui-drop__actions';
 const CONTROL = '.ui-input-group, .ui-input, .ui-filter-bar__chip, .ui-dropdown__trigger, .ui-seg, .ui-btn';
-const DEFAULT = new Set(['', 'auto', 'normal', 'stretch']);
+const DEFAULT = new Set(['', 'auto', 'normal']);
+const ALIGNED = new Set(['', 'auto', 'normal', 'stretch', 'center']);
 
-/** Each control in each row, with the first box on its way to the row that does not stretch it. */
+/** Each control in each row, with the first box on its way to the row that does not centre it. */
 const rowWalk = (css) => {
   const { window } = new JSDOM(`<style>${css}</style>${ROWS}`);
   const style = (el) => window.getComputedStyle(el);
@@ -328,9 +329,9 @@ const rowWalk = (css) => {
       for (let box = control; box !== row && !loose; box = box.parentElement) {
         const parent = box.parentElement;
         const own = style(box).alignSelf;
-        const align = DEFAULT.has(own) && own !== 'stretch' ? style(parent).alignItems : own;
+        const align = DEFAULT.has(own) ? style(parent).alignItems : own;
         if (!/^(inline-)?(flex|grid)$/.test(style(parent).display)) loose = `a ${style(parent).display || 'block'} box`;
-        else if (!DEFAULT.has(align)) loose = `align ${align} on <${box.tagName.toLowerCase()} class="${box.className}">`;
+        else if (!ALIGNED.has(align)) loose = `align ${align} on <${box.tagName.toLowerCase()} class="${box.className}">`;
       }
       return { row: row.className, control: control.className.split(' ')[0], name: name(control), loose };
     }));
@@ -349,18 +350,17 @@ test('a control row: every control is found', () => {
   assert.equal(walked.length, 15);
 });
 
-test('a control row: every control takes the row\'s height and centre', () => {
+test('a control row: every control keeps its own height and shares the row\'s centre', () => {
   const loose = rowWalk(SHEETS).filter((c) => c.loose);
-  assert.deepEqual(loose, [], 'a control keeps its own height in a row, so it sits off the field\'s centre');
+  assert.deepEqual(loose, [], 'a control in a row sits off centre or in a block box');
 });
 
-test('a control row: the walk refuses each box that keeps its own height', () => {
+test('a control row: the walk refuses each box that sits off centre', () => {
   const MUTANTS = [
     ['.ui-toolbar :where(div:has(.ui-filter-bar)) { display: grid; }', 'Status'],
-    ['.ui-toolbar > .ui-seg { align-self: stretch; }', 'View'],
-    ['.ui-toolbar .ui-filter-bar { align-items: stretch; }', 'Status'],
+    ['.ui-toolbar > .ui-seg { align-self: center; }', 'View'],
     ['.ui-toolbar .ui-filter-bar [data-filter-clear] { display: flex; }', 'Clear all'],
-    ['align-items: stretch; gap: var(--space-2); margin-left: auto;', 'Retry'],
+    ['.ui-drop__actions { display: flex; flex: none; align-items: stretch; gap: var(--space-2); margin-left: auto; }', 'Retry'],
   ];
   for (const [rule, control] of MUTANTS) {
     assert.ok(SHEETS.includes(rule), `the sheets no longer hold \`${rule}\``);
@@ -376,17 +376,42 @@ test('a control row: the walk refuses each box that keeps its own height', () =>
  * pixels. Read as text; the hit test itself is the tap zone gate's, in a browser. #768
  */
 test('the filter row height is a whole pixel', () => {
-  // A round() up to 1px, or a spacing step whose value is a whole px. #987 made it --space-10.
+  // Resolve a length to a number of pixels: follow var() chains in the combined sheets,
+  // turn rem into 16px and evaluate a calc() of + - * over px and plain numbers. Null
+  // when the value cannot be resolved. A round() up to 1px is whole by definition.
+  const toPx = (value) => {
+    let s = value;
+    for (let i = 0; i < 24 && /var\(--[\w-]+\)/.test(s); i += 1) {
+      s = s.replace(/var\((--[\w-]+)\)/g, (_, name) => (SHEETS.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1] ?? 'NaNpx').trim());
+    }
+    if (/^round\(up,[\s\S]*,\s*1px\)$/.test(s)) return 1;
+    const expr = s.replace(/^calc\((.*)\)$/, '$1').trim();
+    let total = 0;
+    let sign = 1;
+    for (const piece of expr.split(/([+-])/)) {
+      const t = piece.trim();
+      if (!t) continue;
+      if (t === '+') { sign = 1; continue; }
+      if (t === '-') { sign = -1; continue; }
+      const factors = t.split('*').map((f) => {
+        const m = f.trim().match(/^(-?[\d.]+)(px|rem)?$/);
+        if (!m) return null;
+        return Number(m[1]) * (m[2] === 'rem' ? 16 : 1);
+      });
+      if (factors.some((n) => n === null)) return null;
+      total += sign * factors.reduce((a, b) => a * b, 1);
+    }
+    return total;
+  };
   const whole = (css) => {
     const value = css.match(/--ui-filter-row-h:\s*([^;]+);/)?.[1].trim() ?? '';
-    if (/^round\(up,[\s\S]*,\s*1px\)$/.test(value)) return true;
-    const step = value.match(/^var\((--space-\d+)\)$/)?.[1];
-    const px = step && SHEETS.match(new RegExp(`${step}:\\s*([\\d.]+)px`))?.[1];
-    return Boolean(px) && Number.isInteger(Number(px));
+    const px = toPx(value);
+    return px !== null && Number.isInteger(px);
   };
   assert.ok(whole(BAR), '--ui-filter-row-h is not a whole pixel');
-  const mutant = BAR.replace(/--ui-filter-row-h: var\(--space-10\);/, '--ui-filter-row-h: calc(2px + 2 * var(--space-1) + 1.62 * 18px);');
-  assert.notEqual(mutant, BAR, 'the mutation found no --space-10 row height to replace');
+  const mutant = BAR.replace(/--ui-filter-row-h: var\(--control-height-md\);/,
+    '--ui-filter-row-h: calc(var(--line-detail) + 2 * var(--btn-pad-y-md) + 2 * var(--btn-edge-width) + 0.62px);');
+  assert.notEqual(mutant, BAR, 'the mutation found no --control-height-md row height to replace');
   assert.ok(!whole(mutant), 'the check passes a fractional row height');
 });
 

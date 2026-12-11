@@ -6,9 +6,8 @@ export type SearchFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type
   /** The control's name. A toolbar search box shows no label, so this is the
       only name it has. */
   ariaLabel: string;
-  /** `sm` is the toolbar above a dense table: 32px with 13px text to a mouse, and
-      the full field on a touch screen. */
-  size?: 'sm';
+  /** `sm` is the toolbar above a dense table, `md` the default and `lg` the form step. */
+  size?: 'sm' | 'md' | 'lg';
   /** The whole group's width, for a field that sizes to its expected input instead
       of growing across the toolbar row. */
   width?: string;
@@ -36,11 +35,11 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
   };
   // icon() already marks the svg aria-hidden, so the slot adds no name of its
   // own and `ariaLabel` stays the control's whole name.
-  return <div className="ui-input-group ui-input-action" style={width ? { width, flex: 'none' } : undefined}>
+  return <div className="ui-input-group ui-input-action ui-tap" onClick={() => input.current?.focus()} style={width ? { width, flex: 'none' } : undefined}>
     <span className="ui-input-group__icon" dangerouslySetInnerHTML={{ __html: icon('search') }} />
     <input ref={setRef} {...props} type="search" aria-label={ariaLabel}
       onInput={event => { track(event); props.onInput?.(event); }}
-      className={['ui-input', size === 'sm' && 'ui-input--sm', className].filter(Boolean).join(' ')} />
+      className={['ui-input', size === 'sm' && 'ui-input--sm', size === 'md' && 'ui-input--md', size === 'lg' && 'ui-input--lg', className].filter(Boolean).join(' ')} />
     {hasText && !props.disabled && !props.readOnly && <GlyphAction glyph="x" name="Clear search"
       onClick={() => { if (input.current) clearInput(input.current); }} />}
   </div>;

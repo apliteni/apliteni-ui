@@ -73,7 +73,7 @@ test('a hovered link button underlines its label once, at the label offset', asy
   assert.equal(found.color, 'rgb(255, 255, 255)');
 });
 
-// An sm button and a pill dropdown trigger stand level at 32px. #814
+// An sm button and a small pill dropdown trigger stand level at 32px. #814
 // The trigger's line is the button's tight line since #822. If it is `normal`, this reads
 // IBM Plex Sans's normal line, 1.3 of its size (ascender 1025 and descender 275 per 1000).
 // Limit: nothing here lays the line out, and a fallback face draws another line.
@@ -88,7 +88,7 @@ test('an sm button is 32px tall with or without a glyph, level with a pill trigg
     }
   }
   const dropdown = substitute(readFileSync(new URL('./dropdown.css', import.meta.url), 'utf8'), tokensFor('dark', 'default'));
-  const dom = new JSDOM(`<style>${dropdown}</style><button class="ui-dropdown__trigger">All</button>`);
+  const dom = new JSDOM(`<style>${dropdown}</style><div class="ui-dropdown ui-dropdown--sm"><button class="ui-dropdown__trigger">All</button></div>`);
   try {
     const s = dom.window.getComputedStyle(dom.window.document.querySelector('button'));
     const px = (v) => parseFloat(v);

@@ -24,7 +24,7 @@ it('is a group, a glyph slot and one native search input', () => {
   const { container } = render(<SearchField ariaLabel="Search invoices" />);
   const group = container.firstElementChild!;
   expect(group.tagName).toBe('DIV');
-  expect(group.className).toBe('ui-input-group ui-input-action');
+  expect(group.className).toBe('ui-input-group ui-input-action ui-tap');
   const [glyph, control] = Array.from(group.children);
   expect(group.children).toHaveLength(2);
   expect(glyph.className).toBe('ui-input-group__icon');
@@ -169,7 +169,6 @@ function declared(file: string, el: Element) {
 }
 
 const FINE = 'not (pointer: coarse)';
-const COARSE = '(pointer: coarse)';
 const smallRow = (size?: 'sm') => render(<div className="ui-toolbar ui-toolbar--split">
   <SearchField ariaLabel="Search invoices" size={size} />
   <div className="ui-dropdown"><button className="ui-dropdown__trigger">Any currency</button></div>
@@ -179,27 +178,26 @@ const smallRow = (size?: 'sm') => render(<div className="ui-toolbar ui-toolbar--
   <button className="ui-btn ui-btn--sm">New invoice</button>
 </div>).container;
 
-it('takes the small class only from size="sm"', () => {
-  const field = (size?: 'sm') => { cleanup(); render(<SearchField ariaLabel="Search invoices" size={size} />); return screen.getByRole('searchbox'); };
+it('takes the size class from size', () => {
+  const field = (size?: 'sm' | 'md' | 'lg') => { cleanup(); render(<SearchField ariaLabel="Search invoices" size={size} />); return screen.getByRole('searchbox'); };
   expect(field('sm').className.split(/\s+/).sort()).toEqual(['ui-input', 'ui-input--sm']);
+  expect(field('lg').className.split(/\s+/).sort()).toEqual(['ui-input', 'ui-input--lg']);
   expect(field().className).toBe('ui-input');
 });
 
-it('is the small control height with 13px text to a mouse, and with 16px text on a touch screen', () => {
+it('is the small control height with 13px text at every pointer', () => {
   const read = declared('input.css', smallRow('sm').querySelector('input')!);
   // The field names no other control's height, so a row cannot change it. #832, #903
-  expect(read('min-height')).toEqual([`${FINE} var(--control-height-sm)`, `${COARSE} var(--control-height-sm)`]);
-  expect(read('height')).toEqual([`${COARSE} var(--control-height-sm)`]);
-  expect(read('font-size')).toEqual(['all var(--text-base)', `${FINE} var(--text-sm)`]);
-  expect(read('line-height')).toEqual(['all var(--line-body)', `${FINE} var(--line-detail)`]);
-  // The one-line field corner, also on the small field. #874
-  expect(read('border-radius')).toEqual(['all var(--radius-lg)', `${FINE} var(--radius-lg)`]);
+  expect(read('min-height')).toEqual(['all var(--control-height-sm)']);
+  expect(read('height')).toEqual(['all var(--control-height-sm)']);
+  expect(read('font-size')).toEqual(['all var(--text-sm)']);
+  expect(read('line-height')).toEqual(['all var(--line-detail)']);
   // The group's 42px glyph inset outranks the small field's side padding.
   expect(read('padding-left')).toContain('all 42px');
   cleanup();
   const full = declared('input.css', smallRow().querySelector('input')!);
-  expect(full('min-height')).toEqual([]);
-  expect(full('font-size')).toEqual(['all var(--text-base)']);
+  expect(full('min-height')).toEqual(['all var(--control-height-md)']);
+  expect(full('font-size')).toEqual(['all var(--text-sm)']);
 });
 
 // ---- one small height, #903, #938 -------------------------------------------
@@ -252,10 +250,8 @@ function floors(coarse: boolean, wrapped: boolean) {
       chip: floor('.ui-filter-bar__chip'),
       trigger: floor('.ui-toolbar > .ui-dropdown > .ui-dropdown__trigger'),
       button: floor('.ui-btn--icon'),
-      // A wordless button is a circle. With a mouse its 7px padding and 16px glyph make it
-      // one, so only the touch height needs a width to match.
-      // On a touch screen the toolbar gives the switch's track the row's height too.
-      ...coarse && { buttonWidth: px(at('.ui-btn--icon'), 'min-width'), view: floor('.ui-toolbar > .ui-seg--sm') },
+      // A wordless button is a circle of the row's height, named by its own min-width.
+      buttonWidth: px(at('.ui-btn--icon'), 'min-width'),
       // A wordless view option is round inside the track's 4px padding. #938
       viewOption: px(at('.ui-seg--sm button.ui-seg--icon'), 'min-width'),
     };
@@ -265,11 +261,11 @@ function floors(coarse: boolean, wrapped: boolean) {
   }
 }
 
-// The touch height is the 44px tap floor, which a field reaches by its own height. #938
-// A wordless tile is a square of that height, because the strip has no track since #979.
-for (const [mode, coarse, height] of [['a mouse', false, 32], ['a touch screen', true, 44]] as const) {
-  it(`stands the small field, chip, trigger, wordless button and switch at ${height}px with ${mode}, in any structure`, () => {
-    const small = { field: height, chip: height, trigger: height, button: height, ...coarse && { buttonWidth: height, view: height }, viewOption: height };
+// Every small control stands 32px at every pointer: the ladder's sm step. The 44px tap
+// floor is held by the tap layer, never by growing the control. #1103
+for (const [mode, coarse] of [['a mouse', false], ['a touch screen', true]] as const) {
+  it(`stands the small field, chip, trigger, wordless button and switch at 32px with ${mode}, in any structure`, () => {
+    const small = { field: 32, chip: 32, trigger: 32, button: 32, buttonWidth: 32, viewOption: 32 };
     expect({ oneToolbar: floors(coarse, false), wrapped: floors(coarse, true) }).toEqual({ oneToolbar: small, wrapped: small });
   });
 }
