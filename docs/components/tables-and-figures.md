@@ -153,7 +153,8 @@ a ghost button does. It takes the quiet fill under the pointer and keeps the foc
 after a press on a step, a page number or the jump box. It is off by default. `true` uses the element
 just before the pager. A ref uses its own element. `DataTable` takes the same prop, and `true` uses
 its table. The page scrolls only when the start is above the view, and it clears the AppShell's top
-bar and band. With reduced motion the page jumps and does not glide.
+bar and band. With reduced motion the page jumps and does not glide. A pager that is `loading` keeps
+that place: when the page arrives, the focus goes back to the pressed step and the page does not move.
 
 **Keyboard and screen reader.** The status is announced politely, as one message. It is the only
 part of the pager that announces. In the `steps` pager a screen reader also hears the page, as

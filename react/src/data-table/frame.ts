@@ -80,7 +80,8 @@ export function useCardRegion(table: TableRef, scrollable: unknown, scrollLabel:
     const el = table.current;
     const card = el?.parentElement;
     if (!el || !card || !card.classList.contains('ui-card')) return;
-    const handlers = [['focusin', reveal], ['pointerdown', press(true)], ['pointerup', press(false)],
+    const revealInTable = (e: Event) => { if (el.contains(e.target as Node)) reveal(e); };
+    const handlers = [['focusin', revealInTable], ['pointerdown', press(true)], ['pointerup', press(false)],
       ['pointercancel', press(false)]] as const;
     for (const [type, fn] of handlers) card.addEventListener(type, fn);
     const unwire = () => { for (const [type, fn] of handlers) card.removeEventListener(type, fn); };

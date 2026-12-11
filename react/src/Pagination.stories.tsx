@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Pagination } from './Pagination';
 import { DataTable, type Column } from './DataTable';
@@ -88,4 +88,28 @@ function PaymentLedger() {
 export const ScrollToTable: StoryObj = {
   parameters: { layout: 'padded' },
   render: () => <PaymentLedger />,
+};
+
+export const LoadingScrollToTable: StoryObj = {
+  parameters: { layout: 'padded' },
+  render: function Render() {
+    const [query, setQuery] = useState('');
+    const [page, setPage] = useState(1);
+    const [loading, setLoading] = useState(false);
+    const start = useRef<HTMLDivElement>(null);
+    const size = 50;
+    const shown = PAYMENTS.filter((p) => `${p.name} ${p.payee}`.toLowerCase().includes(query.trim().toLowerCase()));
+    const at = Math.min(page, Math.max(1, Math.ceil(shown.length / size)));
+    const turn = (next: number) => {
+      setLoading(true);
+      setPage(next);
+      setTimeout(() => setLoading(false), 400);
+    };
+    return <Card>
+      <div className="ui-filter-bar" ref={start}><SearchField ariaLabel="Filter payments" value={query} onChange={(e) => { setQuery(e.currentTarget.value); setPage(1); }} /></div>
+      <DataTable columns={paymentColumns} rows={shown.slice((at - 1) * size, at * size)} selectable={false}
+        pager={<Pagination page={at} pageSize={size} total={shown.length} totalLabel="Payments" loading={loading}
+          onPageChange={turn} scrollOnPageChange={start} />} />
+    </Card>;
+  },
 };
