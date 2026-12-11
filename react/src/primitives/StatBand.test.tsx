@@ -137,7 +137,7 @@ it('a meter reads its value, its limit and its text, and stops full over the lim
     { label: 'Storage', value: '47.5 GB', meter: { value: 47.5, limit: 50, tone: 'warn' } },
     { label: 'Seats', value: '27', caption: '2 over 25', meter: { value: 27, limit: 25, tone: 'bad' } },
     { label: 'Calls', value: <a href="/calls">0</a>, meter: { value: -4, limit: 100 } },
-    { label: 'Trial', value: '3', caption: '3 over none', meter: { value: 3, limit: 0, tone: 'nope' as 'bad' } },
+    { label: 'Trial', value: '3', caption: '3 over none', meter: { value: 3, limit: 0 } },
   ]} />);
   const read = (m: HTMLElement) => ({
     name: m.getAttribute('aria-label'),

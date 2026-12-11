@@ -214,8 +214,10 @@ bar shows under the value and the caption. Put the share and the limit in the ca
 `62% of €5,000`. Over the limit, the bar stops full, so the caption says the amount over, such as
 `€640 over €5,000`. The bar fills with a gradient from the faded step of its chart tone to the
 tone: the data tone with no `tone`, the warning tone for `warn` and the danger tone for `bad`. A
-screen reader reads the bar as a meter with the figure's label, the value and the caption. Above
-35rem the bar is at least 128px long.
+screen reader reads the bar as a meter with the figure's label, the value and the caption. When
+the value changes, the bar grows or shrinks to the new length, and it does not move when the user
+asks for reduced motion. In a band of three figures on a narrow screen, each bar stops short of the
+next figure, so the bars do not read as one bar.
 
 **What the user sees.** A value never wraps and is never cut. The words under it give way first. A
 change shows an arrow from the sign that you print, and its colour follows your `tone` only. A figure

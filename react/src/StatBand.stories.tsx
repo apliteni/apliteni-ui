@@ -119,3 +119,13 @@ export const Meter: StoryObj = {
     ]} />
   ),
 };
+
+export const MeterBand: StoryObj = {
+  render: () => (
+    <StatBand variant="band" label="Plan usage" stats={[
+      { label: 'Spend', value: '€3,120', caption: '62% of €5,000', meter: { value: 3120, limit: 5000 } },
+      { label: 'Storage', value: '47.5 GB', caption: '95% of 50 GB', meter: { value: 47.5, limit: 50, tone: 'warn' } },
+      { label: 'Seats', value: '27', caption: '2 over 25', meter: { value: 27, limit: 25, tone: 'bad' } },
+    ]} />
+  ),
+};

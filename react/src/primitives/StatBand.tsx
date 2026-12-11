@@ -79,15 +79,13 @@ function ContextRow({ caption, delta, basisId }: { caption?: string; delta?: Sta
   );
 }
 
-const METER_TONES: readonly string[] = ['warn', 'bad'] satisfies StatMeterTone[];
-
 function Meter({ meter, label, value, caption }: { meter: StatMeter; label: string; value: ReactNode; caption?: string }) {
   const limit = Math.max(0, meter.limit);
   const now = Math.min(Math.max(0, meter.value), limit);
   const share = limit ? Math.round((now / limit) * 100) : meter.value > 0 ? 100 : 0;
   const text = [typeof value === 'string' || typeof value === 'number' ? String(value) : '', caption ?? '']
     .filter(Boolean).join(', ');
-  const tone = meter.tone && METER_TONES.includes(meter.tone) ? `ui-meter--${meter.tone}` : '';
+  const tone = meter.tone ? `ui-meter--${meter.tone}` : '';
   return (
     <span className={['ui-meter', tone].filter(Boolean).join(' ')} role="meter" aria-label={label}
       aria-valuemin={0} aria-valuemax={limit} aria-valuenow={now} aria-valuetext={text || undefined}>

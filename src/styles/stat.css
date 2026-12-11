@@ -124,14 +124,14 @@ dd.ui-stat__caption { contain: inline-size; }
   --ui-meter-tone: var(--chart-accent);
   --ui-meter-fade: var(--chart-accent-fade);
   display: flex;
-  block-size: calc(var(--space-1) * 1.5); /* Why: the 6px of the file drop track, between two spacing steps */
+  block-size: calc(var(--space-1) * 1.5); /* Why: the 6px of .ui-drop__bar, the kit's upload track, between two spacing steps */
   border-radius: var(--radius-pill);
   background: var(--surface-2); /* code-bg: inherit — a meter track holds no focus target. */
   overflow: hidden;
 }
 .ui-meter--warn { --ui-meter-tone: var(--chart-warn); --ui-meter-fade: var(--chart-warn-fade); }
 .ui-meter--bad { --ui-meter-tone: var(--chart-bad); --ui-meter-fade: var(--chart-bad-fade); }
-.ui-meter__fill { flex: none; background: linear-gradient(to right, var(--ui-meter-fade), var(--ui-meter-tone)); }
+.ui-meter__fill { flex: none; background: linear-gradient(to right, var(--ui-meter-fade), var(--ui-meter-tone)); transition: inline-size var(--dur-med) var(--ease-out); }
 [dir="rtl"] .ui-meter__fill { background: linear-gradient(to left, var(--ui-meter-fade), var(--ui-meter-tone)); }
 @media (forced-colors: active) {
   .ui-meter { border: 1px solid CanvasText; }
@@ -248,12 +248,14 @@ dd.ui-stat__caption { contain: inline-size; }
 }
 @container (22rem < width <= 28rem) {
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) { column-gap: var(--space-2); }
+  .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-meter { margin-inline-end: var(--space-2); } /* Why: with the 8px gap, 16px between bars, so three bars do not read as one */
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat { flex-basis: 0; }
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-stat__value { font-size: var(--text-base); line-height: var(--line-body); }
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat > .ui-stat__label { flex: 1 0 auto; }
 }
 @container (19rem < width <= 22rem) {
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) { column-gap: var(--space-1); }
+  .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-meter { margin-inline-end: var(--space-3); } /* Why: with the 4px gap, 16px between bars, so three bars do not read as one */
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat { flex-basis: 0; }
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) .ui-stat__value { font-size: var(--text-base); line-height: var(--line-body); }
   .ui-stats--band .ui-stats__list:not(:has(> .ui-stat:nth-child(4))) > .ui-stat > .ui-stat__label { flex: 1 0 auto; }

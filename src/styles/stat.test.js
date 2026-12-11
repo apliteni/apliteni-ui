@@ -409,6 +409,7 @@ const LAYOUT_BLOCKS = CONTAINER_BLOCKS.filter((b) => !b.sel.includes(COMPACT));
 test('a meter fills with a gradient from its chart tone\'s fade to the tone, in both themes', async () => {
   const fill = valueOf(ruleFor('.ui-meter__fill').body, 'background');
   assert.equal(fill, 'linear-gradient(to right, var(--ui-meter-fade), var(--ui-meter-tone))');
+  assert.equal(valueOf(ruleFor('.ui-meter__fill').body, 'transition'), 'inline-size var(--dur-med) var(--ease-out)', 'a new value jumps the fill to its length');
   for (const [cls, tone] of [['.ui-meter', 'accent'], ['.ui-meter--warn', 'warn'], ['.ui-meter--bad', 'bad']]) {
     const body = ruleFor(cls)?.body ?? '';
     assert.equal(valueOf(body, '--ui-meter-tone'), `var(--chart-${tone})`, `${cls} lost its tone`);
@@ -429,6 +430,19 @@ test('a meter claims a length only above 35rem, so it moves no fold', () => {
   const claims = CONTAINER_BLOCKS.filter((b) => b.sel === '.ui-meter' && valueOf(b.body, 'min-inline-size'));
   assert.deepEqual(claims.map((b) => b.cond), ['35rem < width'], 'the meter claims its length at a width where the band folds');
   assert.equal(valueOf(ruleFor('.ui-meter').body, 'min-inline-size'), null, 'the meter claims a length at every width');
+});
+
+// Why: jsdom lays nothing out, so the test sums the declared gap and inset and measures no layout.
+test('where a band of three closes up its columns, its bars stay 16px apart', () => {
+  const sizes = tokensFor('light', 'default');
+  const px = (v) => (v ? parseFloat(sizes.get(/var\((--[\w-]+)\)/.exec(v)[1])) : 0);
+  const compact = CONTAINER_BLOCKS.filter((b) => b.sel.includes(COMPACT) && valueOf(b.body, 'column-gap'));
+  assert.equal(compact.length, 3, 'the band of three closes its columns in another number of ranges');
+  for (const { cond, body } of compact) {
+    const meter = CONTAINER_BLOCKS.find((b) => b.cond === cond && b.sel === `.ui-stats--band .ui-stats__list${COMPACT} .ui-meter`);
+    const apart = px(valueOf(body, 'column-gap')) + px(meter && valueOf(meter.body, 'margin-inline-end'));
+    assert.ok(apart >= 16, `${cond}: bars ${apart}px apart read as one bar`);
+  }
 });
 
 test('the folds are the ones the specification records, and their ranges do not overlap', () => {
