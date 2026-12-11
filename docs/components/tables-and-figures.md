@@ -322,7 +322,8 @@ line keeps 5px free at the top and the floor of its plot, so the plot does not c
 keyboard focus is in the chart, the active bar, stacked part or slice also takes a 2px ring of
 `--strong`, so the focus has a mark of its own. No other mark changes or dims: every mark draws at
 full strength at rest and while another mark is active, so every tone keeps 3:1 on the card and the
-page. A dim cannot keep it, because `info` on the dark card is 3.15:1 at full strength. The change
+page. The light fill of a projected period is the one exception to the 3:1: its edge keeps 3:1, and
+its fill does not. A dim cannot keep 3:1, because `info` on the dark card is 3.15:1 at full strength. The change
 is at once, with no transition. It is the same in every variant, look and tone, in both themes.
 
 **Labels.** In `bridge`, the chart prints every step's `short` name under its step, and a name that
@@ -330,7 +331,7 @@ does not fit its column wraps at a word break. A bridge column is as wide as its
 four-step bridge fits a 300px plot. Where one word alone is wider than the column, the bridge scrolls
 so that word still fits. Give each bar a distinct `short` name, never one cut to a fixed length. In
 the other variants, `bars` among them, where the period labels do not fit, the chart prints every
-second, third or later label, counted from the first period that is not final, or from the latest
+second, third or later label, counted from the first projected period, or from the latest
 period. Use this for months, because a reader can infer a skipped month. Where the first step prints
 the picked period's label, a pick keeps it printed, and a wider step counts from the pick. No two
 printed labels overlap, whatever the name length or the width. A name wraps at the size the chart's
@@ -348,11 +349,17 @@ into view, with its readout.
 a bar that grows up from zero, and under a bar that grows down. A value takes at most half the space
 to the next value, at the 12px text size, and stays inside the plot. A value that does not fit there
 is left out, and the readout and the table always show it. A chart that prints no value gives that
-room to its bars. `legend` shows the legend. A period with `estimated` keeps its solid mark in the
-series ink. Set `estimated` to `'incomplete'` for the period that is still running, to `'projected'`
-for a future period, or to `true` for any other estimate. Put the periods that are not final last. In
-`bars`, one solid line stands before the first period that is not final, and the words "Not final"
-stand over that group. The hover and keyboard readout and each table row say "Incomplete",
+room to its bars. `legend` shows the legend. Set `estimated` to `'incomplete'` for the period that is
+still running, to `'projected'` for a future period, or to `true` for any other estimate. Put the
+periods that are not final last. A period with `'incomplete'` or `true` keeps its solid mark in the
+series ink. A `'projected'` period is the one exception: it draws as a ghost mark. A bar draws a
+dashed edge in the series ink over the light fill of its tone, and a line draws dashed into that
+period. Both clear 3:1 at the edge in light and dark. A projected bar narrower than 8px draws its edge
+solid at 1px, so the edges of two bars do not merge. The active projected bar also mixes its fill a
+quarter of the way to the text colour. Under keyboard focus it takes the same solid 2px ring as a
+solid bar. In `bars`, one solid line stands before the
+first projected period, and the word "Projected" stands over the projected periods. A running period
+stays outside that group. The hover and keyboard readout and each table row say "Incomplete",
 "Projected" or "Estimated", followed by the `note`. The readout of a period also compares it with the
 period before it. Set `compare: false` on a period to show its value with no comparison text.
 

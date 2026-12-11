@@ -16,7 +16,7 @@
 
 <!-- rule: tone-not-direction -->
 
-**Rule:** Colour a change by whether it is good news, not by whether it rises or falls.
+**Rule:** Colour a change by whether it is good news, not by its direction.
 
 **Why:** Direction alone does not show whether a change is beneficial.
 
@@ -34,7 +34,7 @@
 
 **Why:** Percentages need a basis that readers can find.
 
-**Except:** The basis may be screen-reader-only when a tooltip on each change shows it, or, on a dashboard, when a visible control names the period.
+**Except:** The basis may be screen-reader-only when each change's tooltip shows it, or a visible dashboard control names the period.
 
 **Do:** Each change's tooltip and screen-reader text state the basis, and one exception states its own.
 
@@ -48,7 +48,7 @@
 
 **Why:** The chart shows the shape of a change, and the table the amounts it is read for.
 
-**Do:** Net settled with its switch, then Savings with its chart alone and with its table alone.
+**Do:** Net settled with its switch, then Savings as chart only and as table only.
 
 **Don't:** The rows stacked under the bars, in one block or the next.
 
@@ -58,7 +58,7 @@
 
 **Rule:** Give each range one control, on the page for shared data or in an independent chart card.
 
-**Why:** Two controls for one range can show two different ranges.
+**Why:** Two controls for one range can disagree.
 
 **Do:** Balance with its own period menu.
 
@@ -70,9 +70,9 @@
 
 **Rule:** Show a chart's trend beside its main figure, over the plot, never on it.
 
-**Why:** On the plot, the trend hides marks and reads as one more value of the series.
+**Why:** On the plot, the trend hides marks and reads as another value of the series.
 
-**Do:** Cash collected with its figure, its range and the change at the end of that row.
+**Do:** Cash collected with its figure, its range and the change at that row's end.
 
 **Don't:** The same change written in a corner of the plot.
 
@@ -80,9 +80,9 @@
 
 <!-- rule: value-not-legend -->
 
-**Rule:** Write the last values on a chart of one or two lines when the latest value matters, and draw a key for more lines or when no one value matters.
+**Rule:** Write the last values on one or two lines when the latest value matters. Otherwise, or for more lines, draw a key.
 
-**Why:** A key sends the eye from a line to the key and back and gives no amount, but a tap shows the readout with the values at that point.
+**Why:** A key sends the eye away and back and gives no amount, but a tap shows the values at that point.
 
 **Do:** Balance with a key and last values, and seasonal spend with a key.
 
@@ -94,7 +94,7 @@
 
 **Rule:** Draw one line on a chart, or two when the reader compares them.
 
-**Why:** Past two lines, the colours are hard to tell apart and the crossings hide the shape of each line.
+**Why:** Past two lines, the colours blur together and crossings hide each line's shape.
 
 **Except:** Three smooth areas compared by shape.
 
@@ -114,7 +114,19 @@
 
 **Don't:** Names that repeat North and South, so the bars read alike.
 
-**Except:** A months chart prints fewer month names where they do not fit, because a reader can infer a skipped month.
+**Except:** A months chart prints fewer names where they do not fit, because a reader infers a skipped month.
+
+## Ghost a projected period
+
+<!-- rule: ghost-projected -->
+
+**Rule:** Mark a future period projected, so it draws as a ghost, and keep the running period solid.
+
+**Why:** A solid mark reads as money that came in.
+
+**Do:** Solid bars to November, then ghosts under Projected.
+
+**Don't:** Every month in solid bars.
 
 ## Keep readouts over the page
 
@@ -132,7 +144,7 @@
 
 <!-- rule: above-the-mark -->
 
-**Rule:** Open the readout above the mark; place it below only when space above is clipped and below has more room.
+**Rule:** Open the readout above the mark, and below only when space above is clipped and below has more room.
 
 **Why:** It keeps the mark and pointer approach clear and the readout on-screen.
 
@@ -162,7 +174,7 @@
 
 **Why:** Hover is not readable under a finger.
 
-**Do:** Tap another mark to move the readout. Tap the same mark or anywhere else to close it.
+**Do:** Tap another mark to move the readout, and the same mark or elsewhere to close it.
 
 **Don't:** Require a hover gesture on a touch screen.
 
@@ -174,7 +186,7 @@
 
 **Rule:** Never make hover the only way to reach a value.
 
-**Why:** Pointer, focus, and tap must all support access, and Escape must dismiss the readout.
+**Why:** Pointer, focus and tap all need access, and Escape must dismiss the readout.
 
 **Do:** Let focus or tap open the readout. Give the leading figure and a table or labelled series summary.
 

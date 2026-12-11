@@ -125,6 +125,15 @@ const RegionNetCard = ({ rows = false }: { rows?: boolean }) => (
   </div>
 );
 
+const AHEAD = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'];
+const AHEAD_REVENUE = [430, 455, 448, 472, 310, 495, 510, 488];
+const AheadCard = ({ ghost }: { ghost: boolean }) => <Card title="Revenue" level={3}>
+  <Chart title={ghost ? 'Revenue by month, three projected months as ghosts' : 'Revenue by month, every month solid'}
+    periods={AHEAD.map((month, i) => ({ label: `${month} ${i < 6 ? 2026 : 2027}`, short: month,
+      ...(i === 4 ? { estimated: 'incomplete' as const } : i > 4 && ghost ? { estimated: 'projected' as const } : {}) }))}
+    series={[{ id: 'revenue', name: 'Revenue', values: AHEAD_REVENUE, tone: 'accent' }]} format={netK} table={false} />
+</Card>;
+
 /* ---- Readouts ------------------------------------------------------------- */
 
 const HOT = 10;
@@ -237,6 +246,9 @@ const specimens = [
   { id: 'bar-labels-distinct',
     do: () => <div className="gd-stage"><RegionNetCard rows /></div>,
     dont: () => <div className="gd-stage"><RegionNetCard /></div> },
+  { id: 'ghost-projected',
+    do: () => <div className="gd-stage"><AheadCard ghost /></div>,
+    dont: () => <div className="gd-stage"><AheadCard ghost={false} /></div> },
   { id: 'overlay', do: () => <OverlayDo />, dont: () => <OverlayDont /> },
   { id: 'above-the-mark', do: () => <Clipped placement="bottom" />, dont: () => <Clipped placement="top" /> },
   { id: 'contents', do: () => <BalanceOpen />, dont: () => <BalanceOpen text={{
