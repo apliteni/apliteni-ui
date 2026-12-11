@@ -40,19 +40,19 @@
 
 **Don't:** Answer the settings in the menu, a row per setting.
 
-## Change a single field where it sits
+## Change a switch where it sits
 
 <!-- rule: in-row -->
 
-**Rule:** Change a single field in the row that names it, with no overlay.
+**Rule:** Change a switch or a choice in the row that names it.
 
-**Why:** Opening the account area to flip one switch costs two presses back to the row.
+**Why:** Opening the account area for one switch costs two presses back to the row.
 
 **Do:** Flip the weekly digest where it is named.
 
 **Don't:** Open the account window on a pane to flip one switch.
 
-**Except:** A question that must be answered before anything else still stops the page.
+**Except:** A typed value opens a short modal form. A question that comes first stops the page.
 
 ## Name the action after its change
 

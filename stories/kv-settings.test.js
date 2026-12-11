@@ -42,7 +42,7 @@ const readPage = () => ({
   fixed: [...document.querySelectorAll('body *')].filter((el) => getComputedStyle(el).position === 'fixed' && el.getClientRects().length)
     .map((el) => { const r = el.getBoundingClientRect(); return { key: el.className, top: r.top, bottom: r.bottom, left: r.left, right: r.right }; }),
   focus: ((el) => {
-    if (el.closest('.ui-kv__edit')) return 'field';
+    if (el.closest('[role="dialog"]')) return el.matches('input') ? 'field' : 'dialog';
     const by = el.getAttribute('aria-labelledby');
     return by ? by.split(' ').map((id) => document.getElementById(id).textContent).join(' ') : el.getAttribute('aria-label') ?? el.textContent;
   })(document.activeElement),
@@ -94,14 +94,17 @@ async function walk(browser, device, vitals, port) {
   state = await check(page, 'copy', state);
 
   await press(edit);
-  const field = page.getByRole('textbox', { name: 'Trading name' });
+  const dialog = page.getByRole('dialog', { name: 'Edit trading name' });
+  const field = dialog.getByRole('textbox', { name: 'Trading name' });
   await field.waitFor();
   state = await check(page, 'open', state);
   assert.equal(state.focus, 'field', 'the field does not take the focus');
 
-  await page.keyboard.press('Tab');
-  state = await check(page, 'tab', state);
-  assert.equal(state.focus, 'field', 'Tab leaves the open field');
+  for (const key of ['Tab', 'Tab', 'Tab', 'Shift+Tab']) {
+    await page.keyboard.press(key);
+    state = await check(page, key, state);
+    assert.ok(['field', 'dialog'].includes(state.focus), `${key} leaves the modal`);
+  }
 
   await field.fill('');
   await field.press('Enter');
@@ -110,14 +113,15 @@ async function walk(browser, device, vitals, port) {
   assert.equal(state.focus, 'field', 'the error moves the focus out of the field');
 
   await page.keyboard.press('Escape');
-  await field.waitFor({ state: 'detached' });
+  await dialog.waitFor({ state: 'detached' });
   state = await check(page, 'escape', state);
   assert.equal(state.focus, 'Edit Trading name', 'Escape does not give the focus back to Edit');
 
   await page.keyboard.press('Enter');
   await field.fill('Northwind Labs');
-  await press(button('Save'));
+  await press(dialog.getByRole('button', { name: 'Save', exact: true }));
   await page.getByText('Trading name saved').waitFor();
+  await dialog.waitFor({ state: 'detached' });
   state = await check(page, 'save', state);
   assert.equal(state.focus, 'Edit Trading name', 'Save does not give the focus back to Edit');
   await page.getByText('Northwind Labs').waitFor();

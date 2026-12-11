@@ -1,9 +1,10 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import axe from 'axe-core';
 import { useState, type ReactElement } from 'react';
 import { KeyValueList, type KeyValueSetting } from './KeyValueList';
+import { Toast, useToast } from './Toast';
 import * as states from './KeyValueList.settings.stories';
 
 const { Company } = states;
@@ -53,43 +54,47 @@ it('shows a hidden value with its glyph, and copies the real value while it is h
   vi.unstubAllGlobals();
 });
 
-it('edits one fact in its row: Enter saves, and the focus goes back to its Edit link', async () => {
+it('opens a modal form that names the fact, with its field and hint, and saves with Enter', async () => {
   const user = userEvent.setup();
   const onSave = vi.fn();
   render(<KeyValueList form="settings" rows={settingRows(onSave)} />);
   await user.click(screen.getByRole('button', { name: 'Edit Trading name' }));
-  const field = screen.getByRole('textbox', { name: 'Trading name' });
+  const dialog = screen.getByRole('dialog', { name: 'Edit trading name' });
+  const field = within(dialog).getByRole('textbox', { name: 'Trading name' });
   expect(field).toHaveFocus();
   expect(field).toHaveValue('Northwind');
-  expect(field.closest('.ui-card__row')!.querySelector('dt .lab')).toHaveTextContent('Trading name');
-  expect(document.querySelectorAll('.ui-modal, .rx-modal, [role="dialog"]')).toHaveLength(0);
+  expect(field).toHaveAccessibleDescription('Shows in the page header.');
+  expect(field.closest('form')).toBeInTheDocument();
+  expect(document.querySelector('.ui-kv--settings input')).toBeNull();
+  expect([...dialog.querySelectorAll('.rx-modal__foot button')].map(button => button.textContent)).toEqual(['Cancel', 'Save']);
+  expect(within(dialog).getByRole('button', { name: 'Save' })).toHaveClass('ui-btn--primary');
+  expect(within(dialog).getByRole('button', { name: 'Save' })).toHaveAttribute('form', field.closest('form')!.id);
   await user.clear(field);
   await user.type(field, 'Northwind Labs{Enter}');
   expect(onSave).toHaveBeenCalledWith('Northwind Labs');
-  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.getByRole('button', { name: 'Edit Trading name' })).toHaveFocus();
 });
 
-it('cancels with Escape or Cancel, saves nothing, keeps Escape in the row, and gives the focus back', async () => {
+it('cancels with Escape or Cancel, saves nothing, and gives the focus back to the link', async () => {
   const user = userEvent.setup();
   const onSave = vi.fn();
-  const outer = vi.fn();
-  render(<div onKeyDown={event => outer(event.key)}><KeyValueList form="settings" rows={settingRows(onSave)} /></div>);
+  render(<KeyValueList form="settings" rows={settingRows(onSave)} />);
   await user.click(screen.getByRole('button', { name: 'Add Phone' }));
+  expect(screen.getByRole('dialog', { name: 'Add phone' })).toBeInTheDocument();
   expect(screen.getByRole('textbox', { name: 'Phone' })).toHaveValue('');
   await user.keyboard('{Escape}');
-  expect(screen.queryByRole('textbox')).toBeNull();
-  expect(outer).not.toHaveBeenCalledWith('Escape');
+  expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.getByRole('button', { name: 'Add Phone' })).toHaveFocus();
   await user.keyboard('{Enter}');
   await user.type(screen.getByRole('textbox', { name: 'Phone' }), '555');
   await user.click(screen.getByRole('button', { name: 'Cancel' }));
-  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.getByRole('button', { name: 'Add Phone' })).toHaveFocus();
   expect(onSave).not.toHaveBeenCalled();
 });
 
-it('keeps the field open with the error line that the save returns or throws, and shows Save busy only while it waits', async () => {
+it('keeps the modal open with the error line that the save returns or throws, and shows Save busy only while it waits', async () => {
   const user = userEvent.setup();
   let answer = (_: string | void) => {};
   const onSave = vi.fn()
@@ -98,20 +103,22 @@ it('keeps the field open with the error line that the save returns or throws, an
     .mockReturnValueOnce(new Promise<string | void>(resolve => { answer = resolve; }));
   render(<KeyValueList form="settings" rows={settingRows(onSave)} />);
   await user.click(screen.getByRole('button', { name: 'Edit Trading name' }));
-  const field = screen.getByRole('textbox', { name: 'Trading name' });
-  const save = screen.getByRole('button', { name: 'Save' });
+  const dialog = screen.getByRole('dialog', { name: 'Edit trading name' });
+  const field = within(dialog).getByRole('textbox', { name: 'Trading name' });
+  const save = within(dialog).getByRole('button', { name: 'Save' });
   await user.click(save);
-  expect(await screen.findByRole('alert')).toHaveTextContent('Enter the trading name.');
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent('Enter the trading name.');
   expect(field).toHaveAttribute('aria-invalid', 'true');
   expect(save).not.toHaveAttribute('aria-busy');
   await user.click(save);
-  expect(await screen.findByRole('alert')).toHaveTextContent('The server is busy.');
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent('The server is busy.');
   await user.click(save);
   expect(save).toHaveAttribute('aria-busy', 'true');
-  fireEvent.keyDown(field, { key: 'Enter' });
+  expect(screen.getByRole('dialog')).toBe(dialog);
+  fireEvent.submit(field.closest('form')!);
   expect(onSave).toHaveBeenCalledTimes(3);
   await act(async () => answer());
-  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.queryByRole('alert')).toBeNull();
   expect(onSave).toHaveBeenCalledTimes(3);
 });
@@ -128,36 +135,44 @@ it('drops a save that ends after Cancel or after another row opens', async () =>
   const save = screen.getByRole('button', { name: 'Save' });
   expect(save).not.toHaveAttribute('aria-busy');
   await act(async () => answers[0]());
+  expect(screen.getByRole('dialog', { name: 'Add phone' })).toBeInTheDocument();
   expect(screen.getByRole('textbox', { name: 'Phone' })).toHaveFocus();
   await user.click(save);
   await user.keyboard('{Escape}');
   await act(async () => answers[1]('The server is busy.'));
   expect(screen.queryByRole('alert')).toBeNull();
-  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(screen.queryByRole('dialog')).toBeNull();
 });
 
-it('shows the saved value that the caller puts back in the rows', async () => {
+it('shows the saved value that the caller puts back in the rows, and the toast that the caller raises', async () => {
   const user = userEvent.setup();
   function Facts() {
     const [phone, setPhone] = useState('');
-    return <KeyValueList form="settings" rows={[{ label: 'Phone', value: phone, onSave: setPhone }]} />;
+    const toast = useToast();
+    const save = (value: string) => {
+      setPhone(value);
+      toast({ tone: 'success', title: 'Phone saved' });
+    };
+    return <KeyValueList form="settings" rows={[{ label: 'Phone', value: phone, onSave: save }]} />;
   }
-  render(<Facts />);
+  render(<Toast><Facts /></Toast>);
   await user.click(screen.getByRole('button', { name: 'Add Phone' }));
-  await user.type(screen.getByRole('textbox', { name: 'Phone' }), '+44 20 7946 0000{Enter}');
+  await user.type(within(screen.getByRole('dialog', { name: 'Add phone' })).getByRole('textbox', { name: 'Phone' }), '+44 20 7946 0000{Enter}');
+  expect(screen.queryByRole('dialog')).toBeNull();
   expect(document.querySelector('.ui-kv__end-value')).toHaveTextContent('+44 20 7946 0000');
   expect(screen.getByRole('button', { name: 'Edit Phone' })).toHaveFocus();
+  expect(screen.getByText('Phone saved')).toBeInTheDocument();
 });
 
-it('has no axe violations in setting rows, at rest and with a field open on its error', async () => {
+it('has no axe violations in setting rows, at rest and with the modal open on its error', async () => {
   const user = userEvent.setup();
-  const { container } = render(<main><KeyValueList form="settings" rows={settingRows(() => 'Enter the trading name.')} /></main>);
+  render(<main><KeyValueList form="settings" rows={settingRows(() => 'Enter the trading name.')} /></main>);
   const rules = { rules: { 'color-contrast': { enabled: false } } };
-  expect((await axe.run(container, rules)).violations).toEqual([]);
+  expect((await axe.run(document.body, rules)).violations).toEqual([]);
   await user.click(screen.getByRole('button', { name: 'Edit Trading name' }));
   await user.click(screen.getByRole('button', { name: 'Save' }));
   await screen.findByRole('alert');
-  expect((await axe.run(container, rules)).violations).toEqual([]);
+  expect((await axe.run(document.body, rules)).violations).toEqual([]);
 });
 
 it.each(['Copied', 'Shown', 'Edit', 'SaveError', 'Saved'] as const)('the %s story reaches its state of the approved design', async (name) => {
