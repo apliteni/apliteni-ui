@@ -351,10 +351,10 @@ test('the arrow sits in a change\'s focus target, with the row\'s gap and no mov
   for (const prop of ['padding', 'margin']) assert.equal(valueOf(touch(`${TARGET}:focus-visible`), prop), '0', `focus on a touch phone changes the ${prop}`);
 });
 
-// The one media query is the touch phone's tap floor, and it sizes the change alone.
+// The one layout media query is the touch phone's tap floor, and it sizes the change alone.
 test('the band lays out from its own width, never the window\'s', () => {
   assert.equal(valueOf(ruleFor('.ui-stats').body, 'container-type'), 'inline-size');
-  const queries = [...CSS.matchAll(/@media([^{]*)\{/g)].map((m) => m[1].trim());
+  const queries = [...CSS.matchAll(/@media([^{]*)\{/g)].map((m) => m[1].trim()).filter((q) => q !== '(forced-colors: active)');
   assert.deepEqual(queries, [TOUCH], 'a fold keyed to the viewport: a band beside a rail is narrower than the window');
   assert.deepEqual(touchRules.map((r) => r.selector), [TARGET, `${TARGET}:focus-visible`], 'the touch query holds more than the change\'s target');
 });
@@ -405,6 +405,45 @@ const CONTAINER_BLOCKS = [...CSS.matchAll(/@container\s*\(([^)]*)\)\s*\{\s*([\s\
 // blocks are read by their own test below, so the two tests here see the folds alone.
 const COMPACT = ':not(:has(> .ui-stat:nth-child(4)))';
 const LAYOUT_BLOCKS = CONTAINER_BLOCKS.filter((b) => !b.sel.includes(COMPACT));
+
+test('a meter fills with a gradient from its chart tone\'s fade to the tone, in both themes', async () => {
+  const fill = valueOf(ruleFor('.ui-meter__fill').body, 'background');
+  assert.equal(fill, 'linear-gradient(to right, var(--ui-meter-fade), var(--ui-meter-tone))');
+  assert.equal(valueOf(ruleFor('.ui-meter__fill').body, 'transition'), 'inline-size var(--dur-med) var(--ease-out)', 'a new value jumps the fill to its length');
+  for (const [cls, tone] of [['.ui-meter', 'accent'], ['.ui-meter--warn', 'warn'], ['.ui-meter--bad', 'bad']]) {
+    const body = ruleFor(cls)?.body ?? '';
+    assert.equal(valueOf(body, '--ui-meter-tone'), `var(--chart-${tone})`, `${cls} lost its tone`);
+    assert.equal(valueOf(body, '--ui-meter-fade'), `var(--chart-${tone}-fade)`, `${cls} lost its fade`);
+  }
+  for (const theme of ['dark', 'light']) {
+    const theirs = tokensFor(theme, 'default');
+    const doc = new JSDOM(`<!doctype html><html><head><style>${substitute(RAW, theirs)}</style></head><body>${await statBand({
+      stats: [{ label: 'Seats', value: '27', meter: { value: 27, limit: 25, tone: 'bad' } }],
+    })}</body></html>`).window;
+    const style = doc.getComputedStyle(doc.document.querySelector('.ui-meter'));
+    assert.equal(style.getPropertyValue('--ui-meter-tone').trim(), theirs.get('--chart-bad'), `${theme}: the bad meter does not end on the bad tone`);
+    assert.equal(style.getPropertyValue('--ui-meter-fade').trim(), theirs.get('--chart-bad-fade'), `${theme}: the bad meter does not start on the bad fade`);
+  }
+});
+
+test('a meter claims a length only above 35rem, so it moves no fold', () => {
+  const claims = CONTAINER_BLOCKS.filter((b) => b.sel === '.ui-meter' && valueOf(b.body, 'min-inline-size'));
+  assert.deepEqual(claims.map((b) => b.cond), ['35rem < width'], 'the meter claims its length at a width where the band folds');
+  assert.equal(valueOf(ruleFor('.ui-meter').body, 'min-inline-size'), null, 'the meter claims a length at every width');
+});
+
+// Why: jsdom lays nothing out, so the test sums the declared gap and inset and measures no layout.
+test('where a band of three closes up its columns, its bars stay 16px apart', () => {
+  const sizes = tokensFor('light', 'default');
+  const px = (v) => (v ? parseFloat(sizes.get(/var\((--[\w-]+)\)/.exec(v)[1])) : 0);
+  const compact = CONTAINER_BLOCKS.filter((b) => b.sel.includes(COMPACT) && valueOf(b.body, 'column-gap'));
+  assert.equal(compact.length, 3, 'the band of three closes its columns in another number of ranges');
+  for (const { cond, body } of compact) {
+    const meter = CONTAINER_BLOCKS.find((b) => b.cond === cond && b.sel === `.ui-stats--band .ui-stats__list${COMPACT} .ui-meter`);
+    const apart = px(valueOf(body, 'column-gap')) + px(meter && valueOf(meter.body, 'margin-inline-end'));
+    assert.ok(apart >= 16, `${cond}: bars ${apart}px apart read as one bar`);
+  }
+});
 
 test('the folds are the ones the specification records, and their ranges do not overlap', () => {
   const folds = LAYOUT_BLOCKS.filter((b) => valueOf(b.body, 'flex-basis')).map(({ cond, sel, body }) => {
