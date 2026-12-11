@@ -68,6 +68,20 @@
 
 **Except:** A 2-option wordless view switch may stand beside a search, dropdown or filter bar. Long labels take radio buttons or checkboxes.
 
+## Give a form one control size
+
+<!-- rule: form-control-size -->
+
+**Rule:** Give a form's fields, selects and buttons one large step.
+
+**Why:** Mixed heights break the column the eye scans.
+
+**Do:** All at the large step.
+
+**Don't:** Small controls under a large field.
+
+**Except:** Bars follow Size the bar to the rows on the Dense tables page. Width follows Size a field to its input on the Text length page.
+
 ## Open a panel at its control
 
 <!-- rule: panel-origin -->
