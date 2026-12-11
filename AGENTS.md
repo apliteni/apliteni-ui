@@ -147,6 +147,13 @@ pull request collects that text into one entry and bumps the version once. `site
 stays pure — no git and no filesystem; `site/build.mjs` owns the git calls. Keep deploy specifics
 out of committed files.
 
+## Check the reading bar rows locally
+
+Before opening a PR that changes the reading bar's rows or the `--ui-app-top` rules in
+`src/styles/topbar.css`, measure them in a real browser:
+`UI_PLAYWRIGHT=… READING_ROWS=1 node --test src/styles/topbar-reading.test.js`
+Report the result in the PR. CI skips this check because Playwright is not a dependency.
+
 ## Check the code smell limits locally
 
 `.smells.json` records the limits of the React workspace's TypeScript: function lines, complexity,
