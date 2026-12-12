@@ -109,6 +109,8 @@
 
 .ui-chart__plot { min-width: calc(var(--ui-chart-col) * var(--ui-chart-cols, 1)); }
 .ui-chart__svg { display: block; }
+.ui-chart--room .ui-chart__scroll { padding-inline-end: var(--ui-chart-end); }
+.ui-chart--room .ui-chart__svg { overflow: visible; }
 
 .ui-chart__periods {
   display: grid;

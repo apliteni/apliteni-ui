@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.248.1', date: '2026-12-12',
+    changes: [
+      ['fixed', 'In a narrow `bars` `Chart`, the word "Projected" stands right of the line, over the projected periods. The chart keeps room for it. ([#1139](https://github.com/apliteni/apliteni-ui/pull/1139))', ['Chart']],
+    ],
+  },
+  {
     v: '0.248.0', date: '2026-12-11',
     changes: [
       ['added', 'A `KeyValueList` with `form="settings"` shows each value with an Edit link. Edit opens a modal form, and the row shows Saving, then Saved. ([#1132](https://github.com/apliteni/apliteni-ui/pull/1132), [#1136](https://github.com/apliteni/apliteni-ui/pull/1136), [#1137](https://github.com/apliteni/apliteni-ui/pull/1137))', ['KeyValueList']],
