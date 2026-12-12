@@ -280,8 +280,6 @@ export const iconOnlyAllowed = {
   // password field shows the value, and the crossed eye hides it again.
   eye: 'show the value of a field',
   eyeOff: 'hide the value of a field',
-  // A locked setting's note, from the settings template Artur chose on #979: the circled i
-  // beside the label opens the note that says who changes the value.
   info: 'show the note about a locked setting',
 };
 
