@@ -384,6 +384,18 @@
     "file": "src/styles/dropdown.css",
     "pattern": ".ui-dropdown__none {"
    }
+  ],
+  "form-control-size": [
+   {
+    "file": "src/styles/input.css",
+    "pattern": "height: var(--control-height-form);",
+    "after": ".ui-input--lg {"
+   },
+   {
+    "file": "src/styles/button.css",
+    "pattern": "min-height: var(--control-height-form);",
+    "after": ".ui-btn:not(.ui-btn--xs, .ui-btn--sm, .ui-btn--icon, .ui-btn--link, :where(.ui-toolbar, .ui-filter-bar) .ui-btn) {"
+   }
   ]
  },
  "_destructive-actions.js": {
@@ -1141,13 +1153,12 @@
   ],
   "in-row": [
    {
-    "file": "react/src/Switch.tsx",
-    "pattern": "export const Switch = forwardRef"
+    "file": "react/src/KeyValueList.tsx",
+    "pattern": "function SettingRows("
    },
    {
-    "file": "src/styles/card.css",
-    "pattern": ".ui-card__row {",
-    "after": ".ui-card__row {"
+    "file": "react/src/KeyValueList.tsx",
+    "pattern": "onClick={() => (mode === 'edit' && row.onEdit ? row.onEdit() : onOpen(mode))}"
    }
   ],
   "one-action": [

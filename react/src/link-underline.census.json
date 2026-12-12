@@ -43,7 +43,7 @@
   "../../stories/foundations/Brand.stories.tsx:Marks": [0, 0, 1],
   "../../stories/foundations/BrandPrimitives.stories.tsx:Palette": [1, 0, 0],
   "../../stories/foundations/LabelsAndTitles.stories.tsx:EveryLabel": [0, 0, 9],
-  "../../stories/guidelines/AccountAndSettings.stories.tsx:AccountAndSettings": [0, 0, 30],
+  "../../stories/guidelines/AccountAndSettings.stories.tsx:AccountAndSettings": [0, 0, 25],
   "../../stories/guidelines/Cards.stories.tsx:CardsPage": [0, 0, 3],
   "../../stories/guidelines/ColourAndTheming.stories.tsx:ColourAndTheming": [0, 0, 4],
   "../../stories/guidelines/ComponentChoice.stories.tsx:ComponentChoice": [0, 0, 6],

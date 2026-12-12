@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { AccountMenu, AccountWindow, AppShell, BusyRegion, Button, CommandPalette, CopyButton, DataTable, DatePicker, Denied, Drawer, FileField, Footer, KitWordsProvider, Modal, Pagination, Snippet, TextField, ThemeChoice, ThemeToggle, type KitWords } from './index';
+import { AccountMenu, AccountWindow, AppShell, BusyRegion, Button, CommandPalette, CopyButton, DataTable, DatePicker, Denied, Drawer, FileField, Footer, KeyValueList, KitWordsProvider, Modal, Pagination, Snippet, TextField, ThemeChoice, ThemeToggle, type KitWords } from './index';
 
 afterEach(cleanup);
 
@@ -49,6 +49,21 @@ const russian: KitWords = {
   copied: 'Скопировано',
   copyFailed: 'Не удалось скопировать',
   copyCode: 'Копировать код',
+  edit: 'Изменить',
+  add: 'Добавить',
+  factTitle: (verb, label) => `${verb === 'edit' ? 'Изменить' : 'Добавить'}: ${label}`,
+  change: 'Сменить',
+  update: 'Обновить',
+  cancel: 'Отмена',
+  saving: 'Сохранение…',
+  saved: 'Сохранено',
+  notSaved: 'Ошибка: не сохранено.',
+  hidden: 'Скрыто',
+  about: (label) => `О поле ${label}`,
+  requestChange: 'Запросить изменение',
+  requestTitle: (label) => `Запрос на изменение: ${label}`,
+  newValue: (label) => `Новое значение: ${label}`,
+  sendRequest: 'Отправить запрос',
   fileCount: (count, limit, uploading) => `Файлов: ${count}${limit === undefined ? '' : ` из ${limit}`}${uploading ? `, загружается: ${uploading}` : ''}`,
   removeAll: 'Удалить все',
   remove: 'Удалить',
@@ -192,7 +207,7 @@ it('keeps a prop over the provider words, and English for a key that the provide
   expect(screen.getByRole('button', { name: 'Удалить' })).toHaveAccessibleDescription('Hold to confirm, or press twice.');
 });
 
-it('draws Field, FileField, CopyButton, Snippet, DatePicker, Footer, BusyRegion and Denied in Russian', () => {
+it('draws Field, FileField, CopyButton, Snippet, DatePicker, Footer, BusyRegion, Denied and setting rows in Russian', () => {
   inRussian(<>
     <TextField label="Пароль" action="reveal" />
     <TextField label="Имя" action="clear" defaultValue="Анна" />
@@ -210,6 +225,12 @@ it('draws Field, FileField, CopyButton, Snippet, DatePicker, Footer, BusyRegion 
     <Footer word="Продукт" legal="© Компания" legalLinks={[{ label: 'Условия', href: '/' }]} brand={false} columns={[{ title: 'Раздел', links: [{ label: 'Помощь', href: '/' }] }]} />
     <BusyRegion busy>Данные</BusyRegion>
     <Denied need="админ" />
+    <KeyValueList form="settings" rows={[
+      { label: 'Название', value: 'Норд', locked: 'Только поддержка.', onRequest: () => {} },
+      { label: 'Пароль', mask: '••••', onEdit: () => {}, status: 'failed', onRetry: () => {} },
+      { label: 'Телефон', value: '', onSave: () => {} },
+      { label: 'Сайт', value: 'норд.рф', onSave: () => {} },
+    ]} />
   </>);
   expect(screen.getByRole('button', { name: 'Показать: Пароль' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Очистить: Имя' })).toBeInTheDocument();
@@ -217,6 +238,19 @@ it('draws Field, FileField, CopyButton, Snippet, DatePicker, Footer, BusyRegion 
   expect(screen.getByText('Загрузка 40% из 2 МБ')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /^Прошлый месяц, / })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /^С / })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'О поле Название' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Сменить Пароль' })).toBeInTheDocument();
+  expect(screen.getByText('Ошибка: не сохранено.')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Добавить Телефон' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Изменить Сайт' }));
+  expect(screen.getByRole('dialog', { name: 'Изменить: Сайт' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Обновить' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Запросить изменение Название' }));
+  expect(screen.getByRole('dialog', { name: 'Запрос на изменение: Название' })).toBeInTheDocument();
+  expect(screen.getByRole('textbox', { name: 'Новое значение: Название' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Отправить запрос' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Отмена' })).toBeInTheDocument();
   expect(english()).toEqual([]);
 });
 

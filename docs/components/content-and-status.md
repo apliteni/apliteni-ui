@@ -119,6 +119,60 @@ while the label has at least 8rem (128px), also on a phone. The control takes a 
 and half of it at 560px or narrower. In a narrower row the control drops under its label whole.
 Put the label in a `<label class="lab">` that names the control.
 
+**Facts in setting rows.** `KeyValueList` with `form="settings"` draws its rows as card rows. Put
+it in a `Card` with `rows="lines"`, one card for each group of a settings page. The page holds no
+field, switch or Save button. Each row has a `label` and a `hint` at the start. The `value` stands
+as text in a second column, and the row's link stands under it with a chevron. On a phone the value
+stands under the hint. An array `value` shows one line for each item, such as an address or a list
+of emails.
+
+```tsx
+<Card elevation="flat" title="Account" rows="lines">
+  <KeyValueList form="settings" rows={[
+    { label: 'Display name', hint: 'Other people see this name.', value: name, onSave: saveName },
+    { label: 'Legal name', value: 'Sam Rivera', locked: 'Support changes it.', onRequest: sendRequest },
+    { label: 'Password', mask: '••••••••••', onEdit: openPasswordModal },
+  ]} />
+</Card>
+```
+
+- `onSave` puts an Edit link under the value, or Add when the row has no value. The link opens a
+  `Modal` with a form. Its title names the fact, such as "Edit display name". The form holds one
+  field with the row's label and hint, and the footer holds Cancel and Update.
+- `type`, `inputMode` and `autoComplete` go to the field, so that a phone shows the right keyboard
+  and fills a known value. `multiline` makes the field a `TextArea`. Enter updates, and
+  Shift+Enter adds a new line.
+- `parts` gives a fact of several parts, such as an address, one field for each part. A part with
+  `options` is a select. A part with `width` set to `half` or `third` takes that part of the form,
+  and the next short part stands beside it. At 560px or narrower each part takes the full width.
+  `onSave` gets the typed text, and the text of each part in order.
+- Escape and Cancel close the modal with no change. After Update or Cancel, the focus goes back to
+  the link.
+- To keep the modal open with an error line, return the error text from `onSave` at once, or throw
+  an `Error` with that text.
+- Otherwise Update closes the modal at once. Put the new value in `rows` before `onSave` returns.
+  While the promise that `onSave` returns waits, the line of the link says "Saving…", and then
+  "Saved". A promise that ends with an error text or rejects shows "Error: Not saved." and Retry
+  on the same line. The row keeps the new value. Retry sends the same value again, and the focus
+  goes to the row's link.
+- The modal shows only an error that `onSave` gives at once. An error that comes later, from the
+  promise, shows only on the row, because the modal is closed. Check a value that the screen can
+  check before `onSave` returns.
+- The status is a live region and keeps the row's height. A new save of the row replaces its
+  status, and the row ignores the answer of an earlier save. Show no toast after a row save.
+- `locked` puts an info button after the label. The button opens the note under the hint, and
+  Escape or a press outside closes it. The row has no Edit link.
+- `onRequest` on a `locked` row adds Request change. It opens a modal with one empty field and
+  Send request. Send request waits for the promise, and keeps the modal open on an error. After
+  the request, show a toast.
+- `mask` with no `value` is a secret: the row shows the mask, and the page never has the value.
+  The link says Change. `mask` with a `value` shows the mask, a show glyph shows the value, and a
+  hide glyph hides it again. `copy` puts a copy glyph after the value.
+- `onEdit` lets your screen own the modal, for a list or a group of switches, check boxes and
+  radio buttons. Show the group as short lines, such as "A summary email every week". Set
+  `status` to `saving`, `saved` or `failed` from your save, and give `onRetry`.
+- A row with no value and no link shows a dash.
+
 **An open row.** `ui-card__row--open` makes a whole row one link or button that opens its record,
 such as a modal, a drawer or a detail page. Use an `<a>` or a `<button>`, with `<span>` parts inside. Its
 end, a `.ui-card__end` with a status or a `.ui-card__glyph`, stands on the row's end edge at every
@@ -227,6 +281,33 @@ A short notice after an action is a [toast](#toast).
 
 `variant` is `neutral`, `info`, `success`, `warn` or `danger`. Success, danger and warn take a
 circled status glyph. Info and neutral take `info`. Pass `icon` when the tone does not say enough.
+
+### Banner
+
+A banner tells the user about something new on the page, such as a feature that they have not
+used. A `title` makes the callout a banner.
+
+```tsx
+<Callout title="Scheduled reports" level={2} onDismiss={hideBanner}
+  actions={<Button size="sm">Schedule a report</Button>}
+  media={<div aria-hidden="true" dangerouslySetInnerHTML={{ __html: illo('inbox') }} />}>
+  Send a report to your team each Monday.
+</Callout>
+```
+
+**What the user sees.** The banner stands on the raised card surface, with its edge and its
+shadow. The heading is a card title, an `h2` unless `level` says otherwise. Under it are the text
+and the actions. Keep the text to two lines and give one quiet button, because the page already
+has its primary action. `media` stands at the end, and it leaves at 560px and below. A banner has
+no tone and no glyph, so `variant` and `icon` do nothing on it.
+
+**Close.** `onDismiss` adds a close button with the kit word for close. A press fades the banner
+in 150ms, then folds its height in 250ms, so the content under it moves up one time. In a kit
+stack, the fold also takes back the gap of the stack. Then the banner is gone, and the kit calls
+`onDismiss`. Under reduced motion the banner goes at once. The focus moves to the next block
+after the banner when that block takes the focus, or else to the first control after the
+banner. To give the focus to the whole next block, give it `tabIndex={-1}`, a name and the class
+`.ui-focusable`, so that it wears the kit focus ring.
 
 ## Toast
 

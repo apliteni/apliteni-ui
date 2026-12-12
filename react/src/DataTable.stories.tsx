@@ -123,7 +123,7 @@ export const ServerPaged: StoryObj = {
         <DataTable columns={columns} rows={fetched} selectable={false} empty="No campaigns match"
           sort={sort} onSortChange={setSort}
           page={at} total={shown.length} pageSize={size} pageSizes={[25, 50, 100]}
-          loading={loading} onPageChange={turn} onPageSizeChange={(s) => turn(1, s)} />
+          loading={loading} onPageChange={turn} onPageSizeChange={(s) => turn(1, s)} scrollOnPageChange />
       </Card>
     </div>;
   },

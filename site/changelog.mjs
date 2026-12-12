@@ -1,5 +1,15 @@
 export const RELEASES = [
   {
+    v: '0.248.0', date: '2026-12-11',
+    changes: [
+      ['added', 'A `KeyValueList` with `form="settings"` shows each value with an Edit link. Edit opens a modal form, and the row shows Saving, then Saved. ([#1132](https://github.com/apliteni/apliteni-ui/pull/1132), [#1136](https://github.com/apliteni/apliteni-ui/pull/1136), [#1137](https://github.com/apliteni/apliteni-ui/pull/1137))', ['KeyValueList']],
+      ['added', 'A `Callout` with a `title` is a banner with a heading, one action, a picture and an optional Close button. Close fades it out and moves the focus on. ([#1133](https://github.com/apliteni/apliteni-ui/pull/1133))', ['Callout']],
+      ['added', 'A `StatBand` figure takes a `meter` with a `value`, a `limit` and an optional tone. A thin bar shows how much of the limit is in use. ([#1134](https://github.com/apliteni/apliteni-ui/pull/1134))', ['StatBand']],
+      ['changed', 'The Component choice guideline asks for one large size for the fields, selects and buttons of a form. ([#1131](https://github.com/apliteni/apliteni-ui/pull/1131))', []],
+      ['fixed', 'A `Pagination` with `scrollOnPageChange` keeps the page still when a loading page arrives, and the focus goes back to the pressed step. ([#1130](https://github.com/apliteni/apliteni-ui/pull/1130))', ['Pagination']],
+    ],
+  },
+  {
     v: '0.247.0', date: '2026-12-11',
     changes: [
       ['added', 'A `DataTable` with `scroll` puts a plain table in a named scroll frame. On a phone, a wide table then scrolls in its frame, and the page does not. ([#1124](https://github.com/apliteni/apliteni-ui/pull/1124))', ['DataTable']],

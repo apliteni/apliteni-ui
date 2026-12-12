@@ -28,6 +28,40 @@
 .ui-callout--danger { background: var(--glow-pink); /* code-bg: inherit — a wash paints over a ground and behind a chip, so the opaque ground below it is the step. */ }
 .ui-callout--danger .ui-callout__icon { color: var(--chip-danger-ink); }
 
+.ui-callout--banner {
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-5) var(--space-6);
+  border: 1px solid var(--card-edge-raised);
+  box-shadow: var(--elev-rest);
+}
+.ui-callout--banner .ui-callout__body { flex: 1 1 auto; }
+.ui-callout__media { display: flex; flex: none; }
+.ui-callout__close { flex: none; align-self: flex-start; margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) 0 0; }
+.ui-callout--banner.is-folding {
+  overflow: clip;
+  pointer-events: none;
+  opacity: 0;
+  padding-block: 0;
+  border-block-width: 0;
+  margin-block-end: calc(-1 * var(--ui-block-gap, 0px));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ui-callout--banner.is-folding {
+    transition:
+      opacity var(--dur-fast) var(--ease),
+      height var(--dur-med) var(--ease) var(--dur-fast),
+      padding-block var(--dur-med) var(--ease) var(--dur-fast),
+      border-block-width var(--dur-med) var(--ease) var(--dur-fast),
+      margin-block-end var(--dur-med) var(--ease) var(--dur-fast);
+  }
+}
+@media (max-width: 560px) {
+  .ui-callout__media { display: none; }
+  .ui-callout--banner { padding: var(--space-4); }
+}
+
 /* ----------------------------------------------------------------------------
  * Toast — a floating, dismissible notification.
  * Neutral card; tone is carried by the unfilled glyph and action.
