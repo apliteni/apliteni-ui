@@ -710,7 +710,6 @@ it('draws one solid boundary and the word "Projected" before the first projected
   expect(lines[0].getAttribute('x1')).toBe(lines[0].getAttribute('x2'));
   const label = svg.querySelector('text.ui-chart__group')!;
   expect(label).toHaveTextContent(/^Projected$/);
-  expect(Number(label.getAttribute('x')), 'the word stands over the projected periods').toBeGreaterThan(2 * columnWidth);
   const top = Math.min(...[...svg.querySelectorAll('path.ui-chart__bar')].map((b) => boxOf(b).y));
   expect(top, 'the bars stay under the words').toBeGreaterThan(Number(lines[0].getAttribute('y1')));
   const css = readRepo('../../src/styles/chart.css');
@@ -733,16 +732,17 @@ it('draws one solid boundary and the word "Projected" before the first projected
 
 // #842: the label is drawn at --weight-medium and was measured at the body
 // weight, so in a 154px plot its last letters ran past the plot's edge.
-it('keeps the word "Projected" inside a narrow plot, measured at its own weight', () => {
-  const ctx = { font: '', measureText(text: string) { return { width: text.length * (this.font.startsWith('500') ? 6 : 5) }; } };
-  vi.stubGlobal('OffscreenCanvas', class { getContext() { return ctx; } });
-  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(154);
-  const { container } = render(<Chart title="Cash" format={eur}
-    periods={forecast.map((p, i) => (i < 4 ? { label: p.label } : p))} series={forecastSeries} />);
-  const label = container.querySelector('text.ui-chart__group')!;
-  expect(Number(label.getAttribute('x')) + 'Projected'.length * 6, 'the label ends inside the plot')
-    .toBeLessThanOrEqual(154);
-  vi.unstubAllGlobals();
+// Why: JSDOM has no layout, so the plot takes the width that the kept room leaves; the drawn word is in the PR captures.
+it('keeps the word "Projected" right of the line and inside the chart, measured at its own weight', () => {
+  vi.stubGlobal('OffscreenCanvas', class { getContext() { return { font: '', measureText(text: string) { return { width: text.length * (this.font.startsWith('500') ? 6 : 5) }; } }; } });
+  for (const [chart, room] of [[154, 34], [1000, 0]]) {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) { return this.classList.contains('ui-chart__plot') ? chart - room : chart; });
+    const { container } = render(<Chart title="Cash" format={eur} periods={forecast.map((p, i) => (i < 4 ? { label: p.label } : p))} series={forecastSeries} />);
+    const [line, word] = [['line.ui-chart__boundary', 'x1'], ['text.ui-chart__group', 'x']].map(([s, name]) => Number(container.querySelector(s)!.getAttribute(name)));
+    expect((container.firstChild as HTMLElement).style.getPropertyValue('--ui-chart-end'), `${chart}px: the room kept past the plot`).toBe(room ? `${room}px` : '');
+    expect([Math.round(word - line), word + 'Projected'.length * 6 <= chart], `${chart}px: the word starts right of the line and ends inside the chart`).toEqual([4, true]);
+    cleanup();
+  }
 });
 
 it('prints a period with compare: false with its value and no comparison text', async () => {

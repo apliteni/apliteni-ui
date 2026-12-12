@@ -395,7 +395,8 @@ period. Both clear 3:1 at the edge in light and dark. A projected bar narrower t
 solid at 1px, so the edges of two bars do not merge. The active projected bar also mixes its fill a
 quarter of the way to the text colour. Under keyboard focus it takes the same solid 2px ring as a
 solid bar. In `bars`, one solid line stands before the
-first projected period, and the word "Projected" stands over the projected periods. A running period
+first projected period, and the word "Projected" stands over the projected periods. Where the word
+does not fit there, the chart keeps room for it right of the plot. A running period
 stays outside that group. The hover and keyboard readout and each table row say "Incomplete",
 "Projected" or "Estimated", followed by the `note`. The readout of a period also compares it with the
 period before it. Set `compare: false` on a period to show its value with no comparison text.

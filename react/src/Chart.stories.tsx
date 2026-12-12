@@ -180,12 +180,11 @@ const forecast = (line: boolean) => () => (
 export const Forecast: StoryObj = { render: forecast(false) };
 export const ForecastLine: StoryObj = { render: forecast(true) };
 
-/** Twenty-four months in a plot 154px wide (#841). Every bar is drawn and
+/** Twenty-four months in a chart 154px wide (#841), whose plot is 110px. Every bar is drawn and
  *  nothing scrolls. A value prints where it fits at the 12px text size, so here
  *  none does, and every other label steps back from November. */
 export const TwentyFourMonths: StoryObj = {
   render: () => (
-    // The card's padding and the value axis take 86px, so the plot is 154px.
     <div style={{ width: 240 }}>
       <Card title="Cash in">
         <Chart title="Cash in by month, two years, with three projected months" height={154}

@@ -1254,11 +1254,13 @@ export function Chart(props: ChartProps) {
   }
   const labelled = (i: number) => onStep(from, i);
   const groupX = groupFrom >= 0 ? Math.min(Math.max(groupFrom * colWidth, 1), plotWidth - 1) : 0;
+  const groupSpare = groupFrom > 0 ? boxWidth - TEXT_GAP - textWidth(GROUP_WORDS, 'medium') : 0;
+  const roomEnd = groupSpare > 0 ? Math.max(0, Math.ceil(boxWidth - groupSpare * count / groupFrom)) : 0;
 
   return (
     <div
       className={cx('ui-chart', `ui-chart--${variant}`, look && `ui-chart--${variant}-${look.look}`,
-        selectable && 'ui-chart--pick', className)}
+        selectable && 'ui-chart--pick', roomEnd > 0 && 'ui-chart--room', className)}
       style={{
         '--ui-chart-h': `${plotHeight}px`,
         '--ui-chart-box': `${px(boxHeight)}px`,
@@ -1267,6 +1269,7 @@ export function Chart(props: ChartProps) {
         '--ui-chart-pad': `${PAD}px`,
         '--ui-chart-top': `${PAD + roomTop}px`,
         '--ui-chart-bottom': `${PAD + roomBottom}px`,
+        '--ui-chart-end': roomEnd > 0 ? `${roomEnd}px` : undefined,
       } as CSSProperties}
     >
       {summary}
@@ -1443,7 +1446,7 @@ export function Chart(props: ChartProps) {
                   <line className="ui-chart__boundary"
                     x1={px(groupX)} x2={px(groupX)} y1={BOUNDARY_TOP} y2={px(plotHeight - PAD)} />
                   <text className="ui-chart__text ui-chart__group" y={GROUP_BASELINE}
-                    x={px(Math.max(0, Math.min(groupX + TEXT_GAP, plotWidth - textWidth(GROUP_WORDS, 'medium'))))}
+                    x={px(groupX + TEXT_GAP)}
                   >{GROUP_WORDS}</text>
                 </>
               )}
