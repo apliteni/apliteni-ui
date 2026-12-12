@@ -103,3 +103,10 @@ The prototype has no persistence or backend behaviour to verify.
 The kit suite passed 2133 tests, with 14 skipped and no failures.
 Its 138.26-second duration exceeded the existing 20-second warning budget.
 The prototype files passed the Gitleaks working-tree scan.
+
+The full `make check` was started with `jq` installed.
+At handoff, its React suite had not returned a result.
+Storybook and site build results therefore remain pending.
+This report does not claim that the full check passed.
+The local log is `/tmp/designer-979-apliteni-ui-4/make-check.log`.
+The design branch contains no component implementation changes.
