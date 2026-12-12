@@ -52,9 +52,18 @@ const russian: KitWords = {
   edit: 'Изменить',
   add: 'Добавить',
   factTitle: (verb, label) => `${verb === 'edit' ? 'Изменить' : 'Добавить'}: ${label}`,
-  save: 'Сохранить',
+  change: 'Сменить',
+  update: 'Обновить',
   cancel: 'Отмена',
-  locked: 'Заблокировано',
+  saving: 'Сохранение…',
+  saved: 'Сохранено',
+  notSaved: 'Ошибка: не сохранено.',
+  hidden: 'Скрыто',
+  about: (label) => `О поле ${label}`,
+  requestChange: 'Запросить изменение',
+  requestTitle: (label) => `Запрос на изменение: ${label}`,
+  newValue: (label) => `Новое значение: ${label}`,
+  sendRequest: 'Отправить запрос',
   fileCount: (count, limit, uploading) => `Файлов: ${count}${limit === undefined ? '' : ` из ${limit}`}${uploading ? `, загружается: ${uploading}` : ''}`,
   removeAll: 'Удалить все',
   remove: 'Удалить',
@@ -217,7 +226,8 @@ it('draws Field, FileField, CopyButton, Snippet, DatePicker, Footer, BusyRegion,
     <BusyRegion busy>Данные</BusyRegion>
     <Denied need="админ" />
     <KeyValueList form="settings" rows={[
-      { label: 'Название', value: 'Норд', locked: 'Только поддержка.' },
+      { label: 'Название', value: 'Норд', locked: 'Только поддержка.', onRequest: () => {} },
+      { label: 'Пароль', mask: '••••', onEdit: () => {}, status: 'failed', onRetry: () => {} },
       { label: 'Телефон', value: '', onSave: () => {} },
       { label: 'Сайт', value: 'норд.рф', onSave: () => {} },
     ]} />
@@ -228,11 +238,18 @@ it('draws Field, FileField, CopyButton, Snippet, DatePicker, Footer, BusyRegion,
   expect(screen.getByText('Загрузка 40% из 2 МБ')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /^Прошлый месяц, / })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /^С / })).toBeInTheDocument();
-  expect(screen.getByText('Заблокировано')).toHaveClass('ui-sr');
+  expect(screen.getByRole('button', { name: 'О поле Название' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Сменить Пароль' })).toBeInTheDocument();
+  expect(screen.getByText('Ошибка: не сохранено.')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Добавить Телефон' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Изменить Сайт' }));
   expect(screen.getByRole('dialog', { name: 'Изменить: Сайт' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Сохранить' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Обновить' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Запросить изменение Название' }));
+  expect(screen.getByRole('dialog', { name: 'Запрос на изменение: Название' })).toBeInTheDocument();
+  expect(screen.getByRole('textbox', { name: 'Новое значение: Название' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Отправить запрос' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Отмена' })).toBeInTheDocument();
   expect(english()).toEqual([]);
 });

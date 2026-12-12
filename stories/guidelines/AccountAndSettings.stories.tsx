@@ -2,6 +2,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ReactNode } from 'react';
 import { GuidelinePage } from '../_guideline';
+import { KeyValueList } from '../../react/src/KeyValueList';
 import { SidebarNav } from '../../react/src/SidebarNav';
 import { Switch } from '../../react/src/Switch';
 import { AccountMenu } from '../../react/src/TopBar';
@@ -127,14 +128,15 @@ const specimens = [
     dont: () => <Modal mod="gas-modal--nav"><Pane>{GROUPS.map(([title, sub]) => <SettingRow key={title} lab={title} hint={sub} />)}</Pane></Modal> },
   { id: 'menu', do: () => <Menu items={WAY_IN} />, dont: () => <Menu items={ANSWERED} /> },
   { id: 'in-row',
-    do: () => <Stage><Card title="Notifications" level={3}>
-      <SettingRow lab="Weekly digest" hint="A summary when things change."><Switch defaultChecked label="Weekly digest" /></SettingRow>
-      <SettingRow lab="Agent activity" hint="Email me when an agent first connects."><Switch label="Agent activity" /></SettingRow>
-      <SettingRow lab="Product news" hint="Occasional updates about new components."><Switch label="Product news" /></SettingRow>
+    do: () => <Stage><Card title="Preferences" level={3} rows="lines">
+      <KeyValueList form="settings" rows={[{ label: 'Notifications', hint: 'What we send you, and how often.',
+        value: ['Email for comments and security alerts', 'A summary email every week', 'Desktop alerts on'], onEdit: () => {} }]} />
     </Card></Stage>,
-    dont: () => <Modal mod="gas-modal--short" nav={<Nav active="notifications" />}><Pane cap="Notifications">
-      <SettingRow lab="Weekly digest"><Switch defaultChecked label="Weekly digest, in the modal" /></SettingRow>
-    </Pane></Modal> },
+    dont: () => <Stage><Card title="Preferences" level={3}>
+      <SettingRow lab="Comment emails" hint="Email me when someone comments."><Switch defaultChecked label="Comment emails" /></SettingRow>
+      <SettingRow lab="Weekly summary" hint="A summary email every week."><Switch defaultChecked label="Weekly summary" /></SettingRow>
+      <SettingRow lab="Desktop alerts" hint="An alert on your screen."><Switch defaultChecked label="Desktop alerts" /></SettingRow>
+    </Card></Stage> },
   { id: 'one-action', do: () => <Tokens label="Create token" />, dont: () => <Tokens label="Save" /> },
 ];
 

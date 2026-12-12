@@ -44,9 +44,18 @@ export type KitWords = {
   edit: string;
   add: string;
   factTitle: (verb: FactVerb, label: string) => string;
-  save: string;
+  change: string;
+  update: string;
   cancel: string;
-  locked: string;
+  saving: string;
+  saved: string;
+  notSaved: string;
+  hidden: string;
+  about: (label: string) => string;
+  requestChange: string;
+  requestTitle: (label: string) => string;
+  newValue: (label: string) => string;
+  sendRequest: string;
   fileCount: (count: number, limit: number | undefined, uploading: number) => string;
   removeAll: string;
   remove: string;
@@ -146,9 +155,18 @@ const ENGLISH: KitWords = {
   edit: 'Edit',
   add: 'Add',
   factTitle: (verb, label) => `${verb === 'edit' ? 'Edit' : 'Add'} ${lowerFirst(label)}`,
-  save: 'Save',
+  change: 'Change',
+  update: 'Update',
   cancel: 'Cancel',
-  locked: 'Locked',
+  saving: 'Saving…',
+  saved: 'Saved',
+  notSaved: 'Error: Not saved.',
+  hidden: 'Hidden',
+  about: (label) => `About ${lowerFirst(label)}`,
+  requestChange: 'Request change',
+  requestTitle: (label) => `Request a change to your ${lowerFirst(label)}`,
+  newValue: (label) => `New ${lowerFirst(label)}`,
+  sendRequest: 'Send request',
   fileCount: (count, limit, uploading) =>
     `${count}${limit === undefined ? '' : ` of ${limit}`} files${uploading ? `, ${uploading} uploading` : ''}`,
   removeAll: 'Remove all',

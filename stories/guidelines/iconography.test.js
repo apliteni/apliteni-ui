@@ -80,7 +80,8 @@ const insideDont = (spans, at) => spans.some(([a, b]) => at >= a && at <= b);
  * expression (`aria-label={copyLabel}`) is resolved through the default of the
  * identifier it names. A kit word (`aria-label={words.copyCode}`) is resolved through
  * its English text in react/src/KitWords.tsx, which is how both Snippet copy buttons
- * are read. A quoted key (`'aria-label':`) is read too. A name left unread is a
+ * are read. A kit word that takes the label (`words.about(label)`) is read by the English
+ * words before its first `${`. A quoted key (`'aria-label':`) is read too. A name left unread is a
  * problem, not a skip.
  */
 const NAME = /\b(?:aria-)?label['"]?\s*[:=]\s*('[^']*'|"[^"]*"|\{[^}]*\}|`[^`]*`)/g;
@@ -88,7 +89,9 @@ const IDENT = /[A-Za-z_$][\w$]*/g;
 const KIT_WORDS = readFileSync(path.join(root, 'react/src/KitWords.tsx'), 'utf8');
 const kitWord = (raw, words) => {
   const key = /^\{\s*words\.(\w+)\s*\}$/.exec(raw)?.[1];
-  return key && new RegExp(`^\\s*${key}: '([^']+)'`, 'm').exec(words)?.[1];
+  if (key) return new RegExp(`^\\s*${key}: '([^']+)'`, 'm').exec(words)?.[1];
+  const call = /^\{\s*words\.(\w+)\(/.exec(raw)?.[1];
+  return call && new RegExp(`^\\s*${call}: \\([^)]*\\) => \`([A-Za-z][^\`$]*)\\$\\{`, 'm').exec(words)?.[1]?.trim();
 };
 
 /** The name a value spells, resolving an expression through its default. */
@@ -313,6 +316,15 @@ test('a kit word that names a glyph for another job turns the gate red', () => {
   const settings = KIT_WORDS.replace("close: 'Close'", "close: 'Settings'");
   assert.notEqual(settings, KIT_WORDS, 'the close word moved, so this mutation tests nothing');
   assert.equal(listProblems([site(settings)]).length, 1, 'a close button named Settings passed');
+});
+
+test('a kit word that takes the label is read by its opening words, and a wrong one is refused', () => {
+  const site = (words) => ({ file: 'react/src/KeyValueList.tsx', line: 1, glyph: 'info', how: 'icon-only', ...readName('{words.about(row.label)}', '', words) });
+  assert.equal(site(KIT_WORDS).name, 'About');
+  assert.deepEqual(listProblems([site(KIT_WORDS)]), []);
+  const edit = KIT_WORDS.replace('about: (label) => `About ', 'about: (label) => `Edit ');
+  assert.notEqual(edit, KIT_WORDS, 'the about word moved, so this mutation tests nothing');
+  assert.equal(listProblems([site(edit)]).length, 1, 'an info button named Edit passed');
 });
 
 // #474 gave the kit two wordless controls written the second way. Naming them is

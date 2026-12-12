@@ -40,19 +40,19 @@
 
 **Don't:** Answer the settings in the menu, a row per setting.
 
-## Change a switch where it sits
+## Change a setting from the row that names it
 
 <!-- rule: in-row -->
 
-**Rule:** Change a switch or a choice in the row that names it.
+**Rule:** Show a setting as text in its row, and change it in a modal that the row opens.
 
-**Why:** Opening the account area for one switch costs two presses back to the row.
+**Why:** A control on the page changes a setting on a stray press.
 
-**Do:** Flip the weekly digest where it is named.
+**Do:** Sum up the notification switches as short lines in one row.
 
-**Don't:** Open the account window on a pane to flip one switch.
+**Don't:** Put a switch on the page for each notification.
 
-**Except:** A typed value opens a short modal form. A question that comes first stops the page.
+**Except:** A theme pick applies at once.
 
 ## Name the action after its change
 

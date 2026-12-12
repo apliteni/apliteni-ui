@@ -1,82 +1,57 @@
-import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { KeyValueList } from './KeyValueList';
-import { Card } from './primitives/Card';
-import { Toast, useToast } from './Toast';
+import { Settings, type SettingsServer } from './showcases/Settings';
 
-const meta: Meta<typeof KeyValueList> = { id: 'react-keyvaluelist-settings', title: 'Components/KeyValueList settings', component: KeyValueList };
+const meta: Meta<typeof KeyValueList> = { id: 'react-keyvaluelist-settings', title: 'Components/KeyValueList settings', component: KeyValueList, parameters: { layout: 'fullscreen' } };
 export default meta;
 
-function CompanyFacts() {
-  const toast = useToast();
-  const [values, setValues] = useState({ trading: 'Northwind', email: 'billing@example.com', address: 'Unit 4, Harbour Works, 12 Quay Street, Eastbrook EB1 2AB', phone: '' });
-  const saver = (key: keyof typeof values, label: string) => (value: string) => {
-    if (!value.trim()) return `Enter the ${label.toLowerCase()}.`;
-    setValues({ ...values, [key]: value.trim() });
-    toast({ tone: 'success', title: `${label} saved` });
-  };
-  return <Card elevation="flat" title="Company" rows="lines">
-    <KeyValueList form="settings" rows={[
-      { label: 'Legal name', value: 'Northwind Studio Ltd', locked: 'Fixed after sign-up. Support can change it.' },
-      { label: 'Customer ID', hint: 'Support asks for it.', value: 'CUS-48213-KX', copy: true },
-      { label: 'API key', hint: 'Connects your own tools.', value: 'nw_live_8f2c41d09b7e4821', mask: '•••• •••• •••• 4821', copy: true },
-      { label: 'Trading name', hint: 'Shows in the page header.', value: values.trading, onSave: saver('trading', 'Trading name') },
-      { label: 'Billing email', hint: 'Receives each invoice.', value: values.email, copy: true, type: 'email', autoComplete: 'email', onSave: saver('email', 'Billing email') },
-      { label: 'Address', hint: 'Shows on each invoice.', value: values.address, multiline: true, onSave: saver('address', 'Address') },
-      { label: 'Phone', hint: 'For questions about a payment.', value: values.phone, inputMode: 'tel', autoComplete: 'tel', onSave: saver('phone', 'Phone') },
-    ]} />
-  </Card>;
-}
-export const Company: StoryObj = {
-  render: () => <div style={{ maxWidth: 'var(--measure)' }}><Toast><CompanyFacts /></Toast></div>,
-};
-
 type Canvas = ReturnType<typeof within>;
-const played = (steps: (canvas: Canvas) => Promise<void>): StoryObj => ({
-  ...Company,
+const page = within(document.body);
+const played = (steps: (canvas: Canvas) => Promise<void>, server: SettingsServer = 'sample'): StoryObj => ({
+  render: () => <Settings server={server} />,
   play: async ({ canvasElement }) => steps(within(canvasElement)),
 });
-const editTradingName = async (canvas: Canvas) => {
-  await userEvent.click(canvas.getByRole('button', { name: 'Edit Trading name' }));
-  const dialog = within(document.body).getByRole('dialog', { name: 'Edit trading name' });
-  await userEvent.clear(within(dialog).getByRole('textbox', { name: 'Trading name' }));
+const open = (link: string, dialog: string) => async (canvas: Canvas) => {
+  await userEvent.click(canvas.getByRole('button', { name: link }));
+  const shown = await page.findByRole(dialog === 'Delete this account?' ? 'alertdialog' : 'dialog', { name: dialog });
+  await waitFor(() => expect(shown).toBeVisible());
 };
+const renameTo = async (canvas: Canvas) => {
+  await open('Edit Display name', 'Edit display name')(canvas);
+  const field = page.getByRole('textbox', { name: 'Display name' });
+  await userEvent.clear(field);
+  await userEvent.type(field, 'Sam Rivera');
+  await userEvent.click(page.getByRole('button', { name: 'Update' }));
+  await expect(canvas.getByRole('button', { name: 'Edit Display name' }).closest('dd')!.querySelector('.ui-kv__value')).toHaveTextContent('Sam Rivera');
+};
+const statusOf = (canvas: Canvas) => canvas.getByRole('button', { name: 'Edit Display name' }).parentElement!.querySelector('[role="status"]');
 
-export const Copied = played(async (canvas) => {
-  const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
-  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => {} } });
-  try {
-    await userEvent.click(canvas.getByRole('button', { name: 'Copy customer ID' }));
-    await expect(await canvas.findByText('Copied')).toBeInTheDocument();
-  } finally {
-    if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard);
-    else Reflect.deleteProperty(navigator, 'clipboard');
-  }
-});
-export const Shown = played(async (canvas) => {
-  await userEvent.click(canvas.getByRole('button', { name: 'Show API key' }));
-  await expect(canvas.getByText('nw_live_8f2c41d09b7e4821')).toBeVisible();
-});
-export const Edit = played(async (canvas) => {
-  await userEvent.click(canvas.getByRole('button', { name: 'Edit Billing email' }));
-  const dialog = within(document.body).getByRole('dialog', { name: 'Edit billing email' });
-  const field = within(dialog).getByRole('textbox', { name: 'Billing email' });
-  await expect(field).toHaveFocus();
-  await expect(field).toHaveAttribute('type', 'email');
-  await expect(field).toHaveAttribute('autocomplete', 'email');
-});
-export const SaveError = played(async (canvas) => {
-  await editTradingName(canvas);
-  await userEvent.keyboard('{Enter}');
-  const dialog = within(document.body).getByRole('dialog', { name: 'Edit trading name' });
-  await expect(await within(dialog).findByRole('alert')).toHaveTextContent('Enter the trading name.');
-});
+export const Idle: StoryObj = { render: () => <Settings /> };
+export const Saving = played(async (canvas) => {
+  await renameTo(canvas);
+  await expect(statusOf(canvas)).toHaveTextContent('Saving…');
+}, 'hold');
 export const Saved = played(async (canvas) => {
-  await editTradingName(canvas);
-  await userEvent.keyboard('Northwind Labs{Enter}');
-  await expect(await within(document.body).findByText('Trading name saved')).toBeInTheDocument();
-  await expect(within(document.body).queryByRole('dialog')).toBeNull();
-  await expect(canvas.getByText('Northwind Labs')).toBeInTheDocument();
-  await expect(canvas.getByRole('button', { name: 'Edit Trading name' })).toHaveFocus();
+  await renameTo(canvas);
+  await expect(await canvas.findByText('Saved')).toBe(statusOf(canvas));
+}, 'now');
+export const Failed = played(async (canvas) => {
+  await renameTo(canvas);
+  await expect(await canvas.findByText('Error: Not saved.')).toBe(statusOf(canvas));
+  await expect(canvas.getByRole('button', { name: 'Retry Display name' })).toBeVisible();
+}, 'refuse');
+export const NameEditor = played(open('Edit Display name', 'Edit display name'));
+export const AddressEditor = played(open('Edit Address', 'Edit address'));
+export const EmailsEditor = played(open('Edit Emails', 'Emails'));
+export const PasswordEditor = played(open('Change Password', 'Change password'));
+export const ThemeEditor = played(open('Edit Theme', 'Theme'));
+export const WorkspaceEditor = played(open('Edit Workspace URL', 'Edit workspace URL'));
+export const NotificationsEditor = played(open('Edit Notifications', 'Edit notifications'));
+export const PrivacyEditor = played(open('Edit Data use', 'Edit privacy'));
+export const Hint = played(async (canvas) => {
+  await userEvent.click(canvas.getByRole('button', { name: 'About legal name' }));
+  await expect(canvas.getByText('Your legal name comes from your identity check. Support changes it.')).toBeVisible();
 });
+export const RequestChange = played(open('Request change Legal name', 'Request a change to your legal name'));
+export const DeleteConfirm = played(open('Delete account', 'Delete this account?'));

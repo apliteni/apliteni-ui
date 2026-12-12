@@ -280,6 +280,7 @@ export const iconOnlyAllowed = {
   // password field shows the value, and the crossed eye hides it again.
   eye: 'show the value of a field',
   eyeOff: 'hide the value of a field',
+  info: 'show the note about a locked setting',
 };
 
 // The glyphs above that only a menu panel head may carry wordless (#970). React Dropdown's
@@ -325,6 +326,7 @@ export const iconOnlyNames = {
   bell: ['notifications'],
   eye: ['show'],
   eyeOff: ['hide'],
+  info: ['about'],
 };
 
 // What a glyph means when a component picks it for the reader rather than a

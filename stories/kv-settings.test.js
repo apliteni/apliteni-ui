@@ -61,41 +61,51 @@ async function check(page, step, before) {
   return now;
 }
 
+const mainWidth = () => {
+  const main = document.querySelector('.ui-app__main');
+  return { width: Math.round(main.getBoundingClientRect().width), room: Math.round(Math.min(document.documentElement.clientWidth, parseFloat(getComputedStyle(main).maxWidth))) };
+};
+const rowTops = () => [...document.querySelectorAll('.ui-kv--settings > .ui-card__row')].map((row) => Math.round(row.getBoundingClientRect().top + scrollY));
+
 async function walk(browser, device, vitals, port) {
-  const context = await browser.newContext({ ...device, timezoneId: 'UTC', permissions: ['clipboard-read', 'clipboard-write'] });
+  const context = await browser.newContext({ ...device, timezoneId: 'UTC' });
   const page = await context.newPage();
   await page.addInitScript(watch(vitals));
-  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=react-keyvaluelist-settings--company&viewMode=story&globals=theme:light`);
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=react-keyvaluelist-settings--idle&viewMode=story&globals=theme:light`);
   const press = (locator) => (device.hasTouch ? locator.tap() : locator.click());
   const button = (name) => page.getByRole('button', { name, exact: true });
-  const edit = button('Edit Trading name');
+  const edit = button('Edit Display name');
   await edit.waitFor();
   let state = await check(page, 'load', await page.evaluate(readPage));
   const rows = await page.evaluate(() => {
     const rows = [...document.querySelectorAll('.ui-kv--settings > .ui-card__row')];
-    const measure = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--measure'));
+    const name = rows[0];
     return {
       firstTop: getComputedStyle(rows[0]).paddingTop,
-      widest: Math.max(...rows.map((row) => row.querySelector('.ui-kv__end-value')?.getBoundingClientRect().width ?? 0)) - measure / 3,
-      editEdges: new Set(rows.map((row) => row.querySelector('.ui-btn--link')?.getBoundingClientRect().right).filter(Boolean).map(Math.round)).size,
+      valueEdges: new Set(rows.map((row) => Math.round(row.querySelector('.ui-kv__end > *').getBoundingClientRect().left))).size,
+      stacked: name.querySelector('dd').getBoundingClientRect().top > name.querySelector('dt').getBoundingClientRect().bottom,
+      hintToValue: name.querySelector('dd').getBoundingClientRect().top - name.querySelector('dt .hint').getBoundingClientRect().bottom,
     };
   });
   assert.equal(rows.firstTop, '0px', 'the first row keeps its top padding under the card title');
-  assert.ok(rows.widest <= 0.5, `a value is ${rows.widest}px wider than a third of the reading column`);
-  assert.equal(rows.editEdges, 1, 'the Edit and Add links do not end on one edge');
+  assert.equal(rows.valueEdges, 1, 'the values and the delete button do not start on one edge');
+  if (rows.stacked) assert.ok(rows.hintToValue >= 8, `the value stands ${rows.hintToValue}px under the hint, less than 8px`);
+  const width = await page.evaluate(mainWidth);
+  assert.equal(width.width, width.room, 'the page does not take the width of the reading column');
 
-  await press(button('Show API key'));
-  await page.getByText('nw_live_8f2c41d09b7e4821').waitFor();
-  state = await check(page, 'show', state);
-  assert.equal(state.focus, 'Hide API key');
-
-  await press(button('Copy customer ID'));
-  await page.getByRole('status').filter({ hasText: 'Copied' }).first().waitFor();
-  state = await check(page, 'copy', state);
+  const about = button('About legal name');
+  const note = page.getByText('Your legal name comes from your identity check. Support changes it.');
+  await press(about);
+  await note.waitFor();
+  state = await check(page, 'note', state);
+  assert.deepEqual(await page.evaluate(mainWidth), width, 'the open note changes the width of the page');
+  await page.keyboard.press('Escape');
+  await note.waitFor({ state: 'hidden' });
+  state = await check(page, 'note escape', state);
 
   await press(edit);
-  const dialog = page.getByRole('dialog', { name: 'Edit trading name' });
-  const field = dialog.getByRole('textbox', { name: 'Trading name' });
+  const dialog = page.getByRole('dialog', { name: 'Edit display name' });
+  const field = dialog.getByRole('textbox', { name: 'Display name' });
   await field.waitFor();
   state = await check(page, 'open', state);
   assert.equal(state.focus, 'field', 'the field does not take the focus');
@@ -108,41 +118,75 @@ async function walk(browser, device, vitals, port) {
 
   await field.fill('');
   await field.press('Enter');
-  await page.getByRole('alert').filter({ hasText: 'Enter the trading name.' }).waitFor();
+  await page.getByRole('alert').filter({ hasText: 'Enter a display name.' }).waitFor();
   state = await check(page, 'error', state);
   assert.equal(state.focus, 'field', 'the error moves the focus out of the field');
 
   await page.keyboard.press('Escape');
   await dialog.waitFor({ state: 'detached' });
   state = await check(page, 'escape', state);
-  assert.equal(state.focus, 'Edit Trading name', 'Escape does not give the focus back to Edit');
+  assert.equal(state.focus, 'Edit Display name', 'Escape does not give the focus back to Edit');
 
+  const before = await page.evaluate(rowTops);
   await page.keyboard.press('Enter');
-  await field.fill('Northwind Labs');
-  await press(dialog.getByRole('button', { name: 'Save', exact: true }));
-  await page.getByText('Trading name saved').waitFor();
+  await field.fill('Sam Rivera');
+  await press(dialog.getByRole('button', { name: 'Update', exact: true }));
   await dialog.waitFor({ state: 'detached' });
-  state = await check(page, 'save', state);
-  assert.equal(state.focus, 'Edit Trading name', 'Save does not give the focus back to Edit');
-  await page.getByText('Northwind Labs').waitFor();
+  const status = page.locator('.ui-kv__status').first();
+  assert.equal(await status.textContent(), 'Saving…', 'Update does not show Saving… in the row');
+  state = await check(page, 'saving', state);
+  assert.equal(state.focus, 'Edit Display name', 'Update does not give the focus back to Edit');
+  await page.waitForFunction(() => document.querySelector('.ui-kv__status').textContent === 'Saved');
+  state = await check(page, 'saved', state);
+  assert.deepEqual(await page.evaluate(rowTops), before, 'the save status moves a row');
+  assert.equal(await page.locator('.ui-toast, [role="region"] [role="status"]').filter({ hasText: 'Saved' }).count(), 0, 'a row save shows a toast');
 
-  const fields = [['Edit Address', 'Address'], ['Edit Billing email', 'Billing email'], ['Add Phone', 'Phone']];
-  const opened = {};
-  for (const [link, label] of fields) {
-    await press(button(link));
-    const input = page.getByRole('dialog').getByRole('textbox', { name: label });
-    await input.waitFor();
-    opened[label] = await input.evaluate((el) => ({ hidden: Math.max(el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight), type: el.type, inputMode: el.inputMode, autocomplete: el.autocomplete }));
-    await page.keyboard.press('Escape');
-    await page.getByRole('dialog').waitFor({ state: 'detached' });
-  }
-  assert.ok(opened.Address.hidden <= 0, `the address field hides ${opened.Address.hidden}px of its value`);
-  assert.deepEqual([opened['Billing email'].type, opened['Billing email'].autocomplete], ['email', 'email']);
-  assert.deepEqual([opened.Phone.inputMode, opened.Phone.autocomplete], ['tel', 'tel']);
+  await press(button('Edit Address'));
+  const address = page.getByRole('dialog', { name: 'Edit address' });
+  await address.getByRole('textbox', { name: 'Postal code' }).waitFor();
+  const parts = await address.locator('input, select').evaluateAll((els) => els.map((el) => el.autocomplete));
+  assert.deepEqual(parts, ['country-name', 'address-line1', 'address-line2', 'address-level2', 'address-level1', 'postal-code']);
+  state = await check(page, 'address', state);
+  const paired = await address.evaluate((dialog) => new Set(['Region', 'Postal code'].map((name) => Math.round([...dialog.querySelectorAll('label')]
+    .find((label) => label.textContent.startsWith(name)).closest('.ui-kv__part').getBoundingClientRect().top))).size === 1);
+  assert.equal(paired, device.viewport.width > 560, 'Region and Postal code do not share a line above 560px, or share one on a phone');
+  await page.keyboard.press('Escape');
+  await address.waitFor({ state: 'detached' });
+
+  await press(button('Request change Legal name'));
+  const request = page.getByRole('dialog', { name: 'Request a change to your legal name' });
+  await request.getByRole('textbox', { name: 'New legal name' }).fill('Samantha Rivera');
+  await press(request.getByRole('button', { name: 'Send request', exact: true }));
+  await page.getByText('Request sent').waitFor();
+  await request.waitFor({ state: 'detached' });
+  state = await check(page, 'request', state);
+  assert.equal(state.focus, 'Request change Legal name', 'Send request does not give the focus back to its link');
+
+  await press(button('Edit Emails'));
+  const emails = page.getByRole('dialog', { name: 'Emails' });
+  await press(emails.getByRole('button', { name: 'Add', exact: true }));
+  await emails.getByRole('textbox', { name: 'New email address' }).fill('sam.home@example.com');
+  await press(emails.getByRole('button', { name: 'Add', exact: true }));
+  await emails.getByText('Email added').waitFor();
+  state = await check(page, 'email added', state);
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Add', 'Add does not keep the focus in the modal');
+  const done = emails.getByRole('button', { name: 'Done', exact: true });
+  assert.ok(await done.evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }), 'a layer covers Done');
+  await press(done);
+  await emails.waitFor({ state: 'detached' });
+
+  await press(button('Edit Notifications'));
+  const group = page.getByRole('dialog', { name: 'Edit notifications' });
+  await press(group.getByRole('checkbox', { name: 'Comments on my work' }));
+  await press(group.getByRole('button', { name: 'Update', exact: true }));
+  await group.waitFor({ state: 'detached' });
+  await page.getByText('Email for security alerts').waitFor();
+  await page.waitForFunction(() => [...document.querySelectorAll('.ui-kv__status')].some((el) => el.textContent === 'Saved' && el.closest('.ui-card__row').textContent.includes('Notifications')));
+  state = await check(page, 'notifications', state);
   await context.close();
 }
 
-test('setting rows keep focus, place and width through each press, on each device', { skip: !mode && 'set KV_SETTINGS=phone or full' }, async (t) => {
+test('setting rows keep focus and place through each edit, save and request, on each device', { skip: !mode && 'set KV_SETTINGS=phone or full' }, async (t) => {
   assert.ok(['phone', 'full'].includes(mode), `KV_SETTINGS is ${mode}, not phone or full`);
   assert.ok(process.env.UI_WEB_VITALS, 'point UI_WEB_VITALS at web-vitals/dist/web-vitals.iife.js');
   assert.ok(statSync(path.join(built, 'iframe.html'), { throwIfNoEntry: false }), 'run npm run build-storybook first');

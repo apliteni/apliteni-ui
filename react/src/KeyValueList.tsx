@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Icon } from './primitives/Icon';
 import { Button } from './primitives/Button';
-import { TextArea, TextField, type TextFieldProps } from './Field';
+import { SelectField, TextArea, TextField, type TextFieldProps } from './Field';
 import { CopyGlyph, GlyphAction } from './FieldAction';
-import { useKitWords, type FactVerb } from './KitWords';
+import { useKitWords, type KitWords } from './KitWords';
 import { Modal } from './Modal';
 import './KeyValueList.css';
 
@@ -13,16 +13,27 @@ export type KeyValueRow = {
   redacted?: boolean;
 };
 
+type FieldOptions = Pick<TextFieldProps, 'type' | 'inputMode' | 'autoComplete'>;
+type Answer = string | void | Promise<string | void>;
+
+export type KeyValuePart = { label: string; value: string; options?: readonly string[]; width?: 'half' | 'third' } & FieldOptions;
+export type SaveStatus = 'saving' | 'saved' | 'failed';
+
 export type KeyValueSetting = {
   label: string;
   hint?: string;
-  value?: string;
+  value?: string | readonly string[];
   mask?: string;
   copy?: boolean;
   locked?: string;
   multiline?: boolean;
-  onSave?: (value: string) => string | void | Promise<string | void>;
-} & Pick<TextFieldProps, 'type' | 'inputMode' | 'autoComplete'>;
+  parts?: readonly KeyValuePart[];
+  onSave?: (value: string, parts: readonly string[]) => Answer;
+  onRequest?: (value: string) => Answer;
+  onEdit?: () => void;
+  status?: SaveStatus;
+  onRetry?: () => void;
+} & FieldOptions;
 
 type ListProps = Omit<ComponentPropsWithoutRef<'dl'>, 'children'>;
 
@@ -41,12 +52,59 @@ function detail({ value, redacted }: KeyValueRow) {
   return typeof value === 'boolean' ? String(value) : value;
 }
 
-function useFactEdit(rows: readonly KeyValueSetting[]) {
-  const [editing, setEditing] = useState<number | null>(null);
-  const [verb, setVerb] = useState<FactVerb>('edit');
-  const [draft, setDraft] = useState('');
+type Mode = 'edit' | 'request';
+type Field = Omit<KeyValuePart, 'value'> & { hint?: string; multiline?: boolean };
+
+const lines = (value: KeyValueSetting['value']) => (typeof value === 'string' ? [value] : value ?? []).filter(Boolean);
+const problemOf = (thrown: unknown) => (thrown instanceof Error ? thrown.message : String(thrown));
+const settle = (answer: Promise<string | void>) => answer.then(problem => problem, problemOf);
+
+function fieldsOf(row: KeyValueSetting, mode: Mode, words: KitWords): { fields: Field[]; values: string[] } {
+  if (mode === 'request') return { fields: [{ label: words.newValue(row.label), hint: row.locked }], values: [''] };
+  if (row.parts) return { fields: [...row.parts], values: row.parts.map(part => part.value) };
+  const { label, hint, multiline, type, inputMode, autoComplete } = row;
+  return { fields: [{ label, hint, multiline, type, inputMode, autoComplete }], values: [lines(row.value).join('\n')] };
+}
+
+function call(row: KeyValueSetting, mode: Mode, values: readonly string[]): Answer {
+  try {
+    return mode === 'request' ? row.onRequest?.(values[0]) : row.onSave?.(values.join('\n'), values);
+  } catch (thrown) {
+    return problemOf(thrown);
+  }
+}
+
+function useSaveStatus(rows: readonly KeyValueSetting[]) {
+  const [status, setStatus] = useState<Partial<Record<number, SaveStatus>>>({});
+  const turns = useRef(new Map<number, number>());
+  const sent = useRef(new Map<number, readonly string[]>());
+  const alive = useRef(true);
+  useEffect(() => () => { alive.current = false; }, []);
+
+  const track = (index: number, values: readonly string[], answer: Answer) => {
+    const turn = (turns.current.get(index) ?? 0) + 1;
+    turns.current.set(index, turn);
+    sent.current.set(index, values);
+    const mark = (outcome: SaveStatus) => setStatus(now => ({ ...now, [index]: outcome }));
+    if (!(answer instanceof Promise)) return mark(answer ? 'failed' : 'saved');
+    mark('saving');
+    void settle(answer).then(problem => {
+      if (alive.current && turns.current.get(index) === turn) mark(problem ? 'failed' : 'saved');
+    });
+  };
+  const retry = (index: number) => {
+    const values = sent.current.get(index) ?? [];
+    track(index, values, call(rows[index], 'edit', values));
+  };
+  return { status, track, retry };
+}
+
+function useFactEdit(rows: readonly KeyValueSetting[], track: ReturnType<typeof useSaveStatus>['track']) {
+  const words = useKitWords();
+  const [editing, setEditing] = useState<{ index: number; mode: Mode } | null>(null);
+  const [draft, setDraft] = useState<string[]>([]);
   const [error, setError] = useState<string>();
-  const [saving, setSaving] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   const session = useRef(0);
 
   useEffect(() => () => { session.current++; }, []);
@@ -54,35 +112,36 @@ function useFactEdit(rows: readonly KeyValueSetting[]) {
   const reset = () => {
     session.current++;
     setError(undefined);
-    setSaving(false);
+    setWaiting(false);
   };
-  const open = (index: number) => {
+  const open = (index: number, mode: Mode) => {
     reset();
-    setEditing(index);
-    setVerb(rows[index].value ? 'edit' : 'add');
-    setDraft(rows[index].value ?? '');
+    setEditing({ index, mode });
+    setDraft(fieldsOf(rows[index], mode, words).values);
   };
   const close = () => {
     reset();
     setEditing(null);
   };
   const save = async () => {
-    if (saving || editing == null) return;
-    const started = session.current;
-    let problem: string | void;
-    try {
-      const result = rows[editing].onSave?.(draft);
-      if (result instanceof Promise) setSaving(true);
-      problem = await result;
-    } catch (thrown) {
-      problem = thrown instanceof Error ? thrown.message : String(thrown);
+    if (waiting || editing == null) return;
+    const { index, mode } = editing;
+    const answer = call(rows[index], mode, draft);
+    if (typeof answer === 'string' && answer) return setError(answer);
+    if (mode === 'edit') {
+      close();
+      return track(index, draft, answer);
     }
+    const started = session.current;
+    setWaiting(true);
+    const problem = answer instanceof Promise ? await settle(answer) : undefined;
     if (started !== session.current) return;
-    setSaving(false);
+    setWaiting(false);
     if (problem) setError(problem);
     else close();
   };
-  return { editing, verb, draft, setDraft, error, saving, open, close, save };
+  const change = (at: number, value: string) => setDraft(now => now.map((old, i) => (i === at ? value : old)));
+  return { editing, draft, change, error, waiting, open, close, save };
 }
 
 type FactEdit = ReturnType<typeof useFactEdit>;
@@ -93,57 +152,124 @@ function submitOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
   event.currentTarget.form?.requestSubmit();
 }
 
-function FactField({ row, edit }: { row: KeyValueSetting; edit: FactEdit }) {
-  const field = { label: row.label, hint: row.hint, value: edit.draft, error: edit.error, autoComplete: row.autoComplete };
-  return row.multiline
-    ? <TextArea {...field} onKeyDown={submitOnEnter} onChange={event => edit.setDraft(event.target.value)} />
-    : <TextField {...field} type={row.type} inputMode={row.inputMode} onChange={event => edit.setDraft(event.target.value)} />;
+function FactField({ field, value, error, onChange }: { field: Field; value: string; error?: string; onChange: (value: string) => void }) {
+  const props = { label: field.label, hint: field.hint, value, error, autoComplete: field.autoComplete };
+  if (field.options) return <SelectField {...props} onChange={event => onChange(event.target.value)}>
+    {field.options.map(option => <option key={option}>{option}</option>)}
+  </SelectField>;
+  return field.multiline
+    ? <TextArea {...props} onKeyDown={submitOnEnter} onChange={event => onChange(event.target.value)} />
+    : <TextField {...props} type={field.type} inputMode={field.inputMode} onChange={event => onChange(event.target.value)} />;
 }
 
-function FactModal({ row, edit }: { row?: KeyValueSetting; edit: FactEdit }) {
+function FactModal({ rows, edit }: { rows: readonly KeyValueSetting[]; edit: FactEdit }) {
   const words = useKitWords();
   const form = useId();
+  const row = edit.editing && rows[edit.editing.index];
+  const request = edit.editing?.mode === 'request';
+  const title = !row ? '' : request ? words.requestTitle(row.label) : words.factTitle(lines(row.value).length ? 'edit' : 'add', row.label);
+  const fields = row ? fieldsOf(row, request ? 'request' : 'edit', words).fields : [];
   const submit = (event: FormEvent) => {
     event.preventDefault();
     void edit.save();
   };
-  return <Modal open={row != null} title={row ? words.factTitle(edit.verb, row.label) : ''} onClose={edit.close}
+  return <Modal open={row != null} title={title} onClose={edit.close}
     footer={<><Button variant="ghost" onClick={edit.close}>{words.cancel}</Button>
-      <Button variant="primary" type="submit" form={form} busy={edit.saving} completionMessage="">{words.save}</Button></>}>
-    {row && <form id={form} onSubmit={submit}>
-      <FactField row={row} edit={edit} />
+      <Button variant="primary" type="submit" form={form} busy={edit.waiting} completionMessage="">{request ? words.sendRequest : words.update}</Button></>}>
+    {row && <form id={form} className="ui-kv__parts" onSubmit={submit}>
+      {fields.map((field, at) => <div key={at} className={field.width ? `ui-kv__part ui-kv__part--${field.width}` : 'ui-kv__part'}>
+        <FactField field={field} value={edit.draft[at] ?? ''} error={at === fields.length - 1 ? edit.error : undefined} onChange={value => edit.change(at, value)} />
+      </div>)}
     </form>}
   </Modal>;
 }
-
-type FactEndProps = { row: KeyValueSetting; lab: string; shown: boolean; onToggle: () => void; onEdit: () => void };
 
 function FactGlyphs({ row, masked, onToggle }: { row: KeyValueSetting; masked: boolean; onToggle: () => void }) {
   const words = useKitWords();
   if (row.mask == null && !row.copy) return null;
   return <span className="ui-glyph-after">{'\u2060'}
     {row.mask != null && <GlyphAction glyph={masked ? 'eye' : 'eyeOff'} name={words.fieldAction(masked ? 'show' : 'hide', row.label)} onClick={onToggle} />}
-    {row.copy && <CopyGlyph value={row.value!} label={row.label} />}
+    {row.copy && <CopyGlyph value={lines(row.value).join('\n')} label={row.label} />}
   </span>;
 }
 
-function FactEnd({ row, lab, shown, onToggle, onEdit }: FactEndProps) {
+function FactValue({ row, shown, onToggle }: { row: KeyValueSetting; shown: boolean; onToggle: () => void }) {
   const words = useKitWords();
+  const shownLines = lines(row.value);
+  if (!shownLines.length) return row.mask == null ? null
+    : <div className="ui-kv__value"><span aria-hidden="true">{row.mask}</span><span className="ui-sr">{words.hidden}</span></div>;
   const masked = row.mask != null && !shown;
-  const value = row.value ? masked ? row.mask : row.value : null;
-  return <dd className="ui-card__end">
-    {value != null && <span className="ui-kv__end-value">{value}<FactGlyphs row={row} masked={masked} onToggle={onToggle} /></span>}
-    {row.onSave && row.locked == null
-      ? <Button variant="link" size="sm" id={`${lab}-edit`} aria-labelledby={`${lab}-edit ${lab}`}
-        className={row.value ? 'ui-kv__action' : undefined} onClick={onEdit}>{row.value ? words.edit : words.add}</Button>
-      : value == null && '—'}
+  if (masked) return <div className="ui-kv__value">{row.mask}<FactGlyphs row={row} masked onToggle={onToggle} /></div>;
+  return <div className="ui-kv__value">{shownLines.map((line, at) => <span key={at} className="ui-kv__line">{line}
+    {at === shownLines.length - 1 && <FactGlyphs row={row} masked={false} onToggle={onToggle} />}</span>)}</div>;
+}
+
+function actionOf(row: KeyValueSetting, words: KitWords): [string, Mode] | null {
+  if (row.locked != null) return row.onRequest ? [words.requestChange, 'request'] : null;
+  if (!row.onSave && !row.onEdit) return null;
+  if (lines(row.value).length) return [words.edit, 'edit'];
+  return [row.mask != null ? words.change : words.add, 'edit'];
+}
+
+type FactEndProps = { row: KeyValueSetting; lab: string; shown: boolean; status?: SaveStatus; onToggle: () => void; onOpen: (mode: Mode) => void; onRetry: () => void };
+
+function FactEnd({ row, lab, shown, status, onToggle, onOpen, onRetry }: FactEndProps) {
+  const words = useKitWords();
+  const action = actionOf(row, words);
+  const link = useRef<HTMLButtonElement>(null);
+  const value = <FactValue row={row} shown={shown} onToggle={onToggle} />;
+  if (!action) return <dd className="ui-kv__end">{lines(row.value).length || row.mask != null ? value : '—'}</dd>;
+  const [name, mode] = action;
+  return <dd className="ui-kv__end">
+    {value}
+    <div className="ui-kv__act">
+      <Button ref={link} variant="link" size="sm" iconRight="chevronRight" id={`${lab}-act`} aria-labelledby={`${lab}-act ${lab}`}
+        onClick={() => (mode === 'edit' && row.onEdit ? row.onEdit() : onOpen(mode))}>{name}</Button>
+      <span role="status" className={status === 'failed' ? 'ui-kv__status ui-kv__status--failed' : 'ui-kv__status'}>
+        {status && words[status === 'failed' ? 'notSaved' : status]}
+      </span>
+      {status === 'failed' && <Button variant="link" size="sm" id={`${lab}-retry`} aria-labelledby={`${lab}-retry ${lab}`} onClick={() => {
+        link.current?.focus();
+        onRetry();
+      }}>{words.retry}</Button>}
+    </div>
   </dd>;
 }
 
-function SettingRows({ rows, className, ...rest }: ListProps & { rows: readonly KeyValueSetting[] }) {
+function FactLabel({ row, lab, open, onToggle }: { row: KeyValueSetting; lab: string; open: boolean; onToggle: () => void }) {
   const words = useKitWords();
+  return <dt>
+    <div className="lab"><span id={lab}>{row.label}</span>{row.locked != null
+      && <Button variant="ghost" size="xs" iconOnly icon="info" className="ui-kv__about" aria-label={words.about(row.label)}
+        aria-expanded={open} aria-controls={`${lab}-note`} onClick={onToggle} />}</div>
+    {row.hint != null && <div className="hint">{row.hint}</div>}
+    {row.locked != null && <div className="hint ui-kv__note" id={`${lab}-note`} hidden={!open}>{row.locked}</div>}
+  </dt>;
+}
+
+function useNote() {
+  const [note, setNote] = useState<number | null>(null);
+  const list = useRef<HTMLDListElement>(null);
+  useEffect(() => {
+    if (note == null) return;
+    const row = () => list.current?.children[note];
+    const away = (event: Event) => { if (!row()?.querySelector('dt')?.contains(event.target as Node)) setNote(null); };
+    const escape = (event: globalThis.KeyboardEvent) => { if (event.key === 'Escape') setNote(null); };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', away);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [note]);
+  return { note, list, toggle: (index: number) => setNote(now => (now === index ? null : index)) };
+}
+
+function SettingRows({ rows, className, ...rest }: ListProps & { rows: readonly KeyValueSetting[] }) {
   const id = useId();
-  const edit = useFactEdit(rows);
+  const saves = useSaveStatus(rows);
+  const edit = useFactEdit(rows, saves.track);
+  const notes = useNote();
   const [shown, setShown] = useState<ReadonlySet<number>>(new Set());
   const toggle = (index: number) => setShown(open => {
     const next = new Set(open);
@@ -152,16 +278,13 @@ function SettingRows({ rows, className, ...rest }: ListProps & { rows: readonly 
   });
 
   return (
-    <dl {...rest} className={['ui-kv ui-kv--settings', className].filter(Boolean).join(' ')}>
+    <dl {...rest} ref={notes.list} className={['ui-kv ui-kv--settings', className].filter(Boolean).join(' ')}>
       {rows.map((row, index) => <div className="ui-card__row" key={index}>
-        <dt>
-          <div className="lab" id={`${id}-${index}`}>{row.label}{row.locked != null
-            && <span className="ui-kv__lock"><Icon name="lock" /><span className="ui-sr">{words.locked}</span></span>}</div>
-          {(row.locked ?? row.hint) != null && <div className="hint">{row.locked ?? row.hint}</div>}
-        </dt>
-        <FactEnd row={row} lab={`${id}-${index}`} shown={shown.has(index)} onToggle={() => toggle(index)} onEdit={() => edit.open(index)} />
+        <FactLabel row={row} lab={`${id}-${index}`} open={notes.note === index} onToggle={() => notes.toggle(index)} />
+        <FactEnd row={row} lab={`${id}-${index}`} shown={shown.has(index)} status={row.status ?? (row.onEdit ? undefined : saves.status[index])}
+          onToggle={() => toggle(index)} onOpen={mode => edit.open(index, mode)} onRetry={() => (row.onRetry ? row.onRetry() : saves.retry(index))} />
       </div>)}
-      <FactModal row={edit.editing == null ? undefined : rows[edit.editing]} edit={edit} />
+      <FactModal rows={rows} edit={edit} />
     </dl>
   );
 }
