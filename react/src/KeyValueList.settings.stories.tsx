@@ -3,7 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { KeyValueList } from './KeyValueList';
 import { Settings, type SettingsServer } from './showcases/Settings';
 
-const meta: Meta<typeof KeyValueList> = { id: 'react-keyvaluelist-settings', title: 'Components/KeyValueList settings', component: KeyValueList };
+const meta: Meta<typeof KeyValueList> = { id: 'react-keyvaluelist-settings', title: 'Components/KeyValueList settings', component: KeyValueList, parameters: { layout: 'fullscreen' } };
 export default meta;
 
 type Canvas = ReturnType<typeof within>;
@@ -53,5 +53,5 @@ export const Hint = played(async (canvas) => {
   await userEvent.click(canvas.getByRole('button', { name: 'About legal name' }));
   await expect(canvas.getByText('Your legal name comes from your identity check. Support changes it.')).toBeVisible();
 });
-export const RequestChange = played(open('Request change Legal name', 'Request a change to legal name'));
+export const RequestChange = played(open('Request change Legal name', 'Request a change to your legal name'));
 export const DeleteConfirm = played(open('Delete account', 'Delete this account?'));

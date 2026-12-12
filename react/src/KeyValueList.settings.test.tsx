@@ -5,6 +5,7 @@ import axe from 'axe-core';
 import type { ReactElement } from 'react';
 import { KeyValueList, type KeyValueSetting } from './KeyValueList';
 import * as states from './KeyValueList.settings.stories';
+import { Settings } from './showcases/Settings';
 
 afterEach(cleanup);
 
@@ -121,6 +122,7 @@ it('says Error: Not saved. with Retry after a refused or thrown save, and Retry 
   expect(await screen.findByText('Error: Not saved.')).toBe(statusOf('Edit Trading name'));
   await user.click(screen.getByRole('button', { name: 'Retry Trading name' }));
   expect(statusOf('Edit Trading name')).toHaveTextContent('Saving…');
+  expect(screen.getByRole('button', { name: 'Edit Trading name' })).toHaveFocus();
   expect(screen.queryByRole('button', { name: 'Retry Trading name' })).toBeNull();
   await act(async () => again.answer());
   expect(statusOf('Edit Trading name')).toHaveTextContent('Saved');
@@ -189,16 +191,20 @@ it('opens a fact of several parts with one field for each part, and gives the pa
   render(<KeyValueList form="settings" rows={[{ label: 'Address', value: ['12 Quay Road', 'United Kingdom'], onSave, parts: [
     { label: 'Country', value: 'United Kingdom', options: ['United Kingdom', 'Spain'], autoComplete: 'country-name' },
     { label: 'Address line 1', value: '12 Quay Road', autoComplete: 'address-line1' },
+    { label: 'Postal code', value: 'NP4 2AB', width: 'third' },
   ] }]} />);
   await user.click(screen.getByRole('button', { name: 'Edit Address' }));
   const dialog = screen.getByRole('dialog', { name: 'Edit address' });
+  expect(within(dialog).getByRole('textbox', { name: 'Postal code' }).closest('.ui-kv__part')).toHaveClass('ui-kv__part--third');
+  expect(within(dialog).getByRole('textbox', { name: 'Address line 1' }).closest('.ui-kv__part')).toHaveClass('ui-kv__part', { exact: true });
   const country = within(dialog).getByRole('combobox', { name: 'Country' });
   expect(country).toHaveFocus();
   expect(country).toHaveValue('United Kingdom');
   expect(within(dialog).getByRole('textbox', { name: 'Address line 1' })).toHaveAttribute('autocomplete', 'address-line1');
   await user.selectOptions(country, 'Spain');
-  await user.type(within(dialog).getByRole('textbox', { name: 'Address line 1' }), ' B{Enter}');
-  expect(onSave).toHaveBeenCalledWith('Spain\n12 Quay Road B', ['Spain', '12 Quay Road B']);
+  await user.type(within(dialog).getByRole('textbox', { name: 'Address line 1' }), ' B');
+  await user.click(within(dialog).getByRole('button', { name: 'Update' }));
+  expect(onSave).toHaveBeenCalledWith('Spain\n12 Quay Road B\nNP4 2AB', ['Spain', '12 Quay Road B', 'NP4 2AB']);
 });
 
 it('opens the note of a fixed value from its info button, and closes it with Escape or a press outside', async () => {
@@ -228,7 +234,7 @@ it('sends a change request of a fixed value from its own modal, and waits for th
   const onRequest = vi.fn().mockReturnValueOnce('Enter the new name.').mockReturnValueOnce(answer.promise);
   render(<KeyValueList form="settings" rows={[{ label: 'Legal name', value: 'Sam Rivera', locked: 'Support changes it.', onRequest }]} />);
   await user.click(screen.getByRole('button', { name: 'Request change Legal name' }));
-  const dialog = screen.getByRole('dialog', { name: 'Request a change to legal name' });
+  const dialog = screen.getByRole('dialog', { name: 'Request a change to your legal name' });
   const field = within(dialog).getByRole('textbox', { name: 'New legal name' });
   expect(field).toHaveValue('');
   expect(field).toHaveAccessibleDescription('Support changes it.');
@@ -292,6 +298,56 @@ it('has no axe violations in setting rows, at rest, with a note open, a failed s
   await user.click(screen.getByRole('button', { name: 'Update' }));
   await screen.findByRole('alert');
   expect((await axe.run(document.body, rules)).violations).toEqual([]);
+});
+
+it('lays the settings page in the main column, with the delete button in the value column', () => {
+  render(<Settings />);
+  expect(screen.getByRole('main')).toHaveClass('ui-app__main');
+  expect(screen.getByRole('button', { name: 'Delete account' }).closest('dd')).toHaveClass('ui-kv__end');
+});
+
+it('says an email change in the emails modal, not in a toast, and gives the focus back to Add', async () => {
+  const user = userEvent.setup();
+  render(<Settings />);
+  await user.click(screen.getByRole('button', { name: 'Edit Emails' }));
+  const dialog = screen.getByRole('dialog', { name: 'Emails' });
+  await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+  await user.type(within(dialog).getByRole('textbox', { name: 'New email address' }), 'sam.home@example.com{Enter}');
+  expect(within(dialog).getByRole('button', { name: 'Add' })).toHaveFocus();
+  expect(within(dialog).getByText('Email added')).toHaveAttribute('role', 'status');
+  expect(within(dialog).getByText('sam.home@example.com')).toBeVisible();
+  expect(document.querySelector('.ui-toast')).toBeNull();
+});
+
+it('shows each password error under its own field, and puts the focus on the first', async () => {
+  const user = userEvent.setup();
+  render(<Settings />);
+  await user.click(screen.getByRole('button', { name: 'Change Password' }));
+  const dialog = screen.getByRole('dialog', { name: 'Change password' });
+  await user.click(within(dialog).getByRole('button', { name: 'Update' }));
+  expect(within(dialog).getByLabelText('Current password')).toHaveFocus();
+  expect(within(dialog).getByLabelText('Current password')).toHaveAccessibleDescription('Enter your current password.');
+  expect(within(dialog).getByLabelText('New password')).toHaveAccessibleDescription('Enter a new password of 12 or more characters.');
+});
+
+it('saves the Theme row on a pick in the theme modal', async () => {
+  const user = userEvent.setup();
+  render(<Settings server="hold" />);
+  await user.click(screen.getByRole('button', { name: 'Edit Theme' }));
+  const cards = within(screen.getByRole('dialog', { name: 'Theme' })).getAllByRole('radio');
+  const first = cards.find(card => (card as HTMLInputElement).checked)!;
+  await user.click(cards.find(card => card !== first)!);
+  expect(statusOf('Edit Theme')).toHaveTextContent('Saving…');
+  await user.click(first);
+});
+
+it('gives the three groups of the notifications modal one label style', async () => {
+  const user = userEvent.setup();
+  render(<Settings />);
+  await user.click(screen.getByRole('button', { name: 'Edit Notifications' }));
+  const dialog = screen.getByRole('dialog', { name: 'Edit notifications' });
+  expect(['Email notifications', 'Summary email', 'Desktop alerts'].map(label => within(dialog).getByText(label).className))
+    .toEqual(['ui-field__label', 'ui-field__label', 'ui-field__label']);
 });
 
 const played = ['Saving', 'Saved', 'Failed', 'NameEditor', 'AddressEditor', 'EmailsEditor', 'PasswordEditor', 'ThemeEditor',

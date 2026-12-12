@@ -469,7 +469,7 @@ English can choose the correct form.
 | `hidden` | Hidden | The spoken name of the mask of a secret on a `KeyValueList` setting row |
 | `about(label)` | About legal name | The info button of a `locked` `KeyValueList` setting row |
 | `requestChange`, `sendRequest` | Request change, Send request | The link of a `locked` setting row and the button of its request modal |
-| `requestTitle(label)`, `newValue(label)` | Request a change to legal name, New legal name | The title and the field of the request modal |
+| `requestTitle(label)`, `newValue(label)` | Request a change to your legal name, New legal name | The title and the field of the request modal |
 | `fileCount(count, limit, uploading)` | 2 of 5 files, 1 uploading | The count above the list of `FileField`. `limit` is `undefined` when the field has no limit |
 | `removeAll` | Remove all | The button above the list of `FileField` |
 | `remove`, `retry` | Remove, Retry | The buttons of a file row in `FileField` and `FileDrop`. `retry` is also the link after a failed save of a `KeyValueList` setting row |

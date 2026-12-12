@@ -35,6 +35,10 @@
 .ui-kv__act { display: flex; align-items: center; gap: var(--space-3); min-height: 1lh; margin-top: var(--space-1); white-space: nowrap; }
 .ui-kv__status { color: var(--text); }
 .ui-kv__status--failed { color: var(--pink); }
+.ui-kv__parts { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-3); }
+.ui-kv__part { flex: 0 0 100%; min-width: 0; }
+.ui-kv__part--half { flex-basis: calc((100% - var(--space-3)) / 2); }
+.ui-kv__part--third { flex-basis: calc((100% - 2 * var(--space-3)) / 3); }
 @media (max-width: 560px) {
   /* Two pairs to a row cannot fit on a phone, so only that variant stacks. A
      single column keeps its value beside its label: the pair stays on one row
@@ -46,5 +50,6 @@
   .ui-kv--two-columns > .ui-drawer__row {
     display: block;
   }
-  .ui-kv--settings > .ui-card__row { grid-template-columns: minmax(0, 1fr); }
+  .ui-kv--settings > .ui-card__row { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-2); }
+  .ui-kv__part--half, .ui-kv__part--third { flex-basis: 100%; }
 }

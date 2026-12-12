@@ -16,7 +16,7 @@ export type KeyValueRow = {
 type FieldOptions = Pick<TextFieldProps, 'type' | 'inputMode' | 'autoComplete'>;
 type Answer = string | void | Promise<string | void>;
 
-export type KeyValuePart = { label: string; value: string; options?: readonly string[] } & FieldOptions;
+export type KeyValuePart = { label: string; value: string; options?: readonly string[]; width?: 'half' | 'third' } & FieldOptions;
 export type SaveStatus = 'saving' | 'saved' | 'failed';
 
 export type KeyValueSetting = {
@@ -176,9 +176,10 @@ function FactModal({ rows, edit }: { rows: readonly KeyValueSetting[]; edit: Fac
   return <Modal open={row != null} title={title} onClose={edit.close}
     footer={<><Button variant="ghost" onClick={edit.close}>{words.cancel}</Button>
       <Button variant="primary" type="submit" form={form} busy={edit.waiting} completionMessage="">{request ? words.sendRequest : words.update}</Button></>}>
-    {row && <form id={form} className="ui-stack" onSubmit={submit}>
-      {fields.map((field, at) => <FactField key={at} field={field}
-        value={edit.draft[at] ?? ''} error={at === fields.length - 1 ? edit.error : undefined} onChange={value => edit.change(at, value)} />)}
+    {row && <form id={form} className="ui-kv__parts" onSubmit={submit}>
+      {fields.map((field, at) => <div key={at} className={field.width ? `ui-kv__part ui-kv__part--${field.width}` : 'ui-kv__part'}>
+        <FactField field={field} value={edit.draft[at] ?? ''} error={at === fields.length - 1 ? edit.error : undefined} onChange={value => edit.change(at, value)} />
+      </div>)}
     </form>}
   </Modal>;
 }
@@ -215,18 +216,22 @@ type FactEndProps = { row: KeyValueSetting; lab: string; shown: boolean; status?
 function FactEnd({ row, lab, shown, status, onToggle, onOpen, onRetry }: FactEndProps) {
   const words = useKitWords();
   const action = actionOf(row, words);
+  const link = useRef<HTMLButtonElement>(null);
   const value = <FactValue row={row} shown={shown} onToggle={onToggle} />;
   if (!action) return <dd className="ui-kv__end">{lines(row.value).length || row.mask != null ? value : '—'}</dd>;
   const [name, mode] = action;
   return <dd className="ui-kv__end">
     {value}
     <div className="ui-kv__act">
-      <Button variant="link" size="sm" iconRight="chevronRight" id={`${lab}-act`} aria-labelledby={`${lab}-act ${lab}`}
+      <Button ref={link} variant="link" size="sm" iconRight="chevronRight" id={`${lab}-act`} aria-labelledby={`${lab}-act ${lab}`}
         onClick={() => (mode === 'edit' && row.onEdit ? row.onEdit() : onOpen(mode))}>{name}</Button>
       <span role="status" className={status === 'failed' ? 'ui-kv__status ui-kv__status--failed' : 'ui-kv__status'}>
         {status && words[status === 'failed' ? 'notSaved' : status]}
       </span>
-      {status === 'failed' && <Button variant="link" size="sm" id={`${lab}-retry`} aria-labelledby={`${lab}-retry ${lab}`} onClick={onRetry}>{words.retry}</Button>}
+      {status === 'failed' && <Button variant="link" size="sm" id={`${lab}-retry`} aria-labelledby={`${lab}-retry ${lab}`} onClick={() => {
+        link.current?.focus();
+        onRetry();
+      }}>{words.retry}</Button>}
     </div>
   </dd>;
 }

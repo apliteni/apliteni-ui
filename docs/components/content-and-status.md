@@ -143,7 +143,9 @@ of emails.
   and fills a known value. `multiline` makes the field a `TextArea`. Enter updates, and
   Shift+Enter adds a new line.
 - `parts` gives a fact of several parts, such as an address, one field for each part. A part with
-  `options` is a select. `onSave` gets the typed text, and the text of each part in order.
+  `options` is a select. A part with `width` set to `half` or `third` takes that part of the form,
+  and the next short part stands beside it. At 560px or narrower each part takes the full width.
+  `onSave` gets the typed text, and the text of each part in order.
 - Escape and Cancel close the modal with no change. After Update or Cancel, the focus goes back to
   the link.
 - To keep the modal open with an error line, return the error text from `onSave` at once, or throw
@@ -151,7 +153,11 @@ of emails.
 - Otherwise Update closes the modal at once. Put the new value in `rows` before `onSave` returns.
   While the promise that `onSave` returns waits, the line of the link says "Saving…", and then
   "Saved". A promise that ends with an error text or rejects shows "Error: Not saved." and Retry
-  on the same line. The row keeps the new value. Retry sends the same value again.
+  on the same line. The row keeps the new value. Retry sends the same value again, and the focus
+  goes to the row's link.
+- The modal shows only an error that `onSave` gives at once. An error that comes later, from the
+  promise, shows only on the row, because the modal is closed. Check a value that the screen can
+  check before `onSave` returns.
 - The status is a live region and keeps the row's height. A new save of the row replaces its
   status, and the row ignores the answer of an earlier save. Show no toast after a row save.
 - `locked` puts an info button after the label. The button opens the note under the hint, and

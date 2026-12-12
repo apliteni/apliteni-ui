@@ -164,7 +164,7 @@ const ENGLISH: KitWords = {
   hidden: 'Hidden',
   about: (label) => `About ${lowerFirst(label)}`,
   requestChange: 'Request change',
-  requestTitle: (label) => `Request a change to ${lowerFirst(label)}`,
+  requestTitle: (label) => `Request a change to your ${lowerFirst(label)}`,
   newValue: (label) => `New ${lowerFirst(label)}`,
   sendRequest: 'Send request',
   fileCount: (count, limit, uploading) =>

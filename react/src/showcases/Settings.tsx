@@ -15,8 +15,8 @@ const ADDRESS_PARTS = [
   { label: 'Address line 1', autoComplete: 'address-line1' },
   { label: 'Address line 2', autoComplete: 'address-line2' },
   { label: 'City', autoComplete: 'address-level2' },
-  { label: 'Region', autoComplete: 'address-level1' },
-  { label: 'Postal code', autoComplete: 'postal-code' },
+  { label: 'Region', autoComplete: 'address-level1', width: 'half' },
+  { label: 'Postal code', autoComplete: 'postal-code', width: 'third' },
 ] as const;
 const SUMMARY = { day: 'A summary email every day', week: 'A summary email every week', never: 'No summary email' };
 
@@ -106,7 +106,8 @@ function PreferenceCards({ page }: { page: Page }) {
   return <>
     <Card elevation="flat" title="Preferences" rows="lines">
       <KeyValueList form="settings" rows={[
-        { label: 'Theme', hint: 'The colour theme of the product.', value: theme.labels[theme.theme], onEdit: () => page.setEditor('theme') },
+        { label: 'Theme', hint: 'The colour theme of the product.', value: theme.labels[theme.theme], onEdit: () => page.setEditor('theme'),
+          status: status.theme, onRetry: () => save('theme') },
         { label: 'Workspace URL', hint: 'The address of your team\'s workspace.', value: page.workspace,
           onSave: value => (/^[a-z0-9-]+$/.test(value) ? page.saveWorkspace(value) : 'Use only small letters, numbers and dashes.') },
         { label: 'Notifications', hint: 'What we send you, and how often.', value: notificationLines(page.notifications),
@@ -120,10 +121,10 @@ function PreferenceCards({ page }: { page: Page }) {
       ]} />
     </Card>
     <Card elevation="flat" title="Danger zone" rows="lines">
-      <div className="ui-card__row">
-        <div><div className="lab">Delete account</div><div className="hint">Delete the account of {page.emails[0]} for good.</div></div>
-        <Button variant="ghost-danger" icon="trash" onClick={() => page.setEditor('delete')}>Delete account</Button>
-      </div>
+      <dl className="ui-kv ui-kv--settings"><div className="ui-card__row">
+        <dt><div className="lab">Delete account</div><div className="hint">Delete the account of {page.emails[0]} for good.</div></dt>
+        <dd className="ui-kv__end"><Button variant="ghost-danger" icon="trash" onClick={() => page.setEditor('delete')}>Delete account</Button></dd>
+      </div></dl>
     </Card>
   </>;
 }
@@ -135,12 +136,9 @@ function Editors({ page }: { page: Page }) {
     toast({ tone: 'success', title });
   };
   return <>
-    <EmailsModal open={editor === 'emails'} emails={page.emails} onClose={close} onChange={(next, word) => {
-      page.setEmails(next);
-      toast({ tone: 'success', title: word });
-    }} />
+    <EmailsModal open={editor === 'emails'} emails={page.emails} onClose={close} onChange={page.setEmails} />
     <PasswordModal open={editor === 'password'} onClose={close} onUpdate={() => done('Password changed')} />
-    <ThemeModal open={editor === 'theme'} onClose={close} />
+    <ThemeModal open={editor === 'theme'} onClose={close} onPick={() => page.groups.save('theme')} />
     <NotificationsModal open={editor === 'notifications'} start={page.notifications} onClose={close} onUpdate={page.updateNotifications} />
     <PrivacyModal open={editor === 'privacy'} start={page.dataUse} onClose={close} onUpdate={page.updatePrivacy} />
     <Confirm open={editor === 'delete'} title="Delete this account?" danger confirmLabel="Delete account" cancelLabel="Cancel"
@@ -156,11 +154,11 @@ function SettingsRows({ server }: { server: SettingsServer }) {
 
 export function Settings({ server = 'sample' }: { server?: SettingsServer }) {
   return <Toast>
-    <div style={{ maxWidth: 'var(--measure)' }}>
+    <main className="ui-app__main">
       <div className="ui-card-stack">
         <h1 className="ui-page-title">Settings</h1>
         <SettingsRows server={server} />
       </div>
-    </div>
+    </main>
   </Toast>;
 }
