@@ -185,7 +185,6 @@ export const ForecastLine: StoryObj = { render: forecast(true) };
  *  none does, and every other label steps back from November. */
 export const TwentyFourMonths: StoryObj = {
   render: () => (
-    // The card's padding and the value axis take 86px, so the chart is 154px. The word "Projected" keeps 44px of it, so the plot is 110px.
     <div style={{ width: 240 }}>
       <Card title="Cash in">
         <Chart title="Cash in by month, two years, with three projected months" height={154}
