@@ -78,23 +78,25 @@ function ZoneField({ id, full, open, over, disabled, accept, note, errors, input
 
 type ZoneListProps = Pick<FileDropZoneProps, 'files' | 'limit' | 'disabled' | 'onRemove' | 'onRetry' | 'onCancel' | 'onRemoveAll'> & {
   leaving: (file?: FileDropFile) => void;
+  say: (words: string) => void;
   replace: (file: FileDropFile) => void;
   canReplace: boolean;
 };
 
-function ZoneList({ files, limit, disabled, onRemove, onRetry, onCancel, onRemoveAll, leaving, replace, canReplace }: ZoneListProps) {
+function ZoneList({ files, limit, disabled, onRemove, onRetry, onCancel, onRemoveAll, leaving, say, replace, canReplace }: ZoneListProps) {
   const words = useKitWords();
   const [asking, setAsking] = useState(false);
   const uploading = files.filter(file => (file.status ?? 'uploading') === 'uploading').length;
   const leave = (handler: ((file: FileDropFile) => void) | undefined, file: FileDropFile) =>
     handler && (() => { leaving(file); handler(file); });
+  const cancel = onCancel && ((file: FileDropFile) => { onCancel(file); say(words.uploadCancelled(file.name)); });
   const removeAll = () => { setAsking(false); leaving(); onRemoveAll?.(); };
   return <div>
     <FileList files={files} count={words.fileCount(files.length, limit, uploading)} rowClassName="ui-drop__row"
       action={onRemoveAll && files.length >= REMOVE_ALL_FROM && <Button variant="ghost-danger" size="sm" disabled={disabled}
         aria-haspopup="dialog" onClick={() => setAsking(true)}>{words.removeAll}</Button>}
       row={file => <FileRow file={file} disabled={disabled}
-        onRemove={leave(onRemove, file)} onCancel={leave(onCancel, file)} onRetry={withFile(onRetry, file)}
+        onRemove={leave(onRemove, file)} onCancel={leave(cancel, file)} onRetry={withFile(onRetry, file)}
         onReplace={canReplace ? () => replace(file) : undefined} />} />
     <Confirm open={asking} danger title={words.removeAllTitle(files.length)} body={words.removeAllBody(uploading)}
       confirmLabel={words.removeAll} cancelLabel={words.keepFiles} onConfirm={removeAll} onCancel={() => setAsking(false)} />
@@ -110,6 +112,7 @@ export function FileDropZone(props: FileDropZoneProps) {
   const replacer = useRef<HTMLInputElement>(null);
   const replacing = useRef<FileDropFile | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
+  const [said, say] = useState('');
   const leaving = useRefocus(part, files);
   const full = limit !== undefined && files.length >= limit;
   const open = !disabled && !full;
@@ -130,6 +133,7 @@ export function FileDropZone(props: FileDropZoneProps) {
     if (!next || !old || !sort([next], old).length) return;
     leaving(old);
     onReplace?.(old, next);
+    say(words.fileReplaced(next.name, old.name));
   };
   const paste = (event: ClipboardEvent) => {
     const pasted = Array.from(event.clipboardData.files);
@@ -141,9 +145,10 @@ export function FileDropZone(props: FileDropZoneProps) {
   return <div ref={part} className={cx('ui-drop', 'ui-drop--zone', disabled && 'is-disabled', className)} {...handlers} onPaste={paste}>
     <ZoneField id={id} full={full} open={open} over={Boolean(dragging ?? over) && open} disabled={disabled}
       accept={accept} note={note} errors={errors} input={input} take={take} />
-    {files.length > 0 && <ZoneList {...props} leaving={leaving} canReplace={Boolean(onReplace)}
+    {files.length > 0 && <ZoneList {...props} leaving={leaving} say={say} canReplace={Boolean(onReplace)}
       replace={file => { replacing.current = file; replacer.current?.click(); }} />}
     <input ref={replacer} type="file" accept={accept} hidden tabIndex={-1} disabled={disabled}
       onChange={event => replace(chosen(event.currentTarget)[0])} />
+    <div className="ui-sr" role="status">{said}</div>
   </div>;
 }

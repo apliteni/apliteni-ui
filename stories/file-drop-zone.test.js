@@ -1,8 +1,8 @@
-/* Walk the file drop zone on each review size and device: paste, a refused drop, a remove, Remove all
- * with its question, and a scroll. After each step: the focus stays where the step leaves it, Escape
- * closes the question, a fixed element that already shows moves 1px or less, the layout shift stays under 0.1, and the
- * page never scrolls sideways. A fixed box that gains or loses a child, such as the toast stack, grows
- * by design and is left out of the move check.
+/* Walk the file drop zone on each review size and device: paste, a refused drop, a remove, an Undo
+ * over the limit, a replace, Remove all with its question, and a scroll. After each step: the focus
+ * stays where the step leaves it, Escape closes the question, a fixed element that already shows moves
+ * 1px or less, the layout shift stays under 0.1, and the page never scrolls sideways. A fixed box that
+ * gains or loses a child, such as the toast stack, grows by design and is left out of the move check.
  *
  * Limits: Chromium only, in the light theme with the default accent. A synthetic drop and paste stand
  * in for the operating system's, so the walk proves what the part does with the files, not the
@@ -58,6 +58,7 @@ function readPage() {
     rows: [...document.querySelectorAll('.ui-file__rows .ui-drop__name')].map((el) => el.textContent.trim()),
     errors: [...document.querySelectorAll('.ui-field__error')].map((el) => el.textContent.trim()),
     dialog: Boolean(document.querySelector('[role="alertdialog"]')),
+    said: document.querySelector('.ui-drop--zone > [role="status"]')?.textContent ?? '',
   };
 }
 
@@ -130,6 +131,31 @@ async function walk(page, name, how) {
     await page.getByText(/ removed$/).waitFor();
     const focused = await page.evaluate(() => document.activeElement.closest('li')?.textContent ?? '');
     assert.ok(focused.includes(next.trim()), `${name}: the focus did not move to the next row`);
+  });
+
+  await step(page, `${name}, Undo over the limit`, async () => {
+    const gone = (await page.getByText(/ removed$/).textContent()).replace(/ removed$/, '');
+    await page.locator('.ui-drop--zone .ui-file').evaluate((zone) => {
+      const files = new DataTransfer();
+      for (let i = 1; i <= 7; i += 1) files.items.add(new File(['demo'], `receipt-${i}.pdf`, { type: 'application/pdf' }));
+      zone.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: files }));
+    });
+    await page.getByText('Limit reached').waitFor();
+    await press(how, page.getByRole('button', { name: 'Undo' }));
+    await page.getByText(`${gone} was not added, because the limit is 10 files.`).waitFor();
+    const got = await page.evaluate(readPage);
+    assert.equal(got.rows.length, 10, `${name}: Undo went over the limit`);
+    assert.ok(!got.rows.includes(gone), `${name}: Undo put the file back over the limit`);
+  });
+
+  await step(page, `${name}, replace`, async () => {
+    const row = page.locator('.ui-file__rows > li', { hasText: 'hotel-invoice-lisbon.pdf' });
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), press(how, row.getByRole('button', { name: 'Replace' }))]);
+    await chooser.setFiles({ name: 'hotel-invoice-corrected.pdf', mimeType: 'application/pdf', buffer: Buffer.from('demo') });
+    await page.getByText('hotel-invoice-corrected.pdf', { exact: true }).waitFor();
+    const got = await page.evaluate(readPage);
+    assert.equal(got.said, 'hotel-invoice-corrected.pdf replaces hotel-invoice-lisbon.pdf.', `${name}: the status line`);
+    assert.ok(!got.rows.includes('hotel-invoice-lisbon.pdf'), `${name}: the old row stayed`);
   });
 
   await step(page, `${name}, Remove all and Escape`, async () => {

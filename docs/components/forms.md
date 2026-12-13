@@ -318,17 +318,22 @@ The zone checks each file before it reaches `onFiles`: the type against `accept`
 error under the zone names the file and its fault, and the next add clears it. At `limit` files the
 zone takes nothing and says "Limit reached. Remove a file to add another."
 
-Each row shows the actions you pass for its state, and each action gets the file of its row. An uploading row shows Cancel, a failed row
-Retry when `retryable` and Remove, and a done row Replace and Remove. Remove is a quiet red button.
+Each row shows the actions you pass for its state, and each action gets the file of its row. An
+uploading row shows Cancel, a failed row Retry when `retryable` and Remove, and a done row Replace
+and Remove. Remove is a quiet red button.
 Replace opens the picker for one file, checks it like an add, and gives you the old file and the
 new one, so you put the new file in the old row's place. From 3 files, Remove all stands beside
 the count and asks first: the question names how many files go and how many uploads stop, and the
 safe answer Keep files has the focus. After a remove, the focus moves to the next row, or to
 Choose files when no row is left.
 
-You own the files and the undo. Show a `Toast` with an Undo of 8 seconds after a remove, and put
-the file back in its place when the user presses Undo. `FileDrop` cannot do this for you, because
-the file list and the upload are yours.
+You own the files and the undo. Show a `Toast` with an Undo of 8 seconds after a remove. When the
+user presses Undo, put the file back with `restoreFile(files, file, at, limit)`. Pass the list as
+it is at the Undo, not the list at the remove. If the list holds a file with the same name or holds
+`limit` files, `restoreFile` returns your list unchanged and the fault, `duplicate` or `limit`.
+Tell the user the fault in a toast. `FileDrop` cannot do this for you, because the file list and
+the upload are yours. A status line that only a screen reader reads says when an upload is
+cancelled and when a new file replaces an old one.
 
 **A page that takes a file anywhere.** Put `.ui-drop--page` on `.ui-drop.ui-drop--area.is-dragging`
 markup, and mount it only while a file is over the page. It is a fixed layer with the dashed accent

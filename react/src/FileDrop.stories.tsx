@@ -1,7 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { FileDrop, type FileDropFile, type FileDropProps } from './FileDrop';
 import { Toast, useToast } from './Toast';
+import { restoreFile } from './fileChecks';
+import { useKitWords } from './KitWords';
 import { Card } from './primitives/Card';
 import { EmptyState } from './EmptyState';
 import { Checkbox } from './Checkbox';
@@ -184,7 +186,7 @@ const FULL = [...MANY.map(file => ({ ...file, status: 'done' as const })),
   receipt('coffee-client-meeting.jpg', '900 KB'), receipt('metro-pass-lisbon.pdf', '120 KB')];
 const actions = { onRemove: () => {}, onRetry: () => {}, onCancel: () => {}, onReplace: () => {}, onRemoveAll: () => {} };
 const onPage = (body: ReactNode) => <div style={{ padding: 'var(--space-10) var(--space-6)' }}>
-  <div style={{ maxWidth: 'calc(var(--measure) + var(--space-6) * 2)' }}><Card>{body}</Card></div>
+  <div style={{ maxWidth: 'calc(var(--measure) + var(--space-6) * 2)' }}><Card elevation="flat">{body}</Card></div>
 </div>;
 const zone = (files: FileDropFile[], more: Partial<FileDropProps> = {}): StoryObj => ({
   parameters: { layout: 'fullscreen' },
@@ -230,7 +232,16 @@ function useUploads(start: FileDropFile[]) {
 
 function LiveZone() {
   const toast = useToast();
+  const words = useKitWords();
   const [files, setFiles] = useUploads(THREE);
+  const latest = useRef(files);
+  useEffect(() => { latest.current = files; }, [files]);
+  const undo = (gone: FileDropFile, at: number) => {
+    const { files: next, refused } = restoreFile(latest.current, gone, at, RECEIPTS.limit);
+    if (!refused) return setFiles(next);
+    toast({ tone: 'danger', compact: true, title: refused === 'duplicate'
+      ? words.fileRefused(gone.name, 'duplicate') : words.filesOverLimit([gone.name], RECEIPTS.limit) });
+  };
   const without = (gone: FileDropFile) => files.filter(file => file !== gone);
   return <FileDrop {...RECEIPTS} files={files}
     onFiles={next => setFiles([...files, ...next.map(added)])}
@@ -241,7 +252,7 @@ function LiveZone() {
       const at = files.indexOf(gone);
       setFiles(without(gone));
       toast({ title: `${gone.name} removed`, compact: true, timer: 8,
-        action: { label: 'Undo', onClick: () => setFiles(list => [...list.slice(0, at), gone, ...list.slice(at)]) } });
+        action: { label: 'Undo', onClick: () => undo(gone, at) } });
     }}
     onRemoveAll={() => {
       toast({ title: `${files.length} files removed`, compact: true });

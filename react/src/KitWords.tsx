@@ -78,6 +78,8 @@ export type KitWords = {
   removeToAdd: string;
   fileRefused: (name: string, fault: FileFault) => string;
   filesOverLimit: (names: string[], limit: number) => string;
+  uploadCancelled: (name: string) => string;
+  fileReplaced: (next: string, old: string) => string;
   removeAllTitle: (count: number) => string;
   removeAllBody: (uploading: number) => string;
   selectMonth: string;
@@ -124,6 +126,7 @@ const VERBS: Record<FieldActionVerb, string> = { show: 'Show', hide: 'Hide', cle
 const FAULTS: Record<FileFault, string> = {
   type: 'is not an accepted type', size: 'is larger than the size limit', duplicate: 'is already in the list',
 };
+const listed = (names: string[]) => (names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
 const lowerFirst = (label: string) => (/^[A-Z][a-z]/.test(label) ? label[0].toLowerCase() + label.slice(1) : label);
 
 const ENGLISH: KitWords = {
@@ -201,7 +204,9 @@ const ENGLISH: KitWords = {
   removeToAdd: 'Remove a file to add another.',
   fileRefused: (name, fault) => `${name} ${FAULTS[fault]}.`,
   filesOverLimit: (names, limit) =>
-    `${names.length === 1 ? `${names[0]} was` : `${names.length} files were`} not added, because the limit is ${limit} files.`,
+    `${listed(names)} ${names.length === 1 ? 'was' : 'were'} not added, because the limit is ${limit} files.`,
+  uploadCancelled: (name) => `Upload of ${name} cancelled.`,
+  fileReplaced: (next, old) => `${next} replaces ${old}.`,
   removeAllTitle: (count) => (count === 1 ? 'Remove the file?' : `Remove all ${count} files?`),
   removeAllBody: (uploading) =>
     `${uploading ? `${uploading} ${uploading === 1 ? 'upload stops' : 'uploads stop'}. ` : ''}You cannot undo this.`,

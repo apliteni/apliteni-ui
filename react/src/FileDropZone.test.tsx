@@ -1,7 +1,9 @@
 // Why: JSDOM lays nothing out and opens no system picker, so stories/file-drop-zone.test.js measures the zone at real sizes.
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, createEvent, within } from '@testing-library/react';
+import { composeStories } from '@storybook/react';
 import { FileDrop, type FileDropFile } from './FileDrop';
+import * as stories from './FileDrop.stories';
 
 const MB = 1024 * 1024;
 const LIMITS = { accept: '.pdf,.png,.jpg,.jpeg', maxSize: 10 * MB, limit: 10, note: 'PDF, PNG or JPEG, up to 10 files of 10 MB each.' };
@@ -85,12 +87,12 @@ describe('FileDrop with a list of files', () => {
 });
 
 describe('the limit, the drag and the paste', () => {
-  it('adds up to the limit and names the files over it in one line', () => {
+  it('adds up to the limit and names each file over it in one line', () => {
     const onFiles = vi.fn();
     render(<FileDrop {...LIMITS} files={held(8)} onFiles={onFiles} />);
-    drop(zone(), ['a.pdf', 'b.pdf', 'c.pdf', 'd.pdf'].map(name => pdf(name)));
+    drop(zone(), ['a.pdf', 'b.pdf', 'c.pdf', 'd.pdf', 'e.pdf'].map(name => pdf(name)));
     expect(names(onFiles.mock.calls[0][0])).toEqual(['a.pdf', 'b.pdf']);
-    expect(errors()).toEqual(['2 files were not added, because the limit is 10 files.']);
+    expect(errors()).toEqual(['c.pdf, d.pdf and e.pdf were not added, because the limit is 10 files.']);
     drop(zone(), [pdf('e.pdf'), pdf('f.pdf'), pdf('g.pdf')]);
     expect(errors()).toEqual(['g.pdf was not added, because the limit is 10 files.']);
   });
@@ -154,6 +156,7 @@ describe('the row actions in the list', () => {
     expect([first, second, third]).toEqual([['Replace', 'Remove'], ['Cancel'], ['Retry', 'Remove']]);
     fireEvent.click(within(screen.getAllByRole('listitem')[1]).getByRole('button', { name: 'Cancel' }));
     expect(on.onCancel).toHaveBeenCalledWith(rows[1]);
+    expect(screen.getByRole('status')).toHaveTextContent('Upload of hotel-invoice-lisbon.pdf cancelled.');
     fireEvent.click(within(screen.getAllByRole('listitem')[2]).getByRole('button', { name: 'Retry' }));
     expect(on.onRetry).toHaveBeenCalledWith(rows[2]);
     fireEvent.click(within(screen.getAllByRole('listitem')[0]).getByRole('button', { name: 'Remove' }));
@@ -172,6 +175,7 @@ describe('the row actions in the list', () => {
     const next = pdf('taxi-airport-corrected.pdf');
     choose(replacer, [next]);
     expect(onReplace).toHaveBeenCalledWith(rows[0], next);
+    expect(screen.getByRole('status')).toHaveTextContent('taxi-airport-corrected.pdf replaces taxi-airport.pdf.');
   });
 
   it('refuses a replacement with a fault and keeps the old row', () => {
@@ -181,6 +185,7 @@ describe('the row actions in the list', () => {
     choose(document.querySelector('input[type="file"][hidden]') as HTMLInputElement, [pdf('hotel-invoice-lisbon.pdf')]);
     expect(onReplace).not.toHaveBeenCalled();
     expect(errors()).toEqual(['hotel-invoice-lisbon.pdf is already in the list.']);
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 
   it('lets a replacement keep its own name and replaces at the limit', () => {
@@ -227,5 +232,35 @@ describe('Remove all', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove all' }));
     fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Remove all' }));
     expect(onRemoveAll).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the Undo of a remove in the live story', () => {
+  const { ZoneLive } = composeStories(stories);
+  const rowNames = () => [...document.querySelectorAll('.ui-file__rows .ui-drop__name')].map(name => name.getAttribute('title'));
+  const toast = (title: string) => screen.getByText(title).closest('.ui-toast');
+  const remove = (name: string) => fireEvent.click(within(screen.getByTitle(name).closest('li')!).getByRole('button', { name: 'Remove' }));
+
+  it('puts the file back in its place, but not over the limit', () => {
+    render(<ZoneLive />);
+    remove('hotel-invoice-lisbon.pdf');
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(rowNames()).toEqual(['taxi-airport-2026-11-03.pdf', 'hotel-invoice-lisbon.pdf', 'team-dinner.jpg']);
+    remove('hotel-invoice-lisbon.pdf');
+    choose(picker(), Array.from({ length: 8 }, (_, i) => pdf(`receipt-${i + 1}.pdf`)));
+    const undos = screen.getAllByRole('button', { name: 'Undo' });
+    fireEvent.click(undos[undos.length - 1]);
+    expect(rowNames()).toHaveLength(10);
+    expect(rowNames()).not.toContain('hotel-invoice-lisbon.pdf');
+    expect(toast('hotel-invoice-lisbon.pdf was not added, because the limit is 10 files.')).toHaveAttribute('role', 'alert');
+  });
+
+  it('does not put back a file when a file with its name came in', () => {
+    render(<ZoneLive />);
+    remove('team-dinner.jpg');
+    choose(picker(), [sized('team-dinner.jpg', 'image/jpeg', 3 * MB)]);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(rowNames().filter(name => name === 'team-dinner.jpg')).toHaveLength(1);
+    expect(toast('team-dinner.jpg is already in the list.')).toHaveAttribute('role', 'alert');
   });
 });

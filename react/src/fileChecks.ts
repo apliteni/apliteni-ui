@@ -50,7 +50,15 @@ export function sortFiles(chosen: File[], held: FileDropFile[], limits: FileLimi
   return sorted;
 }
 
-const PASTED = /^pasted-image-(\d+)\.png$/;
+export type RestoredFiles = { files: FileDropFile[]; refused?: 'duplicate' | 'limit' };
+
+export function restoreFile(held: FileDropFile[], file: FileDropFile, at: number, limit?: number): RestoredFiles {
+  if (held.some(other => other.name === file.name)) return { files: held, refused: 'duplicate' };
+  if (limit !== undefined && held.length >= limit) return { files: held, refused: 'limit' };
+  return { files: [...held.slice(0, at), file, ...held.slice(at)] };
+}
+
+const PASTED =/^pasted-image-(\d+)\.png$/;
 
 export function namePasted(files: File[], held: FileDropFile[]): File[] {
   let last = Math.max(0, ...held.map(file => Number(PASTED.exec(file.name)?.[1] ?? 0)));

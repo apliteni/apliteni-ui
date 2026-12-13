@@ -18,7 +18,7 @@
 
 <!-- rule: on-drag -->
 
-**Rule:** Show the drop target only while a file is over the region that accepts it.
+**Rule:** Show the drop target only while a file is over the accepting region.
 
 **Why:** An early target hides content the reader needs.
 
@@ -48,7 +48,7 @@
 
 **Rule:** A refused file keeps its place, names its fault under the name, and offers Retry only when fixable.
 
-**Why:** A dropped row sends the reader back to the picker.
+**Why:** A row that loses the file sends the reader back to the picker.
 
 **Do:** Say “Lost connection” under the name, with Retry.
 
@@ -86,7 +86,7 @@
 
 <!-- rule: which-shape -->
 
-**Rule:** Use a row where the file joins a list, a region when one panel owns it, and a dialog only for an upload with its own questions.
+**Rule:** Use a row where the file joins a list, a region when one panel owns it, and a dialog only for an upload that asks questions.
 
 **Why:** A dialog that asks nothing is one more dismissal.
 
