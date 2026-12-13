@@ -81,9 +81,9 @@ it('removes the bookmark with a timed toast, and Undo puts it back in its old pl
   expect(screen.getByRole('button', { name: 'Bookmarked. Remove bookmark' })).toBeInTheDocument();
 });
 
-it('lets Undo add nothing when the page is saved again before it', async () => {
+it('lets Undo add nothing when the page is saved again before it, also under another form of its address', async () => {
   const user = userEvent.setup();
-  render(<Shell />);
+  render(<Shell start={[{ ...marks[0], href: '/reports/late/' }, ...marks.slice(1)]} />);
   await user.click(screen.getByRole('button', { name: 'Bookmarked. Remove bookmark' }));
   const undo = within(screen.getByRole('status')).getByRole('button', { name: 'Undo' });
   await user.click(screen.getByRole('button', { name: 'Add bookmark' }));
@@ -91,6 +91,16 @@ it('lets Undo add nothing when the page is saved again before it', async () => {
   await user.click(undo);
   expect(seen.length).toBe(count);
   expect(names()).toEqual(['Quarter close', 'North region', 'Late reports']);
+});
+
+it('draws the sidebar and the phone menu for the Bookmarks group in a shell with one section', () => {
+  render(<Shell sections={[sections[1]]} />);
+  expect(screen.getByRole('region', { name: 'Sidebar' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Menu' })).toBeInTheDocument();
+  expect(screen.getByRole('list', { name: 'Bookmarks' })).toBeInTheDocument();
+  cleanup();
+  render(<AppShell {...base} sections={[sections[1]]} pathname="/reports"><p>Body</p></AppShell>);
+  expect(screen.queryByRole('region', { name: 'Sidebar' })).toBeNull();
 });
 
 it('marks a bookmark row as the section of a deeper page, and keeps the section row under a back link', () => {

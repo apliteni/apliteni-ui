@@ -8,11 +8,12 @@ import { useIsoLayoutEffect } from './dialog';
 export type AppShellBookmark = { href: string; label: string; value?: string };
 export type AppShellBookmarks = { items: AppShellBookmark[]; onChange: (items: AppShellBookmark[]) => void };
 
-export function BookmarkToggle({ bookmarks, at, page }: { bookmarks: AppShellBookmarks; at: number; page: AppShellBookmark }) {
+export function BookmarkToggle({ bookmarks, find, page }: { bookmarks: AppShellBookmarks; find: (items: AppShellBookmark[]) => number; page: AppShellBookmark }) {
   const words = useKitWords();
   const toast = useToast();
   const latest = useRef(bookmarks);
   useIsoLayoutEffect(() => { latest.current = bookmarks; });
+  const at = find(bookmarks.items);
   const saved = at !== -1;
 
   const toggle = () => {
@@ -21,7 +22,7 @@ export function BookmarkToggle({ bookmarks, at, page }: { bookmarks: AppShellBoo
     bookmarks.onChange(bookmarks.items.filter((_, index) => index !== at));
     toast({ title: words.bookmarkRemoved, timer: 8, action: { label: words.undo, onClick: () => {
       const { items, onChange } = latest.current;
-      if (items.some(item => item.href === removed.href)) return;
+      if (find(items) !== -1) return;
       onChange([...items.slice(0, at), removed, ...items.slice(at)]);
     } } });
   };

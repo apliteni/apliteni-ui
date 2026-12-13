@@ -127,9 +127,9 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
   const active = [...marks, ...links.map(link => ({ ...link, id: link.href }))].filter((link) => current === path(link.href)
     || (path(link.href) !== '/' && current.startsWith(`${path(link.href)}/`)))
     .sort((a, b) => path(b.href).length - path(a.href).length)[0];
-  const markAt = bookmarks?.items.findIndex(item => path(item.href) === current) ?? -1;
+  const findPage = (items: AppShellBookmark[]) => items.findIndex(item => path(item.href) === current);
   const mark = bookmarks && title != null
-    && <BookmarkToggle bookmarks={bookmarks} at={markAt} page={{ href: pathname, label: title }} />;
+    && <BookmarkToggle bookmarks={bookmarks} find={findPage} page={{ href: pathname, label: title }} />;
 
   useEffect(() => { setCollapsed(railCollapsed() ?? defaultCollapsed); }, [defaultCollapsed]);
   useEffect(() => { setMenu(false); setSearch(false); }, [pathname]);
@@ -191,7 +191,7 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
   // a child page is a different case: the row is that page's parent, a place the
   // reader can actually go, and it takes aria-current="true" rather than "page"
   // through activeIs above. why: guidelines/going-back.md#keep-the-section-active
-  const navigable = links.length > 1 || Boolean(back);
+  const navigable = links.length > 1 || Boolean(back) || Boolean(bookmarks);
   // A full-width page has no padded title row, so the band carries its h1 and its tools.
   const bandTitle = width === 'full' && layout === 'topbar' && navigable && title != null;
   // Written once and placed twice: with no list to head, the rail is a column of
