@@ -1,17 +1,3 @@
-.ui-nav__marks-head { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-1); }
-.ui-nav__marks-head > .ui-nav__cap { flex: 1 1 auto; min-width: 0; padding-block: 0; }
-.ui-nav__help { flex: none; transition: opacity var(--dur-fast) var(--ease), visibility var(--dur-fast) linear; }
-.ui-nav__marks-none {
-  margin: 0;
-  padding-inline: var(--space-3);
-  font-size: var(--text-base);
-  line-height: var(--line-body);
-  color: var(--text);
-  transition: opacity var(--dur-fast) var(--ease);
-}
-.ui-app__rail .ui-nav__marks-none,
-:is(.ui-react-app__menu, .ui-drawer__body > .ui-app__drawer) .ui-nav__marks-none { padding-inline: var(--space-2); }
-
 .ui-nav__item:has(> .ui-nav__value) { display: grid; grid-template-columns: auto minmax(0, 1fr); row-gap: 0; }
 .ui-nav__value {
   grid-column: 2;
@@ -25,65 +11,7 @@
   line-height: var(--line-detail);
 }
 
-.ui-nav--side.is-collapsed .ui-nav__help,
-:where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__help { opacity: 0; visibility: hidden; }
-.ui-nav--side.is-collapsed .ui-nav__marks-none,
-:where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__marks-none { opacity: 0; pointer-events: none; }
 .ui-nav--side.is-collapsed .ui-nav__item:has(> .ui-nav__value),
 :where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__item:has(> .ui-nav__value) { display: flex; /* motion: still — the folded rail shows each glyph alone, so the value line leaves with the words */ }
 .ui-nav--side.is-collapsed .ui-nav__value,
 :where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__value { display: none; /* motion: still — the folded rail shows each glyph alone, so the value line leaves with the words */ }
-
-.ui-nav__help-window {
-  position: fixed;
-  inset: auto;
-  z-index: var(--z-dropdown);
-  margin: 0;
-  box-sizing: border-box;
-  inline-size: min(var(--panel-sm), calc(100vw - 2 * var(--space-2)));
-  padding: var(--space-2) var(--space-2) var(--space-5);
-  border: 1px solid var(--float-edge);
-  border-radius: var(--radius-md);
-  background: var(--bg-elevated); /* code-bg: inherit — a floating panel that takes no caller markup. */
-  color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--elev-edge, var(--float-edge-inner)), var(--elev-drop);
-  font-family: var(--font-sans);
-  overflow: visible;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity var(--dur-med) var(--ease), visibility var(--dur-med) linear;
-}
-.ui-nav__help-window:not([hidden]) { display: grid; gap: var(--space-3); }
-.ui-nav__help-window.is-open { opacity: 1; visibility: visible; transition-property: opacity; }
-.ui-nav__help-window:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
-@supports (corner-shape: squircle) {
-  .ui-nav__help-window { corner-shape: squircle; }
-}
-.ui-nav__help-picture {
-  display: grid;
-  align-items: end;
-  justify-items: center;
-  padding: var(--space-16) var(--space-4) var(--space-6);
-  border: 1px solid var(--card-edge);
-  border-radius: var(--radius-md);
-  background: var(--bg); /* code-bg: inherit — the page ground drawn small, with no code in it. */
-}
-.ui-nav__help-sample { display: flex; align-items: center; gap: var(--space-4); pointer-events: none; }
-.ui-nav__help-title {
-  /* rank: page-title */
-  font-size: var(--text-2xl);
-  font-weight: var(--weight-bold);
-  line-height: var(--line-page);
-  color: var(--strong);
-}
-.ui-nav__help-spot { position: relative; display: inline-flex; }
-.ui-nav__help-heading {
-  margin: 0;
-  padding-inline: var(--space-3);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-  line-height: var(--line-body);
-  color: var(--strong);
-}
-.ui-nav__help-text { margin: 0; padding-inline: var(--space-3); font-size: var(--text-base); line-height: var(--line-body); }
-.ui-nav__help-glyph { display: inline-flex; padding: var(--space-1); border-radius: var(--radius-xs); background: var(--surface-2); /* code-bg: inherit — a key cap behind one glyph, with no words on it. */ vertical-align: middle; }

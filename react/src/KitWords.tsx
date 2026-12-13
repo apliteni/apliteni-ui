@@ -23,12 +23,6 @@ export type KitWords = {
   menu: string;
   menuSections: string;
   bookmarks: string;
-  howToAdd: string;
-  noBookmarks: string;
-  bookmarkHelpTitle: string;
-  bookmarkHelp: string;
-  bookmarkPicture: string;
-  pageTitle: string;
   addBookmark: string;
   removeBookmark: string;
   bookmarked: string;
@@ -160,12 +154,6 @@ const ENGLISH: KitWords = {
   menu: 'Menu',
   menuSections: 'Menu sections',
   bookmarks: 'Bookmarks',
-  howToAdd: 'How to add',
-  noBookmarks: 'No bookmarks yet. Add a page with the bookmark button after its title.',
-  bookmarkHelpTitle: 'Add bookmarks from each page',
-  bookmarkHelp: 'Look for the {glyph} button after the title of a page.',
-  bookmarkPicture: 'A page title with the bookmark button after it',
-  pageTitle: 'Page title',
   addBookmark: 'Add bookmark',
   removeBookmark: 'Remove bookmark',
   bookmarked: 'Bookmarked. Remove bookmark',

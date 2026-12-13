@@ -192,7 +192,7 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
   // a child page is a different case: the row is that page's parent, a place the
   // reader can actually go, and it takes aria-current="true" rather than "page"
   // through activeIs above. why: guidelines/going-back.md#keep-the-section-active
-  const navigable = links.length > 1 || Boolean(back) || Boolean(bookmarks);
+  const navigable = links.length > 1 || Boolean(back) || marks.length > 0;
   // A full-width page has no padded title row, so the band carries its h1 and its tools.
   const bandTitle = width === 'full' && layout === 'topbar' && navigable && title != null;
   // Written once and placed twice: with no list to head, the rail is a column of

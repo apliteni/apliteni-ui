@@ -4,7 +4,6 @@ import { safeUrl } from '@apliteni/apliteni-ui';
 import { Icon } from './primitives/Icon';
 import { Tooltip } from './Tooltip';
 import { useKitWords } from './KitWords';
-import { BookmarkHelp } from './SidebarNav.bookmarks';
 import './SidebarNav.css';
 
 export type SidebarNavBadge = string | number | { text: string | number; tone?: 'neutral' | 'accent' | 'live' | 'danger' };
@@ -138,13 +137,10 @@ function Bookmarks({ bookmarks, ...props }: Omit<RowProps, 'item' | 'sub' | 'val
   const words = useKitWords();
   const uid = useId();
   return <div className="ui-nav__section ui-nav__marks">
-    <div className="ui-nav__marks-head">
-      <div className="ui-nav__cap" id={uid} aria-hidden={props.collapsed || undefined}>{words.bookmarks}</div>
-      <BookmarkHelp />
-    </div>
-    {bookmarks.length ? <ul className="ui-nav__list" aria-labelledby={uid}>
+    <div className="ui-nav__cap" id={uid} aria-hidden={props.collapsed || undefined}>{words.bookmarks}</div>
+    <ul className="ui-nav__list" aria-labelledby={uid}>
       {bookmarks.map(({ value, ...item }) => <Row key={item.id} item={{ ...item, href: safeUrl(item.href ?? `#${item.id}`), icon: 'bookmark' }} value={value} {...props} />)}
-    </ul> : <p className="ui-nav__marks-none">{words.noBookmarks}</p>}
+    </ul>
   </div>;
 }
 
@@ -158,7 +154,7 @@ export const SidebarNav = forwardRef<HTMLElement, SidebarNavProps>(function Side
   return <nav {...rest} ref={ref} aria-label={label} className={['ui-nav', 'ui-nav--side', collapsed && 'is-collapsed', className].filter(Boolean).join(' ')}>
     {(sections?.length ? sections : [{ items }]).map((section, index) => <Section key={index} section={section}
       active={active} activeIs={activeIs} collapsed={collapsed} renderLink={renderLink} />)}
-    {bookmarks && <Bookmarks bookmarks={bookmarks} active={active} activeIs={activeIs} collapsed={collapsed} renderLink={renderLink} />}
+    {!!bookmarks?.length && <Bookmarks bookmarks={bookmarks} active={active} activeIs={activeIs} collapsed={collapsed} renderLink={renderLink} />}
     {footer && <div className="ui-nav__foot">{footer}</div>}
   </nav>;
 });

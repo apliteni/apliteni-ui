@@ -4,12 +4,10 @@
 
 <!-- rule: next-action -->
 
-**Rule:** With no content, use `emptyState()` or React `EmptyState`. Say what is missing and the next action. “No matches” in a dropdown or command palette is a result, not an empty state.
+**Rule:** Use the kit’s `emptyState()` or React `EmptyState` when there is no content. Say what is missing and include an action that helps the reader continue. Inline “no matches” text inside a dropdown or command palette is a result message, not an empty state.
 
-**Why:** A blank area looks like a failed page.
+**Why:** A blank area may leave readers unsure whether there is no content or the page has failed.
 
-**Except:** An empty sidebar group shows one line: what is missing and how to add the first item. The control in its title row is the action.
+**Do:** Show “No projects yet” with a “Create project” action. Use the kit’s existing spacing and illustration.
 
-**Do:** “No projects yet” with “Create project”, in the kit’s spacing and illustration.
-
-**Don't:** “Nothing here” with no action.
+**Don't:** Show “Nothing here” without an action.

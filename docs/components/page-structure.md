@@ -120,9 +120,8 @@ each line of text that the button shows, and the menu has the same name.
   paints under a menu in the page, a modal, a drawer and a toast. A menu in the band or in a
   sticky bar paints under the name where the two meet.
 - The current section is one quiet fill behind its row. A row under the pointer has a lighter fill.
-  In the topbar layout, a shell with one destination, no back link and no `bookmarks` draws no
-  sidebar, no fold control and no menu button, and the section stays in the command palette. With
-  `bookmarks`, the shell draws them, so the Bookmarks group is there before the first bookmark. The
+  In the topbar layout, a shell with one destination, no back link and no bookmark draws no
+  sidebar, no fold control and no menu button, and the section stays in the command palette. The
   rail layout always draws the rail.
 - In the topbar layout, the theme switch applies the stored theme when the shell mounts, or follows
   the system. A page that sets its own `data-theme` must also set `data-theme-choice`, or store the
@@ -199,17 +198,12 @@ A folded row keeps its name and its count for keyboard and pointer users. A capt
 [dropdown](actions.md#dropdown) group label. It keeps 6.24:1 on the sidebar in dark and 6.11:1 in light, and
 5.60:1 in the phone drawer in dark, under every accent.
 
-**Bookmarks.** `bookmarks` adds a Bookmarks group as the last group, with a "How to add" link in its
-title row. Each row shows the bookmark glyph, the name and an optional one-line `value`, such as "3
-waiting", in body ink. The value is part of the row's name: "Late payouts, 3 waiting". An empty list
-shows one line that says what is missing and how to add the first bookmark. "How to add" opens a
-small window under it with a picture, a heading and one sentence. The window fades in and out in
-250ms, and changes at once when the reader asks for less motion. Where the view has no room under
-it, the window opens above, and in a short view it stays inside the view and scrolls. Escape, a press outside and Tab
-out of the window close it. The focus goes back to "How to add", unless the press lands on another
-control. On a folded rail a row shows its glyph alone, and "How to add", the values and the empty
-line go away. The group keeps its title with either form of the sidebar, because the person builds
-it. Your app owns the list: `SidebarNav` only draws it.
+**Bookmarks.** `bookmarks` adds a Bookmarks group as the last group. Each row shows the bookmark
+glyph, the name and an optional one-line `value`, such as "3 waiting", in body ink. The value is part
+of the row's name: "Late payouts, 3 waiting". An empty list draws no group: no title, no line and no
+link. The bookmark button after the page title is how a person adds the first one. On a folded rail
+a row shows its glyph alone, and the values go away. The group keeps its title with either form of
+the sidebar, because the person builds it. Your app owns the list: `SidebarNav` only draws it.
 
 ```tsx
 <SidebarNav sections={sections} active="mark-late"
@@ -475,12 +469,6 @@ English can choose the correct form.
 | `menu` | Menu | The menu button of `AppShell` on a phone |
 | `menuSections` | Menu sections | The section list in the `AppShell` menu drawer |
 | `bookmarks` | Bookmarks | The title of the Bookmarks group of `SidebarNav` |
-| `howToAdd` | How to add | The link in the title row of the Bookmarks group |
-| `noBookmarks` | No bookmarks yet. Add a page with the bookmark button after its title. | The line of an empty Bookmarks group |
-| `bookmarkHelpTitle` | Add bookmarks from each page | The heading of the How to add window |
-| `bookmarkHelp` | Look for the {glyph} button after the title of a page. | The sentence of the How to add window. `{glyph}` marks where the bookmark glyph stands |
-| `bookmarkPicture` | A page title with the bookmark button after it | The name of the picture in the How to add window |
-| `pageTitle` | Page title | The sample title in that picture |
 | `addBookmark` | Add bookmark | The name and the tooltip of the bookmark button of `AppShell` on a page that is not saved |
 | `removeBookmark` | Remove bookmark | The tooltip of the bookmark button on a saved page |
 | `bookmarked` | Bookmarked. Remove bookmark | The name of the bookmark button on a saved page |

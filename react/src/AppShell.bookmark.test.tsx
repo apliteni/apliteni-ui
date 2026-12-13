@@ -93,11 +93,16 @@ it('lets Undo add nothing when the page is saved again before it, also under ano
   expect(names()).toEqual(['Quarter close', 'North region', 'Late reports']);
 });
 
-it('draws the sidebar and the phone menu for the Bookmarks group in a shell with one section', () => {
+it('draws the sidebar and the phone menu for the Bookmarks group in a shell with one section, and none for an empty list', () => {
   render(<Shell sections={[sections[1]]} />);
   expect(screen.getByRole('region', { name: 'Sidebar' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Menu' })).toBeInTheDocument();
   expect(screen.getByRole('list', { name: 'Bookmarks' })).toBeInTheDocument();
+  cleanup();
+  render(<Shell sections={[sections[1]]} start={[]} />);
+  expect(screen.queryByRole('region', { name: 'Sidebar' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Menu' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Add bookmark' })).toBeInTheDocument();
   cleanup();
   render(<AppShell {...base} sections={[sections[1]]} pathname="/reports"><p>Body</p></AppShell>);
   expect(screen.queryByRole('region', { name: 'Sidebar' })).toBeNull();

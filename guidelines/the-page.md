@@ -4,7 +4,7 @@
 
 <!-- rule: layout -->
 
-**Rule:** Use one shell layout throughout the product: the rail alone, the rail with a bar holding search and the reader’s menu, or the reading bar. Use the reading bar only for a product of reading pages with at most four sections: the bar holds the logo, the section links, the version menu and the account button, it can go away when the reader scrolls down and return when the reader scrolls up. Draw the section links as plain links with a line under the current one, never as a switch.
+**Rule:** Use one shell layout throughout the product: the rail alone, the rail with a bar holding search and the reader’s menu, or the reading bar. Use the reading bar only for a product of reading pages with at most four sections: the bar holds the logo, the section links, the version menu and the account button, it hides on scroll down and returns on scroll up. Draw the section links as plain links with a line under the current one, never as a switch.
 
 **Why:** Readers learn where search and account controls are once.
 
@@ -18,11 +18,13 @@
 
 **Rule:** Give the sidebar group labels or sub-items, never both.
 
-**Why:** Both together make a sidebar that scrolls, so the reader cannot see every section.
+**Why:** Both make the sidebar scroll, so the reader cannot see every section.
 
 **Do:** Put Pending and History under Payouts, with no group labels.
 
 **Don't:** Put Payouts and its sub-items under a Money label.
+
+**Except:** The Bookmarks group keeps its title in both forms, because the person builds it.
 
 ## Align the sidebar on one column
 
@@ -42,7 +44,7 @@
 
 **Rule:** Put only glyph controls that serve every page, such as the notification bell, at the right end of the bar.
 
-**Why:** The reader looks for the bell in one place, and a phone bar has room for two glyphs at most.
+**Why:** Readers look for the bell in one place, and a phone bar holds two glyphs at most.
 
 **Do:** Put the bell at the bar’s end, after search.
 
@@ -120,7 +122,7 @@
 
 **Rule:** Never put a card inside another card.
 
-**Why:** Two borders around one thing leave the reader unsure which box holds the content.
+**Why:** Two borders around one thing hide which box holds the content.
 
 **Do:** Stack cards at one level.
 

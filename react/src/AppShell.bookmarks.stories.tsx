@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { AppShell, type AppShellBookmark, type AppShellProps } from './AppShell';
+import { expect, userEvent, within } from 'storybook/test';
+import { AppShell, type AppShellBookmark, type AppShellProps, type AppShellSection } from './AppShell';
 import { Toast } from './Toast';
 import { Card } from './primitives/Card';
 import { Badge } from './primitives/Badge';
@@ -10,13 +10,16 @@ import { DataTable, type Column } from './DataTable';
 import { FilterBar } from './FilterBar';
 import { SearchField } from './SearchField';
 
-const sections = [
+const sections: AppShellSection[] = [
   { href: '/overview', label: 'Overview', icon: 'chart' },
   { href: '/campaigns', label: 'Campaigns', icon: 'card' },
   { href: '/reports', label: 'Reports', icon: 'table' },
   { href: '/agents', label: 'Access & agents', icon: 'user' },
   { href: '/prefs', label: 'Preferences', icon: 'gear' },
 ];
+const nested: AppShellSection[] = sections.map(section => section.href === '/reports' ? { ...section, items: [
+  { href: '/reports', label: 'Payouts' }, { href: '/reports/quarter-close', label: 'Quarter close' }, { href: '/reports/regions', label: 'Regions' },
+] } : section);
 const marks: AppShellBookmark[] = [
   { href: '/payouts/late', label: 'Late payouts', value: '3 waiting' },
   { href: '/reports/quarter-close', label: 'Quarter close' },
@@ -94,17 +97,6 @@ const openMenu: Story['play'] = async ({ canvasElement }) => {
   await userEvent.click(within(canvasElement).getByRole('button', { name: 'Menu' }));
   await expect(within(document.body).getByRole('dialog')).toBeVisible();
 };
-const openHelp: Story['play'] = async ({ canvasElement }) => {
-  await userEvent.click(within(canvasElement).getByRole('button', { name: 'How to add' }));
-  await waitFor(() => expect(within(document.body).getByRole('dialog', { name: 'Add bookmarks from each page' })).toBeVisible());
-};
-const openMenuHelp: Story['play'] = async (context) => {
-  await openMenu!(context);
-  const drawer = within(document.body).getByRole('dialog');
-  await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true));
-  await userEvent.click(await within(drawer).findByRole('button', { name: 'How to add' }));
-  await waitFor(() => expect(within(document.body).getByRole('dialog', { name: 'Add bookmarks from each page' })).toBeVisible());
-};
 
 export const Bookmarks: Story = {};
 export const Saved: Story = { args: { start: [...marks, { href: '/reports', label: 'Payouts' }] } };
@@ -112,9 +104,8 @@ export const Opened: Story = { args: { pathname: '/payouts/late', back: { href: 
 export const Empty: Story = { args: { start: [] } };
 export const Long: Story = { args: { start: [...marks, longMark] } };
 export const Many: Story = { args: { start: manyMarks } };
-export const Help: Story = { play: openHelp };
+export const SubItems: Story = { args: { sections: nested } };
 export const Folded: Story = { args: { pathname: '/payouts/late', defaultCollapsed: true } };
 export const Tools: Story = { args: { lede: undefined, tools: <><Badge>v3</Badge><Button size="sm" icon="layout">Customize</Button></> } };
 export const Phone: Story = { globals: phone };
 export const PhoneMenu: Story = { globals: phone, play: openMenu };
-export const PhoneHelp: Story = { globals: phone, args: { start: [] }, play: openMenuHelp };
