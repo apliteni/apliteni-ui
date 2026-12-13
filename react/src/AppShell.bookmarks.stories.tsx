@@ -72,7 +72,7 @@ function Example({ start = marks, ...args }: Args) {
         <DataTable columns={columns} rows={shown} selectable={false} pager={false} dense zebra hover={false} scrollLabel="Payouts" />
       </Card>
       <Card title="What the width does">
-        <p>This screen is the <b>{args.width === 'wide' ? 'wide' : 'centered'}</b> column. The wide column fills the well; the centered one is capped and sits in the middle of it.</p>
+        <p>This screen is the <b>{args.width ?? 'centered'}</b> column. The wide column fills the well; the centered one is capped and sits in the middle of it.</p>
       </Card>
     </AppShell>
   </Toast>;
@@ -103,6 +103,9 @@ export const Saved: Story = { args: { start: [...marks, { href: '/reports', labe
 export const Opened: Story = { args: { pathname: '/payouts/late', back: { href: '/payouts', label: 'Payouts' } } };
 export const Empty: Story = { args: { start: [] } };
 export const Long: Story = { args: { start: [...marks, longMark] } };
+export const LongTitle: Story = { args: { title: 'Monthly revenue by client group and delivery region for the third quarter of the year' } };
+export const FullWidth: Story = { args: { width: 'full' } };
+export const OneSection: Story = { args: { sections: [sections[2]], start: [] } };
 export const Many: Story = { args: { start: manyMarks } };
 export const SubItems: Story = { args: { sections: nested } };
 export const Folded: Story = { args: { pathname: '/payouts/late', defaultCollapsed: true } };

@@ -56,7 +56,9 @@ round bookmark button stands directly after the title, also on a band title. Its
 bookmark". On a saved page the glyph is filled and the name is "Bookmarked. Remove bookmark". A
 press adds the page, with its path and its title, at the end of the list. A press on a saved page
 removes it and shows a toast with Undo and a ring for 8 seconds. Undo puts the bookmark back in its
-old place. Put `AppShell` inside `Toast`. A bookmark row is the current page when its path is the
+old place and moves the focus to the button. The focus stays on the button after a press, also when
+the first or the last bookmark moves the button between the band and the page. Put `AppShell`
+inside `Toast`. A bookmark row is the current page when its path is the
 page's path, and the current section of a deeper page, as a section row is. A page with
 `title={null}` has no button.
 

@@ -81,6 +81,20 @@ it('removes the bookmark with a timed toast, and Undo puts it back in its old pl
   expect(screen.getByRole('button', { name: 'Bookmarked. Remove bookmark' })).toBeInTheDocument();
 });
 
+it('keeps Undo and the focus when the last bookmark takes the band title of a one-section full-width page away', async () => {
+  const user = userEvent.setup();
+  render(<Shell sections={[sections[1]]} width="full" start={[marks[0]]} />);
+  const band = screen.getByRole('banner');
+  await user.click(within(band).getByRole('button', { name: 'Bookmarked. Remove bookmark' }));
+  expect(screen.queryByRole('region', { name: 'Sidebar' })).toBeNull();
+  expect(screen.getByRole('main').querySelector('h1')).toHaveTextContent('Late reports');
+  expect(screen.getByRole('button', { name: 'Add bookmark' })).toHaveFocus();
+  await user.click(within(screen.getByRole('status')).getByRole('button', { name: 'Undo' }));
+  expect(seen.at(-1)).toEqual([marks[0]]);
+  expect(names()).toEqual(['Late reports, 3 waiting']);
+  expect(within(band).getByRole('button', { name: 'Bookmarked. Remove bookmark' })).toHaveFocus();
+});
+
 it('lets Undo add nothing when the page is saved again before it, also under another form of its address', async () => {
   const user = userEvent.setup();
   render(<Shell start={[{ ...marks[0], href: '/reports/late/' }, ...marks.slice(1)]} />);

@@ -4,7 +4,7 @@
 
 <!-- rule: layout -->
 
-**Rule:** Use one shell layout throughout the product: the rail alone, the rail with a bar holding search and the reader’s menu, or the reading bar. Use the reading bar only for a product of reading pages with at most four sections: the bar holds the logo, the section links, the version menu and the account button, it hides on scroll down and returns on scroll up. Draw the section links as plain links with a line under the current one, never as a switch.
+**Rule:** Use one shell layout throughout the product: the rail alone, the rail with a bar holding search and the reader’s menu, or the reading bar. Use the reading bar only for a product of reading pages with at most four sections: the bar holds the logo, the section links, the version menu and the account button, it can hide on scroll down and return on scroll up. Draw the section links as plain links with a line under the current one, never as a switch.
 
 **Why:** Readers learn where search and account controls are once.
 
@@ -24,7 +24,7 @@
 
 **Don't:** Put Payouts and its sub-items under a Money label.
 
-**Except:** The Bookmarks group keeps its title in both forms, because the person builds it.
+**Except:** The Bookmarks group keeps its title beside sub-items, because the person builds it.
 
 ## Align the sidebar on one column
 

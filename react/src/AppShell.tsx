@@ -11,7 +11,7 @@ import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
 import { ThemeToggle } from './ThemeToggle';
 import { useKitWords } from './KitWords';
-import { BookmarkToggle, type AppShellBookmark, type AppShellBookmarks } from './AppShell.bookmark';
+import { BookmarkToggle, useBookmarkHold, type AppShellBookmark, type AppShellBookmarks } from './AppShell.bookmark';
 import './AppShell.css';
 
 /** A row that goes somewhere: a section, or a sub-item under one. */
@@ -128,8 +128,9 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
     || (path(link.href) !== '/' && current.startsWith(`${path(link.href)}/`)))
     .sort((a, b) => path(b.href).length - path(a.href).length)[0];
   const findPage = (items: AppShellBookmark[]) => items.findIndex(item => path(item.href) === current);
+  const bookmarkHold = useBookmarkHold(bookmarks);
   const mark = bookmarks && title != null
-    && <BookmarkToggle bookmarks={bookmarks} find={findPage} page={{ href: pathname, label: title }} />;
+    && <BookmarkToggle bookmarks={bookmarks} hold={bookmarkHold} find={findPage} page={{ href: pathname, label: title }} />;
 
   useEffect(() => { setCollapsed(railCollapsed() ?? defaultCollapsed); }, [defaultCollapsed]);
   useEffect(() => { setMenu(false); setSearch(false); }, [pathname]);
