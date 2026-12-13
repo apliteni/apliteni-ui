@@ -99,6 +99,8 @@ export type { WizardProps, WizardStep, WizardStepState, WizardFinal } from './Wi
 export { Field, TextField, TextArea, SelectField, FileField } from './Field';
 export { FileDrop } from './FileDrop';
 export type { FileDropProps, FileDropFile, FileDropStatus, FileDropKind } from './FileDrop';
+export { restoreFile } from './fileChecks';
+export type { RestoredFiles } from './fileChecks';
 export type { FieldProps, FieldControlProps, TextFieldProps, TextAreaProps, SelectFieldProps, FileFieldProps } from './Field';
 export { FieldError } from './FieldError';
 export type { FieldErrorProps } from './FieldError';

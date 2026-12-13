@@ -300,6 +300,41 @@ With `title`, `FileDrop` is a dashed box with the title, the accepted types and 
 button is the keyboard path, and a click on the box also opens the picker. A disabled drop accepts
 nothing.
 
+**A page that collects several files.** Pass `files`, and `FileDrop` keeps a dashed zone above
+their list. The zone says "Drag files here or paste an image, or" with Choose files, and your note
+stands once under it. Files arrive by drop, by the picker, and by paste while the focus is in the
+part. A pasted image without a name becomes `pasted-image-1.png`, then 2 and 3. While a file is
+over the part, only the edge and the words of the zone change, and the list stays in place. Above
+the list, a count says "8 of 10 files, 5 uploading".
+
+```tsx
+<FileDrop files={receipts} limit={10} maxSize={10 * 1024 * 1024} accept=".pdf,.png,.jpg"
+  note="PDF, PNG or JPEG, up to 10 files of 10 MB each." onFiles={startUploads}
+  onCancel={cancel} onRetry={retry} onReplace={replace} onRemove={remove} onRemoveAll={clear} />
+```
+
+The zone checks each file before it reaches `onFiles`: the type against `accept`, the size against
+`maxSize`, a name already in the list, and the room under `limit`. A refused file gets no row. An
+error under the zone names the file and its fault, and the next add clears it. At `limit` files the
+zone takes nothing and says "Limit reached. Remove a file to add another."
+
+Each row shows the actions you pass for its state, and each action gets the file of its row. An
+uploading row shows Cancel, a failed row Retry when `retryable` and Remove, and a done row Replace
+and Remove. Remove is a quiet red button.
+Replace opens the picker for one file, checks it like an add, and gives you the old file and the
+new one, so you put the new file in the old row's place. From 3 files, Remove all stands beside
+the count and asks first: the question names how many files go and how many uploads stop, and the
+safe answer Keep files has the focus. After a remove, the focus moves to the next row, or to
+Choose files when no row is left.
+
+You own the files and the undo. Show a `Toast` with an Undo of 8 seconds after a remove. When the
+user presses Undo, put the file back with `restoreFile(files, file, at, limit)`. Pass the list as
+it is at the Undo, not the list at the remove. If the list holds a file with the same name or holds
+`limit` files, `restoreFile` returns your list unchanged and the fault, `duplicate` or `limit`.
+Tell the user the fault in a toast. `FileDrop` cannot do this for you, because the file list and
+the upload are yours. A status line that only a screen reader reads says when an upload is
+cancelled and when a new file replaces an old one.
+
 **A page that takes a file anywhere.** Put `.ui-drop--page` on `.ui-drop.ui-drop--area.is-dragging`
 markup, and mount it only while a file is over the page. It is a fixed layer with the dashed accent
 edge and an `EmptyState`, and it takes no pointer events. Your page owns the drag logic, and its

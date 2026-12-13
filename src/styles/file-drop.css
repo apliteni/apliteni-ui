@@ -30,6 +30,10 @@
 
 .ui-drop__note { margin: 0; }
 
+.ui-drop--zone { gap: var(--space-4); }
+.ui-drop--zone .ui-file__head { padding-inline-end: var(--space-2); }
+.ui-drop--zone .ui-file__rows { grid-template-columns: minmax(0, 1fr); }
+
 /* The file in hand is a two-line row: a 40px type tile, then the name over its
    second line, then the actions. A measurable upload draws a full-width track
    under them, and a refused file's reason takes the same full width. The row is

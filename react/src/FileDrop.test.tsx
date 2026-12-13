@@ -213,12 +213,13 @@ describe('FileDrop once a file is in hand', () => {
 
   it('shows a done file by its size only, and removes it on request', () => {
     const onRemove = vi.fn();
-    render(<FileDrop file={{ name: 'statement-2026-08.pdf', size: '248 KB', status: 'done' }} onRemove={onRemove} />);
+    const done = { name: 'statement-2026-08.pdf', size: '248 KB', status: 'done' as const };
+    render(<FileDrop file={done} onRemove={onRemove} />);
     expect(screen.getByText('248 KB')).toBeInTheDocument();
     expect(screen.queryByText('Uploaded')).toBeNull();
     expect(screen.queryByRole('progressbar')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
-    expect(onRemove).toHaveBeenCalled();
+    expect(onRemove).toHaveBeenCalledWith(done);
   });
 
   it('keeps a failed file in the row, says what failed, and offers retry beside remove when a retry can fix it', () => {

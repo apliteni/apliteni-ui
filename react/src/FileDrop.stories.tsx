@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { FileDrop, type FileDropFile } from './FileDrop';
+import { FileDrop, type FileDropFile, type FileDropProps } from './FileDrop';
+import { Toast, useToast } from './Toast';
+import { restoreFile } from './fileChecks';
+import { useKitWords } from './KitWords';
 import { Card } from './primitives/Card';
 import { EmptyState } from './EmptyState';
 import { Checkbox } from './Checkbox';
@@ -165,3 +168,101 @@ export const PageDragging: StoryObj = {
   </>;
   },
 };
+
+const RECEIPTS = { accept: '.pdf,.png,.jpg,.jpeg', maxSize: 10 * 1024 * 1024, limit: 10, note: 'PDF, PNG or JPEG, up to 10 files of 10 MB each.' };
+const receipt = (name: string, size: string, more: Partial<FileDropFile> = {}): FileDropFile => ({
+  name, size, status: 'done', kind: /\.(png|jpe?g)$/.test(name) ? 'image' : 'document', ...more,
+});
+const up = (progress: number): Partial<FileDropFile> => ({ status: 'uploading', progress });
+const THREE = [receipt('taxi-airport-2026-11-03.pdf', '240 KB'), receipt('hotel-invoice-lisbon.pdf', '1.2 MB'), receipt('team-dinner.jpg', '3.4 MB')];
+const MANY = [...THREE,
+  receipt('team-dinner-2026-11-04-corrected-after-the-audit-final.pdf', '4.2 MB', up(90)),
+  receipt('train-lisbon-porto.pdf', '310 KB', up(70)),
+  receipt('pasted-image-1.png', '800 KB', up(55)),
+  receipt('conference-ticket.pdf', '520 KB', up(30)),
+  receipt('parking-2026-11-05.jpg', '2.1 MB', up(10)),
+];
+const FULL = [...MANY.map(file => ({ ...file, status: 'done' as const })),
+  receipt('coffee-client-meeting.jpg', '900 KB'), receipt('metro-pass-lisbon.pdf', '120 KB')];
+const actions = { onRemove: () => {}, onRetry: () => {}, onCancel: () => {}, onReplace: () => {}, onRemoveAll: () => {} };
+const onPage = (body: ReactNode) => <div style={{ padding: 'var(--space-10) var(--space-6)' }}>
+  <div style={{ maxWidth: 'calc(var(--measure) + var(--space-6) * 2)' }}><Card elevation="flat">{body}</Card></div>
+</div>;
+const zone = (files: FileDropFile[], more: Partial<FileDropProps> = {}): StoryObj => ({
+  parameters: { layout: 'fullscreen' },
+  render: () => onPage(<FileDrop {...RECEIPTS} {...actions} files={files} {...more} />),
+});
+
+/** A page whose task is to collect several files keeps the dashed zone above its list. */
+export const Zone = zone([]);
+export const ZoneDragging = zone([], { dragging: true });
+/** Only the edge and the words of the zone change while a file is over the list. */
+export const ZoneDraggingFilled = zone(THREE, { dragging: true });
+export const ZoneUploading = zone([THREE[0], { ...THREE[1], ...up(70) }, { ...THREE[2], ...up(30) }]);
+export const ZoneDone = zone(THREE);
+export const ZoneError = zone([THREE[0], { ...THREE[1], status: 'error', error: 'Lost connection', retryable: true }, THREE[2]]);
+export const ZoneMany = zone(MANY);
+export const ZoneLimit = zone(FULL);
+
+/** A ZIP file and a PNG file of 14.2 MB, refused before the upload: no row, an error under the zone. */
+export const ZoneRejected: StoryObj = {
+  ...zone(THREE.slice(0, 2)),
+  play: async ({ canvasElement }) => {
+    const files = new DataTransfer();
+    files.items.add(new File(['demo'], 'receipts-november.zip', { type: 'application/zip' }));
+    files.items.add(new File([new Uint8Array(14.2 * 1024 * 1024)], 'conference-poster-scan.png', { type: 'image/png' }));
+    canvasElement.querySelector('.ui-file')!.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: files }));
+  },
+};
+
+const sizeWords = (bytes: number) => bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+const added = (file: File) => receipt(file.name, sizeWords(file.size), up(0));
+
+function useUploads(start: FileDropFile[]) {
+  const [files, setFiles] = useState(start);
+  const busy = files.some(file => file.status === 'uploading');
+  useEffect(() => {
+    if (!busy) return;
+    const step = setInterval(() => setFiles(list => list.map(file => file.status !== 'uploading' ? file
+      : (file.progress ?? 0) >= 80 ? { ...file, status: 'done' } : { ...file, progress: (file.progress ?? 0) + 20 })), 300);
+    return () => clearInterval(step);
+  }, [busy]);
+  return [files, setFiles] as const;
+}
+
+function LiveZone() {
+  const toast = useToast();
+  const words = useKitWords();
+  const [files, setFiles] = useUploads(THREE);
+  const latest = useRef(files);
+  useEffect(() => { latest.current = files; }, [files]);
+  const undo = (gone: FileDropFile, at: number) => {
+    const { files: next, refused } = restoreFile(latest.current, gone, at, RECEIPTS.limit);
+    if (!refused) return setFiles(next);
+    toast({ tone: 'danger', compact: true, title: refused === 'duplicate'
+      ? words.fileRefused(gone.name, 'duplicate') : words.filesOverLimit([gone.name], RECEIPTS.limit) });
+  };
+  const without = (gone: FileDropFile) => files.filter(file => file !== gone);
+  return <FileDrop {...RECEIPTS} files={files}
+    onFiles={next => setFiles([...files, ...next.map(added)])}
+    onCancel={gone => setFiles(without(gone))}
+    onRetry={again => setFiles(files.map(file => file === again ? { ...file, ...up(0) } : file))}
+    onReplace={(old, next) => setFiles(files.map(file => file === old ? added(next) : file))}
+    onRemove={gone => {
+      const at = files.indexOf(gone);
+      setFiles(without(gone));
+      toast({ title: `${gone.name} removed`, compact: true, timer: 8,
+        action: { label: 'Undo', onClick: () => undo(gone, at) } });
+    }}
+    onRemoveAll={() => {
+      toast({ title: `${files.length} files removed`, compact: true });
+      setFiles([]);
+    }} />;
+}
+
+/** Drop, choose or paste files, then Cancel, Replace, Remove with its Undo, and Remove all with its question. Each upload is a timer and sends nothing. */
+export const ZoneLive: StoryObj = {
+  parameters: { layout: 'fullscreen' },
+  render: () => <Toast>{onPage(<LiveZone />)}</Toast>,
+};
+
