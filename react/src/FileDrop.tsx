@@ -1,9 +1,11 @@
-import { useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import '../../src/styles/file-drop.css';
 import { Button } from './primitives/Button';
 import { EmptyState } from './EmptyState';
 import { FileRow } from './FileRow';
 import type { FileDropFile } from './FileDropFile';
+import { FileDropZone } from './FileDropZone';
+import { useFileDrag, withFile } from './useFileDrag';
 
 export type { FileDropStatus, FileDropKind, FileDropFile } from './FileDropFile';
 
@@ -34,33 +36,37 @@ export type FileDropProps = {
   onFile?: (file: File) => void;
   /** Every file chosen or dropped, together. A consumer may pass both props. */
   onFiles?: (files: File[]) => void;
-  onRemove?: () => void;
-  onRetry?: () => void;
+  onRemove?: (file: FileDropFile) => void;
+  onRetry?: (file: FileDropFile) => void;
+  files?: FileDropFile[];
+  limit?: number;
+  maxSize?: number;
+  onCancel?: (file: FileDropFile) => void;
+  onReplace?: (file: FileDropFile, next: File) => void;
+  onRemoveAll?: () => void;
   /** What the region accepts the file for; the target covers it while dragging. */
   children?: ReactNode;
   className?: string;
 };
 
-/** A drag carrying files, rather than selected text or a link. */
-const carriesFiles = (event: DragEvent) => Array.from(event.dataTransfer.types).includes('Files');
-
 const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(' ');
 
-export function FileDrop({
-  label = 'Upload', note, title, multiple, accept, dropLabel = 'Drop to upload',
-  removeLabel, retryLabel,
-  file, dragging, disabled, onFile, onFiles, onRemove, onRetry, children, className,
-}: FileDropProps) {
+export function FileDrop(props: FileDropProps) {
+  const {
+    label = 'Upload', note, title, multiple, accept, dropLabel = 'Drop to upload',
+    removeLabel, retryLabel,
+    file, files, dragging, disabled, onFile, onFiles, onRemove, onRetry, children, className,
+  } = props;
   const input = useRef<HTMLInputElement>(null);
-  const [over, setOver] = useState(false);
-  // An explicit `dragging` wins, so a parent that owns the drag region decides.
-  const showTarget = (dragging ?? over) && !disabled;
-
   const take = (chosen: File[]) => {
     if (!chosen.length || disabled) return;
     onFile?.(chosen[0]);
     onFiles?.(chosen);
   };
+  const { over, handlers: drag } = useFileDrag(disabled, take);
+  // An explicit `dragging` wins, so a parent that owns the drag region decides.
+  const showTarget = (dragging ?? over) && !disabled;
+  if (files) return <FileDropZone {...props} files={files} />;
   const pick = () => { if (!disabled) input.current?.click(); };
   // Hidden rather than laid over the button: a one-row control has no field
   // label to name an overlaid input, and the button keeps the kit's own
@@ -69,25 +75,6 @@ export function FileDrop({
   const picker = <input ref={input} type="file" accept={accept} multiple={multiple} disabled={disabled} hidden tabIndex={-1}
     onClick={event => event.stopPropagation()}
     onChange={event => { take(Array.from(event.currentTarget.files ?? [])); event.currentTarget.value = ''; }} />;
-
-  const drag = {
-    onDragOver: (event: DragEvent) => {
-      // preventDefault() is how an element says "drop here", so a disabled drop
-      // must not call it: the cursor would promise what onDrop then refuses.
-      if (disabled || !carriesFiles(event)) return;
-      event.preventDefault();
-      setOver(true);
-    },
-    onDragLeave: (event: DragEvent) => {
-      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(false);
-    },
-    onDrop: (event: DragEvent) => {
-      if (disabled || !carriesFiles(event)) return;
-      event.preventDefault();
-      setOver(false);
-      take(Array.from(event.dataTransfer.files));
-    },
-  };
 
   // The button is the keyboard path. A click on the box is only a pointer shortcut for it,
   // so the button stops its own click from reaching the box and opening the picker twice.
@@ -103,7 +90,7 @@ export function FileDrop({
     {children}
     <div className="ui-drop__row">
       {file
-        ? <FileRow file={file} onRemove={onRemove} onRetry={onRetry} disabled={disabled}
+        ? <FileRow file={file} onRemove={withFile(onRemove, file)} onRetry={withFile(onRetry, file)} disabled={disabled}
           removeLabel={removeLabel} retryLabel={retryLabel} />
         : <>
           <Button size="sm" icon="upload" disabled={disabled}

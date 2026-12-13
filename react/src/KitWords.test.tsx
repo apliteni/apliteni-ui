@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { AccountMenu, AccountWindow, AppShell, BusyRegion, Button, CommandPalette, CopyButton, DataTable, DatePicker, Denied, Drawer, FileField, Footer, KeyValueList, KitWordsProvider, Modal, Pagination, Snippet, TextField, ThemeChoice, ThemeToggle, type KitWords } from './index';
+import { AccountMenu, AccountWindow, AppShell, BusyRegion, Button, CommandPalette, CopyButton, DataTable, DatePicker, Denied, Drawer, FileDrop, FileField, Footer, KeyValueList, KitWordsProvider, Modal, Pagination, Snippet, TextField, ThemeChoice, ThemeToggle, type KitWords } from './index';
 
 afterEach(cleanup);
 
@@ -79,6 +79,14 @@ const russian: KitWords = {
   dropFiles: 'Отпустите, чтобы добавить',
   chooseFile: 'Выбрать файл',
   chooseFiles: 'Выбрать файлы',
+  replace: 'Заменить',
+  keepFiles: 'Оставить файлы',
+  limitReached: 'Достигнут предел',
+  removeToAdd: 'Удалите файл, чтобы добавить другой.',
+  fileRefused: (name, fault) => `${name}: ${{ type: 'этот тип не принимается', size: 'больше предела', duplicate: 'уже в списке' }[fault]}.`,
+  filesOverLimit: (names, limit) => `Не добавлено файлов: ${names.length}. Предел: ${limit}.`,
+  removeAllTitle: (count) => `Удалить файлы (${count})?`,
+  removeAllBody: (uploading) => `${uploading ? `Загрузки остановятся: ${uploading}. ` : ''}Это нельзя отменить.`,
   selectMonth: 'Выберите месяц',
   selectPeriod: 'Выберите период',
   selectDate: 'Выберите дату',
@@ -207,7 +215,7 @@ it('keeps a prop over the provider words, and English for a key that the provide
   expect(screen.getByRole('button', { name: 'Удалить' })).toHaveAccessibleDescription('Hold to confirm, or press twice.');
 });
 
-it('draws Field, FileField, CopyButton, Snippet, DatePicker, Footer, BusyRegion, Denied and setting rows in Russian', () => {
+it('draws Field, FileField, FileDrop, CopyButton, Snippet, DatePicker, Footer, BusyRegion, Denied and setting rows in Russian', () => {
   inRussian(<>
     <TextField label="Пароль" action="reveal" />
     <TextField label="Имя" action="clear" defaultValue="Анна" />
@@ -217,6 +225,8 @@ it('draws Field, FileField, CopyButton, Snippet, DatePicker, Footer, BusyRegion,
       { name: 'отчёт.док', size: '2 МБ', status: 'uploading', progress: 40 },
       { name: 'счёт.док', status: 'error', retryable: true }]} />
     <FileField label="Документ" compact />
+    <FileDrop limit={3} onRemove={() => {}} onReplace={() => {}} onRemoveAll={() => {}} files={[
+      { name: 'акт.пдф', status: 'done' }, { name: 'чек.пдф', status: 'uploading' }, { name: 'смета.пдф', status: 'done' }]} />
     <FileField label="Документы" />
     <Snippet label="Команда" code="эхо" />
     <DatePicker mode="day-range" locale="ru" today="2026-03-10" defaultOpen defaultRange={{ start: '2026-03-02', end: null }}
@@ -236,6 +246,11 @@ it('draws Field, FileField, CopyButton, Snippet, DatePicker, Footer, BusyRegion,
   expect(screen.getByRole('button', { name: 'Очистить: Имя' })).toBeInTheDocument();
   expect(screen.getByText('Файлов: 2 из 5, загружается: 1')).toBeInTheDocument();
   expect(screen.getByText('Загрузка 40% из 2 МБ')).toBeInTheDocument();
+  expect(screen.getByText('Достигнут предел')).toBeInTheDocument();
+  expect(screen.getAllByRole('button', { name: 'Заменить' })).toHaveLength(2);
+  fireEvent.click(screen.getAllByRole('button', { name: 'Удалить все' })[1]);
+  expect(screen.getByRole('alertdialog', { name: 'Удалить файлы (3)?' })).toHaveAccessibleDescription('Загрузки остановятся: 1. Это нельзя отменить.');
+  fireEvent.click(screen.getByRole('button', { name: 'Оставить файлы' }));
   expect(screen.getByRole('button', { name: /^Прошлый месяц, / })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /^С / })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'О поле Название' })).toBeInTheDocument();

@@ -1093,8 +1093,8 @@
    },
    {
     "file": "react/src/FileRow.tsx",
-    "pattern": "status === 'error' && Boolean(onRetry && file.retryable)",
-    "after": "const retry = status === 'error' && Boolean(onRetry && file.retryable);"
+    "pattern": "status === 'error' && retryable && onRetry",
+    "after": "const retry = status === 'error' && retryable && onRetry;"
    }
   ],
   "button-path": [

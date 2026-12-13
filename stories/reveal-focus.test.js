@@ -227,6 +227,14 @@ const LEDGER = {
     noFocus: 'the chart frame hides while its table view is shown. The view switch keeps the focus when '
       + 'the chart returns, so nothing is focused into the frame',
   },
+  '.ui-file__drop': {
+    noFocus: 'the drop words wait under the idle words while no file is over the zone; they hold text '
+      + 'and no control, and a drag moves no focus',
+  },
+  '.ui-file.is-dragging .ui-file__idle': {
+    noFocus: 'the idle words hide while a file is over the zone, so the zone keeps its height; they '
+      + 'hold text and no control, and the Choose files button sits outside them',
+  },
   '.topbar--reading .ui-nav__tab-label::after': {
     noFocus: 'the semibold copy of a tab label that reserves its room in the reading bar is never shown; '
       + 'it holds text and no control',

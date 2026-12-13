@@ -1,12 +1,12 @@
 import { forwardRef, useEffect, useId, useRef, useState, type ForwardedRef, type InputHTMLAttributes, type RefObject, type SelectHTMLAttributes, type TextareaHTMLAttributes, type ReactNode } from 'react';
 import { esc, icon } from '@apliteni/apliteni-ui';
 import { Button } from './primitives/Button';
-import { Icon } from './primitives/Icon';
 import { FieldContext } from './fieldContext';
 import { clearInput, CopyGlyph, GlyphAction, useHasText } from './FieldAction';
 import { useKitWords } from './KitWords';
 import { useAddonRoom } from './FieldAddon';
 import { FileRow } from './FileRow';
+import { FileList, FileZone } from './FileZone';
 import type { FileDropFile } from './FileDrop';
 import './Field.css';
 
@@ -242,36 +242,15 @@ export function FileField({ label, hint, error, required, disabled, files, onFil
         if (pasted.length) take(pasted);
       }}>
       {list.length
-        ? <>
-          {!compact && <div className="ui-file__head">
-            <span className="ui-file__count">{count}</span>
-            {onRemoveAll && <Button onClick={onRemoveAll} disabled={disabled} aria-describedby={labelId}>{words.removeAll}</Button>}
-          </div>}
-          <ul className="ui-file__rows" aria-labelledby={labelId}>
-            {list.map((f, i) => <li key={i}>
-              <FileRow file={f} disabled={disabled}
-                onRemove={onRemove && (() => onRemove(f))}
-                onRetry={onRetry && (() => onRetry(f))} />
-            </li>)}
-          </ul>
-        </>
-        : <span className="ui-file__zone">
-          <span className="ui-file__glyph"><Icon name="upload" /></span>
-          <span className="ui-file__words">
-            <span className="ui-file__idle">
-              <strong>{compact ? words.dragFile : words.dragFiles}</strong>
-              {' '}{compact ? words.orFile : words.orFiles}
-            </span>
-            <strong className="ui-file__drop">{compact ? words.dropFile : words.dropFiles}</strong>
-          </span>
-          <span className="ui-file__choose">
-            <span className="ui-btn ui-btn--secondary" aria-hidden="true" aria-disabled={disabled || undefined}>{compact ? words.chooseFile : words.chooseFiles}</span>
-            <input {...props} {...wiring(id, hint, error)} ref={input} type="file" multiple={!compact} required={required} disabled={disabled}
-              className={`ui-file__input ${className}`}
-              onClick={event => event.stopPropagation()}
-              onChange={event => { take(Array.from(event.currentTarget.files ?? [])); event.currentTarget.value = ''; }} />
-          </span>
-        </span>}
+        ? <FileList files={list} count={compact ? undefined : count} list={{ 'aria-labelledby': labelId }}
+          action={onRemoveAll && <Button onClick={onRemoveAll} disabled={disabled} aria-describedby={labelId}>{words.removeAll}</Button>}
+          row={f => <FileRow file={f} disabled={disabled}
+            onRemove={onRemove && (() => onRemove(f))}
+            onRetry={onRetry && (() => onRetry(f))} />} />
+        : <FileZone compact={compact} disabled={disabled} input={<input {...props} {...wiring(id, hint, error)} ref={input} type="file" multiple={!compact} required={required} disabled={disabled}
+          className={`ui-file__input ${className}`}
+          onClick={event => event.stopPropagation()}
+          onChange={event => { take(Array.from(event.currentTarget.files ?? [])); event.currentTarget.value = ''; }} />} />}
     </div>
   </Frame>;
 }
