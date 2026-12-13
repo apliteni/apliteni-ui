@@ -6,6 +6,10 @@ They do not change a component.
 The carrier branch is `design-987-file-upload` and must not merge.
 The kit source is commit `b0bb3b38`.
 
+The owner round shows variants A and B.
+Variant C is out of the round and stays as the first round left it.
+It has the first 7 states only, and its count does not name the refused rows.
+
 ## Kit conflict
 
 The pattern keeps a dashed drop zone on the page at all times.
@@ -65,6 +69,7 @@ All variants share these parts:
 - Remove all shows from 3 rows. It asks first, because the kit confirms an action on many items.
 - A count above the rows, such as "8 of 10 files, 5 uploading".
 - Rejects for a wrong type, a file larger than 10 MB, a file that is already in the list, and files over the limit of 10.
+- At 10 files, the picker is off, and the page says "Limit reached" and "Remove a file to add another". A has the words beside Upload, where the limits text was. B has them in the zone. The words stay until a file leaves.
 - A pasted image becomes a row named `pasted-image-1.png`.
 - A drop, the picker and a paste all add several files at one time.
 
@@ -82,11 +87,21 @@ A direct state starts no upload.
 | --- | --- |
 | `empty` | No file. A has the Upload row, B has the zone, C has the first-run area. |
 | `dragging` | A file is over the empty part. A shows the "Drop to upload" target. B changes the edge of the zone and says "Drop to add files". C changes the edge of the area. |
+| `dragging-filled` | A and B only. A file is over a list of 3 done rows. In A, the "Drop to upload" target covers the Upload row, the count and the 3 rows: 758 x 308 px at 1280 px. In B, the rows stay visible, and only the zone changes its edge and says "Drop to add files". |
 | `uploading` | 3 rows: 1 done, 2 with progress at 70% and 30%. |
 | `done` | 3 rows, each with its size, Replace and Remove. |
 | `error` | The second row failed with "Lost connection". It has Retry and Remove. |
 | `many` | 8 rows: 3 done and 5 with progress. One row has a long name. The count says "8 of 10 files, 5 uploading". |
-| `rejected` | A ZIP file and a PNG file of 14.2 MB were refused. A and C show 2 refused rows after 2 done rows. B shows 2 error lines under the zone and 2 done rows. |
+| `limit` | A and B only. 10 done rows, and the count says "10 of 10 files". In A, Upload is off, and the text beside it says "Limit reached. Remove a file to add another." In B, the zone is off and says the same words. |
+| `rejected` | A ZIP file and a PNG file of 14.2 MB were refused. A and C show 2 refused rows after 2 done rows. In A, the count says "2 of 10 files, 2 not added". B shows 2 error lines under the zone and 2 done rows. |
+
+In A, a refused row is named apart from the files.
+A refused file is not in the record and uses no place of the limit of 10.
+So the count gives the files first and then the refused rows, such as "2 of 10 files, 2 not added".
+Remove all asks "Remove all 2 files?" and says below "This also clears the 2 files that were not added."
+With 1 refused row, it says "This also clears the file that was not added."
+The toast after it says "2 files removed".
+When the list has only refused rows, Remove all clears them and does not ask.
 
 Set `data-theme` on `html` to `light` or `dark`.
 The address `?theme=dark` sets it for a review, for example `variant-a.html?theme=dark#many`.
@@ -95,8 +110,9 @@ There is no theme control in the prototypes.
 To see the other parts, use the page:
 
 - Click Remove on a row for the Undo toast.
-- Click Remove all in `#many` for the confirmation.
-- Add 11 files in `#empty` for the limit message.
+- Click Remove all in `#many` for the confirmation. In A, click it in `#rejected` for the line about the refused rows.
+- Add 11 files in `#empty` for the limit message. In A, it is a toast, and the reason beside Upload stays after the toast leaves.
+- Click Remove in `#limit` to see the picker come back.
 - Add the same file two times for the duplicate message.
 - Copy an image and press Ctrl+V or Cmd+V for the pasted row.
 
@@ -124,6 +140,8 @@ All variants follow these rules, except where the Part column names a variant.
 | Keep files, Remove all in the dialog | Destructive actions | Name both actions |
 | Confirmation dialog | Component choice | Interrupt with a question |
 | Removal toast, limit toast in A and C | Component choice | Show lasting conditions |
+| Limit reason beside Upload in A, in the zone in B | Component choice | Show lasting conditions |
+| Limit reason in place of the limits text in A | File drop | Spend one row at rest. State the limits once |
 | Undo ring | Toast | Let the ring show the time left |
 | Focus rings | The full state set | Focus rings |
 | Tab order, picker by keyboard | Accessibility minimums | Keyboard first |
@@ -163,7 +181,7 @@ Font files are inline WOFF2 subsets for IBM Plex Sans and Poppins.
 Their OFL notices are inside each HTML file.
 Glyph paths come unchanged from the kit's icon module.
 There are no external resource requests.
-Each file is 937 KB.
+Each file is 937 KB or 938 KB.
 
 State is held in memory and resets on reload or hash change.
 The prototypes read only the name, the type and the size of a chosen file.
@@ -222,3 +240,32 @@ Not checked:
 - A screen reader. Names and roles were read from the DOM and by axe.
 - A touch pointer, and the reduced-motion setting.
 - `make check`. The branch adds only this folder, changes no kit file and never merges.
+
+## Second round
+
+A plan review found 3 defects in A and B. This round fixed them and changed no other part.
+
+- `dragging-filled` is new in A and B.
+- In A, the count and the Remove all question now name the refused rows. Before, the count said "2 of 10 files" above 4 rows.
+- `limit` is new in A and B. In A, the reason was only in a toast that left after 8 seconds.
+
+A and B share one script. Variant C has the script of the first round.
+
+The Orca browser checked all 9 states of A and B at 390, 820, 1280 and 1920 px, in the light and dark themes.
+All 144 measurements had no document overflow, no element outside the viewport, no cut text and no target below 32 px.
+The longest count, "8 of 10 files, 5 uploading, 2 not added", stays on one line beside Remove all at 390 px.
+axe-core 4.13.0 scanned `dragging-filled`, `limit` and `rejected` of A and B in both themes, and the Remove all dialog of A in `rejected`.
+All 14 scans found no violation.
+In `dragging-filled` of A, axe could not measure the contrast of 19 texts, because the target covers them.
+
+These checks passed with synthetic drag and drop events:
+
+- A drag over a row in `#done` gives the same picture as `#dragging-filled`, in A and in B. In A, the target has the size of the part.
+- A drop of 2 files on a filled list adds 2 rows.
+- In `#limit`, a drag shows no target, and a drop adds nothing.
+- In `#limit`, Remove turns the picker on and brings the limits text back. Undo turns the picker off and brings the reason back.
+- A drop of 4 files at 8 files adds 2 rows. A then shows the toast and the reason beside Upload. B shows the error line and the reason in the zone.
+- In `#rejected` of A, Remove all asks about 2 files, names the 2 refused rows, and clears all 4 rows.
+
+Not checked in this round: hover, focus and pressed pictures of the new states, a real drag from the desktop, a touch pointer, a screen reader, and 320, 1440 and 2560 px.
+The captures stay outside the repository.

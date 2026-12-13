@@ -11475,6 +11475,7 @@ dd.ui-stat__caption { contain: inline-size; }
 const icons = {"upload":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"M17 8l-5-5-5 5\"/><path d=\"M12 3v12\"/></svg>","doc":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><polyline points=\"14 2 14 8 20 8\"/><line x1=\"16\" y1=\"13\" x2=\"8\" y2=\"13\"/><line x1=\"16\" y1=\"17\" x2=\"8\" y2=\"17\"/><polyline points=\"10 9 9 9 8 9\"/></svg>","sheet":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/></svg>","image":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.5\"/><path d=\"M21 15l-5-5L5 21\"/></svg>","archive":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/></svg>","video":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"m10 11 5 3-5 3v-6Z\"/></svg>","audio":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M2 18a3 3 0 0 0 3-3V9a3 3 0 0 1 6 0v6a3 3 0 0 0 6 0V6\"/></svg>","alert":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/><path stroke-linecap=\"round\" d=\"M12 9v4\"/><path stroke-linecap=\"round\" d=\"M12 17h.01\"/></svg>","refresh":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M23 4v6h-6\"/><path d=\"M1 20v-6h6\"/><path d=\"M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15\"/></svg>","x":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M18 6L6 18M6 6l12 12\" stroke-linecap=\"round\"/></svg>","circleCheck":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"/><path d=\"M22 4L12 14.01l-3-3\"/></svg>","circleAlert":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"16\" x2=\"12.01\" y2=\"16\"/></svg>"};
 const MB = 1048576, LIMIT = 10, MAX = 10 * MB, UNDO_MS = 8000;
 const NOTE = 'PDF, PNG or JPEG, up to 10 files of 10 MB each';
+const FULL_NOTE = 'Limit reached. Remove a file to add another.';
 const accepted = ['pdf', 'png', 'jpg', 'jpeg'];
 const kinds = { pdf: 'doc', png: 'image', jpg: 'image', jpeg: 'image', zip: 'archive', mov: 'video', mp4: 'video', csv: 'sheet', xlsx: 'sheet', mp3: 'audio', wav: 'audio' };
 const rowReason = { type: 'Not a PDF, PNG or JPEG', size: 'Larger than 10 MB', duplicate: 'Already in the list' };
@@ -11483,7 +11484,7 @@ const lineReason = {
   size: name => `${name} is larger than 10 MB.`,
   duplicate: name => `${name} is already in the list.`,
 };
-const states = ['empty', 'dragging', 'uploading', 'done', 'error', 'many', 'rejected'];
+const states = ['empty', 'dragging', 'dragging-filled', 'uploading', 'done', 'error', 'many', 'limit', 'rejected'];
 
 const part = document.getElementById('part');
 const page = document.getElementById('page');
@@ -11507,6 +11508,7 @@ const scan = () => ({ name: 'conference-poster-scan.png', size: 14.2 * MB });
 const presets = {
   empty: () => ({}),
   dragging: () => ({ dragging: true }),
+  'dragging-filled': () => ({ files: [taxi(), hotel(), dinner()], dragging: true }),
   uploading: () => ({ files: [taxi(), hotel(up(70)), dinner(up(30))] }),
   done: () => ({ files: [taxi(), hotel(), dinner()] }),
   error: () => ({ files: [taxi(), hotel({ status: 'error', error: 'Lost connection', retryable: true, progress: 40 }), dinner()] }),
@@ -11517,6 +11519,11 @@ const presets = {
     mk('pasted-image-1.png', 0.8 * MB, up(55)),
     mk('conference-ticket.pdf', 0.52 * MB, up(30)),
     mk('parking-2026-11-05.jpg', 2.1 * MB, up(10)),
+  ] }),
+  limit: () => ({ files: [
+    ...presets.many().files.map(file => ({ ...file, status: 'done', progress: 100 })),
+    mk('coffee-client-meeting.jpg', 0.9 * MB),
+    mk('metro-pass-lisbon.pdf', 0.12 * MB),
   ] }),
   rejected: () => variant === 'b'
     ? { files: [taxi(), hotel()], rejects: [lineReason.type(zip().name), lineReason.size(scan().name)] }
@@ -11532,7 +11539,8 @@ const full = () => held().length >= LIMIT;
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const announce = text => { live.textContent = ''; setTimeout(() => { live.textContent = text; }, 0); };
 const metaWords = file => file.status === 'uploading' ? `Uploading ${Math.round(file.progress)}% of ${sizeWords(file.bytes)}` : sizeWords(file.bytes);
-const countWords = () => `${held().length} of ${LIMIT} files${uploadingCount() ? `, ${uploadingCount()} uploading` : ''}`;
+const refusedCount = () => files.length - held().length;
+const countWords = () => `${held().length} of ${LIMIT} files${uploadingCount() ? `, ${uploadingCount()} uploading` : ''}${refusedCount() ? `, ${refusedCount()} not added` : ''}`;
 
 const button = (label, act, { kind = '', id = '', glyph = '', name = '', attrs = '' } = {}) =>
   `<button type="button" class="ui-btn${kind ? ` ui-btn--${kind}` : ''} ui-btn--sm" data-act="${act}"${id ? ` data-id="${id}"` : ''} data-key="${act}:${id}"${name ? ` aria-label="${esc(name)}"` : ''} ${attrs}>${glyph ? icons[glyph] : ''}<span class="ui-btn__label-slot"><span class="ui-btn__label">${label}</span></span></button>`;
@@ -11566,7 +11574,7 @@ function listHtml() {
 }
 
 function rowPartHtml() {
-  return `<div class="ui-drop__row">${button('Upload', 'pick', { glyph: 'upload', attrs: `aria-describedby="note"${full() ? ' disabled' : ''}` })}<p class="ui-drop__note" id="note">${NOTE}</p></div>
+  return `<div class="ui-drop__row">${button('Upload', 'pick', { glyph: 'upload', attrs: `aria-describedby="note"${full() ? ' disabled' : ''}` })}<p class="ui-drop__note" id="note">${full() ? FULL_NOTE : NOTE}</p></div>
     ${listHtml()}
     ${dragging ? targetHtml : ''}`;
 }
@@ -11744,11 +11752,11 @@ function toast(title, undo, text) {
 }
 
 function openDialog(returnKey) {
-  const count = held().length, running = uploadingCount();
+  const count = held().length, running = uploadingCount(), refused = refusedCount();
   dialogReturn = returnKey;
   dialog.innerHTML = `<div class="rx-scrim"><div class="rx-modal" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-body" tabindex="-1">
     <div class="rx-modal__head"><h2 class="rx-modal__title" id="dialog-title">Remove ${count === 1 ? 'the file' : `all ${count} files`}?</h2><button type="button" class="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon" data-dialog="keep" aria-label="Close" title="Close">${icons.x}</button></div>
-    <div class="rx-modal__body" id="dialog-body" tabindex="0">${running ? `${running} ${running === 1 ? 'upload stops' : 'uploads stop'}. ` : ''}You cannot undo this.</div>
+    <div class="rx-modal__body" id="dialog-body" tabindex="0">${running ? `${running} ${running === 1 ? 'upload stops' : 'uploads stop'}. ` : ''}${refused ? `This also clears the ${refused === 1 ? 'file that was' : `${refused} files that were`} not added. ` : ''}You cannot undo this.</div>
     <div class="rx-modal__foot"><button type="button" class="ui-btn ui-btn--ghost" data-dialog="keep" data-safe><span class="ui-btn__label-slot"><span class="ui-btn__label">Keep files</span></span></button><button type="button" class="ui-btn ui-btn--danger" data-dialog="remove"><span class="ui-btn__label-slot"><span class="ui-btn__label">Remove all</span></span></button></div>
   </div></div>`;
   page.inert = true;
@@ -11843,7 +11851,7 @@ function load() {
   files = preset.files || [];
   rejects = preset.rejects || [];
   dragging = Boolean(preset.dragging);
-  if (state === 'many') pasted = 1;
+  if (state === 'many' || state === 'limit') pasted = 1;
   toasts.innerHTML = '';
   closeDialog(false);
   document.title = `File upload ${variant.toUpperCase()}: ${state}`;
