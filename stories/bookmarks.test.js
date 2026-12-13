@@ -56,7 +56,8 @@ const readPage = (help) => {
     focusInWindow: Boolean(win?.contains(document.activeElement)),
     window: box && { top: box.top, bottom: box.bottom, left: box.left, right: box.right,
       opacity: getComputedStyle(win).opacity, duration: getComputedStyle(win).transitionDuration,
-      fading: win.getAnimations().some((a) => a.transitionProperty === 'opacity') },
+      fading: win.getAnimations().some((a) => a.transitionProperty === 'opacity'),
+      ring: getComputedStyle(win).outlineStyle !== 'none' && parseFloat(getComputedStyle(win).outlineWidth) > 0 },
     covers: Boolean(box && at && box.top < at.bottom && box.bottom > at.top && box.left < at.right && box.right > at.left),
     drawer: Boolean(document.querySelector('.ui-drawer.is-open')),
     width: innerWidth,
@@ -148,6 +149,7 @@ async function walkHelp(page, name, how, motion) {
   checkRest(`${name}, open`, before, shown);
   assert.equal(shown.window.opacity, '1', `${name}: the open window is at opacity ${shown.window.opacity}`);
   assert.ok(shown.focusInWindow, `${name}: the focus is not in the open window`);
+  if (how === 'key') assert.ok(shown.window.ring, `${name}: the window opened by key shows no focus ring`);
   assert.equal(shown.covers, false, `${name}: the window covers How to add`);
   assert.ok(shown.window.top >= 0 && shown.window.bottom <= shown.height + 1
     && shown.window.left >= 0 && shown.window.right <= shown.width + 1, `${name}: the window leaves the view`);

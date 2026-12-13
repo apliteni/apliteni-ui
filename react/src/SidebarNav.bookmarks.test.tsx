@@ -5,6 +5,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import userEvent from '@testing-library/user-event';
 import { SidebarNav, type SidebarNavBookmark } from './SidebarNav';
 import { Drawer } from './Drawer';
+// @ts-expect-error -- untyped JS module, shared with the contrast walk.
+import { colourOf, ratio, tokensFor } from '../../stories/lib/contrast.js';
 
 afterEach(cleanup);
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
@@ -50,7 +52,7 @@ it('shows the title, How to add and one line in an empty group, and no group wit
   expect(document.querySelector('.ui-nav__marks')).toBeNull();
 });
 
-it('fades the help window in below How to add, and Escape fades it out and gives the focus back', async () => {
+it('fades the help window in below How to add, shows its glyph tile in both themes, and Escape fades it out and gives the focus back', async () => {
   const css = read('./SidebarNav.css');
   expect(css).toMatch(/\.ui-nav__help-window \{[^}]*opacity: 0;\n  visibility: hidden;\n  transition: opacity var\(--dur-med\) var\(--ease\), visibility var\(--dur-med\) linear;/);
   expect(css).toContain('.ui-nav__help-window.is-open { opacity: 1; visibility: visible; transition-property: opacity; }');
@@ -67,6 +69,11 @@ it('fades the help window in below How to add, and Escape fades it out and gives
   expect(within(window).getByRole('img', { name: 'A page title with the bookmark button after it' })).toBeInTheDocument();
   expect(window.querySelector('.ui-nav__help-text')).toHaveTextContent('Look for the button after the title of a page.');
   expect(window.querySelector('.ui-nav__help-glyph svg')).not.toBeNull();
+  const tile = /\.ui-nav__help-glyph \{[^}]*background: ([^;]+);/.exec(css)![1];
+  for (const theme of ['light', 'dark']) {
+    const vars = tokensFor(theme);
+    expect(ratio(colourOf(tile, vars), colourOf('var(--bg-elevated)', vars)), `${theme}: the glyph tile`).toBeGreaterThanOrEqual(1.1);
+  }
   await user.keyboard('{Escape}');
   expect(window).not.toHaveAttribute('hidden');
   expect(window).not.toHaveClass('is-open');
