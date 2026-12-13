@@ -97,6 +97,8 @@ async function tabTo(page, locator) {
   assert.ok(await locator.evaluate((el) => el === document.activeElement), 'Tab never reached the control');
 }
 
+const settled = (page, holds, arg) => page.waitForFunction(holds, arg, { timeout: 2000 }).catch(() => {});
+
 const press = (how, locator) => (how === 'tap' ? locator.tap() : locator.click());
 
 async function walk(page, name, how) {
@@ -129,6 +131,7 @@ async function walk(page, name, how) {
     const next = await page.locator('.ui-file__rows > li').nth(1).locator('.ui-drop__name').textContent();
     await press(how, first.getByRole('button', { name: 'Remove' }));
     await page.getByText(/ removed$/).waitFor();
+    await settled(page, (name) => document.activeElement?.closest('li')?.textContent.includes(name), next.trim());
     const focused = await page.evaluate(() => document.activeElement.closest('li')?.textContent ?? '');
     assert.ok(focused.includes(next.trim()), `${name}: the focus did not move to the next row`);
   });
@@ -173,6 +176,7 @@ async function walk(page, name, how) {
     await press(how, page.getByRole('button', { name: 'Remove all' }));
     await press(how, page.getByRole('alertdialog').getByRole('button', { name: 'Remove all' }));
     await page.locator('.ui-file__rows').waitFor({ state: 'detached' });
+    await settled(page, () => document.activeElement?.getAttribute('aria-label') === 'Choose files');
     assert.ok(await choose.evaluate((el) => el === document.activeElement), `${name}: the focus is not on Choose files`);
   });
 
