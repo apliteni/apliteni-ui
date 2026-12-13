@@ -104,7 +104,7 @@ the right end. Only a row's hover band and a selected row's band reach past the 
 its scroll frame, reaches by its cell padding: 16px, 12px compact and 20px comfortable. At 560px and
 narrower each table reaches 12px. Keep that much room beside the card, as the page's side padding
 does. A selected row's band ends take the card's 12px corner, and a hovered row's band ends take it
-too. The hovered row's rules turn round its ends. In forced colours a hovered row's ends stay square.
+too. Adjacent selected rows join into one block, and only the block's outer corners round. The hovered row's rules turn round its ends. In forced colours a hovered row's ends stay square.
 
 **Idle scroll bar.** On a screen that hovers, a table frame hides its scroll bar thumb while idle,
 in a card or not. See [Scroll bars](../foundations.md#scroll-bars).

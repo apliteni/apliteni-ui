@@ -80,6 +80,7 @@ const PAGE = `<div class="ui-app"><main class="ui-app__main"><h1>Campaigns</h1>
   <section class="ui-card" id="viewer"><div class="ui-card__viewer"><div class="ui-toolbar"></div></div></section>
   <section class="ui-card ui-card--flat" id="flat"><table class="ui-table ui-table--hover">${ROWS}</table></section>
   <section class="ui-card ui-card--flat" id="flat-frame"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></section>
+  <section class="ui-card ui-card--flat" id="flat-run"><table class="ui-table ui-table--hover"><thead><tr><th>Campaign</th><th>Clicks</th></tr></thead><tbody><tr class="run-a"><td class="ui-table__selection"><input type="checkbox" checked></td><td>7</td></tr><tr class="run-b"><td class="ui-table__selection"><input type="checkbox" checked></td><td>3</td></tr></tbody></table></section>
   <section class="ui-card ui-card--flat" id="flat-busy"><div class="ui-busy"><span class="ui-sr">Rows loaded</span><div class="ui-busy__body"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></div></div></section>
   <section class="ui-card" id="busy-titled"><h2 class="ui-card__title">Campaigns</h2><div class="ui-busy"><span class="ui-sr">Rows loaded</span><div class="ui-busy__body"><div class="ui-table-scroll"><table class="ui-table ui-table--hover">${ROWS}</table></div></div></div></section>
   <section class="ui-card ui-card--flat" id="flat-ring"><div class="ui-table-scroll ringed"><table class="ui-table ui-table--hover ui-table--pinned">${ROWS}</table></div></section>
@@ -158,6 +159,12 @@ export function checkBleed(given = SHEETS, widths = WIDTHS) {
         if (hovered.some((cell) => cell.backgroundOrigin !== 'border-box')) problems.push(at(`#${id}: the hovered row's rules break at a cell's border`));
         if (!clear(getComputedStyle(card.querySelector('tr.hovered')).backgroundColor)) problems.push(at(`#${id}: the hovered row's own ground shows behind its round ends`));
       }
+      // Adjacent selected rows read as one block: only its outer corners round (#1140).
+      const corners = (cls) => { const row = document.querySelector(`#flat-run tr.${cls}`); const [first, last] = [getComputedStyle(row.firstElementChild), getComputedStyle(row.lastElementChild)];
+        return [first.borderTopLeftRadius, last.borderTopRightRadius, first.borderBottomLeftRadius, last.borderBottomRightRadius]; };
+      const block = [...corners('run-a'), ...corners('run-b')].join(' ');
+      const solid = [radius, radius, '0px', '0px', '0px', '0px', radius, radius].join(' ');
+      if (block !== solid) problems.push(at(`#flat-run: the selected block's corners are ${block}, not ${solid}`));
       const ringed = getComputedStyle(document.querySelector('#flat-ring tr.hovered').firstElementChild).clipPath;
       if (!/^inset\(.* round /.test(ringed)) problems.push(at(`#flat-ring: the ring's clip cuts the hovered row's round start square, as ${ringed}`));
       // A card that holds a row table keeps its 12px corners at the top, plain or flat (#1009).
@@ -259,6 +266,8 @@ test('the bleed check rejects the hangs, bleeds, insets and lost box of 0.190.0'
     // The square top of #850, put back.
     ['the square top', swap('card', LIGHT, '.ui-card:has(> .ui-table), .ui-card:has(> .ui-table-scroll) { border-top-left-radius: 0; border-top-right-radius: 0; }\n' + LIGHT), "#rows: the card's top corners are 0px and 0px", 1280],
     // A band whose ends square off again.
+    // Adjacent selected rows that each round again break the block into cards (#1140).
+    ['the selected block', swap('table', '  border-start-start-radius: 0;\n  border-start-end-radius: 0;', '  border-start-start-radius: var(--radius-md);\n  border-start-end-radius: var(--radius-md);'), "#flat-run: the selected block's corners are", 1280],
     ['the band ends', swap('table', '  border-start-start-radius: var(--radius-md);\n  border-end-start-radius: var(--radius-md);', '  border-start-start-radius: 0;\n  border-end-start-radius: 0;'), "#flat-frame: the selected row's band ends are 0px", 1280],
     ['the hovered band ends', swap('table', '    --ui-hover-x: 100%;\n    border-start-start-radius: var(--radius-md);', '    --ui-hover-x: 100%;\n    border-start-start-radius: 0;'), "#flat-frame: the hovered row's band ends are 0px", 1280],
     ['the hovered rules', swap('table', 'radial-gradient(circle at var(--ui-hover-x) 0, var(--ui-hover-arc)), ', ''), "#flat: the hovered row's rules stop short of its round ends", 1280],

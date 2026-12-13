@@ -734,6 +734,15 @@ a.ui-identity:hover { color: var(--strong); }
   border-start-end-radius: var(--radius-md);
   border-end-end-radius: var(--radius-md);
 }
+/* Adjacent selected rows read as one block, so only the block's outer corners round. */
+:is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked) + tr:has(> .ui-table__selection :checked) > :is(td, th) {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+:is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked):has(+ tr > .ui-table__selection :checked) > :is(td, th) {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
 @media (hover: hover) and (forced-colors: none) {
   :is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, :has(> .ui-table__selection :checked)) { background-color: transparent; }
   :is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, :has(> .ui-table__selection :checked)) > :is(td:first-child, td:last-child, th:first-child, th:last-child) {
