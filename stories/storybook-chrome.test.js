@@ -58,16 +58,21 @@ test("the resolved features beat Storybook's onboarding defaults", async () => {
 // bundle Storybook actually ships — `"<attr>": "sb-preview-toolbar"`, the prop
 // spread onto the toolbar's <section>. If a Storybook upgrade renames the
 // attribute or the test id, the string is gone from the bundle and this fails.
+// Storybook 11 splits the manager into runtime.js and the chunks beside it, so the
+// bundle is all of them; a chunk folder that is gone reads as runtime.js alone.
 const managerHead = fs.readFileSync(path.join(configDir, 'manager-head.html'), 'utf8');
-const managerRuntime = require
-  .resolve('storybook/package.json')
-  .replace('package.json', 'dist/manager/runtime.js');
+const managerDir = path.dirname(require.resolve('storybook/package.json'));
+const managerRuntime = path.join(managerDir, 'dist/manager/runtime.js');
+const managerChunks = path.join(managerDir, 'dist/manager/sb-manager-chunks');
+const readManager = () => [managerRuntime, ...(fs.existsSync(managerChunks)
+  ? fs.readdirSync(managerChunks).filter((f) => f.endsWith('.js')).map((f) => path.join(managerChunks, f))
+  : [])].map((f) => fs.readFileSync(f, 'utf8')).join('\n');
 
 test('our toolbar selector uses the attribute Storybook actually renders', () => {
   const attrs = [...managerHead.matchAll(/\[([a-zA-Z-]+)="sb-preview-toolbar"\]/g)].map((m) => m[1]);
   assert.notEqual(attrs.length, 0, 'manager-head.html no longer targets the preview toolbar at all');
 
-  const runtime = fs.readFileSync(managerRuntime, 'utf8');
+  const runtime = readManager();
   assert.ok(
     runtime.includes('"sb-preview-toolbar"'),
     `Storybook's manager bundle no longer contains the id "sb-preview-toolbar" (${managerRuntime})`,

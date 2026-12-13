@@ -14,7 +14,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ThemeProvider, convert, themes } from 'storybook/theming';
+import { ThemeProvider, convert, themes } from 'storybook/theming/emotion';
 import { MoonIcon, SunIcon } from '@storybook/icons';
 
 let globals;         // what useGlobals() hands back as the manager's globals
