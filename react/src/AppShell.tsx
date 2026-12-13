@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
-import { prism } from '@apliteni/apliteni-ui';
+import { prism, safeUrl } from '@apliteni/apliteni-ui';
 import { paletteHotkey } from './lib/palette-hotkey';
 import { railCollapsed, storeRailCollapsed } from './lib/rail';
 import { SidebarNav, type SidebarNavSections, type SidebarNavStatus } from './SidebarNav';
@@ -176,7 +176,8 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
   const sidebar = (label: string) => <SidebarNav aria-label={label} sections={nav} active={active?.id}
     bookmarks={bookmarks && marks} activeIs={exact && (!back || active.id !== active.href) ? 'page' : 'section'}
     renderLink={(item, props) => {
-      const section = links.find(link => link.href === item.id) ?? marks.find(link => link.id === item.id)!;
+      const saved = marks.find(link => link.id === item.id)!;
+      const section = links.find(link => link.href === item.id) ?? { ...saved, href: safeUrl(saved.href) };
       const linkProps = { ...props, onClick: (event: React.MouseEvent<HTMLAnchorElement>) => {
         if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) setMenu(false);
       } };

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SidebarNav, type SidebarNavBookmark } from './SidebarNav';
@@ -29,6 +29,13 @@ it('draws Bookmarks as the last group, with the glyph, the name and the value li
   expect(close).not.toHaveAttribute('aria-current');
   expect(close.querySelector('.ui-nav__value')).toBeNull();
   expect(screen.getByRole('button', { name: 'How to add' })).toHaveAttribute('aria-expanded', 'false');
+});
+
+it('gives a router only a checked bookmark URL, in the link and in the item', () => {
+  const renderLink = vi.fn((_item, props) => <a {...props} />);
+  render(<SidebarNav bookmarks={[{ id: 'script', label: 'Script', href: 'javascript:alert(1)' },
+    { id: 'data', label: 'Data', href: 'data:text/html,hi' }]} renderLink={renderLink} />);
+  expect(renderLink.mock.calls.map(([item, props]) => [item.href, props.href])).toEqual([['#', '#'], ['#', '#']]);
 });
 
 it('shows the title, How to add and one line in an empty group, and no group without the prop', () => {

@@ -143,7 +143,7 @@ function Bookmarks({ bookmarks, ...props }: Omit<RowProps, 'item' | 'sub' | 'val
       <BookmarkHelp />
     </div>
     {bookmarks.length ? <ul className="ui-nav__list" aria-labelledby={uid}>
-      {bookmarks.map(({ value, ...item }) => <Row key={item.id} item={{ ...item, icon: 'bookmark' }} value={value} {...props} />)}
+      {bookmarks.map(({ value, ...item }) => <Row key={item.id} item={{ ...item, href: safeUrl(item.href ?? `#${item.id}`), icon: 'bookmark' }} value={value} {...props} />)}
     </ul> : <p className="ui-nav__marks-none">{words.noBookmarks}</p>}
   </div>;
 }

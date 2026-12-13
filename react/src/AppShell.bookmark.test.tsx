@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AppShell, type AppShellBookmark, type AppShellProps } from './AppShell';
 import { Toast } from './Toast';
 
-afterEach(() => { cleanup(); document.cookie = 'apliteni-ui-rail=; Max-Age=0; path=/'; });
+afterEach(cleanup);
 const sections = [
   { href: '/', label: 'Overview', icon: 'home' },
   { href: '/reports', label: 'Reports', icon: 'chart' },
@@ -110,4 +110,12 @@ it('marks a bookmark row as the section of a deeper page, and keeps the section 
   cleanup();
   render(<Shell back={{ href: '/reports', label: 'Reports' }} />);
   expect(within(marksList()).getByRole('link', { name: 'Late reports, 3 waiting' })).toHaveAttribute('aria-current', 'page');
+});
+
+it('gives a router only a checked bookmark URL, in the link and in the bookmark', () => {
+  const renderLink = vi.fn((_section, props) => <a {...props} />);
+  render(<Shell renderLink={renderLink} start={[{ href: 'javascript:alert(1)', label: 'Script' }, { href: 'data:text/html,hi', label: 'Data' }]} />);
+  const calls = renderLink.mock.calls.filter(([section]) => ['Script', 'Data'].includes(section.label));
+  expect(calls).toHaveLength(2);
+  for (const [section, props] of calls) expect([section.href, props.href]).toEqual(['#', '#']);
 });
