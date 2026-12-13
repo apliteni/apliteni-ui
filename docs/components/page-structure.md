@@ -49,6 +49,17 @@ stands 32px under the row, the group gap. At 560px and below those actions stand
 tools. Use it for a list page with one create action, such as New task above a
 [toolbar](bars.md#toolbar). A band title ignores it.
 
+**Bookmarks.** `bookmarks` takes the person's list, `items`, and `onChange`. The kit stores no list:
+keep it where your app keeps the person's settings, and give back the list that `onChange` sends. The
+sidebar then ends with a Bookmarks group, as [Sidebar navigation](#sidebar-navigation) says, and a
+round bookmark button stands directly after the title, also on a band title. Its name is "Add
+bookmark". On a saved page the glyph is filled and the name is "Bookmarked. Remove bookmark". A
+press adds the page, with its path and its title, at the end of the list. A press on a saved page
+removes it and shows a toast with Undo and a ring for 8 seconds. Undo puts the bookmark back in its
+old place. Put `AppShell` inside `Toast`. A bookmark row is the current page when its path is the
+page's path, and the current section of a deeper page, as a section row is. A page with
+`title={null}` has no button.
+
 **The account menu.** `accountItems` adds rows, such as Account settings and Support, at the top of
 every account menu. A row takes `href` to go to a page, or `onSelect` to open something in place. A
 row's `icon` is optional. If no row has an icon, the Theme row and Sign out show no icon either.
@@ -186,6 +197,22 @@ refuse the mix, and in development `SidebarNav` warns. These rules also hold for
 A folded row keeps its name and its count for keyboard and pointer users. A caption looks like a
 [dropdown](actions.md#dropdown) group label. It keeps 6.24:1 on the sidebar in dark and 6.11:1 in light, and
 5.60:1 in the phone drawer in dark, under every accent.
+
+**Bookmarks.** `bookmarks` adds a Bookmarks group as the last group, with a "How to add" link in its
+title row. Each row shows the bookmark glyph, the name and an optional one-line `value`, such as "3
+waiting", in body ink. The value is part of the row's name: "Late payouts, 3 waiting". An empty list
+shows one line that says what is missing and how to add the first bookmark. "How to add" opens a
+small window under it with a picture, a heading and one sentence. Where the view has no room under
+it, the window opens above, and in a short view it stays inside the view and scrolls. Escape, a press outside and Tab
+out of the window close it. The focus goes back to "How to add", unless the press lands on another
+control. On a folded rail a row shows its glyph alone, and "How to add", the values and the empty
+line go away. The group keeps its title with either form of the sidebar, because the person builds
+it. Your app owns the list: `SidebarNav` only draws it.
+
+```tsx
+<SidebarNav sections={sections} active="mark-late"
+  bookmarks={[{ id: 'mark-late', label: 'Late payouts', href: '/payouts/late', value: '3 waiting' }]} />
+```
 
 **A status sign.** A row takes `status`, with `text` and an optional `tone`: `danger`, the default,
 or `warn`. Put the count in the text, such as "3 failed syncs". The row ends with a sign in the
@@ -445,6 +472,18 @@ English can choose the correct form.
 | `sections` | Sections | The `AppShell` section list, and the back button of `AccountWindow` on a phone |
 | `menu` | Menu | The menu button of `AppShell` on a phone |
 | `menuSections` | Menu sections | The section list in the `AppShell` menu drawer |
+| `bookmarks` | Bookmarks | The title of the Bookmarks group of `SidebarNav` |
+| `howToAdd` | How to add | The link in the title row of the Bookmarks group |
+| `noBookmarks` | No bookmarks yet. Add a page with the bookmark button after its title. | The line of an empty Bookmarks group |
+| `bookmarkHelpTitle` | Add bookmarks from each page | The heading of the How to add window |
+| `bookmarkHelp` | Look for the {glyph} button after the title of a page. | The sentence of the How to add window. `{glyph}` marks where the bookmark glyph stands |
+| `bookmarkPicture` | A page title with the bookmark button after it | The name of the picture in the How to add window |
+| `pageTitle` | Page title | The sample title in that picture |
+| `addBookmark` | Add bookmark | The name and the tooltip of the bookmark button of `AppShell` on a page that is not saved |
+| `removeBookmark` | Remove bookmark | The tooltip of the bookmark button on a saved page |
+| `bookmarked` | Bookmarked. Remove bookmark | The name of the bookmark button on a saved page |
+| `bookmarkRemoved` | Bookmark removed | The toast after a bookmark is removed |
+| `undo` | Undo | The action of that toast |
 | `close` | Close | The close button of `Modal`, `AccountWindow` and `Drawer` |
 | `search` | Search or run a command… | The `AppShell` search trigger and the `CommandPalette` field |
 | `commandPalette` | Command palette | The name of the `CommandPalette` field |

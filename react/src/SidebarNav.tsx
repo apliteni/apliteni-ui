@@ -3,6 +3,9 @@ import { ENTRANCE_FALLBACK_MS } from '@apliteni/apliteni-ui/motion';
 import { safeUrl } from '@apliteni/apliteni-ui';
 import { Icon } from './primitives/Icon';
 import { Tooltip } from './Tooltip';
+import { useKitWords } from './KitWords';
+import { BookmarkHelp } from './SidebarNav.bookmarks';
+import './SidebarNav.css';
 
 export type SidebarNavBadge = string | number | { text: string | number; tone?: 'neutral' | 'accent' | 'live' | 'danger' };
 /** A sign at the row's end. `text` is its readout and the end of the row's name, with the count in it, such as "2 failed syncs". */
@@ -36,6 +39,7 @@ export type SidebarNavBlock = { label?: never; items: SidebarNavItem[] };
 export type SidebarNavSection = SidebarNavGroup | SidebarNavBlock;
 /** A sidebar takes group labels or sub-items, never both (#843). */
 export type SidebarNavSections = SidebarNavGroup[] | SidebarNavBlock[];
+export type SidebarNavBookmark = { id: string; label: string; href?: string; value?: string };
 export type SidebarNavProps = Omit<ComponentPropsWithoutRef<'nav'>, 'children'> & {
   items?: SidebarNavItem[];
   sections?: SidebarNavSections;
@@ -43,14 +47,16 @@ export type SidebarNavProps = Omit<ComponentPropsWithoutRef<'nav'>, 'children'> 
   activeIs?: 'page' | 'section';
   collapsed?: boolean;
   footer?: ReactNode;
+  bookmarks?: SidebarNavBookmark[];
   /** Spread all link props onto the router link to retain its name and current state. */
   renderLink?: (item: SidebarNavItem, props: ComponentPropsWithoutRef<'a'>) => ReactNode;
 };
 
-type RowProps = Pick<SidebarNavProps, 'active' | 'activeIs' | 'collapsed' | 'renderLink'> & { item: SidebarNavItem; sub?: boolean };
+type RowProps = Pick<SidebarNavProps, 'active' | 'activeIs' | 'collapsed' | 'renderLink'> & { item: SidebarNavItem; sub?: boolean; value?: string };
 const badgeText = (badge?: SidebarNavBadge) => typeof badge === 'object' ? badge.text : badge;
-const rowName = (label: string, count?: string | number, status?: SidebarNavStatus) =>
-  `${label}${count == null || count === '' ? '' : ` ${count}`}${status ? `, ${status.text}` : ''}`;
+const rowName = (label: string, count?: string | number, status?: SidebarNavStatus, value?: string) =>
+  `${label}${count == null || count === '' ? '' : ` ${count}`}${status ? `, ${status.text}` : ''}${value ? `, ${value}` : ''}`;
+const Value = ({ text }: { text?: string }) => text ? <>{' '}<span className="ui-nav__value">{text}</span></> : null;
 // A row shows no status with no text or when disabled, and an open group leaves it to its rows.
 const shownStatus = (item: SidebarNavLeaf, open: boolean) => item.status?.text && !item.disabled && !open ? item.status : undefined;
 // An open group keeps its sign and fades it out, so the row does not shift.
@@ -62,7 +68,7 @@ function Readout({ item, status, children }: { item: SidebarNavLeaf; status?: Si
   return item.status?.text && !item.disabled ? <Tooltip control readoutFirst text={status?.text}>{children}</Tooltip> : <>{children}</>;
 }
 
-function Row({ item, active, activeIs, collapsed, renderLink, sub }: RowProps) {
+function Row({ item, active, activeIs, collapsed, renderLink, sub, value }: RowProps) {
   const uid = useId();
   // `sub` caps the depth where the kit caps it. The type already forbids a second
   // level; this holds the cap for a JavaScript caller the type cannot reach.
@@ -88,7 +94,7 @@ function Row({ item, active, activeIs, collapsed, renderLink, sub }: RowProps) {
   }, [entering]);
   const count = badgeText(item.badge);
   const status = shownStatus(item, group && open);
-  const name = rowName(item.label, count, status);
+  const name = rowName(item.label, count, status, value);
   const isActive = !group && item.id === active;
   const className = ['ui-nav__item', sub && 'ui-nav__item--sub', group && 'ui-nav__toggle',
     isActive && 'is-active', childActive && 'is-current', item.disabled && 'is-disabled', item.danger && 'is-danger'].filter(Boolean).join(' ');
@@ -96,6 +102,7 @@ function Row({ item, active, activeIs, collapsed, renderLink, sub }: RowProps) {
     <span className="ui-nav__label">{item.label}</span>
     {/* The space keeps the count a separate word in the visible text, so it sits in the name. A flex row draws no gap for it. */}
     {count != null && count !== '' && <>{' '}<span className={`ui-nav__badge is-${typeof item.badge === 'object' ? item.badge.tone ?? 'neutral' : 'neutral'}`}>{count}</span></>}
+    <Value text={value} />
     <Sign item={item} status={status} />
     {group && <span className="ui-nav__caret" aria-hidden="true" />}</>;
   const common = { className, 'aria-label': name, title: collapsed ? name : undefined, children };
@@ -127,8 +134,22 @@ function Section({ section, ...props }: Omit<RowProps, 'item' | 'sub'> & { secti
   </div>;
 }
 
+function Bookmarks({ bookmarks, ...props }: Omit<RowProps, 'item' | 'sub' | 'value'> & { bookmarks: SidebarNavBookmark[] }) {
+  const words = useKitWords();
+  const uid = useId();
+  return <div className="ui-nav__section ui-nav__marks">
+    <div className="ui-nav__marks-head">
+      <div className="ui-nav__cap" id={uid} aria-hidden={props.collapsed || undefined}>{words.bookmarks}</div>
+      <BookmarkHelp />
+    </div>
+    {bookmarks.length ? <ul className="ui-nav__list" aria-labelledby={uid}>
+      {bookmarks.map(({ value, ...item }) => <Row key={item.id} item={{ ...item, icon: 'bookmark' }} value={value} {...props} />)}
+    </ul> : <p className="ui-nav__marks-none">{words.noBookmarks}</p>}
+  </div>;
+}
+
 export const SidebarNav = forwardRef<HTMLElement, SidebarNavProps>(function SidebarNav({
-  items = [], sections, active, activeIs = 'page', collapsed = false, footer, renderLink, className, 'aria-label': label = 'Sidebar', ...rest
+  items = [], sections, active, activeIs = 'page', collapsed = false, footer, bookmarks, renderLink, className, 'aria-label': label = 'Sidebar', ...rest
 }, ref) {
   const mixed = !!sections?.some(section => section.label) && sections!.some(section => section.items.some(item => item.items?.length));
   useEffect(() => {
@@ -137,6 +158,7 @@ export const SidebarNav = forwardRef<HTMLElement, SidebarNavProps>(function Side
   return <nav {...rest} ref={ref} aria-label={label} className={['ui-nav', 'ui-nav--side', collapsed && 'is-collapsed', className].filter(Boolean).join(' ')}>
     {(sections?.length ? sections : [{ items }]).map((section, index) => <Section key={index} section={section}
       active={active} activeIs={activeIs} collapsed={collapsed} renderLink={renderLink} />)}
+    {bookmarks && <Bookmarks bookmarks={bookmarks} active={active} activeIs={activeIs} collapsed={collapsed} renderLink={renderLink} />}
     {footer && <div className="ui-nav__foot">{footer}</div>}
   </nav>;
 });

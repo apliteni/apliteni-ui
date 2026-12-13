@@ -74,15 +74,15 @@
 
 **Don't:** Put filters above the title.
 
-**Except:** Small page-wide tools, such as a version badge, a period picker or a view action, stand at the end of the title row.
+**Except:** Small page-wide tools, such as a version badge, a period picker or a view action, stand at the end of the title row. A bookmark control stands directly after the title.
 
 ## Use one page title
 
 <!-- rule: one-h1 -->
 
-**Rule:** Give each page exactly one page title.
+**Rule:** Give each page exactly one title.
 
-**Why:** Readers using heading navigation need one clear place to land.
+**Why:** Heading navigation needs one clear place to land.
 
 **Do:** Use one h1 for the page.
 
@@ -96,9 +96,9 @@
 
 **Why:** Skipped levels hide structure, and a fourth level usually means the page should be split.
 
-**Do:** Use a page heading, then section headings, then group headings.
+**Do:** Use a page heading, then section and group headings.
 
-**Don't:** Skip from the page heading to a group heading, or add a fourth level.
+**Don't:** Skip from page heading to group heading, or add a fourth level.
 
 ## Emphasize one action
 
@@ -110,7 +110,7 @@
 
 **Do:** Make Create token primary, with Import agents and Export as soft buttons. A quiet button takes no accent on hover or when pressed.
 
-**Don't:** Give all three actions equal emphasis.
+**Don't:** Give all three equal emphasis.
 
 **Except:** Give a group one quiet weight. On a floating panel, use outline, not soft.
 
@@ -152,7 +152,7 @@
 
 **Do:** Use compact rows in both tables.
 
-**Don't:** Use compact rows in one table and roomy rows in another.
+**Don't:** Use compact rows in one table and roomy in another.
 
 **Except:** Use the spacing required by the busiest table.
 

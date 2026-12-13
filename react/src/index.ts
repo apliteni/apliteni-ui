@@ -122,7 +122,7 @@ export type {
 
 
 export { AppShell } from './AppShell';
-export type { AppShellProps, AppShellSection, AppShellLink, AppShellGroup } from './AppShell';
+export type { AppShellProps, AppShellSection, AppShellLink, AppShellGroup, AppShellBookmark, AppShellBookmarks } from './AppShell';
 export { AuthShell } from './AuthShell';
 export type { AuthShellProps } from './AuthShell';
 export { ThreeColumnPage } from './ThreeColumnPage';
@@ -153,7 +153,7 @@ export type {
 } from './chart-looks';
 
 export { SidebarNav } from './SidebarNav';
-export type { SidebarNavProps, SidebarNavItem, SidebarNavLeaf, SidebarNavRow, SidebarNavSection, SidebarNavGroup, SidebarNavBlock, SidebarNavSections, SidebarNavBadge, SidebarNavStatus } from './SidebarNav';
+export type { SidebarNavProps, SidebarNavItem, SidebarNavLeaf, SidebarNavRow, SidebarNavSection, SidebarNavGroup, SidebarNavBlock, SidebarNavSections, SidebarNavBadge, SidebarNavStatus, SidebarNavBookmark } from './SidebarNav';
 export { TopBar, ViewSwitch, VersionSwitcher, AccountMenu } from './TopBar';
 export type { TopBarProps, ViewSwitchProps, ViewSwitchItem, VersionSwitcherProps, Version, AccountMenuProps } from './TopBar';
 export { NavTabs } from './NavTabs';
