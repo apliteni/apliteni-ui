@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type FocusEvent } from 'react';
 import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
 import { useKitWords } from './KitWords';
-import { useIsoLayoutEffect } from './dialog';
+import { useIsoLayoutEffect, usePresence } from './dialog';
 
 const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
 const layered = typeof HTMLElement !== 'undefined' && typeof HTMLElement.prototype.showPopover === 'function';
@@ -48,6 +48,7 @@ export function BookmarkHelp() {
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const { mounted, shown } = usePresence(open, panel, panel);
   const [before, after = ''] = words.bookmarkHelp.split('{glyph}');
 
   useIsoLayoutEffect(() => {
@@ -57,15 +58,22 @@ export function BookmarkHelp() {
     if (layered && !layer.matches(':popover-open')) layer.showPopover();
     const follow = () => place(layer, opener);
     follow();
-    layer.focus({ preventScroll: true });
     view.addEventListener('resize', follow);
     view.addEventListener('scroll', follow, true);
     return () => {
       view.removeEventListener('resize', follow);
       view.removeEventListener('scroll', follow, true);
-      if (layered && layer.matches(':popover-open')) layer.hidePopover();
     };
   }, [open]);
+
+  useIsoLayoutEffect(() => {
+    if (shown) panel.current?.focus({ preventScroll: true });
+  }, [shown]);
+
+  useIsoLayoutEffect(() => {
+    const layer = panel.current;
+    if (!mounted && layered && layer?.matches(':popover-open')) layer.hidePopover();
+  }, [mounted]);
 
   useEffect(() => {
     const layer = panel.current, opener = button.current;
@@ -101,8 +109,8 @@ export function BookmarkHelp() {
   return <>
     <Button ref={button} variant="link" size="sm" className="ui-nav__help" aria-expanded={open} aria-controls={id}
       onClick={() => setOpen(!open)}>{words.howToAdd}</Button>
-    <div ref={panel} id={id} role="dialog" aria-labelledby={`${id}-title`} tabIndex={-1} className="ui-nav__help-window"
-      {...layered && { popover: 'manual' }} hidden={!open} onBlur={leave}>
+    <div ref={panel} id={id} role="dialog" aria-labelledby={`${id}-title`} tabIndex={-1} className={`ui-nav__help-window${shown ? ' is-open' : ''}`}
+      {...layered && { popover: 'manual' }} hidden={!mounted} onBlur={leave}>
       <HelpPicture />
       <h2 id={`${id}-title`} className="ui-nav__help-heading">{words.bookmarkHelpTitle}</h2>
       <p className="ui-nav__help-text">

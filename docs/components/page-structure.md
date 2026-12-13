@@ -120,9 +120,10 @@ each line of text that the button shows, and the menu has the same name.
   paints under a menu in the page, a modal, a drawer and a toast. A menu in the band or in a
   sticky bar paints under the name where the two meet.
 - The current section is one quiet fill behind its row. A row under the pointer has a lighter fill.
-  In the topbar layout, a shell with one destination and no back link draws no sidebar, no fold
-  control and no menu button, and the section stays in the command palette. The rail layout always
-  draws the rail.
+  In the topbar layout, a shell with one destination, no back link and no `bookmarks` draws no
+  sidebar, no fold control and no menu button, and the section stays in the command palette. With
+  `bookmarks`, the shell draws them, so the Bookmarks group is there before the first bookmark. The
+  rail layout always draws the rail.
 - In the topbar layout, the theme switch applies the stored theme when the shell mounts, or follows
   the system. A page that sets its own `data-theme` must also set `data-theme-choice`, or store the
   choice. Otherwise `<html data-theme="light">` on a dark system turns dark when the shell mounts.
@@ -202,7 +203,8 @@ A folded row keeps its name and its count for keyboard and pointer users. A capt
 title row. Each row shows the bookmark glyph, the name and an optional one-line `value`, such as "3
 waiting", in body ink. The value is part of the row's name: "Late payouts, 3 waiting". An empty list
 shows one line that says what is missing and how to add the first bookmark. "How to add" opens a
-small window under it with a picture, a heading and one sentence. Where the view has no room under
+small window under it with a picture, a heading and one sentence. The window fades in and out in
+250ms, and changes at once when the reader asks for less motion. Where the view has no room under
 it, the window opens above, and in a short view it stays inside the view and scrolls. Escape, a press outside and Tab
 out of the window close it. The focus goes back to "How to add", unless the press lands on another
 control. On a folded rail a row shows its glyph alone, and "How to add", the values and the empty

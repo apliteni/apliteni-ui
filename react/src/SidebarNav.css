@@ -49,8 +49,12 @@
   box-shadow: inset 0 0 0 1px var(--elev-edge, var(--float-edge-inner)), var(--elev-drop);
   font-family: var(--font-sans);
   overflow: visible;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-med) var(--ease), visibility var(--dur-med) linear;
 }
 .ui-nav__help-window:not([hidden]) { display: grid; gap: var(--space-3); }
+.ui-nav__help-window.is-open { opacity: 1; visibility: visible; transition-property: opacity; }
 .ui-nav__help-window:focus-visible { outline: none; }
 .ui-nav__help-picture {
   display: grid;

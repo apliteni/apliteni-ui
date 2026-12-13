@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterEach, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SidebarNav, type SidebarNavBookmark } from './SidebarNav';
 import { Drawer } from './Drawer';
@@ -43,7 +43,10 @@ it('shows the title, How to add and one line in an empty group, and no group wit
   expect(document.querySelector('.ui-nav__marks')).toBeNull();
 });
 
-it('opens the help window below How to add, and Escape closes it and gives the focus back', async () => {
+it('fades the help window in below How to add, and Escape fades it out and gives the focus back', async () => {
+  const css = read('./SidebarNav.css');
+  expect(css).toMatch(/\.ui-nav__help-window \{[^}]*opacity: 0;\n  visibility: hidden;\n  transition: opacity var\(--dur-med\) var\(--ease\), visibility var\(--dur-med\) linear;/);
+  expect(css).toContain('.ui-nav__help-window.is-open { opacity: 1; visibility: visible; transition-property: opacity; }');
   const user = userEvent.setup();
   render(<SidebarNav sections={sections} bookmarks={bookmarks} />);
   const help = screen.getByRole('button', { name: 'How to add' });
@@ -53,13 +56,19 @@ it('opens the help window below How to add, and Escape closes it and gives the f
   expect(help).toHaveAttribute('aria-expanded', 'true');
   expect(help).toHaveAttribute('aria-controls', window.id);
   expect(window).toHaveFocus();
+  expect(window).toHaveClass('is-open');
   expect(within(window).getByRole('img', { name: 'A page title with the bookmark button after it' })).toBeInTheDocument();
   expect(window.querySelector('.ui-nav__help-text')).toHaveTextContent('Look for the button after the title of a page.');
   expect(window.querySelector('.ui-nav__help-glyph svg')).not.toBeNull();
   await user.keyboard('{Escape}');
-  expect(window).not.toBeVisible();
+  expect(window).not.toHaveAttribute('hidden');
+  expect(window).not.toHaveClass('is-open');
+  expect(window).toHaveAttribute('inert');
+  expect(window).toHaveAttribute('aria-hidden', 'true');
   expect(help).toHaveFocus();
   expect(help).toHaveAttribute('aria-expanded', 'false');
+  await waitFor(() => expect(window).not.toBeVisible());
+  expect(window).not.toHaveAttribute('inert');
 });
 
 it('closes on a press outside, returns the focus unless the press lands on a control, and closes when the focus leaves', async () => {
@@ -69,19 +78,19 @@ it('closes on a press outside, returns the focus unless the press lands on a con
   const window = () => screen.getByRole('dialog', { hidden: true });
   await user.click(help);
   await user.click(screen.getByText('Page'));
-  expect(window()).not.toBeVisible();
+  await waitFor(() => expect(window()).not.toBeVisible());
   expect(help).toHaveFocus();
   await user.click(help);
   await user.click(screen.getByRole('button', { name: 'Elsewhere' }));
-  expect(window()).not.toBeVisible();
+  await waitFor(() => expect(window()).not.toBeVisible());
   expect(screen.getByRole('button', { name: 'Elsewhere' })).toHaveFocus();
   await user.click(help);
   expect(window()).toBeVisible();
   await user.click(help);
-  expect(window()).not.toBeVisible();
+  await waitFor(() => expect(window()).not.toBeVisible());
   await user.click(help);
   await user.tab();
-  expect(window()).not.toBeVisible();
+  await waitFor(() => expect(window()).not.toBeVisible());
 });
 
 it('closes only the help window on the first Escape inside a drawer', async () => {
@@ -91,7 +100,7 @@ it('closes only the help window on the first Escape inside a drawer', async () =
   await user.click(screen.getByRole('button', { name: 'How to add' }));
   expect(screen.getByRole('dialog', { name: 'Add bookmarks from each page' })).toBeVisible();
   fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
-  expect(document.querySelector('.ui-nav__help-window')).not.toBeVisible();
+  await waitFor(() => expect(document.querySelector('.ui-nav__help-window')).not.toBeVisible());
   expect(closed).toBe(0);
   fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
   expect(closed).toBe(1);
