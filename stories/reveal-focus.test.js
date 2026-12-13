@@ -202,6 +202,10 @@ const LEDGER = {
     noFocus: 'the rail hides its wordmark as it collapses. Nothing is focused when it comes back — the '
       + 'reader expanded the rail, they did not open it',
   },
+  ':where(.ui-app.is-collapsed) .ui-app__rail .ui-nav__help': {
+    noFocus: 'the folded rail hides the How to add link of the Bookmarks group (#979). Nothing is focused '
+      + 'when it comes back: the reader expanded the rail, they did not open the link',
+  },
   '.ui-btn[aria-busy="true"] > span[aria-hidden="true"]:not(.ui-btn__dots)': {
     noFocus: 'a busy button hides its own label and keeps the focus it already had; there is nothing '
       + 'inside the label to focus',
