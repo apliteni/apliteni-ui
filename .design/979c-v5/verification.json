@@ -1,0 +1,416 @@
+[
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "01-totals-with-charts-a-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "01-totals-with-charts-a-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "01-totals-with-charts-a-1280"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "01-totals-with-charts-b-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "01-totals-with-charts-b-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "01-totals-with-charts-b-1280"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "02-suggested-category-a-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "02-suggested-category-a-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "02-suggested-category-a-1280"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "03-still-rows-a-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "03-still-rows-a-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "03-still-rows-a-1280"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "03-still-rows-b-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "03-still-rows-b-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "03-still-rows-b-1280"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "04-saved-views-a-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "04-saved-views-a-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "04-saved-views-a-1280"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "05-amount-filter-a-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "05-amount-filter-a-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "05-amount-filter-a-1280"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "06-more-filters-a-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "06-more-filters-a-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "06-more-filters-a-1280"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "07-first-start-a-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "07-first-start-a-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "07-first-start-a-1280"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "07-first-start-b-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "07-first-start-b-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "07-first-start-b-1280"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "08-busy-days-a-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "08-busy-days-a-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "08-busy-days-a-1280"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "09a-rule-totals-before-filters-a-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "09a-rule-totals-before-filters-a-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "09a-rule-totals-before-filters-a-1280"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "09b-rule-empty-state-action-a-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "09b-rule-empty-state-action-a-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "09b-rule-empty-state-action-a-1280"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "09c-rule-menu-width-a-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "09c-rule-menu-width-a-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "09c-rule-menu-width-a-1280"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "09d-rule-search-focus-gap-a-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "09d-rule-search-focus-gap-a-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "09d-rule-search-focus-gap-a-1280"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "09e-rule-still-table-preview-a-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "09e-rule-still-table-preview-a-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "09e-rule-still-table-preview-a-1280"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "09f-rule-range-outline-a-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "09f-rule-range-outline-a-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "09f-rule-range-outline-a-1280"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "01-customize-open"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "01-customize-total"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "02-hover"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "02-focus"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "02-applied"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "04-open"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "05-open-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "05-open-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "05-open-1280"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "08-range-390"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "08-focus-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "08-range-820"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "08-focus-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "08-range-1280"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "08-focus-1280"
+  },
+  {
+    "scroll": 375,
+    "violations": [],
+    "width": 390,
+    "state": "01-customize-open-390"
+  },
+  {
+    "scroll": 805,
+    "violations": [],
+    "width": 820,
+    "state": "01-customize-open-820"
+  },
+  {
+    "scroll": 1265,
+    "violations": [],
+    "width": 1280,
+    "state": "01-hash-customized"
+  }
+]
