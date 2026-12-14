@@ -101,8 +101,9 @@ test('only the kept sizes admit another value, each in its own rule', () => {
 
 // A panel title is one role, so it is one step in every panel. #814, #987
 // (the reading-surface pass moves the step from the medium to the large size).
+// The drawer title left the list at #1149: it heads the drawer's group titles, one rank up.
 test('every panel title is --text-lg', () => {
-  const titles = ['.ui-confirm__title', '.ui-drawer__title', '.ui-empty__title', '.ui-denied__title',
+  const titles = ['.ui-confirm__title', '.ui-empty__title', '.ui-denied__title',
     '.ui-sx--compact .ui-sx__title', '.rx-modal__title'];
   const all = [...declarations, ...reactDeclarations];
   for (const selector of titles) {

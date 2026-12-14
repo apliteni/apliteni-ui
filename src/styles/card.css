@@ -450,8 +450,8 @@
 .ui-card:has(> .ui-card__section ~ .ui-card__section) { display: flex; flex-direction: column; }
 .ui-card > .ui-card__section:nth-last-child(2) { flex-grow: 1; }
 
-/* One title for a group: a flat card's title, a section title and a drawer's group title
-   (src/styles/drawer.css), at the boxed card title's rank. why: docs/foundations.md#labels-and-titles */
+/* One title for a group: a flat card's title and a section title, at the boxed card title's
+   rank. why: docs/foundations.md#labels-and-titles */
 .ui-card__section-title {
   color: var(--strong);
   /* rank: section-title */

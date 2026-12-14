@@ -175,8 +175,9 @@ const RULES = notedRules(SHEETS);
  * line, which a rank that inherits its line cannot hold. 16 at #1061, which
  * drops the dropdown row's status chip: the word is plain text, not a chip.
  * 20 at #1149: the new section-title rank takes .ui-section-title, and a
- * rich-text h1, h2 and h3 take page-title, section-title and card-title. */
-const EXPECTED_NOTES = 20;
+ * rich-text h1, h2 and h3 take page-title, section-title and card-title. 21 when
+ * the drawer title takes section-title and its group titles take card-title. */
+const EXPECTED_NOTES = 21;
 
 test('the table has its seven ranks and every one is taken', () => {
   assert.deepEqual(RANKS.map((r) => r.name),

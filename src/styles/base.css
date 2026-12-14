@@ -101,8 +101,8 @@ a:where(:not([class^="ui-"], [class*=" ui-"], [class*="\9 ui-"], [class*="\a ui-
  * ELEMENT decides which — never the size. A size threshold would change a
  * heading's typeface halfway through a resize, which is the one thing a
  * reader notices. A component that wants a heading tag set in the text face
- * says so on its own rule, which outranks this one at (0,1,0); .ui-drawer__title
- * and .ui-confirm__title are the two that do.
+ * says so on its own rule, which outranks this one at (0,1,0); .ui-confirm__title
+ * is the one that does.
  * why: docs/foundations.md#typefaces */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);

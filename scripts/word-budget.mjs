@@ -78,7 +78,7 @@ export const RECORDED = {
   'iconography.md': 308,
   // 539, then 552 for the source of Give each kind of fact its own look, the Gestalt principle
   // of similarity, that the owner asked for in the round of #1044.
-  'labels-and-titles.md': 552,
+  'labels-and-titles.md': 548,
   'layout-and-density.md': 318,
   'state-set.md': 299,
   // 899, then 967 for the reading bar's layout rule, the design round #810 text taken word for word.

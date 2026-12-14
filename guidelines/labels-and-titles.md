@@ -8,7 +8,7 @@
 
 **Why:** Muted text can look decorative at small sizes, even when contrast passes.
 
-**Do:** Use body ink at every size; let size show hierarchy.
+**Do:** Use body ink at every size.
 
 **Don't:** Use muted ink at different sizes to show rank.
 
@@ -36,7 +36,7 @@
 
 **Why:** Capitals are slower to read, take more space and make labels louder than their figures.
 
-**Except:** Keep inherently capitalised words as written, including acronyms, currency codes and key names such as USD, API and Esc.
+**Except:** Keep capitalised words as written, such as acronyms, currency codes and key names: USD, API and Esc.
 
 **Do:** Write “Total revenue” with no text-transform override.
 
@@ -62,15 +62,17 @@
 
 **Why:** A page-sized card title divides the page, while body-sized text does not read as a title.
 
-**Do:** Set card and group titles semibold in the display face, a size under the page title.
+**Do:** Set card and group titles semibold in the display face.
 
 **Don't:** Give the card title the page title's size.
+
+**Except:** A drawer title takes a card title's size, and its group titles take one size less.
 
 ## Use heading levels
 
 <!-- rule: title-is-heading -->
 
-**Rule:** Make a card title a heading one level below the page title, and let the class control its appearance.
+**Rule:** Make a card title a heading one level below the page title, styled by its class.
 
 **Why:** A div title is missing from the page outline.
 
@@ -112,7 +114,7 @@
 
 **Rule:** Give facts that mean different things different looks side by side.
 
-**Why:** Facts that look alike read as one kind, the Gestalt principle of similarity, so each kind must be read word by word.
+**Why:** Facts that look alike read as one kind, so each kind must be read word by word.
 
 **Do:** Give each kind its own kit part.
 

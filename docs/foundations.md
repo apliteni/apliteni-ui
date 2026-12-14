@@ -135,8 +135,8 @@ The kit uses two families, and the split is based on role:
 - **The element decides, never the size.** `h1`–`h6` use the display face. Everything else uses
   the text face from `body`. A card title and a group title use the display face. The title of a
   movable card on a board is a record name, so it stays 19px regular in the text face. A drawer title
-  and a confirmation title are heading tags in the text face, and their own rules state this. The
-  title menu of a three-column page shows its column's heading, so it uses the display face.
+  uses the display face. A confirmation title is a heading tag in the text face, and its own rule
+  states this. The title menu of a three-column page shows its column's heading, so it uses the display face.
 - **A brand mark is not text**: a wordmark keeps the display face at any size. This is the one
   exception.
 - **`b` and `strong` are `--weight-semibold`.** 700 is still available by name.
@@ -193,8 +193,8 @@ sentence case and renders as written. A word that is capitalised in itself stays
 | rank            | size          | weight              | line-height        | what takes it |
 | --------------- | ------------- | ------------------- | ------------------ | ------------- |
 | `page-title`    | `--text-2xl`  | `--weight-bold`     | `--line-page`      | the page's `h1` inside `AppShell`, a whole-page empty state's title, a rich-text `h1` |
-| `section-title` | `--text-xl`   | `--weight-semibold` | `--line-section`   | a section title, a card's title, a flat card's title, a card section's title, a drawer's group title, a three-column page's title menu, a rich-text `h2` |
-| `card-title`    | `--text-lg`   | `--weight-semibold` | `--line-body`      | a rich-text `h3` |
+| `section-title` | `--text-xl`   | `--weight-semibold` | `--line-section`   | a section title, a card's title, a flat card's title, a card section's title, a drawer's title, a three-column page's title menu, a rich-text `h2` |
+| `card-title`    | `--text-lg`   | `--weight-semibold` | `--line-body`      | a drawer's group title, a rich-text `h3` |
 | `body`          | `--text-base` | `--weight-normal`   | `--line-body`      | running text |
 | `label`         | `--text-sm`   | `--weight-medium`   | inherited          | an eyebrow, a table head, a footer column title |
 | `caption`       | `--text-sm`   | `--weight-normal`   | inherited          | a sentence under a specimen, figure or screenshot; a code block's title |
@@ -204,7 +204,8 @@ On the kit's scale, these are 29, 23, 19, 15, 13, 13 and 12px. When two ranks sh
 their weight separates them: `label` and `caption` are both 13px. Words use body ink, including
 labels and captions. See [Text ink](#text-ink). A group label is outside the ranks: a dropdown's
 group label, a sidebar's section caption and a command palette's group heading. Each is 13px, bold
-and in muted ink, so it stands apart from the rows under it.
+and in muted ink, so it stands apart from the rows under it. A drawer's title has the size of a
+card title, and the drawer's group titles stand one rank under it.
 
 **Help text and an error are 13px on a 20px line.** This covers the hint of a field, a box and a
 setting row, and the error of a field. Each stands 4px under its label or control. A field label
