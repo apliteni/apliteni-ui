@@ -16,6 +16,8 @@
   "../../stories/apps/FinanceDashboard.stories.tsx:Default": [0, 3, 7],
   "../../stories/apps/FinanceReport.stories.tsx:Default": [0, 6, 6],
   "../../stories/apps/FinanceReport.stories.tsx:Loading": [0, 0, 6],
+  "../../stories/apps/FirstStart.stories.tsx:StartButton": [0, 0, 1],
+  "../../stories/apps/FirstStart.stories.tsx:StartLink": [0, 0, 1],
   "../../stories/apps/Preferences.stories.tsx:Default": [0, 0, 8],
   "../../stories/apps/Preferences.stories.tsx:Light": [0, 0, 8],
   "../../stories/apps/Preferences.stories.tsx:NoConnections": [0, 0, 8],
