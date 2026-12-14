@@ -90,7 +90,7 @@
 
 ## Compare up to three lines
 
-<!-- rule: two-lines-at-most -->
+<!-- rule: compare-up-to-three-lines -->
 
 **Rule:** Draw up to three lines on one chart when readers compare them.
 

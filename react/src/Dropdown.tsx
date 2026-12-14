@@ -10,6 +10,7 @@ import {
 import { useIsoLayoutEffect } from './dialog';
 import { Avatar } from './primitives/Avatar';
 import { FieldContext } from './fieldContext';
+import { useListTabIndex } from './dropdown-list-focus';
 import {
   AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, rowState, shownOf, TriggerValue, type DropdownError, type DropdownHead, type DropdownItem,
   type DropdownRowProps,
@@ -587,6 +588,8 @@ export function Dropdown({
     };
   }, [open, direction, flipped]);
 
+  const listTabIndex = useListTabIndex(open, isSelect, sx, panel, trigger, rows.length);
+
   useIsoLayoutEffect(() => {
     const want = landOn.current;
     landOn.current = null;
@@ -622,7 +625,7 @@ export function Dropdown({
       field.current?.focus();
       return;
     }
-    if (want == null) return focusScrollableSelect(panel.current);
+    if (want == null) return;
     const els = itemsIn(panel.current);
     if (!els.length) return;
     const sel = els.findIndex((el) => el.getAttribute('aria-selected') === 'true');
@@ -944,7 +947,7 @@ export function Dropdown({
           Boolean(scroll) && !sx && 'is-scroll', Boolean(sx) && 'ui-dropdown__panel--search', panelClass)}
         data-dropdown-panel=""
         role={sx ? 'dialog' : listRole}
-        tabIndex={listTabIndex(open, isSelect, sx)}
+        tabIndex={listTabIndex}
         aria-label={sx ? name : ariaLabel}
         aria-labelledby={!sx && !ariaLabel ? fieldName?.labelId ?? byContent : undefined}
         style={sx ? undefined : cap}
@@ -999,14 +1002,6 @@ export function Dropdown({
       </div>
     </div>
   );
-}
-
-function focusScrollableSelect(list: HTMLDivElement | null) {
-  if (list?.tabIndex === 0 && list.scrollHeight > list.clientHeight) list.focus({ preventScroll: true });
-}
-
-function listTabIndex(open: boolean, select: boolean, search: unknown) {
-  return open && select && !search ? 0 : undefined;
 }
 
 function nextRowIndex(index: number, count: number, forward: boolean) {

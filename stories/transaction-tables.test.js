@@ -175,7 +175,8 @@ async function categories(page) {
   await checkLayout(page);
   await opener.press('ArrowDown');
   const list = page.getByRole('listbox', { name: 'Category for Elm Freight' });
-  assert.equal(await list.getAttribute('tabindex'), '0');
+  const scrollable = await list.evaluate((element) => element.scrollHeight > element.clientHeight);
+  assert.equal(await list.getAttribute('tabindex'), scrollable ? '0' : null);
   await checkAxe(page);
   await inside(list);
   await page.keyboard.press('End');
@@ -187,6 +188,12 @@ async function categories(page) {
   await checkLayout(page);
 }
 
+const columnLayout = (page) => page.getByRole('table', { name: 'Transactions', exact: true })
+  .evaluate((table) => ({
+    widths: [...table.querySelectorAll('col')].map((column) => column.style.width),
+    identity: table.querySelector('.ui-table__title').getBoundingClientRect().width,
+  }));
+
 async function empty(page, preview) {
   const message = page.getByText('Your payments show here', { exact: true });
   assert.equal(await message.count(), 1);
@@ -197,7 +204,7 @@ async function empty(page, preview) {
   assert.deepEqual(await rows.first().evaluate((el) => el.getAnimations({ subtree: true })
     .map((animation) => [animation.animationName, animation.transitionProperty, animation.effect?.target?.outerHTML])), []);
   assert.equal(await page.getByRole('columnheader').count(), 4);
-  assert.equal(await page.getByRole('row').count(), 1);
+  assert.equal(await page.getByRole('row').count(), 2);
 }
 
 test('transaction table layouts and actions in Chromium', { skip: !mode && 'set TRANSACTION_TABLES=phone or full' }, async (t) => {
@@ -221,12 +228,21 @@ test('transaction table layouts and actions in Chromium', { skip: !mode && 'set 
     try {
       const page = await ctx.newPage();
       await setup(page, address, 'totals-with-lines', name);
+      const filledLayout = await columnLayout(page);
       await totals(page);
       await setup(page, address, 'suggested-category', name);
       await categories(page);
       for (const [story, preview] of [['still-preview', true], ['empty-message', false]]) {
         await setup(page, address, story, name);
         await empty(page, preview);
+        if (preview) {
+          const previewLayout = await columnLayout(page);
+          assert.deepEqual(previewLayout.widths, filledLayout.widths);
+          assert.ok(Math.abs(previewLayout.identity - filledLayout.identity) <= 1,
+            `preview identity: ${previewLayout.identity}px, filled: ${filledLayout.identity}px`);
+          assert.deepEqual(await page.locator('.rx-table-preview tr').evaluateAll((rows) =>
+            rows.map((row) => Number(getComputedStyle(row).opacity))), [1, 0.75, 0.5, 0.25]);
+        }
       }
     } finally {
       await ctx.close();

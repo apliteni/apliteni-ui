@@ -905,24 +905,6 @@ export function Chart(props: ChartProps) {
 
   /* -- the plot's width, and the sides that still hide columns -------------- */
 
-  useEffect(() => {
-    const el = plot.current;
-    const box = scroller.current;
-    if (!el || !box) return;
-    const read = () => {
-      setWidth(el.clientWidth);
-      setSpanWidth(el.getBoundingClientRect().width);
-      setBoxWidth(box.clientWidth);
-      setOverflows(box.scrollWidth > box.clientWidth);
-    };
-    read();
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(read);
-    observer.observe(el);
-    observer.observe(box);
-    return () => observer.disconnect();
-  }, []);
-
   // A chart of periods wider than its card opens on its latest period, which is
   // the one a reader came for. A labels look also keeps its labels there.
   const opensAtEnd = Boolean(periods);
@@ -1258,8 +1240,21 @@ export function Chart(props: ChartProps) {
   const roomEnd = groupSpare > 0 ? Math.max(0, Math.ceil(boxWidth - groupSpare * count / groupFrom)) : 0;
 
   useLayoutEffect(() => {
+    const el = plot.current;
     const box = scroller.current;
-    if (box) setOverflows(box.scrollWidth > box.clientWidth);
+    if (!el || !box) return;
+    const read = () => {
+      setWidth(el.clientWidth);
+      setSpanWidth(el.getBoundingClientRect().width);
+      setBoxWidth(box.clientWidth);
+      setOverflows(box.scrollWidth > box.clientWidth);
+    };
+    read();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(read);
+    observer.observe(el);
+    observer.observe(box);
+    return () => observer.disconnect();
   }, [frame, asTable, plotWidth, boxWidth, roomEnd]);
 
   return (

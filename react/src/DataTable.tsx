@@ -2,7 +2,7 @@ import { Fragment, useRef, type ElementType, type ReactNode, type RefObject } fr
 import type { Column, PinnedIdentity, TableSort } from './data-table/columns';
 import { useCardRegion, useFocusReveal, useFrameOverflow, usePagerStrip } from './data-table/frame';
 import { ColumnWidths, TableHead } from './data-table/Head';
-import { TableBody, TablePreviewRows } from './data-table/Body';
+import { TableBody } from './data-table/Body';
 import { SelectPageCell, SelectRowCell } from './data-table/Selection';
 import { useTablePaging } from './data-table/paging';
 import { PagerBox, TablePager, type TotalLabel } from './data-table/Pager';
@@ -112,18 +112,7 @@ export function DataTable<T extends { name: string }>({
     onPointerUp: press(false), onPointerCancel: press(false),
   });
 
-  if (isEmptyPreview(emptyPreview, rows.length, loading)) return <>
-    <Wrap {...frameProps}>
-      <table ref={table} className="ui-table">
-        {caption && <caption className="ui-sr">{caption}</caption>}
-        <ColumnWidths columns={columns} selectable={false} />
-        <TableHead columns={columns} sort={paging.sort} sortIsKnown={false} onSort={paging.onSort}
-          still pinnedIdentity={false} selection={null} />
-        <TablePreviewRows columns={columns} />
-      </table>
-    </Wrap>
-    <div>{empty === undefined ? words.noRows : empty}</div>
-  </>;
+  const preview = isEmptyPreview(emptyPreview, rows.length, loading);
 
   return (
     <>
@@ -136,11 +125,11 @@ export function DataTable<T extends { name: string }>({
         {caption ? <caption className="ui-sr">{caption}</caption> : null}
         {sized ? <ColumnWidths columns={columns} selectable={selectable} /> : null}
         <TableHead columns={columns} sort={paging.sort} sortIsKnown={paging.sortIsKnown} onSort={paging.onSort}
-          pinnedIdentity={pinnedIdentity} selection={selectable
-            ? <SelectPageCell names={slice.map((r) => r.name)} selected={selected} onTogglePage={onTogglePage} />
+          still={preview} pinnedIdentity={pinnedIdentity} selection={selectable
+            ? <SelectPageCell names={slice.map((r) => r.name)} selected={selected} onTogglePage={onTogglePage} disabled={preview} />
             : null} />
         <TableBody columns={columns} rows={slice} sized={sized} pinnedIdentity={pinnedIdentity}
-          rowState={rowState} empty={empty} loading={loading}
+          rowState={rowState} empty={empty} loading={loading} preview={preview}
           selection={selectable ? (r) => <SelectRowCell name={r.name} selected={selected} onToggle={onToggle} /> : undefined} />
         {footer ? <tfoot>{footer}</tfoot> : null}
       </table>

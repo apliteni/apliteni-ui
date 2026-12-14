@@ -31,7 +31,7 @@ const currency = new Intl.NumberFormat('en-IE', { style: 'currency', currency: '
 const format = (amount: number) => currency.format(amount);
 const COLUMNS: Column<Payment>[] = [
   { key: 'day', label: 'Date', width: '12ch', render: (row) => `${row.day} Nov` },
-  { key: 'payee', label: 'To or from', cell: 'title' },
+  { key: 'payee', label: 'To or from', cell: 'title', width: '20ch' },
   { key: 'category', label: 'Category', width: '18ch', render: (row) => row.category ?? 'None' },
   { key: 'amount', label: 'Amount', width: '14ch', num: true, render: (row) => <NumericValue value={format(row.amount)} /> },
 ];
@@ -89,10 +89,11 @@ function SummaryTable() {
       <Chart variant="line" title="Transactions by week" periods={WEEKS} series={lines}
         format={format} height={180} table={false} legend widePlot />
     </Card>}
+    {/* Why: Keep the 8 px gap on touch screens, where the kit stack adds tap space. */}
     <div style={{ display: 'grid', gap: 'var(--space-2)', minWidth: 0 }}>
       {bar}
       <Card elevation="flat"><DataTable rows={shown} columns={COLUMNS} caption="Transactions"
-        selectable={false} pager={false} empty="No transactions match" /></Card>
+        selectable={false} scroll pager={false} empty="No transactions match" /></Card>
     </div>
   </Page>;
 }
@@ -129,7 +130,7 @@ function EmptyPayments({ preview = false }: { preview?: boolean }) {
   return <Page><Card elevation="flat">
     {/* Why: An empty preview has no rows to search. See guidelines/dense-tables.md#give-a-long-table-its-filter-bar. */}
     {preview
-      ? <DataTable columns={COLUMNS} rows={[]} selectable={false} pager={false} caption="Transactions" emptyPreview empty={message} />
+      ? <DataTable columns={COLUMNS} rows={[]} selectable={false} scroll pager={false} caption="Transactions" emptyPreview empty={message} />
       : message}
   </Card></Page>;
 }

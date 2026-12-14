@@ -57,6 +57,7 @@
 .rx-table-preview td,
 .rx-table-preview span { transition: none; }
 .rx-table-preview td { border-bottom-color: transparent; }
+.rx-table-preview + tbody .ui-table__empty td { white-space: normal; }
 .rx-table-preview span {
   display: block;
   height: var(--space-3);

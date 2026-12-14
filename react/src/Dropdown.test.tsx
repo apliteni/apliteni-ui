@@ -1364,8 +1364,9 @@ it('the boxes an open menu is fitted from are the ones that are watched', async 
    * is the size of the boxes in front of it. */
   const row = chipRow({ observer: true });
   await row.user.click(row.trigger);
-  expect(row.observers).toHaveLength(1);
-  expect(row.observers[0].targets).toEqual([row.bar, ...Array.from(row.bar.children)]);
+  expect(row.observers.map((observer) => observer.targets)).toEqual([
+    [row.bar, ...Array.from(row.bar.children)], [row.panel],
+  ]);
 });
 
 it('a row that settles after the event is measured again', async () => {

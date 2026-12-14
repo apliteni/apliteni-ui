@@ -239,7 +239,7 @@ const specimens = [
     do: () => <div className="gd-stage"><LineCard title="Balance against target" series={BALANCE_SERIES} legend chartLabel="with values" />
       <LineCard title="Seasonal spend" series={SEASON_SERIES} look="thin" legend span="first half of each year" periods={HALF_YEAR} /></div>,
     dont: () => <div className="gd-stage"><LineCard title="Balance against target" series={BALANCE_SERIES} look="thin" legend chartLabel="key only" /></div> },
-  { id: 'two-lines-at-most',
+  { id: 'compare-up-to-three-lines',
     do: () => <div className="gd-stage"><LineCard title="Sales against plan" series={ALL_SERIES.slice(0, 3)} legend chartLabel="three lines" /></div>,
     dont: () => <div className="gd-stage"><LineCard title="Sales and plans" series={ALL_SERIES} look="thin" legend /></div> },
   { id: 'bar-labels-distinct',
