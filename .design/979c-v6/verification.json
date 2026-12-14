@@ -1,0 +1,512 @@
+[
+  {
+    "page": "02-suggested-category.html",
+    "state": "a",
+    "width": 390,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "02-suggested-category.html",
+    "state": "a",
+    "width": 820,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "02-suggested-category.html",
+    "state": "a",
+    "width": 1280,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "03-still-rows.html",
+    "state": "a",
+    "width": 390,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "03-still-rows.html",
+    "state": "b",
+    "width": 390,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "03-still-rows.html",
+    "state": "a",
+    "width": 820,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "03-still-rows.html",
+    "state": "b",
+    "width": 820,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "03-still-rows.html",
+    "state": "a",
+    "width": 1280,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "03-still-rows.html",
+    "state": "b",
+    "width": 1280,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "04-saved-views.html",
+    "state": "a",
+    "width": 390,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "04-saved-views.html",
+    "state": "a",
+    "width": 820,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "04-saved-views.html",
+    "state": "a",
+    "width": 1280,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "05-amount-filter.html",
+    "state": "a",
+    "width": 390,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "05-amount-filter.html",
+    "state": "a",
+    "width": 820,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "05-amount-filter.html",
+    "state": "a",
+    "width": 1280,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "06-more-filters.html",
+    "state": "a",
+    "width": 390,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "06-more-filters.html",
+    "state": "a",
+    "width": 820,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "06-more-filters.html",
+    "state": "a",
+    "width": 1280,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "07-first-start.html",
+    "state": "a",
+    "width": 390,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "07-first-start.html",
+    "state": "b",
+    "width": 390,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "07-first-start.html",
+    "state": "a",
+    "width": 820,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "07-first-start.html",
+    "state": "b",
+    "width": 820,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "07-first-start.html",
+    "state": "a",
+    "width": 1280,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "07-first-start.html",
+    "state": "b",
+    "width": 1280,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "09a-rule-totals-before-filters.html",
+    "state": "a",
+    "width": 390,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "09a-rule-totals-before-filters.html",
+    "state": "a",
+    "width": 820,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "09a-rule-totals-before-filters.html",
+    "state": "a",
+    "width": 1280,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "09b-rule-empty-state-action.html",
+    "state": "a",
+    "width": 390,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "09b-rule-empty-state-action.html",
+    "state": "a",
+    "width": 820,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "09b-rule-empty-state-action.html",
+    "state": "a",
+    "width": 1280,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "09c-rule-menu-width.html",
+    "state": "a",
+    "width": 390,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "09c-rule-menu-width.html",
+    "state": "a",
+    "width": 820,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "09c-rule-menu-width.html",
+    "state": "a",
+    "width": 1280,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "09d-rule-search-focus-gap.html",
+    "state": "a",
+    "width": 390,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "09d-rule-search-focus-gap.html",
+    "state": "a",
+    "width": 820,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "09d-rule-search-focus-gap.html",
+    "state": "a",
+    "width": 1280,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "09e-rule-still-table-preview.html",
+    "state": "a",
+    "width": 390,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "09e-rule-still-table-preview.html",
+    "state": "a",
+    "width": 820,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "09e-rule-still-table-preview.html",
+    "state": "a",
+    "width": 1280,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "01-totals-with-charts.html",
+    "state": "a",
+    "width": 390,
+    "result": {
+      "charts": 1,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "01-totals-with-charts.html",
+    "state": "b",
+    "width": 390,
+    "result": {
+      "charts": 1,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "01-totals-with-charts.html",
+    "state": "a",
+    "width": 820,
+    "result": {
+      "charts": 1,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "01-totals-with-charts.html",
+    "state": "b",
+    "width": 820,
+    "result": {
+      "charts": 1,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "01-totals-with-charts.html",
+    "state": "a",
+    "width": 1280,
+    "result": {
+      "charts": 1,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "01-totals-with-charts.html",
+    "state": "b",
+    "width": 1280,
+    "result": {
+      "charts": 1,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "08-busy-days.html",
+    "state": "a",
+    "width": 390,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "08-busy-days.html",
+    "state": "a",
+    "width": 820,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "08-busy-days.html",
+    "state": "a",
+    "width": 1280,
+    "result": {
+      "charts": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "09g-rule-three-lines.html",
+    "state": "a",
+    "width": 390,
+    "result": {
+      "charts": 3,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "09g-rule-three-lines.html",
+    "state": "a",
+    "width": 820,
+    "result": {
+      "charts": 3,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "page": "09g-rule-three-lines.html",
+    "state": "a",
+    "width": 1280,
+    "result": {
+      "charts": 3,
+      "overflow": false,
+      "violations": []
+    }
+  }
+]

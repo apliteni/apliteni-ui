@@ -1,0 +1,217 @@
+[
+  {
+    "state": "01-v5-customize",
+    "result": {
+      "charts": 3,
+      "chosen": [],
+      "focus": "",
+      "lines": 0,
+      "overflow": false,
+      "plotWidth": 1098.484375,
+      "violations": []
+    }
+  },
+  {
+    "state": "08-v5-focus",
+    "result": {
+      "charts": 0,
+      "chosen": [
+        {
+          "fill": "rgb(238, 240, 245)",
+          "shadow": "rgb(92, 98, 112) 0px 0px 0px 1px inset"
+        },
+        {
+          "fill": "rgb(238, 240, 245)",
+          "shadow": "none"
+        },
+        {
+          "fill": "rgb(238, 240, 245)",
+          "shadow": "rgb(92, 98, 112) 0px 0px 0px 1px inset"
+        }
+      ],
+      "focus": "proto-days__day is-chosen is-edge is-active",
+      "lines": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "state": "08-v5-selected",
+    "result": {
+      "charts": 0,
+      "chosen": [
+        {
+          "fill": "rgb(238, 240, 245)",
+          "shadow": "rgb(92, 98, 112) 0px 0px 0px 1px inset"
+        },
+        {
+          "fill": "rgb(238, 240, 245)",
+          "shadow": "none"
+        },
+        {
+          "fill": "rgb(238, 240, 245)",
+          "shadow": "rgb(92, 98, 112) 0px 0px 0px 1px inset"
+        }
+      ],
+      "focus": "",
+      "lines": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "state": "08-v5-hover",
+    "result": {
+      "charts": 0,
+      "chosen": [
+        {
+          "fill": "rgb(238, 240, 245)",
+          "shadow": "rgb(92, 98, 112) 0px 0px 0px 1px inset"
+        },
+        {
+          "fill": "rgb(238, 240, 245)",
+          "shadow": "none"
+        },
+        {
+          "fill": "rgb(238, 240, 245)",
+          "shadow": "rgb(92, 98, 112) 0px 0px 0px 1px inset"
+        }
+      ],
+      "focus": "",
+      "lines": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "state": "01-v6-customize",
+    "result": {
+      "charts": 1,
+      "chosen": [],
+      "focus": "",
+      "lines": 3,
+      "overflow": false,
+      "plotWidth": 1084.078125,
+      "violations": []
+    }
+  },
+  {
+    "state": "08-v6-focus",
+    "result": {
+      "charts": 0,
+      "chosen": [
+        {
+          "fill": "rgb(238, 240, 245)",
+          "shadow": "none"
+        },
+        {
+          "fill": "rgb(238, 240, 245)",
+          "shadow": "none"
+        },
+        {
+          "fill": "rgb(238, 240, 245)",
+          "shadow": "none"
+        }
+      ],
+      "focus": "proto-days__day is-chosen is-active",
+      "lines": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "state": "08-v6-selected",
+    "result": {
+      "charts": 0,
+      "chosen": [
+        {
+          "fill": "rgb(238, 240, 245)",
+          "shadow": "none"
+        },
+        {
+          "fill": "rgb(238, 240, 245)",
+          "shadow": "none"
+        },
+        {
+          "fill": "rgb(238, 240, 245)",
+          "shadow": "none"
+        }
+      ],
+      "focus": "",
+      "lines": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "state": "08-v6-hover",
+    "result": {
+      "charts": 0,
+      "chosen": [
+        {
+          "fill": "rgb(238, 240, 245)",
+          "shadow": "none"
+        },
+        {
+          "fill": "rgb(238, 240, 245)",
+          "shadow": "none"
+        },
+        {
+          "fill": "rgb(238, 240, 245)",
+          "shadow": "none"
+        }
+      ],
+      "focus": "",
+      "lines": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "state": "01-phone-customize",
+    "result": {
+      "charts": 1,
+      "chosen": [],
+      "focus": "",
+      "lines": 3,
+      "overflow": false,
+      "plotWidth": 560,
+      "violations": []
+    }
+  },
+  {
+    "state": "01-no-lines",
+    "result": {
+      "charts": 0,
+      "chosen": [],
+      "focus": "",
+      "lines": 0,
+      "overflow": false,
+      "violations": []
+    }
+  },
+  {
+    "state": "01-hash-a",
+    "result": {
+      "charts": 1,
+      "chosen": [],
+      "focus": "",
+      "lines": 1,
+      "overflow": false,
+      "plotWidth": 560,
+      "violations": []
+    }
+  },
+  {
+    "state": "01-hash-b",
+    "result": {
+      "charts": 1,
+      "chosen": [],
+      "focus": "",
+      "lines": 3,
+      "overflow": false,
+      "plotWidth": 560,
+      "violations": []
+    }
+  }
+]

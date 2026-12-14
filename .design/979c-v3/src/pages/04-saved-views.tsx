@@ -55,7 +55,7 @@ function App() {
       <Dropdown variant="menu" size="sm" ariaLabel="Saved views" triggerContent={view?.label ?? 'Saved views'} selectedValue={view?.id}
         items={views.map(item => ({ label: item.label, value: item.id }))} head={{ title: 'Saved views', actions: [{ label: 'Create', onClick: () => { setName(''); setError(''); setNaming(true); } }] }}
         onSelect={value => open(views.find(item => item.id === value)!)} />
-      <span className="ui-toolbar__sep" />
+      <span className="ui-toolbar__sep" aria-hidden="true" />
       <SearchField ariaLabel="Search" placeholder="Search" size="sm" width="220px" value={query} onChange={event => setQuery(event.currentTarget.value)} />
       <FilterBar label="Filters" size="sm" onClear={() => setValues({})} onChange={(id, value) => setValues(previous => ({ ...previous, [id]: value ?? '' }))}
         filters={CHIPS.map(chip => ({ ...chip, value: values[chip.id] ?? '' }))} />

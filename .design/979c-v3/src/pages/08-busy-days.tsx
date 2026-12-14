@@ -44,7 +44,7 @@ function App() {
   return <Page title="Activity log" tools={<Button variant="secondary" size="sm" icon="download">Export</Button>}>
     <div className="ui-toolbar">
       <Segmented label="Whose actions" size="sm" options={SCOPES} value={scope} onChange={value => { setScope(value); setPages(1); }} />
-      <span className="ui-toolbar__sep" />
+      <span className="ui-toolbar__sep" aria-hidden="true" />
       <DatePicker mode="day-range" size="sm" ariaLabel="Days" placeholder="All days" range={range} onRangeChange={onRange} min={isoOf(0)} max={isoOf(TODAY)} today={isoOf(TODAY)} />
       <Bar filled={span != null || kind !== ''} onClear={clear}>
         <ListChip id="kind" label="Kind" values={Object.keys(KINDS)} value={kind} onChange={value => { setKind(value); setPages(1); }} />
