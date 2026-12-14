@@ -138,13 +138,17 @@
   border-bottom: 1px solid var(--border);
   flex: none;
 }
-/* why: docs/foundations.md#labels-and-titles */
+/* An h2, and base.css would give it the display face. It opts out: at 19px in a
+   panel header it is a label on a piece of UI rather than a heading anybody
+   reads, and the display face at that size is exactly what #253 was about.
+   why: docs/foundations.md#typefaces */
 .ui-drawer__title {
   margin: 0;
-  /* rank: section-title */
-  font-size: var(--text-xl);
-  font-weight: var(--weight-semibold);
-  line-height: var(--line-section);
+  font-family: var(--font-sans);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: var(--line-body);
   color: var(--strong);
   min-width: 0;
   overflow: hidden;
@@ -225,14 +229,9 @@
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--border);
   color: var(--strong);
-  /* rank: card-title */
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
   font-weight: var(--weight-semibold);
-  line-height: var(--line-body);
-}
-/* why: docs/foundations.md#labels-and-titles */
-@media (max-width: 720px) {
-  .ui-drawer__section-title { font-size: var(--text-base); }
+  line-height: var(--line-compact);
 }
 /* The record's lead figure: a <dl> of one label over its value, with a status badge
    beside the value. It stands in a group with no heading, before the other groups.

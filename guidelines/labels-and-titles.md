@@ -62,11 +62,11 @@
 
 **Why:** A page-sized card title divides the page, while body-sized text does not read as a title.
 
-**Do:** Set card and group titles semibold in the display face.
+**Do:** Set card and group titles semibold in the display face, a size under the page title.
 
 **Don't:** Give the card title the page title's size.
 
-**Except:** A drawer title takes a card title's size, and its group titles take one size less. On a phone, card and group titles take one size less.
+**Except:** A drawer's group titles are one size under its title. On a phone, card titles drop one size.
 
 ## Use heading levels
 
@@ -114,7 +114,7 @@
 
 **Rule:** Give facts that mean different things different looks side by side.
 
-**Why:** Facts that look alike read as one kind, so each kind must be read word by word.
+**Why:** Facts that look alike read as one kind, the Gestalt principle of similarity, so each kind must be read word by word.
 
 **Do:** Give each kind its own kit part.
 

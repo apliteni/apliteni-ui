@@ -175,10 +175,10 @@ const RULES = notedRules(SHEETS);
  * line, which a rank that inherits its line cannot hold. 16 at #1061, which
  * drops the dropdown row's status chip: the word is plain text, not a chip.
  * 20 at #1149: the new section-title rank takes .ui-section-title, and a
- * rich-text h1, h2 and h3 take page-title, section-title and card-title. 21 when
- * the drawer title takes section-title and its group titles take card-title. 22
- * when card and section titles step down to card-title below 720px. */
-const EXPECTED_NOTES = 22;
+ * rich-text h1, h2 and h3 take page-title, section-title and card-title. It
+ * stays 20 when card and section titles step down to card-title below 720px,
+ * because a drawer's group title, 15px semibold, left the ranks. */
+const EXPECTED_NOTES = 20;
 
 test('the table has its seven ranks and every one is taken', () => {
   assert.deepEqual(RANKS.map((r) => r.name),
@@ -240,7 +240,7 @@ test('at 390px card and group titles stand one step under the page title', () =>
     + '<section class="ui-drawer__section"><h3 class="ui-drawer__section-title">Details</h3></section>';
   assert.deepEqual(phoneSizes(KIT, html, ['#page', '.ui-card__title', '.ui-card__section-title', '.ui-section-title', '.ui-drawer__section-title']),
     { '#page': '23px/28px', '.ui-card__title': '19px/24px', '.ui-card__section-title': '19px/24px',
-      '.ui-section-title': '19px/24px', '.ui-drawer__section-title': '15px/24px' });
+      '.ui-section-title': '19px/24px', '.ui-drawer__section-title': '15px/20px' });
 });
 
 /* -- The mutations that kill each case ---------------------------------------- */
