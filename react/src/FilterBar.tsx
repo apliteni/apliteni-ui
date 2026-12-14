@@ -20,7 +20,8 @@ export type FilterBarProps = { filters: (Filter | MultipleFilter)[]; label?: str
    *  the 44px tap layer. */
   size?: 'sm' | 'md' | 'lg';
   onClear: () => void; onChange: (id: string, value: string | undefined) => void;
-  onAdd?: (id: string, value: string | undefined) => void };
+  onAdd?: (id: string, value: string | undefined) => void;
+  focusAfterAction?: boolean };
 type AnyFilter = Filter | MultipleFilter;
 
 // A menu of ten gets a field over it. why: guidelines/component-choice.md#add-dropdown-search
@@ -43,7 +44,7 @@ const reportPick = (filter: AnyFilter, value: string | number | undefined, item:
   ? filter.onChangeValues(filterChipToggle(filter, value ?? item.label))
   : onChange(filter.id, value == null ? undefined : String(value)));
 
-export function FilterBar({ filters, label = 'Filters', clearLabel = 'Clear all', clearVariant = 'ghost', add, addLabel = 'Filter', size, disabled = false, busy = false, onClear, onChange, onAdd }: FilterBarProps) {
+export function FilterBar({ filters, label = 'Filters', clearLabel = 'Clear all', clearVariant = 'ghost', add, addLabel = 'Filter', size, disabled = false, busy = false, onClear, onChange, onAdd, focusAfterAction = false }: FilterBarProps) {
   const bar = useRef<HTMLFieldSetElement>(null);
   const focused = useRef<{ id: string | null; index: number } | null>(null);
   // The filter the add menu just asked for. Consumed by the first layout pass after the
@@ -75,7 +76,7 @@ export function FilterBar({ filters, label = 'Filters', clearLabel = 'Clear all'
     if (asked !== null) {
       const chip = chips.find(c => c.dataset.filterId === asked && !c.disabled);
       const trigger = !blocked && chip?.querySelector<HTMLButtonElement>('[data-dropdown-trigger]');
-      if (trigger) { focused.current = null; trigger.focus(); return; }
+      if (trigger) { focused.current = null; if (focusAfterAction) trigger.focus(); return; }
     }
     const prior = focused.current;
     if (!prior || (prior.id === null && filters.some(f => !filterChipUnset(f)))) return;
@@ -90,8 +91,10 @@ export function FilterBar({ filters, label = 'Filters', clearLabel = 'Clear all'
     // while it still holds chips, since emptied of both it draws no box and the
     // ring would sit on a 0-height line — and checks that it arrived.
     // why: docs/components/bars.md#filter-bar
-    if (target) target.focus();
-    else focusNextStop(bar.current);
+    if (focusAfterAction) {
+      if (target) target.focus();
+      else focusNextStop(bar.current);
+    }
   });
   return <div><fieldset ref={bar} className={`ui-filter-bar${size === 'sm' ? ' ui-filter-bar--sm' : ''}${size === 'lg' ? ' ui-filter-bar--lg' : ''}`} data-filter-bar="" disabled={blocked} aria-busy={busy || undefined} tabIndex={-1}
     onBlur={event => {

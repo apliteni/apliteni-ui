@@ -30,6 +30,7 @@ export type SelectionBarProps = {
   moreLabel?: string;
   /** Centred over the table, or on the table's start edge. */
   place?: 'centre' | 'start';
+  focusAfterAction?: boolean;
 };
 
 // A menu of ten gets a field over it. why: guidelines/component-choice.md#add-dropdown-search
@@ -69,7 +70,7 @@ const firstEnabled = (cells: (Element | null | undefined)[]) =>
 
 /** How many actions stand on the bar, and the corner of its pill. The fit runs again when the
  *  room or the labels change, and a control that held the focus when actions moved gives it on. */
-function useActionFit({ room, bar, slot, measure }: Parts, count: number, key: string, total: number) {
+function useActionFit({ room, bar, slot, measure }: Parts, count: number, key: string, total: number, focusAfterAction: boolean) {
   const [shown, setShown] = useState(total);
   const [corner, setCorner] = useState<number | null>(null);
   const shownNow = useRef(shown);
@@ -124,7 +125,7 @@ function useActionFit({ room, bar, slot, measure }: Parts, count: number, key: s
     const move = moving.current;
     moving.current = null;
     const frame = bar.current;
-    if (!move || !frame || frame.contains(document.activeElement)) return;
+    if (!move || !frame || frame.contains(document.activeElement) || !focusAfterAction) return;
     const more = frame.querySelector(':scope > .ui-dropdown');
     const cells = Array.from(slot.current?.children ?? []);
     const clear = frame.querySelector(':scope > .ui-selection-bar__count');
@@ -132,7 +133,7 @@ function useActionFit({ room, bar, slot, measure }: Parts, count: number, key: s
       ? buttonIn(move.held < shown ? cells[move.held] : more)
       : more ? buttonIn(more) : firstEnabled([...cells.slice(move.from), clear]);
     target?.focus();
-  }, [shown]);
+  }, [shown, focusAfterAction]);
 
   return { shown, corner };
 }
@@ -184,7 +185,7 @@ function useMore(bar: Parts['bar'], extra: SelectionBarAction[], count: number, 
   };
 }
 
-export function SelectionBar({ count, actions, onAction, onClear, noun = 'rows', label, clearLabel = 'Clear', moreLabel = 'More', place = 'centre' }: SelectionBarProps) {
+export function SelectionBar({ count, actions, onAction, onClear, noun = 'rows', label, clearLabel = 'Clear', moreLabel = 'More', place = 'centre', focusAfterAction = false }: SelectionBarProps) {
   const room = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
   const slot = useRef<HTMLDivElement>(null);
@@ -199,7 +200,7 @@ export function SelectionBar({ count, actions, onAction, onClear, noun = 'rows',
   if (count > 0) seen.current = true;
   const said = count > 0 ? `${count} ${noun} selected` : seen.current ? `No ${noun} selected` : '';
   const key = actions.map(action => action.label).join('\n');
-  const { shown, corner } = useActionFit({ room, bar, slot, measure }, count, key, actions.length);
+  const { shown, corner } = useActionFit({ room, bar, slot, measure }, count, key, actions.length, focusAfterAction);
   const visible = actions.slice(0, shown);
   const extra = actions.slice(shown);
   const more = useMore(bar, extra, count, moreLabel, onAction);

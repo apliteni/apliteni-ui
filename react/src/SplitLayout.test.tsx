@@ -57,7 +57,7 @@ it('names the first pane with primaryLabel, and draws no action row without acti
 });
 
 it('steps the zoom through 50, 100, 150 and 200, stops at each end, and returns to Fit', () => {
-  render(layout());
+  render(layout({ focusAfterAction: true }));
   const out = screen.getByRole('button', { name: 'Zoom out' });
   const zoomIn = screen.getByRole('button', { name: 'Zoom in' });
   const fit = screen.getByRole('button', { name: 'Fit' });
@@ -188,17 +188,17 @@ it('shows a loading sheet with no zoom, and announces it', () => {
 
 it('offers Try again on an unavailable preview, and only when there is a way to retry', () => {
   const onRetry = vi.fn();
-  const { rerender } = render(layout({ preview: { title: 'Document preview', children: <p>Sheet text</p>, state: 'unavailable', onRetry } }));
+  const { rerender } = render(layout({ focusAfterAction: true, preview: { title: 'Document preview', children: <p>Sheet text</p>, state: 'unavailable', onRetry } }));
   expect(screen.getByText('Preview unavailable')).toBeInTheDocument();
   expect(sheet()).toBeNull();
   expect(screen.getByRole('button', { name: 'Fit' })).toBeDisabled();
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(onRetry).toHaveBeenCalledOnce();
   // The button leaves with the state, so the focus goes to the preview's title.
-  rerender(layout({ preview: { title: 'Document preview', children: <p>Sheet text</p>, state: 'loading', onRetry } }));
+  rerender(layout({ focusAfterAction: true, preview: { title: 'Document preview', children: <p>Sheet text</p>, state: 'loading', onRetry } }));
   expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Document preview' }));
-  rerender(layout({ preview: { title: 'Document preview', children: <p>Sheet text</p>, state: 'unavailable', onRetry } }));
-  rerender(layout({ preview: { title: 'Document preview', children: <p>Sheet text</p>, state: 'unavailable' } }));
+  rerender(layout({ focusAfterAction: true, preview: { title: 'Document preview', children: <p>Sheet text</p>, state: 'unavailable', onRetry } }));
+  rerender(layout({ focusAfterAction: true, preview: { title: 'Document preview', children: <p>Sheet text</p>, state: 'unavailable' } }));
   expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
 });
 
@@ -328,15 +328,15 @@ it('draws no line at 860px and below, where the panes stack', () => {
 
 it('moves the focus to the preview\'s title when the focused line goes', () => {
   wide(1280);
-  const { rerender } = render(layout({ resizable: true }));
+  const { rerender } = render(layout({ resizable: true, focusAfterAction: true }));
   line()!.focus();
   wide(860);
-  rerender(layout({ resizable: true }));
+  rerender(layout({ resizable: true, focusAfterAction: true }));
   expect(line()).toBeNull();
   expect(screen.getByRole('heading', { name: 'Document preview' })).toHaveFocus();
   // In a browser the stylesheet can hide the line first, and the browser drops the focus.
   wide(1280);
-  rerender(layout({ resizable: true }));
+  rerender(layout({ resizable: true, focusAfterAction: true }));
   const sep = line()!;
   sep.focus();
   sep.checkVisibility = () => false;
@@ -344,9 +344,9 @@ it('moves the focus to the preview\'s title when the focused line goes', () => {
   expect(screen.getByRole('heading', { name: 'Document preview' })).toHaveFocus();
   // A line that goes without the focus leaves the focus where it is.
   wide(1280);
-  rerender(layout({ resizable: true }));
+  rerender(layout({ resizable: true, focusAfterAction: true }));
   screen.getByRole('button', { name: 'Continue' }).focus();
   wide(860);
-  rerender(layout({ resizable: true }));
+  rerender(layout({ resizable: true, focusAfterAction: true }));
   expect(screen.getByRole('button', { name: 'Continue' })).toHaveFocus();
 });

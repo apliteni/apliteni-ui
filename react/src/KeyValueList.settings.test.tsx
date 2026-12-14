@@ -112,7 +112,7 @@ it('says Error: Not saved. with Retry after a refused or thrown save, and Retry 
     .mockResolvedValueOnce('The server is busy.')
     .mockRejectedValueOnce(new Error('Offline'))
     .mockReturnValueOnce(again.promise);
-  render(<KeyValueList form="settings" rows={settingRows(onSave)} />);
+  render(<KeyValueList form="settings" rows={settingRows(onSave)} focusAfterAction />);
   await user.click(screen.getByRole('button', { name: 'Edit Trading name' }));
   await user.clear(screen.getByRole('textbox', { name: 'Trading name' }));
   await user.type(screen.getByRole('textbox', { name: 'Trading name' }), 'Northwind Labs{Enter}');
@@ -127,6 +127,18 @@ it('says Error: Not saved. with Retry after a refused or thrown save, and Retry 
   await act(async () => again.answer());
   expect(statusOf('Edit Trading name')).toHaveTextContent('Saved');
   expect(onSave.mock.calls.map(call => call[0])).toEqual(['Northwind Labs', 'Northwind Labs', 'Northwind Labs']);
+});
+
+it('leaves the focus alone after a Retry by default', async () => {
+  const user = userEvent.setup();
+  const onSave = vi.fn().mockResolvedValue('The server is busy.');
+  render(<KeyValueList form="settings" rows={settingRows(onSave)} />);
+  await user.click(screen.getByRole('button', { name: 'Edit Trading name' }));
+  await user.clear(screen.getByRole('textbox', { name: 'Trading name' }));
+  await user.type(screen.getByRole('textbox', { name: 'Trading name' }), 'Northwind Labs{Enter}');
+  expect(await screen.findByText('Error: Not saved.')).toBe(statusOf('Edit Trading name'));
+  await user.click(screen.getByRole('button', { name: 'Retry Trading name' }));
+  expect(screen.getByRole('button', { name: 'Edit Trading name' })).not.toHaveFocus();
 });
 
 it('keeps the status of the last save when an earlier answer comes late', async () => {

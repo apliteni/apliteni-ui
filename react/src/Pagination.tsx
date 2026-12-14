@@ -36,6 +36,7 @@ export type PaginationProps = {
    * `true` uses the element just before the pager. A ref uses that element. Off by default.
    */
   scrollOnPageChange?: boolean | RefObject<HTMLElement | null>;
+  focusAfterAction?: boolean;
 };
 
 // The classes of the small ghost and secondary Button. Written out because every control
@@ -105,11 +106,12 @@ const scrollTarget = (nav: HTMLElement | null, option: PaginationProps['scrollOn
 // the page has arrived, a pressed step gets focus back, or the nearest live
 // step does. Only focus a press lost; never while loading, never into the rows.
 // why: docs/components/tables-and-figures.md#pagination
-function useStepFocus(nav: RefObject<HTMLElement | null>, pressed: RefObject<HTMLButtonElement | null>, at: number, loading: boolean, keepScroll: boolean) {
+function useStepFocus(nav: RefObject<HTMLElement | null>, pressed: RefObject<HTMLButtonElement | null>, at: number, loading: boolean, keepScroll: boolean, focusAfterAction: boolean) {
   useEffect(() => {
     const was = pressed.current;
     if (!was || loading) return;
     pressed.current = null;
+    if (!focusAfterAction) return;
     const lost = document.activeElement === document.body || document.activeElement === was;
     if (!lost || !nav.current) return;
     const strip = [...nav.current.querySelectorAll<HTMLButtonElement>('.ui-pager__step')];
@@ -168,7 +170,7 @@ function slotsFor(page: number, pageCount: number): (number | null)[] {
 export function Pagination({
   page = 1, pageSize, total = null, hasMore = false, pageSizes = null,
   variant = 'steps', totalLabel, label, loading = false, id,
-  onPageChange, onPageSizeChange, scrollOnPageChange = false,
+  onPageChange, onPageSizeChange, scrollOnPageChange = false, focusAfterAction = false,
 }: PaginationProps) {
   const auto = useId();
   const words = useKitWords({ pagination: label });
@@ -215,7 +217,7 @@ export function Pagination({
     .map((s) => int(s, 0)).filter((s) => s > 0);
   const sizes = offered.length ? [...new Set([...offered, size])].sort((a, b) => a - b) : [];
 
-  useStepFocus(nav, pressed, at, loading, Boolean(scrollOnPageChange));
+  useStepFocus(nav, pressed, at, loading, Boolean(scrollOnPageChange), focusAfterAction);
 
   const single = counted && last === 1;
   // GOV.UK: "Do not show pagination if there's only one page of content." Where

@@ -197,8 +197,9 @@ export type FileFieldProps = FieldMessage & Omit<InputHTMLAttributes<HTMLInputEl
   limit?: number;
   /** The single-file field: a shorter zone, "a file" wording, and no list. */
   compact?: boolean;
+  focusAfterAction?: boolean;
 };
-export function FileField({ label, hint, error, required, disabled, files, onFiles, onFileChange, onRemove, onRetry, onRemoveAll, limit, compact, className = '', ...props }: FileFieldProps) {
+export function FileField({ label, hint, error, required, disabled, files, onFiles, onFileChange, onRemove, onRetry, onRemoveAll, limit, compact, focusAfterAction = false, className = '', ...props }: FileFieldProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -246,7 +247,7 @@ export function FileField({ label, hint, error, required, disabled, files, onFil
           action={onRemoveAll && <Button onClick={onRemoveAll} disabled={disabled} aria-describedby={labelId}>{words.removeAll}</Button>}
           row={f => <FileRow file={f} disabled={disabled}
             onRemove={onRemove && (() => onRemove(f))}
-            onRetry={onRetry && (() => onRetry(f))} />} />
+            onRetry={onRetry && (() => onRetry(f))} focusAfterAction={focusAfterAction} />} />
         : <FileZone compact={compact} disabled={disabled} input={<input {...props} {...wiring(id, hint, error)} ref={input} type="file" multiple={!compact} required={required} disabled={disabled}
           className={`ui-file__input ${className}`}
           onClick={event => event.stopPropagation()}

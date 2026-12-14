@@ -22,9 +22,10 @@ export type LoadMoreProps = {
   onLoad: () => void;
   /** Load the next page when the part comes within 200px of the view. An error stops it until Retry. */
   auto?: boolean;
+  focusAfterAction?: boolean;
 };
 
-export function LoadMore({ shown, noun = ['row', 'rows'], hasMore, loading = false, error = null, onLoad, auto = false }: LoadMoreProps) {
+export function LoadMore({ shown, noun = ['row', 'rows'], hasMore, loading = false, error = null, onLoad, auto = false, focusAfterAction = false }: LoadMoreProps) {
   const root = useRef<HTMLDivElement>(null);
   const end = useRef<HTMLParagraphElement>(null);
   const retry = useRef<HTMLButtonElement>(null);
@@ -46,7 +47,7 @@ export function LoadMore({ shown, noun = ['row', 'rows'], hasMore, loading = fal
   // focus goes, the part that takes its place takes the focus, so it does not fall to the
   // page body. A blur from a removal has no next target, so it keeps the mark.
   useEffect(() => {
-    if (!hadFocus.current || document.activeElement !== document.body) return;
+    if (!hadFocus.current || document.activeElement !== document.body || !focusAfterAction) return;
     (retry.current ?? more.current ?? end.current)?.focus();
   });
 
@@ -65,11 +66,11 @@ export function LoadMore({ shown, noun = ['row', 'rows'], hasMore, loading = fal
     for (const row of rows) row.dataset.arrived = '';
     if (error || !hasMore) (root.current.lastElementChild as HTMLElement).dataset.arrived = '';
     const focused = document.activeElement;
-    if (!rows[0] || !(root.current.contains(focused) || (hadFocus.current && focused === document.body))) return;
+    if (!rows[0] || !focusAfterAction || !(root.current.contains(focused) || (hadFocus.current && focused === document.body))) return;
     hadFocus.current = false;
     rows[0].tabIndex = -1;
     rows[0].focus({ preventScroll: true });
-  }, [shown, loading, error, hasMore]);
+  }, [shown, loading, error, hasMore, focusAfterAction]);
 
   if (!hasMore && shown === 0) return null;
   const keep = {

@@ -474,7 +474,7 @@ it('keeps an action notice without a ring unless it has a timer', () => {
 });
 it('keeps the focus in the stack when a focused notice leaves, and Escape closes the focused notice', () => {
   const undo = vi.fn();
-  render(<Toast limit={3}><Undos undo={undo} /></Toast>);
+  render(<Toast limit={3} focusAfterAction><Undos undo={undo} /></Toast>);
   for (const row of ['Mercado Verde', 'Tranvía Norte', 'Luz del Sur']) fireEvent.click(screen.getByText(row));
   const undoOf = (index: number) => within(notices()[index]).getByRole('button', { name: 'Undo' });
   act(() => undoOf(1).focus());
@@ -537,7 +537,7 @@ it('passes the focus over a newer notice without a control to a later Undo', () 
       push({ title: 'Luz del Sur set to Groceries', action: { label: 'Undo', onClick() {} } });
     }}>Notify</button>;
   }
-  render(<Toast><Mixed /></Toast>);
+  render(<Toast focusAfterAction><Mixed /></Toast>);
   fireEvent.click(screen.getByText('Notify'));
   const undoOf = (title: string) => within(screen.getByText(title).closest('.ui-toast') as HTMLElement).getByRole('button', { name: 'Undo' });
   act(() => undoOf('Mercado Verde set to Groceries').focus());

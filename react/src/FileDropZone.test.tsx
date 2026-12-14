@@ -198,18 +198,26 @@ describe('the row actions in the list', () => {
     expect(onReplace).toHaveBeenCalledWith(held(10)[0], same);
   });
 
-  it('moves the focus to the next row after a remove, and to the picker after the last', () => {
+  it('moves the focus to the next row after a remove, and to the picker after the last, when the app asks', () => {
+    const files = held(3);
+    const { rerender } = render(<FileDrop {...LIMITS} files={files} onRemove={() => {}} focusAfterAction />);
+    fireEvent.click(within(screen.getAllByRole('listitem')[1]).getByRole('button', { name: 'Remove' }));
+    rerender(<FileDrop {...LIMITS} files={[files[0], files[2]]} onRemove={() => {}} focusAfterAction />);
+    expect(within(screen.getAllByRole('listitem')[1]).getAllByRole('button')[0]).toHaveFocus();
+    fireEvent.click(within(screen.getAllByRole('listitem')[1]).getByRole('button', { name: 'Remove' }));
+    rerender(<FileDrop {...LIMITS} files={[files[0]]} onRemove={() => {}} focusAfterAction />);
+    expect(within(screen.getAllByRole('listitem')[0]).getAllByRole('button')[0]).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    rerender(<FileDrop {...LIMITS} files={[]} onRemove={() => {}} focusAfterAction />);
+    expect(picker()).toHaveFocus();
+  });
+
+  it('leaves the focus alone after a remove by default', () => {
     const files = held(3);
     const { rerender } = render(<FileDrop {...LIMITS} files={files} onRemove={() => {}} />);
     fireEvent.click(within(screen.getAllByRole('listitem')[1]).getByRole('button', { name: 'Remove' }));
     rerender(<FileDrop {...LIMITS} files={[files[0], files[2]]} onRemove={() => {}} />);
-    expect(within(screen.getAllByRole('listitem')[1]).getAllByRole('button')[0]).toHaveFocus();
-    fireEvent.click(within(screen.getAllByRole('listitem')[1]).getByRole('button', { name: 'Remove' }));
-    rerender(<FileDrop {...LIMITS} files={[files[0]]} onRemove={() => {}} />);
-    expect(within(screen.getAllByRole('listitem')[0]).getAllByRole('button')[0]).toHaveFocus();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
-    rerender(<FileDrop {...LIMITS} files={[]} onRemove={() => {}} />);
-    expect(picker()).toHaveFocus();
+    expect(document.body).toHaveFocus();
   });
 });
 

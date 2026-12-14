@@ -114,12 +114,20 @@ it('names the confirm for one row with Remove all', () => {
   expect(within(modal).getByText('Remove all 1 notification?')).toBeInTheDocument();
 });
 
-it('puts the focus on the panel after Remove all', () => {
-  renderPanel();
+it('puts the focus on the panel after Remove all when the app asks', () => {
+  renderPanel({ focusAfterAction: true });
   fireEvent.click(screen.getByRole('button', { name: 'Remove all' }));
   const modal = screen.getByRole('alertdialog');
   fireEvent.click(within(modal).getByRole('button', { name: 'Remove all' }));
   expect(document.activeElement).toBe(screen.getByRole('dialog'));
+});
+
+it('leaves the focus alone after Remove all by default', () => {
+  renderPanel();
+  fireEvent.click(screen.getByRole('button', { name: 'Remove all' }));
+  const modal = screen.getByRole('alertdialog');
+  fireEvent.click(within(modal).getByRole('button', { name: 'Remove all' }));
+  expect(document.activeElement).not.toBe(screen.getByRole('dialog'));
 });
 
 it('keeps the panel behind the confirm when it is cancelled', () => {

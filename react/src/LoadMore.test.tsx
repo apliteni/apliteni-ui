@@ -135,32 +135,42 @@ const row = (n: number) => screen.getByRole('row', { name: `REQ-${n}` });
 const arrived = () => [...document.querySelectorAll('[data-arrived]')].map((el) => el.textContent);
 
 describe('LoadMore after a load', () => {
-  it('moves the focus to the first new row after a click, Enter or Retry, with no scroll', async () => {
+  it('moves the focus to the first new row after a click, Enter or Retry, with no scroll, when the app asks', async () => {
     // jsdom has no scrollIntoView, so the test gives it one to see that nothing calls it.
     const scroll = vi.fn();
     Element.prototype.scrollIntoView = scroll;
     const focus = vi.spyOn(HTMLElement.prototype, 'focus');
     const more = () => screen.getByRole('button', { name: 'Load more' });
-    const { rerender } = render(<List n={2} />);
+    const { rerender } = render(<List n={2} focusAfterAction />);
     await userEvent.click(more());
-    rerender(<List n={2} loading />);
-    rerender(<List n={4} />);
+    rerender(<List n={2} loading focusAfterAction />);
+    rerender(<List n={4} focusAfterAction />);
     expect([document.activeElement, row(3).tabIndex, focus.mock.lastCall]).toEqual([row(3), -1, [{ preventScroll: true }]]);
     expect(arrived()).toEqual(['REQ-3', 'REQ-4']);
     more().focus();
     await userEvent.keyboard('{Enter}');
-    rerender(<List n={4} loading />);
-    rerender(<List n={6} />);
+    rerender(<List n={4} loading focusAfterAction />);
+    rerender(<List n={6} focusAfterAction />);
     expect(document.activeElement).toBe(row(5));
     more().focus();
-    rerender(<List n={6} loading />);
-    rerender(<List n={6} error="Failed." />);
+    rerender(<List n={6} loading focusAfterAction />);
+    rerender(<List n={6} error="Failed." focusAfterAction />);
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    rerender(<List n={6} loading />);
-    rerender(<List n={8} />);
+    rerender(<List n={6} loading focusAfterAction />);
+    rerender(<List n={8} focusAfterAction />);
     expect([document.activeElement, scroll.mock.calls]).toEqual([row(7), []]);
     focus.mockRestore();
     delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+
+  it('leaves the focus on the pressed control after a load by default', async () => {
+    const more = () => screen.getByRole('button', { name: 'Load more' });
+    const { rerender } = render(<List n={2} />);
+    await userEvent.click(more());
+    rerender(<List n={2} loading />);
+    rerender(<List n={4} />);
+    expect(document.activeElement).toBe(more());
+    expect(arrived()).toEqual(['REQ-3', 'REQ-4']);
   });
 
   it('fades in the error and the end line that a load brings, and nothing on first render', () => {
