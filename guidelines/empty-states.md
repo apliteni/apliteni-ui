@@ -4,7 +4,7 @@
 
 <!-- rule: next-action -->
 
-**Rule:** Say what is missing in an empty state and offer one useful next step as a button or link.
+**Rule:** Say what an empty state lacks, and offer a button or link only for a useful next step.
 
 **Why:** A blank area may leave the reader unsure whether the page failed.
 
