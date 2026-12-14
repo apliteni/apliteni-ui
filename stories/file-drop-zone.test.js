@@ -31,6 +31,7 @@ const SIZES = [
   ['phone', { viewport: { width: 390, height: 844 }, ...touch }],
   ['phone landscape', { viewport: { width: 844, height: 390 }, ...touch }],
   ['tablet', { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }],
+  ['tablet landscape', { viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }],
   ['laptop', { viewport: { width: 1280, height: 800 } }],
   ['large screen', { viewport: { width: 1920, height: 1080 } }],
   ['small phone', { viewport: { width: 360, height: 800 }, ...touch }],
