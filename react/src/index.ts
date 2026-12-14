@@ -94,6 +94,8 @@ export { Tabs } from './Tabs';
 export type { TabsProps, TabItem } from './Tabs';
 export { Timeline } from './Timeline';
 export type { TimelineProps, TimelineEvent, TimelineEventKind } from './Timeline';
+export { TimelineDays } from './TimelineDays';
+export type { TimelineDaysProps, TimelineDay, TimelineDayRange } from './TimelineDays';
 export { Wizard } from './Wizard';
 export type { WizardProps, WizardStep, WizardStepState, WizardFinal } from './Wizard';
 export { Field, TextField, TextArea, SelectField, FileField } from './Field';

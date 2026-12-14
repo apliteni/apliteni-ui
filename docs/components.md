@@ -114,7 +114,7 @@ what the user sees.
 | Content that is loading, or that the user may not see | `BusyRegion`, `Skeleton`, `Denied` | [Loading and denied states](components/content-and-status.md#loading-and-denied-states) |
 | A list, a table or a page with nothing in it | `EmptyState` | [Empty state](components/content-and-status.md#empty-state) |
 | Code that the user reads or copies | `Snippet` | [Snippet](components/content-and-status.md#snippet) |
-| The history of a record | `Timeline` | [Timeline](components/content-and-status.md#timeline) |
+| The history of a record | `Timeline`, `TimelineDays` | [Timeline](components/content-and-status.md#timeline) |
 | Ordered steps with a final action | `Wizard` | [Wizard](components/content-and-status.md#wizard) |
 | A line glyph | `Icon` | [Icon](components/content-and-status.md#icon) |
 | A form or a question over the page | `Modal` | [Modal](components/overlays.md#modal) |
