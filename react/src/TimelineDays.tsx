@@ -94,14 +94,14 @@ export function TimelineDays({ days, value, onChange, locale = 'en-US' }: Timeli
   return <div className="ui-timeline-days">
     <DaysControl first={first} last={last} locale={locale} value={value} onChange={pick} />
     <div className="ui-timeline-days__row">
-      <Button size="sm" variant="secondary" iconOnly icon="chevronLeft" aria-label="Earlier days"
+      <Button size="sm" variant="secondary" iconOnly icon="chevronLeft" aria-label="Previous days"
         aria-disabled={!window.earlier}
         onClick={() => { if (window.earlier) window.setPageEnd(window.start - 1); }} />
       <div className="ui-timeline-days__main" ref={window.plot}>
         <TimelineDayStrip days={days} start={window.start} end={window.end} value={value} locale={locale}
           label={legend} onChange={onChange} reveal={window.reveal} />
       </div>
-      <Button size="sm" variant="secondary" iconOnly icon="chevronRight" aria-label="Later days"
+      <Button size="sm" variant="secondary" iconOnly icon="chevronRight" aria-label="Next days"
         aria-disabled={!window.later}
         onClick={() => { if (window.later) window.setPageEnd(2 * window.end - window.start + 1); }} />
     </div>

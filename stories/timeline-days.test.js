@@ -87,6 +87,7 @@ async function verifyReadout(page, button, fixed) {
   }));
   assert.ok(metrics[0][0] < metrics[1][0], 'The date must be smaller than the count');
   assert.deepEqual(metrics.map(([, weight]) => weight), [400, 600]);
+  await stable(page, fixed);
   await page.keyboard.press('Escape');
   await tip.waitFor({ state: 'detached' });
   assert.equal(await button.evaluate(el => el === document.activeElement), true);
@@ -96,7 +97,7 @@ async function verifyReadout(page, button, fixed) {
 async function keyboard(page, group, fixed) {
   const start = group.getByRole('button', { name: /October 8, 2026/ });
   const seventh = group.getByRole('button', { name: /October 7, 2026/ });
-  await page.getByRole('button', { name: 'Earlier days' }).focus();
+  await page.getByRole('button', { name: 'Previous days' }).focus();
   await page.keyboard.press('Tab');
   assert.equal(await start.evaluate(el => el === document.activeElement), true);
   await verifyReadout(page, start, fixed);
@@ -130,7 +131,7 @@ async function keyboard(page, group, fixed) {
   await page.keyboard.press('PageUp');
   assert.equal(await group.evaluate(el => el.contains(document.activeElement)), true);
   await stable(page, fixed);
-  await page.getByRole('button', { name: 'Later days' }).click();
+  await page.getByRole('button', { name: 'Next days' }).click();
   await start.waitFor();
   await stable(page, fixed);
 }
@@ -162,6 +163,19 @@ async function calendar(page, group, fixed) {
   assert.equal(await group.getByRole('button', { name: /September 1, 2026/ }).getAttribute('aria-pressed'), 'true');
   assert.equal(await trigger.evaluate(el => el === document.activeElement), true);
   await stable(page, fixed);
+}
+
+async function forcedColours(page, group) {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.getByRole('button', { name: 'Previous days' }).focus();
+  await page.keyboard.press('Tab');
+  const chosen = group.getByRole('button', { name: /September 3, 2026/, pressed: true });
+  await page.waitForFunction(el => {
+    const css = getComputedStyle(el);
+    return el === document.activeElement && css.outlineStyle === 'solid' &&
+      css.outlineColor === css.color && parseFloat(css.outlineOffset) < 0;
+  }, await chosen.elementHandle());
+  await page.emulateMedia({ forcedColors: 'none' });
 }
 
 async function drag(page, from, to, hasTouch) {
@@ -248,8 +262,9 @@ test('the busy days filter works at each viewport', { skip: !mode && 'Set TIMELI
           await keyboard(page, group, baseline.fixed);
           await pointer(page, group, baseline.fixed, options.hasTouch);
           await calendar(page, group, baseline.fixed);
+          await forcedColours(page, group);
           if (UI_CAPTURES && sizes.some(([size]) => size === name)) {
-            await page.keyboard.press('Tab');
+            await page.keyboard.press('Escape');
             await page.screenshot({ path: path.join(UI_CAPTURES, `after-${name}.png`) });
             await open(page, UI_BEFORE_URL, 'react-timeline--with-kinds');
             await page.screenshot({ path: path.join(UI_CAPTURES, `before-${name}.png`) });

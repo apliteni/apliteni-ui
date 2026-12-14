@@ -50,7 +50,7 @@ export const BusyDays: StoryObj<typeof TimelineDays> = {
         <TimelineDays days={history} value={range} onChange={next => { setRange(next); setLimit(pageSize); }} />
         {shown.length
           ? <Card elevation="flat"><Timeline aria-label="Audit log" events={shown} /></Card>
-          : <EmptyState variant="no-matches" level={2} title="No actions in these days" sub="Choose other days to see actions." />}
+          : <EmptyState variant="no-matches" level={2} title="No actions in these days" sub="Use Show all days to see actions outside this range." />}
         <LoadMore shown={shown.length} noun={['action', 'actions']} hasMore={shown.length < entries.length}
           onLoad={() => setLimit(limit + pageSize)} />
       </div>

@@ -43,18 +43,16 @@
 }
 
 .ui-timeline-days__day:hover {
-  background: var(--float-row-fill);
+  background: var(--float-row-fill); /* code-bg: inherit — The day button holds only a bar and a number. */
 }
 
 .ui-timeline-days__day[aria-pressed="true"] {
-  background: var(--selected-fill);
+  background: var(--selected-fill); /* code-bg: inherit — The day button holds only a bar and a number. */
   color: var(--selected-ink);
 }
 
 .ui-timeline-days__day:focus-visible {
   z-index: 1;
-  outline: var(--ring);
-  outline-offset: var(--ring-offset);
 }
 
 .ui-timeline-days__bar {
@@ -109,5 +107,8 @@
     forced-color-adjust: none;
   }
   .ui-timeline-days__day[aria-pressed="true"] .ui-timeline-days__height { background: HighlightText; }
-  .ui-timeline-days__day[aria-pressed="true"]:focus-visible { outline-color: Highlight; }
+  .ui-timeline-days__day[aria-pressed="true"]:focus-visible {
+    outline-color: HighlightText;
+    outline-offset: var(--ring-scroll-offset);
+  }
 }

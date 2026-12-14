@@ -211,7 +211,7 @@ export function TimelineDayStrip(props: StripProps) {
         const index = start + offset;
         const instant = new Date(date);
         const pressed = span != null && span.start <= date && date <= span.end;
-        return <button key={date} type="button" className="ui-timeline-days__day"
+        return <button key={date} type="button" className="ui-timeline-days__day ui-focusable"
           data-day={index} aria-label={`${format.date.format(instant)}, ${actions(count, format.count)}`}
           aria-pressed={pressed} tabIndex={index === tab ? 0 : -1}
           onClick={event => { if (event.detail === 0) select(index, event.shiftKey); }}>
