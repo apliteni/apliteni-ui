@@ -62,9 +62,9 @@
 
 **Why:** A page-sized card title divides the page, while body-sized text does not read as a title.
 
-**Do:** Use --text-2xl for the page title and --text-lg for the card title.
+**Do:** Set card and group titles semibold in the display face, a size under the page title.
 
-**Don't:** Give the card title the same `--text-2xl` size as the page title.
+**Don't:** Give the card title the page title's size.
 
 ## Use heading levels
 

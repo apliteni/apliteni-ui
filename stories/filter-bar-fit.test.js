@@ -852,7 +852,7 @@ test('every table a story draws has a search field above it, or the stated excep
   // story (#888), the three-row tables of the two selection bar pictures (#902), the table-alone
   // card that the Charts and the Dashboards and reports pages share (#877, #870), the two rows of the Finance Pinned selection story and
   // of the Spacing pictures (#877), the two rows of the Going back list page (#877), the dashboard's three exceptions, whose filters are in the
-  // report (#870), and no other. The months table of a chart's Table view is in the
+  // report (#870), the three rows of the rich-text story (#1149), and no other. The months table of a chart's Table view is in the
   // shared chart cards too.
   assert.deepStrictEqual(excepted.map((at) => at.replace(/:\d+/, '')),
     ['react/src/DataTable.ledger.stories.tsx DataTable',
@@ -862,6 +862,7 @@ test('every table a story draws has a search field above it, or the stated excep
       'react/src/KeyValueList.stories.tsx DataTable',
       'react/src/ProposedValue.stories.tsx DataTable',
       'stories/apps/FinanceDashboard.stories.tsx table',
+      'stories/foundations/Typography.stories.tsx table',
       'stories/guidelines/_chart-cards.tsx table', 'stories/guidelines/_chart-cards.tsx table',
       'stories/guidelines/ComponentChoice.stories.tsx DataTable',
       'stories/guidelines/GoingBack.stories.tsx table',

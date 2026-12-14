@@ -172,12 +172,14 @@ const RULES = notedRules(SHEETS);
  * page-title from a 1.1 ratio to the line-page token. 17 in #987's figures pass, which
  * takes the stat band's own caption off the caption rank: it keeps the detail
  * line, which a rank that inherits its line cannot hold. 16 at #1061, which
- * drops the dropdown row's status chip: the word is plain text, not a chip. */
-const EXPECTED_NOTES = 16;
+ * drops the dropdown row's status chip: the word is plain text, not a chip.
+ * 20 at #1149: the new section-title rank takes .ui-section-title, and a
+ * rich-text h1, h2 and h3 take page-title, section-title and card-title. */
+const EXPECTED_NOTES = 20;
 
-test('the table has its six ranks and every one is taken', () => {
+test('the table has its seven ranks and every one is taken', () => {
   assert.deepEqual(RANKS.map((r) => r.name),
-    ['page-title', 'card-title', 'body', 'label', 'caption', 'chip']);
+    ['page-title', 'section-title', 'card-title', 'body', 'label', 'caption', 'chip']);
   for (const r of RANKS) {
     assert.ok(RULES.some((n) => n.rank === r.name),
       `no rule claims rank ${r.name}. A rank nobody takes is a row the table has outgrown.`);
@@ -223,9 +225,9 @@ test('a table head moved back to the chip size is caught', () => {
 
 test('a card title set at body leading is caught', () => {
   const got = rankProblems(RANKS, notedRules(mutate('src/styles/card.css',
-    'line-height: var(--line-body);', 'line-height: var(--leading-normal);')));
+    'line-height: var(--line-section);', 'line-height: var(--line-body);')));
   assert.equal(got.length, 1, got.join('\n'));
-  assert.match(got[0], /card\.css:\d+ `\.ui-card__title` is rank card-title, whose line-height/);
+  assert.match(got[0], /card\.css:\d+ `\.ui-card__title` is rank section-title, whose line-height/);
 });
 
 test('a note naming a rank the table lacks is caught', () => {

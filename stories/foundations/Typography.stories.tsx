@@ -49,13 +49,14 @@ export const Scale: StoryObj = {
       <SpecimenRow size="46px" weight={700} label="Hero" sample="Product units" role="display" />
       <SpecimenRow size="37px" weight={700} label="Display" sample="One strategy, many agents" role="display" />
       <SpecimenRow size="29px" weight={700} label="Page title, h1" sample="Access & agents" role="display" />
-      <SpecimenRow size="23px" weight={600} label="Section" sample="Connect over MCP" role="display" />
+      <SpecimenRow size="23px" weight={600} label="Section and card title, h2" sample="Connect over MCP" role="display" />
+      <SpecimenRow size="19px" weight={600} label="Rich-text h3" sample="Payouts" role="display" />
 
-      <H3 title={<>Text — <code style={{ fontFamily: 'var(--font-mono)', fontSize: '.85em' }}>--font-sans</code></>} note="IBM Plex Sans. Humanist and narrower, with Cyrillic drawn by the same team as its Latin. This is the face the reading happens in. Page title, card title, body, label, caption and chip are its six ranks." />
-      <SpecimenRow size="19px" weight={600} label="Card title, h2" sample="Appearance" role="sans" />
+      <H3 title={<>Text — <code style={{ fontFamily: 'var(--font-mono)', fontSize: '.85em' }}>--font-sans</code></>} note="IBM Plex Sans. Humanist and narrower, with Cyrillic drawn by the same team as its Latin. This is the face the reading happens in. Body, label, caption and chip are its four ranks. The three title ranks use the display face." />
       <SpecimenRow size="15px" weight={400} label="Field value" sample="The readable long-form version of the strategy." role="sans" />
       <SpecimenRow size="15px" weight={400} label="Body" sample="Personal tokens agents use to read the strategy." role="sans" />
       <SpecimenRow size="13px" weight={500} label="Label" sample="Last 30 days" role="sans" />
+      <SpecimenRow size="13px" weight={400} label="Help text and error" sample="Old links stop working after a change." role="sans" />
       <SpecimenRow size="12px" weight={600} label="Chip" sample="Live" role="sans" />
     </div>
 
@@ -85,4 +86,51 @@ export const Scale: StoryObj = {
       </div>
     </div>
   </Pad>,
+};
+
+export const RichText: StoryObj = {
+  name: 'Rich text',
+  render: () => <main className="ui-app__main">
+    <div className="ui-prose">
+      <h1>Release 4.2</h1>
+      <p>This release moves booking approval into the calendar and adds payouts for partner studios. Update the desktop app before 14 March.</p>
+      <h2>What changed</h2>
+      <h3>Calendar</h3>
+      <p>A manager now works from one screen. The approval queue is gone, and its filters moved to the <a href="#calendar">calendar toolbar</a>.</p>
+      <ul>
+        <li><strong>Approvals.</strong> Approve or decline a booking from its slot.
+          <ul>
+            <li>The day view and the week view show the same actions.</li>
+            <li>A declined booking frees its slot at once.</li>
+          </ul>
+        </li>
+        <li><strong>Reminders.</strong> A client gets one reminder 24 hours before the visit, by email or by text message.</li>
+        <li><strong>Rooms.</strong> A room that is closed for repair shows as busy for the whole day.</li>
+      </ul>
+      <h3>Payouts</h3>
+      <p>A partner studio now gets its money on a fixed day. To start payouts:</p>
+      <ol>
+        <li>Open Settings, then Payouts.</li>
+        <li>Add a bank account for each studio.</li>
+        <li>Choose the payout day and select <code className="ui-code">Start payouts</code>.</li>
+      </ol>
+      <h4>Limits by plan</h4>
+      <p>A payout needs a balance of 20 EUR or more. A smaller balance moves to the next payout day.</p>
+      <div className="ui-prose__scroll" role="region" aria-label="Limits by plan" tabIndex={0}>
+        {/* why: guidelines/dense-tables.md#give-a-long-table-its-filter-bar */}
+        <table>
+          <thead>
+            <tr><th scope="col">Plan</th><th scope="col" align="right">Bookings a month</th><th scope="col" align="right">Rooms</th><th scope="col">Payout</th><th scope="col">Support</th><th scope="col" align="right">Card fee</th><th scope="col" align="right">Price a month</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Starter</td><td align="right">200</td><td align="right">2</td><td>Monthly</td><td>Email</td><td align="right">2.9%</td><td align="right">19 EUR</td></tr>
+            <tr><td>Team</td><td align="right">2,000</td><td align="right">10</td><td>Weekly</td><td>Email and chat</td><td align="right">2.4%</td><td align="right">49 EUR</td></tr>
+            <tr><td>Studio</td><td align="right">No limit</td><td align="right">40</td><td>Daily</td><td>Phone, email and chat</td><td align="right">1.9%</td><td align="right">129 EUR</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>Known problems</h2>
+      <p>The week view does not print on A5 paper. Print the day view until release 4.3.</p>
+    </div>
+  </main>,
 };

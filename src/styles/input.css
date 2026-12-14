@@ -16,9 +16,10 @@
 /* Required marker. Decoration only — the control carries `required`, which is
    what assistive technology reads, so this asterisk is aria-hidden. */
 .ui-field__req { color: var(--pink); margin-left: 4px; }
-.ui-field__hint { color: var(--text); font-size: var(--text-sm); margin-top: 7px; line-height: var(--line-detail); }
-.ui-field__error { color: var(--pink); font-size: var(--text-sm); line-height: var(--line-detail); margin-top: 7px; display: flex; align-items: center; gap: 6px; }
-.ui-field__error svg { width: 16px; height: 16px; flex: none; stroke-width: 2.4; }
+.ui-field__hint { color: var(--text); font-size: var(--text-sm); margin-top: var(--space-1); line-height: var(--line-compact); }
+.ui-field__error { color: var(--pink); font-size: var(--text-sm); line-height: var(--line-compact); margin-top: var(--space-1); display: flex; align-items: start; gap: var(--space-2); }
+/* Why: half of --space-1 centres the 16px glyph on the first 20px line of the error. */
+.ui-field__error svg { width: 16px; height: 16px; flex: none; stroke-width: 2.4; margin-top: calc(var(--space-1) / 2); }
 
 @property --ui-field-edge { syntax: "<color>"; inherits: false; initial-value: transparent; }
 .ui-input,
@@ -399,13 +400,14 @@
 .ui-check__hint {
   color: var(--text);
   font-size: var(--text-sm);
-  line-height: var(--line-detail);
+  line-height: var(--line-compact);
   margin-top: var(--space-1);
   margin-left: 30px;
 }
 .ui-check-item:has(input:disabled) .ui-check__hint { /* muted-ink: state — unavailable control */ color: var(--disabled-ink); }
 
 /* A group of boxes under a legend, the legend in the field label's type. */
+.ui-check-list > .ui-field__label { font-weight: var(--weight-medium); }
 .ui-check-list {
   display: flex;
   flex-direction: column;

@@ -68,7 +68,7 @@ it('puts the title row on its own band with headLine, also without tools', () =>
   expect(container.querySelector('.ui-card__head')).toBeNull();
 });
 
-it('renders a card section with a quiet title one level under the card title', () => {
+it('renders a card section with a title one level under the card title', () => {
   const { getByRole, container, rerender } = render(
     <Card title="Money in"><CardSection title="Top sources" rows="space"><p>row</p></CardSection></Card>,
   );

@@ -44,7 +44,7 @@ does. `pad="sm"` and `pad="lg"` do not give it an inset. A flat card is not tint
 take `accent` or `live`.
 
 **Flat groups on a page.** A flat group stands 32px, `--space-8`, from the block above it and
-from the block below it. Its title is the quiet group title, the `card-title` rank, with a 1px
+from the block below it. Its title is a group title, the `section-title` rank, with a 1px
 `--border` line under it. What follows the line stands 12px, `--space-3`, under it: a row, a
 field, a `ThemeChoice`, a table or a paragraph. The band of a first open row meets the line, so
 its text stands the same 12px under it. A description
@@ -89,8 +89,8 @@ such as "Add account", in `aria-label` and `title`.
 
 **Sections.** `CardSection`, or `.ui-card__section`, splits the body of a boxed card into parts
 of different kinds, such as a figure, a list and a footer. A line from card edge to card edge
-divides two sections, with 24px above it and below it. `title` gives a section the quiet group
-title, an `h3`. A section follows the `rows` of its card, or it takes its own `rows`. Cards with
+divides two sections, with 24px above it and below it. `title` gives a section a group title,
+an `h3`. A section follows the `rows` of its card, or it takes its own `rows`. Cards with
 sections in one row take one height, and the last section of each stands at the card's end. Do
 not split a flat card into sections. Make two flat cards.
 
