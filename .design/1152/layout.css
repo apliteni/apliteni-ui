@@ -1,0 +1,4 @@
+html { scrollbar-gutter: auto; }
+.review { max-width: var(--panel-lg); margin: var(--space-8) auto; padding: var(--space-4); }
+.edit-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-3); width: 100%; }
+.remove-place { padding-block: 0; align-self: end; }
