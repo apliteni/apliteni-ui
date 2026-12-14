@@ -260,7 +260,7 @@ The filter panel and its kinds list (05, 06), the still rows (03, 09e), the intr
 
 ## Verification
 
-A script ran each page in the Chromium headless shell of Playwright 1.63.0. It made the 84 pictures in [shots/](shots/) and ran axe-core on each of the 84 states.
+The script [src/states.mjs](src/states.mjs) ran each page in the Chromium headless shell of Playwright 1.63.0. It made the 84 pictures in [shots/](shots/) and ran axe-core on each of the 84 states. [verification.json](verification.json) holds the result of each state. `src/build.mjs` builds the pages from `src/pages/`.
 
 - Widths 390x844, 820x1180 and 1280x800: no page scrolls sideways in any state. A wide table scrolls inside its own frame.
 - Network: no page made a request. No page logged an error.
