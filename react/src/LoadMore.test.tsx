@@ -59,28 +59,36 @@ describe('LoadMore', () => {
     expect(more.closest('.ui-pager--more')!.hasAttribute('aria-busy')).toBe(false);
   });
 
-  it('shows the error with Retry, and moves the focus from Load more to Retry and back', async () => {
+  it('shows the error with Retry, and moves the focus from Load more to Retry and back when the app asks', async () => {
     const onLoad = vi.fn();
-    const { rerender } = render(<LoadMore shown={25} hasMore onLoad={onLoad} />);
+    const { rerender } = render(<LoadMore shown={25} hasMore focusAfterAction onLoad={onLoad} />);
     await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
-    rerender(<LoadMore shown={25} hasMore error="The next 25 requests did not load." onLoad={onLoad} />);
+    rerender(<LoadMore shown={25} hasMore focusAfterAction error="The next 25 requests did not load." onLoad={onLoad} />);
     expect(screen.getByRole('alert')).toHaveTextContent('The next 25 requests did not load.');
     const retry = screen.getByRole('button', { name: 'Retry' });
     expect([document.activeElement, screen.queryByRole('button', { name: 'Load more' })]).toEqual([retry, null]);
     await userEvent.click(retry);
     expect(onLoad).toHaveBeenCalledTimes(2);
-    rerender(<LoadMore shown={25} hasMore loading onLoad={onLoad} />);
+    rerender(<LoadMore shown={25} hasMore focusAfterAction loading onLoad={onLoad} />);
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Load more' }));
   });
 
-  it('ends with a line, says "No more" and the plural noun to a screen reader only, and the line takes the focus', async () => {
-    const { rerender } = render(<LoadMore shown={75} noun={noun} hasMore onLoad={() => {}} />);
+  it('ends with a line, says "No more" and the plural noun to a screen reader only, and the line takes the focus when the app asks', async () => {
+    const { rerender } = render(<LoadMore shown={75} noun={noun} hasMore focusAfterAction onLoad={() => {}} />);
     await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
-    rerender(<LoadMore shown={87} noun={noun} hasMore={false} onLoad={() => {}} />);
+    rerender(<LoadMore shown={87} noun={noun} hasMore={false} focusAfterAction onLoad={() => {}} />);
     const words = screen.getByText('No more requests');
     const end = words.parentElement!;
     expect([document.activeElement, end.className, end.tabIndex, words.className, screen.queryByRole('button')])
       .toEqual([end, 'ui-pager__end', -1, 'ui-sr', null]);
+  });
+
+  it('leaves the focus on the pressed control after an error by default', async () => {
+    const onLoad = vi.fn();
+    const { rerender } = render(<LoadMore shown={25} hasMore onLoad={onLoad} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    rerender(<LoadMore shown={25} hasMore error="The next 25 requests did not load." onLoad={onLoad} />);
+    expect(screen.getByRole('button', { name: 'Retry' })).not.toHaveFocus();
   });
 
   it('does not take the focus when the reader was not on it', () => {
