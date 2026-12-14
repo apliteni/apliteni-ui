@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type scale for forms and rich text: 2 variants (issue 1149)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../src/index.css">
+<link rel="stylesheet" href="../../react/src/KeyValueList.css">
+<style>
+/* ==========================================================================
+   The proposal. Each value is a kit token. [data-variant="now"] adds nothing,
+   so it shows the kit as it is today.
+   ========================================================================== */
+
+/* -- Forms, variants A and B: label, help text and error ------------------ */
+:is([data-variant="a"], [data-variant="b"]) .ui-field__label { font-weight: var(--weight-medium); }
+:is([data-variant="a"], [data-variant="b"]) .ui-card__row .hint {
+  font-size: var(--text-sm);
+  line-height: var(--line-compact);
+  margin-top: var(--space-1);
+}
+:is([data-variant="a"], [data-variant="b"]) :is(.ui-field__hint, .ui-field__error) {
+  line-height: var(--line-compact);
+  margin-top: var(--space-1);
+}
+:is([data-variant="a"], [data-variant="b"]) .ui-field__error { align-items: start; gap: var(--space-2); }
+:is([data-variant="a"], [data-variant="b"]) .ui-field__error svg { margin-top: 2px; }
+
+/* -- Forms, variant A: the group title keeps its size and takes semibold --- */
+[data-variant="a"] .ui-card--flat > .ui-card__title { font-weight: var(--weight-semibold); }
+[data-variant="a"] .ui-card--rows-lines { --ui-card-row-pad: var(--space-3); }
+
+/* -- Forms, variant B: the group title takes the section title rank -------- */
+[data-variant="b"] .ui-card--flat > .ui-card__title {
+  color: var(--strong);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-section);
+}
+
+/* -- Rich text, variants A and B ------------------------------------------ */
+:is([data-variant="a"], [data-variant="b"]) .ui-prose { max-width: var(--prose-body); }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose > * + * { margin-top: var(--prose-gap); }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose :is(h2, h3, h4) { color: var(--strong); font-weight: var(--weight-semibold); }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose > * + h2 { margin-top: var(--space-8); }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose > * + h3 { margin-top: var(--space-6); }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose > * + h4 { margin-top: var(--space-5); }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose > :is(h2, h3) + :is(h3, h4) { margin-top: var(--space-4); }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose > :is(h2, h3, h4) + :not(h3, h4) { margin-top: var(--space-2); }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose :is(ul, ol) { padding-inline-start: var(--space-6); }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose ul { list-style-type: disc; }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose ul ul { list-style-type: "\2013\00a0\00a0"; }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose ol { list-style-type: decimal; }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose ol ol { list-style-type: lower-alpha; }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose li::marker { color: var(--text); font-variant-numeric: tabular-nums; }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose li + li,
+:is([data-variant="a"], [data-variant="b"]) .ui-prose li > :is(ul, ol) { margin-top: var(--prose-item); }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose th {
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--line-compact);
+  text-align: start;
+  vertical-align: bottom;
+  border-bottom: 1px solid var(--border);
+}
+:is([data-variant="a"], [data-variant="b"]) .ui-prose td { vertical-align: top; border-bottom: 1px solid var(--border); }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose :is(th, td):last-child { padding-inline-end: 0; }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose :is(th, td).is-number { text-align: end; }
+
+/* -- Rich text, variant A: three sizes in the text face -------------------- */
+[data-variant="a"] .ui-prose { --prose-gap: var(--space-3); --prose-item: var(--space-1); }
+[data-variant="a"] .ui-prose :is(h2, h3, h4) { font-family: var(--font-sans); }
+[data-variant="a"] .ui-prose h2 { font-size: var(--text-lg); line-height: var(--line-body); }
+[data-variant="a"] .ui-prose h3 { font-size: var(--text-base); line-height: var(--line-body); }
+[data-variant="a"] .ui-prose h4 { font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--line-compact); }
+[data-variant="a"] .ui-prose th { padding: 0 var(--space-3) var(--space-2) 0; }
+[data-variant="a"] .ui-prose td { font-size: var(--text-sm); line-height: var(--line-compact); padding: var(--space-2) var(--space-3) var(--space-2) 0; }
+
+/* -- Rich text, variant B: three heading sizes in the display face --------- */
+[data-variant="b"] .ui-prose { --prose-gap: var(--space-4); --prose-item: var(--space-2); }
+[data-variant="b"] .ui-prose h2 { font-size: var(--text-xl); line-height: var(--line-section); }
+[data-variant="b"] .ui-prose h3 { font-size: var(--text-lg); line-height: var(--line-body); }
+[data-variant="b"] .ui-prose h4 { font-size: var(--text-base); line-height: var(--line-body); }
+[data-variant="b"] .ui-prose th { padding: 0 var(--space-4) var(--space-3) 0; }
+[data-variant="b"] .ui-prose td { padding: var(--space-3) var(--space-4) var(--space-3) 0; }
+
+/* ==========================================================================
+   The prototype's own layout. It places kit parts and paints nothing.
+   ========================================================================== */
+.p-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); padding: var(--space-4) clamp(24px, 4vw, 56px); border-bottom: 1px solid var(--border); }
+.p-bar h1 { flex: 1 1 100%; font-family: var(--font-sans); font-size: var(--text-base); font-weight: var(--weight-medium); line-height: var(--line-body); color: var(--strong); }
+.p-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.p-columns { display: grid; grid-template-columns: minmax(0, 1fr); }
+.p-columns--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.p-columns--two > * + * { border-inline-start: 1px solid var(--border); }
+.p-name { margin-bottom: var(--space-5); }
+.p-specimen + .p-specimen { margin-top: var(--space-16); }
+.p-states { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-5); margin-top: var(--space-8); }
+.p-states figcaption { margin-top: var(--space-2); font-size: var(--text-sm); }
+.p-focus { outline: var(--ring); outline-offset: var(--ring-offset); }
+.p-mapping { overflow-x: auto; }
+.p-mapping + .p-mapping { margin-top: var(--space-8); }
+.p-mapping .ui-table { margin-top: var(--space-3); }
+.p-mapping .ui-table :is(th, td) { white-space: nowrap; }
+.p-mapping .ui-table td:last-child { white-space: normal; min-width: 240px; }
+[data-shot] :is(.p-bar, .p-maps) { display: none; }
+/* A capture has no scrollbar, so the picture is as wide as the named viewport. */
+:root[data-shot] { scrollbar-gutter: auto; }
+@media (max-width: 860px) {
+  .p-columns--two { grid-template-columns: minmax(0, 1fr); }
+  .p-columns--two > * + * { border-inline-start: 0; border-top: 1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+
+<header class="p-bar">
+  <h1>Type scale for forms and rich text, issue 1149</h1>
+  <div class="p-pick">
+    <span class="ui-eyebrow" id="pick-variant">Variant</span>
+    <div class="ui-seg" role="group" aria-labelledby="pick-variant" data-pick="variant">
+      <button type="button" data-value="now">Today</button>
+      <button type="button" data-value="a">A</button>
+      <button type="button" data-value="b">B</button>
+      <button type="button" data-value="ab">Both</button>
+    </div>
+  </div>
+  <div class="p-pick">
+    <span class="ui-eyebrow" id="pick-theme">Theme</span>
+    <div class="ui-seg" role="group" aria-labelledby="pick-theme" data-pick="theme">
+      <button type="button" data-value="light">Light</button>
+      <button type="button" data-value="dark">Dark</button>
+    </div>
+  </div>
+</header>
+
+<div class="p-columns" id="columns"></div>
+
+<main class="ui-app__main p-maps" id="maps"></main>
+
+<template id="specimen">
+  <main class="ui-app__main">
+    <p class="ui-eyebrow p-name">__NAME__</p>
+
+    <section class="p-specimen" aria-label="Settings form">
+      <div class="ui-card-stack">
+        <h2 class="ui-page-title">Product settings</h2>
+
+        <div class="ui-card ui-card--flat ui-card--rows-lines">
+          <h3 class="ui-card__title">Product</h3>
+          <dl class="ui-kv ui-kv--settings">
+            <div class="ui-card__row">
+              <dt><div class="lab">Name</div><div class="hint">Shows in the product header.</div></dt>
+              <dd class="ui-kv__end">
+                <div class="ui-kv__value"><span class="ui-kv__line">Harbor Desk</span></div>
+                <div class="ui-kv__act"><button type="button" class="ui-btn ui-btn--link ui-btn--sm" aria-label="Edit Name"><span class="ui-btn__label-slot"><span class="ui-btn__label">Edit</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+              </dd>
+            </div>
+            <div class="ui-card__row">
+              <dt><div class="lab">Description</div></dt>
+              <dd class="ui-kv__end">
+                <div class="ui-kv__value"><span class="ui-kv__line">Bookings and payouts for partner studios.</span></div>
+                <div class="ui-kv__act"><button type="button" class="ui-btn ui-btn--link ui-btn--sm" aria-label="Edit Description"><span class="ui-btn__label-slot"><span class="ui-btn__label">Edit</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+              </dd>
+            </div>
+            <div class="ui-card__row">
+              <dt><div class="lab">Slug</div><div class="hint">The address of the product page. Old links stop working after a change.</div></dt>
+              <dd class="ui-kv__end">
+                <div class="ui-kv__value"><span class="ui-kv__line">harbor-desk</span></div>
+                <div class="ui-kv__act"><button type="button" class="ui-btn ui-btn--link ui-btn--sm" aria-label="Edit Slug"><span class="ui-btn__label-slot"><span class="ui-btn__label">Edit</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+              </dd>
+            </div>
+            <div class="ui-card__row">
+              <dt><div class="lab">Website</div><div class="hint">The logo and the name in the header link to it.</div></dt>
+              <dd class="ui-kv__end">
+                <div class="ui-kv__value"><span class="ui-kv__line">https://harbor-desk.example</span></div>
+                <div class="ui-kv__act"><button type="button" class="ui-btn ui-btn--link ui-btn--sm" aria-label="Edit Website"><span class="ui-btn__label-slot"><span class="ui-btn__label">Edit</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="ui-card ui-card--flat ui-card--rows-lines">
+          <h3 class="ui-card__title">People</h3>
+          <dl class="ui-kv ui-kv--settings">
+            <div class="ui-card__row">
+              <dt><div class="lab">Owner</div><div class="hint">The owner can transfer or archive the product.</div></dt>
+              <dd class="ui-kv__end">
+                <div class="ui-kv__value"><span class="ui-kv__line">Sam Rivera</span></div>
+                <div class="ui-kv__act"><button type="button" class="ui-btn ui-btn--link ui-btn--sm" aria-label="Edit Owner"><span class="ui-btn__label-slot"><span class="ui-btn__label">Edit</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+              </dd>
+            </div>
+            <div class="ui-card__row">
+              <dt><div class="lab">Contributors</div><div class="hint">The people who work on this product.</div></dt>
+              <dd class="ui-kv__end">
+                <div class="ui-kv__value"><span class="ui-kv__line">Alex Moreno</span><span class="ui-kv__line">Dana Whitlock</span><span class="ui-kv__line">Jo Lindqvist</span></div>
+                <div class="ui-kv__act"><button type="button" class="ui-btn ui-btn--link ui-btn--sm" aria-label="Edit Contributors"><span class="ui-btn__label-slot"><span class="ui-btn__label">Edit</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="p-states">
+        <figure>
+          <div class="ui-card ui-card--soft">
+            <div class="ui-field">
+              <label class="ui-field__label" for="slug-rest-__ID__">Slug</label>
+              <input class="ui-input ui-input--lg" id="slug-rest-__ID__" value="harbor-desk" autocomplete="off" aria-describedby="slug-rest-hint-__ID__">
+              <div class="ui-field__hint" id="slug-rest-hint-__ID__">Old links stop working after a change.</div>
+            </div>
+          </div>
+          <figcaption>Field in the editor, at rest</figcaption>
+        </figure>
+        <figure>
+          <div class="ui-card ui-card--soft">
+            <div class="ui-field">
+              <label class="ui-field__label" for="slug-focus-__ID__">Slug</label>
+              <input class="ui-input ui-input--lg p-focus" id="slug-focus-__ID__" value="harbor-desk-2" autocomplete="off" aria-describedby="slug-focus-hint-__ID__">
+              <div class="ui-field__hint" id="slug-focus-hint-__ID__">Old links stop working after a change.</div>
+            </div>
+          </div>
+          <figcaption>Keyboard focus</figcaption>
+        </figure>
+        <figure>
+          <div class="ui-card ui-card--soft">
+            <div class="ui-field">
+              <label class="ui-field__label" for="slug-error-__ID__">Slug</label>
+              <input class="ui-input ui-input--lg is-invalid" id="slug-error-__ID__" value="Harbor Desk" autocomplete="off" aria-invalid="true" aria-describedby="slug-error-text-__ID__">
+              <div class="ui-field__error" id="slug-error-text-__ID__"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg><span>Use only small letters, numbers and dashes.</span></div>
+            </div>
+          </div>
+          <figcaption>Error</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="p-specimen" aria-label="Rich text">
+      <h2 class="ui-page-title">Release 4.2</h2>
+      <div class="ui-prose" style="margin-top: var(--space-5)">
+        <p>This release moves booking approval into the calendar and adds payouts for partner studios. Update the desktop app before 14 March.</p>
+        <h2>What changed</h2>
+        <h3>Calendar</h3>
+        <p>A manager now works from one screen. The approval queue is gone, and its filters moved to the <a href="#calendar">calendar toolbar</a>.</p>
+        <ul>
+          <li><strong>Approvals.</strong> Approve or decline a booking from its slot.
+            <ul>
+              <li>The day view and the week view show the same actions.</li>
+              <li>A declined booking frees its slot at once.</li>
+            </ul>
+          </li>
+          <li><strong>Reminders.</strong> A client gets one reminder 24 hours before the visit, by email or by text message.</li>
+          <li><strong>Rooms.</strong> A room that is closed for repair shows as busy for the whole day.</li>
+        </ul>
+        <h3>Payouts</h3>
+        <p>A partner studio now gets its money on a fixed day. To start payouts:</p>
+        <ol>
+          <li>Open Settings, then Payouts.</li>
+          <li>Add a bank account for each studio.</li>
+          <li>Choose the payout day and select <code class="ui-code">Start payouts</code>.</li>
+        </ol>
+        <h4>Limits by plan</h4>
+        <p>A payout needs a balance of 20 EUR or more. A smaller balance moves to the next payout day.</p>
+        <table>
+          <thead>
+            <tr><th scope="col">Plan</th><th scope="col" class="is-number">Bookings a month</th><th scope="col">Payout</th><th scope="col" class="is-number">Price a month</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Starter</td><td class="is-number">200</td><td>Monthly</td><td class="is-number">19 EUR</td></tr>
+            <tr><td>Team</td><td class="is-number">2,000</td><td>Weekly</td><td class="is-number">49 EUR</td></tr>
+            <tr><td>Studio</td><td class="is-number">No limit</td><td>Daily</td><td class="is-number">129 EUR</td></tr>
+          </tbody>
+        </table>
+        <h2>Known problems</h2>
+        <p>The week view does not print on A5 paper. Print the day view until release 4.3.</p>
+      </div>
+    </section>
+  </main>
+</template>
+
+<script>
+const NAMES = {
+  now: 'Today, the kit as it is',
+  a: 'Variant A, weight ladder: sizes 19, 15 and 13, weight gives the rank',
+  b: 'Variant B, size ladder: sizes 23, 19, 15 and 13, size gives the rank',
+};
+const SAME = {
+  label: ['Label', 'body', '15 / 24', 'medium', 'space-1 above the field and above its help text'],
+  help: ['Help text', 'caption', '13 / 20', 'normal', 'space-1 under the label or the field'],
+  error: ['Error', 'caption, pink ink', '13 / 20', 'normal', 'space-1 above, space-2 after the glyph'],
+};
+const MAPS = {
+  a: [
+    ['Form section title', 'card-title', '19 / 24', 'semibold, text face', 'space-2 to its line, space-3 to the first row, space-8 between sections'],
+    SAME.label, SAME.help,
+    ['Value', 'body', '15 / 24', 'normal', 'row padding space-3, space-5 between label and value'],
+    SAME.error,
+    ['Rich text h2', 'card-title', '19 / 24', 'semibold, text face', 'space-8 above, space-2 below'],
+    ['Rich text h3', 'body', '15 / 24', 'semibold, text face', 'space-6 above, space-2 below'],
+    ['Rich text h4', 'label', '13 / 20', 'medium, text face', 'space-5 above, space-2 below'],
+    ['Paragraph', 'body', '15 / 24', 'normal', 'space-3 between blocks'],
+    ['List', 'body', '15 / 24', 'normal', 'space-6 indent, space-1 between items'],
+    ['Nested list', 'body', '15 / 24', 'normal', 'space-6 indent, space-1 above'],
+    ['Table head', 'label', '13 / 20', 'medium', 'space-2 above its line, space-3 between columns'],
+    ['Table cell', 'caption', '13 / 20', 'normal', 'space-2 above and below, space-3 between columns'],
+  ],
+  b: [
+    ['Form section title', 'section title', '23 / 28', 'semibold, display face', 'space-2 to its line, space-3 to the first row, space-8 between sections'],
+    SAME.label, SAME.help,
+    ['Value', 'body', '15 / 24', 'normal', 'row padding space-4, space-5 between label and value'],
+    SAME.error,
+    ['Rich text h2', 'section title', '23 / 28', 'semibold, display face', 'space-8 above, space-2 below'],
+    ['Rich text h3', 'card-title', '19 / 24', 'semibold, display face', 'space-6 above, space-2 below'],
+    ['Rich text h4', 'body', '15 / 24', 'semibold, display face', 'space-5 above, space-2 below'],
+    ['Paragraph', 'body', '15 / 24', 'normal', 'space-4 between blocks'],
+    ['List', 'body', '15 / 24', 'normal', 'space-6 indent, space-2 between items'],
+    ['Nested list', 'body', '15 / 24', 'normal', 'space-6 indent, space-2 above'],
+    ['Table head', 'label', '13 / 20', 'medium', 'space-3 above its line, space-4 between columns'],
+    ['Table cell', 'body', '15 / 24', 'normal', 'space-3 above and below, space-4 between columns'],
+  ],
+};
+
+const root = document.documentElement;
+const query = new URLSearchParams(location.search);
+const state = {
+  variant: ['now', 'a', 'b', 'ab'].includes(query.get('variant')) ? query.get('variant') : 'ab',
+  theme: query.get('theme') === 'dark' ? 'dark' : 'light',
+};
+if (query.has('shot')) root.dataset.shot = '';
+
+function specimen(variant) {
+  const column = document.createElement('div');
+  column.dataset.variant = variant;
+  column.innerHTML = document.getElementById('specimen').innerHTML.replaceAll('__NAME__', NAMES[variant]).replaceAll('__ID__', variant);
+  return column;
+}
+
+function mapping(variant) {
+  const rows = MAPS[variant].map(cells => `<tr>${cells.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('');
+  return `<div class="p-mapping"><h2 class="ui-card__title" id="map-${variant}">${NAMES[variant]}</h2><table class="ui-table ui-table--dense" aria-labelledby="map-${variant}">
+    <thead><tr><th scope="col">Part</th><th scope="col">Rank</th><th scope="col">Size and line</th><th scope="col">Weight and face</th><th scope="col">Spacing step</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+
+function draw() {
+  root.dataset.theme = state.theme;
+  const shown = state.variant === 'ab' ? ['a', 'b'] : [state.variant];
+  const columns = document.getElementById('columns');
+  columns.classList.toggle('p-columns--two', shown.length === 2);
+  columns.replaceChildren(...shown.map(specimen));
+  document.getElementById('maps').innerHTML = shown.filter(variant => MAPS[variant]).map(mapping).join('');
+  for (const group of document.querySelectorAll('[data-pick]')) {
+    for (const button of group.querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(state[group.dataset.pick] === button.dataset.value));
+    }
+  }
+}
+
+for (const group of document.querySelectorAll('[data-pick]')) {
+  group.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    state[group.dataset.pick] = button.dataset.value;
+    query.set(group.dataset.pick, button.dataset.value);
+    history.replaceState(null, '', `?${query}`);
+    draw();
+  });
+}
+draw();
+</script>
+</body>
+</html>
