@@ -60,6 +60,9 @@ async function setup(page, address, story, name) {
 }
 
 async function checkAxe(page) {
+  await page.waitForFunction(() => Array.from(document.querySelectorAll('.ui-chart__scroll')).every(
+    (box) => box.scrollWidth <= box.clientWidth || box.tabIndex === 0,
+  ));
   const violations = await page.evaluate(async () => {
     const { violations } = await window.tableAxe.run('main', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] });
     return violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)]);
@@ -76,7 +79,7 @@ async function checkLayout(page) {
     });
     return { overflow: root.scrollWidth - root.clientWidth, cls: window.tableCLS ?? 0, fixedShift: Math.max(0, ...fixedShift) };
   });
-  assert.equal(metrics.overflow, 0, 'horizontal page overflow');
+  assert.ok(metrics.overflow <= 0, 'horizontal page overflow');
   assert.ok(metrics.cls < 0.1, `CLS ${metrics.cls}`);
   assert.ok(metrics.fixedShift <= 1, `fixed shift ${metrics.fixedShift}px`);
 }

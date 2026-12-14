@@ -124,17 +124,30 @@ it.each(reach)('keeps the point on the active value inside the plot: %s', (_, ch
 });
 
 it('can keep a wide line plot inside its scroller with three named totals outside', () => {
+  let scrollWidth = 600;
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(600);
+  vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(() => scrollWidth);
   const compared = [
     { id: 'net', name: 'Net change €20', values: [10, 20], tone: 'accent' as const },
     { id: 'in', name: 'Money in €50', values: [30, 50], tone: 'accent-soft' as const },
     { id: 'out', name: 'Money out −€30', values: [-20, -30], tone: 'neutral' as const },
   ];
-  const { container } = render(<Chart variant="line" title="Cash by week" periods={periods.slice(0, 2)}
-    series={compared} format={eur} table={false} legend widePlot />);
+  const view = (values: typeof compared) => <Chart variant="line" title="Cash by week" periods={periods.slice(0, 2)}
+    series={values} format={eur} table={false} legend widePlot />;
+  const { container, rerender } = render(view(compared));
   const chart = container.querySelector('.ui-chart--wide-plot');
   expect(chart?.querySelector('.ui-chart__scroll > .ui-chart__plot')).toBeInTheDocument();
   expect(chart?.querySelectorAll('line.ui-chart__line')).toHaveLength(3);
   const keys = screen.getByRole('list');
   expect(keys.closest('.ui-chart__scroll')).toBeNull();
   expect(within(keys).getAllByRole('listitem').map((item) => item.textContent)).toEqual(compared.map(({ name }) => name));
+  expect(chart?.querySelector('.ui-chart__scroll')).toHaveAttribute('tabindex', '-1');
+
+  scrollWidth = 630;
+  rerender(view(compared.slice(0, 2)));
+  expect(screen.getByRole('region', { name: /Cash by week. Scroll/ })).toHaveAttribute('tabindex', '0');
+
+  scrollWidth = 600;
+  rerender(view(compared));
+  expect(chart?.querySelector('.ui-chart__scroll')).toHaveAttribute('tabindex', '-1');
 });

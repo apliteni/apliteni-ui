@@ -1257,6 +1257,11 @@ export function Chart(props: ChartProps) {
   const groupSpare = groupFrom > 0 ? boxWidth - TEXT_GAP - textWidth(GROUP_WORDS, 'medium') : 0;
   const roomEnd = groupSpare > 0 ? Math.max(0, Math.ceil(boxWidth - groupSpare * count / groupFrom)) : 0;
 
+  useLayoutEffect(() => {
+    const box = scroller.current;
+    if (box) setOverflows(box.scrollWidth > box.clientWidth);
+  }, [frame, asTable, plotWidth, boxWidth, roomEnd]);
+
   return (
     <div
       className={cx('ui-chart', `ui-chart--${variant}`, look && `ui-chart--${variant}-${look.look}`,
