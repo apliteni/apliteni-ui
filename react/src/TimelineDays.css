@@ -19,7 +19,6 @@
 .ui-timeline-days__plot,
 .ui-timeline-days__months {
   display: grid;
-  grid-template-columns: repeat(var(--timeline-days-columns), minmax(0, 1fr));
 }
 
 .ui-timeline-days__plot {
@@ -31,7 +30,9 @@
   display: grid;
   justify-items: center;
   grid-template-rows: minmax(0, 1fr) var(--space-6);
-  block-size: calc(2 * var(--space-12));
+  height: calc(2 * var(--space-12));
+  min-height: var(--space-6);
+  min-width: var(--space-6);
   padding-inline: var(--space-1);
   border: 0;
   background: transparent;

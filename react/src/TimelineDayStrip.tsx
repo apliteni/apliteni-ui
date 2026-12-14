@@ -193,7 +193,7 @@ export function TimelineDayStrip(props: StripProps) {
   const shown = days.slice(start, end + 1);
   const maximum = useMemo(() => days.reduce((max, day) => Math.max(max, day.count), 1), [days]);
   const span = drag && days[drag.start] && days[drag.end] ? rangeOf(days, drag.start, drag.end) : value;
-  const columns = { '--timeline-days-columns': shown.length } as CSSProperties;
+  const columns = { gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` };
 
   return <div ref={host} className="ui-tip-host">
     <div className="ui-timeline-days__plot" style={columns} role="group" aria-labelledby={label}
