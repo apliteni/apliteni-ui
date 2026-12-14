@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { JSDOM } from 'jsdom';
+import { JSDOM, VirtualConsole } from 'jsdom';
 import { kitSheetNames, walk } from '../../scripts/lib/icon-cascade.js';
 import { markup } from '../../stories/lib/react-markup.js';
 
@@ -176,8 +176,9 @@ const RULES = notedRules(SHEETS);
  * drops the dropdown row's status chip: the word is plain text, not a chip.
  * 20 at #1149: the new section-title rank takes .ui-section-title, and a
  * rich-text h1, h2 and h3 take page-title, section-title and card-title. 21 when
- * the drawer title takes section-title and its group titles take card-title. */
-const EXPECTED_NOTES = 21;
+ * the drawer title takes section-title and its group titles take card-title. 22
+ * when card and section titles step down to card-title below 720px. */
+const EXPECTED_NOTES = 22;
 
 test('the table has its seven ranks and every one is taken', () => {
   assert.deepEqual(RANKS.map((r) => r.name),
@@ -219,7 +220,7 @@ const atPhone = (css) => css
   .replace(/var\((--(?:text|line)-[a-z0-9]+)\)/g, (m, n) => TOKEN_VALUES[n] ?? m);
 const phoneSizes = (sheets, html, selectors) => {
   const styles = sheets.map(({ css }) => `<style>${atPhone(css)}</style>`).join('');
-  const { window } = new JSDOM(`${styles}${html}`);
+  const { window } = new JSDOM(`${styles}${html}`, { virtualConsole: new VirtualConsole() });
   return Object.fromEntries(selectors.map((s) => {
     const c = window.getComputedStyle(window.document.querySelector(s));
     return [s, `${c.fontSize}/${c.lineHeight}`];
@@ -231,6 +232,15 @@ const SHELL = '<main class="ui-app__main"><h1 id="page">Bookings</h1><div class=
 test('at 390px rich text in the app shell keeps its h1 one step above its h2', () => {
   assert.deepEqual(phoneSizes(KIT, SHELL, ['.ui-prose h1', '.ui-prose h2', '#page']),
     { '.ui-prose h1': '29px/36px', '.ui-prose h2': '23px/28px', '#page': '23px/28px' });
+});
+
+test('at 390px card and group titles stand one step under the page title', () => {
+  const html = `${SHELL}<div class="ui-card"><h2 class="ui-card__title">Payouts</h2><section class="ui-card__section">`
+    + '<h3 class="ui-card__section-title">Bank</h3></section></div><h2 class="ui-section-title">Rooms</h2>'
+    + '<section class="ui-drawer__section"><h3 class="ui-drawer__section-title">Details</h3></section>';
+  assert.deepEqual(phoneSizes(KIT, html, ['#page', '.ui-card__title', '.ui-card__section-title', '.ui-section-title', '.ui-drawer__section-title']),
+    { '#page': '23px/28px', '.ui-card__title': '19px/24px', '.ui-card__section-title': '19px/24px',
+      '.ui-section-title': '19px/24px', '.ui-drawer__section-title': '15px/24px' });
 });
 
 /* -- The mutations that kill each case ---------------------------------------- */

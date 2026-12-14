@@ -194,7 +194,7 @@ sentence case and renders as written. A word that is capitalised in itself stays
 | --------------- | ------------- | ------------------- | ------------------ | ------------- |
 | `page-title`    | `--text-2xl`  | `--weight-bold`     | `--line-page`      | the page's `h1` inside `AppShell`, a whole-page empty state's title, a rich-text `h1` |
 | `section-title` | `--text-xl`   | `--weight-semibold` | `--line-section`   | a section title, a card's title, a flat card's title, a card section's title, a drawer's title, a three-column page's title menu, a rich-text `h2` |
-| `card-title`    | `--text-lg`   | `--weight-semibold` | `--line-body`      | a drawer's group title, a rich-text `h3` |
+| `card-title`    | `--text-lg`   | `--weight-semibold` | `--line-body`      | a drawer's group title, a rich-text `h3`, a card's or section's title below 720px |
 | `body`          | `--text-base` | `--weight-normal`   | `--line-body`      | running text |
 | `label`         | `--text-sm`   | `--weight-medium`   | inherited          | an eyebrow, a table head, a footer column title |
 | `caption`       | `--text-sm`   | `--weight-normal`   | inherited          | a sentence under a specimen, figure or screenshot; a code block's title |
@@ -206,6 +206,10 @@ labels and captions. See [Text ink](#text-ink). A group label is outside the ran
 group label, a sidebar's section caption and a command palette's group heading. Each is 13px, bold
 and in muted ink, so it stands apart from the rows under it. A drawer's title has the size of a
 card title, and the drawer's group titles stand one rank under it.
+
+**Below 720px, card and group titles step one size down.** The page title is 23px there. A
+card's title, a card section's title and a section title become 19px, and a drawer's group title
+becomes 15px. Rich text keeps its sizes, so its `h1` stays 29px.
 
 **Help text and an error are 13px on a 20px line.** This covers the hint of a field, a box and a
 setting row, and the error of a field. Each stands 4px under its label or control. A field label

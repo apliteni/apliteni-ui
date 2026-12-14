@@ -36,7 +36,7 @@
 
 **Why:** Capitals are slower to read, take more space and make labels louder than their figures.
 
-**Except:** Keep capitalised words as written, such as acronyms, currency codes and key names: USD, API and Esc.
+**Except:** Keep capitalised words such as USD, API and Esc as written.
 
 **Do:** Write “Total revenue” with no text-transform override.
 
@@ -66,7 +66,7 @@
 
 **Don't:** Give the card title the page title's size.
 
-**Except:** A drawer title takes a card title's size, and its group titles take one size less.
+**Except:** A drawer title takes a card title's size, and its group titles take one size less. On a phone, card and group titles take one size less.
 
 ## Use heading levels
 
@@ -78,7 +78,7 @@
 
 **Do:** Use the next heading level for each card.
 
-**Don't:** Put the card title in a div and make it look like a heading.
+**Don't:** Style a div to look like the card title.
 
 **Except:** A card inside a section with its own h2 uses level 3.
 
@@ -106,7 +106,7 @@
 
 **Don't:** Add “Studios” as a disabled item.
 
-**Except:** A native picker keeps the spacing and label style supplied by the browser.
+**Except:** A native picker keeps the browser's spacing and label style.
 
 ## Give each kind of fact its own look
 

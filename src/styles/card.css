@@ -459,6 +459,18 @@
   font-weight: var(--weight-semibold);
   line-height: var(--line-section);
 }
+/* Below 720px the page title is 23px, so these titles step one rank down.
+   why: docs/foundations.md#labels-and-titles */
+@media (max-width: 720px) {
+  .ui-card__title,
+  .ui-card__section-title,
+  .ui-section-title {
+    /* rank: card-title */
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    line-height: var(--line-body);
+  }
+}
 /* A flat group draws one line under its title, and its first row stands one step under
    the line. A description under the title takes the line instead. #987 */
 .ui-card--flat > .ui-card__title:not(:has(+ .ui-card__sub)),

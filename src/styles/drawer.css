@@ -230,6 +230,10 @@
   font-weight: var(--weight-semibold);
   line-height: var(--line-body);
 }
+/* why: docs/foundations.md#labels-and-titles */
+@media (max-width: 720px) {
+  .ui-drawer__section-title { font-size: var(--text-base); }
+}
 /* The record's lead figure: a <dl> of one label over its value, with a status badge
    beside the value. It stands in a group with no heading, before the other groups.
    why: docs/components/overlays.md#drawer */
