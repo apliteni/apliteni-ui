@@ -53,7 +53,9 @@
 .rx-table-pager--part { margin-top: var(--space-4); }
 .rx-table-pager--part:empty { display: none; }
 
-.rx-table-preview :is(tr, td, span) { transition: none; }
+.rx-table-preview tr,
+.rx-table-preview td,
+.rx-table-preview span { transition: none; }
 .rx-table-preview td { border-bottom-color: transparent; }
 .rx-table-preview span {
   display: block;
