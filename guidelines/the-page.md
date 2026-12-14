@@ -4,7 +4,7 @@
 
 <!-- rule: layout -->
 
-**Rule:** Use one shell layout throughout the product: the rail alone, the rail with a bar holding search and the reader’s menu, or the reading bar. Use the reading bar only for a product of reading pages with at most four sections: the bar holds the logo, the section links, the version menu and the account button, it can go away when the reader scrolls down and return when the reader scrolls up. Draw the section links as plain links with a line under the current one, never as a switch.
+**Rule:** Use one shell layout throughout the product: the rail alone, the rail with a bar holding search and the reader’s menu, or the reading bar. Use the reading bar only for a product of reading pages with at most four sections: the bar holds the logo, the section links, the version menu and the account button, it can hide on scroll down and return on scroll up. Draw the section links as plain links with a line under the current one, never as a switch.
 
 **Why:** Readers learn where search and account controls are once.
 
@@ -18,11 +18,13 @@
 
 **Rule:** Give the sidebar group labels or sub-items, never both.
 
-**Why:** Both together make a sidebar that scrolls, so the reader cannot see every section.
+**Why:** Both make the sidebar scroll, so the reader cannot see every section.
 
 **Do:** Put Pending and History under Payouts, with no group labels.
 
 **Don't:** Put Payouts and its sub-items under a Money label.
+
+**Except:** The Bookmarks group keeps its title beside sub-items, because the person builds it.
 
 ## Align the sidebar on one column
 
@@ -42,7 +44,7 @@
 
 **Rule:** Put only glyph controls that serve every page, such as the notification bell, at the right end of the bar.
 
-**Why:** The reader looks for the bell in one place, and a phone bar has room for two glyphs at most.
+**Why:** Readers look for the bell in one place, and a phone bar holds two glyphs at most.
 
 **Do:** Put the bell at the bar’s end, after search.
 
@@ -74,15 +76,15 @@
 
 **Don't:** Put filters above the title.
 
-**Except:** Small page-wide tools, such as a version badge, a period picker or a view action, stand at the end of the title row.
+**Except:** Small page-wide tools, such as a version badge, a period picker or a view action, stand at the end of the title row. A bookmark control stands directly after the title.
 
 ## Use one page title
 
 <!-- rule: one-h1 -->
 
-**Rule:** Give each page exactly one page title.
+**Rule:** Give each page exactly one title.
 
-**Why:** Readers using heading navigation need one clear place to land.
+**Why:** Heading navigation needs one clear place to land.
 
 **Do:** Use one h1 for the page.
 
@@ -96,9 +98,9 @@
 
 **Why:** Skipped levels hide structure, and a fourth level usually means the page should be split.
 
-**Do:** Use a page heading, then section headings, then group headings.
+**Do:** Use a page heading, then section and group headings.
 
-**Don't:** Skip from the page heading to a group heading, or add a fourth level.
+**Don't:** Skip from page heading to group heading, or add a fourth level.
 
 ## Emphasize one action
 
@@ -110,7 +112,7 @@
 
 **Do:** Make Create token primary, with Import agents and Export as soft buttons. A quiet button takes no accent on hover or when pressed.
 
-**Don't:** Give all three actions equal emphasis.
+**Don't:** Give all three equal emphasis.
 
 **Except:** Give a group one quiet weight. On a floating panel, use outline, not soft.
 
@@ -120,7 +122,7 @@
 
 **Rule:** Never put a card inside another card.
 
-**Why:** Two borders around one thing leave the reader unsure which box holds the content.
+**Why:** Two borders around one thing hide which box holds the content.
 
 **Do:** Stack cards at one level.
 
@@ -152,7 +154,7 @@
 
 **Do:** Use compact rows in both tables.
 
-**Don't:** Use compact rows in one table and roomy rows in another.
+**Don't:** Use compact rows in one table and roomy in another.
 
 **Except:** Use the spacing required by the busiest table.
 

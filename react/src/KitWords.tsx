@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import type { FileFault } from './fileChecks';
 
 export type FieldActionVerb = 'show' | 'hide' | 'clear' | 'copy';
 export type FactVerb = 'edit' | 'add';
@@ -21,6 +22,12 @@ export type KitWords = {
   sections: string;
   menu: string;
   menuSections: string;
+  bookmarks: string;
+  addBookmark: string;
+  removeBookmark: string;
+  bookmarked: string;
+  bookmarkRemoved: string;
+  undo: string;
   close: string;
   search: string;
   commandPalette: string;
@@ -71,6 +78,16 @@ export type KitWords = {
   dropFiles: string;
   chooseFile: string;
   chooseFiles: string;
+  replace: string;
+  keepFiles: string;
+  limitReached: string;
+  removeToAdd: string;
+  fileRefused: (name: string, fault: FileFault) => string;
+  filesOverLimit: (names: string[], limit: number) => string;
+  uploadCancelled: (name: string) => string;
+  fileReplaced: (next: string, old: string) => string;
+  removeAllTitle: (count: number) => string;
+  removeAllBody: (uploading: number) => string;
   selectMonth: string;
   selectPeriod: string;
   selectDate: string;
@@ -112,6 +129,10 @@ export type KitWords = {
 };
 
 const VERBS: Record<FieldActionVerb, string> = { show: 'Show', hide: 'Hide', clear: 'Clear', copy: 'Copy' };
+const FAULTS: Record<FileFault, string> = {
+  type: 'is not an accepted type', size: 'is larger than the size limit', duplicate: 'is already in the list',
+};
+const listed = (names: string[]) => (names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
 const lowerFirst = (label: string) => (/^[A-Z][a-z]/.test(label) ? label[0].toLowerCase() + label.slice(1) : label);
 
 const ENGLISH: KitWords = {
@@ -132,6 +153,12 @@ const ENGLISH: KitWords = {
   sections: 'Sections',
   menu: 'Menu',
   menuSections: 'Menu sections',
+  bookmarks: 'Bookmarks',
+  addBookmark: 'Add bookmark',
+  removeBookmark: 'Remove bookmark',
+  bookmarked: 'Bookmarked. Remove bookmark',
+  bookmarkRemoved: 'Bookmark removed',
+  undo: 'Undo',
   close: 'Close',
   search: 'Search or run a command…',
   commandPalette: 'Command palette',
@@ -183,6 +210,18 @@ const ENGLISH: KitWords = {
   dropFiles: 'Drop to add files',
   chooseFile: 'Choose a file',
   chooseFiles: 'Choose files',
+  replace: 'Replace',
+  keepFiles: 'Keep files',
+  limitReached: 'Limit reached',
+  removeToAdd: 'Remove a file to add another.',
+  fileRefused: (name, fault) => `${name} ${FAULTS[fault]}.`,
+  filesOverLimit: (names, limit) =>
+    `${listed(names)} ${names.length === 1 ? 'was' : 'were'} not added, because the limit is ${limit} files.`,
+  uploadCancelled: (name) => `Upload of ${name} cancelled.`,
+  fileReplaced: (next, old) => `${next} replaces ${old}.`,
+  removeAllTitle: (count) => (count === 1 ? 'Remove the file?' : `Remove all ${count} files?`),
+  removeAllBody: (uploading) =>
+    `${uploading ? `${uploading} ${uploading === 1 ? 'upload stops' : 'uploads stop'}. ` : ''}You cannot undo this.`,
   selectMonth: 'Select a month',
   selectPeriod: 'Select a period',
   selectDate: 'Select a date',

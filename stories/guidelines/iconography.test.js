@@ -81,8 +81,9 @@ const insideDont = (spans, at) => spans.some(([a, b]) => at >= a && at <= b);
  * identifier it names. A kit word (`aria-label={words.copyCode}`) is resolved through
  * its English text in react/src/KitWords.tsx, which is how both Snippet copy buttons
  * are read. A kit word that takes the label (`words.about(label)`) is read by the English
- * words before its first `${`. A quoted key (`'aria-label':`) is read too. A name left unread is a
- * problem, not a skip.
+ * words before its first `${`. A quoted key (`'aria-label':`) is read too. A choice of two kit
+ * words (`aria-label={saved ? words.bookmarked : words.addBookmark}`) is read as both names, and
+ * each must pass. A name left unread is a problem, not a skip.
  */
 const NAME = /\b(?:aria-)?label['"]?\s*[:=]\s*('[^']*'|"[^"]*"|\{[^}]*\}|`[^`]*`)/g;
 const IDENT = /[A-Za-z_$][\w$]*/g;
@@ -99,6 +100,9 @@ const readName = (raw, text, words = KIT_WORDS) => {
   if (raw === undefined) return {};
   const english = kitWord(raw, words);
   if (english) return { name: english, nameFrom: 'kit words' };
+  const pair = /^\{\s*[^?{}]+\?\s*words\.(\w+)\s*:\s*words\.(\w+)\s*\}$/.exec(raw);
+  const names = pair && [pair[1], pair[2]].map((key) => kitWord(`{words.${key}}`, words));
+  if (names?.every(Boolean)) return { name: names[0], names, nameFrom: 'kit words' };
   if (/^['"][^'"]*['"]$/.test(raw) && !raw.includes('${')) {
     return { name: raw.slice(1, -1), nameFrom: 'literal' };
   }
@@ -327,6 +331,18 @@ test('a kit word that takes the label is read by its opening words, and a wrong 
   assert.equal(listProblems([site(edit)]).length, 1, 'an info button named Edit passed');
 });
 
+test('a choice of two kit words is read as both names, and a wrong one on either side is refused', () => {
+  const raw = '{saved ? words.bookmarked : words.addBookmark}';
+  const site = (words) => ({ file: 'react/src/AppShell.bookmark.tsx', line: 1, glyph: 'bookmark', how: 'iconOnly', ...readName(raw, '', words) });
+  assert.deepEqual(site(KIT_WORDS).names, ['Bookmarked. Remove bookmark', 'Add bookmark']);
+  assert.deepEqual(listProblems([site(KIT_WORDS)]), []);
+  for (const [from, to] of [["addBookmark: 'Add", "addBookmark: 'Save"], ["bookmarked: 'Bookmarked", "bookmarked: 'Saved"]]) {
+    const wrong = KIT_WORDS.replace(from, to);
+    assert.notEqual(wrong, KIT_WORDS, `${from} moved, so this mutation tests nothing`);
+    assert.equal(listProblems([site(wrong)]).length, 1, `a bookmark button named after ${to} passed`);
+  }
+});
+
 // #474 gave the kit two wordless controls written the second way. Naming them is
 // what makes either dropping out of the walk visible: a regex that stops matching
 // the kit's spelling otherwise just shrinks the set in silence, and the counts
@@ -385,9 +401,11 @@ const listProblems = (sites) => sites.flatMap((c) => {
   if (!c.name) {
     return [`${c.file}:${c.line} — wordless “${c.glyph}” whose name this gate could not read`];
   }
-  const opening = c.name.trim().toLowerCase().split(/[^a-z]+/).filter(Boolean)[0];
-  return iconOnlyNames[judged].includes(opening) ? []
-    : [`${c.file}:${c.line} — “${c.name}” carries “${c.glyph}”, which is allowed for ${iconOnlyAllowed[judged]}`];
+  return (c.names ?? [c.name]).flatMap((name) => {
+    const opening = name.trim().toLowerCase().split(/[^a-z]+/).filter(Boolean)[0];
+    return iconOnlyNames[judged].includes(opening) ? []
+      : [`${c.file}:${c.line} — “${name}” carries “${c.glyph}”, which is allowed for ${iconOnlyAllowed[judged]}`];
+  });
 });
 
 test('every icon-only control is one the closed list allows', () => {

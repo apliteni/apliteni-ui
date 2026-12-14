@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
-import { prism } from '@apliteni/apliteni-ui';
+import { prism, safeUrl } from '@apliteni/apliteni-ui';
 import { paletteHotkey } from './lib/palette-hotkey';
 import { railCollapsed, storeRailCollapsed } from './lib/rail';
 import { SidebarNav, type SidebarNavSections, type SidebarNavStatus } from './SidebarNav';
@@ -11,6 +11,7 @@ import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
 import { ThemeToggle } from './ThemeToggle';
 import { useKitWords } from './KitWords';
+import { BookmarkToggle, useBookmarkHold, type AppShellBookmark, type AppShellBookmarks } from './AppShell.bookmark';
 import './AppShell.css';
 
 /** A row that goes somewhere: a section, or a sub-item under one. */
@@ -80,21 +81,26 @@ export type AppShellProps = AppShellNav & {
   onNavigate?: (href: string) => void;
   /** Spread linkProps onto the router link, including children and onClick. */
   renderLink?: (section: AppShellLink, linkProps: ComponentPropsWithoutRef<'a'>) => ReactNode;
+  bookmarks?: AppShellBookmarks;
 };
+
+export type { AppShellBookmark, AppShellBookmarks };
 
 const path = (value: string) => value.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
 
 /** The head of the page column: the back link, the title row, the lede and the actions row.
  *  With `band`, the title stands in the band and not here. */
-function PageHead({ back, title, lede, actions, tools, head, band }: Pick<AppShellProps, 'back' | 'title' | 'lede' | 'actions' | 'tools' | 'head'> & { band: boolean }) {
+function PageHead({ back, title, lede, actions, tools, head, band, mark }: Pick<AppShellProps, 'back' | 'title' | 'lede' | 'actions' | 'tools' | 'head'> & { band: boolean; mark: ReactNode }) {
   // A compact head carries the page's actions in its title row (#866). A full-width page
   // draws its title in the band, so its actions keep their own row.
   const compact = head === 'compact' && !band;
   const rowTools = compact && actions ? <>{tools}{actions}</> : tools;
   return <>
     {back && <BackLink {...back} />}
-    {title != null && !band && (rowTools
-      ? <div className={`ui-app__title-row${compact ? ' ui-app__title-row--compact' : ''}`}><h1>{title}</h1><div className="ui-app__tools">{rowTools}</div></div>
+    {title != null && !band && (rowTools || mark
+      ? <div className={`ui-app__title-row${compact ? ' ui-app__title-row--compact' : ''}${mark ? ' ui-app__title-row--mark' : ''}`}>
+        <h1>{title}</h1>{mark}{rowTools && <div className="ui-app__tools">{rowTools}</div>}
+      </div>
       : <h1>{title}</h1>)}
     {lede && <p className="ui-app__sub">{lede}</p>}
     {actions && !compact && <div className="ui-react-app__actions">{actions}</div>}
@@ -103,7 +109,7 @@ function PageHead({ back, title, lede, actions, tools, head, band }: Pick<AppShe
 
 export function AppShell({ sections, groups, pathname, title, children, word = 'apliteni-ui', brand, layout = 'topbar', drawerSide,
   brandHref = '/', width = 'centered', back, lede, actions, tools, head, bandControl, headControl, bandActions, account, accountItems = [], onSignOut,
-  searchLabel, defaultCollapsed = false, palette, onNavigate, renderLink }: AppShellProps) {
+  searchLabel, defaultCollapsed = false, palette, onNavigate, renderLink, bookmarks }: AppShellProps) {
   const words = useKitWords({ search: searchLabel });
   const uid = useId();
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
@@ -117,9 +123,14 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
   // The places a reader can go: a row with sub-items is not one of them.
   const links = rows.flatMap((row): AppShellLink[] => row.items?.length ? row.items : [row]);
   const current = path(pathname);
-  const active = links.filter((link) => current === path(link.href)
+  const marks = (bookmarks?.items ?? []).map(({ href, label, value }) => ({ id: `bookmark:${href}`, href, label, value }));
+  const active = [...marks, ...links.map(link => ({ ...link, id: link.href }))].filter((link) => current === path(link.href)
     || (path(link.href) !== '/' && current.startsWith(`${path(link.href)}/`)))
     .sort((a, b) => path(b.href).length - path(a.href).length)[0];
+  const findPage = (items: AppShellBookmark[]) => items.findIndex(item => path(item.href) === current);
+  const bookmarkHold = useBookmarkHold(bookmarks);
+  const mark = bookmarks && title != null
+    && <BookmarkToggle bookmarks={bookmarks} hold={bookmarkHold} find={findPage} page={{ href: pathname, label: title }} />;
 
   useEffect(() => { setCollapsed(railCollapsed() ?? defaultCollapsed); }, [defaultCollapsed]);
   useEffect(() => { setMenu(false); setSearch(false); }, [pathname]);
@@ -162,10 +173,12 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
   const nav: SidebarNavSections = groups
     ? groups.map(group => ({ label: group.label, items: group.sections.map(row) }))
     : [{ items: sections.map(section => ({ ...row(section), items: section.items?.map(row) })) }];
-  const sidebar = (label: string) => <SidebarNav aria-label={label} sections={nav} active={active?.href}
-    activeIs={back || (active && current !== path(active.href)) ? 'section' : 'page'}
+  const exact = active && current === path(active.href);
+  const sidebar = (label: string) => <SidebarNav aria-label={label} sections={nav} active={active?.id}
+    bookmarks={bookmarks && marks} activeIs={exact && (!back || active.id !== active.href) ? 'page' : 'section'}
     renderLink={(item, props) => {
-      const section = links.find(link => link.href === item.id)!;
+      const saved = marks.find(link => link.id === item.id)!;
+      const section = links.find(link => link.href === item.id) ?? { ...saved, href: safeUrl(saved.href) };
       const linkProps = { ...props, onClick: (event: React.MouseEvent<HTMLAnchorElement>) => {
         if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) setMenu(false);
       } };
@@ -180,7 +193,7 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
   // a child page is a different case: the row is that page's parent, a place the
   // reader can actually go, and it takes aria-current="true" rather than "page"
   // through activeIs above. why: guidelines/going-back.md#keep-the-section-active
-  const navigable = links.length > 1 || Boolean(back);
+  const navigable = links.length > 1 || Boolean(back) || marks.length > 0;
   // A full-width page has no padded title row, so the band carries its h1 and its tools.
   const bandTitle = width === 'full' && layout === 'topbar' && navigable && title != null;
   // Written once and placed twice: with no list to head, the rail is a column of
@@ -210,7 +223,7 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
     <span className="ui-nav__label">{foldLabel}</span>
   </button></div>;
   const page = <main className={`ui-app__main${width === 'centered' ? '' : ` ui-app__main--${width}`}`}>
-    <PageHead back={back} title={title} lede={lede} actions={actions} tools={tools} head={head} band={bandTitle} />
+    <PageHead back={back} title={title} lede={lede} actions={actions} tools={tools} head={head} band={bandTitle} mark={mark} />
     <div className="ui-app__body">{children}</div>
   </main>;
 
@@ -254,7 +267,7 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
           <a className="ui-app__brand ui-app__brand--band" href={brandHref} aria-label={word}>
             {brand ?? <i aria-hidden="true" className="ui-react-app__mark" dangerouslySetInnerHTML={{ __html: prism(`${uid}-band`, 24) }} />}
           </a>
-          {bandTitle ? <><h1 className="ui-react-app__title ui-react-app__title--page">{title}</h1>
+          {bandTitle ? <><h1 className="ui-react-app__title ui-react-app__title--page">{title}</h1>{mark}
             {tools && <div className="ui-app__tools ui-react-app__band-tools">{tools}</div>}</>
             : <span className="ui-react-app__title" aria-hidden="true">{title}</span>}
         </> : lockup}

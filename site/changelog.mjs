@@ -1,5 +1,16 @@
 export const RELEASES = [
   {
+    v: '0.249.0', date: '2026-12-14',
+    changes: [
+      ['added', 'Bookmarks for each person: a round button after the page title saves the page, and the sidebar lists the saved pages in a last group. ([#1143](https://github.com/apliteni/apliteni-ui/pull/1143))', ['AppShell', 'SidebarNav']],
+      ['added', 'A `FileDrop` can keep a drop zone above a list of several files, and refuses a wrong type, a large file, a duplicate or a file over the limit. ([#1145](https://github.com/apliteni/apliteni-ui/pull/1145))', ['FileDrop']],
+      ['added', 'File rows offer Cancel while uploading, Replace when done, and Remove all from three files, which asks first. ([#1145](https://github.com/apliteni/apliteni-ui/pull/1145))', ['FileDrop']],
+      ['changed', 'The Remove button of a file row is now a quiet button that turns red on hover and focus, and tells a screen reader which file it removes. ([#1145](https://github.com/apliteni/apliteni-ui/pull/1145))', ['FileDrop']],
+      ['changed', 'In a roomy `CommandPalette`, the glyph of each row sits in a round disc, so a record result reads as a kind of thing. ([#1142](https://github.com/apliteni/apliteni-ui/pull/1142))', ['CommandPalette']],
+      ['fixed', 'Adjacent selected rows of a table in a flat card join into one block with round outer corners, not a stack of rounded rows. ([#1141](https://github.com/apliteni/apliteni-ui/pull/1141))', ['DataTable']],
+    ],
+  },
+  {
     v: '0.248.1', date: '2026-12-12',
     changes: [
       ['fixed', 'In a narrow `bars` `Chart`, the word "Projected" stands right of the line, over the projected periods. The chart keeps room for it. ([#1139](https://github.com/apliteni/apliteni-ui/pull/1139))', ['Chart']],

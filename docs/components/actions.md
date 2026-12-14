@@ -281,7 +281,9 @@ a plain-text figure such as a price, drawn beside the badge. Your product names 
 A group heading has the look and the contrast of a [dropdown](#dropdown) group label. Every pick
 calls `onSelect` with the item first. Then the palette closes, and a row with `href` goes to the
 address: `onNavigate` sends a same-tab pick to your router, so the page changes without a reload,
-and a Cmd- or Ctrl-held pick opens a new tab. `density` is `compact` or `roomy`.
+and a Cmd- or Ctrl-held pick opens a new tab. `density` is `compact` or `roomy`. A `roomy` row shows its
+`icon` in a round neutral disc: give a record result the glyph of its kind, and name the kind in the
+group heading.
 
 **Destructive rows.** After `onSelect`, an item with `danger` calls its `onConfirm`, and the palette
 stays open, so open your [`Confirm`](overlays.md#confirm) there. A `danger` item without `onConfirm` is
