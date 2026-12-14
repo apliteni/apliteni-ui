@@ -1,0 +1,906 @@
+{
+  "axeVersion": "4.12.1",
+  "screens": [
+    {
+      "page": "t1a",
+      "variant": "a",
+      "width": 390,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 46,
+        "incomplete": 1,
+        "passes": 43,
+        "violations": 0
+      }
+    },
+    {
+      "page": "t1a",
+      "variant": "a",
+      "width": 820,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 47,
+        "incomplete": 1,
+        "passes": 42,
+        "violations": 0
+      }
+    },
+    {
+      "page": "t1a",
+      "variant": "a",
+      "width": 1280,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 47,
+        "incomplete": 1,
+        "passes": 42,
+        "violations": 0
+      }
+    },
+    {
+      "page": "t1b",
+      "variant": "a",
+      "width": 390,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 48,
+        "incomplete": 1,
+        "passes": 41,
+        "violations": 0
+      }
+    },
+    {
+      "page": "t1b",
+      "variant": "a",
+      "width": 820,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 49,
+        "incomplete": 1,
+        "passes": 40,
+        "violations": 0
+      }
+    },
+    {
+      "page": "t1b",
+      "variant": "a",
+      "width": 1280,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 49,
+        "incomplete": 1,
+        "passes": 40,
+        "violations": 0
+      }
+    },
+    {
+      "page": "t1c",
+      "variant": "a",
+      "width": 390,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 50,
+        "incomplete": 0,
+        "passes": 39,
+        "violations": 0
+      }
+    },
+    {
+      "page": "t1c",
+      "variant": "a",
+      "width": 820,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 50,
+        "incomplete": 0,
+        "passes": 39,
+        "violations": 0
+      }
+    },
+    {
+      "page": "t1c",
+      "variant": "a",
+      "width": 1280,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 50,
+        "incomplete": 0,
+        "passes": 39,
+        "violations": 0
+      }
+    },
+    {
+      "page": "t2a",
+      "variant": "a",
+      "width": 390,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 48,
+        "incomplete": 1,
+        "passes": 41,
+        "violations": 0
+      }
+    },
+    {
+      "page": "t2a",
+      "variant": "a",
+      "width": 820,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 49,
+        "incomplete": 1,
+        "passes": 40,
+        "violations": 0
+      }
+    },
+    {
+      "page": "t2a",
+      "variant": "a",
+      "width": 1280,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 49,
+        "incomplete": 1,
+        "passes": 40,
+        "violations": 0
+      }
+    },
+    {
+      "page": "t2a",
+      "variant": "b",
+      "width": 390,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 48,
+        "incomplete": 1,
+        "passes": 41,
+        "violations": 0
+      }
+    },
+    {
+      "page": "t2a",
+      "variant": "b",
+      "width": 820,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 50,
+        "incomplete": 1,
+        "passes": 39,
+        "violations": 0
+      }
+    },
+    {
+      "page": "t2a",
+      "variant": "b",
+      "width": 1280,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 50,
+        "incomplete": 1,
+        "passes": 39,
+        "violations": 0
+      }
+    },
+    {
+      "page": "s1",
+      "variant": "a",
+      "width": 390,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 57,
+        "incomplete": 0,
+        "passes": 32,
+        "violations": 0
+      }
+    },
+    {
+      "page": "s1",
+      "variant": "a",
+      "width": 820,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 57,
+        "incomplete": 0,
+        "passes": 32,
+        "violations": 0
+      }
+    },
+    {
+      "page": "s1",
+      "variant": "a",
+      "width": 1280,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 57,
+        "incomplete": 0,
+        "passes": 32,
+        "violations": 0
+      }
+    },
+    {
+      "page": "s1",
+      "variant": "b",
+      "width": 390,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 57,
+        "incomplete": 0,
+        "passes": 32,
+        "violations": 0
+      }
+    },
+    {
+      "page": "s1",
+      "variant": "b",
+      "width": 820,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 57,
+        "incomplete": 0,
+        "passes": 32,
+        "violations": 0
+      }
+    },
+    {
+      "page": "s1",
+      "variant": "b",
+      "width": 1280,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 57,
+        "incomplete": 0,
+        "passes": 32,
+        "violations": 0
+      }
+    },
+    {
+      "page": "t2b",
+      "variant": "a",
+      "width": 390,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 48,
+        "incomplete": 1,
+        "passes": 41,
+        "violations": 0
+      }
+    },
+    {
+      "page": "t2b",
+      "variant": "a",
+      "width": 820,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 50,
+        "incomplete": 1,
+        "passes": 39,
+        "violations": 0
+      }
+    },
+    {
+      "page": "t2b",
+      "variant": "a",
+      "width": 1280,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 50,
+        "incomplete": 1,
+        "passes": 39,
+        "violations": 0
+      }
+    },
+    {
+      "page": "s4",
+      "variant": "a",
+      "width": 390,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 56,
+        "incomplete": 0,
+        "passes": 33,
+        "violations": 0
+      }
+    },
+    {
+      "page": "s4",
+      "variant": "a",
+      "width": 820,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 56,
+        "incomplete": 0,
+        "passes": 33,
+        "violations": 0
+      }
+    },
+    {
+      "page": "s4",
+      "variant": "a",
+      "width": 1280,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 56,
+        "incomplete": 0,
+        "passes": 33,
+        "violations": 0
+      }
+    },
+    {
+      "page": "s2",
+      "variant": "a",
+      "width": 390,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 55,
+        "incomplete": 0,
+        "passes": 34,
+        "violations": 0
+      }
+    },
+    {
+      "page": "s2",
+      "variant": "a",
+      "width": 820,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 55,
+        "incomplete": 0,
+        "passes": 34,
+        "violations": 0
+      }
+    },
+    {
+      "page": "s2",
+      "variant": "a",
+      "width": 1280,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 55,
+        "incomplete": 0,
+        "passes": 34,
+        "violations": 0
+      }
+    },
+    {
+      "page": "s3",
+      "variant": "a",
+      "width": 390,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 62,
+        "incomplete": 0,
+        "passes": 27,
+        "violations": 0
+      }
+    },
+    {
+      "page": "s3",
+      "variant": "a",
+      "width": 820,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 62,
+        "incomplete": 0,
+        "passes": 27,
+        "violations": 0
+      }
+    },
+    {
+      "page": "s3",
+      "variant": "a",
+      "width": 1280,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 62,
+        "incomplete": 0,
+        "passes": 27,
+        "violations": 0
+      }
+    },
+    {
+      "page": "menu",
+      "variant": "a",
+      "width": 390,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 49,
+        "incomplete": 1,
+        "passes": 40,
+        "violations": 0
+      }
+    },
+    {
+      "page": "menu",
+      "variant": "a",
+      "width": 820,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 49,
+        "incomplete": 1,
+        "passes": 40,
+        "violations": 0
+      }
+    },
+    {
+      "page": "menu",
+      "variant": "a",
+      "width": 1280,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 49,
+        "incomplete": 1,
+        "passes": 40,
+        "violations": 0
+      }
+    },
+    {
+      "page": "colour",
+      "variant": "a",
+      "width": 390,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 57,
+        "incomplete": 0,
+        "passes": 32,
+        "violations": 0
+      }
+    },
+    {
+      "page": "colour",
+      "variant": "a",
+      "width": 820,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 57,
+        "incomplete": 0,
+        "passes": 32,
+        "violations": 0
+      }
+    },
+    {
+      "page": "colour",
+      "variant": "a",
+      "width": 1280,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 57,
+        "incomplete": 0,
+        "passes": 32,
+        "violations": 0
+      }
+    },
+    {
+      "page": "colour",
+      "variant": "b",
+      "width": 390,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 57,
+        "incomplete": 0,
+        "passes": 32,
+        "violations": 0
+      }
+    },
+    {
+      "page": "colour",
+      "variant": "b",
+      "width": 820,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 57,
+        "incomplete": 0,
+        "passes": 32,
+        "violations": 0
+      }
+    },
+    {
+      "page": "colour",
+      "variant": "b",
+      "width": 1280,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 57,
+        "incomplete": 0,
+        "passes": 32,
+        "violations": 0
+      }
+    },
+    {
+      "page": "filters",
+      "variant": "a",
+      "width": 390,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 48,
+        "incomplete": 1,
+        "passes": 41,
+        "violations": 0
+      }
+    },
+    {
+      "page": "filters",
+      "variant": "a",
+      "width": 820,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 49,
+        "incomplete": 1,
+        "passes": 40,
+        "violations": 0
+      }
+    },
+    {
+      "page": "filters",
+      "variant": "a",
+      "width": 1280,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 49,
+        "incomplete": 1,
+        "passes": 40,
+        "violations": 0
+      }
+    },
+    {
+      "page": "start",
+      "variant": "a",
+      "width": 390,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 67,
+        "incomplete": 0,
+        "passes": 22,
+        "violations": 0
+      }
+    },
+    {
+      "page": "start",
+      "variant": "a",
+      "width": 820,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 67,
+        "incomplete": 0,
+        "passes": 22,
+        "violations": 0
+      }
+    },
+    {
+      "page": "start",
+      "variant": "a",
+      "width": 1280,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 67,
+        "incomplete": 0,
+        "passes": 22,
+        "violations": 0
+      }
+    }
+  ],
+  "interactions": [
+    [
+      "Apply suggestion",
+      "true"
+    ],
+    [
+      "category applied",
+      {
+        "inapplicable": 49,
+        "incomplete": 1,
+        "passes": 40,
+        "violations": 0
+      }
+    ],
+    [
+      "Reversed amount error",
+      "true"
+    ],
+    [
+      "amount error",
+      {
+        "inapplicable": 49,
+        "incomplete": 1,
+        "passes": 40,
+        "violations": 0
+      }
+    ],
+    [
+      "Valid range removes error",
+      "true"
+    ],
+    [
+      "Amount closes",
+      "true"
+    ],
+    [
+      "Edit returns updated total",
+      "true"
+    ],
+    [
+      "final edited",
+      {
+        "inapplicable": 55,
+        "incomplete": 0,
+        "passes": 34,
+        "violations": 0
+      }
+    ],
+    [
+      "Menu finds later word",
+      "true"
+    ],
+    [
+      "menu searched",
+      {
+        "inapplicable": 49,
+        "incomplete": 0,
+        "passes": 40,
+        "violations": 0
+      }
+    ],
+    [
+      "Menu commits option",
+      "true"
+    ],
+    [
+      "filters open",
+      {
+        "inapplicable": 44,
+        "incomplete": 1,
+        "passes": 45,
+        "violations": 0
+      }
+    ],
+    [
+      "Guide opens",
+      "true"
+    ],
+    [
+      "guide",
+      {
+        "inapplicable": 67,
+        "incomplete": 0,
+        "passes": 22,
+        "violations": 0
+      }
+    ],
+    [
+      "Day filters records",
+      "true"
+    ],
+    [
+      "day selected",
+      {
+        "inapplicable": 56,
+        "incomplete": 1,
+        "passes": 33,
+        "violations": 0
+      }
+    ],
+    [
+      "step focus",
+      {
+        "inapplicable": 57,
+        "incomplete": 0,
+        "passes": 32,
+        "violations": 0
+      }
+    ]
+  ],
+  "extra": [
+    [
+      "Saved view filters table",
+      "true"
+    ],
+    [
+      "saved view",
+      {
+        "inapplicable": 49,
+        "incomplete": 1,
+        "passes": 40,
+        "violations": 0
+      }
+    ],
+    [
+      "Add filter applies",
+      "true"
+    ],
+    [
+      "filter added",
+      {
+        "inapplicable": 49,
+        "incomplete": 1,
+        "passes": 40,
+        "violations": 0
+      }
+    ],
+    [
+      "long option",
+      {
+        "inapplicable": 49,
+        "incomplete": 0,
+        "passes": 40,
+        "violations": 0
+      }
+    ],
+    [
+      "Empty menu",
+      "true"
+    ],
+    [
+      "empty menu",
+      {
+        "inapplicable": 52,
+        "incomplete": 1,
+        "passes": 36,
+        "violations": 0
+      }
+    ],
+    [
+      "t1a width 320",
+      "true"
+    ],
+    [
+      "t1a width 1440",
+      "true"
+    ],
+    [
+      "t1a width 2560",
+      "true"
+    ],
+    [
+      "t1b width 320",
+      "true"
+    ],
+    [
+      "t1b width 1440",
+      "true"
+    ],
+    [
+      "t1b width 2560",
+      "true"
+    ],
+    [
+      "t1c width 320",
+      "true"
+    ],
+    [
+      "t1c width 1440",
+      "true"
+    ],
+    [
+      "t1c width 2560",
+      "true"
+    ],
+    [
+      "t2a width 320",
+      "true"
+    ],
+    [
+      "t2a width 1440",
+      "true"
+    ],
+    [
+      "t2a width 2560",
+      "true"
+    ],
+    [
+      "s1 width 320",
+      "true"
+    ],
+    [
+      "s1 width 1440",
+      "true"
+    ],
+    [
+      "s1 width 2560",
+      "true"
+    ],
+    [
+      "t2b width 320",
+      "true"
+    ],
+    [
+      "t2b width 1440",
+      "true"
+    ],
+    [
+      "t2b width 2560",
+      "true"
+    ],
+    [
+      "s4 width 320",
+      "true"
+    ],
+    [
+      "s4 width 1440",
+      "true"
+    ],
+    [
+      "s4 width 2560",
+      "true"
+    ],
+    [
+      "s2 width 320",
+      "true"
+    ],
+    [
+      "s2 width 1440",
+      "true"
+    ],
+    [
+      "s2 width 2560",
+      "true"
+    ],
+    [
+      "s3 width 320",
+      "true"
+    ],
+    [
+      "s3 width 1440",
+      "true"
+    ],
+    [
+      "s3 width 2560",
+      "true"
+    ],
+    [
+      "menu width 320",
+      "true"
+    ],
+    [
+      "menu width 1440",
+      "true"
+    ],
+    [
+      "menu width 2560",
+      "true"
+    ],
+    [
+      "colour width 320",
+      "true"
+    ],
+    [
+      "colour width 1440",
+      "true"
+    ],
+    [
+      "colour width 2560",
+      "true"
+    ],
+    [
+      "filters width 320",
+      "true"
+    ],
+    [
+      "filters width 1440",
+      "true"
+    ],
+    [
+      "filters width 2560",
+      "true"
+    ],
+    [
+      "start width 320",
+      "true"
+    ],
+    [
+      "start width 1440",
+      "true"
+    ],
+    [
+      "start width 2560",
+      "true"
+    ],
+    [
+      "wizard touch",
+      {
+        "inapplicable": 57,
+        "incomplete": 0,
+        "passes": 32,
+        "violations": 0
+      }
+    ]
+  ]
+}
