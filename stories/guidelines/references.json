@@ -623,7 +623,7 @@
    },
    {
     "file": "src/styles/card.css",
-    "pattern": "rank: card-title",
+    "pattern": "rank: section-title",
     "after": ".ui-card__title {"
    }
   ],

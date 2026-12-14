@@ -81,7 +81,7 @@ export function Card({ title, sub, level = 2, variant, elevation, rows, headLine
 }
 
 export type CardSectionProps = {
-  /** The section's quiet title. */
+  /** The section's title. */
   title?: ReactNode;
   /** The heading level of the title. The card's own title is an h2, so a section is an h3. */
   level?: Level;

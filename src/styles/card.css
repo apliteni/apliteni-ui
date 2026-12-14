@@ -131,7 +131,14 @@
    badge. A badge keeps its own width. The owner found the badge tight under the facts in #1079.
    why: docs/foundations.md#spacing-and-rhythm */
 .ui-card--movable .ui-card__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.ui-card--movable .ui-card__body > .ui-card__title { margin: 0; }
+/* Why: a board card's title is a record name in a narrow column, so it stays 19px regular in the text face. */
+.ui-card--movable .ui-card__body > .ui-card__title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-normal);
+  line-height: var(--line-body);
+}
 .ui-card--movable .ui-card__body > .ui-badge { align-self: flex-start; }
 /* The card's action stands in a box one title line high, so its button sits on the centre
    of the first title line however many lines the title takes. The title line is --line-body. */
@@ -248,15 +255,13 @@
 .ui-card--interactive:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
 .ui-card--interactive .ui-card__sub:last-child { margin-bottom: 0; }
 
-/* card() emits the title as an h2, so the text face is named here rather than
-   left to the element. why: docs/foundations.md#labels-and-titles */
+/* why: docs/foundations.md#labels-and-titles */
 .ui-card__title {
   color: var(--strong);
-  font-family: var(--font-sans);
-  /* rank: card-title */
-  font-size: var(--text-lg);
-  font-weight: var(--weight-normal);
-  line-height: var(--line-body);
+  /* rank: section-title */
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-section);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -365,9 +370,9 @@
   }
 }
 .ui-card__row .lab { color: var(--strong); font-size: var(--text-md); font-weight: var(--weight-medium); }
-/* The second line of a row is body text in body ink. A caption under a figure stays at
-   its own size. #987 */
-.ui-card__row .hint { color: var(--text); font-size: var(--text-base); margin-top: 3px; }
+/* The second line of a row is help text in body ink. A caption under a figure stays at
+   its own size. */
+.ui-card__row .hint { color: var(--text); font-size: var(--text-sm); line-height: var(--line-compact); margin-top: var(--space-1); }
 
 /* A setting row: a label and one short control, such as a select, side by side while the
    label keeps 8rem. The control takes a third of the row, and half on a phone. In a
@@ -446,18 +451,26 @@
 .ui-card:has(> .ui-card__section ~ .ui-card__section) { display: flex; flex-direction: column; }
 .ui-card > .ui-card__section:nth-last-child(2) { flex-grow: 1; }
 
-/* One quiet title for a group: a flat card's title, a section title and a drawer's group
-   title (src/styles/drawer.css). The card title's size in the regular weight and body ink,
-   so the group reads under the boxed card titles. #987 why: docs/foundations.md#labels-and-titles */
-.ui-card--flat > .ui-card__title,
-.ui-card--flat > .ui-card__head > .ui-card__title,
+/* One title for a group: a flat card's title and a section title, at the boxed card title's
+   rank. why: docs/foundations.md#labels-and-titles */
 .ui-card__section-title {
-  color: var(--text);
-  font-family: var(--font-sans);
-  /* rank: card-title */
-  font-size: var(--text-lg);
-  font-weight: var(--weight-normal);
-  line-height: var(--line-body);
+  color: var(--strong);
+  /* rank: section-title */
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-section);
+}
+/* Below 720px the page title is 23px, so these titles step one rank down.
+   why: docs/foundations.md#labels-and-titles */
+@media (max-width: 720px) {
+  .ui-card__title,
+  .ui-card__section-title,
+  .ui-section-title {
+    /* rank: card-title */
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    line-height: var(--line-body);
+  }
 }
 /* A flat group draws one line under its title, and its first row stands one step under
    the line. A description under the title takes the line instead. #987 */
