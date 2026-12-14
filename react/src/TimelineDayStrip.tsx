@@ -89,7 +89,7 @@ function pointerIndex(event: PointerEvent) {
   return currentTarget.contains(target) ? indexOf(target) : null;
 }
 
-function useDrag({ host, anchor, select }: ReturnType<typeof useSelection>, show: (index: number | null) => void) {
+function useDrag({ host, anchor, select }: ReturnType<typeof useSelection>, open: number | null, show: (index: number | null) => void) {
   const [drag, setDrag] = useState<Drag | null>(null);
 
   function onPointerDown(event: PointerEvent) {
@@ -115,7 +115,8 @@ function useDrag({ host, anchor, select }: ReturnType<typeof useSelection>, show
     if (!event.shiftKey || drag.start !== index) anchor.current = drag.start;
     select(index, event.shiftKey || drag.start !== index);
     buttonAt(host.current, index)?.focus({ preventScroll: true });
-    show(index);
+    const repeatTap = event.pointerType === 'touch' && drag.start === index && open === index;
+    show(repeatTap ? null : index);
   }
 
   return { drag, onPointerDown, onPointerMove, onPointerUp, cancelDrag: () => setDrag(null) };
@@ -188,7 +189,7 @@ export function TimelineDayStrip(props: StripProps) {
   const selection = useSelection(props);
   const { host, select, tab, onKeyDown } = selection;
   const { open, tip, show } = useDayTip(host, start, end);
-  const { drag, onPointerDown, onPointerMove, onPointerUp, cancelDrag } = useDrag(selection, show);
+  const { drag, onPointerDown, onPointerMove, onPointerUp, cancelDrag } = useDrag(selection, open, show);
   const format = useDayLabels(locale);
   const shown = days.slice(start, end + 1);
   const maximum = useMemo(() => days.reduce((max, day) => Math.max(max, day.count), 1), [days]);

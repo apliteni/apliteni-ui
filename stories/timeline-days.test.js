@@ -212,7 +212,22 @@ async function pointer(page, group, fixed, hasTouch) {
   else await eighth.click();
   assert.equal(await eighth.getAttribute('aria-pressed'), 'true');
   await page.getByRole('heading', { name: 'No actions in these days' }).waitFor();
-  await verifyReadout(page, eighth, fixed);
+  if (hasTouch) {
+    await page.getByRole('tooltip').filter({ hasText: 'October 8, 2026' }).waitFor();
+    await eighth.tap();
+    await page.getByRole('tooltip').waitFor({ state: 'detached' });
+    assert.equal(await eighth.getAttribute('aria-pressed'), 'true');
+    await stable(page, fixed);
+
+    await eighth.tap();
+    await page.getByRole('tooltip').filter({ hasText: 'October 8, 2026' }).waitFor();
+    const seventh = group.getByRole('button', { name: /October 7, 2026/ });
+    await seventh.tap();
+    await page.getByRole('tooltip').filter({ hasText: 'October 7, 2026' }).waitFor();
+    await verifyReadout(page, seventh, fixed);
+  } else {
+    await verifyReadout(page, eighth, fixed);
+  }
 
   const first = await group.getByRole('button', { name: /October 6, 2026/ }).boundingBox();
   const last = await eighth.boundingBox();
