@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useTableFilters } from '../_table-filters';
 import {
-  Avatar, Button, Card, Chart, DataTable, Dropdown, EmptyState, Icon, NumericValue, ProposedValue, StatBand,
+  Avatar, Button, Card, Chart, DataTable, Dropdown, EmptyState, NumericValue, ProposedValue, StatBand,
   type ChartTone, type Column,
 } from '../../react/src';
 
@@ -111,7 +111,7 @@ function CategoryTable() {
     </span> },
     COLUMNS[3],
     { key: 'account', label: 'Account' },
-    { key: 'method', label: 'Method', render: (row) => <><Icon name={row.method === 'Card' ? 'card' : 'transfer'} /> {row.method}</> },
+    { key: 'method', label: 'Method' },
     { key: 'category', label: 'Category', width: '24ch', render: (row) => <ProposedValue
       applyVariant="ghost" ariaLabel={`Category for ${row.payee}`} items={CATEGORIES} value={row.category}
       proposed={row.proposed} onChange={(value) => change(row.name, { category: value == null ? undefined : String(value), proposed: undefined })}
