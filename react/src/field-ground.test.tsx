@@ -110,7 +110,8 @@ const THEMES = ['dark', 'light'] as const;
 // Then the FieldError story's unwrapped input control, and the searches of the DataTable Scroll frame and Long frame stories (#792).
 // Then the two text fields and two selects of the Fields Sizes story, and the search field of the SearchField large toolbar story (#1103).
 // Then the payments search field of the Pagination Loading scroll to table story (#1129).
-const FIELD_COUNT = 284;
+// Why: then the payouts search of the eleven AppShell bookmark stories, which take the data of the Centered story (#979).
+const FIELD_COUNT = 298;
 
 // Measured in this workspace by the test at the foot of this file, not borrowed
 // from the vanilla gate's table. The two agree, which is what says both halves read

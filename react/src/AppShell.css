@@ -262,3 +262,4 @@
      above 560px, and its ring's top stays on the band's top edge. */
   .ui-react-app .ui-app__bar .ui-react-app__band-actions > .ui-dropdown > .ui-dropdown__trigger .ui-badge { inset-block-start: calc(var(--space-3) / -2 + 1px); }
 }
+.ui-react-app__bookmark.is-saved svg { fill: currentColor; }

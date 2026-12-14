@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { SidebarNav, type SidebarNavBlock, type SidebarNavGroup } from './SidebarNav';
+import { SidebarNav, type SidebarNavBlock, type SidebarNavBookmark, type SidebarNavGroup } from './SidebarNav';
 import { Icon } from './primitives/Icon';
 
 const meta: Meta<typeof SidebarNav> = { id: 'react-sidebarnav', title: 'Components/SidebarNav', component: SidebarNav, render: args => <SidebarNav {...args} /> };
@@ -90,4 +90,20 @@ export const GroupStatus: StoryObj<typeof SidebarNav> = {
       { id: 'connections', label: 'Connections', status: syncs },
     ] },
   ] }] },
+};
+
+const bookmarks: SidebarNavBookmark[] = [
+  { id: 'mark-late', label: 'Late payouts', href: '#late', value: '3 waiting' },
+  { id: 'mark-close', label: 'Quarter close', href: '#close' },
+  { id: 'mark-northwind', label: 'Northwind Traders', href: '#northwind', value: '2 open invoices' },
+];
+export const Bookmarks: StoryObj<typeof SidebarNav> = {
+  args: { sections: groups, bookmarks, active: 'mark-late', 'aria-label': 'Primary', footer },
+};
+export const BookmarksEmpty: StoryObj<typeof SidebarNav> = {
+  args: { sections: nested, bookmarks: [], active: 'home', 'aria-label': 'Primary' },
+};
+export const BookmarksCollapsed: StoryObj<typeof SidebarNav> = {
+  args: { ...Bookmarks.args, collapsed: true },
+  render: SidebarCollapsed.render,
 };

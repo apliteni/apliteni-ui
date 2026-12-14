@@ -22,6 +22,12 @@ export type KitWords = {
   sections: string;
   menu: string;
   menuSections: string;
+  bookmarks: string;
+  addBookmark: string;
+  removeBookmark: string;
+  bookmarked: string;
+  bookmarkRemoved: string;
+  undo: string;
   close: string;
   search: string;
   commandPalette: string;
@@ -147,6 +153,12 @@ const ENGLISH: KitWords = {
   sections: 'Sections',
   menu: 'Menu',
   menuSections: 'Menu sections',
+  bookmarks: 'Bookmarks',
+  addBookmark: 'Add bookmark',
+  removeBookmark: 'Remove bookmark',
+  bookmarked: 'Bookmarked. Remove bookmark',
+  bookmarkRemoved: 'Bookmark removed',
+  undo: 'Undo',
   close: 'Close',
   search: 'Search or run a command…',
   commandPalette: 'Command palette',

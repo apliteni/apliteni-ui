@@ -186,6 +186,21 @@ It checks Chromium only, in the light theme with the default accent. The banner 
 so Escape does nothing to it. The story has no fixed element. `onCLS` leaves out a shift within
 500ms after an input, so the layout-shift check covers the load and the page at rest.
 
+## Check the bookmarks locally
+
+Before opening a PR that changes the bookmark button of `AppShell` or the Bookmarks group of
+`SidebarNav`, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js BOOKMARKS=1 node --test stories/bookmarks.test.js`.
+It adds, removes and restores a bookmark by key, by pointer and under reduced motion, on the same
+devices as the banner walk. `BOOKMARKS=phone` runs
+the phone in portrait and landscape only. Set `UI_CHROME` when the Chromium of that Playwright is
+not installed. Report the result in the PR. CI skips this check because Playwright is not a
+dependency.
+It checks Chromium only, in the light theme with the default accent. `onCLS` leaves out a shift
+within 500ms after an input, so the layout-shift check covers the load and the page at rest. It
+compares a fixed element at its centre line and its anchored edge, because the toast stack grows up
+from its bottom and a tooltip centres its new text.
+
 ## Check the code smell limits locally
 
 `.smells.json` records the limits of the React workspace's TypeScript: function lines, complexity,

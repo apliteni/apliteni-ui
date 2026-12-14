@@ -49,6 +49,19 @@ stands 32px under the row, the group gap. At 560px and below those actions stand
 tools. Use it for a list page with one create action, such as New task above a
 [toolbar](bars.md#toolbar). A band title ignores it.
 
+**Bookmarks.** `bookmarks` takes the person's list, `items`, and `onChange`. The kit stores no list:
+keep it where your app keeps the person's settings, and give back the list that `onChange` sends. The
+sidebar then ends with a Bookmarks group, as [Sidebar navigation](#sidebar-navigation) says, and a
+round bookmark button stands directly after the title, also on a band title. Its name is "Add
+bookmark". On a saved page the glyph is filled and the name is "Bookmarked. Remove bookmark". A
+press adds the page, with its path and its title, at the end of the list. A press on a saved page
+removes it and shows a toast with Undo and a ring for 8 seconds. Undo puts the bookmark back in its
+old place and moves the focus to the button. The focus stays on the button after a press, also when
+the first or the last bookmark moves the button between the band and the page. Put `AppShell`
+inside `Toast`. A bookmark row is the current page when its path is the
+page's path, and the current section of a deeper page, as a section row is. A page with
+`title={null}` has no button.
+
 **The account menu.** `accountItems` adds rows, such as Account settings and Support, at the top of
 every account menu. A row takes `href` to go to a page, or `onSelect` to open something in place. A
 row's `icon` is optional. If no row has an icon, the Theme row and Sign out show no icon either.
@@ -109,9 +122,9 @@ each line of text that the button shows, and the menu has the same name.
   paints under a menu in the page, a modal, a drawer and a toast. A menu in the band or in a
   sticky bar paints under the name where the two meet.
 - The current section is one quiet fill behind its row. A row under the pointer has a lighter fill.
-  In the topbar layout, a shell with one destination and no back link draws no sidebar, no fold
-  control and no menu button, and the section stays in the command palette. The rail layout always
-  draws the rail.
+  In the topbar layout, a shell with one destination, no back link and no bookmark draws no
+  sidebar, no fold control and no menu button, and the section stays in the command palette. The
+  rail layout always draws the rail.
 - In the topbar layout, the theme switch applies the stored theme when the shell mounts, or follows
   the system. A page that sets its own `data-theme` must also set `data-theme-choice`, or store the
   choice. Otherwise `<html data-theme="light">` on a dark system turns dark when the shell mounts.
@@ -186,6 +199,18 @@ refuse the mix, and in development `SidebarNav` warns. These rules also hold for
 A folded row keeps its name and its count for keyboard and pointer users. A caption looks like a
 [dropdown](actions.md#dropdown) group label. It keeps 6.24:1 on the sidebar in dark and 6.11:1 in light, and
 5.60:1 in the phone drawer in dark, under every accent.
+
+**Bookmarks.** `bookmarks` adds a Bookmarks group as the last group. Each row shows the bookmark
+glyph, the name and an optional one-line `value`, such as "3 waiting", in body ink. The value is part
+of the row's name: "Late payouts, 3 waiting". An empty list draws no group: no title, no line and no
+link. The bookmark button after the page title is how a person adds the first one. On a folded rail
+a row shows its glyph alone, and the values go away. The group keeps its title with either form of
+the sidebar, because the person builds it. Your app owns the list: `SidebarNav` only draws it.
+
+```tsx
+<SidebarNav sections={sections} active="mark-late"
+  bookmarks={[{ id: 'mark-late', label: 'Late payouts', href: '/payouts/late', value: '3 waiting' }]} />
+```
 
 **A status sign.** A row takes `status`, with `text` and an optional `tone`: `danger`, the default,
 or `warn`. Put the count in the text, such as "3 failed syncs". The row ends with a sign in the
@@ -445,6 +470,12 @@ English can choose the correct form.
 | `sections` | Sections | The `AppShell` section list, and the back button of `AccountWindow` on a phone |
 | `menu` | Menu | The menu button of `AppShell` on a phone |
 | `menuSections` | Menu sections | The section list in the `AppShell` menu drawer |
+| `bookmarks` | Bookmarks | The title of the Bookmarks group of `SidebarNav` |
+| `addBookmark` | Add bookmark | The name and the tooltip of the bookmark button of `AppShell` on a page that is not saved |
+| `removeBookmark` | Remove bookmark | The tooltip of the bookmark button on a saved page |
+| `bookmarked` | Bookmarked. Remove bookmark | The name of the bookmark button on a saved page |
+| `bookmarkRemoved` | Bookmark removed | The toast after a bookmark is removed |
+| `undo` | Undo | The action of that toast |
 | `close` | Close | The close button of `Modal`, `AccountWindow` and `Drawer` |
 | `search` | Search or run a command… | The `AppShell` search trigger and the `CommandPalette` field |
 | `commandPalette` | Command palette | The name of the `CommandPalette` field |
