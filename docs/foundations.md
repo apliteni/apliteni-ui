@@ -602,6 +602,8 @@ gets no new limit by taking the kit's band instead.
 
 A text link, and words that open a hover readout, get a 6px corner and 4px of room at each side
 inside the band. Focus moves no word, because the margin gives that room back.
+A short link button, such as Edit, keeps the pill band of a button with 8px of room at each side
+of its text. Focus moves no word.
 
 ```css
 --ring-width: 1px;

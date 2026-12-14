@@ -178,11 +178,12 @@ test('a menu trigger keeps the gap of the button ring, and a select takes the fl
 const TOOLTIP = readFileSync(path.join(here, 'tooltip.css'), 'utf8');
 const ruleBody = (css, selector) => [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
   .find(([, found]) => found.trim() === selector)?.[2];
-const roomLentBack = (body) => {
+const sideRoom = (body) => {
   const room = /(?:^|;)\s*padding(?:-inline)?:\s*([^;]+);/.exec(body)?.[1].trim();
   const margin = /margin-inline:\s*([^;]+);/.exec(body)?.[1].trim();
-  return Boolean(room) && margin === `calc(-1 * ${room})` && /border-radius:\s*var\(--radius-xs\)/.test(body);
+  return Boolean(room) && margin === `calc(-1 * ${room})` ? room : undefined;
 };
+const roomLentBack = (body) => Boolean(sideRoom(body)) && /border-radius:\s*var\(--radius-xs\)/.test(body);
 
 test('a text link and the words that open a readout take a corner and room that moves no word', () => {
   for (const [css, selector] of [[SHEETS, 'a:not([class]):focus-visible'], [TOOLTIP, '.ui-tip-host > .ui-focusable:focus-visible']]) {
@@ -194,4 +195,13 @@ test('a text link and the words that open a readout take a corner and room that 
   assert.equal(roomLentBack('padding-inline: var(--space-1); border-radius: var(--radius-xs);'), false);
   assert.equal(roomLentBack('padding-inline: var(--space-1); margin-inline: calc(-1 * var(--space-2)); border-radius: var(--radius-xs);'), false);
   assert.equal(roomLentBack('padding-inline: var(--space-1); margin-inline: calc(-1 * var(--space-1));'), false);
+});
+
+// Why: #1150 keeps the button pill with wider room; this reads declarations, and the PR's walk measures that no word moves.
+test('a short link button takes room inside its pill ring that moves no word', () => {
+  const body = ruleBody(SHEETS, '.ui-btn--link:focus-visible');
+  assert.ok(body, '.ui-btn--link:focus-visible has no rule of its own');
+  assert.equal(sideRoom(body), 'var(--space-2)', 'the link button takes no side room, or room that its margin does not give back');
+  assert.doesNotMatch(body, /border-radius/, 'the link button leaves the kit pill');
+  assert.equal(sideRoom('padding-inline: var(--space-2);'), undefined);
 });
