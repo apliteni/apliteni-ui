@@ -53,12 +53,16 @@
 .ui-file__glyph { display: flex; /* muted-ink: glyph — the upload icon in the empty picker */ color: var(--muted); }
 .ui-file__glyph svg { width: 24px; height: 24px; }
 .ui-file__words { display: grid; align-items: center; justify-items: center; }
-.ui-file__words strong { font-weight: var(--weight-medium); color: var(--strong); }
+.ui-file__words strong, .ui-file__limit strong { font-weight: var(--weight-medium); color: var(--strong); }
 /* The drop line swaps in while a file is over the zone. */
 .ui-file__idle, .ui-file__drop { grid-area: 1 / 1; }
 .ui-file__drop { visibility: hidden; }
 .ui-file.is-dragging .ui-file__idle { visibility: hidden; }
 .ui-file.is-dragging .ui-file__drop { visibility: visible; }
+/* Why: the limit keeps the open zone's height, so the list under it does not move up. */
+.ui-file__zone--full { position: relative; }
+.ui-file__zone--full > :not(.ui-file__limit) { opacity: 0; }
+.ui-file__limit { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: inherit; }
 
 .ui-file__choose { position: relative; display: inline-flex; }
 .ui-file__input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }

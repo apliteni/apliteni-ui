@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useLayoutEffect, useRef, type FocusEvent } from 'react';
 import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
 import type { FileDropFile, FileDropKind } from './FileDropFile';
@@ -52,6 +52,22 @@ function RowActions({ status, retryable, onRemove, onRetry, onCancel, onReplace,
   </span>;
 }
 
+function useKeepFocus(status: string) {
+  const row = useRef<HTMLDivElement>(null);
+  const held = useRef(false);
+  useLayoutEffect(() => {
+    const lost = !document.activeElement || document.activeElement === document.body;
+    if (held.current && lost) row.current?.querySelector('button')?.focus();
+  }, [status]);
+  return {
+    ref: row,
+    onFocus: () => { held.current = true; },
+    onBlur: ({ target }: FocusEvent) => queueMicrotask(() => {
+      if (target.isConnected && !row.current?.contains(document.activeElement)) held.current = false;
+    }),
+  };
+}
+
 export function FileRow({ file, removeLabel, retryLabel, ...actions }: FileRowActions & {
   file: FileDropFile;
   removeLabel?: string;
@@ -64,7 +80,8 @@ export function FileRow({ file, removeLabel, retryLabel, ...actions }: FileRowAc
   const [stem, ext] = splitName(file.name);
   const hasBar = status === 'uploading' && file.progress !== undefined;
   const meta = metaText(file, word, words);
-  return <div className={cx('ui-drop__file', status === 'error' && 'ui-drop__file--failed')}>
+  const keepFocus = useKeepFocus(status);
+  return <div className={cx('ui-drop__file', status === 'error' && 'ui-drop__file--failed')} {...keepFocus}>
     <span className="ui-drop__icon" aria-hidden="true"><Icon name={KIND_ICONS[file.kind ?? 'document']} /></span>
     <span className="ui-drop__text">
       <span className="ui-drop__name" id={nameId} title={file.name}>

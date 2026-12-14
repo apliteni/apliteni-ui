@@ -320,7 +320,7 @@ zone takes nothing and says "Limit reached. Remove a file to add another."
 
 Each row shows the actions you pass for its state, and each action gets the file of its row. An
 uploading row shows Cancel, a failed row Retry when `retryable` and Remove, and a done row Replace
-and Remove. Remove is a quiet red button.
+and Remove. Remove is a quiet button that turns red on hover and focus.
 Replace opens the picker for one file, checks it like an add, and gives you the old file and the
 new one, so you put the new file in the old row's place. From 3 files, Remove all stands beside
 the count and asks first: the question names how many files go and how many uploads stop, and the

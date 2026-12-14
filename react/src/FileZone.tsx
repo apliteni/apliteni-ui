@@ -8,12 +8,9 @@ type FileZoneProps = { compact?: boolean; full?: boolean; disabled?: boolean; in
 
 export function FileZone({ compact, full, disabled, input }: FileZoneProps) {
   const words = useKitWords();
-  if (full) return <span className="ui-file__zone">
-    <span className="ui-file__words"><span><strong>{words.limitReached}</strong> {words.removeToAdd}</span></span>
-  </span>;
-  return <span className="ui-file__zone">
+  return <span className={full ? 'ui-file__zone ui-file__zone--full' : 'ui-file__zone'}>
     <span className="ui-file__glyph"><Icon name="upload" /></span>
-    <span className="ui-file__words">
+    <span className="ui-file__words" aria-hidden={full || undefined}>
       <span className="ui-file__idle">
         <strong>{compact ? words.dragFile : words.dragFiles}</strong>
         {' '}{compact ? words.orFile : words.orFiles}
@@ -22,8 +19,9 @@ export function FileZone({ compact, full, disabled, input }: FileZoneProps) {
     </span>
     <span className="ui-file__choose">
       <span className="ui-btn ui-btn--secondary" aria-hidden="true" aria-disabled={disabled || undefined}>{compact ? words.chooseFile : words.chooseFiles}</span>
-      {input}
+      {!full && input}
     </span>
+    {full && <span className="ui-file__limit"><span><strong>{words.limitReached}</strong> {words.removeToAdd}</span></span>}
   </span>;
 }
 

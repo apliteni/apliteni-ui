@@ -1,5 +1,6 @@
 /* Walk the file drop zone on each review size and device: paste, a refused drop, a remove, an Undo
- * over the limit, a replace, Remove all with its question, and a scroll. After each step: the focus
+ * over the limit at the open zone's height, a replace whose row keeps the focus when its upload ends,
+ * Remove all with its question, and a scroll. After each step: the focus
  * stays where the step leaves it, Escape closes the question, a fixed element that already shows moves
  * 1px or less, the layout shift stays under 0.1, and the page never scrolls sideways. A fixed box that
  * gains or loses a child, such as the toast stack, grows by design and is left out of the move check.
@@ -7,7 +8,10 @@
  * Limits: Chromium only, in the light theme with the default accent. A synthetic drop and paste stand
  * in for the operating system's, so the walk proves what the part does with the files, not the
  * system's drag image. `onCLS` leaves out a shift within 500ms after an input, so the layout-shift
- * check covers what a drop or a timer moves. CI skips the walk because Playwright is not a dependency.
+ * check covers what a drop or a timer moves. The check leaves out the wait for the replaced upload to
+ * end: each upload row loses its 6px track there and goes from 78px to 68px, so the rows under it move
+ * up. After that end, the walk adds each shift that follows no input, from the upload end on. CI skips
+ * the walk because Playwright is not a dependency.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -86,7 +90,7 @@ async function open(browser, options, port) {
   await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${STORY}&viewMode=story&globals=theme:light`, { waitUntil: 'load' });
   await page.locator('.ui-drop--zone .ui-file__rows').waitFor();
   await page.addScriptTag({ path: env.UI_WEB_VITALS });
-  await page.evaluate(() => window.webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true }));
+  await page.evaluate(() => window.webVitals.onCLS((m) => { if (!window.__clsCut) window.__cls = m.value; }, { reportAllChanges: true }));
   return { ctx, page };
 }
 
@@ -101,8 +105,11 @@ const settled = (page, holds, arg) => page.waitForFunction(holds, arg, { timeout
 
 const press = (how, locator) => (how === 'tap' ? locator.tap() : locator.click());
 
+const zoneHeight = (page) => page.locator('.ui-file__zone').evaluate((el) => el.getBoundingClientRect().height);
+
 async function walk(page, name, how) {
   const choose = page.getByLabel('Choose files');
+  const openHeight = await zoneHeight(page);
   await step(page, `${name}, paste`, async () => {
     await tabTo(page, choose);
     await choose.evaluate((input) => {
@@ -144,6 +151,7 @@ async function walk(page, name, how) {
       zone.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: files }));
     });
     await page.getByText('Limit reached').waitFor();
+    assert.equal(await zoneHeight(page), openHeight, `${name}: the zone changed its height at the limit`);
     await press(how, page.getByRole('button', { name: 'Undo' }));
     await page.getByText(`${gone} was not added, because the limit is 10 files.`).waitFor();
     const got = await page.evaluate(readPage);
@@ -159,6 +167,18 @@ async function walk(page, name, how) {
     const got = await page.evaluate(readPage);
     assert.equal(got.said, 'hotel-invoice-corrected.pdf replaces hotel-invoice-lisbon.pdf.', `${name}: the status line`);
     assert.ok(!got.rows.includes('hotel-invoice-lisbon.pdf'), `${name}: the old row stayed`);
+  });
+
+  const fresh = page.locator('.ui-file__rows > li', { hasText: 'hotel-invoice-corrected.pdf' });
+  await fresh.getByRole('button', { name: 'Replace' }).waitFor({ timeout: 5000 });
+  assert.ok(await fresh.getByRole('button').first().evaluate((el) => el === document.activeElement),
+    `${name}: the focus left the row when its upload ended`);
+  await page.evaluate(() => {
+    window.__clsCut = true;
+    window.__cls = 0;
+    new PerformanceObserver((list) => {
+      for (const shift of list.getEntries()) if (!shift.hadRecentInput) window.__cls += shift.value;
+    }).observe({ type: 'layout-shift' });
   });
 
   await step(page, `${name}, Remove all and Escape`, async () => {

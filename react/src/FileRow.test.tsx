@@ -38,6 +38,18 @@ describe('FileRow', () => {
     expect(words()).toEqual(['Remove']);
   });
 
+  it('moves the focus to the first action of the row when its focused action goes with the status', async () => {
+    const on = { onRemove: () => {}, onCancel: () => {}, onReplace: () => {} };
+    const { rerender } = render(<FileRow file={{ name: 'statement.pdf', status: 'uploading' }} {...on} />);
+    screen.getByRole('button', { name: 'Cancel' }).focus();
+    rerender(<FileRow file={{ name: 'statement.pdf', status: 'done' }} {...on} />);
+    expect(screen.getByRole('button', { name: 'Replace' })).toHaveFocus();
+    screen.getByRole('button', { name: 'Replace' }).blur();
+    await Promise.resolve();
+    rerender(<FileRow file={{ name: 'statement.pdf', status: 'error' }} {...on} />);
+    expect(document.body).toHaveFocus();
+  });
+
   it('keeps Remove on an upload when the consumer offers no Cancel', () => {
     render(<FileRow file={{ name: 'statement.pdf', status: 'uploading' }} onRemove={() => {}} onReplace={() => {}} />);
     expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['Remove']);
