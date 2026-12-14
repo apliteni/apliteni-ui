@@ -143,9 +143,10 @@
 .ui-btn--link .ui-btn__label-slot { overflow: visible; }
 .ui-btn--link[aria-busy="true"] .ui-btn__label-slot { overflow: hidden; }
 .ui-btn--link .ui-btn__label { text-decoration: underline; text-underline-offset: 0.2em; }
+/* Why: a row whose gap is smaller than the band's reach lowers --link-room, so the band clears its neighbour. */
 .ui-btn--link:focus-visible {
-  padding-inline: var(--space-2);
-  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--link-room, var(--space-2));
+  margin-inline: calc(-1 * var(--link-room, var(--space-2)));
 }
 .ui-btn.ui-btn--link:hover {
   background: transparent;

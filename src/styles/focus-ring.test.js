@@ -201,7 +201,43 @@ test('a text link and the words that open a readout take a corner and room that 
 test('a short link button takes room inside its pill ring that moves no word', () => {
   const body = ruleBody(SHEETS, '.ui-btn--link:focus-visible');
   assert.ok(body, '.ui-btn--link:focus-visible has no rule of its own');
-  assert.equal(sideRoom(body), 'var(--space-2)', 'the link button takes no side room, or room that its margin does not give back');
+  assert.equal(sideRoom(body), 'var(--link-room, var(--space-2))', 'the link button takes no side room, or room that its margin does not give back');
   assert.doesNotMatch(body, /border-radius/, 'the link button leaves the kit pill');
   assert.equal(sideRoom('padding-inline: var(--space-2);'), undefined);
+});
+
+// Why: #1150 review; this reads declarations for the four rows that put a link button beside a control, so a new row joins ROWS.
+const SCALE = readFileSync(path.join(here, '..', 'tokens', 'tokens.css'), 'utf8');
+const px = (value) => {
+  const named = /^var\((--[\w-]+)\)$/.exec(value.trim());
+  if (named) return px(new RegExp(`${named[1]}:\\s*([^;]+);`).exec(SCALE)[1]);
+  const number = /^(-?[\d.]+)(?:px)?$/.exec(value.trim());
+  assert.ok(number, `cannot read ${value} as px`);
+  return Number(number[1]);
+};
+const ROWS = [['filter-bar.css', '.ui-filter-bar'], ['layout.css', '.ui-toolbar'], ['card.css', '.ui-card__tools'], ['table.css', '.ui-table td.ui-table__act']];
+const rowRules = (css) => [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.trim(), body }));
+const bandClearance = (sheets, tapZone) => ROWS.map(([file, row]) => {
+  const rules = rowRules(sheets[file]);
+  const linkRoom = rules.find((r) => r.selector.startsWith(row) && /--link-room:/.test(r.body));
+  const fallback = /padding-inline:\s*var\(--link-room,\s*(.+)\);/.exec(ruleBody(sheets['button.css'], '.ui-btn--link:focus-visible'))?.[1];
+  const room = px(linkRoom ? /--link-room:\s*([^;]+);/.exec(linkRoom.body)[1] : fallback ?? 'var(--space-2)');
+  const gap = /(?:^|;)\s*gap:\s*([^;]+);/.exec(rules.find((r) => r.selector === row)?.body ?? '')?.[1];
+  const forced = rowRules(tapZone).some((r) => r.selector.includes(row.split(' ').pop().replace(/^\w+/, '')) && /\.ui-btn \+ \.ui-btn/.test(r.selector) && /margin-inline-start:[^;]*!important/.test(r.body));
+  const reach = room + px('var(--ring-gap-width)') + px('var(--ring-width)');
+  return { row, room, gap: gap && px(gap), forced, reach };
+});
+
+test('a focused link button keeps its band clear of the next control in a row, and moves no word there', () => {
+  const sheets = Object.fromEntries(['button.css', ...ROWS.map(([file]) => file)].map((file) => [file, readFileSync(path.join(here, file), 'utf8')]));
+  const tapZone = readFileSync(path.join(here, 'tap-zone.css'), 'utf8');
+  const rows = bandClearance(sheets, tapZone);
+  assert.equal(rows.filter((r) => r.forced || r.gap !== undefined).length, ROWS.length, `a row was not measured: ${JSON.stringify(rows)}`);
+  for (const r of rows) {
+    if (r.forced) assert.equal(r.room, 0, `${r.row}: a touch screen forces the start margin, so ${r.room}px of room moves the word`);
+    else assert.ok(r.reach <= r.gap, `${r.row}: the band reaches ${r.reach}px past the button, over the ${r.gap}px gap`);
+  }
+  const bare = Object.fromEntries(Object.entries(sheets).map(([file, css]) => [file, css.replace(/--link-room:\s*[^;]+;/g, '')]));
+  const failed = bandClearance(bare, tapZone).filter((r) => (r.forced ? r.room !== 0 : r.reach > r.gap)).map((r) => r.row);
+  assert.deepEqual(failed, ROWS.map(([, row]) => row), 'the gate passed a row whose band reaches the next control');
 });

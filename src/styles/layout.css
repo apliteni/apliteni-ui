@@ -486,7 +486,7 @@
    squeezed under that basis — 6rem, about as narrow as a placeholder plus a word
    of what you typed. min-width:0 keeps an input's automatic minimum (its `size`
    attribute, ~20 characters) from setting a floor well above the basis. */
-.ui-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ui-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; --link-room: var(--space-1); }
 /* A control row belongs to the block it narrows rather than standing beside it,
    so it sits one inner gap above that block, closer than the stack's gap between
    two blocks that are each their own subject. Both page stacks, so a filter bar
