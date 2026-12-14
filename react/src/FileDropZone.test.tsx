@@ -101,6 +101,7 @@ describe('the limit, the drag and the paste', () => {
     const onFiles = vi.fn();
     render(<FileDrop {...LIMITS} files={held(10)} onFiles={onFiles} />);
     expect(zone()).toHaveTextContent('Limit reached Remove a file to add another.');
+    expect(zone().querySelector('.ui-file__words')).toHaveAttribute('aria-hidden', 'true');
     expect(zone()).toHaveClass('is-disabled');
     expect(screen.queryByLabelText('Choose files')).toBeNull();
     expect(dragOver(screen.getAllByRole('listitem')[0]).defaultPrevented).toBe(false);

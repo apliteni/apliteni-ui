@@ -38,6 +38,34 @@ describe('FileRow', () => {
     expect(words()).toEqual(['Remove']);
   });
 
+  const LEAVES = [
+    ['uploading', 'Cancel', 'done', 'Replace'],
+    ['uploading', 'Cancel', 'error', 'Retry'],
+    ['done', 'Replace', 'uploading', 'Cancel'],
+    ['done', 'Remove', 'uploading', 'Cancel'],
+    ['done', 'Replace', 'error', 'Retry'],
+    ['error', 'Retry', 'uploading', 'Cancel'],
+    ['error', 'Remove', 'uploading', 'Cancel'],
+    ['error', 'Retry', 'done', 'Replace'],
+  ] as const;
+
+  it.each(LEAVES)('moves the focus from %s %s to the first action of the row when the status goes to %s', (from, focused, to, first) => {
+    const on = { onRemove: () => {}, onCancel: () => {}, onReplace: () => {}, onRetry: () => {} };
+    const { rerender } = render(<FileRow file={{ name: 'statement.pdf', status: from, retryable: true }} {...on} />);
+    screen.getByRole('button', { name: focused }).focus();
+    rerender(<FileRow file={{ name: 'statement.pdf', status: to, retryable: true }} {...on} />);
+    expect(screen.getByRole('button', { name: first })).toHaveFocus();
+  });
+
+  it.each(LEAVES)('leaves the focus out of the row when %s %s lost it before the status went to %s', (from, focused, to) => {
+    const on = { onRemove: () => {}, onCancel: () => {}, onReplace: () => {}, onRetry: () => {} };
+    const { rerender } = render(<FileRow file={{ name: 'statement.pdf', status: from, retryable: true }} {...on} />);
+    screen.getByRole('button', { name: focused }).focus();
+    screen.getByRole('button', { name: focused }).blur();
+    rerender(<FileRow file={{ name: 'statement.pdf', status: to, retryable: true }} {...on} />);
+    expect(document.body).toHaveFocus();
+  });
+
   it('keeps Remove on an upload when the consumer offers no Cancel', () => {
     render(<FileRow file={{ name: 'statement.pdf', status: 'uploading' }} onRemove={() => {}} onReplace={() => {}} />);
     expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['Remove']);

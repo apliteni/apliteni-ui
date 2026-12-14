@@ -58,7 +58,7 @@ export function restoreFile(held: FileDropFile[], file: FileDropFile, at: number
   return { files: [...held.slice(0, at), file, ...held.slice(at)] };
 }
 
-const PASTED =/^pasted-image-(\d+)\.png$/;
+const PASTED = /^pasted-image-(\d+)\.png$/;
 
 export function namePasted(files: File[], held: FileDropFile[]): File[] {
   let last = Math.max(0, ...held.map(file => Number(PASTED.exec(file.name)?.[1] ?? 0)));

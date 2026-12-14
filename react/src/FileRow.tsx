@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { Component, createRef, useId, type ReactNode } from 'react';
 import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
 import type { FileDropFile, FileDropKind } from './FileDropFile';
@@ -52,6 +52,20 @@ function RowActions({ status, retryable, onRemove, onRetry, onCancel, onReplace,
   </span>;
 }
 
+class RowFocus extends Component<{ className: string; children: ReactNode }> {
+  row = createRef<HTMLDivElement>();
+  getSnapshotBeforeUpdate() {
+    return Boolean(this.row.current?.contains(document.activeElement));
+  }
+  componentDidUpdate(_props: unknown, _state: unknown, held: boolean) {
+    const lost = !document.activeElement || document.activeElement === document.body;
+    if (held && lost) this.row.current?.querySelector('button')?.focus();
+  }
+  render() {
+    return <div ref={this.row} className={this.props.className}>{this.props.children}</div>;
+  }
+}
+
 export function FileRow({ file, removeLabel, retryLabel, ...actions }: FileRowActions & {
   file: FileDropFile;
   removeLabel?: string;
@@ -64,7 +78,7 @@ export function FileRow({ file, removeLabel, retryLabel, ...actions }: FileRowAc
   const [stem, ext] = splitName(file.name);
   const hasBar = status === 'uploading' && file.progress !== undefined;
   const meta = metaText(file, word, words);
-  return <div className={cx('ui-drop__file', status === 'error' && 'ui-drop__file--failed')}>
+  return <RowFocus className={cx('ui-drop__file', status === 'error' && 'ui-drop__file--failed')}>
     <span className="ui-drop__icon" aria-hidden="true"><Icon name={KIND_ICONS[file.kind ?? 'document']} /></span>
     <span className="ui-drop__text">
       <span className="ui-drop__name" id={nameId} title={file.name}>
@@ -80,5 +94,5 @@ export function FileRow({ file, removeLabel, retryLabel, ...actions }: FileRowAc
     {status === 'error' && <span className="ui-drop__error" role="alert">
       <Icon name="alert" /><span>{word}</span>
     </span>}
-  </div>;
+  </RowFocus>;
 }
