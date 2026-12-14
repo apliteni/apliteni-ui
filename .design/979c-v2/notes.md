@@ -170,6 +170,7 @@ The browser check uses light Nebula. Other themes and accents are outside this p
 
 The first render exposed blank menu options and a clipped fourth step on phones. Both were corrected before the final capture.
 The final summary uses the kit's setting rows, so its edit controls keep a common edge.
+The unavailable step uses disabled ink for both its label and its help text.
 A band can stack on a 390px viewport when its padded content falls below the kit's 19rem threshold. All figures retain equal size.
 
 Manual contrast, using the resolved light tokens:
@@ -216,6 +217,9 @@ No code or rule in the shipped kit changed. Proposed exceptions require the owne
 - Browser actions passed for suggestions, saved views, amount errors, added filters, search, guide links, day selection and summary edits.
 - Keyboard, hover, pressed, disabled and reduced-motion states were checked. An iPhone 15 touch viewport also passed the wizard scan.
 - `stories/story-css.test.js` passed all 26 tests. `react/src/story-css.test.ts` passed all 37 tests. Neither gate measures these disposable prototypes.
-- The kit suite passed 2,147 tests, with 16 skips and no failures. Its speed report warned that the suite exceeded its budget.
+- `make check` passed. The kit suite passed 2,147 tests, with 16 skips and no failures.
+- The React suite passed all 7,849 tests. Storybook and the site built successfully.
+- Both suites exceeded their time budgets. The build also reported the existing Vite configuration and chunk-size warnings.
+- Gitleaks found no secrets in the branch commits before the push. `git diff --check` passed.
 
 `verification.json` contains the browser results. Screenshots include the default views and the tested open, error, focus and selected states.

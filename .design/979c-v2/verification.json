@@ -362,42 +362,6 @@
       }
     },
     {
-      "page": "s3",
-      "variant": "a",
-      "width": 390,
-      "overflow": false,
-      "axe": {
-        "inapplicable": 62,
-        "incomplete": 0,
-        "passes": 27,
-        "violations": 0
-      }
-    },
-    {
-      "page": "s3",
-      "variant": "a",
-      "width": 820,
-      "overflow": false,
-      "axe": {
-        "inapplicable": 62,
-        "incomplete": 0,
-        "passes": 27,
-        "violations": 0
-      }
-    },
-    {
-      "page": "s3",
-      "variant": "a",
-      "width": 1280,
-      "overflow": false,
-      "axe": {
-        "inapplicable": 62,
-        "incomplete": 0,
-        "passes": 27,
-        "violations": 0
-      }
-    },
-    {
       "page": "menu",
       "variant": "a",
       "width": 390,
@@ -574,6 +538,42 @@
         "inapplicable": 67,
         "incomplete": 0,
         "passes": 22,
+        "violations": 0
+      }
+    },
+    {
+      "page": "s3",
+      "variant": "a",
+      "width": 390,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 62,
+        "incomplete": 0,
+        "passes": 27,
+        "violations": 0
+      }
+    },
+    {
+      "page": "s3",
+      "variant": "a",
+      "width": 820,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 62,
+        "incomplete": 0,
+        "passes": 27,
+        "violations": 0
+      }
+    },
+    {
+      "page": "s3",
+      "variant": "a",
+      "width": 1280,
+      "overflow": false,
+      "axe": {
+        "inapplicable": 62,
+        "incomplete": 0,
+        "passes": 27,
         "violations": 0
       }
     }
@@ -902,5 +902,32 @@
         "violations": 0
       }
     ]
-  ]
+  ],
+  "repositoryChecks": {
+    "makeCheck": {
+      "exitCode": 0,
+      "kit": {
+        "passed": 2147,
+        "skipped": 16,
+        "failed": 0
+      },
+      "react": {
+        "passed": 7849,
+        "skipped": 0,
+        "failed": 0
+      },
+      "storybook": "passed",
+      "site": "passed",
+      "warnings": [
+        "Both suites exceeded their time budgets",
+        "Vite configuration warning",
+        "Build chunk-size warning"
+      ]
+    },
+    "storyCSS": {
+      "vanillaPassed": 26,
+      "reactPassed": 37,
+      "coversPrototypes": false
+    }
+  }
 }
