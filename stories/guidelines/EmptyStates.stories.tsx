@@ -22,10 +22,14 @@ const specimens = [{
   dont: () => <div className="gl-stage"><EmptyState title="Nothing here" sub="" icon="" /></div>,
 }, {
   id: 'still-table-preview',
-  do: () => <Card elevation="flat"><DataTable<{ name: string; amount: number }>
+  do: () => <Card elevation="flat">
+    {/* Why: The preview has no rows to search. See guidelines/dense-tables.md#give-a-long-table-its-filter-bar. */}
+    <DataTable<{ name: string; amount: number }>
     columns={[{ key: 'name', label: 'Payee', width: '65%' }, { key: 'amount', label: 'Amount', num: true }]}
     rows={[]} caption="Payments" emptyPreview empty={paymentMessage} selectable={false} pager={false} /></Card>,
-  dont: () => <Card elevation="flat"><SkeletonTable rows={4} cols={2} />{paymentMessage}</Card>,
+  dont: () => <Card elevation="flat">
+    {/* Why: Loading rows have no data to search. See guidelines/dense-tables.md#give-a-long-table-its-filter-bar. */}
+    <SkeletonTable rows={4} cols={2} />{paymentMessage}</Card>,
 }];
 
 const meta: Meta = { title: 'Guidelines/Empty states', parameters: { layout: 'fullscreen' } };

@@ -119,6 +119,7 @@ function CategoryTable() {
     { key: 'file', label: 'Attachment', cell: 'act', render: (row) => row.file ?? <Button size="sm" variant="link"
       aria-label={`Add attachment for ${row.payee}`} icon="plus" onClick={() => change(row.name, { file: 'receipt.pdf' })}>Add</Button> },
   ];
+  // Why: Eight rows fit the short table exception in guidelines/dense-tables.md#give-a-long-table-its-filter-bar.
   return <Page><Card elevation="flat"><DataTable columns={columns} rows={rows}
     caption="Transactions with categories" scroll scrollLabel="Transactions" selectable={false} pager={false} /></Card></Page>;
 }
@@ -126,6 +127,7 @@ function CategoryTable() {
 function EmptyPayments({ preview = false }: { preview?: boolean }) {
   const message = <EmptyState icon="" title="Your payments show here" sub="The first payments arrive after the next bank statement." />;
   return <Page><Card elevation="flat">
+    {/* Why: An empty preview has no rows to search. See guidelines/dense-tables.md#give-a-long-table-its-filter-bar. */}
     {preview
       ? <DataTable columns={COLUMNS} rows={[]} selectable={false} pager={false} caption="Transactions" emptyPreview empty={message} />
       : message}

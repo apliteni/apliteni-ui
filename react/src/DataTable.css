@@ -58,7 +58,7 @@
   display: block;
   height: var(--space-3);
   border-radius: var(--radius-xs);
-  background: var(--surface-3);
+  background: var(--surface-3); /* code-bg: inherit — The bar is decorative. */
 }
 .rx-table-preview tr:nth-child(2) { opacity: 0.75; }
 .rx-table-preview tr:nth-child(3) { opacity: 0.5; }
