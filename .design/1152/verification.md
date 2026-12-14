@@ -33,7 +33,7 @@ Sixteen axe scans reported zero violations. Each scan left button-label contrast
 
 The DOM slop scan flags Add row, which the brief requires. It also reads unused styles in the full kit bundle and cannot read remote fonts.
 
-The placeholder warning concerns the required repository-name example, not real data. The unused rules are `.ui-hero__title .grad`, `.ui-proposed__text`, and `.ui-view-strip`.
+The placeholder warning concerns the required repository-name example, not real data. The unused rules are `.ui-hero__title .grad`, `.ui-proposed__text`, and `.ui-drop--page`.
 
 The rendered review found no added decoration. The screenshots retain the kit's initial focus. Focus after add or remove is outside this design.
 
