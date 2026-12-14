@@ -154,7 +154,11 @@ after a press on a step, a page number or the jump box. It is off by default. `t
 just before the pager. A ref uses its own element. `DataTable` takes the same prop, and `true` uses
 its table. The page scrolls only when the start is above the view, and it clears the AppShell's top
 bar and band. With reduced motion the page jumps and does not glide. A pager that is `loading` keeps
-that place: when the page arrives, the focus goes back to the pressed step and the page does not move.
+that place: when the page arrives, the page does not move.
+
+**Focus after an action.** Set `focusAfterAction` to move the focus to the remaining live step when
+a press runs into an end, and back to the pressed step after a load. It is off by default, so the
+pager leaves the focus where the browser puts it.
 
 **Keyboard and screen reader.** The status is announced politely, as one message. It is the only
 part of the pager that announces. In the `steps` pager a screen reader also hears the page, as
@@ -183,14 +187,16 @@ view. Use it only for a feed with nothing under it. While a page loads, only the
 with no button box. An error stops the loading until the reader presses Retry. The Load more button
 stays the keyboard path.
 
-**Keyboard and screen reader.** Load more, Retry and the end line take turns in one place. When
-the part that has the focus goes, the part that takes its place takes the focus. When a page
-lands, its rows stand where the part stood, and nothing scrolls, so the reader keeps the place. If
-the focus was in the part, it goes to the first new row. The new rows, the error and the end line
-fade in. While a page loads, the part and the table are busy: give the table your `loading` too. A
-polite live region that only a screen reader hears says the rows on screen, such as "75
-requests". At the start of a load, the busy button says "Load more: in progress" once. At the end
-it says nothing, and the live region says the new count.
+**Keyboard and screen reader.** Load more, Retry and the end line take turns in one place. When a
+page lands, its rows stand where the part stood, and nothing scrolls, so the reader keeps the place.
+The new rows, the error and the end line fade in. While a page loads, the part and the table are
+busy: give the table your `loading` too. A polite live region that only a screen reader hears says
+the rows on screen, such as "75 requests". At the start of a load, the busy button says "Load more:
+in progress" once. At the end it says nothing, and the live region says the new count.
+
+**Focus after an action.** Set `focusAfterAction` to move the focus into the part when it changes —
+to Retry after an error, to the end line, or to the first new row after a load. It is off by
+default, so the part leaves the focus where the browser puts it.
 
 ## Stat bands
 
