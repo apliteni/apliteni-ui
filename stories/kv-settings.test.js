@@ -65,6 +65,11 @@ const mainWidth = () => {
   const main = document.querySelector('.ui-app__main');
   return { width: Math.round(main.getBoundingClientRect().width), room: Math.round(Math.min(document.documentElement.clientWidth, parseFloat(getComputedStyle(main).maxWidth))) };
 };
+const linkMark = (el) => {
+  const box = el.getBoundingClientRect();
+  const label = el.querySelector('.ui-btn__label').getBoundingClientRect();
+  return { visible: el.matches(':focus-visible'), left: label.left + scrollX, top: label.top + scrollY, room: Math.min(label.left - box.left, box.right - label.right) };
+};
 const rowTops = () => [...document.querySelectorAll('.ui-kv--settings > .ui-card__row')].map((row) => Math.round(row.getBoundingClientRect().top + scrollY));
 
 async function walk(browser, device, vitals, port) {
@@ -77,6 +82,7 @@ async function walk(browser, device, vitals, port) {
   const edit = button('Edit Display name');
   await edit.waitFor();
   let state = await check(page, 'load', await page.evaluate(readPage));
+  const rest = await edit.evaluate(linkMark);
   const rows = await page.evaluate(() => {
     const rows = [...document.querySelectorAll('.ui-kv--settings > .ui-card__row')];
     const name = rows[0];
@@ -126,6 +132,10 @@ async function walk(browser, device, vitals, port) {
   await dialog.waitFor({ state: 'detached' });
   state = await check(page, 'escape', state);
   assert.equal(state.focus, 'Edit Display name', 'Escape does not give the focus back to Edit');
+  const mark = await edit.evaluate(linkMark);
+  assert.ok(mark.visible, 'Edit shows no keyboard focus mark after Escape');
+  assert.deepEqual([mark.left, mark.top], [rest.left, rest.top], 'the focus mark moves the word Edit');
+  assert.ok(mark.room >= 8, `the focus mark has ${mark.room}px of room beside Edit, less than 8px`);
 
   const before = await page.evaluate(rowTops);
   await page.keyboard.press('Enter');
