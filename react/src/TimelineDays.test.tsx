@@ -1,0 +1,70 @@
+import { act, cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, expect, it, vi } from 'vitest';
+import { TimelineDays } from './TimelineDays';
+import { BusyDays } from './TimelineDays.stories';
+
+afterEach(cleanup);
+
+const days = [
+  { date: '2026-09-01', count: 3 },
+  { date: '2026-09-02', count: 0 },
+  { date: '2026-09-03', count: 1 },
+];
+const dayName = (day: number) => new RegExp(`September ${day}, 2026`);
+
+it('moves the single tab stop and chooses or extends the range with arrow keys', async () => {
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  render(<TimelineDays days={days} value={null} onChange={onChange} />);
+  const strip = within(screen.getByRole('group', { name: 'Actions per day' }));
+  const first = strip.getByRole('button', { name: dayName(1) });
+  const third = strip.getByRole('button', { name: dayName(3) });
+  act(() => third.focus());
+  expect(strip.getAllByRole('button').filter(button => button.tabIndex === 0)).toEqual([third]);
+
+  await user.keyboard('{ArrowLeft}');
+  expect(onChange).toHaveBeenLastCalledWith({ start: days[1].date, end: days[1].date });
+  expect(screen.getByRole('tooltip')).toHaveTextContent('0 actions');
+  await user.keyboard('{Shift>}{ArrowLeft}{/Shift}');
+  expect(first).toHaveFocus();
+  expect(onChange).toHaveBeenLastCalledWith({ start: days[0].date, end: days[1].date });
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('tooltip')).toBeNull();
+  expect(first).toHaveFocus();
+});
+
+it('keeps the previous filter until both Days dates are chosen and clears it on request', async () => {
+  const user = userEvent.setup();
+  const Story = BusyDays.render as () => React.ReactElement;
+  render(<Story />);
+  const group = within(screen.getByRole('group', { name: 'Actions per day' }));
+  act(() => group.getByRole('button', { name: /October 8, 2026/ }).focus());
+  await user.keyboard('{Enter}');
+  expect(screen.getByText('No actions in these days')).toBeVisible();
+
+  await user.click(screen.getByRole('button', { name: /^Days,/ }));
+  const calendar = () => within(screen.getByRole('dialog', { name: 'Days' }));
+  const october6 = calendar().getByRole('button', { name: /October 6, 2026/ });
+  await user.click(october6);
+  expect(screen.getByText('No actions in these days')).toBeVisible();
+  await user.keyboard('{Escape}');
+  expect(screen.getByRole('button', { name: /^Days,/ })).toHaveFocus();
+  expect(screen.getByText('No actions in these days')).toBeVisible();
+
+  await user.click(screen.getByRole('button', { name: /^Days,/ }));
+  await user.click(calendar().getByRole('button', { name: /October 6, 2026/ }));
+  await user.click(calendar().getByRole('button', { name: /October 7, 2026/ }));
+  expect(screen.getByRole('button', { name: /^Days,/ })).toHaveAttribute('aria-expanded', 'false');
+  expect(group.getAllByRole('button', { pressed: true })).toHaveLength(2);
+  expect(screen.getByRole('list', { name: 'Audit log' })).toBeVisible();
+
+  await user.click(screen.getByRole('button', { name: 'Show all days' }));
+  expect(group.queryAllByRole('button', { pressed: true })).toHaveLength(0);
+});
+
+it('leaves the filter out when the log has no calendar days', () => {
+  const onChange = vi.fn();
+  const { container } = render(<TimelineDays days={[]} value={null} onChange={onChange} />);
+  expect(container).toBeEmptyDOMElement();
+});
