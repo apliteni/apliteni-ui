@@ -15,6 +15,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { JSDOM } from 'jsdom';
 import { kitSheetNames, walk } from '../../scripts/lib/icon-cascade.js';
 import { markup } from '../../stories/lib/react-markup.js';
 
@@ -205,6 +206,30 @@ test('a card title is a heading one level under the page title', async () => {
   assert.match(await card({ title: 'Payouts', level: 1 }), /<h2 class="ui-card__title">/,
     'level 1 is the page title’s, so a card falls back to h2 rather than competing with it');
   assert.doesNotMatch(await card({ children: '<p>x</p>' }), /<h\d/);
+});
+
+/* -- The phone step ----------------------------------------------------------
+ * The kit sheets as a 390px window reads them: a max-width query of 390px or more
+ * applies, and every other query does not. jsdom resolves no var(), so each size and
+ * line token is written in as its value. It reads font-size and line-height only. */
+const TOKEN_VALUES = Object.fromEntries([...TOKENS.matchAll(/(--(?:text|line)-[a-z0-9]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+const atPhone = (css) => css
+  .replace(/@media ([^{]+)\{/g, (m, q) => (/^\(max-width: (\d+)px\)\s*$/.test(q) && +q.match(/\d+/)[0] >= 390 ? '@media all {' : '@media not all {'))
+  .replace(/var\((--(?:text|line)-[a-z0-9]+)\)/g, (m, n) => TOKEN_VALUES[n] ?? m);
+const phoneSizes = (sheets, html, selectors) => {
+  const styles = sheets.map(({ css }) => `<style>${atPhone(css)}</style>`).join('');
+  const { window } = new JSDOM(`${styles}${html}`);
+  return Object.fromEntries(selectors.map((s) => {
+    const c = window.getComputedStyle(window.document.querySelector(s));
+    return [s, `${c.fontSize}/${c.lineHeight}`];
+  }));
+};
+const KIT = SHEETS.filter(({ rel }) => rel.startsWith('src/'));
+const SHELL = '<main class="ui-app__main"><h1 id="page">Bookings</h1><div class="ui-prose"><h1>Release 4.2</h1><h2>What changed</h2></div></main>';
+
+test('at 390px rich text in the app shell keeps its h1 one step above its h2', () => {
+  assert.deepEqual(phoneSizes(KIT, SHELL, ['.ui-prose h1', '.ui-prose h2', '#page']),
+    { '.ui-prose h1': '29px/36px', '.ui-prose h2': '23px/28px', '#page': '23px/28px' });
 });
 
 /* -- The mutations that kill each case ---------------------------------------- */

@@ -620,7 +620,7 @@
   .ui-app__drawer .ui-nav__item,
   .ui-app__drawer .ui-app__user-trigger { min-height: 44px; }
   .ui-app__main { padding: 28px var(--space-4) 56px; }
-  .ui-app__main h1 { font-size: var(--text-xl); line-height: var(--line-section); }
+  .ui-app__main h1:where(:not(.ui-prose h1)) { font-size: var(--text-xl); line-height: var(--line-section); }
   /* A settings row is label-beside-control, and below this step any control that does
      not fit beside its label drops under it. A row that holds a choice wraps this way at
      every width, in card.css. Scoped to the shell, because a card row outside a shell
