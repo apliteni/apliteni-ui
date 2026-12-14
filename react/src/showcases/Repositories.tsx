@@ -47,15 +47,16 @@ export function RepositoriesModal({ open, repositories, onClose, onSave }: Repos
 export function Repositories({ initial = ['acme/web', 'acme/api', 'acme/docs'], defaultOpen = true }: { initial?: string[]; defaultOpen?: boolean }) {
   const [saved, setSaved] = useState(initial);
   const [open, setOpen] = useState(defaultOpen);
+  const edit = <Button onClick={() => setOpen(true)}>Edit</Button>;
   return <main className="ui-app__main">
     <div className="ui-card-stack">
       <h1 className="ui-page-title">Repositories</h1>
-      <Card elevation="flat" rows="lines">
+      <Card elevation="flat" rows="space">
         {saved.length
           ? saved.map((name, at) => <div className="ui-card__row" key={at}>{name}</div>)
-          : <EmptyState title="No repositories" sub="" icon="folder" />}
+          : <EmptyState title="No repositories" sub="" icon="folder" actions={edit} />}
       </Card>
-      <div><Button onClick={() => setOpen(true)}>Edit</Button></div>
+      {saved.length > 0 && <div>{edit}</div>}
     </div>
     <RepositoriesModal open={open} repositories={saved} onClose={() => setOpen(false)}
       onSave={names => { setSaved(names); setOpen(false); }} />

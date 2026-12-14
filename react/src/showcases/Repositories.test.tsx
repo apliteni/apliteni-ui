@@ -12,6 +12,7 @@ it('ties every field to the list label and names each Remove by its row', () => 
   expect(within(group).getAllByRole('textbox')).toHaveLength(3);
   expect(within(group).getByRole('textbox', { name: 'Repository 2' })).toHaveValue('acme/api');
   expect(within(group).getByRole('button', { name: 'Remove acme/web' })).toHaveTextContent('Remove');
+  expect(page().querySelector('.ui-card')).toHaveClass('ui-card--rows-space');
 });
 
 it('adds an empty row, removes a row and saves only the filled rows', async () => {
@@ -44,5 +45,8 @@ it('shows the empty state when the last row goes, and Save drops a blank row', a
   await userEvent.click(within(dialog()).getByRole('button', { name: 'Add row' }));
   expect(fields()).toEqual(['']);
   await userEvent.click(within(dialog()).getByRole('button', { name: 'Save' }));
-  expect(within(page()).getByText('No repositories')).toBeInTheDocument();
+  const empty = within(page()).getByText('No repositories').closest('.ui-empty') as HTMLElement;
+  expect(within(page()).getAllByRole('button', { name: 'Edit' })).toEqual([within(empty).getByRole('button', { name: 'Edit' })]);
+  await userEvent.click(within(empty).getByRole('button', { name: 'Edit' }));
+  expect(within(dialog()).getByText('No repositories')).toBeInTheDocument();
 });
