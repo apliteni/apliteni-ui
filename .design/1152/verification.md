@@ -41,9 +41,11 @@ The rendered review found no added decoration. The screenshots retain the kit's 
 
 `make check` stopped at the font URL inventory: 19 URLs found, 17 expected. The two prototype HTML files add the URLs.
 
-No kit test inventory was changed for this branch. Storybook and the site build passed. The separate React suite, Storybook build, and site build results are recorded below.
+No kit test inventory was changed for this branch. Storybook and the site build passed. The separate React suite ended with exit 143 before it produced a test result. Its result is unverified.
 
 Device captures use Chromium viewport sizes. Real touch devices, 200% text, long names, and server validation are not verified.
+
+The branch commits passed the repository secret scan.
 
 ## Rebuild
 
