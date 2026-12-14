@@ -622,7 +622,7 @@ export function Dropdown({
       field.current?.focus();
       return;
     }
-    if (want == null) return;
+    if (want == null) return focusScrollableSelect(panel.current);
     const els = itemsIn(panel.current);
     if (!els.length) return;
     const sel = els.findIndex((el) => el.getAttribute('aria-selected') === 'true');
@@ -807,7 +807,7 @@ export function Dropdown({
       const els = itemsIn(panel.current);
       if (!els.length) return;
       const i = els.indexOf(document.activeElement as HTMLElement);
-      const next = e.key === 'ArrowDown' ? (i + 1) % els.length : (i - 1 + els.length) % els.length;
+      const next = nextRowIndex(i, els.length, e.key === 'ArrowDown');
       els[next < 0 ? 0 : next]?.focus();
     } else if (e.key === 'Home' && open) {
       e.preventDefault();
@@ -944,6 +944,7 @@ export function Dropdown({
           Boolean(scroll) && !sx && 'is-scroll', Boolean(sx) && 'ui-dropdown__panel--search', panelClass)}
         data-dropdown-panel=""
         role={sx ? 'dialog' : listRole}
+        tabIndex={listTabIndex(open, isSelect, sx)}
         aria-label={sx ? name : ariaLabel}
         aria-labelledby={!sx && !ariaLabel ? fieldName?.labelId ?? byContent : undefined}
         style={sx ? undefined : cap}
@@ -998,6 +999,19 @@ export function Dropdown({
       </div>
     </div>
   );
+}
+
+function focusScrollableSelect(list: HTMLDivElement | null) {
+  if (list?.tabIndex === 0 && list.scrollHeight > list.clientHeight) list.focus({ preventScroll: true });
+}
+
+function listTabIndex(open: boolean, select: boolean, search: unknown) {
+  return open && select && !search ? 0 : undefined;
+}
+
+function nextRowIndex(index: number, count: number, forward: boolean) {
+  if (forward) return (index + 1) % count;
+  return index <= 0 ? count - 1 : index - 1;
 }
 
 /** Drop what a caller left empty, so it does not shadow a default — the `||` the

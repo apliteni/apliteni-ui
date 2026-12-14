@@ -151,7 +151,7 @@ type ChartColumnVariants =
   } & Grouping & ChartPickable
   | { variant: 'spark'; periods: readonly ChartPeriod[]; series: readonly ChartSeries[] } & ChartPickable
   | { variant: 'bridge'; steps: readonly ChartBridgeStep[]; tones?: ChartBridgeTones } & ChartPickable
-  | { variant: 'line'; look?: ChartLineLook; periods: readonly ChartPeriod[]; series: readonly ChartLookSeries[] } & Grouping & ChartPickable
+  | { variant: 'line'; look?: ChartLineLook; widePlot?: boolean; periods: readonly ChartPeriod[]; series: readonly ChartLookSeries[] } & Grouping & ChartPickable
   | { variant: 'area'; look?: ChartAreaLook; periods: readonly ChartPeriod[]; series: readonly ChartLookSeries[] } & Grouping & ChartPickable
   | { variant: 'stacked'; look?: ChartStackedLook; periods: readonly ChartPeriod[]; series: readonly ChartLookSeries[] } & Grouping & ChartPickable
   | {
@@ -1260,7 +1260,7 @@ export function Chart(props: ChartProps) {
   return (
     <div
       className={cx('ui-chart', `ui-chart--${variant}`, look && `ui-chart--${variant}-${look.look}`,
-        selectable && 'ui-chart--pick', roomEnd > 0 && 'ui-chart--room', className)}
+        selectable && 'ui-chart--pick', roomEnd > 0 && 'ui-chart--room', props.variant === 'line' && props.widePlot && 'ui-chart--wide-plot', className)}
       style={{
         '--ui-chart-h': `${plotHeight}px`,
         '--ui-chart-box': `${px(boxHeight)}px`,

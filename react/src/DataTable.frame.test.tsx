@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { ReactElement } from 'react';
@@ -49,4 +49,33 @@ describe('the table frame, the empty row and the column class', () => {
       style.remove();
     }
   });
+});
+
+it('shows four still, hidden rows under the table head only when empty and ready', () => {
+  const view = (data: Row[], loading = false, emptyPreview = true) => (
+    <DataTable columns={columns.map((column) => ({ ...column, sortable: true }))}
+      rows={data} loading={loading} emptyPreview={emptyPreview} selectable={false}
+      caption="Payments" empty="Payments will appear here" />
+  );
+  const { rerender } = render(view([]));
+  const table = screen.getByRole('table', { name: 'Payments' });
+  expect(table.tBodies[0]).toHaveAttribute('aria-hidden', 'true');
+  expect(table.tBodies[0].rows).toHaveLength(4);
+  expect(table.tBodies[0].rows[0].cells).toHaveLength(columns.length);
+  expect(within(table).getAllByRole('columnheader')).toHaveLength(columns.length);
+  expect(within(table).queryByRole('button')).toBeNull();
+  expect(table).not.toHaveAttribute('aria-busy');
+  expect(screen.getByText('Payments will appear here')).toBeVisible();
+
+  rerender(view([], true));
+  expect(table.tBodies[0]).not.toHaveAttribute('aria-hidden');
+  expect(table).toHaveAttribute('aria-busy', 'true');
+
+  rerender(view(rows));
+  expect(table.tBodies[0].rows).toHaveLength(rows.length);
+  expect(within(table).getAllByRole('button')).toHaveLength(columns.length);
+
+  rerender(view([], false, false));
+  expect(table.tBodies[0].rows).toHaveLength(1);
+  expect(screen.getByText('Payments will appear here')).toBeVisible();
 });

@@ -240,8 +240,7 @@ const specimens = [
       <LineCard title="Seasonal spend" series={SEASON_SERIES} look="thin" legend span="first half of each year" periods={HALF_YEAR} /></div>,
     dont: () => <div className="gd-stage"><LineCard title="Balance against target" series={BALANCE_SERIES} look="thin" legend chartLabel="key only" /></div> },
   { id: 'two-lines-at-most',
-    do: () => <div className="gd-stage"><LineCard title="Online sales against plan" series={ONLINE_SERIES} legend chartLabel="two lines" />
-      <LineCard title="Store sales against plan" series={STORE_SERIES} legend chartLabel="two lines" /></div>,
+    do: () => <div className="gd-stage"><LineCard title="Sales against plan" series={ALL_SERIES.slice(0, 3)} legend chartLabel="three lines" /></div>,
     dont: () => <div className="gd-stage"><LineCard title="Sales and plans" series={ALL_SERIES} look="thin" legend /></div> },
   { id: 'bar-labels-distinct',
     do: () => <div className="gd-stage"><RegionNetCard rows /></div>,

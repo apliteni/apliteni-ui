@@ -2,6 +2,14 @@ import type { ReactNode } from 'react';
 import { useKitWords } from '../KitWords';
 import { CELL_CLASS, pinnedColumn, type Column, type PinnedIdentity } from './columns';
 
+export function TablePreviewRows<T>({ columns }: { columns: Column<T>[] }) {
+  return <tbody className="rx-table-preview" aria-hidden="true">
+    {[0, 1, 2, 3].map((row) => <tr key={row}>
+      {columns.map(({ key }) => <td key={key}><span /></td>)}
+    </tr>)}
+  </tbody>;
+}
+
 export function TableBody<T extends { name: string }>({ columns, rows, sized, pinnedIdentity, rowState, empty, loading, selection }: {
   columns: Column<T>[]; rows: T[]; sized: boolean; pinnedIdentity: PinnedIdentity<T>;
   rowState?: (row: T) => 'target' | 'dead' | undefined; empty?: ReactNode; loading: boolean;

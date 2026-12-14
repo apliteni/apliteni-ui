@@ -158,3 +158,16 @@ it('each state passes axe', async () => {
     unmount();
   }
 });
+
+it('gives the category list a keyboard stop while open', () => {
+  render(<Harness start="transport" />);
+  fireEvent.click(trigger()!);
+  const list = screen.getByRole('listbox', { name: 'Category for Luz del Sur' });
+  expect(list.tabIndex).toBe(0);
+  list.focus();
+  fireEvent.keyDown(list, { key: 'ArrowDown' });
+  expect(screen.getByRole('option', { name: 'None' })).toHaveFocus();
+  fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+  expect(trigger()).toHaveFocus();
+  expect(list.tabIndex).toBe(-1);
+});

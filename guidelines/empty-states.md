@@ -4,10 +4,24 @@
 
 <!-- rule: next-action -->
 
-**Rule:** Use the kit’s `emptyState()` or React `EmptyState` when there is no content. Say what is missing and include an action that helps the reader continue. Inline “no matches” text inside a dropdown or command palette is a result message, not an empty state.
+**Rule:** Show what is missing and give the reader a useful next action.
 
-**Why:** A blank area may leave readers unsure whether there is no content or the page has failed.
+**Why:** An empty space can look like a failure.
 
-**Do:** Show “No projects yet” with a “Create project” action. Use the kit’s existing spacing and illustration.
+**Do:** Show “No projects yet” with a “Create project” action.
 
-**Don't:** Show “Nothing here” without an action.
+**Don't:** Show “Nothing here”.
+
+**Except:** A menu's “No matches” is a result message.
+
+## Preview an empty table with still rows
+
+<!-- rule: still-table-preview -->
+
+**Rule:** An optional table preview keeps the headings and shows four still rows above the empty message.
+
+**Do:** Hide the preview rows from assistive technology.
+
+**Don't:** Show loading motion or announce loading when the table is ready.
+
+**Except:** The empty message can stand alone. Omit the action if the table fills by itself.
