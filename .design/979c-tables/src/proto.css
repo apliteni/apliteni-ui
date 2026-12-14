@@ -1,0 +1,75 @@
+/* The prototype bar: the frame of the prototype, not a part of the screen below it.
+   Every value is a kit token. */
+.proto-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+.proto-bar__title {
+  margin: 0;
+  font: var(--weight-semibold) var(--text-sm) / var(--line-compact) var(--font-sans);
+  color: var(--strong);
+}
+.proto-bar__rules { flex: 1 1 100%; font-size: var(--text-sm); line-height: var(--line-compact); }
+.proto-bar__rules > summary { width: fit-content; cursor: pointer; color: var(--strong); }
+.proto-bar__rules > summary:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
+.proto-bar__rules > ul { margin: var(--space-2) 0 var(--space-1); padding-inline-start: var(--space-5); max-width: var(--measure); }
+.proto-bar__rules li + li { margin-top: var(--space-1); }
+.proto-bar__rules em { font-style: normal; color: var(--text); }
+.proto-bar__rules em::before { content: "Page: "; }
+
+/* 1a. The charts area: two charts side by side, one column when the room is short. */
+.proto-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--panel-sm)), 1fr));
+  gap: var(--space-6);
+  padding-block: var(--space-5);
+}
+.proto-charts > .ui-card { min-width: 0; margin: 0; }
+/* The pin holds a block, not a row's name, so it takes the body weight and ink back. */
+.proto-pin { position: sticky; left: 0; width: var(--proto-frame, 100%); white-space: normal; font-weight: var(--weight-normal); color: var(--text); }
+/* A footer total: the opener at the start, the label against its amount at the end. */
+.proto-total { display: flex; align-items: baseline; justify-content: flex-end; gap: var(--space-4); }
+.proto-total > .ui-btn { margin-inline-end: auto; align-self: center; margin-block: calc(var(--space-2) * -1); }
+.proto-total__label { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--strong); }
+.proto-total > :last-child { min-width: calc(var(--space-12) * 2.5); text-align: end; }
+/* The totals row under the head: the opener at the start, the three figures at the end. */
+.proto-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-3) var(--space-6); }
+.proto-top > .ui-btn { margin-inline-end: auto; }
+.proto-figure { display: grid; gap: var(--space-1); text-align: end; }
+.proto-figure > span:first-child { font-size: var(--text-xs); line-height: var(--line-compact); color: var(--text); }
+.proto-band { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-3) var(--space-5); margin-top: var(--space-5); }
+.proto-band > :first-child { flex: 1 1 var(--panel-sm); min-width: 0; }
+
+/* 1c. Ghost rows. The fill is the fill of the kit skeleton, with no shimmer. */
+.proto-ghost-table { width: 100%; }
+.proto-ghost__bar { display: inline-block; max-width: 100%; vertical-align: middle; }
+.proto-ghost__bar:not(.m-skeleton) { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.proto-ghost-over { position: relative; }
+.proto-ghost-over__words { position: absolute; inset: var(--space-12) 0 auto; display: grid; justify-items: center; }
+.proto-ghost-over__words > .ui-empty { background: var(--table-bg, var(--surface)); padding: var(--space-5) var(--space-6); }
+
+/* 2. A panel of fields at its control. The kit's dropdown panel paints it. These rules only place its parts. */
+.proto-panel { overflow: visible; max-height: none; }
+/* A closed panel takes no room, so its fields cannot make the page wider. */
+.proto-panel[inert] { display: none; }
+.proto-panel__body { display: grid; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-3); }
+.proto-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-12) * 2.5), 1fr)); gap: var(--space-3); align-items: start; }
+.proto-fields > * { min-width: 0; margin: 0; }
+.proto-presets { display: grid; margin-inline: calc(var(--space-2) * -1); padding-bottom: var(--space-2); border-bottom: 1px solid var(--border); }
+.proto-range { display: flex; gap: var(--space-2); }
+.proto-range > * { inline-size: calc(var(--space-12) * 3.5); margin: 0; }
+
+/* 2a. The row of view tiles above the toolbar. */
+.proto-views { margin-bottom: var(--space-3); }
+
+/* 3. The first start: the width of the intro, the room of its list, and the two columns of words and picture. */
+.proto-intro { max-width: var(--panel-lg); }
+.proto-intro__list { display: grid; gap: var(--space-2); margin: 0 0 var(--space-5); padding-inline-start: var(--space-5); }
+.proto-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--panel-sm)), 1fr)); gap: var(--space-6) var(--space-8); align-items: start; }
+.proto-split > * { min-width: 0; }
