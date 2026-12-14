@@ -24,13 +24,13 @@ The address keeps the choice, for example `index.html?variant=b&theme=dark`. Add
 | A beside B | | `compare-1440-light.png`, `compare-1440-dark.png` |
 | The kit today | `today-390-light.png` | `today-1440-light.png` |
 
-Each picture shows the settings form, then 3 field states (rest, keyboard focus, error), then the rich text.
+Each picture shows settings, a boxed card, card sections, drawer groups, three field states and rich text. The wide table scrolls within its box.
 
 ## What is wrong today
 
 - The title of a settings group is 19 px regular. The labels under it are 15 px medium, so the title is lighter than its labels.
 - The help text of a row is 15 px regular, the same as the value beside it.
-- A field label is regular and a row label is medium. They have the same role.
+- Field labels stay regular, as the owner decided in issue 987 (#1016). Row labels and legends stay medium.
 - The help text and the error of a field stand 7 px under the field, and the error glyph has a 6 px gap. The spacing scale has no such steps.
 - The kit has no styles for rich text. A heading has only its face. A list has no marker and no indent. A table in a text has no style.
 
@@ -48,7 +48,7 @@ These were written before the variants.
 
 | Part | Rank | Size and line | Weight | Spacing step | Change from the kit today |
 | --- | --- | --- | --- | --- | --- |
-| Label (field, row and legend) | body | 15 / 24 | medium | `--space-1` above the field and above its help text | The field label goes from regular to medium. |
+| Field label | body | 15 / 24 | normal | `--space-1` above the field and above its help text | None. The regular weight keeps the owner decision in issue 987 (#1016). |
 | Help text | caption | 13 / 20 | normal | `--space-1` under the label or the field | The row help goes from 15 px to 13 px. The gaps of 3 px and 7 px become `--space-1`. The line goes from `--line-detail` to `--line-compact`. |
 | Error | caption, in `--pink` | 13 / 20 | normal | `--space-1` above, `--space-2` after the glyph | The gaps of 7 px and 6 px become scale steps. The glyph stays on the first line of a long error. |
 | Value | body | 15 / 24 | normal | `--space-5` between label and value | None. |
@@ -62,12 +62,17 @@ The proposed class for rich text is `.ui-prose`.
 
 ## Variant A, weight ladder
 
-Three sizes: 19, 15 and 13. All titles use the text face. Weight gives the rank. The spacing is compact.
+The h1 uses 29 px. The other sizes are 19, 15 and 13. All titles use the text face. Weight gives the rank. The spacing is compact.
 
 | Part | Rank | Size and line | Weight and face | Spacing step |
 | --- | --- | --- | --- | --- |
+| Boxed card title | card-title | 19 / 24 | semibold, text face | `--space-2` below |
+| Card section title | card-title | 19 / 24 | semibold, text face | `--space-2` below, `--space-6` between sections |
+| Drawer group title | card-title | 19 / 24 | semibold, text face | `--space-2` to its line and below, `--space-8` between groups |
+| Rich text h1 | page-title | 29 / 36 | bold, text face | `--space-5` below |
+| Row label and legend | body | 15 / 24 | medium | `--space-1` to help text |
 | Form section title | card-title | 19 / 24 | semibold, text face | `--space-2` to its line, `--space-3` to the first row, `--space-8` between sections |
-| Label | body | 15 / 24 | medium | `--space-1` above the field and above its help text |
+| Field label | body | 15 / 24 | normal | `--space-1` above the field and above its help text |
 | Help text | caption | 13 / 20 | normal | `--space-1` under the label or the field |
 | Value | body | 15 / 24 | normal | row padding `--space-3`, `--space-5` between label and value |
 | Error | caption, in `--pink` | 13 / 20 | normal | `--space-1` above, `--space-2` after the glyph |
@@ -82,12 +87,17 @@ Three sizes: 19, 15 and 13. All titles use the text face. Weight gives the rank.
 
 ## Variant B, size ladder
 
-Four sizes: 23, 19, 15 and 13. Each heading uses the display face, as the kit sets for a heading element. Size gives the rank. The spacing is open.
+The h1 uses 29 px. The other sizes are 23, 19, 15 and 13. Each heading uses the display face, as the kit sets for a heading element. Size gives the rank. The spacing is open.
 
 | Part | Rank | Size and line | Weight and face | Spacing step |
 | --- | --- | --- | --- | --- |
+| Boxed card title | section title | 23 / 28 | semibold, display face | `--space-2` below |
+| Card section title | section title | 23 / 28 | semibold, display face | `--space-2` below, `--space-6` between sections |
+| Drawer group title | section title | 23 / 28 | semibold, display face | `--space-2` to its line and below, `--space-8` between groups |
+| Rich text h1 | page-title | 29 / 36 | bold, display face | `--space-5` below |
+| Row label and legend | body | 15 / 24 | medium | `--space-1` to help text |
 | Form section title | section title | 23 / 28 | semibold, display face | `--space-2` to its line, `--space-3` to the first row, `--space-8` between sections |
-| Label | body | 15 / 24 | medium | `--space-1` above the field and above its help text |
+| Field label | body | 15 / 24 | normal | `--space-1` above the field and above its help text |
 | Help text | caption | 13 / 20 | normal | `--space-1` under the label or the field |
 | Value | body | 15 / 24 | normal | row padding `--space-4`, `--space-5` between label and value |
 | Error | caption, in `--pink` | 13 / 20 | normal | `--space-1` above, `--space-2` after the glyph |
@@ -106,44 +116,55 @@ Four sizes: 23, 19, 15 and 13. Each heading uses the display face, as the kit se
 
 | Variant | When it is right | What it costs |
 | --- | --- | --- |
-| A, weight ladder | Dense tools, and text that has at most 2 heading levels. | An h3 looks like a bold word at the start of a line. An h4 is smaller than the text under it. A flat group title becomes heavier than a boxed card title. Headings in a text need an exception to the display face. The row padding changes for every row list with lines. |
-| B, size ladder | Settings pages and long texts with 3 heading levels. | The specimen page is 7% taller at 1440 px (2218 px against 2082 px). A flat group title (23 px) and a boxed card title (19 px) now differ. The 23 px title is near the 29 px page title. |
+| A, weight ladder | Dense tools, and text that has at most 2 heading levels. | An h3 looks like a bold word at the start of a line. An h4 is smaller than the text under it. Headings in a text need an exception to the display face. The row padding changes for every row list with lines. |
+| B, size ladder | Settings pages and long texts with 3 heading levels. | Group and boxed card titles all become 23 px. The 23 px title is near the 29 px page title. |
 
 **Recommended: B.** Each level is one size step, so the rank is clear without a comparison of weights (criterion 1).
 A form section and a rich text h2 take one look that the kit already has (criteria 2 and 3).
-No heading is smaller than its text, and the display face keeps its one job.
+No heading is smaller than its text, and each title context uses the same scale.
 A lost on criterion 1 in rich text. Its h3 and h4 do not read as headings at 390 px.
 
 ## Kit rules that a variant changes
 
 Each variant changes the kit, because the issue asks for a revision. The owner decides these in the design round.
 
-- Both variants change the decision of issue 987 that a field label has the body weight. The label becomes medium, as the row label is today.
-- Both variants change the decision of issue 987 that the second line of a row is body text at 15 px. It becomes the caption rank.
-- Variant A changes the card-title rank for a flat group from regular to semibold. The foundations table states 19 / 400.
-- Variant B changes this line of "Rank card titles" on the Labels and titles page for a flat group on a page: "Use --text-2xl for the page title and --text-lg for the card title." The rule itself holds: "Set a card title one rank below the page title and one above the body." A boxed card title keeps 19 px.
-- Variant B changes the decision of issue 987 for "one quiet title for a group" in the regular weight.
+- Both variants preserve regular field labels from issue 987 (#1016). Row labels and legends remain medium.
+- Both variants reduce row help from body text at 15 px to the caption rank.
+- Both A and B reverse "one quiet group title" from issue 987. Flat groups, card sections and drawer groups become semibold.
+- Variant A changes the card-title weight from regular to semibold, including boxed cards.
+- Variant B changes card titles from 19 px to 23 px. This changes "Rank card titles" on the Labels and titles page.
+- Variant B reverses the text-face rule for a card title in docs/foundations.md:135 (`The element decides, never the size.`). Card titles and drawer group titles use the display face.
+- Variant A uses the text face for rich-text headings. This reverses the heading-element display-face rule in the same foundations section.
 
 ## Tokens
 
-No variant adds a token. Each value in the prototype is a token of `src/tokens/tokens.css`.
+No variant adds a token. The error glyph offset is half of `--space-1`, or 2 px at the default scale. Each value in the prototype is a token of `src/tokens/tokens.css`.
 
 Proposed design-system change: give `.ui-section-title` the rank note `section-title` (variant B). The values exist, so this adds a rank name and no token.
 Proposed design-system change: add the rich text styles as `.ui-prose`, with the en dash as the marker of a nested list.
 
 ## Facts found on the way
 
-- `stories/foundations/Typography.stories.tsx:55` shows the card title at 19 px in weight 600. The kit sets weight 400 (`src/styles/card.css`, rank `card-title`).
-- `src/styles/input.css:19-20` uses 7 px and 6 px, which are not steps of the spacing scale.
+- stories/foundations/Typography.stories.tsx:55 (`weight={600}`) shows the card title at 19 px in weight 600. The kit sets weight 400 (`src/styles/card.css`, rank `card-title`).
+- src/styles/input.css:19-20 (`margin-top: 7px`) uses 7 px and 6 px, which are not steps of the spacing scale.
 
 ## Limits
 
 - This is a self-review. No other reviewer saw the pictures.
 - The pictures come from headless Chromium at 1x scale. No other browser was checked.
 - A capture has no scrollbar gutter, so each picture is exactly 390 px or 1440 px wide.
-- The lowest measured text contrast is 6.55:1 in the light theme and 6.13:1 in the dark theme. Both are the error text.
+- The previous pass measured text contrast is 6.55:1 in the light theme and 6.13:1 in the dark theme. Both are the error text.
 - The page does not scroll sideways at 390 px. The mapping table of the prototype scrolls inside its own box.
 - Hover and pressed states have no picture, because no variant changes the type in them.
 - The Edit link is 32 px high in the kit. That target size is outside this task.
 - The slop detector found no error in `index.html` or in this page. It could not read the remote font stylesheet.
-- No axe scan ran, because axe is not installed on this host.
+- Axe found no WCAG A or AA violations in either variant or theme at 390 px during this fix pass.
+
+## Fix-pass checks
+
+The card title, card section title and drawer group title use each variant’s scale.
+Field labels measure 400 in both variants. The phone table measures 558 px inside a 358 px scroll box.
+The variant and theme controls update the page. Horizontal table scrolling works in both variants and themes.
+The mapping passed the slop check. Source and rendered-DOM scans found no copy errors but could not read all linked stylesheets.
+The font-page count gate fails because this design branch adds an eighteenth font-loading page to the kit’s count of seventeen.
+No kit gate was changed for this design-only branch.

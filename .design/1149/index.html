@@ -16,7 +16,7 @@
    ========================================================================== */
 
 /* -- Forms, variants A and B: label, help text and error ------------------ */
-:is([data-variant="a"], [data-variant="b"]) .ui-field__label { font-weight: var(--weight-medium); }
+:is([data-variant="a"], [data-variant="b"]) .ui-field__label { font-weight: var(--weight-normal); }
 :is([data-variant="a"], [data-variant="b"]) .ui-card__row .hint {
   font-size: var(--text-sm);
   line-height: var(--line-compact);
@@ -27,14 +27,14 @@
   margin-top: var(--space-1);
 }
 :is([data-variant="a"], [data-variant="b"]) .ui-field__error { align-items: start; gap: var(--space-2); }
-:is([data-variant="a"], [data-variant="b"]) .ui-field__error svg { margin-top: 2px; }
+:is([data-variant="a"], [data-variant="b"]) .ui-field__error svg { margin-top: calc(var(--space-1) / 2); /* Half of space-1 aligns the 16px glyph in its 20px line. */ }
 
 /* -- Forms, variant A: the group title keeps its size and takes semibold --- */
-[data-variant="a"] .ui-card--flat > .ui-card__title { font-weight: var(--weight-semibold); }
+[data-variant="a"] :is(.ui-card__title, .ui-card__section-title, .ui-drawer__section-title) { font-weight: var(--weight-semibold); }
 [data-variant="a"] .ui-card--rows-lines { --ui-card-row-pad: var(--space-3); }
 
 /* -- Forms, variant B: the group title takes the section title rank -------- */
-[data-variant="b"] .ui-card--flat > .ui-card__title {
+[data-variant="b"] :is(.ui-card__title, .ui-card__section-title, .ui-drawer__section-title) {
   color: var(--strong);
   font-family: var(--font-display);
   font-size: var(--text-xl);
@@ -72,6 +72,15 @@
 :is([data-variant="a"], [data-variant="b"]) .ui-prose td { vertical-align: top; border-bottom: 1px solid var(--border); }
 :is([data-variant="a"], [data-variant="b"]) .ui-prose :is(th, td):last-child { padding-inline-end: 0; }
 :is([data-variant="a"], [data-variant="b"]) .ui-prose :is(th, td).is-number { text-align: end; }
+
+:is([data-variant="a"], [data-variant="b"]) .ui-prose h1 { color: var(--strong); font-size: var(--text-2xl); font-weight: var(--weight-bold); line-height: var(--line-page); }
+[data-variant="a"] .ui-prose h1 { font-family: var(--font-sans); }
+[data-variant="b"] .ui-prose h1 { font-family: var(--font-display); }
+:is([data-variant="a"], [data-variant="b"]) .ui-prose > h1 + * { margin-top: var(--space-5); }
+.ui-prose .p-table-scroll { max-width: 100%; overflow-x: auto; }
+.ui-prose .p-table-scroll table { min-width: var(--prose-body); }
+.p-table-scroll:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
+.p-contexts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--space-8); margin-top: var(--space-8); }
 
 /* -- Rich text, variant A: three sizes in the text face -------------------- */
 [data-variant="a"] .ui-prose { --prose-gap: var(--space-3); --prose-item: var(--space-1); }
@@ -207,6 +216,26 @@
         </div>
       </div>
 
+      <div class="p-contexts">
+        <section class="ui-card ui-card--soft" aria-label="Boxed card specimen">
+          <h3 class="ui-card__title">Workspace summary</h3>
+          <div class="ui-card__section"><p>Harbor Desk has three contributors.</p></div>
+          <div class="ui-card__section">
+            <h4 class="ui-card__section-title">Access</h4>
+            <p>Contributors can edit bookings. Only the owner can archive the product.</p>
+          </div>
+        </section>
+        <section aria-label="Drawer group specimen">
+          <div class="ui-drawer__section">
+            <h3 class="ui-drawer__section-title">Notifications</h3>
+            <p>Send a weekly summary of booking changes.</p>
+          </div>
+          <div class="ui-drawer__section">
+            <h3 class="ui-drawer__section-title">Delivery</h3>
+            <p>Monday at 09:00 UTC</p>
+          </div>
+        </section>
+      </div>
       <div class="p-states">
         <figure>
           <div class="ui-card ui-card--soft">
@@ -242,8 +271,8 @@
     </section>
 
     <section class="p-specimen" aria-label="Rich text">
-      <h2 class="ui-page-title">Release 4.2</h2>
-      <div class="ui-prose" style="margin-top: var(--space-5)">
+      <div class="ui-prose">
+        <h1>Release 4.2</h1>
         <p>This release moves booking approval into the calendar and adds payouts for partner studios. Update the desktop app before 14 March.</p>
         <h2>What changed</h2>
         <h3>Calendar</h3>
@@ -267,6 +296,7 @@
         </ol>
         <h4>Limits by plan</h4>
         <p>A payout needs a balance of 20 EUR or more. A smaller balance moves to the next payout day.</p>
+        <div class="p-table-scroll" role="region" aria-label="Limits by plan, scroll horizontally for more columns" tabindex="0">
         <table>
           <thead>
             <tr><th scope="col">Plan</th><th scope="col" class="is-number">Bookings a month</th><th scope="col">Payout</th><th scope="col" class="is-number">Price a month</th></tr>
@@ -277,6 +307,7 @@
             <tr><td>Studio</td><td class="is-number">No limit</td><td>Daily</td><td class="is-number">129 EUR</td></tr>
           </tbody>
         </table>
+        </div>
         <h2>Known problems</h2>
         <p>The week view does not print on A5 paper. Print the day view until release 4.3.</p>
       </div>
@@ -291,13 +322,16 @@ const NAMES = {
   b: 'Variant B, size ladder: sizes 23, 19, 15 and 13, size gives the rank',
 };
 const SAME = {
-  label: ['Label', 'body', '15 / 24', 'medium', 'space-1 above the field and above its help text'],
+  label: ['Field label', 'body', '15 / 24', 'normal', 'space-1 above the field and above its help text'],
   help: ['Help text', 'caption', '13 / 20', 'normal', 'space-1 under the label or the field'],
   error: ['Error', 'caption, pink ink', '13 / 20', 'normal', 'space-1 above, space-2 after the glyph'],
 };
 const MAPS = {
   a: [
+    ['Boxed card title, card section title, drawer group title', 'card-title', '19 / 24', 'semibold, text face', 'space-2 below, space-6 between card sections, space-8 between drawer groups'],
+    ['Rich text h1', 'page-title', '29 / 36', 'bold, text face', 'space-5 below'],
     ['Form section title', 'card-title', '19 / 24', 'semibold, text face', 'space-2 to its line, space-3 to the first row, space-8 between sections'],
+    ['Row label and legend', 'body', '15 / 24', 'medium', 'space-1 to help text'],
     SAME.label, SAME.help,
     ['Value', 'body', '15 / 24', 'normal', 'row padding space-3, space-5 between label and value'],
     SAME.error,
@@ -311,7 +345,10 @@ const MAPS = {
     ['Table cell', 'caption', '13 / 20', 'normal', 'space-2 above and below, space-3 between columns'],
   ],
   b: [
+    ['Boxed card title, card section title, drawer group title', 'section title', '23 / 28', 'semibold, display face', 'space-2 below, space-6 between card sections, space-8 between drawer groups'],
+    ['Rich text h1', 'page-title', '29 / 36', 'bold, display face', 'space-5 below'],
     ['Form section title', 'section title', '23 / 28', 'semibold, display face', 'space-2 to its line, space-3 to the first row, space-8 between sections'],
+    ['Row label and legend', 'body', '15 / 24', 'medium', 'space-1 to help text'],
     SAME.label, SAME.help,
     ['Value', 'body', '15 / 24', 'normal', 'row padding space-4, space-5 between label and value'],
     SAME.error,
