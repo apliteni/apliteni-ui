@@ -7,7 +7,17 @@ import * as subThemes from '../../stories/foundations/SubThemes.stories';
 
 it('keeps Inspector off by default without restoring its dropdown', () => {
   expect(preview.globalTypes.inspect.toolbar).toBeUndefined();
-  expect(preview.globalTypes.inspect.defaultValue).toBe('off');
+  expect(preview.initialGlobals.inspect).toBe('off');
+});
+
+// Storybook 11 seeds globals only from initialGlobals. Without theme there, the toolbar
+// theme button never sees a theme and stays disabled. The browser half is
+// stories/theme-toggle.test.js.
+it('seeds every global from initialGlobals, where Storybook 11 reads it', () => {
+  expect(preview.initialGlobals).toEqual({ theme: 'dark', inspect: 'off', accent: 'default' });
+  for (const [name, type] of Object.entries(preview.globalTypes)) {
+    expect(type, `${name} keeps a defaultValue that Storybook 11 ignores`).not.toHaveProperty('defaultValue');
+  }
 });
 
 // A page can choose System, which the theme global holds as `auto`. The accent wall then
