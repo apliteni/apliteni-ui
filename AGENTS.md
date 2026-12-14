@@ -172,6 +172,16 @@ Chromium of that Playwright is not installed. The walk reads Chromium only, in t
 the default accent. Report the result in the PR. CI skips this check because Playwright is not a
 dependency.
 
+## Check the theme button locally
+
+Before opening a PR that changes the Storybook globals in `.storybook/preview.js` or the toolbar
+theme button, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… THEME_TOGGLE=1 node --test stories/theme-toggle.test.js`.
+It clicks the button from Dark to Light and back, and checks the story's theme after each click.
+Report the result in the PR. CI runs only its source half in `react/test/preview-globals.test.js`,
+because Playwright is not a dependency. It checks Chromium only, one story, the default accent and
+a laptop viewport.
+
 ## Check the banner close locally
 
 Before opening a PR that changes the Callout banner or its close, close it in a real browser:
