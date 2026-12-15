@@ -36,7 +36,7 @@ const Board = ({ wrapped = false }: { wrapped?: boolean }) =>
   </div>;
 
 const View = () => <Segmented label="View" size="sm" value="board" onChange={noop} options={[
-  { label: 'Table', value: 'table', icon: 'table', iconOnly: true }, { label: 'Board', value: 'board', icon: 'grid', iconOnly: true }]} />;
+  { label: 'Table', value: 'table', icon: 'table', iconOnly: true }, { label: 'Board', value: 'board', icon: 'kanban', iconOnly: true }]} />;
 
 /** The do ends the title row with New task, and one toolbar holds the search, Group by and View. */
 const Head = () => <div className="gl-stage gl-head">

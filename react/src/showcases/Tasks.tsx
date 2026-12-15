@@ -348,7 +348,7 @@ function TaskToolbar({ toolbarRef, fixture, query, onQuery, request, onRetry, vi
       items={GROUPS} onSelect={(value) => setGroup(value as TaskGroup)} />}
     <Segmented label="View" size="sm" value={view} onChange={(next) => setView(next as TaskView)} options={[
       { label: 'Table', value: 'table', icon: 'table', iconOnly: true },
-      { label: 'Board', value: 'board', icon: 'grid', iconOnly: true },
+      { label: 'Board', value: 'board', icon: 'kanban', iconOnly: true },
     ]} />
   </div>;
 }

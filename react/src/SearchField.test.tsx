@@ -236,7 +236,7 @@ const smallControls = (wrapped: boolean) => {
       {!wrapped && <div>{bar}</div>}
       <Button size="sm" iconOnly icon="x">Close search</Button>
       <Segmented label="View" size="sm" value="table" onChange={noop}
-        options={[{ label: 'Table', value: 'table', icon: 'table', iconOnly: true }, { label: 'Board', value: 'board', icon: 'grid', iconOnly: true }]} />
+        options={[{ label: 'Table', value: 'table', icon: 'table', iconOnly: true }, { label: 'Board', value: 'board', icon: 'kanban', iconOnly: true }]} />
     </div>
     {wrapped && bar}
   </>).container;
