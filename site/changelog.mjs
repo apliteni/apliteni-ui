@@ -3,7 +3,7 @@ export const RELEASES = [
     v: '0.251.0', date: '2026-12-15',
     changes: [
       ['added', 'A `.ui-prose` block sets rich text in the full width of its box, with headings h1 to h4, lists and tables that scroll when wide. ([#1159](https://github.com/apliteni/apliteni-ui/pull/1159))', ['Typography']],
-      ['added', 'An Edit repositories showcase: a dialog that edits a list of fields, with each Remove button beside its field at every width. ([#1156](https://github.com/apliteni/apliteni-ui/pull/1156))', ['Dialog']],
+      ['added', 'An Edit repositories showcase: a dialog that edits a list of fields, with an x button beside each field that removes its row. ([#1156](https://github.com/apliteni/apliteni-ui/pull/1156))', ['Dialog']],
       ['changed', 'Card titles and card section titles are 23px semibold in the display face, and 19px below 720px. ([#1159](https://github.com/apliteni/apliteni-ui/pull/1159))', ['Card']],
       ['changed', 'Drawer group titles are 15px semibold in the display face at every width. ([#1159](https://github.com/apliteni/apliteni-ui/pull/1159))', ['Drawer']],
       ['changed', 'Field help text and errors are 13px, help text takes the body ink, and row labels are medium weight. ([#1159](https://github.com/apliteni/apliteni-ui/pull/1159))', ['Inputs']],

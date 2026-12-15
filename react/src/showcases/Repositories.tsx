@@ -15,7 +15,7 @@ function RepositoryRows({ rows, onEdit, onRemove }: { rows: Row[]; onEdit: (key:
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'center', gap: 'var(--space-3)', width: '100%' }}>
           <input className="ui-input" id={at === 0 ? control.id : undefined} aria-label={`Repository ${at + 1}`} placeholder="owner/repository"
             value={row.name} onChange={event => onEdit(row.key, event.target.value)} />
-          <Button variant="ghost-danger" aria-label={`Remove ${row.name.trim() || `repository ${at + 1}`}`} onClick={() => onRemove(row.key)}>Remove</Button>
+          <Button variant="ghost-danger" icon="x" iconOnly aria-label={`Remove ${row.name.trim() || `repository ${at + 1}`}`} onClick={() => onRemove(row.key)} />
         </div>
       </div>)}
     </Card>

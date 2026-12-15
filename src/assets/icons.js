@@ -226,7 +226,8 @@ export const iconNames = Object.keys(ICONS);
 export const iconOnlyAllowed = {
   // A field's clear action joined close and dismiss on #979: the cross at the end of a field
   // empties that field and nothing else.
-  x: 'close or dismiss, or clear a field',
+  // Removing a row from an editable list joined them on Artur's answer in round rev_45612a69c57c (#1152).
+  x: 'close or dismiss, clear a field, or remove a row from a list',
   copy: 'copy to clipboard',
   moreHorizontal: 'overflow menu',
   moreVertical: 'overflow menu',
@@ -302,7 +303,7 @@ export const iconOnlyPanelRow = ['archive'];
 // "Copy project ID" is Copy naming what it copies.
 // stories/guidelines/iconography.test.js reads call sites against both maps.
 export const iconOnlyNames = {
-  x: ['close', 'dismiss', 'clear'],
+  x: ['close', 'dismiss', 'clear', 'remove'],
   copy: ['copy'],
   moreHorizontal: ['more'],
   moreVertical: ['more'],
