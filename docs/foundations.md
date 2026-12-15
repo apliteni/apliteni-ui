@@ -814,7 +814,7 @@ a colour keep the shorthand.
 
 `iconOnlyAllowed` and `iconMeanings` publish the two icon rules as data. They state which
 glyphs may appear without a word and what each glyph means. In or beside a field, `eye` shows its
-value, `eyeOff` hides it, `x` clears it and `copy` copies it. `eye`, `eyeOff` and `x` use the
+value, `eyeOff` hides it, `x` clears it and `copy` copies it. Beside a field in a list of rows, `x` removes that row. `eye`, `eyeOff` and `x` use the
 Lucide paths.
 
 **A status glyph is circled.** A circled glyph reports a state. A bare glyph names an action.
