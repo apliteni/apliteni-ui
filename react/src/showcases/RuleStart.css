@@ -4,6 +4,12 @@
 
 .rule-start__or { margin: 0; }
 
+.rule-start__amount { max-width: calc(5 * var(--space-8)); }
+
+@media (pointer: coarse) {
+  .rule-start__rows { gap: var(--tap-gap) var(--space-8); --tap-clear-x: var(--tap-min); --tap-clear-y: var(--tap-min); }
+}
+
 @media (max-width: 560px) {
   .rule-start__rows { grid-template-columns: minmax(0, 1fr); }
 }

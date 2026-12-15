@@ -109,7 +109,9 @@ export function RuleStart({ defaultOpen = false, defaultStart, defaultSentence =
       <option value="">Choose a time</option>
       {TIMES.map((time) => <option key={time}>{time}</option>)}
     </SelectField>
-    <TextField label="Amount" before="€" inputMode="decimal" value={draft.amount} onChange={edit('amount')} />
+    <div className="rule-start__amount">
+      <TextField label="Amount" before="€" inputMode="decimal" value={draft.amount} onChange={edit('amount')} />
+    </div>
   </>;
 
   const footer = draft

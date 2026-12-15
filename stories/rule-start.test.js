@@ -51,6 +51,14 @@ const readPage = () => {
     inDialog: Boolean(dialog?.contains(active)),
     focus: (active?.labels?.[0] ?? active)?.getAttribute('aria-label') ?? (active?.labels?.[0] ?? active)?.textContent?.trim() ?? null,
     columns: new Set([...document.querySelectorAll('.rule-start__rows input')].map((radio) => Math.round(radio.getBoundingClientRect().left))).size,
+    coarse: matchMedia('(pointer: coarse)').matches,
+    layers: [...document.querySelectorAll('.rule-start__rows input')].map((radio) => {
+      const layer = getComputedStyle(radio, '::before');
+      return Math.min(parseFloat(layer.width), parseFloat(layer.height));
+    }),
+    gaps: [...document.querySelectorAll('.rule-start__rows')].flatMap((rows) => [parseFloat(getComputedStyle(rows).rowGap), parseFloat(getComputedStyle(rows).columnGap)]),
+    amount: [...document.querySelectorAll('[role="dialog"] input')].find((input) => input.labels?.[0]?.textContent.trim() === 'Amount')
+      ?.closest('.ui-field')?.getBoundingClientRect().width ?? null,
   };
 };
 
@@ -104,6 +112,10 @@ async function walk(page, name, how, width) {
   state = await step(page, `${name}, open`, state, { open: true });
   assert.equal(state.focus, 'Set a share aside', `${name}: the first start does not take the focus`);
   assert.equal(state.columns, width <= 560 ? 1 : 2, `${name}: the starts stand in ${state.columns} columns`);
+  if (state.coarse) {
+    assert.ok(state.layers.every((side) => side >= 44), `${name}: a radio's tap layer is ${Math.min(...state.layers)} px, under 44`);
+    assert.ok(state.gaps.every((gap) => gap >= 20), `${name}: the starts stand ${Math.min(...state.gaps)} px apart, under 20`);
+  }
 
   const create = dialog.getByRole('button', { name: 'Create draft' });
   assert.equal(await create.isDisabled(), true, `${name}: Create draft is enabled with no start`);
@@ -135,6 +147,7 @@ async function walk(page, name, how, width) {
   state = await step(page, `${name}, Create draft`, state, { open: true });
   assert.equal(await nameField.inputValue(), how === 'key' ? 'Repeat a transfer' : 'Keep a target balance', `${name}: the start does not give the name`);
   assert.equal(await dialog.getByRole('combobox', { name: 'When' }).inputValue(), 'Every Friday', `${name}: the sentence does not fill the fields`);
+  assert.ok(state.amount <= 160, `${name}: the Amount field is ${state.amount} px wide, wider than its input`);
 
   await press(page, dialog.getByRole('button', { name: 'Back' }), how);
   await dialog.getByRole('group', { name: 'Start from' }).waitFor();
