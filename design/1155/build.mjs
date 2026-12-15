@@ -1,10 +1,12 @@
 import { build } from 'vite';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
 
-const variants = { a: 'Line and fill', b: 'Line with end point', c: 'Line with change' };
-await mkdir('/tmp/designer-1155-apliteni-ui', { recursive: true });
-const outDir = await mkdtemp('/tmp/designer-1155-apliteni-ui/build-');
+const variants = { a: 'Line and fill', b: 'Line with end point' };
+const scratch = join(tmpdir(), basename(process.cwd()));
+await mkdir(scratch, { recursive: true });
+const outDir = await mkdtemp(join(scratch, 'build-'));
 try {
   await build({ root: 'design/1155', base: './', logLevel: 'warn', resolve: { alias: [
     { find: '@apliteni/apliteni-ui/react/css', replacement: resolve('react/dist/index.css') },
@@ -14,6 +16,8 @@ try {
     { find: '@apliteni/apliteni-ui', replacement: resolve('src/index.js') },
   ] }, build: { outDir } });
   let html = await readFile(`${outDir}/index.html`, 'utf8');
+  const fonts = await readFile('design/1155/fonts.css', 'utf8');
+  html = html.replace(/<link[^>]*href="https:\/\/fonts\.[^>]+>/g, '').replace('</head>', `<style>${fonts}</style></head>`);
   const js = html.match(/<script type="module"[^>]*src="([^"]+)"[^>]*><\/script>/);
   const script = await readFile(resolve(outDir, js[1]), 'utf8');
   html = html.replace(js[0], () => `<script type="module">${script}</script>`);

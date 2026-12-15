@@ -1,0 +1,26 @@
+[
+  {
+    "file": "variant-a",
+    "theme": "light",
+    "axe": "[]",
+    "selfCheck": "Not measured: the self-check script throws a TypeError when reading trim from an undefined value."
+  },
+  {
+    "file": "variant-a",
+    "theme": "dark",
+    "axe": "[]",
+    "selfCheck": "Not measured: the self-check script throws a TypeError when reading trim from an undefined value."
+  },
+  {
+    "file": "variant-b",
+    "theme": "light",
+    "axe": "[]",
+    "selfCheck": "Not measured: the self-check script throws a TypeError when reading trim from an undefined value."
+  },
+  {
+    "file": "variant-b",
+    "theme": "dark",
+    "axe": "[]",
+    "selfCheck": "Not measured: the self-check script throws a TypeError when reading trim from an undefined value."
+  }
+]

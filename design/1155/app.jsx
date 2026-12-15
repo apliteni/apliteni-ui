@@ -179,6 +179,7 @@ function App() {
   return <AppShell sections={sections} pathname="/products" title="Products" word="Ledger" width="wide"
     account={{ name: 'Mara Lindqvist', email: 'mara@example.com' }} onSignOut={() => {}}
     renderLink={(section, props) => <a {...props} onClick={(event) => { props.onClick?.(event); event.preventDefault(); }} />}>
+    <p className="ui-wizard__state">All data is fabricated.</p>
     <Card>
       <DataTable columns={columns} rows={products} selectable={false} pager={false} scrollLabel="Products"
         caption="Products with the MRR, the expenses and a 4-week trend of each" />

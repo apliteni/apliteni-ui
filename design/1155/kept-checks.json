@@ -1,0 +1,182 @@
+[
+  {
+    "file": "variant-a",
+    "theme": "light",
+    "size": [
+      390,
+      844
+    ],
+    "check": {
+      "overflow": false,
+      "track": null,
+      "dialog": null,
+      "width": 390,
+      "disclosures": 1
+    }
+  },
+  {
+    "file": "variant-a",
+    "theme": "light",
+    "size": [
+      844,
+      390
+    ],
+    "check": {
+      "overflow": false,
+      "track": null,
+      "dialog": null,
+      "width": 829,
+      "disclosures": 1
+    }
+  },
+  {
+    "file": "variant-a",
+    "theme": "light",
+    "size": [
+      1280,
+      800
+    ],
+    "check": {
+      "overflow": false,
+      "track": null,
+      "dialog": null,
+      "width": 1280,
+      "disclosures": 1
+    }
+  },
+  {
+    "file": "variant-a",
+    "theme": "dark",
+    "size": [
+      390,
+      844
+    ],
+    "check": {
+      "overflow": false,
+      "track": null,
+      "dialog": null,
+      "width": 390,
+      "disclosures": 1
+    }
+  },
+  {
+    "file": "variant-a",
+    "theme": "dark",
+    "size": [
+      844,
+      390
+    ],
+    "check": {
+      "overflow": false,
+      "track": null,
+      "dialog": null,
+      "width": 829,
+      "disclosures": 1
+    }
+  },
+  {
+    "file": "variant-a",
+    "theme": "dark",
+    "size": [
+      1280,
+      800
+    ],
+    "check": {
+      "overflow": false,
+      "track": null,
+      "dialog": null,
+      "width": 1280,
+      "disclosures": 1
+    }
+  },
+  {
+    "file": "variant-b",
+    "theme": "light",
+    "size": [
+      390,
+      844
+    ],
+    "check": {
+      "overflow": false,
+      "track": null,
+      "dialog": null,
+      "width": 390,
+      "disclosures": 1
+    }
+  },
+  {
+    "file": "variant-b",
+    "theme": "light",
+    "size": [
+      844,
+      390
+    ],
+    "check": {
+      "overflow": false,
+      "track": null,
+      "dialog": null,
+      "width": 829,
+      "disclosures": 1
+    }
+  },
+  {
+    "file": "variant-b",
+    "theme": "light",
+    "size": [
+      1280,
+      800
+    ],
+    "check": {
+      "overflow": false,
+      "track": null,
+      "dialog": null,
+      "width": 1280,
+      "disclosures": 1
+    }
+  },
+  {
+    "file": "variant-b",
+    "theme": "dark",
+    "size": [
+      390,
+      844
+    ],
+    "check": {
+      "overflow": false,
+      "track": null,
+      "dialog": null,
+      "width": 390,
+      "disclosures": 1
+    }
+  },
+  {
+    "file": "variant-b",
+    "theme": "dark",
+    "size": [
+      844,
+      390
+    ],
+    "check": {
+      "overflow": false,
+      "track": null,
+      "dialog": null,
+      "width": 829,
+      "disclosures": 1
+    }
+  },
+  {
+    "file": "variant-b",
+    "theme": "dark",
+    "size": [
+      1280,
+      800
+    ],
+    "check": {
+      "overflow": false,
+      "track": null,
+      "dialog": null,
+      "width": 1280,
+      "disclosures": 1
+    }
+  }
+]
