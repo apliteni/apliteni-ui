@@ -236,6 +236,18 @@ It checks Chromium only, in the light theme with the default accent. After Remov
 move the focus, so the walk checks that the focus stays where the browser puts it and that Tab returns
 it to the dialog.
 
+## Check the band switches locally
+
+Before opening a PR that changes the Product switch or Business switch showcase, or the band control
+of `AppShell`, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js BAND_SWITCHES=1 node --test stories/band-switches.test.js`.
+It picks a product and a business by key, by pointer and under reduced motion, in the side band or
+in the menu drawer. It checks that a product pick closes the drawer, that a business pick keeps it
+open, that the new dot goes with no tile moving, and that each switch has a 44px tap layer to a
+coarse pointer. It runs on the devices of the rule start dialog check. `BAND_SWITCHES=phone` runs
+the phone in portrait and landscape only. CI skips this check because Playwright is not a
+dependency. It checks Chromium only, in the light theme with the default accent.
+
 ## Check the code smell limits locally
 
 `.smells.json` records the limits of the React workspace's TypeScript: function lines, complexity,
