@@ -201,7 +201,6 @@ strong {
   line-height: var(--line-section);
 }
 
-.ui-prose { max-width: var(--prose-body); }
 .ui-prose > * + * { margin-top: var(--space-4); }
 .ui-prose :is(h1, h2, h3, h4) { color: var(--strong); }
 .ui-prose h1 {

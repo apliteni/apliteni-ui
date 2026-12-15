@@ -217,7 +217,8 @@ setting row, and the error of a field. Each stands 4px under its label or contro
 is regular. A setting row's label and a group's legend are medium.
 
 **Rich text takes `.ui-prose`.** Put the class on the box that holds the HTML of a text editor or
-of Markdown. The column stops at `--prose-body`. The headings `h1` to `h4` are 29, 23, 19 and 15px
+of Markdown. The text fills the width of that box, so set the width with the layout. Give it room
+for at least about 45 characters a line. The headings `h1` to `h4` are 29, 23, 19 and 15px
 in the display face. A list is indented 24px, and a nested list takes an en dash. A numbered list
 and a table use tabular figures. Put a wide table in `.ui-prose__scroll` with `role="region"`, an
 `aria-label` and `tabindex="0"`, so it scrolls in its own box.
