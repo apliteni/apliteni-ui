@@ -607,13 +607,14 @@ it('follows a drag, and Escape puts the widths back to where the drag started', 
   // A key after the drag shows the ring.
   expect(second!.matches(ring)).toBe(true);
   // A drag that ends keeps its width, and a drag that the browser cancels goes back.
-  fireEvent.pointerDown(second!, { button: 0, pointerId: 2, clientX: 560 });
-  fireEvent.pointerMove(second!, { pointerId: 2, clientX: 592 });
-  fireEvent.pointerUp(second!, { pointerId: 2, clientX: 592 });
+  // Why: jsdom's setPointerCapture accepts only the mouse pointer, id 1.
+  fireEvent.pointerDown(second!, { button: 0, pointerId: 1, clientX: 560 });
+  fireEvent.pointerMove(second!, { pointerId: 1, clientX: 592 });
+  fireEvent.pointerUp(second!, { pointerId: 1, clientX: 592 });
   expect(onResize).toHaveBeenLastCalledWith([240, 352]);
-  fireEvent.pointerDown(second!, { button: 0, pointerId: 3, clientX: 560 });
-  fireEvent.pointerMove(second!, { pointerId: 3, clientX: 520 });
-  fireEvent.pointerCancel(second!, { pointerId: 3 });
+  fireEvent.pointerDown(second!, { button: 0, pointerId: 1, clientX: 560 });
+  fireEvent.pointerMove(second!, { pointerId: 1, clientX: 520 });
+  fireEvent.pointerCancel(second!, { pointerId: 1 });
   expect(onResize).toHaveBeenLastCalledWith([240, 352]);
   // A right button starts no drag.
   onResize.mockClear();
