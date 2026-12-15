@@ -941,7 +941,7 @@ function tabSearchHead(event: ReactKeyboardEvent, panel: HTMLElement | null, fie
   const target = event.target as HTMLElement;
   const current = actions.indexOf(target);
   let next: HTMLElement | undefined;
-  if (target === field && event.shiftKey) next = actions.at(-1);
+  if (target === field && event.shiftKey) next = actions[actions.length - 1];
   if (current >= 0) {
     next = event.shiftKey ? actions[current - 1] : actions[current + 1] ?? field;
   }
