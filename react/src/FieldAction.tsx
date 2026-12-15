@@ -70,11 +70,11 @@ export function CopyGlyph({ value, label, disabled, onCopy }: CopyButtonProps) {
   </>;
 }
 
-/** Empties a field as typing would, so a controlled field's onChange runs, then focuses it. */
-export function clearInput(input: HTMLInputElement) {
+/** Empties a field as typing would, so a controlled field's onChange runs. With `focusAfterAction` it then focuses the field; by default the focus stays where the browser puts it. */
+export function clearInput(input: HTMLInputElement, focusAfterAction = false) {
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, '');
   input.dispatchEvent(new Event('input', { bubbles: true }));
-  input.focus();
+  if (focusAfterAction) input.focus();
 }
 
 /**

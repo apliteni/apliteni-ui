@@ -392,11 +392,11 @@ it('declares the page-size scale outright, naming no module a consumer cannot re
 // that has run. Where the browser case matters the tests below blur by hand,
 // and no assertion depends on that timer.
 
-function EndHarness({ start, loadingFor = 0, variant }: { start: number; loadingFor?: number; variant?: PaginationProps['variant'] }) {
+function EndHarness({ start, loadingFor = 0, variant, focusAfterAction = false }: { start: number; loadingFor?: number; variant?: PaginationProps['variant']; focusAfterAction?: boolean }) {
   const [page, setPage] = useState(start);
   const [loading, setLoading] = useState(false);
   return <>
-    <Pagination page={page} pageSize={10} total={490} loading={loading} variant={variant}
+    <Pagination page={page} pageSize={10} total={490} loading={loading} variant={variant} focusAfterAction={focusAfterAction}
       onPageChange={(p) => {
         setPage(p);
         if (loadingFor) setLoading(true);
@@ -418,7 +418,7 @@ function dropFocusToBody() {
 }
 
 it('moves focus to the step that still has somewhere to go when Next runs into the end', async () => {
-  render(<EndHarness start={48} />);
+  render(<EndHarness start={48} focusAfterAction />);
   named('Next page').focus();
   await userEvent.keyboard('{Enter}');
   expect(named('Next page')).toBeDisabled();
@@ -427,7 +427,7 @@ it('moves focus to the step that still has somewhere to go when Next runs into t
 
 it('does the same at the other end, for First and for Prev', async () => {
   // #953: the steps strip removes First on page 1, so focus goes on from the step that is gone.
-  const first = render(<EndHarness start={3} />);
+  const first = render(<EndHarness start={3} focusAfterAction />);
   named('First page').focus();
   await userEvent.keyboard('{Enter}');
   expect(screen.queryByRole('button', { name: 'First page' })).toBeNull();
@@ -435,14 +435,14 @@ it('does the same at the other end, for First and for Prev', async () => {
   expect(document.activeElement).toBe(named('Next page'));
   first.unmount();
 
-  const jump = render(<EndHarness start={3} variant="jump" />);
+  const jump = render(<EndHarness start={3} variant="jump" focusAfterAction />);
   named('First').focus();
   await userEvent.keyboard('{Enter}');
   expect(named('First')).toBeDisabled();
   expect(document.activeElement).toBe(named('Next'));
   jump.unmount();
 
-  render(<EndHarness start={2} />);
+  render(<EndHarness start={2} focusAfterAction />);
   named('Previous page').focus();
   await userEvent.keyboard('{Enter}');
   expect(named('Previous page')).toBeDisabled();
@@ -454,7 +454,7 @@ it('recovers from Last as well, onto the nearest step that is still live', async
   // The body case — what a browser leaves focus on — is driven by hand in the
   // loading test below. The pager moves focus in the same act as the press, so
   // jsdom's later blur of the dead control finds Prev focused and does nothing.
-  render(<EndHarness start={20} variant="jump" />);
+  render(<EndHarness start={20} variant="jump" focusAfterAction />);
   const last = named('Last');
   last.focus();
   await userEvent.keyboard('{Enter}');
@@ -486,7 +486,7 @@ it('waits out a load, then puts focus back where the reader pressed', async () =
   // loses focus, not only a press into an end. Nothing moves while it is busy;
   // once the page has arrived the reader is put back on the control they
   // pressed, or on the nearest live one if that has run out of pages.
-  render(<EndHarness start={10} loadingFor={1} />);
+  render(<EndHarness start={10} loadingFor={1} focusAfterAction />);
   const next = named('Next page');
   next.focus();
   await userEvent.keyboard('{Enter}');
@@ -496,6 +496,16 @@ it('waits out a load, then puts focus back where the reader pressed', async () =
   await act(async () => { named('Arrived').click(); });   // .click() moves no focus
   expect(next).toBeEnabled();
   expect(document.activeElement).toBe(next);
+});
+
+it('leaves the focus on the dead step after a press into an end by default', async () => {
+  render(<EndHarness start={48} />);
+  named('Next page').focus();
+  await userEvent.keyboard('{Enter}');
+  expect(named('Next page')).toBeDisabled();
+  // A browser drops a disabled step to <body>; jsdom may keep it on the dead step. The pager moved it nowhere.
+  expect([named('Next page'), document.body]).toContain(document.activeElement);
+  expect(named('Previous page')).not.toHaveFocus();
 });
 
 it('leaves focus where the reader took it while the page was loading', async () => {

@@ -45,7 +45,7 @@ it('is a searchbox named by ariaLabel, with no visible label', () => {
 
 // The kit draws one cross while the field holds text, and the browser draws none (#517, #979).
 it('draws the kit clear cross only while the field holds text, and leaves the browser none', async () => {
-  const { container } = render(<SearchField ariaLabel="Search invoices" />);
+  const { container } = render(<SearchField ariaLabel="Search invoices" focusAfterAction />);
   expect(container.querySelector('button')).toBeNull();
   await userEvent.type(screen.getByRole('searchbox'), 'Northwind');
   const clear = screen.getByRole('button', { name: 'Clear search' });
@@ -57,6 +57,16 @@ it('draws the kit clear cross only while the field holds text, and leaves the br
   expect(container.querySelector('button')).toBeNull();
   const css = readRepo('../../src/styles/input.css');
   expect(css).toMatch(/\.ui-input\[type="search"\]::-webkit-search-cancel-button\s*\{[^}]*display:\s*none/);
+});
+
+// A clear is an action, so by default the focus stays where the browser puts it, which is the
+// body once the cross goes with the text it cleared.
+it('leaves the focus alone after a clear by default', async () => {
+  render(<SearchField ariaLabel="Search invoices" />);
+  await userEvent.type(screen.getByRole('searchbox'), 'Northwind');
+  await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+  expect(screen.getByRole('searchbox')).toHaveValue('');
+  expect(document.activeElement).toBe(document.body);
 });
 
 // A controlled field hears the clear through its own onChange, as it hears typing.

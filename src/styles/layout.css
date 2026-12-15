@@ -371,7 +371,7 @@
 .ui-app--topbar > .ui-app__rail > .ui-app__head { height: var(--ui-app-band); padding-bottom: 0; }
 
 /* Drawn as a field, behaving as a button. The hairline and the radius are the
-   field's — src/styles/input.css:24 `.ui-input,` sets both — because what it looks
+   field's — src/styles/input.css:25 `.ui-input,` sets both — because what it looks
    like is the point. The STEP is not, and that is the one thing this control does
    differently from every other field in the kit: the reason is on the declaration
    below. It gives way before anything else on the band.
@@ -486,7 +486,7 @@
    squeezed under that basis — 6rem, about as narrow as a placeholder plus a word
    of what you typed. min-width:0 keeps an input's automatic minimum (its `size`
    attribute, ~20 characters) from setting a floor well above the basis. */
-.ui-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ui-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; --link-room: var(--space-1); }
 /* A control row belongs to the block it narrows rather than standing beside it,
    so it sits one inner gap above that block, closer than the stack's gap between
    two blocks that are each their own subject. Both page stacks, so a filter bar
@@ -620,7 +620,7 @@
   .ui-app__drawer .ui-nav__item,
   .ui-app__drawer .ui-app__user-trigger { min-height: 44px; }
   .ui-app__main { padding: 28px var(--space-4) 56px; }
-  .ui-app__main h1 { font-size: var(--text-xl); line-height: var(--line-section); }
+  .ui-app__main h1:where(:not(.ui-prose h1)) { font-size: var(--text-xl); line-height: var(--line-section); }
   /* A settings row is label-beside-control, and below this step any control that does
      not fit beside its label drops under it. A row that holds a choice wraps this way at
      every width, in card.css. Scoped to the shell, because a card row outside a shell

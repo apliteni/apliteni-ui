@@ -21,6 +21,7 @@ export type AccountWindowProps = {
   onSectionChange?: (id: string) => void;
   /** The dialog's name. The section title is its heading. */
   label?: string;
+  focusAfterAction?: boolean;
 };
 
 // Modal's shell and ./dialog's behaviour, with SidebarNav as the rail. A section is a place
@@ -30,7 +31,7 @@ export type AccountWindowProps = {
 // sections. `view` names it, and AccountWindow.css shows it. Wider, both show and `view`
 // changes nothing.
 export function AccountWindow({
-  open, onClose, reader, sections, section, defaultSection, onSectionChange, label,
+  open, onClose, reader, sections, section, defaultSection, onSectionChange, label, focusAfterAction = false,
 }: AccountWindowProps) {
   const words = useKitWords({ account: label });
   const titleId = useId();
@@ -53,9 +54,10 @@ export function AccountWindow({
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
+    if (!focusAfterAction) return;
     if (view === 'sections') rail.current?.querySelector<HTMLElement>('[aria-current="true"]')?.focus();
     else back.current?.focus();
-  }, [view, currentId]);
+  }, [view, currentId, focusAfterAction]);
 
   if (!mounted) return null;
   const current = sections.find(s => s.id === currentId) ?? sections[0];

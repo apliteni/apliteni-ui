@@ -82,6 +82,7 @@ export type AppShellProps = AppShellNav & {
   /** Spread linkProps onto the router link, including children and onClick. */
   renderLink?: (section: AppShellLink, linkProps: ComponentPropsWithoutRef<'a'>) => ReactNode;
   bookmarks?: AppShellBookmarks;
+  focusAfterAction?: boolean;
 };
 
 export type { AppShellBookmark, AppShellBookmarks };
@@ -109,7 +110,7 @@ function PageHead({ back, title, lede, actions, tools, head, band, mark }: Pick<
 
 export function AppShell({ sections, groups, pathname, title, children, word = 'apliteni-ui', brand, layout = 'topbar', drawerSide,
   brandHref = '/', width = 'centered', back, lede, actions, tools, head, bandControl, headControl, bandActions, account, accountItems = [], onSignOut,
-  searchLabel, defaultCollapsed = false, palette, onNavigate, renderLink, bookmarks }: AppShellProps) {
+  searchLabel, defaultCollapsed = false, palette, onNavigate, renderLink, bookmarks, focusAfterAction = false }: AppShellProps) {
   const words = useKitWords({ search: searchLabel });
   const uid = useId();
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
@@ -130,7 +131,7 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
   const findPage = (items: AppShellBookmark[]) => items.findIndex(item => path(item.href) === current);
   const bookmarkHold = useBookmarkHold(bookmarks);
   const mark = bookmarks && title != null
-    && <BookmarkToggle bookmarks={bookmarks} hold={bookmarkHold} find={findPage} page={{ href: pathname, label: title }} />;
+    && <BookmarkToggle bookmarks={bookmarks} hold={bookmarkHold} find={findPage} page={{ href: pathname, label: title }} focusAfterAction={focusAfterAction} />;
 
   useEffect(() => { setCollapsed(railCollapsed() ?? defaultCollapsed); }, [defaultCollapsed]);
   useEffect(() => { setMenu(false); setSearch(false); }, [pathname]);

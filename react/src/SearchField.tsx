@@ -11,6 +11,9 @@ export type SearchFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type
   /** The whole group's width, for a field that sizes to its expected input instead
       of growing across the toolbar row. */
   width?: string;
+  /** Move the focus back to the field after a clear. Off by default: the focus stays where
+      the browser puts it. A direct tap on the field still focuses it. */
+  focusAfterAction?: boolean;
 };
 
 /**
@@ -20,12 +23,13 @@ export type SearchFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type
  * its own, so the toolbar's row rule and the field's focus ring reach it from
  * the kit's stylesheet.
  *
- * While the field holds text, a kit cross at its end clears it and gives the field the
- * focus. `input.css` hides the browser's own cross, so the field shows one.
+ * While the field holds text, a kit cross at its end clears it. With `focusAfterAction` the clear
+ * also gives the field the focus; by default the focus stays where the browser puts it, and a
+ * direct tap on the field still focuses it. `input.css` hides the browser's own cross, so the field shows one.
  * why: docs/components/forms.md#search-field
  */
 export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
-  { ariaLabel, size, width, className, ...props }, ref,
+  { ariaLabel, size, width, focusAfterAction = false, className, ...props }, ref,
 ) {
   const input = useRef<HTMLInputElement | null>(null);
   const { hasText, track } = useHasText(input, props.value, props.defaultValue);
@@ -35,12 +39,14 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
   };
   // icon() already marks the svg aria-hidden, so the slot adds no name of its
   // own and `ariaLabel` stays the control's whole name.
-  return <div className="ui-input-group ui-input-action ui-tap" onClick={() => input.current?.focus()} style={width ? { width, flex: 'none' } : undefined}>
+  return <div className="ui-input-group ui-input-action ui-tap"
+    onClick={(event) => { if (focusAfterAction || !(event.target as Element).closest('button')) input.current?.focus(); }}
+    style={width ? { width, flex: 'none' } : undefined}>
     <span className="ui-input-group__icon" dangerouslySetInnerHTML={{ __html: icon('search') }} />
     <input ref={setRef} {...props} type="search" aria-label={ariaLabel}
       onInput={event => { track(event); props.onInput?.(event); }}
       className={['ui-input', size === 'sm' && 'ui-input--sm', size === 'md' && 'ui-input--md', size === 'lg' && 'ui-input--lg', className].filter(Boolean).join(' ')} />
     {hasText && !props.disabled && !props.readOnly && <GlyphAction glyph="x" name="Clear search"
-      onClick={() => { if (input.current) clearInput(input.current); }} />}
+      onClick={() => { if (input.current) clearInput(input.current, focusAfterAction); }} />}
   </div>;
 });

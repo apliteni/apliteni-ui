@@ -16,7 +16,7 @@ const catalogue: AddFilter[] = [
 // is measurable: a consumer that answers it a tick later owns where focus goes.
 function Adding({ add = catalogue, onAdd, ...rest }: { add?: AddFilter[]; onAdd?: (id: string, value: string | undefined) => void; filters?: Filter[]; busy?: boolean; disabled?: boolean }) {
   const [items, setItems] = useState<Filter[]>(rest.filters ?? [filters[0]]);
-  return <FilterBar {...rest} filters={items} add={add} onClear={() => {}} onChange={() => {}}
+  return <FilterBar {...rest} filters={items} add={add} focusAfterAction onClear={() => {}} onChange={() => {}}
     onAdd={(id, value) => {
       onAdd?.(id, value);
       const entry = catalogue.find(f => f.id === id);
@@ -70,12 +70,12 @@ it('marks the valueless chip so the sheet can give it the placeholder ink', () =
 // keeps a wording the bar's own label drops. why: guidelines/labels-and-titles.md#say-the-noun-once
 function Example({ start = filters, between }: { start?: Filter[]; between?: ReactNode }) {
   const [items, setItems] = useState(start);
-  return <><FilterBar filters={items} onClear={() => setItems([])} onChange={() => setItems(items.map(f => ({ ...f, value: 'Active' })))} />
+  return <><FilterBar filters={items} focusAfterAction onClear={() => setItems([])} onChange={() => setItems(items.map(f => ({ ...f, value: 'Active' })))} />
     {between}<button type="button">Add filter</button></>;
 }
-it('moves focus to the next chip, then past the bar, when the app takes a focused chip away', () => {
+it('moves focus to the next chip, then past the bar, when the app takes a focused chip away and asks', () => {
   const props = callbacks();
-  const page = (items: Filter[]) => <><FilterBar filters={items} {...props} /><button type="button">Add filter</button></>;
+  const page = (items: Filter[]) => <><FilterBar filters={items} focusAfterAction {...props} /><button type="button">Add filter</button></>;
   const { rerender } = render(page(filters));
   screen.getByRole('button', { name: 'Region: All' }).focus();
   rerender(page([filters[1]]));
@@ -91,6 +91,16 @@ it('hands the focus to the action beside it when clearing empties the bar', asyn
   await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
   expect(screen.queryByRole('button', { name: 'Clear all' })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Add filter' })).toHaveFocus();
+});
+it('leaves the focus alone when clearing empties the bar by default', async () => {
+  function Plain() {
+    const [items, setItems] = useState(filters);
+    return <><FilterBar filters={items} onClear={() => setItems([])} onChange={() => {}} /><button type="button">Add filter</button></>;
+  }
+  render(<Plain />);
+  await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+  expect(screen.queryByRole('button', { name: 'Clear all' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Add filter' })).not.toHaveFocus();
 });
 // Each of these leaves a tab stop in the document, with a box a browser can still
 // measure, that refuses `focus()`. Handed the focus it drops the request silently
@@ -127,7 +137,7 @@ it('passes over a control that is asked for the focus and does not take it', asy
 // hand the focus to, and the emptied 0-high fieldset is still not a substitute.
 it('keeps the ring off its own empty box when nothing reachable stands beside it', async () => {
   const props = callbacks();
-  const beside = (items: Filter[]) => <><FilterBar filters={items} {...props} />
+  const beside = (items: Filter[]) => <><FilterBar filters={items} focusAfterAction {...props} />
     <button type="button" style={{ visibility: 'hidden' }}>Export</button></>;
   const { rerender } = render(beside(filters));
   screen.getByRole('button', { name: 'Region: All' }).focus();
@@ -172,7 +182,7 @@ it('responds to open prop changes after interaction', async () => {
 });
 it('restores focus after consecutive externally controlled removals', () => {
   const props = callbacks();
-  const beside = (items: Filter[]) => <><FilterBar filters={items} {...props} /><button type="button">Add filter</button></>;
+  const beside = (items: Filter[]) => <><FilterBar filters={items} focusAfterAction {...props} /><button type="button">Add filter</button></>;
   const { rerender } = render(beside(filters));
   screen.getByRole('button', { name: 'Region: All' }).focus();
   rerender(beside([filters[1]]));
@@ -209,9 +219,9 @@ it('chooses the next enabled chip even when an earlier chip is disabled', () => 
     { ...filters[1], id: 'next' },
     { ...filters[1], id: 'last', label: 'Last' },
   ];
-  const { rerender } = render(<FilterBar filters={items} {...props} />);
+  const { rerender } = render(<FilterBar filters={items} focusAfterAction {...props} />);
   screen.getAllByRole('button', { name: 'Region: All' })[1].focus();
-  rerender(<FilterBar filters={items.filter(f => f.id !== 'remove')} {...props} />);
+  rerender(<FilterBar filters={items.filter(f => f.id !== 'remove')} focusAfterAction {...props} />);
   expect(screen.getByRole('button', { name: 'Status: All' })).toHaveFocus();
 });
 
@@ -361,7 +371,7 @@ it('draws no add control without a catalogue or without onAdd', () => {
 // no add control is above: the focus leaves the bar for the consumer's own action.
 function Emptying({ start = filters, add = catalogue }: { start?: Filter[]; add?: AddFilter[] }) {
   const [items, setItems] = useState<Filter[]>(start);
-  return <><FilterBar filters={items} add={add} onAdd={() => {}}
+  return <><FilterBar filters={items} add={add} focusAfterAction onAdd={() => {}}
     onClear={() => setItems([])} onChange={() => {}} />
     <button type="button">Add filter</button></>;
 }
@@ -377,7 +387,7 @@ it('lands the focus on the add control when clearing empties the chips', async (
 });
 it('lands the focus on the add control when the app takes the last chip away', () => {
   const props = callbacks();
-  const page = (items: Filter[]) => <><FilterBar filters={items} add={catalogue} onAdd={() => {}} {...props} />
+  const page = (items: Filter[]) => <><FilterBar filters={items} add={catalogue} focusAfterAction onAdd={() => {}} {...props} />
     <button type="button">Add filter</button></>;
   const { rerender } = render(page([filters[0]]));
   screen.getByRole('button', { name: 'Region: All' }).focus();

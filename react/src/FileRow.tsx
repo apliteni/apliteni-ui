@@ -35,6 +35,7 @@ export type FileRowActions = {
   onCancel?: () => void;
   onReplace?: () => void;
   disabled?: boolean;
+  focusAfterAction?: boolean;
 };
 
 type RowActionsProps = FileRowActions & { status: string; retryable?: boolean; words: KitWords; nameId: string };
@@ -52,14 +53,14 @@ function RowActions({ status, retryable, onRemove, onRetry, onCancel, onReplace,
   </span>;
 }
 
-class RowFocus extends Component<{ className: string; children: ReactNode }> {
+class RowFocus extends Component<{ className: string; children: ReactNode; focusAfterAction?: boolean }> {
   row = createRef<HTMLDivElement>();
   getSnapshotBeforeUpdate() {
     return Boolean(this.row.current?.contains(document.activeElement));
   }
   componentDidUpdate(_props: unknown, _state: unknown, held: boolean) {
     const lost = !document.activeElement || document.activeElement === document.body;
-    if (held && lost) this.row.current?.querySelector('button')?.focus();
+    if (held && lost && this.props.focusAfterAction) this.row.current?.querySelector('button')?.focus();
   }
   render() {
     return <div ref={this.row} className={this.props.className}>{this.props.children}</div>;
@@ -78,7 +79,7 @@ export function FileRow({ file, removeLabel, retryLabel, ...actions }: FileRowAc
   const [stem, ext] = splitName(file.name);
   const hasBar = status === 'uploading' && file.progress !== undefined;
   const meta = metaText(file, word, words);
-  return <RowFocus className={cx('ui-drop__file', status === 'error' && 'ui-drop__file--failed')}>
+  return <RowFocus className={cx('ui-drop__file', status === 'error' && 'ui-drop__file--failed')} focusAfterAction={actions.focusAfterAction}>
     <span className="ui-drop__icon" aria-hidden="true"><Icon name={KIND_ICONS[file.kind ?? 'document']} /></span>
     <span className="ui-drop__text">
       <span className="ui-drop__name" id={nameId} title={file.name}>

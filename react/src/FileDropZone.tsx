@@ -25,6 +25,7 @@ export type FileDropZoneProps = {
   onReplace?: (file: FileDropFile, next: File) => void;
   onRemoveAll?: () => void;
   className?: string;
+  focusAfterAction?: boolean;
 };
 
 const REMOVE_ALL_FROM = 3;
@@ -42,15 +43,15 @@ const chosen = (input: HTMLInputElement) => {
   return files;
 };
 
-function useRefocus(part: RefObject<HTMLDivElement | null>, files: FileDropFile[]) {
+function useRefocus(part: RefObject<HTMLDivElement | null>, files: FileDropFile[], focusAfterAction: boolean) {
   const at = useRef<number | null>(null);
   useEffect(() => {
     if (at.current === null) return;
     const rows = part.current?.querySelectorAll('.ui-file__rows > li') ?? [];
     const row = rows[Math.min(at.current, rows.length - 1)];
     at.current = null;
-    (row?.querySelector('button') ?? part.current?.querySelector<HTMLElement>('.ui-file__input'))?.focus();
-  }, [part, files]);
+    if (focusAfterAction) (row?.querySelector('button') ?? part.current?.querySelector<HTMLElement>('.ui-file__input'))?.focus();
+  }, [part, files, focusAfterAction]);
   return (file?: FileDropFile) => { at.current = file ? files.indexOf(file) : 0; };
 }
 
@@ -76,14 +77,14 @@ function ZoneField({ id, full, open, over, disabled, accept, note, errors, input
   </div>;
 }
 
-type ZoneListProps = Pick<FileDropZoneProps, 'files' | 'limit' | 'disabled' | 'onRemove' | 'onRetry' | 'onCancel' | 'onRemoveAll'> & {
+type ZoneListProps = Pick<FileDropZoneProps, 'files' | 'limit' | 'disabled' | 'onRemove' | 'onRetry' | 'onCancel' | 'onRemoveAll' | 'focusAfterAction'> & {
   leaving: (file?: FileDropFile) => void;
   say: (words: string) => void;
   replace: (file: FileDropFile) => void;
   canReplace: boolean;
 };
 
-function ZoneList({ files, limit, disabled, onRemove, onRetry, onCancel, onRemoveAll, leaving, say, replace, canReplace }: ZoneListProps) {
+function ZoneList({ files, limit, disabled, onRemove, onRetry, onCancel, onRemoveAll, focusAfterAction = false, leaving, say, replace, canReplace }: ZoneListProps) {
   const words = useKitWords();
   const [asking, setAsking] = useState(false);
   const uploading = files.filter(file => (file.status ?? 'uploading') === 'uploading').length;
@@ -97,14 +98,14 @@ function ZoneList({ files, limit, disabled, onRemove, onRetry, onCancel, onRemov
         aria-haspopup="dialog" onClick={() => setAsking(true)}>{words.removeAll}</Button>}
       row={file => <FileRow file={file} disabled={disabled}
         onRemove={leave(onRemove, file)} onCancel={leave(cancel, file)} onRetry={withFile(onRetry, file)}
-        onReplace={canReplace ? () => replace(file) : undefined} />} />
+        onReplace={canReplace ? () => replace(file) : undefined} focusAfterAction={focusAfterAction} />} />
     <Confirm open={asking} danger title={words.removeAllTitle(files.length)} body={words.removeAllBody(uploading)}
       confirmLabel={words.removeAll} cancelLabel={words.keepFiles} onConfirm={removeAll} onCancel={() => setAsking(false)} />
   </div>;
 }
 
 export function FileDropZone(props: FileDropZoneProps) {
-  const { files, limit, accept, note, disabled, dragging, onFile, onFiles, onReplace, className } = props;
+  const { files, limit, accept, note, disabled, dragging, onFile, onFiles, onReplace, focusAfterAction = false, className } = props;
   const words = useKitWords();
   const id = useId();
   const part = useRef<HTMLDivElement>(null);
@@ -113,7 +114,7 @@ export function FileDropZone(props: FileDropZoneProps) {
   const replacing = useRef<FileDropFile | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [said, say] = useState('');
-  const leaving = useRefocus(part, files);
+  const leaving = useRefocus(part, files, focusAfterAction);
   const full = limit !== undefined && files.length >= limit;
   const open = !disabled && !full;
   const sort = (next: File[], old?: FileDropFile) => {

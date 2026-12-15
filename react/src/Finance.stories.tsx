@@ -26,7 +26,7 @@ function Example() {
     <Segmented label="Dataset view" size="sm" value={view} onChange={setView} appearance="underline" options={[{ label: 'Overview', value: 'overview' }, { label: 'Performance', value: 'performance' }]} />
     <div className="ui-toolbar">
     <SearchField size="sm" ariaLabel="Search companies" placeholder="Company" value={query} onChange={e => setQuery(e.currentTarget.value)} />
-    <FilterBar size="sm" clearVariant="link" clearLabel="Clear" filters={filters} add={catalogue} onClear={() => setFilters([])} onChange={(id, value) => setFilters(filters.map(f => f.id === id ? { ...f, value: value || '' } : f))}
+    <FilterBar size="sm" clearVariant="link" clearLabel="Clear" filters={filters} add={catalogue} focusAfterAction onClear={() => setFilters([])} onChange={(id, value) => setFilters(filters.map(f => f.id === id ? { ...f, value: value || '' } : f))}
       onAdd={(id, value) => { const entry = catalogue.find(f => f.id === id); if (entry) setFilters(current => [...current, { ...entry, value: value || '' }]); }} />
     </div>
     <DataTable rows={rows.filter(r => r.name.toLowerCase().includes(query.trim().toLowerCase()) && filters.every(f => !f.value || r[f.id as 'sector' | 'market'] === f.value))} pager={false} empty="No companies match these filters." selectable={false} density="compact" stickyHeader pinnedIdentity scrollLabel="Company comparison"

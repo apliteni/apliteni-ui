@@ -81,10 +81,10 @@ it.each([
   expect(() => expectSameSubtree(container.firstElementChild!, VANILLA.saved[variant], variant)).toThrow();
 });
 
-function bannerPage(onDismiss = vi.fn(), title: ReactNode = 'Scheduled reports') {
+function bannerPage(onDismiss = vi.fn(), title: ReactNode = 'Scheduled reports', focusAfterAction = false) {
   const view = render(
     <div>
-      <Callout title={title} level={3} onDismiss={onDismiss} media={<svg data-testid="picture" />}
+      <Callout title={title} level={3} onDismiss={onDismiss} focusAfterAction={focusAfterAction} media={<svg data-testid="picture" />}
         actions={<Button size="sm">Schedule a report</Button>}>
         Send a report to your team each Monday.
       </Callout>
@@ -126,7 +126,7 @@ it('draws no close button on a banner without onDismiss', () => {
 it('removes the banner at once under reduced motion and moves the focus to the content after it', async () => {
   reduceMotion(true);
   const user = userEvent.setup();
-  const { banner, onDismiss, getByRole } = bannerPage();
+  const { banner, onDismiss, getByRole } = bannerPage(undefined, undefined, true);
   await user.click(getByRole('button', { name: 'Close' }));
   expect(banner).not.toBeInTheDocument();
   expect(onDismiss).toHaveBeenCalledOnce();
@@ -135,7 +135,7 @@ it('removes the banner at once under reduced motion and moves the focus to the c
 
 it('folds the banner, then removes it when its height transition ends', () => {
   reduceMotion(false);
-  const { banner, onDismiss, getByRole } = bannerPage();
+  const { banner, onDismiss, getByRole } = bannerPage(undefined, undefined, true);
   fireEvent.click(getByRole('button', { name: 'Close' }));
   fireEvent.click(getByRole('button', { name: 'Close' }));
   expect(banner).toHaveClass('is-folding');
@@ -158,13 +158,22 @@ it('moves the focus to the first control after the banner when the next block ta
   const user = userEvent.setup();
   const { getByRole } = render(
     <main>
-      <div><Callout title="Scheduled reports" onDismiss={() => {}}>Send a report each Monday.</Callout></div>
+      <div><Callout title="Scheduled reports" focusAfterAction onDismiss={() => {}}>Send a report each Monday.</Callout></div>
       <p>No reports yet.</p>
       <div><a href="#new">New report</a></div>
     </main>,
   );
   await user.click(getByRole('button', { name: 'Close' }));
   expect(getByRole('link', { name: 'New report' })).toHaveFocus();
+});
+
+it('leaves the focus alone after closing the banner by default', async () => {
+  reduceMotion(true);
+  const user = userEvent.setup();
+  const { banner, getByRole } = bannerPage();
+  await user.click(getByRole('button', { name: 'Close' }));
+  expect(banner).not.toBeInTheDocument();
+  expect(getByRole('region', { name: 'Reports' })).not.toHaveFocus();
 });
 
 it('closes a banner with nothing to focus after it and leaves the focus on the page', async () => {

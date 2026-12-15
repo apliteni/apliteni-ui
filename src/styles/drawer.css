@@ -223,20 +223,15 @@
    as a table head, so a heading and a table head read as one kind of line.
    why: docs/components/overlays.md#drawer */
 .ui-drawer__section + .ui-drawer__section { margin-top: var(--space-8); }
-/* An h3, and it opts out of the display face for the reason .ui-drawer__title does.
-   why: docs/foundations.md#typefaces */
+/* why: docs/foundations.md#labels-and-titles */
 .ui-drawer__section-title {
   margin: 0 0 var(--space-2);
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--border);
-  /* The quiet group title of a flat card and a card section, in both themes, with its
-     line. #987 why: docs/foundations.md#labels-and-titles */
-  color: var(--text);
-  font-family: var(--font-sans);
-  /* rank: card-title */
-  font-size: var(--text-lg);
-  font-weight: var(--weight-normal);
-  line-height: var(--line-body);
+  color: var(--strong);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-compact);
 }
 /* The record's lead figure: a <dl> of one label over its value, with a status badge
    beside the value. It stands in a group with no heading, before the other groups.

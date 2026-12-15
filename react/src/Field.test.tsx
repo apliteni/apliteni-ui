@@ -270,7 +270,7 @@ it('shows and hides a password with the eye, and names it by the verb and the fi
 
 it('clears a field with the cross, which shows only while the field holds text', async () => {
   const change = vi.fn();
-  render(<TextField label="Recipient" action="clear" onChange={change} />);
+  render(<TextField label="Recipient" action="clear" focusAfterAction onChange={change} />);
   const field = screen.getByLabelText('Recipient');
   expect(screen.queryByRole('button')).toBeNull();
   await userEvent.type(field, 'Northwind');
@@ -279,6 +279,39 @@ it('clears a field with the cross, which shows only while the field holds text',
   expect(change).toHaveBeenLastCalledWith(expect.objectContaining({ target: field }));
   expect(document.activeElement).toBe(field);
   expect(screen.queryByRole('button')).toBeNull();
+});
+
+// A field action is an action, so by default the focus stays where the browser puts it.
+it('leaves the focus alone after a clear by default', async () => {
+  render(<TextField label="Recipient" action="clear" defaultValue="Northwind" />);
+  const field = screen.getByLabelText('Recipient');
+  await userEvent.click(screen.getByRole('button', { name: 'Clear recipient' }));
+  expect(field).toHaveValue('');
+  expect(field).not.toHaveFocus();
+  expect(document.activeElement).toBe(document.body);
+});
+
+// Reveal and copy stay on their mark by default, and move to the field with focusAfterAction.
+it('keeps the focus on the reveal mark by default, and moves it to the field with focusAfterAction', async () => {
+  const { unmount } = render(<TextField label="Password" type="password" action="reveal" defaultValue="harbor-lamp" />);
+  await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
+  expect(screen.getByLabelText('Password')).not.toHaveFocus();
+  unmount();
+  render(<TextField label="Password" type="password" action="reveal" focusAfterAction defaultValue="harbor-lamp" />);
+  await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
+  expect(screen.getByLabelText('Password')).toHaveFocus();
+});
+
+it('keeps the focus on the copy mark by default, and moves it to the field with focusAfterAction', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+  const { unmount } = render(<TextField label="Payment link" action="copy" defaultValue="pay.example.test/demo-1042" readOnly />);
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Copy payment link' })); });
+  expect(screen.getByLabelText('Payment link')).not.toHaveFocus();
+  unmount();
+  render(<TextField label="Payment link" action="copy" focusAfterAction defaultValue="pay.example.test/demo-1042" readOnly />);
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Copy payment link' })); });
+  expect(screen.getByLabelText('Payment link')).toHaveFocus();
 });
 
 it('brings the cross back when the form resets to a default value', async () => {

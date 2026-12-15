@@ -85,12 +85,20 @@ it('moves focus with Up, Down, Home and End, and wraps at the ends', () => {
   expect(rows()[0]).toHaveAttribute('aria-expanded', 'true');
 });
 
-it('opens and focuses the next step when the step to work on moves on', () => {
+it('opens and focuses the next step when the step to work on moves on and the app asks', () => {
+  const { rerender } = render(<Wizard label="Month checks" steps={steps(['current', 'todo', 'todo'])} final={final()} focusAfterAction />);
+  rows()[0].focus();
+  rerender(<Wizard label="Month checks" steps={steps(['done', 'current', 'todo'])} final={final()} focusAfterAction />);
+  expect(rows()[1]).toHaveAttribute('aria-expanded', 'true');
+  expect(rows()[1]).toHaveFocus();
+});
+
+it('opens the next step and leaves the focus alone when the step to work on moves on by default', () => {
   const { rerender } = render(<Wizard label="Month checks" steps={steps(['current', 'todo', 'todo'])} final={final()} />);
   rows()[0].focus();
   rerender(<Wizard label="Month checks" steps={steps(['done', 'current', 'todo'])} final={final()} />);
   expect(rows()[1]).toHaveAttribute('aria-expanded', 'true');
-  expect(rows()[1]).toHaveFocus();
+  expect(rows()[1]).not.toHaveFocus();
 });
 
 it('leaves focus where it is when the reader works outside the wizard', () => {

@@ -17,7 +17,7 @@ export function useBookmarkHold(bookmarks: AppShellBookmarks | undefined): Bookm
   return { latest, focus };
 }
 
-export function BookmarkToggle({ bookmarks, hold, find, page }: { bookmarks: AppShellBookmarks; hold: BookmarkHold; find: (items: AppShellBookmark[]) => number; page: AppShellBookmark }) {
+export function BookmarkToggle({ bookmarks, hold, find, page, focusAfterAction = false }: { bookmarks: AppShellBookmarks; hold: BookmarkHold; find: (items: AppShellBookmark[]) => number; page: AppShellBookmark; focusAfterAction?: boolean }) {
   const words = useKitWords();
   const toast = useToast();
   const button = useRef<HTMLButtonElement>(null);
@@ -26,7 +26,7 @@ export function BookmarkToggle({ bookmarks, hold, find, page }: { bookmarks: App
   useIsoLayoutEffect(() => {
     const wanted = hold.focus.current;
     hold.focus.current = null;
-    if (wanted === page.href) button.current?.focus();
+    if (focusAfterAction && wanted === page.href) button.current?.focus();
   });
 
   const toggle = () => {

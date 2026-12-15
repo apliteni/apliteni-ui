@@ -46,7 +46,7 @@ const workingCheck = (stage: MonthCloseStage) => CHECKS[STAGES.indexOf(stage)]?.
 export function MonthCloseChecks({ stage, onStage, month = 'October', open, onOpenChange }: {
   stage: MonthCloseStage; onStage: (stage: MonthCloseStage) => void; month?: string; open?: string; onOpenChange?: (id: string) => void }) {
   const next = () => onStage(STAGES[Math.min(STAGES.indexOf(stage) + 1, STAGES.length - 1)]);
-  return <Wizard label="Month checks" steps={monthChecks(stage, next)} open={open} onOpenChange={onOpenChange} final={{
+  return <Wizard label="Month checks" steps={monthChecks(stage, next)} open={open} onOpenChange={onOpenChange} focusAfterAction final={{
     label: 'Finish', action: 'Close month', onAction: next, done: stage === 'closed',
     reason: 'Complete all four checks to close this month.',
     content: stage === 'closed' ? <p role="status">{month} is closed.</p> : stage === 'ready' ? <p>Closing locks this month.</p> : undefined,

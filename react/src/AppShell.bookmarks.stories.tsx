@@ -98,7 +98,7 @@ const openMenu: Story['play'] = async ({ canvasElement }) => {
   await expect(within(document.body).getByRole('dialog')).toBeVisible();
 };
 
-export const Bookmarks: Story = {};
+export const Bookmarks: Story = { args: { focusAfterAction: true } };
 export const Saved: Story = { args: { start: [...marks, { href: '/reports', label: 'Payouts' }] } };
 export const Opened: Story = { args: { pathname: '/payouts/late', back: { href: '/payouts', label: 'Payouts' } } };
 export const Empty: Story = { args: { start: [] } };
