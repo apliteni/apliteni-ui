@@ -2,15 +2,16 @@ export const RELEASES = [
   {
     v: '0.250.0', date: '2026-12-15',
     changes: [
-      ['added', 'A `DataTable` can show totals above its filters, with one chart of up to three lines that opens from the totals. ([#1161](https://github.com/apliteni/apliteni-ui/pull/1161))', ['DataTable', 'Chart']],
-      ['added', 'A category cell can offer a suggested category, which you accept or change from its menu. ([#1161](https://github.com/apliteni/apliteni-ui/pull/1161))', ['DataTable']],
-      ['added', 'An empty `DataTable` can show still preview rows under its header, with a short note and one next step. ([#1161](https://github.com/apliteni/apliteni-ui/pull/1161))', ['DataTable', 'EmptyState']],
-      ['added', '`TimelineDays` puts a strip of busy days above an activity log, so you can filter the log by day or pick a day in a calendar. ([#1162](https://github.com/apliteni/apliteni-ui/pull/1162))', ['TimelineDays']],
-      ['added', 'Saved views: one menu above a table restores its filters, groups and sort together, and a plus button saves a new view. ([#1165](https://github.com/apliteni/apliteni-ui/pull/1165))', ['DataTable', 'React FilterBar']],
-      ['added', 'A `FilterBar` can filter by an amount range and gather more filters in one Filters panel, where a count marks each kind with set filters. ([#1165](https://github.com/apliteni/apliteni-ui/pull/1165))', ['React FilterBar']],
-      ['added', 'A first start example shows three setup steps with one action. ([#1163](https://github.com/apliteni/apliteni-ui/pull/1163))', []],
+      ['added', 'An empty `DataTable` can keep its column headings above four still preview rows, with the empty message below them. ([#1161](https://github.com/apliteni/apliteni-ui/pull/1161))', ['DataTable']],
+      ['added', 'A `DataTable` can group the rows of its page, with a heading and a total for each group. ([#1165](https://github.com/apliteni/apliteni-ui/pull/1165))', ['DataTable']],
+      ['added', 'On a line `Chart`, `widePlot` keeps the plot at least 560px wide, and only the plot scrolls when it overflows. ([#1161](https://github.com/apliteni/apliteni-ui/pull/1161))', ['Chart']],
+      ['added', '`TimelineDays` shows the actions of each day as a strip above a log, so you can filter the log by a day or a range, also from a calendar. ([#1162](https://github.com/apliteni/apliteni-ui/pull/1162))', ['TimelineDays']],
+      ['added', 'A `FilterBar` can gather more filters in one Filters panel, one kind at a time, with a count on each kind that has set filters. ([#1165](https://github.com/apliteni/apliteni-ui/pull/1165))', ['React FilterBar']],
+      ['added', 'A `Dropdown` can open a panel of form fields in place of menu options. ([#1165](https://github.com/apliteni/apliteni-ui/pull/1165))', ['Dropdown']],
+      ['added', 'New examples show a transaction list with totals, saved views and an amount filter, and a first start with three steps and one action. ([#1161](https://github.com/apliteni/apliteni-ui/pull/1161)) ([#1163](https://github.com/apliteni/apliteni-ui/pull/1163)) ([#1165](https://github.com/apliteni/apliteni-ui/pull/1165))', []],
       ['changed', 'A React `Dropdown` menu is as wide as its longest option, within the panel width and the screen, and keeps that width while you search. ([#1165](https://github.com/apliteni/apliteni-ui/pull/1165))', ['Dropdown']],
       ['changed', 'The Empty states guideline now says to offer a button or link only for a useful next step. ([#1163](https://github.com/apliteni/apliteni-ui/pull/1163))', []],
+      ['fixed', 'The `Timeline` docs now say that events show in the order you supply. ([#1162](https://github.com/apliteni/apliteni-ui/pull/1162))', []],
     ],
   },
   {
