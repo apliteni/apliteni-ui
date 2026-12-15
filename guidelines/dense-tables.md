@@ -140,6 +140,18 @@
 
 **Except:** Three tables take no bar. One compares a document line by line, where a filter hides lines the reviewer must check. One is a chart's Table view, which holds only the chart's points. One never holds more than 10 rows, such as a list of API tokens, because the reader sees every row at once.
 
+## Put totals that guide filtering first
+
+<!-- rule: totals-before-filters -->
+
+**Rule:** When totals guide filtering, put them in a band before the filters.
+
+**Do:** Give every figure the same rank.
+
+**Don't:** Put totals for the rows alone in the band.
+
+**Except:** Put row-only totals in footer rows. The totals and the filters are optional.
+
 ## Size the bar to the rows
 
 <!-- rule: control-size -->

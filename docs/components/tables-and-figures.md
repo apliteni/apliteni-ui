@@ -20,6 +20,10 @@ a table with no rows, "No rows" by default. `caption` names the table for assist
 `DataTable` takes no `className`. `stack` is deprecated and does nothing: a table scrolls sideways
 on a phone.
 
+Set `emptyPreview` to keep the column headings above four still rows when an empty table is ready.
+The preview rows have no controls and are hidden from assistive technology. The empty message
+appears below them. Omit the preview to show the empty message on its own.
+
 **Columns.** `cell` is `title`, `code`, `long`, `strong` or `act`. A `title` column takes the free
 width and is never narrower than 20 characters. A `width` such as `'12ch'` holds while the rows
 reload or are empty, so the columns do not move when data arrives. Set the narrow columns and leave
@@ -194,8 +198,9 @@ it says nothing, and the live region says the new count.
 
 ## Stat bands
 
-`StatBand` is a row of key figures above a report, such as revenue and its change. The totals of a
-list go in the table's footer rows, not in a stat band.
+`StatBand` is a row of key figures above a report, such as revenue and its change. Use an optional
+`band` before the filters for totals that help readers filter a list. Use table footer rows for
+totals that only summarize the rows.
 
 ```tsx
 <StatBand basis="vs. July" stats={[
@@ -282,6 +287,10 @@ as one statement.
 chart has the title. `format` prints exact values in the readout, the live region and the table.
 `formatAxis` prints the axis ticks, which are whole units. `grouping` says what one period is, such
 as `month` or `week`. It heads the first column of the table, and is `Period` by default.
+
+On a line chart, `widePlot` keeps the plot at least 560px wide. If the plot overflows, only
+its region scrolls. A visible legend stays outside it. Use `legend` and include each total
+in its series name when readers compare totals.
 
 **Variants.** `bars` is the default variant. Its old name `months` is deprecated and draws the same
 chart, so change `variant="months"` to `variant="bars"` or remove it.

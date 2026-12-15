@@ -10,6 +10,7 @@ import {
 import { useIsoLayoutEffect } from './dialog';
 import { Avatar } from './primitives/Avatar';
 import { FieldContext } from './fieldContext';
+import { useListTabIndex } from './dropdown-list-focus';
 import {
   AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, rowState, shownOf, TriggerValue, type DropdownError, type DropdownHead, type DropdownItem,
   type DropdownRowProps,
@@ -587,6 +588,8 @@ export function Dropdown({
     };
   }, [open, direction, flipped]);
 
+  const listTabIndex = useListTabIndex(open, isSelect, sx, panel, trigger, rows.length);
+
   useIsoLayoutEffect(() => {
     const want = landOn.current;
     landOn.current = null;
@@ -807,7 +810,7 @@ export function Dropdown({
       const els = itemsIn(panel.current);
       if (!els.length) return;
       const i = els.indexOf(document.activeElement as HTMLElement);
-      const next = e.key === 'ArrowDown' ? (i + 1) % els.length : (i - 1 + els.length) % els.length;
+      const next = nextRowIndex(i, els.length, e.key === 'ArrowDown');
       els[next < 0 ? 0 : next]?.focus();
     } else if (e.key === 'Home' && open) {
       e.preventDefault();
@@ -944,6 +947,7 @@ export function Dropdown({
           Boolean(scroll) && !sx && 'is-scroll', Boolean(sx) && 'ui-dropdown__panel--search', panelClass)}
         data-dropdown-panel=""
         role={sx ? 'dialog' : listRole}
+        tabIndex={listTabIndex}
         aria-label={sx ? name : ariaLabel}
         aria-labelledby={!sx && !ariaLabel ? fieldName?.labelId ?? byContent : undefined}
         style={sx ? undefined : cap}
@@ -998,6 +1002,11 @@ export function Dropdown({
       </div>
     </div>
   );
+}
+
+function nextRowIndex(index: number, count: number, forward: boolean) {
+  if (forward) return (index + 1) % count;
+  return index <= 0 ? count - 1 : index - 1;
 }
 
 /** Drop what a caller left empty, so it does not shadow a default — the `||` the

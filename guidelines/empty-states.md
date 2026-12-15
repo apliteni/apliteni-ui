@@ -13,3 +13,15 @@
 **Don't:** Leave the reader with filters they cannot clear, or offer “Import” when the reader must wait.
 
 **Except:** Inline “no matches” text in a menu or command palette is a result message.
+
+## Preview an empty table with still rows
+
+<!-- rule: still-table-preview -->
+
+**Rule:** An optional table preview keeps the headings and shows four still rows above the empty message.
+
+**Do:** Hide the preview rows from assistive technology.
+
+**Don't:** Show loading motion or announce loading when the table is ready.
+
+**Except:** The empty message can stand alone. Omit the action if the table fills by itself.

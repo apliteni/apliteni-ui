@@ -7,6 +7,7 @@ import { FilterBar } from '../../react/src/FilterBar';
 import { DataTable } from '../../react/src/DataTable';
 import { Badge } from '../../react/src/primitives/Badge';
 import { SkeletonTable } from '../../react/src/Loading';
+import { StatBand } from '../../react/src/primitives/StatBand';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
 import { loadGuideline } from './_markdown.js';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
@@ -185,6 +186,20 @@ const TopAlign = ({ middle = false }: { middle?: boolean }) => <Card className={
   ]} />
 </Card>;
 
+function PayoutTotals({ rowTotals = false }: { rowTotals?: boolean }) {
+  const payoutRows = [{ name: 'Pine Works', amount: '€650' }, { name: 'Ash Paper', amount: '€300' }];
+  const period = { label: 'This month', value: '€3,020' };
+  return <div className="ui-card-stack">
+    <StatBand variant="band" label="Payout totals" stats={rowTotals ? [{ label: 'Shown rows', value: '€950' }]
+      : [period, { label: 'Last month', value: '€810' }]} />
+    <RestingFilters search="Search payouts" placeholder="Search payouts" label="Payout filters" size="sm" />
+    <Card elevation="flat"><DataTable rows={payoutRows} columns={[
+      { key: 'name', label: 'Payee' }, { key: 'amount', label: 'Amount', num: true },
+    ]} selectable={false} pager={false} caption="Payouts"
+      footer={rowTotals ? undefined : <tr><th scope="row">Shown rows</th><td className="ui-table__num">€950</td></tr>} /></Card>
+  </div>;
+}
+
 const specimens = [
   { id: 'surface', do: () => <Framed note="Pointer resting on 1161"><Surface /></Framed>, dont: () => <Framed><Surface zebra /></Framed> },
   { id: 'density', do: () => <Framed><Density /></Framed>, dont: () => <Framed><Density shrunk /></Framed> },
@@ -201,6 +216,7 @@ const specimens = [
     dont: () => <Framed note="Refreshing the same results"><States blank /></Framed> },
   { id: 'filter-bar', do: () => <Filtered long="Filtered payout pages" />,
     dont: () => <Filtered bar={false} long="Unfiltered payout pages" /> },
+  { id: 'totals-before-filters', do: () => <PayoutTotals />, dont: () => <PayoutTotals rowTotals /> },
   // The same bar at both sizes above the same dense rows. With a mouse the small bar
   // stands at the rows' rank. A touch screen shows both at full size.
   { id: 'control-size', do: () => <Framed><Payouts /></Framed>, dont: () => <Framed size="md"><Payouts /></Framed> },

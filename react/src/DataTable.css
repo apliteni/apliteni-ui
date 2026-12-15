@@ -52,3 +52,18 @@
    that renders nothing leaves no box. */
 .rx-table-pager--part { margin-top: var(--space-4); }
 .rx-table-pager--part:empty { display: none; }
+
+.rx-table-preview tr,
+.rx-table-preview td,
+.rx-table-preview span { transition: none; }
+.rx-table-preview td { border-bottom-color: transparent; }
+.rx-table-preview + tbody .ui-table__empty td { white-space: normal; }
+.rx-table-preview span {
+  display: block;
+  height: var(--space-3);
+  border-radius: var(--radius-xs);
+  background: var(--surface-3); /* code-bg: inherit — The bar is decorative. */
+}
+.rx-table-preview tr:nth-child(2) { opacity: 0.75; }
+.rx-table-preview tr:nth-child(3) { opacity: 0.5; }
+.rx-table-preview tr:nth-child(4) { opacity: 0.25; }
