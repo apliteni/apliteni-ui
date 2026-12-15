@@ -1,0 +1,98 @@
+[
+  {
+    "file": "1-step-row-a",
+    "theme": "light",
+    "axe": "[]",
+    "selfCheck": "Not measured: self-check throws TypeError when reading trim on an undefined value."
+  },
+  {
+    "file": "1-step-row-a",
+    "theme": "dark",
+    "axe": "[]",
+    "selfCheck": "Not measured: self-check throws TypeError when reading trim on an undefined value."
+  },
+  {
+    "file": "1-step-row-b",
+    "theme": "light",
+    "axe": "[]",
+    "selfCheck": "Not measured: self-check throws TypeError when reading trim on an undefined value."
+  },
+  {
+    "file": "1-step-row-b",
+    "theme": "dark",
+    "axe": "[]",
+    "selfCheck": "Not measured: self-check throws TypeError when reading trim on an undefined value."
+  },
+  {
+    "file": "2-final-check-b",
+    "theme": "light",
+    "axe": "[]",
+    "selfCheck": "Not measured: self-check throws TypeError when reading trim on an undefined value."
+  },
+  {
+    "file": "2-final-check-b",
+    "theme": "dark",
+    "axe": "[]",
+    "selfCheck": "Not measured: self-check throws TypeError when reading trim on an undefined value."
+  },
+  {
+    "file": "2-final-check-c",
+    "theme": "light",
+    "axe": "[]",
+    "selfCheck": "Not measured: self-check throws TypeError when reading trim on an undefined value."
+  },
+  {
+    "file": "2-final-check-c",
+    "theme": "dark",
+    "axe": "[]",
+    "selfCheck": "Not measured: self-check throws TypeError when reading trim on an undefined value."
+  },
+  {
+    "file": "3-waiting-steps-b",
+    "theme": "light",
+    "axe": "[]",
+    "selfCheck": "Not measured: self-check throws TypeError when reading trim on an undefined value."
+  },
+  {
+    "file": "3-waiting-steps-b",
+    "theme": "dark",
+    "axe": "[]",
+    "selfCheck": "Not measured: self-check throws TypeError when reading trim on an undefined value."
+  },
+  {
+    "file": "3-waiting-steps-c",
+    "theme": "light",
+    "axe": "[]",
+    "selfCheck": "Not measured: self-check throws TypeError when reading trim on an undefined value."
+  },
+  {
+    "file": "3-waiting-steps-c",
+    "theme": "dark",
+    "axe": "[]",
+    "selfCheck": "Not measured: self-check throws TypeError when reading trim on an undefined value."
+  },
+  {
+    "file": "4-dark-picture-fill-b",
+    "theme": "light",
+    "axe": "[]",
+    "selfCheck": "Not measured: self-check throws TypeError when reading trim on an undefined value."
+  },
+  {
+    "file": "4-dark-picture-fill-b",
+    "theme": "dark",
+    "axe": "[]",
+    "selfCheck": "Not measured: self-check throws TypeError when reading trim on an undefined value."
+  },
+  {
+    "file": "4-dark-picture-fill-c",
+    "theme": "light",
+    "axe": "[]",
+    "selfCheck": "Not measured: self-check throws TypeError when reading trim on an undefined value."
+  },
+  {
+    "file": "4-dark-picture-fill-c",
+    "theme": "dark",
+    "axe": "[]",
+    "selfCheck": "Not measured: self-check throws TypeError when reading trim on an undefined value."
+  }
+]

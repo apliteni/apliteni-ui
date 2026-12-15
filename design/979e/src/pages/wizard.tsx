@@ -49,6 +49,14 @@ function StepRow({ screen, onOpen }: { screen: Screen; onOpen: (index: number) =
     list.current?.querySelectorAll<HTMLButtonElement>('button')[next]?.focus();
   };
   const position = screen.blocked ?? screen.reached;
+  useEffect(() => {
+    const track = list.current;
+    const current = track?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (ROW !== 'a' || !track || !current) return;
+    const box = current.getBoundingClientRect();
+    const bounds = track.getBoundingClientRect();
+    track.scrollLeft += box.left - bounds.left - (track.clientWidth - box.width) / 2;
+  }, [position]);
   const row = <ol ref={list} role="list" aria-label="Payout setup steps" className={`ui-wizard proto-steps proto-steps--${ROW}`}>
     {STEPS.map((label, index) => {
       const state = stateOf(index, screen);

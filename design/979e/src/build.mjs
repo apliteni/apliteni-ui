@@ -10,10 +10,10 @@ const fonts = readFileSync(at('./fonts.css'), 'utf8');
 const only = process.argv.slice(2);
 
 const FILES = [
-  ...['a', 'b', 'c'].map(key => ({ out: `1-step-row-${key}`, page: 'wizard', title: `Wizard step row ${key.toUpperCase()}`, proto: { row: key, check: 'a' } })),
-  ...['a', 'b', 'c'].map(key => ({ out: `2-final-check-${key}`, page: 'wizard', title: `Wizard final check ${key.toUpperCase()}`, proto: { row: 'a', check: key } })),
-  ...['a', 'b', 'c'].map(key => ({ out: `3-waiting-steps-${key}`, page: 'waiting', title: `Waiting steps ${key.toUpperCase()}`, proto: { variant: key } })),
-  ...['a', 'b', 'c'].map(key => ({ out: `4-dark-picture-fill-${key}`, page: 'split', title: `Dark picture fill ${key.toUpperCase()}`, proto: { variant: key } })),
+  ...['a', 'b'].map(key => ({ out: `1-step-row-${key}`, page: 'wizard', title: `Wizard step row ${key.toUpperCase()}`, proto: { row: key, check: 'a' } })),
+  ...['b', 'c'].map(key => ({ out: `2-final-check-${key}`, page: 'wizard', title: `Wizard final check ${key.toUpperCase()}`, proto: { row: 'a', check: key } })),
+  ...['b', 'c'].map(key => ({ out: `3-waiting-steps-${key}`, page: 'waiting', title: `Waiting steps ${key.toUpperCase()}`, proto: { variant: key } })),
+  ...['b', 'c'].map(key => ({ out: `4-dark-picture-fill-${key}`, page: 'split', title: `Dark picture fill ${key.toUpperCase()}`, proto: { variant: key } })),
 ];
 
 for (const file of FILES.filter(({ out }) => only.length === 0 || only.some(key => out.startsWith(key)))) {

@@ -23,9 +23,10 @@ export function useHashState(allowed: readonly string[]) {
   return state;
 }
 
-export function Page({ title, wide, children }: { title: string; wide?: boolean; children: ReactNode }) {
+export function Page({ title, wide, children, disclosure = true }: { title: string; wide?: boolean; disclosure?: boolean; children: ReactNode }) {
   return <main className={wide ? 'ui-app__main proto-page proto-page--wide' : 'ui-app__main proto-page'}>
     <h1>{title}</h1>
+    {disclosure && <p className="ui-wizard__state">All data is fabricated.</p>}
     <div className="ui-app__body">{children}</div>
   </main>;
 }

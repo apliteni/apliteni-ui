@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Badge, Card, CardSection } from '../../../../react/src';
 import { Page, mount } from '../shared';
 
-const steps = ['Business details', 'Bank connection', 'Account review', 'Start payouts'];
-const states = ['Done', 'In progress', 'Waiting', 'Not started'];
-const details = ['Details received.', 'Checking the bank connection.', 'Waiting for Harbor Bank to approve the account.', 'Starts after the account review.'];
+const steps = ['Business details', 'Bank connection', 'Account review', 'Identity check', 'Start payouts'];
+const states = ['Done', 'Current', 'Waiting for provider', 'Blocked', 'To do'];
+const details = ['Details received.', 'Checking the bank connection.', 'Waiting for Harbor Bank to approve the account.', 'The identity document is missing.', 'Starts after the account review and identity check.'];
 function App() {
   const [selected, select] = useState(2);
   const variant = PROTO.variant;
