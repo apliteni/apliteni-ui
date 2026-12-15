@@ -61,6 +61,13 @@ const readPage = () => {
     fixed,
     inDialog: Boolean(dialog?.contains(active)),
     focus: active?.getAttribute('aria-label') ?? active?.textContent?.trim() ?? null,
+    ring: (() => {
+      if (!active || active === document.body) return null;
+      const style = getComputedStyle(active);
+      const r = active.getBoundingClientRect();
+      const out = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
+      return [r.left - out, r.top - out, innerWidth - r.right - out, innerHeight - r.bottom - out];
+    })(),
     coarse: matchMedia('(pointer: coarse)').matches,
     text: box('.rx-modal__text'),
     art: box('.rx-modal__art'),
@@ -148,7 +155,10 @@ async function walk(page, name, how, width) {
   await press(page, dialog.getByRole('button', { name: 'Got it' }), how);
   await dialog.waitFor({ state: 'detached' });
   state = await step(page, `${name}, Got it`, state, { open: false });
-  if (how === 'key') assert.equal(state.focus, 'How payouts work', `${name}: Got it does not give the focus back to the opener`);
+  if (how === 'key') {
+    assert.equal(state.focus, 'How payouts work', `${name}: Got it does not give the focus back to the opener`);
+    assert.ok(state.ring.every((room) => room >= 0), `${name}: the viewport cuts the focus ring of the opener (${state.ring.join(', ')})`);
+  }
 
   await press(page, opener, how);
   await dialog.waitFor();
@@ -164,6 +174,7 @@ async function walk(page, name, how, width) {
   await dialog.waitFor({ state: 'detached' });
   state = await step(page, `${name}, Escape`, state, { open: false });
   assert.equal(state.focus, 'How payouts work', `${name}: Escape does not give the focus back to the opener`);
+  assert.ok(state.ring.every((room) => room >= 0), `${name}: the viewport cuts the focus ring of the opener (${state.ring.join(', ')})`);
 }
 
 let pw = null;
