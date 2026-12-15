@@ -162,6 +162,7 @@ async function walk(page, name, how, size) {
   assertOpen(state, `${name}, load`, '#118');
   await axe(page, `${name}, load`);
 
+  await page.waitForFunction(() => document.querySelector('.ui-drawer').getAnimations({ subtree: true }).length === 0);
   const before = await page.evaluate(readDrawer);
   if (LONG_BODY.includes(size)) assert.ok(before.long, `${name}: the drawer body fits, so the walk cannot scroll it`);
   if (before.long) {
