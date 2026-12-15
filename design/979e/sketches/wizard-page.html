@@ -1,0 +1,113 @@
+<!doctype html>
+<!--
+  Issue 979 slice e, part 1: the Wizard step row in one line and the final check of each fact.
+  From the pattern onboarding/team-setup-steps: one framed box, a head that names the steps in one line, one shared area for the steps, a foot with Back and Next.
+  The check step is from the pattern data/new-item, variation steps, state steps-review: the main fact large, the facts in groups, one consent sentence, a last button that names the action.
+  Change from the pattern: each group of facts has a Change link that returns to its step, because the brief asks for a way to change each fact.
+  Transition values: none. Each step shows at once.
+  No value in this file is a design-system token.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wizard: step row and final check</title>
+<link rel="stylesheet" href="../../../assets/sketch.css">
+<style>
+  /* New component: sketch-button quiet. A text button with no outline and no fill. */
+  [data-sketch] .sketch-button.quiet { padding-inline: 10px; background: none; border-color: transparent; color: var(--sketch-ink); }
+  [data-sketch] .sketch-button.quiet:hover:not(:disabled) { background: var(--sketch-wash); }
+  /* New component: sketch-link. A link in a line of text or below a field. */
+  [data-sketch] .sketch-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-color: var(--sketch-muted); text-underline-offset: 3px; cursor: pointer; }
+  [data-sketch] .sketch-link:hover { text-decoration-color: currentColor; }
+  /* New component: sketch-step-row. The steps of a setup in one line, each with a number in a circle. A done step is a button that returns to it. */
+  [data-sketch] .sketch-step-row { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 0; list-style: none; }
+  [data-sketch] .sketch-step-row > li { display: flex; align-items: center; gap: 8px; color: var(--sketch-muted); }
+  [data-sketch] .sketch-step-row > li > button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+  [data-sketch] .sketch-step-row b { display: grid; place-items: center; width: 24px; height: 24px; border: var(--sketch-stroke) solid var(--sketch-muted); border-radius: 50%; font-size: 12px; font-weight: 400; }
+  [data-sketch] .sketch-step-row > li[aria-current] { color: var(--sketch-ink); min-height: 44px; }
+  [data-sketch] .sketch-step-row > li[aria-current] b { background: var(--sketch-ink); border-color: var(--sketch-ink); color: var(--sketch-page); }
+  [data-sketch] .sketch-step-row > li[data-done] b { border-color: var(--sketch-ink); color: var(--sketch-ink); }
+  [data-sketch] .sketch-step-row > li:not([aria-current]):not([data-done]) { min-height: 44px; }
+
+  [data-sketch] .ts_box { padding: 0; }
+  [data-sketch] .ts_head, [data-sketch] .ts_foot { padding: 12px 20px; }
+  [data-sketch] .ts_head { border-bottom: 1px solid var(--sketch-muted); }
+  [data-sketch] .ts_foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; min-height: 68px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .ts_foot > [data-back] { margin-right: auto; margin-left: -12px; }
+  [data-sketch] .ts_body { display: grid; align-content: start; gap: 12px; padding: 20px; }
+  [data-sketch] .ts_body h2 { margin: 0; font-size: 24px; font-weight: 500; }
+  [data-sketch] .ts_body p { margin: 0; }
+  [data-sketch] .ts_fields { display: grid; gap: 12px; max-width: 420px; }
+  [data-sketch] .sp_box { display: grid; gap: 4px; padding: 16px; border: var(--sketch-stroke) solid var(--sketch-ink); border-radius: var(--sketch-wobble); }
+  [data-sketch] .sp_hint { color: var(--sketch-muted); font-size: 13px; }
+  [data-sketch] .sp_total { font-size: 32px; line-height: 1.2; letter-spacing: -1px; }
+  [data-sketch] .sp_group { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; align-items: start; padding-top: 12px; border-top: 1px solid var(--sketch-muted); }
+  [data-sketch] .sp_group .sketch-facts { grid-template-columns: 140px minmax(0, 1fr); gap: 8px 32px; padding-top: 10px; }
+  [data-sketch] .sp_group dd { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+</style>
+<body data-sketch>
+<section data-state="step" data-step="2"></section>
+<section data-state="check" data-step="4"></section>
+
+<template id="page">
+  <main class="sketch-main sketch-stack">
+    <h1>Set up payouts</h1>
+    <div class="ts_box sketch-panel sketch-frame">
+      <div class="ts_head">
+        <ol class="sketch-step-row" aria-label="Steps"></ol>
+      </div>
+      <div class="ts_body" data-body="2">
+        <h2>Bank account</h2>
+        <p>We send each payout to this account.</p>
+        <div class="ts_fields">
+          <label class="sketch-field">Bank <input class="sketch-input" value="Harbor Bank"></label>
+          <label class="sketch-field">Account number <input class="sketch-input" inputmode="numeric" placeholder="12 digits"></label>
+        </div>
+      </div>
+      <div class="ts_body" data-body="4">
+        <h2>Check</h2>
+        <div class="sp_box"><span class="sp_hint">Payouts to Harbor Bank</span><span class="sp_total">Each working day</span></div>
+        <div class="sp_group">
+          <dl class="sketch-facts"><dt>Legal name</dt><dd>Cedar Tools Ltd</dd><dt>Country</dt><dd>Spain</dd></dl>
+          <button class="sketch-link" type="button" data-go="1" aria-label="Change the business">Change</button>
+        </div>
+        <div class="sp_group">
+          <dl class="sketch-facts"><dt>Bank</dt><dd>Harbor Bank</dd><dt>Account number</dt><dd>0001 2345 4821</dd></dl>
+          <button class="sketch-link" type="button" data-go="2" aria-label="Change the bank account">Change</button>
+        </div>
+        <div class="sp_group">
+          <dl class="sketch-facts"><dt>Payout day</dt><dd>Each working day</dd><dt>Smallest payout</dt><dd>€50.00</dd></dl>
+          <button class="sketch-link" type="button" data-go="3" aria-label="Change the schedule">Change</button>
+        </div>
+        <p class="sp_hint">With a click on Start payouts, you allow [Product] to send your sales to the account above.</p>
+      </div>
+      <div class="ts_foot">
+        <button class="sketch-button quiet" type="button" data-back><i data-icon="chevron-left"></i>Back</button>
+        <span id="reason-__s__" data-reason>Enter the account number to continue.</span>
+        <button class="sketch-button" type="button" data-next disabled aria-describedby="reason-__s__">Next</button>
+      </div>
+    </div>
+  </main>
+</template>
+
+<script>
+  const names = ['Business', 'Bank account', 'Schedule', 'Check'];
+  document.querySelectorAll('[data-state]').forEach(section => {
+    const step = Number(section.dataset.step);
+    section.innerHTML = document.getElementById('page').innerHTML.replaceAll('__s__', section.dataset.state);
+    section.querySelectorAll('[data-body]').forEach(body => { if (Number(body.dataset.body) !== step) body.remove(); });
+    section.querySelector('.sketch-step-row').innerHTML = names.map((name, index) => {
+      const at = index + 1;
+      if (at < step) return `<li data-done><button type="button" data-go="${at}"><b>✓</b>${name}</button></li>`;
+      return `<li ${at === step ? 'aria-current="step"' : ''}><b>${at}</b>${name}</li>`;
+    }).join('');
+    const next = section.querySelector('[data-next]'), reason = section.querySelector('[data-reason]');
+    if (step === 4) { next.textContent = 'Start payouts'; next.disabled = false; next.removeAttribute('aria-describedby'); reason.remove(); next.dataset.sketchToast = 'Payouts start (sample)'; }
+    else next.addEventListener('click', () => { location.hash = 'check'; });
+    const field = section.querySelector('[inputmode="numeric"]');
+    if (field) field.addEventListener('input', () => { next.disabled = field.value.trim().length === 0; reason.style.visibility = next.disabled ? '' : 'hidden'; });
+    section.querySelector('[data-back]').addEventListener('click', () => { location.hash = 'step'; });
+    section.querySelectorAll('[data-go]').forEach(control => control.addEventListener('click', () => { location.hash = 'step'; }));
+  });
+</script>
+<script src="../../../assets/sketch.js"></script>
