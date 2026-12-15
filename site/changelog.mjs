@@ -11,6 +11,8 @@ export const RELEASES = [
       ['added', 'New examples show a transaction list with totals, saved views and an amount filter, and a first start with three steps and one action. ([#1161](https://github.com/apliteni/apliteni-ui/pull/1161)) ([#1163](https://github.com/apliteni/apliteni-ui/pull/1163)) ([#1165](https://github.com/apliteni/apliteni-ui/pull/1165))', []],
       ['changed', 'A React `Dropdown` menu is as wide as its longest option, within the panel width and the screen, and keeps that width while you search. ([#1165](https://github.com/apliteni/apliteni-ui/pull/1165))', ['Dropdown']],
       ['changed', 'The Empty states guideline now says to offer a button or link only for a useful next step. ([#1163](https://github.com/apliteni/apliteni-ui/pull/1163))', []],
+      ['changed', 'The search field of a React `Dropdown` menu is as tall as the other controls, and uses the option text size with a mouse and a lighter weight on touch. ([#1167](https://github.com/apliteni/apliteni-ui/pull/1167))', ['Dropdown']],
+      ['changed', 'The Filters panel of a `FilterBar` shows a list filter glyph, and its kind labels match the dropdown option text. ([#1167](https://github.com/apliteni/apliteni-ui/pull/1167))', ['React FilterBar']],
       ['fixed', 'The `Timeline` docs now say that events show in the order you supply. ([#1162](https://github.com/apliteni/apliteni-ui/pull/1162))', []],
     ],
   },
