@@ -158,7 +158,8 @@ that place: when the page arrives, the page does not move.
 
 **Focus after an action.** Set `focusAfterAction` to move the focus to the remaining live step when
 a press runs into an end, and back to the pressed step after a load. It is off by default, so the
-pager leaves the focus where the browser puts it.
+pager leaves the focus where the browser puts it. `DataTable` takes the same `focusAfterAction` for
+the pager it draws.
 
 **Keyboard and screen reader.** The status is announced politely, as one message. It is the only
 part of the pager that announces. In the `steps` pager a screen reader also hears the page, as

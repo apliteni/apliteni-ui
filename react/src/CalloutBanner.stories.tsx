@@ -24,7 +24,7 @@ const page = { padding: 'var(--space-6) var(--space-4)', maxWidth: 'var(--contai
 function BannerPage({ title }: { title: string }) {
   return (
     <div style={page}><div className="ui-card-stack">
-      <Callout title={title} level={2} onDismiss={() => {}}
+      <Callout title={title} level={2} onDismiss={() => {}} focusAfterAction
         actions={<Button size="sm">Schedule a report</Button>}
         media={<div aria-hidden="true" dangerouslySetInnerHTML={{ __html: illo('inbox') }} />}>
         Send a report to your team each Monday. Choose the report, the people and the time.
