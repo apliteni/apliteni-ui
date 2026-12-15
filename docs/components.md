@@ -117,7 +117,7 @@ what the user sees.
 | The history of a record | `Timeline`, `TimelineDays` | [Timeline](components/content-and-status.md#timeline) |
 | Ordered steps with a final action | `Wizard` | [Wizard](components/content-and-status.md#wizard) |
 | A line glyph | `Icon` | [Icon](components/content-and-status.md#icon) |
-| A form or a question over the page | `Modal` | [Modal](components/overlays.md#modal) |
+| A form, a question or an explanation over the page | `Modal` | [Modal](components/overlays.md#modal) |
 | Stop before a destructive action | `Confirm` | [Confirm](components/overlays.md#confirm) |
 | Look at or change one record without leaving the list | `Drawer` | [Drawer](components/overlays.md#drawer) |
 | Account and settings | `AccountWindow` | [Account window](components/overlays.md#account-window) |

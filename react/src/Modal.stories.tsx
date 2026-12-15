@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { Modal } from './Modal';
+import { KeyValueList } from './KeyValueList';
 import { Button } from './primitives/Button';
 
 const meta: Meta<typeof Modal> = { id: 'react-modal', title: 'Components/Modal', component: Modal };
@@ -85,3 +86,39 @@ export const LongNotice: StoryObj<typeof Modal> = {
     );
   },
 };
+
+const payouts = [
+  { label: 'Schedule', value: 'Each working day' },
+  { label: 'Cut-off', value: '17:00' },
+  { label: 'Arrives', value: 'Next working day' },
+  { label: 'Paid to', value: 'Main account' },
+];
+
+const Explanation: StoryObj<typeof Modal> = {
+  parameters: {
+    layout: 'fullscreen',
+    viewport: { options: {
+      phone: { name: 'Phone', styles: { width: '390px', height: '844px' }, type: 'mobile' },
+      tablet: { name: 'Tablet', styles: { width: '820px', height: '1180px' }, type: 'tablet' },
+      laptop: { name: 'Laptop', styles: { width: '1280px', height: '800px' }, type: 'desktop' },
+    } },
+  },
+  render: () => {
+    const [open, setOpen] = useState(true);
+    return (
+      <>
+        <Button variant="ghost" onClick={() => setOpen(true)}>How payouts work</Button>
+        <Modal open={open} title="How payouts work" onClose={() => setOpen(false)} art="invoices"
+          footer={<Button variant="primary" onClick={() => setOpen(false)}>Got it</Button>}>
+          <p>Each working day we add up the sales that cleared before the cut-off and send them to your bank account as one payout.</p>
+          <KeyValueList form="strong" rows={payouts} />
+        </Modal>
+      </>
+    );
+  },
+};
+const at = (value: 'phone' | 'tablet' | 'laptop') => ({ ...Explanation, globals: { viewport: { value, isRotated: false } } });
+
+export const ExplanationPhone = at('phone');
+export const ExplanationTablet = at('tablet');
+export const ExplanationLaptop = at('laptop');

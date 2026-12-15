@@ -38,7 +38,7 @@ export type KeyValueSetting = {
 type ListProps = Omit<ComponentPropsWithoutRef<'dl'>, 'children'>;
 
 export type KeyValueListProps = ListProps & ({
-  form?: 'dense';
+  form?: 'dense' | 'strong';
   rows: readonly KeyValueRow[];
   columns?: 1 | 2;
 } | {
@@ -295,9 +295,9 @@ export function KeyValueList(props: KeyValueListProps) {
     const { form: _form, ...rest } = props;
     return <SettingRows {...rest} />;
   }
-  const { form: _form, rows, columns = 1, className, ...rest } = props;
+  const { form, rows, columns = 1, className, ...rest } = props;
   return (
-    <dl {...rest} className={['ui-kv', columns === 2 && 'ui-kv--two-columns', className].filter(Boolean).join(' ')}>
+    <dl {...rest} className={['ui-kv', form === 'strong' && 'ui-kv--strong', columns === 2 && 'ui-kv--two-columns', className].filter(Boolean).join(' ')}>
       {rows.map((row, index) => (
         <div className="ui-drawer__row" key={index}>
           <dt>{row.label}</dt>
