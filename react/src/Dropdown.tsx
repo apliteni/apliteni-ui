@@ -4,15 +4,16 @@ import {
   type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject,
 } from 'react';
 import {
-  dropdownMatch, dropdownFiltering, filterPanelFit, transitionMs, dropdownViewportFit,
+  dropdownMatch, dropdownFiltering, transitionMs, dropdownViewportFit,
   dropdownHeightFit, dropdownLift, dropdownSide, dropdownReveal, dropdownRest, dropdownSnap, filterPanelRow, dropdownValuesText, dropdownValuesName,
 } from '@apliteni/apliteni-ui';
-import { useIsoLayoutEffect } from './dialog';
-import { Avatar } from './primitives/Avatar';
+import { useIsoLayoutEffect, tabbablesIn } from './dialog';
 import { FieldContext } from './fieldContext';
+import { inPanel, useFilterPlacement } from './dropdown-filter-placement';
 import { useListTabIndex } from './dropdown-list-focus';
+import './Dropdown.css';
 import {
-  AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, rowState, shownOf, TriggerValue, type DropdownError, type DropdownHead, type DropdownItem,
+  AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, rowState, shownOf, DropdownTriggerContent, type DropdownError, type DropdownHead, type DropdownItem,
   type DropdownRowProps,
 } from './dropdown-rows';
 
@@ -25,14 +26,6 @@ const EXIT_SLACK_MS = 50;
  * own end event. The vanilla half's DD_SETTLE_MS is the same number.
  * why: src/components/dropdown.js */
 const SETTLE_MS = 450;
-
-/** Is this node inside some dropdown panel? The fits write to panels and nowhere
- *  else, so this is the test for a change that is one of their own.
- *  why: src/components/dropdown.js */
-const inPanel = (node: Node | null) => {
-  const el = node?.nodeType === 1 ? (node as Element) : node?.parentElement ?? null;
-  return !!el?.closest('[data-dropdown-panel]');
-};
 
 // The React face of the kit's dropdown() factory and of wireDropdown()'s keyboard.
 // The vanilla output is the source of truth for every class, role and aria
@@ -87,6 +80,7 @@ export type DropdownProps = {
   /** The panel head: a title and up to two small actions, which the arrows reach. Use it or `header`. */
   head?: DropdownHead;
   header?: ReactNode;
+  dialog?: { label: string; content: ReactNode; wide?: boolean };
   footer?: ReactNode;
   /** A failed load: the message and Retry take the place of the rows. */
   error?: DropdownError;
@@ -225,7 +219,7 @@ const SEARCH_DEFAULTS = {
 
 export function Dropdown({
   value, selectedValue, placeholder = 'Select…', variant, multiple = false, items, sections,
-  head, header, footer, error, triggerContent, triggerClass = '', ghost = false, disabled = false, chevron = true,
+  head, header, footer, error, dialog, triggerContent, triggerClass = '', ghost = false, disabled = false, chevron = true,
   size, align = 'start', direction = 'down', scroll = false, search = false,
   ariaLabel, title, id, panelClass = '',
   'aria-describedby': describedBy, 'aria-invalid': invalid,
@@ -286,88 +280,7 @@ export function Dropdown({
   const close = useRef(setOpen);
   useIsoLayoutEffect(() => { close.current = setOpen; });
 
-  /* #549: inside a filter row an open panel takes the kit's menu floor rather
-   * than the trigger's width, shifted back along the row when the room ahead
-   * cannot hold it. The calculation is the kit's own, asked rather than
-   * re-implemented; what this half owns is writing all three numbers the
-   * stylesheet reads and measuring again when the viewport moves, both held by
-   * Dropdown.test.tsx. Outside a filter row it does nothing.
-   * why: src/styles/filter-bar.css */
-  useIsoLayoutEffect(() => {
-    const el = panel.current;
-    if (!el || !open) return;
-    const fit = () => {
-      const got = filterPanelFit(root.current);
-      if (!got) return;
-      /* A number that has not changed is not written again, which is what stops
-       * the observers below from answering their own writes: a fit landing on the
-       * same three numbers mutates nothing, so it reports nothing.
-       * why: src/components/dropdown.js */
-      let moved = false;
-      for (const prop of ['room', 'shift', 'floor'] as const) {
-        const name = `--ui-filter-panel-${prop}`;
-        const next = `${got[prop]}px`;
-        if (el.style.getPropertyValue(name) === next) continue;
-        el.style.setProperty(name, next);
-        moved = true;
-      }
-      if (!moved) return;
-      /* The width a search panel is holding was read at the old viewport, and
-       * inline beats the sheet, so it is read again off the newly bounded box.
-       * The effect below is what writes it in the first place. */
-      if (!el.style.minWidth) return;
-      el.style.minWidth = '';
-      if (el.offsetWidth) el.style.minWidth = `${el.offsetWidth}px`;
-    };
-    fit();
-    /* Two inputs, two watchers. The row's width is one: a menu opened at 1280 and
-     * kept open at 390 stood 14px off the page, and a `resize` event fires before
-     * an animating row has settled, so the box is observed and `resize` is the
-     * fallback for a view with no ResizeObserver. Where the chip sits along the row
-     * is the other, and it moves while the row keeps both of its dimensions:
-     * re-rendering a preceding value at 390px slid this chip 27.97px and took the
-     * menu out of its row. So the boxes laid out in the row are observed too, and
-     * the mutation that moved the chip is watched. wireDropdown() answers the same
-     * way and states the limit the two leave.
-     * why: docs/components/bars.md#filter-bar */
-    const view = root.current?.ownerDocument?.defaultView;
-    // Which menus are fitted, and so which row to observe, is the kit's answer.
-    const row = filterPanelRow(root.current);
-    if (!row || !view) return;
-    const stop: Array<() => void> = [];
-    let ro: ResizeObserver | null = null;
-    if (typeof view.ResizeObserver === 'function') {
-      ro = new view.ResizeObserver(() => fit());
-      ro.observe(row);
-      for (const kid of Array.from(row.children)) ro.observe(kid);
-      stop.push(() => ro?.disconnect());
-    } else {
-      view.addEventListener('resize', fit);
-      stop.push(() => view.removeEventListener('resize', fit));
-    }
-    if (typeof view.MutationObserver === 'function') {
-      const mo = new view.MutationObserver((records) => {
-        /* Any panel, not only this one. The fit writes to a panel and to nothing
-           else, so a change inside one is never news — and a panel is
-           `position: absolute`, so nothing in it can move a chip along the row.
-           Two open menus in one row would otherwise answer each other a mutation
-           at a time. why: src/components/dropdown.js */
-        if (records.every((m) => inPanel(m.target))) return;
-        // A chip added or removed brings a box the observer above is not watching yet.
-        if (ro && records.some((m) => m.type === 'childList')) {
-          for (const kid of Array.from(row.children)) ro.observe(kid);
-        }
-        fit();
-      });
-      /* characterData as well as the two structural kinds: re-rendering a chip's
-         value replaces a text node and changes no child list and no attribute,
-         which is the prop update above. Attributes, because a class is how a chip
-         changes shape. why: src/components/dropdown.js */
-      mo.observe(row, { subtree: true, childList: true, attributes: true, characterData: true });
-      stop.push(() => mo.disconnect());
-    }
-    return () => { stop.forEach((off) => off()); };
-  }, [open]);
+  useFilterPlacement(open, root, panel);
 
   /* The open geometry is given back at the END of the fade, not in the frame the
    * menu closes — a chip's values and the add control's catalogue alike, which is
@@ -385,15 +298,19 @@ export function Dropdown({
     if (open) { opened.current = true; return; }
     // A panel that has never been open has no geometry to hold, and giving a shut
     // one the open width is #467.
-    if (!opened.current || !el || !filterPanelRow(root.current)) return;
+    if (!opened.current || !el?.closest('.ui-filter-bar')) return;
+    if (!filterPanelRow(root.current)) {
+      el.style.removeProperty('--ui-dropdown-option-width');
+      return;
+    }
     el.classList.add('is-closing');
     let done = false;
     const finish = () => {
       if (done) return;
       done = true;
       el.classList.remove('is-closing');
-      el.style.minWidth = '';
-      for (const prop of ['room', 'shift', 'floor']) el.style.removeProperty(`--ui-filter-panel-${prop}`);
+      el.style.removeProperty('--ui-dropdown-option-width');
+      for (const prop of ['room', 'shift', 'floor', 'span']) el.style.removeProperty(`--ui-filter-panel-${prop}`);
     };
     // Only the panel's own fade: a row's background transition bubbles here too.
     const onEnd = (e: TransitionEvent) => {
@@ -523,6 +440,8 @@ export function Dropdown({
     return dropdownRest(root.current, el, open);
   }, [open]);
 
+  useSearchWidth(panel, open, Boolean(sx), items, sections, row);
+
   /* The room the panel may take, written as the custom property the shared sheet
    * caps itself with — the same number src/components/dropdown.js writes, from
    * the same dropdownHeightFit(), so a panel opened low on a phone ends inside
@@ -586,28 +505,14 @@ export function Dropdown({
       view.removeEventListener('resize', resize);
       fonts?.removeEventListener?.('loadingdone', resize);
     };
-  }, [open, direction, flipped]);
+  }, [open, direction, flipped, items, sections]);
 
   const listTabIndex = useListTabIndex(open, isSelect, sx, panel, trigger, rows.length);
 
   useIsoLayoutEffect(() => {
     const want = landOn.current;
     landOn.current = null;
-    if (!open) {
-      /* A search panel carries the width it was opened at as an inline `min-width`,
-       * and inline beats any sheet — including the rule that holds a shut panel to
-       * its trigger. Inside a filter row that residue is #467: with the menu floor
-       * the panel opens at 240px or more, and a shut one stayed that wide. Cleared
-       * here and written again on the next open, as closeDropdown() does for the
-       * vanilla wiring. An anchored panel gives it back at the end of its fade
-       * instead, so it is not taken away while the panel is still painted.
-       * why: src/components/dropdown.js */
-      if (panel.current?.style && root.current?.closest('.ui-filter-bar')
-        && !filterPanelRow(root.current)) {
-        panel.current.style.minWidth = '';
-      }
-      return;
-    }
+    if (!open) return;
     // With a field, focus goes to it however the panel was opened, and the row Enter
     // would pick is the selected one or the first. Every open starts from the whole
     // list, so the query is cleared here and not on the way out — a panel fading out
@@ -617,12 +522,11 @@ export function Dropdown({
       const enabled = rows.filter((it) => !it.disabled);
       const start = enabled.find(selectedOf) ?? enabled[0];
       setActiveKey(start ? keyOf(start) : null);
-      if (panel.current) {
-        // Hold the width the whole list needs, so the panel does not narrow as rows go.
-        panel.current.style.minWidth = '';
-        if (panel.current.offsetWidth) panel.current.style.minWidth = `${panel.current.offsetWidth}px`;
-      }
       field.current?.focus();
+      return;
+    }
+    if (dialog && panel.current) {
+      (tabbablesIn(panel.current)[0] ?? panel.current).focus({ preventScroll: true });
       return;
     }
     if (want == null) return;
@@ -767,6 +671,10 @@ export function Dropdown({
     trigger.current?.focus();
   };
 
+  const handleKeyDown = (e: ReactKeyboardEvent) => {
+    if (dialog && open) return dialogKeys(e, panel.current, () => { setOpen(false); trigger.current?.focus(); });
+    onKeyDown(e);
+  };
   const onKeyDown = (e: ReactKeyboardEvent) => {
     // #580: a trigger the kit paints off opens nothing. React drops a mouse event
     // on a disabled button before any handler sees it, so the trigger's onClick
@@ -830,7 +738,7 @@ export function Dropdown({
       setOpen(false);
       trigger.current?.focus();
     } else if (e.key === 'Tab' && open) {
-      setOpen(false);
+      if (!tabSearchHead(e, panel.current, field.current)) setOpen(false);
     }
   };
 
@@ -911,14 +819,17 @@ export function Dropdown({
     </>
   ) : null;
 
+  const dialogAttrs = dialogAttributes(dialog, listId, open);
+  const panelRole = dialogAttrs.role ?? (sx ? 'dialog' : listRole);
   return (
-    <div className={cx('ui-dropdown', size === 'sm' && 'ui-dropdown--sm', size === 'md' && 'ui-dropdown--md', size === 'lg' && 'ui-dropdown--lg', open && 'open')} id={fieldName ? undefined : id} ref={root} onKeyDown={onKeyDown}>
+    <div className={cx('ui-dropdown', size === 'sm' && 'ui-dropdown--sm', size === 'md' && 'ui-dropdown--md', size === 'lg' && 'ui-dropdown--lg', open && 'open')} id={fieldName ? undefined : id} ref={root} onKeyDown={handleKeyDown}>
       <button
         type="button"
         className={cx('ui-dropdown__trigger', ghost && 'ui-dropdown__trigger--ghost', triggerClass)}
         data-dropdown-trigger=""
         disabled={disabled || undefined}
-        aria-haspopup={sx ? 'dialog' : listRole}
+        aria-haspopup={panelRole}
+        aria-controls={dialogAttrs.id}
         aria-expanded={open}
         id={fieldName?.id ?? byContent}
         // The trigger shows only the value. Inside a Field its name is the label and then
@@ -931,33 +842,34 @@ export function Dropdown({
         ref={trigger}
         onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
       >
-        {triggerContent != null ? (typeof triggerContent === 'string' ? <span className="ui-dropdown__text">{triggerContent}</span> : triggerContent) : (
-          <span className="ui-dropdown__line">
-            {marked && (chosen?.avatar
-              ? <Avatar personKey={chosen.avatar.key} name={chosen.avatar.name} src={chosen.avatar.src} empty={chosen.avatar.empty} />
-              : <Avatar empty />)}
-            <TriggerValue checked={checked?.labels} text={shown ?? placeholder} placeholder={marked && !chosen} />
-          </span>
-        )}
+        <DropdownTriggerContent content={triggerContent} marked={marked} chosen={chosen} checked={checked?.labels} text={shown ?? placeholder} />
         {chevron && <span className="ui-dropdown__chevron" aria-hidden="true" />}
         {inForm && isSelect && <FitRows rows={rows} marked={marked} placeholder={placeholder} />}
       </button>
       <div
         className={cx('ui-dropdown__panel', align === 'end' && 'is-end', up && 'is-up',
-          Boolean(scroll) && !sx && 'is-scroll', Boolean(sx) && 'ui-dropdown__panel--search', panelClass)}
+          Boolean(scroll) && !sx && 'is-scroll', Boolean(sx) && 'ui-dropdown__panel--search',
+          dialogAttrs.className, panelClass)}
         data-dropdown-panel=""
-        role={sx ? 'dialog' : listRole}
-        tabIndex={listTabIndex}
-        aria-label={sx ? name : ariaLabel}
-        aria-labelledby={!sx && !ariaLabel ? fieldName?.labelId ?? byContent : undefined}
+        role={panelRole}
+        tabIndex={dialogAttrs.tabIndex ?? listTabIndex}
+        aria-label={dialogAttrs.label ?? (sx ? name : ariaLabel)}
+        aria-labelledby={panelRole === 'dialog' || ariaLabel ? undefined : fieldName?.labelId ?? byContent}
+        id={dialogAttrs.id}
+        inert={dialogAttrs.closed}
+        aria-hidden={dialogAttrs.closed}
         style={sx ? undefined : cap}
         ref={panel}
         onClick={(e) => e.stopPropagation()}
         onMouseMove={onMouseMove}
       >
-        {head && <PanelHead head={head} role={itemRole} onAction={(a) => { refocus(); a.onClick(); }} />}
+        {head && <PanelHead head={head} role={itemRole} onAction={(a) => {
+          if (a.closeOnClick) { setOpen(false); trigger.current?.focus(); }
+          else refocus();
+          a.onClick();
+        }} />}
         {header}
-        {error ? <PanelError error={error} id={`${uid}-error`} role={itemRole}
+        {dialog ? <div className="ui-dropdown__dialog-body">{dialog.content}</div> : error ? <PanelError error={error} id={`${uid}-error`} role={itemRole}
           onRetry={() => { refocus(); error.onRetry(); }} />
           : sx ? (
           <>
@@ -1002,6 +914,71 @@ export function Dropdown({
       </div>
     </div>
   );
+}
+
+function useSearchWidth(panel: RefObject<HTMLDivElement | null>, open: boolean, search: boolean,
+  items: DropdownProps['items'], sections: DropdownProps['sections'], row: DropdownProps['row']) {
+  useIsoLayoutEffect(() => {
+    const el = panel.current;
+    if (!open || !el) return;
+    const measure = () => {
+      el.style.removeProperty('--ui-dropdown-option-width');
+      if (!search) return;
+      const hidden = el.querySelectorAll<HTMLElement>('.ui-dropdown__list [hidden]');
+      hidden.forEach(option => { option.hidden = false; });
+      el.style.maxInlineSize = 'var(--panel-md)';
+      const width = el.offsetWidth;
+      el.style.removeProperty('max-inline-size');
+      hidden.forEach(option => { option.hidden = true; });
+      if (width) el.style.setProperty('--ui-dropdown-option-width', `${width}px`);
+    };
+    measure();
+    const fonts = el.ownerDocument.fonts;
+    fonts?.addEventListener?.('loadingdone', measure);
+    return () => fonts?.removeEventListener?.('loadingdone', measure);
+  }, [panel, open, search, items, sections, row]);
+}
+
+function tabSearchHead(event: ReactKeyboardEvent, panel: HTMLElement | null, field: HTMLInputElement | null) {
+  if (!field) return false;
+  const actions = itemsIn(panel).filter(item => item.closest('.ui-dropdown__head'));
+  const target = event.target as HTMLElement;
+  const current = actions.indexOf(target);
+  let next: HTMLElement | undefined;
+  if (target === field && event.shiftKey) next = actions[actions.length - 1];
+  if (current >= 0) {
+    next = event.shiftKey ? actions[current - 1] : actions[current + 1] ?? field;
+  }
+  if (!next) return false;
+  event.preventDefault();
+  next.focus();
+  return true;
+}
+
+function dialogAttributes(dialog: DropdownProps['dialog'], id: string, open: boolean) {
+  if (!dialog) return {};
+  return {
+    id, role: 'dialog' as const, label: dialog.label, tabIndex: -1, closed: !open || undefined,
+    className: cx('ui-dropdown__panel--dialog', dialog.wide && 'ui-dropdown__panel--wide'),
+  };
+}
+
+function dialogKeys(event: ReactKeyboardEvent, panel: HTMLElement | null, dismiss: () => void) {
+  if (!panel || composing(event)) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    dismiss();
+    return;
+  }
+  if (event.key !== 'Tab') return;
+  const stops = tabbablesIn(panel);
+  const first = stops[0] ?? panel;
+  const last = stops[stops.length - 1] ?? panel;
+  if (!panel.contains(event.target as Node) || event.target === (event.shiftKey ? first : last)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
 }
 
 function nextRowIndex(index: number, count: number, forward: boolean) {

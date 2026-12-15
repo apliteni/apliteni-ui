@@ -86,10 +86,7 @@ export const Glyph = ({ name, className, hidden }: { name: string; className: st
   />
 );
 
-/** One action in the panel head, such as Mark all read. With `icon` the button is wordless, and
- *  `label` is its name and its hover title. Only these glyphs may go wordless here: iconOnlyPanelHead
- *  in src/assets/icons.js. */
-export type DropdownHeadAction = { label: string; icon?: 'checkCheck' | 'gear'; onClick: () => void };
+export type DropdownHeadAction = { label: string; icon?: 'checkCheck' | 'gear' | 'plus'; closeOnClick?: boolean; onClick: () => void };
 /** The panel head: the title at the start, and one or two small actions at the end. */
 export type DropdownHead = { title: string; actions?: [DropdownHeadAction] | [DropdownHeadAction, DropdownHeadAction] };
 
@@ -280,4 +277,17 @@ export function FitRows({ rows, marked, placeholder }: { rows: DropdownItem[]; m
       })}
     </span>
   );
+}
+
+export function DropdownTriggerContent({ content, marked, chosen, checked, text }: {
+  content: ReactNode; marked: boolean; chosen?: DropdownItem; checked?: string[]; text: string;
+}) {
+  if (typeof content === 'string') return <span className="ui-dropdown__text">{content}</span>;
+  if (content != null) return content;
+  return <span className="ui-dropdown__line">
+    {marked && (chosen?.avatar
+      ? <Avatar personKey={chosen.avatar.key} name={chosen.avatar.name} src={chosen.avatar.src} empty={chosen.avatar.empty} />
+      : <Avatar empty />)}
+    <TriggerValue checked={checked} text={text} placeholder={marked && !chosen} />
+  </span>;
 }

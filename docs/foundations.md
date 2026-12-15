@@ -362,7 +362,7 @@ These fill ratios describe separation, not text contrast.
   `--field-bg` and `--disabled-surface` are both `--surface` in both themes. A field is
   therefore drawn by its edge. On the page ground, a disabled field measures 1.12:1, because
   the light page is now as white as the field's fill, so only the edge draws the box.
-  **Put a form on a named surface: a card, a drawer panel or a modal.** A filter bar above a table is the one exception. See
+  **Put forms in cards, drawer panels, modals, or filter panels.** A filter bar above a table is the one exception. See
   [Forms](components/forms.md#fields).
 - **The box reports the state, so a field that is off draws the fainter edge of the two.** The
   same two tokens paint a button, so a button that is off drops a rung with the field.

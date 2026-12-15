@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { TransactionViews } from './_transaction-views';
 import { useTableFilters } from '../_table-filters';
 import {
   Avatar, Button, Card, Chart, DataTable, Dropdown, EmptyState, NumericValue, ProposedValue, StatBand,
@@ -139,3 +140,6 @@ export const TotalsWithLines = { render: () => <SummaryTable /> };
 export const SuggestedCategory = { render: () => <CategoryTable /> };
 export const StillPreview = { render: () => <EmptyPayments preview /> };
 export const EmptyMessage = { render: () => <EmptyPayments /> };
+
+const viewRows = ROWS.map(row => ({ ...row, status: row.name === 'T09' ? 'Failed' : 'Completed' }));
+export const SavedViews = { render: () => <Page><TransactionViews rows={viewRows} columns={COLUMNS} format={format} /></Page> };

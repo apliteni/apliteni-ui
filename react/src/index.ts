@@ -45,6 +45,7 @@ export { CommandPalette } from './CommandPalette';
 export type { CommandPaletteProps, CommandGroup, CommandItem } from './CommandPalette';
 export { DataTable, sortTableRows } from './DataTable';
 export type { Column, DataTableProps, TableSort } from './DataTable';
+export type { TableGroup } from './data-table/Body';
 export { Pagination } from './Pagination';
 export type { PaginationProps } from './Pagination';
 export { LoadMore } from './LoadMore';
