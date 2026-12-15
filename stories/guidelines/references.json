@@ -385,6 +385,17 @@
     "pattern": ".ui-dropdown__none {"
    }
   ],
+  "dropdown-width": [
+   {
+    "file": "react/src/Dropdown.css",
+    "pattern": "inline-size: var(--ui-dropdown-option-width, max-content);",
+    "after": ".ui-dropdown > .ui-dropdown__panel:where(:not(.ui-dropdown__panel--dialog)) {"
+   },
+   {
+    "file": "react/src/Dropdown.tsx",
+    "pattern": "el.style.maxInlineSize = 'var(--panel-md)';"
+   }
+  ],
   "form-control-size": [
    {
     "file": "src/styles/input.css",

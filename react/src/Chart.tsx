@@ -151,7 +151,7 @@ type ChartColumnVariants =
   } & Grouping & ChartPickable
   | { variant: 'spark'; periods: readonly ChartPeriod[]; series: readonly ChartSeries[] } & ChartPickable
   | { variant: 'bridge'; steps: readonly ChartBridgeStep[]; tones?: ChartBridgeTones } & ChartPickable
-  | { variant: 'line'; look?: ChartLineLook; periods: readonly ChartPeriod[]; series: readonly ChartLookSeries[] } & Grouping & ChartPickable
+  | { variant: 'line'; look?: ChartLineLook; widePlot?: boolean; periods: readonly ChartPeriod[]; series: readonly ChartLookSeries[] } & Grouping & ChartPickable
   | { variant: 'area'; look?: ChartAreaLook; periods: readonly ChartPeriod[]; series: readonly ChartLookSeries[] } & Grouping & ChartPickable
   | { variant: 'stacked'; look?: ChartStackedLook; periods: readonly ChartPeriod[]; series: readonly ChartLookSeries[] } & Grouping & ChartPickable
   | {
@@ -905,24 +905,6 @@ export function Chart(props: ChartProps) {
 
   /* -- the plot's width, and the sides that still hide columns -------------- */
 
-  useEffect(() => {
-    const el = plot.current;
-    const box = scroller.current;
-    if (!el || !box) return;
-    const read = () => {
-      setWidth(el.clientWidth);
-      setSpanWidth(el.getBoundingClientRect().width);
-      setBoxWidth(box.clientWidth);
-      setOverflows(box.scrollWidth > box.clientWidth);
-    };
-    read();
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(read);
-    observer.observe(el);
-    observer.observe(box);
-    return () => observer.disconnect();
-  }, []);
-
   // A chart of periods wider than its card opens on its latest period, which is
   // the one a reader came for. A labels look also keeps its labels there.
   const opensAtEnd = Boolean(periods);
@@ -1257,10 +1239,28 @@ export function Chart(props: ChartProps) {
   const groupSpare = groupFrom > 0 ? boxWidth - TEXT_GAP - textWidth(GROUP_WORDS, 'medium') : 0;
   const roomEnd = groupSpare > 0 ? Math.max(0, Math.ceil(boxWidth - groupSpare * count / groupFrom)) : 0;
 
+  useLayoutEffect(() => {
+    const el = plot.current;
+    const box = scroller.current;
+    if (!el || !box) return;
+    const read = () => {
+      setWidth(el.clientWidth);
+      setSpanWidth(el.getBoundingClientRect().width);
+      setBoxWidth(box.clientWidth);
+      setOverflows(box.scrollWidth > box.clientWidth);
+    };
+    read();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(read);
+    observer.observe(el);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [frame, asTable, plotWidth, boxWidth, roomEnd]);
+
   return (
     <div
       className={cx('ui-chart', `ui-chart--${variant}`, look && `ui-chart--${variant}-${look.look}`,
-        selectable && 'ui-chart--pick', roomEnd > 0 && 'ui-chart--room', className)}
+        selectable && 'ui-chart--pick', roomEnd > 0 && 'ui-chart--room', props.variant === 'line' && props.widePlot && 'ui-chart--wide-plot', className)}
       style={{
         '--ui-chart-h': `${plotHeight}px`,
         '--ui-chart-box': `${px(boxHeight)}px`,

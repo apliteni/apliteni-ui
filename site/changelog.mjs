@@ -14,6 +14,23 @@ export const RELEASES = [
     ],
   },
   {
+    v: '0.250.0', date: '2026-12-15',
+    changes: [
+      ['added', 'An empty `DataTable` can keep its column headings above four still preview rows, with the empty message below them. ([#1161](https://github.com/apliteni/apliteni-ui/pull/1161))', ['DataTable']],
+      ['added', 'A `DataTable` can group the rows of its page, with a heading and a total for each group. ([#1165](https://github.com/apliteni/apliteni-ui/pull/1165))', ['DataTable']],
+      ['added', 'On a line `Chart`, `widePlot` keeps the plot at least 560px wide, and only the plot scrolls when it overflows. ([#1161](https://github.com/apliteni/apliteni-ui/pull/1161))', ['Chart']],
+      ['added', '`TimelineDays` shows the actions of each day as a strip above a log, so you can filter the log by a day or a range, also from a calendar. ([#1162](https://github.com/apliteni/apliteni-ui/pull/1162))', ['TimelineDays']],
+      ['added', 'A `FilterBar` can gather more filters in one Filters panel, one kind at a time, with a count on each kind that has set filters. ([#1165](https://github.com/apliteni/apliteni-ui/pull/1165))', ['React FilterBar']],
+      ['added', 'A `Dropdown` can open a panel of form fields in place of menu options. ([#1165](https://github.com/apliteni/apliteni-ui/pull/1165))', ['Dropdown']],
+      ['added', 'New examples show a transaction list with totals, saved views and an amount filter, and a first start with three steps and one action. ([#1161](https://github.com/apliteni/apliteni-ui/pull/1161)) ([#1163](https://github.com/apliteni/apliteni-ui/pull/1163)) ([#1165](https://github.com/apliteni/apliteni-ui/pull/1165))', []],
+      ['changed', 'A React `Dropdown` menu is as wide as its longest option, within the panel width and the screen, and keeps that width while you search. ([#1165](https://github.com/apliteni/apliteni-ui/pull/1165))', ['Dropdown']],
+      ['changed', 'The Empty states guideline now says to offer a button or link only for a useful next step. ([#1163](https://github.com/apliteni/apliteni-ui/pull/1163))', []],
+      ['changed', 'The search field of a React `Dropdown` menu matches the height of other controls, with option-size text for a mouse and lighter text on touch. ([#1167](https://github.com/apliteni/apliteni-ui/pull/1167))', ['Dropdown']],
+      ['changed', 'The Filters panel of a `FilterBar` shows a list filter glyph, and its kind labels match the dropdown option text. ([#1167](https://github.com/apliteni/apliteni-ui/pull/1167))', ['React FilterBar']],
+      ['fixed', 'The `Timeline` docs now say that events show in the order you supply. ([#1162](https://github.com/apliteni/apliteni-ui/pull/1162))', []],
+    ],
+  },
+  {
     v: '0.249.0', date: '2026-12-14',
     changes: [
       ['added', 'Bookmarks for each person: a round button after the page title saves the page, and the sidebar lists the saved pages in a last group. ([#1143](https://github.com/apliteni/apliteni-ui/pull/1143))', ['AppShell', 'SidebarNav']],

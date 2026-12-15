@@ -2,7 +2,7 @@ import { Fragment, useRef, type ElementType, type ReactNode, type RefObject } fr
 import type { Column, PinnedIdentity, TableSort } from './data-table/columns';
 import { useCardRegion, useFocusReveal, useFrameOverflow, usePagerStrip } from './data-table/frame';
 import { ColumnWidths, TableHead } from './data-table/Head';
-import { TableBody } from './data-table/Body';
+import { TableBody, type TableGroup } from './data-table/Body';
 import { SelectPageCell, SelectRowCell } from './data-table/Selection';
 import { useTablePaging } from './data-table/paging';
 import { PagerBox, TablePager, type TotalLabel } from './data-table/Pager';
@@ -29,7 +29,7 @@ type PagerProps =
   | { page: number; onPageChange: (page: number) => void; total: number; hasMore?: boolean }
   | { page: number; onPageChange: (page: number) => void; total: null; hasMore: boolean };
 export type DataTableProps<T> = {
-  columns: Column<T>[]; rows: T[];
+  columns: Column<T>[]; rows: T[]; group?: TableGroup<T>;
   /** The kit's `--zebra` and `--hover` (on unless `false`) hooks. */
   zebra?: boolean; hover?: boolean;
   /** @deprecated Ignored. A table no longer stacks its rows on a phone. It scrolls sideways in its frame. The prop stays only so existing calls compile. */
@@ -43,6 +43,7 @@ export type DataTableProps<T> = {
   dense?: boolean; density?: 'default' | 'dense' | 'compact' | 'comfortable'; stickyHeader?: boolean; scroll?: boolean;
   /** `true` pins column 0. A column key pins that column, so a date can stand before the pinned identity. At 560px and below no column is pinned, and the whole table scrolls. */
   pinnedIdentity?: PinnedIdentity<T>; scrollLabel?: string; empty?: ReactNode;
+  emptyPreview?: boolean;
   pageSize?: number; pageSizes?: readonly number[] | null; onPageSizeChange?: (size: number) => void;
   /**
    * `true`, the default, draws the kit's pager. `false` draws none, and the table shows every
@@ -71,13 +72,21 @@ export type DataTableProps<T> = {
 
 type Density = DataTableProps<unknown>['density'];
 
+function tableFrame<T>(scrollable: unknown, props: T): [ElementType, T | Record<string, never>] {
+  return scrollable ? ['div', props] : [Fragment, {}];
+}
+
+function isEmptyPreview(enabled: boolean, count: number, loading: boolean) {
+  return enabled && count === 0 && !loading;
+}
+
 const tableClass = ({ hover, zebra, dense, density, stickyHeader, pinnedIdentity }: {
   hover: boolean; zebra: boolean; dense: boolean; density: Density; stickyHeader: boolean; pinnedIdentity: unknown;
 }) => ['ui-table', hover && 'ui-table--hover', zebra && 'ui-table--zebra', (density === 'dense' || (!density && dense)) && 'ui-table--dense', density === 'compact' && 'ui-table--compact', density === 'comfortable' && 'ui-table--comfortable', stickyHeader && 'ui-table--sticky', pinnedIdentity && 'ui-table--pinned'].filter(Boolean).join(' ');
 
 export function DataTable<T extends { name: string }>({
-  columns, rows, zebra = false, hover = true, rowState, footer, caption, dense = false, density, stickyHeader = false, scroll = false, pinnedIdentity = false, scrollLabel, empty, pageSize, pageSizes = null, onPageSizeChange, pager = true,
-  pagerLabel, pagerTotalLabel, scrollOnPageChange, focusAfterAction = false, loading = false,
+  columns, rows, group, zebra = false, hover = true, rowState, footer, caption, dense = false, density, stickyHeader = false, scroll = false, pinnedIdentity = false, scrollLabel, empty, pageSize, pageSizes = null, onPageSizeChange, pager = true,
+  pagerLabel, pagerTotalLabel, scrollOnPageChange, focusAfterAction = false, loading = false, emptyPreview = false,
   selectable = true, selected = new Set<string>(),
   onToggle = () => {}, onTogglePage = () => {}, sort: controlledSort, onSortChange,
   page: controlledPage, onPageChange, total, hasMore = false,
@@ -99,24 +108,30 @@ export function DataTable<T extends { name: string }>({
   const paging = useTablePaging({ columns, rows, controlledSort, onSortChange, controlledPage, onPageChange, pageSize, onPageSizeChange, whole: !ownPager });
   const { slice } = paging;
   // A table that does not scroll is the card's own child, so the card's bleed reaches it.
-  const Wrap: ElementType = scrollable ? 'div' : Fragment;
+  const [Wrap, frameProps] = tableFrame(scrollable, {
+    ref: frame, className: 'ui-table-scroll', role: 'region', 'aria-label': words.table,
+    tabIndex: overflows ? 0 : undefined, onFocus: reveal, onPointerDown: press(true),
+    onPointerUp: press(false), onPointerCancel: press(false),
+  });
+
+  const preview = isEmptyPreview(emptyPreview, rows.length, loading);
 
   return (
     <>
       {/* The rows stay on screen while the next page is fetched, and the table
           says so. A reader who cannot see it otherwise meets a table that is
           silently either current or stale, with no way to tell which. */}
-      <Wrap {...(scrollable ? { ref: frame, className: 'ui-table-scroll', role: 'region', 'aria-label': words.table, tabIndex: overflows ? 0 : undefined, onFocus: reveal, onPointerDown: press(true), onPointerUp: press(false), onPointerCancel: press(false) } : {})}>
+      <Wrap {...frameProps}>
       <table ref={table} className={tableClass({ hover, zebra, dense, density, stickyHeader, pinnedIdentity })}
         aria-busy={loading || undefined}>
         {caption ? <caption className="ui-sr">{caption}</caption> : null}
         {sized ? <ColumnWidths columns={columns} selectable={selectable} /> : null}
         <TableHead columns={columns} sort={paging.sort} sortIsKnown={paging.sortIsKnown} onSort={paging.onSort}
-          pinnedIdentity={pinnedIdentity} selection={selectable
-            ? <SelectPageCell names={slice.map((r) => r.name)} selected={selected} onTogglePage={onTogglePage} />
+          still={preview} pinnedIdentity={pinnedIdentity} selection={selectable
+            ? <SelectPageCell names={slice.map((r) => r.name)} selected={selected} onTogglePage={onTogglePage} disabled={preview} />
             : null} />
-        <TableBody columns={columns} rows={slice} sized={sized} pinnedIdentity={pinnedIdentity}
-          rowState={rowState} empty={empty} loading={loading}
+        <TableBody columns={columns} rows={slice} group={group} sized={sized} pinnedIdentity={pinnedIdentity}
+          rowState={rowState} empty={empty} loading={loading} preview={preview}
           selection={selectable ? (r) => <SelectRowCell name={r.name} selected={selected} onToggle={onToggle} /> : undefined} />
         {footer ? <tfoot>{footer}</tfoot> : null}
       </table>

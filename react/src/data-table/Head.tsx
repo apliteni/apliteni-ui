@@ -33,9 +33,9 @@ function ariaSort<T>(c: Column<T>, sort: TableSort<T>, sortIsKnown: boolean) {
   return c.sortable && sortIsKnown ? 'none' : undefined;
 }
 
-export function TableHead<T>({ columns, sort, sortIsKnown, onSort, pinnedIdentity, selection }: {
+export function TableHead<T>({ columns, sort, sortIsKnown, onSort, pinnedIdentity, selection, still }: {
   columns: Column<T>[]; sort: TableSort<T>; sortIsKnown: boolean; onSort: (key: keyof T & string) => void;
-  pinnedIdentity: PinnedIdentity<T>; selection: ReactNode;
+  pinnedIdentity: PinnedIdentity<T>; selection: ReactNode; still?: boolean;
 }) {
   return (
     <thead>
@@ -46,9 +46,9 @@ export function TableHead<T>({ columns, sort, sortIsKnown, onSort, pinnedIdentit
           // role="button" ON the <th>, which threw away the columnheader role and put
           // aria-sort on a role that forbids it.
           <th key={c.key} scope="col"
-            className={[pinnedColumn(pinnedIdentity, c.key, columnIndex) && 'ui-table__identity', c.num && 'ui-table__num', c.sortable && 'rx-sortable', c.className].filter(Boolean).join(' ')}
-            aria-sort={ariaSort(c, sort, sortIsKnown)}>
-            {c.sortable
+            className={[pinnedColumn(pinnedIdentity, c.key, columnIndex) && 'ui-table__identity', c.num && 'ui-table__num', c.sortable && !still && 'rx-sortable', c.className].filter(Boolean).join(' ')}
+            aria-sort={still ? undefined : ariaSort(c, sort, sortIsKnown)}>
+            {c.sortable && !still
               ? (
                 // The label is its own box so it can truncate: in a pinned
                 // identity column on a phone the header is capped, and a bare

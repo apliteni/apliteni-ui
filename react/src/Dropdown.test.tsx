@@ -1339,19 +1339,14 @@ it('a shut menu is given no numbers, and a resize does not start measuring', () 
 });
 
 it('a searchable chip gives its pinned width back when its fade ends', async () => {
-  /* The panel holds the width the whole list needed as an inline `min-width`, and
-   * inline beats the sheet that holds a shut panel to its trigger. Left behind,
-   * that is #467 at the menu floor's width: a shut 240px panel made a 476px page
-   * on a 390px view. Given back at the END of the fade, because the pin is part of
-   * the open geometry and the panel is still being painted. */
   const row = chipRow({ search: true });
   await row.user.click(row.trigger);
-  expect(row.panel.style.minWidth).toBe('240px');
+  expect(row.panel.style.getPropertyValue('--ui-dropdown-option-width')).toBe('240px');
   await row.user.keyboard('{Escape}');
   expect(row.dd.classList.contains('open')).toBe(false);
-  expect(row.panel.style.minWidth).toBe('240px');
+  expect(row.panel.style.getPropertyValue('--ui-dropdown-option-width')).toBe('240px');
   row.endFade();
-  expect(row.panel.style.minWidth).toBe('');
+  expect(row.panel.style.getPropertyValue('--ui-dropdown-option-width')).toBe('');
 });
 
 it('the boxes an open menu is fitted from are the ones that are watched', async () => {
@@ -1364,8 +1359,9 @@ it('the boxes an open menu is fitted from are the ones that are watched', async 
    * is the size of the boxes in front of it. */
   const row = chipRow({ observer: true });
   await row.user.click(row.trigger);
-  expect(row.observers).toHaveLength(1);
-  expect(row.observers[0].targets).toEqual([row.bar, ...Array.from(row.bar.children)]);
+  expect(row.observers.map((observer) => observer.targets)).toEqual([
+    [row.bar, ...Array.from(row.bar.children), row.panel], [row.panel],
+  ]);
 });
 
 it('a row that settles after the event is measured again', async () => {
@@ -1614,15 +1610,14 @@ it('a chip menu that was never opened is given no geometry to hold', async () =>
   expect(row.panel.classList.contains('is-closing')).toBe(false);
 });
 
-it('a searchable chip reads its pin again at the new width', async () => {
-  // Re-fitting the properties alone leaves the pin from the old row, and a pin
-  // wider than the row outranks every bound in the sheet.
+it('a searchable chip caps its pinned width at the new row width', async () => {
   const row = chipRow({ search: true });
   await row.user.click(row.trigger);
-  expect(row.panel.style.minWidth).toBe('240px');
+  expect(row.panel.style.getPropertyValue('--ui-dropdown-option-width')).toBe('240px');
   row.resize({ rowWidth: 200, panelWidth: 200 });
   expect(row.fit()).toEqual(['200px', '146px', '200px']);
-  expect(row.panel.style.minWidth).toBe('200px');
+  expect(row.panel.style.getPropertyValue('--ui-filter-panel-span')).toBe('200px');
+  expect(row.panel.style.getPropertyValue('--ui-dropdown-option-width')).toBe('240px');
 });
 
 /** The add control's menu in the same row (#496). Not a chip's, so what makes it a
@@ -1701,7 +1696,7 @@ it("the add menu's own row is the box that is watched", async () => {
   await row.user.click(row.trigger);
   expect(row.observers.length, 'one observer for the add menu too').toBe(1);
   expect(row.observers[0].targets, 'the row and what it lays out, not the wrapper and not the view')
-    .toEqual([row.bar, ...Array.from(row.bar.children)]);
+    .toEqual([row.bar, ...Array.from(row.bar.children), row.panel]);
   row.settleRow({ rowWidth: 358, left: 250 });
   expect(row.fit(), 'and the ask survives the re-fit').toEqual(['320px', '212px', '320px']);
 });
@@ -2097,4 +2092,25 @@ describe('a person mark in the rows and the trigger', () => {
     expect(field.getAttribute('placeholder')).toBe('Search 214 people');
     expect(field.getAttribute('aria-label')).toBe('Search 214 people');
   });
+});
+
+it('measures new options while a search is open and keeps the query', () => {
+  const size = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+    return Math.max(0, ...[...this.querySelectorAll('[data-dd-item]:not([hidden])')]
+      .map(row => (row.textContent?.length ?? 0) * 10));
+  });
+  const { rerender } = render(<Dropdown ariaLabel="Account" search defaultOpen items={[{ label: 'Main' }]} />);
+  const panel = screen.getByRole('dialog');
+  const search = screen.getByRole('combobox');
+  const width = () => panel.style.getPropertyValue('--ui-dropdown-option-width');
+  expect(width()).toBe('40px');
+  fireEvent.change(search, { target: { value: 'Main' } });
+  rerender(<Dropdown ariaLabel="Account" search defaultOpen items={[{ label: 'Main' }, { label: 'Reserve account' }]} />);
+  expect(width()).toBe('150px');
+  expect(search).toHaveValue('Main');
+  expect(search).toHaveFocus();
+  expect(screen.queryByRole('option', { name: 'Reserve account' })).toBeNull();
+  rerender(<Dropdown ariaLabel="Account" search defaultOpen items={[{ label: 'Main' }]} />);
+  expect(width()).toBe('40px');
+  size.mockRestore();
 });

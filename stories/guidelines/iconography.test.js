@@ -466,8 +466,8 @@ test('a head-only glyph goes wordless in a menu panel head and nowhere else', ()
     'a head-only glyph must be a kit glyph on the closed list');
   const rows = readFileSync(path.join(root, 'react/src/dropdown-rows.tsx'), 'utf8');
   const offered = /export type DropdownHeadAction = \{[^}]*\bicon\?: ([^;]+);/.exec(rows)?.[1];
-  assert.deepEqual(offered?.split('|').map((g) => g.trim().replace(/'/g, '')).sort(), [...iconOnlyPanelHead].sort(),
-    'the head action type must offer exactly the head-only glyphs');
+  assert.deepEqual(offered?.split('|').map((g) => g.trim().replace(/'/g, '')).sort(), [...iconOnlyPanelHead, 'plus'].sort(),
+    'the head action type must offer the head-only glyphs and plus');
   assert.equal(outsideHead([{ file: 'fixture', line: 1, how: 'iconOnly', glyph: 'gear', name: 'Preferences' }]).length, 1,
     'a wordless gear outside the head must be refused');
 });

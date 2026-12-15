@@ -108,6 +108,7 @@
 }
 
 .ui-chart__plot { min-width: calc(var(--ui-chart-col) * var(--ui-chart-cols, 1)); }
+.ui-chart--wide-plot .ui-chart__plot { min-width: max(var(--panel-lg), var(--ui-chart-col) * var(--ui-chart-cols, 1)); }
 .ui-chart__svg { display: block; }
 .ui-chart--room .ui-chart__scroll { padding-inline-end: var(--ui-chart-end); }
 .ui-chart--room .ui-chart__svg { overflow: visible; }

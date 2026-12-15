@@ -100,15 +100,27 @@
 
 <!-- rule: dropdown-search -->
 
-**Rule:** Give a dropdown a search field at ten options, or whenever its options come from data, and size a form dropdown or native select to its longest option up to the field width.
+**Rule:** Add search for ten options or options from data.
 
-**Why:** Ten options need scrolling, and data lists need search; matching finds later words.
+**Except:** Skip search below six options. Search is optional at six to nine.
 
-**Except:** Below six options, search adds a stop. At six to nine, authors decide.
+**Why:** Search finds words anywhere in a long list.
 
-**Do:** For 29 currencies, type “dollar”.
+**Do:** Show twenty-nine currencies with a search field.
 
 **Don't:** Show twenty-nine currencies with no search.
+
+## Fit the dropdown to its options
+
+<!-- rule: dropdown-width -->
+
+**Rule:** Fit the menu to its longest option before search, within the medium panel width and the available screen width.
+
+**Do:** Keep the room for a long category name when a search finds only Bank fees.
+
+**Don't:** Let the same search shrink the menu to fit Bank fees.
+
+**Why:** A stable width keeps the menu in place while the user types.
 
 ## Act on selected rows from a selection bar
 
