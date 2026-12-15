@@ -1,0 +1,18 @@
+{
+  "scope": "Self-review of disposable variants, not approval of kit changes",
+  "designPage": "design/references/app-screens.md",
+  "captures": "Five requested sizes, two themes, default accent, twelve variants",
+  "axe": "24 initial-state checks at 390 by 844, WCAG A and AA, zero violations",
+  "overflow": "120 initial-state checks, zero page overflows",
+  "selfCheck": "Wizard checks crashed on trim of undefined; other findings remain in scans.json",
+  "selfCheckLimits": "The script counts status words as button labels, badges as containers, and ignores kit pseudo-element tap zones",
+  "makeCheck": "Failed: selector-list expected 146 but found 147; guideline refs expected the older interrupt exception",
+  "baseComparison": "Those test files and measured kit sources are unchanged from the fetched integration base",
+  "reactSuite": "Exited 143 without a result; full React verification is incomplete",
+  "storyCss": "stories/story-css.test.js passed 26 tests; react/src/story-css.test.ts passed",
+  "builds": "Prototype, Storybook and site builds passed",
+  "slopReview": "Removed repeated waiting-step lists and unsupported payout arrival claims",
+  "sources": "Kit fonts, tokens, icons and invoices illustration; inherited sketch-library prototypes",
+  "limits": "Desktop pointer captures; no mobile hardware, forced-colour, zoom, translation or reduced-motion walk; no independent review",
+  "ruleConflicts": "See REPORT.md before selecting variants"
+}

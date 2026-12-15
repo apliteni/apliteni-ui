@@ -20,8 +20,8 @@
 .ui-wizard .proto-steps__step { height: 100%; }
 
 /* Row A: each step is a button of equal width, with the mark before the name. On a phone the row goes to two rows. */
-.proto-steps--a { flex-wrap: wrap; }
-.proto-steps--a > .proto-steps__item { flex: 1 1 calc(var(--space-16) * 2); }
+.proto-steps--a { flex-wrap: nowrap; overflow-x: auto; }
+.proto-steps--a > .proto-steps__item { flex: 1 0 calc(var(--space-16) * 2); }
 
 /* Row B: one track. The mark stands on a line that joins the steps, and the name stands under its mark. */
 .proto-steps--b { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
@@ -46,7 +46,7 @@
 .ui-wizard.proto-steps--b .proto-steps__step:is(:hover, .is-active) { background: none; }
 .proto-steps--b .ui-wizard__text { align-items: center; padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm); }
 .proto-steps--b .proto-steps__step:hover .ui-wizard__text { background: color-mix(in srgb, var(--selected-fill) 50%, transparent); }
-.ui-wizard.proto-steps--b .proto-steps__step.is-active .ui-wizard__text { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.ui-wizard.proto-steps--b .proto-steps__step.is-active .ui-wizard__text { background: var(--selected-fill); }
 @media (max-width: 560px) {
   .proto-steps--b .ui-wizard__name { font-size: var(--text-sm); line-height: var(--line-compact); }
   .proto-steps--b .ui-wizard__state { font-size: var(--text-xs); line-height: var(--line-detail); }
@@ -96,3 +96,11 @@
   .proto-check__group { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--space-2); }
   .proto-check__group > .ui-kv { grid-row: 2; grid-column: 1 / -1; }
 }
+
+.proto-wait-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); }
+@media (max-width: 860px) { .proto-wait-split { grid-template-columns: minmax(0, 1fr); } }
+/* Proposed picture fills only. Light keeps the existing fill for comparison. */
+[data-theme="dark"][data-picture="b"] .rx-modal__art { background: var(--surface-2); }
+[data-theme="dark"][data-picture="c"] .rx-modal__art { background: var(--bg-elevated); }
+.proto-wait-list { list-style: none; padding: 0; margin: 0; }
+.proto-wait-choice { display: flex; width: 100%; justify-content: space-between; gap: var(--space-4); white-space: normal; }

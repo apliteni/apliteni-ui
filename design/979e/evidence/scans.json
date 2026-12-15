@@ -1,0 +1,358 @@
+[
+  {
+    "file": "1-step-row-a.html",
+    "theme": "light",
+    "axe": [],
+    "selfCheck": {
+      "error": "TypeError: Cannot read properties of undefined (reading trim)"
+    }
+  },
+  {
+    "file": "1-step-row-a.html",
+    "theme": "dark",
+    "axe": [],
+    "selfCheck": {
+      "error": "TypeError: Cannot read properties of undefined (reading trim)"
+    }
+  },
+  {
+    "file": "1-step-row-b.html",
+    "theme": "light",
+    "axe": [],
+    "selfCheck": {
+      "error": "TypeError: Cannot read properties of undefined (reading trim)"
+    }
+  },
+  {
+    "file": "1-step-row-b.html",
+    "theme": "dark",
+    "axe": [],
+    "selfCheck": {
+      "error": "TypeError: Cannot read properties of undefined (reading trim)"
+    }
+  },
+  {
+    "file": "1-step-row-c.html",
+    "theme": "light",
+    "axe": [],
+    "selfCheck": {
+      "error": "TypeError: Cannot read properties of undefined (reading trim)"
+    }
+  },
+  {
+    "file": "1-step-row-c.html",
+    "theme": "dark",
+    "axe": [],
+    "selfCheck": {
+      "error": "TypeError: Cannot read properties of undefined (reading trim)"
+    }
+  },
+  {
+    "file": "2-final-check-a.html",
+    "theme": "light",
+    "axe": [],
+    "selfCheck": {
+      "error": "TypeError: Cannot read properties of undefined (reading trim)"
+    }
+  },
+  {
+    "file": "2-final-check-a.html",
+    "theme": "dark",
+    "axe": [],
+    "selfCheck": {
+      "error": "TypeError: Cannot read properties of undefined (reading trim)"
+    }
+  },
+  {
+    "file": "2-final-check-b.html",
+    "theme": "light",
+    "axe": [],
+    "selfCheck": {
+      "error": "TypeError: Cannot read properties of undefined (reading trim)"
+    }
+  },
+  {
+    "file": "2-final-check-b.html",
+    "theme": "dark",
+    "axe": [],
+    "selfCheck": {
+      "error": "TypeError: Cannot read properties of undefined (reading trim)"
+    }
+  },
+  {
+    "file": "2-final-check-c.html",
+    "theme": "light",
+    "axe": [],
+    "selfCheck": {
+      "error": "TypeError: Cannot read properties of undefined (reading trim)"
+    }
+  },
+  {
+    "file": "2-final-check-c.html",
+    "theme": "dark",
+    "axe": [],
+    "selfCheck": {
+      "error": "TypeError: Cannot read properties of undefined (reading trim)"
+    }
+  },
+  {
+    "file": "3-waiting-steps-a.html",
+    "theme": "light",
+    "axe": [],
+    "selfCheck": {
+      "breaks": [
+        {
+          "element": "button \"Bank connection In progress\"",
+          "item": 2,
+          "value": "4 words"
+        },
+        {
+          "element": "button \"Start payouts Not started\"",
+          "item": 2,
+          "value": "4 words"
+        },
+        {
+          "element": "div \"Business details Done Bank connectio\"; span \"Done\"",
+          "item": 10,
+          "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill color(srgb 0.360784 0.384314 0.439216 / 0.13)"
+        }
+      ],
+      "width": 390
+    }
+  },
+  {
+    "file": "3-waiting-steps-a.html",
+    "theme": "dark",
+    "axe": [],
+    "selfCheck": {
+      "breaks": [
+        {
+          "element": "button \"Bank connection In progress\"",
+          "item": 2,
+          "value": "4 words"
+        },
+        {
+          "element": "button \"Start payouts Not started\"",
+          "item": 2,
+          "value": "4 words"
+        },
+        {
+          "element": "div \"Business details Done Bank connectio\"; span \"Done\"",
+          "item": 10,
+          "value": "border 1px rgb(51, 47, 69), fill rgb(33, 30, 45); no border, fill color(srgb 0.635294 0.615686 0.713726 / 0.12)"
+        }
+      ],
+      "width": 390
+    }
+  },
+  {
+    "file": "3-waiting-steps-b.html",
+    "theme": "light",
+    "axe": [],
+    "selfCheck": {
+      "breaks": [
+        {
+          "element": "button \"Bank connection In progress\"",
+          "item": 2,
+          "value": "4 words"
+        },
+        {
+          "element": "button \"Start payouts Not started\"",
+          "item": 2,
+          "value": "4 words"
+        },
+        {
+          "element": "div \"Business details Done Bank connectio\"; span \"Done\"",
+          "item": 10,
+          "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill color(srgb 0.360784 0.384314 0.439216 / 0.13)"
+        }
+      ],
+      "width": 390
+    }
+  },
+  {
+    "file": "3-waiting-steps-b.html",
+    "theme": "dark",
+    "axe": [],
+    "selfCheck": {
+      "breaks": [
+        {
+          "element": "button \"Bank connection In progress\"",
+          "item": 2,
+          "value": "4 words"
+        },
+        {
+          "element": "button \"Start payouts Not started\"",
+          "item": 2,
+          "value": "4 words"
+        },
+        {
+          "element": "div \"Business details Done Bank connectio\"; span \"Done\"",
+          "item": 10,
+          "value": "border 1px rgb(51, 47, 69), fill rgb(33, 30, 45); no border, fill color(srgb 0.635294 0.615686 0.713726 / 0.12)"
+        }
+      ],
+      "width": 390
+    }
+  },
+  {
+    "file": "3-waiting-steps-c.html",
+    "theme": "light",
+    "axe": [],
+    "selfCheck": {
+      "breaks": [
+        {
+          "element": "button \"Bank connection In progress\"",
+          "item": 2,
+          "value": "4 words"
+        },
+        {
+          "element": "button \"Start payouts Not started\"",
+          "item": 2,
+          "value": "4 words"
+        }
+      ],
+      "width": 390
+    }
+  },
+  {
+    "file": "3-waiting-steps-c.html",
+    "theme": "dark",
+    "axe": [],
+    "selfCheck": {
+      "breaks": [
+        {
+          "element": "button \"Bank connection In progress\"",
+          "item": 2,
+          "value": "4 words"
+        },
+        {
+          "element": "button \"Start payouts Not started\"",
+          "item": 2,
+          "value": "4 words"
+        }
+      ],
+      "width": 390
+    }
+  },
+  {
+    "file": "4-dark-picture-fill-a.html",
+    "theme": "light",
+    "axe": [],
+    "selfCheck": {
+      "breaks": [
+        {
+          "element": "button \"How payouts work\"",
+          "item": "Fitts",
+          "value": "343x36 px"
+        },
+        {
+          "element": "button \"Got it\"",
+          "item": "Fitts",
+          "value": "69x36 px"
+        }
+      ],
+      "width": 390
+    }
+  },
+  {
+    "file": "4-dark-picture-fill-a.html",
+    "theme": "dark",
+    "axe": [],
+    "selfCheck": {
+      "breaks": [
+        {
+          "element": "button \"How payouts work\"",
+          "item": "Fitts",
+          "value": "343x36 px"
+        },
+        {
+          "element": "button \"Got it\"",
+          "item": "Fitts",
+          "value": "69x36 px"
+        }
+      ],
+      "width": 390
+    }
+  },
+  {
+    "file": "4-dark-picture-fill-b.html",
+    "theme": "light",
+    "axe": [],
+    "selfCheck": {
+      "breaks": [
+        {
+          "element": "button \"How payouts work\"",
+          "item": "Fitts",
+          "value": "343x36 px"
+        },
+        {
+          "element": "button \"Got it\"",
+          "item": "Fitts",
+          "value": "69x36 px"
+        }
+      ],
+      "width": 390
+    }
+  },
+  {
+    "file": "4-dark-picture-fill-b.html",
+    "theme": "dark",
+    "axe": [],
+    "selfCheck": {
+      "breaks": [
+        {
+          "element": "button \"How payouts work\"",
+          "item": "Fitts",
+          "value": "343x36 px"
+        },
+        {
+          "element": "button \"Got it\"",
+          "item": "Fitts",
+          "value": "69x36 px"
+        }
+      ],
+      "width": 390
+    }
+  },
+  {
+    "file": "4-dark-picture-fill-c.html",
+    "theme": "light",
+    "axe": [],
+    "selfCheck": {
+      "breaks": [
+        {
+          "element": "button \"How payouts work\"",
+          "item": "Fitts",
+          "value": "343x36 px"
+        },
+        {
+          "element": "button \"Got it\"",
+          "item": "Fitts",
+          "value": "69x36 px"
+        }
+      ],
+      "width": 390
+    }
+  },
+  {
+    "file": "4-dark-picture-fill-c.html",
+    "theme": "dark",
+    "axe": [],
+    "selfCheck": {
+      "breaks": [
+        {
+          "element": "button \"How payouts work\"",
+          "item": "Fitts",
+          "value": "343x36 px"
+        },
+        {
+          "element": "button \"Got it\"",
+          "item": "Fitts",
+          "value": "69x36 px"
+        }
+      ],
+      "width": 390
+    }
+  }
+]

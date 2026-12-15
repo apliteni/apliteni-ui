@@ -22,7 +22,7 @@ const SCREENS: Record<string, Screen> = {
   waits: { open: 3, reached: 1, facts: { ...FULL, account: '' } },
   change: { open: 1, reached: 3, back: true, facts: FULL },
 };
-const STATE_IDS = Object.keys(SCREENS);
+const STATE_IDS = location.pathname.includes('final-check') ? ['check', ...Object.keys(SCREENS).filter(key => key !== 'check')] : Object.keys(SCREENS);
 
 const shown = (key: keyof Facts, facts: Facts) => (key === 'least' && facts.least ? `€${facts.least}` : facts[key]);
 const missing = (step: number, facts: Facts) => GROUPS[step]?.find(key => !facts[key].trim());
@@ -131,10 +131,11 @@ function App() {
   const last = open === STEPS.length - 1;
   const patch = (change: Partial<Screen>) => setScreen(now => ({ ...now, focus: undefined, ...change }));
 
-  const undone = STEPS.slice(0, -1).filter((_, index) => stateOf(index, screen) !== 'done');
+  const undone = STEPS.slice(0, -1).filter((_, index) => stateOf(index, screen) !== 'done' || missing(index, facts));
   const gap = missing(open, facts);
   const reason = screen.blocked === open ? 'Check the account number again to continue.'
     : last ? (undone.length ? `Complete ${undone.join(' and ')} to start payouts.` : '')
+      : open > screen.reached ? 'Complete the earlier steps to continue.'
       : gap ? `Enter the ${LABELS[gap].toLowerCase()} to continue.` : '';
   const next = () => {
     if (reason) return;
@@ -145,7 +146,7 @@ function App() {
 
   if (screen.started) {
     return <Page title="Set up payouts">
-      <Success layout="compact" level={2} title="Payouts started" body="The first payout arrives on 16 Dec."
+      <Success layout="compact" level={2} title="Payouts started" body="This demo has saved your payout details."
         actions={<Button variant="secondary" onClick={() => setScreen(SCREENS.check)}>Review setup</Button>} />
     </Page>;
   }

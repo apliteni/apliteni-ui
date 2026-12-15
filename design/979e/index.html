@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Setup options</title><link rel="stylesheet" href="../../src/index.css"><link rel="stylesheet" href="src/fonts.css"><body><main class="ui-app__main"><h1>Compare setup options</h1><p>Fabricated demo data. Choose a part, then compare the same screen in each theme.</p><div id="links" class="ui-stack"></div></main><script>
+const groups = [['1-step-row','Step row'],['2-final-check','Final check'],['3-waiting-steps','Waiting steps'],['4-dark-picture-fill','Picture fill']];
+for (const [file,title] of groups) {
+ const section=document.createElement('section');section.innerHTML=`<h2>${title}</h2>`;
+ for (const key of ['a','b','c']) {
+ const p=document.createElement('p');p.textContent=`${key.toUpperCase()}: `;
+ for (const theme of ['light','dark']) { const a=document.createElement('a');a.href=`${file}-${key}.html?theme=${theme}`;a.textContent=theme==='light'?'Light':'Dark';p.append(a,document.createTextNode(' ')); }
+ section.append(p);
+ } document.getElementById('links').append(section);
+}
+</script></body></html>

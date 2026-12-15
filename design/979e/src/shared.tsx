@@ -31,5 +31,6 @@ export function Page({ title, wide, children }: { title: string; wide?: boolean;
 }
 
 export function mount(App: ComponentType) {
+  document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';
   createRoot(document.getElementById('root')!).render(<App />);
 }
