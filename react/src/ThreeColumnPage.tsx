@@ -46,6 +46,7 @@ export type ThreeColumnPageProps = {
   widths?: readonly [number, number];
   /** Gets the widths of column 1 and column 2 in px at each change, also during a drag. */
   onResize?: (widths: [number, number]) => void;
+  focusAfterAction?: boolean;
   className?: string;
 };
 
@@ -79,7 +80,7 @@ const firstShown = (at: Mode, depth: ThreeColumnDepth): ThreeColumnDepth =>
 
 /** A column browser: the parents, the children of the selected parent, and the open child. */
 export function ThreeColumnPage({
-  columns, depth, defaultDepth = 2, onDepthChange, depthHref, resizable = false, widths, onResize, className,
+  columns, depth, defaultDepth = 2, onDepthChange, depthHref, resizable = false, widths, onResize, focusAfterAction = false, className,
 }: ThreeColumnPageProps) {
   const uid = useId();
   const [own, setOwn] = useState(defaultDepth);
@@ -130,7 +131,7 @@ export function ThreeColumnPage({
   useEffect(() => {
     const active = document.activeElement as HTMLElement | null;
     const lost = !active || active === document.body || (active.checkVisibility ? !active.checkVisibility() : false);
-    if (held && lost) toTitle();
+    if (focusAfterAction && held && lost) toTitle();
   });
 
   const up = (at - 1) as ThreeColumnDepth;
@@ -142,7 +143,8 @@ export function ThreeColumnPage({
     {resizing && n > 1 && (() => {
       const line = lines[n - 2]!;
       return <ColumnResizer value={line.value} min={line.min} max={line.max} controls={`${uid}-col-${n - 1}`}
-        labelledBy={`${uid}-${n - 1}`} onChange={line.set} onReset={() => reset((n - 2) as 0 | 1)} focusAway={toTitle} />;
+        labelledBy={`${uid}-${n - 1}`} onChange={line.set} onReset={() => reset((n - 2) as 0 | 1)}
+        focusAway={() => { if (focusAfterAction) toTitle(); }} />;
     })()}
     <header className="ui-columns__head">
       {/* The words stand in their own box, because the card title is a flex box and draws no ellipsis. */}

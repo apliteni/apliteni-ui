@@ -39,6 +39,7 @@ export type SplitLayoutProps = {
   primaryWidth?: number;
   /** Gets the width of the first pane in px at each change, also during a drag. */
   onResize?: (width: number) => void;
+  focusAfterAction?: boolean;
   className?: string;
 };
 
@@ -79,7 +80,7 @@ function useOverflows(watch: unknown) {
  *  document on the document ground. */
 export function SplitLayout({
   primary, primaryLabel = 'Details', preview, actions, zoom, defaultZoom = 'fit', onZoomChange,
-  resizable = false, primaryWidth, onResize, className,
+  resizable = false, primaryWidth, onResize, focusAfterAction = false, className,
 }: SplitLayoutProps) {
   const uid = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -111,7 +112,7 @@ export function SplitLayout({
   useEffect(() => {
     if (!retried.current || state === 'unavailable') return;
     retried.current = false;
-    title.current?.focus({ preventScroll: true });
+    if (focusAfterAction) title.current?.focus({ preventScroll: true });
   }, [state]);
   const [stage, stageScrolls] = useOverflows(`${state}:${at}`);
   const [pane, paneScrolls] = useOverflows(state);
@@ -163,7 +164,7 @@ export function SplitLayout({
     const was = pressed.current;
     pressed.current = null;
     const lost = document.activeElement === document.body || document.activeElement === was?.from;
-    if (was?.from.disabled && lost && was.to && !was.to.disabled) was.to.focus();
+    if (focusAfterAction && was?.from.disabled && lost && was.to && !was.to.disabled) was.to.focus();
   }, [percent]);
   const press = (to: SplitLayoutZoom | undefined, from: typeof out, other: typeof out) => () => {
     if (to === undefined) return;
@@ -181,7 +182,7 @@ export function SplitLayout({
       {/* When the line goes with the focus, the focus goes to the preview's title, which every width shows. */}
       {resizing && <ColumnResizer value={width} min={PANE[0]} max={most} controls={`${uid}-primary`}
         labelledBy={`${uid}-primary`} onChange={resize} onReset={() => resize(clamp(start, PANE[0], most))}
-        focusAway={() => title.current?.focus()} />}
+        focusAway={() => { if (focusAfterAction) title.current?.focus(); }} />}
       <div className="ui-split__controls">
         <h2 ref={title} id={`${uid}-title`} className="ui-card__title" tabIndex={-1}>{preview.title}</h2>
         <div className="ui-split__tools" role="group" aria-label="Zoom">

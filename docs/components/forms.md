@@ -28,8 +28,9 @@ reader says "EUR" with the amount. A number field's `unit` is the same text afte
 **Field actions.** `TextField` takes `action`: `reveal` shows and hides a password, `clear` empties
 the field, and `copy` copies its value. The action is one glyph with no outline at the end of the
 field. Its name is the verb and the label, such as "Show password", and it is also the pointer
-title. The clear cross shows only while the field holds text, and a clear sends `onChange` and
-puts the focus back in the field. The copy glyph turns to a check for 2 seconds, and a status
+title. The clear cross shows only while the field holds text, and a clear sends `onChange`. With
+`focusAfterAction` the clear, copy or reveal moves the focus back to the field; by default the
+focus stays where the browser puts it, and a direct tap on the field still focuses it. The copy glyph turns to a check for 2 seconds, and a status
 region says "Copied" or "Copy failed". A disabled field turns its action off. A field with a text
 after the value, or a `unit`, takes no action. On a touch screen the glyph has a 44px tap zone
 inside the field. The field keeps the room of its action while no action shows, so it never
@@ -130,7 +131,8 @@ category that a rule found for a payment. With no proposal, use a [`Dropdown`](a
 
 The check calls `onChange` with the proposed value and opens no menu. The dismiss mark calls
 `onDismiss` and shows "None" until `proposed` changes. A dismissed proposal that comes back after
-another one shows again. After either act the focus goes to the select. The menu has a None row
+another one shows again. With `focusAfterAction`, after either act the focus goes to the select. By
+default the part leaves the focus alone. The menu has a None row
 first, which calls `onChange(undefined)`. The None row uses the value `''`, so give each option
 another value. `applyVariant="ghost"` draws the check with no outline, as the dismiss mark is drawn.
 The default `secondary` keeps its outline. A proposal that no enabled option has shows the empty
@@ -162,9 +164,10 @@ pointer titles.
 dense table. It has the [small control height](bars.md#toolbar), with `--text-sm` with a mouse and 16px
 text on a touch screen, because iOS zooms into a field with smaller text. `width` sizes the whole
 group, icon included, for a field that fits its expected input instead of growing across the toolbar
-row. Give it a CSS width such as `24ch`. While the field holds text, a cross at its end clears it,
-sends `onChange` and puts the focus back in the field. The cross is named "Clear search". The kit
-hides the browser's own clear button.
+row. Give it a CSS width such as `24ch`. While the field holds text, a cross at its end clears it
+and sends `onChange`. With `focusAfterAction` the clear also puts the focus back in the field; by
+default the focus stays where the browser puts it, and a direct tap on the field still focuses it.
+The cross is named "Clear search". The kit hides the browser's own clear button.
 
 ## Query search
 
@@ -198,7 +201,9 @@ wrap. Enter or Tab takes it. Enter with no active row makes chips of the known f
 text. Escape closes the menu, and a click in the field opens it again. Backspace in an empty field removes the last chip. On a
 focused chip, Backspace or Delete removes it, and Escape goes back to the field. When people did
 not load, Tab goes from the field to Retry and the menu stays open. Enter on Retry retries and
-puts the focus back in the field. The field is a combobox with a listbox, and the chips are a
+puts the focus back in the field. With `focusAfterAction`, removing a chip or pressing Clear all
+also puts the focus back in the field; by default the focus stays where the browser puts it. The
+field is a combobox with a listbox, and the chips are a
 group with a hidden legend.
 
 **Room on the screen.** The panel opens under the chips, as wide as the field, and stops above
@@ -324,8 +329,8 @@ and Remove. Remove is a quiet button that turns red on hover and focus.
 Replace opens the picker for one file, checks it like an add, and gives you the old file and the
 new one, so you put the new file in the old row's place. From 3 files, Remove all stands beside
 the count and asks first: the question names how many files go and how many uploads stop, and the
-safe answer Keep files has the focus. After a remove, the focus moves to the next row, or to
-Choose files when no row is left.
+safe answer Keep files has the focus. With `focusAfterAction`, after a remove, the focus moves to
+the next row, or to Choose files when no row is left. By default the list leaves the focus alone.
 
 You own the files and the undo. Show a `Toast` with an Undo of 8 seconds after a remove. When the
 user presses Undo, put the file back with `restoreFile(files, file, at, limit)`. Pass the list as

@@ -48,11 +48,11 @@ it('proposed: the value in the gradient, then the check, then the dismiss mark, 
   expect(buttons[0].querySelector('svg path')?.getAttribute('d')).toBe('M20 6L9 17l-5-5');
 });
 
-it('the check sets the value, opens no menu and gives the select the focus', () => {
+it('the check sets the value, opens no menu and gives the select the focus when asked', () => {
   const onChange = vi.fn();
   function Spy() {
     const [value, setValue] = useState<string | number | undefined>();
-    return <ProposedValue items={CATEGORIES} value={value} proposed="groceries" ariaLabel="Category"
+    return <ProposedValue items={CATEGORIES} value={value} proposed="groceries" ariaLabel="Category" focusAfterAction
       onChange={(v) => { onChange(v); setValue(v); }} />;
   }
   render(<Spy />);
@@ -64,10 +64,24 @@ it('the check sets the value, opens no menu and gives the select the focus', () 
   expect(trigger()).toHaveFocus();
 });
 
-it('the dismiss mark sets the field to None, changes no value and gives the select the focus', () => {
+it('the check sets the value and leaves the focus alone by default', () => {
+  const onChange = vi.fn();
+  function Spy() {
+    const [value, setValue] = useState<string | number | undefined>();
+    return <ProposedValue items={CATEGORIES} value={value} proposed="groceries" ariaLabel="Category"
+      onChange={(v) => { onChange(v); setValue(v); }} />;
+  }
+  render(<Spy />);
+  fireEvent.click(screen.getByRole('button', { name: 'Apply Groceries' }));
+  expect(onChange).toHaveBeenCalledExactlyOnceWith('groceries');
+  expect(trigger()).toHaveTextContent('Groceries');
+  expect(trigger()).not.toHaveFocus();
+});
+
+it('the dismiss mark sets the field to None, changes no value and gives the select the focus when asked', () => {
   const onChange = vi.fn();
   const onDismiss = vi.fn();
-  render(<Harness proposed="groceries" onChange={onChange} onDismiss={onDismiss} />);
+  render(<Harness proposed="groceries" onChange={onChange} onDismiss={onDismiss} focusAfterAction />);
   fireEvent.click(screen.getByRole('button', { name: 'Dismiss Groceries' }));
   expect(onDismiss).toHaveBeenCalledOnce();
   expect(onChange).not.toHaveBeenCalled();
@@ -77,6 +91,18 @@ it('the dismiss mark sets the field to None, changes no value and gives the sele
   expect(trigger()).toHaveFocus();
   // Outside a field the select reads its name and then its value, not its value alone.
   expect(screen.getByRole('button', { name: 'Category for Luz del Sur: None' })).toBe(trigger());
+});
+
+it('the dismiss mark sets the field to None and leaves the focus alone by default', () => {
+  const onChange = vi.fn();
+  const onDismiss = vi.fn();
+  render(<Harness proposed="groceries" onChange={onChange} onDismiss={onDismiss} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Dismiss Groceries' }));
+  expect(onDismiss).toHaveBeenCalledOnce();
+  expect(onChange).not.toHaveBeenCalled();
+  expect(document.querySelector('.ui-proposed')).toBeNull();
+  expect(trigger()).toHaveTextContent('None');
+  expect(trigger()).not.toHaveFocus();
 });
 
 it('a new proposal after a dismissed one shows again', () => {

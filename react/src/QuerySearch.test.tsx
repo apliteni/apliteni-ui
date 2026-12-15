@@ -223,7 +223,7 @@ describe('QuerySearch keys and focus', () => {
 describe('QuerySearch chip controls, paste and people', () => {
   it('edits a chip by its label, and removes a focused chip with Delete or by its mark', async () => {
     const user = userEvent.setup();
-    render(<Harness start={{ chips: ['state:open', 'assignee:p2', 'report'], draft: '' }} />);
+    render(<Harness start={{ chips: ['state:open', 'assignee:p2', 'report'], draft: '' }} focusAfterAction />);
     await user.click(screen.getByRole('button', { name: 'Edit report' }));
     expect(field()).toHaveValue('report');
     expect(field()).toHaveFocus();
@@ -242,11 +242,29 @@ describe('QuerySearch chip controls, paste and people', () => {
   });
   it('clears every chip and the text with Clear all', async () => {
     const user = userEvent.setup();
-    render(<Harness start={{ chips: ['state:open'], draft: 'tax' }} />);
+    render(<Harness start={{ chips: ['state:open'], draft: 'tax' }} focusAfterAction />);
     await user.click(screen.getByRole('button', { name: 'Clear all' }));
     expect(chips()).toEqual([]);
     expect(field()).toHaveValue('');
     expect(field()).toHaveFocus();
+  });
+  it('leaves the focus alone when a chip is removed by default', async () => {
+    const user = userEvent.setup();
+    render(<Harness start={{ chips: ['state:open', 'assignee:p2'], draft: '' }} />);
+    screen.getByRole('button', { name: 'Mara Lindqvist: edit assignee:p2' }).focus();
+    await user.keyboard('{Delete}');
+    expect(chips()).toEqual(['Open']);
+    expect(field()).not.toHaveFocus();
+    expect(document.activeElement).toBe(document.body);
+  });
+  it('leaves the focus alone after Clear all by default', async () => {
+    const user = userEvent.setup();
+    render(<Harness start={{ chips: ['state:open'], draft: 'tax' }} />);
+    await user.click(screen.getByRole('button', { name: 'Clear all' }));
+    expect(chips()).toEqual([]);
+    expect(field()).toHaveValue('');
+    expect(field()).not.toHaveFocus();
+    expect(document.activeElement).toBe(document.body);
   });
   it('parses a pasted query into chips with its words in the field, and keeps a pasted query that does not read', () => {
     render(<Harness />);

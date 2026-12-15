@@ -47,6 +47,7 @@ export type FileDropProps = {
   /** What the region accepts the file for; the target covers it while dragging. */
   children?: ReactNode;
   className?: string;
+  focusAfterAction?: boolean;
 };
 
 const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(' ');
@@ -55,7 +56,7 @@ export function FileDrop(props: FileDropProps) {
   const {
     label = 'Upload', note, title, multiple, accept, dropLabel = 'Drop to upload',
     removeLabel, retryLabel,
-    file, files, dragging, disabled, onFile, onFiles, onRemove, onRetry, children, className,
+    file, files, dragging, disabled, onFile, onFiles, onRemove, onRetry, children, className, focusAfterAction = false,
   } = props;
   const input = useRef<HTMLInputElement>(null);
   const take = (chosen: File[]) => {
@@ -91,7 +92,7 @@ export function FileDrop(props: FileDropProps) {
     <div className="ui-drop__row">
       {file
         ? <FileRow file={file} onRemove={withFile(onRemove, file)} onRetry={withFile(onRetry, file)} disabled={disabled}
-          removeLabel={removeLabel} retryLabel={retryLabel} />
+          removeLabel={removeLabel} retryLabel={retryLabel} focusAfterAction={focusAfterAction} />
         : <>
           <Button size="sm" icon="upload" disabled={disabled}
             onClick={pick}>{label}</Button>

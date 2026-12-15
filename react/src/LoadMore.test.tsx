@@ -59,28 +59,36 @@ describe('LoadMore', () => {
     expect(more.closest('.ui-pager--more')!.hasAttribute('aria-busy')).toBe(false);
   });
 
-  it('shows the error with Retry, and moves the focus from Load more to Retry and back', async () => {
+  it('shows the error with Retry, and moves the focus from Load more to Retry and back when the app asks', async () => {
     const onLoad = vi.fn();
-    const { rerender } = render(<LoadMore shown={25} hasMore onLoad={onLoad} />);
+    const { rerender } = render(<LoadMore shown={25} hasMore focusAfterAction onLoad={onLoad} />);
     await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
-    rerender(<LoadMore shown={25} hasMore error="The next 25 requests did not load." onLoad={onLoad} />);
+    rerender(<LoadMore shown={25} hasMore focusAfterAction error="The next 25 requests did not load." onLoad={onLoad} />);
     expect(screen.getByRole('alert')).toHaveTextContent('The next 25 requests did not load.');
     const retry = screen.getByRole('button', { name: 'Retry' });
     expect([document.activeElement, screen.queryByRole('button', { name: 'Load more' })]).toEqual([retry, null]);
     await userEvent.click(retry);
     expect(onLoad).toHaveBeenCalledTimes(2);
-    rerender(<LoadMore shown={25} hasMore loading onLoad={onLoad} />);
+    rerender(<LoadMore shown={25} hasMore focusAfterAction loading onLoad={onLoad} />);
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Load more' }));
   });
 
-  it('ends with a line, says "No more" and the plural noun to a screen reader only, and the line takes the focus', async () => {
-    const { rerender } = render(<LoadMore shown={75} noun={noun} hasMore onLoad={() => {}} />);
+  it('ends with a line, says "No more" and the plural noun to a screen reader only, and the line takes the focus when the app asks', async () => {
+    const { rerender } = render(<LoadMore shown={75} noun={noun} hasMore focusAfterAction onLoad={() => {}} />);
     await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
-    rerender(<LoadMore shown={87} noun={noun} hasMore={false} onLoad={() => {}} />);
+    rerender(<LoadMore shown={87} noun={noun} hasMore={false} focusAfterAction onLoad={() => {}} />);
     const words = screen.getByText('No more requests');
     const end = words.parentElement!;
     expect([document.activeElement, end.className, end.tabIndex, words.className, screen.queryByRole('button')])
       .toEqual([end, 'ui-pager__end', -1, 'ui-sr', null]);
+  });
+
+  it('leaves the focus on the pressed control after an error by default', async () => {
+    const onLoad = vi.fn();
+    const { rerender } = render(<LoadMore shown={25} hasMore onLoad={onLoad} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    rerender(<LoadMore shown={25} hasMore error="The next 25 requests did not load." onLoad={onLoad} />);
+    expect(screen.getByRole('button', { name: 'Retry' })).not.toHaveFocus();
   });
 
   it('does not take the focus when the reader was not on it', () => {
@@ -135,32 +143,42 @@ const row = (n: number) => screen.getByRole('row', { name: `REQ-${n}` });
 const arrived = () => [...document.querySelectorAll('[data-arrived]')].map((el) => el.textContent);
 
 describe('LoadMore after a load', () => {
-  it('moves the focus to the first new row after a click, Enter or Retry, with no scroll', async () => {
+  it('moves the focus to the first new row after a click, Enter or Retry, with no scroll, when the app asks', async () => {
     // jsdom has no scrollIntoView, so the test gives it one to see that nothing calls it.
     const scroll = vi.fn();
     Element.prototype.scrollIntoView = scroll;
     const focus = vi.spyOn(HTMLElement.prototype, 'focus');
     const more = () => screen.getByRole('button', { name: 'Load more' });
-    const { rerender } = render(<List n={2} />);
+    const { rerender } = render(<List n={2} focusAfterAction />);
     await userEvent.click(more());
-    rerender(<List n={2} loading />);
-    rerender(<List n={4} />);
+    rerender(<List n={2} loading focusAfterAction />);
+    rerender(<List n={4} focusAfterAction />);
     expect([document.activeElement, row(3).tabIndex, focus.mock.lastCall]).toEqual([row(3), -1, [{ preventScroll: true }]]);
     expect(arrived()).toEqual(['REQ-3', 'REQ-4']);
     more().focus();
     await userEvent.keyboard('{Enter}');
-    rerender(<List n={4} loading />);
-    rerender(<List n={6} />);
+    rerender(<List n={4} loading focusAfterAction />);
+    rerender(<List n={6} focusAfterAction />);
     expect(document.activeElement).toBe(row(5));
     more().focus();
-    rerender(<List n={6} loading />);
-    rerender(<List n={6} error="Failed." />);
+    rerender(<List n={6} loading focusAfterAction />);
+    rerender(<List n={6} error="Failed." focusAfterAction />);
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    rerender(<List n={6} loading />);
-    rerender(<List n={8} />);
+    rerender(<List n={6} loading focusAfterAction />);
+    rerender(<List n={8} focusAfterAction />);
     expect([document.activeElement, scroll.mock.calls]).toEqual([row(7), []]);
     focus.mockRestore();
     delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+
+  it('leaves the focus on the pressed control after a load by default', async () => {
+    const more = () => screen.getByRole('button', { name: 'Load more' });
+    const { rerender } = render(<List n={2} />);
+    await userEvent.click(more());
+    rerender(<List n={2} loading />);
+    rerender(<List n={4} />);
+    expect(document.activeElement).toBe(more());
+    expect(arrived()).toEqual(['REQ-3', 'REQ-4']);
   });
 
   it('fades in the error and the end line that a load brings, and nothing on first render', () => {

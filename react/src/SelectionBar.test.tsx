@@ -177,7 +177,7 @@ it('shows a bar that comes with the page at once, and keeps the last count while
 it('keeps the focus on the bar when an action moves into More and out again', async () => {
   let width = 400;
   const fit = laidOut(() => width);
-  render(<SelectionBar count={2} actions={actions} {...handlers()} />);
+  render(<SelectionBar count={2} actions={actions} focusAfterAction {...handlers()} />);
   screen.getByRole('button', { name: 'Archive' }).focus();
   width = 250;
   fit();
@@ -195,18 +195,29 @@ it('gives the focus from More that goes to an enabled control, or else to Clear'
   let width = 250;
   const fit = laidOut(() => width);
   const archive = { id: 'archive', label: 'Archive', disabled: true };
-  const { rerender } = render(<SelectionBar count={2} actions={[STATUS, archive, actions[2]]} {...handlers()} />);
+  const { rerender } = render(<SelectionBar count={2} actions={[STATUS, archive, actions[2]]} focusAfterAction {...handlers()} />);
   screen.getByRole('button', { name: 'More' }).focus();
   width = 400;
   fit();
   expect(screen.getByRole('button', { name: 'Owner' })).toHaveFocus();
   width = 250;
-  rerender(<SelectionBar count={2} actions={[STATUS, archive, { ...actions[2], disabled: true }]} {...handlers()} />);
+  rerender(<SelectionBar count={2} actions={[STATUS, archive, { ...actions[2], disabled: true }]} focusAfterAction {...handlers()} />);
   fit();
   screen.getByRole('button', { name: 'More' }).focus();
   width = 400;
   fit();
   expect(screen.getByRole('button', { name: 'Clear' })).toHaveFocus();
+});
+
+it('leaves the focus alone when an action moves into More by default', () => {
+  let width = 400;
+  const fit = laidOut(() => width);
+  render(<SelectionBar count={2} actions={actions} {...handlers()} />);
+  screen.getByRole('button', { name: 'Archive' }).focus();
+  width = 250;
+  fit();
+  expect(screen.queryByRole('button', { name: 'Archive' })).toBeNull();
+  expect(document.body).toHaveFocus();
 });
 
 // The sheet, read as text: the bar's inks sit on its parts, never on the bar or the room,

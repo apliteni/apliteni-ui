@@ -6,18 +6,18 @@ import type { usePagerStrip } from './frame';
 export type TotalLabel = PaginationProps['totalLabel'];
 type Paging = Pick<ReturnType<typeof useTablePaging<unknown>>, 'owned' | 'ordered' | 'page' | 'size' | 'goTo' | 'onSizeChange'>;
 
-export function TablePager({ paging, strip: { holdPagerBox, strip }, total, hasMore, pageSizes, loading, pagerLabel, totalLabel, scrollOnPageChange = false, table }: {
+export function TablePager({ paging, strip: { holdPagerBox, strip }, total, hasMore, pageSizes, loading, pagerLabel, totalLabel, scrollOnPageChange = false, focusAfterAction = false, table }: {
   paging: Paging; strip: ReturnType<typeof usePagerStrip>;
   total: number | null | undefined; hasMore: boolean; pageSizes: readonly number[] | null; loading: boolean; pagerLabel?: string;
   totalLabel?: TotalLabel;
   // `true` scrolls back to the table itself.
-  scrollOnPageChange?: boolean | RefObject<HTMLElement | null>; table: RefObject<HTMLElement | null>;
+  scrollOnPageChange?: boolean | RefObject<HTMLElement | null>; focusAfterAction?: boolean; table: RefObject<HTMLElement | null>;
 }) {
   return (
     <PagerBox strip={{ holdPagerBox, strip }} kit>
       <Pagination page={paging.page} pageSize={paging.size} total={paging.owned ? paging.ordered.length : total ?? null}
         hasMore={hasMore} pageSizes={pageSizes} loading={loading} totalLabel={totalLabel}
-        scrollOnPageChange={scrollOnPageChange === true ? table : scrollOnPageChange}
+        scrollOnPageChange={scrollOnPageChange === true ? table : scrollOnPageChange} focusAfterAction={focusAfterAction}
         {...(pagerLabel === undefined ? {} : { label: pagerLabel })}
         onPageChange={paging.goTo}
         onPageSizeChange={paging.onSizeChange} />
