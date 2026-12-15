@@ -60,6 +60,10 @@
 :where(.ui-app.is-collapsed) .ui-app__rail > .ui-react-app__control { opacity: 0; pointer-events: none; }
 /* The drawer stacks the band control above the rows. */
 .ui-react-app__menu > .ui-react-app__control { margin-bottom: var(--space-3); }
+/* Why: the rail and the drawer leave at least 12px around the band control, so a 36px dropdown trigger there reaches the 44px tap floor. */
+@media (pointer: coarse) {
+  .ui-react-app__control { --tap-clear-y: var(--space-3); }
+}
 /* A finger works the drawer, so its controls are 40px tap targets, as they were on the phone band. */
 .ui-react-app__menu > .ui-react-app__control .toggle { width: 40px; height: 40px; }
 .ui-app__drawer .ui-app__user-panel .ui-dropdown__item { min-height: 40px; }
