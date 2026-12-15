@@ -71,6 +71,7 @@ export const RECORDED = {
   'charts.md': 914,
   'command-palette.md': 429,
   'density-and-accents.md': 394,
+  'empty-states.md': 143,
   'file-drop.md': 522,
   'going-back.md': 363,
   // 302, then 308 for the owner's addition of Add beside a group title, #987.

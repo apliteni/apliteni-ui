@@ -11,15 +11,30 @@ import { loadGuideline } from './_markdown.js';
 
 const content = await loadGuideline('empty-states.md', new URL('../../guidelines/empty-states.md', import.meta.url));
 
-// The vanilla specimens carry no guidance line and no glyph, so the presets are cleared.
 const paymentMessage = <EmptyState title="Your payments show here" sub="The first payments arrive after the next statement." icon="" />;
+
+const pending = {
+  title: 'No transactions yet',
+  sub: 'Transactions appear after the next bank statement.',
+  icon: 'receipt',
+};
+
+const filtered = {
+  title: 'No transactions match',
+  sub: 'No transaction has the category Rent.',
+  icon: 'search',
+};
 
 const specimens = [{
   id: 'next-action',
   do: () => <div className="gl-stage">
-    <EmptyState art="inbox" title="No projects yet" sub="" actions={<Button variant="primary">Create project</Button>} />
+    <EmptyState {...filtered} actions={<Button variant="primary">Clear filters</Button>} />
+    <EmptyState {...pending} />
   </div>,
-  dont: () => <div className="gl-stage"><EmptyState title="Nothing here" sub="" icon="" /></div>,
+  dont: () => <div className="gl-stage">
+    <EmptyState {...filtered} />
+    <EmptyState {...pending} actions={<Button variant="secondary">Import</Button>} />
+  </div>,
 }, {
   id: 'still-table-preview',
   do: () => <Card elevation="flat">

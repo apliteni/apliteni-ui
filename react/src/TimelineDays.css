@@ -1,0 +1,115 @@
+.ui-timeline-days {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.ui-timeline-days__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-2);
+}
+
+.ui-timeline-days__main {
+  --timeline-day-width: var(--space-8);
+  min-inline-size: 0;
+}
+
+.ui-timeline-days__plot,
+.ui-timeline-days__months {
+  display: grid;
+}
+
+.ui-timeline-days__plot {
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.ui-timeline-days__day {
+  display: grid;
+  justify-items: center;
+  grid-template-rows: minmax(0, 1fr) var(--space-6);
+  height: calc(2 * var(--space-12));
+  min-height: var(--space-6);
+  min-width: var(--space-6);
+  padding-inline: var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-xs);
+  line-height: var(--line-compact);
+  cursor: pointer;
+}
+
+.ui-timeline-days__day:hover {
+  background: var(--float-row-fill); /* code-bg: inherit — The day button holds only a bar and a number. */
+}
+
+.ui-timeline-days__day[aria-pressed="true"] {
+  background: var(--selected-fill); /* code-bg: inherit — The day button holds only a bar and a number. */
+  color: var(--selected-ink);
+}
+
+.ui-timeline-days__day:focus-visible {
+  z-index: 1;
+}
+
+.ui-timeline-days__bar {
+  display: flex;
+  align-items: end;
+  inline-size: var(--space-2);
+}
+
+.ui-timeline-days__height {
+  inline-size: 100%;
+  min-block-size: 1px;
+  background: var(--chart-accent);
+  border-radius: var(--radius-xs);
+}
+
+.ui-timeline-days__months {
+  margin-block-start: var(--space-1);
+  font-size: var(--text-xs);
+  line-height: var(--line-compact);
+}
+
+.ui-timeline-days__months > span {
+  grid-row: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ui-timeline-days__date {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
+  line-height: var(--line-compact);
+}
+
+.ui-timeline-days__count {
+  color: var(--strong);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-body);
+}
+
+.ui-timeline-days__legend {
+  font-size: var(--text-sm);
+  line-height: var(--line-compact);
+}
+
+@media (forced-colors: active) {
+  .ui-timeline-days__height { background: CanvasText; forced-color-adjust: none; }
+  .ui-timeline-days__day[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  .ui-timeline-days__day[aria-pressed="true"] .ui-timeline-days__height { background: HighlightText; }
+  .ui-timeline-days__day[aria-pressed="true"]:focus-visible {
+    outline-color: HighlightText;
+    outline-offset: var(--ring-scroll-offset);
+  }
+}

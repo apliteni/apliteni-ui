@@ -1,18 +1,18 @@
 # Empty states
 
-## Explain what is missing and show the next step
+## Explain what is missing and show a useful next step
 
 <!-- rule: next-action -->
 
-**Rule:** Show what is missing and give the reader a useful next action.
+**Rule:** Say what an empty state lacks, and offer a button or link only for a useful next step.
 
-**Why:** An empty space can look like a failure.
+**Why:** A blank area may leave the reader unsure whether the page failed.
 
-**Do:** Show “No projects yet” with a “Create project” action.
+**Do:** Offer “Clear filters” when filters hide all transactions. Omit the action when transactions arrive on their own.
 
-**Don't:** Show “Nothing here”.
+**Don't:** Leave the reader with filters they cannot clear, or offer “Import” when the reader must wait.
 
-**Except:** A menu's “No matches” is a result message.
+**Except:** Inline “no matches” text in a menu or command palette is a result message.
 
 ## Preview an empty table with still rows
 
