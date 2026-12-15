@@ -1,0 +1,1471 @@
+{
+ "browser": "Chromium, light theme, default accent",
+ "scan": "axe-core, each state",
+ "states": [
+  {
+   "page": "01-split-dialog.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "at load",
+   "picture": "shots/01-a-1280.png",
+   "focus": "Got it",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "01-split-dialog.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "hover",
+   "picture": "shots/01-a-1280-hover.png",
+   "focus": "Got it",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "01-split-dialog.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "focus",
+   "picture": "shots/01-a-1280-focus.png",
+   "focus": "Got it",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "01-split-dialog.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "focus-close",
+   "picture": "shots/01-a-1280-focus-close.png",
+   "focus": "Close",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "01-split-dialog.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "closed",
+   "picture": "shots/01-a-1280-closed.png",
+   "focus": "PayoutsHow payouts workSentArrivesSalesStatusAmount14 Dec15 ",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "01-split-dialog.html",
+   "variant": "a",
+   "width": 820,
+   "state": "at load",
+   "picture": "shots/01-a-820.png",
+   "focus": "Got it",
+   "result": {
+    "pageWidth": 805,
+    "viewportWidth": 820,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "01-split-dialog.html",
+   "variant": "a",
+   "width": 390,
+   "state": "at load",
+   "picture": "shots/01-a-390.png",
+   "focus": "Got it",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "01-split-dialog.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "at load",
+   "picture": "shots/01-b-1280.png",
+   "focus": "Got it",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "01-split-dialog.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "hover",
+   "picture": "shots/01-b-1280-hover.png",
+   "focus": "Got it",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "01-split-dialog.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "focus",
+   "picture": "shots/01-b-1280-focus.png",
+   "focus": "Got it",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "01-split-dialog.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "focus-close",
+   "picture": "shots/01-b-1280-focus-close.png",
+   "focus": "Close",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "01-split-dialog.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "closed",
+   "picture": "shots/01-b-1280-closed.png",
+   "focus": "PayoutsHow payouts workSentArrivesSalesStatusAmount14 Dec15 ",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "01-split-dialog.html",
+   "variant": "b",
+   "width": 820,
+   "state": "at load",
+   "picture": "shots/01-b-820.png",
+   "focus": "Got it",
+   "result": {
+    "pageWidth": 805,
+    "viewportWidth": 820,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "01-split-dialog.html",
+   "variant": "b",
+   "width": 390,
+   "state": "at load",
+   "picture": "shots/01-b-390.png",
+   "focus": "Got it",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "at load",
+   "picture": "shots/02-a-1280.png",
+   "focus": "INPUT",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "hover",
+   "picture": "shots/02-a-1280-hover.png",
+   "focus": "INPUT",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "focus",
+   "picture": "shots/02-a-1280-focus.png",
+   "focus": "INPUT",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "selected",
+   "picture": "shots/02-a-1280-selected.png",
+   "focus": "INPUT",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "form-template",
+   "picture": "shots/02-a-1280-form-template.png",
+   "focus": "Create rule",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "described",
+   "picture": "shots/02-a-1280-described.png",
+   "focus": "Every Friday, move 500 euros from Main account to Savings.",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "form",
+   "picture": "shots/02-a-1280-form.png",
+   "focus": "Create rule",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "a",
+   "width": 820,
+   "state": "at load",
+   "picture": "shots/02-a-820.png",
+   "focus": "INPUT",
+   "result": {
+    "pageWidth": 805,
+    "viewportWidth": 820,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "a",
+   "width": 390,
+   "state": "at load",
+   "picture": "shots/02-a-390.png",
+   "focus": "INPUT",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "a",
+   "width": 390,
+   "state": "selected",
+   "picture": "shots/02-a-390-selected.png",
+   "focus": "INPUT",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "a",
+   "width": 390,
+   "state": "form-template",
+   "picture": "shots/02-a-390-form-template.png",
+   "focus": "Create rule",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "at load",
+   "picture": "shots/02-b-1280.png",
+   "focus": "Set a share aside",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "hover",
+   "picture": "shots/02-b-1280-hover.png",
+   "focus": "Set a share aside",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "focus",
+   "picture": "shots/02-b-1280-focus.png",
+   "focus": "Set a share aside",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "selected",
+   "picture": "shots/02-b-1280-selected.png",
+   "focus": "Keep a target balance",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "form-template",
+   "picture": "shots/02-b-1280-form-template.png",
+   "focus": "Create rule",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "described",
+   "picture": "shots/02-b-1280-described.png",
+   "focus": "Every Friday, move 500 euros from Main account to Savings.",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "form",
+   "picture": "shots/02-b-1280-form.png",
+   "focus": "Create rule",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "b",
+   "width": 820,
+   "state": "at load",
+   "picture": "shots/02-b-820.png",
+   "focus": "Set a share aside",
+   "result": {
+    "pageWidth": 805,
+    "viewportWidth": 820,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "b",
+   "width": 390,
+   "state": "at load",
+   "picture": "shots/02-b-390.png",
+   "focus": "Set a share aside",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "b",
+   "width": 390,
+   "state": "selected",
+   "picture": "shots/02-b-390-selected.png",
+   "focus": "Set a share aside",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "02-start-dialog.html",
+   "variant": "b",
+   "width": 390,
+   "state": "form-template",
+   "picture": "shots/02-b-390-form-template.png",
+   "focus": "Create rule",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "at load",
+   "picture": "shots/03-a-1280.png",
+   "focus": "BusinessCollapse sidebarBankingInvoicesPayroll, newHomeAccou",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "hover",
+   "picture": "shots/03-a-1280-hover.png",
+   "focus": "BusinessCollapse sidebarBankingInvoicesPayroll, newHomeAccou",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "focus",
+   "picture": "shots/03-a-1280-focus.png",
+   "focus": "Banking",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "second",
+   "picture": "shots/03-a-1280-second.png",
+   "focus": "Invoices",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "not-set-up",
+   "picture": "shots/03-a-1280-not-set-up.png",
+   "focus": "Payroll",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "started",
+   "picture": "shots/03-a-1280-started.png",
+   "focus": "BusinessCollapse sidebarBankingInvoicesPayrollHomeEmployeesS",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "seen",
+   "picture": "shots/03-a-1280-seen.png",
+   "focus": "Banking",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "a",
+   "width": 820,
+   "state": "at load",
+   "picture": "shots/03-a-820.png",
+   "focus": "BusinessCollapse sidebarBankingInvoicesPayroll, newHomeAccou",
+   "result": {
+    "pageWidth": 805,
+    "viewportWidth": 820,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "a",
+   "width": 390,
+   "state": "at load",
+   "picture": "shots/03-a-390.png",
+   "focus": "BusinessCollapse sidebarBankingInvoicesPayroll, newHomeAccou",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "a",
+   "width": 390,
+   "state": "drawer",
+   "picture": "shots/03-a-390-drawer.png",
+   "focus": "Home",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "a",
+   "width": 390,
+   "state": "not-set-up",
+   "picture": "shots/03-a-390-not-set-up.png",
+   "focus": "Menu",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "at load",
+   "picture": "shots/03-b-1280.png",
+   "focus": "BusinessCollapse sidebarBankingBankingInvoicesExpensesCardsT",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "hover",
+   "picture": "shots/03-b-1280-hover.png",
+   "focus": "BusinessCollapse sidebarBankingBankingInvoicesExpensesCardsT",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "focus",
+   "picture": "shots/03-b-1280-focus.png",
+   "focus": "Product: Banking",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "open",
+   "picture": "shots/03-b-1280-open.png",
+   "focus": "Product: Banking",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "open-focus",
+   "picture": "shots/03-b-1280-open-focus.png",
+   "focus": "Banking",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "open-hover",
+   "picture": "shots/03-b-1280-open-hover.png",
+   "focus": "Banking",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "not-set-up",
+   "picture": "shots/03-b-1280-not-set-up.png",
+   "focus": "Product: Payroll",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "seen",
+   "picture": "shots/03-b-1280-seen.png",
+   "focus": "Product: Payroll",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "b",
+   "width": 820,
+   "state": "at load",
+   "picture": "shots/03-b-820.png",
+   "focus": "BusinessCollapse sidebarBankingBankingInvoicesExpensesCardsT",
+   "result": {
+    "pageWidth": 805,
+    "viewportWidth": 820,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "b",
+   "width": 820,
+   "state": "open",
+   "picture": "shots/03-b-820-open.png",
+   "focus": "Product: Banking",
+   "result": {
+    "pageWidth": 805,
+    "viewportWidth": 820,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "b",
+   "width": 390,
+   "state": "at load",
+   "picture": "shots/03-b-390.png",
+   "focus": "BusinessCollapse sidebarBankingBankingInvoicesExpensesCardsT",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "b",
+   "width": 390,
+   "state": "drawer",
+   "picture": "shots/03-b-390-drawer.png",
+   "focus": "Home",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "03-product-switcher.html",
+   "variant": "b",
+   "width": 390,
+   "state": "drawer-open",
+   "picture": "shots/03-b-390-drawer-open.png",
+   "focus": "Product: Banking",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "at load",
+   "picture": "shots/04-a-1280.png",
+   "focus": "BankingCollapse sidebarLinden BakeryLinden BakeryLinden Whol",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "hover",
+   "picture": "shots/04-a-1280-hover.png",
+   "focus": "BankingCollapse sidebarLinden BakeryLinden BakeryLinden Whol",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "focus",
+   "picture": "shots/04-a-1280-focus.png",
+   "focus": "Business: Linden Bakery",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "open",
+   "picture": "shots/04-a-1280-open.png",
+   "focus": "Business: Linden Bakery",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "open-focus",
+   "picture": "shots/04-a-1280-open-focus.png",
+   "focus": "Linden Bakery",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "open-hover",
+   "picture": "shots/04-a-1280-open-hover.png",
+   "focus": "Linden Bakery",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "a",
+   "width": 1280,
+   "state": "switched",
+   "picture": "shots/04-a-1280-switched.png",
+   "focus": "Business: Linden Wholesale",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "a",
+   "width": 820,
+   "state": "at load",
+   "picture": "shots/04-a-820.png",
+   "focus": "BankingCollapse sidebarLinden BakeryLinden BakeryLinden Whol",
+   "result": {
+    "pageWidth": 805,
+    "viewportWidth": 820,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "a",
+   "width": 820,
+   "state": "open",
+   "picture": "shots/04-a-820-open.png",
+   "focus": "Business: Linden Bakery",
+   "result": {
+    "pageWidth": 805,
+    "viewportWidth": 820,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "a",
+   "width": 390,
+   "state": "at load",
+   "picture": "shots/04-a-390.png",
+   "focus": "BankingCollapse sidebarLinden BakeryLinden BakeryLinden Whol",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "a",
+   "width": 390,
+   "state": "drawer",
+   "picture": "shots/04-a-390-drawer.png",
+   "focus": "Accounts",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "a",
+   "width": 390,
+   "state": "drawer-open",
+   "picture": "shots/04-a-390-drawer-open.png",
+   "focus": "Business: Linden Bakery",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "a",
+   "width": 390,
+   "state": "drawer-switched",
+   "picture": "shots/04-a-390-drawer-switched.png",
+   "focus": "Business: Pine Street Cafe",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "at load",
+   "picture": "shots/04-b-1280.png",
+   "focus": "BusinessCollapse sidebarLinden BakeryLinden BakeryLinden Who",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "hover",
+   "picture": "shots/04-b-1280-hover.png",
+   "focus": "BusinessCollapse sidebarLinden BakeryLinden BakeryLinden Who",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "focus",
+   "picture": "shots/04-b-1280-focus.png",
+   "focus": "Business: Linden Bakery",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "open",
+   "picture": "shots/04-b-1280-open.png",
+   "focus": "Business: Linden Bakery",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "open-focus",
+   "picture": "shots/04-b-1280-open-focus.png",
+   "focus": "Linden Bakery",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "open-hover",
+   "picture": "shots/04-b-1280-open-hover.png",
+   "focus": "Linden Bakery",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "switched",
+   "picture": "shots/04-b-1280-switched.png",
+   "focus": "Business: Linden Wholesale",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "product-focus",
+   "picture": "shots/04-b-1280-product-focus.png",
+   "focus": "Banking",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "second",
+   "picture": "shots/04-b-1280-second.png",
+   "focus": "Invoices",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "b",
+   "width": 1280,
+   "state": "not-set-up",
+   "picture": "shots/04-b-1280-not-set-up.png",
+   "focus": "Payroll",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "b",
+   "width": 820,
+   "state": "at load",
+   "picture": "shots/04-b-820.png",
+   "focus": "BusinessCollapse sidebarLinden BakeryLinden BakeryLinden Who",
+   "result": {
+    "pageWidth": 805,
+    "viewportWidth": 820,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "b",
+   "width": 820,
+   "state": "open",
+   "picture": "shots/04-b-820-open.png",
+   "focus": "Business: Linden Bakery",
+   "result": {
+    "pageWidth": 805,
+    "viewportWidth": 820,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "b",
+   "width": 390,
+   "state": "at load",
+   "picture": "shots/04-b-390.png",
+   "focus": "BusinessCollapse sidebarLinden BakeryLinden BakeryLinden Who",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "b",
+   "width": 390,
+   "state": "drawer",
+   "picture": "shots/04-b-390-drawer.png",
+   "focus": "Accounts",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "b",
+   "width": 390,
+   "state": "drawer-open",
+   "picture": "shots/04-b-390-drawer-open.png",
+   "focus": "Business: Linden Bakery",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "b",
+   "width": 390,
+   "state": "drawer-switched",
+   "picture": "shots/04-b-390-drawer-switched.png",
+   "focus": "Business: Pine Street Cafe",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "c",
+   "width": 1280,
+   "state": "at load",
+   "picture": "shots/04-c-1280.png",
+   "focus": "BankingCollapse sidebarAccountsPaymentsSigned in as Dana Rey",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "c",
+   "width": 1280,
+   "state": "hover",
+   "picture": "shots/04-c-1280-hover.png",
+   "focus": "BankingCollapse sidebarAccountsPaymentsSigned in as Dana Rey",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "c",
+   "width": 1280,
+   "state": "focus",
+   "picture": "shots/04-c-1280-focus.png",
+   "focus": "Business: Linden Bakery",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "c",
+   "width": 1280,
+   "state": "open",
+   "picture": "shots/04-c-1280-open.png",
+   "focus": "Business: Linden Bakery",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "c",
+   "width": 1280,
+   "state": "open-focus",
+   "picture": "shots/04-c-1280-open-focus.png",
+   "focus": "Linden Bakery",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "c",
+   "width": 1280,
+   "state": "open-hover",
+   "picture": "shots/04-c-1280-open-hover.png",
+   "focus": "Linden Bakery",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "c",
+   "width": 1280,
+   "state": "switched",
+   "picture": "shots/04-c-1280-switched.png",
+   "focus": "Business: Linden Wholesale",
+   "result": {
+    "pageWidth": 1265,
+    "viewportWidth": 1280,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "c",
+   "width": 820,
+   "state": "at load",
+   "picture": "shots/04-c-820.png",
+   "focus": "BankingCollapse sidebarAccountsPaymentsSigned in as Dana Rey",
+   "result": {
+    "pageWidth": 805,
+    "viewportWidth": 820,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "c",
+   "width": 820,
+   "state": "open",
+   "picture": "shots/04-c-820-open.png",
+   "focus": "Business: Linden Bakery",
+   "result": {
+    "pageWidth": 805,
+    "viewportWidth": 820,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "c",
+   "width": 390,
+   "state": "at load",
+   "picture": "shots/04-c-390.png",
+   "focus": "BankingCollapse sidebarAccountsPaymentsSigned in as Dana Rey",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "c",
+   "width": 390,
+   "state": "open",
+   "picture": "shots/04-c-390-open.png",
+   "focus": "Business: Linden Bakery",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  },
+  {
+   "page": "04-business-switch.html",
+   "variant": "c",
+   "width": 390,
+   "state": "switched",
+   "picture": "shots/04-c-390-switched.png",
+   "focus": "Business: Pine Street Cafe",
+   "result": {
+    "pageWidth": 375,
+    "viewportWidth": 390,
+    "overflow": false,
+    "violations": []
+   }
+  }
+ ],
+ "interactionChecks": {
+  "01 tab order": [
+   "Close",
+   "Each working day we add up the sales that cleared ",
+   "Got it",
+   "Close"
+  ],
+  "01 dialog after Escape": "false",
+  "01 dialog after Enter on opener": "true",
+  "01 focus after Escape": "How payouts work",
+  "02a create disabled at load": "true",
+  "02a focus at load": "Set a share aside",
+  "02a after ArrowDown, checked": "Repeat a transfer",
+  "02a create disabled after choice": "false",
+  "02a radios": "5",
+  "02a focus after Escape": "Transfer rulesNew ruleRuleFromToWhenAmountTax shar",
+  "02b focus at load": "Set a share aside",
+  "02b create disabled at load": "true",
+  "02b after ArrowRight, checked": "Repeat a transfer",
+  "02b create disabled after choice": "false",
+  "02b title after Create draft": "New transfer rule",
+  "02b form buttons": "Close | Back | Create rule",
+  "03a focus": "Banking",
+  "03a after ArrowRight": "{\"checked\":\"Invoices\",\"title\":\"Home\",\"focus\":\"Invoices\"}",
+  "03a group": "Product / Banking:-1, Invoices:0, Payroll, new:-1",
+  "03a tile rows": "[[\"Banking\",16,72,104,32],[\"Invoices\",128,72,104,32],[\"Payroll, new\",16,112,216,32]]",
+  "03b open": "true",
+  "03b focus after 2 ArrowDown": "Invoices",
+  "03b after Enter": "{\"title\":\"Home\",\"trigger\":\"Product: Invoices\",\"expanded\":\"false\",\"focus\":\"Product: Invoices\"}",
+  "03b after Escape": "{\"expanded\":\"false\",\"focus\":\"Product: Invoices\"}",
+  "04a first row before": "Main accountCurrent18,420.55\u20ac",
+  "04a focus after 2 ArrowDown": "Linden Wholesale",
+  "04a after Enter": "{\"row\":\"Main accountCurrent61,075.10\u20ac\",\"trigger\":\"Business: Linden Wholesale\",\"focus\":\"Business: Linden Wholesale\"}",
+  "04a after Escape": "{\"expanded\":\"false\",\"focus\":\"Business: Linden Wholesale\"}",
+  "04a trigger box": "[16,72,151,36]",
+  "04b first row before": "Main accountCurrent18,420.55\u20ac",
+  "04b focus after 2 ArrowDown": "Linden Wholesale",
+  "04b after Enter": "{\"row\":\"Main accountCurrent61,075.10\u20ac\",\"trigger\":\"Business: Linden Wholesale\",\"focus\":\"Business: Linden Wholesale\"}",
+  "04b after Escape": "{\"expanded\":\"false\",\"focus\":\"Business: Linden Wholesale\"}",
+  "04b trigger box": "[16,72,151,36]",
+  "04c first row before": "Main accountCurrent18,420.55\u20ac",
+  "04c focus after 2 ArrowDown": "Linden Wholesale",
+  "04c after Enter": "{\"row\":\"Main accountCurrent61,075.10\u20ac\",\"trigger\":\"Business: Linden Wholesale\",\"focus\":\"Business: Linden Wholesale\"}",
+  "04c after Escape": "{\"expanded\":\"false\",\"focus\":\"Business: Linden Wholesale\"}",
+  "04c trigger box": "[985,94,151,32]",
+  "04a 390 after pick": "{\"drawer\":true,\"row\":\"Main accountCurrent4,902.35\u20ac\",\"focus\":\"Business: Pine Street Cafe\"}",
+  "04c 390 trigger box": "[16,116,130,32]",
+  "03a 390 after product pick in the drawer": "{\"drawer\": false, \"title\": \"Payroll\", \"focus\": \"Menu\"}",
+  "03b 390 after product pick in the drawer": "{\"drawer\": false, \"title\": \"Home\", \"focus\": \"Menu\"}",
+  "04b 390 after product pick in the drawer": "{\"drawer\": false, \"title\": \"Invoices\", \"focus\": \"Menu\"}"
+ }
+}

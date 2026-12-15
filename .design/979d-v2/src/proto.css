@@ -1,0 +1,37 @@
+.proto-page { --ui-app-main: calc(var(--container) + 2 * clamp(24px, 4vw, 56px)); }
+
+/* 01: the split form of Modal, as round 1 has it. A proposal for the kit Modal sheet, not a showcase's own paint. */
+.rx-modal:has(.proto-split) { width: min(var(--measure), 96vw); }
+.rx-modal__body:has(> .proto-split) { padding: 0; }
+.proto-split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 3fr); grid-template-areas: "text picture" "action picture"; grid-template-rows: 1fr auto; }
+.proto-split__text { grid-area: text; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4) var(--space-4) 0; }
+.proto-split__text > p { margin: 0; }
+.proto-split__action { grid-area: action; display: flex; justify-content: flex-end; padding: var(--space-8) var(--space-4) var(--space-4); }
+.proto-split__picture { grid-area: picture; display: grid; place-items: center; min-height: calc(var(--space-16) * 3); padding: var(--space-8); background: var(--surface-3); }
+@media (max-width: 720px) {
+  .rx-modal:has(.proto-split) { width: min(calc(var(--panel-lg) - var(--space-10) * 2), 96vw); }
+  .proto-split { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "picture" "action"; grid-template-rows: auto; }
+  .proto-split__text { padding-bottom: var(--space-4); }
+  .proto-split__action { padding-top: var(--space-4); }
+}
+
+/* 01 #a: the fact label takes the label rank, and the value is semibold in strong ink. A proposal for an explaining form of the kit KeyValueList. */
+.proto-type--a .ui-kv { align-items: baseline; }
+.proto-type--a .ui-kv dt { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.proto-type--a .ui-kv dd { color: var(--strong); font-weight: var(--weight-semibold); }
+
+/* 01 #b: the first paragraph is a lead in the card-title rank, and the value is medium, as in the kit SplitLayout. A proposal for a lead paragraph in the kit Modal. */
+.proto-type--b > p { font-size: var(--text-lg); font-weight: var(--weight-normal); line-height: var(--line-body); }
+.proto-type--b .ui-kv dd { font-weight: var(--weight-medium); }
+
+/* 02: the start dialog. The kit line with a word keeps its paint and takes the gap of the dialog body. */
+.proto-start__or { margin: 0; }
+/* 02 #a: the kit check list in 2 columns from the phone step up. */
+.proto-start__rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); }
+.proto-start__rows > legend { grid-column: 1 / -1; }
+@media (max-width: 560px) { .proto-start__rows { grid-template-columns: minmax(0, 1fr); } }
+/* 02 #b: the group label stands above its tiles, as a field label stands above its field. */
+.proto-start__tiles { display: flex; flex-direction: column; align-items: flex-start; }
+
+/* 04 #b: the business menu stands above the product switch at the head of the side band. */
+.proto-head { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); min-width: 0; }
