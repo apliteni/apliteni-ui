@@ -67,3 +67,8 @@
 .rx-table-preview tr:nth-child(2) { opacity: 0.75; }
 .rx-table-preview tr:nth-child(3) { opacity: 0.5; }
 .rx-table-preview tr:nth-child(4) { opacity: 0.25; }
+
+.rx-table-group > :is(th, td) {
+  background: var(--surface-2);
+  font-weight: var(--weight-semibold);
+}

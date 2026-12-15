@@ -273,3 +273,20 @@ describe('an external row with parts (#970)', () => {
     expect(title.closest('.has-parts')!.querySelector(':scope > .ui-dropdown__more svg')).not.toBeNull();
   });
 });
+
+it('opens a create action from the small menu head by its accessible name', async () => {
+  const create = vi.fn();
+  render(<Dropdown variant="menu" size="sm" ariaLabel="Saved views" triggerContent="Saved views"
+    head={{ title: 'Saved views', actions: [{ label: 'Create view', icon: 'plus', closeOnClick: true, onClick: create }] }}
+    items={[{ label: 'Recent', value: 'recent' }]} />);
+  screen.getByRole('button', { name: 'Saved views' }).focus();
+  await userEvent.keyboard('{ArrowDown}');
+  const action = screen.getByRole('menuitem', { name: 'Create view' });
+  expect(action).toHaveAttribute('title', 'Create view');
+  expect(action).toHaveTextContent(/^$/);
+  expect(action.querySelector('svg')).toBeInTheDocument();
+  await userEvent.keyboard('{Enter}');
+  expect(create).toHaveBeenCalledOnce();
+  expect(screen.getByRole('button', { name: 'Saved views' })).toHaveFocus();
+  expect(screen.getByRole('button', { name: 'Saved views' })).toHaveAttribute('aria-expanded', 'false');
+});

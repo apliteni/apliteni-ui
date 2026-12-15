@@ -44,12 +44,7 @@ async function setup(page, address, story, name) {
   await page.addScriptTag({ path: env.UI_WEB_VITALS });
   await page.evaluate(() => {
     window.webVitals.onCLS(({ value }) => { window.tableCLS = value; }, { reportAllChanges: true });
-    window.tableFixed = new Map(Array.from(document.querySelectorAll('body *')).flatMap((element) => {
-      const style = getComputedStyle(element);
-      const rect = element.getBoundingClientRect();
-      if (style.position !== 'fixed' || !rect.width || !rect.height) return [];
-      return [[element, [rect.x, rect.y]]];
-    }));
+    window.tableFixed = new Map();
   });
   await checkLayout(page);
   await page.addScriptTag({ content: `${await readFile(axe, 'utf8')}\nwindow.tableAxe = window.axe;` });
@@ -65,7 +60,7 @@ async function checkAxe(page) {
   ));
   const violations = await page.evaluate(async () => {
     const { violations } = await window.tableAxe.run('main', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] });
-    return violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)]);
+    return violations.map(({ id, nodes }) => [id, nodes.map(({ target, html }) => [target, html])]);
   });
   assert.deepEqual(violations, []);
 }
@@ -73,11 +68,17 @@ async function checkAxe(page) {
 async function checkLayout(page) {
   const metrics = await page.evaluate(() => {
     const root = document.documentElement;
-    const fixedShift = Array.from(window.tableFixed, ([element, [x, y]]) => {
+    let fixedShift = 0;
+    for (const element of document.querySelectorAll('body *')) {
+      const style = getComputedStyle(element);
+      if (style.position !== 'fixed' || style.visibility !== 'visible') continue;
       const rect = element.getBoundingClientRect();
-      return Math.max(Math.abs(x - rect.x), Math.abs(y - rect.y));
-    });
-    return { overflow: root.scrollWidth - root.clientWidth, cls: window.tableCLS ?? 0, fixedShift: Math.max(0, ...fixedShift) };
+      if (!rect.width || !rect.height) continue;
+      const [x, y] = window.tableFixed.get(element) ?? [rect.x, rect.y];
+      window.tableFixed.set(element, [x, y]);
+      fixedShift = Math.max(fixedShift, Math.abs(x - rect.x), Math.abs(y - rect.y));
+    }
+    return { overflow: root.scrollWidth - root.clientWidth, cls: window.tableCLS ?? 0, fixedShift };
   });
   assert.ok(metrics.overflow <= 0, 'horizontal page overflow');
   assert.ok(metrics.cls < 0.1, `CLS ${metrics.cls}`);
@@ -207,6 +208,193 @@ async function empty(page, preview) {
   assert.equal(await page.getByRole('row').count(), 2);
 }
 
+async function openPart(page, opener, part, key = 'Enter') {
+  await opener.press(key);
+  await part.waitFor();
+  await inside(part);
+  await checkLayout(page);
+  await checkAxe(page);
+}
+
+async function escapePart(page, opener, part) {
+  await page.keyboard.press('Escape');
+  await part.waitFor({ state: 'hidden' });
+  await inside(opener);
+  await checkLayout(page);
+}
+
+async function savedViews(page) {
+  const view = page.getByRole('button', { name: /^Saved views/ });
+  const menu = page.getByRole('menu', { name: /^Saved views/ });
+  const create = menu.getByRole('menuitem', { name: 'Create view' });
+  await openPart(page, view, menu, 'ArrowDown');
+  assert.equal(await create.locator('svg').count(), 1);
+  assert.equal(await create.textContent(), '');
+  assert.equal(await menu.locator('.ui-dropdown__head').evaluate(el => getComputedStyle(el).fontSize),
+    await menu.locator('.ui-dropdown__label').first().evaluate(el => getComputedStyle(el).fontSize));
+  await escapePart(page, view, menu);
+
+  const filters = page.getByRole('button', { name: /^Filters/ });
+  const more = page.getByRole('dialog', { name: 'Filters' });
+  await openPart(page, filters, more);
+  const picker = more.getByRole('combobox', { name: 'Filter kind' });
+  if (await picker.isVisible()) await picker.selectOption('account');
+  else await more.getByRole('button', { name: 'Account' }).click();
+  await inside(more);
+  await checkLayout(page);
+  await more.getByRole('checkbox', { name: 'Reserve' }).check();
+  await inside(more);
+  await checkLayout(page);
+  if (await picker.isVisible()) assert.match(await picker.locator('option:checked').textContent(), /1 selected/);
+  else {
+    const active = more.getByRole('button', { name: 'Account 1 selected' });
+    assert.equal(await active.getAttribute('aria-pressed'), 'true');
+    const fill = await active.evaluate(el => {
+      const css = getComputedStyle(el);
+      const sample = document.createElement('span');
+      sample.style.backgroundColor = 'var(--selected-fill)';
+      el.appendChild(sample);
+      const paint = getComputedStyle(sample).backgroundColor;
+      sample.remove();
+      return [css.backgroundColor, paint];
+    });
+    assert.equal(fill[0], fill[1]);
+  }
+  await escapePart(page, filters, more);
+
+  const amount = page.getByRole('button', { name: /^Amount:/ });
+  const panel = page.getByRole('dialog', { name: 'Amount' });
+  await openPart(page, amount, panel);
+  await panel.getByRole('radio', { name: 'In', exact: true }).check();
+  await inside(panel);
+  await checkLayout(page);
+  const min = panel.getByRole('textbox', { name: 'At least' });
+  const max = panel.getByRole('textbox', { name: 'No more than' });
+  await min.fill('300');
+  assert.equal(await min.getAttribute('inputmode'), 'decimal');
+  assert.match(await min.evaluate(el => el.parentElement.textContent), /€/);
+  await inside(panel);
+  await checkLayout(page);
+  await max.fill('200');
+  await panel.getByText('Enter €300 or more').waitFor();
+  await inside(panel);
+  await checkLayout(page);
+  await max.fill('700');
+  await inside(panel);
+  await checkLayout(page);
+  await escapePart(page, amount, panel);
+  assert.match(await amount.getAttribute('aria-label'), /Money in, €300 to €700/);
+
+  await page.getByRole('button', { name: /^Groups:/ }).press('ArrowDown');
+  await page.getByRole('option', { name: 'By account' }).click();
+  await checkLayout(page);
+  await page.getByRole('button', { name: /^Sort order:/ }).press('ArrowDown');
+  await page.getByRole('option', { name: 'Smallest first' }).click();
+  await checkLayout(page);
+  await openPart(page, view, menu, 'ArrowDown');
+  await create.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Create view' });
+  const name = dialog.getByRole('textbox', { name: 'Name' });
+  await name.waitFor();
+  await inside(dialog);
+  await checkLayout(page);
+  await name.press('Enter');
+  await dialog.getByText('Enter a name').waitFor();
+  await inside(dialog);
+  await checkLayout(page);
+  await name.fill('Reserve account');
+  await name.press('Enter');
+  await dialog.getByText('A view has this name').waitFor();
+  await inside(dialog);
+  await checkLayout(page);
+  await name.fill('Reserve income');
+  await name.press('Enter');
+  await dialog.waitFor({ state: 'hidden' });
+  await inside(view);
+  await checkLayout(page);
+
+  await openPart(page, view, menu, 'ArrowDown');
+  await menu.getByRole('menuitemradio', { name: 'Sales, largest first' }).click();
+  await checkLayout(page);
+  await openPart(page, view, menu, 'ArrowDown');
+  await menu.getByRole('menuitemradio', { name: 'Reserve income' }).click();
+  const table = page.getByRole('table', { name: 'Transactions' });
+  assert.equal(await table.locator('th[scope="rowgroup"]').textContent(), 'Reserve (2)');
+  assert.deepEqual(await table.locator('td.ui-table__title').allTextContents(), ['Cedar Works', 'Hill Workshop']);
+  assert.match(await amount.getAttribute('aria-label'), /€300 to €700/);
+  assert.match(await filters.getAttribute('aria-label'), /2 selected/);
+  assert.equal(await page.getByRole('button', { name: 'Sort order: Smallest first' }).count(), 1);
+  await checkLayout(page);
+  await openPart(page, view, menu, 'ArrowDown');
+  await create.press('Enter');
+  await name.fill('A'.repeat(100));
+  await inside(dialog);
+  await checkLayout(page);
+  await name.press('Enter');
+  await dialog.waitFor({ state: 'hidden' });
+  assert.equal(await view.getAttribute('title'), 'A'.repeat(100));
+  await inside(view);
+  await checkLayout(page);
+
+  await setup(page, new URL(page.url()).origin, 'saved-views', '');
+  await openPart(page, view, menu, 'ArrowDown');
+  assert.equal(await menu.getByRole('menuitemradio', { name: 'Reserve income' }).count(), 0);
+  await escapePart(page, view, menu);
+}
+
+async function optionWidth(page, address) {
+  await page.goto(`${address}/iframe.html?id=react-dropdown-width--option-width&viewMode=story&globals=theme:light`);
+  await page.evaluate(() => document.fonts.ready);
+  const opener = page.getByRole('button', { name: /^Category/ });
+  const panel = page.getByRole('dialog', { name: 'Category' });
+  await opener.press('ArrowDown');
+  const search = panel.getByRole('combobox');
+  await search.waitFor();
+  await inside(panel);
+  const metrics = await panel.evaluate(panel => {
+    const rect = panel.getBoundingClientRect();
+    const viewport = document.documentElement.clientWidth;
+    const inset = parseFloat(getComputedStyle(panel).getPropertyValue('--ui-dropdown-edge'));
+    const label = panel.querySelector('[data-dd-item]:last-child .ui-dropdown__label');
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    return { width: rect.width, limit: Math.min(420, viewport - 2 * inset),
+      wrapped: range.getClientRects().length > 1, overflow: document.documentElement.scrollWidth - viewport };
+  });
+  assert.ok(Math.abs(metrics.width - metrics.limit) <= 1, JSON.stringify(metrics));
+  assert.ok(metrics.wrapped);
+  assert.ok(metrics.overflow <= 0);
+  for (const query of ['Bank', 'No option matches']) {
+    await search.fill(query);
+    await inside(panel);
+    assert.ok(Math.abs((await panel.boundingBox()).width - metrics.width) <= 1);
+  }
+  await page.keyboard.press('Escape');
+  await panel.waitFor({ state: 'hidden' });
+  await inside(opener);
+  const short = page.getByRole('button', { name: /^Account/ });
+  await short.press('ArrowDown');
+  const shortPanel = page.getByRole('listbox', { name: 'Account' });
+  await inside(shortPanel);
+  const fit = await shortPanel.evaluate(panel => {
+    const row = panel.querySelector('[data-value="reserve"]');
+    const label = row.querySelector('.ui-dropdown__label');
+    const tick = row.querySelector('.ui-dropdown__tick');
+    const rowStyle = getComputedStyle(row);
+    const panelStyle = getComputedStyle(panel);
+    const spacing = [rowStyle.paddingLeft, rowStyle.paddingRight, rowStyle.columnGap,
+      panelStyle.paddingLeft, panelStyle.paddingRight, panelStyle.borderLeftWidth,
+      panelStyle.borderRightWidth].reduce((total, size) => total + parseFloat(size), 0);
+    return { actual: panel.getBoundingClientRect().width,
+      expected: label.getBoundingClientRect().width + tick.getBoundingClientRect().width + spacing };
+  });
+  assert.ok(Math.abs(fit.actual - fit.expected) <= 1, JSON.stringify(fit));
+  assert.ok(fit.actual < 240);
+  await page.keyboard.press('Escape');
+  await shortPanel.waitFor({ state: 'hidden' });
+  await inside(short);
+}
+
 test('transaction table layouts and actions in Chromium', { skip: !mode && 'set TRANSACTION_TABLES=phone or full' }, async (t) => {
   const pw = await import(env.UI_PLAYWRIGHT || 'playwright');
   const browser = await pw.chromium.launch({ executablePath: env.UI_CHROME });
@@ -227,6 +415,9 @@ test('transaction table layouts and actions in Chromium', { skip: !mode && 'set 
     const ctx = await browser.newContext({ ...settings, timezoneId: 'UTC', reducedMotion: 'reduce' });
     try {
       const page = await ctx.newPage();
+      await setup(page, address, 'saved-views', name);
+      await savedViews(page);
+      await optionWidth(page, address);
       await setup(page, address, 'totals-with-lines', name);
       const filledLayout = await columnLayout(page);
       await totals(page);

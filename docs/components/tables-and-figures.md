@@ -2,6 +2,11 @@
 
 ## Data table
 
+Pass `group.by` to group the rows on the current page under one table head. Rows keep their sort
+order within each group. The first row of each group sets its position. Use `group.heading` and
+`group.total` for the label and the total of the visible rows.
+
+
 `DataTable` holds rows of records that the user compares, sorts or selects. The fields of one record
 take a [`KeyValueList`](overlays.md#drawer). Do not lay a table out as cards on a phone. The table rules:
 [Dense tables](../../guidelines/dense-tables.md).

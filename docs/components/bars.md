@@ -40,14 +40,16 @@ the chip.
 A `maxWidth` that is not a positive number keeps the default. To change the cap of every chip, set
 `--ui-filter-chip-max` in your stylesheet on the bar or on a box around it, such as the toolbar.
 
-**The menu and Clear all.** The open menu is at least 240px wide, or the width of the row when the
-row is narrower. It stays inside the row and never makes the page wider. The menu marks the chip's
+**Form panels.** Give a chip `panel` content and a `value` that describes the active filter.
+Use `summaries` to reserve chip width for longer values. For more filters, pass `more` with a
+label, glyph, panel and selected count for each kind. The bar shows one kind at a time.
+On a phone, choose the kind from a select. The page owns all values.
+
+**The menu and Clear all.** The open menu fits its longest option, up to the medium panel width. It stays inside the row and never makes the page wider. The menu marks the chip's
 value as every dropdown does, with a check in the selected ink and no fill. Clear all clears every filter, and shows only when there
 is a value to clear. It keeps its room while it does not show, so the content under the bar does
 not move. Clear all draws no edge and no fill. On hover its words darken and take an underline,
-with no accent. A disabled or busy bar answers nothing. A menu of your own in the bar that needs more than
-240px, such as a catalogue with a search field, declares `--ui-filter-panel-ask` in your stylesheet.
-It is then 320px wide where the row has the room, and the width of the row where it does not.
+with no accent. A disabled or busy bar answers nothing.
 
 **Keyboard and screen reader.** The name of each filter reaches the user through the trigger name
 and a hidden legend. When the user clears the last filter, the focus goes to the Filter control, or

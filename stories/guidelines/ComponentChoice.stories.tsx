@@ -101,7 +101,7 @@ const specimens = [
   { id: 'form-control-size', do: () => <FormSize />, dont: () => <FormSize small /> },
   { id: 'panel-origin', do: () => <MenuOrigin side="right" />, dont: () => <MenuOrigin side="left" /> },
   { id: 'dropdown-search',
-    do: () => <Typed query="dollar"><Currency panelClass="gl-component-choice__search-panel" search={{ placeholder: 'Search currencies' }} /></Typed>,
+    do: () => <Typed query="dollar"><Currency search={{ placeholder: 'Search currencies' }} /></Typed>,
     dont: () => <Currency scroll /> },
   { id: 'selection-bar', do: () => <Rows bar />, dont: () => <Rows bar={false} /> },
 ];
@@ -112,8 +112,7 @@ export default meta;
 export const ComponentChoice: StoryObj = {
   name: 'Component choice',
   render: () => <GuidelinePage content={content} specimens={specimens}
-    css={'<style>.gl-component-choice__search-panel{min-width:min(280px,calc(100vw - 80px));}'
-      + '.gl-component-choice__frame{display:flex;flex-direction:column;height:320px;overflow:hidden;border-radius:var(--radius-md);'
+    css={'<style>.gl-component-choice__frame{display:flex;flex-direction:column;height:320px;overflow:hidden;border-radius:var(--radius-md);'
       + 'background:var(--bg);box-shadow:inset 0 0 0 1px var(--border);}'
       + '.gl-component-choice__band{display:flex;justify-content:flex-end;padding:var(--space-2);'
       + 'border-bottom:1px solid var(--border);}'

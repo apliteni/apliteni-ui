@@ -1,0 +1,45 @@
+.ui-filter-kinds {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.ui-filter-kinds__kind {
+  gap: var(--space-2);
+}
+
+.ui-filter-kinds__kind[aria-pressed="true"],
+.ui-filter-kinds__kind[aria-pressed="true"]:hover:not(:focus-visible) {
+  background: var(--selected-fill);
+  color: var(--selected-ink);
+}
+
+.ui-filter-kinds__kind svg { stroke: currentColor; }
+
+.ui-filter-kinds__name { flex: 1; }
+
+.ui-filter-kinds__count {
+  display: inline-block;
+  min-inline-size: var(--space-6);
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--selected-fill);
+  color: var(--selected-ink);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-filter-kinds__options { min-inline-size: 0; }
+
+.ui-select.ui-filter-kinds__pick { display: none; }
+
+@media (max-width: 560px) {
+  .ui-filter-kinds { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .ui-filter-kinds__list { display: none; }
+  .ui-select.ui-filter-kinds__pick { display: block; }
+}
+
+@media (forced-colors: active) {
+  .ui-filter-kinds__kind[aria-pressed="true"] { border: 1px solid Highlight; }
+}

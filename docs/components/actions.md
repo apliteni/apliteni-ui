@@ -159,10 +159,8 @@ A glyph trigger outside the page shell, such as a bell on a page, takes
   `--ui-dropdown-edge` from the edge of the view. Set that property to 0 for a panel flush with the
   edge. At 720px and below, the gap is the 16px page margin, or the safe area of the phone when that
   is wider.
-- The panel is at least 240px wide where the view allows. Inside a Field, the panel takes the
-  trigger's width instead, so a form control stays one column with its label. A long unbroken word,
-  such as a file name or a URL, breaks in the middle, so one row cannot make the panel wider than
-  the screen.
+- The menu fits its longest option, up to 420px and within the view. Longer options wrap.
+  A form trigger still fits its longest value within the field width.
 - An open panel is never taller than the room between the trigger and the edge of the view. It
   scrolls inside, and the wheel stops at its end. By default the panel stops at 300px, in the middle
   of a row, so the user sees that the list continues. `scroll={n}` asks for another cap in px. A
@@ -200,18 +198,18 @@ skip it.
 in the field. The match is anywhere in the label, without case or accents. Descriptions are not
 searched, so put the words that a user types in the label. `search={{ count, noun }}` names the size
 of the set, for example "Search 214 people". Each open starts with the whole list. A query with no
-matches says so. A panel with a search field is at least 280px wide, also inside a
-[`Field`](forms.md#fields), so the field shows its search text. Inside a `Field` the panel is never wider
-than the view less 8px at each side. In a `Modal` or a `Drawer` it is as wide as its trigger, or
-280px when the trigger is narrower.
+matches says so. The menu keeps its width as options disappear.
+
+**Form panel.** Use `dialog={{ label, content }}` for fields instead of menu options.
+The panel opens on the first enabled control. Tab stays in the panel. Escape returns focus to the trigger.
 
 **Menu panel parts.** A `variant="menu"` panel, such as a notifications bell, has three parts of
 its own (#970):
 
 - `head={{ title, actions }}` puts the title at the start of the head and one or two small ghost
   buttons, with no edge at rest, at its end. The arrows reach the buttons before the rows. An action
-  with `icon: 'checkCheck'` (Mark all read) or `icon: 'gear'` (Preferences) is wordless, and its
-  `label` is its name and its hover title. Use `head` or `header`, not both. Under the pointer a
+  with `icon: 'checkCheck'`, `icon: 'gear'`, or `icon: 'plus'` is wordless, and its
+  `label` is its name and its hover title. Set `closeOnClick` to close the panel before the action runs. Use `head` or `header`, not both. Under the pointer a
   ghost button in the panel takes a menu row's hover ground and no accent edge. The last head action
   and a ghost button in `.ui-dropdown__foot` hang their padding out, so their glyph or label lines up
   with the panel title, and each draws the inward ring, `--ring-scroll`. On a phone the last head

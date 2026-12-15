@@ -100,13 +100,13 @@
 
 <!-- rule: dropdown-search -->
 
-**Rule:** Give a dropdown a search field at ten options, or whenever its options come from data, and size a form dropdown or native select to its longest option up to the field width.
+**Rule:** Add search for ten options or options from data. Fit the menu to its longest option.
 
-**Why:** Ten options need scrolling, and data lists need search; matching finds later words.
+**Except:** Skip search below six options. Search is optional at six to nine. Keep form controls within their fields.
 
-**Except:** Below six options, search adds a stop. At six to nine, authors decide.
+**Why:** Search finds words anywhere in a long list.
 
-**Do:** For 29 currencies, type “dollar”.
+**Do:** Cap the menu at the medium panel width and the viewport. Wrap longer options. Keep the width during search.
 
 **Don't:** Show twenty-nine currencies with no search.
 

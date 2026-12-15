@@ -2,7 +2,7 @@ import { Fragment, useRef, type ElementType, type ReactNode, type RefObject } fr
 import type { Column, PinnedIdentity, TableSort } from './data-table/columns';
 import { useCardRegion, useFocusReveal, useFrameOverflow, usePagerStrip } from './data-table/frame';
 import { ColumnWidths, TableHead } from './data-table/Head';
-import { TableBody } from './data-table/Body';
+import { TableBody, type TableGroup } from './data-table/Body';
 import { SelectPageCell, SelectRowCell } from './data-table/Selection';
 import { useTablePaging } from './data-table/paging';
 import { PagerBox, TablePager, type TotalLabel } from './data-table/Pager';
@@ -29,7 +29,7 @@ type PagerProps =
   | { page: number; onPageChange: (page: number) => void; total: number; hasMore?: boolean }
   | { page: number; onPageChange: (page: number) => void; total: null; hasMore: boolean };
 export type DataTableProps<T> = {
-  columns: Column<T>[]; rows: T[];
+  columns: Column<T>[]; rows: T[]; group?: TableGroup<T>;
   /** The kit's `--zebra` and `--hover` (on unless `false`) hooks. */
   zebra?: boolean; hover?: boolean;
   /** @deprecated Ignored. A table no longer stacks its rows on a phone. It scrolls sideways in its frame. The prop stays only so existing calls compile. */
@@ -83,7 +83,7 @@ const tableClass = ({ hover, zebra, dense, density, stickyHeader, pinnedIdentity
 }) => ['ui-table', hover && 'ui-table--hover', zebra && 'ui-table--zebra', (density === 'dense' || (!density && dense)) && 'ui-table--dense', density === 'compact' && 'ui-table--compact', density === 'comfortable' && 'ui-table--comfortable', stickyHeader && 'ui-table--sticky', pinnedIdentity && 'ui-table--pinned'].filter(Boolean).join(' ');
 
 export function DataTable<T extends { name: string }>({
-  columns, rows, zebra = false, hover = true, rowState, footer, caption, dense = false, density, stickyHeader = false, scroll = false, pinnedIdentity = false, scrollLabel, empty, pageSize, pageSizes = null, onPageSizeChange, pager = true,
+  columns, rows, group, zebra = false, hover = true, rowState, footer, caption, dense = false, density, stickyHeader = false, scroll = false, pinnedIdentity = false, scrollLabel, empty, pageSize, pageSizes = null, onPageSizeChange, pager = true,
   pagerLabel, pagerTotalLabel, scrollOnPageChange, loading = false, emptyPreview = false,
   selectable = true, selected = new Set<string>(),
   onToggle = () => {}, onTogglePage = () => {}, sort: controlledSort, onSortChange,
@@ -128,7 +128,7 @@ export function DataTable<T extends { name: string }>({
           still={preview} pinnedIdentity={pinnedIdentity} selection={selectable
             ? <SelectPageCell names={slice.map((r) => r.name)} selected={selected} onTogglePage={onTogglePage} disabled={preview} />
             : null} />
-        <TableBody columns={columns} rows={slice} sized={sized} pinnedIdentity={pinnedIdentity}
+        <TableBody columns={columns} rows={slice} group={group} sized={sized} pinnedIdentity={pinnedIdentity}
           rowState={rowState} empty={empty} loading={loading} preview={preview}
           selection={selectable ? (r) => <SelectRowCell name={r.name} selected={selected} onToggle={onToggle} /> : undefined} />
         {footer ? <tfoot>{footer}</tfoot> : null}

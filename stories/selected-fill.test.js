@@ -167,6 +167,11 @@ const fillsOf = (selector, css = rules) => css
  */
 const SUBJECTS = [
   {
+    name: 'the open filter kind',
+    rule: '.ui-filter-kinds__kind[aria-pressed="true"]', ground: '--bg-elevated', panel: '.ui-dropdown__panel',
+    paintedBy: '.ui-dropdown__panel, which dropdown.css paints --bg-elevated',
+  },
+  {
     name: 'a chosen day above the audit log',
     rule: '.ui-timeline-days__day[aria-pressed="true"]', ground: '--bg',
     paintedBy: 'the page ground under the day strip',
@@ -474,7 +479,7 @@ test('every current or selected entry takes the one shared selected style', () =
   assert.equal(pairDeclarations(declaredIn).length, 3, 'tokens.css writes the pair in the two theme blocks and the floating panels\' rule');
   // Coverage: discovery found this many entry rules that declare a checked colour, and the
   // gate checked each one. A new entry, a removed one or a renamed one changes the count.
-  assert.equal(paintedEntries().length, 35, 'discovery found a different set of selected or current entries');
+  assert.equal(paintedEntries().length, 37, 'discovery found a different set of selected or current entries');
   for (const [pattern, reason] of NON_LIST) {
     assert.ok(rules.some((rule) => selectorsOf(rule.selector).some((sel) => pattern.test(sel))),
       `the non-list part ${pattern} (${reason}) no longer exists; drop it from the allow-list`);
@@ -973,6 +978,9 @@ const signRow = rowOf({ status: { text: '2 failed syncs' }, badge: 3 });
 const bareRow = (collapsed) => rowOf({ icon: undefined }, { collapsed });
 const dropdown = (props, items) => render(h(kit.Dropdown, { defaultOpen: true, ariaLabel: 'Pick', ...props, items }));
 const GLYPH_FIXTURES = [
+  { name: 'open filter kind', entry: '.ui-filter-kinds__kind[aria-pressed="true"]',
+    html: render(h(kit.FilterBar, { filters: [], onChange() {}, onClear() {},
+      more: [{ id: 'account', label: 'Account', icon: 'bank', count: 1 }] })) },
   { name: 'dropdown chosen row', entry: '.ui-dropdown__item.is-selected',
     html: dropdown({}, [{ label: 'Light', value: 'l', icon: 'sun', description: 'Bright ground', badge: 'New', selected: true }, { label: 'Dark', value: 'd', icon: 'moon' }]) },
   { name: 'dropdown chosen external link', entry: '.ui-dropdown__item.is-selected',
@@ -1074,12 +1082,12 @@ test('a glyph in a current or selected entry takes the row\'s ink', () => {
   const kinds = entryKinds();
   const covered = new Set([...GLYPH_FIXTURES.map((f) => entryKind(f.entry)), ...NO_GLYPH.map(([kind]) => kind)]);
   assert.deepEqual(kinds.filter((kind) => !covered.has(kind)), [], 'an entry kind has no glyph fixture and no answer in NO_GLYPH');
-  assert.deepEqual(kinds, ['.amenu a', '.ui-cmdk__item', '.ui-dropdown__item', '.ui-nav__item', '.ui-nav__toggle', '.ui-theme-choice__option', '.ui-timeline-days__day', '.vopt'],
+  assert.deepEqual(kinds, ['.amenu a', '.ui-cmdk__item', '.ui-dropdown__item', '.ui-filter-kinds__kind', '.ui-nav__item', '.ui-nav__toggle', '.ui-theme-choice__option', '.ui-timeline-days__day', '.vopt'],
     'discovery found a different set of entry kinds');
   const parts = allParts();
   // Coverage: the parts the CSS draws in the blocks of the entry kinds.
   assert.deepEqual([...parts.keys()].sort(), ['.ui-cmdk__ic', '.ui-cmdk__search-ic', '.ui-dropdown__ic',
-    '.ui-dropdown__more', '.ui-dropdown__search-ic', '.ui-dropdown__tick', '.ui-dropdown__trigger', '.ui-nav__caret', '.ui-nav__ic',
+    '.ui-dropdown__more', '.ui-dropdown__search-ic', '.ui-dropdown__tick', '.ui-dropdown__trigger', '.ui-filter-kinds__kind', '.ui-nav__caret', '.ui-nav__ic',
     '.ui-nav__item::after', '.ui-nav__sign', '.vopt .vtick'], 'discovery found a different set of glyph parts');
   const answered = new Set(OUTSIDE_ENTRY.map(([part]) => part));
   for (const [part] of OUTSIDE_ENTRY) assert.ok(parts.has(part), `${part} is answered, but the CSS no longer draws it`);
@@ -1089,13 +1097,13 @@ test('a glyph in a current or selected entry takes the row\'s ink', () => {
     assert.deepEqual([...parts.keys()].filter((part) => !seen.has(part) && !answered.has(part)), [],
       `${theme}: a glyph part of an entry is never read in a fixture: add an entry that draws it, or answer it`);
     for (const [mark] of GLYPH_MARKS) assert.ok(seen.has(mark), `${theme}: ${mark} is answered, but no fixture draws it`);
-    // Coverage: 4 dropdown leading icons, 1 external-link sign, 1 account menu glyph, 2 palette
+    // Coverage: 1 filter kind icon, 4 dropdown leading icons, 1 external-link sign, 1 account menu glyph, 2 palette
     // icons, 4 nav row icons (the folded row's icon is hidden by its sign), 3 folded dots, and
     // the group's icon and caret.
-    assert.equal(read, 17, `${theme}: read a different number of glyphs`);
-    // 15 labels: 6 dropdown rows, the account menu page, the version, 2 palette rows, 4 nav
+    assert.equal(read, 18, `${theme}: read a different number of glyphs`);
+    // 17 labels: a filter kind and its count, 6 dropdown rows, the account menu page, the version, 2 palette rows, 4 nav
     // rows that show their words and the group. A folded row hides its words.
-    assert.equal(texts, 15, `${theme}: read a different number of texts`);
+    assert.equal(texts, 17, `${theme}: read a different number of texts`);
   }
 });
 
