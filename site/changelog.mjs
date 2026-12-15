@@ -1,5 +1,17 @@
 export const RELEASES = [
   {
+    v: '0.251.0', date: '2026-12-15',
+    changes: [
+      ['added', 'A `.ui-prose` block sets rich text at a 62-character measure, with headings h1 to h4, lists and tables that scroll when wide. ([#1159](https://github.com/apliteni/apliteni-ui/pull/1159))', ['Typography']],
+      ['added', 'An Edit repositories showcase: a dialog that edits a list of fields, with each Remove button beside its field at every width. ([#1156](https://github.com/apliteni/apliteni-ui/pull/1156))', ['Dialog']],
+      ['changed', 'Card titles and card section titles are 23px semibold in the display face, and 19px below 720px. Drawer group titles are 15px semibold. ([#1159](https://github.com/apliteni/apliteni-ui/pull/1159))', ['Card', 'Drawer']],
+      ['changed', 'Help text and field errors are 13px in body ink, and row labels are medium weight. ([#1159](https://github.com/apliteni/apliteni-ui/pull/1159))', ['Inputs']],
+      ['changed', 'Kit parts that moved the focus after an action now leave it where the browser puts it. Action: set `focusAfterAction` on a part to keep the old move. ([#1160](https://github.com/apliteni/apliteni-ui/pull/1160))', ['Focus']],
+      ['fixed', 'A short link button keeps 8px of room at each side for its focus ring, so the ring around Edit no longer looks heavy. ([#1158](https://github.com/apliteni/apliteni-ui/pull/1158))', ['Button']],
+      ['fixed', 'In Storybook, the theme button switches the story between dark and light again. ([#1164](https://github.com/apliteni/apliteni-ui/pull/1164))', ['Storybook']],
+    ],
+  },
+  {
     v: '0.249.0', date: '2026-12-14',
     changes: [
       ['added', 'Bookmarks for each person: a round button after the page title saves the page, and the sidebar lists the saved pages in a last group. ([#1143](https://github.com/apliteni/apliteni-ui/pull/1143))', ['AppShell', 'SidebarNav']],
