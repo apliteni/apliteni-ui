@@ -47,7 +47,16 @@
   contain: inline-size;
 }
 
-.ui-dropdown__search-input { min-inline-size: 0; }
+.ui-dropdown__search > .ui-dropdown__search-input {
+  min-inline-size: 0;
+  min-height: var(--control-height-md);
+  padding-block: var(--space-2);
+  font-weight: var(--weight-normal);
+}
+
+@media (pointer: coarse) {
+  .ui-dropdown__search > .ui-dropdown__search-input { font-weight: var(--weight-light); }
+}
 
 .ui-dropdown__dialog-body .ui-check,
 .ui-dropdown__dialog-body .ui-field__label {

@@ -30,7 +30,10 @@ it('opens one filter kind at a time and shows the count on its own control', asy
     { id: 'one', label: 'Account', icon: 'bank', panel: <button>Operating</button> },
     { id: 'two', label: 'Status', icon: 'circleCheck', count: 1, panel: <button>Completed</button> },
   ]} />);
-  await userEvent.click(screen.getByRole('button', { name: 'Filters 1 selected' }));
+  const filters = screen.getByRole('button', { name: 'Filters 1 selected' });
+  expect([...filters.querySelectorAll('.ui-dropdown__ic path')].map(path => path.getAttribute('d')))
+    .toEqual(['M2 5h20', 'M6 12h12', 'M9 19h6']);
+  await userEvent.click(filters);
   expect(screen.getByRole('button', { name: 'Account' })).toHaveFocus();
   expect(screen.queryByRole('button', { name: 'Completed' })).toBeNull();
   await userEvent.keyboard('{ArrowDown}');

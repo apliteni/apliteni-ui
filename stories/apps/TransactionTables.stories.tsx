@@ -56,8 +56,8 @@ const OPTIONS = ['Totals', 'Lines'].map((label) => ({
   items: SERIES.map((series) => ({ label: series.label, value: `${label}-${series.id}` })),
 }));
 
-function Page({ tools, children }: { tools?: ReactNode; children: ReactNode }) {
-  return <main className="ui-app__main">
+function Page({ tools, children, wide }: { tools?: ReactNode; children: ReactNode; wide?: boolean }) {
+  return <main className={wide ? 'ui-app__main ui-app__main--wide' : 'ui-app__main'}>
     <div className="ui-app__title-row"><h1>Transactions</h1>{tools && <div className="ui-app__tools">{tools}</div>}</div>
     <div className="ui-app__body">{children}</div>
   </main>;
@@ -142,4 +142,4 @@ export const StillPreview = { render: () => <EmptyPayments preview /> };
 export const EmptyMessage = { render: () => <EmptyPayments /> };
 
 const viewRows = ROWS.map(row => ({ ...row, status: row.name === 'T09' ? 'Failed' : 'Completed' }));
-export const SavedViews = { render: () => <Page><TransactionViews rows={viewRows} columns={COLUMNS} format={format} /></Page> };
+export const SavedViews = { render: () => <Page wide><TransactionViews rows={viewRows} columns={COLUMNS} format={format} /></Page> };

@@ -17,7 +17,7 @@
 
 .ui-filter-kinds__kind > .ui-dropdown__ic { color: inherit; }
 
-.ui-filter-kinds__name { flex: 1; }
+.ui-filter-kinds__name { flex: 1; font-size: var(--text-sm); }
 
 .ui-filter-kinds__count {
   display: inline-block;

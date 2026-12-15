@@ -5,6 +5,7 @@ import { FilterBar, type AddFilter, type Filter } from './FilterBar';
 import { Dropdown, type DropdownEntry, type DropdownProps } from './Dropdown';
 import { SearchField } from './SearchField';
 import { Button } from './primitives/Button';
+import { Checkbox } from './Checkbox';
 
 const filters: Filter[] = [
   { id: 'region', label: 'Region', value: 'All', items: [{ label: 'All', value: 'All' }, { label: 'Europe', value: 'Europe' }] },
@@ -113,6 +114,17 @@ export const Multiple: Story = { render: function Example() {
 } };
 export const Disabled: Story = { args: { disabled: true } };
 export const Empty: Story = { args: { filters: [] } };
+
+export const More: Story = { args: { filters: [], size: 'sm' }, render: function Example(args) {
+  const [reserve, setReserve] = useState(false);
+  const [pending, setPending] = useState(false);
+  return <FilterBar {...args} onClear={() => { setReserve(false); setPending(false); }} more={[
+    { id: 'account', label: 'Account', icon: 'bank', count: Number(reserve),
+      panel: <Checkbox label="Reserve" checked={reserve} onChange={event => setReserve(event.currentTarget.checked)} /> },
+    { id: 'status', label: 'Status', icon: 'circleCheck', count: Number(pending),
+      panel: <Checkbox label="Pending" checked={pending} onChange={event => setPending(event.currentTarget.checked)} /> },
+  ]} />;
+} };
 
 const SECTORS: DropdownEntry[] = [
   { label: 'All', value: 'All', selected: true },

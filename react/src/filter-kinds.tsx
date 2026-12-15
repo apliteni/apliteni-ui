@@ -27,7 +27,7 @@ export function FilterKinds({ kinds, size, disabled, onFocus }: { kinds: FilterK
   const count = kinds.reduce((total, item) => total + (item.count ?? 0), 0);
   return <div data-filter-more="" onFocus={onFocus}>
     <Dropdown size={size} disabled={disabled} ariaLabel={count ? `Filters ${count} selected` : 'Filters'}
-      triggerContent={<><Glyph name="filter" className="ui-dropdown__ic" hidden /><span>Filters</span>{' '}<KindCount count={count} /></>}
+      triggerContent={<><Glyph name="listFilter" className="ui-dropdown__ic" hidden /><span>Filters</span>{' '}<KindCount count={count} /></>}
       dialog={{ label: 'Filters', wide: true, content: <div className="ui-filter-kinds">
         <div className="ui-filter-kinds__list" role="group" aria-label="Filter kinds" onKeyDown={moveKind}>
           {kinds.map(item => <button key={item.id} type="button" className="ui-dropdown__item ui-filter-kinds__kind"
