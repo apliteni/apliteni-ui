@@ -298,7 +298,11 @@ export function Dropdown({
     if (open) { opened.current = true; return; }
     // A panel that has never been open has no geometry to hold, and giving a shut
     // one the open width is #467.
-    if (!opened.current || !el || !filterPanelRow(root.current)) return;
+    if (!opened.current || !el?.closest('.ui-filter-bar')) return;
+    if (!filterPanelRow(root.current)) {
+      el.style.removeProperty('--ui-dropdown-option-width');
+      return;
+    }
     el.classList.add('is-closing');
     let done = false;
     const finish = () => {
