@@ -82,8 +82,8 @@ each line of text that the button shows, and the menu has the same name.
   and the palette lists the sections under their group labels, or each sub-item with the name of
   its parent. `onNavigate` routes a pick in the palette as [Command palette](actions.md#command-palette)
   says. A `palette` with its own `onNavigate` wins.
-- `bandControl` stands under the sidebar head. `headControl` is one glyph control in the sidebar
-  head, before the fold button.
+- `bandControl` stands under the sidebar head, and on a phone at the head of the menu drawer.
+  `headControl` is one glyph control in the sidebar head, before the fold button.
 - `bandActions` puts one or two glyph controls, such as a notification bell, at the right end of
   the band, in each sidebar structure and at every width. Give each one a hover title. With a
   sidebar, they stand before the menu button, and search keeps the centre of the band while it has
@@ -108,8 +108,10 @@ each line of text that the button shows, and the menu has the same name.
   full section list in a drawer, from the side of the menu button: the right in the topbar layout
   and the left in the rail layout. `drawerSide` chooses the side in either layout. The drawer keeps
   two or more group labels, and leaves out the label of one group. The account stays at the foot of
-  the drawer, as on the rail. A press on a section, Escape or a wider window closes the drawer, and
-  the focus goes back to the menu button.
+  the drawer, as on the rail. A press on a section, Escape, a wider window or a new `pathname`
+  closes the drawer, and the focus goes back to the menu button. So a pick in `bandControl` that
+  changes `pathname`, such as a product switch, closes the drawer, and a pick that keeps it, such as
+  a business switch, leaves the drawer open.
 - Below 560px each band control is a 40px glyph with no border. A band action keeps a 44 by 44px tap
   zone. The search trigger shows only its glyph and keeps the same accessible name.
 - The open sidebar and the phone menu have two columns: the symbols, then the words. A sub-item
