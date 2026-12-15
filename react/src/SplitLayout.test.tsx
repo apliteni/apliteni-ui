@@ -84,6 +84,19 @@ it('steps the zoom through 50, 100, 150 and 200, stops at each end, and returns 
   expect(fit).toHaveAttribute('aria-pressed', 'true');
 });
 
+it('leaves the focus on the disabled step by default when a zoom press runs into an end', () => {
+  render(layout());
+  const out = screen.getByRole('button', { name: 'Zoom out' });
+  const zoomIn = screen.getByRole('button', { name: 'Zoom in' });
+  out.focus();
+  fireEvent.click(out);
+  expect(readout()).toHaveTextContent('50%');
+  expect(out).toBeDisabled();
+  // The focus stays on the now-disabled step — a browser later drops it to the body — not on the other step.
+  expect(document.activeElement).toBe(out);
+  expect(document.activeElement).not.toBe(zoomIn);
+});
+
 it('lets the caller hold the zoom', () => {
   const onZoomChange = vi.fn();
   const { rerender } = render(layout({ zoom: 150, onZoomChange }));

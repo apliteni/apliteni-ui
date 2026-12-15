@@ -28,8 +28,9 @@ reader says "EUR" with the amount. A number field's `unit` is the same text afte
 **Field actions.** `TextField` takes `action`: `reveal` shows and hides a password, `clear` empties
 the field, and `copy` copies its value. The action is one glyph with no outline at the end of the
 field. Its name is the verb and the label, such as "Show password", and it is also the pointer
-title. The clear cross shows only while the field holds text, and a clear sends `onChange` and
-puts the focus back in the field. The copy glyph turns to a check for 2 seconds, and a status
+title. The clear cross shows only while the field holds text, and a clear sends `onChange`. With
+`focusAfterAction` the clear, copy or reveal moves the focus back to the field; by default the
+focus stays where the browser puts it, and a direct tap on the field still focuses it. The copy glyph turns to a check for 2 seconds, and a status
 region says "Copied" or "Copy failed". A disabled field turns its action off. A field with a text
 after the value, or a `unit`, takes no action. On a touch screen the glyph has a 44px tap zone
 inside the field. The field keeps the room of its action while no action shows, so it never
@@ -163,9 +164,10 @@ pointer titles.
 dense table. It has the [small control height](bars.md#toolbar), with `--text-sm` with a mouse and 16px
 text on a touch screen, because iOS zooms into a field with smaller text. `width` sizes the whole
 group, icon included, for a field that fits its expected input instead of growing across the toolbar
-row. Give it a CSS width such as `24ch`. While the field holds text, a cross at its end clears it,
-sends `onChange` and puts the focus back in the field. The cross is named "Clear search". The kit
-hides the browser's own clear button.
+row. Give it a CSS width such as `24ch`. While the field holds text, a cross at its end clears it
+and sends `onChange`. With `focusAfterAction` the clear also puts the focus back in the field; by
+default the focus stays where the browser puts it, and a direct tap on the field still focuses it.
+The cross is named "Clear search". The kit hides the browser's own clear button.
 
 ## Query search
 
@@ -199,7 +201,9 @@ wrap. Enter or Tab takes it. Enter with no active row makes chips of the known f
 text. Escape closes the menu, and a click in the field opens it again. Backspace in an empty field removes the last chip. On a
 focused chip, Backspace or Delete removes it, and Escape goes back to the field. When people did
 not load, Tab goes from the field to Retry and the menu stays open. Enter on Retry retries and
-puts the focus back in the field. The field is a combobox with a listbox, and the chips are a
+puts the focus back in the field. With `focusAfterAction`, removing a chip or pressing Clear all
+also puts the focus back in the field; by default the focus stays where the browser puts it. The
+field is a combobox with a listbox, and the chips are a
 group with a hidden legend.
 
 **Room on the screen.** The panel opens under the chips, as wide as the field, and stops above

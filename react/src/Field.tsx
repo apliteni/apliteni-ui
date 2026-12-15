@@ -81,40 +81,45 @@ export type TextFieldProps = FieldMessage & Omit<InputHTMLAttributes<HTMLInputEl
       the field while it holds text, and `copy` copies the value. A field with a text after the
       value takes none. */
   action?: 'reveal' | 'clear' | 'copy';
+  /** Move the focus back to the field after a clear, copy or reveal. Off by default: the focus
+      stays where the browser puts it. A direct tap on the field still focuses it. */
+  focusAfterAction?: boolean;
   /** `sm` is the dense row, `md` the default and `lg` the form step. */
   size?: 'sm' | 'md' | 'lg';
 };
 type ActionEndProps = {
   action: TextFieldProps['action']; id: string; label: string; input: RefObject<HTMLInputElement | null>;
-  shown: boolean; onToggle: () => void; hasText: boolean; disabled?: boolean; readOnly?: boolean;
+  shown: boolean; onToggle: () => void; hasText: boolean; disabled?: boolean; readOnly?: boolean; focusAfterAction: boolean;
 };
 
 // The one glyph at the end of a field. The cross shows only while there is text to clear. #979
-function ActionEnd({ action, id, label, input, shown, onToggle, hasText, disabled, readOnly }: ActionEndProps) {
+function ActionEnd({ action, id, label, input, shown, onToggle, hasText, disabled, readOnly, focusAfterAction }: ActionEndProps) {
   const words = useKitWords();
   if (action === 'reveal') return <GlyphAction glyph={!shown ? 'eye' : 'eyeOff'} name={words.fieldAction(!shown ? 'show' : 'hide', label)}
     aria-controls={id} disabled={disabled} onClick={onToggle} />;
   if (action === 'copy') return <CopyGlyph label={label} disabled={disabled} value={() => input.current?.value ?? ''} />;
   if (action !== 'clear' || !hasText || disabled || readOnly) return null;
   return <GlyphAction glyph="x" name={words.fieldAction('clear', label)} aria-controls={id}
-    onClick={() => { if (input.current) clearInput(input.current); }} />;
+    onClick={() => { if (input.current) clearInput(input.current, focusAfterAction); }} />;
 }
 
 function forward<T>(ref: ForwardedRef<T>, node: T) {
   if (typeof ref === 'function') ref(node); else if (ref) ref.current = node;
 }
 
-type InputGroupProps = { id: string; glyph?: string; before?: string; after?: string; action?: TextFieldProps['action']; control: ReactNode; end: ReactNode; focusControl?: () => void };
+type InputGroupProps = { id: string; glyph?: string; before?: string; after?: string; action?: TextFieldProps['action']; control: ReactNode; end: ReactNode; focusControl?: () => void; focusAfterAction?: boolean };
 
 // The parts around the input: a leading glyph, a text before and after the value, and the action.
 // The whole group is the field's tap wrapper, so a tap on the band above or below the control
-// puts the caret in it. icon() already marks the svg aria-hidden, so the span vanilla emits
+// puts the caret in it. A tap on the action glyph only moves the focus when the app opts in.
+// icon() already marks the svg aria-hidden, so the span vanilla emits
 // carries nothing extra — this is byte-for-byte the vanilla input({ icon }) group.
-function InputGroup({ id, glyph, before, after, action, control, end, focusControl }: InputGroupProps) {
+function InputGroup({ id, glyph, before, after, action, control, end, focusControl, focusAfterAction = false }: InputGroupProps) {
   const room = useAddonRoom(before, after);
   const group = [glyph && 'ui-input-group', (before || after) && 'ui-input-addon', action && 'ui-input-action'].filter(Boolean).join(' ');
   const classes = ['ui-tap', group].filter(Boolean).join(' ');
-  return <div ref={room.group} className={classes} style={room.style} onClick={focusControl}>
+  return <div ref={room.group} className={classes} style={room.style}
+    onClick={(event) => { if (focusAfterAction || !(event.target as Element).closest('button')) focusControl?.(); }}>
     {glyph && <span className="ui-input-group__icon" dangerouslySetInnerHTML={{ __html: icon(glyph) }} />}
     {before && <span id={`${id}-before`} className="ui-input-addon__before">{before}</span>}
     {control}
@@ -123,7 +128,7 @@ function InputGroup({ id, glyph, before, after, action, control, end, focusContr
   </div>;
 }
 
-export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField({ label, hint, error, required, type = 'text', before, after: suppliedAfter, unit, icon: glyph, action: requested, size, className = '', ...props }, ref) {
+export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField({ label, hint, error, required, type = 'text', before, after: suppliedAfter, unit, icon: glyph, action: requested, size, focusAfterAction = false, className = '', ...props }, ref) {
   const id = useId();
   const input = useRef<HTMLInputElement | null>(null);
   const [shown, setShown] = useState(false);
@@ -136,10 +141,10 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
     inputMode={type === 'number' ? 'decimal' : props.inputMode}
     onInput={event => { track(event); props.onInput?.(event); }}
     className={`ui-input${size === 'sm' ? ' ui-input--sm' : ''}${size === 'md' ? ' ui-input--md' : ''}${size === 'lg' ? ' ui-input--lg' : ''}${error ? ' is-invalid' : ''} ${className}`} />;
-  const end = <ActionEnd {...{ action, id, label, input, shown, hasText }} onToggle={() => setShown(!shown)}
+  const end = <ActionEnd {...{ action, id, label, input, shown, hasText, focusAfterAction }} onToggle={() => setShown(!shown)}
     disabled={props.disabled} readOnly={props.readOnly} />;
   return <Frame {...{ id, label, hint, error, required }}>
-    <InputGroup {...{ id, glyph, before, after, action, control, end }} focusControl={() => input.current?.focus()} />
+    <InputGroup {...{ id, glyph, before, after, action, control, end, focusAfterAction }} focusControl={() => input.current?.focus()} />
   </Frame>;
 });
 

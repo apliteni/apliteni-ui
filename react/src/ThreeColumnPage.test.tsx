@@ -672,3 +672,24 @@ it('draws no line in a page area of 860px or less, or on a phone, and the widths
   // Markup from a wider render, as on a server, keeps its lines, so the stylesheet hides them.
   expect(tablet.slice(0, tablet.indexOf('\n}'))).toMatch(/\.ui-columns__col > \.ui-resizer \{ display: none; \}/);
 });
+
+it('leaves the focus alone when a focused line goes by default', () => {
+  at(1280);
+  let report: ResizeObserverCallback = () => {};
+  vi.stubGlobal('ResizeObserver', class { constructor(fn: ResizeObserverCallback) { report = fn; } observe() {} disconnect() {} });
+  const area = (width: number) => act(() => report([{ contentRect: { width } } as ResizeObserverEntry], {} as ResizeObserver));
+  render(page({ resizable: true, depth: 3 }));
+  area(1280);
+  lines()[1]!.focus();
+  area(860);
+  expect(lines()).toHaveLength(0);
+  expect(screen.getByRole('heading', { name: 'Contacts' })).not.toHaveFocus();
+  expect(document.activeElement).toBe(document.body);
+  // The stylesheet can hide the line first; the focus stays with it, not on the title.
+  area(1280);
+  const line = lines()[1]!;
+  line.focus();
+  line.checkVisibility = () => false;
+  fireEvent.blur(line);
+  expect(screen.getByRole('heading', { name: 'Contacts' })).not.toHaveFocus();
+});
