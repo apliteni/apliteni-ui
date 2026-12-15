@@ -134,6 +134,7 @@ function assertClosed(state, name, no, y) {
 }
 
 async function wheel(page, name, place) {
+  await page.waitForFunction(() => document.querySelector('.ui-drawer').getAnimations({ subtree: true }).length === 0);
   const { panel, body } = await page.evaluate(() => {
     const box = (el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
     return { panel: box(document.querySelector('.ui-drawer__panel')), body: box(document.querySelector('.ui-drawer__body')) };
@@ -143,8 +144,13 @@ async function wheel(page, name, place) {
   for (const [where, x, y] of spots) {
     await page.locator('.ui-drawer__body').evaluate((el) => { el.scrollTop = el.scrollHeight; });
     await page.mouse.move(x, y);
+    await page.evaluate(() => {
+      window.__wheeled = new Promise((done) => {
+        addEventListener('wheel', () => requestAnimationFrame(() => requestAnimationFrame(done)), { once: true, capture: true });
+      });
+    });
     await page.mouse.wheel(0, 300);
-    await page.evaluate(() => new Promise((done) => { setTimeout(done, 300); }));
+    await page.evaluate(() => window.__wheeled);
     const y2 = await page.evaluate(() => scrollY);
     assert.ok(Math.abs(y2 - place) <= 1, `${name}: a wheel ${where} moved the page from ${place} to ${y2}`);
   }
