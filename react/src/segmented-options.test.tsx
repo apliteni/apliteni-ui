@@ -107,7 +107,7 @@ const faults = (found: Strip[]) => found.filter((s) => !s.dont && s.open && !s.v
   .map((s) => `${s.where}: ${s.options} tiles beside a control with no separator`);
 
 const PERIODS = [{ label: 'Month', value: 'm' }, { label: 'Quarter', value: 'q' }, { label: 'Year', value: 'y' }];
-const VIEWS = [{ label: 'Table', value: 'table', icon: 'table', iconOnly: true }, { label: 'Board', value: 'board', icon: 'grid', iconOnly: true }];
+const VIEWS = [{ label: 'Table', value: 'table', icon: 'table', iconOnly: true }, { label: 'Board', value: 'board', icon: 'kanban', iconOnly: true }];
 
 const SEP = <span className="ui-toolbar__sep" aria-hidden="true" />;
 type RowOptions = { options?: typeof PERIODS; label?: string; after?: ReactNode; style?: CSSProperties; row?: string };
