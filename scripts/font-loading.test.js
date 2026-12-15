@@ -110,7 +110,8 @@ const familiesIn = (query) => [...query.matchAll(/family=([^&:]+)(?::wght@([^&]*
 // The eighteenth is scripts/evidence/tones.html (#453, the badge and callout tone
 // family): the chips are small type on a soft fill, so the faces are part of what
 // the shot is of.
-const EXPECTED_LOADERS = 17;
+// The design source and three standalone variants each load both token families.
+const EXPECTED_LOADERS = 21;
 
 test('every page that loads a font loads every family the tokens name', () => {
   const want = webfonts();

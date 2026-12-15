@@ -1,0 +1,283 @@
+{
+  "review": "self-review, warn",
+  "designReference": "design/references/app-screens.md",
+  "kitSource": "docs/foundations.md, docs/components.md, guidelines/INDEX.md, exported token files",
+  "measurementLimits": [
+    "Chromium through Orca. Default accent only.",
+    "Touch events were simulated. No physical device or screen-reader test.",
+    "Charts expose one named image. Native screen-reader announcement was not measured.",
+    "Point targets are 24 by 24 px. The implementation needs coarse-pointer target handling.",
+    "No persistent selection exists. Tap captures show the active point.",
+    "Shell navigation is inert in these disposable prototypes.",
+    "The standard self-check throws on SVG innerText. The saved results use an SVG-safe empty-string fallback.",
+    "The self-check counts hidden accessible text as clipped and does not measure kit pseudo-element tap layers.",
+    "No 200 percent text or long translation check was run."
+  ],
+  "changes": [
+    "Flat data is now exactly flat.",
+    "Each image names all four weekly values, including missing values.",
+    "Comparison tooltips name the first and last week.",
+    "Removed chart ground repaint overrides.",
+    "Counted the four new font loaders without changing coverage."
+  ],
+  "glueReasons": {
+    "trend": "Four space-6 columns keep each chart at 96 px.",
+    "trend .ui-chart__frame": "Zero block padding keeps the prototype in a 48 px row. This is placement only.",
+    "trend-pair": "Places the chart and its separate change together.",
+    "trend-change": "Reserves space and aligns numeric changes."
+  },
+  "measurements": {
+    "cases": 30,
+    "variants": [
+      "a",
+      "b",
+      "c"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "viewports": [
+      [
+        390,
+        844
+      ],
+      [
+        844,
+        390
+      ],
+      [
+        820,
+        1180
+      ],
+      [
+        1280,
+        800
+      ],
+      [
+        1920,
+        1080
+      ]
+    ],
+    "rowCount": 6,
+    "rowHeight": 48,
+    "pageOverflow": false,
+    "chartOverflow": false,
+    "chartTabStops": 0,
+    "axeViolations": 0,
+    "hoverOpen": true,
+    "escapeClosed": true,
+    "simulatedTapOpenAndClose": true,
+    "keyboardTooltip": false
+  },
+  "contrast": [
+    {
+      "variant": "a",
+      "theme": "light",
+      "minimumLineContrast": 5.314687153367566
+    },
+    {
+      "variant": "a",
+      "theme": "dark",
+      "minimumLineContrast": 3.7730900486389873
+    },
+    {
+      "variant": "b",
+      "theme": "light",
+      "minimumLineContrast": 5.314687153367566
+    },
+    {
+      "variant": "b",
+      "theme": "dark",
+      "minimumLineContrast": 3.7730900486389873
+    },
+    {
+      "variant": "c",
+      "theme": "light",
+      "minimumLineContrast": 4.522631658417191
+    },
+    {
+      "variant": "c",
+      "theme": "dark",
+      "minimumLineContrast": 3.218491612492006
+    }
+  ],
+  "selfCheck": {
+    "widths": [
+      390,
+      820,
+      1440,
+      2560
+    ],
+    "variants": [
+      "a",
+      "b",
+      "c"
+    ],
+    "findings": [
+      {
+        "element": "button \"Search or run a command\u2026 \u2318K\"",
+        "item": 2,
+        "value": "6 words"
+      },
+      {
+        "element": "span \"Search or run a command\u2026\"",
+        "item": 12,
+        "value": "cut text 160x17 in 1x1 px"
+      },
+      {
+        "element": "kbd \"\u2318K\"",
+        "item": 12,
+        "value": "cut text 20x16 in 20x1 px"
+      },
+      {
+        "element": "caption \"Products with the MRR, the expenses \"",
+        "item": 12,
+        "value": "cut text 437x24 in 1x1 px"
+      },
+      {
+        "element": "a \"Ledger\"",
+        "item": "Fitts",
+        "value": "40x40 px"
+      },
+      {
+        "element": "button \"Search or run a command\u2026 \u2318K\"",
+        "item": "Fitts",
+        "value": "40x40 px"
+      },
+      {
+        "element": "button \"Menu\"",
+        "item": "Fitts",
+        "value": "40x40 px"
+      },
+      {
+        "element": "button \"Signed in as Mara Lindqvist, mara@ex\"",
+        "item": 2,
+        "value": "10 words"
+      },
+      {
+        "element": "span \"Signed in as Mara Lindqvist, mara@ex\"",
+        "item": 12,
+        "value": "cut text 328x18 in 1x1 px"
+      },
+      {
+        "element": "a \"Ledger\"",
+        "item": "Fitts",
+        "value": "97x28 px"
+      },
+      {
+        "element": "button \"Collapse sidebar\"",
+        "item": "Fitts",
+        "value": "41x42 px"
+      },
+      {
+        "element": "a \"Overview\"",
+        "item": "Fitts",
+        "value": "216x42 px"
+      },
+      {
+        "element": "a \"Products\"",
+        "item": "Fitts",
+        "value": "216x42 px"
+      },
+      {
+        "element": "a \"Expenses\"",
+        "item": "Fitts",
+        "value": "216x42 px"
+      },
+      {
+        "element": "a \"Settings\"",
+        "item": "Fitts",
+        "value": "216x42 px"
+      },
+      {
+        "element": "button \"Signed in as Mara Lindqvist, mara@ex\"",
+        "item": "Fitts",
+        "value": "216x40 px"
+      },
+      {
+        "element": "button \"Search or run a command\u2026 \u2318K\"",
+        "item": "Fitts",
+        "value": "320x38 px"
+      }
+    ]
+  },
+  "slop": {
+    "source": "pass",
+    "renderedDOM": {
+      "variants": [
+        "a",
+        "b",
+        "c"
+      ],
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "findings": [
+        {
+          "rule": "css-unreadable",
+          "span": "Google Fonts stylesheet linked by each prototype"
+        },
+        {
+          "rule": "multiword-control",
+          "span": "<button> Collapse sidebar"
+        },
+        {
+          "rule": "multiword-control",
+          "span": "<button> Signed in as Mara Lindqvist, mara@example.com"
+        },
+        {
+          "rule": "multiword-control",
+          "span": "<button> Search or run a command\u2026"
+        },
+        {
+          "rule": "gradient-text",
+          "span": ".ui-hero__title .grad"
+        },
+        {
+          "rule": "gradient-text",
+          "span": ".ui-proposed__text"
+        },
+        {
+          "rule": "glassmorphism",
+          "span": ".ui-drop--page"
+        }
+      ]
+    },
+    "resolution": [
+      "Removed prototype paint overrides.",
+      "Kept kit control names because they identify the action and current account.",
+      "Gradient and blur selectors belong to unused kit parts. None is rendered.",
+      "Remote font stylesheet is unread by the detector. Browser captures load the kit families."
+    ]
+  },
+  "verification": {
+    "make check": "Failed in the root suite: font-loader count, selector-list count, guideline reference text.",
+    "fontLoaderRetest": "3 passed after counting the four prototype loaders.",
+    "unchangedFailures": [
+      "scripts/lib/selector-list.test.js: expected 146, received 147.",
+      "stories/guidelines/refs.test.js: current guidance adds the explanation-dialog sentence."
+    ],
+    "stories/story-css.test.js": "26 passed. The gate does not cover design prototypes.",
+    "react/src/story-css.test.ts": "Passed within the full React suite. This gate does not cover design prototypes.",
+    "storybook": "Build passed.",
+    "site": "Build passed.",
+    "secrets": "WIP history and prototype files passed gitleaks. The complete branch history is scanned before push.",
+    "reactSuite": "8145 passed in 156 files, 0 skipped, 0 failed. Runtime 1275.19 seconds exceeded the 120 second warning budget."
+  },
+  "openReadoutAxe": {
+    "cases": 6,
+    "variants": [
+      "a",
+      "b",
+      "c"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "openReadoutsPerCase": 1,
+    "violations": 0
+  }
+}

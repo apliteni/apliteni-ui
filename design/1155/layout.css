@@ -2,7 +2,3 @@
 .trend .ui-chart__frame { padding-block: 0; }
 .trend-pair { display: flex; align-items: center; gap: var(--space-3); }
 .trend-change { min-inline-size: 7ch; text-align: end; }
-.ui-table .ui-chart { --ui-chart-ground: var(--table-bg); }
-@media (hover: hover) {
-  .ui-table--hover tbody tr:hover .ui-chart { --ui-chart-ground: var(--surface-2); }
-}

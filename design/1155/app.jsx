@@ -22,7 +22,7 @@ const WIDTH = COL * WEEKS.length;
 const products = [
   { name: 'Harbor CRM', mrr: [4120, 4310, 4590, 4870], cost: [1980, 1900, 1790, 1640] },
   { name: 'Quill Forms', mrr: [2940, 2810, 2650, 2480], cost: [860, 910, 1010, 1120] },
-  { name: 'Tide Notes', mrr: [1210, 1206, 1212, 1210], cost: [430, 430, 430, 430] },
+  { name: 'Tide Notes', mrr: [1210, 1210, 1210, 1210], cost: [430, 430, 430, 430] },
   { name: 'Parcel Tracker', mrr: [780, 845, 820, 905], cost: [310, 300, 325, 318] },
   { name: 'Lumen Docs', mrr: [null, null, 96, 140], cost: [null, null, 240, 260] },
   { name: 'Fathom API', mrr: [null, null, null, null], cost: [null, null, null, null] },
@@ -109,7 +109,7 @@ function Trend({ title, values, tone, endPoint }) {
     <div className="ui-chart__frame ui-tip-host">
       <div className="ui-chart__plot" style={{ '--ui-chart-cols': WEEKS.length }}>
         <svg ref={svg} className="ui-chart__svg" style={{ '--ui-chart-box': `${HEIGHT}px` }} role="img"
-          aria-label={`${title}, ${weeks.length} weeks. ${money(values[first])} to ${money(values[last])}.`}
+          aria-label={`${title}. ${values.map((value, index) => `${WEEKS[index]}: ${value == null ? "not available" : money(value)}`).join(". ")}.`}
           width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>
           <defs>
             <linearGradient id={`${uid}-ramp`} className={`ui-chart__tone--${tone}`} gradientUnits="userSpaceOnUse"
@@ -168,10 +168,10 @@ const figure = (values) => {
 const columns = [
   { key: 'name', label: 'Product', rowHeader: true, cell: 'title' },
   { key: 'mrr', label: <Tooltip text="Monthly recurring revenue">MRR</Tooltip>, num: true, render: (row) => figure(row.mrr) },
-  { key: 'mrrTrend', label: <span id="basis-mrr">4 weeks</span>,
+  { key: 'mrrTrend', label: <Tooltip text="Change from 16 to 22 Nov to 7 to 13 Dec"><span id="basis-mrr">4 weeks</span></Tooltip>,
     render: (row) => <TrendCell row={row} metric="mrr" label="MRR" riseIsGood basis="basis-mrr" /> },
   { key: 'cost', label: 'Expenses', num: true, render: (row) => figure(row.cost) },
-  { key: 'costTrend', label: <span id="basis-cost">4 weeks</span>,
+  { key: 'costTrend', label: <Tooltip text="Change from 16 to 22 Nov to 7 to 13 Dec"><span id="basis-cost">4 weeks</span></Tooltip>,
     render: (row) => <TrendCell row={row} metric="cost" label="expenses" riseIsGood={false} basis="basis-cost" /> },
 ];
 
