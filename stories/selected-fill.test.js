@@ -957,6 +957,7 @@ const OUTSIDE_ENTRY = [
 // A text part with its own meaning keeps its own ink. docs/foundations.md#elevation says
 // which: a description, a current value, a shortcut key, a badge or a count, and an avatar.
 const TEXT_MARKS = [
+  ['.ui-filter-kinds__count', 'a count pill with its own ink'],
   ['.ui-dropdown__desc', 'a description, which tells two rows apart'],
   ['.ui-dropdown__aside', "a submenu row's current value"],
   ['.ui-dropdown__badge', 'a status word in plain text, which keeps the row\'s text ink at rest'],
@@ -1101,9 +1102,9 @@ test('a glyph in a current or selected entry takes the row\'s ink', () => {
     // icons, 4 nav row icons (the folded row's icon is hidden by its sign), 3 folded dots, and
     // the group's icon and caret.
     assert.equal(read, 18, `${theme}: read a different number of glyphs`);
-    // 17 labels: a filter kind and its count, 6 dropdown rows, the account menu page, the version, 2 palette rows, 4 nav
+    // 16 labels: a filter kind, 6 dropdown rows, the account menu page, the version, 2 palette rows, 4 nav
     // rows that show their words and the group. A folded row hides its words.
-    assert.equal(texts, 17, `${theme}: read a different number of texts`);
+    assert.equal(texts, 16, `${theme}: read a different number of texts`);
   }
 });
 

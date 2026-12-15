@@ -63,7 +63,7 @@ const facets = [
   { key: 'status', label: 'Status', icon: 'circleCheck' },
 ] as const;
 
-export function filterTransactions(rows: Transaction[], filters: TransactionFiltersState, query: string) {
+export function filterTransactions<T extends Transaction>(rows: T[], filters: TransactionFiltersState, query: string) {
   const term = query.trim().toLowerCase();
   return rows.filter(row => row.payee.toLowerCase().includes(term) && matchesAmount(row.amount, filters.amount)
     && (!filters.date || (filters.date === dates[0]) === (row.day <= 15))

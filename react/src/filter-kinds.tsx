@@ -1,12 +1,13 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Dropdown, type DropdownProps } from './Dropdown';
 import { Icon } from './primitives/Icon';
+import { Pill } from './primitives/Pill';
 import './filter-kinds.css';
 
 export type FilterKind = { id: string; label: string; icon: string; count?: number; panel: ReactNode };
 
 function KindCount({ count }: { count?: number }) {
-  return count ? <span className="ui-filter-kinds__count" aria-hidden="true">{count}</span> : null;
+  return count ? <Pill className="ui-filter-kinds__count" aria-hidden="true">{count}</Pill> : null;
 }
 
 function moveKind(event: KeyboardEvent<HTMLDivElement>) {

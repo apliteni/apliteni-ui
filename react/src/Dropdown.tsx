@@ -937,7 +937,7 @@ function dialogKeys(event: ReactKeyboardEvent, panel: HTMLElement | null, dismis
   if (event.key !== 'Tab') return;
   const stops = tabbablesIn(panel);
   const first = stops[0] ?? panel;
-  const last = stops.at(-1) ?? panel;
+  const last = stops[stops.length - 1] ?? panel;
   if (!panel.contains(event.target as Node) || event.target === (event.shiftKey ? first : last)) {
     event.preventDefault();
     (event.shiftKey ? last : first).focus();

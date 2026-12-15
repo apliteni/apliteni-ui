@@ -62,8 +62,8 @@ function SaveView({ views, open, onClose, onSave }: {
   </Modal>;
 }
 
-type LedgerProps = { rows: Transaction[]; columns: Column<Transaction>[]; format: (amount: number) => string };
-function Ledger({ rows, columns, group, format }: LedgerProps & { group: Group }) {
+type LedgerProps<T extends Transaction> = { rows: T[]; columns: Column<T>[]; format: (amount: number) => string };
+function Ledger<T extends Transaction>({ rows, columns, group, format }: LedgerProps<T> & { group: Group }) {
   return <Card elevation="flat"><DataTable columns={columns} rows={rows} selectable={false}
     pager={false} scroll caption="Transactions" empty="No transactions match"
     group={group === 'none' ? undefined : {
@@ -73,7 +73,7 @@ function Ledger({ rows, columns, group, format }: LedgerProps & { group: Group }
     }} /></Card>;
 }
 
-export function TransactionViews({ rows, columns, format }: LedgerProps) {
+export function TransactionViews<T extends Transaction>({ rows, columns, format }: LedgerProps<T>) {
   const [views, setViews] = useState(starterViews);
   const [active, setActive] = useState<number>();
   const [state, setState] = useState(initial);

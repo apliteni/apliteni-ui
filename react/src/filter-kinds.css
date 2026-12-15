@@ -11,7 +11,7 @@
 
 .ui-filter-kinds__kind[aria-pressed="true"],
 .ui-filter-kinds__kind[aria-pressed="true"]:hover:not(:focus-visible) {
-  background: var(--selected-fill);
+  background: var(--selected-fill); /* code-bg: inherit — Why: The button holds only a label, a glyph and a count. */
   color: var(--selected-ink);
 }
 
@@ -23,9 +23,6 @@
   display: inline-block;
   min-inline-size: var(--space-6);
   padding-inline: var(--space-1);
-  border-radius: var(--radius-pill);
-  background: var(--selected-fill);
-  color: var(--selected-ink);
   text-align: center;
   font-variant-numeric: tabular-nums;
 }

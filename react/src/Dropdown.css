@@ -1,5 +1,5 @@
-.ui-dropdown:has(> .ui-dropdown__trigger > .ui-dropdown__text),
-.ui-dropdown__trigger:has(> .ui-dropdown__text) {
+.ui-dropdown,
+.ui-dropdown__trigger {
   max-inline-size: 100%;
 }
 
@@ -49,7 +49,8 @@
 
 .ui-dropdown__search-input { min-inline-size: 0; }
 
-.ui-dropdown__dialog-body :is(.ui-check, .ui-field__label) {
+.ui-dropdown__dialog-body .ui-check,
+.ui-dropdown__dialog-body .ui-field__label {
   font-size: var(--text-sm);
   line-height: var(--line-compact);
 }
