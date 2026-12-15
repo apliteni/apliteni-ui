@@ -30,7 +30,7 @@ export type TableGroup<T> = {
 
 type BodyProps<T> = {
   columns: Column<T>[]; rows: T[]; sized: boolean; pinnedIdentity: PinnedIdentity<T>;
-  rowState?: (row: T) => 'target' | 'dead' | undefined; empty?: ReactNode; loading: boolean; preview?: boolean;
+  rowState?: (row: T) => 'target' | 'dead' | 'current' | undefined; empty?: ReactNode; loading: boolean; preview?: boolean;
   selection?: (row: T) => ReactNode;
   group?: TableGroup<T>;
 };
@@ -38,7 +38,7 @@ type BodyProps<T> = {
 function Rows<T extends { name: string }>({ columns, rows, sized, pinnedIdentity, rowState, selection }: BodyProps<T>) {
   return rows.map((row) => {
     const state = rowState?.(row);
-    return <tr key={row.name} className={state ? `is-${state}` : undefined}>
+    return <tr key={row.name} className={state ? `is-${state}` : undefined} aria-current={state === 'current' || undefined}>
       {selection?.(row)}
       {columns.map((column, index) => {
         const Cell = column.rowHeader ? 'th' : 'td';

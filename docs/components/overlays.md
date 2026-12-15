@@ -69,7 +69,15 @@ one record takes a page. When a flow needs a drawer or a page: [Drawer](../../gu
 of the record, such as one `Badge`, directly after the title. `headerActions` puts controls at the
 end of the header, before the close button. `mark` puts a mark, such as a product logo, before the
 title. Screen readers skip it, and the title stays the drawer's name. While the drawer closes, it
-keeps the content that it showed while open, as a `Modal` does.
+keeps the content that it showed while open, as a `Modal` does. While a drawer is open, the page
+behind it does not scroll. A wheel on the scrim, or past the end of the body, leaves the page where it is.
+
+**A drawer over a list.** While the drawer is open, give the row of its record `rowState` `current`
+on the `DataTable`. The first focus goes to the first control in the body. In a long body that
+control can be a field at the end, and the body then scrolls to its end. In that case, set
+`initialFocusRef` to a control in the head, such as "Copy link". On close, the focus goes back to
+the link that opened the drawer, and the page keeps its scroll place. The Project drawer showcase
+shows this.
 
 **A long title.** The title stays on one line. A long title ends in an ellipsis before the status,
 and the status, the actions and the close button stay whole. A cut title is a Tab stop. On hover, on
