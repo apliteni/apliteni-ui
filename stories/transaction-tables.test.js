@@ -245,6 +245,15 @@ async function searchSavedViews(page, view, menu, name, device) {
   const search = panel.getByRole('combobox', { name: 'Search saved views' });
   assert.equal(await panel.getByRole('option').count(), 10);
   assert.ok(await search.evaluate(el => el === document.activeElement));
+  const size = await search.evaluate(el => {
+    const style = getComputedStyle(el);
+    return { coarse: matchMedia('(pointer: coarse)').matches, text: style.fontSize,
+      weight: style.fontWeight, padding: style.paddingBlockStart, height: el.getBoundingClientRect().height };
+  });
+  assert.equal(size.text, size.coarse ? '16px' : '13px');
+  assert.equal(size.weight, size.coarse ? '300' : '400');
+  assert.equal(size.padding, '8px');
+  assert.ok(size.height >= 36 && size.height <= 38, `search field height: ${size.height}px`);
   await picture(page, 'saved-views-search', device);
   await search.press('Shift+Tab');
   const action = panel.getByRole('button', { name: 'Create view' });
@@ -267,7 +276,28 @@ async function searchSavedViews(page, view, menu, name, device) {
   await escapePart(page, view, panel);
 }
 
+async function savedViewsToolbar(page, device) {
+  const search = page.getByRole('searchbox', { name: 'Search transactions' });
+  if (['1280x800', '1536x864', '1920x1080', '2560x1440'].includes(device)) {
+    const controls = [page.getByRole('button', { name: 'Saved views' }), search,
+      ...['Date:', 'Amount:', 'Filters', 'Groups:', 'Sort order:'].map(label =>
+        page.getByRole('button', { name: new RegExp(`^${label}`) }))];
+    const boxes = await Promise.all(controls.map(control => control.boundingBox()));
+    const center = box => box.y + box.height / 2;
+    assert.ok(boxes.every(box => Math.abs(center(box) - center(boxes[0])) <= 1),
+      'transaction controls share one desktop row');
+    assert.ok(boxes.every((box, index) => !index || box.x >= boxes[index - 1].x + boxes[index - 1].width),
+      'transaction controls follow their reading order');
+    if (device === '1280x800') assert.ok(boxes[1].width < 320, 'search gives room to the other controls');
+  }
+  if (device === '390x844') {
+    const bar = await page.locator('main .ui-toolbar').boundingBox();
+    assert.equal((await search.boundingBox()).width, bar.width, 'search keeps its own phone row');
+  }
+}
+
 async function savedViews(page, device) {
+  await savedViewsToolbar(page, device);
   const view = page.getByRole('button', { name: /^Saved views/ });
   const menu = page.getByRole('menu', { name: /^Saved views/ });
   const create = menu.getByRole('menuitem', { name: 'Create view' });
@@ -275,8 +305,8 @@ async function savedViews(page, device) {
   assert.equal(await create.locator('svg').count(), 1);
   assert.equal(await create.textContent(), '');
   await picture(page, 'saved-views-focus', device);
-  assert.equal(await menu.locator('.ui-dropdown__head').evaluate(el => getComputedStyle(el).fontSize),
-    await menu.locator('.ui-dropdown__label').first().evaluate(el => getComputedStyle(el).fontSize));
+  const optionSize = await menu.locator('.ui-dropdown__label').first().evaluate(el => getComputedStyle(el).fontSize);
+  assert.equal(await menu.locator('.ui-dropdown__head').evaluate(el => getComputedStyle(el).fontSize), optionSize);
   await escapePart(page, view, menu);
 
   const filters = page.getByRole('button', { name: /^Filters/ });
@@ -284,7 +314,12 @@ async function savedViews(page, device) {
   await openPart(page, filters, more);
   const picker = more.getByRole('combobox', { name: 'Filter kind' });
   if (await picker.isVisible()) await picker.selectOption('account');
-  else await more.getByRole('button', { name: 'Account' }).click();
+  else {
+    const account = more.getByRole('button', { name: 'Account' });
+    const label = account.getByText('Account', { exact: true });
+    assert.equal(await label.evaluate(el => getComputedStyle(el).fontSize), optionSize);
+    await account.click();
+  }
   await inside(more);
   await checkLayout(page);
   await more.getByRole('checkbox', { name: 'Reserve' }).check();

@@ -160,6 +160,8 @@ A glyph trigger outside the page shell, such as a bell on a page, takes
   is wider.
 - A React dropdown menu fits its longest option, up to 420px and within the view. Longer options wrap.
   A form trigger still fits its longest value within the field width.
+- With a mouse, the React menu search uses the medium control height and the option text size.
+  On a touch screen, the 16px text uses the light font weight.
 - An open panel is never taller than the room between the trigger and the edge of the view. It
   scrolls inside, and the wheel stops at its end. By default the panel stops at 300px, in the middle
   of a row, so the user sees that the list continues. `scroll={n}` asks for another cap in px. A

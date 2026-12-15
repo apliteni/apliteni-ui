@@ -43,7 +43,8 @@ A `maxWidth` that is not a positive number keeps the default. To change the cap 
 **Form panels.** Give a chip `panel` content and a `value` that describes the active filter.
 Use `summaries` to reserve chip width for longer values. For more filters, pass `more` with a
 label, glyph, panel and selected count for each kind. The bar shows one kind at a time.
-On a phone, choose the kind from a select. The page owns all values.
+Filter kind labels match dropdown option text. On a phone, choose the kind from a select.
+The page owns all values.
 
 **The menu and Clear all.** The open React menu fits its longest option, up to the medium panel width. It stays inside the row and never makes the page wider. The menu marks the chip's
 value as every dropdown does, with a check in the selected ink and no fill. Clear all clears every filter, and shows only when there
@@ -96,6 +97,9 @@ tap layer reaches the 44px floor itself.
 and below, each search field takes the full line and the other controls wrap under it. The toolbar
 stands 8px above the block that it controls, on the page or inside its card, or 20px on a touch
 phone below 560px.
+
+Use the [wide page layout](page-structure.md#page-shell) when saved views, filters, groups and sort share a toolbar.
+The search field uses the space left by the other controls on its row.
 
 ### Toolbar separator
 
