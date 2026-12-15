@@ -862,9 +862,11 @@ test('every table a story draws has a search field above it, or the stated excep
       'react/src/KeyValueList.stories.tsx DataTable',
       'react/src/ProposedValue.stories.tsx DataTable',
       'stories/apps/FinanceDashboard.stories.tsx table',
+      'stories/apps/TransactionTables.stories.tsx DataTable', 'stories/apps/TransactionTables.stories.tsx DataTable',
       'stories/foundations/Typography.stories.tsx table',
       'stories/guidelines/_chart-cards.tsx table', 'stories/guidelines/_chart-cards.tsx table',
       'stories/guidelines/ComponentChoice.stories.tsx DataTable',
+      'stories/guidelines/EmptyStates.stories.tsx DataTable', 'stories/guidelines/EmptyStates.stories.tsx SkeletonTable',
       'stories/guidelines/GoingBack.stories.tsx table',
       'stories/guidelines/SelectionBar.stories.tsx DataTable',
       'stories/guidelines/Spacing.stories.tsx table']);

@@ -1,19 +1,20 @@
-import { useRef, useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Dropdown, type DropdownEntry, type DropdownItem } from './Dropdown';
 import { TriggerValue } from './dropdown-rows';
 import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
+import { FilterKinds, type FilterKind } from './filter-kinds';
 import { useIsoLayoutEffect } from './dialog';
 import { filterChipText, filterChipName, filterChipUnset, filterChipItems, filterChipToggle, focusNextStop, dropdownValuesText } from '@apliteni/apliteni-ui';
-type FilterBase = { id: string; label: string; items: DropdownEntry[]; disabled?: boolean; open?: boolean;
+type FilterBase = { id: string; label: string; disabled?: boolean; open?: boolean;
   /** The chip's widest width in CSS pixels, with its edge, padding and chevron. Default 128.
    *  A longer value ends with an ellipsis. Not a positive number: the default stays. */
   maxWidth?: number };
-export type Filter = FilterBase & { /** empty or absent while nothing is chosen; the chip then shows `label` */ value?: string; multiple?: false };
-export type MultipleFilter = FilterBase & { value?: string[]; multiple: true; onChangeValues: (values: string[]) => void };
+export type Filter = FilterBase & { items: DropdownEntry[]; panel?: never; /** empty or absent while nothing is chosen; the chip then shows `label` */ value?: string; multiple?: false };
+export type MultipleFilter = FilterBase & { items: DropdownEntry[]; panel?: never; value?: string[]; multiple: true; onChangeValues: (values: string[]) => void };
 /** A filter the bar can put on itself: the chip's name, and the values its menu offers. */
 export type AddFilter = { id: string; label: string; items: DropdownEntry[] };
-export type FilterBarProps = { filters: (Filter | MultipleFilter)[]; label?: string; clearLabel?: string; clearVariant?: 'ghost' | 'secondary' | 'link'; disabled?: boolean; busy?: boolean;
+export type FilterBarProps = { filters: AnyFilter[]; more?: FilterKind[]; label?: string; clearLabel?: string; clearVariant?: 'ghost' | 'secondary' | 'link'; disabled?: boolean; busy?: boolean;
   add?: AddFilter[]; addLabel?: string;
   /** `sm` gives the chips, Filter and Clear all the small control height, 32px at every
    *  pointer, level with a small SearchField, Dropdown and Button; a coarse pointer gets
@@ -22,7 +23,9 @@ export type FilterBarProps = { filters: (Filter | MultipleFilter)[]; label?: str
   onClear: () => void; onChange: (id: string, value: string | undefined) => void;
   onAdd?: (id: string, value: string | undefined) => void;
   focusAfterAction?: boolean };
-type AnyFilter = Filter | MultipleFilter;
+export type PanelFilter = FilterBase & { value?: string; panel: ReactNode; items?: never; multiple?: never; summaries?: string[] };
+export type { FilterKind } from './filter-kinds';
+type AnyFilter = Filter | MultipleFilter | PanelFilter;
 
 // A menu of ten gets a field over it. why: guidelines/component-choice.md#add-dropdown-search
 const SEARCH_AT = 10;
@@ -35,6 +38,7 @@ const isRow = (entry: DropdownEntry): entry is DropdownItem => entry !== '---' &
 const chipCap = ({ maxWidth }: AnyFilter) => typeof maxWidth === 'number' && Number.isFinite(maxWidth) && maxWidth > 0
   ? { '--ui-filter-chip-max': `${maxWidth}px` } as CSSProperties : undefined;
 const chipLines = (filter: AnyFilter) => {
+  if ('summaries' in filter) return [filterChipText(filter), filter.label, ...(filter.summaries ?? [])];
   const values = (filter.items || []).filter(isRow).map(item => String(item.value ?? item.label)).filter(value => value !== '');
   const lines = filter.multiple ? values.map(value => dropdownValuesText([value, ...values.slice(1)])) : values;
   return [filterChipText(filter), filter.label, ...lines];
@@ -44,7 +48,18 @@ const reportPick = (filter: AnyFilter, value: string | number | undefined, item:
   ? filter.onChangeValues(filterChipToggle(filter, value ?? item.label))
   : onChange(filter.id, value == null ? undefined : String(value)));
 
-export function FilterBar({ filters, label = 'Filters', clearLabel = 'Clear all', clearVariant = 'ghost', add, addLabel = 'Filter', size, disabled = false, busy = false, onClear, onChange, onAdd, focusAfterAction = false }: FilterBarProps) {
+function addSections(offer: AddFilter[]) {
+  const source = new Map<DropdownEntry, string>();
+  const sections = offer.map(entry => ({ label: entry.label, items: entry.items.map(item => {
+    if (!isRow(item)) return item;
+    const copy = { ...item };
+    source.set(copy, entry.id);
+    return copy;
+  }) }));
+  return { sections, source, options: sections.reduce((count, section) => count + section.items.filter(isRow).length, 0) };
+}
+
+export function FilterBar({ filters, more, label = 'Filters', clearLabel = 'Clear all', clearVariant = 'ghost', add, addLabel = 'Filter', size, disabled = false, busy = false, onClear, onChange, onAdd, focusAfterAction = false }: FilterBarProps) {
   const bar = useRef<HTMLFieldSetElement>(null);
   const focused = useRef<{ id: string | null; index: number } | null>(null);
   // The filter the add menu just asked for. Consumed by the first layout pass after the
@@ -53,19 +68,11 @@ export function FilterBar({ filters, label = 'Filters', clearLabel = 'Clear all'
   const [opened, setOpened] = useState<Record<string, { open: boolean; against: boolean | undefined }>>({});
   const [adding, setAdding] = useState(false);
   const blocked = disabled || busy;
+  const chosen = filters.some(filter => !filterChipUnset(filter)) || !!more?.some(kind => kind.count);
   // Only the filters the bar is not already holding: a second chip under one id is the
   // one thing the bar cannot carry.
   const offer = (add || []).filter(entry => !filters.some(filter => filter.id === entry.id));
-  // Which filter a picked row belongs to. The rows are copies, so two filters offering
-  // the same item object still answer for themselves.
-  const source = new Map<DropdownEntry, string>();
-  const sections = offer.map(entry => ({ label: entry.label, items: entry.items.map(item => {
-    if (!isRow(item)) return item;
-    const copy = { ...item };
-    source.set(copy, entry.id);
-    return copy;
-  }) }));
-  const options = sections.reduce((count, section) => count + section.items.filter(isRow).length, 0);
+  const { source, sections, options } = addSections(offer);
   const offering = Boolean(onAdd && offer.length);
   useIsoLayoutEffect(() => {
     const stale = Object.keys(opened).filter(id => !filters.some(filter => filter.id === id && filter.open === opened[id].against));
@@ -79,7 +86,7 @@ export function FilterBar({ filters, label = 'Filters', clearLabel = 'Clear all'
       if (trigger) { focused.current = null; if (focusAfterAction) trigger.focus(); return; }
     }
     const prior = focused.current;
-    if (!prior || (prior.id === null && filters.some(f => !filterChipUnset(f)))) return;
+    if (!prior || (prior.id === null && chosen)) return;
     // A chip that stays keeps its own trigger, and so the focus.
     if (filters.some(f => f.id === prior.id)) return;
     const next = chips.slice(prior.index).find(chip => !chip.disabled)
@@ -93,6 +100,7 @@ export function FilterBar({ filters, label = 'Filters', clearLabel = 'Clear all'
     // why: docs/components/bars.md#filter-bar
     if (focusAfterAction) {
       if (target) target.focus();
+      else if (!blocked && more?.length) bar.current?.querySelector<HTMLButtonElement>('[data-filter-more] button')?.focus();
       else focusNextStop(bar.current);
     }
   });
@@ -109,7 +117,7 @@ export function FilterBar({ filters, label = 'Filters', clearLabel = 'Clear all'
       {/* The chip's own value is marked in the items its menu gets, so the line
           the chip prints and the row the menu washes cannot disagree — the same
           shared call the vanilla factory makes. why: src/logic/filter-bar.js */}
-      <Dropdown items={filterChipItems(filter)} variant={filter.multiple ? 'menu' : 'select'} multiple={filter.multiple} ariaLabel={filterChipName(filter)} title={filterChipName(filter)}
+      <Dropdown dialog={filter.panel != null ? { label: filter.label, content: filter.panel } : undefined} items={filterChipItems(filter)} variant={filter.multiple ? 'menu' : 'select'} multiple={filter.multiple} ariaLabel={filterChipName(filter)} title={filterChipName(filter)}
         triggerContent={<span className="ui-filter-bar__fit">
           {[...new Set(chipLines(filter))].map(line => <span key={line} aria-hidden="true">{line}</span>)}
           <TriggerValue checked={filter.multiple && !filterChipUnset(filter) ? filter.value : undefined} text={filterChipText(filter)} placeholder={filterChipUnset(filter)} />
@@ -135,9 +143,10 @@ export function FilterBar({ filters, label = 'Filters', clearLabel = 'Clear all'
     </div>}
     {/* Shown only once there is something to clear, as a quiet text button. The
         vanilla factory carries the reasoning. why: docs/components/bars.md#filter-bar */}
-    {filters.some(filter => !filterChipUnset(filter))
+    {!!more?.length && <FilterKinds kinds={more} size={size} disabled={blocked} onFocus={() => { focused.current = null; }} />}
+    {chosen
       ? <span data-filter-clear="" onFocus={() => { focused.current = { id: null, index: 0 }; }}><Button size="sm" variant={clearVariant} onClick={() => { if (!blocked) onClear(); }}>{clearLabel}</Button></span>
       // With chips and nothing to clear, Clear all keeps its room and draws nothing.
-      : filters.length > 0 && <span data-filter-clear="" className="is-reserved" aria-hidden="true" inert><Button size="sm" variant={clearVariant} tabIndex={-1}>{clearLabel}</Button></span>}
+      : (filters.length > 0 || !!more?.length) && <span data-filter-clear="" className="is-reserved" aria-hidden="true" inert><Button size="sm" variant={clearVariant} tabIndex={-1}>{clearLabel}</Button></span>}
   </fieldset></div>;
 }

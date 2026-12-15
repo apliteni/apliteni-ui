@@ -396,20 +396,14 @@ it('lands the focus on the add control when the app takes the last chip away', (
 });
 
 it('clears the width a searching menu held when it closes inside the row', async () => {
-  // #467 in React: the search panel pins the width it opened at as an inline
-  // min-width, and inline beats the rule that holds a shut panel to its trigger —
-  // with the menu floor that residue is 320px of shut panel, measured 121.9px past
-  // the row at 320. JSDOM lays nothing out, so the pin this clears is written here
-  // the way a browser would write it; that it is written at all is the browser
-  // gate's to measure.
   const months = Array.from({ length: 12 }, (_, i) => ({ label: `Month ${i + 1}`, value: `m${i + 1}` }));
   render(<Adding add={[{ id: 'Month', label: 'Month', items: months }]} />);
   await userEvent.click(screen.getByRole('button', { name: 'Filter' }));
   const panel = document.querySelector<HTMLElement>('[data-filter-add] .ui-dropdown__panel')!;
   expect(panel.querySelector('[data-dd-search]')).not.toBeNull();
-  panel.style.minWidth = '320px';
+  panel.style.setProperty('--ui-dropdown-option-width', '320px');
   await userEvent.keyboard('{Escape}');
-  expect(panel.style.minWidth).toBe('');
+  expect(panel.style.getPropertyValue('--ui-dropdown-option-width')).toBe('');
 });
 
 it('allows an explicit link action without changing the default skin', () => {

@@ -88,19 +88,15 @@
 
 **Don't:** The same two lines without values.
 
-## Draw at most two lines on a chart
+## Compare up to three lines
 
-<!-- rule: two-lines-at-most -->
+<!-- rule: compare-up-to-three-lines -->
 
-**Rule:** Draw one line on a chart, or two when the reader compares them.
+**Rule:** Draw up to three lines on one chart when readers compare them.
 
-**Why:** Past two lines, the colours blur together and crossings hide each line's shape.
+**Do:** Name each line in the legend.
 
-**Except:** Three smooth areas compared by shape.
-
-**Do:** Online sales against plan, then store sales against plan on a second chart.
-
-**Don't:** All four lines on one chart.
+**Don't:** Show four lines on one chart.
 
 ## Keep every bar labelled
 

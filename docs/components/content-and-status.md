@@ -461,8 +461,22 @@ snippets, not whole programs.
 <Timeline events={[{ id: 'e1', actor: 'Dana Reyes', dateTime: '2026-08-14T09:30', timestamp: '14 Aug, 09:30', description: 'Sent the invoice' }]} />
 ```
 
-The events show from oldest to newest. Only the marker of the last event is filled. An event can have
+The events show in the order you supply. Only the marker of the last event is filled. An event can have
 `kind`, `meta` and `undo`. A new event in a list that is not empty plays an entrance.
+
+### Filter a log by day
+
+Place `TimelineDays` above a log to show the number of actions each day. Give it consecutive
+days in date order, with a `YYYY-MM-DD` date and a count for each day. Include days with zero
+actions. An empty list of days hides the filter.
+
+Use the same range to set `value` and to filter the log. `onChange` reports both dates in the
+range, inclusive. A value of `null` shows all days.
+
+Click or tap a day to select it. Drag across several days to select a range. Use Left and Right
+to select a day by keyboard. Hold Shift to extend the range. The Days calendar gives the
+same choice. The readout shows the date and count on hover, focus and tap. Escape closes it
+and keeps focus on the day.
 
 ## Wizard
 

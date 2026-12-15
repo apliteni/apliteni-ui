@@ -6,6 +6,8 @@
 take a [`KeyValueList`](overlays.md#drawer). Do not lay a table out as cards on a phone. The table rules:
 [Dense tables](../../guidelines/dense-tables.md).
 
+Pass `group.by` to group the current page of rows. The table has one column header row and a table body for each group. Rows keep their sort order within each group. The first row of each group sets its position. Use `group.heading` and `group.total` for the label and total of the visible rows. An empty page shows the usual empty, loading or preview state.
+
 ```tsx
 <DataTable caption="Invoices" scrollLabel="Invoices" selectable={false} pinnedIdentity
   columns={[{ key: 'name', label: 'Customer', cell: 'title', sortable: true },
@@ -19,6 +21,10 @@ can have `num`, `sortable`, `render`, `cell`, `width`, `className`, `linked` and
 a table with no rows, "No rows" by default. `caption` names the table for assistive technology. `footer` takes totals rows.
 `DataTable` takes no `className`. `stack` is deprecated and does nothing: a table scrolls sideways
 on a phone.
+
+Set `emptyPreview` to keep the column headings above four still rows when an empty table is ready.
+The preview rows have no controls and are hidden from assistive technology. The empty message
+appears below them. Omit the preview to show the empty message on its own.
 
 **Columns.** `cell` is `title`, `code`, `long`, `strong` or `act`. A `title` column takes the free
 width and is never narrower than 20 characters. A `width` such as `'12ch'` holds while the rows
@@ -201,8 +207,9 @@ default, so the part leaves the focus where the browser puts it.
 
 ## Stat bands
 
-`StatBand` is a row of key figures above a report, such as revenue and its change. The totals of a
-list go in the table's footer rows, not in a stat band.
+`StatBand` is a row of key figures above a report, such as revenue and its change. Use an optional
+`band` before the filters for totals that help readers filter a list. Use table footer rows for
+totals that only summarize the rows.
 
 ```tsx
 <StatBand basis="vs. July" stats={[
@@ -289,6 +296,10 @@ as one statement.
 chart has the title. `format` prints exact values in the readout, the live region and the table.
 `formatAxis` prints the axis ticks, which are whole units. `grouping` says what one period is, such
 as `month` or `week`. It heads the first column of the table, and is `Period` by default.
+
+On a line chart, `widePlot` keeps the plot at least 560px wide. If the plot overflows, only
+its region scrolls. A visible legend stays outside it. Use `legend` and include each total
+in its series name when readers compare totals.
 
 **Variants.** `bars` is the default variant. Its old name `months` is deprecated and draws the same
 chart, so change `variant="months"` to `variant="bars"` or remove it.
