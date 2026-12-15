@@ -234,6 +234,12 @@ test('at 390px rich text in the app shell keeps its h1 one step above its h2', (
     { '.ui-prose h1': '29px/36px', '.ui-prose h2': '23px/28px', '#page': '23px/28px' });
 });
 
+test('rich text fills the width of its box, with no character cap', () => {
+  const { window } = new JSDOM(`${KIT.map(({ css }) => `<style>${css}</style>`).join('')}${SHELL}`,
+    { virtualConsole: new VirtualConsole() });
+  assert.equal(window.getComputedStyle(window.document.querySelector('.ui-prose')).maxWidth, 'none');
+});
+
 test('at 390px card and group titles stand one step under the page title', () => {
   const html = `${SHELL}<div class="ui-card"><h2 class="ui-card__title">Payouts</h2><section class="ui-card__section">`
     + '<h3 class="ui-card__section-title">Bank</h3></section></div><h2 class="ui-section-title">Rooms</h2>'
