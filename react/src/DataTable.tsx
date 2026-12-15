@@ -35,7 +35,7 @@ export type DataTableProps<T> = {
   /** @deprecated Ignored. A table no longer stacks its rows on a phone. It scrolls sideways in its frame. The prop stays only so existing calls compile. */
   stack?: boolean;
   /** Marks a row the reader landed on (`target`) or a revoked one (`dead`). A dead row is muted, so put the word that names its state in one of its cells. */
-  rowState?: (row: T) => 'target' | 'dead' | undefined;
+  rowState?: (row: T) => 'target' | 'dead' | 'current' | undefined;
   /** Table footer rows, such as totals: `<tr>` elements with a `th scope="row"` label. */
   footer?: ReactNode;
   /** A caption read by assistive technology only. */

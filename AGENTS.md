@@ -224,6 +224,22 @@ CI skips this check because Playwright is not a dependency.
 It checks Chromium only, in the light theme with the default accent. `onCLS` leaves out a shift
 within 500ms after an input, so the layout-shift check covers the load and the page at rest.
 
+## Check the project drawer locally
+
+Before opening a PR that changes the Project drawer showcase or the current row of `DataTable`, run
+`npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js PROJECT_DRAWER=1 node --test stories/project-drawer.test.js`.
+It closes the drawer, opens a record from the list, sends a comment and closes with Escape, by key,
+by pointer and under reduced motion. It checks the selected fill of the current row, the page scroll
+place before the open, while open and after the close, and the focus on the row after the close. At
+390×844 and 1280×800 it scrolls the drawer body to its end and checks that the head and the foot do
+not move. It also runs axe at the load and on the list. It runs on the same devices as the rule start
+walk. `PROJECT_DRAWER=phone` runs the phone in portrait and landscape only. Set `UI_CHROME` when the
+Chromium of that Playwright is not installed. Report the result in the PR. CI skips this check
+because Playwright is not a dependency.
+It checks Chromium only, in the light theme with the default accent. `onCLS` leaves out a shift
+within 500ms after an input, so the layout-shift check covers the load and the page at rest.
+
 ## Check the repositories dialog locally
 
 Before opening a PR that changes the Edit repositories showcase, run `npm run build-storybook`, then

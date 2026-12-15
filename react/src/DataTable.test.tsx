@@ -1154,14 +1154,14 @@ describe('the vanilla table hooks', () => {
     expect(container.querySelector('.ui-card > table.ui-table--dense')).not.toBeNull();
   });
 
-  it('marks target and dead rows', () => {
+  it('marks target, dead and current rows', () => {
     const { container } = render(<DataTable columns={columns} rows={rows} selectable={false} pager={false}
-      rowState={(r) => (r.name === 'A' ? 'target' : r.name === 'B' ? 'dead' : undefined)} />);
+      rowState={(r) => (r.name === 'A' ? 'target' : r.name === 'B' ? 'dead' : 'current')} />);
     const row = (name: string) => screen.getByText(name).closest('tr')!;
     expect(row('A')).toHaveClass('is-target');
     expect(row('B')).toHaveClass('is-dead');
-    expect(row('C')).not.toHaveAttribute('class');
-    expect(container.querySelectorAll('tbody tr')).toHaveLength(3);
+    expect(row('C')).toHaveClass('is-current');
+    expect([...container.querySelectorAll('tbody tr[aria-current]')]).toEqual([row('C')]);
   });
 
   it('renders cell classes, row headers, a caption and a footer', () => {

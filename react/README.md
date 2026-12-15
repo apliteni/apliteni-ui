@@ -367,10 +367,10 @@ now compare against the working tree rather than the last published release.
 ### Table appearance
 
 `DataTable` takes the vanilla table hooks as props. `zebra`, `hover` (on unless `false`),
-`density`, `stickyHeader` and `pinnedIdentity` set the table modifiers. `rowState={(row) => 'target' | 'dead' | undefined}`
+`density`, `stickyHeader` and `pinnedIdentity` set the table modifiers. `rowState={(row) => 'target' | 'dead' | 'current' | undefined}`
 marks a row, `footer` takes totals rows, and `caption` names the table for assistive technology. A column takes
 `rowHeader` and `cell` (`'title' | 'code' | 'long' | 'strong' | 'act'`). A `dead` row is muted, so put the word
-that names its state in one of its cells.
+that names its state in one of its cells. A `current` row is the row of the open record, such as in a `Drawer`.
 
 ```tsx
 <DataTable columns={columns} rows={rows} selectable={false} pager={false}

@@ -650,9 +650,9 @@ a.ui-identity:hover { color: var(--strong); }
     padding-bottom: calc(var(--space-2) - var(--ui-hover-line));
   }
 }
-.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked) > :is(td, th) { background: var(--selected-fill); color: var(--selected-ink); }
+.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:is(.is-current, :has(> .ui-table__selection :checked)) > :is(td, th) { background: var(--selected-fill); color: var(--selected-ink); }
 @media (hover: hover) {
-  .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked):hover > :is(td, th) {
+  .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:is(.is-current, :has(> .ui-table__selection :checked)):hover > :is(td, th) {
     background-color: var(--selected-fill);
     background-image: linear-gradient(var(--border-strong), var(--border-strong)), linear-gradient(var(--border-strong), var(--border-strong));
     background-position: top, bottom;
@@ -726,45 +726,45 @@ a.ui-identity:hover { color: var(--strong); }
 /* The header drops its rule over a hovered first row, as #773 has it. */
 :is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) thead:has(+ tbody > tr:first-child:hover:not(:where(.ui-table__empty))) th { background-image: none; }
 /* A selected row's band ends take the card's corner. */
-:is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked) > :is(td, th):first-child {
+:is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:is(.is-current, :has(> .ui-table__selection :checked)) > :is(td, th):first-child {
   border-start-start-radius: var(--radius-md);
   border-end-start-radius: var(--radius-md);
 }
-:is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked) > :is(td, th):last-child {
+:is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:is(.is-current, :has(> .ui-table__selection :checked)) > :is(td, th):last-child {
   border-start-end-radius: var(--radius-md);
   border-end-end-radius: var(--radius-md);
 }
 /* Adjacent selected rows read as one block, so only the block's outer corners round. */
-:is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked) + tr:has(> .ui-table__selection :checked) > :is(td, th) {
+:is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:is(.is-current, :has(> .ui-table__selection :checked)) + tr:is(.is-current, :has(> .ui-table__selection :checked)) > :is(td, th) {
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }
-:is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked):has(+ tr > .ui-table__selection :checked) > :is(td, th) {
+:is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:is(.is-current, :has(> .ui-table__selection :checked)):has(+ tr.is-current, + tr > .ui-table__selection :checked) > :is(td, th) {
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }
 @media (hover: hover) and (forced-colors: none) {
-  :is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, :has(> .ui-table__selection :checked)) { background-color: transparent; }
-  :is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, :has(> .ui-table__selection :checked)) > :is(td:first-child, td:last-child, th:first-child, th:last-child) {
+  :is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, .is-current, :has(> .ui-table__selection :checked)) { background-color: transparent; }
+  :is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, .is-current, :has(> .ui-table__selection :checked)) > :is(td:first-child, td:last-child, th:first-child, th:last-child) {
     --ui-hover-arc: var(--surface-3) calc(var(--radius-md) - 1.5px), transparent calc(var(--radius-md) - 0.5px);
     --ui-hover-fill: linear-gradient(var(--surface-3), var(--surface-3));
     background-image: radial-gradient(circle at var(--ui-hover-x) 100%, var(--ui-hover-arc)), radial-gradient(circle at var(--ui-hover-x) 0, var(--ui-hover-arc)), var(--ui-hover-fill), var(--ui-hover-fill), linear-gradient(var(--border-strong), var(--border-strong));
     background-size: var(--radius-md) var(--radius-md), var(--radius-md) var(--radius-md), calc(var(--radius-md) - 1px) calc(100% - 2 * var(--radius-md)), calc(100% - var(--radius-md)) calc(100% - 2px), 100% 100%;
     background-repeat: no-repeat;
   }
-  :is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, :has(> .ui-table__selection :checked)) > :is(td, th):first-child {
+  :is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, .is-current, :has(> .ui-table__selection :checked)) > :is(td, th):first-child {
     --ui-hover-x: 100%;
     border-start-start-radius: var(--radius-md);
     border-end-start-radius: var(--radius-md);
     background-position: left top, left bottom, 1px center, right center, center;
   }
-  :is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, :has(> .ui-table__selection :checked)) > :is(td, th):last-child {
+  :is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, .is-current, :has(> .ui-table__selection :checked)) > :is(td, th):last-child {
     --ui-hover-x: 0;
     border-start-end-radius: var(--radius-md);
     border-end-end-radius: var(--radius-md);
     background-position: right top, right bottom, calc(100% - 1px) center, left center, center;
   }
-  :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll:focus-visible > .ui-table--pinned.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, :has(> .ui-table__selection :checked)) > :is(td, th):first-child { clip-path: inset(0 0 0 calc(var(--ring-gap-width) + var(--ring-width)) round calc(var(--radius-md) - var(--ring-gap-width) - var(--ring-width)) 0 0 calc(var(--radius-md) - var(--ring-gap-width) - var(--ring-width))); }
+  :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll:focus-visible > .ui-table--pinned.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, .is-current, :has(> .ui-table__selection :checked)) > :is(td, th):first-child { clip-path: inset(0 0 0 calc(var(--ring-gap-width) + var(--ring-width)) round calc(var(--radius-md) - var(--ring-gap-width) - var(--ring-width)) 0 0 calc(var(--radius-md) - var(--ring-gap-width) - var(--ring-width))); }
 }
 .ui-card > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))):first-child, :is(.ui-card, :where(.ui-card > .ui-busy:first-child > .ui-busy__body)) > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)):first-child { margin-top: calc(-1 * var(--ui-card-pad-block)); }
 .ui-card > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))):last-child, :is(.ui-card, :where(.ui-card > .ui-busy:last-child > .ui-busy__body)) > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)):last-child { margin-bottom: calc(-1 * var(--ui-card-pad-block)); }
