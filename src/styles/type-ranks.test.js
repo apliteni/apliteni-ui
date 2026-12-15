@@ -15,6 +15,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { JSDOM, VirtualConsole } from 'jsdom';
 import { kitSheetNames, walk } from '../../scripts/lib/icon-cascade.js';
 import { markup } from '../../stories/lib/react-markup.js';
 
@@ -172,12 +173,16 @@ const RULES = notedRules(SHEETS);
  * page-title from a 1.1 ratio to the line-page token. 17 in #987's figures pass, which
  * takes the stat band's own caption off the caption rank: it keeps the detail
  * line, which a rank that inherits its line cannot hold. 16 at #1061, which
- * drops the dropdown row's status chip: the word is plain text, not a chip. */
-const EXPECTED_NOTES = 16;
+ * drops the dropdown row's status chip: the word is plain text, not a chip.
+ * 20 at #1149: the new section-title rank takes .ui-section-title, and a
+ * rich-text h1, h2 and h3 take page-title, section-title and card-title. It
+ * stays 20 when card and section titles step down to card-title below 720px,
+ * because a drawer's group title, 15px semibold, left the ranks. */
+const EXPECTED_NOTES = 20;
 
-test('the table has its six ranks and every one is taken', () => {
+test('the table has its seven ranks and every one is taken', () => {
   assert.deepEqual(RANKS.map((r) => r.name),
-    ['page-title', 'card-title', 'body', 'label', 'caption', 'chip']);
+    ['page-title', 'section-title', 'card-title', 'body', 'label', 'caption', 'chip']);
   for (const r of RANKS) {
     assert.ok(RULES.some((n) => n.rank === r.name),
       `no rule claims rank ${r.name}. A rank nobody takes is a row the table has outgrown.`);
@@ -205,6 +210,45 @@ test('a card title is a heading one level under the page title', async () => {
   assert.doesNotMatch(await card({ children: '<p>x</p>' }), /<h\d/);
 });
 
+/* -- The phone step ----------------------------------------------------------
+ * The kit sheets as a 390px window reads them: a max-width query of 390px or more
+ * applies, and every other query does not. jsdom resolves no var(), so each size and
+ * line token is written in as its value. It reads font-size and line-height only. */
+const TOKEN_VALUES = Object.fromEntries([...TOKENS.matchAll(/(--(?:text|line)-[a-z0-9]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+const atPhone = (css) => css
+  .replace(/@media ([^{]+)\{/g, (m, q) => (/^\(max-width: (\d+)px\)\s*$/.test(q) && +q.match(/\d+/)[0] >= 390 ? '@media all {' : '@media not all {'))
+  .replace(/var\((--(?:text|line)-[a-z0-9]+)\)/g, (m, n) => TOKEN_VALUES[n] ?? m);
+const phoneSizes = (sheets, html, selectors) => {
+  const styles = sheets.map(({ css }) => `<style>${atPhone(css)}</style>`).join('');
+  const { window } = new JSDOM(`${styles}${html}`, { virtualConsole: new VirtualConsole() });
+  return Object.fromEntries(selectors.map((s) => {
+    const c = window.getComputedStyle(window.document.querySelector(s));
+    return [s, `${c.fontSize}/${c.lineHeight}`];
+  }));
+};
+const KIT = SHEETS.filter(({ rel }) => rel.startsWith('src/'));
+const SHELL = '<main class="ui-app__main"><h1 id="page">Bookings</h1><div class="ui-prose"><h1>Release 4.2</h1><h2>What changed</h2></div></main>';
+
+test('at 390px rich text in the app shell keeps its h1 one step above its h2', () => {
+  assert.deepEqual(phoneSizes(KIT, SHELL, ['.ui-prose h1', '.ui-prose h2', '#page']),
+    { '.ui-prose h1': '29px/36px', '.ui-prose h2': '23px/28px', '#page': '23px/28px' });
+});
+
+test('rich text fills the width of its box, with no character cap', () => {
+  const { window } = new JSDOM(`${KIT.map(({ css }) => `<style>${css}</style>`).join('')}${SHELL}`,
+    { virtualConsole: new VirtualConsole() });
+  assert.equal(window.getComputedStyle(window.document.querySelector('.ui-prose')).maxWidth, 'none');
+});
+
+test('at 390px card and group titles stand one step under the page title', () => {
+  const html = `${SHELL}<div class="ui-card"><h2 class="ui-card__title">Payouts</h2><section class="ui-card__section">`
+    + '<h3 class="ui-card__section-title">Bank</h3></section></div><h2 class="ui-section-title">Rooms</h2>'
+    + '<section class="ui-drawer__section"><h3 class="ui-drawer__section-title">Details</h3></section>';
+  assert.deepEqual(phoneSizes(KIT, html, ['#page', '.ui-card__title', '.ui-card__section-title', '.ui-section-title', '.ui-drawer__section-title']),
+    { '#page': '23px/28px', '.ui-card__title': '19px/24px', '.ui-card__section-title': '19px/24px',
+      '.ui-section-title': '19px/24px', '.ui-drawer__section-title': '15px/20px' });
+});
+
 /* -- The mutations that kill each case ---------------------------------------- */
 
 const mutate = (rel, from, to) => SHEETS.map((s) => {
@@ -223,9 +267,9 @@ test('a table head moved back to the chip size is caught', () => {
 
 test('a card title set at body leading is caught', () => {
   const got = rankProblems(RANKS, notedRules(mutate('src/styles/card.css',
-    'line-height: var(--line-body);', 'line-height: var(--leading-normal);')));
+    'line-height: var(--line-section);', 'line-height: var(--line-body);')));
   assert.equal(got.length, 1, got.join('\n'));
-  assert.match(got[0], /card\.css:\d+ `\.ui-card__title` is rank card-title, whose line-height/);
+  assert.match(got[0], /card\.css:\d+ `\.ui-card__title` is rank section-title, whose line-height/);
 });
 
 test('a note naming a rank the table lacks is caught', () => {

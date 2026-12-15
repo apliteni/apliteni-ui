@@ -56,8 +56,8 @@ export const LeftSmall: StoryObj<typeof Drawer> = {
 
 // The record's state after its title (#868): a short title, and a title of 60 characters that
 // ends in an ellipsis before the badge.
-const SOURCE = [{ label: 'Imported', value: '23 Nov 2026' }, { label: 'Expected', value: '25 Nov 2026' },
-  { label: 'Schedule', value: 'Daily' }, { label: 'Format', value: 'CAMT.053' }];
+const SOURCE = [{ label: 'Imported', value: '23 Nov 2026' }, { label: 'Expected', value: '25 Nov 2026' }];
+const SCHEDULE = [{ label: 'Schedule', value: 'Daily' }, { label: 'Format', value: 'CAMT.053' }];
 const StatusDrawer = ({ title }: { title: string }) => {
   const [open, setOpen] = useState(true);
   return (
@@ -67,6 +67,7 @@ const StatusDrawer = ({ title }: { title: string }) => {
         status={<Badge variant="warn">Late</Badge>}
         headerActions={<Button size="sm">View imports</Button>}>
         <DrawerSection title="Import"><KeyValueList rows={SOURCE} /></DrawerSection>
+        <DrawerSection title="Statement"><KeyValueList rows={SCHEDULE} /></DrawerSection>
       </Drawer>
     </>
   );

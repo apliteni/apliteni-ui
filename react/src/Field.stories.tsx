@@ -54,7 +54,7 @@ export const Invalid: StoryObj = { render: () => onCard(<div style={{ display: '
   <TextField label="Project name" error="Enter a project name." required />
   <TextArea label="Notes" error="Enter a note." />
   <SelectField label="Currency" error="Choose a currency."><option value="">Choose…</option><option>EUR</option></SelectField>
-  <FileField label="Attachment" error="Choose a PDF smaller than 5 MB." />
+  <FileField label="Attachment" error="Choose a PDF smaller than 5 MB. The file you chose is 7.4 MB, so the upload did not start." />
 </div>) };
 export const Disabled: StoryObj = { render: () => onCard(<div style={{ display: 'grid', gap: 20 }}>
   <TextField label="Project name" defaultValue="Example project" disabled />

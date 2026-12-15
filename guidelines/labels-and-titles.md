@@ -8,7 +8,7 @@
 
 **Why:** Muted text can look decorative at small sizes, even when contrast passes.
 
-**Do:** Use body ink at every size; let size show hierarchy.
+**Do:** Use body ink at every size.
 
 **Don't:** Use muted ink at different sizes to show rank.
 
@@ -36,7 +36,7 @@
 
 **Why:** Capitals are slower to read, take more space and make labels louder than their figures.
 
-**Except:** Keep inherently capitalised words as written, including acronyms, currency codes and key names such as USD, API and Esc.
+**Except:** Keep capitalised words such as USD, API and Esc as written.
 
 **Do:** Write “Total revenue” with no text-transform override.
 
@@ -62,21 +62,23 @@
 
 **Why:** A page-sized card title divides the page, while body-sized text does not read as a title.
 
-**Do:** Use --text-2xl for the page title and --text-lg for the card title.
+**Do:** Set card and group titles semibold in the display face, a size under the page title.
 
-**Don't:** Give the card title the same `--text-2xl` size as the page title.
+**Don't:** Give the card title the page title's size.
+
+**Except:** A drawer's group titles are one size under its title. On a phone, card titles drop one size.
 
 ## Use heading levels
 
 <!-- rule: title-is-heading -->
 
-**Rule:** Make a card title a heading one level below the page title, and let the class control its appearance.
+**Rule:** Make a card title a heading one level below the page title, styled by its class.
 
 **Why:** A div title is missing from the page outline.
 
 **Do:** Use the next heading level for each card.
 
-**Don't:** Put the card title in a div and make it look like a heading.
+**Don't:** Style a div to look like the card title.
 
 **Except:** A card inside a section with its own h2 uses level 3.
 
@@ -104,7 +106,7 @@
 
 **Don't:** Add “Studios” as a disabled item.
 
-**Except:** A native picker keeps the spacing and label style supplied by the browser.
+**Except:** A native picker keeps the browser's spacing and label style.
 
 ## Give each kind of fact its own look
 

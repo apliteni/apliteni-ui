@@ -13,7 +13,7 @@ export type ToastNotice = {
   text?: string;
   action?: { label: string; onClick: () => void };
 };
-export type ToastProps = { children: ReactNode; collapse?: boolean; limit?: number; bottomOffset?: number | string };
+export type ToastProps = { children: ReactNode; collapse?: boolean; limit?: number; bottomOffset?: number | string; focusAfterAction?: boolean };
 const Context = createContext<((notice: ToastNotice) => void) | null>(null);
 const StackHoldContext = createContext(false);
 const glyphs = { success: 'circleCheck', danger: 'circleX', warn: 'circleAlert', info: 'info', neutral: 'bolt' };
@@ -38,7 +38,7 @@ export function useToast() {
   return push;
 }
 
-function Notice({ notice, remove, leave, evicted }: { notice: ToastNotice; remove: () => void; leave: () => void; evicted: boolean }) {
+function Notice({ notice, remove, leave, evicted, focusAfterAction = false }: { notice: ToastNotice; remove: () => void; leave: () => void; evicted: boolean; focusAfterAction?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const [leaving, setLeaving] = useState(false);
   const dismissed = useRef(false);
@@ -55,11 +55,11 @@ function Notice({ notice, remove, leave, evicted }: { notice: ToastNotice; remov
   const dismiss = useCallback(() => {
     if (dismissed.current) return;
     dismissed.current = true;
-    passFocus(root.current);
+    if (focusAfterAction) passFocus(root.current);
     leave();
     if (reducedMotion()) remove();
     else setLeaving(true);
-  }, [leave, remove]);
+  }, [leave, remove, focusAfterAction]);
 
   useEffect(() => { if (evicted) dismiss(); }, [dismiss, evicted]);
 
@@ -203,7 +203,7 @@ function usePile(stack: RefObject<HTMLDivElement | null>, piled: boolean, count:
   }, [stack, piled, count]);
 }
 
-export function Toast({ children, collapse = false, limit, bottomOffset }: ToastProps) {
+export function Toast({ children, collapse = false, limit, bottomOffset, focusAfterAction = false }: ToastProps) {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [stackHovered, setStackHovered] = useState(false);
   const [stackFocused, setStackFocused] = useState(false);
@@ -266,7 +266,7 @@ export function Toast({ children, collapse = false, limit, bottomOffset }: Toast
         onFocus={() => setStackFocused(true)} onBlur={leaveStackFocus}>
         <StackHoldContext.Provider value={stackHeld}>
           {entries.map(entry => <Notice key={entry.id} notice={entry.notice} remove={entry.remove}
-            leave={entry.leave} evicted={!!entry.evicted} />)}
+            leave={entry.leave} evicted={!!entry.evicted} focusAfterAction={focusAfterAction} />)}
         </StackHoldContext.Provider>
       </div>, document.body)}
   </Context.Provider>;

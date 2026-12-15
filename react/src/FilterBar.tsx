@@ -21,7 +21,8 @@ export type FilterBarProps = { filters: AnyFilter[]; more?: FilterKind[]; label?
    *  the 44px tap layer. */
   size?: 'sm' | 'md' | 'lg';
   onClear: () => void; onChange: (id: string, value: string | undefined) => void;
-  onAdd?: (id: string, value: string | undefined) => void };
+  onAdd?: (id: string, value: string | undefined) => void;
+  focusAfterAction?: boolean };
 export type PanelFilter = FilterBase & { value?: string; panel: ReactNode; items?: never; multiple?: never; summaries?: string[] };
 export type { FilterKind } from './filter-kinds';
 type AnyFilter = Filter | MultipleFilter | PanelFilter;
@@ -58,7 +59,7 @@ function addSections(offer: AddFilter[]) {
   return { sections, source, options: sections.reduce((count, section) => count + section.items.filter(isRow).length, 0) };
 }
 
-export function FilterBar({ filters, more, label = 'Filters', clearLabel = 'Clear all', clearVariant = 'ghost', add, addLabel = 'Filter', size, disabled = false, busy = false, onClear, onChange, onAdd }: FilterBarProps) {
+export function FilterBar({ filters, more, label = 'Filters', clearLabel = 'Clear all', clearVariant = 'ghost', add, addLabel = 'Filter', size, disabled = false, busy = false, onClear, onChange, onAdd, focusAfterAction = false }: FilterBarProps) {
   const bar = useRef<HTMLFieldSetElement>(null);
   const focused = useRef<{ id: string | null; index: number } | null>(null);
   // The filter the add menu just asked for. Consumed by the first layout pass after the
@@ -82,7 +83,7 @@ export function FilterBar({ filters, more, label = 'Filters', clearLabel = 'Clea
     if (asked !== null) {
       const chip = chips.find(c => c.dataset.filterId === asked && !c.disabled);
       const trigger = !blocked && chip?.querySelector<HTMLButtonElement>('[data-dropdown-trigger]');
-      if (trigger) { focused.current = null; trigger.focus(); return; }
+      if (trigger) { focused.current = null; if (focusAfterAction) trigger.focus(); return; }
     }
     const prior = focused.current;
     if (!prior || (prior.id === null && chosen)) return;
@@ -97,9 +98,11 @@ export function FilterBar({ filters, more, label = 'Filters', clearLabel = 'Clea
     // while it still holds chips, since emptied of both it draws no box and the
     // ring would sit on a 0-height line — and checks that it arrived.
     // why: docs/components/bars.md#filter-bar
-    if (target) target.focus();
-    else if (!blocked && more?.length) bar.current?.querySelector<HTMLButtonElement>('[data-filter-more] button')?.focus();
-    else focusNextStop(bar.current);
+    if (focusAfterAction) {
+      if (target) target.focus();
+      else if (!blocked && more?.length) bar.current?.querySelector<HTMLButtonElement>('[data-filter-more] button')?.focus();
+      else focusNextStop(bar.current);
+    }
   });
   return <div><fieldset ref={bar} className={`ui-filter-bar${size === 'sm' ? ' ui-filter-bar--sm' : ''}${size === 'lg' ? ' ui-filter-bar--lg' : ''}`} data-filter-bar="" disabled={blocked} aria-busy={busy || undefined} tabIndex={-1}
     onBlur={event => {

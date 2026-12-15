@@ -98,7 +98,7 @@ it('returns focus to the pressed step without scrolling after a load, only when 
       const [page, setPage] = useState(4);
       const [loading, setLoading] = useState(false);
       return <>
-        <Pagination page={page} pageSize={10} total={400} loading={loading} scrollOnPageChange={scroll}
+        <Pagination page={page} pageSize={10} total={400} loading={loading} scrollOnPageChange={scroll} focusAfterAction
           onPageChange={(p) => { setPage(p); setLoading(true); }} />
         <button onClick={() => setLoading(false)}>Arrived</button>
       </>;

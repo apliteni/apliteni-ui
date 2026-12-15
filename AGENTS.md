@@ -172,6 +172,16 @@ Chromium of that Playwright is not installed. The walk reads Chromium only, in t
 the default accent. Report the result in the PR. CI skips this check because Playwright is not a
 dependency.
 
+## Check the theme button locally
+
+Before opening a PR that changes the Storybook globals in `.storybook/preview.js` or the toolbar
+theme button, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… THEME_TOGGLE=1 node --test stories/theme-toggle.test.js`.
+It clicks the button from Dark to Light and back, and checks the story's theme after each click.
+Report the result in the PR. CI runs only its source half in `react/test/preview-globals.test.js`,
+because Playwright is not a dependency. It checks Chromium only, one story, the default accent and
+a laptop viewport.
+
 ## Check the banner close locally
 
 Before opening a PR that changes the Callout banner or its close, close it in a real browser:
@@ -200,6 +210,18 @@ It checks Chromium only, in the light theme with the default accent. `onCLS` lea
 within 500ms after an input, so the layout-shift check covers the load and the page at rest. It
 compares a fixed element at its centre line and its anchored edge, because the toast stack grows up
 from its bottom and a tooltip centres its new text.
+
+## Check the repositories dialog locally
+
+Before opening a PR that changes the Edit repositories showcase, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js EDIT_REPOSITORIES=1 node --test stories/edit-repositories.test.js`.
+It adds, types, removes, saves, cancels and closes with Escape by key, by pointer and under reduced
+motion, on the same devices as the banner walk and on a tablet in landscape. `EDIT_REPOSITORIES=phone`
+runs the phone in portrait and landscape only. Report the result in the PR. CI skips this check because
+Playwright is not a dependency.
+It checks Chromium only, in the light theme with the default accent. After Remove the dialog does not
+move the focus, so the walk checks that the focus stays where the browser puts it and that Tab returns
+it to the dialog.
 
 ## Check the code smell limits locally
 

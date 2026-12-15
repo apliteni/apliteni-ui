@@ -26,6 +26,7 @@ export type ProposedValueProps = {
   'aria-describedby'?: string;
   'aria-invalid'?: boolean | 'true' | 'false';
   disabled?: boolean;
+  focusAfterAction?: boolean;
 };
 
 const NONE = '';
@@ -37,7 +38,7 @@ const NONE = '';
  */
 export function ProposedValue({
   items, value, proposed, onChange, onDismiss, applyVariant = 'secondary', none = 'None', ariaLabel, id, disabled,
-  'aria-describedby': describedBy, 'aria-invalid': invalid,
+  'aria-describedby': describedBy, 'aria-invalid': invalid, focusAfterAction = false,
 }: ProposedValueProps) {
   const auto = useId();
   const uid = id ?? auto;
@@ -57,7 +58,7 @@ export function ProposedValue({
   useEffect(() => {
     if (!refocus.current || offer) return;
     refocus.current = false;
-    document.getElementById(uid)?.querySelector<HTMLElement>('[data-dropdown-trigger]')?.focus();
+    if (focusAfterAction) document.getElementById(uid)?.querySelector<HTMLElement>('[data-dropdown-trigger]')?.focus();
   });
 
   if (offer) {

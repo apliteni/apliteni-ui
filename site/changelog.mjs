@@ -1,5 +1,19 @@
 export const RELEASES = [
   {
+    v: '0.251.0', date: '2026-12-15',
+    changes: [
+      ['added', 'A `.ui-prose` block sets rich text in the full width of its box, with headings h1 to h4, lists and tables that scroll when wide. ([#1159](https://github.com/apliteni/apliteni-ui/pull/1159))', ['Typography']],
+      ['added', 'An Edit repositories showcase: a dialog that edits a list of fields, with an x button beside each field that removes its row. ([#1156](https://github.com/apliteni/apliteni-ui/pull/1156))', ['Dialog']],
+      ['changed', 'Card titles and card section titles are 23px semibold in the display face, and 19px below 720px. ([#1159](https://github.com/apliteni/apliteni-ui/pull/1159))', ['Card']],
+      ['changed', 'Drawer group titles are 15px semibold in the display face at every width. ([#1159](https://github.com/apliteni/apliteni-ui/pull/1159))', ['Drawer']],
+      ['changed', 'Field help text and errors are 13px, help text takes the body ink, and row labels are medium weight. ([#1159](https://github.com/apliteni/apliteni-ui/pull/1159))', ['Inputs']],
+      ['changed', 'Kit parts that moved the focus after an action now leave it where the browser puts it. ([#1160](https://github.com/apliteni/apliteni-ui/pull/1160))', ['Focus']],
+      ['changed', 'Action: to keep the old focus move after an action, set `focusAfterAction` on the part. ([#1160](https://github.com/apliteni/apliteni-ui/pull/1160))', ['Focus']],
+      ['fixed', 'A short link button keeps 8px of room at each side for its focus ring, so the ring around Edit no longer looks heavy. ([#1158](https://github.com/apliteni/apliteni-ui/pull/1158))', ['Button']],
+      ['fixed', 'In Storybook, the theme button switches the story between dark and light again. ([#1164](https://github.com/apliteni/apliteni-ui/pull/1164))', ['Storybook']],
+    ],
+  },
+  {
     v: '0.250.0', date: '2026-12-15',
     changes: [
       ['added', 'An empty `DataTable` can keep its column headings above four still preview rows, with the empty message below them. ([#1161](https://github.com/apliteni/apliteni-ui/pull/1161))', ['DataTable']],

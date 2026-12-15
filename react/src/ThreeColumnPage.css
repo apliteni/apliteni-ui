@@ -53,11 +53,11 @@
   margin-inline-start: calc(-1 * var(--space-2));
   padding: var(--space-1) var(--space-2);
   color: var(--strong);
-  font-family: var(--font-sans);
-  /* rank: card-title */
-  font-size: var(--text-lg);
-  font-weight: var(--weight-normal);
-  line-height: var(--line-body);
+  font-family: var(--font-display);
+  /* rank: section-title */
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-section);
   background: none;
   border: 0;
   border-radius: var(--radius-xs);

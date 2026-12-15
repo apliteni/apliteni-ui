@@ -190,20 +190,27 @@ it('renders with no ResizeObserver, and the window query names the columns on sh
 });
 
 it('moves the focus to the open column\'s title when a move removes the focused row', () => {
-  const { rerender } = render(page({ depth: 2 }));
+  const { rerender } = render(page({ depth: 2, focusAfterAction: true }));
   screen.getByRole('button', { name: 'Contacts' }).focus();
   // The page re-renders with the row gone, as a phone does when the reader goes back.
-  rerender(<ThreeColumnPage depth={1} columns={[cols()[0], { title: 'Shared', children: null }, cols()[2]]} />);
+  rerender(<ThreeColumnPage focusAfterAction depth={1} columns={[cols()[0], { title: 'Shared', children: null }, cols()[2]]} />);
   expect(screen.getByRole('heading', { name: 'Folders' })).toHaveFocus();
   // A move that keeps the focused row leaves the focus on it.
   screen.getByRole('button', { name: 'Shared' }).focus();
-  rerender(page({ depth: 2 }));
+  rerender(page({ depth: 2, focusAfterAction: true }));
   expect(screen.getByRole('button', { name: 'Shared' })).toHaveFocus();
   // Focus outside the page stays where it is.
-  rerender(<><button type="button">Outside</button>{page({ depth: 3 })}</>);
+  rerender(<><button type="button">Outside</button>{page({ depth: 3, focusAfterAction: true })}</>);
   screen.getByRole('button', { name: 'Outside' }).focus();
-  rerender(<><button type="button">Outside</button>{page({ depth: 1 })}</>);
+  rerender(<><button type="button">Outside</button>{page({ depth: 1, focusAfterAction: true })}</>);
   expect(screen.getByRole('button', { name: 'Outside' })).toHaveFocus();
+});
+
+it('leaves the focus alone when a move removes the focused row by default', () => {
+  const { rerender } = render(page({ depth: 2 }));
+  screen.getByRole('button', { name: 'Contacts' }).focus();
+  rerender(<ThreeColumnPage depth={1} columns={[cols()[0], { title: 'Shared', children: null }, cols()[2]]} />);
+  expect(document.body).toHaveFocus();
 });
 
 it('makes the title a menu only when the column has menu rows', () => {
@@ -638,7 +645,7 @@ it('draws no line in a page area of 860px or less, or on a phone, and the widths
   let report: ResizeObserverCallback = () => {};
   vi.stubGlobal('ResizeObserver', class { constructor(fn: ResizeObserverCallback) { report = fn; } observe() {} disconnect() {} });
   const area = (width: number) => act(() => report([{ contentRect: { width } } as ResizeObserverEntry], {} as ResizeObserver));
-  render(page({ resizable: true, depth: 3 }));
+  render(page({ resizable: true, depth: 3, focusAfterAction: true }));
   area(1280);
   lines()[1]!.focus();
   area(860);
@@ -664,4 +671,25 @@ it('draws no line in a page area of 860px or less, or on a phone, and the widths
   expect(tablet).toMatch(/grid-template-columns: minmax\(200px, 40%\) minmax\(0, 1fr\);/);
   // Markup from a wider render, as on a server, keeps its lines, so the stylesheet hides them.
   expect(tablet.slice(0, tablet.indexOf('\n}'))).toMatch(/\.ui-columns__col > \.ui-resizer \{ display: none; \}/);
+});
+
+it('leaves the focus alone when a focused line goes by default', () => {
+  at(1280);
+  let report: ResizeObserverCallback = () => {};
+  vi.stubGlobal('ResizeObserver', class { constructor(fn: ResizeObserverCallback) { report = fn; } observe() {} disconnect() {} });
+  const area = (width: number) => act(() => report([{ contentRect: { width } } as ResizeObserverEntry], {} as ResizeObserver));
+  render(page({ resizable: true, depth: 3 }));
+  area(1280);
+  lines()[1]!.focus();
+  area(860);
+  expect(lines()).toHaveLength(0);
+  expect(screen.getByRole('heading', { name: 'Contacts' })).not.toHaveFocus();
+  expect(document.activeElement).toBe(document.body);
+  // The stylesheet can hide the line first; the focus stays with it, not on the title.
+  area(1280);
+  const line = lines()[1]!;
+  line.focus();
+  line.checkVisibility = () => false;
+  fireEvent.blur(line);
+  expect(screen.getByRole('heading', { name: 'Contacts' })).not.toHaveFocus();
 });

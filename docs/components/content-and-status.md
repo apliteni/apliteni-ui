@@ -44,7 +44,7 @@ does. `pad="sm"` and `pad="lg"` do not give it an inset. A flat card is not tint
 take `accent` or `live`.
 
 **Flat groups on a page.** A flat group stands 32px, `--space-8`, from the block above it and
-from the block below it. Its title is the quiet group title, the `card-title` rank, with a 1px
+from the block below it. Its title is a group title, the `section-title` rank, with a 1px
 `--border` line under it. What follows the line stands 12px, `--space-3`, under it: a row, a
 field, a `ThemeChoice`, a table or a paragraph. The band of a first open row meets the line, so
 its text stands the same 12px under it. A description
@@ -89,8 +89,8 @@ such as "Add account", in `aria-label` and `title`.
 
 **Sections.** `CardSection`, or `.ui-card__section`, splits the body of a boxed card into parts
 of different kinds, such as a figure, a list and a footer. A line from card edge to card edge
-divides two sections, with 24px above it and below it. `title` gives a section the quiet group
-title, an `h3`. A section follows the `rows` of its card, or it takes its own `rows`. Cards with
+divides two sections, with 24px above it and below it. `title` gives a section a group title,
+an `h3`. A section follows the `rows` of its card, or it takes its own `rows`. Cards with
 sections in one row take one height, and the last section of each stands at the card's end. Do
 not split a flat card into sections. Make two flat cards.
 
@@ -153,8 +153,8 @@ of emails.
 - Otherwise Update closes the modal at once. Put the new value in `rows` before `onSave` returns.
   While the promise that `onSave` returns waits, the line of the link says "Saving…", and then
   "Saved". A promise that ends with an error text or rejects shows "Error: Not saved." and Retry
-  on the same line. The row keeps the new value. Retry sends the same value again, and the focus
-  goes to the row's link.
+  on the same line. The row keeps the new value. Retry sends the same value again. With
+  `focusAfterAction`, the focus goes to the row's link; by default the row leaves the focus alone.
 - The modal shows only an error that `onSave` gives at once. An error that comes later, from the
   promise, shows only on the row, because the modal is closed. Check a value that the screen can
   check before `onSave` returns.
@@ -304,9 +304,10 @@ no tone and no glyph, so `variant` and `icon` do nothing on it.
 **Close.** `onDismiss` adds a close button with the kit word for close. A press fades the banner
 in 150ms, then folds its height in 250ms, so the content under it moves up one time. In a kit
 stack, the fold also takes back the gap of the stack. Then the banner is gone, and the kit calls
-`onDismiss`. Under reduced motion the banner goes at once. The focus moves to the next block
-after the banner when that block takes the focus, or else to the first control after the
-banner. To give the focus to the whole next block, give it `tabIndex={-1}`, a name and the class
+`onDismiss`. Under reduced motion the banner goes at once. With `focusAfterAction`, the focus moves
+to the next block after the banner when that block takes the focus, or else to the first control
+after the banner. By default the banner leaves the focus where the browser puts it. To give the
+focus to the whole next block, give it `tabIndex={-1}`, a name and the class
 `.ui-focusable`, so that it wears the kit focus ring.
 
 ## Toast
@@ -351,7 +352,8 @@ track in light, at 3.35:1. The track shows on both grounds. In light the hover f
 `--surface-3`, because a mix of `--bg` does not show on the white notice.
 
 **Keyboard and screen reader.** An ordinary notice is polite and a danger notice is assertive. A new
-notice does not move the focus.
+notice does not move the focus. With `focusAfterAction`, when a focused notice leaves, the focus
+moves to the next newer notice that has a control.
 
 **Room on the screen.** The stack stands 16 px above the bottom of the view. A page with a bar at the
 bottom sets `bottomOffset` on the provider to the whole inset, as a number in pixels or a CSS length:
@@ -504,9 +506,10 @@ the step's name, so no state rests on colour alone.
 Documents, Blocked, step 2 of 5", so the name starts with the words on screen. It has
 `aria-expanded` and `aria-controls` for its content. The step to work on has `aria-current="step"`.
 Up and Down move the focus between the steps and wrap, and Home and End go to the first and the last
-step. Enter and Space open a step. When the step to work on moves on, the focus goes to it if the
-focus was in the wizard or on the page body. When an action in the wizard goes away with the focus
-on it, such as the final action, the focus goes to the open step.
+step. Enter and Space open a step. With `focusAfterAction`, when the step to work on moves on, the
+focus goes to it if the focus was in the wizard or on the page body. When an action in the wizard
+goes away with the focus on it, such as the final action, the focus goes to the open step. By
+default the wizard leaves the focus alone.
 
 ## Icon
 

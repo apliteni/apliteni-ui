@@ -109,7 +109,7 @@ export const LoadingScrollToTable: StoryObj = {
       <div className="ui-filter-bar" ref={start}><SearchField ariaLabel="Filter payments" value={query} onChange={(e) => { setQuery(e.currentTarget.value); setPage(1); }} /></div>
       <DataTable columns={paymentColumns} rows={shown.slice((at - 1) * size, at * size)} selectable={false}
         pager={<Pagination page={at} pageSize={size} total={shown.length} totalLabel="Payments" loading={loading}
-          onPageChange={turn} scrollOnPageChange={start} />} />
+          onPageChange={turn} scrollOnPageChange={start} focusAfterAction />} />
     </Card>;
   },
 };

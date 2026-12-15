@@ -26,6 +26,9 @@ export type QuerySearchProps = {
   defaultActive?: number;
   /** Shows the error of the field's text on the first render. */
   defaultChecked?: boolean;
+  /** Move the focus back to the field after a chip removal or a Clear all. Off by default: the
+      focus stays where the browser puts it. */
+  focusAfterAction?: boolean;
 };
 
 type Row = QueryValue & { insert: string };
@@ -197,7 +200,7 @@ function QueryChips({ chips, keys, size, chipsLabel, edit, remove, onEscape, onC
  * why: docs/components/forms.md#query-search
  */
 export function QuerySearch({ keys, value, onChange, ariaLabel, placeholder, size, chipsLabel = 'Active filters',
-  peopleStatus, onRetryPeople, defaultOpen = false, defaultActive = -1, defaultChecked = false }: QuerySearchProps) {
+  peopleStatus, onRetryPeople, defaultOpen = false, defaultActive = -1, defaultChecked = false, focusAfterAction = false }: QuerySearchProps) {
   const uid = useId();
   const [open, setOpen] = useState(defaultOpen);
   const [active, setActive] = useState(defaultActive);
@@ -239,7 +242,7 @@ export function QuerySearch({ keys, value, onChange, ariaLabel, placeholder, siz
     else { commit(before + row.insert); setOpen(false); }
     focus();
   };
-  const remove = (i: number) => { onChange({ chips: chips.filter((_, j) => j !== i), draft }); focus(); };
+  const remove = (i: number) => { onChange({ chips: chips.filter((_, j) => j !== i), draft }); if (focusAfterAction) focus(); };
   // The chip goes back after the title words in the field, so the words stay. AND still joins them.
   const edit = (i: number) => {
     onChange({ chips: chips.filter((_, j) => j !== i), draft: draft.trim() ? `${grouped(draft.trim())} ${grouped(chips[i])}` : chips[i] });
@@ -267,6 +270,7 @@ export function QuerySearch({ keys, value, onChange, ariaLabel, placeholder, siz
     <div className={`ui-dropdown ui-query__anchor${menu ? ' open' : ''}`}
       onKeyDown={e => { if (e.key === 'Escape' && menu && (e.target as Element).closest('.ui-glyph-action')) { setOpen(false); focus(); } }}>
       <SearchField ref={input} ariaLabel={ariaLabel} size={size} placeholder={placeholder} value={draft}
+        focusAfterAction={focusAfterAction}
         role="combobox" aria-autocomplete="list" aria-expanded={menu} aria-controls={menu ? listId : undefined}
         aria-activedescendant={menu && offered[active] ? option(active) : undefined}
         aria-invalid={error ? true : undefined} aria-describedby={error ? `${errorId} ${helpId}` : helpId}
@@ -281,7 +285,7 @@ export function QuerySearch({ keys, value, onChange, ariaLabel, placeholder, siz
     </div>
     <span id={helpId} className="ui-sr">Type a title, {keys.map(k => `${k.key}:`).join(', ')}{keys.some(k => k.kind === 'person') ? ', or @name' : ''}. Arrows choose a suggestion. Enter applies it. Escape closes the list.</span>
     {chips.length > 0 && <QueryChips chips={chips} keys={keys} size={size} chipsLabel={chipsLabel} edit={edit} remove={remove} onEscape={focus}
-      onClear={() => { onChange({ chips: [], draft: '' }); setChecked(false); focus(); }} />}
+      onClear={() => { onChange({ chips: [], draft: '' }); setChecked(false); if (focusAfterAction) focus(); }} />}
     {error && <p className="ui-field__error" role="alert" id={errorId}>{error}</p>}
   </div>;
 }

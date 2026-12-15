@@ -88,7 +88,7 @@ describe('finance composition', () => {
   it('clears controlled filters while recovering keyboard focus', () => {
     function Demo() {
       const [filters, setFilters] = useState([{ id: 'a', label: 'Sector', value: 'Energy', items: [] }, { id: 'b', label: 'Market', value: 'US', items: [] }]);
-      return <><FilterBar filters={filters} onChange={() => {}} onClear={() => setFilters([])} />
+      return <><FilterBar filters={filters} focusAfterAction onChange={() => {}} onClear={() => setFilters([])} />
         <button type="button">Add filter</button></>;
     }
     render(<Demo />);

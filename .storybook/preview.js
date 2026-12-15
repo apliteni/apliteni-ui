@@ -130,6 +130,13 @@ const preview = {
     },
   },
 
+  // Why: Storybook 11 seeds globals only from initialGlobals and ignores defaultValue.
+  initialGlobals: {
+    theme: 'dark',
+    inspect: 'off',
+    accent: 'default',
+  },
+
   globalTypes: {
     // No `toolbar` block, so Storybook draws no dropdown for this one: with two
     // values a menu is pure overhead, and the toolbar tool registered in
@@ -137,15 +144,12 @@ const preview = {
     // are unchanged — everything that reads `theme` still reads `theme`.
     theme: {
       description: 'Deck theme',
-      defaultValue: 'dark',
     },
     inspect: {
       description: 'Component inspector',
-      defaultValue: 'off',
     },
     accent: {
       description: 'Accent sub-theme',
-      defaultValue: 'default',
       toolbar: {
         title: 'Accent',
         icon: 'paintbrush',

@@ -62,6 +62,8 @@ export type DataTableProps<T> = {
   pagerTotalLabel?: TotalLabel;
   /** After a step press, scroll the start of the table, or of the given element, into view. Off by default. */
   scrollOnPageChange?: boolean | RefObject<HTMLElement | null>;
+  /** Move the pager's focus to the remaining step at an end, and back to the pressed step after a load. Off by default. */
+  focusAfterAction?: boolean;
   loading?: boolean;
 } & SelectionProps & PagerProps & (
   | { sort?: never; onSortChange?: (sort: TableSort<T>) => void }
@@ -84,7 +86,7 @@ const tableClass = ({ hover, zebra, dense, density, stickyHeader, pinnedIdentity
 
 export function DataTable<T extends { name: string }>({
   columns, rows, group, zebra = false, hover = true, rowState, footer, caption, dense = false, density, stickyHeader = false, scroll = false, pinnedIdentity = false, scrollLabel, empty, pageSize, pageSizes = null, onPageSizeChange, pager = true,
-  pagerLabel, pagerTotalLabel, scrollOnPageChange, loading = false, emptyPreview = false,
+  pagerLabel, pagerTotalLabel, scrollOnPageChange, focusAfterAction = false, loading = false, emptyPreview = false,
   selectable = true, selected = new Set<string>(),
   onToggle = () => {}, onTogglePage = () => {}, sort: controlledSort, onSortChange,
   page: controlledPage, onPageChange, total, hasMore = false,
@@ -138,7 +140,7 @@ export function DataTable<T extends { name: string }>({
           rule, not a second copy of it here. */}
       {ownPager ? (
         <TablePager paging={paging} strip={strip} total={total} hasMore={hasMore} pageSizes={pageSizes}
-          loading={loading} pagerLabel={pagerLabel} totalLabel={pagerTotalLabel} scrollOnPageChange={scrollOnPageChange} table={table} />
+          loading={loading} pagerLabel={pagerLabel} totalLabel={pagerTotalLabel} scrollOnPageChange={scrollOnPageChange} focusAfterAction={focusAfterAction} table={table} />
       ) : <PagerBox strip={strip}>{pager}</PagerBox>}
     </>
   );

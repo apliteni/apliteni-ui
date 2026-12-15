@@ -41,6 +41,7 @@ export type NotificationPanelProps = {
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   id?: string;
+  focusAfterAction?: boolean;
 };
 
 const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(' ');
@@ -108,6 +109,7 @@ function useRefocusAfterArchive(
   open: boolean,
   panel: RefObject<HTMLDivElement | null>,
   refocus: RefObject<number | null>,
+  focusAfterAction: boolean,
 ) {
   useLayoutEffect(() => {
     const at = refocus.current;
@@ -116,8 +118,8 @@ function useRefocusAfterArchive(
     const rows = panel.current?.querySelectorAll<HTMLElement>('.ui-notes__row');
     const next = rows?.[at] ?? rows?.[at - 1];
     const link = next?.querySelector<HTMLElement>('.ui-notes__link--open');
-    (link ?? panel.current)?.focus();
-  }, [notes, open, panel, refocus]);
+    if (focusAfterAction) (link ?? panel.current)?.focus();
+  }, [notes, open, panel, refocus, focusAfterAction]);
 }
 
 type RowHandlers = {
@@ -288,7 +290,7 @@ function Panel({
   items, size = 'sm', title = 'Notifications', emptyTitle = 'No notifications',
   emptyText = 'Mentions, assignments and failed runs show here.', error,
   onOpen, onOpenActor, onArchive, onArchiveUndo, onRemoveAll,
-  open: openProp, defaultOpen = false, onOpenChange, id,
+  open: openProp, defaultOpen = false, onOpenChange, id, focusAfterAction = false,
 }: NotificationPanelProps) {
   const uid = useId().replace(/:/g, '');
   const [selfOpen, setSelfOpen] = useState(defaultOpen);
@@ -312,7 +314,7 @@ function Panel({
 
   usePlacement(open, panel, trigger);
   useDismiss(open, setOpen, confirmOpen, root, trigger);
-  useRefocusAfterArchive(notes, open, panel, refocus);
+  useRefocusAfterArchive(notes, open, panel, refocus, focusAfterAction);
   useLayoutEffect(() => {
     if (open) panel.current?.focus();
   }, [open, panel]);
@@ -320,7 +322,7 @@ function Panel({
   useEffect(() => {
     if (!justRemovedAll) return;
     setJustRemovedAll(false);
-    panel.current?.focus();
+    if (focusAfterAction) panel.current?.focus();
   }, [justRemovedAll]);
 
   const openObject = (item: NotificationItem, e: ReactMouseEvent) => {

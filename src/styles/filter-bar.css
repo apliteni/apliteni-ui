@@ -1,4 +1,4 @@
-.ui-filter-bar { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.ui-filter-bar { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; --link-room: var(--space-1); }
 .ui-filter-bar__legend { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 /* A chip is a control, so it is painted like the controls beside it: the field
    surface and the same edge a button takes. Left transparent it read as the page

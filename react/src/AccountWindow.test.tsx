@@ -41,7 +41,7 @@ it('the back button opens the sections, a section press opens it, and each scree
   const onSectionChange = vi.fn();
   const onClose = vi.fn();
   const { rerender } = render(<AccountWindow open onClose={onClose} reader={reader} sections={sections}
-    onSectionChange={onSectionChange} />);
+    onSectionChange={onSectionChange} focusAfterAction />);
   const back = within(dialog()).getByRole('button', { name: 'Sections' });
   expect(back.title).toBe('Sections');
   expect(view()).toBe('section');
@@ -62,6 +62,15 @@ it('the back button opens the sections, a section press opens it, and each scree
   rerender(<AccountWindow open={false} onClose={() => {}} reader={reader} sections={sections} />);
   rerender(<AccountWindow open onClose={() => {}} reader={reader} sections={sections} />);
   expect(view()).toBe('section');
+});
+
+it('leaves the focus alone across the phone screens by default', async () => {
+  const onClose = vi.fn();
+  render(<AccountWindow open onClose={onClose} reader={reader} sections={sections} />);
+  const back = within(dialog()).getByRole('button', { name: 'Sections' });
+  await userEvent.click(back);
+  expect(view()).toBe('sections');
+  expect(within(rail()).getByRole('button', { name: 'Profile' })).not.toHaveFocus();
 });
 
 it('a row opens its section and remounts the pane', async () => {

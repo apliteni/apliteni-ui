@@ -70,7 +70,7 @@
 
 **Why:** Rows change without moving focus, so repeated announcements add noise.
 
-**Except:** HTML callers that replace the pager restore focus themselves. At an end, React moves focus from the body to the remaining step.
+**Except:** HTML callers that replace the pager restore focus themselves. An app that opts in lets the pager move focus from the body to the remaining step at an end.
 
 **Do:** Keep focus on the pressed control and announce the page once.
 

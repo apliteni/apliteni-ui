@@ -35,6 +35,7 @@ export type WizardProps = {
   /** The open step. Without it, the wizard keeps its own and opens the step to work on. */
   open?: string;
   onOpenChange?: (id: string) => void;
+  focusAfterAction?: boolean;
   className?: string;
 };
 
@@ -52,7 +53,7 @@ function Mark({ state }: { state: WizardStepState }) {
 }
 
 /** Ordered steps with one open step and a final action that waits for the steps before it. */
-export function Wizard({ label, steps, final, open, onOpenChange, className }: WizardProps) {
+export function Wizard({ label, steps, final, open, onOpenChange, focusAfterAction = false, className }: WizardProps) {
   const uid = useId();
   const ready = steps.every(step => step.state === 'done');
   const finalId = final.id ?? 'final';
@@ -77,8 +78,8 @@ export function Wizard({ label, steps, final, open, onOpenChange, className }: W
       last.current = target;
       if (open === undefined) setOwn(target);
       onOpenChange?.(target);
-      if (lost || list.current?.contains(active)) button(target)?.focus();
-    } else if (held && lost) button(shown)?.focus();
+      if (focusAfterAction && (lost || list.current?.contains(active))) button(target)?.focus();
+    } else if (focusAfterAction && held && lost) button(shown)?.focus();
   });
 
   const choose = (id: string) => {
