@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, expect, it, onTestFinished, vi } from 'vitest';
 import axe from 'axe-core';
 import { ProposedValue, type ProposedValueProps } from './ProposedValue';
 import { Field } from './Field';
@@ -157,4 +157,21 @@ it('each state passes axe', async () => {
     expect(result.violations.map((v) => v.id)).toEqual([]);
     unmount();
   }
+});
+
+it.each([false, true])('gives only the scrolling category list a keyboard stop (%s)', (scrollable) => {
+  const height = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(scrollable ? 210 : 100);
+  const viewport = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(100);
+  onTestFinished(() => { height.mockRestore(); viewport.mockRestore(); });
+  render(<Harness start="transport" />);
+  fireEvent.click(trigger()!);
+  const list = screen.getByRole('listbox', { name: 'Category for Luz del Sur' });
+  expect(list.tabIndex).toBe(scrollable ? 0 : -1);
+  if (!scrollable) return;
+  list.focus();
+  fireEvent.keyDown(list, { key: 'ArrowDown' });
+  expect(screen.getByRole('option', { name: 'None' })).toHaveFocus();
+  fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+  expect(trigger()).toHaveFocus();
+  expect(list.tabIndex).toBe(-1);
 });

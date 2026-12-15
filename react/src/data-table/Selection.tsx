@@ -1,8 +1,8 @@
 // The selection column: one box in the header for the page, and one box in each row.
 import { useKitWords } from '../KitWords';
 
-export function SelectPageCell({ names, selected, onTogglePage }: {
-  names: string[]; selected: Set<string>; onTogglePage: (names: string[]) => void;
+export function SelectPageCell({ names, selected, onTogglePage, disabled }: {
+  names: string[]; disabled?: boolean; selected: Set<string>; onTogglePage: (names: string[]) => void;
 }) {
   const words = useKitWords();
   const allOn = names.length > 0 && names.every((name) => selected.has(name));
@@ -10,7 +10,7 @@ export function SelectPageCell({ names, selected, onTogglePage }: {
   return (
     <th scope="col" className="ui-table__selection">
       {/* No visible text: aria-label is this checkbox's whole name. */}
-      <input type="checkbox" checked={allOn} aria-label={words.selectAllRows}
+      <input type="checkbox" checked={allOn} disabled={disabled} aria-label={words.selectAllRows}
         ref={(input) => { if (input) input.indeterminate = someOn; }}
         onChange={() => onTogglePage(names)} />
     </th>
