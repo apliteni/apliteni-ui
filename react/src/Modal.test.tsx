@@ -1,4 +1,4 @@
-import { act, createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, createEvent, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import { useState } from 'react';
@@ -131,6 +131,60 @@ it('focuses the first field in the body on open, not the header Close button', a
   await waitFor(() => {
     expect(document.activeElement).toBe(screen.getByLabelText('Name'));
   });
+});
+
+it('shows the split form: the text, then the action, then a picture that assistive technology skips', () => {
+  const { rerender } = render(<Modal open title="How payouts work" onClose={() => {}} art="invoices" role="alertdialog"
+    footer={<button type="button">Got it</button>}><p>Each working day we send one payout.</p></Modal>);
+  const dialog = screen.getByRole('alertdialog', { name: 'How payouts work' });
+  const body = dialog.querySelector('.rx-modal__body')!;
+  expect(dialog).toHaveClass('rx-modal', 'rx-modal--split');
+  expect([...body.children].map(part => part.className)).toEqual(['rx-modal__text', 'rx-modal__foot', 'rx-modal__art']);
+  expect(dialog).toHaveAccessibleDescription('Each working day we send one payout.');
+  expect(within(body.children[1] as HTMLElement).getByRole('button', { name: 'Got it' })).toBeInTheDocument();
+  expect(body.children[2]).toHaveAttribute('aria-hidden', 'true');
+  expect(body.children[2].querySelector('svg.ui-illo')).not.toBeNull();
+  expect(within(dialog).queryByRole('img')).toBeNull();
+  expect(dialog.querySelectorAll('.rx-modal__foot')).toHaveLength(1);
+  rerender(<Modal open title="How payouts work" onClose={() => {}} art={<svg data-own="" />}>text</Modal>);
+  expect(screen.getByRole('dialog').querySelector('.rx-modal__art[aria-hidden="true"] > svg[data-own]')).not.toBeNull();
+  rerender(<Modal open title="New campaign" onClose={() => {}}>text</Modal>);
+  expect(screen.getByRole('dialog')).not.toHaveClass('rx-modal--split');
+  expect(screen.getByRole('dialog').querySelector('.rx-modal__art, .rx-modal__text')).toBeNull();
+});
+
+it('keeps Tab in the split form, closes it on Escape and gives the focus back to the opener', async () => {
+  function Harness() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>How payouts work</button>
+        <Modal open={open} title="How payouts work" onClose={() => setOpen(false)} art="invoices"
+          footer={<button type="button" onClick={() => setOpen(false)}>Got it</button>}>
+          <p>Each working day we send one payout.</p>
+        </Modal>
+      </>
+    );
+  }
+  render(<Harness />);
+  const opener = screen.getByRole('button', { name: 'How payouts work' });
+  opener.focus();
+  await userEvent.click(opener);
+  const dialog = await screen.findByRole('dialog', { name: 'How payouts work' });
+  const names = new Map<Element | null, string>([
+    [dialog.querySelector('.rx-modal__body'), 'body'],
+    [within(dialog).getByRole('button', { name: 'Got it' }), 'Got it'],
+    [within(dialog).getByRole('button', { name: 'Close' }), 'Close'],
+  ]);
+  const stops = [names.get(document.activeElement)];
+  for (let n = 0; n < 3; n++) {
+    await userEvent.tab();
+    stops.push(names.get(document.activeElement));
+  }
+  expect(stops).toEqual(['Got it', 'Close', 'body', 'Got it']);
+  expect(dialog.querySelector('.rx-modal__body')).toContainElement(within(dialog).getByRole('button', { name: 'Got it' }));
+  await userEvent.keyboard('{Escape}');
+  await waitFor(() => expect(document.activeElement).toBe(opener));
 });
 
 // A dialog that lets Tab wander into the page behind it is a dialog only in looks.

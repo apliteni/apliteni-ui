@@ -240,6 +240,18 @@ because Playwright is not a dependency.
 It checks Chromium only, in the light theme with the default accent. `onCLS` leaves out a shift
 within 500ms after an input, so the layout-shift check covers the load and the page at rest.
 
+## Check the split dialog locally
+
+Before opening a PR that changes the split form of `Modal`, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js SPLIT_DIALOG=1 node --test stories/split-dialog.test.js`.
+It opens the Explanation story of `Modal` and closes it with Got it, Close and Escape, by key, by
+pointer and under reduced motion. At each step it checks the place of the picture, the type of the
+labels and the values, and the tap layers to a coarse pointer. It runs at the same sizes and devices
+as the rule start check. `SPLIT_DIALOG=phone` runs the phone in portrait and landscape only. Set
+`UI_CHROME` when the Chromium of that Playwright is not installed. Report the result in the PR. CI
+skips this check because Playwright is not a dependency. It checks Chromium only, in the light theme
+with the default accent.
+
 ## Check the repositories dialog locally
 
 Before opening a PR that changes the Edit repositories showcase, run `npm run build-storybook`, then

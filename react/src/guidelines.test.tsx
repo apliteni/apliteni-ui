@@ -172,13 +172,14 @@ describe('guideline pages in React: the clipped readout clamps to its box', () =
 describe('guideline pages in React: the confirm picture is the Modal', () => {
   const modal = read('./Modal.tsx');
   const declared = new Set([...modal.matchAll(/\brx-modal(?:__[\w-]+)?\b/g)].map(m => m[0]));
+  const split = ['rx-modal__art', 'rx-modal__text'];
   it('reads the Modal parts it compares against', () => {
-    expect([...declared].sort()).toEqual(['rx-modal', 'rx-modal__body', 'rx-modal__foot', 'rx-modal__head', 'rx-modal__title']);
+    expect([...declared].sort()).toEqual(['rx-modal', 'rx-modal__art', 'rx-modal__body', 'rx-modal__foot', 'rx-modal__head', 'rx-modal__text', 'rx-modal__title']);
   });
-  it('draws only classes the Modal writes, and all of them', () => {
+  it('draws only classes the Modal writes, and all of them but the parts of the split form', () => {
     const { container } = render(<ConfirmPicture title="Delete?" body="It goes." cancelLabel="Keep" confirmLabel="Delete" />);
     const drawn = new Set([...container.querySelectorAll('[class]')].flatMap(el => [...el.classList]).filter(name => name.startsWith('rx-')));
-    expect([...drawn].sort()).toEqual([...declared].sort());
+    expect([...drawn].sort()).toEqual([...declared].filter(name => !split.includes(name)).sort());
   });
 });
 
