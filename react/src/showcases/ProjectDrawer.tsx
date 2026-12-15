@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import {
-  Badge, Button, Card, DataTable, Drawer, DrawerSection, KeyValueList, TextArea, Toast, useToast, type Column,
+  Badge, Button, Card, DataTable, Drawer, DrawerSection, FilterBar, KeyValueList, SearchField, TextArea, Toast, useToast, type Column, type Filter,
 } from '../index';
 import './ProjectDrawer.css';
 
@@ -21,15 +21,24 @@ export const PROJECTS: Project[] = Array.from({ length: 28 }, (_, i) => ({
   area: AREAS[i % AREAS.length], status: STATUSES[i % STATUSES.length], updated: `${((30 - i) % 28) + 1} ${i < 3 ? 'Dec' : 'Nov'}`,
 }));
 
+const FILTERS: Filter[] = [
+  { id: 'status', label: 'Status', value: '', items: [{ label: 'All statuses', value: '' }, ...STATUSES.map((value) => ({ label: value, value }))] },
+  { id: 'owner', label: 'Owner', value: '', items: [{ label: 'All owners', value: '' }, ...OWNERS.map((value) => ({ label: value, value }))] },
+];
+
 export type ProjectDrawerProps = { defaultOpen?: string };
 
 function Projects({ defaultOpen }: ProjectDrawerProps) {
   const push = useToast();
   const [openId, setOpenId] = useState<string | null>(null);
   const [comment, setComment] = useState('');
+  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState(FILTERS);
   const copy = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLAnchorElement>(null);
   const record = PROJECTS.find((item) => item.name === openId) ?? PROJECTS[0];
+  const rows = PROJECTS.filter((row) => `${row.no} ${row.project}`.toLowerCase().includes(query.trim().toLowerCase())
+    && filters.every((f) => !f.value || row[f.id as 'status' | 'owner'] === f.value));
 
   useEffect(() => {
     if (!defaultOpen) return;
@@ -66,8 +75,13 @@ function Projects({ defaultOpen }: ProjectDrawerProps) {
     <main className="ui-app__main project-drawer">
       <h1>Projects</h1>
       <div className="ui-app__body">
+        <div className="ui-toolbar">
+          <SearchField size="sm" ariaLabel="Search projects" placeholder="Project or number" value={query} onChange={(event) => setQuery(event.currentTarget.value)} />
+          <FilterBar size="sm" clearVariant="link" clearLabel="Clear" filters={filters} focusAfterAction
+            onClear={() => setFilters(FILTERS)} onChange={(id, value) => setFilters(filters.map((f) => (f.id === id ? { ...f, value: value ?? '' } : f)))} />
+        </div>
         <Card elevation="flat">
-          <DataTable columns={columns} rows={PROJECTS} selectable={false} pager={false} scroll scrollLabel="Projects"
+          <DataTable columns={columns} rows={rows} selectable={false} pager={false} scroll scrollLabel="Projects" empty="No projects match these filters."
             rowState={(row) => (row.name === openId ? 'current' : undefined)} />
         </Card>
       </div>

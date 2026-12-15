@@ -133,6 +133,23 @@ function assertClosed(state, name, no, y) {
   assert.ok(Math.abs(state.y - y) <= 1, `${name}: the page scroll place moved from ${y} to ${state.y}`);
 }
 
+async function wheel(page, name, place) {
+  const { panel, body } = await page.evaluate(() => {
+    const box = (el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+    return { panel: box(document.querySelector('.ui-drawer__panel')), body: box(document.querySelector('.ui-drawer__body')) };
+  });
+  const spots = [['at the body end', body.x + body.w / 2, body.y + body.h / 2]];
+  if (panel.x >= 40) spots.push(['on the scrim', panel.x / 2, body.y + body.h / 2]);
+  for (const [where, x, y] of spots) {
+    await page.locator('.ui-drawer__body').evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await page.mouse.move(x, y);
+    await page.mouse.wheel(0, 300);
+    await page.evaluate(() => new Promise((done) => { setTimeout(done, 300); }));
+    const y2 = await page.evaluate(() => scrollY);
+    assert.ok(Math.abs(y2 - place) <= 1, `${name}: a wheel ${where} moved the page from ${place} to ${y2}`);
+  }
+}
+
 async function walk(page, name, how, size) {
   const drawer = page.locator('[role="dialog"]');
   let state = await step(page, `${name}, load`, await read(page), { open: true });
@@ -168,6 +185,7 @@ async function walk(page, name, how, size) {
   state = await step(page, `${name}, open #105`, state, { open: true });
   assertOpen(state, `${name}, open #105`, '#105');
   assert.ok(Math.abs(state.y - place) <= 1, `${name}: the page scroll place moved from ${place} to ${state.y} at the open`);
+  await wheel(page, name, place);
   if (how === 'key') {
     for (let n = 0; n < 8; n += 1) {
       await page.keyboard.press('Tab');

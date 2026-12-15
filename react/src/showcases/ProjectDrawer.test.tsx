@@ -54,6 +54,19 @@ describe('project drawer showcase', () => {
     expect(link('#120')).toHaveFocus();
   });
 
+  it('narrows the list by the search field and the status filter', async () => {
+    const user = userEvent.setup();
+    render(<ProjectDrawer />);
+    const rows = () => [...document.querySelectorAll('main tbody tr')].map((tr) => tr.querySelector('td')!.textContent);
+    expect(rows()).toHaveLength(28);
+    await user.type(screen.getByRole('searchbox', { name: 'Search projects' }), 'survey');
+    expect(rows()).toEqual(['#117', '#103']);
+    await user.clear(screen.getByRole('searchbox', { name: 'Search projects' }));
+    await user.click(screen.getByRole('button', { name: /^Status/ }));
+    await user.click(await screen.findByRole('option', { name: 'Late' }));
+    expect(rows()).toEqual(['#119', '#115', '#111', '#107', '#103', '#99', '#95']);
+  });
+
   it('copies the link of the open record, and says so when the copy fails', async () => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('denied'));

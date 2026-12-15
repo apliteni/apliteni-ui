@@ -249,8 +249,8 @@
 /* A row hover is a quiet neutral step. The row paints under transparent cells in a
    scroll region, while ordinary cells cover the row without breaking its fill. */
 @media (hover: hover) {
-  .ui-table--hover tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target),
-  .ui-table--hover tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target) > :is(td, th) {
+  .ui-table--hover tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, .is-current),
+  .ui-table--hover tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, .is-current) > :is(td, th) {
     background: var(--surface-2);
   }
 }
@@ -289,6 +289,7 @@
 .ui-table--pinned.ui-table--hover tbody tr.is-target:not(:has(> .ui-table__selection :checked)):hover > :is(.ui-table__identity, .ui-table__selection) {
   background: linear-gradient(color-mix(in srgb, var(--accent) 12%, transparent)) var(--table-bg);
 }
+.ui-table tbody tr.is-current > :is(td, th) { background: var(--selected-fill); color: var(--selected-ink); }
 
 /* A focused row draws the shared ring inward, like its containing scroll region.
    why: docs/foundations.md#the-focus-ring */
@@ -360,9 +361,9 @@
    The sticky header and pinned column keep their paint: they hide what scrolls beneath
    them. A target row keeps its quiet fill. */
 .ui-table-scroll > .ui-table,
-.ui-table-scroll > .ui-table tbody :where(tr:not(.is-target)) > td:not(.ui-table__identity, .ui-table__selection) { background-color: transparent; }
+.ui-table-scroll > .ui-table tbody :where(tr:not(.is-target, .is-current)) > td:not(.ui-table__identity, .ui-table__selection) { background-color: transparent; }
 @media (hover: hover) {
-  .ui-table-scroll > .ui-table--hover tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target) > :is(td, th) {
+  .ui-table-scroll > .ui-table--hover tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, .is-current) > :is(td, th) {
     background: var(--surface-2);
   }
 }
