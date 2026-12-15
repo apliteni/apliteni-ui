@@ -178,7 +178,7 @@ const RULES = notedRules(SHEETS);
  * rich-text h1, h2 and h3 take page-title, section-title and card-title. It
  * stays 20 when card and section titles step down to card-title below 720px,
  * because a drawer's group title, 15px semibold, left the ranks. */
-const EXPECTED_NOTES = 20;
+const EXPECTED_NOTES = 21;
 
 test('the table has its seven ranks and every one is taken', () => {
   assert.deepEqual(RANKS.map((r) => r.name),

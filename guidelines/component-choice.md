@@ -20,7 +20,7 @@
 
 **Why:** A confirm keeps keyboard focus until answered; a callout does not interrupt.
 
-**Except:** Use a content-sized modal or a drawer for a short form, and a page for a long one.
+**Except:** Use a content-sized modal or a drawer for a short form, and a page for a long one. A modal may hold an explanation that the reader opens from a button that names it.
 
 **Do:** Ask “Rotate this token?” in a confirm with “Keep token” and “Rotate token” buttons.
 
