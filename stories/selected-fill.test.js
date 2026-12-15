@@ -1088,7 +1088,7 @@ test('a glyph in a current or selected entry takes the row\'s ink', () => {
   const parts = allParts();
   // Coverage: the parts the CSS draws in the blocks of the entry kinds.
   assert.deepEqual([...parts.keys()].sort(), ['.ui-cmdk__ic', '.ui-cmdk__search-ic', '.ui-dropdown__ic',
-    '.ui-dropdown__more', '.ui-dropdown__search-ic', '.ui-dropdown__tick', '.ui-dropdown__trigger', '.ui-filter-kinds__kind', '.ui-nav__caret', '.ui-nav__ic',
+    '.ui-dropdown__more', '.ui-dropdown__search-ic', '.ui-dropdown__tick', '.ui-dropdown__trigger', '.ui-nav__caret', '.ui-nav__ic',
     '.ui-nav__item::after', '.ui-nav__sign', '.vopt .vtick'], 'discovery found a different set of glyph parts');
   const answered = new Set(OUTSIDE_ENTRY.map(([part]) => part));
   for (const [part] of OUTSIDE_ENTRY) assert.ok(parts.has(part), `${part} is answered, but the CSS no longer draws it`);

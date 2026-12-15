@@ -15,7 +15,7 @@
   color: var(--selected-ink);
 }
 
-.ui-filter-kinds__kind svg { stroke: currentColor; }
+.ui-filter-kinds__kind > .ui-dropdown__ic { color: inherit; }
 
 .ui-filter-kinds__name { flex: 1; }
 

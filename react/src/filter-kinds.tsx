@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Dropdown, type DropdownProps } from './Dropdown';
-import { Icon } from './primitives/Icon';
+import { Glyph } from './dropdown-rows';
 import { Pill } from './primitives/Pill';
 import './filter-kinds.css';
 
@@ -27,12 +27,12 @@ export function FilterKinds({ kinds, size, disabled, onFocus }: { kinds: FilterK
   const count = kinds.reduce((total, item) => total + (item.count ?? 0), 0);
   return <div data-filter-more="" onFocus={onFocus}>
     <Dropdown size={size} disabled={disabled} ariaLabel={count ? `Filters ${count} selected` : 'Filters'}
-      triggerContent={<><Icon name="filter" /><span>Filters</span>{' '}<KindCount count={count} /></>}
+      triggerContent={<><Glyph name="filter" className="ui-dropdown__ic" hidden /><span>Filters</span>{' '}<KindCount count={count} /></>}
       dialog={{ label: 'Filters', wide: true, content: <div className="ui-filter-kinds">
         <div className="ui-filter-kinds__list" role="group" aria-label="Filter kinds" onKeyDown={moveKind}>
           {kinds.map(item => <button key={item.id} type="button" className="ui-dropdown__item ui-filter-kinds__kind"
             aria-label={item.count ? `${item.label} ${item.count} selected` : undefined} aria-pressed={item.id === shown.id} tabIndex={item.id === shown.id ? 0 : -1} onClick={() => setKind(item.id)}>
-            <Icon name={item.icon} /><span className="ui-filter-kinds__name">{item.label}</span>{' '}<KindCount count={item.count} />
+            <Glyph name={item.icon} className="ui-dropdown__ic" hidden /><span className="ui-filter-kinds__name">{item.label}</span>{' '}<KindCount count={item.count} />
           </button>)}
         </div>
         <select className="ui-select ui-select--sm ui-filter-kinds__pick" aria-label="Filter kind"

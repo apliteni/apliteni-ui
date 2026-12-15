@@ -41,7 +41,7 @@ const FILTER_BAR_FIELD = '.ui-toolbar > .ui-input-group > input.ui-input[type="s
  * The split sign-in's `.ui-auth__pane` is the plain half of a dialog-only page,
  * and its fields stand on it by design (#850), so it is a surface too.
  */
-const SURFACE = '.ui-card, .ui-auth__card, .ui-auth__pane, .ui-drawer__panel, .rx-modal';
+const SURFACE = '.ui-card, .ui-auth__card, .ui-auth__pane, .ui-drawer__panel, .rx-modal, .ui-dropdown__panel--dialog';
 
 export const hex = (colour) => `#${colour.slice(0, 3).map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`;
 const same = (a, b) => hex(a) === hex(b);
