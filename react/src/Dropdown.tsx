@@ -390,12 +390,6 @@ export function Dropdown({
   // read off the items rather than off the DOM, so the panel renders what it filtered.
   const hiddenBy = (it: DropdownItem) => Boolean(sx) && !dropdownMatch(it.label, query);
   const filtering = Boolean(sx) && dropdownFiltering(query);
-  useIsoLayoutEffect(() => {
-    const el = panel.current;
-    if (!el || !open || !sx || filtering) return;
-    el.style.removeProperty('--ui-dropdown-option-width');
-    if (el.offsetWidth) el.style.setProperty('--ui-dropdown-option-width', `${el.offsetWidth}px`);
-  }, [open, Boolean(sx), filtering]);
   const visible = rows.filter((it) => !hiddenBy(it));
   const ring = visible.filter((it) => !it.disabled);
   const active = ring.find((it) => keyOf(it) === activeKey) ?? ring[0];
@@ -441,6 +435,8 @@ export function Dropdown({
     if (!el || !root.current) return undefined;
     return dropdownRest(root.current, el, open);
   }, [open]);
+
+  useSearchWidth(panel, open, Boolean(sx), items, sections, row);
 
   /* The room the panel may take, written as the custom property the shared sheet
    * caps itself with — the same number src/components/dropdown.js writes, from
@@ -505,17 +501,14 @@ export function Dropdown({
       view.removeEventListener('resize', resize);
       fonts?.removeEventListener?.('loadingdone', resize);
     };
-  }, [open, direction, flipped]);
+  }, [open, direction, flipped, items, sections]);
 
   const listTabIndex = useListTabIndex(open, isSelect, sx, panel, trigger, rows.length);
 
   useIsoLayoutEffect(() => {
     const want = landOn.current;
     landOn.current = null;
-    if (!open) {
-      if (!filterPanelRow(root.current)) panel.current?.style.removeProperty('--ui-dropdown-option-width');
-      return;
-    }
+    if (!open) return;
     // With a field, focus goes to it however the panel was opened, and the row Enter
     // would pick is the selected one or the first. Every open starts from the whole
     // list, so the query is cleared here and not on the way out — a panel fading out
@@ -741,7 +734,7 @@ export function Dropdown({
       setOpen(false);
       trigger.current?.focus();
     } else if (e.key === 'Tab' && open) {
-      setOpen(false);
+      if (!tabSearchHead(e, panel.current, field.current)) setOpen(false);
     }
   };
 
@@ -859,7 +852,8 @@ export function Dropdown({
         aria-label={dialogAttrs.label ?? (sx ? name : ariaLabel)}
         aria-labelledby={panelRole === 'dialog' || ariaLabel ? undefined : fieldName?.labelId ?? byContent}
         id={dialogAttrs.id}
-        hidden={dialogAttrs.hidden}
+        inert={dialogAttrs.closed}
+        aria-hidden={dialogAttrs.closed}
         style={sx ? undefined : cap}
         ref={panel}
         onClick={(e) => e.stopPropagation()}
@@ -918,10 +912,49 @@ export function Dropdown({
   );
 }
 
+function useSearchWidth(panel: RefObject<HTMLDivElement | null>, open: boolean, search: boolean,
+  items: DropdownProps['items'], sections: DropdownProps['sections'], row: DropdownProps['row']) {
+  useIsoLayoutEffect(() => {
+    const el = panel.current;
+    if (!open || !el) return;
+    const measure = () => {
+      el.style.removeProperty('--ui-dropdown-option-width');
+      if (!search) return;
+      const hidden = el.querySelectorAll<HTMLElement>('.ui-dropdown__list [hidden]');
+      hidden.forEach(option => { option.hidden = false; });
+      el.style.maxInlineSize = 'var(--panel-md)';
+      const width = el.offsetWidth;
+      el.style.removeProperty('max-inline-size');
+      hidden.forEach(option => { option.hidden = true; });
+      if (width) el.style.setProperty('--ui-dropdown-option-width', `${width}px`);
+    };
+    measure();
+    const fonts = el.ownerDocument.fonts;
+    fonts?.addEventListener?.('loadingdone', measure);
+    return () => fonts?.removeEventListener?.('loadingdone', measure);
+  }, [panel, open, search, items, sections, row]);
+}
+
+function tabSearchHead(event: ReactKeyboardEvent, panel: HTMLElement | null, field: HTMLInputElement | null) {
+  if (!field) return false;
+  const actions = itemsIn(panel).filter(item => item.closest('.ui-dropdown__head'));
+  const target = event.target as HTMLElement;
+  const current = actions.indexOf(target);
+  let next: HTMLElement | undefined;
+  if (target === field && event.shiftKey) next = actions.at(-1);
+  if (current >= 0) {
+    next = event.shiftKey ? actions[current - 1] : actions[current + 1] ?? field;
+  }
+  if (!next) return false;
+  event.preventDefault();
+  next.focus();
+  return true;
+}
+
 function dialogAttributes(dialog: DropdownProps['dialog'], id: string, open: boolean) {
   if (!dialog) return {};
   return {
-    id, role: 'dialog' as const, label: dialog.label, tabIndex: -1, hidden: !open,
+    id, role: 'dialog' as const, label: dialog.label, tabIndex: -1, closed: !open || undefined,
     className: cx('ui-dropdown__panel--dialog', dialog.wide && 'ui-dropdown__panel--wide'),
   };
 }

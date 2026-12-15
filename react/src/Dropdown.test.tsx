@@ -2093,3 +2093,24 @@ describe('a person mark in the rows and the trigger', () => {
     expect(field.getAttribute('aria-label')).toBe('Search 214 people');
   });
 });
+
+it('measures new options while a search is open and keeps the query', () => {
+  const size = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+    return Math.max(0, ...[...this.querySelectorAll('[data-dd-item]:not([hidden])')]
+      .map(row => (row.textContent?.length ?? 0) * 10));
+  });
+  const { rerender } = render(<Dropdown ariaLabel="Account" search defaultOpen items={[{ label: 'Main' }]} />);
+  const panel = screen.getByRole('dialog');
+  const search = screen.getByRole('combobox');
+  const width = () => panel.style.getPropertyValue('--ui-dropdown-option-width');
+  expect(width()).toBe('40px');
+  fireEvent.change(search, { target: { value: 'Main' } });
+  rerender(<Dropdown ariaLabel="Account" search defaultOpen items={[{ label: 'Main' }, { label: 'Reserve account' }]} />);
+  expect(width()).toBe('150px');
+  expect(search).toHaveValue('Main');
+  expect(search).toHaveFocus();
+  expect(screen.queryByRole('option', { name: 'Reserve account' })).toBeNull();
+  rerender(<Dropdown ariaLabel="Account" search defaultOpen items={[{ label: 'Main' }]} />);
+  expect(width()).toBe('40px');
+  size.mockRestore();
+});

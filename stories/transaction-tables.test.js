@@ -223,13 +223,58 @@ async function escapePart(page, opener, part) {
   await checkLayout(page);
 }
 
-async function savedViews(page) {
+async function picture(page, state, device) {
+  if (!env.TABLE_CAPTURES || !capture.has(device)) return;
+  await page.screenshot({ path: path.join(env.TABLE_CAPTURES, `${state}-${device}.png`) });
+}
+
+async function searchSavedViews(page, view, menu, name, device) {
+  const create = menu.getByRole('menuitem', { name: 'Create view' });
+  for (const label of ['Daily', 'Weekly', 'Quarterly', 'Yearly', 'Archive']) {
+    await view.press('ArrowDown');
+    await inside(menu);
+    await create.press('Enter');
+    await name.fill(label);
+    await name.press('Enter');
+    await name.waitFor({ state: 'hidden' });
+    await inside(view);
+    await checkLayout(page);
+  }
+  const panel = page.getByRole('dialog', { name: /^Saved views/ });
+  await openPart(page, view, panel, 'ArrowDown');
+  const search = panel.getByRole('combobox', { name: 'Search saved views' });
+  assert.equal(await panel.getByRole('option').count(), 10);
+  assert.ok(await search.evaluate(el => el === document.activeElement));
+  await picture(page, 'saved-views-search', device);
+  await search.press('Shift+Tab');
+  const action = panel.getByRole('button', { name: 'Create view' });
+  assert.ok(await action.evaluate(el => el === document.activeElement));
+  await inside(panel);
+  await checkLayout(page);
+  await action.press('Tab');
+  assert.ok(await search.evaluate(el => el === document.activeElement));
+  await inside(panel);
+  await checkLayout(page);
+  await search.fill('Quarterly');
+  assert.deepEqual(await panel.getByRole('option').allTextContents(), ['Quarterly']);
+  await inside(panel);
+  await checkLayout(page);
+  await search.press('Enter');
+  assert.equal(await view.getAttribute('title'), 'Quarterly');
+  await inside(view);
+  await checkLayout(page);
+  await openPart(page, view, panel, 'ArrowDown');
+  await escapePart(page, view, panel);
+}
+
+async function savedViews(page, device) {
   const view = page.getByRole('button', { name: /^Saved views/ });
   const menu = page.getByRole('menu', { name: /^Saved views/ });
   const create = menu.getByRole('menuitem', { name: 'Create view' });
   await openPart(page, view, menu, 'ArrowDown');
   assert.equal(await create.locator('svg').count(), 1);
   assert.equal(await create.textContent(), '');
+  await picture(page, 'saved-views-focus', device);
   assert.equal(await menu.locator('.ui-dropdown__head').evaluate(el => getComputedStyle(el).fontSize),
     await menu.locator('.ui-dropdown__label').first().evaluate(el => getComputedStyle(el).fontSize));
   await escapePart(page, view, menu);
@@ -260,12 +305,14 @@ async function savedViews(page) {
     });
     assert.equal(fill[0], fill[1]);
   }
+  await picture(page, 'filters-counts', device);
   await escapePart(page, filters, more);
 
   const amount = page.getByRole('button', { name: /^Amount:/ });
   const panel = page.getByRole('dialog', { name: 'Amount' });
   await openPart(page, amount, panel);
   await panel.getByRole('radio', { name: 'In', exact: true }).check();
+  await picture(page, 'amount-panel', device);
   await inside(panel);
   await checkLayout(page);
   const min = panel.getByRole('textbox', { name: 'At least' });
@@ -284,6 +331,7 @@ async function savedViews(page) {
   await checkLayout(page);
   await escapePart(page, amount, panel);
   assert.match(await amount.getAttribute('aria-label'), /Money in, €300 to €700/);
+  await picture(page, 'amount-range', device);
 
   await page.getByRole('button', { name: /^Groups:/ }).press('ArrowDown');
   await page.getByRole('option', { name: 'By account' }).click();
@@ -296,6 +344,7 @@ async function savedViews(page) {
   const dialog = page.getByRole('dialog', { name: 'Create view' });
   const name = dialog.getByRole('textbox', { name: 'Name' });
   await name.waitFor();
+  await picture(page, 'create-view', device);
   await inside(dialog);
   await checkLayout(page);
   await name.press('Enter');
@@ -336,13 +385,14 @@ async function savedViews(page) {
   await inside(view);
   await checkLayout(page);
 
+  await searchSavedViews(page, view, menu, name, device);
   await setup(page, new URL(page.url()).origin, 'saved-views', '');
   await openPart(page, view, menu, 'ArrowDown');
   assert.equal(await menu.getByRole('menuitemradio', { name: 'Reserve income' }).count(), 0);
   await escapePart(page, view, menu);
 }
 
-async function optionWidth(page, address) {
+async function optionWidth(page, address, device) {
   await page.goto(`${address}/iframe.html?id=react-dropdown-width--option-width&viewMode=story&globals=theme:light`);
   await page.evaluate(() => document.fonts.ready);
   const opener = page.getByRole('button', { name: /^Category/ });
@@ -364,10 +414,11 @@ async function optionWidth(page, address) {
   assert.ok(Math.abs(metrics.width - metrics.limit) <= 1, JSON.stringify(metrics));
   assert.ok(metrics.wrapped);
   assert.ok(metrics.overflow <= 0);
-  for (const query of ['Bank', 'No option matches']) {
+  for (const query of ['Legal', 'Bank', 'No option matches']) {
     await search.fill(query);
     await inside(panel);
     assert.ok(Math.abs((await panel.boundingBox()).width - metrics.width) <= 1);
+    if (query === 'Legal') await picture(page, 'long-option-search', device);
   }
   await page.keyboard.press('Escape');
   await panel.waitFor({ state: 'hidden' });
@@ -395,6 +446,25 @@ async function optionWidth(page, address) {
   await inside(short);
 }
 
+async function formSearchWidth(page, address) {
+  await page.goto(`${address}/iframe.html?id=react-dropdown-placement--in-a-form&viewMode=story&globals=theme:light&args=stage:page;rows:3;find:true`);
+  const opener = page.getByRole('button', { name: /^Account/ });
+  await opener.press('ArrowDown');
+  const panel = page.getByRole('dialog', { name: 'Options' });
+  const search = panel.getByRole('combobox');
+  await search.waitFor();
+  await inside(panel);
+  const width = (await panel.boundingBox()).width;
+  assert.ok(width < 240, `form search uses ${width}px`);
+  await search.fill('No option matches');
+  assert.ok(Math.abs((await panel.boundingBox()).width - width) <= 1);
+  await inside(panel);
+  await page.keyboard.press('Escape');
+  await panel.waitFor({ state: 'hidden' });
+  await inside(opener);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+}
+
 test('transaction table layouts and actions in Chromium', { skip: !mode && 'set TRANSACTION_TABLES=phone or full' }, async (t) => {
   const pw = await import(env.UI_PLAYWRIGHT || 'playwright');
   const browser = await pw.chromium.launch({ executablePath: env.UI_CHROME });
@@ -416,8 +486,9 @@ test('transaction table layouts and actions in Chromium', { skip: !mode && 'set 
     try {
       const page = await ctx.newPage();
       await setup(page, address, 'saved-views', name);
-      await savedViews(page);
-      await optionWidth(page, address);
+      await savedViews(page, name);
+      await optionWidth(page, address, name);
+      await formSearchWidth(page, address);
       await setup(page, address, 'totals-with-lines', name);
       const filledLayout = await columnLayout(page);
       await totals(page);

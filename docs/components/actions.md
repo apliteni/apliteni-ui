@@ -132,8 +132,7 @@ the room before it. The same holds where it starts a row: first in a toolbar, an
 in the title-row tools, under a full-width toolbar field, or stacked in a card row. A setting row
 keeps its control beside the label. A trigger that a toolbar or a setting row wraps to a new line
 for lack of room keeps its padding. In a row it stands on the centre of the first text line, so the row keeps its
-height. In a field the panel fits its widest row, at least the trigger and at most the room in the
-view, so a row keeps its words on one line. Without `ghost` the trigger keeps its edge.
+height. Without `ghost` the trigger keeps its edge.
 
 **Trigger count.** A glyph trigger shows a count as a band action does in the
 [Page shell](page-structure.md#page-shell). Put a `Badge` in a `<span className="ui-dropdown__count"
@@ -159,7 +158,7 @@ A glyph trigger outside the page shell, such as a bell on a page, takes
   `--ui-dropdown-edge` from the edge of the view. Set that property to 0 for a panel flush with the
   edge. At 720px and below, the gap is the 16px page margin, or the safe area of the phone when that
   is wider.
-- The menu fits its longest option, up to 420px and within the view. Longer options wrap.
+- A React dropdown menu fits its longest option, up to 420px and within the view. Longer options wrap.
   A form trigger still fits its longest value within the field width.
 - An open panel is never taller than the room between the trigger and the edge of the view. It
   scrolls inside, and the wheel stops at its end. By default the panel stops at 300px, in the middle
@@ -198,7 +197,7 @@ skip it.
 in the field. The match is anywhere in the label, without case or accents. Descriptions are not
 searched, so put the words that a user types in the label. `search={{ count, noun }}` names the size
 of the set, for example "Search 214 people". Each open starts with the whole list. A query with no
-matches says so. The menu keeps its width as options disappear.
+matches says so. A React dropdown menu keeps its width during search and measures again when its options change.
 
 **Form panel.** Use `dialog={{ label, content }}` for fields instead of menu options.
 The panel opens on the first enabled control. Tab stays in the panel. Escape returns focus to the trigger.

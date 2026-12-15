@@ -39,6 +39,13 @@ const Currency = (props: Partial<DropdownProps>) => <Stage><div style={{ minHeig
   <Dropdown ariaLabel="Currency" items={currencyItems('EUR')} selectedValue="EUR" open onOpenChange={noop} {...props} />
 </div></Stage>;
 
+const CATEGORIES = ['Bank fees', 'Equipment rental and maintenance contracts for field teams and regional offices',
+  'Insurance', 'Meals', 'Office supplies', 'Rent', 'Sales', 'Software', 'Training', 'Travel'].map(label => ({ label, value: label }));
+const CategoryWidth = ({ shrink = false }: { shrink?: boolean }) => <Stage><div style={{ minHeight: 220 }}>
+  <Typed query="Bank"><Dropdown ariaLabel="Category" items={CATEGORIES} search open onOpenChange={noop}
+    panelClass={shrink ? 'gl-component-choice__shrink' : undefined} /></Typed>
+</div></Stage>;
+
 // A phone band with its menu button at the right, and the menu drawer open in a
 // frame of its own below the band: a drawer is position: fixed. The pair differs
 // only in the side the drawer comes from.
@@ -103,6 +110,7 @@ const specimens = [
   { id: 'dropdown-search',
     do: () => <Typed query="dollar"><Currency search={{ placeholder: 'Search currencies' }} /></Typed>,
     dont: () => <Currency scroll /> },
+  { id: 'dropdown-width', do: () => <CategoryWidth />, dont: () => <CategoryWidth shrink /> },
   { id: 'selection-bar', do: () => <Rows bar />, dont: () => <Rows bar={false} /> },
 ];
 
@@ -124,5 +132,6 @@ export const ComponentChoice: StoryObj = {
       // The menu column fills the panel, as the shell's own menu drawer has it, so a phone draws no sideways scroll.
       + '.gl-component-choice__under .ui-nav--side,.gl-component-choice__under .ui-nav--side>*{width:100%;}'
       // A quiet control that opens a drawn box hangs its padding, so its label starts on the box's text edge.
+      + '.ui-dropdown>.gl-component-choice__shrink{inline-size:max-content;}'
       + '.gl-component-choice__pair>.ui-btn--ghost:first-child{margin-inline-start:calc(-1 * (var(--btn-pad-x) + 1px));}</style>'} />,
 };

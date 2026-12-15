@@ -11,13 +11,16 @@ it('keeps focus in custom filter panels and returns it on Escape', async () => {
     panel: <label>At least<input defaultValue="100" /></label> }]} />);
   const trigger = screen.getByRole('button', { name: 'Amount: €100 or more' });
   await userEvent.click(trigger);
-  expect(screen.getByRole('dialog', { name: 'Amount' })).toContainElement(document.activeElement as HTMLElement);
+  const panel = screen.getByRole('dialog', { name: 'Amount' });
+  expect(panel).toContainElement(document.activeElement as HTMLElement);
   expect(screen.getByRole('textbox', { name: 'At least' })).toHaveFocus();
   await userEvent.tab();
   expect(screen.getByRole('textbox', { name: 'At least' })).toHaveFocus();
   await userEvent.keyboard('{Escape}');
   expect(trigger).toHaveFocus();
   expect(screen.queryByRole('dialog', { name: 'Amount' })).toBeNull();
+  expect(panel).toHaveAttribute('inert');
+  expect(panel).not.toHaveAttribute('hidden');
   await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
   expect(props.onClear).toHaveBeenCalledOnce();
 });

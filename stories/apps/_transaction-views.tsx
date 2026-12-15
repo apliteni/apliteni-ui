@@ -87,6 +87,7 @@ export function TransactionViews<T extends Transaction>({ rows, columns, format 
   return <>
     <div className="ui-toolbar">
       <Dropdown size="sm" variant="menu" ariaLabel={label ? `Saved views: ${label}` : 'Saved views'} triggerContent={label ?? 'Saved views'} title={label}
+        search={views.length >= 10 ? { label: 'Search saved views' } : undefined}
         items={views.map(view => ({ label: view.label, value: view.id, selected: view.id === active }))}
         head={{ title: 'Saved views', actions: [{ label: 'Create view', icon: 'plus', closeOnClick: true,
           onClick: () => setForm(previous => ({ open: true, key: previous.key + 1 })) }] }}

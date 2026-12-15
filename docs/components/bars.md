@@ -45,7 +45,7 @@ Use `summaries` to reserve chip width for longer values. For more filters, pass 
 label, glyph, panel and selected count for each kind. The bar shows one kind at a time.
 On a phone, choose the kind from a select. The page owns all values.
 
-**The menu and Clear all.** The open menu fits its longest option, up to the medium panel width. It stays inside the row and never makes the page wider. The menu marks the chip's
+**The menu and Clear all.** The open React menu fits its longest option, up to the medium panel width. It stays inside the row and never makes the page wider. The menu marks the chip's
 value as every dropdown does, with a check in the selected ink and no fill. Clear all clears every filter, and shows only when there
 is a value to clear. It keeps its room while it does not show, so the content under the bar does
 not move. Clear all draws no edge and no fill. On hover its words darken and take an underline,

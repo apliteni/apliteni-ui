@@ -54,13 +54,12 @@ export function TableBody<T extends { name: string }>(props: BodyProps<T>) {
   const { columns, rows, sized, pinnedIdentity, empty, loading, preview, selection, group } = props;
   const words = useKitWords();
   const cells = columns.length + Number(!!selection);
-  if (group && rows.length) return <GroupedRows {...props} group={group} cells={cells} />;
   return <>
     {preview && <TablePreviewRows columns={columns} sized={sized} pinnedIdentity={pinnedIdentity} selectable={Boolean(selection)} />}
-    <tbody>
+    {group && rows.length ? <GroupedRows {...props} group={group} cells={cells} /> : <tbody>
       {!rows.length && <tr className="ui-table__empty"><td colSpan={cells}>{loading ? words.loadingRows : empty === undefined ? words.noRows : empty}</td></tr>}
       <Rows {...props} />
-    </tbody>
+    </tbody>}
   </>;
 }
 

@@ -100,15 +100,27 @@
 
 <!-- rule: dropdown-search -->
 
-**Rule:** Add search for ten options or options from data. Fit the menu to its longest option.
+**Rule:** Add search for ten options or options from data.
 
-**Except:** Skip search below six options. Search is optional at six to nine. Keep form controls within their fields.
+**Except:** Skip search below six options. Search is optional at six to nine.
 
 **Why:** Search finds words anywhere in a long list.
 
-**Do:** Cap the menu at the medium panel width and the viewport. Wrap longer options. Keep the width during search.
+**Do:** Show twenty-nine currencies with a search field.
 
 **Don't:** Show twenty-nine currencies with no search.
+
+## Fit the dropdown to its options
+
+<!-- rule: dropdown-width -->
+
+**Rule:** Fit the menu to its longest option before search, within the medium panel width and the available screen width.
+
+**Do:** Keep the room for a long category name when a search finds only Bank fees.
+
+**Don't:** Let the same search shrink the menu to fit Bank fees.
+
+**Why:** A stable width keeps the menu in place while the user types.
 
 ## Act on selected rows from a selection bar
 
