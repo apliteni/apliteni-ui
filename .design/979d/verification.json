@@ -1,0 +1,1126 @@
+{
+  "browser": "Chromium, light theme, default accent",
+  "scan": "axe-core, each state",
+  "states": [
+    {
+      "page": "01-split-dialog.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "closed",
+      "picture": "shots/01-a-1280-closed.png",
+      "focus": "PayoutsHow payouts workSentArrivesSalesS",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "01-split-dialog.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "focus-close",
+      "picture": "shots/01-a-1280-focus-close.png",
+      "focus": "Close",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "01-split-dialog.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "focus",
+      "picture": "shots/01-a-1280-focus.png",
+      "focus": "Got it",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "01-split-dialog.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "hover",
+      "picture": "shots/01-a-1280-hover.png",
+      "focus": "Got it",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "01-split-dialog.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "at load",
+      "picture": "shots/01-a-1280.png",
+      "focus": "Got it",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "01-split-dialog.html",
+      "variant": "a",
+      "width": 390,
+      "state": "at load",
+      "picture": "shots/01-a-390.png",
+      "focus": "Got it",
+      "result": {
+        "pageWidth": 375,
+        "viewportWidth": 390,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "01-split-dialog.html",
+      "variant": "a",
+      "width": 820,
+      "state": "at load",
+      "picture": "shots/01-a-820.png",
+      "focus": "Got it",
+      "result": {
+        "pageWidth": 805,
+        "viewportWidth": 820,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "02-start-dialog.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "described",
+      "picture": "shots/02-a-1280-described.png",
+      "focus": "Move 20% of each payment in to the tax r",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "02-start-dialog.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "focus",
+      "picture": "shots/02-a-1280-focus.png",
+      "focus": "INPUT",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "02-start-dialog.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "form-template",
+      "picture": "shots/02-a-1280-form-template.png",
+      "focus": "Transfer rulesNew ruleRuleFromToWhenAmou",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "02-start-dialog.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "form",
+      "picture": "shots/02-a-1280-form.png",
+      "focus": "Transfer rulesNew ruleRuleFromToWhenAmou",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "02-start-dialog.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "hover",
+      "picture": "shots/02-a-1280-hover.png",
+      "focus": "INPUT",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "02-start-dialog.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "selected",
+      "picture": "shots/02-a-1280-selected.png",
+      "focus": "INPUT",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "02-start-dialog.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "at load",
+      "picture": "shots/02-a-1280.png",
+      "focus": "INPUT",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "02-start-dialog.html",
+      "variant": "a",
+      "width": 390,
+      "state": "form",
+      "picture": "shots/02-a-390-form.png",
+      "focus": "Transfer rulesNew ruleRuleFromToWhenAmou",
+      "result": {
+        "pageWidth": 375,
+        "viewportWidth": 390,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "02-start-dialog.html",
+      "variant": "a",
+      "width": 390,
+      "state": "at load",
+      "picture": "shots/02-a-390.png",
+      "focus": "INPUT",
+      "result": {
+        "pageWidth": 375,
+        "viewportWidth": 390,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "02-start-dialog.html",
+      "variant": "a",
+      "width": 820,
+      "state": "at load",
+      "picture": "shots/02-a-820.png",
+      "focus": "INPUT",
+      "result": {
+        "pageWidth": 805,
+        "viewportWidth": 820,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "03-product-switcher.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "focus",
+      "picture": "shots/03-a-1280-focus.png",
+      "focus": "Invoices",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              "button"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "page": "03-product-switcher.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "hover",
+      "picture": "shots/03-a-1280-hover.png",
+      "focus": "BusinessBankingInvoicesPayroll, newDRDRD",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              "button"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "page": "03-product-switcher.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "not-set-up",
+      "picture": "shots/03-a-1280-not-set-up.png",
+      "focus": "BusinessBankingInvoicesPayrollDRDRDana R",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              ".ui-dropdown__trigger"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "page": "03-product-switcher.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "second",
+      "picture": "shots/03-a-1280-second.png",
+      "focus": "BusinessBankingInvoicesPayroll, newDRDRD",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              "button"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "page": "03-product-switcher.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "started",
+      "picture": "shots/03-a-1280-started.png",
+      "focus": "BusinessBankingInvoicesPayrollDRDRDana R",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              "button"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "page": "03-product-switcher.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "at load",
+      "picture": "shots/03-a-1280.png",
+      "focus": "BusinessBankingInvoicesPayroll, newDRDRD",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              "button"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "page": "03-product-switcher.html",
+      "variant": "a",
+      "width": 390,
+      "state": "not-set-up",
+      "picture": "shots/03-a-390-not-set-up.png",
+      "focus": "BusinessBankingInvoicesPayrollDRDRDana R",
+      "result": {
+        "pageWidth": 375,
+        "viewportWidth": 390,
+        "overflow": false,
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              ".ui-dropdown__trigger"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "page": "03-product-switcher.html",
+      "variant": "a",
+      "width": 390,
+      "state": "at load",
+      "picture": "shots/03-a-390.png",
+      "focus": "BusinessBankingInvoicesPayroll, newDRDRD",
+      "result": {
+        "pageWidth": 375,
+        "viewportWidth": 390,
+        "overflow": false,
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              "button"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "page": "03-product-switcher.html",
+      "variant": "a",
+      "width": 820,
+      "state": "at load",
+      "picture": "shots/03-a-820.png",
+      "focus": "BusinessBankingInvoicesPayroll, newDRDRD",
+      "result": {
+        "pageWidth": 805,
+        "viewportWidth": 820,
+        "overflow": false,
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              "button"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "page": "03-product-switcher.html",
+      "variant": "b",
+      "width": 1280,
+      "state": "focus",
+      "picture": "shots/03-b-1280-focus.png",
+      "focus": "Product — Banking",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              "button[aria-haspopup=\"menu\"]"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "page": "03-product-switcher.html",
+      "variant": "b",
+      "width": 1280,
+      "state": "open-focus",
+      "picture": "shots/03-b-1280-open-focus.png",
+      "focus": "Banking",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              "button[aria-haspopup=\"menu\"]"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "page": "03-product-switcher.html",
+      "variant": "b",
+      "width": 1280,
+      "state": "open-hover",
+      "picture": "shots/03-b-1280-open-hover.png",
+      "focus": "BusinessBankingBankingInvoicesExpensesCa",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              "button[aria-haspopup=\"menu\"]"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "page": "03-product-switcher.html",
+      "variant": "b",
+      "width": 1280,
+      "state": "open",
+      "picture": "shots/03-b-1280-open.png",
+      "focus": "BusinessBankingBankingInvoicesExpensesCa",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              "button[aria-haspopup=\"menu\"]"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "page": "03-product-switcher.html",
+      "variant": "b",
+      "width": 1280,
+      "state": "at load",
+      "picture": "shots/03-b-1280.png",
+      "focus": "BusinessBankingBankingInvoicesExpensesCa",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              "button[aria-haspopup=\"menu\"]"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "page": "03-product-switcher.html",
+      "variant": "b",
+      "width": 390,
+      "state": "open",
+      "picture": "shots/03-b-390-open.png",
+      "focus": "BusinessBankingBankingInvoicesExpensesCa",
+      "result": {
+        "pageWidth": 375,
+        "viewportWidth": 390,
+        "overflow": false,
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              "button[aria-haspopup=\"menu\"]"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "page": "03-product-switcher.html",
+      "variant": "b",
+      "width": 390,
+      "state": "at load",
+      "picture": "shots/03-b-390.png",
+      "focus": "BusinessBankingBankingInvoicesExpensesCa",
+      "result": {
+        "pageWidth": 375,
+        "viewportWidth": 390,
+        "overflow": false,
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              "button[aria-haspopup=\"menu\"]"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "page": "03-product-switcher.html",
+      "variant": "b",
+      "width": 820,
+      "state": "open",
+      "picture": "shots/03-b-820-open.png",
+      "focus": "BusinessBankingBankingInvoicesExpensesCa",
+      "result": {
+        "pageWidth": 805,
+        "viewportWidth": 820,
+        "overflow": false,
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              "button[aria-haspopup=\"menu\"]"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "page": "03-product-switcher.html",
+      "variant": "b",
+      "width": 820,
+      "state": "at load",
+      "picture": "shots/03-b-820.png",
+      "focus": "BusinessBankingBankingInvoicesExpensesCa",
+      "result": {
+        "pageWidth": 805,
+        "viewportWidth": 820,
+        "overflow": false,
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "nodes": [
+              "button[aria-haspopup=\"menu\"]"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "page": "04-business-switch.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "focus",
+      "picture": "shots/04-a-1280-focus.png",
+      "focus": "Signed in as Dana Reyes, dana@example.com",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "04-business-switch.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "menu-focus",
+      "picture": "shots/04-a-1280-menu-focus.png",
+      "focus": "BusinessLinden Bakery",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "04-business-switch.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "menu-hover",
+      "picture": "shots/04-a-1280-menu-hover.png",
+      "focus": "BankingSigned in as Dana Reyes, dana@exa",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "04-business-switch.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "menu",
+      "picture": "shots/04-a-1280-menu.png",
+      "focus": "BankingSigned in as Dana Reyes, dana@exa",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "04-business-switch.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "submenu-closed",
+      "picture": "shots/04-a-1280-submenu-closed.png",
+      "focus": "BusinessLinden Bakery",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "04-business-switch.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "submenu-focus-second",
+      "picture": "shots/04-a-1280-submenu-focus-second.png",
+      "focus": "Linden Wholesale",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "04-business-switch.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "submenu-focus",
+      "picture": "shots/04-a-1280-submenu-focus.png",
+      "focus": "Linden Bakery",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "04-business-switch.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "submenu",
+      "picture": "shots/04-a-1280-submenu.png",
+      "focus": "Linden Bakery",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "04-business-switch.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "switched-menu",
+      "picture": "shots/04-a-1280-switched-menu.png",
+      "focus": "BusinessLinden Wholesale",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "04-business-switch.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "switched",
+      "picture": "shots/04-a-1280-switched.png",
+      "focus": "Signed in as Dana Reyes, dana@example.com",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "04-business-switch.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "at load",
+      "picture": "shots/04-a-1280.png",
+      "focus": "BankingSigned in as Dana Reyes, dana@exa",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "04-business-switch.html",
+      "variant": "a",
+      "width": 390,
+      "state": "menu",
+      "picture": "shots/04-a-390-menu.png",
+      "focus": "BankingSigned in as Dana Reyes, dana@exa",
+      "result": {
+        "pageWidth": 375,
+        "viewportWidth": 390,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "04-business-switch.html",
+      "variant": "a",
+      "width": 390,
+      "state": "submenu",
+      "picture": "shots/04-a-390-submenu.png",
+      "focus": "Linden Bakery",
+      "result": {
+        "pageWidth": 375,
+        "viewportWidth": 390,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "04-business-switch.html",
+      "variant": "a",
+      "width": 390,
+      "state": "at load",
+      "picture": "shots/04-a-390.png",
+      "focus": "BankingSigned in as Dana Reyes, dana@exa",
+      "result": {
+        "pageWidth": 375,
+        "viewportWidth": 390,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "04-business-switch.html",
+      "variant": "a",
+      "width": 820,
+      "state": "menu",
+      "picture": "shots/04-a-820-menu.png",
+      "focus": "BankingSigned in as Dana Reyes, dana@exa",
+      "result": {
+        "pageWidth": 805,
+        "viewportWidth": 820,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "04-business-switch.html",
+      "variant": "a",
+      "width": 820,
+      "state": "submenu",
+      "picture": "shots/04-a-820-submenu.png",
+      "focus": "Linden Bakery",
+      "result": {
+        "pageWidth": 805,
+        "viewportWidth": 820,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "04-business-switch.html",
+      "variant": "a",
+      "width": 820,
+      "state": "at load",
+      "picture": "shots/04-a-820.png",
+      "focus": "BankingSigned in as Dana Reyes, dana@exa",
+      "result": {
+        "pageWidth": 805,
+        "viewportWidth": 820,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "05-drawer-list.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "closed",
+      "picture": "shots/05-a-1280-closed.png",
+      "focus": "Card terminal change",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "05-drawer-list.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "link-focus",
+      "picture": "shots/05-a-1280-link-focus.png",
+      "focus": "Card terminal change",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "05-drawer-list.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "open-comment",
+      "picture": "shots/05-a-1280-open-comment.png",
+      "focus": "@Tom Baker, the plan is ready for the re",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "05-drawer-list.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "open-end",
+      "picture": "shots/05-a-1280-open-end.png",
+      "focus": "Copy link",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "05-drawer-list.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "open-focus",
+      "picture": "shots/05-a-1280-open-focus.png",
+      "focus": "Copy link",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "05-drawer-list.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "open",
+      "picture": "shots/05-a-1280-open.png",
+      "focus": "Copy link",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "05-drawer-list.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "row-hover",
+      "picture": "shots/05-a-1280-row-hover.png",
+      "focus": "ProjectsNo.ProjectOwnerStatusUpdated#120",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "05-drawer-list.html",
+      "variant": "a",
+      "width": 1280,
+      "state": "at load",
+      "picture": "shots/05-a-1280.png",
+      "focus": "ProjectsNo.ProjectOwnerStatusUpdated#120",
+      "result": {
+        "pageWidth": 1265,
+        "viewportWidth": 1280,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "05-drawer-list.html",
+      "variant": "a",
+      "width": 390,
+      "state": "open-end",
+      "picture": "shots/05-a-390-open-end.png",
+      "focus": "Copy link",
+      "result": {
+        "pageWidth": 375,
+        "viewportWidth": 390,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "05-drawer-list.html",
+      "variant": "a",
+      "width": 390,
+      "state": "open",
+      "picture": "shots/05-a-390-open.png",
+      "focus": "Copy link",
+      "result": {
+        "pageWidth": 375,
+        "viewportWidth": 390,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "05-drawer-list.html",
+      "variant": "a",
+      "width": 390,
+      "state": "at load",
+      "picture": "shots/05-a-390.png",
+      "focus": "ProjectsNo.ProjectOwnerStatusUpdated#120",
+      "result": {
+        "pageWidth": 375,
+        "viewportWidth": 390,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "05-drawer-list.html",
+      "variant": "a",
+      "width": 820,
+      "state": "open",
+      "picture": "shots/05-a-820-open.png",
+      "focus": "Copy link",
+      "result": {
+        "pageWidth": 805,
+        "viewportWidth": 820,
+        "overflow": false,
+        "violations": []
+      }
+    },
+    {
+      "page": "05-drawer-list.html",
+      "variant": "a",
+      "width": 820,
+      "state": "at load",
+      "picture": "shots/05-a-820.png",
+      "focus": "ProjectsNo.ProjectOwnerStatusUpdated#120",
+      "result": {
+        "pageWidth": 805,
+        "viewportWidth": 820,
+        "overflow": false,
+        "violations": []
+      }
+    }
+  ],
+  "interactions": [
+    {
+      "page": "01-split-dialog.html",
+      "size": "1280x800",
+      "check": "Tab order in the dialog",
+      "result": "Got it, Close, dialog body, Got it. The focus stays in the dialog."
+    },
+    {
+      "page": "01-split-dialog.html",
+      "size": "1280x800",
+      "check": "Open from the button, then Escape",
+      "result": "The dialog closes and the focus is on the button \"How payouts work\"."
+    },
+    {
+      "page": "04-business-switch.html",
+      "size": "1280x800",
+      "check": "Keyboard path of the business switch",
+      "result": "Enter opens the menu. ArrowDown 3 times reaches the Business row. ArrowRight opens the list with the focus on the current business. Escape closes only the list and the focus is on the Business row. ArrowRight, ArrowDown, Enter selects Linden Wholesale. Escape closes the menu and the focus is on the trigger. The page title is Linden Wholesale and the table has 2 rows."
+    },
+    {
+      "page": "05-drawer-list.html",
+      "size": "1280x800",
+      "check": "Scroll place and focus",
+      "result": {
+        "pageScrollBefore": 420,
+        "pageScrollOpen": 420,
+        "pageScrollAfterEscape": 420,
+        "currentLinkWhileOpen": "open-p-110",
+        "currentLinkAfterClose": null,
+        "focusAtOpen": "Copy link",
+        "focusAfterEscape": "open-p-110"
+      }
+    },
+    {
+      "page": "05-drawer-list.html",
+      "size": "1280x800",
+      "check": "Only the body scrolls",
+      "result": {
+        "bodyScrollHeight": 880,
+        "bodyClientHeight": 653,
+        "bodyScrollTopAtEnd": 227
+      }
+    },
+    {
+      "page": "05-drawer-list.html",
+      "size": "390x844",
+      "check": "Only the body scrolls",
+      "result": {
+        "pageScrollKept": 420,
+        "bodyScrollHeight": 928,
+        "bodyClientHeight": 697,
+        "bodyScrollTopAtEnd": 231
+      }
+    },
+    {
+      "page": "05-drawer-list.html",
+      "size": "820x1180",
+      "check": "Scroll place",
+      "result": {
+        "pageScrollKept": 393,
+        "bodyScrollHeight": 880,
+        "bodyClientHeight": 880,
+        "note": "The body is not longer than the panel at this size."
+      }
+    }
+  ]
+}

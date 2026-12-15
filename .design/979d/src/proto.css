@@ -1,0 +1,41 @@
+.proto-page { --ui-app-main: calc(var(--container) + 2 * clamp(24px, 4vw, 56px)); }
+
+/* 01: the split form of Modal. A proposal for the kit Modal sheet, not a showcase's own paint. */
+.rx-modal:has(.proto-split) { width: min(var(--measure), 96vw); }
+.rx-modal__body:has(> .proto-split) { padding: 0; }
+.proto-split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 3fr); grid-template-areas: "text picture" "action picture"; grid-template-rows: 1fr auto; }
+.proto-split__text { grid-area: text; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4) var(--space-4) 0; }
+.proto-split__text > p { margin: 0; }
+.proto-split__action { grid-area: action; display: flex; justify-content: flex-end; padding: var(--space-8) var(--space-4) var(--space-4); }
+.proto-split__picture { grid-area: picture; display: grid; place-items: center; min-height: calc(var(--space-16) * 3); padding: var(--space-8); background: var(--surface-3); }
+@media (max-width: 720px) {
+  .rx-modal:has(.proto-split) { width: min(calc(var(--panel-lg) - var(--space-10) * 2), 96vw); }
+  .proto-split { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "picture" "action"; grid-template-rows: auto; }
+  .proto-split__text { padding-bottom: var(--space-4); }
+  .proto-split__action { padding-top: var(--space-4); }
+}
+
+/* 02: the start dialog. The kit line with a word keeps its paint and takes the gap of the dialog body. */
+.proto-start__or { margin: 0; }
+.proto-start__templates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.proto-start__templates > legend { grid-column: 1 / -1; }
+@media (max-width: 560px) { .proto-start__templates { grid-template-columns: minmax(0, 1fr); } }
+.proto-start__empty { align-self: flex-start; }
+
+/* 03: the sections of the open product stand between the bar and the page title. */
+.proto-suite > .ui-nav--tabs { margin-bottom: var(--space-8); }
+
+/* 03 #b: on a phone the product menu stays in the first row, directly after the brand. A proposal for the kit bar. */
+@media (max-width: 560px) {
+  .proto-bar .topbar__in > .brand:has(~ .vsw) { grid-area: 1 / 1; }
+  .proto-bar .topbar__in > .vsw { grid-area: 1 / 2; justify-self: start; margin-left: var(--space-3); }
+}
+
+/* 05: the row of the open record takes the selected fill. A proposal for a current row state of the kit table. */
+.proto-list .ui-table-scroll > .ui-table tbody tr:has(> td > a[aria-current="true"]) > td { background-color: var(--selected-fill); color: var(--selected-ink); }
+.proto-list tbody tr > td > a[aria-current="true"] { color: var(--selected-ink); }
+
+/* 03 #a: a focused link keeps its pill. Today the text-link focus box of the kit changes its padding and corner. A fix for the kit. */
+.proto-bar .dtsw a:focus-visible { padding: 4px 13px; margin: 0; border-radius: 24px; }
+/* 03 #a: the ring is 3px out from its link. An 8px gap keeps it clear of the next pill, and a 4px edge keeps it inside the track line. The kit has 2px and 3px. A proposal for the kit. */
+.proto-bar .dtsw { gap: var(--space-2); padding: var(--space-1); }
