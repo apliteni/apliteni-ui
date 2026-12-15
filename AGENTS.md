@@ -211,6 +211,47 @@ within 500ms after an input, so the layout-shift check covers the load and the p
 compares a fixed element at its centre line and its anchored edge, because the toast stack grows up
 from its bottom and a tooltip centres its new text.
 
+## Check the rule start dialog locally
+
+Before opening a PR that changes the Rule start showcase, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js RULE_START=1 node --test stories/rule-start.test.js`.
+It opens the dialog, chooses a start, writes a sentence, opens the form, goes back and creates the
+rule by key, by pointer and under reduced motion. It runs at the 10 PR sizes, on the iPhone Duo inner
+screen of 890×626, on the iPad Pro 11 in portrait and landscape, and on the Galaxy Z Fold 7, Fold 7
+Cover, Flip 7 and Flip 7 Cover. `RULE_START=phone` runs the phone in portrait and landscape only.
+Set `UI_CHROME` when the Chromium of that Playwright is not installed. Report the result in the PR.
+CI skips this check because Playwright is not a dependency.
+It checks Chromium only, in the light theme with the default accent. `onCLS` leaves out a shift
+within 500ms after an input, so the layout-shift check covers the load and the page at rest.
+
+## Check the project drawer locally
+
+Before opening a PR that changes the Project drawer showcase or the current row of `DataTable`, run
+`npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js PROJECT_DRAWER=1 node --test stories/project-drawer.test.js`.
+It closes the drawer, opens a record from the list, sends a comment and closes with Escape, by key,
+by pointer and under reduced motion. It checks the selected fill of the current row, the page scroll
+place before the open, while open and after the close, and the focus on the row after the close. At
+390×844 and 1280×800 it scrolls the drawer body to its end and checks that the head and the foot do
+not move. It also runs axe at the load and on the list. It runs on the same devices as the rule start
+walk. `PROJECT_DRAWER=phone` runs the phone in portrait and landscape only. Set `UI_CHROME` when the
+Chromium of that Playwright is not installed. Report the result in the PR. CI skips this check
+because Playwright is not a dependency.
+It checks Chromium only, in the light theme with the default accent. `onCLS` leaves out a shift
+within 500ms after an input, so the layout-shift check covers the load and the page at rest.
+
+## Check the split dialog locally
+
+Before opening a PR that changes the split form of `Modal`, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js SPLIT_DIALOG=1 node --test stories/split-dialog.test.js`.
+It opens the Explanation story of `Modal` and closes it with Got it, Close and Escape, by key, by
+pointer and under reduced motion. At each step it checks the place of the picture, the type of the
+labels and the values, and the tap layers to a coarse pointer. It runs at the same sizes and devices
+as the rule start check. `SPLIT_DIALOG=phone` runs the phone in portrait and landscape only. Set
+`UI_CHROME` when the Chromium of that Playwright is not installed. Report the result in the PR. CI
+skips this check because Playwright is not a dependency. It checks Chromium only, in the light theme
+with the default accent.
+
 ## Check the repositories dialog locally
 
 Before opening a PR that changes the Edit repositories showcase, run `npm run build-storybook`, then
@@ -222,6 +263,18 @@ Playwright is not a dependency.
 It checks Chromium only, in the light theme with the default accent. After Remove the dialog does not
 move the focus, so the walk checks that the focus stays where the browser puts it and that Tab returns
 it to the dialog.
+
+## Check the band switches locally
+
+Before opening a PR that changes the Product switch or Business switch showcase, or the band control
+of `AppShell`, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js BAND_SWITCHES=1 node --test stories/band-switches.test.js`.
+It picks a product and a business by key, by pointer and under reduced motion, in the side band or
+in the menu drawer. It checks that a product pick closes the drawer, that a business pick keeps it
+open, that the new dot goes with no tile moving, and that each switch has a 44px tap layer to a
+coarse pointer. It runs on the devices of the rule start dialog check. `BAND_SWITCHES=phone` runs
+the phone in portrait and landscape only. CI skips this check because Playwright is not a
+dependency. It checks Chromium only, in the light theme with the default accent.
 
 ## Check the code smell limits locally
 

@@ -282,6 +282,24 @@ it.each(['light', 'dark'])('parts drawer groups by space, stands a heading on a 
   });
 });
 
+it.each(['light', 'dark'])('sets each label of the strong form in the label rank and each value semibold in the strong ink, in %s', theme => {
+  const palette = tokensFor(theme);
+  document.documentElement.dataset.theme = theme;
+  const style = document.createElement('style');
+  style.dataset.kvTest = '';
+  style.textContent = `${kitCssFor(theme).css}\n${substitute(kvSheet(), palette)}`;
+  document.head.appendChild(style);
+  const { container } = render(<KeyValueList form="strong" rows={[{ label: 'Cut-off', value: '17:00' }]} />);
+  const probe = document.createElement('i');
+  probe.style.color = substitute('var(--strong)', palette);
+  container.appendChild(probe);
+  const [label, value] = ['dt', 'dd'].map(tag => getComputedStyle(container.querySelector(tag)!));
+  expect(container.querySelector('dl')).toHaveClass('ui-kv', 'ui-kv--strong');
+  expect([label.fontSize, label.fontWeight]).toEqual(['13px', '500']);
+  expect([value.fontWeight, value.color]).toEqual(['600', getComputedStyle(probe).color]);
+  expect(getComputedStyle(container.querySelector('dl')!).alignItems).toBe('baseline');
+});
+
 // The invoice drawer the owner chose: the reference in the title, a header button, the total
 // first, the lines with no heading of their own, then the account in two pairs to a row.
 // Keep units readable, on the Dense tables page: the unit stands once, smaller, in the

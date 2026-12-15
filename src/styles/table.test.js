@@ -597,7 +597,7 @@ test('the linked end-cell check rejects a row table without its last-cell inset'
  */
 test('a selected target row takes the quiet fill and an unselected one keeps its wash', () => {
   const mark = '.ui-table tbody tr.is-target:not(:has(> .ui-table__selection :checked)) > :is(td, th)';
-  const selected = '.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked) > :is(td, th)';
+  const selected = '.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:is(.is-current, :has(> .ui-table__selection :checked)) > :is(td, th)';
   assert.ok(CSS.includes(mark), 'the target rule no longer yields to a checked row');
   assert.ok(CSS.includes(selected), 'the selected rule no longer covers a checked target row');
   const rowTable = (table) => table.classList.contains('ui-table--hover')

@@ -37,8 +37,10 @@ whose cells hold one link and nothing else: the link then fills the cell and its
 choose the look. A hover table that is not zebra or dense is a row table: rows 48px tall, 36px with
 `compact` and 56px with `comfortable`, with no lines between rows. Every cell aligns its content to
 the top, so other values stay level with the first line of a cell that wraps. A badge in a cell is
-19px high and never makes its row taller. `rowState` marks a row `target` or `dead`. A dead row is
-muted, so put the word that names its state in one of its cells.
+19px high and never makes its row taller. `rowState` marks a row `target`, `dead` or `current`. A dead row is
+muted, so put the word that names its state in one of its cells. A current row is the row of the
+record that is open, such as in a `Drawer`. It takes the selected fill and ink of a checked row and
+`aria-current="true"`.
 
 **Row hover.** Under a mouse, a hovered row of a row table takes the grey `--surface-3` fill across
 its full width, and its top and bottom rules turn to `--border-strong`. The fill and the rules

@@ -2,7 +2,8 @@
 
 ## Modal
 
-`Modal` holds a short form or a question that must finish before the user goes on. A record beside
+`Modal` holds a short form, a question that must finish before the user goes on, or an explanation
+that the user opens from a button that names it. A record beside
 its list takes a [drawer](#drawer), and a destructive question takes [`Confirm`](#confirm).
 
 ```tsx
@@ -19,6 +20,20 @@ chooses the first focus. `size="sm"` gives a 360px panel for a short sign-in for
 the panel has the default wide size. While it closes, it keeps the title, the body and the footer
 that it showed while open. So a form that clears its state on close does not change the panel's
 height as it leaves.
+
+**An explanation with a picture.** `art` gives the split form: the body text and the footer on the
+left, and the picture on the right. At 720px and narrower, the picture stands below the text and
+above the footer. A string is the name of a kit illustration. Screen readers skip the picture. The
+panel is up to 860px wide, and the footer scrolls with the body. Put the facts in a `KeyValueList`
+with `form="strong"`: each label is 13px medium, and each value is semibold in the strong ink.
+
+```tsx
+<Modal open={open} title="How payouts work" onClose={close} art="invoices"
+  footer={<Button variant="primary" onClick={close}>Got it</Button>}>
+  <p>Each working day we send the sales that cleared before the cut-off as one payout.</p>
+  <KeyValueList form="strong" rows={[{ label: 'Cut-off', value: '17:00' }]} />
+</Modal>
+```
 
 **On a phone.** At 560px and narrower, with a coarse pointer, each footer button has a 44px tap zone,
 and the buttons keep their drawn size.
@@ -54,7 +69,15 @@ one record takes a page. When a flow needs a drawer or a page: [Drawer](../../gu
 of the record, such as one `Badge`, directly after the title. `headerActions` puts controls at the
 end of the header, before the close button. `mark` puts a mark, such as a product logo, before the
 title. Screen readers skip it, and the title stays the drawer's name. While the drawer closes, it
-keeps the content that it showed while open, as a `Modal` does.
+keeps the content that it showed while open, as a `Modal` does. While a drawer is open, the page
+behind it does not scroll. A wheel on the scrim, or past the end of the body, leaves the page where it is.
+
+**A drawer over a list.** While the drawer is open, give the row of its record `rowState` `current`
+on the `DataTable`. The first focus goes to the first control in the body. In a long body that
+control can be a field at the end, and the body then scrolls to its end. In that case, set
+`initialFocusRef` to a control in the head, such as "Copy link". On close, the focus goes back to
+the link that opened the drawer, and the page keeps its scroll place. The Project drawer showcase
+shows this.
 
 **A long title.** The title stays on one line. A long title ends in an ellipsis before the status,
 and the status, the actions and the close button stay whole. A cut title is a Tab stop. On hover, on

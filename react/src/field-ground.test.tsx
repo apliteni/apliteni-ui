@@ -112,7 +112,7 @@ const THEMES = ['dark', 'light'] as const;
 // Then the payments search field of the Pagination Loading scroll to table story (#1129).
 // Why: then the payouts search of the eleven AppShell bookmark stories, which take the data of the Centered story (#979), and the nine fields of the three Edit repositories stories with rows (#1152).
 // Why: Eleven bookmark stories reuse Centered fields. Saved views adds a search field and ten filter panel controls.
-const FIELD_COUNT = 321;
+const FIELD_COUNT = 361;
 
 // Measured in this workspace by the test at the foot of this file, not borrowed
 // from the vanilla gate's table. The two agree, which is what says both halves read

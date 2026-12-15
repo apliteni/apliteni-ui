@@ -479,7 +479,7 @@ test('every current or selected entry takes the one shared selected style', () =
   assert.equal(pairDeclarations(declaredIn).length, 3, 'tokens.css writes the pair in the two theme blocks and the floating panels\' rule');
   // Coverage: discovery found this many entry rules that declare a checked colour, and the
   // gate checked each one. A new entry, a removed one or a renamed one changes the count.
-  assert.equal(paintedEntries().length, 37, 'discovery found a different set of selected or current entries');
+  assert.equal(paintedEntries().length, 38, 'discovery found a different set of selected or current entries');
   for (const [pattern, reason] of NON_LIST) {
     assert.ok(rules.some((rule) => selectorsOf(rule.selector).some((sel) => pattern.test(sel))),
       `the non-list part ${pattern} (${reason}) no longer exists; drop it from the allow-list`);
@@ -971,6 +971,7 @@ const TEXT_MARKS = [
 const NO_GLYPH = [
   ['.ui-timeline-days__day', 'the bar shows the count and the text names the day'],
   ['.ui-theme-choice__option', 'the card shows a picture of its theme in that theme\'s own colours, and no glyph'],
+  ['tbody tr', 'a current table row draws no glyph of its own: its cells hold the caller\'s content and take the row ink'],
 ];
 const themeRow = `<div class="ui-dropdown__panel ui-dropdown__panel--portal ui-dropdown__panel--sub is-open"><div role="menu" class="ui-dropdown__sub">`
   + `<div role="menuitemradio" aria-checked="true" class="ui-dropdown__item is-selected"><span class="ui-dropdown__ic" aria-hidden="true">${icon('moon')}</span>`
@@ -1083,7 +1084,7 @@ test('a glyph in a current or selected entry takes the row\'s ink', () => {
   const kinds = entryKinds();
   const covered = new Set([...GLYPH_FIXTURES.map((f) => entryKind(f.entry)), ...NO_GLYPH.map(([kind]) => kind)]);
   assert.deepEqual(kinds.filter((kind) => !covered.has(kind)), [], 'an entry kind has no glyph fixture and no answer in NO_GLYPH');
-  assert.deepEqual(kinds, ['.amenu a', '.ui-cmdk__item', '.ui-dropdown__item', '.ui-filter-kinds__kind', '.ui-nav__item', '.ui-nav__toggle', '.ui-theme-choice__option', '.ui-timeline-days__day', '.vopt'],
+  assert.deepEqual(kinds, ['.amenu a', '.ui-cmdk__item', '.ui-dropdown__item', '.ui-filter-kinds__kind', '.ui-nav__item', '.ui-nav__toggle', '.ui-theme-choice__option', '.ui-timeline-days__day', '.vopt', 'tbody tr'],
     'discovery found a different set of entry kinds');
   const parts = allParts();
   // Coverage: the parts the CSS draws in the blocks of the entry kinds.

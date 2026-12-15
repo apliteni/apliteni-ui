@@ -36,6 +36,8 @@
   transition: visibility var(--dur-med) linear;
 }
 .ui-drawer.is-open { visibility: visible; transition: none; }
+/* Why: a wheel on the scrim, or past the end of the body, scrolls the page and moves the list away from the open record. */
+:root:has(.ui-drawer.is-open) { overflow: hidden; }
 
 /* Hit-testable only while open. The root stays visible for --dur-med after
    closeDrawer() has stopped trapping, and any control still clickable in that
@@ -193,6 +195,7 @@
   flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 20px;
   color: var(--text);
   font-family: var(--font-sans);

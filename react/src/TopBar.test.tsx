@@ -54,7 +54,7 @@ it('closes an open menu when the bar goes away', () => {
   render(<TopBar reading hideOnScroll account={<AccountMenu name="Ada Lovelace" email="ada@apliteni.com" defaultOpen />} />);
   const bar = document.querySelector('header')!;
   Object.defineProperty(bar, 'offsetHeight', { value: 52, configurable: true });
-  const avatar = screen.getByRole('button', { name: 'Account' });
+  const avatar = screen.getByRole('button', { name: 'AL Account' });
   expect(avatar).toHaveAttribute('aria-expanded', 'true');
   y = 200;
   fireEvent.scroll(window);
@@ -143,14 +143,9 @@ it('opens the account menu from the avatar, with the reader, the pages and Sign 
   const user = userEvent.setup();
   const out = vi.fn();
   render(<AccountMenu name="Ada Lovelace" email="ada@apliteni.com" onSignOut={out} />);
-  const avatar = screen.getByRole('button', { name: 'Account' });
-  expect(avatar).toHaveTextContent('AL');
-  // The name holds the visible text it labels (WCAG 2.5.3): the initials are decoration,
-  // so no text an assistive technology reads differs from "Account".
-  const walker = document.createTreeWalker(avatar, NodeFilter.SHOW_TEXT);
-  const read: string[] = [];
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) if (!n.parentElement!.closest('[aria-hidden="true"]')) read.push(n.textContent!);
-  expect(read.join('').trim()).toBe('');
+  const avatar = screen.getByRole('button', { name: 'AL Account' });
+  expect(avatar.getAttribute('aria-label')!.startsWith(avatar.textContent!.trim())).toBe(true);
+  expect(avatar.textContent!.trim()).toBe('AL');
   await user.click(avatar);
   const menu = screen.getByRole('menu');
   expect(within(menu).getByText('Ada Lovelace')).toBeInTheDocument();
@@ -187,7 +182,7 @@ it('keeps a disabled account page inert and without a destination', () => {
 it('falls back to the address for the avatar mark and closes on Escape', async () => {
   const user = userEvent.setup();
   render(<AccountMenu name=" " email="grace.hopper@apliteni.com" />);
-  const avatar = screen.getByRole('button', { name: 'Account' });
+  const avatar = screen.getByRole('button', { name: 'GH Account' });
   expect(avatar).toHaveTextContent('GH');
   await user.click(avatar);
   expect(avatar).toHaveAttribute('aria-expanded', 'true');

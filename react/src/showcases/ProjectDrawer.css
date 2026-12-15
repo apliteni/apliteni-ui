@@ -1,0 +1,1 @@
+.project-drawer { --ui-app-main: calc(var(--container) + 2 * clamp(24px, 4vw, 56px)); }

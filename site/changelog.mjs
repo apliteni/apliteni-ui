@@ -1,5 +1,24 @@
 export const RELEASES = [
   {
+    v: '0.252.0', date: '2026-12-15',
+    changes: [
+      ['added', 'A `Modal` with `art` shows an explanation in a split form: the text and the action on one side, and a kit illustration on the other. ([#1175](https://github.com/apliteni/apliteni-ui/pull/1175))', ['Modal']],
+      ['added', 'At 720px and narrower, the picture of a split `Modal` stands below the text. ([#1175](https://github.com/apliteni/apliteni-ui/pull/1175))', ['Modal']],
+      ['added', 'A `KeyValueList` with `form="strong"` sets each label in the label rank and each value semibold in the strong ink. ([#1175](https://github.com/apliteni/apliteni-ui/pull/1175))', ['KeyValueList']],
+      ['added', 'In a `DataTable`, `rowState` can return `current` for the row of the record that is open, such as in a `Drawer`. ([#1177](https://github.com/apliteni/apliteni-ui/pull/1177))', ['DataTable']],
+      ['added', 'A current `DataTable` row takes the selected fill and ink and `aria-current="true"`, also with `hover={false}`, in zebra and dense tables and in a scroll region. ([#1177](https://github.com/apliteni/apliteni-ui/pull/1177))', ['DataTable']],
+      ['added', 'A Rule start showcase: a dialog offers 4 templates and the empty form as radio rows, or a sentence field, and opens the new rule in place. ([#1173](https://github.com/apliteni/apliteni-ui/pull/1173))', ['Showcases']],
+      ['added', 'A Product switch showcase, with product tiles and a new dot at the head of the side band. ([#1176](https://github.com/apliteni/apliteni-ui/pull/1176))', ['Showcases']],
+      ['added', 'A Business switch showcase, with a business menu alone at the head of the side band. ([#1176](https://github.com/apliteni/apliteni-ui/pull/1176))', ['Showcases']],
+      ['added', 'A Project drawer showcase: a search field and a filter bar stand above the list, and a project name opens its record in a `Drawer`. ([#1177](https://github.com/apliteni/apliteni-ui/pull/1177))', ['Showcases']],
+      ['added', 'In the Project drawer showcase, the open row stays marked, and after the close the list keeps its scroll place and gives the focus back to the row. ([#1177](https://github.com/apliteni/apliteni-ui/pull/1177))', ['Showcases']],
+      ['changed', 'While a `Drawer` is open, the page behind it does not scroll, also on a wheel over the scrim or past the end of the drawer body. ([#1177](https://github.com/apliteni/apliteni-ui/pull/1177))', ['Drawer']],
+      ['changed', 'To a touch pointer, a dropdown in the `AppShell` `bandControl` reaches the 44px tap target. ([#1176](https://github.com/apliteni/apliteni-ui/pull/1176))', ['AppShell']],
+      ['changed', 'On the Component choice page, "Interrupt with a question" lets a modal hold an explanation that the reader opens from a button that names it. ([#1175](https://github.com/apliteni/apliteni-ui/pull/1175))', ['Guidelines']],
+      ['fixed', 'The accessible name of the `TopBar` account button starts with its initials, such as "AL Account", so it contains the text that the button shows. ([#1174](https://github.com/apliteni/apliteni-ui/pull/1174))', ['TopBar']],
+    ],
+  },
+  {
     v: '0.251.0', date: '2026-12-15',
     changes: [
       ['added', 'A `.ui-prose` block sets rich text in the full width of its box, with headings h1 to h4, lists and tables that scroll when wide. ([#1159](https://github.com/apliteni/apliteni-ui/pull/1159))', ['Typography']],

@@ -82,8 +82,8 @@ each line of text that the button shows, and the menu has the same name.
   and the palette lists the sections under their group labels, or each sub-item with the name of
   its parent. `onNavigate` routes a pick in the palette as [Command palette](actions.md#command-palette)
   says. A `palette` with its own `onNavigate` wins.
-- `bandControl` stands under the sidebar head. `headControl` is one glyph control in the sidebar
-  head, before the fold button.
+- `bandControl` stands under the sidebar head, and on a phone at the head of the menu drawer.
+  `headControl` is one glyph control in the sidebar head, before the fold button.
 - `bandActions` puts one or two glyph controls, such as a notification bell, at the right end of
   the band, in each sidebar structure and at every width. Give each one a hover title. With a
   sidebar, they stand before the menu button, and search keeps the centre of the band while it has
@@ -108,8 +108,10 @@ each line of text that the button shows, and the menu has the same name.
   full section list in a drawer, from the side of the menu button: the right in the topbar layout
   and the left in the rail layout. `drawerSide` chooses the side in either layout. The drawer keeps
   two or more group labels, and leaves out the label of one group. The account stays at the foot of
-  the drawer, as on the rail. A press on a section, Escape or a wider window closes the drawer, and
-  the focus goes back to the menu button.
+  the drawer, as on the rail. A press on a section, Escape, a wider window or a new `pathname`
+  closes the drawer, and the focus goes back to the menu button. So a pick in `bandControl` that
+  changes `pathname`, such as a product switch, closes the drawer, and a pick that keeps it, such as
+  a business switch, leaves the drawer open.
 - Below 560px each band control is a 40px glyph with no border. A band action keeps a 44 by 44px tap
   zone. The search trigger shows only its glyph and keeps the same accessible name.
 - The open sidebar and the phone menu have two columns: the symbols, then the words. A sub-item
@@ -243,8 +245,9 @@ the accent. The version button shows only the chosen name. Its menu shows each n
 and a tick on the chosen one. They follow `value` until you change it. `AccountMenu` marks the page
 named by `current` with the selected style: the strong ink on a quiet fill. Its glyph takes the
 same ink, and the row keeps the fill under the pointer. In forced colours the row takes the
-system highlight. Its button's name is "Account". The
-initials on the button are hidden from assistive technology, as the [Avatar](content-and-status.md#avatar) mark is.
+system highlight. Its button's name is the initials and then "Account", such as "DR Account", so
+the name starts with the text that the button shows. Assistive technology reads the initials once,
+in the name.
 
 `reading` turns the bar into the reading bar of a documentation page: one row of 52px, two rows of
 104px up to 720px, standing on the page column (`--measure`) and stuck to the top. Wrap the page in
@@ -462,7 +465,7 @@ English can choose the correct form.
 |-----|--------------|----------------|
 | `signedInAs(name, email)` | Signed in as Dana Reyes, dana@example.com | The name of the account button in `AppShell` |
 | `signOut` | Sign out | The last row of each account menu |
-| `account` | Account | The name of the `AccountMenu` button and of `AccountWindow` |
+| `account` | Account | The name of `AccountWindow`, and the word after the initials in the name of the `AccountMenu` button |
 | `theme` | Theme | The Theme row of the account menu and its submenu, and the name of `ThemeChoice` |
 | `themeAuto`, `themeLight`, `themeDark` | Auto, Light, Dark | The theme names in the account menu and in `ThemeToggle`. `ThemeChoice` uses Light and Dark too |
 | `themeSystem` | System | The first card of `ThemeChoice` |
