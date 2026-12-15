@@ -11,7 +11,7 @@ const meta = {
       tablet: { name: 'Tablet', styles: { width: '820px', height: '1180px' }, type: 'tablet' },
       laptop: { name: 'Laptop', styles: { width: '1440px', height: '900px' }, type: 'desktop' },
     } },
-    docs: { description: { component: 'A dialog that edits a list of repositories. Each row holds its field and its Remove button on one line. Add row adds an empty row, Cancel drops the changes and Save keeps the filled rows. All data is sample data, and changes stay in this tab.' } },
+    docs: { description: { component: 'A dialog that edits a list of repositories. Each row holds its field and an x button that removes the row, on one line. Add row adds an empty row, Cancel drops the changes and Save keeps the filled rows. All data is sample data, and changes stay in this tab.' } },
   },
 } satisfies Meta<typeof Repositories>;
 export default meta;

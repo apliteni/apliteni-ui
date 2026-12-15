@@ -6,12 +6,14 @@ const dialog = () => screen.getByRole('dialog', { name: 'Edit repositories' });
 const fields = () => within(dialog()).queryAllByRole('textbox').map(field => (field as HTMLInputElement).value);
 const page = () => screen.getAllByRole('main')[0];
 
-it('ties every field to the list label and names each Remove by its row', () => {
+it('ties every field to the list label and names each wordless Remove by its row', () => {
   render(<Repositories />);
   const group = within(dialog()).getByRole('group', { name: 'Repositories' });
   expect(within(group).getAllByRole('textbox')).toHaveLength(3);
   expect(within(group).getByRole('textbox', { name: 'Repository 2' })).toHaveValue('acme/api');
-  expect(within(group).getByRole('button', { name: 'Remove acme/web' })).toHaveTextContent('Remove');
+  const remove = within(group).getByRole('button', { name: 'Remove acme/web' });
+  expect(remove).toHaveClass('ui-btn--icon');
+  expect(remove).toHaveTextContent('');
   expect(page().querySelector('.ui-card')).toHaveClass('ui-card--rows-space');
 });
 
