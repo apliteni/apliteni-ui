@@ -242,8 +242,9 @@ the accent. The version button shows only the chosen name. Its menu shows each n
 and a tick on the chosen one. They follow `value` until you change it. `AccountMenu` marks the page
 named by `current` with the selected style: the strong ink on a quiet fill. Its glyph takes the
 same ink, and the row keeps the fill under the pointer. In forced colours the row takes the
-system highlight. Its button's name is "Account". The
-initials on the button are hidden from assistive technology, as the [Avatar](content-and-status.md#avatar) mark is.
+system highlight. Its button's name is the initials and then "Account", such as "DR Account", so
+the name starts with the text that the button shows. Assistive technology reads the initials once,
+in the name.
 
 `reading` turns the bar into the reading bar of a documentation page: one row of 52px, two rows of
 104px up to 720px, standing on the page column (`--measure`) and stuck to the top. Wrap the page in
@@ -458,7 +459,7 @@ English can choose the correct form.
 |-----|--------------|----------------|
 | `signedInAs(name, email)` | Signed in as Dana Reyes, dana@example.com | The name of the account button in `AppShell` |
 | `signOut` | Sign out | The last row of each account menu |
-| `account` | Account | The name of the `AccountMenu` button and of `AccountWindow` |
+| `account` | Account | The name of `AccountWindow`, and the word after the initials in the name of the `AccountMenu` button |
 | `theme` | Theme | The Theme row of the account menu and its submenu, and the name of `ThemeChoice` |
 | `themeAuto`, `themeLight`, `themeDark` | Auto, Light, Dark | The theme names in the account menu and in `ThemeToggle`. `ThemeChoice` uses Light and Dark too |
 | `themeSystem` | System | The first card of `ThemeChoice` |
