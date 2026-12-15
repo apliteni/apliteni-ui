@@ -230,9 +230,8 @@ export function AccountMenu({
   return (
     <div className="acct on">
       <Dropdown variant="menu" align="end" chevron={false} triggerClass="avatar" panelClass={`amenu${sub ? ' is-sub' : ''}`} defaultOpen={defaultOpen}
-        // The initials are decoration beside the name "Account", as the kit's Avatar is, so
-        // they leave the accessibility tree: a name must hold the visible text it labels.
-        ariaLabel={words.account}
+        // Why: WCAG 2.5.3 asks that the name start with the visible initials.
+        ariaLabel={`${mark} ${words.account}`}
         onOpenChange={(next) => { if (!next) setSub(false); }}
         triggerContent={<span className="ui-dropdown__text" aria-hidden="true">{mark}</span>}
         header={<div className="ahead"><span className="avatar">{mark}</span><span className="aw"><span className="anm">{name}</span><span className="aem" title={email}>{email}</span></span></div>}
