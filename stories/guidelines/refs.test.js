@@ -460,7 +460,8 @@ test('interrupt guidance sends a short form to a modal or a drawer and a long on
   assert.equal(matches.length, 1);
   assert.equal(
     matches[0].except,
-    'Use a content-sized modal or a drawer for a short form, and a page for a long one.',
+    'Use a content-sized modal or a drawer for a short form, and a page for a long one. '
+      + 'A modal may hold an explanation that the reader opens from a button that names it.',
   );
 });
 
