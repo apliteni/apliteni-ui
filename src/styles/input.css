@@ -549,6 +549,9 @@
   transition: transform var(--dur-instant) var(--ease);
 }
 .ui-range__input:focus-visible ~ .ui-range__handle { outline: var(--ring); outline-offset: var(--ring-offset); }
+.ui-range:has(.ui-range__input:focus-visible) .ui-range__track::before {
+  mask: radial-gradient(circle at var(--ui-range-at) 50%, transparent calc(var(--control-height-xs) / 2 + 2 * var(--ring-gap-width) + var(--ring-width)), #000 0);
+}
 @media (hover: hover) {
   .ui-range__input:enabled:hover:not(:focus-visible) ~ .ui-range__handle { border-color: var(--accent); }
 }

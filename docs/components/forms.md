@@ -258,7 +258,8 @@ screen shows no hover.
 
 **Keyboard and screen reader.** The control is a native `input type="range"`, 44px high, so the
 whole height is the tap target. Tab stops on it once, and the kit focus ring goes around the
-handle. The arrow keys move one `step`, Page Up and Page Down move 10 steps, and Home and End go
+handle. The track opens a gap of the ground around the focused handle, so the ring never
+crosses the accent fill. The arrow keys move one `step`, Page Up and Page Down move 10 steps, and Home and End go
 to `min` and `max`. A screen reader reads `valueText`, or the `format` text when there is no
 `valueText`. Put the changed facts in `valueText`, because the visible value is not a live region.
 With `hideLabel` the label and the value do not show, and the label is the name of the slider.
