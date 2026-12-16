@@ -1,0 +1,24 @@
+ai-slop-detector CLI on the rendered DOM of each state: 93 files, light theme, 1280 px. Scripts and styles removed.
+verdict warn {"files":93,"errors":0,"medium":0,"warnings":167}
+
+3 x placeholder-names-entity | <input> Balance | first: 1-range-slider-b#disabled
+9 x multiword-control | <button> Get the address | first: 2-choice-card-a#choice
+3 x repeated-text-button | Upload on 3 controls | first: 2-choice-card-a#states
+9 x multiword-control | <button> Payment reminders On Email a client before an invoice is due. | first: 4-tile-a#four
+12 x multiword-control | <button> Recurring invoices Send the same invoice each month. | first: 4-tile-a#four
+15 x multiword-control | <button> Receipt matching Connect a bank account first. | first: 4-tile-a#four
+3 x multiword-control | <button> Auto-archive Archive a paid invoice after 30 days. | first: 4-tile-a#four
+18 x multiword-control | <button> Payment reminders Email a client before an invoice is due. | first: 4-tile-a#states
+3 x multiword-control | <button> Payment reminders for each client with an open invoice On Email a client before  | first: 4-tile-a#states
+3 x repeated-text-button | Payment reminders Email a client before an invoice is due. on 4 controls | first: 4-tile-a#states
+3 x multiword-control | <button> Turn on | first: 4-tile-a#tile-setup
+2 x multiword-control | <button> Export , new | first: 5-coachmark-c#tip-open
+18 x multiword-control | <button> New chat | first: 6-assistant-dock-a#answered
+6 x multiword-control | <button> Which invoices are overdue this month? | first: 6-assistant-dock-a#empty
+6 x multiword-control | <button> What did we spend on software in Q3? | first: 6-assistant-dock-a#empty
+6 x multiword-control | <button> Draft a reminder for Contoso Studio | first: 6-assistant-dock-a#empty
+11 x multiword-control | <button> Which invoices are overdue this month? Today | first: 6-assistant-dock-a#history
+11 x multiword-control | <button> Draft a reminder for Contoso Studio Yesterday | first: 6-assistant-dock-a#history
+11 x multiword-control | <button> What did we spend on software in Q3? 12 Dec | first: 6-assistant-dock-a#history
+11 x multiword-control | <button> Explain the VAT on invoice INV-2019 9 Dec | first: 6-assistant-dock-a#history
+4 x multiword-control | <button> Ask assistant | first: 6-assistant-dock-a#launcher

@@ -1,0 +1,10 @@
+/* The index page of the carrier branch. */
+.px-index + .px-index { margin-block-start: var(--space-12); }
+.px-index__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--panel-sm)), 1fr)); gap: var(--space-6); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.px-index__item { display: flex; flex-direction: column; gap: var(--space-2); min-inline-size: 0; }
+.px-index__shot { display: block; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.px-index__shot:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
+.px-index__shot img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 16 / 10; object-fit: contain; object-position: top; }
+.px-index__name { margin: 0; color: var(--strong); font-size: var(--text-base); line-height: var(--line-body); font-weight: var(--weight-semibold); }
+.px-index__states { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); line-height: var(--line-compact); }
+.px-index__states a { color: var(--text); }

@@ -1,0 +1,4 @@
+axe-core 4.14.1 on each state of the 18 final files, in the light and the dark theme, at 1280x800 and at 390x844 with a touch pointer.
+A line names each violation. A run with no line has no violation.
+
+checked 372

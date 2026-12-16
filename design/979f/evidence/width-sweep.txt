@@ -1,0 +1,29 @@
+Width sweep of the 18 final files: each state at 390x844, 844x390, 820x1180, 1280x800 and 1920x1080.
+A line names a state where the page scrolls sideways or an element is outside the viewport. Format: file size state overflow [elements@left-right].
+The lines of 6-assistant-dock-b show the kit Drawer while it slides in. At rest the panel is at 0-390 of 390 and at 860-1280 of 1280.
+
+Light theme.
+6-assistant-dock-b 390x844 #window 0 ["DIV.ui-drawer__panel@4-394","HEADER.ui-drawer__header@5-394","DIV.ui-drawer__body@5-394"]
+6-assistant-dock-b 390x844 #window-conversation 0 ["DIV.ui-drawer__panel@10-400","HEADER.ui-drawer__header@11-400","BUTTON.ui-drawer__close@362-392"]
+6-assistant-dock-b 844x390 #window 0 ["DIV.ui-drawer__panel@434-854","HEADER.ui-drawer__header@435-854","BUTTON.ui-drawer__close@816-846"]
+6-assistant-dock-b 844x390 #window-conversation 0 ["DIV.ui-drawer__panel@434-854","HEADER.ui-drawer__header@435-854","BUTTON.ui-drawer__close@816-846"]
+6-assistant-dock-b 820x1180 #window 0 ["DIV.ui-drawer__panel@410-830","HEADER.ui-drawer__header@411-830","BUTTON.ui-drawer__close@792-822"]
+6-assistant-dock-b 820x1180 #window-conversation 0 ["DIV.ui-drawer__panel@404-824","HEADER.ui-drawer__header@405-824","DIV.ui-drawer__body@405-824"]
+6-assistant-dock-b 1280x800 #window -15 ["DIV.ui-drawer__panel@893-1313","HEADER.ui-drawer__header@894-1313","BUTTON.ui-drawer__close@1263-1293"]
+6-assistant-dock-b 1280x800 #window-conversation -15 ["DIV.ui-drawer__panel@870-1290","HEADER.ui-drawer__header@871-1290","DIV.ui-drawer__body@871-1290"]
+6-assistant-dock-b 1920x1080 #window -15 ["DIV.ui-drawer__panel@1520-1940","HEADER.ui-drawer__header@1521-1940","DIV.ui-drawer__body@1521-1940"]
+6-assistant-dock-b 1920x1080 #window-conversation -15 ["DIV.ui-drawer__panel@1504-1924","HEADER.ui-drawer__header@1505-1924","DIV.ui-drawer__body@1505-1924"]
+checked 465
+
+Dark theme.
+6-assistant-dock-b 390x844 #window 0 ["DIV.ui-drawer__panel@10-400","HEADER.ui-drawer__header@11-400","BUTTON.ui-drawer__close@362-392"]
+6-assistant-dock-b 390x844 #window-conversation 0 ["DIV.ui-drawer__panel@4-394","HEADER.ui-drawer__header@5-394","DIV.ui-drawer__body@5-394"]
+6-assistant-dock-b 844x390 #window 0 ["DIV.ui-drawer__panel@428-848","HEADER.ui-drawer__header@429-848","DIV.ui-drawer__body@429-848"]
+6-assistant-dock-b 844x390 #window-conversation 0 ["DIV.ui-drawer__panel@434-854","HEADER.ui-drawer__header@435-854","BUTTON.ui-drawer__close@816-846"]
+6-assistant-dock-b 820x1180 #window 0 ["DIV.ui-drawer__panel@404-824","HEADER.ui-drawer__header@405-824","DIV.ui-drawer__body@405-824"]
+6-assistant-dock-b 820x1180 #window-conversation 0 ["DIV.ui-drawer__panel@420-840","HEADER.ui-drawer__header@421-840","BUTTON.ui-drawer__close@802-832"]
+6-assistant-dock-b 1280x800 #window -15 ["DIV.ui-drawer__panel@864-1284","HEADER.ui-drawer__header@865-1284","DIV.ui-drawer__body@865-1284"]
+6-assistant-dock-b 1280x800 #window-conversation -15 ["DIV.ui-drawer__panel@861-1281","HEADER.ui-drawer__header@862-1281","DIV.ui-drawer__body@862-1281"]
+6-assistant-dock-b 1920x1080 #window -15 ["DIV.ui-drawer__panel@1501-1921","HEADER.ui-drawer__header@1502-1921","DIV.ui-drawer__body@1502-1921"]
+6-assistant-dock-b 1920x1080 #window-conversation -15 ["DIV.ui-drawer__panel@1504-1924","HEADER.ui-drawer__header@1505-1924","DIV.ui-drawer__body@1505-1924"]
+checked 465
