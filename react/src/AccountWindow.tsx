@@ -54,7 +54,9 @@ export function AccountWindow({
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
-    if (!focusAfterAction) return;
+    const held = document.activeElement as HTMLElement | null;
+    const kept = !!held && !!panel.current?.contains(held) && held.checkVisibility?.() !== false;
+    if (kept && !focusAfterAction) return;
     if (view === 'sections') rail.current?.querySelector<HTMLElement>('[aria-current="true"]')?.focus();
     else back.current?.focus();
   }, [view, currentId, focusAfterAction]);
