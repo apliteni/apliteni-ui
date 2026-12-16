@@ -129,7 +129,8 @@ export function disabledRules(css) {
  * not repaint" no matter what the rule says. The search goes up, then in. #429
  */
 function enable(el) {
-  const host = el.closest(DISABLED_STATE) || el.querySelector(DISABLED_STATE);
+  const host = el.closest(DISABLED_STATE) || el.querySelector(DISABLED_STATE)
+    || el.closest(`:has(${DISABLED_STATE})`)?.querySelector(DISABLED_STATE);
   if (!host) return () => {};
   const undo = DISABLED_SPELLINGS.filter((s) => host.matches(s.inDom)).map((s) => s.off(host));
   return () => undo.forEach((f) => f());
