@@ -80,13 +80,15 @@
 
 <!-- rule: value-not-legend -->
 
-**Rule:** Write the last values on one or two lines when the latest value matters. Otherwise, or for more lines, draw a key.
+**Rule:** Write the last values on up to two lines when they matter. Otherwise, draw a key.
 
-**Why:** A key sends the eye away and back and gives no amount, but a tap shows the values at that point.
+**Why:** A key sends the eye away and back with no amount, but a tap shows the values there.
 
 **Do:** Balance with a key and last values, and seasonal spend with a key.
 
 **Don't:** The same two lines without values.
+
+**Except:** A line beside its figure in a table row.
 
 ## Compare up to three lines
 

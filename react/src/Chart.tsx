@@ -151,7 +151,9 @@ type ChartColumnVariants =
   } & Grouping & ChartPickable
   | { variant: 'spark'; periods: readonly ChartPeriod[]; series: readonly ChartSeries[] } & ChartPickable
   | { variant: 'bridge'; steps: readonly ChartBridgeStep[]; tones?: ChartBridgeTones } & ChartPickable
-  | { variant: 'line'; look?: ChartLineLook; widePlot?: boolean; periods: readonly ChartPeriod[]; series: readonly ChartLookSeries[] } & Grouping & ChartPickable
+  | {
+    variant: 'line'; look?: ChartLineLook; widePlot?: boolean; periods: readonly ChartPeriod[]; series: readonly ChartLookSeries[];
+  } & Grouping & ChartPickable
   | { variant: 'area'; look?: ChartAreaLook; periods: readonly ChartPeriod[]; series: readonly ChartLookSeries[] } & Grouping & ChartPickable
   | { variant: 'stacked'; look?: ChartStackedLook; periods: readonly ChartPeriod[]; series: readonly ChartLookSeries[] } & Grouping & ChartPickable
   | {
@@ -185,7 +187,9 @@ type ChartFlowVariant = {
     onSelect?: (id: string) => void;
   };
 
-export type ChartProps = ChartCommon & (ChartColumnVariants | ChartFlowVariant);
+type ChartFocus = { focusable?: boolean };
+
+export type ChartProps = ChartCommon & ((ChartColumnVariants & ChartFocus) | ChartFlowVariant);
 
 /** `state` is the word the chart prints for a period that is not final. */
 type Column = {
@@ -249,11 +253,12 @@ type Frame = {
 
 /** The plot's height when the caller names none. */
 const HEIGHT = { bars: 216, bridge: 216, spark: 32, line: 216, area: 216, stacked: 216, donut: 216 };
+const INLINE_HEIGHT = 24;
 /** Room for a stroke at the band's edges, so a full-height bar is not shaved. */
 const PAD = 2;
 /** The point on the active value of a line series or a spark, and the inset a chart with a line keeps for its reach. */
 const OPEN_R = 4;
-const insetOf = (lines: readonly Line[]) => (lines.length ? OPEN_R + 1 : PAD);
+const insetOf = (lines: readonly Line[], inline: boolean) => (lines.length || inline ? OPEN_R + 1 : PAD);
 const openPoint = (m: Mark | undefined, x: (column: number) => number, y: (value: number) => number) =>
   m?.kind === 'dot' && point('open', m.tone, x(m.column), y(m.value), OPEN_R, true);
 /**
@@ -415,6 +420,26 @@ function printsBelow(bar: { from: number; to: number }) {
 }
 
 /** The readout's words for a period that is not final: the state, then why. */
+function valuesOf(marks: readonly Mark[], column: number, format: (n: number) => string, totalLabel: string, plain: boolean) {
+  return marks.filter((m) => m.column === column).map((m) => {
+    if (m.kind === 'slice') return [format(m.value), m.detail].filter(Boolean).join(', ');
+    if (!m.rows) return plain ? format(m.value) : `${m.name} ${format(m.value)}`;
+    return [...m.rows.map((r) => `${r.name} ${r.text}`), ...(m.total ? [`${totalLabel} ${m.total}`] : [])].join('. ');
+  }).join('. ') || 'No value';
+}
+
+function plotName(title: string, spark: boolean, marks: readonly Mark[], format: (n: number) => string, listed: string | false) {
+  if (listed) return `${title}. ${listed}.`;
+  return spark && marks.length > 0 ? `${title}. ${format(marks[0].value)} to ${format(marks[marks.length - 1].value)}.` : title;
+}
+
+const frameFocus = (label: string | false) => (label
+  ? { className: 'ui-chart__frame ui-tip-host ui-focusable', tabIndex: 0, role: 'group', 'aria-label': label }
+  : { className: 'ui-chart__frame ui-tip-host' });
+
+const spreadCentre = (column: number, count: number, inset: number, width: number) =>
+  (count > 1 ? inset + (column * (width - inset * 2)) / (count - 1) : width / 2);
+
 function stateOf(column: Column | undefined) {
   if (!column?.state) return '';
   return column.note ? `${column.state} — ${column.note}` : column.state;
@@ -582,7 +607,8 @@ function lookFrame(
   return {
     columns,
     scale: share ? { min: 0, max: 1, step: 0.25, ticks: [0, 0.25, 0.5, 0.75, 1] }
-      : chartScale([...reach, 0], { zero: true, ticks: 4 }),
+      : look === 'inline' ? chartScale(reach, { zero: false, nice: false, floor: CHART_FLOOR })
+        : chartScale([...reach, 0], { zero: true, ticks: 4 }),
     bars: [],
     lines: [],
     links: false,
@@ -681,13 +707,16 @@ export function Chart(props: ChartProps) {
   // `months` is the deprecated name of `bars`: it draws the same chart, with the same class.
   const variant = !props.variant || props.variant === 'months' ? 'bars' : props.variant;
   const spark = variant === 'spark';
+  const inline = props.variant === 'line' && props.look === 'inline';
+  const bare = spark || inline;
+  const focusable = (props as ChartFocus).focusable !== false;
   /** The bars chart's rows look draws a bar across for each period. */
   const named = props.variant === undefined || props.variant === 'bars' || props.variant === 'months' ? props.look === 'rows' : false;
   /** The bars chart's look A columns: bars share the card and the plot fits it. */
   const fit = variant === 'bars' && !named;
   const showValues = fit && 'values' in props && props.values === true;
-  const plotHeight = height ?? HEIGHT[variant];
-  const showTable = table ?? !spark;
+  const plotHeight = height ?? (inline ? INLINE_HEIGHT : HEIGHT[variant]);
+  const showTable = table ?? !bare;
   const [view, setView] = useState<'chart' | 'table'>('chart');
   const asTable = showTable && view === 'table';
 
@@ -795,7 +824,9 @@ export function Chart(props: ChartProps) {
     ? Math.max(lanes * 2, Math.min(colWidth * FIT_SHARE, cap * lanes + LANE_GAP * (lanes - 1)))
     : Math.max(4, Math.min(colWidth * BAR_SHARE, colWidth - 6, cap * lanes + LANE_GAP * (lanes - 1)));
   const barWidth = Math.max(1, (groupWidth - LANE_GAP * (lanes - 1)) / lanes);
-  const centre = useCallback((column: number) => column * colWidth + colWidth / 2, [colWidth]);
+  const inset = insetOf(lines, inline);
+  const centre = useCallback((column: number) => (inline ? spreadCentre(column, count, inset, plotWidth)
+    : column * colWidth + colWidth / 2), [inline, count, inset, plotWidth, colWidth]);
   /** A bar's left edge: each band centres the lanes it actually has. */
   const barX = useCallback((bar: { column: number; lane: number; lanes: number }) => centre(bar.column)
     - (bar.lanes * barWidth + LANE_GAP * (bar.lanes - 1)) / 2
@@ -823,7 +854,6 @@ export function Chart(props: ChartProps) {
   // gives that room back to its bars.
   const roomTop = (groupFrom >= 0 ? GROUP_ROOM : 0) + ([...printed].some((id) => !under.has(id)) ? VALUE_ROOM : 0);
   const roomBottom = [...printed].some((id) => under.has(id)) ? VALUE_ROOM : 0;
-  const inset = insetOf(lines);
   const y = useCallback((value: number) => inset + roomTop + ((scale.max - value) / span)
     * (plotHeight - inset * 2 - roomTop - roomBottom), [inset, scale.max, span, plotHeight, roomTop, roomBottom]);
   const zero = y(Math.min(Math.max(0, scale.min), scale.max));
@@ -1068,17 +1098,14 @@ export function Chart(props: ChartProps) {
 
   /* -- the keyboard, which is the one tab stop ----------------------------- */
 
+  const valuesAt = useCallback((column: number) => valuesOf(marks, column, format, totalLabel, inline), [marks, format, totalLabel, inline]);
+
   const announce = useCallback((column: number, picked: number | null = pick) => {
     const where = columns[column];
     if (!where) return;
-    const values = marks.filter((m) => m.column === column).map((m) => {
-      if (m.kind === 'slice') return [format(m.value), m.detail].filter(Boolean).join(', ');
-      if (!m.rows) return `${m.name} ${format(m.value)}`;
-      return [...m.rows.map((r) => `${r.name} ${r.text}`), ...(m.total ? [`${totalLabel} ${m.total}`] : [])].join('. ');
-    }).join('. ') || 'No value';
     const state = stateOf(where);
-    setSaid(`${where.label}. ${values}.${state ? ` ${state}.` : ''}${picked === column ? ' Selected.' : ''}`);
-  }, [columns, marks, format, pick, totalLabel]);
+    setSaid(`${where.label}. ${valuesAt(column)}.${state ? ` ${state}.` : ''}${picked === column ? ' Selected.' : ''}`);
+  }, [columns, valuesAt, pick]);
 
   /** The column focus opens on: the cursor, or the nearest column in view when
    *  the plot is scrolled away from it, so the readout stands beside its mark. */
@@ -1286,10 +1313,7 @@ export function Chart(props: ChartProps) {
       <div
         ref={frameEl}
         hidden={asTable}
-        className="ui-chart__frame ui-tip-host ui-focusable"
-        tabIndex={0}
-        role="group"
-        aria-label={`${title}. Arrow keys step through the ${columns.length} ${noun}.`}
+        {...frameFocus(focusable && `${title}. Arrow keys step through the ${columns.length} ${noun}.`)}
         onKeyDown={onKeyDown}
         onFocus={(event) => {
           if (event.target !== event.currentTarget) return;
@@ -1316,7 +1340,7 @@ export function Chart(props: ChartProps) {
           setSaid('');
         }}
       >
-        {!spark && columnsLayout && scale.ticks.length > 0 && (
+        {!bare && columnsLayout && scale.ticks.length > 0 && (
           <div className="ui-chart__axis" aria-hidden="true">
             {[...scale.ticks].reverse().map((tick) => (
               <span key={tick} className="ui-chart__tick">{axisFormat(tick)}</span>
@@ -1353,9 +1377,7 @@ export function Chart(props: ChartProps) {
               /* A rows or ring look draws its own box, and each row in it is the floor already. */
               {...box && { width: px(box.w), height: px(box.h), viewBox: `0 0 ${px(box.w)} ${px(box.h)}` }}
               role="img"
-              aria-label={spark && marks.length > 0
-                ? `${title}. ${format(marks[0].value)} to ${format(marks[marks.length - 1].value)}.`
-                : title}
+              aria-label={plotName(title, spark, marks, format, !focusable && columns.map((c, i) => `${c.label}: ${valuesAt(i)}`).join('. '))}
               onMouseMove={(event) => {
                 if (Date.now() < ignoreMouseUntil.current) return;
                 show(markAt(event.target));
@@ -1406,7 +1428,7 @@ export function Chart(props: ChartProps) {
                   frame belongs to focus. The band is a quiet fill rather than
                   the accent, which the chart spends on a series, and the picked
                   label carries the weight that survives with no colour at all. */}
-              {!spark && columnsLayout && pick !== null && pick >= 0 && pick < count && (
+              {!bare && columnsLayout && pick !== null && pick >= 0 && pick < count && (
                 <rect className="ui-chart__band"
                   x={px(pick * colWidth)} width={px(colWidth)}
                   y="0" height={px(plotHeight)} />
@@ -1432,11 +1454,11 @@ export function Chart(props: ChartProps) {
                   the one rule every reference keeps. Both go under every mark: the
                   bars stop ZERO_INSET short of zero so no bar can cover it, and a
                   line or a dot crossing a rule paints over it. */}
-              {!spark && columnsLayout && scale.ticks.filter((tick) => tick !== 0).map((tick) => (
+              {!bare && columnsLayout && scale.ticks.filter((tick) => tick !== 0).map((tick) => (
                 <line key={`grid-${tick}`} className="ui-chart__grid"
                   x1="0" x2={px(plotWidth)} y1={px(y(tick))} y2={px(y(tick))} />
               ))}
-              {!spark && columnsLayout && scale.ticks.includes(0) && (
+              {!bare && columnsLayout && scale.ticks.includes(0) && (
                 <line className="ui-chart__zero"
                   x1="0" x2={px(plotWidth)} y1={px(y(0))} y2={px(y(0))} />
               )}
@@ -1541,7 +1563,7 @@ export function Chart(props: ChartProps) {
               <Shares look={look} format={format} swatch={<KeyMark shape="fill" />} />
             )}
 
-            {!spark && columnsLayout && (
+            {!bare && columnsLayout && (
               <div className={cx('ui-chart__periods', every > 1 && 'ui-chart__periods--step')} aria-hidden="true">
                 {columns.map((column, i) => (
                   <span key={`${column.label}-${i}`}
