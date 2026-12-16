@@ -12,10 +12,12 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { globSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadCsf } from 'storybook/internal/csf-tools';
+import { sortStoriesV7 } from 'storybook/preview-api';
+import mainConfig from '../.storybook/main.js';
 import { KEPT, REDIRECTS, redirectedSearch } from '../.storybook/redirects.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,6 +29,35 @@ const idsIn = (file) => loadCsf(readFileSync(path.join(root, file), 'utf8'), { f
 const metaTitleOf = (file) => loadCsf(readFileSync(path.join(root, file), 'utf8'), { fileName: file, makeTitle: t => t })
   .parse().meta.title;
 const published = new Set(files.flatMap(idsIn));
+
+// #1157 fixes the top-level reading order. The second-level order of each section
+// stays in the storySorts config, so the checks hold the fixed top level and the
+// config's own second-level lists. A title in no list falls after the listed ones.
+const TOP_SECTIONS = ['Foundations', 'Guidelines', 'Components', 'Showcases'];
+const subsectionsIn = (order) => {
+  const subsections = {};
+  order.forEach((item, i) => {
+    if (typeof item === 'string' && Array.isArray(order[i + 1])) subsections[item] = order[i + 1];
+  });
+  return subsections;
+};
+const sectionsOf = (entries) => [...new Set(entries.map((e) => e.title.split('/')[0]))];
+const subsectionsOf = (entries, section) => [...new Set(
+  entries.filter((e) => e.title.split('/')[0] === section).map((e) => e.title.split('/')[1]),
+)];
+// Asserts the fixed top-level order, and in each section the second-level titles
+// the config lists lead in the listed order.
+const checkOrder = (entries, order) => {
+  assert.deepEqual(sectionsOf(entries), TOP_SECTIONS,
+    'top-level sections are Foundations, Guidelines, Components, Showcases');
+  const subsections = subsectionsIn(order);
+  for (const section of TOP_SECTIONS) {
+    const observed = subsectionsOf(entries, section);
+    const listed = subsections[section].filter((t) => observed.includes(t));
+    assert.deepEqual(observed.slice(0, listed.length), listed,
+      `${section} second-level titles follow the order list`);
+  }
+};
 
 const missingTargets = (redirects, ids) => Object.entries(redirects).filter(([, to]) => !ids.has(to)).map(([from, to]) => `${from} -> ${to}`);
 
@@ -41,6 +72,38 @@ test('the sidebar has Components, Foundations, Guidelines and Showcases, and no 
   assert.deepEqual(sections, ['Components', 'Foundations', 'Guidelines', 'Showcases']);
   const clash = titles.filter((t, i) => titles.indexOf(t) !== i);
   assert.deepEqual([...new Set(clash)], [], 'two story files declare the same title');
+});
+
+// #1157: the sidebar reads its top-level order from storySorts in main.js, so the
+// sections show Foundations, Guidelines, Components, Showcases — Foundations first.
+// The check applies Storybook's own sorter to the titles the walk finds, not a
+// re-read of the strings in main.js, so a config Storybook ignores cannot pass.
+// Limits: the sorter check reads the config, not the built sidebar; the built-index
+// check below covers the build and skips when storybook-static is not built.
+test('the storySorts config orders the sections and their second-level titles', () => {
+  assert.ok(Array.isArray(mainConfig.storySorts) && mainConfig.storySorts.length === 1,
+    'main.js declares one storySorts sorter');
+  const entries = files.map((file, i) => ({
+    id: `walk-${i}`, title: metaTitleOf(file), name: 'Default', importPath: file,
+  }));
+  const sorted = sortStoriesV7(entries, mainConfig.storySorts[0], files);
+  checkOrder(sorted, mainConfig.storySorts[0].order);
+});
+
+// The built index.json is the order Storybook really emitted, so a build where
+// Storybook ignores main.js storySorts fails here even if the sorter check passes.
+// npm test runs before build-storybook, so it skips here; STORYBOOK_BUILT=1 turns
+// the skip into a failure and make check re-runs it after the build.
+const builtIndex = path.join(root, 'storybook-static', 'index.json');
+test('the built storybook index keeps the same order', {
+  skip: !process.env.STORYBOOK_BUILT && !existsSync(builtIndex)
+    ? 'storybook-static/index.json is not built; build Storybook or set STORYBOOK_BUILT=1'
+    : false,
+}, () => {
+  assert.ok(existsSync(builtIndex), 'STORYBOOK_BUILT=1 but storybook-static/index.json is missing');
+  const built = JSON.parse(readFileSync(builtIndex, 'utf8'));
+  const entries = Object.values(built.entries).map((e) => ({ title: e.title }));
+  checkOrder(entries, mainConfig.storySorts[0].order);
 });
 
 // Storybook shows a file with one story as one sidebar entry only when the story's
