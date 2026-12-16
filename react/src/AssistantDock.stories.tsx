@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { AssistantDock, AssistantTools, type AssistantTurn } from './AssistantDock';
 import { Badge } from './primitives/Badge';
 import { Card } from './primitives/Card';
+import { VIEWPORTS, at } from './story-viewports';
 
 const QUESTION = 'Which invoices are overdue this month?';
 const ANSWER = 'Three invoices are overdue this month. Together they come to €4,250.00. The oldest is INV-2043 for Contoso Studio, which is 12 days late.';
@@ -105,18 +106,11 @@ const meta = {
   render: (args) => <Sample {...args} />,
   parameters: {
     layout: 'fullscreen',
-    viewport: { options: {
-      phone: { name: 'Phone', styles: { width: '390px', height: '844px' }, type: 'mobile' },
-      tablet: { name: 'Tablet', styles: { width: '820px', height: '1180px' }, type: 'tablet' },
-      laptop: { name: 'Laptop', styles: { width: '1280px', height: '800px' }, type: 'desktop' },
-      large: { name: 'Large screen', styles: { width: '1920px', height: '1080px' }, type: 'desktop' },
-    } },
+    viewport: { options: VIEWPORTS },
   },
 } satisfies Meta<typeof Sample>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-const at = (value: 'phone' | 'tablet' | 'laptop' | 'large') => ({ viewport: { value, isRotated: false } });
 
 export const Empty: Story = {};
 export const Thinking: Story = { args: { phase: 'thinking' } };
