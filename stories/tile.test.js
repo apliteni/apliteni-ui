@@ -72,7 +72,7 @@ async function open(browser, options, port) {
   const ctx = await browser.newContext({ ...options, timezoneId: 'UTC' });
   const page = await ctx.newPage();
   await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${STORY}&viewMode=story&globals=theme:light`, { waitUntil: 'load' });
-  await page.getByRole('button', { name: 'Payment reminders' }).waitFor();
+  await page.locator('.ui-tile').first().waitFor();
   await page.addScriptTag({ path: env.UI_WEB_VITALS });
   await page.evaluate(() => window.webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true }));
   return { ctx, page };
@@ -107,14 +107,14 @@ async function press(page, locator, how) {
   }
 }
 
-async function walk(page, name, how, width) {
-  const off = page.getByRole('button', { name: 'Payment reminders', exact: true });
-  const on = page.getByRole('button', { name: 'Payment reminders On', exact: true });
+async function walk(page, name, how, width, forced) {
+  const off = page.getByRole('button', { name: 'Payment reminders Email a client before an invoice is due.', exact: true });
+  const on = page.getByRole('button', { name: 'Payment reminders On Email a client before an invoice is due.', exact: true });
   const dialog = page.getByRole('dialog', { name: 'Payment reminders' });
   let state = await step(page, `${name}, load`, await read(page), { open: false });
   assert.equal(state.columns, width > 860 ? 3 : width > 560 ? 2 : 1, `${name}: the tiles stand in ${state.columns} columns`);
   assert.ok(state.shortest >= 44, `${name}: a tile is ${state.shortest} px high, under 44`);
-  assert.equal(await page.getByRole('button', { name: 'Receipt matching' }).isDisabled(), true, `${name}: the tile with a reason is enabled`);
+  assert.equal(await page.getByRole('button', { name: /^Receipt matching / }).isDisabled(), true, `${name}: the tile with a reason is enabled`);
 
   if (how === 'key') {
     await page.keyboard.press('Tab');
@@ -127,7 +127,27 @@ async function walk(page, name, how, width) {
     state = await step(page, `${name}, Shift+Tab`, state, { open: false });
   }
 
-  await press(page, off, how);
+  if (forced) {
+    await off.scrollIntoViewIfNeeded();
+    const box = await off.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    const outlined = await off.evaluate((tile) => new Promise((done) => {
+      const end = performance.now() + 1000;
+      const look = () => {
+        const style = getComputedStyle(tile);
+        if (style.outlineStyle === 'solid' && style.outlineWidth === '2px' && style.outlineOffset === '-4px') done(true);
+        else if (performance.now() > end) done(`${style.outlineStyle} ${style.outlineWidth} ${style.outlineOffset}`);
+        else requestAnimationFrame(look);
+      };
+      look();
+    }));
+    assert.equal(outlined, true, `${name}: a held tile shows no Highlight outline in forced colours`);
+    assert.ok(['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(await off.evaluate((tile) => getComputedStyle(tile).transform)), `${name}: a held tile shrinks under reduced motion`);
+    await page.mouse.up();
+  } else {
+    await press(page, off, how);
+  }
   await dialog.waitFor();
   state = await step(page, `${name}, open`, state, { open: true });
   for (let n = 0; n < 5; n += 1) {
@@ -157,7 +177,7 @@ async function walk(page, name, how, width) {
 let pw = null;
 try { pw = await import(env.UI_PLAYWRIGHT || 'playwright'); } catch { pw = null; }
 
-test('a tile opens its setup and keeps the focus and the page still, by key, by pointer and under reduced motion on each device',
+test('a tile opens its setup and keeps the focus and the page still, by key, by pointer and under reduced motion with forced colours on each device',
   { skip: !mode && 'set TILE_WALK=1, or TILE_WALK=phone' },
   async () => {
     assert.ok(pw, 'no Playwright could be resolved: point UI_PLAYWRIGHT at its index.mjs');
@@ -175,11 +195,11 @@ test('a tile opens its setup and keeps the focus and the page still, by key, by 
       browser = await pw.chromium.launch({ executablePath: env.UI_CHROME });
       for (const [device, options] of matrix(pw)) {
         assert.ok(options, `${device}: Playwright has no such device`);
-        const runs = [['key', 'no-preference'], [options.hasTouch ? 'tap' : 'click', 'no-preference'], ['click', 'reduce']];
-        for (const [how, motion] of runs) {
-          const { ctx, page } = await open(browser, { ...options, reducedMotion: motion }, port);
+        const runs = [['key', 'no-preference'], [options.hasTouch ? 'tap' : 'click', 'no-preference'], ['click', 'reduce', 'active']];
+        for (const [how, motion, forced = 'none'] of runs) {
+          const { ctx, page } = await open(browser, { ...options, reducedMotion: motion, forcedColors: forced }, port);
           try {
-            await walk(page, `${device}, ${how}, ${motion}`, how, options.viewport.width);
+            await walk(page, `${device}, ${how}, ${motion}, forced colours ${forced}`, how, options.viewport.width, forced === 'active');
             walked += 1;
           } finally {
             await ctx.close();

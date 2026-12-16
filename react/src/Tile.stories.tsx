@@ -51,9 +51,8 @@ function Rules({ count = 3, startOn = [], startOpen }: SampleProps) {
       <Button variant={isOn ? 'danger' : 'primary'} onClick={turn}>{isOn ? 'Turn off' : 'Turn on'}</Button>
     </>}>
       <p>{rule?.line}</p>
-      {rule?.key === 'reminders' && <div style={{ maxWidth: 'calc(5 * var(--space-8))' }}>
-        <TextField label="Days before the due date" type="number" value={days} onChange={(event) => setDays(event.target.value)} />
-      </div>}
+      {rule?.key === 'reminders'
+        && <TextField label="Days before the due date" type="number" value={days} onChange={(event) => setDays(event.target.value)} />}
     </Modal>
   </main>;
 }

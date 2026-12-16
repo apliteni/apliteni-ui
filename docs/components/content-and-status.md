@@ -260,9 +260,10 @@ place of its line, in the body ink. Above 860px the tiles stand in one row. From
 stand in 2 columns, and from 560px down in one column. A long name wraps, and the tile grows.
 
 **Keyboard and screen reader.** Each tile is one Tab stop, a button with `aria-haspopup="dialog"`.
-Enter, Space and a click call `onOpen`. The name is the tile name, followed by the On word when the
-tile is on, and the line is its description. A tile with `disabledReason` is a disabled button: it
-is not a Tab stop and calls nothing, and its description is the reason. The `Modal` gives the focus
+Enter, Space and a click call `onOpen`. The name comes from the content, so it holds each visible
+word: the tile name, the On word when the tile is on, and the line. A person who says what they see
+reaches the tile. A tile with `disabledReason` is a disabled button: it is not a Tab stop and calls
+nothing, and its name holds the reason. The `Modal` gives the focus
 back to the tile when it closes. Under reduced motion the press does not shrink the tile.
 
 ## Badge, pill and status dot

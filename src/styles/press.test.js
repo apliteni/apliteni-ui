@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { AA_TEXT, colourOf, ratio, tokensFor, substitute } from '../../stories/lib/contrast.js';
 import { geometryOf, layersOf } from '../../scripts/lib/box-shadow.js';
+import { splitSelectorList } from '../../scripts/lib/selector-list.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
@@ -54,6 +55,17 @@ test('a press is the shrink or nothing, and the kit has five shrinks', () => {
   assert.equal(shrinks.length, 5, `the shrinks moved: ${shrinks.join(' | ')}`);
   for (const subject of ['.ui-btn:active', '.ui-glyph-action:active:enabled', '.ui-theme-choice__option:active .ui-theme-choice__pic', '.ui-card--interactive:active', '.ui-tile:enabled:active']) {
     assert.ok(shrinks.includes(subject), `${subject} no longer shrinks`);
+  }
+});
+
+test('a press that loses its fill in forced colours keeps a Highlight outline and the focus ring', () => {
+  const forced = (css) => [...decomment(css).matchAll(/@media \(forced-colors: active\)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)]
+    .flatMap(([, inner]) => rulesOf(inner));
+  for (const [file, subject] of [['src/styles/button.css', '.ui-btn:active'], ['src/styles/card.css', '.ui-card--interactive:active'], ['src/styles/tile.css', '.ui-tile:enabled:active']]) {
+    const outlines = forced(read(file))
+      .filter(({ selector }) => splitSelectorList(selector).includes(`${subject}:not(:focus-visible)`))
+      .flatMap(({ body }) => declared(body, 'outline'));
+    assert.deepEqual(outlines, ['2px solid Highlight'], `${file}: ${subject} has no Highlight outline in forced colours, so a press under reduced motion shows nothing`);
   }
 });
 
