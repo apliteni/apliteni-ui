@@ -17,9 +17,11 @@ export type RangeSliderProps = Omit<InputHTMLAttributes<HTMLInputElement>,
 const PAGE_STEPS = 10;
 const decimalsOf = (n: number) => (String(n).split('.')[1] ?? '').length;
 const snap = (next: number, min: number, max: number, step: number) => {
-  const top = min + Math.max(0, Math.floor((max - min) / step)) * step;
-  const onStep = min + Math.round((next - min) / step) * step;
-  return Number(Math.min(top, Math.max(min, onStep)).toFixed(Math.max(decimalsOf(min), decimalsOf(step))));
+  const places = Math.max(decimalsOf(min), decimalsOf(step));
+  const exact = (n: number) => Number(n.toFixed(places + 6));
+  const steps = (n: number) => exact((n - min) / step);
+  const index = Math.min(Math.max(0, Math.floor(steps(max))), Math.max(0, Math.round(steps(next))));
+  return Number((min + index * step).toFixed(places));
 };
 const ratioOf = (value: number, min: number, max: number) => (max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0);
 

@@ -57,6 +57,23 @@ it('keeps each key result on the step sequence when the maximum is off it', () =
   expect(change.mock.calls.map(([value]) => value)).toEqual([9, 0, 9]);
 });
 
+it('reaches a decimal maximum and sends decimal values with no float noise', () => {
+  const change = vi.fn();
+  function Share({ start, max, step }: { start: number; max: number; step: number }) {
+    const [value, setValue] = useState(start);
+    return <RangeSlider label="Share" min={0} max={max} step={step} value={value} onChange={next => { setValue(next); change(next); }} />;
+  }
+  render(<Share start={0.2} max={0.3} step={0.1} />);
+  const tenths = screen.getByRole('slider', { name: 'Share' });
+  fireEvent.change(tenths, { target: { value: '0.3' } });
+  fireEvent.keyDown(tenths, { key: 'PageDown' });
+  fireEvent.keyDown(tenths, { key: 'PageUp' });
+  cleanup();
+  render(<Share start={0.2} max={1} step={0.01} />);
+  fireEvent.keyDown(screen.getByRole('slider', { name: 'Share' }), { key: 'PageUp' });
+  expect(change.mock.calls.map(([value]) => value)).toEqual([0.3, 0, 0.3, 0.3]);
+});
+
 it('lets the caller own Page Up and Page Down when its own key handler prevents them', () => {
   const change = vi.fn();
   render(<Balance onChange={change} onKeyDown={event => event.preventDefault()} />);
