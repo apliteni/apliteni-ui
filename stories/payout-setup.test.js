@@ -1,0 +1,179 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { env } from 'node:process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const built = path.join(root, 'storybook-static');
+const mode = env.PAYOUT_SETUP;
+const STORY = 'apps-payout-setup--laptop';
+
+const touch = { hasTouch: true, isMobile: true, deviceScaleFactor: 3 };
+const SIZES = [
+  ['phone', { viewport: { width: 390, height: 844 }, ...touch }],
+  ['phone landscape', { viewport: { width: 844, height: 390 }, ...touch }],
+  ['tablet', { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }],
+  ['laptop', { viewport: { width: 1280, height: 800 } }],
+  ['large screen', { viewport: { width: 1920, height: 1080 } }],
+  ['small phone', { viewport: { width: 360, height: 800 }, ...touch }],
+  ['iPhone Duo outer screen', { viewport: { width: 466, height: 678 }, ...touch }],
+  ['iPhone Duo inner screen', { viewport: { width: 890, height: 626 }, ...touch }],
+  ['foldable inner screen', { viewport: { width: 984, height: 1016 }, ...touch }],
+  ['laptop 1536', { viewport: { width: 1536, height: 864 } }],
+  ['big screen', { viewport: { width: 2560, height: 1440 } }],
+];
+const DEVICES = ['iPad Pro 11', 'iPad Pro 11 landscape', 'Galaxy Z Fold 7', 'Galaxy Z Fold 7 Cover', 'Galaxy Z Flip 7', 'Galaxy Z Flip 7 Cover'];
+
+const matrix = (pw) => (mode === 'phone'
+  ? SIZES.slice(0, 2)
+  : [...SIZES, ...DEVICES.map((name) => [name, pw.devices[name]])]);
+
+const readPage = () => {
+  window.__fixedIds ??= new WeakMap();
+  window.__fixedCount ??= 0;
+  const fixed = {};
+  for (const el of document.querySelectorAll('body *')) {
+    const style = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    if (style.position !== 'fixed' || style.visibility === 'hidden' || !r.width || !r.height) continue;
+    if (!window.__fixedIds.has(el)) window.__fixedIds.set(el, (window.__fixedCount += 1));
+    fixed[window.__fixedIds.get(el)] = [r.left, r.top];
+  }
+  const steps = document.querySelector('ol[aria-label="Setup steps"]');
+  const provider = document.querySelector('section[aria-labelledby]');
+  const box = (el) => {
+    const r = el.getBoundingClientRect();
+    return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+  };
+  const target = (el) => {
+    const r = el.getBoundingClientRect();
+    const after = getComputedStyle(el, '::after');
+    return Math.min(Math.max(r.width, parseFloat(after.width) || 0), Math.max(r.height, parseFloat(after.height) || 0));
+  };
+  const active = document.activeElement;
+  return {
+    sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    cls: window.__cls ?? 0,
+    fixed,
+    wide: innerWidth > 860,
+    steps: box(steps),
+    provider: box(provider),
+    inSteps: Boolean(steps.contains(active)),
+    focus: active?.getAttribute('aria-label') ?? active?.textContent?.trim() ?? null,
+    open: [...steps.querySelectorAll('[aria-expanded="true"]')].map((el) => el.getAttribute('aria-label')),
+    coarse: matchMedia('(pointer: coarse)').matches,
+    targets: [...steps.querySelectorAll('button:not(:disabled)')].filter((el) => el.getClientRects().length > 0).map(target),
+  };
+};
+
+async function open(browser, options, port) {
+  const ctx = await browser.newContext({ ...options, timezoneId: 'UTC' });
+  const page = await ctx.newPage();
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${STORY}&viewMode=story&globals=theme:light`, { waitUntil: 'load' });
+  await page.locator('.ui-app__main h1').waitFor();
+  await page.addScriptTag({ path: env.UI_WEB_VITALS });
+  await page.evaluate(() => window.webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true }));
+  return { ctx, page };
+}
+
+const read = (page) => page.evaluate(readPage);
+
+async function step(page, name, before, { within }) {
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+  const after = await read(page);
+  assert.equal(after.sideways, false, `${name}: the page scrolls sideways`);
+  assert.ok(after.cls < 0.1, `${name}: layout shift ${after.cls}`);
+  for (const [id, [x, y]] of Object.entries(before.fixed)) {
+    if (!after.fixed[id]) continue;
+    const [x2, y2] = after.fixed[id];
+    assert.ok(Math.abs(x2 - x) <= 1 && Math.abs(y2 - y) <= 1, `${name}: fixed element ${id} moved from ${x},${y} to ${x2},${y2}`);
+  }
+  if (within) assert.ok(after[within], `${name}: the focus is not ${within}`);
+  if (after.coarse) assert.ok(after.targets.every((side) => side >= 44), `${name}: a target is ${Math.min(...after.targets)} px, under 44`);
+  return after;
+}
+
+async function press(page, locator, how) {
+  if (how === 'key') {
+    await locator.focus();
+    await page.keyboard.press('Enter');
+  } else if (how === 'tap') {
+    await locator.tap();
+  } else {
+    await locator.click();
+  }
+}
+
+const REVIEW = '3. Account review, Waiting for provider, step 3 of 5';
+const BLOCKED = '4. Identity check, Blocked, step 4 of 5';
+const WAITING = '4. Identity check, Waiting for provider, step 4 of 5';
+
+async function walk(page, name, how) {
+  let state = await step(page, `${name}, load`, await read(page), {});
+  if (state.wide) {
+    assert.ok(state.provider.left >= state.steps.right && Math.abs(state.provider.top - state.steps.top) <= 1,
+      `${name}: the provider details do not stand beside the steps`);
+  } else {
+    assert.ok(state.provider.top >= state.steps.bottom, `${name}: the provider details do not stand below the steps`);
+  }
+  assert.deepEqual(state.open, ['2. Bank connection, Current, step 2 of 5'], `${name}: the current step is not open at the load`);
+
+  await press(page, page.getByRole('button', { name: REVIEW }), how);
+  state = await step(page, `${name}, open the waiting step`, state, { within: 'inSteps' });
+  assert.deepEqual(state.open, [REVIEW], `${name}: the waiting step did not open`);
+
+  await press(page, page.getByRole('button', { name: BLOCKED }), how);
+  state = await step(page, `${name}, open the blocked step`, state, { within: 'inSteps' });
+  await press(page, page.getByRole('button', { name: 'Upload' }), how);
+  await page.getByRole('button', { name: WAITING }).waitFor();
+  state = await step(page, `${name}, Upload`, state, { within: 'inSteps' });
+  assert.deepEqual(state.open, [WAITING], `${name}: the identity check is not open and waiting after Upload`);
+  assert.equal(state.focus, WAITING, `${name}: the focus did not go to the open step after Upload`);
+
+  await page.keyboard.press('Escape');
+  state = await step(page, `${name}, Escape`, state, { within: 'inSteps' });
+  assert.deepEqual(state.open, [WAITING], `${name}: Escape changed the open step`);
+}
+
+let pw = null;
+try { pw = await import(env.UI_PLAYWRIGHT || 'playwright'); } catch { pw = null; }
+
+test('the payout setup keeps the provider details beside or below the steps, the focus in the steps and the page still, by key, by pointer and under reduced motion on each device',
+  { skip: !mode && 'set PAYOUT_SETUP=1, or PAYOUT_SETUP=phone' },
+  async () => {
+    assert.ok(pw, 'no Playwright could be resolved: point UI_PLAYWRIGHT at its index.mjs');
+    assert.ok(env.UI_WEB_VITALS && existsSync(env.UI_WEB_VITALS),
+      'point UI_WEB_VITALS at web-vitals/dist/web-vitals.iife.js');
+    assert.ok(existsSync(path.join(built, 'iframe.html')), 'storybook-static is not built: run `npm run build-storybook`');
+    const serve = spawn(process.execPath, [path.join(root, 'scripts/evidence/serve.mjs'), built], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const port = await new Promise((resolve, reject) => {
+      serve.stdout.once('data', (d) => resolve(Number(String(d).trim())));
+      serve.once('error', reject);
+    });
+    let browser = null;
+    let walked = 0;
+    try {
+      browser = await pw.chromium.launch({ executablePath: env.UI_CHROME });
+      for (const [device, options] of matrix(pw)) {
+        assert.ok(options, `${device}: Playwright has no such device`);
+        const runs = [['key', 'no-preference'], [options.hasTouch ? 'tap' : 'click', 'no-preference'], ['click', 'reduce']];
+        for (const [how, motion] of runs) {
+          const { ctx, page } = await open(browser, { ...options, reducedMotion: motion }, port);
+          try {
+            await walk(page, `${device}, ${how}, ${motion}`, how);
+            walked += 1;
+          } finally {
+            await ctx.close();
+          }
+        }
+      }
+    } finally {
+      await browser?.close();
+      serve.kill();
+    }
+    assert.equal(walked, matrix(pw).length * 3, 'a device was not walked');
+  });

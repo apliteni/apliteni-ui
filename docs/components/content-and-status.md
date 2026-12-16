@@ -490,21 +490,26 @@ When to use it: the [Wizard guideline](../../guidelines/wizard.md).
 ]} final={{ label: 'Finish', action: 'Close month', onAction: close, reason: 'Complete all checks to close this month.' }} />
 ```
 
-A step's `state` is `done`, `current`, `blocked` or `to do` (`todo`). The final step's state comes
+A step's `state` is `done`, `current`, `waiting`, `blocked` or `to do` (`todo`). Use `waiting` for a
+step that an outside provider, such as a bank, completes. Give it content that says who acts and
+how long it usually takes, and no action. The final step's state comes
 from the steps before it. Its action stays off, with `reason` above it, until each earlier step is
 done. `final.done` marks the final step done and removes its action. One step is open. Without
-`open`, the wizard opens the first current or blocked step, and follows that step when it moves on.
+`open`, the wizard opens the first current or blocked step, or the first waiting step when no step
+is current or blocked. It follows that step when it moves on.
 `onOpenChange` reports each change. Give a done step no content that only says it is done: the mark
 and the word say it.
 
 **What the user sees.** The open step stands on the kit's selected-control tint, with no edge and no
 outline. To do is an empty grey circle, current is an accent circle with a dot, done is a grey circle
-with a green check, and blocked is an alert circle in the danger ink. The state's word stands under
-the step's name, so no state rests on colour alone.
+with a green check, waiting is a grey clock, and blocked is an alert circle in the danger ink. The
+state's word stands under the step's name, such as "Waiting for provider", so no state rests on
+colour alone.
 
 **Keyboard and screen reader.** The steps are an ordered list. Each step is a button named "2.
 Documents, Blocked, step 2 of 5", so the name starts with the words on screen. It has
-`aria-expanded` and `aria-controls` for its content. The step to work on has `aria-current="step"`.
+`aria-expanded` and `aria-controls` for its content. A waiting step reads as "3. Account review,
+Waiting for provider, step 3 of 5". The step to work on has `aria-current="step"`.
 Up and Down move the focus between the steps and wrap, and Home and End go to the first and the last
 step. Enter and Space open a step. With `focusAfterAction`, when the step to work on moves on, the
 focus goes to it if the focus was in the wizard or on the page body. When an action in the wizard

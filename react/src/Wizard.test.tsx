@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Wizard, type WizardFinal, type WizardStep } from './Wizard';
+import { icon } from '@apliteni/apliteni-ui';
 // @ts-expect-error -- untyped JS module, shared across the contrast gates.
 import { AA_LARGE, AA_TEXT, colourOf, ratio, tokensFor } from '../../stories/lib/contrast.js';
 
@@ -20,18 +21,35 @@ const rows = () => within(screen.getByRole('list', { name: 'Month checks' })).ge
 // The name starts with the visible words, so a voice command that says them reaches the
 // step (axe's label-content-name-mismatch).
 it('names each step by its visible words, its state and its place, in an ordered list', () => {
-  render(<Wizard label="Month checks" steps={steps(['done', 'blocked', 'todo'])} final={final()} />);
+  render(<Wizard label="Month checks" steps={[...steps(['done', 'blocked', 'todo']), { id: 'bank', label: 'Bank', state: 'waiting' }]} final={final()} />);
   expect(screen.getByRole('list', { name: 'Month checks' }).tagName).toBe('OL');
   expect(rows().map(row => row.getAttribute('aria-label'))).toEqual([
-    '1. Sources, Done, step 1 of 4', '2. Rows, Blocked, step 2 of 4', '3. Documents, To do, step 3 of 4', '4. Finish, To do, step 4 of 4']);
+    '1. Sources, Done, step 1 of 5', '2. Rows, Blocked, step 2 of 5', '3. Documents, To do, step 3 of 5',
+    '4. Bank, Waiting for provider, step 4 of 5', '5. Finish, To do, step 5 of 5']);
   // The state is a word as well as a mark, so it never rests on colour alone.
-  expect(rows().map(row => row.querySelector('.ui-wizard__state')?.textContent)).toEqual(['Done', 'Blocked', 'To do', 'To do']);
-  expect(rows().map(row => row.querySelector('.ui-wizard__mark')?.className.split('--')[1])).toEqual(['done', 'blocked', 'todo', 'todo']);
+  expect(rows().map(row => row.querySelector('.ui-wizard__state')?.textContent)).toEqual(['Done', 'Blocked', 'To do', 'Waiting for provider', 'To do']);
+  expect(rows().map(row => row.querySelector('.ui-wizard__mark')?.className.split('--')[1])).toEqual(['done', 'blocked', 'todo', 'waiting', 'todo']);
+  const clock = document.createElement('template');
+  clock.innerHTML = icon('clock');
+  expect(rows()[3].querySelector('.ui-wizard__mark svg')?.outerHTML).toBe(clock.innerHTML);
 });
 
 it('marks only the step to work on as the current step', () => {
-  render(<Wizard label="Month checks" steps={steps(['done', 'current', 'todo'])} final={final()} />);
+  const { rerender } = render(<Wizard label="Month checks" steps={steps(['done', 'current', 'todo'])} final={final()} />);
   expect(rows().map(row => row.getAttribute('aria-current'))).toEqual([null, 'step', null, null]);
+  rerender(<Wizard label="Month checks" steps={steps(['done', 'waiting', 'todo'])} final={final()} />);
+  expect(rows().map(row => row.getAttribute('aria-current'))).toEqual([null, 'step', null, null]);
+  expect(rows().map(row => row.getAttribute('aria-expanded'))).toEqual(['false', 'true', 'false', 'false']);
+  expect(screen.getByRole('button', { name: 'Close month' })).toBeDisabled();
+});
+
+it('opens a blocked step before a waiting step, because the reader can act on it', () => {
+  const { rerender } = render(<Wizard label="Month checks" steps={steps(['current', 'todo', 'todo'])} final={final()} focusAfterAction />);
+  rows()[0].focus();
+  rerender(<Wizard label="Month checks" steps={steps(['done', 'waiting', 'blocked'])} final={final()} focusAfterAction />);
+  expect(rows().map(row => row.getAttribute('aria-expanded'))).toEqual(['false', 'false', 'true', 'false']);
+  expect(rows().map(row => row.getAttribute('aria-current'))).toEqual([null, null, 'step', null]);
+  expect(rows()[2]).toHaveFocus();
 });
 
 it('opens one step, the step to work on, and a press opens another', () => {
@@ -149,6 +167,10 @@ it('strokes the status marks at 1.5 CSS px or wider', () => {
   };
   expect(px('done')).toBeGreaterThanOrEqual(1.5);
   expect(px('blocked')).toBeGreaterThanOrEqual(1.5);
+  expect(px('waiting')).toBeGreaterThanOrEqual(1.5);
+  for (const state of ['waiting', 'blocked']) {
+    expect(css).toMatch(new RegExp(`\\.ui-wizard__mark--${state} svg \\{ width: var\\(--space-5\\);[^}]*margin: calc\\(\\(var\\(--space-4\\) - var\\(--space-5\\)\\) / 2\\);`));
+  }
   expect(css).toMatch(/\.ui-wizard__mark--todo \{ border: 1\.5px solid/);
   expect(css).toMatch(/\.ui-wizard__mark--current \{ border: 1\.5px solid/);
 });

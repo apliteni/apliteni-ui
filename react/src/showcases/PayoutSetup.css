@@ -1,0 +1,5 @@
+.payout-setup__split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+
+@media (max-width: 860px) {
+  .payout-setup__split { grid-template-columns: minmax(0, 1fr); }
+}

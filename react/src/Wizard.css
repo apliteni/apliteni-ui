@@ -46,13 +46,15 @@
   background: var(--accent);
 }
 .ui-wizard__mark--done { background: var(--chip-neutral-fill); color: var(--signal-solid-success); }
+.ui-wizard__mark--waiting { /* muted-ink: glyph — the clock of a step that waits for a provider */ color: var(--muted); }
 .ui-wizard__mark--blocked { color: var(--signal-solid-danger); }
 .ui-wizard__mark > span { display: grid; }
 /* A status glyph's stroke is 1.5 CSS px or wider: 3 at 12px, 1.8 at 20px. The alert's
    circle is 20/24 of its box, so a 20px box draws the 16px circle of the other marks.
    why: guidelines/iconography.md#status-stroke-width */
 .ui-wizard__mark--done svg { width: var(--space-3); height: var(--space-3); stroke-width: 3; }
-.ui-wizard__mark--blocked svg { width: var(--space-5); height: var(--space-5); stroke-width: 1.8; }
+.ui-wizard__mark--waiting svg { width: var(--space-5); height: var(--space-5); stroke-width: 1.8; margin: calc((var(--space-4) - var(--space-5)) / 2); }
+.ui-wizard__mark--blocked svg { width: var(--space-5); height: var(--space-5); stroke-width: 1.8; margin: calc((var(--space-4) - var(--space-5)) / 2); }
 
 /* The open step's content and the final action stand on the name's edge. */
 .ui-wizard__panel,
