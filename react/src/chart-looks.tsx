@@ -7,7 +7,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { ChartTone, Mark, MarkRow } from './Chart';
 
-export type ChartLineLook = 'thin' | 'points' | 'labels';
+export type ChartLineLook = 'thin' | 'points' | 'labels' | 'inline';
 export type ChartAreaLook = 'flat' | 'stacked' | 'share' | 'curves';
 export type ChartStackedLook = 'columns' | 'share' | 'rows';
 export type ChartDonutLook = 'thin' | 'table' | 'labels';
@@ -326,13 +326,13 @@ export function lookMarks(g: LookGeometry): Mark[] {
     return {
       ...base, id: `column-${i}`, column: i, name, tone: look.layers[0]?.tone ?? 'neutral', kind: 'column',
       value: look.stacked ? look.totals[i] : first,
-      rows: columnRows(g, i),
+      rows: look.look === 'inline' && look.layers.length === 1 ? undefined : columnRows(g, i),
       total: look.stacked ? format(look.totals[i]) : undefined,
-      x: g.centre(i) - 2, y: g.y(top) - lift, w: 4, h: 0,
+      x: g.centre(i) - 2, w: 4, ...look.look === 'inline' ? { y: 0, h: plotHeight } : { y: g.y(top) - lift, h: 0 },
       hit: { x: i * colWidth, y: pad, w: colWidth, h: Math.max(plotHeight - pad * 2, g.target) },
       estimated: label.estimated,
-    };
-  });
+    } satisfies Mark;
+  }).filter((m) => m.rows || Number.isFinite(m.value));
 }
 
 /** The look's drawing, between the grid and the hit areas. `open` is the column
@@ -342,11 +342,11 @@ export function lookDrawing(g: LookGeometry, open: number | null, pick: number |
   if (look.layout === 'ring') return ringDrawing(g, open);
   if (look.layout === 'rows') return rowsDrawing(g, pick, open);
   if (look.layout === 'named') return namedDrawing(g, open, pick);
-  return look.variant === 'stacked' ? columnsDrawing(g, open) : linesDrawing(g, open);
+  return look.variant === 'stacked' ? columnsDrawing(g, open) : linesDrawing(g, open, look.look === 'inline' ? g.plotHeight : g.y(g.scale.min));
 }
 
-function linesDrawing(g: LookGeometry, open: number | null) {
-  const { look, labels, y, centre, pad, plotHeight, format, scale } = g;
+function linesDrawing(g: LookGeometry, open: number | null, floorY: number) {
+  const { look, labels, y, centre, pad, plotHeight, format } = g;
   const n = labels.length;
   const area = look.variant === 'area';
   const finite = (layer: Layer, i: number) => Number.isFinite(look.stacked ? layer.to[i] : layer.values[i]);
@@ -362,9 +362,9 @@ function linesDrawing(g: LookGeometry, open: number | null) {
      area is a wash instead: clear at zero, its tone at the layer's highest top. */
   const ramps = (area && !look.share) || lineFill ? look.layers.map((layer) => {
     const tops = layer.values.map((_, i) => at(layer, i)).filter(Number.isFinite);
-    const lo = lineFill ? scale.min : curves ? 0 : Math.min(...tops);
+    const bottom = lineFill ? floorY : y(curves ? 0 : Math.min(...tops));
     const hi = Math.max(...tops);
-    return tops.length && y(lo) - y(hi) >= 1 ? { id: `${g.uid}-ramp-${layer.id}`, layer, lo, hi } : null;
+    return tops.length && bottom - y(hi) >= 1 ? { id: `${g.uid}-ramp-${layer.id}`, layer, bottom, hi } : null;
   }) : [];
   /* The curves look's runs of values with none missing, and the tangent at each
      value of a run. */
@@ -392,8 +392,8 @@ function linesDrawing(g: LookGeometry, open: number | null) {
     const ramp = ramps[k];
     const d = ramp && runs(layer).filter((run) => run.length > 1).map((run) => {
       const [a, b] = [run[0], run[run.length - 1]];
-      return `M${px(centre(a))} ${px(y(scale.min))}${run.map((i) => `L${px(centre(i))} ${px(y(at(layer, i)))}`).join('')}`
-        + `L${px(centre(b))} ${px(y(scale.min))}Z`;
+      return `M${px(centre(a))} ${px(floorY)}${run.map((i) => `L${px(centre(i))} ${px(y(at(layer, i)))}`).join('')}`
+        + `L${px(centre(b))} ${px(floorY)}Z`;
     }).join('');
     return d ? (
       <path key={`fill-${layer.id}`} className={cx('ui-chart__line-fill', tone(layer.tone))}
@@ -482,7 +482,7 @@ function linesDrawing(g: LookGeometry, open: number | null) {
         <defs>
           {ramps.map((ramp) => ramp && (
             <linearGradient key={ramp.id} id={ramp.id} className={tone(ramp.layer.tone)}
-              gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={px(y(ramp.lo))} y2={px(y(ramp.hi))}>
+              gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={px(ramp.bottom)} y2={px(y(ramp.hi))}>
               <stop className={lineFill ? 'ui-chart__fill-floor' : curves ? 'ui-chart__wash-floor' : 'ui-chart__fade-base'} offset="0" />
               <stop className={lineFill ? 'ui-chart__fill-top' : curves ? 'ui-chart__wash-top' : 'ui-chart__fade-end'} offset="1" />
             </linearGradient>
