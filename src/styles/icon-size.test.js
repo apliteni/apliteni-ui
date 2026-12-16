@@ -75,7 +75,7 @@ const src = path.resolve(here, '..');
 // width and a height in each rule — in place of the removed `.ui-drop__state svg` mark.
 // 72 (#810): the account menu row's glyph went from a hand-sized SVG to the kit's
 // `.ui-dropdown__ic` box, which sizes itself — a width and a height in one rule.
-const EXPECTED_SUBJECTS = 72;
+const EXPECTED_SUBJECTS = 74;
 
 const SHEETS = kitSheetNames(src);
 

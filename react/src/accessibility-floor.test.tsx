@@ -66,6 +66,7 @@ const KNOWN_SHORT: Record<string, string> = {
 };
 const KNOWN_SAME: Record<string, string> = {
   '.ui-drop.is-disabled .ui-drop__row': 'a disabled file drop row paints what the enabled row paints',
+  '.ui-tile:disabled': 'a disabled tile line gives the reason, so it keeps the body ink of the enabled line',
 };
 // A ring the sheet keys that a React part never draws, listed by its selector and ground.
 // A landing listed here that the walk no longer finds fails until it is taken off.

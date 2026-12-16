@@ -81,6 +81,8 @@ export type {
   DropdownBadge, DropdownRowProps, DropdownSearch, DropdownAvatar,
   DropdownError, DropdownHead, DropdownHeadAction, DropdownRowAction,
 } from './Dropdown';
+export { Tile, TileGrid } from './Tile';
+export type { TileProps, TileGridProps } from './Tile';
 export { BackLink } from './BackLink';
 export type { BackLinkProps, BackLinkOwnProps } from './BackLink';
 

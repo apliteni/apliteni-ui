@@ -127,6 +127,7 @@ const russian: KitWords = {
   jumpPage: 'Страница',
   jumpOf: (last) => `из ${last}`,
   rowsPerPage: 'Строк',
+  on: 'Вкл.',
 };
 
 const account = { name: 'Анна Ли', email: 'анна@почта.рф' };
