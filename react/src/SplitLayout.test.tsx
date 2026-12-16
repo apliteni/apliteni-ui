@@ -84,7 +84,7 @@ it('steps the zoom through 50, 100, 150 and 200, stops at each end, and returns 
   expect(fit).toHaveAttribute('aria-pressed', 'true');
 });
 
-it('leaves the focus on the disabled step by default when a zoom press runs into an end', () => {
+it('moves the focus to the live step by default when a zoom press runs into an end', () => {
   render(layout());
   const out = screen.getByRole('button', { name: 'Zoom out' });
   const zoomIn = screen.getByRole('button', { name: 'Zoom in' });
@@ -92,9 +92,8 @@ it('leaves the focus on the disabled step by default when a zoom press runs into
   fireEvent.click(out);
   expect(readout()).toHaveTextContent('50%');
   expect(out).toBeDisabled();
-  // The focus stays on the now-disabled step — a browser later drops it to the body — not on the other step.
-  expect(document.activeElement).toBe(out);
-  expect(document.activeElement).not.toBe(zoomIn);
+  // The disabled step took the focus with it, so the pager hands it to the live neighbour.
+  expect(zoomIn).toHaveFocus();
 });
 
 it('lets the caller hold the zoom', () => {
@@ -213,6 +212,15 @@ it('offers Try again on an unavailable preview, and only when there is a way to 
   rerender(layout({ focusAfterAction: true, preview: { title: 'Document preview', children: <p>Sheet text</p>, state: 'unavailable', onRetry } }));
   rerender(layout({ focusAfterAction: true, preview: { title: 'Document preview', children: <p>Sheet text</p>, state: 'unavailable' } }));
   expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+});
+
+it('moves the focus to the preview\'s title after Try again by default', () => {
+  const onRetry = vi.fn();
+  const { rerender } = render(layout({ preview: { title: 'Document preview', children: <p>Sheet text</p>, state: 'unavailable', onRetry } }));
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  // The button leaves with the state, so the focus goes to the preview's title.
+  rerender(layout({ preview: { title: 'Document preview', children: <p>Sheet text</p>, state: 'loading', onRetry } }));
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Document preview' }));
 });
 
 it('splits 60 and 40 under the band, and stacks at 860px with sticky tools and actions', () => {
@@ -361,5 +369,22 @@ it('moves the focus to the preview\'s title when the focused line goes', () => {
   screen.getByRole('button', { name: 'Continue' }).focus();
   wide(860);
   rerender(layout({ resizable: true, focusAfterAction: true }));
+  expect(screen.getByRole('button', { name: 'Continue' })).toHaveFocus();
+});
+
+it('moves the focus to the preview\'s title when the focused line goes by default', () => {
+  wide(1280);
+  const { rerender } = render(layout({ resizable: true }));
+  line()!.focus();
+  wide(860);
+  rerender(layout({ resizable: true }));
+  expect(line()).toBeNull();
+  expect(screen.getByRole('heading', { name: 'Document preview' })).toHaveFocus();
+  // A line that goes without the focus leaves the focus where it is.
+  wide(1280);
+  rerender(layout({ resizable: true }));
+  screen.getByRole('button', { name: 'Continue' }).focus();
+  wide(860);
+  rerender(layout({ resizable: true }));
   expect(screen.getByRole('button', { name: 'Continue' })).toHaveFocus();
 });

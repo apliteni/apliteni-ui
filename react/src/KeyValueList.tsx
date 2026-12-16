@@ -212,9 +212,9 @@ function actionOf(row: KeyValueSetting, words: KitWords): [string, Mode] | null 
   return [row.mask != null ? words.change : words.add, 'edit'];
 }
 
-type FactEndProps = { row: KeyValueSetting; lab: string; shown: boolean; status?: SaveStatus; onToggle: () => void; onOpen: (mode: Mode) => void; onRetry: () => void; focusAfterAction?: boolean };
+type FactEndProps = { row: KeyValueSetting; lab: string; shown: boolean; status?: SaveStatus; onToggle: () => void; onOpen: (mode: Mode) => void; onRetry: () => void };
 
-function FactEnd({ row, lab, shown, status, onToggle, onOpen, onRetry, focusAfterAction = false }: FactEndProps) {
+function FactEnd({ row, lab, shown, status, onToggle, onOpen, onRetry }: FactEndProps) {
   const words = useKitWords();
   const action = actionOf(row, words);
   const link = useRef<HTMLButtonElement>(null);
@@ -230,7 +230,7 @@ function FactEnd({ row, lab, shown, status, onToggle, onOpen, onRetry, focusAfte
         {status && words[status === 'failed' ? 'notSaved' : status]}
       </span>
       {status === 'failed' && <Button variant="link" size="sm" id={`${lab}-retry`} aria-labelledby={`${lab}-retry ${lab}`} onClick={() => {
-        if (focusAfterAction) link.current?.focus();
+        link.current?.focus();
         onRetry();
       }}>{words.retry}</Button>}
     </div>
@@ -266,7 +266,7 @@ function useNote() {
   return { note, list, toggle: (index: number) => setNote(now => (now === index ? null : index)) };
 }
 
-function SettingRows({ rows, focusAfterAction = false, className, ...rest }: ListProps & { rows: readonly KeyValueSetting[]; focusAfterAction?: boolean }) {
+function SettingRows({ rows, focusAfterAction: _focusAfterAction, className, ...rest }: ListProps & { rows: readonly KeyValueSetting[]; focusAfterAction?: boolean }) {
   const id = useId();
   const saves = useSaveStatus(rows);
   const edit = useFactEdit(rows, saves.track);
@@ -283,7 +283,7 @@ function SettingRows({ rows, focusAfterAction = false, className, ...rest }: Lis
       {rows.map((row, index) => <div className="ui-card__row" key={index}>
         <FactLabel row={row} lab={`${id}-${index}`} open={notes.note === index} onToggle={() => notes.toggle(index)} />
         <FactEnd row={row} lab={`${id}-${index}`} shown={shown.has(index)} status={row.status ?? (row.onEdit ? undefined : saves.status[index])}
-          onToggle={() => toggle(index)} onOpen={mode => edit.open(index, mode)} onRetry={() => (row.onRetry ? row.onRetry() : saves.retry(index))} focusAfterAction={focusAfterAction} />
+          onToggle={() => toggle(index)} onOpen={mode => edit.open(index, mode)} onRetry={() => (row.onRetry ? row.onRetry() : saves.retry(index))} />
       </div>)}
       <FactModal rows={rows} edit={edit} />
     </dl>

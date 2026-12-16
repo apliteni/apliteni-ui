@@ -59,14 +59,13 @@ it('draws the kit clear cross only while the field holds text, and leaves the br
   expect(css).toMatch(/\.ui-input\[type="search"\]::-webkit-search-cancel-button\s*\{[^}]*display:\s*none/);
 });
 
-// A clear is an action, so by default the focus stays where the browser puts it, which is the
-// body once the cross goes with the text it cleared.
-it('leaves the focus alone after a clear by default', async () => {
+// A clear takes the cross away with the text, so the field takes the focus back.
+it('moves the focus to the field after a clear by default', async () => {
   render(<SearchField ariaLabel="Search invoices" />);
   await userEvent.type(screen.getByRole('searchbox'), 'Northwind');
   await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
   expect(screen.getByRole('searchbox')).toHaveValue('');
-  expect(document.activeElement).toBe(document.body);
+  expect(screen.getByRole('searchbox')).toHaveFocus();
 });
 
 // A controlled field hears the clear through its own onChange, as it hears typing.

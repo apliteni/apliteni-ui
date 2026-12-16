@@ -129,7 +129,7 @@ it('says Error: Not saved. with Retry after a refused or thrown save, and Retry 
   expect(onSave.mock.calls.map(call => call[0])).toEqual(['Northwind Labs', 'Northwind Labs', 'Northwind Labs']);
 });
 
-it('leaves the focus alone after a Retry by default', async () => {
+it('moves the focus to the Edit link after a Retry by default', async () => {
   const user = userEvent.setup();
   const onSave = vi.fn().mockResolvedValue('The server is busy.');
   render(<KeyValueList form="settings" rows={settingRows(onSave)} />);
@@ -138,7 +138,7 @@ it('leaves the focus alone after a Retry by default', async () => {
   await user.type(screen.getByRole('textbox', { name: 'Trading name' }), 'Northwind Labs{Enter}');
   expect(await screen.findByText('Error: Not saved.')).toBe(statusOf('Edit Trading name'));
   await user.click(screen.getByRole('button', { name: 'Retry Trading name' }));
-  expect(screen.getByRole('button', { name: 'Edit Trading name' })).not.toHaveFocus();
+  expect(screen.getByRole('button', { name: 'Edit Trading name' })).toHaveFocus();
 });
 
 it('keeps the status of the last save when an earlier answer comes late', async () => {

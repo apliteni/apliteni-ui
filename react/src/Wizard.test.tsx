@@ -123,6 +123,14 @@ it('opens the next step and leaves the focus alone when the step to work on move
   expect(rows()[1]).not.toHaveFocus();
 });
 
+it('moves the focus to the open step when the final action takes the focus away by default', () => {
+  const { rerender } = render(<Wizard label="Month checks" steps={steps(['done', 'done', 'done'])} final={final()} />);
+  screen.getByRole('button', { name: 'Close month' }).focus();
+  rerender(<Wizard label="Month checks" steps={steps(['done', 'done', 'done'])} final={final({ done: true })} />);
+  expect(screen.queryByRole('button', { name: 'Close month' })).toBeNull();
+  expect(rows()[3]).toHaveFocus();
+});
+
 it('leaves focus where it is when the reader works outside the wizard', () => {
   const { rerender } = render(<><button type="button">Elsewhere</button>
     <Wizard label="Month checks" steps={steps(['current', 'todo', 'todo'])} final={final()} /></>);

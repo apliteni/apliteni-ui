@@ -47,7 +47,7 @@ export function LoadMore({ shown, noun = ['row', 'rows'], hasMore, loading = fal
   // focus goes, the part that takes its place takes the focus, so it does not fall to the
   // page body. A blur from a removal has no next target, so it keeps the mark.
   useEffect(() => {
-    if (!hadFocus.current || document.activeElement !== document.body || !focusAfterAction) return;
+    if (!hadFocus.current || document.activeElement !== document.body) return;
     (retry.current ?? more.current ?? end.current)?.focus();
   });
 
@@ -66,7 +66,10 @@ export function LoadMore({ shown, noun = ['row', 'rows'], hasMore, loading = fal
     for (const row of rows) row.dataset.arrived = '';
     if (error || !hasMore) (root.current.lastElementChild as HTMLElement).dataset.arrived = '';
     const focused = document.activeElement;
-    if (!rows[0] || !focusAfterAction || !(root.current.contains(focused) || (hadFocus.current && focused === document.body))) return;
+    const inside = root.current.contains(focused);
+    const lost = hadFocus.current && focused === document.body;
+    if (!rows[0] || !(inside || lost)) return;
+    if (inside && !focusAfterAction) return;
     hadFocus.current = false;
     rows[0].tabIndex = -1;
     rows[0].focus({ preventScroll: true });

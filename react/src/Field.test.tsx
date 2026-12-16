@@ -294,14 +294,13 @@ it('clears a field with the cross, which shows only while the field holds text',
   expect(screen.queryByRole('button')).toBeNull();
 });
 
-// A field action is an action, so by default the focus stays where the browser puts it.
-it('leaves the focus alone after a clear by default', async () => {
+// A clear takes its mark away, so the field that replaces it takes the focus back.
+it('moves the focus to the field after a clear by default', async () => {
   render(<TextField label="Recipient" action="clear" defaultValue="Northwind" />);
   const field = screen.getByLabelText('Recipient');
   await userEvent.click(screen.getByRole('button', { name: 'Clear recipient' }));
   expect(field).toHaveValue('');
-  expect(field).not.toHaveFocus();
-  expect(document.activeElement).toBe(document.body);
+  expect(field).toHaveFocus();
 });
 
 // Reveal and copy stay on their mark by default, and move to the field with focusAfterAction.

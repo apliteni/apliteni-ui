@@ -43,15 +43,15 @@ const chosen = (input: HTMLInputElement) => {
   return files;
 };
 
-function useRefocus(part: RefObject<HTMLDivElement | null>, files: FileDropFile[], focusAfterAction: boolean) {
+function useRefocus(part: RefObject<HTMLDivElement | null>, files: FileDropFile[]) {
   const at = useRef<number | null>(null);
   useEffect(() => {
     if (at.current === null) return;
     const rows = part.current?.querySelectorAll('.ui-file__rows > li') ?? [];
     const row = rows[Math.min(at.current, rows.length - 1)];
     at.current = null;
-    if (focusAfterAction) (row?.querySelector('button') ?? part.current?.querySelector<HTMLElement>('.ui-file__input'))?.focus();
-  }, [part, files, focusAfterAction]);
+    (row?.querySelector('button') ?? part.current?.querySelector<HTMLElement>('.ui-file__input'))?.focus();
+  }, [part, files]);
   return (file?: FileDropFile) => { at.current = file ? files.indexOf(file) : 0; };
 }
 
@@ -114,7 +114,7 @@ export function FileDropZone(props: FileDropZoneProps) {
   const replacing = useRef<FileDropFile | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [said, say] = useState('');
-  const leaving = useRefocus(part, files, focusAfterAction);
+  const leaving = useRefocus(part, files);
   const full = limit !== undefined && files.length >= limit;
   const open = !disabled && !full;
   const sort = (next: File[], old?: FileDropFile) => {

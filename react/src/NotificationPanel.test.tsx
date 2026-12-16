@@ -124,14 +124,14 @@ it('puts the focus on the panel after Remove all when the app asks', () => {
   expect(document.activeElement).toBe(screen.getByRole('dialog'));
 });
 
-it('leaves the focus alone after Remove all by default', () => {
+it('moves the focus to the panel after Remove all by default', () => {
   renderPanel();
   const removeAll = screen.getByRole('button', { name: 'Remove all' });
   removeAll.focus();
   fireEvent.click(removeAll);
   const modal = screen.getByRole('alertdialog');
   fireEvent.click(within(modal).getByRole('button', { name: 'Remove all' }));
-  expect(document.body).toHaveFocus();
+  expect(document.activeElement).toBe(screen.getByRole('dialog'));
 });
 
 it('keeps the panel behind the confirm when it is cancelled', () => {

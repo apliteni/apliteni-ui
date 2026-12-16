@@ -95,13 +95,13 @@ it('keeps Undo and the focus when the last bookmark takes the band title of a on
   expect(within(band).getByRole('button', { name: 'Bookmarked. Remove bookmark' })).toHaveFocus();
 });
 
-it('leaves the focus alone after removing the last bookmark by default', async () => {
+it('moves the focus to Add bookmark after removing the last bookmark by default', async () => {
   const user = userEvent.setup();
   render(<Shell sections={[sections[1]]} width="full" start={[marks[0]]} />);
   const band = screen.getByRole('banner');
   await user.click(within(band).getByRole('button', { name: 'Bookmarked. Remove bookmark' }));
   expect(screen.queryByRole('region', { name: 'Sidebar' })).toBeNull();
-  expect(screen.getByRole('button', { name: 'Add bookmark' })).not.toHaveFocus();
+  expect(screen.getByRole('button', { name: 'Add bookmark' })).toHaveFocus();
 });
 
 it('lets Undo add nothing when the page is saved again before it, also under another form of its address', async () => {

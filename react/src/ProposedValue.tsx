@@ -58,7 +58,7 @@ export function ProposedValue({
   useEffect(() => {
     if (!refocus.current || offer) return;
     refocus.current = false;
-    if (focusAfterAction) document.getElementById(uid)?.querySelector<HTMLElement>('[data-dropdown-trigger]')?.focus();
+    document.getElementById(uid)?.querySelector<HTMLElement>('[data-dropdown-trigger]')?.focus();
   });
 
   if (offer) {

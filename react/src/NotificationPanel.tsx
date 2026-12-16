@@ -109,7 +109,6 @@ function useRefocusAfterArchive(
   open: boolean,
   panel: RefObject<HTMLDivElement | null>,
   refocus: RefObject<number | null>,
-  focusAfterAction: boolean,
 ) {
   useLayoutEffect(() => {
     const at = refocus.current;
@@ -118,8 +117,8 @@ function useRefocusAfterArchive(
     const rows = panel.current?.querySelectorAll<HTMLElement>('.ui-notes__row');
     const next = rows?.[at] ?? rows?.[at - 1];
     const link = next?.querySelector<HTMLElement>('.ui-notes__link--open');
-    if (focusAfterAction) (link ?? panel.current)?.focus();
-  }, [notes, open, panel, refocus, focusAfterAction]);
+    (link ?? panel.current)?.focus();
+  }, [notes, open, panel, refocus]);
 }
 
 type RowHandlers = {
@@ -314,7 +313,7 @@ function Panel({
 
   usePlacement(open, panel, trigger);
   useDismiss(open, setOpen, confirmOpen, root, trigger);
-  useRefocusAfterArchive(notes, open, panel, refocus, focusAfterAction);
+  useRefocusAfterArchive(notes, open, panel, refocus);
   useLayoutEffect(() => {
     if (open) panel.current?.focus();
   }, [open, panel]);
@@ -322,7 +321,7 @@ function Panel({
   useEffect(() => {
     if (!justRemovedAll) return;
     setJustRemovedAll(false);
-    if (focusAfterAction) panel.current?.focus();
+    panel.current?.focus();
   }, [justRemovedAll]);
 
   const openObject = (item: NotificationItem, e: ReactMouseEvent) => {

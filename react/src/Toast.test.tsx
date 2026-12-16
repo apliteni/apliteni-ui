@@ -487,7 +487,7 @@ it('keeps the focus in the stack when a focused notice leaves, and Escape closes
   expect(document.activeElement).toBe(undoOf(0));
   expect(titles()).toEqual(['Mercado Verde set to Groceries']);
 });
-it('leaves the focus on the dismissed notice by default', () => {
+it('moves the focus to the next notice when the focused notice leaves by default', () => {
   render(<Toast limit={3}><Undos undo={vi.fn()} /></Toast>);
   for (const row of ['Mercado Verde', 'Tranvía Norte', 'Luz del Sur']) fireEvent.click(screen.getByText(row));
   const undoOf = (index: number) => within(notices()[index]).getByRole('button', { name: 'Undo' });
@@ -495,9 +495,8 @@ it('leaves the focus on the dismissed notice by default', () => {
   const newest = undoOf(2);
   act(() => middle.focus());
   fireEvent.click(middle);
-  // The focus stays on the leaving button — a browser later drops it to the body — not on the next notice.
-  expect(document.activeElement).toBe(middle);
-  expect(document.activeElement).not.toBe(newest);
+  // The leaving button goes with the notice, so the next newer notice takes the focus.
+  expect(document.activeElement).toBe(newest);
 });
 /* The browser sends no mouseleave when a notice leaves from under a still pointer, so the stack
  * asks the document what lies under the pointer. JSDOM has no elementFromPoint: the stub answers. */

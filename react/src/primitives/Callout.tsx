@@ -29,11 +29,11 @@ function focusAfter(banner: HTMLElement) {
   }
 }
 
-function useFold(onDismiss: (() => void) | undefined, focusAfterAction: boolean) {
+function useFold(onDismiss: (() => void) | undefined) {
   const box = useRef<HTMLElement>(null);
   const [phase, setPhase] = useState<'open' | 'folding' | 'closed'>('open');
   const finish = () => {
-    if (box.current && focusAfterAction) focusAfter(box.current);
+    if (box.current) focusAfter(box.current);
     setPhase('closed');
     onDismiss?.();
   };
@@ -64,10 +64,10 @@ function Actions({ actions }: Pick<CalloutProps, 'actions'>) {
   return actions != null && <div className="ui-toolbar ui-callout__actions">{actions}</div>;
 }
 
-function Banner({ title, level = 2, media, onDismiss, children, actions, focusAfterAction = false }: CalloutProps) {
+function Banner({ title, level = 2, media, onDismiss, children, actions }: CalloutProps) {
   const words = useKitWords();
   const id = useId();
-  const { box, phase, close } = useFold(onDismiss, focusAfterAction);
+  const { box, phase, close } = useFold(onDismiss);
   if (phase === 'closed') return null;
   const Heading = `h${level}` as 'h2';
   return (

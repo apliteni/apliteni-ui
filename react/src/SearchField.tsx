@@ -23,9 +23,9 @@ export type SearchFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type
  * its own, so the toolbar's row rule and the field's focus ring reach it from
  * the kit's stylesheet.
  *
- * While the field holds text, a kit cross at its end clears it. With `focusAfterAction` the clear
- * also gives the field the focus; by default the focus stays where the browser puts it, and a
- * direct tap on the field still focuses it. `input.css` hides the browser's own cross, so the field shows one.
+ * While the field holds text, a kit cross at its end clears it. A clear gives the field the focus
+ * back, because the cross goes with the text it cleared; a direct tap on the field still focuses
+ * it. `input.css` hides the browser's own cross, so the field shows one.
  * why: docs/components/forms.md#search-field
  */
 export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
@@ -47,6 +47,6 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
       onInput={event => { track(event); props.onInput?.(event); }}
       className={['ui-input', size === 'sm' && 'ui-input--sm', size === 'md' && 'ui-input--md', size === 'lg' && 'ui-input--lg', className].filter(Boolean).join(' ')} />
     {hasText && !props.disabled && !props.readOnly && <GlyphAction glyph="x" name="Clear search"
-      onClick={() => { if (input.current) clearInput(input.current, focusAfterAction); }} />}
+      onClick={() => { if (input.current) clearInput(input.current); }} />}
   </div>;
 });

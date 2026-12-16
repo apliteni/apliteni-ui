@@ -83,12 +83,12 @@ describe('LoadMore', () => {
       .toEqual([end, 'ui-pager__end', -1, 'ui-sr', null]);
   });
 
-  it('leaves the focus on the pressed control after an error by default', async () => {
+  it('moves the focus to Retry after an error by default', async () => {
     const onLoad = vi.fn();
     const { rerender } = render(<LoadMore shown={25} hasMore onLoad={onLoad} />);
     await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
     rerender(<LoadMore shown={25} hasMore error="The next 25 requests did not load." onLoad={onLoad} />);
-    expect(screen.getByRole('button', { name: 'Retry' })).not.toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Retry' })).toHaveFocus();
   });
 
   it('does not take the focus when the reader was not on it', () => {

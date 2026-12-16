@@ -83,7 +83,7 @@ export function FilterBar({ filters, more, label = 'Filters', clearLabel = 'Clea
     if (asked !== null) {
       const chip = chips.find(c => c.dataset.filterId === asked && !c.disabled);
       const trigger = !blocked && chip?.querySelector<HTMLButtonElement>('[data-dropdown-trigger]');
-      if (trigger) { focused.current = null; if (focusAfterAction) trigger.focus(); return; }
+      if (trigger) { focused.current = null; if (focusAfterAction || !offering) trigger.focus(); return; }
     }
     const prior = focused.current;
     if (!prior || (prior.id === null && chosen)) return;
@@ -98,11 +98,9 @@ export function FilterBar({ filters, more, label = 'Filters', clearLabel = 'Clea
     // while it still holds chips, since emptied of both it draws no box and the
     // ring would sit on a 0-height line — and checks that it arrived.
     // why: docs/components/bars.md#filter-bar
-    if (focusAfterAction) {
-      if (target) target.focus();
-      else if (!blocked && more?.length) bar.current?.querySelector<HTMLButtonElement>('[data-filter-more] button')?.focus();
-      else focusNextStop(bar.current);
-    }
+    if (target) target.focus();
+    else if (!blocked && more?.length) bar.current?.querySelector<HTMLButtonElement>('[data-filter-more] button')?.focus();
+    else focusNextStop(bar.current);
   });
   return <div><fieldset ref={bar} className={`ui-filter-bar${size === 'sm' ? ' ui-filter-bar--sm' : ''}${size === 'lg' ? ' ui-filter-bar--lg' : ''}`} data-filter-bar="" disabled={blocked} aria-busy={busy || undefined} tabIndex={-1}
     onBlur={event => {

@@ -242,7 +242,7 @@ export function QuerySearch({ keys, value, onChange, ariaLabel, placeholder, siz
     else { commit(before + row.insert); setOpen(false); }
     focus();
   };
-  const remove = (i: number) => { onChange({ chips: chips.filter((_, j) => j !== i), draft }); if (focusAfterAction) focus(); };
+  const remove = (i: number) => { onChange({ chips: chips.filter((_, j) => j !== i), draft }); focus(); };
   // The chip goes back after the title words in the field, so the words stay. AND still joins them.
   const edit = (i: number) => {
     onChange({ chips: chips.filter((_, j) => j !== i), draft: draft.trim() ? `${grouped(draft.trim())} ${grouped(chips[i])}` : chips[i] });
@@ -285,7 +285,7 @@ export function QuerySearch({ keys, value, onChange, ariaLabel, placeholder, siz
     </div>
     <span id={helpId} className="ui-sr">Type a title, {keys.map(k => `${k.key}:`).join(', ')}{keys.some(k => k.kind === 'person') ? ', or @name' : ''}. Arrows choose a suggestion. Enter applies it. Escape closes the list.</span>
     {chips.length > 0 && <QueryChips chips={chips} keys={keys} size={size} chipsLabel={chipsLabel} edit={edit} remove={remove} onEscape={focus}
-      onClear={() => { onChange({ chips: [], draft: '' }); setChecked(false); if (focusAfterAction) focus(); }} />}
+      onClear={() => { onChange({ chips: [], draft: '' }); setChecked(false); focus(); }} />}
     {error && <p className="ui-field__error" role="alert" id={errorId}>{error}</p>}
   </div>;
 }
