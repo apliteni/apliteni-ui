@@ -105,6 +105,7 @@ it('opens the window from Ask assistant, and closes it on Escape and on Collapse
   expect(within(window).getByRole('heading', { level: 2, name: 'Assistant' })).toBeInTheDocument();
   expect(within(window).getByRole('link', { name: 'Open page' })).toHaveAttribute('href', '/assistant');
   expect(within(window).getByRole('textbox', { name: 'Message' })).toHaveFocus();
+  expect(window.querySelector('.ui-assistant-window__body')).toHaveAttribute('tabindex', '0');
   await user.keyboard('{Escape}');
   expect(screen.queryByRole('region', { name: 'Assistant' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Ask assistant' })).toHaveFocus();

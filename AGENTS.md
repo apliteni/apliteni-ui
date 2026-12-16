@@ -318,6 +318,20 @@ CI skips this check because Playwright is not a dependency.
 It checks Chromium only, in the light theme with the default accent. `onCLS` leaves out a shift
 within 500ms after an input, so the layout-shift check covers the load and the page at rest.
 
+## Check the assistant dock walk locally
+
+Before opening a PR that changes `AssistantDock`, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js ASSISTANT_DOCK=1 node --test stories/assistant-dock.test.js`.
+On the page, it sends a question, waits for the whole answer, opens History and closes it with
+Escape. In the corner window, it opens the window, sends, stops, closes it with Escape, opens it
+again and closes it with Collapse. It does this by key, by pointer and under reduced motion. It runs
+at the 10 PR sizes, on the iPhone Duo inner screen of 890×626, and on the Galaxy Z Fold 7, Fold 7
+Cover, Flip 7 and Flip 7 Cover. `ASSISTANT_DOCK=phone` runs the phone in portrait and landscape only.
+Set `UI_CHROME` when the Chromium of that Playwright is not installed. Report the result in the PR.
+CI skips this check because Playwright is not a dependency.
+It checks Chromium only, in the light theme with the default accent. It reads the page after the
+fonts load and after each animation ends, so a fixed element is compared at rest.
+
 ## Check the code smell limits locally
 
 `.smells.json` records the limits of the React workspace's TypeScript: function lines, complexity,

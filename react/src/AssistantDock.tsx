@@ -162,7 +162,7 @@ function Window({ chat, placeholder, starters, turns, pageHref, open, defaultOpe
       {pageHref && <Button variant="link" href={pageHref}>{words.openPage}</Button>}
       <Button variant="ghost" size="sm" iconOnly icon="chevronDown" aria-label={words.collapse} title={words.collapse} onClick={() => setShown(false)} />
     </div>
-    <div className="ui-assistant-window__body">
+    <div className="ui-assistant-window__body" tabIndex={0}>
       <Thread turns={turns} starters={starters} onSend={chat.send} onRetry={chat.retry} />
     </div>
     <Ask chat={chat} placeholder={placeholder} />

@@ -597,8 +597,9 @@ on a starter sends it. Each question stands in a box at the end of the column. W
 works, its steps show as a list: a check for a done step, a filled ring for the step in progress
 and an empty ring for the next steps. The answer is plain text, with a block caret while it comes
 in. A failed answer shows the danger `Callout` with Retry. Send stands in the message box, and it
-is off while the box is empty. While the answer comes in, Stop stands in its place. On a page the
-message box stays at the bottom of the screen when the thread is long. History opens a
+is off while the box is empty. While the answer comes in, Stop stands in its place. The message box
+sits in a flat `Card`, so the field stands on a kit surface, as [Forms](forms.md#fields) asks. On a
+page the message box stays at the bottom of the screen when the thread is long. History opens a
 [`Dropdown`](actions.md#dropdown) menu under its button, with a search field and the past
 conversations. The open conversation is selected. New chat is off when no conversation is open.
 The window floats 20px from the bottom end corner of the screen, 420px wide and at most 560px
@@ -611,7 +612,8 @@ box. Each question starts with the hidden words "You asked:". The steps have `ro
 the step in progress has `aria-current="step"`, and each step ends with its state in hidden words.
 The answer is in a polite live region with `aria-busy` while it comes in. Under reduced motion the
 answer shows in one piece when it is done, and the window comes in with no fade. The window is a
-region named Assistant. When it opens, the focus goes to the message box. Escape and Collapse
+region named Assistant. When it opens, the focus goes to the message box. Its thread is a Tab stop,
+so the keyboard can scroll it, and it shows the scroll ring on keyboard focus. Escape and Collapse
 close it, and the focus goes back to Ask assistant. `open`, `defaultOpen` and `onOpenChange`
 control the window.
 

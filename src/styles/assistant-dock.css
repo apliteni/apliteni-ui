@@ -140,8 +140,8 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  width: min(calc(100vw - 2 * var(--space-4)), var(--panel-md));
-  height: min(calc(100dvh - 2 * var(--space-5)), var(--panel-lg));
+  width: min(calc(100% - 2 * var(--space-4)), var(--panel-md));
+  height: min(calc(100% - 2 * var(--space-5)), var(--panel-lg));
   border: 1px solid var(--float-edge);
   border-radius: var(--radius-md);
   background: var(--bg-elevated); /* code-bg: inherit — a floating window, as a dropdown panel. */
@@ -171,6 +171,7 @@
   padding: var(--space-5);
   overflow-y: auto;
 }
+.ui-assistant-window__body:focus-visible { outline: var(--ring-scroll); outline-offset: var(--ring-scroll-offset); }
 .ui-assistant-window > .ui-assistant__ask {
   flex: none;
   padding: var(--space-3);
@@ -184,7 +185,7 @@
   .ui-assistant-window {
     inset-inline-end: var(--space-2);
     bottom: var(--space-2);
-    width: calc(100vw - 2 * var(--space-2));
+    width: calc(100% - 2 * var(--space-2));
   }
 }
 
