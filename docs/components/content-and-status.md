@@ -529,7 +529,8 @@ step down to 13px.
 **A final check.** Put `WizardCheck` in the final step's `content` to show the facts of the earlier
 steps before the final action. Give it `groups`: each group has a `name`, its `facts` as label and
 value pairs, and `onEdit`. Each group is one row with its name and Edit at the start and its facts
-side by side, each label over its value. On a phone the name and Edit share a line over the facts.
+side by side, each label over its value. The check fills its panel. When the check is 560px wide or
+narrower, the name and Edit share a line over the facts.
 Edit is a link button named "Edit" and the group's name, such as "Edit Business". Let `onEdit` open
 that group's step through `open`. With `focusAfterAction`, the focus then goes to the open step,
 because the Edit that had it is hidden. A fact with no value shows a dash.

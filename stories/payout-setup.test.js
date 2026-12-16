@@ -56,6 +56,12 @@ const readPage = () => {
     return Math.min(Math.max(r.width, parseFloat(after.width) || 0), Math.max(r.height, parseFloat(after.height) || 0));
   };
   const active = document.activeElement;
+  const lines = (el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+  };
+  const check = [...document.querySelectorAll('.ui-wizard-check')].find((el) => el.getClientRects().length > 0);
   return {
     sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     cls: window.__cls ?? 0,
@@ -68,6 +74,13 @@ const readPage = () => {
     open: [...steps.querySelectorAll('[aria-expanded="true"]')].map((el) => el.getAttribute('aria-label')),
     current: [...steps.querySelectorAll('[aria-current="step"]')].map((el) => el.getAttribute('aria-label')),
     coarse: matchMedia('(pointer: coarse)').matches,
+    check: check && {
+      width: check.getBoundingClientRect().width,
+      right: check.getBoundingClientRect().right,
+      panel: check.closest('.ui-wizard__panel').getBoundingClientRect().right,
+      edits: [...check.querySelectorAll('.ui-wizard-check__lead > .ui-btn')].map((el) => el.getBoundingClientRect().right),
+      wrapped: [...check.querySelectorAll('.ui-wizard-check__name, dt, dd, .ui-btn__label')].filter((el) => lines(el) > 1).map((el) => el.textContent),
+    },
     targets: [...wizard.querySelectorAll('button:not(:disabled)')].filter((el) => el.getClientRects().length > 0).map(target),
   };
 };
@@ -142,11 +155,20 @@ async function walk(page, name, how) {
   await press(page, page.getByRole('button', { name: CHECK }), how);
   state = await step(page, `${name}, open the check`, state, { within: 'inSteps' });
   assert.deepEqual([state.open, state.current], [[CHECKING], [CHECKING]], `${name}: the open step and the current step differ in the check`);
+  assert.deepEqual(state.check.wrapped, [], `${name}: a name, label or value of the check takes two lines`);
+  assert.ok(Math.abs(state.check.right - state.check.panel) <= 1, `${name}: the check does not fill its panel`);
+  if (state.check.width <= 560) {
+    assert.ok(state.check.edits.every((right) => Math.abs(right - state.check.right) <= 1), `${name}: an Edit is not on the right edge of the check`);
+  }
   await press(page, page.getByRole('button', { name: 'Edit Business' }), how);
   await page.getByRole('button', { name: BUSINESS }).waitFor();
   state = await step(page, `${name}, Edit Business`, state, { within: 'inSteps' });
   assert.deepEqual([state.open, state.current], [[BUSINESS], [BUSINESS]], `${name}: Edit Business did not open the Business step as the current step`);
   assert.equal(state.focus, BUSINESS, `${name}: the focus did not go to the Business step after Edit`);
+  await press(page, page.getByRole('button', { name: 'Return to check' }), how);
+  await page.getByRole('button', { name: CHECKING }).waitFor();
+  state = await step(page, `${name}, Return to check`, state, { within: 'inSteps' });
+  assert.deepEqual([state.open, state.current, state.focus], [[CHECKING], [CHECKING], CHECKING], `${name}: Return to check did not open the check with the focus on its step`);
 }
 
 let pw = null;

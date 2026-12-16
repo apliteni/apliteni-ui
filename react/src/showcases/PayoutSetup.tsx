@@ -19,7 +19,9 @@ export function PayoutSetup({ uploaded: start = false }: { uploaded?: boolean })
   const [facts, setFacts] = useState(START);
   const [kept, setKept] = useState(START);
   const [open, setOpen] = useState<string>();
-  const show = (id: string) => { setKept(facts); setOpen(id); };
+  const [checked, setChecked] = useState(false);
+  const show = (id: string) => { setKept(facts); setOpen(id); if (id === 'check') setChecked(true); };
+  const back = checked && <Button onClick={() => show('check')}>Return to check</Button>;
   const heading = useId();
   const field = (key: keyof Facts, label: string) => <TextField label={label} value={facts[key]} autoComplete="off"
     onChange={event => setFacts(now => ({ ...now, [key]: event.target.value }))} />;
@@ -27,9 +29,9 @@ export function PayoutSetup({ uploaded: start = false }: { uploaded?: boolean })
     onChange={event => setFacts(now => ({ ...now, [key]: event.target.value }))}>{options.map(option => <option key={option}>{option}</option>)}</SelectField>;
   const steps: WizardStep[] = [
     { id: 'business', label: 'Business', state: kept.legal.trim() ? 'done' : 'current',
-      content: <>{field('legal', 'Legal name')}{select('country', 'Country', ['Spain', 'Portugal', 'France'])}</> },
+      content: <>{field('legal', 'Legal name')}{select('country', 'Country', ['Spain', 'Portugal', 'France'])}{back}</> },
     { id: 'bank', label: 'Bank account', state: 'current', content: <>{select('bank', 'Bank', ['Harbor Bank', 'Cedar Bank'])}{field('account', 'Account number')}
-      <p>Confirm the two small test payments from Harbor Bank in your bank app.</p></> },
+      <p>Confirm the two small test payments from Harbor Bank in your bank app.</p>{back}</> },
     uploaded
       ? { id: 'identity', label: 'Identity check', state: 'waiting', content: <p>Harbor Bank checks the document. This usually takes 1 business day.</p> }
       : { id: 'identity', label: 'Identity check', state: 'blocked', content: <><p>The identity document is missing.</p>

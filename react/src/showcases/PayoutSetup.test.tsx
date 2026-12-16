@@ -65,4 +65,19 @@ describe('payout setup showcase', () => {
     await user.click(steps()[3]);
     expect(screen.getByRole('region', { name: 'Business' })).toHaveTextContent('Legal nameHarbor Tools SL');
   });
+
+  it('shows Return to check in the Business and Bank account steps after the check, and it opens the check with the focus on its step', async () => {
+    const user = userEvent.setup();
+    render(<PayoutSetup />);
+    expect(screen.queryByRole('button', { name: 'Return to check' })).toBeNull();
+    for (const [group, index] of [['Business', 0], ['Bank account', 1]] as const) {
+      await user.click(steps()[3]);
+      await user.click(screen.getByRole('button', { name: `Edit ${group}` }));
+      const panel = screen.getByRole('region', { name: new RegExp(`^${index + 1}\\. ${group}`) });
+      await user.click(within(panel).getByRole('button', { name: 'Return to check' }));
+      expect(steps()[3]).toHaveAttribute('aria-label', '4. Check, Current, step 4 of 4');
+      expect(steps()[3]).toHaveAttribute('aria-expanded', 'true');
+      expect(steps()[3]).toHaveFocus();
+    }
+  });
 });
