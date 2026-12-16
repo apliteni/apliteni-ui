@@ -1,0 +1,2153 @@
+{
+ "script": "design skill scripts/self-check.js with one guard on line 62: (el.innerText || \"\").trim()",
+ "runs": [
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "load",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account Current I\"; span \"Bank account Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 390
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "load",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account Current I\"; span \"Bank account Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 820
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "load",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account Current I\"; span \"Bank account Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 1440
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "load",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account Current I\"; span \"Bank account Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 2560
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "waiting",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Identity check Waiting for provider\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 138x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 390
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "waiting",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Identity check Waiting for provider\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 138x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 820
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "waiting",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Identity check Waiting for provider\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 138x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 1440
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "waiting",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Identity check Waiting for provider\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 138x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 2560
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "check",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Check Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "button#_r_7_-0-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    },
+    {
+     "element": "button#_r_7_-1-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    }
+   ],
+   "width": 390
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "check",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Check Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "button#_r_7_-0-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    },
+    {
+     "element": "button#_r_7_-1-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    }
+   ],
+   "width": 820
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "check",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Check Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "button#_r_7_-0-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    },
+    {
+     "element": "button#_r_7_-1-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    }
+   ],
+   "width": 1440
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "check",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Check Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "button#_r_7_-0-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    },
+    {
+     "element": "button#_r_7_-1-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    }
+   ],
+   "width": 2560
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "load",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account Current I\"; span \"Bank account Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 390
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "load",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account Current I\"; span \"Bank account Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 820
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "load",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account Current I\"; span \"Bank account Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 1440
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "load",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account Current I\"; span \"Bank account Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 2560
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "waiting",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Identity check Waiting for provider\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 138x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 390
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "waiting",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Identity check Waiting for provider\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 138x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 820
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "waiting",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Identity check Waiting for provider\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 138x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 1440
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "waiting",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Identity check Waiting for provider\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 138x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 2560
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "check",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Check Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "button#_r_7_-0-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    },
+    {
+     "element": "button#_r_7_-1-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    }
+   ],
+   "width": 390
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "check",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Check Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "button#_r_7_-0-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    },
+    {
+     "element": "button#_r_7_-1-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    }
+   ],
+   "width": 820
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "check",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Check Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "button#_r_7_-0-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    },
+    {
+     "element": "button#_r_7_-1-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    }
+   ],
+   "width": 1440
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "check",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Check Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "button#_r_7_-0-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    },
+    {
+     "element": "button#_r_7_-1-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    }
+   ],
+   "width": 2560
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "load",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account Current I\"; span \"Bank account Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 390
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "load",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account Current I\"; span \"Bank account Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 820
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "load",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account Current I\"; span \"Bank account Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 1440
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "load",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account Current I\"; span \"Bank account Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 2560
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "waiting",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Identity check Waiting for provider\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 138x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 390
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "waiting",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Identity check Waiting for provider\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 138x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 820
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "waiting",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Identity check Waiting for provider\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 138x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 1440
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "waiting",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-3 \"Check To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Identity check Waiting for provider\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 138x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    }
+   ],
+   "width": 2560
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "check",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Check Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "button#_r_7_-0-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    },
+    {
+     "element": "button#_r_7_-1-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    }
+   ],
+   "width": 390
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "check",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Check Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "button#_r_7_-0-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    },
+    {
+     "element": "button#_r_7_-1-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    }
+   ],
+   "width": 820
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "check",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Check Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "button#_r_7_-0-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    },
+    {
+     "element": "button#_r_7_-1-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    }
+   ],
+   "width": 1440
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "check",
+   "theme": "light",
+   "breaks": [
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 2,
+     "value": "4 words"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 2,
+     "value": "5 words"
+    },
+    {
+     "element": "button#_r_0_-step-0 \"Business Done\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-1 \"Bank account To do\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "button#_r_0_-step-2 \"Identity check Waiting for provider\"",
+     "item": 7,
+     "value": "collapsed"
+    },
+    {
+     "element": "div \"Business Done Bank account To do Ide\"; span \"Check Current\"",
+     "item": 10,
+     "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+    },
+    {
+     "element": "span \"Done\"",
+     "item": 12,
+     "value": "cut text 35x24 in 1x1 px"
+    },
+    {
+     "element": "span \"To do\"",
+     "item": 12,
+     "value": "cut text 37x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Waiting for provider\"",
+     "item": 12,
+     "value": "cut text 132x24 in 1x1 px"
+    },
+    {
+     "element": "span \"Current\"",
+     "item": 12,
+     "value": "cut text 53x24 in 1x1 px"
+    },
+    {
+     "element": "button#_r_7_-0-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    },
+    {
+     "element": "button#_r_7_-1-edit \"Edit\"",
+     "item": "Fitts",
+     "value": "25x32 px"
+    }
+   ],
+   "width": 2560
+  }
+ ]
+}

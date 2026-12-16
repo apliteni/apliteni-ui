@@ -1,0 +1,5432 @@
+{
+ "today": {
+  "build": "react/src/showcases/PayoutSetup.tsx at kit 0.254.0, commit e3b4b4fd",
+  "checkAt1280": {
+   "viewport": [
+    1280,
+    800
+   ],
+   "card": [
+    254,
+    1011,
+    758,
+    516
+   ],
+   "wizard": [
+    279,
+    617,
+    338,
+    466
+   ],
+   "provider": [
+    649,
+    986,
+    338,
+    100
+   ],
+   "split": [
+    279,
+    986,
+    708,
+    466
+   ],
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ]
+  },
+  "checkAt390Coarse": {
+   "viewport": 390,
+   "coarse": true,
+   "wizard": [
+    317,
+    308
+   ],
+   "tapLayer": [
+    "44px",
+    "44px"
+   ],
+   "pageScrollsSideways": false,
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ]
+   ]
+  },
+  "checkAt320": {
+   "viewport": 320,
+   "coarse": false,
+   "wizard": [
+    223,
+    223
+   ],
+   "tapLayer": [
+    "auto",
+    "auto"
+   ],
+   "pageScrollsSideways": false,
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     2
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     2
+    ]
+   ]
+  }
+ },
+ "cases": [
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "load",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Bank account",
+   "currentStep": "Bank account",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [],
+   "labelLines": [
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 253.7,
+     "right": 1011.3,
+     "width": 757.6,
+     "height": 362,
+     "textEdge": 986.3,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      986.3
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": false
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "waiting",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Identity check",
+   "currentStep": "Identity check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 253.7,
+     "right": 1011.3,
+     "width": 757.6,
+     "height": 262,
+     "textEdge": 986.3,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      986.3
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "check",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 253.7,
+     "right": 1011.3,
+     "width": 757.6,
+     "height": 428,
+     "textEdge": 986.3,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      986.3
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": false
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "load",
+   "note": "picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Bank account",
+   "currentStep": "Bank account",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [],
+   "labelLines": [
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 378,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      334
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": false
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "waiting",
+   "note": "picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Identity check",
+   "currentStep": "Identity check",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 278,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      334
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "check",
+   "note": "picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 504,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      334
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": false
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "load",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "dark",
+   "coarse": false,
+   "openStep": "Bank account",
+   "currentStep": "Bank account",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [],
+   "labelLines": [
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 253.7,
+     "right": 1011.3,
+     "width": 757.6,
+     "height": 362,
+     "textEdge": 986.3,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      986.3
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": false
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "waiting",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "dark",
+   "coarse": false,
+   "openStep": "Identity check",
+   "currentStep": "Identity check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 253.7,
+     "right": 1011.3,
+     "width": 757.6,
+     "height": 262,
+     "textEdge": 986.3,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      986.3
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "check",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "dark",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 253.7,
+     "right": 1011.3,
+     "width": 757.6,
+     "height": 428,
+     "textEdge": 986.3,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      986.3
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": false
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "load",
+   "note": "picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "dark",
+   "coarse": false,
+   "openStep": "Bank account",
+   "currentStep": "Bank account",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [],
+   "labelLines": [
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 378,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      334
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": false
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "waiting",
+   "note": "picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "dark",
+   "coarse": false,
+   "openStep": "Identity check",
+   "currentStep": "Identity check",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 278,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      334
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "check",
+   "note": "picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "dark",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 504,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      334
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": false
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "blocked",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Identity check",
+   "currentStep": "Identity check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [],
+   "labelLines": [],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 253.7,
+     "right": 1011.3,
+     "width": 757.6,
+     "height": 224,
+     "textEdge": 986.3,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      986.3
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": false
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "load",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Bank account",
+   "currentStep": "Bank account",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 253.7,
+     "right": 1011.3,
+     "width": 757.6,
+     "height": 463,
+     "textEdge": 986.3,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      986.3
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "waiting",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Identity check",
+   "currentStep": "Identity check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 253.7,
+     "right": 1011.3,
+     "width": 757.6,
+     "height": 291,
+     "textEdge": 986.3,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      986.3
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "check",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 253.7,
+     "right": 1011.3,
+     "width": 757.6,
+     "height": 529,
+     "textEdge": 986.3,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      986.3
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "load",
+   "note": "picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Bank account",
+   "currentStep": "Bank account",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 511,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      334
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "waiting",
+   "note": "picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Identity check",
+   "currentStep": "Identity check",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 339,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      334
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "check",
+   "note": "picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 637,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      334
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "load",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "dark",
+   "coarse": false,
+   "openStep": "Bank account",
+   "currentStep": "Bank account",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 253.7,
+     "right": 1011.3,
+     "width": 757.6,
+     "height": 463,
+     "textEdge": 986.3,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      986.3
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "waiting",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "dark",
+   "coarse": false,
+   "openStep": "Identity check",
+   "currentStep": "Identity check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 253.7,
+     "right": 1011.3,
+     "width": 757.6,
+     "height": 291,
+     "textEdge": 986.3,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      986.3
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "check",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "dark",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 253.7,
+     "right": 1011.3,
+     "width": 757.6,
+     "height": 529,
+     "textEdge": 986.3,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      986.3
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "load",
+   "note": "picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "dark",
+   "coarse": false,
+   "openStep": "Bank account",
+   "currentStep": "Bank account",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 511,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      334
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "waiting",
+   "note": "picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "dark",
+   "coarse": false,
+   "openStep": "Identity check",
+   "currentStep": "Identity check",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 339,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      334
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "check",
+   "note": "picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "dark",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 637,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      334
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "blocked",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Identity check",
+   "currentStep": "Identity check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [],
+   "labelLines": [],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 253.7,
+     "right": 1011.3,
+     "width": 757.6,
+     "height": 224,
+     "textEdge": 986.3,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      986.3
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": false
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "load",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Bank account",
+   "currentStep": "Bank account",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 72.5,
+     "right": 852.4,
+     "width": 779.9,
+     "height": 362,
+     "textEdge": 827.4,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      827.4
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 872.4,
+     "right": 1192.5,
+     "width": 320.1,
+     "height": 158,
+     "textEdge": 1167.5,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "waiting",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Identity check",
+   "currentStep": "Identity check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 72.5,
+     "right": 852.4,
+     "width": 779.9,
+     "height": 190,
+     "textEdge": 827.4,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      827.4
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 872.4,
+     "right": 1192.5,
+     "width": 320.1,
+     "height": 158,
+     "textEdge": 1167.5,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "check",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 72.5,
+     "right": 852.4,
+     "width": 779.9,
+     "height": 428,
+     "textEdge": 827.4,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      827.4
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 872.4,
+     "right": 1192.5,
+     "width": 320.1,
+     "height": 158,
+     "textEdge": 1167.5,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "load",
+   "note": "picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Bank account",
+   "currentStep": "Bank account",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 378,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      334
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 154,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "waiting",
+   "note": "picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Identity check",
+   "currentStep": "Identity check",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 206,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      334
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 154,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "check",
+   "note": "picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 504,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      334
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 154,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "load",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "dark",
+   "coarse": false,
+   "openStep": "Bank account",
+   "currentStep": "Bank account",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 72.5,
+     "right": 852.4,
+     "width": 779.9,
+     "height": 362,
+     "textEdge": 827.4,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      827.4
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 872.4,
+     "right": 1192.5,
+     "width": 320.1,
+     "height": 158,
+     "textEdge": 1167.5,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "waiting",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "dark",
+   "coarse": false,
+   "openStep": "Identity check",
+   "currentStep": "Identity check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 72.5,
+     "right": 852.4,
+     "width": 779.9,
+     "height": 190,
+     "textEdge": 827.4,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      827.4
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 872.4,
+     "right": 1192.5,
+     "width": 320.1,
+     "height": 158,
+     "textEdge": 1167.5,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "check",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "dark",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 72.5,
+     "right": 852.4,
+     "width": 779.9,
+     "height": 428,
+     "textEdge": 827.4,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      827.4
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 872.4,
+     "right": 1192.5,
+     "width": 320.1,
+     "height": 158,
+     "textEdge": 1167.5,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "load",
+   "note": "picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "dark",
+   "coarse": false,
+   "openStep": "Bank account",
+   "currentStep": "Bank account",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 378,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      334
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 154,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "waiting",
+   "note": "picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "dark",
+   "coarse": false,
+   "openStep": "Identity check",
+   "currentStep": "Identity check",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 206,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      334
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 154,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "check",
+   "note": "picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "dark",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 504,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      334
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 16,
+     "right": 359,
+     "width": 343,
+     "height": 154,
+     "textEdge": 334,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "blocked",
+   "note": "picture",
+   "viewport": [
+    1280,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Identity check",
+   "currentStep": "Identity check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "\u2014",
+     1
+    ],
+    [
+     "\u2014",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 72.5,
+     "right": 852.4,
+     "width": 779.9,
+     "height": 224,
+     "textEdge": 827.4,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      827.4
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 872.4,
+     "right": 1192.5,
+     "width": 320.1,
+     "height": 158,
+     "textEdge": 1167.5,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "check",
+   "note": "no picture",
+   "viewport": [
+    320,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    2,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     2
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     2
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 289,
+     "width": 273,
+     "height": 600,
+     "textEdge": 264,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      264
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": false
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "check",
+   "note": "no picture",
+   "viewport": [
+    820,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 32.8,
+     "right": 772.2,
+     "width": 739.4,
+     "height": 428,
+     "textEdge": 747.2,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      747.2
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": false
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "check",
+   "note": "no picture",
+   "viewport": [
+    1024,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 115.5,
+     "right": 893.5,
+     "width": 778.1,
+     "height": 428,
+     "textEdge": 868.5,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      868.5
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": false
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "check",
+   "note": "no picture",
+   "viewport": [
+    1100,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 156.5,
+     "right": 928.5,
+     "width": 772,
+     "height": 428,
+     "textEdge": 903.5,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      903.5
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": false
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "check",
+   "note": "no picture",
+   "viewport": [
+    1440,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 338.5,
+     "right": 1086.5,
+     "width": 748,
+     "height": 428,
+     "textEdge": 1061.5,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      1061.5
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": false
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "check",
+   "note": "no picture",
+   "viewport": [
+    2560,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 898.5,
+     "right": 1646.5,
+     "width": 748,
+     "height": 428,
+     "textEdge": 1621.5,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      1621.5
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": false
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "load",
+   "note": "coarse pointer, no picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": true,
+   "openStep": "Bank account",
+   "currentStep": "Bank account",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [],
+   "labelLines": [
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 374,
+     "width": 358,
+     "height": 402,
+     "textEdge": 349,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      349
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": false
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "waiting",
+   "note": "coarse pointer, no picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": true,
+   "openStep": "Identity check",
+   "currentStep": "Identity check",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 374,
+     "width": 358,
+     "height": 290,
+     "textEdge": 349,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      349
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "state": "check",
+   "note": "coarse pointer, no picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": true,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ]
+   ],
+   "narrowerThanContent": [
+    "ui-wizard ui-wizard--row",
+    "ui-wizard__panel",
+    "ui-wizard-check",
+    "ui-wizard-check__group",
+    "ui-wizard-check__lead",
+    "ui-btn ui-btn--link ui-btn--sm",
+    "ui-wizard-check__group",
+    "ui-wizard-check__lead",
+    "ui-btn ui-btn--link ui-btn--sm"
+   ],
+   "cards": [
+    {
+     "left": 16,
+     "right": 374,
+     "width": 358,
+     "height": 528,
+     "textEdge": 349,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      349
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": false
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "check",
+   "note": "no picture",
+   "viewport": [
+    320,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    2,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     2
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     2
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 289,
+     "width": 273,
+     "height": 733,
+     "textEdge": 264,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      264
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "check",
+   "note": "no picture",
+   "viewport": [
+    820,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 32.8,
+     "right": 772.2,
+     "width": 739.4,
+     "height": 529,
+     "textEdge": 747.2,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      747.2
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "check",
+   "note": "no picture",
+   "viewport": [
+    1024,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 115.5,
+     "right": 893.5,
+     "width": 778.1,
+     "height": 529,
+     "textEdge": 868.5,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      868.5
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "check",
+   "note": "no picture",
+   "viewport": [
+    1100,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 156.5,
+     "right": 928.5,
+     "width": 772,
+     "height": 529,
+     "textEdge": 903.5,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      903.5
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "check",
+   "note": "no picture",
+   "viewport": [
+    1440,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 338.5,
+     "right": 1086.5,
+     "width": 748,
+     "height": 529,
+     "textEdge": 1061.5,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      1061.5
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "check",
+   "note": "no picture",
+   "viewport": [
+    2560,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 898.5,
+     "right": 1646.5,
+     "width": 748,
+     "height": 529,
+     "textEdge": 1621.5,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      1621.5
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "load",
+   "note": "coarse pointer, no picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": true,
+   "openStep": "Bank account",
+   "currentStep": "Bank account",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 374,
+     "width": 358,
+     "height": 535,
+     "textEdge": 349,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      349
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "waiting",
+   "note": "coarse pointer, no picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": true,
+   "openStep": "Identity check",
+   "currentStep": "Identity check",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 374,
+     "width": 358,
+     "height": 339,
+     "textEdge": 349,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      349
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "state": "check",
+   "note": "coarse pointer, no picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": true,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [
+    "ui-wizard ui-wizard--row",
+    "ui-wizard__panel",
+    "ui-wizard-check",
+    "ui-wizard-check__group",
+    "ui-wizard-check__lead",
+    "ui-btn ui-btn--link ui-btn--sm",
+    "ui-wizard-check__group",
+    "ui-wizard-check__lead",
+    "ui-btn ui-btn--link ui-btn--sm"
+   ],
+   "cards": [
+    {
+     "left": 16,
+     "right": 374,
+     "width": 358,
+     "height": 661,
+     "textEdge": 349,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      349
+     ],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "check",
+   "note": "no picture",
+   "viewport": [
+    320,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    2,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     2
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     2
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 289,
+     "width": 273,
+     "height": 600,
+     "textEdge": 264,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      264
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 16,
+     "right": 289,
+     "width": 273,
+     "height": 154,
+     "textEdge": 264,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "check",
+   "note": "no picture",
+   "viewport": [
+    820,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 32.8,
+     "right": 772.2,
+     "width": 739.4,
+     "height": 428,
+     "textEdge": 747.2,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      747.2
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 32.8,
+     "right": 772.2,
+     "width": 739.4,
+     "height": 158,
+     "textEdge": 747.2,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "check",
+   "note": "no picture",
+   "viewport": [
+    1024,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 41,
+     "right": 901,
+     "width": 860,
+     "height": 428,
+     "textEdge": 876,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      876
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 41,
+     "right": 901,
+     "width": 860,
+     "height": 158,
+     "textEdge": 876,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "check",
+   "note": "no picture",
+   "viewport": [
+    1100,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 44,
+     "right": 701,
+     "width": 657,
+     "height": 428,
+     "textEdge": 676,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      676
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 721,
+     "right": 1041,
+     "width": 320,
+     "height": 158,
+     "textEdge": 1016,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "check",
+   "note": "no picture",
+   "viewport": [
+    1440,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 152.5,
+     "right": 932.4,
+     "width": 779.9,
+     "height": 428,
+     "textEdge": 907.4,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      907.4
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 952.4,
+     "right": 1272.5,
+     "width": 320.1,
+     "height": 158,
+     "textEdge": 1247.5,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "check",
+   "note": "no picture",
+   "viewport": [
+    2560,
+    800
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": false,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 712.5,
+     "right": 1492.4,
+     "width": 779.9,
+     "height": 428,
+     "textEdge": 1467.4,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      1467.4
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 1512.4,
+     "right": 1832.5,
+     "width": 320.1,
+     "height": 158,
+     "textEdge": 1807.5,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "load",
+   "note": "coarse pointer, no picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": true,
+   "openStep": "Bank account",
+   "currentStep": "Bank account",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 374,
+     "width": 358,
+     "height": 402,
+     "textEdge": 349,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      349
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 16,
+     "right": 374,
+     "width": 358,
+     "height": 154,
+     "textEdge": 349,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "waiting",
+   "note": "coarse pointer, no picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": true,
+   "openStep": "Identity check",
+   "currentStep": "Identity check",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [],
+   "cards": [
+    {
+     "left": 16,
+     "right": 374,
+     "width": 358,
+     "height": 206,
+     "textEdge": 349,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      349
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 16,
+     "right": 374,
+     "width": 358,
+     "height": 154,
+     "textEdge": 349,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "state": "check",
+   "note": "coarse pointer, no picture",
+   "viewport": [
+    390,
+    844
+   ],
+   "pageScrollsSideways": false,
+   "theme": "light",
+   "coarse": true,
+   "openStep": "Check",
+   "currentStep": "Check",
+   "stepNameLines": [
+    1,
+    2,
+    2,
+    1
+   ],
+   "valueLines": [
+    [
+     "Cedar Tools Ltd",
+     1
+    ],
+    [
+     "Spain",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "0001 2345 4821",
+     1
+    ],
+    [
+     "14 Dec 2026",
+     1
+    ],
+    [
+     "HB-20418",
+     1
+    ]
+   ],
+   "labelLines": [
+    [
+     "Business",
+     1
+    ],
+    [
+     "Legal name",
+     1
+    ],
+    [
+     "Country",
+     1
+    ],
+    [
+     "Bank account",
+     1
+    ],
+    [
+     "Bank",
+     1
+    ],
+    [
+     "Account number",
+     1
+    ],
+    [
+     "Harbor Bank",
+     1
+    ],
+    [
+     "Sent",
+     1
+    ],
+    [
+     "Reference",
+     1
+    ]
+   ],
+   "narrowerThanContent": [
+    "ui-wizard ui-wizard--row",
+    "ui-wizard__panel",
+    "ui-wizard-check",
+    "ui-wizard-check__group",
+    "ui-wizard-check__lead",
+    "ui-btn ui-btn--link ui-btn--sm",
+    "ui-wizard-check__group",
+    "ui-wizard-check__lead",
+    "ui-btn ui-btn--link ui-btn--sm"
+   ],
+   "cards": [
+    {
+     "left": 16,
+     "right": 374,
+     "width": 358,
+     "height": 528,
+     "textEdge": 349,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [
+      349
+     ],
+     "freeUnderLastLine": 25
+    },
+    {
+     "left": 16,
+     "right": 374,
+     "width": 358,
+     "height": 154,
+     "textEdge": 349,
+     "pastTheEdge": [],
+     "fullWidthBlocksEndAt": [],
+     "freeUnderLastLine": 25
+    }
+   ],
+   "disclosures": 1,
+   "providerShown": true
+  }
+ ]
+}

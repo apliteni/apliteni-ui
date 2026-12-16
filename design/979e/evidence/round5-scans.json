@@ -1,0 +1,478 @@
+{
+ "tags": [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa",
+  "wcag22aa"
+ ],
+ "manual": {
+  "rule": "color-contrast",
+  "element": "the Bank select of the Bank account step",
+  "reason": "axe cannot read the fill under the chevron picture",
+  "measured": {
+   "light": {
+    "ink": "rgb(12, 14, 19)",
+    "fill": "rgb(255, 255, 255)",
+    "contrast": 19.3
+   },
+   "dark": {
+    "ink": "rgb(255, 255, 255)",
+    "fill": "rgb(33, 30, 45)",
+    "contrast": 16.3
+   }
+  }
+ },
+ "scans": [
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "theme": "light",
+   "size": "1280x800",
+   "state": "load",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 1
+    }
+   ],
+   "passes": 25
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "theme": "light",
+   "size": "1280x800",
+   "state": "waiting",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "theme": "light",
+   "size": "1280x800",
+   "state": "check",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "theme": "light",
+   "size": "390x844",
+   "state": "load",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 1
+    }
+   ],
+   "passes": 25
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "theme": "light",
+   "size": "390x844",
+   "state": "waiting",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "theme": "light",
+   "size": "390x844",
+   "state": "check",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "theme": "dark",
+   "size": "1280x800",
+   "state": "load",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 1
+    }
+   ],
+   "passes": 25
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "theme": "dark",
+   "size": "1280x800",
+   "state": "waiting",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "theme": "dark",
+   "size": "1280x800",
+   "state": "check",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "theme": "dark",
+   "size": "390x844",
+   "state": "load",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 1
+    }
+   ],
+   "passes": 25
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "theme": "dark",
+   "size": "390x844",
+   "state": "waiting",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "theme": "dark",
+   "size": "390x844",
+   "state": "check",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/a-in-step.html",
+   "theme": "light",
+   "size": "1280x800",
+   "state": "blocked",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 21
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "theme": "light",
+   "size": "1280x800",
+   "state": "load",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 1
+    }
+   ],
+   "passes": 27
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "theme": "light",
+   "size": "1280x800",
+   "state": "waiting",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "theme": "light",
+   "size": "1280x800",
+   "state": "check",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "theme": "light",
+   "size": "390x844",
+   "state": "load",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 1
+    }
+   ],
+   "passes": 27
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "theme": "light",
+   "size": "390x844",
+   "state": "waiting",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "theme": "light",
+   "size": "390x844",
+   "state": "check",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "theme": "dark",
+   "size": "1280x800",
+   "state": "load",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 1
+    }
+   ],
+   "passes": 27
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "theme": "dark",
+   "size": "1280x800",
+   "state": "waiting",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "theme": "dark",
+   "size": "1280x800",
+   "state": "check",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "theme": "dark",
+   "size": "390x844",
+   "state": "load",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 1
+    }
+   ],
+   "passes": 27
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "theme": "dark",
+   "size": "390x844",
+   "state": "waiting",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "theme": "dark",
+   "size": "390x844",
+   "state": "check",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/b-strip.html",
+   "theme": "light",
+   "size": "1280x800",
+   "state": "blocked",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 21
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "theme": "light",
+   "size": "1280x800",
+   "state": "load",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 1
+    }
+   ],
+   "passes": 27
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "theme": "light",
+   "size": "1280x800",
+   "state": "waiting",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "theme": "light",
+   "size": "1280x800",
+   "state": "check",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "theme": "light",
+   "size": "390x844",
+   "state": "load",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 1
+    }
+   ],
+   "passes": 27
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "theme": "light",
+   "size": "390x844",
+   "state": "waiting",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "theme": "light",
+   "size": "390x844",
+   "state": "check",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "theme": "dark",
+   "size": "1280x800",
+   "state": "load",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 1
+    }
+   ],
+   "passes": 27
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "theme": "dark",
+   "size": "1280x800",
+   "state": "waiting",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "theme": "dark",
+   "size": "1280x800",
+   "state": "check",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "theme": "dark",
+   "size": "390x844",
+   "state": "load",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 1
+    }
+   ],
+   "passes": 27
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "theme": "dark",
+   "size": "390x844",
+   "state": "waiting",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "theme": "dark",
+   "size": "390x844",
+   "state": "check",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  },
+  {
+   "file": "5-payout-wide/c-side-column.html",
+   "theme": "light",
+   "size": "1280x800",
+   "state": "blocked",
+   "axe": "4.13.0",
+   "violations": [],
+   "incomplete": [],
+   "passes": 23
+  }
+ ]
+}

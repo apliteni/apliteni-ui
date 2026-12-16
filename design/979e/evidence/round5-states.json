@@ -1,0 +1,146 @@
+[
+ {
+  "state": "rest",
+  "theme": "light",
+  "step": "Identity check",
+  "viewport": 1280,
+  "hover": false,
+  "focusVisible": false,
+  "active": false,
+  "nameFill": "rgba(0, 0, 0, 0)",
+  "ink": "rgb(26, 30, 39)",
+  "outline": "none",
+  "scale": "none",
+  "transform": "none",
+  "target": [
+   177,
+   68
+  ]
+ },
+ {
+  "state": "hover",
+  "theme": "light",
+  "step": "Identity check",
+  "viewport": 1280,
+  "hover": true,
+  "focusVisible": false,
+  "active": false,
+  "nameFill": "color(srgb 0.933333 0.941176 0.960784 / 0.5)",
+  "ink": "rgb(26, 30, 39)",
+  "outline": "none",
+  "scale": "none",
+  "transform": "none",
+  "target": [
+   177,
+   68
+  ]
+ },
+ {
+  "state": "pressed",
+  "theme": "light",
+  "step": "Identity check",
+  "viewport": 1280,
+  "hover": true,
+  "focusVisible": false,
+  "active": false,
+  "nameFill": "color(srgb 0.933333 0.941176 0.960784 / 0.5)",
+  "ink": "rgb(26, 30, 39)",
+  "outline": "none",
+  "scale": "none",
+  "transform": "none",
+  "target": [
+   177,
+   68
+  ]
+ },
+ {
+  "state": "focus",
+  "theme": "light",
+  "step": "Identity check",
+  "viewport": 1280,
+  "hover": false,
+  "focusVisible": true,
+  "active": false,
+  "nameFill": "rgba(0, 0, 0, 0)",
+  "ink": "rgb(26, 30, 39)",
+  "outline": "solid 1px rgb(26, 30, 39) offset -3px",
+  "scale": "none",
+  "transform": "none",
+  "target": [
+   177,
+   68
+  ]
+ },
+ {
+  "state": "rest",
+  "theme": "dark",
+  "step": "Identity check",
+  "viewport": 1280,
+  "hover": false,
+  "focusVisible": false,
+  "active": false,
+  "nameFill": "rgba(0, 0, 0, 0)",
+  "ink": "rgb(233, 231, 240)",
+  "outline": "none",
+  "scale": "none",
+  "transform": "none",
+  "target": [
+   177,
+   68
+  ]
+ },
+ {
+  "state": "hover",
+  "theme": "dark",
+  "step": "Identity check",
+  "viewport": 1280,
+  "hover": true,
+  "focusVisible": false,
+  "active": false,
+  "nameFill": "color(srgb 0.176471 0.160784 0.235294 / 0.5)",
+  "ink": "rgb(233, 231, 240)",
+  "outline": "none",
+  "scale": "none",
+  "transform": "none",
+  "target": [
+   177,
+   68
+  ]
+ },
+ {
+  "state": "pressed",
+  "theme": "dark",
+  "step": "Identity check",
+  "viewport": 1280,
+  "hover": true,
+  "focusVisible": false,
+  "active": false,
+  "nameFill": "color(srgb 0.176471 0.160784 0.235294 / 0.5)",
+  "ink": "rgb(233, 231, 240)",
+  "outline": "none",
+  "scale": "none",
+  "transform": "none",
+  "target": [
+   177,
+   68
+  ]
+ },
+ {
+  "state": "focus",
+  "theme": "dark",
+  "step": "Identity check",
+  "viewport": 1280,
+  "hover": false,
+  "focusVisible": true,
+  "active": false,
+  "nameFill": "rgba(0, 0, 0, 0)",
+  "ink": "rgb(233, 231, 240)",
+  "outline": "solid 1px rgb(233, 231, 240) offset -3px",
+  "scale": "none",
+  "transform": "none",
+  "target": [
+   177,
+   68
+  ]
+ }
+]

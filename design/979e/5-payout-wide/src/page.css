@@ -1,0 +1,7 @@
+/* Each value here is a kit token. Variant C is the only variant that needs rules of its own.
+   The side card keeps --panel-sm. It stands beside the steps only while the steps card keeps two times that width.
+   Under the steps, each card keeps the width of the centred column. */
+.pw-page--wide { --ui-app-main: calc(var(--container) + 2 * clamp(24px, 4vw, 56px)); }
+.pw-cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--ui-block-gap); }
+.pw-cols__steps { flex: 999 1 calc(2 * var(--panel-sm)); min-width: 0; max-width: var(--measure); }
+.pw-cols__side { flex: 1 1 var(--panel-sm); min-width: 0; max-width: var(--measure); }

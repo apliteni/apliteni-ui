@@ -1,5 +1,254 @@
 # Setup variants
 
+## Round 5
+
+[designer] claude-fable-5-2. This is a self-review. No kit code changed. The coordinator opens the owner round.
+
+The owner answered the 0.254.0 outcome round on the Payout setup showcase at 1280x800 with Check open:
+
+> it's a mess
+
+The owner's picture circles two things. The steps and the final check stand in a narrow left column. The provider details stand on the right with a large empty area under them.
+
+| Part | File | Status |
+| --- | --- | --- |
+| A, the details in the step | `5-payout-wide/a-in-step.html` | New. |
+| B, the details strip | `5-payout-wide/b-strip.html` | New. |
+| C, the side column | `5-payout-wide/c-side-column.html` | New. |
+
+`index.html` links the three new files.
+Each file renders the kit CSS and the kit React parts of 0.254.0, from `integration/apliteni-ui-979+3` at commit e3b4b4fd.
+Each file reads its state from `location.hash`: `#load`, `#waiting`, `#check` or `#blocked`. Each file reads its theme from `?theme=`.
+The steps, the fields, Edit, Return to check and Upload work. Start payouts does nothing.
+Each file shows "All data is fabricated." once.
+The source is `5-payout-wide/src/`. `build.mjs` names the build command.
+
+### What is wrong today
+
+Measured on today's build at 1280x800 with Check open. See `evidence/5-payout-wide-today-check-light-1280.png` and `evidence/round5-checks.json`.
+
+- `PayoutSetup.css` splits the card in two equal columns: `grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)`.
+- The card is 758 px wide. So the Wizard gets 338 px.
+- In 338 px, "Bank account" and "Identity check" wrap to 2 lines, and the final check takes its phone layout.
+- The provider block is 338 px wide and 100 px high in a row of 466 px. So 366 px stay free under it, inside the card.
+- "Harbor Bank" and "Check your payout details" have one title rank, side by side.
+- Before the upload, the block shows "Sent 14 Dec 2026" although the document is not sent.
+
+### Criteria
+
+I wrote these before the variants.
+
+1. The steps and the open step get the width that they need. No value wraps and no column is narrower than its content, at 1280 px and at 390 px.
+2. No box holds an empty area.
+3. Each card has one right edge.
+4. The provider details stand near the step that waits for the provider.
+5. The owner's picks hold: step row B2, final check G, small action P1, and pick B of round rev_b1a727d1a43c.
+6. Each part is a kit part, each value is a kit token, and each choice names a kit rule.
+7. No page scrolls sideways at 390x844.
+
+### Kit conflict
+
+Only variant C has a conflict. It breaks two rules.
+
+"Choose content width", The page:
+
+> **Rule:** Use the wide column for mostly tables and boards, and the centred column for mostly reading and forms.
+>
+> **Why:** Tables need space, and reading needs a followable line length.
+>
+> **Do:** Show every table column at once in the wide column.
+>
+> **Don't:** Put the same table in the centred column when its last column goes off-screen.
+>
+> **Except:** A page whose other tabs are wide keeps the wide column on a mostly-form tab. The form stays inside the centred column’s width, a one-third sidebar holds the page’s actions, such as Transfer and Archive, and both become one column from 860px down.
+
+Payout setup is a form page with no tabs. So the rule gives it the centred column, and the Except does not apply.
+
+"End each card of a row at one line", Cards:
+
+> **Rule:** Give the cards of one row one height, and put the last part of each card at its end.
+>
+> **Why:** Free space under the last part looks like content that did not load.
+>
+> **Do:** Two summaries, each with its average at its end.
+>
+> **Don't:** Free space under a card's last row.
+
+In C, the steps card and the side card stand in one row and have different heights.
+With one height, the side card gets free space under its last row. That is the Don't, and it is the area that the owner circled.
+
+The two ways:
+
+1. Follow the kit: A or B. The page keeps the centred column and one card.
+2. Change the kit: C. Three texts change.
+   - "Choose content width" gets one more sentence in its Except: "A setup page with a side card for the provider does the same. The side card keeps `--panel-sm`, and the two cards become one column when the form would be narrower than two times `--panel-sm`."
+   - "End each card of a row at one line" gets an Except: "A side card beside a form keeps its own height and starts at the top of the form." The kit story for "Choose content width" shows this today: `stories/guidelines/_the-page.js:112` has `align-items: start`.
+   - The Except of "Choose content width" says "both become one column from 860px down". C does not use 860 px. A draft with a media query at 860 px gave the steps card about 430 px at a 900 px screen. There the step names wrapped and the final check took its phone layout. So the row of C wraps by the width of its boxes. I measured the two cards side by side from 1082 px up. C adds no media query, so "Use the three breakpoints" holds.
+
+### A: the details in the step
+
+File: `5-payout-wide/a-in-step.html`.
+
+The card holds only the Wizard, at the full card width. The provider is not a column and not a section.
+The Identity check step waits for the provider. So this step holds the provider's facts: its sentence, then Sent and Reference in a kit `KeyValueList`.
+
+Kit rule: "Open one step", Wizard. Its Why is: "The reader sees one step's words and action at a time."
+"Show each step's state" gives the step its clock mark, so the row shows at each moment that a step waits.
+
+What it changes in `PayoutSetup.tsx`:
+
+- `div.payout-setup__split`, the `<section>` with the "Harbor Bank" title, and `useId` go.
+- The waiting step gets this content: its sentence, then `<KeyValueList rows={PROVIDER} />`.
+- `PayoutSetup.css` and its import go. Its name goes from the lists in `react/src/elevation.test.ts:72` and `react/src/story-css.test.ts:137`.
+- `PayoutSetup.test.tsx:14` reads the region "Harbor Bank". It changes to read Sent and Reference in the Identity check panel.
+- New CSS: none. New class: none.
+
+Cost: at load and at Check the reader does not see Sent and Reference. One tap on Identity check shows them.
+A changes pick B of round rev_b1a727d1a43c: the details do not stand beside the steps.
+
+### B: the details strip
+
+File: `5-payout-wide/b-strip.html`.
+
+The card has two kit sections with a full line between them. The first section holds the Wizard at the full card width.
+The closing section holds the provider: the name "Harbor Bank", then Sent and Reference with the label above the value.
+The strip has the look of a group of final check G. It shows while a step waits for the provider, in each state of the Wizard.
+
+Kit rule: "Split a card into sections with a full line", Cards. The provider's facts and the steps are parts of different kinds in one card.
+
+What it changes in `PayoutSetup.tsx`:
+
+- `div.payout-setup__split`, `PayoutSetup.css` and the two test lists change as in A.
+- The Wizard goes into a `CardSection`. A second `CardSection` holds the provider group, and it shows only when `uploaded` is true.
+- `PayoutSetup.test.tsx:14` holds if the section keeps `aria-labelledby`.
+- New CSS: none.
+
+Kit gap: `WizardCheck` cannot draw this group. Each group needs `onEdit` (`react/src/Wizard.tsx:165`), and the name is always an `h3` (`:174`).
+The prototype writes the group with the kit classes `ui-wizard-check`, `ui-wizard-check__group`, `ui-wizard-check__lead`, `ui-wizard-check__name` and `ui-wizard-check__facts`, and an `h2`.
+The build has two ways: `WizardCheck` gets an optional `onEdit` and a heading level, or the showcase writes the same markup.
+
+Cost: the strip adds 101 px to the card at 1280 px, and 133 px at 390 px. At Check, a section follows the final action.
+At Check, "Harbor Bank" shows two times: as the value of Bank and as the name of the strip.
+B changes pick B of round rev_b1a727d1a43c: the details stand under the steps at each width.
+
+The strip stands at the end of the card, not between the step row and the open step. The Wizard has no slot between its row and its panel, and a strip there separates the open step from its name.
+
+### C: the side column
+
+File: `5-payout-wide/c-side-column.html`.
+
+The page takes the container width. The steps have their own card, and the provider has a side card of a fixed width, `--panel-sm`.
+The steps never share their card. On a screen of 1280 px, the steps card is 780 px wide and the side card is 320 px wide.
+The two cards become one column when the steps card would be narrower than 640 px.
+In the Orca browser at a height of 800 px, that is at a screen of 1081 px or less. There the page has a scroll bar of 15 px. With no scroll bar, the rule gives 1065 px or less. I did not measure that case.
+In one column, each card keeps the width of the centred column, `--measure`.
+
+Kit rules: "Choose content width", The page, with the changed Except of the kit conflict. "Use the container token" and "Use panel and prose units", Layout and density. "Use two gaps", Spacing, for the gap between the cards.
+
+What it changes in `PayoutSetup.tsx`:
+
+- `main` takes the container width: `--ui-app-main` is `--container` plus the page padding.
+- `div.payout-setup__split` becomes a wrapping row of two cards: `<Card>` with the Wizard, and `<Card title="Harbor Bank">` with the `KeyValueList`.
+- The `<section>`, its `h2` and `useId` go.
+- `PayoutSetup.css` keeps its name. Its two rules become the four rules of `5-payout-wide/src/page.css`: the page width, the row, the steps card and the side card.
+- `PayoutSetup.test.tsx:14` changes, because a card with a title is a heading and not a region.
+- The side card shows no value before the upload. The prototype shows the dash of the kit for Sent and for Reference.
+
+Cost: two kit texts change. The page stays free under the side card: 270 px at Check, on the page and not in a box.
+Two titles of one rank stand in one row, "Harbor Bank" and, at Check, "Check your payout details".
+Before the upload, the side card holds two rows with no value. See `evidence/5-payout-wide-c-blocked-light-1280.png`.
+No media query sets the width at which the cards join, so that width changes with the scroll bar.
+C keeps pick B of round rev_b1a727d1a43c in full.
+
+### The three variants in numbers
+
+Measured at 1280x800 in the light theme. See `evidence/round5-checks.json`.
+
+| Measure | Today | A | B | C |
+| --- | --- | --- | --- | --- |
+| Width for the steps and the open step | 338 px | 708 px | 708 px | 730 px |
+| Lines of the step names | 1, 2, 2, 1 | 1, 1, 1, 1 | 1, 1, 1, 1 | 1, 1, 1, 1 |
+| Layout of the final check | Phone | Wide | Wide | Wide |
+| Card height at load | not measured | 362 px | 463 px | 362 px and 158 px |
+| Card height with the waiting step open | not measured | 262 px | 291 px | 190 px and 158 px |
+| Card height at Check | 516 px | 428 px | 529 px | 428 px and 158 px |
+| Free area in a box under the provider details | 366 px | 0 px | 0 px | 0 px |
+| Provider details in view at load and at Check | Yes | No | Yes | Yes |
+| Kit texts to change | 0 | 0 | 0 | 2 |
+| CSS rules of the showcase | 2 | 0 | 0 | 4 |
+
+| Variant | When it is right | Cost |
+| --- | --- | --- |
+| A | The reader needs Sent and Reference only to follow the step that waits. | One tap to see them. Pick B of round 1 changes. |
+| B | The reader must see Sent and Reference at each step, and the kit stays as it is. | A higher card, and a section after the final action. Pick B of round 1 changes. `WizardCheck` needs a group with no Edit. |
+| C | The owner keeps the details beside the steps on a wide screen. | Two kit texts change. The page is free under the side card. |
+
+### Ideas that I did not build
+
+- A Callout in the step. The mark of the step shows the state one time. A Callout adds a box and a second state mark for two facts.
+- A strip between the step row and the open step. See B.
+- One wider card with the side column in it. The free area stays in the box. That is the Don't of "End each card of a row at one line".
+- Sent and Reference in one line with `KeyValueList columns={2}`. In a draft, the value of Sent stood nearer to the label Reference than to its own label.
+- One width for the Bank select and the Account number field. The kit gives a select the width of its longest option: `src/styles/input.css:222`.
+
+### Recommendation
+
+A.
+
+1. It removes the second column, and the second column causes the two things that the owner circled.
+2. It puts the provider's facts in the step that waits for the provider. No other part of the page needs them.
+3. It is the smallest change: one CSS file goes, no CSS comes, and no kit text changes.
+
+If the owner wants Sent and Reference in view at each step, B gives that with no kit change.
+C is right only if the owner keeps the details beside the steps and accepts the two changed kit texts.
+
+### Checks
+
+Design reference: design skill, App screens. The browser was the Orca browser.
+
+- I looked at each of the 45 pictures. No value wraps, no column is narrower than its content, and each card has one right edge.
+- Pictures: `evidence/5-payout-wide-<a|b|c>-<load|waiting|check>-<light|dark>-<1280|390>.png`. That is 36 pictures at 1280x800 and 390x844.
+- More pictures: `evidence/5-payout-wide-<a|b|c>-blocked-light-1280.png`, `evidence/5-payout-wide-c-check-light-1024.png` with C in one column, and `evidence/5-payout-wide-today-check-light-1280.png` with today's build.
+- Measures: `evidence/round5-checks.json` holds 66 cases. In each case the page does not scroll sideways, one step is open, each label has one line, and the full-width blocks of each card end at one edge.
+- Widths with no picture: 320, 820, 1024, 1100, 1440 and 2560 px at Check, for each variant. From 820 px up, each step name has one line and each value has one line. C stands in one column at 1024 px and in two columns at 1100 px.
+- At 390 px, "Bank account" and "Identity check" have 2 lines in the step row. That is step row B2 on a phone, and today's build does the same.
+- At 320 px, "Cedar Tools Ltd" and "0001 2345 4821" wrap in the final check. Today's build does the same. The brief asks for 390 px.
+- State pictures at 1280x800, on the Identity check step of A: `evidence/5-payout-wide-a-hover.png`, `-focus.png`, `-dark-hover.png` and `-dark-focus.png`. `evidence/round5-states.json` holds the measured paint. The selected state is the open step in each picture.
+- The kit gives a step in the row no pressed paint: `react/src/Wizard.css:101` to `:104` hold the hover rule only. So there is no pressed picture. The states of Edit are in round 4.
+- Touch: with a coarse pointer emulated at 390 px, the tap layer of Edit is 44x44 px. The layer goes 9 px past the right edge of the Wizard, and the page does not scroll sideways. Today's build does the same.
+- Axe 4.13.0: 39 scans with the WCAG A and AA rules found 0 violations. They cover 3 files, 2 themes, 2 sizes and 3 states, and `#blocked` at 1280x800 in light. They do not cover hover or focus. See `evidence/round5-scans.json`.
+- Axe could not read the contrast of the Bank select, because the select has a chevron picture. I measured it: 19.3:1 in light and 16.3:1 in dark.
+- Slop detector: each HTML file gets the same 3 warnings as the earlier files, on kit classes that these pages do not use. `page.css` and `build.mjs` pass. `page.tsx` gets 2 warnings. One is on the label "Return to check", which today's showcase has. The other is false, because the detector read the handler code of Upload as its label.
+- Design self-check script: it throws the TypeError of round 2. A copy with one guard ran on each file in 3 states at 390, 820, 1440 and 2560 px. Each break is on a kit part and is equal in each variant and at each width: the hidden state words of the step row, the closed steps, the plate of the open step, and Edit at 25x32 px for a fine pointer. No break comes from the layout. See `evidence/round5-self-check.json`.
+- Each file is one self-contained HTML file of 0.9 MiB.
+
+Checks that failed in a draft, and what I changed:
+
+- Proximity, A: Sent and Reference in two columns. The list now has one column.
+- Width of the steps, C: a media query at 860 px gave a steps card of about 430 px at 900 px. The row now wraps by the width of its boxes.
+- Line length, C: in one column the cards were 963 px wide at 1063 px. Each card now keeps `--measure`.
+
+Not checked: a screen reader, a physical device, and axe at widths other than 1280 and 390 px.
+`make check` did not run. No kit file changed, and no gate reads `design/`.
+The kit keeps the sentence of an open step in a line of 44 characters: `react/src/Wizard.css:71`. So "Harbor Bank checks the document. This usually takes 1 business day." has 2 lines in a wide card. No variant changes this.
+I made no diagram and no sketch. The brief asks for prototype pages that render the kit CSS, and the pictures show each layout. The skill `anything-to-sketch` is not installed in this session.
+The brief asks for no real bank. "Harbor Bank" comes from the brief, the kit showcase and the owner's picture, so I kept it. A real bank has a near-equal name. The coordinator decides if the showcase name changes.
+
+### Kit rules
+
+- Steps and open step: "Show each step's state" and "Open one step", Wizard.
+- Final action and its reason: "Say why the final action waits", Wizard.
+- Blocked step: "Name what blocks a step", Wizard.
+- A, provider facts in the waiting step: "Open one step", Wizard.
+- B, strip: "Split a card into sections with a full line", Cards.
+- C, page width: "Choose content width", The page. See the kit conflict.
+- C, two cards in a row: "End each card of a row at one line", Cards. See the kit conflict.
+- C, widths: "Use the container token" and "Use panel and prose units", Layout and density.
+- C, no media query: "Use the three breakpoints", Layout and density.
+- C, gap between the cards: "Use two gaps", Spacing.
+- Bank select and Account number field: the field width rule of the kit, `docs/components/forms.md#fields`.
+- Step row B2, final check G and Edit as P1: the kit rules of rounds 2 and 4.
+
 ## Round 4
 
 [designer] claude-fable-5-2. This is a self-review. No kit code changed. The coordinator opens the owner round.
