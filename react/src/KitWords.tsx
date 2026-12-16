@@ -126,6 +126,7 @@ export type KitWords = {
   jumpPage: string;
   jumpOf: (last: string) => string;
   rowsPerPage: string;
+  on: string;
 };
 
 const VERBS: Record<FieldActionVerb, string> = { show: 'Show', hide: 'Hide', clear: 'Clear', copy: 'Copy' };
@@ -260,6 +261,7 @@ const ENGLISH: KitWords = {
   jumpPage: 'Page',
   jumpOf: (last) => `of ${last}`,
   rowsPerPage: 'Rows',
+  on: 'On',
 };
 
 const KitWordsContext = createContext<KitWords>(ENGLISH);

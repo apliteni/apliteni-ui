@@ -540,6 +540,7 @@ English can choose the correct form.
 | `rowRange(from, to, total)` | 41–50 of 95, 0 of 0 | The status of the `numbered` and `jump` pagers. `from` and `to` are the same on a page with one row |
 | `jumpPage`, `jumpOf(last)` | Page, of 10 | The page box of the `jump` pager |
 | `rowsPerPage` | Rows | The page size control of `Pagination` |
+| `on` | On | The badge of a `Tile` that is on, and the end of its name |
 
 `DatePicker` takes the names of months and days from its `locale` prop, such as `locale="ru"`.
 
