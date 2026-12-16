@@ -3,6 +3,8 @@ export const RELEASES = [
     v: '0.253.0', date: '2026-12-16',
     changes: [
       ['added', 'A `kanban` glyph, three columns in a frame, for a wordless Board view switch. ([#1179](https://github.com/apliteni/apliteni-ui/pull/1179))', []],
+      ['added', 'A line chart can sit in a table row at text size, beside its latest value, with `look="inline"`. ([#1181](https://github.com/apliteni/apliteni-ui/pull/1181))', ['Chart']],
+      ['added', 'With `focusable={false}`, a chart stays out of the Tab order, has no focus ring and is read once by its name. ([#1181](https://github.com/apliteni/apliteni-ui/pull/1181))', ['Chart']],
       ['changed', 'A wordless Board view switch uses `kanban`. `grid` now needs a word beside it, because readers took it for a gallery. ([#1179](https://github.com/apliteni/apliteni-ui/pull/1179))', []],
       ['changed', 'Action: change a wordless Board button that uses `grid` to `kanban`. ([#1179](https://github.com/apliteni/apliteni-ui/pull/1179))', []],
       ['changed', 'In the dark theme, the picture half of a split `Modal` stands on its own fill, so it separates from the dialog panel. ([#1183](https://github.com/apliteni/apliteni-ui/pull/1183))', ['Modal']],
