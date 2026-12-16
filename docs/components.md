@@ -116,6 +116,8 @@ what the user sees.
 | Code that the user reads or copies | `Snippet` | [Snippet](components/content-and-status.md#snippet) |
 | The history of a record | `Timeline`, `TimelineDays` | [Timeline](components/content-and-status.md#timeline) |
 | Ordered steps with a final action | `Wizard` | [Wizard](components/content-and-status.md#wizard) |
+| Setup steps that wait for a provider, such as a bank | `Wizard` with a `waiting` step | [Wizard](components/content-and-status.md#wizard) |
+| Steps in one row, and a final check of each fact with one Edit for each group | `Wizard` with `form="row"`, and `WizardCheck` | [Wizard](components/content-and-status.md#wizard) |
 | A line glyph | `Icon` | [Icon](components/content-and-status.md#icon) |
 | A form, a question or an explanation over the page | `Modal` | [Modal](components/overlays.md#modal) |
 | Stop before a destructive action | `Confirm` | [Confirm](components/overlays.md#confirm) |

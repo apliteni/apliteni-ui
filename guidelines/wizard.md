@@ -4,13 +4,15 @@
 
 <!-- rule: step-states -->
 
-**Rule:** Give each step one of four states, done, current, blocked or to do, with a mark and a word.
+**Rule:** Give each step one of five states, done, current, waiting for provider, blocked or to do, with a mark and a word.
 
 **Why:** A shape and a word keep the state clear without colour.
 
 **Do:** Show a check in a grey circle and the word Done, with no text that says the step is complete.
 
 **Don't:** Show the state with colour alone.
+
+**Except:** A step row shows the mark with no word. The word stays as the step's name for a screen reader.
 
 ## Open one step
 

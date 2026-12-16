@@ -1282,6 +1282,8 @@ function chipRow({ rowWidth = 1200, left = 146, search = false, panelWidth = 240
   vi.spyOn(dd, 'getBoundingClientRect').mockImplementation(
     () => ({ left: at.left, right: at.left + 60, width: 60 }) as DOMRect);
   vi.spyOn(panel, 'offsetWidth', 'get').mockImplementation(() => at.panelWidth);
+  vi.spyOn(panel, 'getBoundingClientRect').mockImplementation(
+    () => ({ left: 0, right: at.panelWidth, width: at.panelWidth }) as DOMRect);
   return {
     user: userEvent.setup(), dd, panel, bar, observers,
     trigger: dd.querySelector('.ui-dropdown__trigger') as HTMLElement,
@@ -2094,23 +2096,30 @@ describe('a person mark in the rows and the trigger', () => {
   });
 });
 
-it('measures new options while a search is open and keeps the query', () => {
+it('measures new options while a search is open, rounds their width up and keeps the query', () => {
+  const widest = (el: Element) => Math.max(0, ...[...el.querySelectorAll('[data-dd-item]:not([hidden])')]
+    .map(row => (row.textContent?.length ?? 0) * 10 + 0.05));
+  // Why: jsdom has no layout, so each box gets a browser's rounded offsetWidth and its fractional rect width.
   const size = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
-    return Math.max(0, ...[...this.querySelectorAll('[data-dd-item]:not([hidden])')]
-      .map(row => (row.textContent?.length ?? 0) * 10));
+    return Math.round(widest(this));
+  });
+  const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    const width = widest(this);
+    return { x: 0, y: 0, top: 0, left: 0, bottom: 0, right: width, width, height: 0, toJSON: () => ({}) };
   });
   const { rerender } = render(<Dropdown ariaLabel="Account" search defaultOpen items={[{ label: 'Main' }]} />);
   const panel = screen.getByRole('dialog');
   const search = screen.getByRole('combobox');
   const width = () => panel.style.getPropertyValue('--ui-dropdown-option-width');
-  expect(width()).toBe('40px');
+  expect(width()).toBe('41px');
   fireEvent.change(search, { target: { value: 'Main' } });
   rerender(<Dropdown ariaLabel="Account" search defaultOpen items={[{ label: 'Main' }, { label: 'Reserve account' }]} />);
-  expect(width()).toBe('150px');
+  expect(width()).toBe('151px');
   expect(search).toHaveValue('Main');
   expect(search).toHaveFocus();
   expect(screen.queryByRole('option', { name: 'Reserve account' })).toBeNull();
   rerender(<Dropdown ariaLabel="Account" search defaultOpen items={[{ label: 'Main' }]} />);
-  expect(width()).toBe('40px');
+  expect(width()).toBe('41px');
   size.mockRestore();
+  rect.mockRestore();
 });

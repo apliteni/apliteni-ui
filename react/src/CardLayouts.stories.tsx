@@ -31,7 +31,7 @@ export const Levels: StoryObj = {
 const ACCOUNTS = [
   { name: 'Main account', bank: 'Northwind Bank', amount: '€24,180.00' },
   { name: 'Tax reserve', bank: 'Northwind Bank', amount: '€6,400.00' },
-  { name: 'Card account', bank: 'Harbor Bank', amount: '€1,312.50' },
+  { name: 'Card account', bank: 'Quillfield Bank', amount: '€1,312.50' },
 ];
 const accountRows = ACCOUNTS.map((a) => <div className="ui-card__row" key={a.name}>
   <div><div className="lab">{a.name}</div><div className="hint">{a.bank}</div></div>

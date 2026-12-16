@@ -137,7 +137,7 @@
 .ui-btn--link {
   background: transparent;
   border-color: transparent;
-  color: var(--accent);
+  color: var(--text);
   padding-inline: 0;
 }
 .ui-btn--link .ui-btn__label-slot { overflow: visible; }
@@ -151,8 +151,10 @@
 .ui-btn.ui-btn--link:hover {
   background: transparent;
   border-color: transparent;
-  color: var(--strong);
+  color: var(--text);
 }
+.ui-btn--link:hover .ui-btn__label,
+.ui-btn--link:active .ui-btn__label { text-decoration-thickness: 2px; }
 
 .ui-btn--danger { color: var(--text); }
 .ui-btn--danger:hover, .ui-btn--danger:focus-visible, .ui-btn--danger[data-holding] {
@@ -321,7 +323,7 @@
 .ui-btn[aria-busy="true"].ui-btn--link:active {
   background: transparent; /* code-bg: inherit — busy paint retains the button's containing gap. */
   border-color: transparent;
-  color: var(--accent);
+  color: var(--text);
 }
 .ui-btn[aria-busy="true"].ui-btn--danger,
 .ui-btn[aria-busy="true"].ui-btn--danger:hover,

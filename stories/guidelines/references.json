@@ -1332,7 +1332,7 @@
    },
    {
     "file": "react/src/Wizard.tsx",
-    "pattern": "className={`ui-nav__item ui-wizard__step${shown === step.id ? ' is-active' : ''}`}"
+    "pattern": "className={`ui-nav__item ui-wizard__step${open ? ' is-active' : ''}`}"
    },
    {
     "file": "src/styles/nav.css",
@@ -1415,7 +1415,7 @@
   "one-open": [
    {
     "file": "react/src/Wizard.tsx",
-    "pattern": "aria-expanded={shown === step.id}"
+    "pattern": "aria-expanded={open} aria-controls={ids.panel}"
    },
    {
     "file": "react/src/Wizard.tsx",

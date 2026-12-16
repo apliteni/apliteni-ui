@@ -285,6 +285,8 @@
      takes needs adding back: --tap-gap-bordered. A 32px one reaches the floor
      either way. Nothing down, as the comment above states. #1103 */
   .ui-table__act { --tap-clear-x: var(--tap-gap-bordered); --tap-clear-y: 0px; }
+  .ui-kv__act,
+  .ui-card__end { --tap-clear-x: var(--tap-gap-bordered); }
   /* A proposed value's check and dismiss mark open both ways, as a file drop's pair does: the
      field or the row around them has the room, and in a narrow cell they wrap below the value. #888 */
   .ui-proposed__acts {
