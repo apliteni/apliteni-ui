@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -223,6 +224,23 @@ it('moves the focus to the open column\'s title when the phone step CSS-hides th
   row.checkVisibility = () => false;
   rerender(<ThreeColumnPage columns={columns} depth={1} />);
   expect(screen.getByRole('heading', { name: 'Folders' })).toHaveFocus();
+});
+
+it('moves the focus to the next column\'s H2 when the keyboard opens it and CSS hides the parent at the phone step', async () => {
+  // The finance2 flow: an uncontrolled page opens at depth 1, and a keyboard open hides the
+  // parent column through CSS, so the focused row checks as hidden without leaving the tree.
+  at(390);
+  const user = userEvent.setup();
+  const columns: [ThreeColumn, ThreeColumn, ThreeColumn?] = [
+    { title: 'Periods', children: open => <button type="button" onClick={open}>October</button> },
+    { title: 'Close', children: <p>Close the books.</p> },
+  ];
+  render(<ThreeColumnPage defaultDepth={1} columns={columns} />);
+  const row = screen.getByRole('button', { name: 'October' });
+  row.focus();
+  row.checkVisibility = () => false;
+  await user.keyboard('{Enter}');
+  expect(screen.getByRole('heading', { name: 'Close' })).toHaveFocus();
 });
 
 it('makes the title a menu only when the column has menu rows', () => {
