@@ -211,6 +211,7 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
   // shell's own values (#736).
   const ownItems = accountItems.map(({ label, icon, href, external }, i) => ({ label, icon, href, external, value: `item-${i}` }));
   const pick = (value: string | number | undefined) => {
+    setMenu(false);
     if (value === 'sign-out') onSignOut();
     else accountItems[Number(String(value).slice(5))]?.onSelect?.();
   };
