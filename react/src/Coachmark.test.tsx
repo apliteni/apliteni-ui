@@ -1,5 +1,5 @@
 import { createRef } from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { composeStories } from '@storybook/react';
@@ -110,6 +110,29 @@ it('draws the line from the middle of the part above it down to the tip', () => 
   expect(note.style.getPropertyValue('--ui-coachmark-x')).toBe('530px');
   expect(note.style.getPropertyValue('--ui-coachmark-reach')).toBe('20px');
   expect(note.querySelector('.ui-coachmark__line')).toHaveAttribute('aria-hidden', 'true');
+});
+
+it('moves the line with the part in the same callback that sees the part resize, before React renders again', async () => {
+  let resized: ResizeObserverCallback = () => undefined;
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(callback: ResizeObserverCallback) { resized = callback; }
+    observe() { return undefined; }
+    disconnect() { return undefined; }
+  });
+  let part = box(520, 56, 100, 44);
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function rect(this: HTMLElement) {
+    return this.classList.contains('ui-coachmark') ? box(40, 120, 600, 90) : part;
+  });
+  const target = createRef<HTMLButtonElement>();
+  render(<><button type="button" ref={target}>Export</button>
+    <Coachmark id="tip" target={target} title="Export is new" text="Download this list." onClose={() => undefined} /></>);
+  const note = screen.getByRole('note');
+  expect(note.style.getPropertyValue('--ui-coachmark-x')).toBe('530px');
+  part = box(518.6, 56, 97.5, 44);
+  resized([], {} as ResizeObserver);
+  expect(note.style.getPropertyValue('--ui-coachmark-x')).toBe('527px');
+  await act(async () => undefined);
+  vi.unstubAllGlobals();
 });
 
 it('draws no line when the part is missing, below the tip or past its side', () => {
