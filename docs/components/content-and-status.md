@@ -232,6 +232,39 @@ no scrollbar, as a table's card does. A column's title row stands 8px above its 
 gap between two cards wider, such as 12px, and between two columns wider again, such as 24px, so each title
 groups with its own column.
 
+## Row card
+
+Use `RowCard` for a short list of ways to do one task, such as the payout methods of an account.
+Each row is a soft card that is one link. Put the rows in a `RowCardList`, and give the list a
+`label`. Do not put the list in a card, because each row is a card. For records that a person
+compares, use a [table](tables-and-figures.md#data-table).
+
+```tsx
+<RowCardList label="Payout methods">
+  <RowCard icon="bank" href="/payouts/bank" title="Bank transfer" line="Arrives in 1 to 2 working days."
+    badge={<Badge variant="success">Lowest fee</Badge>} />
+  <RowCard icon="wallet" onClick={openWallet} title="Wallet" />
+  <RowCard icon="globe" title="International transfer" unavailable="Verify your company to use this method." />
+</RowCardList>
+```
+
+**What the user sees.** The glyph of `icon` stands in a 36px round disc with an edge. The title
+is semibold, in the strong ink. A `badge` stands after the title, and `line` stands under it. A chevron
+stands at the end of the row. The rows stand 12px, `--space-3`, apart. A row casts a deeper
+shadow on hover and shrinks to 98% while pressed, as a link card does. With reduced motion, a
+pressed row turns its edge to the accent and does not shrink. A long title or line wraps, and
+the row does not scroll sideways.
+
+**A row that is not available.** Give `unavailable` the reason in place of `href` or `onClick`.
+The row is then not a link and not a Tab stop, and it has no chevron. The reason stands in the
+second line. The title and the glyph take the disabled ink, and the edge takes the disabled edge.
+
+**Keyboard and screen reader.** `href` makes the row a link, and `onClick` without `href` makes
+it a button. Each is one Tab stop with the kit focus ring. Enter opens a link row, and Enter or
+Space presses a button row. The name of the row is its text: the title, the badge and the line.
+The disc and the chevron are hidden from a screen reader. `RowCardList` is a navigation landmark
+named by `label`.
+
 ## Tile
 
 Use `Tile` for a rule or a feature that a reader sets up from a group of choices, such as the
