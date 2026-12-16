@@ -96,11 +96,11 @@
 
 <!-- rule: status-label -->
 
-**Rule:** Name every status in words, not by its colour.
+**Rule:** Never show a status by colour alone.
 
 **Why:** Colour alone is not reliably distinguishable.
 
-**Do:** The word carries the status. The tone agrees with it, as a fill or as ink.
+**Do:** A word carries the status, or a circled glyph named and titled by the word. The tone agrees.
 
 **Don't:** A tone fill with the word taken out of it.
 
