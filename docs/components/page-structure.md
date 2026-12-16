@@ -541,6 +541,11 @@ English can choose the correct form.
 | `jumpPage`, `jumpOf(last)` | Page, of 10 | The page box of the `jump` pager |
 | `rowsPerPage` | Rows | The page size control of `Pagination` |
 | `on` | On | The badge of a `Tile` that is on, and the end of its name |
+| `assistant` | Assistant | The title and the name of the `AssistantDock` window |
+| `askAssistant`, `openPage`, `collapse` | Ask assistant, Open page, Collapse | The corner button and the head of the `AssistantDock` window |
+| `history`, `searchConversations`, `newChat` | History, Search the conversations, New chat | `AssistantTools` |
+| `startWithQuestion`, `youAsked`, `message`, `send`, `stop` | Start with a question, You asked:, Message, Send, Stop | The thread and the message box of `AssistantDock` |
+| `stepState(state)` | , done | The hidden end of each `AssistantDock` step: done, in progress or not started |
 
 `DatePicker` takes the names of months and days from its `locale` prop, such as `locale="ru"`.
 

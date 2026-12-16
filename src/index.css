@@ -24,6 +24,7 @@
 @import "./styles/avatar.css";
 @import "./styles/segmented.css";
 @import "./styles/tile.css";
+@import "./styles/assistant-dock.css";
 @import "./styles/tabs.css";
 @import "./styles/input.css";
 @import "./styles/file-drop.css";

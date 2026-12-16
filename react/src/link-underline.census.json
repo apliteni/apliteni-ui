@@ -116,6 +116,8 @@
   "./AppShell.bookmarks.stories.tsx:Tools": [0, 0, 10],
   "./AppShell.bookmarks.stories.tsx:Phone": [0, 0, 10],
   "./AppShell.bookmarks.stories.tsx:PhoneMenu": [0, 0, 10],
+  "./AssistantDock.stories.tsx:Window": [0, 0, 1],
+  "./AssistantDock.stories.tsx:WindowConversation": [0, 0, 1],
   "./BackLink.stories.tsx:AsRouterLink": [0, 0, 1],
   "./BackLink.stories.tsx:Long": [0, 0, 1],
   "./BackLink.stories.tsx:Short": [0, 0, 1],

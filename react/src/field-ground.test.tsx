@@ -114,7 +114,7 @@ const THEMES = ['dark', 'light'] as const;
 // Why: Eleven bookmark stories reuse Centered fields. Saved views adds a search field and ten filter panel controls. Each Payout setup story adds two text fields and two selects.
 // Why: the Fields Message box story adds one text area.
 // Why: the Tile Setup story adds the number field of its setup dialog.
-const FIELD_COUNT = 379;
+const FIELD_COUNT = 391;
 
 // Measured in this workspace by the test at the foot of this file, not borrowed
 // from the vanilla gate's table. The two agree, which is what says both halves read

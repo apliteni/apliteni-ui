@@ -1,0 +1,150 @@
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, expect, it, vi } from 'vitest';
+import { AssistantDock, AssistantTools, KitWordsProvider, type AssistantDockProps, type AssistantTurn } from './index';
+
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+
+const QUESTION = 'Which invoices are overdue this month?';
+const STEPS = [
+  { label: 'Read 42 invoices', state: 'done' as const },
+  { label: 'Compare the due dates', state: 'now' as const },
+  { label: 'Write the answer', state: 'next' as const },
+];
+const turn = (status: AssistantTurn['status'], more: Partial<AssistantTurn> = {}): AssistantTurn =>
+  ({ id: 't1', question: QUESTION, status, steps: STEPS, answer: 'Three invoices are overdue.', ...more });
+
+function dock(props: Partial<AssistantDockProps> = {}) {
+  const calls = { onSend: vi.fn(), onStop: vi.fn(), onRetry: vi.fn() };
+  const view = render(<AssistantDock turns={[]} placeholder="Ask about your invoices" {...calls} {...props} />);
+  return { ...calls, view, box: () => screen.getByRole('textbox', { name: 'Message' }) };
+}
+
+it('sends the trimmed message on Enter, clears the box and keeps the focus in it', async () => {
+  const user = userEvent.setup();
+  const { onSend, box } = dock();
+  await user.click(box());
+  await user.keyboard('  Which invoices are late?  {Enter}');
+  expect(onSend).toHaveBeenCalledExactlyOnceWith('Which invoices are late?');
+  expect(box()).toHaveValue('');
+  expect(box()).toHaveFocus();
+});
+
+it('adds a line on Shift+Enter, and sends nothing while the box is empty', async () => {
+  const user = userEvent.setup();
+  const { onSend, box } = dock();
+  await user.click(box());
+  await user.keyboard('{Enter}');
+  expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+  await user.keyboard('First{Shift>}{Enter}{/Shift}second');
+  expect(box()).toHaveValue('First\nsecond');
+  expect(onSend).not.toHaveBeenCalled();
+  await user.click(screen.getByRole('button', { name: 'Send' }));
+  expect(onSend).toHaveBeenCalledExactlyOnceWith('First\nsecond');
+});
+
+it('sends a starter question when the reader picks it', async () => {
+  const user = userEvent.setup();
+  const { onSend } = dock({ starters: [QUESTION, 'Draft a reminder'] });
+  expect(screen.getByText('Start with a question')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: QUESTION }));
+  expect(onSend).toHaveBeenCalledExactlyOnceWith(QUESTION);
+});
+
+it('shows the steps as a status while the assistant works, and Stop in place of Send', async () => {
+  const user = userEvent.setup();
+  const { onSend, onStop, box } = dock({ turns: [turn('thinking')] });
+  expect(screen.getByText('You asked:', { exact: false })).toHaveClass('ui-sr');
+  const status = screen.getByRole('status');
+  expect(within(status).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+    'Read 42 invoices, done', 'Compare the due dates, in progress', 'Write the answer, not started',
+  ]);
+  expect(within(status).getByText('Compare the due dates').closest('li')).toHaveAttribute('aria-current', 'step');
+  expect(screen.queryByRole('button', { name: 'Send' })).toBeNull();
+  await user.click(box());
+  await user.keyboard('Next question{Enter}');
+  expect(onSend).not.toHaveBeenCalled();
+  await user.click(screen.getByRole('button', { name: 'Stop' }));
+  expect(onStop).toHaveBeenCalledOnce();
+  expect(box()).toHaveFocus();
+});
+
+it('marks the answer busy while it comes in, and shows it in one piece under reduced motion', () => {
+  const { view } = dock({ turns: [turn('answering')] });
+  const answer = view.container.querySelector('.ui-assistant__answer');
+  expect(answer).toHaveAttribute('aria-busy', 'true');
+  expect(answer).toHaveTextContent('Three invoices are overdue.');
+  cleanup();
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce'), media: query, addEventListener() {}, removeEventListener() {} }));
+  const still = dock({ turns: [turn('answering')] });
+  expect(still.view.container.querySelector('.ui-assistant__answer')).toHaveTextContent('');
+  still.view.rerender(<AssistantDock turns={[turn('answered')]} placeholder="Ask about your invoices" onSend={still.onSend} onStop={still.onStop} onRetry={still.onRetry} />);
+  expect(still.view.container.querySelector('.ui-assistant__answer')).toHaveAttribute('aria-busy', 'false');
+  expect(still.view.container.querySelector('.ui-assistant__answer')).toHaveTextContent('Three invoices are overdue.');
+});
+
+it('shows a failed answer as an alert with Retry, which retries that turn', async () => {
+  const user = userEvent.setup();
+  const failed = turn('error', { error: { title: 'The answer did not arrive.', detail: 'Your question is saved.' } });
+  const { onRetry, box } = dock({ turns: [failed] });
+  expect(screen.getByRole('alert')).toHaveTextContent('The answer did not arrive. Your question is saved.');
+  await user.click(screen.getByRole('button', { name: 'Retry' }));
+  expect(onRetry).toHaveBeenCalledExactlyOnceWith(failed);
+  expect(box()).toHaveFocus();
+  expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+});
+
+it('opens the window from Ask assistant, and closes it on Escape and on Collapse with the focus back on the button', async () => {
+  const user = userEvent.setup();
+  const onOpenChange = vi.fn();
+  dock({ form: 'window', pageHref: '/assistant', onOpenChange });
+  const launcher = screen.getByRole('button', { name: 'Ask assistant' });
+  expect(launcher).toHaveAttribute('aria-expanded', 'false');
+  await user.click(launcher);
+  const window = screen.getByRole('region', { name: 'Assistant' });
+  expect(within(window).getByRole('heading', { level: 2, name: 'Assistant' })).toBeInTheDocument();
+  expect(within(window).getByRole('link', { name: 'Open page' })).toHaveAttribute('href', '/assistant');
+  expect(within(window).getByRole('textbox', { name: 'Message' })).toHaveFocus();
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('region', { name: 'Assistant' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Ask assistant' })).toHaveFocus();
+  await user.keyboard('{Enter}');
+  await user.click(screen.getByRole('button', { name: 'Collapse' }));
+  expect(screen.getByRole('button', { name: 'Ask assistant' })).toHaveFocus();
+  expect(onOpenChange.mock.calls).toEqual([[true], [false], [true], [false]]);
+});
+
+it('lists past conversations under History, with search, and opens the one the reader picks', async () => {
+  const user = userEvent.setup();
+  const onOpen = vi.fn();
+  const onNewChat = vi.fn();
+  render(<AssistantTools current="overdue" onOpen={onOpen} onNewChat={onNewChat} conversations={[
+    { id: 'overdue', title: QUESTION, date: 'Today' },
+    { id: 'vat', title: 'Explain the VAT on invoice INV-2019', date: '9 Dec' },
+  ]} />);
+  await user.click(screen.getByRole('button', { name: 'History' }));
+  const panel = screen.getByRole('dialog', { name: 'History' });
+  expect(within(panel).getByRole('combobox', { name: 'Search the conversations' })).toHaveFocus();
+  expect(within(panel).getByRole('option', { name: 'Which invoices are overdue this month? Today' })).toHaveAttribute('aria-selected', 'true');
+  await user.keyboard('VAT');
+  expect(within(panel).getAllByRole('option').map((option) => option.textContent)).toEqual(['Explain the VAT on invoice INV-2019 9 Dec']);
+  await user.keyboard('{ArrowDown}{Enter}');
+  expect(onOpen).toHaveBeenCalledExactlyOnceWith('vat');
+  await user.click(screen.getByRole('button', { name: 'New chat' }));
+  expect(onNewChat).toHaveBeenCalledOnce();
+});
+
+it('turns New chat off when no conversation is open', () => {
+  render(<AssistantTools conversations={[]} onOpen={() => undefined} onNewChat={() => undefined} />);
+  expect(screen.getByRole('button', { name: 'New chat' })).toBeDisabled();
+});
+
+it('takes its words from the kit words', () => {
+  render(<KitWordsProvider words={{ send: 'Отправить', message: 'Сообщение', askAssistant: 'Спросить ассистента' }}>
+    <AssistantDock turns={[]} placeholder="Вопрос" onSend={() => undefined} onStop={() => undefined} onRetry={() => undefined} />
+    <AssistantDock form="window" turns={[]} placeholder="Вопрос" onSend={() => undefined} onStop={() => undefined} onRetry={() => undefined} />
+  </KitWordsProvider>);
+  expect(screen.getByRole('textbox', { name: 'Сообщение' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Отправить' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Спросить ассистента' })).toBeInTheDocument();
+});

@@ -83,6 +83,8 @@ export type {
 } from './Dropdown';
 export { Tile, TileGrid } from './Tile';
 export type { TileProps, TileGridProps } from './Tile';
+export { AssistantDock, AssistantTools } from './AssistantDock';
+export type { AssistantDockProps, AssistantToolsProps, AssistantTurn, AssistantStep, AssistantConversation } from './AssistantDock';
 export { BackLink } from './BackLink';
 export type { BackLinkProps, BackLinkOwnProps } from './BackLink';
 
