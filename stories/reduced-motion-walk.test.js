@@ -1,10 +1,11 @@
 // The browser half of the reduced-motion first-frame guarantee. The net turns every
 // transition OFF under `prefers-reduced-motion: reduce`, so a panel that opens shows its
-// final geometry in its first painted frame and a control that takes focus wears its
-// final ring from its first frame. `transition-duration: 0.01ms` still started a
-// transition, whose first frame painted the old geometry — a panel mid-grow, a ring at
-// width 0. The source half is stories/reduced-motion.test.js, which reads the net and
-// every script that waits on an end event; the per-waiter unit tests live in react/src.
+// final geometry in its first painted frame and a link that takes focus wears its final
+// ring from its first frame. `transition-duration: 0.01ms` still started a transition,
+// whose first frame painted the old geometry — a panel mid-grow, a link's ring at no
+// radius and no padding. The source half is stories/reduced-motion.test.js, which reads
+// the net and every script that waits on an end event; the per-waiter unit tests live in
+// react/src and src/.
 //
 // why: docs/foundations.md#motion
 import test from 'node:test';
@@ -18,33 +19,19 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const built = path.join(root, 'storybook-static');
 const mode = env.REDUCED_MOTION;
-// The modal opens on load: its scrim fades and its panel rises 8px over --dur-med,
-// which the reduced-motion net turns into one step. The body's first control is the
-// field, which the dialog focuses on open and which wears the kit ring.
-const STORY = 'react-modal--playground';
+// The Modal Playground opens on load: its scrim fades and its panel rises 8px over
+// --dur-med, which the reduced-motion net turns into one step.
+const PANEL_STORY = 'react-modal--playground';
+// The Modal CollapsedForm opens onto a bare text link, the first thing in the body. The
+// dialog focuses it, and `a:not([class]):focus-visible` gives it a corner radius and
+// inline padding — the ring that a 0.01ms transition would start at 0.
+const RING_STORY = 'react-modal--collapsed-form';
 
 const touch = { hasTouch: true, isMobile: true, deviceScaleFactor: 3 };
 const SIZES = [
   ['phone', { viewport: { width: 390, height: 844 }, ...touch }],
   ['small phone', { viewport: { width: 360, height: 800 }, ...touch }],
 ];
-
-/** Read the panel's painted state and the focused field's ring in one round trip. */
-const read = () => {
-  const scrim = document.querySelector('.rx-scrim');
-  const modal = document.querySelector('.rx-modal');
-  const field = document.querySelector('.ui-input');
-  return {
-    panel: scrim && modal ? {
-      opacity: Number(getComputedStyle(scrim).opacity),
-      transform: getComputedStyle(modal).transform,
-    } : null,
-    ring: field ? {
-      width: getComputedStyle(field).outlineWidth,
-      offset: getComputedStyle(field).outlineOffset,
-    } : null,
-  };
-};
 
 /* The value painted in the FIRST frame, read synchronously at the moment the state
  * lands: the class change for the panel, the focus call for the ring. A transition
@@ -64,25 +51,41 @@ const CAPTURE = `(() => {
     if (v) { window.__rm.panel = v; mo.disconnect(); }
   };
   const mo = new MutationObserver(grabPanel);
-  mo.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  // document, not document.documentElement: the init script runs before the page has
+  // an html element, and observing a missing root throws and stops the capture.
+  mo.observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
   grabPanel();
   const realFocus = HTMLElement.prototype.focus;
   HTMLElement.prototype.focus = function (...args) {
     const result = realFocus.apply(this, args);
-    if (!window.__rm.ring && this.classList && this.classList.contains('ui-input')) {
+    if (!window.__rm.ring && this.matches && this.matches('a:not([class])')) {
       const cs = getComputedStyle(this);
-      window.__rm.ring = { width: cs.outlineWidth, offset: cs.outlineOffset };
+      window.__rm.ring = { radius: cs.borderRadius, paddingInline: cs.paddingInlineStart, visible: this.matches(':focus-visible') };
     }
     return result;
   };
 })()`;
 
-const settled = (page) => page.evaluate(`new Promise((resolve) => setTimeout(() => resolve((${read})()), 500))`);
+/** Read the panel's painted state and the link's ring in one round trip. */
+const readPanel = () => {
+  const scrim = document.querySelector('.rx-scrim.is-open');
+  const modal = document.querySelector('.rx-modal');
+  return scrim && modal ? {
+    opacity: Number(getComputedStyle(scrim).opacity),
+    transform: getComputedStyle(modal).transform,
+  } : null;
+};
+const readRing = () => {
+  const link = document.querySelector('.rx-modal a:not([class])');
+  if (!link) return null;
+  const cs = getComputedStyle(link);
+  return { radius: cs.borderRadius, paddingInline: cs.paddingInlineStart, visible: link.matches(':focus-visible') };
+};
 
 let pw = null;
 try { pw = await import(env.UI_PLAYWRIGHT || 'playwright'); } catch { pw = null; }
 
-test('a panel and a focus ring show their final state in the first frame under reduced motion',
+test('a panel and a focused link show their final state in the first frame under reduced motion',
   { skip: !mode && 'set REDUCED_MOTION=1, or REDUCED_MOTION=phone' },
   async () => {
     assert.ok(pw, 'no Playwright could be resolved: point UI_PLAYWRIGHT at its index.mjs');
@@ -100,24 +103,34 @@ test('a panel and a focus ring show their final state in the first frame under r
         const ctx = await browser.newContext({ ...options, reducedMotion: 'reduce', timezoneId: 'UTC' });
         const page = await ctx.newPage();
         await page.addInitScript({ content: CAPTURE });
-        await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${STORY}&viewMode=story&globals=theme:light`, { waitUntil: 'load' });
+        // The panel: the Modal Playground opens on load and its scrim fades in.
+        await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${PANEL_STORY}&viewMode=story`, { waitUntil: 'load' });
         await page.locator('.rx-scrim.is-open').waitFor();
-        await page.locator('.ui-input').waitFor();
-        const first = await page.evaluate(() => window.__rm);
-        const rest = await settled(page);
-        assert.ok(first.panel, `${name}: the panel's first frame was not captured`);
-        assert.ok(rest.panel, `${name}: the panel never settled open`);
-        assert.equal(rest.panel.opacity, 1, `${name}: the scrim never faded in`);
-        assert.equal(first.panel.opacity, rest.panel.opacity,
-          `${name}: the scrim's first frame is opacity ${first.panel.opacity}, not the settled ${rest.panel.opacity}`);
-        assert.equal(first.panel.transform, rest.panel.transform,
-          `${name}: the panel's first frame transform ${first.panel.transform} is not its settled ${rest.panel.transform}`);
-        assert.ok(first.ring && rest.ring, `${name}: the field's focus ring was not captured`);
-        assert.equal(rest.ring.width, '1px', `${name}: the field never wore the kit ring`);
-        assert.equal(first.ring.width, rest.ring.width,
-          `${name}: the ring's first frame is ${first.ring.width} wide, not the settled ${rest.ring.width}`);
-        assert.equal(first.ring.offset, rest.ring.offset,
-          `${name}: the ring's first frame offset ${first.ring.offset} is not the settled ${rest.ring.offset}`);
+        const firstPanel = await page.evaluate(() => window.__rm.panel);
+        const restPanel = await page.evaluate(`new Promise((resolve) => setTimeout(() => resolve((${readPanel})()), 500))`);
+        assert.ok(firstPanel, `${name}: the panel's first frame was not captured`);
+        assert.ok(restPanel, `${name}: the panel never settled open`);
+        assert.equal(restPanel.opacity, 1, `${name}: the scrim never faded in`);
+        assert.equal(firstPanel.opacity, restPanel.opacity,
+          `${name}: the scrim's first frame is opacity ${firstPanel.opacity}, not the settled ${restPanel.opacity}`);
+        assert.equal(firstPanel.transform, restPanel.transform,
+          `${name}: the panel's first frame transform ${firstPanel.transform} is not its settled ${restPanel.transform}`);
+
+        // The ring: the CollapsedForm opens onto a text link and focuses it. Its ring is
+        // the corner radius and the inline padding the focus adds, not the outline.
+        await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${RING_STORY}&viewMode=story`, { waitUntil: 'load' });
+        await page.locator('.rx-modal a:not([class])').waitFor();
+        await page.locator('.rx-modal.is-open, .rx-modal').waitFor();
+        const firstRing = await page.evaluate(() => window.__rm.ring);
+        const restRing = await page.evaluate(`new Promise((resolve) => setTimeout(() => resolve((${readRing})()), 500))`);
+        assert.ok(firstRing && restRing, `${name}: the link's ring was not captured`);
+        assert.equal(restRing.visible, true, `${name}: the link never took focus`);
+        assert.notEqual(restRing.radius, '0px', `${name}: the link never wore the kit ring radius`);
+        assert.notEqual(restRing.paddingInline, '0px', `${name}: the link never wore the kit ring padding`);
+        assert.equal(firstRing.radius, restRing.radius,
+          `${name}: the ring's first frame radius ${firstRing.radius} is not the settled ${restRing.radius}`);
+        assert.equal(firstRing.paddingInline, restRing.paddingInline,
+          `${name}: the ring's first frame padding ${firstRing.paddingInline} is not the settled ${restRing.paddingInline}`);
         await ctx.close();
       }
     } finally {
