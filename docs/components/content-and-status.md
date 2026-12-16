@@ -678,12 +678,14 @@ high. Its head holds the title, Open page when `pageHref` is given, and Collapse
 the window stands 8px from the screen edges. The window comes in with a short fade.
 
 **Keyboard and screen reader.** The message box is a `TextArea` named Message. Enter sends the
-message, and Shift+Enter starts a new line. After Send, Stop and Retry the focus is in the message
+message, and Shift+Enter starts a new line. An Enter or an Escape that ends an input method
+composition only ends it. After Send, Stop and Retry the focus is in the message
 box. Each question starts with the hidden words "You asked:". The steps have `role="status"`,
 the step in progress has `aria-current="step"`, and each step ends with its state in hidden words.
 The answer is in a polite live region with `aria-busy` while it comes in. Under reduced motion the
 answer shows in one piece when it is done, and the window comes in with no fade. The window is a
-region named Assistant. When it opens, the focus goes to the message box. Its thread is a Tab stop,
+region named Assistant. When it opens, the focus goes to the message box. This is also true for
+a window that is open at mount through `open` or `defaultOpen`, as for a `Modal` or a `Drawer`. Its thread is a Tab stop,
 so the keyboard can scroll it, and it shows the scroll ring on keyboard focus. Escape and Collapse
 close it, and the focus goes back to Ask assistant. `open`, `defaultOpen` and `onOpenChange`
 control the window.

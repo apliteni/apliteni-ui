@@ -4,7 +4,7 @@ import { Button } from './primitives/Button';
 import { Callout } from './primitives/Callout';
 import { Card } from './primitives/Card';
 import { Icon } from './primitives/Icon';
-import { Dropdown } from './Dropdown';
+import { Dropdown, composing } from './Dropdown';
 import { TextArea } from './Field';
 import { useKitWords } from './KitWords';
 
@@ -118,7 +118,7 @@ type Conversation = ReturnType<typeof useConversation>;
 function Ask({ chat, placeholder }: { chat: Conversation; placeholder: string }) {
   const words = useKitWords();
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+    if (event.key !== 'Enter' || event.shiftKey || composing(event.nativeEvent)) return;
     event.preventDefault();
     chat.send(chat.draft);
   };
@@ -142,7 +142,7 @@ function Window({ chat, placeholder, starters, turns, pageHref, open, defaultOpe
   const words = useKitWords();
   const [shown, setShown] = useOpen({ open, defaultOpen, onOpenChange });
   const launcher = useRef<HTMLButtonElement>(null);
-  const was = useRef(shown);
+  const was = useRef(false);
   useEffect(() => {
     if (was.current === shown) return;
     was.current = shown;
@@ -154,7 +154,7 @@ function Window({ chat, placeholder, starters, turns, pageHref, open, defaultOpe
     </div>;
   }
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key === 'Escape' && !event.defaultPrevented) setShown(false);
+    if (event.key === 'Escape' && !event.defaultPrevented && !composing(event.nativeEvent)) setShown(false);
   };
   return <section className="ui-assistant-window" aria-label={words.assistant} onKeyDown={onKeyDown}>
     <div className="ui-assistant-window__head">

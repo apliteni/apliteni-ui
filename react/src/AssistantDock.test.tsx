@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { AssistantDock, AssistantTools, KitWordsProvider, type AssistantDockProps, type AssistantTurn } from './index';
@@ -113,6 +113,25 @@ it('opens the window from Ask assistant, and closes it on Escape and on Collapse
   await user.click(screen.getByRole('button', { name: 'Collapse' }));
   expect(screen.getByRole('button', { name: 'Ask assistant' })).toHaveFocus();
   expect(onOpenChange.mock.calls).toEqual([[true], [false], [true], [false]]);
+});
+
+it.each([['defaultOpen', { defaultOpen: true }], ['open', { open: true }]] as const)('puts the focus in the message box of a window that is open at mount with %s', (_, props) => {
+  dock({ form: 'window', ...props });
+  expect(within(screen.getByRole('region', { name: 'Assistant' })).getByRole('textbox', { name: 'Message' })).toHaveFocus();
+});
+
+it('keeps the window open on an Escape or an Enter that ends an input method composition', () => {
+  const onOpenChange = vi.fn();
+  const { onSend, box } = dock({ form: 'window', defaultOpen: true, onOpenChange });
+  fireEvent.change(box(), { target: { value: 'にほん' } });
+  fireEvent.keyDown(box(), { key: 'Escape', isComposing: true });
+  fireEvent.keyDown(box(), { key: 'Escape', keyCode: 229 });
+  fireEvent.keyDown(box(), { key: 'Enter', keyCode: 229 });
+  expect(screen.getByRole('region', { name: 'Assistant' })).toBeInTheDocument();
+  expect(onOpenChange).not.toHaveBeenCalled();
+  expect(onSend).not.toHaveBeenCalled();
+  fireEvent.keyDown(box(), { key: 'Escape' });
+  expect(screen.queryByRole('region', { name: 'Assistant' })).toBeNull();
 });
 
 it('lists past conversations under History, with search, and opens the one the reader picks', async () => {

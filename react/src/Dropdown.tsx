@@ -203,7 +203,7 @@ export const closeDropdowns = () => { for (const close of [...openNow]) close();
 
 // While an input method is composing, its keys commit or steer the text rather than
 // driving the list. Safari's committing Enter carries keyCode 229, not isComposing.
-const composing = (e: { isComposing?: boolean; keyCode?: number }) => e.isComposing || e.keyCode === 229;
+export const composing = (e: { isComposing?: boolean; keyCode?: number }) => e.isComposing || e.keyCode === 229;
 
 const countOf = (count: number | true | undefined, rows: DropdownItem[]) => {
   if (count == null) return null;
