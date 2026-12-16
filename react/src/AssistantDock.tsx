@@ -5,6 +5,7 @@ import { Callout } from './primitives/Callout';
 import { Card } from './primitives/Card';
 import { Icon } from './primitives/Icon';
 import { Dropdown, composing } from './Dropdown';
+import { useIsoLayoutEffect, usePresence } from './dialog';
 import { TextArea } from './Field';
 import { useKitWords } from './KitWords';
 
@@ -75,10 +76,39 @@ function Result({ turn, onRetry }: { turn: AssistantTurn; onRetry: () => void })
   </div>;
 }
 
+function useFollow(count: number) {
+  const thread = useRef<HTMLDivElement>(null);
+  const seen = useRef(0);
+  const held = useRef(false);
+  const scroller = () => thread.current?.closest<HTMLElement>('.ui-assistant-window__body') ?? document.scrollingElement as HTMLElement | null;
+  useEffect(() => {
+    const el = scroller();
+    if (!el) return undefined;
+    const source = el === document.scrollingElement ? window : el;
+    let last = el.scrollTop;
+    const onScroll = () => {
+      const top = el.scrollTop;
+      if (el.scrollHeight - top - el.clientHeight < 2) held.current = false;
+      else if (top < last) held.current = true;
+      last = top;
+    };
+    source.addEventListener('scroll', onScroll, { passive: true });
+    return () => source.removeEventListener('scroll', onScroll);
+  }, []);
+  useEffect(() => {
+    const added = count > seen.current;
+    seen.current = count;
+    const el = scroller();
+    if (added && !held.current) el?.scrollTo?.({ top: el.scrollHeight, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }, [count]);
+  return thread;
+}
+
 function Thread({ turns, starters, onSend, onRetry }: Pick<AssistantDockProps, 'turns' | 'starters' | 'onRetry'> & { onSend: (text: string) => void }) {
   const words = useKitWords();
+  const thread = useFollow(turns.length);
   if (turns.length === 0) {
-    return <div className="ui-assistant__thread">
+    return <div ref={thread} className="ui-assistant__thread">
       {starters && starters.length > 0 && <div className="ui-assistant__starters">
         <p className="ui-assistant__starters-title">{words.startWithQuestion}</p>
         <div className="ui-assistant__starter-list">
@@ -87,7 +117,7 @@ function Thread({ turns, starters, onSend, onRetry }: Pick<AssistantDockProps, '
       </div>}
     </div>;
   }
-  return <div className="ui-assistant__thread">
+  return <div ref={thread} className="ui-assistant__thread">
     {turns.map((turn) => <div key={turn.id} className="ui-assistant__turn">
       <p className="ui-assistant__asked"><span className="ui-sr">{words.youAsked}</span>{turn.question}</p>
       <div className="ui-assistant__result" aria-live="polite"><Result turn={turn} onRetry={() => onRetry(turn)} /></div>
@@ -142,46 +172,67 @@ function Window({ chat, placeholder, starters, turns, pageHref, open, defaultOpe
   const words = useKitWords();
   const [shown, setShown] = useOpen({ open, defaultOpen, onOpenChange });
   const launcher = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const presence = usePresence(shown, panel, panel, { appear: false });
   const was = useRef(false);
   useEffect(() => {
     if (was.current === shown) return;
     was.current = shown;
     if (shown) chat.focus(); else launcher.current?.focus();
   });
-  if (!shown) {
-    return <div className="ui-assistant-launcher">
-      <Button ref={launcher} icon="sparkle" aria-expanded={false} onClick={() => setShown(true)}>{words.askAssistant}</Button>
-    </div>;
-  }
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key === 'Escape' && !event.defaultPrevented && !composing(event.nativeEvent)) setShown(false);
+    if (shown && event.key === 'Escape' && !event.defaultPrevented && !composing(event.nativeEvent)) setShown(false);
   };
-  return <section className="ui-assistant-window" aria-label={words.assistant} onKeyDown={onKeyDown}>
-    <div className="ui-assistant-window__head">
-      <h2 className="ui-assistant-window__title">{words.assistant}</h2>
-      {pageHref && <Button variant="link" href={pageHref}>{words.openPage}</Button>}
-      <Button variant="ghost" size="sm" iconOnly icon="chevronDown" aria-label={words.collapse} title={words.collapse} onClick={() => setShown(false)} />
-    </div>
-    <div className="ui-assistant-window__body" tabIndex={0}>
-      <Thread turns={turns} starters={starters} onSend={chat.send} onRetry={chat.retry} />
-    </div>
-    <Ask chat={chat} placeholder={placeholder} />
-  </section>;
+  return <>
+    {!shown && <div className="ui-assistant-launcher">
+      <Button ref={launcher} icon="sparkle" aria-expanded={false} onClick={() => setShown(true)}>{words.askAssistant}</Button>
+    </div>}
+    {presence.mounted && <section ref={panel} className={`ui-assistant-window${presence.shown ? ' is-open' : ''}`} aria-label={words.assistant} onKeyDown={onKeyDown}>
+      <div className="ui-assistant-window__head">
+        <h2 className="ui-assistant-window__title">{words.assistant}</h2>
+        {pageHref && <Button variant="link" href={pageHref}>{words.openPage}</Button>}
+        <Button variant="ghost" size="sm" iconOnly icon="chevronDown" aria-label={words.collapse} title={words.collapse} onClick={() => setShown(false)} />
+      </div>
+      <div className="ui-assistant-window__body" tabIndex={0}>
+        <Thread turns={turns} starters={starters} onSend={chat.send} onRetry={chat.retry} />
+      </div>
+      <Ask chat={chat} placeholder={placeholder} />
+    </section>}
+  </>;
+}
+
+function useFill() {
+  const dock = useRef<HTMLDivElement>(null);
+  useIsoLayoutEffect(() => {
+    const el = dock.current;
+    if (!el) return undefined;
+    const place = () => el.style.setProperty('--ui-assistant-top', `${el.getBoundingClientRect().top + window.scrollY}px`);
+    place();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
+    if (el.parentElement) observer?.observe(el.parentElement);
+    window.addEventListener('resize', place);
+    return () => { observer?.disconnect(); window.removeEventListener('resize', place); };
+  }, []);
+  return dock;
+}
+
+function Page(props: AssistantDockProps & { chat: Conversation }) {
+  const dock = useFill();
+  return <div ref={dock} className="ui-assistant">
+    <Thread turns={props.turns} starters={props.starters} onSend={props.chat.send} onRetry={props.chat.retry} />
+    <Ask chat={props.chat} placeholder={props.placeholder} />
+  </div>;
 }
 
 export function AssistantDock(props: AssistantDockProps) {
   const chat = useConversation(props);
-  if (props.form === 'window') return <Window {...props} chat={chat} />;
-  return <div className="ui-assistant">
-    <Thread turns={props.turns} starters={props.starters} onSend={chat.send} onRetry={chat.retry} />
-    <Ask chat={chat} placeholder={props.placeholder} />
-  </div>;
+  return props.form === 'window' ? <Window {...props} chat={chat} /> : <Page {...props} chat={chat} />;
 }
 
 export function AssistantTools({ conversations, current, onOpen, onNewChat, defaultOpen }: AssistantToolsProps) {
   const words = useKitWords();
   return <>
-    <Dropdown variant="menu" align="end" chevron={false} ariaLabel={words.history} triggerClass="ui-btn ui-btn--secondary" defaultOpen={defaultOpen}
+    <Dropdown variant="menu" align="end" chevron={false} ariaLabel={words.history} triggerClass="ui-btn ui-btn--secondary ui-assistant__history" defaultOpen={defaultOpen}
       triggerContent={<><Icon name="clock" />{words.history}</>}
       search={{ label: words.searchConversations }}
       items={conversations.map(({ id, title, date }) => ({ label: title, value: id, aside: date, selected: id === current }))}

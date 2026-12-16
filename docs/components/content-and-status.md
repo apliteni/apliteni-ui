@@ -669,13 +669,19 @@ works, its steps show as a list: a check for a done step, a filled ring for the 
 and an empty ring for the next steps. The answer is plain text, with a block caret while it comes
 in. A failed answer shows the danger `Callout` with Retry. Send stands in the message box, and it
 is off while the box is empty. While the answer comes in, Stop stands in its place. The message box
-sits in a flat `Card`, so the field stands on a kit surface, as [Forms](forms.md#fields) asks. On a
-page the message box stays at the bottom of the screen when the thread is long. History opens a
+sits in a flat `Card`, so the field stands on a kit surface, as [Forms](forms.md#fields) asks. Send
+and Stop stand 12px inside the box. On a page the dock fills the screen under the title row, so the
+message box rests 16px over the screen bottom in each state. When the thread is long, the message
+box stays there as the page scrolls. When a turn is added, the thread scrolls to it. If the reader
+scrolled up, the thread stays where it is until the reader scrolls back to the end. History has
+the weight and the padding of New chat. On a touch screen each button of the dock has the kit
+44px tap layer, as [Foundations](../foundations.md#a-tap-reaches-the-floor-on-a-touch-screen) asks. History opens a
 [`Dropdown`](actions.md#dropdown) menu under its button, with a search field and the past
 conversations. The open conversation is selected. New chat is off when no conversation is open.
 The window floats 20px from the bottom end corner of the screen, 420px wide and at most 560px
 high. Its head holds the title, Open page when `pageHref` is given, and Collapse. From 560px down
-the window stands 8px from the screen edges. The window comes in with a short fade.
+the window stands 8px from the screen edges. The window opens and closes with the kit fade and
+rise, and it stays on the page, hidden and inert, until the motion ends.
 
 **Keyboard and screen reader.** The message box is a `TextArea` named Message. Enter sends the
 message, and Shift+Enter starts a new line. An Enter or an Escape that ends an input method
@@ -683,7 +689,7 @@ composition only ends it. After Send, Stop and Retry the focus is in the message
 box. Each question starts with the hidden words "You asked:". The steps have `role="status"`,
 the step in progress has `aria-current="step"`, and each step ends with its state in hidden words.
 The answer is in a polite live region with `aria-busy` while it comes in. Under reduced motion the
-answer shows in one piece when it is done, and the window comes in with no fade. The window is a
+answer shows in one piece when it is done, and the window opens and closes at once. The window is a
 region named Assistant. When it opens, the focus goes to the message box. This is also true for
 a window that is open at mount through `open` or `defaultOpen`, as for a `Modal` or a `Drawer`. Its thread is a Tab stop,
 so the keyboard can scroll it, and it shows the scroll ring on keyboard focus. Escape and Collapse

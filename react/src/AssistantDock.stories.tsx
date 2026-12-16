@@ -21,20 +21,30 @@ const INVOICES = [
   { client: 'Contoso Studio', key: 'INV-2043', amount: '€2,150.00', status: 'Overdue', tone: 'danger' },
 ] as const;
 
+const EARLIER: AssistantTurn[] = [
+  ['How many invoices did we send in November?', 'You sent 38 invoices in November. Together they come to €61,420.00.'],
+  ['Which client paid the most in November?', 'Northwind Trading paid the most: €12,800.00 over 4 invoices.'],
+  ['Are any payments from Fabrikam Retail late?', 'No. Fabrikam Retail paid each invoice within 14 days of the due date.'],
+  ['What did we spend on software in Q3?', 'You spent €3,912.00 on software in Q3, across 9 subscriptions. The largest is €1,080.00 for the design tools.'],
+  ['Which subscriptions renew in January?', 'Three subscriptions renew in January: the accounting app, the file store and the mail service. Together they cost €640.00.'],
+  ['Draft a reminder for Contoso Studio', 'Here is a draft: "Hello, invoice INV-2043 for €2,150.00 was due on 4 December. Please send the payment, or reply if something is wrong with the invoice."'],
+].map(([question, answer], at) => ({ id: `earlier-${at}`, question, status: 'answered', answer }));
+
 type Phase = 'empty' | AssistantTurn['status'];
 
 const stepsAt = (now: number) => STEPS.map((label, at) => ({ label, state: at < now ? 'done' as const : at === now ? 'now' as const : 'next' as const }));
 
-function turnAt(phase: Phase, question: string, step: number, words: number): AssistantTurn[] {
+function turnAt(phase: Phase, question: string, step: number, words: number, id: string): AssistantTurn[] {
   if (phase === 'empty') return [];
   return [{
-    id: 'turn', question, status: phase, steps: stepsAt(step),
+    id, question, status: phase, steps: stepsAt(step),
     answer: ANSWER.split(' ').slice(0, words).join(' '),
     error: { title: 'The answer did not arrive.', detail: 'The connection stopped after 30 seconds. Your question is saved.' },
   }];
 }
 
-function useChat(start: Phase) {
+function useChat(start: Phase, long = false) {
+  const [past, setPast] = useState<AssistantTurn[]>(long ? EARLIER : []);
   const [phase, setPhase] = useState<Phase>(start);
   const [question, setQuestion] = useState(QUESTION);
   const [step, setStep] = useState(1);
@@ -51,21 +61,25 @@ function useChat(start: Phase) {
     }, phase === 'thinking' ? 600 : 60);
     return () => clearTimeout(timer);
   }, [live, phase, step, words]);
-  const ask = (text: string) => { setQuestion(text); setStep(0); setWords(0); setPhase('thinking'); setLive(true); };
+  const current = turnAt(phase, question, step, words, `turn-${past.length}`);
+  const ask = (text: string) => {
+    setPast([...past, ...current]);
+    setQuestion(text); setStep(0); setWords(0); setPhase('thinking'); setLive(true);
+  };
   return {
-    turns: turnAt(phase, question, step, words),
+    turns: [...past, ...current],
     current: phase === 'empty' ? undefined : 'overdue',
     onSend: ask,
     onStop: () => { setLive(false); setPhase('answered'); },
-    onRetry: () => ask(question),
-    onNewChat: () => { setLive(false); setPhase('empty'); },
+    onRetry: () => { setQuestion(question); setStep(0); setWords(0); setPhase('thinking'); setLive(true); },
+    onNewChat: () => { setLive(false); setPast([]); setPhase('empty'); },
   };
 }
 
-type SampleProps = { phase?: Phase; form?: 'page' | 'window'; open?: boolean };
+type SampleProps = { phase?: Phase; form?: 'page' | 'window'; open?: boolean; long?: boolean };
 
-function Page({ phase = 'empty', open = false }: SampleProps) {
-  const chat = useChat(phase);
+function Page({ phase = 'empty', open = false, long = false }: SampleProps) {
+  const chat = useChat(phase, long);
   return <main className="ui-app__main">
     <div className="ui-app__title-row">
       <h1>Assistant</h1>
@@ -117,6 +131,7 @@ export const Thinking: Story = { args: { phase: 'thinking' } };
 export const Answering: Story = { args: { phase: 'answering' } };
 export const Answered: Story = { args: { phase: 'answered' } };
 export const Error: Story = { args: { phase: 'error' } };
+export const LongThread: Story = { args: { phase: 'answered', long: true } };
 export const History: Story = { args: { phase: 'answered', open: true } };
 export const Launcher: Story = { args: { form: 'window' } };
 export const Window: Story = { args: { form: 'window', open: true } };

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { AssistantDock, AssistantTools, KitWordsProvider, type AssistantDockProps, type AssistantTurn } from './index';
@@ -132,6 +132,47 @@ it('keeps the window open on an Escape or an Enter that ends an input method com
   expect(onSend).not.toHaveBeenCalled();
   fireEvent.keyDown(box(), { key: 'Escape' });
   expect(screen.queryByRole('region', { name: 'Assistant' })).toBeNull();
+});
+
+it('keeps a closing window on the page, hidden and inert, until its motion ends', async () => {
+  const user = userEvent.setup();
+  const { view } = dock({ form: 'window', defaultOpen: true });
+  const window = view.container.querySelector('.ui-assistant-window')!;
+  expect(window).toHaveClass('is-open');
+  await user.keyboard('{Escape}');
+  expect(window).toBeInTheDocument();
+  expect(window).not.toHaveClass('is-open');
+  expect(window).toHaveAttribute('aria-hidden', 'true');
+  expect(screen.getByRole('button', { name: 'Ask assistant' })).toHaveFocus();
+  await waitFor(() => expect(window).not.toBeInTheDocument());
+});
+
+it('scrolls to the newest turn when a turn is added, unless the reader scrolled up', () => {
+  const scrollTo = vi.fn();
+  HTMLElement.prototype.scrollTo = scrollTo;
+  const first = [turn('answered')];
+  const { view, onSend, onStop, onRetry } = dock({ form: 'window', defaultOpen: true, turns: first });
+  const body = view.container.querySelector<HTMLElement>('.ui-assistant-window__body')!;
+  Object.defineProperty(body, 'scrollHeight', { configurable: true, value: 1000 });
+  Object.defineProperty(body, 'clientHeight', { configurable: true, value: 300 });
+  const props = { form: 'window' as const, defaultOpen: true, placeholder: 'Ask about your invoices', onSend, onStop, onRetry };
+  expect(scrollTo).toHaveBeenCalledOnce();
+  scrollTo.mockClear();
+  const second = [...first, turn('thinking', { id: 't2' })];
+  view.rerender(<AssistantDock {...props} turns={second} />);
+  expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 1000, behavior: 'smooth' });
+  scrollTo.mockClear();
+  body.scrollTop = 700;
+  fireEvent.scroll(body);
+  body.scrollTop = 200;
+  fireEvent.scroll(body);
+  view.rerender(<AssistantDock {...props} turns={[...second, turn('thinking', { id: 't3' })]} />);
+  expect(scrollTo).not.toHaveBeenCalled();
+  body.scrollTop = 700;
+  fireEvent.scroll(body);
+  view.rerender(<AssistantDock {...props} turns={[...second, turn('answered', { id: 't3' }), turn('thinking', { id: 't4' })]} />);
+  expect(scrollTo).toHaveBeenCalledOnce();
+  delete (HTMLElement.prototype as { scrollTo?: unknown }).scrollTo;
 });
 
 it('lists past conversations under History, with search, and opens the one the reader picks', async () => {

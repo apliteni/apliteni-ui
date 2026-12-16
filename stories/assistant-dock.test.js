@@ -51,6 +51,20 @@ const readPage = (part) => {
     inPart: Boolean(document.querySelector(part)?.contains(active)),
     focus: active?.getAttribute('aria-label') || active?.textContent?.trim() || null,
     outside: Boolean(box) && (box.left < 0 || box.top < 0 || box.right > innerWidth || box.bottom > innerHeight),
+    small: matchMedia('(pointer: coarse)').matches ? [...document.querySelectorAll('.ui-assistant .ui-btn, .ui-assistant-window .ui-btn, .ui-assistant-launcher .ui-btn, .ui-app__tools .ui-dropdown__trigger, .ui-app__tools > .ui-btn')]
+      .filter((el) => { const zone = getComputedStyle(el, '::after'); return parseFloat(zone.width) < 44 || parseFloat(zone.height) < 44; })
+      .map((el) => el.getAttribute('aria-label') || el.textContent.trim().slice(0, 20)) : [],
+    rest: (() => { const ask = document.querySelector('.ui-assistant > .ui-assistant__ask'); return ask ? Math.round(innerHeight - ask.getBoundingClientRect().bottom) : null; })(),
+    send: (() => {
+      const button = document.querySelector('.ui-assistant__form > .ui-btn')?.getBoundingClientRect();
+      const field = document.querySelector('.ui-assistant__form textarea')?.getBoundingClientRect();
+      return button && field ? [Math.round(field.right - button.right), Math.round(field.bottom - button.bottom)] : null;
+    })(),
+    atEnd: (() => {
+      const el = document.querySelector('.ui-assistant-window__body') ?? document.scrollingElement;
+      return el.scrollHeight - el.scrollTop - el.clientHeight < 2;
+    })(),
+    scrolled: Math.round((document.querySelector('.ui-assistant-window__body') ?? document.scrollingElement).scrollTop),
   };
 };
 
@@ -78,6 +92,8 @@ async function step(page, name, before, part) {
   }
   if (part) assert.ok(after.inPart, `${name}: the focus left ${part}`);
   assert.equal(after.outside, false, `${name}: the assistant runs past the screen edge`);
+  assert.deepEqual(after.small, [], `${name}: a target has no 44 px tap layer`);
+  if (after.send) assert.deepEqual(after.send, [12, 12], `${name}: Send does not stand 12 px inside the message box`);
   return after;
 }
 
@@ -105,12 +121,21 @@ async function send(page, how, scope) {
 async function walkPage(page, name, how) {
   const dock = page.locator('.ui-assistant');
   let state = await step(page, `${name}, load`, await page.evaluate(readPage, 'body'));
+  const rest = state.rest;
+  assert.equal(rest, 16, `${name}: the message box rests ${rest} px over the screen bottom`);
+  const [historyLook, newChatLook] = await page.locator('.ui-app__tools > *').evaluateAll((els) => els.map((el) => {
+    const style = getComputedStyle(el.matches('button') ? el : el.querySelector('button'));
+    return [style.fontWeight, style.paddingTop, style.paddingInlineStart, style.paddingInlineEnd, style.height];
+  }));
+  assert.deepEqual(historyLook, newChatLook, `${name}: History and New chat differ in weight, padding or height`);
   await send(page, how, dock);
   state = await step(page, `${name}, send`, state, '.ui-assistant');
+  assert.equal(state.rest, rest, `${name}: the message box moved when the question went out`);
   assert.equal(state.focus, 'Message', `${name}: Send does not keep the focus in the message box`);
   await dock.getByRole('button', { name: 'Stop' }).waitFor();
   await dock.locator('.ui-assistant__answer[aria-busy="false"]').waitFor({ timeout: 10_000 });
   state = await step(page, `${name}, answered`, state, '.ui-assistant');
+  assert.equal(state.rest, rest, `${name}: the message box moved when the answer came`);
   assert.match(await dock.locator('.ui-assistant__answer').textContent(), /^Three invoices are overdue/, `${name}: the whole answer does not show`);
   await dock.getByRole('button', { name: 'Send' }).waitFor();
 
@@ -135,6 +160,13 @@ async function walkWindow(page, name, how) {
   await window.waitFor();
   state = await step(page, `${name}, open`, state, '.ui-assistant-window');
   assert.equal(state.focus, 'Message', `${name}: the window does not put the focus in the message box`);
+  const motion = await page.locator('.ui-assistant-window').evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { props: style.transitionProperty, ms: parseFloat(style.transitionDuration) * 1000 };
+  });
+  const reduced = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (reduced) assert.ok(motion.ms < 1, `${name}: the window moves under reduced motion`);
+  else assert.ok(/opacity/.test(motion.props) && motion.ms >= 100, `${name}: the window opens and closes with no kit motion`);
   await send(page, how, window);
   state = await step(page, `${name}, send`, state, '.ui-assistant-window');
   await window.getByRole('status').waitFor();
@@ -143,7 +175,7 @@ async function walkWindow(page, name, how) {
   state = await step(page, `${name}, Stop`, state, '.ui-assistant-window');
   assert.equal(state.focus, 'Message', `${name}: Stop does not give the focus back to the message box`);
   await page.keyboard.press('Escape');
-  await window.waitFor({ state: 'detached' });
+  await page.locator('.ui-assistant-window').waitFor({ state: 'detached' });
   state = await step(page, `${name}, Escape`, state);
   assert.equal(state.focus, 'Ask assistant', `${name}: Escape does not give the focus back to Ask assistant`);
 
@@ -151,9 +183,35 @@ async function walkWindow(page, name, how) {
   await window.waitFor();
   state = await step(page, `${name}, open again`, state, '.ui-assistant-window');
   await press(page, window.getByRole('button', { name: 'Collapse' }), how);
-  await window.waitFor({ state: 'detached' });
+  await page.locator('.ui-assistant-window').waitFor({ state: 'detached' });
   state = await step(page, `${name}, Collapse`, state);
   assert.equal(state.focus, 'Ask assistant', `${name}: Collapse does not give the focus back to Ask assistant`);
+}
+
+const toEnd = (page) => page.waitForFunction(() => {
+  const el = document.scrollingElement;
+  return el.scrollHeight - el.scrollTop - el.clientHeight < 2;
+}, null, { timeout: 5_000 });
+
+async function walkLong(page, name, how) {
+  const dock = page.locator('.ui-assistant');
+  await toEnd(page);
+  let state = await step(page, `${name}, load at the newest turn`, await page.evaluate(readPage, 'body'));
+  await send(page, how, dock);
+  await toEnd(page);
+  state = await step(page, `${name}, send follows`, state, '.ui-assistant');
+  assert.equal(state.rest, 16, `${name}: the message box left the screen bottom in a long thread`);
+  await dock.getByRole('button', { name: 'Send' }).waitFor({ timeout: 10_000 });
+  await page.mouse.wheel(0, -600);
+  await page.waitForFunction(() => document.scrollingElement.scrollTop < document.scrollingElement.scrollHeight - innerHeight - 100);
+  state = await step(page, `${name}, scrolled up`, state);
+  const held = state.scrolled;
+  await dock.getByRole('textbox', { name: 'Message' }).focus();
+  await page.keyboard.type('Which client paid last?');
+  await page.keyboard.press('Enter');
+  await dock.getByText('Which client paid last?').waitFor({ state: 'attached' });
+  state = await step(page, `${name}, send held`, state, '.ui-assistant');
+  assert.ok(Math.abs(state.scrolled - held) <= 1, `${name}: the thread moved from ${held} to ${state.scrolled} after the reader scrolled up`);
 }
 
 let pw = null;
@@ -179,7 +237,7 @@ test('the assistant sends, stops, shows History and opens its window, and keeps 
         assert.ok(options, `${device}: Playwright has no such device`);
         const runs = [['key', 'no-preference'], [options.hasTouch ? 'tap' : 'click', 'no-preference'], ['click', 'reduce']];
         for (const [how, motion] of runs) {
-          for (const [story, walk] of [['empty', walkPage], ['launcher', walkWindow]]) {
+          for (const [story, walk] of [['empty', walkPage], ['launcher', walkWindow], ['long-thread', walkLong]]) {
             const { ctx, page } = await open(browser, { ...options, reducedMotion: motion }, port, story);
             try {
               await walk(page, `${device}, ${story}, ${how}, ${motion}`, how);
@@ -194,5 +252,5 @@ test('the assistant sends, stops, shows History and opens its window, and keeps 
       await browser?.close();
       serve.kill();
     }
-    assert.equal(walked, matrix(pw).length * 6, 'a device was not walked');
+    assert.equal(walked, matrix(pw).length * 9, 'a device was not walked');
   });
