@@ -5,14 +5,13 @@ import { useState } from 'react';
 import { afterEach, vi } from 'vitest';
 import { Modal } from './Modal';
 import { tabbablesIn } from './dialog';
-import {
-  parseColour, substitute, tokensFor,
-  // @ts-expect-error -- untyped JS module, deliberately shared across the two gates.
-} from '../../stories/lib/contrast.js';
+// @ts-expect-error -- untyped JS module, deliberately shared across the two gates.
+import { parseColour, substitute, tokensFor } from '../../stories/lib/contrast.js';
 
 afterEach(() => {
   vi.useRealTimers();
   document.head.querySelectorAll('style[data-fixture]').forEach((s) => s.remove());
+  document.documentElement.removeAttribute('data-theme');
 });
 
 it('renders nothing when closed', () => {
@@ -160,24 +159,15 @@ it('shows the split form: the text, then the action, then a picture that assisti
 it('fills the picture half with surface-2 in dark, also with no theme attribute, and keeps surface-3 in light', () => {
   const sheet = './Modal.css';
   const css = readFileSync(new URL(sheet, import.meta.url), 'utf8');
-  const style = document.createElement('style');
-  style.setAttribute('data-fixture', '');
-  document.head.appendChild(style);
+  const style = document.head.appendChild(document.createElement('style'));
+  style.dataset.fixture = '';
   render(<Modal open title="How payouts work" onClose={() => {}} art="invoices">text</Modal>);
   const art = document.querySelector('.rx-modal__art')!;
-  const fillIn = (theme: 'dark' | 'light' | null) => {
-    const vars = tokensFor(theme ?? 'dark');
-    style.textContent = substitute(css, vars);
+  for (const [theme, ground, token] of [[null, 'dark', '--surface-2'], ['dark', 'dark', '--surface-2'], ['light', 'light', '--surface-3']] as const) {
+    style.textContent = substitute(css, tokensFor(ground));
     if (theme) document.documentElement.setAttribute('data-theme', theme);
     else document.documentElement.removeAttribute('data-theme');
-    return parseColour(getComputedStyle(art).backgroundColor);
-  };
-  try {
-    expect(fillIn(null)).toEqual(parseColour(tokensFor('dark').get('--surface-2')));
-    expect(fillIn('dark')).toEqual(parseColour(tokensFor('dark').get('--surface-2')));
-    expect(fillIn('light')).toEqual(parseColour(tokensFor('light').get('--surface-3')));
-  } finally {
-    document.documentElement.removeAttribute('data-theme');
+    expect(parseColour(getComputedStyle(art).backgroundColor), theme ?? 'no theme').toEqual(parseColour(tokensFor(ground).get(token)));
   }
 });
 
