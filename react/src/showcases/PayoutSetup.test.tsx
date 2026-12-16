@@ -14,7 +14,7 @@ describe('payout setup showcase', () => {
       '5. Start payouts, To do, step 5 of 5']);
     const provider = screen.getByRole('region', { name: 'Harbor Bank' });
     expect(screen.getByRole('list', { name: 'Setup steps' }).compareDocumentPosition(provider)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect([...provider.querySelectorAll('dt')].map((term) => term.textContent)).toEqual(['Sent', 'Usual wait', 'Reference']);
+    expect([...provider.querySelectorAll('dt')].map((term) => term.textContent)).toEqual(['Sent', 'Reference']);
     expect(screen.getByRole('button', { name: 'Start payouts' })).toBeDisabled();
   });
 

@@ -40,10 +40,12 @@ export type WizardProps = {
 };
 
 const words: Record<WizardStepState, string> = { done: 'Done', current: 'Current', waiting: 'Waiting for provider', blocked: 'Blocked', todo: 'To do' };
-const inProgress = (state: WizardStepState) => state === 'current' || state === 'waiting' || state === 'blocked';
+const actionable = (state: WizardStepState) => state === 'current' || state === 'blocked';
+const inProgress = (steps: readonly { id: string; state: WizardStepState }[]) =>
+  steps.find(step => actionable(step.state)) ?? steps.find(step => step.state === 'waiting');
 
 const working = (steps: readonly { id: string; state: WizardStepState }[]) =>
-  (steps.find(step => inProgress(step.state)) ?? steps[steps.length - 1]).id;
+  (inProgress(steps) ?? steps[steps.length - 1]).id;
 
 function Mark({ state }: { state: WizardStepState }) {
   return <span aria-hidden="true" className={`ui-wizard__mark ui-wizard__mark--${state}`}>
@@ -94,7 +96,7 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
     button(all[next].id)?.focus();
   };
   // One step is the position a screen reader announces: the step to work on.
-  const position = all.find(step => inProgress(step.state))?.id;
+  const position = inProgress(all)?.id;
 
   return <ol ref={list} role="list" aria-label={label} className={['ui-wizard', className].filter(Boolean).join(' ')}>
     {all.map((step, index) => {

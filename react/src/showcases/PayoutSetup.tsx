@@ -7,7 +7,6 @@ import './PayoutSetup.css';
 
 const PROVIDER = [
   { label: 'Sent', value: '14 Dec 2026' },
-  { label: 'Usual wait', value: '2 to 3 business days' },
   { label: 'Reference', value: 'HB-20418' },
 ];
 
@@ -24,7 +23,7 @@ export function PayoutSetup({ uploaded: start = false }: { uploaded?: boolean })
         <Button onClick={() => setUploaded(true)}>Upload</Button></> },
   ];
   return <main className="ui-app__main">
-    <h1>Payout setup</h1>
+    <h1>Track payout setup</h1>
     <div className="ui-app__body">
       <Card>
         <div className="payout-setup__split">

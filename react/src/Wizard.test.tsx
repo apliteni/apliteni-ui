@@ -43,6 +43,15 @@ it('marks only the step to work on as the current step', () => {
   expect(screen.getByRole('button', { name: 'Close month' })).toBeDisabled();
 });
 
+it('opens a blocked step before a waiting step, because the reader can act on it', () => {
+  const { rerender } = render(<Wizard label="Month checks" steps={steps(['current', 'todo', 'todo'])} final={final()} focusAfterAction />);
+  rows()[0].focus();
+  rerender(<Wizard label="Month checks" steps={steps(['done', 'waiting', 'blocked'])} final={final()} focusAfterAction />);
+  expect(rows().map(row => row.getAttribute('aria-expanded'))).toEqual(['false', 'false', 'true', 'false']);
+  expect(rows().map(row => row.getAttribute('aria-current'))).toEqual([null, null, 'step', null]);
+  expect(rows()[2]).toHaveFocus();
+});
+
 it('opens one step, the step to work on, and a press opens another', () => {
   render(<Wizard label="Month checks" steps={steps(['done', 'current', 'todo'])} final={final()} />);
   expect(rows().map(row => row.getAttribute('aria-expanded'))).toEqual(['false', 'true', 'false', 'false']);
@@ -159,6 +168,9 @@ it('strokes the status marks at 1.5 CSS px or wider', () => {
   expect(px('done')).toBeGreaterThanOrEqual(1.5);
   expect(px('blocked')).toBeGreaterThanOrEqual(1.5);
   expect(px('waiting')).toBeGreaterThanOrEqual(1.5);
+  for (const state of ['waiting', 'blocked']) {
+    expect(css).toMatch(new RegExp(`\\.ui-wizard__mark--${state} svg \\{ width: var\\(--space-5\\);[^}]*margin: calc\\(\\(var\\(--space-4\\) - var\\(--space-5\\)\\) / 2\\);`));
+  }
   expect(css).toMatch(/\.ui-wizard__mark--todo \{ border: 1\.5px solid/);
   expect(css).toMatch(/\.ui-wizard__mark--current \{ border: 1\.5px solid/);
 });

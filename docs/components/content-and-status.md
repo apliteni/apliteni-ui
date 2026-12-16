@@ -495,8 +495,8 @@ step that an outside provider, such as a bank, completes. Give it content that s
 how long it usually takes, and no action. The final step's state comes
 from the steps before it. Its action stays off, with `reason` above it, until each earlier step is
 done. `final.done` marks the final step done and removes its action. One step is open. Without
-`open`, the wizard opens the first current, waiting or blocked step, and follows that step when it
-moves on.
+`open`, the wizard opens the first current or blocked step, or the first waiting step when no step
+is current or blocked. It follows that step when it moves on.
 `onOpenChange` reports each change. Give a done step no content that only says it is done: the mark
 and the word say it.
 
