@@ -51,7 +51,7 @@ export const OneRowUnderAForm: StoryObj = {
         </form>
       </Card>
       <RowCardList label="Other ways">
-        <RowCard icon="plug" href="#connect" title="Connect your bank" line="Sign in to your bank, and the details come in." />
+        <RowCard icon="plug" href="#connect" title="Connect your bank" line="Open your bank app, and the details come in." />
       </RowCardList>
     </div>
   </main>,
