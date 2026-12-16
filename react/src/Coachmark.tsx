@@ -20,7 +20,7 @@ function measure(tip: HTMLElement, part: HTMLElement | null): Reach | null {
   if (!part) return null;
   const box = tip.getBoundingClientRect();
   const at = part.getBoundingClientRect();
-  const x = at.left + at.width / 2 - box.left - tip.clientLeft;
+  const x = Math.round(at.left + at.width / 2) - box.left - tip.clientLeft;
   const y = box.top + tip.clientTop - at.bottom;
   return y > 0 && x >= 0 && x <= box.width - 2 * tip.clientLeft ? { x, y } : null;
 }

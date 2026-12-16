@@ -73,7 +73,12 @@ const readPage = () => {
     ...state,
     covers: box.top < row.bottom || box.bottom > body.top,
     lineOff: ends ? Math.abs(ends.left + ends.width / 2 - (at.left + at.width / 2)) : null,
-    dotGap: ends ? ends.top - parseFloat(dot.height) / 2 - at.bottom : null,
+    dotGap: ends ? ends.top + parseFloat(dot.top) - at.bottom : null,
+    lineAt: ends && [ends.left, ends.width, at.left, at.width, box.left],
+    ringOut: parseFloat(getComputedStyle(part).getPropertyValue('--ring-offset')) + parseFloat(getComputedStyle(part).getPropertyValue('--ring-width')),
+    tipWidth: box.width,
+    tipEnd: Math.abs(box.right - body.right),
+    columnWidth: body.width,
     pulse: dot ? dot.animationName : null,
     closeReach: Math.min(reach.w, reach.h),
     closeClash: zone.left < box.left || zone.right > box.right || zone.top < box.top || meets(zone, at) || Boolean(link && meets(zone, link)),
@@ -116,6 +121,39 @@ const pulseInk = (page) => page.evaluate(() => {
   return { shadow, accent, same: ring.every((v, i) => Math.abs(v - want[i]) <= 2) };
 });
 
+const lum = ([r, g, b]) => [r, g, b].map((v) => v / 255)
+  .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+  .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+
+async function lineInk(page) {
+  const area = await page.evaluate(() => {
+    const r = document.querySelector('.ui-coachmark__line')?.getBoundingClientRect();
+    return r && { x: Math.floor(r.left) - 4, y: Math.floor(r.top + 10), width: Math.ceil(r.width) + 8, height: Math.max(1, Math.floor(r.height) - 12) };
+  });
+  if (!area) return 0;
+  const png = (await page.screenshot({ clip: area, animations: 'allow' })).toString('base64');
+  const rows = await page.evaluate(async (data) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${data}`;
+    await img.decode();
+    const paint = document.createElement('canvas');
+    paint.width = img.width;
+    paint.height = img.height;
+    const ctx = paint.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0);
+    const px = ctx.getImageData(0, 0, img.width, img.height).data;
+    const out = [];
+    for (let y = 0; y < img.height; y += 1) {
+      const row = [];
+      for (let x = 0; x < img.width; x += 1) row.push([...px.slice((y * img.width + x) * 4, (y * img.width + x) * 4 + 3)]);
+      out.push(row);
+    }
+    return out;
+  }, png);
+  return Math.min(...rows.map((row) => Math.max(...row.map((p) => contrast(p, row[0])))));
+}
+
 async function step(page, name, before) {
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   const after = await read(page);
@@ -128,8 +166,12 @@ async function step(page, name, before) {
   }
   if (after.open) {
     assert.equal(after.covers, false, `${name}: the tip covers the title row or the content`);
-    assert.ok(after.lineOff !== null && after.lineOff <= 1, `${name}: the line is ${after.lineOff} px from the middle of the part`);
-    assert.ok(after.dotGap >= 0 && after.dotGap <= 2, `${name}: the dot stands ${after.dotGap} px under the part`);
+    assert.ok(after.lineOff !== null && after.lineOff <= 1, `${name}: the line is ${after.lineOff} px from the middle of the part: ${after.lineAt}`);
+    assert.ok(after.dotGap > after.ringOut && after.dotGap <= after.ringOut + 2,
+      `${name}: the dot stands ${after.dotGap} px under the part, its focus ring reaches ${after.ringOut} px`);
+    const wide = page.viewportSize().width > 560;
+    assert.ok(wide ? after.tipWidth <= 320 && after.tipEnd <= 1 : Math.abs(after.tipWidth - after.columnWidth) <= 1,
+      `${name}: the tip is ${after.tipWidth} px wide, ${after.tipEnd} px off the column end`);
     assert.equal(after.closeClash, false, `${name}: the tap layer of Close leaves the tip or meets the part or the link`);
   }
   return after;
@@ -159,7 +201,15 @@ async function walk(page, name, how, reduced, coarse) {
     await page.keyboard.press('Tab');
     state = await step(page, `${name}, Tab 2`, state);
     assert.equal(state.focus, 'See the file format', `${name}: Tab does not reach the link`);
+    const cdp = reduced ? null : await page.context().newCDPSession(page);
+    await cdp?.send('Animation.enable');
+    await cdp?.send('Animation.setPlaybackRate', { playbackRate: 0.1 });
     await page.keyboard.press('Escape');
+    if (!reduced) {
+      const ink = await lineInk(page);
+      assert.ok(ink >= 1.5, `${name}: the line is gone in the first frame of the close, contrast ${ink.toFixed(2)}`);
+      await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 });
+    }
     state = await step(page, `${name}, Escape`, state);
     assert.equal(state.focus, 'Export', `${name}: Escape in the tip does not give the focus to the part`);
     if (!reduced) {
@@ -187,6 +237,8 @@ async function walk(page, name, how, reduced, coarse) {
   state = await step(page, `${name}, Escape after the close`, state);
   assert.equal(state.focus, 'Export', `${name}: Escape after the close moved the focus`);
 }
+
+const ACCENTS = ['default', 'phoenix', 'ocean', 'emerald'];
 
 let pw = null;
 try { pw = await import(env.UI_PLAYWRIGHT || 'playwright'); } catch { pw = null; }
@@ -225,4 +277,34 @@ test('a coachmark points at its part, takes no focus, and closes by key, by poin
       serve.kill();
     }
     assert.equal(walked, matrix(pw).length * 3, 'a device was not walked');
+  });
+
+test('the line reaches 3:1 at 1x in each theme and accent',
+  { skip: !mode && 'set COACHMARK_WALK=1, or COACHMARK_WALK=phone' },
+  async () => {
+    assert.ok(pw, 'no Playwright could be resolved: point UI_PLAYWRIGHT at its index.mjs');
+    assert.ok(existsSync(path.join(built, 'iframe.html')), 'storybook-static is not built: run `npm run build-storybook`');
+    const serve = spawn(process.execPath, [path.join(root, 'scripts/evidence/serve.mjs'), built], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const port = await new Promise((resolve, reject) => {
+      serve.stdout.once('data', (d) => resolve(Number(String(d).trim())));
+      serve.once('error', reject);
+    });
+    let browser = null;
+    try {
+      browser = await pw.chromium.launch({ executablePath: env.UI_CHROME });
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+      const page = await ctx.newPage();
+      for (const theme of ['light', 'dark']) {
+        for (const accent of ACCENTS) {
+          await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${STORY}&viewMode=story&globals=theme:${theme};accent:${accent}`, { waitUntil: 'load' });
+          await page.locator('.ui-coachmark__line').waitFor();
+          const ink = await lineInk(page);
+          assert.ok(ink >= 3, `${theme}, ${accent}: the line draws at ${ink.toFixed(2)}:1`);
+        }
+      }
+      await ctx.close();
+    } finally {
+      await browser?.close();
+      serve.kill();
+    }
   });

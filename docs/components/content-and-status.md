@@ -438,17 +438,18 @@ const exportButton = useRef<HTMLButtonElement>(null);
   link={{ label: 'See the file format', href: '/help/export' }} onClose={hideTip} />}
 ```
 
-**What the user sees.** The tip is an accent card in the page flow, directly under the title row,
-across the full column. It covers nothing, and the content under it moves down. A 1px accent line
-goes up from the tip to the middle of the part, and an 8px accent dot at its end touches the part.
-The dot pulses every 2s until the tip closes. The tip stands 20px under the title row and 20px over
+**What the user sees.** The tip is an accent card in the page flow, directly under the title row.
+It is 320px wide at the end of the column, and it takes the full column on a screen of 560px or
+less. It covers nothing, and the content under it moves down. A 2px accent line goes up from the
+tip to the middle of the part, and an 8px accent dot at its end stands 1px past the focus ring of
+the part. The dot pulses every 2s until the tip closes. The tip stands 20px under the title row and 20px over
 the content. When the part is not above the tip, the tip draws no line. Close is a ghost icon
 button with the kit word for close. The link is a link button under the sentence.
 
 **Close.** Close and Escape close the tip. Escape works when the focus is on the part or in the
-tip. The tip fades in 150ms and folds its height in 250ms, so the content under it moves up one
-time. Then the tip is gone, and the kit calls `onClose`. Under reduced motion the tip goes at once,
-and the dot does not pulse.
+tip. The tip, its line and its dot fade in 150ms. Then the tip folds its height in 250ms, so the
+content under it moves up one time. Then the tip is gone, and the kit calls `onClose`. Under reduced motion the tip, the line and the dot go
+at once, and the dot does not pulse.
 
 **Keyboard and screen reader.** The tip has `role="note"`, and its title names it. Give the part
 `aria-describedby` with the `id` of the tip while the tip shows, so a screen reader reads the title
