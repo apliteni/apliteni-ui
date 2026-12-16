@@ -304,6 +304,19 @@ Galaxy Z Fold 7, Fold 7 Cover, Flip 7 and Flip 7 Cover. `CHART_INLINE=phone` run
 portrait and landscape only. Report the result in the PR. CI skips this check because Playwright is
 not a dependency. It checks Chromium only, in the light theme with the default accent.
 
+## Check the message box locally
+
+Before opening a PR that changes the `ariaLabel` of `TextArea` or the Message box story of the
+Fields, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js MESSAGE_BOX=1 node --test stories/message-box.test.js`.
+It types in the box by key, by pointer and under reduced motion, and then presses Escape. It checks
+that the box has the name Message and no visible label, that it fills the card column, and that the
+focus stays in it. It runs on the devices of the rule start dialog check. `MESSAGE_BOX=phone` runs
+the phone in portrait and landscape only. Set `UI_CHROME` when the Chromium of that Playwright is
+not installed. Report the result in the PR. CI skips this check because Playwright is not a
+dependency. It checks Chromium only, in the light theme with the default accent. The box holds no
+overlay, so Escape changes nothing.
+
 ## Check the code smell limits locally
 
 `.smells.json` records the limits of the React workspace's TypeScript: function lines, complexity,
