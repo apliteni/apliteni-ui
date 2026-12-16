@@ -122,7 +122,7 @@ Put the label in a `<label class="lab">` that names the control.
 **Facts in setting rows.** `KeyValueList` with `form="settings"` draws its rows as card rows. Put
 it in a `Card` with `rows="lines"`, one card for each group of a settings page. The page holds no
 field, switch or Save button. Each row has a `label` and a `hint` at the start. The `value` stands
-as text in a second column, and the row's link stands under it with a chevron. On a phone the value
+as text in a second column, and the row's link stands under it. On a phone the value
 stands under the hint. An array `value` shows one line for each item, such as an address or a list
 of emails.
 
@@ -515,6 +515,25 @@ step. Enter and Space open a step. With `focusAfterAction`, when the step to wor
 focus goes to it if the focus was in the wizard or on the page body. When an action in the wizard
 goes away with the focus on it, such as the final action, the focus goes to the open step. By
 default the wizard leaves the focus alone.
+
+**A step row.** `form="row"` puts the steps in one line, each one a column with its mark over its
+name. A line joins the marks. The open step's content and the final action stand under the line,
+and the final action shows only while the final step is open. The step's word is not on screen. It
+stays in the step's name for a screen reader. In a row, the open step is the current step, so the
+row and the content under it always name one step. The open step takes the current mark,
+`aria-current="step"` and the selected fill under its name. An open blocked or waiting step keeps its
+own mark. A step that is not open shows its own state, and a current step that is not open shows
+To do. Left and Right move the focus between the steps and wrap. At 560px or narrower, the names
+step down to 13px.
+
+**A final check.** Put `WizardCheck` in the final step's `content` to show the facts of the earlier
+steps before the final action. Give it `groups`: each group has a `name`, its `facts` as label and
+value pairs, and `onEdit`. Each group is one row with its name and Edit at the start and its facts
+side by side, each label over its value. The check fills its panel. When the check is 560px wide or
+narrower, the name and Edit share a line over the facts.
+Edit is a link button named "Edit" and the group's name, such as "Edit Business". Let `onEdit` open
+that group's step through `open`. With `focusAfterAction`, the focus then goes to the open step,
+because the Edit that had it is hidden. A fact with no value shows a dash.
 
 ## Icon
 

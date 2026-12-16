@@ -12,6 +12,8 @@
 
 **Don't:** Show the state with colour alone.
 
+**Except:** A step row shows the mark with no word. The word stays as the step's name for a screen reader.
+
 ## Open one step
 
 <!-- rule: one-open -->

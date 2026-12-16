@@ -317,7 +317,8 @@ a View all link under a card or a link on its own line. Give it `ui-link--quiet`
 around it and no underline, and on hover it keeps that ink and shows a 1px underline. Only its
 place tells it from text, as with a nav row or a table cell link. Use it only where the link stands
 apart from words, because a link inside a sentence keeps its underline. The kit has no accent link at rest, so every
-link in a product looks the same.
+link in a product looks the same. A link button, such as a row's Edit, takes body ink and an underline too, and under
+the pointer it keeps its ink and its underline grows to 2px.
 
 Muted and dim ink have exactly four uses:
 

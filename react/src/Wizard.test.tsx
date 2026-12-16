@@ -1,9 +1,13 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import { useState } from 'react';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Wizard, type WizardFinal, type WizardStep } from './Wizard';
+import userEvent from '@testing-library/user-event';
+import { composeStories } from '@storybook/react';
+import { Wizard, WizardCheck, type WizardFinal, type WizardStep } from './Wizard';
+import * as stories from './Wizard.stories';
 import { icon } from '@apliteni/apliteni-ui';
 // @ts-expect-error -- untyped JS module, shared across the contrast gates.
 import { AA_LARGE, AA_TEXT, colourOf, ratio, tokensFor } from '../../stories/lib/contrast.js';
@@ -138,6 +142,62 @@ it('follows the open step it is given and reports a press', () => {
   expect(rows()[0]).toHaveAttribute('aria-expanded', 'true');
 });
 
+it('in a row, names each step by its state with no visible word, and marks the open step current', () => {
+  const Row = ({ open }: { open: string }) => <Wizard label="Month checks" form="row" open={open}
+    steps={steps(['done', 'current', 'blocked'])} final={final({ content: <p>Check text</p> })} />;
+  const { rerender } = render(<Row open="rows" />);
+  const current = () => rows().filter(row => row.getAttribute('aria-current') === 'step').map(row => row.getAttribute('aria-label'));
+  const expanded = () => rows().filter(row => row.getAttribute('aria-expanded') === 'true').map(row => row.getAttribute('aria-label'));
+  expect(rows().map(row => row.getAttribute('aria-label'))).toEqual([
+    '1. Sources, Done, step 1 of 4', '2. Rows, Current, step 2 of 4', '3. Documents, Blocked, step 3 of 4', '4. Finish, To do, step 4 of 4']);
+  expect(rows().map(row => row.querySelector('.ui-wizard__name')?.textContent)).toEqual(['Sources', 'Rows', 'Documents', 'Finish']);
+  expect(rows().every(row => row.querySelector('.ui-sr') && !row.querySelector('.ui-wizard__state'))).toBe(true);
+  rerender(<Row open="final" />);
+  expect(current()).toEqual(['4. Finish, Current, step 4 of 4']);
+  expect(expanded()).toEqual(current());
+  expect(rows()[1]).toHaveAttribute('aria-label', '2. Rows, To do, step 2 of 4');
+  expect(screen.getByText('Check text')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Close month' })).toBeDisabled();
+  rerender(<Row open="sources" />);
+  expect(current()).toEqual(['1. Sources, Current, step 1 of 4']);
+  expect(expanded()).toEqual(current());
+  expect(screen.queryByRole('button', { name: 'Close month' })).toBeNull();
+  rerender(<Row open="documents" />);
+  expect(current()).toEqual(['3. Documents, Blocked, step 3 of 4']);
+  expect(expanded()).toEqual(current());
+});
+
+it('in a row, moves focus with Left, Right, Home and End', () => {
+  render(<Wizard label="Month checks" form="row" steps={steps(['current', 'todo', 'todo'])} final={final()} />);
+  rows()[0].focus();
+  const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
+  press('ArrowRight'); expect(rows()[1]).toHaveFocus();
+  press('ArrowLeft'); press('ArrowLeft'); expect(rows()[3]).toHaveFocus();
+  press('Home'); expect(rows()[0]).toHaveFocus();
+});
+
+it('names each Edit of the final check by its group, opens that step and puts the focus on it', () => {
+  const Check = () => {
+    const [open, setOpen] = useState('final');
+    return <Wizard label="Month checks" form="row" open={open} onOpenChange={setOpen} focusAfterAction steps={steps(['done', 'done', 'done'])}
+      final={final({ content: <WizardCheck groups={[
+        { name: 'Business', facts: [{ label: 'Legal name', value: 'Cedar Tools Ltd' }], onEdit: () => setOpen('sources') },
+        { name: 'Bank account', facts: [{ label: 'Bank', value: 'Harbor Bank' }, { label: 'Account number' }], onEdit: () => setOpen('rows') },
+      ]} /> })} />;
+  };
+  render(<Check />);
+  expect(screen.getAllByRole('button', { name: /^Edit / }).map(edit => edit.textContent)).toEqual(['Edit', 'Edit']);
+  expect(screen.getByRole('region', { name: 'Bank account' })).toHaveTextContent('BankHarbor BankAccount number—');
+  const edit = screen.getByRole('button', { name: 'Edit Business' });
+  expect(edit).toHaveClass('ui-btn--link');
+  expect(edit.querySelector('svg')).toBeNull();
+  edit.focus();
+  fireEvent.click(edit);
+  expect(rows()[0]).toHaveAttribute('aria-current', 'step');
+  expect(rows()[0]).toHaveFocus();
+  expect(screen.getByRole('button', { name: 'Edit Bank account', hidden: true })).not.toBeVisible();
+});
+
 const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'Wizard.css'), 'utf8');
 
 // Limits: the stylesheet's values, not painted pixels. The ground is the open step's
@@ -173,4 +233,19 @@ it('strokes the status marks at 1.5 CSS px or wider', () => {
   }
   expect(css).toMatch(/\.ui-wizard__mark--todo \{ border: 1\.5px solid/);
   expect(css).toMatch(/\.ui-wizard__mark--current \{ border: 1\.5px solid/);
+});
+
+it('in the FinalCheck story, a keyboard Edit for each group puts the focus on that group\'s step', async () => {
+  const user = userEvent.setup();
+  const { FinalCheck } = composeStories(stories);
+  render(<FinalCheck />);
+  for (const [index, name] of ['Business', 'Bank account', 'Schedule'].entries()) {
+    screen.getByRole('button', { name: `Edit ${name}` }).focus();
+    await user.keyboard('{Enter}');
+    const step = screen.getByRole('button', { name: new RegExp(`^${index + 1}\\. ${name}, `) });
+    expect(step).toHaveAttribute('aria-expanded', 'true');
+    expect(step).toHaveFocus();
+    screen.getByRole('button', { name: /^4\. Check, / }).focus();
+    await user.keyboard('{Enter}');
+  }
 });

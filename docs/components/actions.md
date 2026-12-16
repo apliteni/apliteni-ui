@@ -9,15 +9,15 @@ user cannot undo takes [hold to confirm](#hold-to-confirm).
 
 <!-- rule: button-task -->
 
-**Rule:** Use link buttons for secondary navigation or small row actions, and pills for commitments and primary actions.
+**Rule:** Use a pill for a commitment, and a link button for a small action in a row or a group. A link button is a word in body ink with an underline.
 
-**Why:** A row gives a small action its context. A visible boundary helps a reader find the action that commits a change.
+**Why:** The underline is the kit's mark for a word that acts, so a small action needs no accent and no box. The accent and the filled pill stay with the one action that commits.
 
-**Do:** Use Edit, Add, or Connect to open a reversible step for one row. Use a pill for its final Save or Create. Use a link element for navigation and a button element for a local action.
+**Do:** Use Edit, Add, or Connect to open a reversible step for one row. Put the word at the end of its row or under the name of its group. Keep its ink under the pointer and let its underline grow to 2px. Use a pill for the final Save or Create. Use a link element for navigation and a button element for a local action.
 
-**Don't:** Use a link button for the main action, a payment, deletion, or another disruptive change. Do not mix forms among peer actions.
+**Don't:** Do not give a small action the accent, a chevron or a box. Do not use a link button for the main action, a payment, deletion, or another disruptive change. Do not mix forms among peer actions.
 
-**Except:** Put several actions for one object in a menu. Use hold to confirm when the user cannot undo an action.
+**Except:** Put several actions for one object in a menu. Use hold to confirm when the user cannot undo an action. A foot of a dialog or a dropdown keeps its ghost button, because a foot holds only actions. A name that opens its record stays a quiet link with no underline.
 
 
 ```tsx
@@ -28,7 +28,7 @@ user cannot undo takes [hold to confirm](#hold-to-confirm).
 quiet grey fill with no edge and body ink. `outline` draws an edge and no fill, so an icon-only
 control keeps a boundary on a flat ground. On hover, `secondary` and `outline` take the quiet grey
 fill and keep their edge, and `soft` goes one grey step darker. None of the three shows the accent
-at rest, on hover or when pressed. A press shrinks every variant to 98% and keeps its box in place, on touch too. It also steps the fill one tone, under a pointer too. A `soft` button's hover fill is already the pressed grey, so its press mixes a tenth of the body ink into that grey. A `link` has no fill to step. Keyboard focus draws the kit's focus ring, as on every control.
+at rest, on hover or when pressed. A press shrinks every variant to 98% and keeps its box in place, on touch too. It also steps the fill one tone, under a pointer too. A `soft` button's hover fill is already the pressed grey, so its press mixes a tenth of the body ink into that grey. A `link` has no fill to step. A `link` takes body ink and an underline, and under the pointer and when pressed it keeps its ink and its underline grows to 2px. Keyboard focus draws the kit's focus ring, as on every control.
 `ghost` takes the same quiet grey fill and no edge on hover, as a field action's hover disc does. `ghost-danger` keeps the ghost's no-box rest and turns its ink `--pink` on hover and focus, for a quiet destructive button. `primary` takes the accent edge on hover, and `danger` takes its pink edge. A floating
 dark panel takes `outline`, not `soft`, because the soft fill measures 1.04:1 on it. `size` is `xs`, `sm`, `md` or
 `lg`. `icon` puts a glyph before the label and `iconRight` after it. `leading` puts your own

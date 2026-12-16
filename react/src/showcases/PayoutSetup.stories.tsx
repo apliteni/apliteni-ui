@@ -12,7 +12,7 @@ const meta = {
       tablet: { name: 'Tablet', styles: { width: '820px', height: '1180px' }, type: 'tablet' },
       laptop: { name: 'Laptop', styles: { width: '1280px', height: '800px' }, type: 'desktop' },
     } },
-    docs: { description: { component: 'Setup steps that wait for a provider. The steps come first, and the provider details stand beside them on a wide screen and below them on a phone. Upload moves the identity check from Blocked to Waiting for provider. All data is sample data.' } },
+    docs: { description: { component: 'Setup steps in one row, with a step that waits for a provider. The steps come first, and the provider details stand beside them on a wide screen and below them on a phone. Upload moves the identity check from Blocked to Waiting for provider. The Check step shows each fact by its group, with one Edit for each group. All data is sample data.' } },
   },
 } satisfies Meta<typeof PayoutSetup>;
 export default meta;
