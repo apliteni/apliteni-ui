@@ -261,8 +261,9 @@ preview beside a form, shows no action row.
 **Keyboard and screen reader.** The card is not a control and takes no Tab stop. Only its buttons
 and links take a press, with their own focus ring, hover, pressed and disabled states. Tab reaches
 them in reading order. Each card is an `article` that its title names. The picture is hidden from
-assistive technology. `onSelect` runs on a click, Enter and Space, and never on a `disabled`
-action.
+assistive technology. `onSelect` runs on a click. A button action also takes Enter and Space. An
+action with `href` is a link, so it takes Enter, and Space scrolls the page. `onSelect` never runs
+on a `disabled` action.
 
 **Room on the screen.** `ChoiceCards` puts each card in a column of at least 320px. Two or three
 cards stand side by side when the row has room, and the next card wraps under them. On a phone, the
