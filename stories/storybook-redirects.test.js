@@ -12,7 +12,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { globSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadCsf } from 'storybook/internal/csf-tools';
@@ -29,6 +29,37 @@ const idsIn = (file) => loadCsf(readFileSync(path.join(root, file), 'utf8'), { f
 const metaTitleOf = (file) => loadCsf(readFileSync(path.join(root, file), 'utf8'), { fileName: file, makeTitle: t => t })
   .parse().meta.title;
 const published = new Set(files.flatMap(idsIn));
+
+// The storySorts order list pairs a section name with the array of its second-level
+// titles, then the next section name, and so on. A title in no list falls after the
+// listed ones, so new stories keep the order.
+const orderPairs = (order) => {
+  const sections = [];
+  const subsections = {};
+  order.forEach((item, i) => {
+    if (typeof item === 'string') {
+      sections.push(item);
+      if (Array.isArray(order[i + 1])) subsections[item] = order[i + 1];
+    }
+  });
+  return { sections, subsections };
+};
+const sectionsOf = (entries) => [...new Set(entries.map((e) => e.title.split('/')[0]))];
+const subsectionsOf = (entries, section) => [...new Set(
+  entries.filter((e) => e.title.split('/')[0] === section).map((e) => e.title.split('/')[1]),
+)];
+// Asserts the sections are in the listed order, and in each section the listed
+// second-level titles lead in the listed order.
+const checkOrder = (entries, order) => {
+  const { sections, subsections } = orderPairs(order);
+  assert.deepEqual(sectionsOf(entries), sections, 'top-level sections follow the order list');
+  for (const section of sections) {
+    const observed = subsectionsOf(entries, section);
+    const listed = subsections[section].filter((t) => observed.includes(t));
+    assert.deepEqual(observed.slice(0, listed.length), listed,
+      `${section} second-level titles follow the order list`);
+  }
+};
 
 const missingTargets = (redirects, ids) => Object.entries(redirects).filter(([, to]) => !ids.has(to)).map(([from, to]) => `${from} -> ${to}`);
 
@@ -49,15 +80,26 @@ test('the sidebar has Components, Foundations, Guidelines and Showcases, and no 
 // sections show Foundations, Guidelines, Components, Showcases — Foundations first.
 // The check applies Storybook's own sorter to the titles the walk finds, not a
 // re-read of the strings in main.js, so a config Storybook ignores cannot pass.
-test('the storySorts config orders Foundations, Guidelines, Components, Showcases', () => {
+// Limits: the sorter check reads the config, not the built sidebar; the built-index
+// check below covers the build and skips when storybook-static is not built.
+test('the storySorts config orders the sections and their second-level titles', () => {
   assert.ok(Array.isArray(mainConfig.storySorts) && mainConfig.storySorts.length === 1,
     'main.js declares one storySorts sorter');
   const entries = files.map((file, i) => ({
     id: `walk-${i}`, title: metaTitleOf(file), name: 'Default', importPath: file,
   }));
   const sorted = sortStoriesV7(entries, mainConfig.storySorts[0], files);
-  const sections = [...new Set(sorted.map((e) => e.title.split('/')[0]))];
-  assert.deepEqual(sections, ['Foundations', 'Guidelines', 'Components', 'Showcases']);
+  checkOrder(sorted, mainConfig.storySorts[0].order);
+});
+
+// The built index.json is the order Storybook really emitted, so a build where
+// Storybook ignores main.js storySorts fails here even if the sorter check passes.
+// Skips when storybook-static is not built: this test is a build-output check, and
+// the sorter check above holds the config without a build.
+test('the built storybook index keeps the same order', { skip: !existsSync(path.join(root, 'storybook-static', 'index.json')) && 'storybook-static/index.json is not built' }, () => {
+  const built = JSON.parse(readFileSync(path.join(root, 'storybook-static', 'index.json'), 'utf8'));
+  const entries = Object.values(built.entries).map((e) => ({ title: e.title }));
+  checkOrder(entries, mainConfig.storySorts[0].order);
 });
 
 // Storybook shows a file with one story as one sidebar entry only when the story's
