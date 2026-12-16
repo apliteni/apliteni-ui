@@ -100,7 +100,7 @@
 
 **Why:** Colour alone is not reliably distinguishable.
 
-**Do:** A word carries the status, or a circled glyph named and titled by the word. The tone agrees.
+**Do:** A word carries the status, or its own circled glyph, named by the word. The tone agrees.
 
 **Don't:** A tone fill with the word taken out of it.
 
