@@ -158,6 +158,9 @@ it('names a text area by ariaLabel in place of a visible label, and keeps its hi
   expect(box).toHaveAttribute('aria-invalid', 'true');
   expect(box).toHaveAccessibleDescription('Write a message. Attach up to 5 files.');
   expect((await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
+  cleanup();
+  render(<><TextArea ariaLabel="Message" aria-label="Notes" /><TextArea ariaLabel="Reply" aria-label={undefined} /><TextArea label="Notes" aria-label="Comment" /></>);
+  expect(screen.getAllByRole('textbox').map(box => box.getAttribute('aria-label'))).toEqual(['Message', 'Reply', 'Comment']);
 });
 
 it('drops the drag state when its native form resets', () => {

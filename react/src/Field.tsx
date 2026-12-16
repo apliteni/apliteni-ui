@@ -154,7 +154,7 @@ export type TextAreaProps = Omit<FieldMessage, 'label'> & Omit<TextareaHTMLAttri
 );
 export function TextArea({ label, ariaLabel, hint, error, required, className = '', ...props }: TextAreaProps) {
   const id = useId();
-  return <Frame {...{ id, label, hint, error, required }}><textarea rows={4} aria-label={ariaLabel} {...props} {...wiring(id, hint, error)} required={required}
+  return <Frame {...{ id, label, hint, error, required }}><textarea rows={4} {...props} {...wiring(id, hint, error)} required={required} aria-label={ariaLabel ?? props['aria-label']}
     className={`ui-textarea${error ? ' is-invalid' : ''} ${className}`} /></Frame>;
 }
 
