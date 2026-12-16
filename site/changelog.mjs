@@ -1,5 +1,15 @@
 export const RELEASES = [
   {
+    v: '0.253.0', date: '2026-12-16',
+    changes: [
+      ['added', 'A `kanban` glyph, three columns in a frame, for a wordless Board view switch. ([#1179](https://github.com/apliteni/apliteni-ui/pull/1179))', []],
+      ['changed', 'A wordless Board view switch uses `kanban`. `grid` now needs a word beside it, because readers took it for a gallery. ([#1179](https://github.com/apliteni/apliteni-ui/pull/1179))', []],
+      ['changed', 'Action: change a wordless Board button that uses `grid` to `kanban`. ([#1179](https://github.com/apliteni/apliteni-ui/pull/1179))', []],
+      ['changed', 'In the dark theme, the picture half of a split `Modal` stands on its own fill, so it separates from the dialog panel. ([#1183](https://github.com/apliteni/apliteni-ui/pull/1183))', ['Modal']],
+      ['fixed', 'In Storybook, the sidebar shows Foundations, Guidelines, Components and Showcases in that order, and the pages in each section follow the kit order. ([#1180](https://github.com/apliteni/apliteni-ui/pull/1180))', ['Storybook']],
+    ],
+  },
+  {
     v: '0.252.0', date: '2026-12-15',
     changes: [
       ['added', 'A `Modal` with `art` shows an explanation in a split form: the text and the action on one side, and a kit illustration on the other. ([#1175](https://github.com/apliteni/apliteni-ui/pull/1175))', ['Modal']],
