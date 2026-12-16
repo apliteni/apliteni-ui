@@ -61,12 +61,22 @@ const readPage = () => {
   const line = tip.querySelector('.ui-coachmark__line');
   const ends = line?.getBoundingClientRect();
   const dot = line && getComputedStyle(line, '::before');
+  const close = tip.querySelector('.ui-coachmark__close');
+  const shut = close.getBoundingClientRect();
+  const layer = getComputedStyle(close, '::after');
+  const reach = { w: parseFloat(layer.width) || shut.width, h: parseFloat(layer.height) || shut.height };
+  const zone = { left: shut.left + shut.width / 2 - reach.w / 2, right: shut.left + shut.width / 2 + reach.w / 2,
+    top: shut.top + shut.height / 2 - reach.h / 2, bottom: shut.top + shut.height / 2 + reach.h / 2 };
+  const link = tip.querySelector('.ui-coachmark__link')?.getBoundingClientRect();
+  const meets = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
   return {
     ...state,
     covers: box.top < row.bottom || box.bottom > body.top,
     lineOff: ends ? Math.abs(ends.left + ends.width / 2 - (at.left + at.width / 2)) : null,
     dotGap: ends ? ends.top - parseFloat(dot.height) / 2 - at.bottom : null,
     pulse: dot ? dot.animationName : null,
+    closeReach: Math.min(reach.w, reach.h),
+    closeClash: zone.left < box.left || zone.right > box.right || zone.top < box.top || meets(zone, at) || Boolean(link && meets(zone, link)),
   };
 };
 
@@ -120,13 +130,14 @@ async function step(page, name, before) {
     assert.equal(after.covers, false, `${name}: the tip covers the title row or the content`);
     assert.ok(after.lineOff !== null && after.lineOff <= 1, `${name}: the line is ${after.lineOff} px from the middle of the part`);
     assert.ok(after.dotGap >= 0 && after.dotGap <= 2, `${name}: the dot stands ${after.dotGap} px under the part`);
+    assert.equal(after.closeClash, false, `${name}: the tap layer of Close leaves the tip or meets the part or the link`);
   }
   return after;
 }
 
 const press = (locator, how) => (how === 'tap' ? locator.tap() : locator.click());
 
-async function walk(page, name, how, reduced) {
+async function walk(page, name, how, reduced, coarse) {
   const part = page.getByRole('button', { name: 'Export', exact: true });
   const close = page.getByRole('button', { name: 'Close', exact: true });
   const link = page.getByRole('link', { name: 'See the file format' });
@@ -134,6 +145,7 @@ async function walk(page, name, how, reduced) {
   assert.equal(state.inTip, false, `${name}: the tip takes the focus when it shows`);
   assert.equal(await part.getAttribute('aria-describedby') !== null, true, `${name}: the part has no description`);
   assert.equal(state.pulse, reduced ? 'none' : 'ui-pulse', `${name}: the dot pulse is ${state.pulse}`);
+  if (coarse) assert.ok(state.closeReach >= 44, `${name}: Close reaches ${state.closeReach} px to a finger, under 44`);
   if (!reduced) {
     const { shadow, accent, same } = await pulseInk(page);
     assert.ok(same, `${name}: the pulse ring is ${shadow}, not the accent ${accent}`);
@@ -193,7 +205,7 @@ test('a coachmark points at its part, takes no focus, and closes by key, by poin
         for (const [how, motion] of runs) {
           const { ctx, page } = await open(browser, { ...options, reducedMotion: motion }, port);
           try {
-            await walk(page, `${device}, ${how}, ${motion}`, how, motion === 'reduce');
+            await walk(page, `${device}, ${how}, ${motion}`, how, motion === 'reduce', Boolean(options.hasTouch));
             walked += 1;
           } finally {
             await ctx.close();
