@@ -1,0 +1,2936 @@
+[
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "light",
+  "hash": "#step",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "1-step-row-b2",
+  "state": "step",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "light",
+  "hash": "#blocked",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 0,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Blocked, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Blocked",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "1-step-row-b2",
+  "state": "blocked",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "light",
+  "hash": "#check",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Done, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Done",
+   "Done",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "1-step-row-b2",
+  "state": "check",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "light",
+  "hash": "#waits",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, To do, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "To do",
+   "To do",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "1-step-row-b2",
+  "state": "waits",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "light",
+  "hash": "#change",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "Done",
+   "To do"
+  ],
+  "edits": [],
+  "file": "1-step-row-b2",
+  "state": "change",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "light",
+  "hash": "#step",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "1-step-row-b2",
+  "state": "step",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "light",
+  "hash": "#blocked",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 0,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Blocked, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Blocked",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "1-step-row-b2",
+  "state": "blocked",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "light",
+  "hash": "#check",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Done, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Done",
+   "Done",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "1-step-row-b2",
+  "state": "check",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "light",
+  "hash": "#waits",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, To do, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "To do",
+   "To do",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "1-step-row-b2",
+  "state": "waits",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "light",
+  "hash": "#change",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "Done",
+   "To do"
+  ],
+  "edits": [],
+  "file": "1-step-row-b2",
+  "state": "change",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "light",
+  "hash": "#step",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "1-step-row-b2",
+  "state": "step",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "light",
+  "hash": "#blocked",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 0,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Blocked, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Blocked",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "1-step-row-b2",
+  "state": "blocked",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "light",
+  "hash": "#check",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Done, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Done",
+   "Done",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "1-step-row-b2",
+  "state": "check",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "light",
+  "hash": "#waits",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, To do, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "To do",
+   "To do",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "1-step-row-b2",
+  "state": "waits",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "light",
+  "hash": "#change",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "Done",
+   "To do"
+  ],
+  "edits": [],
+  "file": "1-step-row-b2",
+  "state": "change",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "dark",
+  "hash": "#step",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "1-step-row-b2",
+  "state": "step",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "dark",
+  "hash": "#blocked",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 0,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Blocked, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Blocked",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "1-step-row-b2",
+  "state": "blocked",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "dark",
+  "hash": "#check",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Done, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Done",
+   "Done",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "1-step-row-b2",
+  "state": "check",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "dark",
+  "hash": "#waits",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, To do, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "To do",
+   "To do",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "1-step-row-b2",
+  "state": "waits",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "dark",
+  "hash": "#change",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "Done",
+   "To do"
+  ],
+  "edits": [],
+  "file": "1-step-row-b2",
+  "state": "change",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "dark",
+  "hash": "#step",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "1-step-row-b2",
+  "state": "step",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "dark",
+  "hash": "#blocked",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 0,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Blocked, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Blocked",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "1-step-row-b2",
+  "state": "blocked",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "dark",
+  "hash": "#check",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Done, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Done",
+   "Done",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "1-step-row-b2",
+  "state": "check",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "dark",
+  "hash": "#waits",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, To do, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "To do",
+   "To do",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "1-step-row-b2",
+  "state": "waits",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "dark",
+  "hash": "#change",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "Done",
+   "To do"
+  ],
+  "edits": [],
+  "file": "1-step-row-b2",
+  "state": "change",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "dark",
+  "hash": "#step",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "1-step-row-b2",
+  "state": "step",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "dark",
+  "hash": "#blocked",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 0,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Blocked, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Blocked",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "1-step-row-b2",
+  "state": "blocked",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "dark",
+  "hash": "#check",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Done, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Done",
+   "Done",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "1-step-row-b2",
+  "state": "check",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "dark",
+  "hash": "#waits",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, To do, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "To do",
+   "To do",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "1-step-row-b2",
+  "state": "waits",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "dark",
+  "hash": "#change",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "Done",
+   "To do"
+  ],
+  "edits": [],
+  "file": "1-step-row-b2",
+  "state": "change",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "light",
+  "hash": "#step",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-d",
+  "state": "step",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "light",
+  "hash": "#blocked",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 0,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Blocked, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Blocked",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-d",
+  "state": "blocked",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "light",
+  "hash": "#check",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Done, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Done",
+   "Done",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-d",
+  "state": "check",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "light",
+  "hash": "#waits",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, To do, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "To do",
+   "To do",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-d",
+  "state": "waits",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "light",
+  "hash": "#change",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "Done",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-d",
+  "state": "change",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "light",
+  "hash": "#step",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-d",
+  "state": "step",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "light",
+  "hash": "#blocked",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 0,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Blocked, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Blocked",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-d",
+  "state": "blocked",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "light",
+  "hash": "#check",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Done, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Done",
+   "Done",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-d",
+  "state": "check",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "light",
+  "hash": "#waits",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, To do, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "To do",
+   "To do",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-d",
+  "state": "waits",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "light",
+  "hash": "#change",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "Done",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-d",
+  "state": "change",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "light",
+  "hash": "#step",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-d",
+  "state": "step",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "light",
+  "hash": "#blocked",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 0,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Blocked, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Blocked",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-d",
+  "state": "blocked",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "light",
+  "hash": "#check",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Done, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Done",
+   "Done",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-d",
+  "state": "check",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "light",
+  "hash": "#waits",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, To do, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "To do",
+   "To do",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-d",
+  "state": "waits",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "light",
+  "hash": "#change",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "Done",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-d",
+  "state": "change",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "dark",
+  "hash": "#step",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-d",
+  "state": "step",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "dark",
+  "hash": "#blocked",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 0,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Blocked, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Blocked",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-d",
+  "state": "blocked",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "dark",
+  "hash": "#check",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Done, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Done",
+   "Done",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-d",
+  "state": "check",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "dark",
+  "hash": "#waits",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, To do, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "To do",
+   "To do",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-d",
+  "state": "waits",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "dark",
+  "hash": "#change",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "Done",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-d",
+  "state": "change",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "dark",
+  "hash": "#step",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-d",
+  "state": "step",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "dark",
+  "hash": "#blocked",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 0,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Blocked, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Blocked",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-d",
+  "state": "blocked",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "dark",
+  "hash": "#check",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Done, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Done",
+   "Done",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-d",
+  "state": "check",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "dark",
+  "hash": "#waits",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, To do, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "To do",
+   "To do",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-d",
+  "state": "waits",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "dark",
+  "hash": "#change",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "Done",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-d",
+  "state": "change",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "dark",
+  "hash": "#step",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-d",
+  "state": "step",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "dark",
+  "hash": "#blocked",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 0,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Blocked, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Blocked",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-d",
+  "state": "blocked",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "dark",
+  "hash": "#check",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Done, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Done",
+   "Done",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-d",
+  "state": "check",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "dark",
+  "hash": "#waits",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, To do, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "To do",
+   "To do",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-d",
+  "state": "waits",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "dark",
+  "hash": "#change",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "Done",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-d",
+  "state": "change",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "light",
+  "hash": "#step",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-e",
+  "state": "step",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "light",
+  "hash": "#blocked",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 0,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Blocked, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Blocked",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-e",
+  "state": "blocked",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "light",
+  "hash": "#check",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Done, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Done",
+   "Done",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-e",
+  "state": "check",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "light",
+  "hash": "#waits",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, To do, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "To do",
+   "To do",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-e",
+  "state": "waits",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "light",
+  "hash": "#change",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "Done",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-e",
+  "state": "change",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "light",
+  "hash": "#step",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-e",
+  "state": "step",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "light",
+  "hash": "#blocked",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 0,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Blocked, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Blocked",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-e",
+  "state": "blocked",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "light",
+  "hash": "#check",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Done, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Done",
+   "Done",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-e",
+  "state": "check",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "light",
+  "hash": "#waits",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, To do, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "To do",
+   "To do",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-e",
+  "state": "waits",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "light",
+  "hash": "#change",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "Done",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-e",
+  "state": "change",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "light",
+  "hash": "#step",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-e",
+  "state": "step",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "light",
+  "hash": "#blocked",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 0,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Blocked, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Blocked",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-e",
+  "state": "blocked",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "light",
+  "hash": "#check",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Done, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Done",
+   "Done",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-e",
+  "state": "check",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "light",
+  "hash": "#waits",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, To do, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "To do",
+   "To do",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-e",
+  "state": "waits",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "light",
+  "hash": "#change",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "Done",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-e",
+  "state": "change",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "dark",
+  "hash": "#step",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-e",
+  "state": "step",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "dark",
+  "hash": "#blocked",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 0,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Blocked, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Blocked",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-e",
+  "state": "blocked",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "dark",
+  "hash": "#check",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Done, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Done",
+   "Done",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-e",
+  "state": "check",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "dark",
+  "hash": "#waits",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, To do, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "To do",
+   "To do",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-e",
+  "state": "waits",
+  "agree": true
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "dark",
+  "hash": "#change",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "Done",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-e",
+  "state": "change",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "dark",
+  "hash": "#step",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-e",
+  "state": "step",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "dark",
+  "hash": "#blocked",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 0,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Blocked, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Blocked",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-e",
+  "state": "blocked",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "dark",
+  "hash": "#check",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Done, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Done",
+   "Done",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-e",
+  "state": "check",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "dark",
+  "hash": "#waits",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, To do, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "To do",
+   "To do",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-e",
+  "state": "waits",
+  "agree": true
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "dark",
+  "hash": "#change",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "Done",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-e",
+  "state": "change",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "dark",
+  "hash": "#step",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-e",
+  "state": "step",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "dark",
+  "hash": "#blocked",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 0,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Blocked, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Blocked",
+   "To do",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-e",
+  "state": "blocked",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "dark",
+  "hash": "#check",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Done, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Done",
+   "Done",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-e",
+  "state": "check",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "dark",
+  "hash": "#waits",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Check your payout details",
+  "ariaCurrent": 3,
+  "fill": 3,
+  "expanded": 3,
+  "mark": 3,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, To do, step 2 of 4",
+   "3. Schedule, To do, step 3 of 4",
+   "4. Check, Current, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "To do",
+   "To do",
+   "Current"
+  ],
+  "edits": [
+   "Edit Business",
+   "Edit Bank account",
+   "Edit Schedule"
+  ],
+  "file": "2-final-check-e",
+  "state": "waits",
+  "agree": true
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "dark",
+  "hash": "#change",
+  "sideways": false,
+  "disclosures": 1,
+  "title": "Add your bank account",
+  "ariaCurrent": 1,
+  "fill": 1,
+  "expanded": 1,
+  "mark": 1,
+  "currentMarks": 1,
+  "names": [
+   "1. Business, Done, step 1 of 4",
+   "2. Bank account, Current, step 2 of 4",
+   "3. Schedule, Done, step 3 of 4",
+   "4. Check, To do, step 4 of 4"
+  ],
+  "wordsShown": 0,
+  "wordsInDom": [
+   "Done",
+   "Current",
+   "Done",
+   "To do"
+  ],
+  "edits": [],
+  "file": "2-final-check-e",
+  "state": "change",
+  "agree": true
+ }
+]

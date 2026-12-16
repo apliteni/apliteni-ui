@@ -1,0 +1,686 @@
+[
+ {
+  "file": "1-step-row-b2",
+  "width": 390,
+  "original": "{\"code\": \"browser_eval_error\", \"message\": \"TypeError: Cannot read properties of undefined (reading 'trim')\\n    at <anonymous>:62:139\\n    at <anonymous>:87:3\"}",
+  "breaks": [
+   {
+    "item": 7,
+    "element": "button \"Business Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Schedule To do\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Check To do\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 10,
+    "element": "div \"Business Done Bank account Current S\"; span \"Bank account Current\"",
+    "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Current\"",
+    "value": "cut text 53x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"To do\"",
+    "value": "cut text 37x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"To do\"",
+    "value": "cut text 37x24 in 1x1 px"
+   }
+  ]
+ },
+ {
+  "file": "1-step-row-b2",
+  "width": 820,
+  "original": "{\"code\": \"browser_eval_error\", \"message\": \"TypeError: Cannot read properties of undefined (reading 'trim')\\n    at <anonymous>:62:139\\n    at <anonymous>:87:3\"}",
+  "breaks": [
+   {
+    "item": 7,
+    "element": "button \"Business Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Schedule To do\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Check To do\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 10,
+    "element": "div \"Business Done Bank account Current S\"; span \"Bank account Current\"",
+    "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Current\"",
+    "value": "cut text 53x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"To do\"",
+    "value": "cut text 37x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"To do\"",
+    "value": "cut text 37x24 in 1x1 px"
+   }
+  ]
+ },
+ {
+  "file": "1-step-row-b2",
+  "width": 1440,
+  "original": "{\"code\": \"browser_eval_error\", \"message\": \"TypeError: Cannot read properties of undefined (reading 'trim')\\n    at <anonymous>:62:139\\n    at <anonymous>:87:3\"}",
+  "breaks": [
+   {
+    "item": 7,
+    "element": "button \"Business Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Schedule To do\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Check To do\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 10,
+    "element": "div \"Business Done Bank account Current S\"; span \"Bank account Current\"",
+    "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Current\"",
+    "value": "cut text 53x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"To do\"",
+    "value": "cut text 37x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"To do\"",
+    "value": "cut text 37x24 in 1x1 px"
+   }
+  ]
+ },
+ {
+  "file": "1-step-row-b2",
+  "width": 2560,
+  "original": "{\"code\": \"browser_eval_error\", \"message\": \"TypeError: Cannot read properties of undefined (reading 'trim')\\n    at <anonymous>:62:139\\n    at <anonymous>:87:3\"}",
+  "breaks": [
+   {
+    "item": 7,
+    "element": "button \"Business Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Schedule To do\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Check To do\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 10,
+    "element": "div \"Business Done Bank account Current S\"; span \"Bank account Current\"",
+    "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Current\"",
+    "value": "cut text 53x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"To do\"",
+    "value": "cut text 37x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"To do\"",
+    "value": "cut text 37x24 in 1x1 px"
+   }
+  ]
+ },
+ {
+  "file": "2-final-check-d",
+  "width": 390,
+  "original": "{\"code\": \"browser_eval_error\", \"message\": \"TypeError: Cannot read properties of undefined (reading 'trim')\\n    at <anonymous>:62:139\\n    at <anonymous>:87:3\"}",
+  "breaks": [
+   {
+    "item": 7,
+    "element": "button \"Business Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Bank account Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Schedule Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 10,
+    "element": "div \"Business Done Bank account Done Sche\"; span \"Check Current\"",
+    "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Current\"",
+    "value": "cut text 53x24 in 1x1 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   }
+  ]
+ },
+ {
+  "file": "2-final-check-d",
+  "width": 820,
+  "original": "{\"code\": \"browser_eval_error\", \"message\": \"TypeError: Cannot read properties of undefined (reading 'trim')\\n    at <anonymous>:62:139\\n    at <anonymous>:87:3\"}",
+  "breaks": [
+   {
+    "item": 7,
+    "element": "button \"Business Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Bank account Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Schedule Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 10,
+    "element": "div \"Business Done Bank account Done Sche\"; span \"Check Current\"",
+    "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Current\"",
+    "value": "cut text 53x24 in 1x1 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   }
+  ]
+ },
+ {
+  "file": "2-final-check-d",
+  "width": 1440,
+  "original": "{\"code\": \"browser_eval_error\", \"message\": \"TypeError: Cannot read properties of undefined (reading 'trim')\\n    at <anonymous>:62:139\\n    at <anonymous>:87:3\"}",
+  "breaks": [
+   {
+    "item": 7,
+    "element": "button \"Business Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Bank account Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Schedule Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 10,
+    "element": "div \"Business Done Bank account Done Sche\"; span \"Check Current\"",
+    "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Current\"",
+    "value": "cut text 53x24 in 1x1 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   }
+  ]
+ },
+ {
+  "file": "2-final-check-d",
+  "width": 2560,
+  "original": "{\"code\": \"browser_eval_error\", \"message\": \"TypeError: Cannot read properties of undefined (reading 'trim')\\n    at <anonymous>:62:139\\n    at <anonymous>:87:3\"}",
+  "breaks": [
+   {
+    "item": 7,
+    "element": "button \"Business Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Bank account Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Schedule Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 10,
+    "element": "div \"Business Done Bank account Done Sche\"; span \"Check Current\"",
+    "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Current\"",
+    "value": "cut text 53x24 in 1x1 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   }
+  ]
+ },
+ {
+  "file": "2-final-check-e",
+  "width": 390,
+  "original": "{\"code\": \"browser_eval_error\", \"message\": \"TypeError: Cannot read properties of undefined (reading 'trim')\\n    at <anonymous>:62:139\\n    at <anonymous>:87:3\"}",
+  "breaks": [
+   {
+    "item": 7,
+    "element": "button \"Business Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Bank account Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Schedule Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 10,
+    "element": "div \"Business Done Bank account Done Sche\"; span \"Check Current\"",
+    "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Current\"",
+    "value": "cut text 53x24 in 1x1 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   }
+  ]
+ },
+ {
+  "file": "2-final-check-e",
+  "width": 820,
+  "original": "{\"code\": \"browser_eval_error\", \"message\": \"TypeError: Cannot read properties of undefined (reading 'trim')\\n    at <anonymous>:62:139\\n    at <anonymous>:87:3\"}",
+  "breaks": [
+   {
+    "item": 7,
+    "element": "button \"Business Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Bank account Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Schedule Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 10,
+    "element": "div \"Business Done Bank account Done Sche\"; span \"Check Current\"",
+    "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Current\"",
+    "value": "cut text 53x24 in 1x1 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   }
+  ]
+ },
+ {
+  "file": "2-final-check-e",
+  "width": 1440,
+  "original": "{\"code\": \"browser_eval_error\", \"message\": \"TypeError: Cannot read properties of undefined (reading 'trim')\\n    at <anonymous>:62:139\\n    at <anonymous>:87:3\"}",
+  "breaks": [
+   {
+    "item": 7,
+    "element": "button \"Business Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Bank account Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Schedule Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 10,
+    "element": "div \"Business Done Bank account Done Sche\"; span \"Check Current\"",
+    "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Current\"",
+    "value": "cut text 53x24 in 1x1 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   }
+  ]
+ },
+ {
+  "file": "2-final-check-e",
+  "width": 2560,
+  "original": "{\"code\": \"browser_eval_error\", \"message\": \"TypeError: Cannot read properties of undefined (reading 'trim')\\n    at <anonymous>:62:139\\n    at <anonymous>:87:3\"}",
+  "breaks": [
+   {
+    "item": 7,
+    "element": "button \"Business Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Bank account Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 7,
+    "element": "button \"Schedule Done\"",
+    "value": "collapsed"
+   },
+   {
+    "item": 10,
+    "element": "div \"Business Done Bank account Done Sche\"; span \"Check Current\"",
+    "value": "border 1px color(srgb 0.84902 0.864706 0.898039), fill rgb(255, 255, 255); no border, fill rgb(238, 240, 245)"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Done\"",
+    "value": "cut text 35x24 in 1x1 px"
+   },
+   {
+    "item": 12,
+    "element": "span \"Current\"",
+    "value": "cut text 53x24 in 1x1 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   },
+   {
+    "item": "Fitts",
+    "element": "button \"Edit\"",
+    "value": "49x32 px"
+   }
+  ]
+ }
+]

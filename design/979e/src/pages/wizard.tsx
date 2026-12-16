@@ -7,6 +7,7 @@ type Facts = { legal: string; country: string; bank: string; account: string; da
 type Screen = { open: number; reached: number; facts: Facts; blocked?: number; back?: boolean; started?: boolean; focus?: keyof Facts };
 
 const ROW = PROTO.row ?? 'a';
+const STATE_CLASS = PROTO.words === 'hidden' ? 'ui-sr' : 'ui-wizard__state';
 const CHECK = PROTO.check ?? 'a';
 const WORDS: Record<StepState, string> = { done: 'Done', current: 'Current', blocked: 'Blocked', todo: 'To do' };
 const STEPS = ['Business', 'Bank account', 'Schedule', 'Check'];
@@ -29,8 +30,8 @@ const missing = (step: number, facts: Facts) => GROUPS[step]?.find(key => !facts
 
 function stateOf(index: number, screen: Screen): StepState {
   if (screen.blocked === index) return 'blocked';
-  if (index < screen.reached) return 'done';
-  return index === screen.reached ? 'current' : 'todo';
+  if (index === screen.open) return 'current';
+  return index < screen.reached && !missing(index, screen.facts) ? 'done' : 'todo';
 }
 
 function Mark({ state }: { state: StepState }) {
@@ -48,7 +49,6 @@ function StepRow({ screen, onOpen }: { screen: Screen; onOpen: (index: number) =
     event.preventDefault();
     list.current?.querySelectorAll<HTMLButtonElement>('button')[next]?.focus();
   };
-  const position = screen.blocked ?? screen.reached;
   useEffect(() => {
     const track = list.current;
     const current = track?.querySelector<HTMLElement>('[aria-current="step"]');
@@ -56,19 +56,19 @@ function StepRow({ screen, onOpen }: { screen: Screen; onOpen: (index: number) =
     const box = current.getBoundingClientRect();
     const bounds = track.getBoundingClientRect();
     track.scrollLeft += box.left - bounds.left - (track.clientWidth - box.width) / 2;
-  }, [position]);
+  }, [screen.open]);
   const row = <ol ref={list} role="list" aria-label="Payout setup steps" className={`ui-wizard proto-steps proto-steps--${ROW}`}>
     {STEPS.map((label, index) => {
       const state = stateOf(index, screen);
       return <li key={label} className={`ui-wizard__item ui-wizard__item--${state} proto-steps__item`}>
         <button type="button" className={`ui-nav__item ui-wizard__step proto-steps__step${screen.open === index ? ' is-active' : ''}`}
           aria-label={`${index + 1}. ${label}, ${WORDS[state]}, step ${index + 1} of ${STEPS.length}`} title={ROW === 'c' ? `${label}: ${WORDS[state]}` : undefined}
-          aria-current={position === index ? 'step' : undefined} aria-expanded={screen.open === index} aria-controls="step-panel"
+          aria-current={screen.open === index ? 'step' : undefined} aria-expanded={screen.open === index} aria-controls="step-panel"
           onClick={() => onOpen(index)} onKeyDown={event => move(event, index)}>
           <Mark state={state} />
           {ROW !== 'c' && <span className="ui-wizard__text">
             <span className="ui-wizard__name">{label}</span>{' '}
-            <span className="ui-wizard__state">{WORDS[state]}</span>
+            <span className={STATE_CLASS}>{WORDS[state]}</span>
           </span>}
         </button>
       </li>;
@@ -119,6 +119,14 @@ function CheckFacts({ facts, onEdit }: { facts: Facts; onEdit: (step: number, ke
       {GROUPS.map((keys, step) => <section key={step} className="proto-check__column" aria-labelledby={`group-${step}`}>
         <div className="proto-check__head"><h3 id={`group-${step}`} className="lab">{STEPS[step]}</h3>{edit(STEPS[step], () => onEdit(step, keys[0]))}</div>
         <KeyValueList form="strong" className="proto-check__stack" rows={rows(step)} />
+      </section>)}
+    </div>;
+  }
+  if (CHECK === 'd' || CHECK === 'e') {
+    return <div className={`proto-check proto-check--${CHECK}`}>
+      {GROUPS.map((keys, step) => <section key={step} className="proto-check__block" aria-labelledby={`group-${step}`}>
+        <div className="proto-check__lead"><h3 id={`group-${step}`} className="proto-check__name">{STEPS[step]}</h3>{edit(STEPS[step], () => onEdit(step, keys[0]))}</div>
+        <KeyValueList form="strong" className="proto-check__facts" rows={rows(step)} />
       </section>)}
     </div>;
   }

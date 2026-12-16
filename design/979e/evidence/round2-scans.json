@@ -1,0 +1,602 @@
+[
+ {
+  "file": "1-step-row-b2",
+  "theme": "light",
+  "size": [
+   390,
+   844
+  ],
+  "state": "step",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "light",
+  "size": [
+   390,
+   844
+  ],
+  "state": "blocked",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "light",
+  "size": [
+   390,
+   844
+  ],
+  "state": "check",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "light",
+  "size": [
+   390,
+   844
+  ],
+  "state": "waits",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "light",
+  "size": [
+   390,
+   844
+  ],
+  "state": "change",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "light",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "step",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "light",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "blocked",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "light",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "check",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "light",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "waits",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "light",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "change",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "dark",
+  "size": [
+   390,
+   844
+  ],
+  "state": "step",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "dark",
+  "size": [
+   390,
+   844
+  ],
+  "state": "blocked",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "dark",
+  "size": [
+   390,
+   844
+  ],
+  "state": "check",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "dark",
+  "size": [
+   390,
+   844
+  ],
+  "state": "waits",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "dark",
+  "size": [
+   390,
+   844
+  ],
+  "state": "change",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "dark",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "step",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "dark",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "blocked",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "dark",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "check",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "dark",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "waits",
+  "violations": []
+ },
+ {
+  "file": "1-step-row-b2",
+  "theme": "dark",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "change",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "light",
+  "size": [
+   390,
+   844
+  ],
+  "state": "step",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "light",
+  "size": [
+   390,
+   844
+  ],
+  "state": "blocked",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "light",
+  "size": [
+   390,
+   844
+  ],
+  "state": "check",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "light",
+  "size": [
+   390,
+   844
+  ],
+  "state": "waits",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "light",
+  "size": [
+   390,
+   844
+  ],
+  "state": "change",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "light",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "step",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "light",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "blocked",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "light",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "check",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "light",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "waits",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "light",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "change",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "dark",
+  "size": [
+   390,
+   844
+  ],
+  "state": "step",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "dark",
+  "size": [
+   390,
+   844
+  ],
+  "state": "blocked",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "dark",
+  "size": [
+   390,
+   844
+  ],
+  "state": "check",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "dark",
+  "size": [
+   390,
+   844
+  ],
+  "state": "waits",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "dark",
+  "size": [
+   390,
+   844
+  ],
+  "state": "change",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "dark",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "step",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "dark",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "blocked",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "dark",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "check",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "dark",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "waits",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-d",
+  "theme": "dark",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "change",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "light",
+  "size": [
+   390,
+   844
+  ],
+  "state": "step",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "light",
+  "size": [
+   390,
+   844
+  ],
+  "state": "blocked",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "light",
+  "size": [
+   390,
+   844
+  ],
+  "state": "check",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "light",
+  "size": [
+   390,
+   844
+  ],
+  "state": "waits",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "light",
+  "size": [
+   390,
+   844
+  ],
+  "state": "change",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "light",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "step",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "light",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "blocked",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "light",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "check",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "light",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "waits",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "light",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "change",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "dark",
+  "size": [
+   390,
+   844
+  ],
+  "state": "step",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "dark",
+  "size": [
+   390,
+   844
+  ],
+  "state": "blocked",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "dark",
+  "size": [
+   390,
+   844
+  ],
+  "state": "check",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "dark",
+  "size": [
+   390,
+   844
+  ],
+  "state": "waits",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "dark",
+  "size": [
+   390,
+   844
+  ],
+  "state": "change",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "dark",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "step",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "dark",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "blocked",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "dark",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "check",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "dark",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "waits",
+  "violations": []
+ },
+ {
+  "file": "2-final-check-e",
+  "theme": "dark",
+  "size": [
+   1280,
+   800
+  ],
+  "state": "change",
+  "violations": []
+ }
+]

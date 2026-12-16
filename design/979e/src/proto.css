@@ -97,6 +97,41 @@
   .proto-check__group > .ui-kv { grid-row: 2; grid-column: 1 / -1; }
 }
 
+/* Checks D and E: a group name is the kit's drawer group title, and a fact is a row of the kit's strong list.
+   Two gaps only: the inner gap inside a group and the group gap between groups. */
+.proto-check--d,
+.proto-check--e { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+.proto-check__name { margin: 0; color: var(--strong); font-size: var(--text-base); font-weight: var(--weight-semibold); line-height: var(--line-compact); }
+.proto-check__lead > .ui-btn--link { margin-block: calc((var(--btn-height-sm) - 1lh) / -2); }
+
+/* To a finger, the 32px Edit takes the kit's 44px tap layer. The lead declares the room, as a kit field does.
+   The 2px are the button's border: the layer measures the padding box, as the kit's --tap-gap-bordered says. */
+@media (pointer: coarse) {
+  .proto-check__lead { --tap-clear-y: calc(var(--space-3) + 2px); }
+}
+
+/* Check D: the name stands on a line with its Edit at the line's end, and each label stands beside its value.
+   The line stands --space-3 under the name, the step of the kit's header line, so the focus ring of Edit clears it. */
+.proto-check--d .proto-check__lead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-1); padding-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
+
+/* Check E: one row for each group. The name stands over its Edit, and each label stands over its value.
+   Both pairs are one inner gap apart, so the focus ring of Edit clears the name. */
+.proto-check--e > .proto-check__block { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; gap: var(--space-2) var(--space-6); }
+.proto-check--e .proto-check__lead { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+/* The Edit takes the value's line, so the two stand on one baseline. */
+.proto-check--e .proto-check__lead > .ui-btn--link { margin-block: calc((var(--btn-height-sm) - var(--line-body)) / -2); }
+.proto-check--e .proto-check__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-6); }
+.proto-check--e .proto-check__facts > .ui-drawer__row { display: block; }
+.proto-check--e .proto-check__facts > .ui-drawer__row > dt { padding-block: 0; line-height: var(--line-compact); }
+.proto-check--e .proto-check__facts > .ui-drawer__row > dd { padding-block: var(--space-2) 0; }
+@media (max-width: 560px) {
+  /* On a phone the name stands above its facts, so the facts stand further from the name than a value from its label. */
+  .proto-check--e > .proto-check__block { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-4); }
+  .proto-check--e .proto-check__facts > .ui-drawer__row > dd { padding-block: var(--space-1) 0; }
+  .proto-check--e .proto-check__lead { flex-direction: row; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+  .proto-check--e .proto-check__lead > .ui-btn--link { margin-block: calc((var(--btn-height-sm) - 1lh) / -2); }
+}
+
 .proto-wait-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); }
 @media (max-width: 860px) { .proto-wait-split { grid-template-columns: minmax(0, 1fr); } }
 /* Proposed picture fills only. Light keeps the existing fill for comparison. */

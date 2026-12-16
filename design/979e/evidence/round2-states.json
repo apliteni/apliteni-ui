@@ -1,0 +1,158 @@
+[
+ {
+  "file": "1-step-row-b2",
+  "target": "3. Schedule, To do, step 3 of 4",
+  "rest": {
+   "x": 721,
+   "y": 191,
+   "label": "3. Schedule, To do, step 3 of 4",
+   "color": "rgb(26, 30, 39)",
+   "plate": "rgba(0, 0, 0, 0)",
+   "outline": "none 3px",
+   "focused": false,
+   "focusVisible": false,
+   "hover": false,
+   "active": false
+  },
+  "hover": {
+   "x": 721,
+   "y": 191,
+   "label": "3. Schedule, To do, step 3 of 4",
+   "color": "rgb(12, 14, 19)",
+   "plate": "color(srgb 0.933333 0.941176 0.960784 / 0.5)",
+   "outline": "none 3px",
+   "focused": false,
+   "focusVisible": false,
+   "hover": true,
+   "active": false
+  },
+  "pressed": {
+   "x": 721,
+   "y": 191,
+   "label": "3. Schedule, To do, step 3 of 4",
+   "color": "rgb(12, 14, 19)",
+   "plate": "color(srgb 0.933333 0.941176 0.960784 / 0.5)",
+   "outline": "none 3px",
+   "focused": true,
+   "focusVisible": false,
+   "hover": true,
+   "active": true
+  },
+  "focus": {
+   "x": 721,
+   "y": 191,
+   "label": "3. Schedule, To do, step 3 of 4",
+   "color": "rgb(26, 30, 39)",
+   "plate": "rgba(0, 0, 0, 0)",
+   "outline": "solid 1px",
+   "focused": true,
+   "focusVisible": true,
+   "hover": false,
+   "active": false
+  }
+ },
+ {
+  "file": "2-final-check-d",
+  "target": "Edit Bank account",
+  "rest": {
+   "x": 962,
+   "y": 462,
+   "label": "Edit Bank account",
+   "color": "rgb(106, 45, 204)",
+   "plate": "rgba(0, 0, 0, 0)",
+   "outline": "none 3px",
+   "focused": false,
+   "focusVisible": false,
+   "hover": false,
+   "active": false
+  },
+  "hover": {
+   "x": 962,
+   "y": 462,
+   "label": "Edit Bank account",
+   "color": "rgb(12, 14, 19)",
+   "plate": "rgba(0, 0, 0, 0)",
+   "outline": "none 3px",
+   "focused": false,
+   "focusVisible": false,
+   "hover": true,
+   "active": false
+  },
+  "pressed": {
+   "x": 962,
+   "y": 462,
+   "label": "Edit Bank account",
+   "color": "rgb(12, 14, 19)",
+   "plate": "rgba(0, 0, 0, 0)",
+   "outline": "none 3px",
+   "focused": true,
+   "focusVisible": false,
+   "hover": true,
+   "active": true
+  },
+  "focus": {
+   "x": 962,
+   "y": 462,
+   "label": "Edit Bank account",
+   "color": "rgb(106, 45, 204)",
+   "plate": "rgba(0, 0, 0, 0)",
+   "outline": "solid 1px",
+   "focused": true,
+   "focusVisible": true,
+   "hover": false,
+   "active": false
+  }
+ },
+ {
+  "file": "2-final-check-e",
+  "target": "Edit Bank account",
+  "rest": {
+   "x": 303,
+   "y": 442,
+   "label": "Edit Bank account",
+   "color": "rgb(106, 45, 204)",
+   "plate": "rgba(0, 0, 0, 0)",
+   "outline": "none 3px",
+   "focused": false,
+   "focusVisible": false,
+   "hover": false,
+   "active": false
+  },
+  "hover": {
+   "x": 303,
+   "y": 442,
+   "label": "Edit Bank account",
+   "color": "rgb(12, 14, 19)",
+   "plate": "rgba(0, 0, 0, 0)",
+   "outline": "none 3px",
+   "focused": false,
+   "focusVisible": false,
+   "hover": true,
+   "active": false
+  },
+  "pressed": {
+   "x": 303,
+   "y": 442,
+   "label": "Edit Bank account",
+   "color": "rgb(12, 14, 19)",
+   "plate": "rgba(0, 0, 0, 0)",
+   "outline": "none 3px",
+   "focused": true,
+   "focusVisible": false,
+   "hover": true,
+   "active": true
+  },
+  "focus": {
+   "x": 303,
+   "y": 442,
+   "label": "Edit Bank account",
+   "color": "rgb(106, 45, 204)",
+   "plate": "rgba(0, 0, 0, 0)",
+   "outline": "solid 1px",
+   "focused": true,
+   "focusVisible": true,
+   "hover": false,
+   "active": false
+  }
+ }
+]
