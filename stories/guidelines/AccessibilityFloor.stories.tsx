@@ -1,7 +1,8 @@
 // The shape of a rule: AGENTS.md#the-guidelines-collection
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ReactNode } from 'react';
-import { GuidelinePage } from '../_guideline';
+import { GuidelinePage, Raw } from '../_guideline';
+import { icon } from '@apliteni/apliteni-ui';
 import { Checkbox } from '../../react/src/Checkbox';
 import { TextField } from '../../react/src/Field';
 import { Badge } from '../../react/src/primitives/Badge';
@@ -53,6 +54,9 @@ const Cashflow = ({ pale }: { pale?: boolean }) => <div className="gl-stage">{pa
     <div className="ui-card__sub">Income and expenses by month.</div></div>
   : <Card title="Monthly cashflow" sub="Income and expenses by month." />}</div>;
 
+const Sign = ({ tone, glyph, word }: { tone: string; glyph: string; word: string }) =>
+  <span className={`gl-sign ui-status--${tone}`} role="img" aria-label={word}><Raw html={icon(glyph)} /></span>;
+
 const KEYS_DO = '1. <button>Publish</button> <button>Discard</button>\n   Tab reaches Publish, then Discard. Enter publishes.\n2. Add the ui-btn classes.';
 const KEYS_DONT = '1. <div class="ui-btn" onclick="publish()">Publish</div>\n2. Add tabindex and a keydown handler afterwards.';
 
@@ -76,7 +80,8 @@ const specimens = [
   { id: 'touch-field-size', do: () => <PromoCode mod="gl-touch--16" />, dont: () => <PromoCode mod="gl-touch--14" /> },
   { id: 'body-contrast', do: () => <Cashflow />, dont: () => <Cashflow pale /> },
   { id: 'status-label',
-    do: () => <Row><Badge variant="warn">Paused</Badge><Badge variant="live">Live</Badge><span className="ui-status--success">Matched</span></Row>,
+    do: () => <Row><Badge variant="warn">Paused</Badge><Badge variant="live">Live</Badge><span className="ui-status--success">Matched</span>
+      <Sign tone="success" glyph="circleCheck" word="Matched" /><Sign tone="warn" glyph="circleAlert" word="Needs review" /><Sign tone="danger" glyph="circleX" word="Failed" /></Row>,
     // A word is what this chip is missing, so the Don't cannot carry one.
     dont: () => <Row><span className="ui-badge ui-badge--live" aria-hidden="true"><span className="gl-status__gap" /></span></Row> },
   { id: 'measurable-pair',
