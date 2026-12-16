@@ -44,8 +44,8 @@ const readPage = () => {
   }
   const steps = document.querySelector('ol[aria-label="Setup steps"]');
   const wizard = steps.closest('.ui-wizard');
-  const provider = [...document.querySelectorAll('section[aria-labelledby]')]
-    .find((el) => document.getElementById(el.getAttribute('aria-labelledby'))?.textContent === 'Harbor Bank');
+  const card = wizard.closest('.ui-card');
+  const pad = getComputedStyle(card);
   const box = (el) => {
     const r = el.getBoundingClientRect();
     return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
@@ -62,13 +62,17 @@ const readPage = () => {
     return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
   };
   const check = [...document.querySelectorAll('.ui-wizard-check')].find((el) => el.getClientRects().length > 0);
+  const panel = [...wizard.querySelectorAll('.ui-wizard__panel')].find((el) => el.getClientRects().length > 0);
   return {
     sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     cls: window.__cls ?? 0,
     fixed,
-    wide: innerWidth > 860,
     steps: box(wizard),
-    provider: box(provider),
+    inner: { left: card.getBoundingClientRect().left + parseFloat(pad.paddingLeft), right: card.getBoundingClientRect().right - parseFloat(pad.paddingRight) },
+    facts: panel && {
+      terms: [...panel.querySelectorAll(':scope > .ui-kv dt')].map((el) => el.textContent),
+      wrapped: [...panel.querySelectorAll(':scope > .ui-kv :is(dt, dd)')].filter((el) => lines(el) > 1).map((el) => el.textContent),
+    },
     inSteps: Boolean(steps.contains(active)),
     focus: active?.getAttribute('aria-label') ?? active?.textContent?.trim() ?? null,
     open: [...steps.querySelectorAll('[aria-expanded="true"]')].map((el) => el.getAttribute('aria-label')),
@@ -132,12 +136,8 @@ const BUSINESS = '1. Business, Current, step 1 of 4';
 
 async function walk(page, name, how) {
   let state = await step(page, `${name}, load`, await read(page), {});
-  if (state.wide) {
-    assert.ok(state.provider.left >= state.steps.right && Math.abs(state.provider.top - state.steps.top) <= 1,
-      `${name}: the provider details do not stand beside the steps`);
-  } else {
-    assert.ok(state.provider.top >= state.steps.bottom, `${name}: the provider details do not stand below the steps`);
-  }
+  assert.ok(Math.abs(state.steps.left - state.inner.left) <= 1 && Math.abs(state.steps.right - state.inner.right) <= 1,
+    `${name}: the steps do not take the full width of the card`);
   assert.deepEqual(state.open, ['2. Bank account, Current, step 2 of 4'], `${name}: the current step is not open at the load`);
 
   await press(page, page.getByRole('button', { name: BLOCKED }), how);
@@ -147,6 +147,7 @@ async function walk(page, name, how) {
   state = await step(page, `${name}, Upload`, state, { within: 'inSteps' });
   assert.deepEqual(state.open, [WAITING], `${name}: the identity check is not open and waiting after Upload`);
   assert.equal(state.focus, WAITING, `${name}: the focus did not go to the open step after Upload`);
+  assert.deepEqual(state.facts, { terms: ['Sent', 'Reference'], wrapped: [] }, `${name}: the waiting step does not show Sent and Reference on one line each`);
 
   await page.keyboard.press('Escape');
   state = await step(page, `${name}, Escape`, state, { within: 'inSteps' });
@@ -174,7 +175,7 @@ async function walk(page, name, how) {
 let pw = null;
 try { pw = await import(env.UI_PLAYWRIGHT || 'playwright'); } catch { pw = null; }
 
-test('the payout setup keeps the provider details beside or below the steps, the focus in the steps and the page still, by key, by pointer and under reduced motion on each device',
+test('the payout setup keeps the steps at the full card width, the provider details in the waiting step, the focus in the steps and the page still, by key, by pointer and under reduced motion on each device',
   { skip: !mode && 'set PAYOUT_SETUP=1, or PAYOUT_SETUP=phone' },
   async () => {
     assert.ok(pw, 'no Playwright could be resolved: point UI_PLAYWRIGHT at its index.mjs');

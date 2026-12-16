@@ -6,22 +6,25 @@ import { PayoutSetup } from './PayoutSetup';
 const steps = () => within(screen.getByRole('list', { name: 'Setup steps' })).getAllByRole('button', { name: /, step \d+ of \d+$/ });
 
 describe('payout setup showcase', () => {
-  it('lists the steps first, with each state by name, and the provider details after them', () => {
+  it('lists the steps with each state by name, and shows no provider details before the upload', () => {
     render(<PayoutSetup />);
     expect(steps().map((step) => step.getAttribute('aria-label'))).toEqual([
       '1. Business, Done, step 1 of 4', '2. Bank account, Current, step 2 of 4',
       '3. Identity check, Blocked, step 3 of 4', '4. Check, To do, step 4 of 4']);
-    const provider = screen.getByRole('region', { name: 'Harbor Bank' });
-    expect(screen.getByRole('list', { name: 'Setup steps' }).compareDocumentPosition(provider)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect([...provider.querySelectorAll('dt')].map((term) => term.textContent)).toEqual(['Sent', 'Reference']);
+    expect(screen.queryByText('Sent')).toBeNull();
+    expect(screen.queryByText('Reference')).toBeNull();
   });
 
-  it('says who acts and how long it takes on a waiting step, with no action', async () => {
+  it('says who acts and how long it takes on a waiting step, then Sent and Reference, with no action', async () => {
     const user = userEvent.setup();
     render(<PayoutSetup uploaded />);
     await user.click(steps()[2]);
     const panel = screen.getByRole('region', { name: /^3\. Identity check/ });
-    expect(panel).toHaveTextContent('Harbor Bank checks the document. This usually takes 1 business day.');
+    expect(panel).toHaveTextContent('Quillfield Bank checks the document. This usually takes 1 business day.');
+    expect([...panel.querySelectorAll('dt')].map((term) => term.textContent)).toEqual(['Sent', 'Reference']);
+    expect([...panel.querySelectorAll('dd')].map((value) => value.textContent)).toEqual(['14 Dec 2026', 'QB-20418']);
+    expect(within(panel).getByText('Sent').compareDocumentPosition(within(panel).getByText(/checks the document/)))
+      .toBe(Node.DOCUMENT_POSITION_PRECEDING);
     expect(within(panel).queryByRole('button')).toBeNull();
   });
 
@@ -31,7 +34,8 @@ describe('payout setup showcase', () => {
     await user.click(steps()[2]);
     await user.click(screen.getByRole('button', { name: 'Upload' }));
     expect(steps()[2]).toHaveAttribute('aria-label', '3. Identity check, Waiting for provider, step 3 of 4');
-    expect(screen.getByRole('region', { name: /^3\. Identity check/ })).toHaveTextContent('Harbor Bank checks the document.');
+    expect(screen.getByRole('region', { name: /^3\. Identity check/ })).toHaveTextContent('Quillfield Bank checks the document.');
+    expect(screen.getByText('Sent')).toBeVisible();
     expect(steps()[2]).toHaveFocus();
   });
 
