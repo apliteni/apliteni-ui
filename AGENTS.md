@@ -309,9 +309,11 @@ not a dependency. It checks Chromium only, in the light theme with the default a
 Before opening a PR that changes `RowCard`, `RowCardList` or `src/styles/row-card.css`, run
 `npm run build-storybook`, then
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js ROW_CARD=1 node --test stories/row-card.test.js`.
-It opens the Payout methods story by key, by pointer and under reduced motion. It checks the Tab
-stops, the kit focus ring, Enter, Escape, a click on the row that is not available, the hover
-shadow where the device has hover, and the press. After each step it checks that each row is as
+It opens the Payout methods story by key, by pointer and under reduced motion, each once more in
+forced colours. It checks the Tab stops, the kit focus ring, Enter, Escape, a click on the row that
+is not available, the hover shadow where the device has hover, and the press. In forced colours, a
+hovered or pressed row must show the 2px `Highlight` outline in place of the shadow and the accent
+edge. After each step it checks that each row is as
 wide as its list and at least 44px high, that no page scrolls sideways, that `onCLS` stays below
 0.1 and that a fixed element moves at most 1px. It runs on the devices of the rule start dialog
 check. `ROW_CARD=phone` runs the phone in portrait and landscape only. Set `UI_CHROME` when the

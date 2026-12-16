@@ -31,6 +31,10 @@ const matrix = (pw) => (mode === 'phone'
   ? SIZES.slice(0, 2)
   : [...SIZES, ...DEVICES.map((name) => [name, pw.devices[name]])]);
 
+const RUNS = (options) => [false, true].flatMap((forced) => [
+  ['key', false, forced], [options.hasTouch ? 'tap' : 'click', false, forced], ['click', true, forced],
+]);
+
 const readPage = () => {
   const list = document.querySelector('.ui-row-cards');
   const rows = [...list.querySelectorAll('.ui-row-card')];
@@ -58,17 +62,24 @@ const settle = (page) => page.evaluate(() => document.getAnimations().forEach((a
 
 const paintOf = (page, title) => page.evaluate((name) => {
   const row = [...document.querySelectorAll('.ui-row-card')].find((r) => r.querySelector('.ui-row-card__title').textContent === name);
-  const probe = document.createElement('span');
-  probe.style.color = 'var(--accent-strong)';
-  document.body.append(probe);
-  const accent = getComputedStyle(probe).color;
-  probe.remove();
+  const colour = (value) => {
+    const probe = document.createElement('span');
+    probe.style.color = value;
+    document.body.append(probe);
+    const got = getComputedStyle(probe).color;
+    probe.remove();
+    return got;
+  };
   const cs = getComputedStyle(row);
-  return { transform: cs.transform, shadow: cs.boxShadow, edge: cs.borderTopColor, accent, hover: matchMedia('(hover: hover)').matches };
+  return {
+    transform: cs.transform, shadow: cs.boxShadow, edge: cs.borderTopColor, accent: colour('var(--accent-strong)'),
+    outline: [cs.outlineStyle, cs.outlineWidth, cs.outlineColor], highlight: colour('Highlight'),
+    hover: matchMedia('(hover: hover)').matches, forced: matchMedia('(forced-colors: active)').matches,
+  };
 }, title);
 
 async function open(browser, options, port) {
-  const ctx = await browser.newContext({ ...options, timezoneId: 'UTC' });
+  const ctx = await browser.newContext({ timezoneId: 'UTC', ...options });
   const page = await ctx.newPage();
   await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${STORY}&viewMode=story&globals=theme:light`, { waitUntil: 'load' });
   await page.locator('.ui-row-card').first().waitFor();
@@ -134,13 +145,20 @@ async function walkPointer(name, page, how, reduced) {
   await page.mouse.move(wallet.x + wallet.width / 2, wallet.y + wallet.height / 2);
   await settle(page);
   const hover = await paintOf(page, 'Wallet');
-  assert.equal(hover.shadow !== 'none', hover.hover, `${name}: the hovered row shadow is ${hover.shadow} where hover is ${hover.hover}`);
+  if (hover.forced && hover.hover) {
+    assert.deepEqual(hover.outline, ['solid', '2px', hover.highlight], `${name}: the hovered row outline is ${hover.outline}`);
+  } else if (!hover.forced) {
+    assert.equal(hover.shadow !== 'none', hover.hover, `${name}: the hovered row shadow is ${hover.shadow} where hover is ${hover.hover}`);
+  }
   await page.mouse.down();
   await settle(page);
   const pressed = await paintOf(page, 'Wallet');
+  if (pressed.forced) {
+    assert.deepEqual(pressed.outline, ['solid', '2px', pressed.highlight], `${name}: the pressed row outline is ${pressed.outline}`);
+  }
   if (reduced) {
     assert.ok(['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(pressed.transform), `${name}: a pressed row is ${pressed.transform} under reduced motion`);
-    assert.equal(pressed.edge, pressed.accent, `${name}: a pressed row keeps its edge under reduced motion`);
+    if (!pressed.forced) assert.equal(pressed.edge, pressed.accent, `${name}: a pressed row keeps its edge under reduced motion`);
   } else {
     assert.equal(pressed.transform, 'matrix(0.98, 0, 0, 0.98, 0, 0)', `${name}: a pressed row is ${pressed.transform}`);
   }
@@ -153,7 +171,7 @@ async function walkPointer(name, page, how, reduced) {
 let pw = null;
 try { pw = await import(env.UI_PLAYWRIGHT || 'playwright'); } catch { pw = null; }
 
-test('the row cards open by key, by pointer and under reduced motion on each device',
+test('the row cards open by key, by pointer, under reduced motion and in forced colours on each device',
   { skip: !mode && 'set ROW_CARD=1, or ROW_CARD=phone' },
   async () => {
     assert.ok(pw, 'no Playwright could be resolved: point UI_PLAYWRIGHT at its index.mjs');
@@ -171,10 +189,12 @@ test('the row cards open by key, by pointer and under reduced motion on each dev
       browser = await pw.chromium.launch({ executablePath: env.UI_CHROME });
       for (const [device, options] of matrix(pw)) {
         assert.ok(options, `${device}: Playwright has no such device`);
-        for (const [how, reduced] of [['key', false], [options.hasTouch ? 'tap' : 'click', false], ['click', true]]) {
-          const { ctx, page } = await open(browser, { ...options, reducedMotion: reduced ? 'reduce' : 'no-preference' }, port);
+        for (const [how, reduced, forced] of RUNS(options)) {
+          const { ctx, page } = await open(browser, {
+            ...options, reducedMotion: reduced ? 'reduce' : 'no-preference', forcedColors: forced ? 'active' : 'none',
+          }, port);
           try {
-            const name = `${device}, ${how}${reduced ? ', reduced motion' : ''}`;
+            const name = `${device}, ${how}${reduced ? ', reduced motion' : ''}${forced ? ', forced colours' : ''}`;
             if (how === 'key') await walkKeys(name, page);
             else await walkPointer(name, page, how, reduced);
             runs += 1;
@@ -183,7 +203,7 @@ test('the row cards open by key, by pointer and under reduced motion on each dev
           }
         }
       }
-      assert.equal(runs, matrix(pw).length * 3, `the walk ran ${runs} times`);
+      assert.equal(runs, matrix(pw).length * 6, `the walk ran ${runs} times`);
     } finally {
       await browser?.close();
       serve.kill();
