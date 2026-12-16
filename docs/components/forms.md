@@ -238,7 +238,34 @@ and the focus ring goes around the block. `Checkbox` has no `indeterminate` prop
 through a ref, and the box shows a short dash. `hint` stands under the label and describes the box.
 A disabled box has the disabled paint of every other control, and dims its hint.
 
+## Range slider
+
+`RangeSlider` picks one number between `min` and `max`, such as a balance. Use it when the facts
+next to it change at each step, so the user sees the result while the handle moves. For an exact
+number that the user knows, use a `TextField` with `type="number"`.
+
+```tsx
+<RangeSlider label="Balance" min={10000} max={250000} step={1000} value={balance} onChange={setBalance}
+  format={euro} valueText={value => `${euro(value)}, estimated earnings ${euro(earnings(value))} in a year`} />
+```
+
+**What the user sees.** The label stands at the start and the value at the end of one line above
+the track. `format` writes the value. The track is 8px high, and its filled part has the accent,
+as an on `Switch` has. The handle is the round 24px knob of the switch. Under the pointer the
+handle edge takes the accent. A press shrinks the handle and gives it the pressed fill. A
+disabled slider has the disabled paint, and `hint` stands under it, such as the reason. A touch
+screen shows no hover.
+
+**Keyboard and screen reader.** The control is a native `input type="range"`, 44px high, so the
+whole height is the tap target. Tab stops on it once, and the kit focus ring goes around the
+handle. The arrow keys move one `step`, Page Up and Page Down move 10 steps, and Home and End go
+to `min` and `max`. A screen reader reads `valueText`, or the `format` text when there is no
+`valueText`. Put the changed facts in `valueText`, because the visible value is not a live region.
+With `hideLabel` the label and the value do not show, and the label is the name of the slider.
+`onChange` gets a number.
+
 ## Date picker
+
 
 `DatePicker` chooses a month, a range of months, a date or a range of dates. It has no time.
 

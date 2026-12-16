@@ -65,7 +65,6 @@ const KNOWN_SHORT: Record<string, string> = {
   // cleared the sort button and the Modal disclosure. Both now stand at 24px.
 };
 const KNOWN_SAME: Record<string, string> = {
-  '.ui-check-item:has(input:disabled) .ui-check__hint': 'a disabled checkbox hint paints what the enabled hint paints',
   '.ui-drop.is-disabled .ui-drop__row': 'a disabled file drop row paints what the enabled row paints',
 };
 // A ring the sheet keys that a React part never draws, listed by its selector and ground.
