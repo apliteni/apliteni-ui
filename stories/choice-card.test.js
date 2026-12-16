@@ -110,6 +110,13 @@ async function walk(browser, device, vitals, port) {
 
   state = await open('no-access');
   assert.equal(await page.getByRole('button', { name: 'Get the address' }).count(), 0, 'the card with no access shows its actions');
+  const [gap, plans] = await page.locator('.ui-choice__reason').evaluate((reason) => {
+    const link = reason.nextElementSibling;
+    const zone = getComputedStyle(link, '::after');
+    return [link.getBoundingClientRect().top - reason.getBoundingClientRect().bottom, Math.min(parseFloat(zone.width), parseFloat(zone.height))];
+  });
+  assert.ok(Math.abs(gap - 8) <= 1, `${gap}px stand between the reason and See plans, not 8px`);
+  if (device.hasTouch) assert.ok(plans >= 44, `See plans takes a ${plans}px tap`);
   for (const name of ['Upload', 'See plans']) {
     await page.keyboard.press('Tab');
     state = await check(page, `no access Tab to ${name}`, state);
@@ -132,6 +139,12 @@ async function walk(browser, device, vitals, port) {
   const address = `${company.toLowerCase().replaceAll(' ', '-')}@in.example.com`;
   assert.ok(await page.getByText(address).isVisible(), 'the address fact does not follow the name');
   const seats = page.getByRole('spinbutton', { name: 'Seats' });
+  const [seatsWidth, column, third] = await seats.evaluate((input) => [
+    input.getBoundingClientRect().width, input.form.getBoundingClientRect().width,
+    parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--measure')) / 3,
+  ]);
+  const wanted = device.viewport.width <= 560 ? column : Math.min(column, third);
+  assert.ok(Math.abs(seatsWidth - wanted) <= 1, `Seats is ${seatsWidth}px wide, not ${wanted}px`);
   await seats.fill('12');
   state = await check(page, 'seats', state);
   assert.ok(await page.getByText('12 seats', { exact: true }).isVisible(), 'the seats fact does not follow the field');

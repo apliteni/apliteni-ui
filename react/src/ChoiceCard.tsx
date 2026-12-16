@@ -9,6 +9,7 @@ export type ChoiceCardAction = {
   onSelect?: () => void;
   href?: string;
   disabled?: boolean;
+  busy?: boolean;
 };
 
 export type ChoiceCardBlocked = {
@@ -35,9 +36,7 @@ export type ChoiceCardsProps = {
 const MAX_FACTS = 3;
 
 function ActionButton({ action, variant }: { action: ChoiceCardAction; variant: 'primary' | 'secondary' | 'link' }) {
-  return action.href != null
-    ? <Button variant={variant} href={action.href} disabled={action.disabled} onClick={action.onSelect}>{action.label}</Button>
-    : <Button variant={variant} disabled={action.disabled} onClick={action.onSelect}>{action.label}</Button>;
+  return <Button variant={variant} href={action.href} disabled={action.disabled} busy={action.busy} onClick={action.onSelect}>{action.label}</Button>;
 }
 
 function Art({ art }: { art: ReactNode }) {
@@ -52,7 +51,7 @@ export function ChoiceCard({ title, badge, art, facts = [], action, primary = fa
   const Heading = `h${[2, 3, 4, 5, 6].includes(n) ? n : 2}` as 'h2';
   const shown = facts.slice(0, MAX_FACTS);
   const end = blocked
-    ? <div className="ui-choice__end">
+    ? <div className="ui-choice__end ui-choice__end--blocked">
       <p className="ui-choice__reason">{blocked.reason}</p>
       <ActionButton action={blocked.link} variant="link" />
     </div>

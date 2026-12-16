@@ -72,6 +72,24 @@ it('keeps a disabled action from its callback', async () => {
   expect(onInvite).not.toHaveBeenCalled();
 });
 
+it('keeps a busy action named, in the Tab order and away from its callback until the work ends', async () => {
+  const user = userEvent.setup();
+  const onUpload = vi.fn();
+  const { rerender } = render(<ChoiceCard title="Upload files" primary action={{ label: 'Upload', onSelect: onUpload, busy: true }} />);
+  const upload = screen.getByRole('button', { name: 'Upload' });
+  expect(upload).toHaveAttribute('aria-busy', 'true');
+  expect(upload).toHaveAttribute('aria-disabled', 'true');
+  await user.tab();
+  expect(upload).toHaveFocus();
+  await user.keyboard('{Enter} ');
+  await user.click(upload);
+  expect(onUpload).not.toHaveBeenCalled();
+  rerender(<ChoiceCard title="Upload files" primary action={{ label: 'Upload', onSelect: onUpload }} />);
+  expect(upload).not.toHaveAttribute('aria-busy');
+  await user.click(upload);
+  expect(onUpload).toHaveBeenCalledTimes(1);
+});
+
 it('shows the reason and its link in place of the actions when the reader has no access', () => {
   render(<ChoiceCard title="Forward by email" action={{ label: 'Get the address' }} link={{ label: 'How it works', href: '#how' }}
     blocked={{ reason: 'Email import is not in the Starter plan.', link: { label: 'See plans', href: '#plans' } }} />);

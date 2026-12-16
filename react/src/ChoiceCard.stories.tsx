@@ -24,9 +24,10 @@ type Story = StoryObj;
 
 const page = { padding: 'var(--space-6)' } as const;
 
-const upload = <ChoiceCard title="Upload files" badge={<Badge variant="success">Ready now</Badge>} art="invoices"
+const uploading = (busy: boolean) => <ChoiceCard title="Upload files" badge={<Badge variant="success">Ready now</Badge>} art="invoices"
   facts={['PDF, JPG and PNG files', 'Up to 50 files at one time', 'Read in about 1 minute']}
-  primary action={{ label: 'Upload' }} />;
+  primary action={{ label: 'Upload', busy }} />;
+const upload = uploading(false);
 const email = (blocked: boolean) => <ChoiceCard title="Forward by email" badge={<Badge variant="info">Beta</Badge>} art="inbox"
   facts={['Reads each attachment', 'No file limit', 'Read in about 5 minutes']}
   action={{ label: 'Get the address' }} link={{ label: 'How it works', href: '#how-it-works' }}
@@ -41,10 +42,14 @@ export const Choice: Story = {
 export const Three: Story = {
   render: () => <div style={page}><ChoiceCards>{upload}{email(false)}{invite}</ChoiceCards></div>,
 };
+export const Busy: Story = {
+  render: () => <div style={page}><ChoiceCards>{uploading(true)}{email(false)}</ChoiceCards></div>,
+};
 export const NoAccess: Story = {
   render: () => <div style={page}><ChoiceCards>{upload}{email(true)}</ChoiceCards></div>,
 };
 
+// Why: Seats takes a third of the measure, as in look A, and the full column at the kit phone width of 560px and below.
 function PreviewForm() {
   const [name, setName] = useState('Northwind Trading');
   const [seats, setSeats] = useState('3');
@@ -54,7 +59,7 @@ function PreviewForm() {
     <Card elevation="soft">
       <form style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)', blockSize: '100%' }} onSubmit={(event) => event.preventDefault()}>
         <TextField label="Company name" value={name} onChange={(event) => setName(event.target.value)} />
-        <TextField label="Seats" type="number" inputMode="numeric" min={1} value={seats} onChange={(event) => setSeats(event.target.value)} />
+        <TextField label="Seats" style={{ maxInlineSize: 'max(calc(var(--measure) / 3), min(100%, (561px - 100vw) * 1000))' }} type="number" inputMode="numeric" min={1} value={seats} onChange={(event) => setSeats(event.target.value)} />
         <div className="ui-choice__end"><Button variant="primary" type="submit">Create</Button></div>
       </form>
     </Card>

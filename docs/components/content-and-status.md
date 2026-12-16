@@ -256,14 +256,15 @@ show. `action` is a secondary button, or the primary button with `primary`. Give
 first card only, so that the row has one primary action. `link` is a link button after it. The
 actions stand at the end of the card, so the cards of one row end on one line. With `blocked`, the
 card shows its reason and one link in place of the actions. A card with no actions, such as a
-preview beside a form, shows no action row.
+preview beside a form, shows no action row. Set `busy` on an action while its work runs, as on a
+kit `Button`. The action keeps its label and its place.
 
 **Keyboard and screen reader.** The card is not a control and takes no Tab stop. Only its buttons
 and links take a press, with their own focus ring, hover, pressed and disabled states. Tab reaches
 them in reading order. Each card is an `article` that its title names. The picture is hidden from
 assistive technology. `onSelect` runs on a click. A button action also takes Enter and Space. An
 action with `href` is a link, so it takes Enter, and Space scrolls the page. `onSelect` never runs
-on a `disabled` action.
+on a `disabled` or `busy` action. A busy action keeps its Tab stop and reports `aria-busy`.
 
 **Room on the screen.** `ChoiceCards` puts each card in a column of at least 320px. Two or three
 cards stand side by side when the row has room, and the next card wraps under them. On a phone, the
