@@ -61,7 +61,7 @@ export const WORDS_PER_RULE = 60;
  * Maintained by hand. Never regenerated: a figure that rises because a tool
  * wrote it is not a decision anybody made. */
 export const RECORDED = {
-  'accessibility-floor.md': 787,
+  'accessibility-floor.md': 786,
   'account-and-settings.md': 349,
   // The owner's replacement text of Match the shape to the task, taken word for word from
   // the design round of #987, beside the field-action rule of #979.

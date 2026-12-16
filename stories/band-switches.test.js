@@ -152,6 +152,15 @@ async function walkProducts(page, name, how) {
     await page.getByRole('dialog').waitFor({ state: 'detached' });
     state = await step(page, `${name}, Escape`, state, {});
     assert.equal(state.focus, 'Menu', `${name}: Escape does not give the focus back to Menu`);
+    state = (await openMenu(page, name, how, state)).state;
+    await press(page, page.getByRole('dialog').getByRole('button', { name: /^Signed in as/ }), how);
+    await page.getByRole('menuitem', { name: 'Sign out' }).waitFor();
+    state = await step(page, `${name}, account menu`, state, { within: 'inDrawer' });
+    await press(page, page.getByRole('menuitem', { name: 'Sign out' }), how);
+    await page.getByRole('dialog').waitFor({ state: 'detached' });
+    state = await step(page, `${name}, Sign out`, state, {});
+    assert.equal(state.drawer, false, `${name}: Sign out does not close the drawer`);
+    assert.equal(state.focus, 'Menu', `${name}: the focus is not on Menu after Sign out`);
   }
 }
 

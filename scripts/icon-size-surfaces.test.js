@@ -66,7 +66,8 @@ const rel = (p) => path.relative(root, p);
 // 16 -> 18: #871's Three-column page draws the chevron of a parent row, `.tc-lay__row svg`.
 // 18 -> 16: #877 replaces the Motion guideline's curve plots with live pairs, so the width
 // and height of `.gm-plot svg` go.
-const EXPECTED_SUBJECTS = 16;
+// 16 -> 18: the Status labels guideline draws a status glyph alone at the toast's 16px, `.gl-sign svg`.
+const EXPECTED_SUBJECTS = 18;
 
 /* Every file Storybook can render, plus everything under stories/ they reach.
  * The roots are the glob .storybook/main.js declares; the closure is what makes

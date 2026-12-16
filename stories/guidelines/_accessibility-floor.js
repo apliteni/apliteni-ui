@@ -195,6 +195,8 @@ export const TAP_EXEMPT = [
 export const SPEC_CSS = `
   <style>
     .gl-stage--row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+    /* A status glyph alone draws as the toast's does: 16px × 2.25 / 24 = 1.5 CSS px. */
+    .gl-sign svg { width: var(--space-4); height: var(--space-4); stroke-width: 2.25; }
 
     /* The Do cell renders the real checkbox and REVEALS its target: the dashed
        square is the ::before src/styles/input.css declares, not a drawing of

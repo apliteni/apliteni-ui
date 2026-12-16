@@ -150,6 +150,19 @@ it('has no axe violations across the field variants', async () => {
   expect((await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
 });
 
+it('names a text area by ariaLabel in place of a visible label, and keeps its hint and error', async () => {
+  const { container } = render(<TextArea ariaLabel="Message" placeholder="Message" hint="Attach up to 5 files." error="Write a message." required />);
+  const box = screen.getByRole('textbox', { name: 'Message' });
+  expect(container.querySelector('label')).toBeNull();
+  expect(box).toBeRequired();
+  expect(box).toHaveAttribute('aria-invalid', 'true');
+  expect(box).toHaveAccessibleDescription('Write a message. Attach up to 5 files.');
+  expect((await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
+  cleanup();
+  render(<><TextArea ariaLabel="Message" aria-label="Notes" /><TextArea ariaLabel="Reply" aria-label={undefined} /><TextArea label="Notes" aria-label="Comment" /></>);
+  expect(screen.getAllByRole('textbox').map(box => box.getAttribute('aria-label'))).toEqual(['Message', 'Reply', 'Comment']);
+});
+
 it('drops the drag state when its native form resets', () => {
   const { container } = render(<form><FileField label="Attachment" /><button type="reset">Reset</button></form>);
   const field = container.querySelector('.ui-file')!;

@@ -111,7 +111,9 @@ each line of text that the button shows, and the menu has the same name.
   the drawer, as on the rail. A press on a section, Escape, a wider window or a new `pathname`
   closes the drawer, and the focus goes back to the menu button. So a pick in `bandControl` that
   changes `pathname`, such as a product switch, closes the drawer, and a pick that keeps it, such as
-  a business switch, leaves the drawer open.
+  a business switch, leaves the drawer open. A pick of an account row or Sign out also closes the
+  drawer, before the row's `onSelect` or `onSignOut` runs. If that opens a dialog, the focus goes
+  into the dialog.
 - Below 560px each band control is a 40px glyph with no border. A band action keeps a 44 by 44px tap
   zone. The search trigger shows only its glyph and keeps the same accessible name.
 - The open sidebar and the phone menu have two columns: the symbols, then the words. A sub-item

@@ -23,9 +23,9 @@ function messages(id: string, hint?: string, error?: string) {
 }
 
 // `unbound` drops the label's `for` while the field shows no control of its own, such as a file list.
-function Frame({ id, labelId, label, hint, error, required, unbound, children }: FieldMessage & { id: string; labelId?: string; required?: boolean; unbound?: boolean; children: ReactNode }) {
+function Frame({ id, labelId, label, hint, error, required, unbound, children }: Omit<FieldMessage, 'label'> & { id: string; label?: string; labelId?: string; required?: boolean; unbound?: boolean; children: ReactNode }) {
   return <div className="ui-field">
-    <label className="ui-field__label" id={labelId} htmlFor={unbound ? undefined : id}>{label}{required && <span className="ui-field__req" aria-hidden="true">*</span>}</label>
+    {label && <label className="ui-field__label" id={labelId} htmlFor={unbound ? undefined : id}>{label}{required && <span className="ui-field__req" aria-hidden="true">*</span>}</label>}
     {children}
     {error && <div id={`${id}-error`} className="ui-field__error" role="alert"
       dangerouslySetInnerHTML={{ __html: icon('alert') + esc(error) }} />}
@@ -148,10 +148,13 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   </Frame>;
 });
 
-export type TextAreaProps = FieldMessage & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, Wiring>;
-export function TextArea({ label, hint, error, required, className = '', ...props }: TextAreaProps) {
+export type TextAreaProps = Omit<FieldMessage, 'label'> & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, Wiring> & (
+  { label: string; ariaLabel?: never } |
+  { ariaLabel: string; label?: never }
+);
+export function TextArea({ label, ariaLabel, hint, error, required, className = '', ...props }: TextAreaProps) {
   const id = useId();
-  return <Frame {...{ id, label, hint, error, required }}><textarea rows={4} {...props} {...wiring(id, hint, error)} required={required}
+  return <Frame {...{ id, label, hint, error, required }}><textarea rows={4} {...props} {...wiring(id, hint, error)} required={required} aria-label={ariaLabel ?? props['aria-label']}
     className={`ui-textarea${error ? ' is-invalid' : ''} ${className}`} /></Frame>;
 }
 

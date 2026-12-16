@@ -1,5 +1,13 @@
 export const RELEASES = [
   {
+    v: '0.255.0', date: '2026-12-16',
+    changes: [
+      ['added', 'A `TextArea` under a title that names it can show no visible label. Give it `ariaLabel` in place of `label`. ([#1190](https://github.com/apliteni/apliteni-ui/pull/1190))', ['TextArea']],
+      ['changed', 'The Status labels rule lets a circled status glyph stand alone when the status word is its accessible name. ([#1192](https://github.com/apliteni/apliteni-ui/pull/1192))', []],
+      ['fixed', 'On a phone, a pick in the `AppShell` account menu closes the menu drawer, so a dialog that the row opens keeps the focus. ([#1191](https://github.com/apliteni/apliteni-ui/pull/1191))', ['AppShell']],
+    ],
+  },
+  {
     v: '0.254.0', date: '2026-12-16',
     changes: [
       ['added', 'A `Wizard` step can wait for an outside provider. It shows a grey clock and the words "Waiting for provider". ([#1182](https://github.com/apliteni/apliteni-ui/pull/1182))', ['Wizard']],

@@ -1,6 +1,8 @@
-import { afterEach, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { AppShell } from './AppShell';
+import { Modal } from './Modal';
 
 // The account menu's icons and external rows (#877). They stand apart from AppShell.test.tsx,
 // which is at its line cap in .smells.json.
@@ -34,4 +36,32 @@ it('keeps the glyphs of the own rows when a product row has one', () => {
   const menu = screen.getByRole('menu');
   expect(within(menu).getByRole('menuitem', { name: /^Theme/ }).querySelector('.ui-dropdown__ic')).not.toBeNull();
   expect(within(menu).getByRole('menuitem', { name: 'Sign out' }).querySelector('.ui-dropdown__ic')).not.toBeNull();
+});
+
+it('closes the menu drawer when a pick opens a dialog or signs out', async () => {
+  const onSignOut = vi.fn();
+  function Shell() {
+    const [open, setOpen] = useState(false);
+    return <AppShell {...props} onSignOut={onSignOut} accountItems={[{ label: 'Profile', onSelect: () => setOpen(true) }]}>
+      <Modal open={open} title="Profile" onClose={() => setOpen(false)}><button type="button">Save</button></Modal>
+    </AppShell>;
+  }
+  render(<Shell />);
+  const pickInDrawer = async (name: string) => {
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    const drawer = screen.getByRole('dialog', { name: 'apliteni-ui' });
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Signed in as Ann Lee, ann@example.com' }));
+    fireEvent.click(within(drawer).getByRole('menuitem', { name }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false'));
+  };
+  await pickInDrawer('Profile');
+  const dialogs = screen.getAllByRole('dialog');
+  expect(dialogs.map(d => d.getAttribute('aria-modal'))).toEqual(['true']);
+  expect(dialogs[0]).toHaveAccessibleName('Profile');
+  await waitFor(() => expect(within(dialogs[0]).getByRole('button', { name: 'Save' })).toHaveFocus());
+  fireEvent.keyDown(document, { key: 'Escape' });
+  await waitFor(() => expect(screen.queryAllByRole('dialog')).toHaveLength(0));
+  await pickInDrawer('Sign out');
+  expect(onSignOut).toHaveBeenCalledOnce();
+  expect(screen.queryAllByRole('dialog')).toHaveLength(0);
 });
