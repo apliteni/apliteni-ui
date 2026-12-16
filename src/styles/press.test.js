@@ -48,12 +48,12 @@ const pressFaults = (found) => found
   .filter(({ value }) => value !== 'none' && value !== 'scale(var(--press-scale))')
   .map(({ file, selector, value }) => `${file}: ${selector} presses with ${value}, not the shrink`);
 
-test('a press is the shrink or nothing, and the kit has five shrinks', () => {
+test('a press is the shrink or nothing, and the kit has six shrinks', () => {
   const found = pressTransforms();
   assert.deepEqual(pressFaults(found), []);
   const shrinks = found.filter(({ value }) => value !== 'none').map(({ selector }) => selector);
-  assert.equal(shrinks.length, 5, `the shrinks moved: ${shrinks.join(' | ')}`);
-  for (const subject of ['.ui-btn:active', '.ui-glyph-action:active:enabled', '.ui-theme-choice__option:active .ui-theme-choice__pic', '.ui-card--interactive:active', '.ui-tile:enabled:active']) {
+  assert.equal(shrinks.length, 6, `the shrinks moved: ${shrinks.join(' | ')}`);
+  for (const subject of ['.ui-btn:active', '.ui-glyph-action:active:enabled', '.ui-theme-choice__option:active .ui-theme-choice__pic', '.ui-card--interactive:active', '.ui-tile:enabled:active', '.ui-range__input:enabled:active ~ .ui-range__handle']) {
     assert.ok(shrinks.includes(subject), `${subject} no longer shrinks`);
   }
 });

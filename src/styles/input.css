@@ -496,6 +496,75 @@
 .ui-switch input:focus-visible + .ui-switch__track { outline: var(--ring); outline-offset: var(--ring-offset); }
 .ui-switch input:disabled + .ui-switch__track { opacity: 0.5; cursor: not-allowed; }
 
+.ui-range {
+  --ui-range-fill: var(--accent);
+  --ui-range-rail: var(--surface-3);
+  --ui-range-at: calc(var(--tap-min) / 2 + var(--ui-range-ratio, 0) * (100% - var(--tap-min)));
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ui-range__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+.ui-range__head > .ui-field__label { margin: 0; }
+.ui-range__value { color: var(--strong); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+.ui-range__track { position: relative; height: var(--tap-min); }
+.ui-range__track::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: var(--space-2);
+  translate: 0 -50%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(to right, var(--ui-range-fill) var(--ui-range-at), var(--ui-range-rail) var(--ui-range-at));
+}
+.ui-range__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: inherit;
+}
+.ui-range__input:enabled { cursor: pointer; }
+.ui-range__input:focus-visible { outline: none; }
+.ui-range__input::-webkit-slider-runnable-track { height: 100%; background: none; }
+.ui-range__input::-moz-range-track { height: 100%; background: none; }
+.ui-range__input::-webkit-slider-thumb { width: var(--tap-min); height: var(--tap-min); background: none; appearance: none; }
+.ui-range__input::-moz-range-thumb { width: var(--tap-min); height: var(--tap-min); border: 0; background: none; }
+.ui-range__handle {
+  position: absolute;
+  top: 50%;
+  left: var(--ui-range-at);
+  box-sizing: border-box;
+  width: var(--control-height-xs);
+  height: var(--control-height-xs);
+  translate: -50% -50%;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--control-knob);
+  pointer-events: none;
+  transition: transform var(--dur-instant) var(--ease);
+}
+.ui-range__input:focus-visible ~ .ui-range__handle { outline: var(--ring); outline-offset: var(--ring-offset); }
+.ui-range:has(.ui-range__input:focus-visible) .ui-range__track::before {
+  mask: radial-gradient(circle at var(--ui-range-at) 50%, transparent calc(var(--control-height-xs) / 2 + 2 * var(--ring-gap-width) + var(--ring-width)), #000 0);
+}
+@media (hover: hover) {
+  .ui-range__input:enabled:hover:not(:focus-visible) ~ .ui-range__handle { border-color: var(--accent); }
+}
+.ui-range__input:enabled:active ~ .ui-range__handle { transform: scale(var(--press-scale)); border-color: var(--accent); background: var(--press-fill); }
+.ui-range:has(.ui-range__input:disabled) {
+  --ui-range-fill: var(--disabled-border);
+  --ui-range-rail: var(--disabled-border);
+  /* muted-ink: state — unavailable control */ color: var(--disabled-ink);
+  cursor: not-allowed;
+}
+.ui-range:has(.ui-range__input:disabled) :is(.ui-field__label, .ui-range__value, .ui-field__hint) { /* muted-ink: state — unavailable control */ color: var(--disabled-ink); }
+.ui-range:has(.ui-range__input:disabled) .ui-range__handle { border-color: var(--disabled-border); background: var(--disabled-surface); }
+
 /* The default field is the medium step, 36px. A fixed height holds it on a touch screen,
    where field-zoom.css gives 16px text and the input's natural line box would otherwise
    grow the content past the 16px detail line. why: docs/components/forms.md#one-control-size-in-a-form */

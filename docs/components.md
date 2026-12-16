@@ -97,6 +97,7 @@ what the user sees.
 | A value that the app proposes and the user applies or dismisses | `ProposedValue` | [Proposed value](components/forms.md#proposed-value) |
 | Search a list from its toolbar | `SearchField` | [Search field](components/forms.md#search-field) |
 | A yes or no, or a set of options | `Checkbox`, `CheckList`, `Switch` | [Checkbox and switch](components/forms.md#checkbox-and-switch) |
+| One number in a range, with facts that change at each step | `RangeSlider` | [Range slider](components/forms.md#range-slider) |
 | A month, a date or a range | `DatePicker` | [Date picker](components/forms.md#date-picker) |
 | Upload a file | `FileDrop` | [File drop](components/forms.md#file-drop) |
 | Narrow a list or flip a setting | `Segmented` | [Segmented](components/forms.md#segmented) |
@@ -105,6 +106,7 @@ what the user sees.
 | Change the rows a reader selected | `SelectionBar` | [Selection bar](components/bars.md#selection-bar) |
 | A row of controls above a list | `.ui-toolbar` | [Toolbar](components/bars.md#toolbar) |
 | Group content on a surface | `Card` | [Card](components/content-and-status.md#card) |
+| A short list of ways to do one task, each row one link | `RowCard`, `RowCardList` | [Row card](components/content-and-status.md#row-card) |
 | Open the setup of a rule or a feature from a group of choices | `Tile`, `TileGrid` | [Tile](components/content-and-status.md#tile) |
 | A status or a label on a record | `Badge`, `Pill`, `StatusDot` | [Badge, pill and status dot](components/content-and-status.md#badge-pill-and-status-dot) |
 | A person | `Avatar` | [Avatar](components/content-and-status.md#avatar) |
@@ -136,9 +138,9 @@ what the user sees.
 
 - [Page structure](components/page-structure.md) — page shell, back link, route tabs, sidebar, top bar, auth shell, three-column page, split layout, footer, kit words.
 - [Actions](components/actions.md) — button, hold to confirm, dropdown, command palette.
-- [Forms](components/forms.md) — fields, proposed value, search, query search, checkbox and switch, date picker, file drop, segmented, theme choice, tabs.
+- [Forms](components/forms.md) — fields, proposed value, search, query search, checkbox and switch, range slider, date picker, file drop, segmented, theme choice, tabs.
 - [Bars](components/bars.md) — filter bar, toolbar, floating bar, selection bar.
-- [Content and status](components/content-and-status.md) — card, movable card, tile, badge and avatar, callout, banner, toast, success, loading, empty state, snippet, timeline, wizard, icon.
+- [Content and status](components/content-and-status.md) — card, movable card, row card, tile, badge and avatar, callout, banner, toast, success, loading, empty state, snippet, timeline, wizard, icon.
 - [Overlays](components/overlays.md) — modal, confirm, drawer, account window, tooltip, notification panel.
 - [Tables and figures](components/tables-and-figures.md) — data table, pagination, load more, stat bands, chart, table values.
 - [Shared helpers](components/shared-helpers.md) — escaping and URLs.
