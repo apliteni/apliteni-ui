@@ -17,6 +17,7 @@ const products = [
 ];
 const productTable = (focusable: boolean) => (
   <Card>
+    {/* Why: three rows need no search, see guidelines/dense-tables.md#give-a-long-table-its-filter-bar */}
     <DataTable caption="Products with their MRR and its last 4 weeks" rows={products} selectable={false} pager={false}
       columns={[
         { key: 'name', label: 'Product', rowHeader: true, cell: 'title' },
