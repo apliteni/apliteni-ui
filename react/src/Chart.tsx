@@ -437,6 +437,10 @@ const frameFocus = (label: string | false) => (label
   ? { className: 'ui-chart__frame ui-tip-host ui-focusable', tabIndex: 0, role: 'group', 'aria-label': label }
   : { className: 'ui-chart__frame ui-tip-host' });
 
+const scrollTab = (overflows: boolean, focusable: boolean) => (overflows ? 0 : focusable ? -1 : undefined);
+const withValue = (marks: Mark[], column: number) => (marks.length && !marks.some((m) => m.column === column)
+  ? Math.min(...marks.filter((m) => m.column > column).map((m) => m.column), Math.max(...marks.map((m) => m.column)))
+  : column);
 const spreadCentre = (column: number, count: number, inset: number, width: number) =>
   (count > 1 ? inset + (column * (width - inset * 2)) / (count - 1) : width / 2);
 
@@ -1274,7 +1278,7 @@ export function Chart(props: ChartProps) {
       setWidth(el.clientWidth);
       setSpanWidth(el.getBoundingClientRect().width);
       setBoxWidth(box.clientWidth);
-      setOverflows(box.scrollWidth > box.clientWidth);
+      setOverflows(!inline && box.scrollWidth > box.clientWidth);
     };
     read();
     if (typeof ResizeObserver === 'undefined') return;
@@ -1282,7 +1286,7 @@ export function Chart(props: ChartProps) {
     observer.observe(el);
     observer.observe(box);
     return () => observer.disconnect();
-  }, [frame, asTable, plotWidth, boxWidth, roomEnd]);
+  }, [frame, asTable, plotWidth, boxWidth, roomEnd, inline]);
 
   return (
     <div
@@ -1318,7 +1322,7 @@ export function Chart(props: ChartProps) {
         onFocus={(event) => {
           if (event.target !== event.currentTarget) return;
           if (pointerFocus.current) { pointerFocus.current = false; return; }
-          const column = inView(cursor);
+          const column = withValue(marks, inView(cursor));
           const id = lead(column)?.id;
           // The browser moves the frame into view after this handler. On a rows
           // look the open row can still be under the view, so it follows.
@@ -1355,7 +1359,7 @@ export function Chart(props: ChartProps) {
         <div
           ref={scroller}
           className={cx('ui-chart__scroll', overflows && 'ui-focusable')}
-          tabIndex={overflows ? 0 : -1}
+          tabIndex={scrollTab(overflows, focusable)}
           role={overflows ? 'region' : undefined}
           aria-label={overflows ? `${title}. Scroll for more ${noun}.` : undefined}
           onScroll={() => {

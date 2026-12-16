@@ -1,5 +1,5 @@
 // Why: JSDOM lays out nothing, so these tests read the drawn geometry and the CSS rules, not the painted pixels.
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { eur, hover, markEl, periods, plot, series } from './test/chart-fixtures
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 const css = read('../../src/styles/chart.css');
 
-afterEach(() => { cleanup(); document.head.replaceChildren(); });
+afterEach(() => { cleanup(); document.head.replaceChildren(); vi.restoreAllMocks(); });
 
 it('an inline line draws its line and fill at text size, edge to edge, with no axis, labels, table, casing, cross or scroll stop', () => {
   document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
@@ -52,6 +52,7 @@ it.each([
   const chartFrame = container.querySelector('.ui-chart__frame')!;
   expect(chartFrame).not.toHaveAttribute('tabindex');
   expect(chartFrame).not.toHaveClass('ui-focusable');
+  expect(container.querySelector('.ui-chart__scroll'), 'a tap cannot focus the scroll area').not.toHaveAttribute('tabindex');
   expect(screen.queryByRole('group')).toBeNull();
   expect(plot()).toHaveAccessibleName(name);
   expect(container.querySelectorAll('[aria-label]'), 'one accessible name').toHaveLength(1);
@@ -64,4 +65,31 @@ it.each([
 
   hover(container.querySelector('[data-mark]')!.getAttribute('data-mark')!);
   expect(screen.getByRole('tooltip'), 'a pointer still opens the readout').toBeVisible();
+});
+
+it('an inline readout opens against the whole 24px chart, and focus opens it on the first period with a value', async () => {
+  const user = userEvent.setup();
+  const { container } = render(
+    <Chart variant="line" look="inline" title="Income" periods={periods} format={eur}
+      series={[{ id: 'income', name: 'Income', values: [Number.NaN, Number.NaN, 1400, 900] }]} />,
+  );
+  await user.tab();
+  expect(container.querySelector('.ui-chart__frame')).toHaveFocus();
+  expect(screen.getByRole('tooltip').querySelector('.ui-tip__label')).toHaveTextContent('Mar 2026');
+  for (const anchor of container.querySelectorAll('.ui-chart__anchor')) {
+    expect(anchor, 'the readout clears the line, the ring and the row').toHaveAttribute('y', '0');
+    expect(anchor).toHaveAttribute('height', '24');
+  }
+});
+
+it('an inline chart wider than its cell is no scroll region and no Tab stop, because it does not scroll', () => {
+  document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
+  vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(200);
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(96);
+  const { container } = render(
+    <Chart variant="line" look="inline" title="Income" periods={periods} format={eur} focusable={false}
+      series={[{ id: 'income', name: 'Income', values: [1200, 1300, 1400, 900] }]} />,
+  );
+  expect(screen.queryByRole('region')).toBeNull();
+  expect(container.querySelector('.ui-chart__scroll')).not.toHaveAttribute('tabindex');
 });

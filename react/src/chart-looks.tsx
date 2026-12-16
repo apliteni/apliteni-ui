@@ -328,7 +328,7 @@ export function lookMarks(g: LookGeometry): Mark[] {
       value: look.stacked ? look.totals[i] : first,
       rows: look.look === 'inline' && look.layers.length === 1 ? undefined : columnRows(g, i),
       total: look.stacked ? format(look.totals[i]) : undefined,
-      x: g.centre(i) - 2, y: g.y(top) - lift, w: 4, h: 0,
+      x: g.centre(i) - 2, w: 4, ...look.look === 'inline' ? { y: 0, h: plotHeight } : { y: g.y(top) - lift, h: 0 },
       hit: { x: i * colWidth, y: pad, w: colWidth, h: Math.max(plotHeight - pad * 2, g.target) },
       estimated: label.estimated,
     } satisfies Mark;

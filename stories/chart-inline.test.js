@@ -45,6 +45,13 @@ const readPage = () => {
     focus: document.activeElement?.closest('.ui-chart') ? document.activeElement.className : null,
     tip: tip && getComputedStyle(tip).display !== 'none' && tip.getBoundingClientRect().height > 0
       ? tip.textContent : null,
+    cover: (() => {
+      const svg = document.querySelector('.ui-chart--line-inline .ui-chart__svg')?.getBoundingClientRect();
+      const box = tip?.getBoundingClientRect();
+      if (!svg || !box || !box.height) return 0;
+      const mid = svg.top + svg.height / 2;
+      return Math.max(0, Math.min(box.bottom, mid + 12) - Math.max(box.top, mid - 12));
+    })(),
     cls: window.__cls ?? 0,
     fixed,
   };
@@ -111,11 +118,13 @@ async function walk(browser, options, port, name, how) {
         const shown = await page.evaluate(readPage);
         checkPage(label, before, shown);
         assert.match(shown.tip ?? '', /7 to 13 Dec/, `${label}: the readout shows ${shown.tip}`);
+        assert.ok(shown.cover <= 1, `${label}: the readout covers ${shown.cover}px of the 24px chart`);
       }
       await page.keyboard.press('Escape');
       const closed = await page.evaluate(readPage);
       checkPage(label, before, closed);
       if (how === 'key' && kind === 'stop') assert.ok(closed.focus, `${label}: Escape moved the focus out of the chart`);
+      if (kind === 'none') assert.equal(closed.focus, null, `${label}: a tap and a key left the focus on the chart`);
       assert.equal(closed.tip, null, `${label}: Escape left the readout open`);
     } finally {
       await ctx.close();

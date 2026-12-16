@@ -21,7 +21,7 @@ const productTable = (focusable: boolean) => (
     <DataTable caption="Products with their MRR and its last 4 weeks" rows={products} selectable={false} pager={false} scroll
       columns={[
         { key: 'name', label: 'Product', rowHeader: true, cell: 'title' },
-        { key: 'mrr', label: 'MRR', num: true, render: (row) => <NumericValue value={eur(row.mrr)} /> },
+        { key: 'mrr', label: 'MRR', num: true, render: (row) => <NumericValue value={row.mrr.toLocaleString('en-US')} unit="EUR" /> },
         { key: 'weeks', label: 'Last 4 weeks', render: (row) => (
           <Chart variant="line" look="inline" focusable={focusable} title={`${row.name} MRR, last 4 weeks`} periods={WEEKS}
             series={[{ id: 'mrr', name: 'MRR', values: row.weeks, tone: 'accent' }]} format={eur} />

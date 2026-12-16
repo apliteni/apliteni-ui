@@ -399,11 +399,13 @@ and zero always prints. The readout and the table keep the full name.
 row. The chart draws the line and its fill, 24px high and 24px wide for each period. It has no axis,
 no period labels, no table switch and no scroll. On a phone with a touch screen, a tap reaches the
 chart over 44px of height, but the chart keeps 24px in the row, so the row stays at most 60px. The line runs from edge to edge, 5px inside the chart. A missing value
-breaks the line, and its period has no readout. The chart writes no value on the line, so put the
-latest value in the cell next to the chart. A hover or a tap shows the period and its value.
+breaks the line, and its period has no readout. Keyboard focus opens the readout on the first period
+with a value. The chart writes no value on the line, so put the
+latest value in the cell next to the chart. A hover or a tap shows the period and its value. The
+readout opens above or below the whole chart, so it covers neither the line nor the row's figure.
 
 **Out of the Tab order.** Set `focusable={false}` to keep a chart out of the Tab order, for example
-when each row of a table has a chart. The chart then has no focus ring and no keyboard readout. A
+when each row of a table has a chart. The chart then has no focus ring and no keyboard readout, also after a tap. A
 screen reader reads the chart's name once, followed by each period and its value. A hover or a tap
 still opens the readout. A chart that scrolls keeps its scroll area in the Tab order. A `flow` chart
 has no `focusable`.
