@@ -22,3 +22,11 @@ export const OptionWidth: StoryObj<typeof Dropdown> = {
     ]} />
   </div>,
 };
+
+export const FractionalWidth: StoryObj<typeof Dropdown> = {
+  args: {
+    ariaLabel: 'Workspace', size: 'sm', search: true,
+    items: ['Willow Billing', 'Cobalt Desk', 'Maple Tally'].map(label => ({ label, value: label })),
+  },
+  render: args => <div className="ui-toolbar"><Dropdown {...args} /></div>,
+};

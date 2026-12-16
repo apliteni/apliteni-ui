@@ -304,6 +304,20 @@ Galaxy Z Fold 7, Fold 7 Cover, Flip 7 and Flip 7 Cover. `CHART_INLINE=phone` run
 portrait and landscape only. Report the result in the PR. CI skips this check because Playwright is
 not a dependency. It checks Chromium only, in the light theme with the default accent.
 
+## Check the dropdown width locally
+
+Before opening a PR that changes how a search `Dropdown` measures its option width, run
+`npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js DROPDOWN_WIDTH=1 node --test stories/dropdown-width.test.js`.
+It opens the Fractional width story of Dropdown width by key, by pointer and under reduced motion,
+searches and closes with Escape. It checks that no option wraps and that a search keeps the width.
+It runs on the devices of the chart in a table row check. `DROPDOWN_WIDTH=phone` runs the phone in
+portrait and landscape only. Set `UI_CHROME` when the Chromium of that Playwright is not installed.
+Report the result in the PR. CI skips this check because Playwright is not a dependency. It checks
+Chromium only, in the light theme with the default accent. In Chromium, an option that is 1/64px
+too wide stays on one line and an option that is 3/64px too wide wraps. The widest option of the
+story gives a panel of 144.17px.
+
 ## Check the code smell limits locally
 
 `.smells.json` records the limits of the React workspace's TypeScript: function lines, complexity,
