@@ -1,0 +1,53 @@
+.ui-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--panel-sm)), 1fr));
+  gap: var(--space-6);
+}
+.ui-choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  margin: 0;
+  overflow: clip;
+}
+.ui-choice__art {
+  display: grid;
+  place-items: center;
+  margin: calc(-1 * var(--ui-card-pad-block)) calc(-1 * var(--ui-card-inset)) var(--space-2);
+  padding-block: var(--space-8);
+  background: color-mix(in srgb, var(--accent) var(--card-tint), var(--surface)); /* code-bg: inherit — a picture band, with no text on it. */
+}
+.ui-choice__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.ui-choice__head > .ui-card__title {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ui-choice__facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.ui-choice__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-block-start: auto;
+  padding-block-start: var(--space-2);
+}
+.ui-choice__reason {
+  flex: 1 1 100%;
+  margin: 0;
+}
