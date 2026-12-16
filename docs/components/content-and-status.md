@@ -232,6 +232,42 @@ no scrollbar, as a table's card does. A column's title row stands 8px above its 
 gap between two cards wider, such as 12px, and between two columns wider again, such as 24px, so each title
 groups with its own column.
 
+## Choice card
+
+Use `ChoiceCard` for two or three ways to do one task, when a picture tells the ways apart, such as
+Upload files, Forward by email and Invite your accountant. Put the cards in one `ChoiceCards` row.
+For options of one setting, use a [`CheckList`](forms.md#checkbox-and-switch) with blocks.
+
+```tsx
+<ChoiceCards>
+  <ChoiceCard title="Upload files" badge={<Badge variant="success">Ready now</Badge>} art="invoices"
+    facts={['PDF, JPG and PNG files', 'Up to 50 files at one time']} primary action={{ label: 'Upload', onSelect: upload }} />
+  <ChoiceCard title="Forward by email" art="inbox" facts={['No file limit']}
+    action={{ label: 'Get the address', onSelect: showAddress }} link={{ label: 'How it works', href: '/help/email' }}
+    blocked={onStarter ? { reason: 'Email import is not in the Starter plan.', link: { label: 'See plans', href: '/plans' } } : undefined} />
+</ChoiceCards>
+```
+
+**What the user sees.** Each choice is a soft card. `art` stands first, on an accent-tinted band
+across the top of the card. A string names a kit illustration, as in `EmptyState`. Any other node,
+such as an `Avatar`, is drawn as it is. The title, which is an `h2` unless `level` says otherwise,
+stands on one line with its `badge`. Up to 3 `facts` follow as plain lines. A fourth fact does not
+show. `action` is a secondary button, or the primary button with `primary`. Give `primary` to the
+first card only, so that the row has one primary action. `link` is a link button after it. The
+actions stand at the end of the card, so the cards of one row end on one line. With `blocked`, the
+card shows its reason and one link in place of the actions. A card with no actions, such as a
+preview beside a form, shows no action row.
+
+**Keyboard and screen reader.** The card is not a control and takes no Tab stop. Only its buttons
+and links take a press, with their own focus ring, hover, pressed and disabled states. Tab reaches
+them in reading order. Each card is an `article` that its title names. The picture is hidden from
+assistive technology. `onSelect` runs on a click, Enter and Space, and never on a `disabled`
+action.
+
+**Room on the screen.** `ChoiceCards` puts each card in a column of at least 320px. Two or three
+cards stand side by side when the row has room, and the next card wraps under them. On a phone, the
+cards stand in one column. A long title or fact wraps inside its card.
+
 ## Badge, pill and status dot
 
 `Badge` is the status of a record, such as Paid or Overdue. `Pill` is a `live` or `soon` marker on a
