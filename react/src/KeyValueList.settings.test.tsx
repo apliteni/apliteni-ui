@@ -42,7 +42,7 @@ it('sets each setting row as a label and a hint, then the value in its own colum
   ]);
   const edit = screen.getByRole('button', { name: 'Edit Trading name' });
   expect(edit).toHaveClass('ui-btn--link');
-  expect(edit.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  expect(edit.querySelector('svg')).toBeNull();
   expect(edit.parentElement).toHaveClass('ui-kv__act');
   expect(edit.closest('dd')!.firstElementChild).toHaveClass('ui-kv__value');
   expect([...document.querySelectorAll('.ui-kv__value .ui-kv__line')].map(line => line.textContent)).toEqual(['Northwind Studio Ltd', 'Northwind', '12 Quay Road', 'Northport NP4 2AB']);

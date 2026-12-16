@@ -43,7 +43,9 @@ const readPage = () => {
     fixed[window.__fixedIds.get(el)] = [r.left, r.top];
   }
   const steps = document.querySelector('ol[aria-label="Setup steps"]');
-  const provider = document.querySelector('section[aria-labelledby]');
+  const wizard = steps.closest('.ui-wizard');
+  const provider = [...document.querySelectorAll('section[aria-labelledby]')]
+    .find((el) => document.getElementById(el.getAttribute('aria-labelledby'))?.textContent === 'Harbor Bank');
   const box = (el) => {
     const r = el.getBoundingClientRect();
     return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
@@ -59,13 +61,14 @@ const readPage = () => {
     cls: window.__cls ?? 0,
     fixed,
     wide: innerWidth > 860,
-    steps: box(steps),
+    steps: box(wizard),
     provider: box(provider),
     inSteps: Boolean(steps.contains(active)),
     focus: active?.getAttribute('aria-label') ?? active?.textContent?.trim() ?? null,
     open: [...steps.querySelectorAll('[aria-expanded="true"]')].map((el) => el.getAttribute('aria-label')),
+    current: [...steps.querySelectorAll('[aria-current="step"]')].map((el) => el.getAttribute('aria-label')),
     coarse: matchMedia('(pointer: coarse)').matches,
-    targets: [...steps.querySelectorAll('button:not(:disabled)')].filter((el) => el.getClientRects().length > 0).map(target),
+    targets: [...wizard.querySelectorAll('button:not(:disabled)')].filter((el) => el.getClientRects().length > 0).map(target),
   };
 };
 
@@ -108,9 +111,11 @@ async function press(page, locator, how) {
   }
 }
 
-const REVIEW = '3. Account review, Waiting for provider, step 3 of 5';
-const BLOCKED = '4. Identity check, Blocked, step 4 of 5';
-const WAITING = '4. Identity check, Waiting for provider, step 4 of 5';
+const BLOCKED = '3. Identity check, Blocked, step 3 of 4';
+const WAITING = '3. Identity check, Waiting for provider, step 3 of 4';
+const CHECK = '4. Check, To do, step 4 of 4';
+const CHECKING = '4. Check, Current, step 4 of 4';
+const BUSINESS = '1. Business, Current, step 1 of 4';
 
 async function walk(page, name, how) {
   let state = await step(page, `${name}, load`, await read(page), {});
@@ -120,11 +125,7 @@ async function walk(page, name, how) {
   } else {
     assert.ok(state.provider.top >= state.steps.bottom, `${name}: the provider details do not stand below the steps`);
   }
-  assert.deepEqual(state.open, ['2. Bank connection, Current, step 2 of 5'], `${name}: the current step is not open at the load`);
-
-  await press(page, page.getByRole('button', { name: REVIEW }), how);
-  state = await step(page, `${name}, open the waiting step`, state, { within: 'inSteps' });
-  assert.deepEqual(state.open, [REVIEW], `${name}: the waiting step did not open`);
+  assert.deepEqual(state.open, ['2. Bank account, Current, step 2 of 4'], `${name}: the current step is not open at the load`);
 
   await press(page, page.getByRole('button', { name: BLOCKED }), how);
   state = await step(page, `${name}, open the blocked step`, state, { within: 'inSteps' });
@@ -137,6 +138,15 @@ async function walk(page, name, how) {
   await page.keyboard.press('Escape');
   state = await step(page, `${name}, Escape`, state, { within: 'inSteps' });
   assert.deepEqual(state.open, [WAITING], `${name}: Escape changed the open step`);
+
+  await press(page, page.getByRole('button', { name: CHECK }), how);
+  state = await step(page, `${name}, open the check`, state, { within: 'inSteps' });
+  assert.deepEqual([state.open, state.current], [[CHECKING], [CHECKING]], `${name}: the open step and the current step differ in the check`);
+  await press(page, page.getByRole('button', { name: 'Edit Business' }), how);
+  await page.getByRole('button', { name: BUSINESS }).waitFor();
+  state = await step(page, `${name}, Edit Business`, state, { within: 'inSteps' });
+  assert.deepEqual([state.open, state.current], [[BUSINESS], [BUSINESS]], `${name}: Edit Business did not open the Business step as the current step`);
+  assert.equal(state.focus, BUSINESS, `${name}: the focus did not go to the Business step after Edit`);
 }
 
 let pw = null;

@@ -224,7 +224,7 @@ function FactEnd({ row, lab, shown, status, onToggle, onOpen, onRetry, focusAfte
   return <dd className="ui-kv__end">
     {value}
     <div className="ui-kv__act">
-      <Button ref={link} variant="link" size="sm" iconRight="chevronRight" id={`${lab}-act`} aria-labelledby={`${lab}-act ${lab}`}
+      <Button ref={link} variant="link" size="sm" id={`${lab}-act`} aria-labelledby={`${lab}-act ${lab}`}
         onClick={() => (mode === 'edit' && row.onEdit ? row.onEdit() : onOpen(mode))}>{name}</Button>
       <span role="status" className={status === 'failed' ? 'ui-kv__status ui-kv__status--failed' : 'ui-kv__status'}>
         {status && words[status === 'failed' ? 'notSaved' : status]}

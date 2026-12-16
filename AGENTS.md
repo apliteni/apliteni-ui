@@ -281,10 +281,11 @@ dependency. It checks Chromium only, in the light theme with the default accent.
 Before opening a PR that changes the Payout setup showcase or the step states of `Wizard`, run
 `npm run build-storybook`, then
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js PAYOUT_SETUP=1 node --test stories/payout-setup.test.js`.
-It opens the waiting step, opens the blocked step, presses Upload and presses Escape, by key, by
-pointer and under reduced motion. It checks that the provider details stand beside the steps above
-860px and below them at 860px or narrower, that the focus stays in the steps, and that each step
-has a 44px target to a coarse pointer. It runs on the devices of the rule start dialog check.
+It opens the blocked step, presses Upload, presses Escape, opens the Check step and presses Edit
+Business, by key, by pointer and under reduced motion. It checks that the provider details stand
+beside the steps above 860px and below them at 860px or narrower, that the focus stays in the steps,
+that the open step is the current step, and that each button of the wizard has a 44px target to a
+coarse pointer. It runs on the devices of the rule start dialog check.
 `PAYOUT_SETUP=phone` runs the phone in portrait and landscape only. Set `UI_CHROME` when the
 Chromium of that Playwright is not installed. Report the result in the PR. CI skips this check
 because Playwright is not a dependency. It checks Chromium only, in the light theme with the

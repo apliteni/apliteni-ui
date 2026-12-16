@@ -30,13 +30,13 @@
 
 <!-- rule: purposeful-accent -->
 
-**Rule:** Use at most one primary button per preview, secondary or ghost buttons for other actions, and neutral ink for labels and values.
+**Rule:** Use at most one primary button per preview, secondary, ghost or link buttons for other actions, and neutral ink for labels and values.
 
 **Why:** One accented action is easier to find than several competing actions.
 
 **Do:** Make Open payout primary and Copy reference secondary. Keep the amount and date neutral.
 
-**Don't:** Make both actions primary or colour every label and value with the accent.
+**Don't:** Make both actions primary or give each label and value the accent.
 
 **Except:** Keep Badge success, pending and danger for their named statuses, and never replace them with the accent. A proposed value's gradient ink may hold the accent (#888).
 

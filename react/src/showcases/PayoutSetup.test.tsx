@@ -9,31 +9,44 @@ describe('payout setup showcase', () => {
   it('lists the steps first, with each state by name, and the provider details after them', () => {
     render(<PayoutSetup />);
     expect(steps().map((step) => step.getAttribute('aria-label'))).toEqual([
-      '1. Business details, Done, step 1 of 5', '2. Bank connection, Current, step 2 of 5',
-      '3. Account review, Waiting for provider, step 3 of 5', '4. Identity check, Blocked, step 4 of 5',
-      '5. Start payouts, To do, step 5 of 5']);
+      '1. Business, Done, step 1 of 4', '2. Bank account, Current, step 2 of 4',
+      '3. Identity check, Blocked, step 3 of 4', '4. Check, To do, step 4 of 4']);
     const provider = screen.getByRole('region', { name: 'Harbor Bank' });
     expect(screen.getByRole('list', { name: 'Setup steps' }).compareDocumentPosition(provider)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect([...provider.querySelectorAll('dt')].map((term) => term.textContent)).toEqual(['Sent', 'Reference']);
-    expect(screen.getByRole('button', { name: 'Start payouts' })).toBeDisabled();
   });
 
   it('says who acts and how long it takes on a waiting step, with no action', async () => {
     const user = userEvent.setup();
-    render(<PayoutSetup />);
+    render(<PayoutSetup uploaded />);
     await user.click(steps()[2]);
-    const panel = screen.getByRole('region', { name: /^3\. Account review/ });
-    expect(panel).toHaveTextContent('Harbor Bank reviews the account. This usually takes 2 to 3 business days.');
+    const panel = screen.getByRole('region', { name: /^3\. Identity check/ });
+    expect(panel).toHaveTextContent('Harbor Bank checks the document. This usually takes 1 business day.');
     expect(within(panel).queryByRole('button')).toBeNull();
   });
 
   it('moves the identity check from Blocked to Waiting for provider after Upload, and keeps the focus in the steps', async () => {
     const user = userEvent.setup();
     render(<PayoutSetup />);
-    await user.click(steps()[3]);
+    await user.click(steps()[2]);
     await user.click(screen.getByRole('button', { name: 'Upload' }));
-    expect(steps()[3]).toHaveAttribute('aria-label', '4. Identity check, Waiting for provider, step 4 of 5');
-    expect(screen.getByRole('region', { name: /^4\. Identity check/ })).toHaveTextContent('Harbor Bank checks the document.');
-    expect(steps()[3]).toHaveFocus();
+    expect(steps()[2]).toHaveAttribute('aria-label', '3. Identity check, Waiting for provider, step 3 of 4');
+    expect(screen.getByRole('region', { name: /^3\. Identity check/ })).toHaveTextContent('Harbor Bank checks the document.');
+    expect(steps()[2]).toHaveFocus();
+  });
+
+  it('shows each fact of the check by its group, and Edit Business opens the Business step as the current step', async () => {
+    const user = userEvent.setup();
+    render(<PayoutSetup />);
+    await user.click(steps()[3]);
+    expect(steps()[3]).toHaveAttribute('aria-label', '4. Check, Current, step 4 of 4');
+    expect(steps()[1]).toHaveAttribute('aria-label', '2. Bank account, To do, step 2 of 4');
+    expect(screen.getByRole('region', { name: 'Business' })).toHaveTextContent('Legal nameCedar Tools LtdCountrySpain');
+    expect(screen.getByRole('button', { name: 'Start payouts' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Edit Business' }));
+    expect(steps()[0]).toHaveAttribute('aria-label', '1. Business, Current, step 1 of 4');
+    expect(steps().filter((step) => step.getAttribute('aria-current') === 'step')).toEqual([steps()[0]]);
+    expect(screen.getByRole('textbox', { name: 'Legal name' })).toBeVisible();
+    expect(steps()[0]).toHaveFocus();
   });
 });

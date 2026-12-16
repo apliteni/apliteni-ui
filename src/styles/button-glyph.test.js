@@ -48,21 +48,24 @@ const hovered = async () => {
   const dom = new JSDOM(`<style>${css.replaceAll(':hover', '.is-hover')}</style>${html}`);
   try {
     const button = dom.window.document.querySelector('.ui-btn--link');
-    button.classList.add('is-hover');
     const label = button.querySelector('.ui-btn__label');
     const style = (el) => dom.window.getComputedStyle(el);
+    const rest = { color: style(button).color, thickness: style(label).textDecorationThickness };
+    button.classList.add('is-hover');
     return {
+      rest,
       button: style(button).textDecoration,
       color: style(button).color,
       label: style(label).textDecoration,
       offset: style(label).textUnderlineOffset,
+      thickness: style(label).textDecorationThickness,
     };
   } finally {
     dom.window.close();
   }
 };
 
-test('a hovered link button underlines its label once, at the label offset', async () => {
+test('a link button keeps the body ink, and on hover underlines its label once, 2px thick, at the label offset', async () => {
   const found = await hovered();
   assert.ok(!/underline/.test(found.button), `the button draws a second underline: ${found.button}`);
   assert.match(found.label, /underline/);
@@ -70,7 +73,8 @@ test('a hovered link button underlines its label once, at the label offset', asy
   // property by selector. It takes the last --btn-font in the sheet, which is the form
   // rule's 15px --text-base (#987), so 0.2em reads 3px.
   assert.equal(found.offset, '3px', 'the underline sits 0.2em under the label');
-  assert.equal(found.color, 'rgb(255, 255, 255)');
+  assert.deepEqual([found.rest.color, found.color], ['rgb(233, 231, 240)', 'rgb(233, 231, 240)'], 'the link button keeps the body ink at rest and on hover');
+  assert.deepEqual([found.rest.thickness, found.thickness], ['auto', '2px'], 'the underline grows to 2px on hover');
 });
 
 // An sm button and a small pill dropdown trigger stand level at 32px. #814
