@@ -1,0 +1,914 @@
+[
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "light",
+  "hash": "#check",
+  "sideways": false,
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "disclosures": 1,
+  "coarse": true,
+  "edits": [
+   {
+    "name": "Edit Business",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     313,
+     304,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   },
+   {
+    "name": "Edit Bank account",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     313,
+     438,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   },
+   {
+    "name": "Edit Schedule",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     313,
+     572,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   }
+  ],
+  "bodyInk": "rgb(12, 14, 19)",
+  "primary": [
+   "Start payouts"
+  ],
+  "accentInks": 0,
+  "file": "2-final-check-f.html"
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "light",
+  "hash": "#check",
+  "sideways": false,
+  "scrollWidth": 844,
+  "clientWidth": 844,
+  "disclosures": 1,
+  "coarse": true,
+  "edits": [
+   {
+    "name": "Edit Business",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     749,
+     312,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   },
+   {
+    "name": "Edit Bank account",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     749,
+     446,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   },
+   {
+    "name": "Edit Schedule",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     749,
+     580,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   }
+  ],
+  "bodyInk": "rgb(12, 14, 19)",
+  "primary": [
+   "Start payouts"
+  ],
+  "accentInks": 0,
+  "file": "2-final-check-f.html"
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "light",
+  "hash": "#check",
+  "sideways": false,
+  "scrollWidth": 1265,
+  "clientWidth": 1265,
+  "disclosures": 1,
+  "coarse": false,
+  "edits": [
+   {
+    "name": "Edit Business",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     950,
+     312,
+     49,
+     32
+    ],
+    "tap": [
+     "auto",
+     "auto"
+    ],
+    "tapContent": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     950,
+     446,
+     49,
+     32
+    ],
+    "tap": [
+     "auto",
+     "auto"
+    ],
+    "tapContent": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     950,
+     580,
+     49,
+     32
+    ],
+    "tap": [
+     "auto",
+     "auto"
+    ],
+    "tapContent": "none"
+   }
+  ],
+  "bodyInk": "rgb(12, 14, 19)",
+  "primary": [
+   "Start payouts"
+  ],
+  "accentInks": 0,
+  "file": "2-final-check-f.html"
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "dark",
+  "hash": "#check",
+  "sideways": false,
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "disclosures": 1,
+  "coarse": true,
+  "edits": [
+   {
+    "name": "Edit Business",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     313,
+     304,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   },
+   {
+    "name": "Edit Bank account",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     313,
+     438,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   },
+   {
+    "name": "Edit Schedule",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     313,
+     572,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   }
+  ],
+  "bodyInk": "rgb(255, 255, 255)",
+  "primary": [
+   "Start payouts"
+  ],
+  "accentInks": 0,
+  "file": "2-final-check-f.html"
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "dark",
+  "hash": "#check",
+  "sideways": false,
+  "scrollWidth": 844,
+  "clientWidth": 844,
+  "disclosures": 1,
+  "coarse": true,
+  "edits": [
+   {
+    "name": "Edit Business",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     749,
+     312,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   },
+   {
+    "name": "Edit Bank account",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     749,
+     446,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   },
+   {
+    "name": "Edit Schedule",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     749,
+     580,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   }
+  ],
+  "bodyInk": "rgb(255, 255, 255)",
+  "primary": [
+   "Start payouts"
+  ],
+  "accentInks": 0,
+  "file": "2-final-check-f.html"
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "dark",
+  "hash": "#check",
+  "sideways": false,
+  "scrollWidth": 1265,
+  "clientWidth": 1265,
+  "disclosures": 1,
+  "coarse": false,
+  "edits": [
+   {
+    "name": "Edit Business",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     950,
+     312,
+     49,
+     32
+    ],
+    "tap": [
+     "auto",
+     "auto"
+    ],
+    "tapContent": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     950,
+     446,
+     49,
+     32
+    ],
+    "tap": [
+     "auto",
+     "auto"
+    ],
+    "tapContent": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     950,
+     580,
+     49,
+     32
+    ],
+    "tap": [
+     "auto",
+     "auto"
+    ],
+    "tapContent": "none"
+   }
+  ],
+  "bodyInk": "rgb(255, 255, 255)",
+  "primary": [
+   "Start payouts"
+  ],
+  "accentInks": 0,
+  "file": "2-final-check-f.html"
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "light",
+  "hash": "#check",
+  "sideways": false,
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "disclosures": 1,
+  "coarse": true,
+  "edits": [
+   {
+    "name": "Edit Business",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     313,
+     304,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   },
+   {
+    "name": "Edit Bank account",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     313,
+     420,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   },
+   {
+    "name": "Edit Schedule",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     313,
+     536,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   }
+  ],
+  "bodyInk": "rgb(12, 14, 19)",
+  "primary": [
+   "Start payouts"
+  ],
+  "accentInks": 0,
+  "file": "2-final-check-g.html"
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "light",
+  "hash": "#check",
+  "sideways": false,
+  "scrollWidth": 844,
+  "clientWidth": 844,
+  "disclosures": 1,
+  "coarse": true,
+  "edits": [
+   {
+    "name": "Edit Business",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     46,
+     342,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   },
+   {
+    "name": "Edit Bank account",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     46,
+     426,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   },
+   {
+    "name": "Edit Schedule",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     46,
+     510,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   }
+  ],
+  "bodyInk": "rgb(12, 14, 19)",
+  "primary": [
+   "Start payouts"
+  ],
+  "accentInks": 0,
+  "file": "2-final-check-g.html"
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "light",
+  "hash": "#check",
+  "sideways": false,
+  "scrollWidth": 1265,
+  "clientWidth": 1280,
+  "disclosures": 1,
+  "coarse": false,
+  "edits": [
+   {
+    "name": "Edit Business",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     266,
+     342,
+     49,
+     32
+    ],
+    "tap": [
+     "auto",
+     "auto"
+    ],
+    "tapContent": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     266,
+     426,
+     49,
+     32
+    ],
+    "tap": [
+     "auto",
+     "auto"
+    ],
+    "tapContent": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     266,
+     510,
+     49,
+     32
+    ],
+    "tap": [
+     "auto",
+     "auto"
+    ],
+    "tapContent": "none"
+   }
+  ],
+  "bodyInk": "rgb(12, 14, 19)",
+  "primary": [
+   "Start payouts"
+  ],
+  "accentInks": 0,
+  "file": "2-final-check-g.html"
+ },
+ {
+  "width": 390,
+  "height": 844,
+  "theme": "dark",
+  "hash": "#check",
+  "sideways": false,
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "disclosures": 1,
+  "coarse": true,
+  "edits": [
+   {
+    "name": "Edit Business",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     313,
+     304,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   },
+   {
+    "name": "Edit Bank account",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     313,
+     420,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   },
+   {
+    "name": "Edit Schedule",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     313,
+     536,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   }
+  ],
+  "bodyInk": "rgb(255, 255, 255)",
+  "primary": [
+   "Start payouts"
+  ],
+  "accentInks": 0,
+  "file": "2-final-check-g.html"
+ },
+ {
+  "width": 844,
+  "height": 390,
+  "theme": "dark",
+  "hash": "#check",
+  "sideways": false,
+  "scrollWidth": 844,
+  "clientWidth": 844,
+  "disclosures": 1,
+  "coarse": true,
+  "edits": [
+   {
+    "name": "Edit Business",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     46,
+     342,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   },
+   {
+    "name": "Edit Bank account",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     46,
+     426,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   },
+   {
+    "name": "Edit Schedule",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     46,
+     510,
+     49,
+     32
+    ],
+    "tap": [
+     "47.4688px",
+     "44px"
+    ],
+    "tapContent": "\"\""
+   }
+  ],
+  "bodyInk": "rgb(255, 255, 255)",
+  "primary": [
+   "Start payouts"
+  ],
+  "accentInks": 0,
+  "file": "2-final-check-g.html"
+ },
+ {
+  "width": 1280,
+  "height": 800,
+  "theme": "dark",
+  "hash": "#check",
+  "sideways": false,
+  "scrollWidth": 1265,
+  "clientWidth": 1280,
+  "disclosures": 1,
+  "coarse": false,
+  "edits": [
+   {
+    "name": "Edit Business",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     266,
+     342,
+     49,
+     32
+    ],
+    "tap": [
+     "auto",
+     "auto"
+    ],
+    "tapContent": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     266,
+     426,
+     49,
+     32
+    ],
+    "tap": [
+     "auto",
+     "auto"
+    ],
+    "tapContent": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "text": "Edit",
+    "classes": "ui-btn ui-btn--ghost ui-btn--sm",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "box": [
+     266,
+     510,
+     49,
+     32
+    ],
+    "tap": [
+     "auto",
+     "auto"
+    ],
+    "tapContent": "none"
+   }
+  ],
+  "bodyInk": "rgb(255, 255, 255)",
+  "primary": [
+   "Start payouts"
+  ],
+  "accentInks": 0,
+  "file": "2-final-check-g.html"
+ }
+]

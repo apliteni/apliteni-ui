@@ -1,0 +1,66 @@
+[
+ {
+  "file": "2-final-check-f.html",
+  "theme": "light",
+  "size": "390x844",
+  "state": "check",
+  "violations": [],
+  "passes": 23
+ },
+ {
+  "file": "2-final-check-f.html",
+  "theme": "light",
+  "size": "1280x800",
+  "state": "check",
+  "violations": [],
+  "passes": 23
+ },
+ {
+  "file": "2-final-check-f.html",
+  "theme": "dark",
+  "size": "390x844",
+  "state": "check",
+  "violations": [],
+  "passes": 23
+ },
+ {
+  "file": "2-final-check-f.html",
+  "theme": "dark",
+  "size": "1280x800",
+  "state": "check",
+  "violations": [],
+  "passes": 23
+ },
+ {
+  "file": "2-final-check-g.html",
+  "theme": "light",
+  "size": "390x844",
+  "state": "check",
+  "violations": [],
+  "passes": 23
+ },
+ {
+  "file": "2-final-check-g.html",
+  "theme": "light",
+  "size": "1280x800",
+  "state": "check",
+  "violations": [],
+  "passes": 23
+ },
+ {
+  "file": "2-final-check-g.html",
+  "theme": "dark",
+  "size": "390x844",
+  "state": "check",
+  "violations": [],
+  "passes": 23
+ },
+ {
+  "file": "2-final-check-g.html",
+  "theme": "dark",
+  "size": "1280x800",
+  "state": "check",
+  "violations": [],
+  "passes": 23
+ }
+]

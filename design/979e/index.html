@@ -269,7 +269,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 const groups = [['1-step-row','Step row'],['2-final-check','Final check'],['3-waiting-steps','Waiting steps'],['4-dark-picture-fill','Picture fill']];
 for (const [file,title] of groups) {
  const section=document.createElement('section');section.innerHTML=`<h2>${title}</h2>`;
- for (const key of ({'1-step-row': ['a','b','b2'], '2-final-check': ['b','c','d','e']}[file] ?? ['b','c'])) {
+ for (const key of ({'1-step-row': ['a','b','b2'], '2-final-check': ['b','c','d','e','f','g']}[file] ?? ['b','c'])) {
  const p=document.createElement('p');p.textContent=`${key.toUpperCase()}: `;
  for (const theme of ['light','dark']) { const a=document.createElement('a');a.href=`${file}-${key}.html?theme=${theme}`;a.textContent=theme==='light'?'Light':'Dark';p.append(a,document.createTextNode(' ')); }
  section.append(p);

@@ -1,5 +1,126 @@
 # Setup variants
 
+## Round 3
+
+[designer] claude-fable-5-2. This is a self-review. No kit code changed. The coordinator opens the owner round.
+
+The owner answered round 2 in Amberstone rev_2923ad73373c.
+The owner chose step row B2 with the Wizard rule exception, so `1-step-row-b2.html` did not change.
+The owner did not choose between D and E. The owner's note on D is:
+
+> why do we need that arrow? what rule tells to show it? don't we have a rule that asks to use secondary colour and not accent for such secondary things?
+
+| Part | File | Status |
+| --- | --- | --- |
+| Final check | `2-final-check-f.html` | New. It is D with a different Edit. |
+| Final check | `2-final-check-g.html` | New. It is E with a different Edit. |
+
+`index.html` links the two new files. D and E are not rebuilt.
+Each new file reads its state from `location.hash` and its theme from `html[data-theme]`, as D and E do.
+Each new file shows "All data is fabricated." once.
+
+### Kit conflict
+
+Two kit rules give Edit two different looks. F and G follow the second rule and break the first.
+
+The first rule is "Choose the button for its task" in `docs/components/actions.md`:
+
+> **Rule:** Use link buttons for secondary navigation or small row actions, and pills for commitments and primary actions.
+>
+> **Why:** A row gives a small action its context. A visible boundary helps a reader find the action that commits a change.
+>
+> **Do:** Use Edit, Add, or Connect to open a reversible step for one row. Use a pill for its final Save or Create. Use a link element for navigation and a button element for a local action.
+>
+> **Don't:** Use a link button for the main action, a payment, deletion, or another disruptive change. Do not mix forms among peer actions.
+>
+> **Except:** Put several actions for one object in a menu. Use hold to confirm when the user cannot undo an action.
+
+The link button paints `--accent` ink: `.ui-btn--link` in `src/styles/button.css`. So this rule gives Edit the accent.
+
+The second rule is "Give accents a job" on the Content emphasis page, `guidelines/density-and-accents.md`:
+
+> **Rule:** Use at most one primary button per preview, secondary or ghost buttons for other actions, and neutral ink for labels and values.
+>
+> **Why:** One accented action is easier to find than several competing actions.
+>
+> **Do:** Make Open payout primary and Copy reference secondary. Keep the amount and date neutral.
+>
+> **Don't:** Make both actions primary or colour every label and value with the accent.
+>
+> **Except:** Keep Badge success, pending and danger for their named statuses, and never replace them with the accent. A proposed value's gradient ink may hold the accent (#888).
+
+A third kit text agrees with the second rule. "Text ink" in `docs/foundations.md` says: "The kit has no accent link at rest, so every link in a product looks the same."
+
+The owner has two ways:
+
+1. Follow "Choose the button for its task". Edit stays the link button in accent ink, as in D and E. The chevron can go in this way too.
+2. Change the kit for an action beside a primary action. "Choose the button for its task" gets this line:
+
+   > **Except:** Beside a primary action, a small row action is a ghost button in body ink.
+
+   F and G show this way. All other link buttons of the kit keep the accent.
+
+### What changed
+
+Only Edit changed. Each other part of F is D, and each other part of G is E.
+
+| Change | Rule |
+| --- | --- |
+| Edit has no chevron. | No rule asks for it. It came from the setting rows of the kit `KeyValueList`, where the row link opens another page. "Make a row that opens its record one target" on the Cards page says: "Don't: A name link with a chevron after its text." |
+| Edit is the kit ghost button at `size="sm"`. Its ink is `--text`, the body ink. | "Give accents a job": "secondary or ghost buttons for other actions". |
+| The box of Edit hangs its 13 px of padding past the edge, so the word stands on the edge. | The kit does this for a ghost button in a dropdown foot: `.ui-dropdown__foot > .ui-btn--ghost` in `src/styles/dropdown.css`. |
+| Start payouts stays the one primary button. | "Give accents a job": "at most one primary button". |
+
+These parts of Edit did not change: one Edit for each group, the names "Edit Business", "Edit Bank account" and "Edit Schedule", the 44 px tap layer and the kit focus ring.
+In `#check`, the accent now has two jobs only: the fill of Start payouts and the mark of the current step.
+
+### Why the ghost button, not the quiet link
+
+1. Edit opens a step on the same page. "Choose the button for its task" says: "Use a link element for navigation and a button element for a local action." The quiet link is a link for navigation.
+2. "Give accents a job" names the ghost button.
+3. At rest, each of the two shows a word in neutral ink with no box and no underline. "Text ink" says of the quiet link: "Only its place tells it from text, as with a nav row or a table cell link." The ghost button has the type of a kit control, 13 px medium. Under the pointer it shows a fill, and when pressed it shows a darker fill and gets smaller. The quiet link shows only a 1 px underline under the pointer and has no pressed state.
+
+What the ghost button costs: at rest, only the verb and the place of Edit show that it is an action.
+In G at 844 px and 1280 px, Edit stands under the group name with the type of a fact label.
+If Edit needs a mark at rest, the kit's secondary button has an edge, and "Give accents a job" names it too.
+
+### Edit in each state
+
+Measured on Edit of Bank account at 1280x800. See `evidence/round3-states.json`.
+
+| State | Light | Dark |
+| --- | --- | --- |
+| Rest | Ink `rgb(26, 30, 39)`. No fill. | Ink `rgb(233, 231, 240)`. No fill. |
+| Hover | Ink `rgb(12, 14, 19)`. Fill `rgb(238, 240, 245)`. | Ink `rgb(255, 255, 255)`. Fill `rgb(45, 41, 60)`. |
+| Pressed | Fill `rgb(205, 210, 220)`. Scale 0.98. | Fill `rgb(69, 63, 92)`. Scale 0.98. |
+| Keyboard focus | A 1 px ring in the ink, 2 px from the box. No fill. | The same. |
+
+In F, the focus ring ends 3 px above the line under the group name.
+In G, the focus ring starts 1 px under the line box of the group name and does not touch its letters.
+A click on Edit of Bank account opens the Bank account step, puts the focus in the Bank field and shows Return to check.
+
+### Checks
+
+Design reference: design skill, App screens. The browser was the Orca browser.
+
+- Sizes and themes: 390x844, 844x390 and 1280x800, light and dark, for each new file in each of its 5 states. No page scrolls sideways. Each page shows one disclosure. See `evidence/round3-checks.json`, `evidence/round3-states-sizes.json` and the 12 pictures `evidence/<file>-<theme>-<width>.png`.
+- State pictures: `evidence/<file>-rest.png`, `-hover.png`, `-pressed.png` and `-focus.png` at 1280x800 in the light theme, and `evidence/<file>-dark-<state>.png` in the dark theme.
+- Touch: with a coarse pointer emulated at 390 px and 844 px, the tap layer of Edit is 47x44 px.
+- Axe: 8 scans with the WCAG A and AA rules found 0 violations. They cover 2 files, 2 themes and the sizes 390x844 and 1280x800 in `#check`. They do not cover hover, focus or pressed. See `evidence/round3-scans.json`.
+- Each new file is one self-contained HTML file of 0.9 MiB.
+- Slop detector: each new HTML file gets the same 3 warnings as D and E, on kit classes that these pages do not use. `proto.css` passes. `wizard.tsx` gets the same 2 false warnings as in round 2.
+
+Not checked: a screen reader, a physical device, each width other than those above, and the design self-check script, which throws on these files as round 2 says.
+`make check` did not run. No kit file changed, and no gate reads `design/`.
+
+### Kit rules
+
+- Edit: "Give accents a job", Content emphasis. See the kit conflict.
+- Edit: "Choose the button for its task", Actions. See the kit conflict.
+- Edit with no chevron: "Make a row that opens its record one target", Cards.
+- Edit to a finger: "Tap target on a touch screen", Accessibility minimums.
+- Each other part: the kit rules of round 2.
+
 ## Round 2
 
 [designer] claude-fable-5-2. This is a self-review. No kit code changed. The coordinator opens the owner round.

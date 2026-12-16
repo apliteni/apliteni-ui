@@ -132,6 +132,13 @@
   .proto-check--e .proto-check__lead > .ui-btn--link { margin-block: calc((var(--btn-height-sm) - 1lh) / -2); }
 }
 
+/* Checks F and G: D and E with Edit as the kit's ghost button, in body ink with no chevron.
+   The box hangs its padding past the edge, so the word stands on the edge at rest, as a ghost button in the kit's dropdown foot does. */
+.proto-check__lead > .ui-btn--ghost { margin-block: calc((var(--btn-height-sm) - 1lh) / -2); margin-inline: 0 calc(-1 * (var(--btn-pad-x) + var(--btn-edge-width))); }
+@media (min-width: 561px) {
+  .proto-check--e .proto-check__lead > .ui-btn--ghost { margin-block: calc((var(--btn-height-sm) - var(--line-body)) / -2); margin-inline: calc(-1 * (var(--btn-pad-x) + var(--btn-edge-width))) 0; }
+}
+
 .proto-wait-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); }
 @media (max-width: 860px) { .proto-wait-split { grid-template-columns: minmax(0, 1fr); } }
 /* Proposed picture fills only. Light keeps the existing fill for comparison. */

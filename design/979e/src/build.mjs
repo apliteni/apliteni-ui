@@ -14,6 +14,7 @@ const FILES = [
   ...['b', 'c'].map(key => ({ out: `2-final-check-${key}`, page: 'wizard', title: `Wizard final check ${key.toUpperCase()}`, proto: { row: 'a', check: key } })),
   { out: '1-step-row-b2', page: 'wizard', title: 'Wizard step row B2', proto: { row: 'b', words: 'hidden', check: 'd' } },
   ...['d', 'e'].map(key => ({ out: `2-final-check-${key}`, page: 'wizard', title: `Wizard final check ${key.toUpperCase()}`, proto: { row: 'b', words: 'hidden', check: key } })),
+  ...[['f', 'd'], ['g', 'e']].map(([key, check]) => ({ out: `2-final-check-${key}`, page: 'wizard', title: `Wizard final check ${key.toUpperCase()}`, proto: { row: 'b', words: 'hidden', check, edit: 'ghost' } })),
   ...['b', 'c'].map(key => ({ out: `3-waiting-steps-${key}`, page: 'waiting', title: `Waiting steps ${key.toUpperCase()}`, proto: { variant: key } })),
   ...['b', 'c'].map(key => ({ out: `4-dark-picture-fill-${key}`, page: 'split', title: `Dark picture fill ${key.toUpperCase()}`, proto: { variant: key } })),
 ];

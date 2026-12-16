@@ -1,0 +1,450 @@
+[
+ {
+  "hover": false,
+  "focusVisible": false,
+  "active": false,
+  "ink": "rgb(26, 30, 39)",
+  "fill": "rgba(0, 0, 0, 0)",
+  "outline": "none 3px rgb(26, 30, 39) offset 0px",
+  "shadow": "none",
+  "transform": "none",
+  "decoration": "none",
+  "box": [
+   950,
+   446,
+   999,
+   478
+  ],
+  "name": [
+   279,
+   452,
+   384,
+   472
+  ],
+  "leadBottom": 485,
+  "svg": 0,
+  "file": "2-final-check-f.html",
+  "theme": "light",
+  "state": "rest"
+ },
+ {
+  "hover": true,
+  "focusVisible": false,
+  "active": false,
+  "ink": "rgb(12, 14, 19)",
+  "fill": "rgb(238, 240, 245)",
+  "outline": "none 3px rgb(12, 14, 19) offset 0px",
+  "shadow": "none",
+  "transform": "none",
+  "decoration": "none",
+  "box": [
+   950,
+   446,
+   999,
+   478
+  ],
+  "name": [
+   279,
+   452,
+   384,
+   472
+  ],
+  "leadBottom": 485,
+  "svg": 0,
+  "file": "2-final-check-f.html",
+  "theme": "light",
+  "state": "hover"
+ },
+ {
+  "hover": true,
+  "focusVisible": false,
+  "active": true,
+  "ink": "rgb(12, 14, 19)",
+  "fill": "rgb(205, 210, 220)",
+  "outline": "none 3px rgb(12, 14, 19) offset 0px",
+  "shadow": "none",
+  "transform": "matrix(0.98, 0, 0, 0.98, 0, 0)",
+  "decoration": "none",
+  "box": [
+   950,
+   446,
+   999,
+   478
+  ],
+  "name": [
+   279,
+   452,
+   384,
+   472
+  ],
+  "leadBottom": 485,
+  "svg": 0,
+  "file": "2-final-check-f.html",
+  "theme": "light",
+  "state": "pressed"
+ },
+ {
+  "hover": false,
+  "focusVisible": true,
+  "active": false,
+  "ink": "rgb(26, 30, 39)",
+  "fill": "rgba(0, 0, 0, 0)",
+  "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+  "shadow": "none",
+  "transform": "none",
+  "decoration": "none",
+  "box": [
+   950,
+   446,
+   999,
+   478
+  ],
+  "name": [
+   279,
+   452,
+   384,
+   472
+  ],
+  "leadBottom": 485,
+  "svg": 0,
+  "file": "2-final-check-f.html",
+  "theme": "light",
+  "state": "focus"
+ },
+ {
+  "hover": false,
+  "focusVisible": false,
+  "active": false,
+  "ink": "rgb(233, 231, 240)",
+  "fill": "rgba(0, 0, 0, 0)",
+  "outline": "none 3px rgb(233, 231, 240) offset 0px",
+  "shadow": "none",
+  "transform": "none",
+  "decoration": "none",
+  "box": [
+   950,
+   446,
+   999,
+   478
+  ],
+  "name": [
+   279,
+   452,
+   384,
+   472
+  ],
+  "leadBottom": 485,
+  "svg": 0,
+  "file": "2-final-check-f.html",
+  "theme": "dark",
+  "state": "rest"
+ },
+ {
+  "hover": true,
+  "focusVisible": false,
+  "active": false,
+  "ink": "rgb(255, 255, 255)",
+  "fill": "rgb(45, 41, 60)",
+  "outline": "none 3px rgb(255, 255, 255) offset 0px",
+  "shadow": "none",
+  "transform": "none",
+  "decoration": "none",
+  "box": [
+   950,
+   446,
+   999,
+   478
+  ],
+  "name": [
+   279,
+   452,
+   384,
+   472
+  ],
+  "leadBottom": 485,
+  "svg": 0,
+  "file": "2-final-check-f.html",
+  "theme": "dark",
+  "state": "hover"
+ },
+ {
+  "hover": true,
+  "focusVisible": false,
+  "active": true,
+  "ink": "rgb(255, 255, 255)",
+  "fill": "rgb(69, 63, 92)",
+  "outline": "none 3px rgb(255, 255, 255) offset 0px",
+  "shadow": "none",
+  "transform": "matrix(0.98, 0, 0, 0.98, 0, 0)",
+  "decoration": "none",
+  "box": [
+   950,
+   446,
+   999,
+   478
+  ],
+  "name": [
+   279,
+   452,
+   384,
+   472
+  ],
+  "leadBottom": 485,
+  "svg": 0,
+  "file": "2-final-check-f.html",
+  "theme": "dark",
+  "state": "pressed"
+ },
+ {
+  "hover": false,
+  "focusVisible": true,
+  "active": false,
+  "ink": "rgb(233, 231, 240)",
+  "fill": "rgba(0, 0, 0, 0)",
+  "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+  "shadow": "none",
+  "transform": "none",
+  "decoration": "none",
+  "box": [
+   950,
+   446,
+   999,
+   478
+  ],
+  "name": [
+   279,
+   452,
+   384,
+   472
+  ],
+  "leadBottom": 485,
+  "svg": 0,
+  "file": "2-final-check-f.html",
+  "theme": "dark",
+  "state": "focus"
+ },
+ {
+  "hover": false,
+  "focusVisible": false,
+  "active": false,
+  "ink": "rgb(26, 30, 39)",
+  "fill": "rgba(0, 0, 0, 0)",
+  "outline": "none 3px rgb(26, 30, 39) offset 0px",
+  "shadow": "none",
+  "transform": "none",
+  "decoration": "none",
+  "box": [
+   266,
+   426,
+   315,
+   458
+  ],
+  "name": [
+   279,
+   402,
+   384,
+   422
+  ],
+  "leadBottom": 454,
+  "svg": 0,
+  "file": "2-final-check-g.html",
+  "theme": "light",
+  "state": "rest"
+ },
+ {
+  "hover": true,
+  "focusVisible": false,
+  "active": false,
+  "ink": "rgb(12, 14, 19)",
+  "fill": "rgb(238, 240, 245)",
+  "outline": "none 3px rgb(12, 14, 19) offset 0px",
+  "shadow": "none",
+  "transform": "none",
+  "decoration": "none",
+  "box": [
+   266,
+   426,
+   315,
+   458
+  ],
+  "name": [
+   279,
+   402,
+   384,
+   422
+  ],
+  "leadBottom": 454,
+  "svg": 0,
+  "file": "2-final-check-g.html",
+  "theme": "light",
+  "state": "hover"
+ },
+ {
+  "hover": true,
+  "focusVisible": false,
+  "active": true,
+  "ink": "rgb(12, 14, 19)",
+  "fill": "rgb(205, 210, 220)",
+  "outline": "none 3px rgb(12, 14, 19) offset 0px",
+  "shadow": "none",
+  "transform": "matrix(0.98, 0, 0, 0.98, 0, 0)",
+  "decoration": "none",
+  "box": [
+   266,
+   426,
+   315,
+   458
+  ],
+  "name": [
+   279,
+   402,
+   384,
+   422
+  ],
+  "leadBottom": 454,
+  "svg": 0,
+  "file": "2-final-check-g.html",
+  "theme": "light",
+  "state": "pressed"
+ },
+ {
+  "hover": false,
+  "focusVisible": true,
+  "active": false,
+  "ink": "rgb(26, 30, 39)",
+  "fill": "rgba(0, 0, 0, 0)",
+  "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+  "shadow": "none",
+  "transform": "none",
+  "decoration": "none",
+  "box": [
+   266,
+   426,
+   315,
+   458
+  ],
+  "name": [
+   279,
+   402,
+   384,
+   422
+  ],
+  "leadBottom": 454,
+  "svg": 0,
+  "file": "2-final-check-g.html",
+  "theme": "light",
+  "state": "focus"
+ },
+ {
+  "hover": false,
+  "focusVisible": false,
+  "active": false,
+  "ink": "rgb(233, 231, 240)",
+  "fill": "rgba(0, 0, 0, 0)",
+  "outline": "none 3px rgb(233, 231, 240) offset 0px",
+  "shadow": "none",
+  "transform": "none",
+  "decoration": "none",
+  "box": [
+   266,
+   426,
+   315,
+   458
+  ],
+  "name": [
+   279,
+   402,
+   384,
+   422
+  ],
+  "leadBottom": 454,
+  "svg": 0,
+  "file": "2-final-check-g.html",
+  "theme": "dark",
+  "state": "rest"
+ },
+ {
+  "hover": true,
+  "focusVisible": false,
+  "active": false,
+  "ink": "rgb(255, 255, 255)",
+  "fill": "rgb(45, 41, 60)",
+  "outline": "none 3px rgb(255, 255, 255) offset 0px",
+  "shadow": "none",
+  "transform": "none",
+  "decoration": "none",
+  "box": [
+   266,
+   426,
+   315,
+   458
+  ],
+  "name": [
+   279,
+   402,
+   384,
+   422
+  ],
+  "leadBottom": 454,
+  "svg": 0,
+  "file": "2-final-check-g.html",
+  "theme": "dark",
+  "state": "hover"
+ },
+ {
+  "hover": true,
+  "focusVisible": false,
+  "active": true,
+  "ink": "rgb(255, 255, 255)",
+  "fill": "rgb(69, 63, 92)",
+  "outline": "none 3px rgb(255, 255, 255) offset 0px",
+  "shadow": "none",
+  "transform": "matrix(0.98, 0, 0, 0.98, 0, 0)",
+  "decoration": "none",
+  "box": [
+   266,
+   426,
+   315,
+   458
+  ],
+  "name": [
+   279,
+   402,
+   384,
+   422
+  ],
+  "leadBottom": 454,
+  "svg": 0,
+  "file": "2-final-check-g.html",
+  "theme": "dark",
+  "state": "pressed"
+ },
+ {
+  "hover": false,
+  "focusVisible": true,
+  "active": false,
+  "ink": "rgb(233, 231, 240)",
+  "fill": "rgba(0, 0, 0, 0)",
+  "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+  "shadow": "none",
+  "transform": "none",
+  "decoration": "none",
+  "box": [
+   266,
+   426,
+   315,
+   458
+  ],
+  "name": [
+   279,
+   402,
+   384,
+   422
+  ],
+  "leadBottom": 454,
+  "svg": 0,
+  "file": "2-final-check-g.html",
+  "theme": "dark",
+  "state": "focus"
+ }
+]

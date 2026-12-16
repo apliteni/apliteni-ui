@@ -105,8 +105,9 @@ function Fields({ step, facts, focus, onChange, onEnter }: FieldsProps) {
   </div>;
 }
 
-const edit = (name: string, onClick: () => void) =>
-  <Button variant="link" size="sm" iconRight="chevronRight" aria-label={`Edit ${name}`} onClick={onClick}>Edit</Button>;
+const edit = (name: string, onClick: () => void) => PROTO.edit === 'ghost'
+  ? <Button variant="ghost" size="sm" aria-label={`Edit ${name}`} onClick={onClick}>Edit</Button>
+  : <Button variant="link" size="sm" iconRight="chevronRight" aria-label={`Edit ${name}`} onClick={onClick}>Edit</Button>;
 
 function CheckFacts({ facts, onEdit }: { facts: Facts; onEdit: (step: number, key: keyof Facts) => void }) {
   const rows = (step: number) => GROUPS[step].map(key => ({ label: LABELS[key], value: shown(key, facts) || undefined }));
