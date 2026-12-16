@@ -29,6 +29,8 @@ export { StatusDot } from './primitives/StatusDot';
 export type { StatusDotProps } from './primitives/StatusDot';
 export { Card, CardSection } from './primitives/Card';
 export type { CardProps, CardSectionProps } from './primitives/Card';
+export { RowCard, RowCardList } from './RowCard';
+export type { RowCardProps, RowCardListProps } from './RowCard';
 export { Callout } from './primitives/Callout';
 export type { CalloutProps, CalloutVariant } from './primitives/Callout';
 export { StatBand } from './primitives/StatBand';

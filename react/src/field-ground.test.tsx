@@ -113,7 +113,8 @@ const THEMES = ['dark', 'light'] as const;
 // Why: then the payouts search of the eleven AppShell bookmark stories, which take the data of the Centered story (#979), and the nine fields of the three Edit repositories stories with rows (#1152).
 // Why: Eleven bookmark stories reuse Centered fields. Saved views adds a search field and ten filter panel controls. Each Payout setup story adds two text fields and two selects.
 // Why: the Fields Message box story adds one text area.
-const FIELD_COUNT = 378;
+// Why: the Row card One row under a form story adds two text fields.
+const FIELD_COUNT = 380;
 
 // Measured in this workspace by the test at the foot of this file, not borrowed
 // from the vanilla gate's table. The two agree, which is what says both halves read

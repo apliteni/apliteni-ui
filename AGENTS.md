@@ -304,6 +304,21 @@ Galaxy Z Fold 7, Fold 7 Cover, Flip 7 and Flip 7 Cover. `CHART_INLINE=phone` run
 portrait and landscape only. Report the result in the PR. CI skips this check because Playwright is
 not a dependency. It checks Chromium only, in the light theme with the default accent.
 
+## Check the row cards locally
+
+Before opening a PR that changes `RowCard`, `RowCardList` or `src/styles/row-card.css`, run
+`npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js ROW_CARD=1 node --test stories/row-card.test.js`.
+It opens the Payout methods story by key, by pointer and under reduced motion. It checks the Tab
+stops, the kit focus ring, Enter, Escape, a click on the row that is not available, the hover
+shadow where the device has hover, and the press. After each step it checks that each row is as
+wide as its list and at least 44px high, that no page scrolls sideways, that `onCLS` stays below
+0.1 and that a fixed element moves at most 1px. It runs on the devices of the rule start dialog
+check. `ROW_CARD=phone` runs the phone in portrait and landscape only. Set `UI_CHROME` when the
+Chromium of that Playwright is not installed. Report the result in the PR. CI skips this check
+because Playwright is not a dependency. It checks Chromium only, in the light theme with the
+default accent. The rows hold no overlay, so Escape changes nothing.
+
 ## Check the code smell limits locally
 
 `.smells.json` records the limits of the React workspace's TypeScript: function lines, complexity,
