@@ -55,6 +55,7 @@
 .rx-modal--split .rx-modal__foot { grid-area: foot; padding-top: var(--space-8); }
 .rx-modal__art { grid-area: art; display: grid; place-items: center; min-height: calc(var(--space-16) * 3); padding: var(--space-8);
   background: var(--surface-3); /* code-bg: inherit — a picture's own fill, which holds no text. */ }
+:where(:root:not([data-theme="light"])) .rx-modal__art { background: var(--surface-2); /* code-bg: inherit — a picture's own fill, which holds no text. */ }
 @media (max-width: 720px) {
   .rx-modal--split { width: min(calc(var(--panel-lg) - var(--space-10) * 2), 96vw); }
   .rx-modal--split > .rx-modal__body { grid-template: "text" "art" "foot" / minmax(0, 1fr); }
