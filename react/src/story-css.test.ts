@@ -37,7 +37,7 @@ import { files, importsSheet, isModule, isShowcaseSheet, read, SERVED, storyOnly
 // SplitLayout (#903).
 // The task page and the task mail showcases add two sheets (#866). The Feedback and
 // AccentPicker stories and the Feedback showcase left the kit with their sheet (#1009).
-const FOUND = { subjects: 75, declarations: 480, carriers: 49, sheets: 8 };
+const FOUND = { subjects: 75, declarations: 480, carriers: 49, sheets: 9 };
 
 const tokens: Set<string> = kitTokenNames(
   read('src/tokens/tokens.css'),
@@ -133,7 +133,7 @@ describe('story CSS', () => {
     expect(subjects.length).toBeGreaterThanOrEqual(FOUND.subjects);
     expect(subjects.filter((f) => f.endsWith('.css'))).toEqual([
       'react/src/FinanceComposition.css',
-      'react/src/showcases/Auth.css', 'react/src/showcases/Notifications.css',
+      'react/src/showcases/Auth.css', 'react/src/showcases/Notifications.css', 'react/src/showcases/PayoutSetup.css',
       'react/src/showcases/ProjectDrawer.css', 'react/src/showcases/RuleStart.css',
       'react/src/showcases/SplitLayout.css', 'react/src/showcases/TaskMail.css', 'react/src/showcases/Tasks.css',
     ]);

@@ -4,7 +4,7 @@
 
 <!-- rule: step-states -->
 
-**Rule:** Give each step one of four states, done, current, blocked or to do, with a mark and a word.
+**Rule:** Give each step one of five states, done, current, waiting for provider, blocked or to do, with a mark and a word.
 
 **Why:** A shape and a word keep the state clear without colour.
 

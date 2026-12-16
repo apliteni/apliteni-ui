@@ -3,7 +3,7 @@ import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
 import './Wizard.css';
 
-export type WizardStepState = 'done' | 'current' | 'blocked' | 'todo';
+export type WizardStepState = 'done' | 'current' | 'waiting' | 'blocked' | 'todo';
 
 export type WizardStep = {
   id: string;
@@ -39,15 +39,16 @@ export type WizardProps = {
   className?: string;
 };
 
-const words: Record<WizardStepState, string> = { done: 'Done', current: 'Current', blocked: 'Blocked', todo: 'To do' };
+const words: Record<WizardStepState, string> = { done: 'Done', current: 'Current', waiting: 'Waiting for provider', blocked: 'Blocked', todo: 'To do' };
+const inProgress = (state: WizardStepState) => state === 'current' || state === 'waiting' || state === 'blocked';
 
-/** The step to work on: the first one that is current or blocked, else the final step. */
 const working = (steps: readonly { id: string; state: WizardStepState }[]) =>
-  (steps.find(step => step.state === 'current' || step.state === 'blocked') ?? steps[steps.length - 1]).id;
+  (steps.find(step => inProgress(step.state)) ?? steps[steps.length - 1]).id;
 
 function Mark({ state }: { state: WizardStepState }) {
   return <span aria-hidden="true" className={`ui-wizard__mark ui-wizard__mark--${state}`}>
     {state === 'done' && <Icon name="check" />}
+    {state === 'waiting' && <Icon name="clock" />}
     {state === 'blocked' && <Icon name="circleAlert" />}
   </span>;
 }
@@ -93,7 +94,7 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
     button(all[next].id)?.focus();
   };
   // One step is the position a screen reader announces: the step to work on.
-  const position = all.find(step => step.state === 'current' || step.state === 'blocked')?.id;
+  const position = all.find(step => inProgress(step.state))?.id;
 
   return <ol ref={list} role="list" aria-label={label} className={['ui-wizard', className].filter(Boolean).join(' ')}>
     {all.map((step, index) => {
