@@ -1,0 +1,82 @@
+.ui-tiles {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+@media (max-width: 860px) {
+  .ui-tiles { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .ui-tiles { grid-template-columns: minmax(0, 1fr); }
+}
+
+.ui-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--tap-min);
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ui-tile:enabled:hover {
+  background: color-mix(in srgb, var(--selected-fill) 50%, transparent); /* code-bg: inherit — the hover wash of a choice block, as a Segmented option. */
+}
+.ui-tile:enabled:active {
+  transform: scale(var(--press-scale));
+  background: var(--press-fill); /* code-bg: inherit — the pressed step of a control. */
+}
+@media (forced-colors: active) {
+  .ui-tile:enabled:active:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -4px; }
+}
+.ui-tile:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
+.ui-tile:disabled {
+  border-color: var(--disabled-border);
+  background: var(--disabled-surface); /* code-bg: inherit — the disabled fill of a control. */
+  cursor: not-allowed;
+}
+
+.ui-tile__glyph {
+  display: grid;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  color: var(--strong);
+}
+.ui-tile__glyph svg { width: var(--space-6); height: var(--space-6); }
+
+.ui-tile__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.ui-tile__on { position: absolute; top: var(--space-4); right: var(--space-4); display: flex; }
+.ui-tile__name {
+  color: var(--strong);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-body);
+  overflow-wrap: anywhere;
+}
+.ui-tile__line {
+  color: var(--text);
+  font-size: var(--text-sm);
+  line-height: var(--line-compact);
+}
+.ui-tile:disabled .ui-tile__glyph,
+.ui-tile:disabled .ui-tile__name { /* muted-ink: state — unavailable tile; its line keeps the body ink and gives the reason */ color: var(--disabled-ink); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-tile { transition: transform var(--dur-instant) var(--ease); }
+}

@@ -18,6 +18,8 @@ export { Checkbox, CheckList } from './Checkbox';
 export type { CheckboxProps, CheckListProps } from './Checkbox';
 export { Switch } from './Switch';
 export type { SwitchProps } from './Switch';
+export { RangeSlider } from './RangeSlider';
+export type { RangeSliderProps } from './RangeSlider';
 export { Button } from './primitives/Button';
 export type { ButtonProps, NativeButtonProps, ButtonLinkProps } from './primitives/Button';
 export { Badge } from './primitives/Badge';
@@ -81,6 +83,8 @@ export type {
   DropdownBadge, DropdownRowProps, DropdownSearch, DropdownAvatar,
   DropdownError, DropdownHead, DropdownHeadAction, DropdownRowAction,
 } from './Dropdown';
+export { Tile, TileGrid } from './Tile';
+export type { TileProps, TileGridProps } from './Tile';
 export { BackLink } from './BackLink';
 export type { BackLinkProps, BackLinkOwnProps } from './BackLink';
 

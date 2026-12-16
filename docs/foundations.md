@@ -106,7 +106,8 @@ panel edge with a 12px corner, so its curve follows the panel's.
 These parts keep another corner:
 
 - A choice tile and a choice block are boxes with the 6px `--radius-xs` corner. A pill starts an
-  action, and a box holds an option, so the shape tells the two apart.
+  action, and a box holds an option, so the shape tells the two apart. A `Tile` is a box with the
+  same corner, because it holds the setup of one option, such as a rule.
 - A palette row and a date picker's day cell keep their small corner. They are rows and cells in
   a panel, not controls on the page.
 - The account row in the side rail keeps the corner of the rail rows.
@@ -256,8 +257,8 @@ Every easing is also a token. `--ease` is the default. The other options are `--
   field fades. A selected, checked or current fill that a hover also paints changes at once too,
   because it answers a click. A table row changes at once in every table form: plain, zebra,
   dense and selected.
-- **A press shrinks the control and never moves its box.** A pressed button, field action or
-  clickable card scales to `--press-scale` (98%) in `--dur-instant`, on touch too. A button's fill
+- **A press shrinks the control and never moves its box.** A pressed button, field action,
+  clickable card or tile scales to `--press-scale` (98%) in `--dur-instant`, on touch too. A button's fill
   also takes one tone step at once: `--press-fill` for a neutral fill, and an accent fill mixed
   with `--press-tone` (10%) of black. Under reduced motion `--press-scale` is 1, so the tone
   stays and nothing shrinks. In forced colours a pressed control draws a `Highlight` outline.
