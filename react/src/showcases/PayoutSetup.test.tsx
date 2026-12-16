@@ -49,4 +49,20 @@ describe('payout setup showcase', () => {
     expect(screen.getByRole('textbox', { name: 'Legal name' })).toBeVisible();
     expect(steps()[0]).toHaveFocus();
   });
+
+  it('keeps Business open and the focus in Legal name while the name is cleared and typed again', async () => {
+    const user = userEvent.setup();
+    render(<PayoutSetup />);
+    await user.click(steps()[3]);
+    await user.click(screen.getByRole('button', { name: 'Edit Business' }));
+    const name = screen.getByRole('textbox', { name: 'Legal name' });
+    await user.clear(name);
+    await user.type(name, 'Harbor Tools SL');
+    expect(name).toHaveValue('Harbor Tools SL');
+    expect(name).toHaveFocus();
+    expect(steps()[0]).toHaveAttribute('aria-expanded', 'true');
+    expect(steps()[0]).toHaveAttribute('aria-current', 'step');
+    await user.click(steps()[3]);
+    expect(screen.getByRole('region', { name: 'Business' })).toHaveTextContent('Legal nameHarbor Tools SL');
+  });
 });

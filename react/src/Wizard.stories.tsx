@@ -32,7 +32,7 @@ const GROUPS = [
 
 const StepRow = () => {
   const [open, setOpen] = useState('check');
-  return <Wizard label="Payout setup steps" form="row" open={open} onOpenChange={setOpen}
+  return <Wizard label="Payout setup steps" form="row" focusAfterAction open={open} onOpenChange={setOpen}
     steps={GROUPS.map(group => ({ id: group.id, label: group.name, state: 'done', content: <KeyValueList rows={group.facts} /> }))}
     final={{ id: 'check', label: 'Check', action: 'Start payouts', onAction: () => {}, reason: 'Payouts start after each step is done.',
       content: <WizardCheck groups={GROUPS.map(group => ({ ...group, onEdit: () => setOpen(group.id) }))} /> }} />;

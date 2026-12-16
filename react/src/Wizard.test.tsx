@@ -4,7 +4,10 @@ import { useState } from 'react';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import userEvent from '@testing-library/user-event';
+import { composeStories } from '@storybook/react';
 import { Wizard, WizardCheck, type WizardFinal, type WizardStep } from './Wizard';
+import * as stories from './Wizard.stories';
 import { icon } from '@apliteni/apliteni-ui';
 // @ts-expect-error -- untyped JS module, shared across the contrast gates.
 import { AA_LARGE, AA_TEXT, colourOf, ratio, tokensFor } from '../../stories/lib/contrast.js';
@@ -230,4 +233,19 @@ it('strokes the status marks at 1.5 CSS px or wider', () => {
   }
   expect(css).toMatch(/\.ui-wizard__mark--todo \{ border: 1\.5px solid/);
   expect(css).toMatch(/\.ui-wizard__mark--current \{ border: 1\.5px solid/);
+});
+
+it('in the FinalCheck story, a keyboard Edit for each group puts the focus on that group\'s step', async () => {
+  const user = userEvent.setup();
+  const { FinalCheck } = composeStories(stories);
+  render(<FinalCheck />);
+  for (const [index, name] of ['Business', 'Bank account', 'Schedule'].entries()) {
+    screen.getByRole('button', { name: `Edit ${name}` }).focus();
+    await user.keyboard('{Enter}');
+    const step = screen.getByRole('button', { name: new RegExp(`^${index + 1}\\. ${name}, `) });
+    expect(step).toHaveAttribute('aria-expanded', 'true');
+    expect(step).toHaveFocus();
+    screen.getByRole('button', { name: /^4\. Check, / }).focus();
+    await user.keyboard('{Enter}');
+  }
 });
