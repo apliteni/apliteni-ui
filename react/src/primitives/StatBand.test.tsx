@@ -271,4 +271,21 @@ describe('a band whose figures do not fit on one row stacks them all', () => {
       delete (HTMLElement.prototype as { getAnimations?: unknown }).getAnimations;
     }
   });
+
+  it('reads the rows at once under reduced motion, with no move to wait on', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    try {
+      const layout = { tops: [0, 0, 0], share: '0px', width: 1000 };
+      const resize = laidOut(layout);
+      const { container } = render(<StatBand variant="open" stats={LONG} />);
+      const list = container.querySelector('.ui-stats__list')!;
+      expect(list.hasAttribute('data-stack')).toBe(false);
+      layout.tops = [0, 0, 120];
+      layout.width = 900;
+      resize();
+      expect(list.hasAttribute('data-stack')).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

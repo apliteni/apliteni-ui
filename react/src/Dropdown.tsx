@@ -4,7 +4,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject,
 } from 'react';
 import {
-  dropdownMatch, dropdownFiltering, transitionMs, dropdownViewportFit,
+  dropdownMatch, dropdownFiltering, prefersReducedMotion, transitionMs, dropdownViewportFit,
   dropdownHeightFit, dropdownLift, dropdownSide, dropdownReveal, dropdownRest, dropdownSnap, filterPanelRow, dropdownValuesText, dropdownValuesName,
 } from '@apliteni/apliteni-ui';
 import { useIsoLayoutEffect, tabbablesIn } from './dialog';
@@ -312,6 +312,7 @@ export function Dropdown({
       el.style.removeProperty('--ui-dropdown-option-width');
       for (const prop of ['room', 'shift', 'floor', 'span']) el.style.removeProperty(`--ui-filter-panel-${prop}`);
     };
+    if (prefersReducedMotion()) { finish(); return; }
     // Only the panel's own fade: a row's background transition bubbles here too.
     const onEnd = (e: TransitionEvent) => {
       if (e.target === el && e.propertyName === 'opacity') finish();
@@ -618,25 +619,29 @@ export function Dropdown({
        hears from. One is pending at a time and the effect's cleanup clears it, so
        a menu closed or unmounted mid-motion leaves nothing running. The frames in
        between are what this declines, the limit the rule states.
+       Under reduced motion the trigger reaches its final place in one step, so
+       the read above is already the final one and nothing waits on an end event.
        why: src/components/dropdown.js */
-    let settling: ReturnType<typeof setTimeout> | null = null;
-    const settle = () => {
-      if (settling != null) clearTimeout(settling);
-      settling = setTimeout(() => { settling = null; fit(); }, SETTLE_MS);
-    };
-    /* The two end events are written out rather than taken through on(): the guard
-       that holds every wait on an end event to a way out reads an addEventListener
-       and the timer beside it, and a helper hides both from it.
-       why: stories/reduced-motion.test.js */
-    view.addEventListener('transitionend', fit, true);
-    view.addEventListener('animationend', fit, true);
-    stop.push(() => {
-      view.removeEventListener('transitionend', fit, true);
-      view.removeEventListener('animationend', fit, true);
-      if (settling != null) clearTimeout(settling);
-    });
-    on('transitionstart', true, settle);
-    on('animationstart', true, settle);
+    if (!prefersReducedMotion()) {
+      let settling: ReturnType<typeof setTimeout> | null = null;
+      const settle = () => {
+        if (settling != null) clearTimeout(settling);
+        settling = setTimeout(() => { settling = null; fit(); }, SETTLE_MS);
+      };
+      /* The two end events are written out rather than taken through on(): the guard
+         that holds every wait on an end event to a way out reads an addEventListener
+         and the timer beside it, and a helper hides both from it.
+         why: stories/reduced-motion.test.js */
+      view.addEventListener('transitionend', fit, true);
+      view.addEventListener('animationend', fit, true);
+      stop.push(() => {
+        view.removeEventListener('transitionend', fit, true);
+        view.removeEventListener('animationend', fit, true);
+        if (settling != null) clearTimeout(settling);
+      });
+      on('transitionstart', true, settle);
+      on('animationstart', true, settle);
+    }
     const html = view.document?.documentElement;
     if (typeof view.MutationObserver === 'function' && html) {
       const mo = new view.MutationObserver((records) => {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { icon, themeIcon, transitionMs } from '@apliteni/apliteni-ui';
+import { icon, prefersReducedMotion, themeIcon, transitionMs } from '@apliteni/apliteni-ui';
 import { useIsoLayoutEffect } from './dialog';
 import { Dropdown, type DropdownItem } from './Dropdown';
 import { Avatar } from './primitives/Avatar';
@@ -54,6 +54,7 @@ export function AccountMenu({ account, items, onSelect, withTheme, inPlace, away
     const panel = themeRow.current?.closest<HTMLElement>('.ui-dropdown__panel');
     place();
     window.addEventListener('resize', place);
+    if (prefersReducedMotion()) return () => window.removeEventListener('resize', place);
     panel?.addEventListener('transitionend', place);
     const landed = panel ? setTimeout(place, transitionMs(panel)) : undefined;
     return () => { window.removeEventListener('resize', place); panel?.removeEventListener('transitionend', place); clearTimeout(landed); };
