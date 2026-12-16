@@ -28,6 +28,12 @@ const EARLIER: AssistantTurn[] = [
   ['What did we spend on software in Q3?', 'You spent €3,912.00 on software in Q3, across 9 subscriptions. The largest is €1,080.00 for the design tools.'],
   ['Which subscriptions renew in January?', 'Three subscriptions renew in January: the accounting app, the file store and the mail service. Together they cost €640.00.'],
   ['Draft a reminder for Contoso Studio', 'Here is a draft: "Hello, invoice INV-2043 for €2,150.00 was due on 4 December. Please send the payment, or reply if something is wrong with the invoice."'],
+  ['How much VAT did we charge in October?', 'You charged €9,218.40 in VAT in October, on 31 invoices at the 21% rate.'],
+  ['Which invoices have no due date?', 'Two invoices have no due date: INV-2027 and INV-2031. Both are drafts.'],
+  ['What is the average time to payment?', 'Clients paid in 17 days on average over the last 90 days. In the 90 days before, they paid in 21 days.'],
+  ['List the clients with an open balance', 'Four clients have an open balance: Contoso Studio, Litware Labs, Tailspin Media and Adatum Works.'],
+  ['How much does Litware Labs owe?', 'Litware Labs owes €4,760.00 on 2 invoices. The older one is 9 days late.'],
+  ['When is the next payout from the bank?', 'The next payout is on 20 December. It holds €8,305.00 from 11 card payments.'],
 ].map(([question, answer], at) => ({ id: `earlier-${at}`, question, status: 'answered', answer }));
 
 type Phase = 'empty' | AssistantTurn['status'];
