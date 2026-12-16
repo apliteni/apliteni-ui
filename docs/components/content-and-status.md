@@ -377,6 +377,49 @@ after the banner. By default the banner leaves the focus where the browser puts 
 focus to the whole next block, give it `tabIndex={-1}`, a name and the class
 `.ui-focusable`, so that it wears the kit focus ring.
 
+## Coachmark
+
+`Coachmark` is a tip that names one new part of the page, such as a new button in the title row. It
+has a title, one sentence, a close button and an optional link. A feature that is new to the whole
+page is a [banner](#banner).
+
+```tsx
+const tipId = useId();
+const exportButton = useRef<HTMLButtonElement>(null);
+
+<div className="ui-app__title-row">
+  <h1>Invoices</h1>
+  <div className="ui-app__tools">
+    <Button variant="secondary" icon="listFilter">Filters</Button>
+    <Button ref={exportButton} variant="secondary" icon="download"
+      aria-describedby={showTip ? tipId : undefined}>Export</Button>
+  </div>
+</div>
+{showTip && <Coachmark id={tipId} target={exportButton} title="Export is new"
+  text="Download this list as a CSV file or an Excel file."
+  link={{ label: 'See the file format', href: '/help/export' }} onClose={hideTip} />}
+```
+
+**What the user sees.** The tip is an accent card in the page flow, directly under the title row,
+across the full column. It covers nothing, and the content under it moves down. A 1px accent line
+goes up from the tip to the middle of the part, and an 8px accent dot at its end touches the part.
+The dot pulses every 2s until the tip closes. The tip stands 20px under the title row and 20px over
+the content. When the part is not above the tip, the tip draws no line. Close is a ghost icon
+button with the kit word for close. The link is a link button under the sentence.
+
+**Close.** Close and Escape close the tip. Escape works when the focus is on the part or in the
+tip. The tip fades in 150ms and folds its height in 250ms, so the content under it moves up one
+time. Then the tip is gone, and the kit calls `onClose`. Under reduced motion the tip goes at once,
+and the dot does not pulse.
+
+**Keyboard and screen reader.** The tip has `role="note"`, and its title names it. Give the part
+`aria-describedby` with the `id` of the tip while the tip shows, so a screen reader reads the title
+and the sentence after the name of the part. The tip takes no focus when it shows. Put the tip
+directly after the title row, and make the part the last control of the row, so the close button is
+the next Tab stop after the part. When the tip closes with the focus in it, the focus goes back to
+the part. The line and the dot are hidden from assistive technology. In forced colours they take
+the text colour.
+
 ## Toast
 
 A toast is a short notice that an action finished or failed. A message that the user must read

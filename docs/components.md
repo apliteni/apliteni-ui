@@ -111,6 +111,7 @@ what the user sees.
 | A status or a label on a record | `Badge`, `Pill`, `StatusDot` | [Badge, pill and status dot](components/content-and-status.md#badge-pill-and-status-dot) |
 | A person | `Avatar` | [Avatar](components/content-and-status.md#avatar) |
 | A message inside the page | `Callout` | [Callout](components/content-and-status.md#callout) |
+| Point at one new part of the page, under the title row | `Coachmark` | [Coachmark](components/content-and-status.md#coachmark) |
 | News that the user can close | `Callout title` | [Banner](components/content-and-status.md#banner) |
 | A short notice after an action | `Toast`, `useToast` | [Toast](components/content-and-status.md#toast) |
 | Confirm that a task is done | `Success` | [Success confirmations](components/content-and-status.md#success-confirmations) |
@@ -140,7 +141,7 @@ what the user sees.
 - [Actions](components/actions.md) — button, hold to confirm, dropdown, command palette.
 - [Forms](components/forms.md) — fields, proposed value, search, query search, checkbox and switch, range slider, date picker, file drop, segmented, theme choice, tabs.
 - [Bars](components/bars.md) — filter bar, toolbar, floating bar, selection bar.
-- [Content and status](components/content-and-status.md) — card, movable card, row card, tile, badge and avatar, callout, banner, toast, success, loading, empty state, snippet, timeline, wizard, icon.
+- [Content and status](components/content-and-status.md) — card, movable card, row card, tile, badge and avatar, callout, banner, coachmark, toast, success, loading, empty state, snippet, timeline, wizard, icon.
 - [Overlays](components/overlays.md) — modal, confirm, drawer, account window, tooltip, notification panel.
 - [Tables and figures](components/tables-and-figures.md) — data table, pagination, load more, stat bands, chart, table values.
 - [Shared helpers](components/shared-helpers.md) — escaping and URLs.

@@ -83,6 +83,8 @@ export type {
   DropdownBadge, DropdownRowProps, DropdownSearch, DropdownAvatar,
   DropdownError, DropdownHead, DropdownHeadAction, DropdownRowAction,
 } from './Dropdown';
+export { Coachmark } from './Coachmark';
+export type { CoachmarkProps, CoachmarkLink } from './Coachmark';
 export { Tile, TileGrid } from './Tile';
 export type { TileProps, TileGridProps } from './Tile';
 export { BackLink } from './BackLink';

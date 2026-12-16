@@ -335,6 +335,21 @@ CI skips this check because Playwright is not a dependency.
 It checks Chromium only, in the light theme with the default accent. `onCLS` leaves out a shift
 within 500ms after an input, so the layout-shift check covers the load and the page at rest.
 
+## Check the coachmark walk locally
+
+Before opening a PR that changes `Coachmark`, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js COACHMARK_WALK=1 node --test stories/coachmark.test.js`.
+It closes the tip by key with Escape from the tip, by pointer with Close, and under reduced motion.
+It checks that the tip takes no focus, that Close is the next Tab stop after the part, that the focus
+goes back to the part, that the line meets the middle of the part, that the tip covers nothing, and
+that the dot pulses in the accent, but not under reduced motion. It runs at the 10 PR sizes, on the
+iPhone Duo inner screen of 890×626, on the iPad Pro 11 in portrait and landscape, and on the Galaxy Z
+Fold 7, Fold 7 Cover, Flip 7 and Flip 7 Cover. `COACHMARK_WALK=phone` runs the phone in portrait and
+landscape only. Set `UI_CHROME` when the Chromium of that Playwright is not installed. Report the
+result in the PR. CI skips this check because Playwright is not a dependency.
+It checks Chromium only, in the light theme with the default accent. `onCLS` leaves out a shift
+within 500ms after an input, so the layout-shift check covers the load and the page at rest.
+
 ## Check the code smell limits locally
 
 `.smells.json` records the limits of the React workspace's TypeScript: function lines, complexity,

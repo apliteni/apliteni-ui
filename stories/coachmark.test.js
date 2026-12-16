@@ -1,0 +1,208 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { env } from 'node:process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const built = path.join(root, 'storybook-static');
+const mode = env.COACHMARK_WALK;
+const STORY = 'react-coachmark--with-link';
+
+const touch = { hasTouch: true, isMobile: true, deviceScaleFactor: 3 };
+const SIZES = [
+  ['phone', { viewport: { width: 390, height: 844 }, ...touch }],
+  ['phone landscape', { viewport: { width: 844, height: 390 }, ...touch }],
+  ['tablet', { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }],
+  ['laptop', { viewport: { width: 1280, height: 800 } }],
+  ['large screen', { viewport: { width: 1920, height: 1080 } }],
+  ['small phone', { viewport: { width: 360, height: 800 }, ...touch }],
+  ['iPhone Duo outer screen', { viewport: { width: 466, height: 678 }, ...touch }],
+  ['iPhone Duo inner screen', { viewport: { width: 890, height: 626 }, ...touch }],
+  ['foldable inner screen', { viewport: { width: 984, height: 1016 }, ...touch }],
+  ['laptop 1536', { viewport: { width: 1536, height: 864 } }],
+  ['big screen', { viewport: { width: 2560, height: 1440 } }],
+];
+const DEVICES = ['iPad Pro 11', 'iPad Pro 11 landscape', 'Galaxy Z Fold 7', 'Galaxy Z Fold 7 Cover', 'Galaxy Z Flip 7', 'Galaxy Z Flip 7 Cover'];
+
+const matrix = (pw) => (mode === 'phone'
+  ? SIZES.slice(0, 2)
+  : [...SIZES, ...DEVICES.map((name) => [name, pw.devices[name]])]);
+
+const readPage = () => {
+  window.__fixedIds ??= new WeakMap();
+  window.__fixedCount ??= 0;
+  const fixed = {};
+  for (const el of document.querySelectorAll('body *')) {
+    const style = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    if (style.position !== 'fixed' || !r.width || !r.height) continue;
+    if (!window.__fixedIds.has(el)) window.__fixedIds.set(el, (window.__fixedCount += 1));
+    fixed[window.__fixedIds.get(el)] = [r.left, r.top];
+  }
+  const tip = document.querySelector('.ui-coachmark');
+  const part = [...document.querySelectorAll('.ui-btn')].find((button) => button.textContent.trim() === 'Export');
+  const active = document.activeElement;
+  const state = {
+    sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    cls: window.__cls ?? 0,
+    fixed,
+    open: Boolean(tip),
+    inTip: Boolean(tip?.contains(active)),
+    focus: active === part ? 'Export' : active?.getAttribute('aria-label') ?? active?.textContent?.trim() ?? null,
+  };
+  if (!tip) return state;
+  const box = tip.getBoundingClientRect();
+  const at = part.getBoundingClientRect();
+  const row = document.querySelector('.ui-app__title-row').getBoundingClientRect();
+  const body = document.querySelector('.ui-app__body').getBoundingClientRect();
+  const line = tip.querySelector('.ui-coachmark__line');
+  const ends = line?.getBoundingClientRect();
+  const dot = line && getComputedStyle(line, '::before');
+  return {
+    ...state,
+    covers: box.top < row.bottom || box.bottom > body.top,
+    lineOff: ends ? Math.abs(ends.left + ends.width / 2 - (at.left + at.width / 2)) : null,
+    dotGap: ends ? ends.top - parseFloat(dot.height) / 2 - at.bottom : null,
+    pulse: dot ? dot.animationName : null,
+  };
+};
+
+async function open(browser, options, port) {
+  const ctx = await browser.newContext({ ...options, timezoneId: 'UTC' });
+  const page = await ctx.newPage();
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${STORY}&viewMode=story&globals=theme:light`, { waitUntil: 'load' });
+  await page.locator('.ui-coachmark').waitFor();
+  await page.addScriptTag({ path: env.UI_WEB_VITALS });
+  await page.evaluate(() => window.webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true }));
+  return { ctx, page };
+}
+
+const read = (page) => page.evaluate(readPage);
+
+const pulseInk = (page) => page.evaluate(() => {
+  const line = document.querySelector('.ui-coachmark__line');
+  const pulse = document.getAnimations().find((a) => a.effect?.target === line && a.effect.pseudoElement === '::before');
+  pulse.pause();
+  pulse.currentTime = 0;
+  const shadow = getComputedStyle(line, '::before').boxShadow;
+  pulse.play();
+  const probe = document.createElement('span');
+  probe.style.color = 'color-mix(in srgb, var(--accent) 55%, transparent)';
+  line.append(probe);
+  const accent = getComputedStyle(probe).color;
+  probe.remove();
+  const paint = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const pixel = (colour) => {
+    paint.clearRect(0, 0, 1, 1);
+    paint.fillStyle = colour;
+    paint.fillRect(0, 0, 1, 1);
+    return [...paint.getImageData(0, 0, 1, 1).data];
+  };
+  const ring = pixel(shadow.slice(0, shadow.indexOf(')') + 1));
+  const want = pixel(accent);
+  return { shadow, accent, same: ring.every((v, i) => Math.abs(v - want[i]) <= 2) };
+});
+
+async function step(page, name, before) {
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const after = await read(page);
+  assert.equal(after.sideways, false, `${name}: the page scrolls sideways`);
+  assert.ok(after.cls < 0.1, `${name}: layout shift ${after.cls}`);
+  for (const [id, [x, y]] of Object.entries(before.fixed)) {
+    if (!after.fixed[id]) continue;
+    const [x2, y2] = after.fixed[id];
+    assert.ok(Math.abs(x2 - x) <= 1 && Math.abs(y2 - y) <= 1, `${name}: fixed element ${id} moved from ${x},${y} to ${x2},${y2}`);
+  }
+  if (after.open) {
+    assert.equal(after.covers, false, `${name}: the tip covers the title row or the content`);
+    assert.ok(after.lineOff !== null && after.lineOff <= 1, `${name}: the line is ${after.lineOff} px from the middle of the part`);
+    assert.ok(after.dotGap >= 0 && after.dotGap <= 2, `${name}: the dot stands ${after.dotGap} px under the part`);
+  }
+  return after;
+}
+
+const press = (locator, how) => (how === 'tap' ? locator.tap() : locator.click());
+
+async function walk(page, name, how, reduced) {
+  const part = page.getByRole('button', { name: 'Export', exact: true });
+  const close = page.getByRole('button', { name: 'Close', exact: true });
+  const link = page.getByRole('link', { name: 'See the file format' });
+  let state = await step(page, `${name}, load`, await read(page));
+  assert.equal(state.inTip, false, `${name}: the tip takes the focus when it shows`);
+  assert.equal(await part.getAttribute('aria-describedby') !== null, true, `${name}: the part has no description`);
+  assert.equal(state.pulse, reduced ? 'none' : 'ui-pulse', `${name}: the dot pulse is ${state.pulse}`);
+  if (!reduced) {
+    const { shadow, accent, same } = await pulseInk(page);
+    assert.ok(same, `${name}: the pulse ring is ${shadow}, not the accent ${accent}`);
+  }
+
+  if (how === 'key') {
+    await part.focus();
+    await page.keyboard.press('Tab');
+    state = await step(page, `${name}, Tab`, state);
+    assert.equal(state.focus, 'Close', `${name}: Tab after the part does not reach Close`);
+    await page.keyboard.press('Tab');
+    state = await step(page, `${name}, Tab 2`, state);
+    assert.equal(state.focus, 'See the file format', `${name}: Tab does not reach the link`);
+    await page.keyboard.press('Escape');
+    state = await step(page, `${name}, Escape`, state);
+    assert.equal(state.focus, 'Export', `${name}: Escape in the tip does not give the focus to the part`);
+    await page.locator('.ui-coachmark').waitFor({ state: 'detached' });
+    state = await step(page, `${name}, closed`, state);
+    assert.equal(state.focus, 'Export', `${name}: the focus left the part after the close`);
+    return;
+  }
+  await press(close, how);
+  state = await step(page, `${name}, Close`, state);
+  assert.equal(state.focus, 'Export', `${name}: Close does not give the focus to the part`);
+  await page.locator('.ui-coachmark').waitFor({ state: 'detached' });
+  state = await step(page, `${name}, closed`, state);
+  assert.equal(await part.getAttribute('aria-describedby'), null, `${name}: the part keeps the description of a closed tip`);
+  assert.equal(await link.count(), 0, `${name}: the link stays after the close`);
+  await part.focus();
+  await page.keyboard.press('Escape');
+  state = await step(page, `${name}, Escape after the close`, state);
+  assert.equal(state.focus, 'Export', `${name}: Escape after the close moved the focus`);
+}
+
+let pw = null;
+try { pw = await import(env.UI_PLAYWRIGHT || 'playwright'); } catch { pw = null; }
+
+test('a coachmark points at its part, takes no focus, and closes by key, by pointer and under reduced motion on each device',
+  { skip: !mode && 'set COACHMARK_WALK=1, or COACHMARK_WALK=phone' },
+  async () => {
+    assert.ok(pw, 'no Playwright could be resolved: point UI_PLAYWRIGHT at its index.mjs');
+    assert.ok(env.UI_WEB_VITALS && existsSync(env.UI_WEB_VITALS),
+      'point UI_WEB_VITALS at web-vitals/dist/web-vitals.iife.js');
+    assert.ok(existsSync(path.join(built, 'iframe.html')), 'storybook-static is not built: run `npm run build-storybook`');
+    const serve = spawn(process.execPath, [path.join(root, 'scripts/evidence/serve.mjs'), built], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const port = await new Promise((resolve, reject) => {
+      serve.stdout.once('data', (d) => resolve(Number(String(d).trim())));
+      serve.once('error', reject);
+    });
+    let browser = null;
+    let walked = 0;
+    try {
+      browser = await pw.chromium.launch({ executablePath: env.UI_CHROME });
+      for (const [device, options] of matrix(pw)) {
+        assert.ok(options, `${device}: Playwright has no such device`);
+        const runs = [['key', 'no-preference'], [options.hasTouch ? 'tap' : 'click', 'no-preference'], ['click', 'reduce']];
+        for (const [how, motion] of runs) {
+          const { ctx, page } = await open(browser, { ...options, reducedMotion: motion }, port);
+          try {
+            await walk(page, `${device}, ${how}, ${motion}`, how, motion === 'reduce');
+            walked += 1;
+          } finally {
+            await ctx.close();
+          }
+        }
+      }
+    } finally {
+      await browser?.close();
+      serve.kill();
+    }
+    assert.equal(walked, matrix(pw).length * 3, 'a device was not walked');
+  });
