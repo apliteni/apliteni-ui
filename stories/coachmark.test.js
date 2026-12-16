@@ -51,7 +51,7 @@ const readPage = () => {
     fixed,
     open: Boolean(tip),
     inTip: Boolean(tip?.contains(active)),
-    focus: active === part ? 'Export' : active?.getAttribute('aria-label') ?? active?.textContent?.trim() ?? null,
+    focus: active === part ? 'Export' : active === document.body ? 'body' : active?.getAttribute('aria-label') ?? active?.textContent?.trim() ?? null,
   };
   if (!tip) return state;
   const box = tip.getBoundingClientRect();
@@ -162,6 +162,14 @@ async function walk(page, name, how, reduced, coarse) {
     await page.keyboard.press('Escape');
     state = await step(page, `${name}, Escape`, state);
     assert.equal(state.focus, 'Export', `${name}: Escape in the tip does not give the focus to the part`);
+    if (!reduced) {
+      assert.equal(state.open, true, `${name}: the tip closed before Tab`);
+      await page.keyboard.press('Tab');
+      state = await step(page, `${name}, Tab during the close`, state);
+      assert.equal(state.inTip, false, `${name}: Tab during the close puts the focus in the folding tip`);
+      assert.equal(state.focus, 'body', `${name}: Tab during the close moves the focus to ${state.focus}`);
+      await page.keyboard.press('Shift+Tab');
+    }
     await page.locator('.ui-coachmark').waitFor({ state: 'detached' });
     state = await step(page, `${name}, closed`, state);
     assert.equal(state.focus, 'Export', `${name}: the focus left the part after the close`);

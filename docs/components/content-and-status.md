@@ -417,7 +417,7 @@ and the dot does not pulse.
 and the sentence after the name of the part. The tip takes no focus when it shows. Put the tip
 directly after the title row, and make the part the last control of the row, so the close button is
 the next Tab stop after the part. When the tip closes with the focus in it, the focus goes back to
-the part. The line and the dot are hidden from assistive technology. In forced colours they take
+the part. While the tip closes, it is `inert`, so Tab cannot reach Close or the link. The line and the dot are hidden from assistive technology. In forced colours they take
 the text colour.
 
 ## Toast

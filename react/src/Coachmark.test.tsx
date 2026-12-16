@@ -67,6 +67,22 @@ it('calls onClose once for a press of Close, gives the focus to the part and ign
   expect(onClose).toHaveBeenCalledTimes(1);
 });
 
+it('makes the tip inert as soon as it starts to fold, after the focus goes back to the part', async () => {
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+    matches: false, media: query, onchange: null, addListener: () => undefined, removeListener: () => undefined,
+    addEventListener: () => undefined, removeEventListener: () => undefined, dispatchEvent: () => false,
+  }));
+  const user = userEvent.setup();
+  render(<WithLink />);
+  screen.getByRole('button', { name: 'Close' }).focus();
+  await user.keyboard('{Escape}');
+  const note = document.querySelector('.ui-coachmark');
+  expect(note).toHaveClass('is-folding');
+  expect(note).toHaveAttribute('inert');
+  expect(exportButton()).toHaveFocus();
+  await vi.waitFor(() => expect(screen.queryByRole('note')).toBeNull());
+});
+
 it('names the close button with the kit word', () => {
   const part = createRef<HTMLButtonElement>();
   render(<KitWordsProvider words={{ close: 'Закрыть' }}>

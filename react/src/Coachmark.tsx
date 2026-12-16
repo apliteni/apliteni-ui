@@ -62,7 +62,7 @@ export function Coachmark({ id, target, title, text, link, onClose }: CoachmarkP
   if (phase === 'closed') return null;
   const style = reach ? { '--ui-coachmark-x': `${reach.x}px`, '--ui-coachmark-reach': `${reach.y}px` } as CSSProperties : undefined;
   return (
-    <div ref={box} role="note" aria-labelledby={titleId} style={style} onKeyDown={onEscape}
+    <div ref={box} role="note" aria-labelledby={titleId} style={style} onKeyDown={onEscape} inert={phase === 'folding'}
       className={`ui-card ui-card--accent ui-coachmark${phase === 'folding' ? ' is-folding' : ''}`}>
       <div className="ui-coachmark__words" id={id}>
         <p className="ui-coachmark__title" id={titleId}>{title}</p>
