@@ -1,5 +1,5 @@
 {
-  "//": "The type gate's project: Button.types.tsx, SidebarNav.types.tsx, Dropdown.types.tsx and what they pull in. Separate from tsconfig.json because that one also covers the tests and stories, which import node: builtins this workspace has no @types/node for.",
+  "//": "The type gate's project: Button.types.tsx, SidebarNav.types.tsx, Dropdown.types.tsx, Field.types.tsx and what they pull in. Separate from tsconfig.json because that one also covers the tests and stories, which import node: builtins this workspace has no @types/node for.",
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": true
@@ -7,6 +7,7 @@
   "include": [
     "src/primitives/Button.types.tsx",
     "src/SidebarNav.types.tsx",
-    "src/Dropdown.types.tsx"
+    "src/Dropdown.types.tsx",
+    "src/Field.types.tsx"
   ]
 }
