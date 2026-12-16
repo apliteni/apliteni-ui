@@ -232,6 +232,39 @@ no scrollbar, as a table's card does. A column's title row stands 8px above its 
 gap between two cards wider, such as 12px, and between two columns wider again, such as 24px, so each title
 groups with its own column.
 
+## Tile
+
+Use `Tile` for a rule or a feature that a reader sets up from a group of choices, such as the
+automation rules of a product. A press opens the setup in a [`Modal`](overlays.md#modal). Put the
+tiles in `TileGrid`, inside a soft [card](#card) with a title. For a choice that sets a value at
+once, use [`Segmented`](forms.md#segmented): its options are also called tiles, but they are radio
+or checkbox options of one control, and `Tile` is a button that opens a dialog.
+
+```tsx
+<Card elevation="soft" title="Start with a rule">
+  <TileGrid>
+    <Tile glyph="bell" name="Payment reminders" line="Email a client before an invoice is due."
+      on={on.includes('reminders')} onOpen={() => setOpen('reminders')} />
+    <Tile glyph="receipt" name="Receipt matching" line="Match each bank line to its receipt."
+      disabledReason="Connect a bank account first." onOpen={() => setOpen('matching')} />
+  </TileGrid>
+</Card>
+```
+
+**What the user sees.** Each tile is a box with a 1px edge and the 6px `--radius-xs` corner of a
+choice block. The glyph stands above the name, and one line stands under the name. A tile that is
+on shows the green On badge in its top end corner. Under the pointer the tile takes the hover wash
+of a `Segmented` option. A press takes the pressed fill and shrinks to `--press-scale`. A tile with
+`disabledReason` shows the disabled edge, fill and ink on its glyph and name, and the reason in
+place of its line, in the body ink. Above 860px the tiles stand in one row. From 860px down they
+stand in 2 columns, and from 560px down in one column. A long name wraps, and the tile grows.
+
+**Keyboard and screen reader.** Each tile is one Tab stop, a button with `aria-haspopup="dialog"`.
+Enter, Space and a click call `onOpen`. The name is the tile name, followed by the On word when the
+tile is on, and the line is its description. A tile with `disabledReason` is a disabled button: it
+is not a Tab stop and calls nothing, and its description is the reason. The `Modal` gives the focus
+back to the tile when it closes. Under reduced motion the press does not shrink the tile.
+
 ## Badge, pill and status dot
 
 `Badge` is the status of a record, such as Paid or Overdue. `Pill` is a `live` or `soon` marker on a
