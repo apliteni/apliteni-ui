@@ -16,6 +16,8 @@ import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadCsf } from 'storybook/internal/csf-tools';
+import { sortStoriesV7 } from 'storybook/preview-api';
+import mainConfig from '../.storybook/main.js';
 import { KEPT, REDIRECTS, redirectedSearch } from '../.storybook/redirects.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -41,6 +43,21 @@ test('the sidebar has Components, Foundations, Guidelines and Showcases, and no 
   assert.deepEqual(sections, ['Components', 'Foundations', 'Guidelines', 'Showcases']);
   const clash = titles.filter((t, i) => titles.indexOf(t) !== i);
   assert.deepEqual([...new Set(clash)], [], 'two story files declare the same title');
+});
+
+// #1157: the sidebar reads its top-level order from storySorts in main.js, so the
+// sections show Foundations, Guidelines, Components, Showcases — Foundations first.
+// The check applies Storybook's own sorter to the titles the walk finds, not a
+// re-read of the strings in main.js, so a config Storybook ignores cannot pass.
+test('the storySorts config orders Foundations, Guidelines, Components, Showcases', () => {
+  assert.ok(Array.isArray(mainConfig.storySorts) && mainConfig.storySorts.length === 1,
+    'main.js declares one storySorts sorter');
+  const entries = files.map((file, i) => ({
+    id: `walk-${i}`, title: metaTitleOf(file), name: 'Default', importPath: file,
+  }));
+  const sorted = sortStoriesV7(entries, mainConfig.storySorts[0], files);
+  const sections = [...new Set(sorted.map((e) => e.title.split('/')[0]))];
+  assert.deepEqual(sections, ['Foundations', 'Guidelines', 'Components', 'Showcases']);
 });
 
 // Storybook shows a file with one story as one sidebar entry only when the story's
