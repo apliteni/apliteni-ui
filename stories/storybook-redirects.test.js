@@ -30,30 +30,28 @@ const metaTitleOf = (file) => loadCsf(readFileSync(path.join(root, file), 'utf8'
   .parse().meta.title;
 const published = new Set(files.flatMap(idsIn));
 
-// The storySorts order list pairs a section name with the array of its second-level
-// titles, then the next section name, and so on. A title in no list falls after the
-// listed ones, so new stories keep the order.
-const orderPairs = (order) => {
-  const sections = [];
+// #1157 fixes the top-level reading order. The second-level order of each section
+// stays in the storySorts config, so the checks hold the fixed top level and the
+// config's own second-level lists. A title in no list falls after the listed ones.
+const TOP_SECTIONS = ['Foundations', 'Guidelines', 'Components', 'Showcases'];
+const subsectionsIn = (order) => {
   const subsections = {};
   order.forEach((item, i) => {
-    if (typeof item === 'string') {
-      sections.push(item);
-      if (Array.isArray(order[i + 1])) subsections[item] = order[i + 1];
-    }
+    if (typeof item === 'string' && Array.isArray(order[i + 1])) subsections[item] = order[i + 1];
   });
-  return { sections, subsections };
+  return subsections;
 };
 const sectionsOf = (entries) => [...new Set(entries.map((e) => e.title.split('/')[0]))];
 const subsectionsOf = (entries, section) => [...new Set(
   entries.filter((e) => e.title.split('/')[0] === section).map((e) => e.title.split('/')[1]),
 )];
-// Asserts the sections are in the listed order, and in each section the listed
-// second-level titles lead in the listed order.
+// Asserts the fixed top-level order, and in each section the second-level titles
+// the config lists lead in the listed order.
 const checkOrder = (entries, order) => {
-  const { sections, subsections } = orderPairs(order);
-  assert.deepEqual(sectionsOf(entries), sections, 'top-level sections follow the order list');
-  for (const section of sections) {
+  assert.deepEqual(sectionsOf(entries), TOP_SECTIONS,
+    'top-level sections are Foundations, Guidelines, Components, Showcases');
+  const subsections = subsectionsIn(order);
+  for (const section of TOP_SECTIONS) {
     const observed = subsectionsOf(entries, section);
     const listed = subsections[section].filter((t) => observed.includes(t));
     assert.deepEqual(observed.slice(0, listed.length), listed,
@@ -94,10 +92,16 @@ test('the storySorts config orders the sections and their second-level titles', 
 
 // The built index.json is the order Storybook really emitted, so a build where
 // Storybook ignores main.js storySorts fails here even if the sorter check passes.
-// Skips when storybook-static is not built: this test is a build-output check, and
-// the sorter check above holds the config without a build.
-test('the built storybook index keeps the same order', { skip: !existsSync(path.join(root, 'storybook-static', 'index.json')) && 'storybook-static/index.json is not built' }, () => {
-  const built = JSON.parse(readFileSync(path.join(root, 'storybook-static', 'index.json'), 'utf8'));
+// npm test runs before build-storybook, so it skips here; STORYBOOK_BUILT=1 turns
+// the skip into a failure and make check re-runs it after the build.
+const builtIndex = path.join(root, 'storybook-static', 'index.json');
+test('the built storybook index keeps the same order', {
+  skip: !process.env.STORYBOOK_BUILT && !existsSync(builtIndex)
+    ? 'storybook-static/index.json is not built; build Storybook or set STORYBOOK_BUILT=1'
+    : false,
+}, () => {
+  assert.ok(existsSync(builtIndex), 'STORYBOOK_BUILT=1 but storybook-static/index.json is missing');
+  const built = JSON.parse(readFileSync(builtIndex, 'utf8'));
   const entries = Object.values(built.entries).map((e) => ({ title: e.title }));
   checkOrder(entries, mainConfig.storySorts[0].order);
 });
