@@ -232,6 +232,77 @@ no scrollbar, as a table's card does. A column's title row stands 8px above its 
 gap between two cards wider, such as 12px, and between two columns wider again, such as 24px, so each title
 groups with its own column.
 
+## Choice card
+
+Use `ChoiceCard` for two or three ways to do one task, when a picture tells the ways apart, such as
+Upload files, Forward by email and Invite your accountant. Put the cards in one `ChoiceCards` row.
+For options of one setting, use a [`CheckList`](forms.md#checkbox-and-switch) with blocks.
+
+```tsx
+<ChoiceCards>
+  <ChoiceCard title="Upload files" badge={<Badge variant="success">Ready now</Badge>} art="invoices"
+    facts={['PDF, JPG and PNG files', 'Up to 50 files at one time']} primary action={{ label: 'Upload', onSelect: upload }} />
+  <ChoiceCard title="Forward by email" art="inbox" facts={['No file limit']}
+    action={{ label: 'Get the address', onSelect: showAddress }} link={{ label: 'How it works', href: '/help/email' }}
+    blocked={onStarter ? { reason: 'Email import is not in the Starter plan.', link: { label: 'See plans', href: '/plans' } } : undefined} />
+</ChoiceCards>
+```
+
+**What the user sees.** Each choice is a soft card. `art` stands first, on an accent-tinted band
+across the top of the card. A string names a kit illustration, as in `EmptyState`. Any other node,
+such as an `Avatar`, is drawn as it is. The title, which is an `h2` unless `level` says otherwise,
+stands on one line with its `badge`. Up to 3 `facts` follow as plain lines. A fourth fact does not
+show. `action` is a secondary button, or the primary button with `primary`. Give `primary` to the
+first card only, so that the row has one primary action. `link` is a link button after it. The
+actions stand at the end of the card, so the cards of one row end on one line. With `blocked`, the
+card shows its reason and one link in place of the actions. A card with no actions, such as a
+preview beside a form, shows no action row. Set `busy` on an action while its work runs, as on a
+kit `Button`. The action keeps its label and its place.
+
+**Keyboard and screen reader.** The card is not a control and takes no Tab stop. Only its buttons
+and links take a press, with their own focus ring, hover, pressed and disabled states. Tab reaches
+them in reading order. Each card is an `article` that its title names. The picture is hidden from
+assistive technology. `onSelect` runs on a click. A button action also takes Enter and Space. An
+action with `href` is a link, so it takes Enter, and Space scrolls the page. `onSelect` never runs
+on a `disabled` or `busy` action. A busy action keeps its Tab stop and reports `aria-busy`.
+
+**Room on the screen.** `ChoiceCards` puts each card in a column of at least 320px. Two or three
+cards stand side by side when the row has room, and the next card wraps under them. On a phone, the
+cards stand in one column. A long title or fact wraps inside its card.
+
+## Row card
+
+Use `RowCard` for a short list of ways to do one task, such as the payout methods of an account.
+Each row is a soft card that is one link. Put the rows in a `RowCardList`, and give the list a
+`label`. Do not put the list in a card, because each row is a card. For records that a person
+compares, use a [table](tables-and-figures.md#data-table).
+
+```tsx
+<RowCardList label="Payout methods">
+  <RowCard icon="bank" href="/payouts/bank" title="Bank transfer" line="Arrives in 1 to 2 working days."
+    badge={<Badge variant="success">Lowest fee</Badge>} />
+  <RowCard icon="wallet" onClick={openWallet} title="Wallet" />
+  <RowCard icon="globe" title="International transfer" unavailable="Verify your company to use this method." />
+</RowCardList>
+```
+
+**What the user sees.** The glyph of `icon` stands in a 36px round disc with an edge. The title
+is semibold, in the strong ink. A `badge` stands after the title, and `line` stands under it. A chevron
+stands at the end of the row. The rows stand 12px, `--space-3`, apart. A row casts a deeper
+shadow on hover and shrinks to 98% while pressed, as a link card does. With reduced motion, a
+pressed row turns its edge to the accent and does not shrink. A long title or line wraps, and
+the row does not scroll sideways.
+
+**A row that is not available.** Give `unavailable` the reason in place of `href` or `onClick`.
+The row is then not a link and not a Tab stop, and it has no chevron. The reason stands in the
+second line. The title and the glyph take the disabled ink, and the edge takes the disabled edge.
+
+**Keyboard and screen reader.** `href` makes the row a link, and `onClick` without `href` makes
+it a button. Each is one Tab stop with the kit focus ring. Enter opens a link row, and Enter or
+Space presses a button row. The name of the row is its text: the title, the badge and the line.
+The disc and the chevron are hidden from a screen reader. `RowCardList` is a navigation landmark
+named by `label`.
+
 ## Tile
 
 Use `Tile` for a rule or a feature that a reader sets up from a group of choices, such as the
