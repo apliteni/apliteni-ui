@@ -106,6 +106,7 @@ what the user sees.
 | A row of controls above a list | `.ui-toolbar` | [Toolbar](components/bars.md#toolbar) |
 | Group content on a surface | `Card` | [Card](components/content-and-status.md#card) |
 | A short list of ways to do one task, each row one link | `RowCard`, `RowCardList` | [Row card](components/content-and-status.md#row-card) |
+| Open the setup of a rule or a feature from a group of choices | `Tile`, `TileGrid` | [Tile](components/content-and-status.md#tile) |
 | A status or a label on a record | `Badge`, `Pill`, `StatusDot` | [Badge, pill and status dot](components/content-and-status.md#badge-pill-and-status-dot) |
 | A person | `Avatar` | [Avatar](components/content-and-status.md#avatar) |
 | A message inside the page | `Callout` | [Callout](components/content-and-status.md#callout) |
@@ -138,7 +139,7 @@ what the user sees.
 - [Actions](components/actions.md) — button, hold to confirm, dropdown, command palette.
 - [Forms](components/forms.md) — fields, proposed value, search, query search, checkbox and switch, date picker, file drop, segmented, theme choice, tabs.
 - [Bars](components/bars.md) — filter bar, toolbar, floating bar, selection bar.
-- [Content and status](components/content-and-status.md) — card, movable card, row card, badge and avatar, callout, banner, toast, success, loading, empty state, snippet, timeline, wizard, icon.
+- [Content and status](components/content-and-status.md) — card, movable card, row card, tile, badge and avatar, callout, banner, toast, success, loading, empty state, snippet, timeline, wizard, icon.
 - [Overlays](components/overlays.md) — modal, confirm, drawer, account window, tooltip, notification panel.
 - [Tables and figures](components/tables-and-figures.md) — data table, pagination, load more, stat bands, chart, table values.
 - [Shared helpers](components/shared-helpers.md) — escaping and URLs.
