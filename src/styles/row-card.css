@@ -23,7 +23,7 @@
   block-size: var(--control-height-md);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  background: var(--surface);
+  background: var(--surface); /* code-bg: inherit — a glyph, no text on it. */
   color: var(--strong);
 }
 .ui-row-card__disc svg { inline-size: var(--space-5); block-size: var(--space-5); stroke: currentColor; fill: none; stroke-width: 2; }

@@ -364,6 +364,8 @@ test('the chip gate discovers every ground, wash, context and theme', () => {
 });
 
 test('an inline code chip keeps a step on every ground the kit draws, in both themes', (t) => {
+  const silent = grounds.filter((ground) => pickFor(ground.selector) === undefined).map(({ file, selector }) => `${file} ${selector}`);
+  assert.deepEqual(silent, [], 'a painted ground hands a chip no surface: give it --code-bg in tokens.css, or note `code-bg: inherit — <reason>.` on its rule');
   const status = steps().filter((row) => /^\.ui-(?:badge|pill)/.test(row.selector));
   assert.equal(status.length, 13 * grounds.length * contexts.length * THEMES.length);
   for (const theme of THEMES) {

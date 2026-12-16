@@ -563,7 +563,7 @@
   cursor: not-allowed;
 }
 .ui-range:has(.ui-range__input:disabled) :is(.ui-field__label, .ui-range__value, .ui-field__hint) { /* muted-ink: state — unavailable control */ color: var(--disabled-ink); }
-.ui-range:has(.ui-range__input:disabled) .ui-range__handle { border-color: var(--disabled-border); background: var(--disabled-surface); }
+.ui-range:has(.ui-range__input:disabled) .ui-range__handle { border-color: var(--disabled-border); background: var(--disabled-surface); /* code-bg: inherit — a slider handle, no text on it. */ }
 
 /* The default field is the medium step, 36px. A fixed height holds it on a touch screen,
    where field-zoom.css gives 16px text and the input's natural line box would otherwise
