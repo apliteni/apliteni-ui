@@ -172,6 +172,17 @@ Chromium of that Playwright is not installed. The walk reads Chromium only, in t
 the default accent. Report the result in the PR. CI skips this check because Playwright is not a
 dependency.
 
+## Check the choice cards locally
+
+Before opening a PR that changes `ChoiceCard` or `ChoiceCards`, run its device walk in a real
+browser on a fresh `npm run build-storybook`:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js CHOICE_CARD=phone node --test stories/choice-card.test.js`
+`CHOICE_CARD=phone` runs the phone in portrait and landscape. `CHOICE_CARD=full` adds the iPad, the
+ten review sizes, the Galaxy Z fold and flip devices and the iPhone Duo. Set `UI_CHROME` when the
+Chromium of that Playwright is not installed. The walk reads Chromium only, in the light theme with
+the default accent. Report the result in the PR. CI skips this check because Playwright is not a
+dependency.
+
 ## Check the theme button locally
 
 Before opening a PR that changes the Storybook globals in `.storybook/preview.js` or the toolbar
