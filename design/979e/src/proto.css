@@ -139,6 +139,32 @@
   .proto-check--e .proto-check__lead > .ui-btn--ghost { margin-block: calc((var(--btn-height-sm) - var(--line-body)) / -2); margin-inline: calc(-1 * (var(--btn-pad-x) + var(--btn-edge-width))) 0; }
 }
 
+/* Small actions: one page shows a proposal in four contexts, one group gap apart. */
+.proto-small { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); padding-top: var(--space-4); }
+.proto-small__part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.proto-small__title { margin: 0; }
+/* A state that the hash names stands on the first action of each context. Its paint is the kit's own state paint. */
+.proto-act--focus { outline: var(--ring); outline-offset: var(--ring-offset); }
+
+/* Proposal 1 changes .ui-btn--link in src/styles/button.css: body ink, and the underline is the mark at rest.
+   Under the pointer and when pressed the ink stays and the underline grows to 2px, as a link in running text does. */
+.proto-small--p1 .ui-btn--link { color: var(--text); }
+.proto-small--p1 .ui-btn.ui-btn--link:hover { color: var(--text); }
+.proto-small--p1 .ui-btn--link:is(:hover, :active, .proto-act--hover) .ui-btn__label { text-decoration-thickness: 2px; }
+.proto-small--p1 .proto-act--focus { padding-inline: var(--link-room, var(--space-2)); margin-inline: calc(-1 * var(--link-room, var(--space-2))); }
+/* To a finger, the tap layer of a short word opens sideways to 44px. The container of a lone action declares the room, in src/styles/tap-zone.css. */
+@media (pointer: coarse) {
+  .proto-small--p1 :is(.proto-check__lead, .ui-kv__act, .ui-card__end) { --tap-clear-x: var(--tap-gap-bordered); }
+}
+
+/* Proposal 2 uses the secondary button at size sm. Its edge is the mark at rest.
+   It changes .ui-kv__act in react/src/KeyValueList.css: a pill stands one inner gap under its value.
+   A pill with no value above it takes the line of its label, as a link button in a card row does. */
+.proto-small--p2 .proto-act--hover { background: var(--surface-3); color: var(--strong); }
+.proto-small--p2 .ui-kv__act:not(:first-child) { margin-top: var(--space-2); }
+.proto-small--p2 .ui-kv__act:first-child { margin-top: 0; }
+.proto-small--p2 .ui-kv__act:first-child > .ui-btn { margin-block: calc((var(--btn-height-sm) - 1lh) / -2); }
+
 .proto-wait-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); }
 @media (max-width: 860px) { .proto-wait-split { grid-template-columns: minmax(0, 1fr); } }
 /* Proposed picture fills only. Light keeps the existing fill for comparison. */

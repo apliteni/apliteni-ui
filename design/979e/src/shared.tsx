@@ -4,7 +4,7 @@ import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 declare global {
-  const PROTO: { row?: string; words?: string; check?: string; edit?: string; variant?: string };
+  const PROTO: { row?: string; words?: string; check?: string; edit?: string; proposal?: string; variant?: string };
 }
 
 const read = (allowed: readonly string[]) => {

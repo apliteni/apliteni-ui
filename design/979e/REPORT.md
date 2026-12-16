@@ -1,5 +1,188 @@
 # Setup variants
 
+## Round 4
+
+[designer] claude-fable-5-2. This is a self-review. No kit code changed. The coordinator opens the owner round.
+
+The owner answered round 3 in Amberstone rev_219b81e90721.
+The final check is G. That is settled.
+For the look of Edit, the owner chose neither F and G nor D and E. The owner's note is:
+
+> rethink the whole rule, propose better
+
+| Part | File | Status |
+| --- | --- | --- |
+| Proposal 1, the underlined word | `4-small-actions-p1.html` | New. |
+| Proposal 2, the small pill | `4-small-actions-p2.html` | New. |
+
+`index.html` links the two new files.
+Each file shows the same 4 contexts on one page: the Wizard final check G, settings rows, a table row and a card list.
+Each file reads its state from `location.hash`: `#rest`, `#hover` or `#focus`. The named state stands on the first action of each context.
+Each file reads its theme from `html[data-theme]` and shows "All data is fabricated." once.
+The actions do nothing. The files show the look only.
+
+### Kit conflict
+
+Round 3 quotes the two rules in full: "Choose the button for its task" and "Give accents a job".
+The first rule gives a small row action the link button, and `.ui-btn--link` paints accent ink.
+The second rule asks for one accented action. "Text ink" says: "The kit has no accent link at rest, so every link in a product looks the same."
+The owner refused to keep the first rule as it is. The two ways now are proposal 1 and proposal 2. Each one changes the kit.
+
+### Where the kit shows a small action today
+
+| Place | Source | Look today |
+| --- | --- | --- |
+| KeyValueList setting rows | `react/src/KeyValueList.tsx:227` | Edit, Add, Change or Request change under the value. Link button `size="sm"`: accent ink, underline, chevron after the word. |
+| KeyValueList failed row | `react/src/KeyValueList.tsx:232` | Retry. Link button `size="sm"`: accent ink, underline, no glyph. |
+| Card rows | `react/src/CardLayouts.stories.tsx:38`, `:118`, `:119` | Edit or Connect at the row end. Link button `size="sm"`: accent ink, underline, no glyph. |
+| Card tools | `react/src/CardLayouts.stories.tsx:90`, `stories/guidelines/Cards.stories.tsx:51` | Hide or Show in the card head. Link button `size="sm"`: accent ink, underline. |
+| Button labels guideline | `stories/guidelines/ButtonLabels.stories.tsx:77` | Edit at the row end. Link button `size="sm"`: accent ink, underline. |
+| Table rows | `stories/apps/TransactionTables.stories.tsx:121` | Add in the Attachment column. Link button `size="sm"`: accent ink, underline, plus glyph before the word. |
+| FirstStart | `stories/apps/FirstStart.stories.tsx` | Read import guide, with `href`. One story shows a link button: accent ink, underline. The other story shows a primary pill. |
+| Filter bar | `react/src/FilterBar.tsx:62`, `react/src/Finance.stories.tsx:29`, `react/src/showcases/ProjectDrawer.tsx:80` | Clear. The default is a ghost button `size="sm"`. These two pages set `clearVariant="link"`: accent ink, underline. |
+| Wizard final check | `react/src/Wizard.tsx` | The kit Wizard has no Edit. In 979e, D and E show a link button with accent ink and a chevron. F and G show a ghost button with body ink and no mark at rest. |
+| Dialog feet | `react/src/Confirm.tsx:25`, `react/src/Modal.tsx:47` | Cancel is a ghost button beside the primary or danger pill: body ink, no box at rest. Close is a ghost icon button `size="sm"`. |
+| Dropdown feet | `stories/guidelines/Dropdown.stories.tsx:77`, `src/styles/dropdown.css:674`, `react/src/QuerySearch.tsx:164` | Mark all read is a ghost button `size="sm"`: body ink, no box at rest. Retry is a secondary button `size="sm"`: body ink and an edge. |
+
+So a small action has three looks today: an accent word with an underline in a row, a body-ink word with no mark in a foot, and one small pill in a dropdown foot.
+The chevron and the plus show in some rows and not in others.
+
+### Proposal 1: a small action is an underlined word
+
+File: `4-small-actions-p1.html`. The rule replaces "Choose the button for its task".
+
+> **Rule:** Use a pill for a commitment, and a link button for a small action in a row or a group. A link button is a word in body ink with an underline.
+>
+> **Why:** The underline is the kit's mark for a word that acts, so a small action needs no accent and no box. The accent and the filled pill stay with the one action that commits.
+>
+> **Do:** Use Edit, Add, or Connect to open a reversible step for one row. Put the word at the end of its row or under the name of its group. Keep its ink under the pointer and let its underline grow to 2px. Use a pill for the final Save or Create. Use a link element for navigation and a button element for a local action.
+>
+> **Don't:** Do not give a small action the accent, a chevron or a box. Do not use a link button for the main action, a payment, deletion, or another disruptive change. Do not mix forms among peer actions.
+>
+> **Except:** Put several actions for one object in a menu. Use hold to confirm when the user cannot undo an action. A foot of a dialog or a dropdown keeps its ghost button, because a foot holds only actions. A name that opens its record stays a quiet link with no underline.
+
+How the action reads at rest: the underline, in the type of a control.
+The underline has the ink of the word. Its contrast is 16.7:1 in light, and 13.3:1 in dark on a card.
+
+Why it agrees with the two other texts:
+
+- "Give accents a job": the accent has one job on each page, the primary pill. A small action has neutral ink.
+- "Text ink": "The link takes body ink, so the underline is the cue at rest." and "On hover the link keeps its ink and its underline grows to 2px". The link button now does the same.
+
+What it changes in the kit:
+
+- `src/styles/button.css`, `.ui-btn--link`: `color` goes from `--accent` to `--text`. On hover and when pressed, the ink stays and `.ui-btn__label` gets `text-decoration-thickness: 2px`. Today the hover ink is `--strong`.
+- `react/src/KeyValueList.tsx:227`: `iconRight="chevronRight"` goes.
+- `src/styles/tap-zone.css`: `.ui-kv__act` and `.ui-card__end` declare `--tap-clear-x`, and the final check lead does too when it is built. "Edit" is 25 px wide. Without this room, its tap layer is 23x44 px. The Edit of the kit card rows has this gap today.
+- Pages: the rule on `docs/components/actions.md`. "Match the shape to the task" on `guidelines/button-labels.md` keeps its text: "Keep a row's Edit underlined." "Text ink" in `docs/foundations.md` gets one line that names the link button.
+- Each link button of the kit changes ink with no other edit: the card rows, the card tools, the table Add, Read import guide and the Clear of the two filter bars.
+- New class: none.
+
+Cost: a local action and a navigation link look the same at rest, and each link button in the kit changes ink.
+
+### Proposal 2: a small action is a small pill
+
+File: `4-small-actions-p2.html`. The rule replaces "Choose the button for its task".
+
+> **Rule:** Use a pill for each action: the primary pill for the main action, and the secondary pill at `size="sm"` for a small action. Use a link only for navigation.
+>
+> **Why:** An edge shows that a word is a control before the pointer reaches it. Fill and size rank the actions, so colour does not need to.
+>
+> **Do:** Use the secondary button at `size="sm"` for Edit, Add, or Connect in a row or a group. Keep one primary pill in each preview. Use a link element in body ink with an underline for navigation.
+>
+> **Don't:** Do not use a link button for a local action. Do not use a ghost button for a small action in a row, because it has no mark at rest. Do not give a small action the accent or a chevron. Do not mix forms among peer actions.
+>
+> **Except:** Put several actions for one object in a menu. Use hold to confirm when the user cannot undo an action. A foot of a dialog or a dropdown keeps its ghost button, because a foot holds only actions.
+
+How the action reads at rest: the edge of the pill, `--control-edge`.
+The contrast of the edge is 1.5:1 in light, 1.3:1 in dark on a card and 1.5:1 in dark on the page.
+
+Why it agrees with the two other texts:
+
+- "Give accents a job": "secondary or ghost buttons for other actions". The secondary button shows no accent at rest, on hover or when pressed.
+- "Text ink": the link button stays for navigation only, and it takes body ink as in proposal 1. So the kit has no accent link at rest.
+
+What it changes in the kit:
+
+- `react/src/KeyValueList.tsx:227` and `:232`: `variant="secondary"`, and the chevron goes.
+- `react/src/KeyValueList.css`, `.ui-kv__act`: under a value, `margin-top` goes from `--space-1` to `--space-2`. With no value above it, the pill takes the line of its label through negative block margins.
+- `src/styles/card.css:316`: only the link button has negative block margins in a card row. A card row of one line needs the same for a pill, or the row gets higher. The card rows in the file have two lines, so they do not show this.
+- `src/styles/button.css`, `.ui-btn--link`: body ink, as in proposal 1.
+- `react/src/FilterBar.tsx`: the `link` value of `clearVariant` goes. `ghost` and `secondary` stay.
+- Stories: `CardLayouts`, `Cards`, `ButtonLabels`, `TransactionTables`, `Finance` and the `ProjectDrawer` showcase change their variant.
+- Pages: the rule on `docs/components/actions.md`. "Match the shape to the task" on `guidelines/button-labels.md` changes its Rule, its Why ("without filling every row with controls") and its Do ("Keep a row's Edit underlined"). "Row actions" in `docs/components/content-and-status.md:82` and the short link button in `docs/foundations.md:625` change too.
+- New class: none.
+
+Cost: each row gets a box with an edge of 1.5:1 or less, the rows with a value get higher, and more kit files change.
+
+### The two proposals in numbers
+
+Measured at rest in the light theme. See `evidence/round4-checks.json`.
+
+| Measure | Proposal 1 | Proposal 2 |
+| --- | --- | --- |
+| Edit, width by height | 25x32 px | 49x32 px |
+| G group at 1280 px | 52 px | 60 px |
+| G group at 390 px | 84 px | 96 px |
+| Settings row with a value at 1280 px | 84 px | 96 px |
+| Settings row with a value at 390 px | 128 px | 140 px |
+| Settings row with an action only at 1280 px | 61 px | 57 px |
+| Table row | 48 px | 48 px |
+| Card row at 1280 px | 48 px | 48 px |
+| Card row at 390 px | 92 px | 100 px |
+| Contrast of the mark at rest, light | 16.7:1 | 1.5:1 |
+| Contrast of the mark at rest, dark on a card | 13.3:1 | 1.3:1 |
+
+### The action in each state
+
+Measured on Edit of Bank account at 1280x800 with a real pointer and the Tab key. See `evidence/round4-states.json`.
+The paint of `#hover` and `#focus` is equal to the real paint in each file and each theme.
+
+| State | Proposal 1 | Proposal 2 |
+| --- | --- | --- |
+| Rest | Body ink. Underline. No fill. | Body ink. Edge `--control-edge`. Surface fill. |
+| Hover | The ink stays. The underline is 2 px. | Ink `--strong`. Fill `--surface-3`. The edge stays. |
+| Pressed | As hover. Scale 0.98. | A darker fill. Scale 0.98. |
+| Keyboard focus | A 1 px ring in the ink, 2 px from a band with 8 px of room at each side. | A 1 px ring in the ink, 2 px from the pill. |
+
+### Recommendation
+
+Proposal 1.
+
+1. It gives the kit one mark for each word that acts: the underline. "Text ink" uses this mark already.
+2. Its mark at rest has a contrast of 16.7:1. The edge of the pill has 1.5:1 in light and 1.3:1 in dark on a card.
+3. The rows keep their height, and the pill stays the form of an action that commits. In G, Start payouts and Back are the only boxes.
+4. It is the smaller change: one CSS rule, one prop and the tap room.
+
+It is D and E without the two things that the owner questioned: the arrow and the accent.
+What it leaves open: a reader cannot tell a local action from a navigation link at rest. The kit accepts this today, because the two share the link button.
+
+### Checks
+
+Design reference: design skill, App screens. The browser was the Orca browser.
+
+- Sizes and themes: 390x844, 844x390 and 1280x800, light and dark, for each file in each of its 3 states. That is 36 cases. No page scrolls sideways. Each page shows one disclosure. The table does not scroll in its frame. See `evidence/round4-checks.json` and the 12 pictures `evidence/4-small-actions-<p>-<theme>-<width>.png`.
+- State pictures at 1280x800: `evidence/4-small-actions-<p>-hover.png`, `-focus.png` and `-pressed.png` in the light theme, and `evidence/4-small-actions-<p>-dark-<state>.png` in the dark theme. The pressed pictures show a real press on Edit of Bank account, because the files have no `#pressed` state.
+- Touch: with a coarse pointer emulated at 390 px and 844 px, the tap layer of Edit is 44x44 px in proposal 1 and 47x44 px in proposal 2. In the table, the layer of Add is 44x30 px and 48x30 px. The kit gives a table cell no room down: `.ui-table__act` in `src/styles/tap-zone.css`.
+- At 390 px, the kit stacks a card row, so the amount and Edit stand under the name in each proposal: `src/styles/card.css:325`.
+- Axe: 24 scans with the WCAG A and AA rules found 0 violations. They cover 2 files, 2 themes, the sizes 390x844 and 1280x800, and the 3 states. See `evidence/round4-scans.json`.
+- Each file is one self-contained HTML file of 0.9 MiB.
+- Slop detector: each HTML file gets the same 3 warnings as the earlier files, on kit classes that these pages do not use. `proto.css` passes. `small.tsx` gets 1 warning on the label "Start payouts". That label is the final action of G and names its result.
+
+Not checked: a screen reader, a physical device, each width other than those above, axe at 844x390, and the design self-check script, which throws on these files as round 2 says.
+`make check` did not run. No kit file changed, and no gate reads `design/`.
+The files draw Add with no plus glyph. Neither rule decides the plus of the `TransactionTables` story.
+After the checks, one settings row changed its text for the secret scan: "Billing email" with a fabricated address became "Billing contact" with "Billing team". The pictures and `evidence/round4-checks.json` show the old text.
+
+### Kit rules
+
+- Small action: "Choose the button for its task", Actions. Each proposal rewrites it. See the kit conflict.
+- Small action: "Match the shape to the task", Button labels.
+- Ink of a small action: "Give accents a job", Content emphasis, and "Text ink", Foundations.
+- No chevron: "Make a row that opens its record one target", Cards.
+- Action to a finger: "Tap target on a touch screen", Accessibility minimums.
+- Final check G, the settings rows, the table and the card rows: the kit rules of round 2.
+
 ## Round 3
 
 [designer] claude-fable-5-2. This is a self-review. No kit code changed. The coordinator opens the owner round.

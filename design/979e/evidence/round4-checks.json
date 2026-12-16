@@ -1,0 +1,9290 @@
+[
+ {
+  "innerWidth": 390,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 0,
+  "bodyInk": "rgb(12, 14, 19)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     324,
+     251,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     324,
+     367,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     324,
+     483,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     16,
+     849,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     16,
+     978,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     16,
+     1083,
+     26,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     16,
+     1188,
+     51,
+     32
+    ],
+    "tap": "49.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     348,
+     1358,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     348,
+     1454,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     113,
+     1673,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     104,
+     1777,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     104,
+     1881,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p1.html",
+  "theme": "light",
+  "size": "390x844",
+  "state": "rest"
+ },
+ {
+  "innerWidth": 390,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(12, 14, 19)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     324,
+     251,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     324,
+     367,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     324,
+     483,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     16,
+     849,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     16,
+     978,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     16,
+     1083,
+     26,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     16,
+     1188,
+     51,
+     32
+    ],
+    "tap": "49.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     348,
+     1358,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     348,
+     1454,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     113,
+     1673,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     104,
+     1777,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     104,
+     1881,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p1.html",
+  "theme": "light",
+  "size": "390x844",
+  "state": "hover"
+ },
+ {
+  "innerWidth": 390,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(12, 14, 19)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     316,
+     251,
+     41,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "8px",
+    "margin": "-8px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     324,
+     367,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     324,
+     483,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     8,
+     849,
+     41,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "8px",
+    "margin": "-8px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     16,
+     978,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     16,
+     1083,
+     26,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     16,
+     1188,
+     51,
+     32
+    ],
+    "tap": "49.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     348,
+     1358,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     348,
+     1454,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     105,
+     1673,
+     41,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "8px",
+    "margin": "-8px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     104,
+     1777,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     104,
+     1881,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p1.html",
+  "theme": "light",
+  "size": "390x844",
+  "state": "focus"
+ },
+ {
+  "innerWidth": 844,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 0,
+  "bodyInk": "rgb(12, 14, 19)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     59,
+     277,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     59,
+     361,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     59,
+     445,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     432,
+     705,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     432,
+     790,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     432,
+     851,
+     26,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     432,
+     912,
+     51,
+     32
+    ],
+    "tap": "49.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     784,
+     1082,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     784,
+     1178,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     785,
+     1341,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     785,
+     1401,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     785,
+     1461,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p1.html",
+  "theme": "light",
+  "size": "844x390",
+  "state": "rest"
+ },
+ {
+  "innerWidth": 844,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(12, 14, 19)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     59,
+     277,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     59,
+     361,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     59,
+     445,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     432,
+     705,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     432,
+     790,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     432,
+     851,
+     26,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     432,
+     912,
+     51,
+     32
+    ],
+    "tap": "49.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     784,
+     1082,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     784,
+     1178,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     785,
+     1341,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     785,
+     1401,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     785,
+     1461,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p1.html",
+  "theme": "light",
+  "size": "844x390",
+  "state": "hover"
+ },
+ {
+  "innerWidth": 844,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(12, 14, 19)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     51,
+     277,
+     41,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "8px",
+    "margin": "-8px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     59,
+     361,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     59,
+     445,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     424,
+     705,
+     41,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "8px",
+    "margin": "-8px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     432,
+     790,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     432,
+     851,
+     26,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     432,
+     912,
+     51,
+     32
+    ],
+    "tap": "49.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     784,
+     1082,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     784,
+     1178,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     777,
+     1341,
+     41,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "8px",
+    "margin": "-8px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     785,
+     1401,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     785,
+     1461,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p1.html",
+  "theme": "light",
+  "size": "844x390",
+  "state": "focus"
+ },
+ {
+  "innerWidth": 1280,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": false,
+  "tableOverflow": false,
+  "forced": 0,
+  "bodyInk": "rgb(12, 14, 19)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     279,
+     277,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     279,
+     361,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     279,
+     445,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     643,
+     705,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     643,
+     790,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     643,
+     851,
+     26,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     643,
+     912,
+     51,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     985,
+     1082,
+     26,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     985,
+     1178,
+     26,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     986,
+     1341,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     986,
+     1401,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     986,
+     1461,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p1.html",
+  "theme": "light",
+  "size": "1280x800",
+  "state": "rest"
+ },
+ {
+  "innerWidth": 1280,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": false,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(12, 14, 19)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     279,
+     277,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     279,
+     361,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     279,
+     445,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     643,
+     705,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     643,
+     790,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     643,
+     851,
+     26,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     643,
+     912,
+     51,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     985,
+     1082,
+     26,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     985,
+     1178,
+     26,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     986,
+     1341,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     986,
+     1401,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     986,
+     1461,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p1.html",
+  "theme": "light",
+  "size": "1280x800",
+  "state": "hover"
+ },
+ {
+  "innerWidth": 1280,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": false,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(12, 14, 19)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     271,
+     277,
+     41,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "8px",
+    "margin": "-8px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     279,
+     361,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     279,
+     445,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     635,
+     705,
+     41,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "8px",
+    "margin": "-8px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     643,
+     790,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     643,
+     851,
+     26,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     643,
+     912,
+     51,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     985,
+     1082,
+     26,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     985,
+     1178,
+     26,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     978,
+     1341,
+     41,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "8px",
+    "margin": "-8px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     986,
+     1401,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     986,
+     1461,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p1.html",
+  "theme": "light",
+  "size": "1280x800",
+  "state": "focus"
+ },
+ {
+  "innerWidth": 390,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 0,
+  "bodyInk": "rgb(255, 255, 255)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     324,
+     251,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     324,
+     367,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     324,
+     483,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     16,
+     849,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     16,
+     978,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     16,
+     1083,
+     26,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     16,
+     1188,
+     51,
+     32
+    ],
+    "tap": "49.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     348,
+     1358,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     348,
+     1454,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     113,
+     1673,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     104,
+     1777,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     104,
+     1881,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p1.html",
+  "theme": "dark",
+  "size": "390x844",
+  "state": "rest"
+ },
+ {
+  "innerWidth": 390,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(255, 255, 255)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     324,
+     251,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     324,
+     367,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     324,
+     483,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     16,
+     849,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     16,
+     978,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     16,
+     1083,
+     26,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     16,
+     1188,
+     51,
+     32
+    ],
+    "tap": "49.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     348,
+     1358,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     348,
+     1454,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     113,
+     1673,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     104,
+     1777,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     104,
+     1881,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p1.html",
+  "theme": "dark",
+  "size": "390x844",
+  "state": "hover"
+ },
+ {
+  "innerWidth": 390,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(255, 255, 255)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     316,
+     251,
+     41,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "8px",
+    "margin": "-8px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     324,
+     367,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     324,
+     483,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     8,
+     849,
+     41,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "8px",
+    "margin": "-8px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     16,
+     978,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     16,
+     1083,
+     26,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     16,
+     1188,
+     51,
+     32
+    ],
+    "tap": "49.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     348,
+     1358,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     348,
+     1454,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     105,
+     1673,
+     41,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "8px",
+    "margin": "-8px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     104,
+     1777,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     104,
+     1881,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p1.html",
+  "theme": "dark",
+  "size": "390x844",
+  "state": "focus"
+ },
+ {
+  "innerWidth": 844,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 0,
+  "bodyInk": "rgb(255, 255, 255)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     59,
+     277,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     59,
+     361,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     59,
+     445,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     432,
+     705,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     432,
+     790,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     432,
+     851,
+     26,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     432,
+     912,
+     51,
+     32
+    ],
+    "tap": "49.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     784,
+     1082,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     784,
+     1178,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     785,
+     1341,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     785,
+     1401,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     785,
+     1461,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p1.html",
+  "theme": "dark",
+  "size": "844x390",
+  "state": "rest"
+ },
+ {
+  "innerWidth": 844,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(255, 255, 255)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     59,
+     277,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     59,
+     361,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     59,
+     445,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     432,
+     705,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     432,
+     790,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     432,
+     851,
+     26,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     432,
+     912,
+     51,
+     32
+    ],
+    "tap": "49.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     784,
+     1082,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     784,
+     1178,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     785,
+     1341,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     785,
+     1401,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     785,
+     1461,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p1.html",
+  "theme": "dark",
+  "size": "844x390",
+  "state": "hover"
+ },
+ {
+  "innerWidth": 844,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(255, 255, 255)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     51,
+     277,
+     41,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "8px",
+    "margin": "-8px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     59,
+     361,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     59,
+     445,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     424,
+     705,
+     41,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "8px",
+    "margin": "-8px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     432,
+     790,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     432,
+     851,
+     26,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     432,
+     912,
+     51,
+     32
+    ],
+    "tap": "49.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     784,
+     1082,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     784,
+     1178,
+     26,
+     32
+    ],
+    "tap": "44px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     777,
+     1341,
+     41,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "8px",
+    "margin": "-8px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     785,
+     1401,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     785,
+     1461,
+     25,
+     32
+    ],
+    "tap": "44px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p1.html",
+  "theme": "dark",
+  "size": "844x390",
+  "state": "focus"
+ },
+ {
+  "innerWidth": 1280,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": false,
+  "tableOverflow": false,
+  "forced": 0,
+  "bodyInk": "rgb(255, 255, 255)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     279,
+     277,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     279,
+     361,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     279,
+     445,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     643,
+     705,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     643,
+     790,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     643,
+     851,
+     26,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     643,
+     912,
+     51,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     985,
+     1082,
+     26,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     985,
+     1178,
+     26,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     986,
+     1341,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     986,
+     1401,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     986,
+     1461,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p1.html",
+  "theme": "dark",
+  "size": "1280x800",
+  "state": "rest"
+ },
+ {
+  "innerWidth": 1280,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": false,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(255, 255, 255)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     279,
+     277,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     279,
+     361,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     279,
+     445,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     643,
+     705,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     643,
+     790,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     643,
+     851,
+     26,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     643,
+     912,
+     51,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     985,
+     1082,
+     26,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     985,
+     1178,
+     26,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     986,
+     1341,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "2px",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     986,
+     1401,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     986,
+     1461,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p1.html",
+  "theme": "dark",
+  "size": "1280x800",
+  "state": "hover"
+ },
+ {
+  "innerWidth": 1280,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": false,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(255, 255, 255)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     271,
+     277,
+     41,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "8px",
+    "margin": "-8px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     279,
+     361,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     279,
+     445,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     635,
+     705,
+     41,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "8px",
+    "margin": "-8px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     643,
+     790,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     643,
+     851,
+     26,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     643,
+     912,
+     51,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     985,
+     1082,
+     26,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     985,
+     1178,
+     26,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     978,
+     1341,
+     41,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "8px",
+    "margin": "-8px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     986,
+     1401,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     986,
+     1461,
+     25,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgba(0, 0, 0, 0)",
+    "edge": "rgba(0, 0, 0, 0)",
+    "line": "underline",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "0px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p1.html",
+  "theme": "dark",
+  "size": "1280x800",
+  "state": "focus"
+ },
+ {
+  "innerWidth": 390,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 0,
+  "bodyInk": "rgb(12, 14, 19)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     300,
+     229,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     300,
+     357,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     300,
+     485,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     16,
+     865,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     16,
+     1006,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     16,
+     1111,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     16,
+     1212,
+     75,
+     32
+    ],
+    "tap": "73.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     324,
+     1382,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     324,
+     1478,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     113,
+     1701,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     104,
+     1813,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     104,
+     1925,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p2.html",
+  "theme": "light",
+  "size": "390x844",
+  "state": "rest"
+ },
+ {
+  "innerWidth": 390,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(12, 14, 19)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     300,
+     229,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(12, 14, 19)",
+    "fill": "rgb(238, 240, 245)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(12, 14, 19) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     300,
+     357,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     300,
+     485,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     16,
+     865,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(12, 14, 19)",
+    "fill": "rgb(238, 240, 245)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(12, 14, 19) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     16,
+     1006,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     16,
+     1111,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     16,
+     1212,
+     75,
+     32
+    ],
+    "tap": "73.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     324,
+     1382,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(12, 14, 19)",
+    "fill": "rgb(238, 240, 245)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(12, 14, 19) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     324,
+     1478,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     113,
+     1701,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(12, 14, 19)",
+    "fill": "rgb(238, 240, 245)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(12, 14, 19) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     104,
+     1813,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     104,
+     1925,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p2.html",
+  "theme": "light",
+  "size": "390x844",
+  "state": "hover"
+ },
+ {
+  "innerWidth": 390,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(12, 14, 19)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     300,
+     229,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     300,
+     357,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     300,
+     485,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     16,
+     865,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     16,
+     1006,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     16,
+     1111,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     16,
+     1212,
+     75,
+     32
+    ],
+    "tap": "73.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     324,
+     1382,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     324,
+     1478,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     113,
+     1701,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     104,
+     1813,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     104,
+     1925,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p2.html",
+  "theme": "light",
+  "size": "390x844",
+  "state": "focus"
+ },
+ {
+  "innerWidth": 844,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 0,
+  "bodyInk": "rgb(12, 14, 19)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     59,
+     281,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     59,
+     373,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     59,
+     465,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     432,
+     737,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     432,
+     834,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     432,
+     895,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     432,
+     952,
+     75,
+     32
+    ],
+    "tap": "73.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     760,
+     1122,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     760,
+     1218,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     761,
+     1381,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     761,
+     1441,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     761,
+     1501,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p2.html",
+  "theme": "light",
+  "size": "844x390",
+  "state": "rest"
+ },
+ {
+  "innerWidth": 844,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(12, 14, 19)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     59,
+     281,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(12, 14, 19)",
+    "fill": "rgb(238, 240, 245)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(12, 14, 19) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     59,
+     373,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     59,
+     465,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     432,
+     737,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(12, 14, 19)",
+    "fill": "rgb(238, 240, 245)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(12, 14, 19) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     432,
+     834,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     432,
+     895,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     432,
+     952,
+     75,
+     32
+    ],
+    "tap": "73.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     760,
+     1122,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(12, 14, 19)",
+    "fill": "rgb(238, 240, 245)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(12, 14, 19) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     760,
+     1218,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     761,
+     1381,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(12, 14, 19)",
+    "fill": "rgb(238, 240, 245)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(12, 14, 19) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     761,
+     1441,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     761,
+     1501,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p2.html",
+  "theme": "light",
+  "size": "844x390",
+  "state": "hover"
+ },
+ {
+  "innerWidth": 844,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(12, 14, 19)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     59,
+     281,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     59,
+     373,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     59,
+     465,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     432,
+     737,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     432,
+     834,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     432,
+     895,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     432,
+     952,
+     75,
+     32
+    ],
+    "tap": "73.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     760,
+     1122,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     760,
+     1218,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     761,
+     1381,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     761,
+     1441,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     761,
+     1501,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p2.html",
+  "theme": "light",
+  "size": "844x390",
+  "state": "focus"
+ },
+ {
+  "innerWidth": 1280,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": false,
+  "tableOverflow": false,
+  "forced": 0,
+  "bodyInk": "rgb(12, 14, 19)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     279,
+     281,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     279,
+     373,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     279,
+     465,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     643,
+     737,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     643,
+     834,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     643,
+     895,
+     50,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     643,
+     952,
+     75,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     961,
+     1122,
+     50,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     961,
+     1218,
+     50,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     962,
+     1381,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     962,
+     1441,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     962,
+     1501,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p2.html",
+  "theme": "light",
+  "size": "1280x800",
+  "state": "rest"
+ },
+ {
+  "innerWidth": 1280,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": false,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(12, 14, 19)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     279,
+     281,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(12, 14, 19)",
+    "fill": "rgb(238, 240, 245)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(12, 14, 19) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     279,
+     373,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     279,
+     465,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     643,
+     737,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(12, 14, 19)",
+    "fill": "rgb(238, 240, 245)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(12, 14, 19) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     643,
+     834,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     643,
+     895,
+     50,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     643,
+     952,
+     75,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     961,
+     1122,
+     50,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(12, 14, 19)",
+    "fill": "rgb(238, 240, 245)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(12, 14, 19) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     961,
+     1218,
+     50,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     962,
+     1381,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(12, 14, 19)",
+    "fill": "rgb(238, 240, 245)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(12, 14, 19) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     962,
+     1441,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     962,
+     1501,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p2.html",
+  "theme": "light",
+  "size": "1280x800",
+  "state": "hover"
+ },
+ {
+  "innerWidth": 1280,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": false,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(12, 14, 19)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     279,
+     281,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     279,
+     373,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     279,
+     465,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     643,
+     737,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     643,
+     834,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     643,
+     895,
+     50,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     643,
+     952,
+     75,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     961,
+     1122,
+     50,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     961,
+     1218,
+     50,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     962,
+     1381,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(26, 30, 39) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     962,
+     1441,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     962,
+     1501,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(26, 30, 39)",
+    "fill": "rgb(255, 255, 255)",
+    "edge": "rgb(205, 210, 220)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(26, 30, 39) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p2.html",
+  "theme": "light",
+  "size": "1280x800",
+  "state": "focus"
+ },
+ {
+  "innerWidth": 390,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 0,
+  "bodyInk": "rgb(255, 255, 255)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     300,
+     229,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     300,
+     357,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     300,
+     485,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     16,
+     865,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     16,
+     1006,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     16,
+     1111,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     16,
+     1212,
+     75,
+     32
+    ],
+    "tap": "73.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     324,
+     1382,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     324,
+     1478,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     113,
+     1701,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     104,
+     1813,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     104,
+     1925,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p2.html",
+  "theme": "dark",
+  "size": "390x844",
+  "state": "rest"
+ },
+ {
+  "innerWidth": 390,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(255, 255, 255)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     300,
+     229,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(255, 255, 255)",
+    "fill": "rgb(45, 41, 60)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(255, 255, 255) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     300,
+     357,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     300,
+     485,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     16,
+     865,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(255, 255, 255)",
+    "fill": "rgb(45, 41, 60)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(255, 255, 255) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     16,
+     1006,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     16,
+     1111,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     16,
+     1212,
+     75,
+     32
+    ],
+    "tap": "73.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     324,
+     1382,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(255, 255, 255)",
+    "fill": "rgb(45, 41, 60)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(255, 255, 255) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     324,
+     1478,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     113,
+     1701,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(255, 255, 255)",
+    "fill": "rgb(45, 41, 60)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(255, 255, 255) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     104,
+     1813,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     104,
+     1925,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p2.html",
+  "theme": "dark",
+  "size": "390x844",
+  "state": "hover"
+ },
+ {
+  "innerWidth": 390,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(255, 255, 255)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     300,
+     229,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     300,
+     357,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     300,
+     485,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     16,
+     865,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     16,
+     1006,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     16,
+     1111,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     16,
+     1212,
+     75,
+     32
+    ],
+    "tap": "73.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     324,
+     1382,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     324,
+     1478,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     113,
+     1701,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     104,
+     1813,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     104,
+     1925,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p2.html",
+  "theme": "dark",
+  "size": "390x844",
+  "state": "focus"
+ },
+ {
+  "innerWidth": 844,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 0,
+  "bodyInk": "rgb(255, 255, 255)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     59,
+     281,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     59,
+     373,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     59,
+     465,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     432,
+     737,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     432,
+     834,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     432,
+     895,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     432,
+     952,
+     75,
+     32
+    ],
+    "tap": "73.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     760,
+     1122,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     760,
+     1218,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     761,
+     1381,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     761,
+     1441,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     761,
+     1501,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p2.html",
+  "theme": "dark",
+  "size": "844x390",
+  "state": "rest"
+ },
+ {
+  "innerWidth": 844,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(255, 255, 255)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     59,
+     281,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(255, 255, 255)",
+    "fill": "rgb(45, 41, 60)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(255, 255, 255) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     59,
+     373,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     59,
+     465,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     432,
+     737,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(255, 255, 255)",
+    "fill": "rgb(45, 41, 60)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(255, 255, 255) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     432,
+     834,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     432,
+     895,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     432,
+     952,
+     75,
+     32
+    ],
+    "tap": "73.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     760,
+     1122,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(255, 255, 255)",
+    "fill": "rgb(45, 41, 60)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(255, 255, 255) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     760,
+     1218,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     761,
+     1381,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(255, 255, 255)",
+    "fill": "rgb(45, 41, 60)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(255, 255, 255) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     761,
+     1441,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     761,
+     1501,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p2.html",
+  "theme": "dark",
+  "size": "844x390",
+  "state": "hover"
+ },
+ {
+  "innerWidth": 844,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": true,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(255, 255, 255)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     59,
+     281,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     59,
+     373,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     59,
+     465,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     432,
+     737,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     432,
+     834,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     432,
+     895,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     432,
+     952,
+     75,
+     32
+    ],
+    "tap": "73.1875px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     760,
+     1122,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     760,
+     1218,
+     50,
+     32
+    ],
+    "tap": "47.9688px x 30px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     761,
+     1381,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     761,
+     1441,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     761,
+     1501,
+     49,
+     32
+    ],
+    "tap": "47.4688px x 44px",
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p2.html",
+  "theme": "dark",
+  "size": "844x390",
+  "state": "focus"
+ },
+ {
+  "innerWidth": 1280,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": false,
+  "tableOverflow": false,
+  "forced": 0,
+  "bodyInk": "rgb(255, 255, 255)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     279,
+     281,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     279,
+     373,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     279,
+     465,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     643,
+     737,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     643,
+     834,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     643,
+     895,
+     50,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     643,
+     952,
+     75,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     961,
+     1122,
+     50,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     961,
+     1218,
+     50,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     962,
+     1381,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     962,
+     1441,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     962,
+     1501,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p2.html",
+  "theme": "dark",
+  "size": "1280x800",
+  "state": "rest"
+ },
+ {
+  "innerWidth": 1280,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": false,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(255, 255, 255)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     279,
+     281,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(255, 255, 255)",
+    "fill": "rgb(45, 41, 60)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(255, 255, 255) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     279,
+     373,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     279,
+     465,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     643,
+     737,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(255, 255, 255)",
+    "fill": "rgb(45, 41, 60)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(255, 255, 255) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     643,
+     834,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     643,
+     895,
+     50,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     643,
+     952,
+     75,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     961,
+     1122,
+     50,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(255, 255, 255)",
+    "fill": "rgb(45, 41, 60)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(255, 255, 255) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     961,
+     1218,
+     50,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     962,
+     1381,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(255, 255, 255)",
+    "fill": "rgb(45, 41, 60)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(255, 255, 255) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     962,
+     1441,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     962,
+     1501,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p2.html",
+  "theme": "dark",
+  "size": "1280x800",
+  "state": "hover"
+ },
+ {
+  "innerWidth": 1280,
+  "sideways": false,
+  "disclosures": 1,
+  "coarse": false,
+  "tableOverflow": false,
+  "forced": 4,
+  "bodyInk": "rgb(255, 255, 255)",
+  "acts": [
+   {
+    "name": "Edit Business",
+    "box": [
+     279,
+     281,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Bank account",
+    "box": [
+     279,
+     373,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Schedule",
+    "box": [
+     279,
+     465,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Legal name",
+    "box": [
+     643,
+     737,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Billing email",
+    "box": [
+     643,
+     834,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add Tax number",
+    "box": [
+     643,
+     895,
+     50,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Connect Calendar",
+    "box": [
+     643,
+     952,
+     75,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Alder Ink",
+    "box": [
+     961,
+     1122,
+     50,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Add receipt for Dune Ink",
+    "box": [
+     961,
+     1218,
+     50,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Main account",
+    "box": [
+     962,
+     1381,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "solid 1px rgb(233, 231, 240) offset 2px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Tax reserve",
+    "box": [
+     962,
+     1441,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   },
+   {
+    "name": "Edit Card account",
+    "box": [
+     962,
+     1501,
+     49,
+     32
+    ],
+    "tap": null,
+    "svg": 0,
+    "ink": "rgb(233, 231, 240)",
+    "fill": "rgb(33, 30, 45)",
+    "edge": "rgb(51, 47, 69)",
+    "line": "none",
+    "thick": "auto",
+    "outline": "none 3px rgb(233, 231, 240) offset 0px",
+    "pad": "12px",
+    "margin": "0px",
+    "scale": "none"
+   }
+  ],
+  "primary": [
+   "Start payouts"
+  ],
+  "file": "4-small-actions-p2.html",
+  "theme": "dark",
+  "size": "1280x800",
+  "state": "focus"
+ }
+]
