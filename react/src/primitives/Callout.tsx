@@ -29,11 +29,14 @@ function focusAfter(banner: HTMLElement) {
   }
 }
 
-function useFold(onDismiss: (() => void) | undefined) {
+function useFold(onDismiss: (() => void) | undefined, focusAfterAction: boolean) {
   const box = useRef<HTMLElement>(null);
   const [phase, setPhase] = useState<'open' | 'folding' | 'closed'>('open');
   const finish = () => {
-    if (box.current) focusAfter(box.current);
+    const el = box.current;
+    // The banner still holds the focus, or its removal lost it, unless the reader moved away
+    // during the closing animation. Then the next control keeps the focus.
+    if (el && (focusAfterAction || el.contains(document.activeElement) || document.activeElement === document.body)) focusAfter(el);
     setPhase('closed');
     onDismiss?.();
   };
@@ -64,10 +67,10 @@ function Actions({ actions }: Pick<CalloutProps, 'actions'>) {
   return actions != null && <div className="ui-toolbar ui-callout__actions">{actions}</div>;
 }
 
-function Banner({ title, level = 2, media, onDismiss, children, actions }: CalloutProps) {
+function Banner({ title, level = 2, media, onDismiss, children, actions, focusAfterAction = false }: CalloutProps) {
   const words = useKitWords();
   const id = useId();
-  const { box, phase, close } = useFold(onDismiss);
+  const { box, phase, close } = useFold(onDismiss, focusAfterAction);
   if (phase === 'closed') return null;
   const Heading = `h${level}` as 'h2';
   return (

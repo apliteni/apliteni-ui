@@ -176,6 +176,23 @@ it('moves the focus to the next block after closing the banner by default', asyn
   expect(getByRole('region', { name: 'Reports' })).toHaveFocus();
 });
 
+it('keeps the focus on a control the reader moved to while the banner folds by default', () => {
+  reduceMotion(false);
+  const { banner, getByRole } = bannerPage();
+  const close = getByRole('button', { name: 'Close' });
+  close.focus();
+  fireEvent.click(close);
+  expect(banner).toHaveClass('is-folding');
+  // The reader moves to the next visible control while the banner folds.
+  const link = getByRole('link', { name: 'Monthly revenue' });
+  link.focus();
+  const heightEnd = new Event('transitionend');
+  Object.defineProperty(heightEnd, 'propertyName', { value: 'height' });
+  act(() => { banner.dispatchEvent(heightEnd); });
+  expect(banner).not.toBeInTheDocument();
+  expect(link).toHaveFocus();
+});
+
 it('closes a banner with nothing to focus after it and leaves the focus on the page', async () => {
   reduceMotion(true);
   const user = userEvent.setup();

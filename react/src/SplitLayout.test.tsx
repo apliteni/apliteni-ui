@@ -223,6 +223,18 @@ it('moves the focus to the preview\'s title after Try again by default', () => {
   expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Document preview' }));
 });
 
+it('keeps the focus on a visible control when the retry response lands late by default', () => {
+  const onRetry = vi.fn();
+  const { rerender } = render(layout({ preview: { title: 'Document preview', children: <p>Sheet text</p>, state: 'unavailable', onRetry } }));
+  const retry = screen.getByRole('button', { name: 'Try again' });
+  retry.focus();
+  fireEvent.click(retry);
+  // The reader moves to a visible control before the delayed response lands.
+  screen.getByRole('button', { name: 'Continue' }).focus();
+  rerender(layout({ preview: { title: 'Document preview', children: <p>Sheet text</p>, state: 'loading', onRetry } }));
+  expect(screen.getByRole('button', { name: 'Continue' })).toHaveFocus();
+});
+
 it('splits 60 and 40 under the band, and stacks at 860px with sticky tools and actions', () => {
   const rule = (selector: string, body = css) => new RegExp(`(?:^|\\n)\\s*${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`).exec(body)?.[1] ?? '';
   // A layout that resizes gives the first pane's width in px.

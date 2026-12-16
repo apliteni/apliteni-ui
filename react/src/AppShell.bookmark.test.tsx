@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AppShell, type AppShellBookmark, type AppShellProps } from './AppShell';
 import { Toast } from './Toast';
@@ -102,6 +102,26 @@ it('moves the focus to Add bookmark after removing the last bookmark by default'
   await user.click(within(band).getByRole('button', { name: 'Bookmarked. Remove bookmark' }));
   expect(screen.queryByRole('region', { name: 'Sidebar' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Add bookmark' })).toHaveFocus();
+});
+
+it('keeps the focus on a control the reader moved to when the bookmark change lands late by default', async () => {
+  const user = userEvent.setup();
+  let apply: (() => void) | undefined;
+  function Delayed() {
+    const [items, setItems] = useState(marks);
+    return <Toast>
+      <AppShell {...base} pathname="/reports/late" bookmarks={{ items, onChange: (next) => { apply = () => setItems(next); } }}>
+        <p>Body</p>
+      </AppShell>
+      <button type="button">Elsewhere</button>
+    </Toast>;
+  }
+  render(<Delayed />);
+  await user.click(screen.getByRole('button', { name: 'Bookmarked. Remove bookmark' }));
+  // The change has not landed; the reader moves to another control first.
+  await user.click(screen.getByRole('button', { name: 'Elsewhere' }));
+  act(() => apply!());
+  expect(screen.getByRole('button', { name: 'Elsewhere' })).toHaveFocus();
 });
 
 it('lets Undo add nothing when the page is saved again before it, also under another form of its address', async () => {

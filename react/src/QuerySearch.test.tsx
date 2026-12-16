@@ -264,6 +264,20 @@ describe('QuerySearch chip controls, paste and people', () => {
     expect(field()).toHaveValue('');
     expect(field()).toHaveFocus();
   });
+  it('keeps the focus on the remove mark when a controlled page keeps the chip by default', async () => {
+    const user = userEvent.setup();
+    render(<QuerySearch keys={KEYS} value={{ chips: ['state:open'], draft: '' }} onChange={() => {}} ariaLabel="Search tasks" />);
+    const remove = screen.getByRole('button', { name: 'Remove state:open filter' });
+    await user.click(remove);
+    expect(screen.getByRole('button', { name: 'Remove state:open filter' })).toHaveFocus();
+  });
+  it('keeps the focus on Clear all when a controlled page keeps the chips by default', async () => {
+    const user = userEvent.setup();
+    render(<QuerySearch keys={KEYS} value={{ chips: ['state:open'], draft: 'tax' }} onChange={() => {}} ariaLabel="Search tasks" />);
+    const clear = screen.getByRole('button', { name: 'Clear all' });
+    await user.click(clear);
+    expect(clear).toHaveFocus();
+  });
   it('parses a pasted query into chips with its words in the field, and keeps a pasted query that does not read', () => {
     render(<Harness />);
     fireEvent.paste(field(), { clipboardData: { getData: () => 'state:open @ada report' } });

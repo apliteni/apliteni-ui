@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useId, useRef, useState, type ForwardedRef, type
 import { esc, icon } from '@apliteni/apliteni-ui';
 import { Button } from './primitives/Button';
 import { FieldContext } from './fieldContext';
-import { clearInput, CopyGlyph, GlyphAction, useHasText } from './FieldAction';
+import { CopyGlyph, GlyphAction, useClearField, useHasText } from './FieldAction';
 import { useKitWords } from './KitWords';
 import { useAddonRoom } from './FieldAddon';
 import { FileRow } from './FileRow';
@@ -81,9 +81,9 @@ export type TextFieldProps = FieldMessage & Omit<InputHTMLAttributes<HTMLInputEl
       the field while it holds text, and `copy` copies the value. A field with a text after the
       value takes none. */
   action?: 'reveal' | 'clear' | 'copy';
-  /** Move the focus back to the field after a copy or reveal. A clear always moves it, because
-      the cross goes with the text. Off by default for copy and reveal. A direct tap on the
-      field still focuses it. */
+  /** Move the focus back to the field after a copy or reveal. A clear moves the focus back
+      only when the cross goes with the text; with `focusAfterAction` it always does. A direct
+      tap on the field still focuses it. */
   focusAfterAction?: boolean;
   /** `sm` is the dense row, `md` the default and `lg` the form step. */
   size?: 'sm' | 'md' | 'lg';
@@ -96,12 +96,13 @@ type ActionEndProps = {
 // The one glyph at the end of a field. The cross shows only while there is text to clear. #979
 function ActionEnd({ action, id, label, input, shown, onToggle, hasText, disabled, readOnly }: ActionEndProps) {
   const words = useKitWords();
+  const { clear, keep } = useClearField(input);
   if (action === 'reveal') return <GlyphAction glyph={!shown ? 'eye' : 'eyeOff'} name={words.fieldAction(!shown ? 'show' : 'hide', label)}
     aria-controls={id} disabled={disabled} onClick={onToggle} />;
   if (action === 'copy') return <CopyGlyph label={label} disabled={disabled} value={() => input.current?.value ?? ''} />;
   if (action !== 'clear' || !hasText || disabled || readOnly) return null;
-  return <GlyphAction glyph="x" name={words.fieldAction('clear', label)} aria-controls={id}
-    onClick={() => { if (input.current) clearInput(input.current); }} />;
+  return <GlyphAction glyph="x" name={words.fieldAction('clear', label)} aria-controls={id} {...keep}
+    onClick={clear} />;
 }
 
 function forward<T>(ref: ForwardedRef<T>, node: T) {

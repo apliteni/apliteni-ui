@@ -213,6 +213,18 @@ it('moves the focus to the open column\'s title when a move removes the focused 
   expect(screen.getByRole('heading', { name: 'Folders' })).toHaveFocus();
 });
 
+it('moves the focus to the open column\'s title when the phone step CSS-hides the focused column by default', () => {
+  at(390);
+  const columns = cols();
+  const { rerender } = render(<ThreeColumnPage columns={columns} depth={2} />);
+  const row = screen.getByRole('button', { name: 'Contacts' });
+  row.focus();
+  // The stylesheet can hide the column first, so the row stays in the tree but checks as hidden.
+  row.checkVisibility = () => false;
+  rerender(<ThreeColumnPage columns={columns} depth={1} />);
+  expect(screen.getByRole('heading', { name: 'Folders' })).toHaveFocus();
+});
+
 it('makes the title a menu only when the column has menu rows', () => {
   const onSelect = vi.fn();
   render(page({ columns: [cols()[0], { ...cols()[1], menu: { header: <div className="ui-dropdown__head">3 files</div>, onSelect,

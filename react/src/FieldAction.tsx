@@ -70,11 +70,32 @@ export function CopyGlyph({ value, label, disabled, onCopy }: CopyButtonProps) {
   </>;
 }
 
-/** Empties a field as typing would, so a controlled field's onChange runs, then focuses it. */
+/** Empties a field as typing would, so a controlled field's onChange runs. */
 export function clearInput(input: HTMLInputElement) {
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, '');
   input.dispatchEvent(new Event('input', { bubbles: true }));
-  input.focus();
+}
+
+/**
+ * Clears the field and gives it the focus back only when the cross that was cleared really
+ * leaves. A controlled field that keeps its value keeps the cross, and the cross keeps the
+ * focus. `focusAfterAction` on the field still moves the focus for every clear.
+ */
+export function useClearField(input: RefObject<HTMLInputElement | null>) {
+  const held = useRef(false);
+  useEffect(() => {
+    if (!held.current || document.activeElement !== document.body) return;
+    held.current = false;
+    input.current?.focus();
+  });
+  const keep = {
+    onFocus: () => { held.current = true; },
+    onBlur: (event: { relatedTarget: unknown }) => { if (event.relatedTarget) held.current = false; },
+  };
+  return {
+    keep,
+    clear: () => { if (input.current) clearInput(input.current); },
+  };
 }
 
 /**

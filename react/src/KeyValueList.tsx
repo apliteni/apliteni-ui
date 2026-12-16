@@ -212,13 +212,21 @@ function actionOf(row: KeyValueSetting, words: KitWords): [string, Mode] | null 
   return [row.mask != null ? words.change : words.add, 'edit'];
 }
 
-type FactEndProps = { row: KeyValueSetting; lab: string; shown: boolean; status?: SaveStatus; onToggle: () => void; onOpen: (mode: Mode) => void; onRetry: () => void };
+type FactEndProps = { row: KeyValueSetting; lab: string; shown: boolean; status?: SaveStatus; focusAfterAction: boolean; onToggle: () => void; onOpen: (mode: Mode) => void; onRetry: () => void };
 
-function FactEnd({ row, lab, shown, status, onToggle, onOpen, onRetry }: FactEndProps) {
+function FactEnd({ row, lab, shown, status, focusAfterAction, onToggle, onOpen, onRetry }: FactEndProps) {
   const words = useKitWords();
   const action = actionOf(row, words);
   const link = useRef<HTMLButtonElement>(null);
+  const held = useRef(false);
   const value = <FactValue row={row} shown={shown} onToggle={onToggle} />;
+  // A retry that stays failed keeps the Retry mark and its focus; only a retry that takes the
+  // mark away moves the focus to Edit, or the app opts in.
+  useEffect(() => {
+    if (!held.current) return;
+    if (focusAfterAction) { held.current = false; link.current?.focus(); return; }
+    if (status !== 'failed' && document.activeElement === document.body) { held.current = false; link.current?.focus(); }
+  });
   if (!action) return <dd className="ui-kv__end">{lines(row.value).length || row.mask != null ? value : '—'}</dd>;
   const [name, mode] = action;
   return <dd className="ui-kv__end">
@@ -229,10 +237,10 @@ function FactEnd({ row, lab, shown, status, onToggle, onOpen, onRetry }: FactEnd
       <span role="status" className={status === 'failed' ? 'ui-kv__status ui-kv__status--failed' : 'ui-kv__status'}>
         {status && words[status === 'failed' ? 'notSaved' : status]}
       </span>
-      {status === 'failed' && <Button variant="link" size="sm" id={`${lab}-retry`} aria-labelledby={`${lab}-retry ${lab}`} onClick={() => {
-        link.current?.focus();
-        onRetry();
-      }}>{words.retry}</Button>}
+      {status === 'failed' && <Button variant="link" size="sm" id={`${lab}-retry`} aria-labelledby={`${lab}-retry ${lab}`}
+        onFocus={() => { held.current = true; }}
+        onBlur={(event: { relatedTarget: unknown }) => { if (event.relatedTarget) held.current = false; }}
+        onClick={onRetry}>{words.retry}</Button>}
     </div>
   </dd>;
 }
@@ -266,7 +274,7 @@ function useNote() {
   return { note, list, toggle: (index: number) => setNote(now => (now === index ? null : index)) };
 }
 
-function SettingRows({ rows, focusAfterAction: _focusAfterAction, className, ...rest }: ListProps & { rows: readonly KeyValueSetting[]; focusAfterAction?: boolean }) {
+function SettingRows({ rows, focusAfterAction = false, className, ...rest }: ListProps & { rows: readonly KeyValueSetting[]; focusAfterAction?: boolean }) {
   const id = useId();
   const saves = useSaveStatus(rows);
   const edit = useFactEdit(rows, saves.track);
@@ -283,6 +291,7 @@ function SettingRows({ rows, focusAfterAction: _focusAfterAction, className, ...
       {rows.map((row, index) => <div className="ui-card__row" key={index}>
         <FactLabel row={row} lab={`${id}-${index}`} open={notes.note === index} onToggle={() => notes.toggle(index)} />
         <FactEnd row={row} lab={`${id}-${index}`} shown={shown.has(index)} status={row.status ?? (row.onEdit ? undefined : saves.status[index])}
+          focusAfterAction={focusAfterAction}
           onToggle={() => toggle(index)} onOpen={mode => edit.open(index, mode)} onRetry={() => (row.onRetry ? row.onRetry() : saves.retry(index))} />
       </div>)}
       <FactModal rows={rows} edit={edit} />

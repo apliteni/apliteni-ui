@@ -108,12 +108,15 @@ export function SplitLayout({
   const sheet = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   // Try again leaves with the unavailable state, so the focus goes to the preview's title.
+  // A delayed response keeps the focus on the control the reader moved to; only a loss to the
+  // page body means the focused button really left.
   const retried = useRef(false);
   useEffect(() => {
     if (!retried.current || state === 'unavailable') return;
     retried.current = false;
+    if (!focusAfterAction && document.activeElement !== document.body) return;
     title.current?.focus({ preventScroll: true });
-  }, [state]);
+  }, [state, focusAfterAction]);
   const [stage, stageScrolls] = useOverflows(`${state}:${at}`);
   const [pane, paneScrolls] = useOverflows(state);
   // At 860px and below the action row covers the foot of the one scroll, so the scroll keeps its

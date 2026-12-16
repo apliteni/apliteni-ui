@@ -303,6 +303,15 @@ it('moves the focus to the field after a clear by default', async () => {
   expect(field).toHaveFocus();
 });
 
+// A controlled field that keeps its value keeps the cross, and the cross keeps the focus.
+it('keeps the focus on the clear mark when a controlled field keeps its value by default', async () => {
+  render(<TextField label="Recipient" action="clear" value="Northwind" onChange={() => {}} />);
+  const clear = screen.getByRole('button', { name: 'Clear recipient' });
+  await userEvent.click(clear);
+  expect(screen.getByLabelText('Recipient')).toHaveValue('Northwind');
+  expect(clear).toHaveFocus();
+});
+
 // Reveal and copy stay on their mark by default, and move to the field with focusAfterAction.
 it('keeps the focus on the reveal mark by default, and moves it to the field with focusAfterAction', async () => {
   const { unmount } = render(<TextField label="Password" type="password" action="reveal" defaultValue="harbor-lamp" />);

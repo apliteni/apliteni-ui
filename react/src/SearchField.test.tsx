@@ -68,6 +68,15 @@ it('moves the focus to the field after a clear by default', async () => {
   expect(screen.getByRole('searchbox')).toHaveFocus();
 });
 
+// A controlled field that keeps its value keeps the cross, and the cross keeps the focus.
+it('keeps the focus on the clear mark when a controlled field keeps its value by default', async () => {
+  render(<SearchField ariaLabel="Search invoices" value="Northwind" onChange={() => {}} />);
+  const clear = screen.getByRole('button', { name: 'Clear search' });
+  await userEvent.click(clear);
+  expect(screen.getByRole('searchbox')).toHaveValue('Northwind');
+  expect(clear).toHaveFocus();
+});
+
 // A controlled field hears the clear through its own onChange, as it hears typing.
 it('clears a controlled field through onChange, and shows no cross when it is off', async () => {
   function Controlled() {

@@ -110,7 +110,7 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
       last.current = target;
       if (open === undefined) setOwn(target);
       onOpenChange?.(target);
-      if (lost || (focusAfterAction && list.current?.contains(active))) button(target)?.focus();
+      if (focusAfterAction ? (lost || list.current?.contains(active)) : (held && lost)) button(target)?.focus();
     } else if (held && lost) button(shown)?.focus();
   });
 

@@ -141,6 +141,20 @@ it('moves the focus to the Edit link after a Retry by default', async () => {
   expect(screen.getByRole('button', { name: 'Edit Trading name' })).toHaveFocus();
 });
 
+// A controlled row that stays failed keeps the Retry mark, and the mark keeps the focus.
+it('keeps the focus on Retry when a controlled row stays failed by default', async () => {
+  const user = userEvent.setup();
+  const onRetry = vi.fn();
+  const rows: KeyValueSetting[] = [
+    { label: 'Trading name', value: 'Northwind', onSave: () => {}, status: 'failed', onRetry },
+  ];
+  render(<KeyValueList form="settings" rows={rows} />);
+  const retry = screen.getByRole('button', { name: 'Retry Trading name' });
+  await user.click(retry);
+  expect(onRetry).toHaveBeenCalled();
+  expect(retry).toHaveFocus();
+});
+
 it('keeps the status of the last save when an earlier answer comes late', async () => {
   const user = userEvent.setup();
   const first = deferred();

@@ -131,7 +131,7 @@ export function AppShell({ sections, groups, pathname, title, children, word = '
   const findPage = (items: AppShellBookmark[]) => items.findIndex(item => path(item.href) === current);
   const bookmarkHold = useBookmarkHold(bookmarks);
   const mark = bookmarks && title != null
-    && <BookmarkToggle bookmarks={bookmarks} hold={bookmarkHold} find={findPage} page={{ href: pathname, label: title }} />;
+    && <BookmarkToggle bookmarks={bookmarks} hold={bookmarkHold} find={findPage} page={{ href: pathname, label: title }} focusAfterAction={focusAfterAction} />;
 
   useEffect(() => { setCollapsed(railCollapsed() ?? defaultCollapsed); }, [defaultCollapsed]);
   useEffect(() => { setMenu(false); setSearch(false); }, [pathname]);

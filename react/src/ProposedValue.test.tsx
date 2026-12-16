@@ -78,6 +78,23 @@ it('the check sets the value and gives the select the focus by default', () => {
   expect(trigger()).toHaveFocus();
 });
 
+it('keeps the focus on a control the reader moved to when the value lands late by default', () => {
+  const { rerender } = render(<>
+    <ProposedValue items={CATEGORIES} value={undefined} proposed="groceries" ariaLabel="Category" onChange={() => {}} />
+    <button type="button">Next control</button>
+  </>);
+  const apply = screen.getByRole('button', { name: 'Apply Groceries' });
+  apply.focus();
+  fireEvent.click(apply);
+  // The value does not land, so the group stays and the reader moves on.
+  screen.getByRole('button', { name: 'Next control' }).focus();
+  rerender(<>
+    <ProposedValue items={CATEGORIES} value="groceries" proposed="groceries" ariaLabel="Category" onChange={() => {}} />
+    <button type="button">Next control</button>
+  </>);
+  expect(screen.getByRole('button', { name: 'Next control' })).toHaveFocus();
+});
+
 it('the dismiss mark sets the field to None, changes no value and gives the select the focus when asked', () => {
   const onChange = vi.fn();
   const onDismiss = vi.fn();

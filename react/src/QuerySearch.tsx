@@ -26,8 +26,8 @@ export type QuerySearchProps = {
   defaultActive?: number;
   /** Shows the error of the field's text on the first render. */
   defaultChecked?: boolean;
-  /** Move the focus back to the field after a chip removal or a Clear all. Off by default: the
-      focus stays where the browser puts it. */
+  /** Move the focus back to the field after a chip removal or a Clear all, even when the
+      control stays. Off by default: the focus moves back only when the control really leaves. */
   focusAfterAction?: boolean;
 };
 
@@ -208,6 +208,7 @@ export function QuerySearch({ keys, value, onChange, ariaLabel, placeholder, siz
   const box = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const leaving = useRef<Element | null>(null);
   const { chips, draft } = value;
 
   let error = '';
@@ -242,13 +243,21 @@ export function QuerySearch({ keys, value, onChange, ariaLabel, placeholder, siz
     else { commit(before + row.insert); setOpen(false); }
     focus();
   };
-  const remove = (i: number) => { onChange({ chips: chips.filter((_, j) => j !== i), draft }); focus(); };
+  const remove = (i: number) => { leaving.current = document.activeElement; onChange({ chips: chips.filter((_, j) => j !== i), draft }); };
   // The chip goes back after the title words in the field, so the words stay. AND still joins them.
   const edit = (i: number) => {
     onChange({ chips: chips.filter((_, j) => j !== i), draft: draft.trim() ? `${grouped(draft.trim())} ${grouped(chips[i])}` : chips[i] });
     setChecked(false); setOpen(false);
     focus();
   };
+
+  // A chip removal or a Clear all takes the control that had the focus with it; the field
+  // takes the focus back only when that control really leaves, or when the app opts in.
+  useEffect(() => {
+    const gone = leaving.current;
+    if (!gone) return;
+    if (focusAfterAction || !gone.isConnected) { leaving.current = null; focus(); }
+  });
 
   useEffect(() => {
     if (menu && active >= 0) document.getElementById(option(active))?.scrollIntoView?.({ block: 'nearest' });
@@ -285,7 +294,7 @@ export function QuerySearch({ keys, value, onChange, ariaLabel, placeholder, siz
     </div>
     <span id={helpId} className="ui-sr">Type a title, {keys.map(k => `${k.key}:`).join(', ')}{keys.some(k => k.kind === 'person') ? ', or @name' : ''}. Arrows choose a suggestion. Enter applies it. Escape closes the list.</span>
     {chips.length > 0 && <QueryChips chips={chips} keys={keys} size={size} chipsLabel={chipsLabel} edit={edit} remove={remove} onEscape={focus}
-      onClear={() => { onChange({ chips: [], draft: '' }); setChecked(false); focus(); }} />}
+      onClear={() => { leaving.current = document.activeElement; onChange({ chips: [], draft: '' }); setChecked(false); }} />}
     {error && <p className="ui-field__error" role="alert" id={errorId}>{error}</p>}
   </div>;
 }

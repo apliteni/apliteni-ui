@@ -219,6 +219,28 @@ describe('the row actions in the list', () => {
     rerender(<FileDrop {...LIMITS} files={[files[0], files[2]]} onRemove={() => {}} />);
     expect(within(screen.getAllByRole('listitem')[1]).getAllByRole('button')[0]).toHaveFocus();
   });
+
+  it('keeps the focus on the control the reader moved to when a removal lands late by default', () => {
+    const files = held(3);
+    const { rerender } = render(<FileDrop {...LIMITS} files={files} onRemove={() => {}} />);
+    const remove = within(screen.getAllByRole('listitem')[1]).getByRole('button', { name: 'Remove' });
+    remove.focus();
+    fireEvent.click(remove);
+    // The reader moves to another visible control before the removal lands.
+    picker().focus();
+    rerender(<FileDrop {...LIMITS} files={[files[0], files[2]]} onRemove={() => {}} />);
+    expect(picker()).toHaveFocus();
+  });
+
+  it('leaves the focus alone when a new file array keeps the same rows by default', () => {
+    const files = held(2);
+    const { rerender } = render(<FileDrop {...LIMITS} files={files} onRemove={() => {}} />);
+    const remove = within(screen.getAllByRole('listitem')[0]).getByRole('button', { name: 'Remove' });
+    remove.focus();
+    fireEvent.click(remove);
+    rerender(<FileDrop {...LIMITS} files={held(2)} onRemove={() => {}} />);
+    expect(within(screen.getAllByRole('listitem')[0]).getByRole('button', { name: 'Remove' })).toHaveFocus();
+  });
 });
 
 describe('Remove all', () => {
