@@ -137,7 +137,7 @@ export const SmallToolbar: StoryObj = {
         <FilterBar size="sm" label="Invoice filters" onChange={set} onClear={() => setChosen({})}
           filters={[STATUS, PERIOD].map((filter) => ({ ...filter, value: chosen[filter.id] ?? '' }))} />
         <Segmented label="View" size="sm" value={view} onChange={setView}
-          options={[{ label: 'Table', value: 'table', icon: 'table', iconOnly: true }, { label: 'Board', value: 'board', icon: 'grid', iconOnly: true }]} />
+          options={[{ label: 'Table', value: 'table', icon: 'table', iconOnly: true }, { label: 'Board', value: 'board', icon: 'kanban', iconOnly: true }]} />
       </div>
       <Card><DataTable columns={columns} rows={rows} density="dense" pager={false} selectable={false} stickyHeader
         scrollLabel="Invoices" /></Card>

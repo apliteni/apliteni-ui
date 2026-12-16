@@ -5,10 +5,13 @@ import { useState } from 'react';
 import { afterEach, vi } from 'vitest';
 import { Modal } from './Modal';
 import { tabbablesIn } from './dialog';
+// @ts-expect-error -- untyped JS module, deliberately shared across the two gates.
+import { parseColour, substitute, tokensFor } from '../../stories/lib/contrast.js';
 
 afterEach(() => {
   vi.useRealTimers();
   document.head.querySelectorAll('style[data-fixture]').forEach((s) => s.remove());
+  document.documentElement.removeAttribute('data-theme');
 });
 
 it('renders nothing when closed', () => {
@@ -151,6 +154,21 @@ it('shows the split form: the text, then the action, then a picture that assisti
   rerender(<Modal open title="New campaign" onClose={() => {}}>text</Modal>);
   expect(screen.getByRole('dialog')).not.toHaveClass('rx-modal--split');
   expect(screen.getByRole('dialog').querySelector('.rx-modal__art, .rx-modal__text')).toBeNull();
+});
+
+it('fills the picture half with surface-2 in dark, also with no theme attribute, and keeps surface-3 in light', () => {
+  const sheet = './Modal.css';
+  const css = readFileSync(new URL(sheet, import.meta.url), 'utf8');
+  const style = document.head.appendChild(document.createElement('style'));
+  style.dataset.fixture = '';
+  render(<Modal open title="How payouts work" onClose={() => {}} art="invoices">text</Modal>);
+  const art = document.querySelector('.rx-modal__art')!;
+  for (const [theme, ground, token] of [[null, 'dark', '--surface-2'], ['dark', 'dark', '--surface-2'], ['light', 'light', '--surface-3']] as const) {
+    style.textContent = substitute(css, tokensFor(ground));
+    if (theme) document.documentElement.setAttribute('data-theme', theme);
+    else document.documentElement.removeAttribute('data-theme');
+    expect(parseColour(getComputedStyle(art).backgroundColor), theme ?? 'no theme').toEqual(parseColour(tokensFor(ground).get(token)));
+  }
 });
 
 it('keeps Tab in the split form, closes it on Escape and gives the focus back to the opener', async () => {

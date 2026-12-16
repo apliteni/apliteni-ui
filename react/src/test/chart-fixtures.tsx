@@ -30,7 +30,7 @@ export const slices: ChartSlice[] = [
   { id: 'hosting', name: 'Hosting', value: 200, tone: 'info' },
 ];
 export const LOOKS = [
-  ['line', 'thin'], ['line', 'points'], ['line', 'labels'],
+  ['line', 'thin'], ['line', 'points'], ['line', 'labels'], ['line', 'inline'],
   ['area', 'flat'], ['area', 'curves'], ['area', 'stacked'], ['area', 'share'],
   ['stacked', 'columns'], ['stacked', 'share'], ['stacked', 'rows'],
   ['donut', 'thin'], ['donut', 'table'], ['donut', 'labels'],

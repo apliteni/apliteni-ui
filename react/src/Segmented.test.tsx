@@ -107,7 +107,7 @@ it('has accessible radio-group semantics in the small block presentation', async
 it('gives a glyph-only option its name as a hover title, and a worded option none', () => {
   render(<Segmented label="View" value="table" onChange={() => {}} options={[
     { label: 'Table', value: 'table', icon: 'table', iconOnly: true },
-    { label: 'Board', value: 'board', icon: 'grid' },
+    { label: 'Board', value: 'board', icon: 'kanban' },
   ]} />);
   const table = screen.getByRole('radio', { name: 'Table' });
   expect(table).toHaveAttribute('title', 'Table');
@@ -118,7 +118,7 @@ it('gives a glyph-only option its name as a hover title, and a worded option non
 it('marks only a glyph-only option with the larger-icon class', () => {
   render(<Segmented label="View" value="table" onChange={() => {}} options={[
     { label: 'Table', value: 'table', icon: 'table', iconOnly: true },
-    { label: 'Board', value: 'board', icon: 'grid' },
+    { label: 'Board', value: 'board', icon: 'kanban' },
   ]} />);
   expect(screen.getByRole('radio', { name: 'Table' })).toHaveClass('ui-seg--icon');
   expect(screen.getByRole('radio', { name: 'Board' })).not.toHaveClass('ui-seg--icon');

@@ -102,6 +102,8 @@ const DATA = {
   cube: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
   bolt: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
   grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+  // Lucide square-kanban, renamed for what it depicts: a board of stage columns (#1154).
+  kanban: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7"/><path d="M12 7v4"/><path d="M16 7v9"/>',
   layout: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
   monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
   // Lucide landmark (lucide-react 1.33.0), renamed for what it depicts: a bank or a bank account (#979).
@@ -260,8 +262,9 @@ export const iconOnlyAllowed = {
   chart: 'show the values as a chart',
   table: 'show the values as a table',
   // A list's Table and Board switch, decided by Artur on #832 (rev_4f729c7b8624/d16).
-  // The kit has no board glyph; the grid of four squares is the nearest one.
-  grid: 'show the items as a board',
+  // The kanban board took it from the grid of four squares on #1154: readers took the
+  // grid for a gallery of cards, not a board of stage columns.
+  kanban: 'show the items as a board',
   // A proposed value's apply, decided by Artur on #888 (rev_e1c16afad190/d25): "Get back
   // the checkmark instead of Apply text". The bare check confirms, beside the value it applies.
   check: 'apply a proposed value',
@@ -322,7 +325,7 @@ export const iconOnlyNames = {
   plus: ['zoom', 'add'],
   chart: ['chart'],
   table: ['table'],
-  grid: ['board'],
+  kanban: ['board'],
   check: ['apply'],
   link: ['copy'],
   checkCheck: ['mark'],
