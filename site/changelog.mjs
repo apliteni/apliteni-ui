@@ -1,5 +1,17 @@
 export const RELEASES = [
   {
+    v: '0.254.0', date: '2026-12-16',
+    changes: [
+      ['added', 'A `Wizard` step can wait for an outside provider. It shows a grey clock and the words "Waiting for provider". ([#1182](https://github.com/apliteni/apliteni-ui/pull/1182))', ['Wizard']],
+      ['added', 'A Payout setup showcase: setup steps that wait for a provider, with the provider details beside the steps on a wide screen and below them on a phone. ([#1182](https://github.com/apliteni/apliteni-ui/pull/1182))', ['Showcases']],
+      ['added', 'With `form="row"`, a `Wizard` shows its steps in one line, each with its mark and name. The open step is the current step. ([#1186](https://github.com/apliteni/apliteni-ui/pull/1186))', ['Wizard']],
+      ['added', '`WizardCheck` shows the facts of each group before the final action, with one Edit for each group, such as "Edit Business". ([#1186](https://github.com/apliteni/apliteni-ui/pull/1186))', ['Wizard']],
+      ['changed', 'A link button takes the body ink with an underline that grows to 2px under the pointer, and no accent. Use it for a small action in a row. ([#1186](https://github.com/apliteni/apliteni-ui/pull/1186))', ['Button']],
+      ['changed', 'The Edit of a `KeyValueList` setting row has no chevron. ([#1186](https://github.com/apliteni/apliteni-ui/pull/1186))', ['KeyValueList']],
+      ['fixed', 'A search `Dropdown` no longer breaks its longest option onto two lines when the option width has a fraction of a pixel. ([#1187](https://github.com/apliteni/apliteni-ui/pull/1187))', ['Dropdown']],
+    ],
+  },
+  {
     v: '0.253.0', date: '2026-12-16',
     changes: [
       ['added', 'A `kanban` glyph, three columns in a frame, for a wordless Board view switch. ([#1179](https://github.com/apliteni/apliteni-ui/pull/1179))', []],
