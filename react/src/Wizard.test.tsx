@@ -182,12 +182,12 @@ it('names each Edit of the final check by its group, opens that step and puts th
     return <Wizard label="Month checks" form="row" open={open} onOpenChange={setOpen} focusAfterAction steps={steps(['done', 'done', 'done'])}
       final={final({ content: <WizardCheck groups={[
         { name: 'Business', facts: [{ label: 'Legal name', value: 'Cedar Tools Ltd' }], onEdit: () => setOpen('sources') },
-        { name: 'Bank account', facts: [{ label: 'Bank', value: 'Harbor Bank' }, { label: 'Account number' }], onEdit: () => setOpen('rows') },
+        { name: 'Bank account', facts: [{ label: 'Bank', value: 'Quillfield Bank' }, { label: 'Account number' }], onEdit: () => setOpen('rows') },
       ]} /> })} />;
   };
   render(<Check />);
   expect(screen.getAllByRole('button', { name: /^Edit / }).map(edit => edit.textContent)).toEqual(['Edit', 'Edit']);
-  expect(screen.getByRole('region', { name: 'Bank account' })).toHaveTextContent('BankHarbor BankAccount number—');
+  expect(screen.getByRole('region', { name: 'Bank account' })).toHaveTextContent('BankQuillfield BankAccount number—');
   const edit = screen.getByRole('button', { name: 'Edit Business' });
   expect(edit).toHaveClass('ui-btn--link');
   expect(edit.querySelector('svg')).toBeNull();

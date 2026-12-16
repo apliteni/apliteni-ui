@@ -20,13 +20,13 @@ export const Finished: StoryObj = { render: () => <Walk start="closed" /> };
 
 export const WaitingForProvider: StoryObj = { render: () => <Wizard label="Setup steps" steps={[
   { id: 'business', label: 'Business details', state: 'done' },
-  { id: 'review', label: 'Account review', state: 'waiting', content: <p>Harbor Bank reviews the account. This usually takes 2 to 3 business days.</p> },
+  { id: 'review', label: 'Account review', state: 'waiting', content: <p>Quillfield Bank reviews the account. This usually takes 2 to 3 business days.</p> },
   { id: 'identity', label: 'Identity check', state: 'todo', content: <p>Starts after the account review.</p> },
 ]} final={{ label: 'Start payouts', action: 'Start payouts', onAction: () => {}, reason: 'Payouts start after each step is done.' }} /> };
 
 const GROUPS = [
   { id: 'business', name: 'Business', facts: [{ label: 'Legal name', value: 'Cedar Tools Ltd' }, { label: 'Country', value: 'Spain' }] },
-  { id: 'bank', name: 'Bank account', facts: [{ label: 'Bank', value: 'Harbor Bank' }, { label: 'Account number', value: '0001 2345 4821' }] },
+  { id: 'bank', name: 'Bank account', facts: [{ label: 'Bank', value: 'Quillfield Bank' }, { label: 'Account number', value: '0001 2345 4821' }] },
   { id: 'schedule', name: 'Schedule', facts: [{ label: 'Payout day', value: 'Each working day' }, { label: 'Smallest payout', value: '€50.00' }] },
 ];
 
