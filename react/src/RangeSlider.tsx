@@ -15,6 +15,12 @@ export type RangeSliderProps = Omit<InputHTMLAttributes<HTMLInputElement>,
 };
 
 const PAGE_STEPS = 10;
+const decimalsOf = (n: number) => (String(n).split('.')[1] ?? '').length;
+const snap = (next: number, min: number, max: number, step: number) => {
+  const top = min + Math.max(0, Math.floor((max - min) / step)) * step;
+  const onStep = min + Math.round((next - min) / step) * step;
+  return Number(Math.min(top, Math.max(min, onStep)).toFixed(Math.max(decimalsOf(min), decimalsOf(step))));
+};
 const ratioOf = (value: number, min: number, max: number) => (max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0);
 
 export const RangeSlider = forwardRef<HTMLInputElement, RangeSliderProps>(function RangeSlider({
@@ -24,7 +30,7 @@ export const RangeSlider = forwardRef<HTMLInputElement, RangeSliderProps>(functi
   const generatedId = useId();
   const id = suppliedId ?? generatedId;
   const hintId = hint ? `${id}-hint` : undefined;
-  const set = (next: number) => onChange(Math.min(max, Math.max(min, next)));
+  const set = (next: number) => onChange(snap(next, min, max, step));
   const page = (event: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
     const direction = { PageUp: 1, PageDown: -1 }[event.key];

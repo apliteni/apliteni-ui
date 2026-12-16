@@ -43,6 +43,20 @@ it('reads the value text with each step and keeps the visible value out of the l
   expect(screen.getByText('€140,000')).toHaveAttribute('aria-live', 'off');
 });
 
+it('keeps each key result on the step sequence when the maximum is off it', () => {
+  const change = vi.fn();
+  function Thirds() {
+    const [value, setValue] = useState(6);
+    return <RangeSlider label="Seats" min={0} max={10} step={3} value={value} onChange={next => { setValue(next); change(next); }} />;
+  }
+  render(<Thirds />);
+  const slider = screen.getByRole('slider', { name: 'Seats' });
+  fireEvent.keyDown(slider, { key: 'PageUp' });
+  fireEvent.keyDown(slider, { key: 'PageDown' });
+  fireEvent.change(slider, { target: { value: '10' } });
+  expect(change.mock.calls.map(([value]) => value)).toEqual([9, 0, 9]);
+});
+
 it('lets the caller own Page Up and Page Down when its own key handler prevents them', () => {
   const change = vi.fn();
   render(<Balance onChange={change} onKeyDown={event => event.preventDefault()} />);
