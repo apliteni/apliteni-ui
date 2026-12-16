@@ -927,7 +927,7 @@ function useSearchWidth(panel: RefObject<HTMLDivElement | null>, open: boolean, 
       const hidden = el.querySelectorAll<HTMLElement>('.ui-dropdown__list [hidden]');
       hidden.forEach(option => { option.hidden = false; });
       el.style.maxInlineSize = 'var(--panel-md)';
-      const width = el.offsetWidth;
+      const width = Math.ceil(el.getBoundingClientRect().width);
       el.style.removeProperty('max-inline-size');
       hidden.forEach(option => { option.hidden = true; });
       if (width) el.style.setProperty('--ui-dropdown-option-width', `${width}px`);
