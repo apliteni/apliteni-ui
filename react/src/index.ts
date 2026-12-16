@@ -18,6 +18,8 @@ export { Checkbox, CheckList } from './Checkbox';
 export type { CheckboxProps, CheckListProps } from './Checkbox';
 export { Switch } from './Switch';
 export type { SwitchProps } from './Switch';
+export { RangeSlider } from './RangeSlider';
+export type { RangeSliderProps } from './RangeSlider';
 export { Button } from './primitives/Button';
 export type { ButtonProps, NativeButtonProps, ButtonLinkProps } from './primitives/Button';
 export { Badge } from './primitives/Badge';
