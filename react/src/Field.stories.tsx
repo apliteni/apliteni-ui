@@ -100,7 +100,8 @@ export const FieldActionsDisabled: StoryObj = { name: 'Field actions, disabled',
 const fieldRow = (fields: ReactNode) => <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(12rem, 100%), 1fr))', gap: 'var(--space-5)' }}>{fields}</div>;
 // A card of a set panel width on the page. The story runs full screen, so the centred layout
 // does not shrink a row of fields to one column.
-const formPage = (body: ReactNode, panel: 'md' | 'lg') => <div style={{ padding: 'var(--space-10) var(--space-6)' }}><div style={{ maxWidth: `calc(var(--panel-${panel}) + var(--space-6) * 2)` }}>{onCard(body)}</div></div>;
+const formPage = (body: ReactNode, panel: 'md' | 'lg', title?: string) => <div style={{ padding: 'var(--space-10) var(--space-6)' }}><div style={{ maxWidth: `calc(var(--panel-${panel}) + var(--space-6) * 2)` }}><Card title={title}>{body}</Card></div></div>;
+export const MessageBox: StoryObj = { name: 'Message box', parameters: { layout: 'fullscreen' }, render: () => formPage(<TextArea ariaLabel="Message" placeholder="Message" />, 'md', 'New message') };
 // A short text inside the field, before or after the value, and the copy glyph after a value. #979
 export const TextBeforeAndAfter: StoryObj = { name: 'Text before and after', parameters: { layout: 'fullscreen' }, render: () => formPage(<div className="ui-stack">
   {fieldRow(<>

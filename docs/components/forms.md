@@ -4,7 +4,9 @@
 
 `TextField`, `TextArea`, `SelectField` and `FileField` are the labelled controls of a form. `Field`
 gives the same label, hint and error to a control of your own, such as a `Dropdown` or a
-`DatePicker`. Do not use a placeholder as the label.
+`DatePicker`. Do not use a placeholder as the label. One exception applies. A message box under a
+title that names it can have no visible label. Its name then shows as the placeholder, and the box
+takes ariaLabel, as SearchField does.
 
 ```tsx
 <TextField label="Invoice number" hint="As printed on the invoice" error={errors.number} required />
