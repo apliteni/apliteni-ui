@@ -133,8 +133,8 @@ describe('story CSS', () => {
     expect(subjects.length).toBeGreaterThanOrEqual(FOUND.subjects);
     expect(subjects.filter((f) => f.endsWith('.css'))).toEqual([
       'react/src/FinanceComposition.css',
-      'react/src/showcases/Auth.css', 'react/src/showcases/Notifications.css', 'react/src/showcases/PayoutSetup.css',
-      'react/src/showcases/ProjectDrawer.css', 'react/src/showcases/RuleStart.css',
+      'react/src/showcases/Auth.css', 'react/src/showcases/Notifications.css',
+      'react/src/showcases/PayoutSetup.css', 'react/src/showcases/ProjectDrawer.css', 'react/src/showcases/RuleStart.css',
       'react/src/showcases/SplitLayout.css', 'react/src/showcases/TaskMail.css', 'react/src/showcases/Tasks.css',
     ]);
     expect(subjects.filter((f) => f.endsWith('.css')).length).toBe(FOUND.sheets);
