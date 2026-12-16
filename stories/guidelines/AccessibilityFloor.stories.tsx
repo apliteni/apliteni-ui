@@ -55,7 +55,7 @@ const Cashflow = ({ pale }: { pale?: boolean }) => <div className="gl-stage">{pa
   : <Card title="Monthly cashflow" sub="Income and expenses by month." />}</div>;
 
 const Sign = ({ tone, glyph, word }: { tone: string; glyph: string; word: string }) =>
-  <span className={`ui-status--${tone}`} role="img" aria-label={word}><Raw html={icon(glyph)} /></span>;
+  <span className={`gl-sign ui-status--${tone}`} role="img" aria-label={word}><Raw html={icon(glyph)} /></span>;
 
 const KEYS_DO = '1. <button>Publish</button> <button>Discard</button>\n   Tab reaches Publish, then Discard. Enter publishes.\n2. Add the ui-btn classes.';
 const KEYS_DONT = '1. <div class="ui-btn" onclick="publish()">Publish</div>\n2. Add tabindex and a keydown handler afterwards.';
