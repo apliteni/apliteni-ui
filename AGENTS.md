@@ -290,6 +290,19 @@ Chromium of that Playwright is not installed. Report the result in the PR. CI sk
 because Playwright is not a dependency. It checks Chromium only, in the light theme with the
 default accent. The steps hold no overlay, so Escape changes nothing.
 
+## Check the chart in a table row locally
+
+Before opening a PR that changes the `inline` look of the `line` chart or the `focusable` option of
+`Chart`, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js CHART_INLINE=1 node --test stories/chart-inline.test.js`.
+It opens a readout by key and by pointer, and closes it with Escape. It checks that Tab skips a chart
+with `focusable={false}`, that a tap and a key leave no focus on it, that the readout covers no part
+of the 24px chart, and that each table row stays at most 60px high. It runs at the 10 PR sizes,
+on the iPhone Duo inner screen of 890×626, on the iPad Pro 11 in portrait and landscape, and on the
+Galaxy Z Fold 7, Fold 7 Cover, Flip 7 and Flip 7 Cover. `CHART_INLINE=phone` runs the phone in
+portrait and landscape only. Report the result in the PR. CI skips this check because Playwright is
+not a dependency. It checks Chromium only, in the light theme with the default accent.
+
 ## Check the code smell limits locally
 
 `.smells.json` records the limits of the React workspace's TypeScript: function lines, complexity,

@@ -311,7 +311,7 @@ chart, so change `variant="months"` to `variant="bars"` or remove it.
 | `bars` | `periods`, `series` | `columns`, a column per period with a line across them; `rows`, a bar across for each period with its full name above it | `columns` |
 | `bridge` | `steps` | none: one period from a start total to a result | |
 | `spark` | `periods`, `series` | none: one series at text size, for a stat band `trend` | |
-| `line` | `periods`, `series` | `thin`; `points`, a point on each value; `labels`, the last value at the line's end | `thin` |
+| `line` | `periods`, `series` | `thin`; `points`, a point on each value; `labels`, the last value at the line's end; `inline`, the line and its fill at text size, for a table row | `thin` |
 | `area` | `periods`, `series` | `flat`, each series from zero; `curves`, each series from zero as a smooth curve with a point on each value; `stacked`; `share`, each column is 100% | `stacked` |
 | `stacked` | `periods`, `series` | `columns`; `share`, each column is 100%; `rows`, a bar for each period | `columns` |
 | `donut` | `slices` | `thin`, the total in the centre; `table`, a list of the shares beside the ring; `labels`, the name, value and share at each slice | `table` |
@@ -394,6 +394,21 @@ the picked period's label, a pick keeps it printed, and a wider step counts from
 printed labels overlap, whatever the name length or the width. A name wraps at the size the chart's
 text is drawn at, `--text-xs`. A scale caption that does not fit beside its neighbour is left out,
 and zero always prints. The readout and the table keep the full name.
+
+**In a table row.** Set `look="inline"` on a `line` chart to show a trend beside a figure in a table
+row. The chart draws the line and its fill, 24px high and 24px wide for each period. It has no axis,
+no period labels, no table switch and no scroll. On a phone with a touch screen, a tap reaches the
+chart over 44px of height, but the chart keeps 24px in the row, so the row stays at most 60px. The line runs from edge to edge, 5px inside the chart. A missing value
+breaks the line, and its period has no readout. Keyboard focus opens the readout on the first period
+with a value. The chart writes no value on the line, so put the
+latest value in the cell next to the chart. A hover or a tap shows the period and its value. The
+readout opens above or below the whole chart, so it covers neither the line nor the row's figure.
+
+**Out of the Tab order.** Set `focusable={false}` to keep a chart out of the Tab order, for example
+when each row of a table has a chart. The chart then has no focus ring and no keyboard readout, also after a tap. A
+screen reader reads the chart's name once, followed by each period and its value. A hover or a tap
+still opens the readout. A chart that scrolls keeps its scroll area in the Tab order. A `flow` chart
+has no `focusable`.
 
 **Rows.** For categories, such as units with a signed margin, set `look="rows"`. Each row prints its
 full `label` above a bar that grows right from zero, or left for a negative value, and the bars use

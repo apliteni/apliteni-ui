@@ -29,18 +29,26 @@
   color: var(--text);
 }
 
-.ui-chart--spark {
+.ui-chart--spark,
+.ui-chart--line-inline {
   --ui-chart-col: var(--space-6);
   gap: 0;
   min-width: 0;
 }
+.ui-chart--line-inline { inline-size: calc(var(--ui-chart-col) * var(--ui-chart-cols, 1)); }
+.ui-chart--line-inline .ui-chart__frame { padding-block: 0; }
 /* No axis, so the scroller takes the whole frame rather than the auto column
    the axis would have held. */
-.ui-chart--spark .ui-chart__frame { grid-template-columns: minmax(0, 1fr); }
+.ui-chart--spark .ui-chart__frame,
+.ui-chart--line-inline .ui-chart__frame { grid-template-columns: minmax(0, 1fr); }
 /* The box, not the drawing: a phone target does not fit in 32px. Written here
    rather than left to the height attribute, which `.ui-stat__trend svg` beats.
    why: docs/components/tables-and-figures.md#chart */
-.ui-chart--spark .ui-chart__svg { height: var(--ui-chart-box); }
+.ui-chart--spark .ui-chart__svg,
+.ui-chart--line-inline .ui-chart__svg { height: var(--ui-chart-box); }
+/* Why: the 44px touch box of an inline line overlaps the cell padding, so a table row stays at most 60px. */
+.ui-chart--line-inline .ui-chart__scroll { overflow: visible; }
+.ui-chart--line-inline .ui-chart__svg { margin-block: calc((var(--ui-chart-h) - var(--ui-chart-box)) / 2); }
 
 /* -- the legend ------------------------------------------------------------ */
 
@@ -241,8 +249,11 @@
   stroke-linecap: round;
 }
 .ui-chart--spark .ui-chart__line-casing { display: none; }
+.ui-chart--line-inline .ui-chart__line-casing,
+.ui-chart--line-inline .ui-chart__cross { display: none; }
 
-.ui-chart--spark .ui-chart__line { stroke-width: 1.6; }
+.ui-chart--spark .ui-chart__line,
+.ui-chart--line-inline .ui-chart__line { stroke-width: 1.6; }
 
 /* The box the readout is placed against: the mark's box. Geometry only — it
    paints nothing. The readout opens above its top where the view has the

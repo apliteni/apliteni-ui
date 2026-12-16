@@ -24,6 +24,7 @@ height as it leaves.
 **An explanation with a picture.** `art` gives the split form: the body text and the footer on the
 left, and the picture on the right. At 720px and narrower, the picture stands below the text and
 above the footer. A string is the name of a kit illustration. Screen readers skip the picture. The
+picture stands on `--surface-3` in light and on the sunken `--surface-2` in dark. The
 panel is up to 860px wide, and the footer scrolls with the body. Put the facts in a `KeyValueList`
 with `form="strong"`: each label is 13px medium, and each value is semibold in the strong ink.
 
