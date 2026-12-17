@@ -149,7 +149,7 @@ const Kpis = ({ chart }: { chart: ReactNode }) => <div className="gh-stack">
 const OverlayDo = () => {
   const s = sparkline({ hot: HOT });
   const p = s.at(HOT);
-  return <Kpis chart={<Host><Raw html={s.svg} /><TipPicture {...pointOf(REVENUE, HOT)} x={p.x} y={p.top} /></Host>} />;
+  return <Kpis chart={<Host><Raw html={s.svg} /><TipPicture {...pointOf(REVENUE, HOT)} figure x={p.x} y={p.top} /></Host>} />;
 };
 const OverlayDont = () => {
   const { label, value, detail }: Text = pointOf(REVENUE, HOT);
@@ -166,7 +166,7 @@ const Clipped = ({ placement }: { placement: 'top' | 'bottom' }) => {
 const BalanceOpen = ({ text = pointOf(CASH_BALANCE, HOT) }: { text?: Text }) => {
   const s = sparkline({ values: CASH_BALANCE, hot: HOT, label: 'Cash balance, last 12 months' });
   const p = s.at(HOT);
-  return <div className="gh-room gh-room--tall"><Host><Raw html={s.svg} /><TipPicture {...text} x={p.x} y={p.top} /></Host></div>;
+  return <div className="gh-room gh-room--tall"><Host><Raw html={s.svg} /><TipPicture {...text} figure x={p.x} y={p.top} /></Host></div>;
 };
 
 // A touch screen has no hover: the do half opens on the tap, the don't half waits
