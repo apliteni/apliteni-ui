@@ -2,7 +2,7 @@ export const RELEASES = [
   {
     v: '0.255.3', date: '2026-12-17',
     changes: [
-      ['fixed', 'When an action removes or hides the control that has the focus, the focus moves to a sensible place in the part instead of falling to the page. ([#1196](https://github.com/apliteni/apliteni-ui/pull/1196))', []],
+      ['fixed', 'When an action removes or hides the control that has the focus, the focus moves to a sensible place instead of falling to the page. ([#1196](https://github.com/apliteni/apliteni-ui/pull/1196))', []],
       ['changed', 'Set `focusAfterAction` only to move the focus while the focused control stays visible. A removed control no longer needs it. ([#1196](https://github.com/apliteni/apliteni-ui/pull/1196))', []],
     ],
   },
