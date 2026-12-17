@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { prefersReducedMotion } from '@apliteni/apliteni-ui';
 import { Button } from './primitives/Button';
 import { Callout } from './primitives/Callout';
@@ -80,7 +80,12 @@ function useFollow(count: number) {
   const thread = useRef<HTMLDivElement>(null);
   const seen = useRef(0);
   const held = useRef(false);
-  const scroller = () => thread.current?.closest<HTMLElement>('.ui-assistant-window__body') ?? document.scrollingElement as HTMLElement | null;
+  const scroller = useCallback(() => thread.current?.closest<HTMLElement>('.ui-assistant-window__body') ?? document.scrollingElement as HTMLElement | null, []);
+  const toEnd = useCallback(() => {
+    if (held.current) return;
+    const el = scroller();
+    el?.scrollTo?.({ top: el.scrollHeight, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }, [scroller]);
   useEffect(() => {
     const el = scroller();
     if (!el) return undefined;
@@ -94,28 +99,45 @@ function useFollow(count: number) {
     };
     source.addEventListener('scroll', onScroll, { passive: true });
     return () => source.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [scroller]);
+  // A streamed answer grows with the same turn count; follow it while the reader stays at the end.
   useEffect(() => {
-    const added = count > seen.current;
-    seen.current = count;
-    if (!added || held.current) return;
+    const el = thread.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(() => toEnd());
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [toEnd]);
+  // Scroll to the newest turn when one is added, after the fonts settle. The mark advances only
+  // when the scroll is delivered, so a StrictMode replay re-schedules the first scroll instead of losing it.
+  useEffect(() => {
+    if (count <= seen.current) return;
     const el = scroller();
     if (!el) return;
-    const toEnd = () => {
-      if (!held.current) el.scrollTo?.({ top: el.scrollHeight, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    const deliver = () => {
+      seen.current = count;
+      toEnd();
     };
     const { fonts, defaultView: win } = el.ownerDocument;
     if (!fonts || !win) {
-      toEnd();
+      deliver();
       return;
     }
     // Fonts reflow the thread after mount; scroll after they settle so the newest turn is fully visible.
     let open = true;
+    let frame = 0;
     void fonts.ready.then(() => {
-      if (open) win.requestAnimationFrame(() => toEnd());
+      if (!open) return;
+      frame = win.requestAnimationFrame(() => {
+        frame = 0;
+        if (open) deliver();
+      });
     });
-    return () => { open = false; };
-  }, [count]);
+    return () => {
+      open = false;
+      if (frame) win.cancelAnimationFrame(frame);
+    };
+  }, [count, scroller, toEnd]);
   return thread;
 }
 

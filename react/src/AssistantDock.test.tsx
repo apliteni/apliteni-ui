@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -191,6 +192,112 @@ it('waits for the fonts to settle before it scrolls to the newest turn', async (
     loaded();
     await waitFor(() => expect(scrollTo).toHaveBeenCalledOnce());
     expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 1024, behavior: 'smooth' });
+  } finally {
+    delete (HTMLElement.prototype as { scrollTo?: unknown }).scrollTo;
+    Reflect.deleteProperty(document, 'fonts');
+    if (fonts) Object.defineProperty(document, 'fonts', fonts);
+  }
+});
+
+it('follows a streamed answer that grows with the same turn count, until the reader scrolls up', () => {
+  const scrollTo = vi.fn();
+  HTMLElement.prototype.scrollTo = scrollTo;
+  let resized: ResizeObserverCallback = () => undefined;
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(callback: ResizeObserverCallback) { resized = callback; }
+    observe() { return undefined; }
+    disconnect() { return undefined; }
+  });
+  try {
+    const { view, onSend, onStop, onRetry } = dock({ form: 'window', defaultOpen: true, turns: [turn('answering', { answer: 'Three' })] });
+    const body = view.container.querySelector<HTMLElement>('.ui-assistant-window__body')!;
+    Object.defineProperty(body, 'scrollHeight', { configurable: true, value: 1000 });
+    Object.defineProperty(body, 'clientHeight', { configurable: true, value: 300 });
+    const props = { form: 'window' as const, defaultOpen: true, placeholder: 'Ask about your invoices', onSend, onStop, onRetry };
+    scrollTo.mockClear();
+    view.rerender(<AssistantDock {...props} turns={[turn('answering', { answer: 'Three invoices are overdue.' })]} />);
+    resized([], {} as ResizeObserver);
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 1000, behavior: 'smooth' });
+    scrollTo.mockClear();
+    body.scrollTop = 700;
+    fireEvent.scroll(body);
+    body.scrollTop = 200;
+    fireEvent.scroll(body);
+    resized([], {} as ResizeObserver);
+    expect(scrollTo).not.toHaveBeenCalled();
+  } finally {
+    delete (HTMLElement.prototype as { scrollTo?: unknown }).scrollTo;
+  }
+});
+
+it('does not scroll when the dock unmounts before the fonts settle', async () => {
+  const scrollTo = vi.fn();
+  HTMLElement.prototype.scrollTo = scrollTo;
+  const fonts = Object.getOwnPropertyDescriptor(document, 'fonts');
+  let loaded!: () => void;
+  Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: new Promise<void>((resolve) => { loaded = resolve; }) } });
+  try {
+    const { view } = dock({ form: 'window', defaultOpen: true, turns: [turn('answered')] });
+    const body = view.container.querySelector<HTMLElement>('.ui-assistant-window__body')!;
+    Object.defineProperty(body, 'scrollHeight', { configurable: true, value: 1000 });
+    Object.defineProperty(body, 'clientHeight', { configurable: true, value: 300 });
+    expect(scrollTo).not.toHaveBeenCalled();
+    view.unmount();
+    loaded();
+    await Promise.resolve();
+    expect(scrollTo).not.toHaveBeenCalled();
+  } finally {
+    delete (HTMLElement.prototype as { scrollTo?: unknown }).scrollTo;
+    Reflect.deleteProperty(document, 'fonts');
+    if (fonts) Object.defineProperty(document, 'fonts', fonts);
+  }
+});
+
+it('cancels the frame the fonts settle scheduled when the dock unmounts first', async () => {
+  const scrollTo = vi.fn();
+  HTMLElement.prototype.scrollTo = scrollTo;
+  const fonts = Object.getOwnPropertyDescriptor(document, 'fonts');
+  let loaded!: () => void;
+  Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: new Promise<void>((resolve) => { loaded = resolve; }) } });
+  let frame: FrameRequestCallback | null = null;
+  let cancelled = 0;
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { frame = cb; return 1; });
+  vi.stubGlobal('cancelAnimationFrame', () => { cancelled += 1; });
+  try {
+    const { view } = dock({ form: 'window', defaultOpen: true, turns: [turn('answered')] });
+    const body = view.container.querySelector<HTMLElement>('.ui-assistant-window__body')!;
+    Object.defineProperty(body, 'scrollHeight', { configurable: true, value: 1000 });
+    Object.defineProperty(body, 'clientHeight', { configurable: true, value: 300 });
+    loaded();
+    await waitFor(() => expect(frame).not.toBeNull());
+    view.unmount();
+    expect(cancelled).toBe(1);
+    frame?.(performance.now());
+    expect(scrollTo).not.toHaveBeenCalled();
+  } finally {
+    delete (HTMLElement.prototype as { scrollTo?: unknown }).scrollTo;
+    Reflect.deleteProperty(document, 'fonts');
+    if (fonts) Object.defineProperty(document, 'fonts', fonts);
+  }
+});
+
+it('keeps the first scroll across a StrictMode replay', async () => {
+  const scrollTo = vi.fn();
+  HTMLElement.prototype.scrollTo = scrollTo;
+  const fonts = Object.getOwnPropertyDescriptor(document, 'fonts');
+  let loaded!: () => void;
+  Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: new Promise<void>((resolve) => { loaded = resolve; }) } });
+  try {
+    const view = render(<StrictMode>
+      <AssistantDock form="window" defaultOpen turns={[turn('answered')]} placeholder="Ask about your invoices" onSend={() => undefined} onStop={() => undefined} onRetry={() => undefined} />
+    </StrictMode>);
+    const body = view.container.querySelector<HTMLElement>('.ui-assistant-window__body')!;
+    Object.defineProperty(body, 'scrollHeight', { configurable: true, value: 1000 });
+    Object.defineProperty(body, 'clientHeight', { configurable: true, value: 300 });
+    expect(scrollTo).not.toHaveBeenCalled();
+    loaded();
+    await waitFor(() => expect(scrollTo).toHaveBeenCalledOnce());
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 1000, behavior: 'smooth' });
   } finally {
     delete (HTMLElement.prototype as { scrollTo?: unknown }).scrollTo;
     Reflect.deleteProperty(document, 'fonts');
