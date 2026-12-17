@@ -80,10 +80,20 @@ describe('guideline pages in React: Charts', () => {
     const names = [...mount(page).querySelectorAll('[role="group"][aria-label]')]
       .map(group => group.getAttribute('aria-label')!);
     const repeats = names.filter(name => /^(Balance(?: against target)?|Savings|Cash collected by month|Net by region, six (?:bars|rows)|Net settled by month, first (?:half of the year|four months of the year)), /.test(name));
-    // Eleven since #877 gave each Charts rule its own figures: two Balance cards, one Savings card and a
-    // pair each of Balance against target, Cash collected, Net by region and Net settled.
-    expect(repeats.length, 'the repeated charts the page draws').toBe(11);
-    expect(new Set(repeats).size, 'no two repeated charts share a name').toBe(11);
+    // Why: two Balance cards, one Savings card, the Net settled report and a pair each of Balance against target, Cash collected, Net by region and Net settled.
+    expect(repeats.length, 'the repeated charts the page draws').toBe(12);
+    expect(new Set(repeats).size, 'no two repeated charts share a name').toBe(12);
+  });
+
+  it('the report page Do puts a table of the same periods under its chart', () => {
+    const title = mount(page).querySelector('[data-rule="chart-table-switch"] [data-specimen="do"] .ui-section-title');
+    expect([title?.tagName.toLowerCase(), title?.textContent]).toEqual(['h3', 'Net settled']);
+    const [chart, table] = [...title!.parentElement!.querySelectorAll(':scope > .ui-card')];
+    expect([chart, table].map(card => [!!card.querySelector('[role="tablist"]'), !!card.querySelector('svg'), !!card.querySelector('table')]))
+      .toEqual([[false, true, false], [false, false, true]]);
+    const periods = [...chart.querySelectorAll('.ui-chart__period')].map(period => period.textContent);
+    expect(periods).toEqual(['Jan', 'Feb', 'Mar', 'Apr']);
+    expect([...table.querySelectorAll('tbody tr td:first-child')].map(cell => cell.textContent)).toEqual(periods);
   });
 });
 

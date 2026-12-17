@@ -68,7 +68,8 @@ export const RECORDED = {
   'button-labels.md': 408,
   // The Stat bands (216) and Hover readouts (333) pages and six chart rules of Dashboards
   // and reports, moved unchanged onto one page by #877.
-  'charts.md': 914,
+  // Why: 914, then 936 for the owner's report page exception to chart-table-switch, round rev_8e6c1d24a11e of #1210.
+  'charts.md': 936,
   'command-palette.md': 429,
   'density-and-accents.md': 394,
   'empty-states.md': 143,

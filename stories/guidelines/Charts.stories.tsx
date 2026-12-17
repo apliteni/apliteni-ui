@@ -204,6 +204,13 @@ const Reachable = () => {
 const HoverOnly = () => <Card title="Revenue" level={3}><Raw html={dailyLine()} />
   <div className="gl-cursor">Each day’s value only under the pointer</div></Card>;
 
+const FOUR = { months: HALF.slice(0, 4), net: NET_BY_MONTH.slice(0, 4) };
+const NetReport = () => <div className="ui-card-stack">
+  <h3 className="ui-section-title">Net settled</h3>
+  <Card><MonthChart {...FOUR} span="first four months of the year" chartLabel="report page" /></Card>
+  <Card><div className="ui-table-scroll gd-fit" role="region" aria-label="Net settled by month, report table" tabIndex={0}><MonthTable {...FOUR} /></div></Card>
+</div>;
+
 const specimens = [
   { id: 'a-band-not-a-card',
     do: () => <Band id="gs-band-do" stats={[
@@ -227,6 +234,7 @@ const specimens = [
       <MonthBlock view="chart" chartLabel="chart view" months={HALF.slice(0, 4)} net={NET_BY_MONTH.slice(0, 4)} span="first four months of the year" />
       <BalanceCard data={SAVINGS} table={false} chartLabel="chart alone" />
       <BalanceTableCard data={SAVINGS} />
+      <NetReport />
     </div>,
     dont: () => <div className="gd-stage"><Card title="Net settled by month" level={3}><div className="gd-chart"><MonthChart chartLabel="stacked, no switch" /></div><MonthTable /></Card></div> },
   // The Do's card owns its range. The Don't adds the page's period over the same
