@@ -4,7 +4,7 @@
 // browser. jsdom has no checkVisibility, so a hidden back button takes focus here.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, vi } from 'vitest';
@@ -64,13 +64,23 @@ it('the back button opens the sections, a section press opens it, and each scree
   expect(view()).toBe('section');
 });
 
-it('leaves the focus alone across the phone screens by default', async () => {
-  const onClose = vi.fn();
-  render(<AccountWindow open onClose={onClose} reader={reader} sections={sections} />);
+it('moves the focus to the new phone screen by default when the old one hides it', async () => {
+  render(<AccountWindow open onClose={() => {}} reader={reader} sections={sections} />);
   const back = within(dialog()).getByRole('button', { name: 'Sections' });
+  back.checkVisibility = () => false;
   await userEvent.click(back);
   expect(view()).toBe('sections');
-  expect(within(rail()).getByRole('button', { name: 'Profile' })).not.toHaveFocus();
+  expect(within(rail()).getByRole('button', { name: 'Profile' })).toHaveFocus();
+  const security = within(rail()).getByRole('button', { name: 'Security' });
+  security.checkVisibility = () => false;
+  security.focus();
+  await userEvent.keyboard('{Enter}');
+  expect(view()).toBe('section');
+  expect(back).toHaveFocus();
+  back.blur();
+  fireEvent.click(back);
+  expect(document.activeElement).not.toBe(document.body);
+  expect(within(rail()).getByRole('button', { name: 'Security' })).toHaveFocus();
 });
 
 it('a row opens its section and remounts the pane', async () => {
@@ -78,6 +88,7 @@ it('a row opens its section and remounts the pane', async () => {
   render(<AccountWindow open onClose={() => {}} reader={reader} sections={sections} onSectionChange={onSectionChange} />);
   await userEvent.type(screen.getByLabelText('Full name'), 'Dana');
   await userEvent.click(within(rail()).getByRole('button', { name: 'Security' }));
+  expect(within(rail()).getByRole('button', { name: 'Security' })).toHaveFocus();
   expect(onSectionChange).toHaveBeenCalledWith('security');
   expect(within(dialog()).getByRole('heading', { level: 2 }).textContent).toBe('Security');
   expect(within(rail()).getByRole('button', { name: 'Security' }).getAttribute('aria-current')).toBe('true');

@@ -137,9 +137,11 @@ marked. The screen of sections fills the window with the panel's ground and draw
 on a section opens it.
 
 **Keyboard and screen reader.** Each rail row is a button with `aria-current`. The section body is a
-region named by the section title. On a phone, with `focusAfterAction`, the back button moves focus
-to the marked section, and a press on a section moves focus to the back button. By default the
-window leaves the focus alone. Escape closes the window from each screen.
+region named by the section title. On a phone, the back button moves focus to the marked section,
+and a press on a section moves focus to the back button, because the screen change hides the
+control that had the focus. When the focused control stays in view, the window moves the focus only
+with `focusAfterAction`. In the wide window both columns show, so a press on a row keeps the focus
+on the row. Escape closes the window from each screen.
 
 ## Tooltip
 
