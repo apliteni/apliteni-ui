@@ -80,10 +80,23 @@ describe('guideline pages in React: Charts', () => {
     const names = [...mount(page).querySelectorAll('[role="group"][aria-label]')]
       .map(group => group.getAttribute('aria-label')!);
     const repeats = names.filter(name => /^(Balance(?: against target)?|Savings|Cash collected by month|Net by region, six (?:bars|rows)|Net settled by month, first (?:half of the year|four months of the year)), /.test(name));
-    // Eleven since #877 gave each Charts rule its own figures: two Balance cards, one Savings card and a
-    // pair each of Balance against target, Cash collected, Net by region and Net settled.
-    expect(repeats.length, 'the repeated charts the page draws').toBe(11);
-    expect(new Set(repeats).size, 'no two repeated charts share a name').toBe(11);
+    // Why: two Balance cards, one Savings card, the Net settled report and a pair each of Balance against target, Cash collected, Net by region and Net settled.
+    expect(repeats.length, 'the repeated charts the page draws').toBe(12);
+    expect(new Set(repeats).size, 'no two repeated charts share a name').toBe(12);
+  });
+
+  it('the report page Do is a page: its title, its filters and export, then its chart and a table of the same periods', () => {
+    const report = mount(page).querySelector('[data-rule="chart-table-switch"] [data-specimen="do"] .gd-report')!;
+    const [title, toolbar, chart, table] = [...report.children];
+    expect([title.tagName.toLowerCase(), title.className, title.textContent, report.getAttribute('aria-labelledby') === title.id])
+      .toEqual(['h3', 'ui-page-title', 'Net settled', true]);
+    expect([toolbar.querySelector('.ui-filter-bar__legend')?.textContent, toolbar.lastElementChild?.getAttribute('aria-label') ?? toolbar.lastElementChild?.textContent])
+      .toEqual(['Net settled filters', 'Export rows']);
+    expect([chart, table].map(card => [card.classList.contains('ui-card'), !!card.querySelector('[role="tablist"]'), !!card.querySelector('svg'), !!card.querySelector('table')]))
+      .toEqual([[true, false, true, false], [true, false, false, true]]);
+    const periods = [...chart.querySelectorAll('.ui-chart__period')].map(period => period.textContent);
+    expect(periods).toEqual(['Jan', 'Feb', 'Mar', 'Apr']);
+    expect([...table.querySelectorAll('tbody tr td:first-child')].map(cell => cell.textContent)).toEqual(periods);
   });
 });
 

@@ -42,7 +42,7 @@ describe('the Balance cards on Charts', () => {
 
 
   it('the switch Do shows a card with the chart alone and a card with the table alone', () => {
-    const cards = [...half('chart-table-switch', 'do').querySelectorAll('.ui-card')];
+    const cards = [...half('chart-table-switch', 'do').querySelectorAll('.gd-stage > .ui-card')];
     expect(cards.map(card => [!!switchOf(card), !!card.querySelector('.ui-chart svg'), !!card.querySelector('table')]),
       'switch, chart and table of each card').toEqual([[true, true, false], [false, true, false], [false, false, true]]);
     // A chart with no switch keeps each value in its keyboard readout (docs/components.md, Chart).

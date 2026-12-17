@@ -48,7 +48,9 @@
 
 **Why:** The chart shows the shape of a change, and the table the amounts it is read for.
 
-**Do:** Net settled with its switch, then Savings as chart only and as table only.
+**Except:** The report page of one metric can put a table of the same periods under its chart.
+
+**Do:** Net settled with its switch, Savings as chart only and as table only, then the Net settled report page.
 
 **Don't:** The rows stacked under the bars, in one block or the next.
 
