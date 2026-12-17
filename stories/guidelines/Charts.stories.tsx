@@ -3,9 +3,11 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { GuidelinePage, Raw, TipPicture, noop } from '../_guideline';
 import { Badge } from '../../react/src/primitives/Badge';
+import { Button } from '../../react/src/primitives/Button';
 import { Card } from '../../react/src/primitives/Card';
 import { StatBand, type StatBandProps } from '../../react/src/primitives/StatBand';
 import { KeyValueList } from '../../react/src/KeyValueList';
+import { FilterBar } from '../../react/src/FilterBar';
 import { Chart, type ChartLookSeries } from '../../react/src/Chart';
 import { BalanceCard, BalanceTableCard, CARD_CSS, LineCard, MONTHS as HALF, MonthBlock, MonthChart, MonthTable, NET_BY_MONTH, Period, SAVINGS, kEur, netK, periodsOf } from './_chart-cards';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
@@ -149,7 +151,7 @@ const Kpis = ({ chart }: { chart: ReactNode }) => <div className="gh-stack">
 const OverlayDo = () => {
   const s = sparkline({ hot: HOT });
   const p = s.at(HOT);
-  return <Kpis chart={<Host><Raw html={s.svg} /><TipPicture {...pointOf(REVENUE, HOT)} x={p.x} y={p.top} /></Host>} />;
+  return <Kpis chart={<Host><Raw html={s.svg} /><TipPicture {...pointOf(REVENUE, HOT)} figure x={p.x} y={p.top} /></Host>} />;
 };
 const OverlayDont = () => {
   const { label, value, detail }: Text = pointOf(REVENUE, HOT);
@@ -166,7 +168,7 @@ const Clipped = ({ placement }: { placement: 'top' | 'bottom' }) => {
 const BalanceOpen = ({ text = pointOf(CASH_BALANCE, HOT) }: { text?: Text }) => {
   const s = sparkline({ values: CASH_BALANCE, hot: HOT, label: 'Cash balance, last 12 months' });
   const p = s.at(HOT);
-  return <div className="gh-room gh-room--tall"><Host><Raw html={s.svg} /><TipPicture {...text} x={p.x} y={p.top} /></Host></div>;
+  return <div className="gh-room gh-room--tall"><Host><Raw html={s.svg} /><TipPicture {...text} figure x={p.x} y={p.top} /></Host></div>;
 };
 
 // A touch screen has no hover: the do half opens on the tap, the don't half waits
@@ -204,6 +206,21 @@ const Reachable = () => {
 const HoverOnly = () => <Card title="Revenue" level={3}><Raw html={dailyLine()} />
   <div className="gl-cursor">Each day’s value only under the pointer</div></Card>;
 
+const FOUR = { months: HALF.slice(0, 4), net: NET_BY_MONTH.slice(0, 4) };
+const REPORT_FILTERS = [
+  { id: 'region', label: 'Region', items: [{ label: 'Any region', value: '' }, ...['Northern', 'Southern', 'Eastern', 'Western'].map(region => ({ label: region, value: region }))] },
+  { id: 'currency', label: 'Currency', items: [{ label: 'Any currency', value: '' }, { label: 'EUR', value: 'EUR' }, { label: 'USD', value: 'USD' }] },
+];
+const NetReport = () => <section className="gd-report" aria-labelledby="gd-report-title">
+  <h3 className="ui-page-title" id="gd-report-title">Net settled</h3>
+  <div className="ui-toolbar ui-toolbar--split">
+    <FilterBar filters={REPORT_FILTERS} label="Net settled filters" clearLabel="Clear all" onClear={noop} onChange={noop} />
+    <Button icon="download" iconOnly>Export rows</Button>
+  </div>
+  <Card><MonthChart {...FOUR} span="first four months of the year" chartLabel="report page" /></Card>
+  <Card><div className="ui-table-scroll gd-fit" role="region" aria-label="Net settled by month, report table" tabIndex={0}><MonthTable {...FOUR} /></div></Card>
+</section>;
+
 const specimens = [
   { id: 'a-band-not-a-card',
     do: () => <Band id="gs-band-do" stats={[
@@ -227,6 +244,7 @@ const specimens = [
       <MonthBlock view="chart" chartLabel="chart view" months={HALF.slice(0, 4)} net={NET_BY_MONTH.slice(0, 4)} span="first four months of the year" />
       <BalanceCard data={SAVINGS} table={false} chartLabel="chart alone" />
       <BalanceTableCard data={SAVINGS} />
+      <NetReport />
     </div>,
     dont: () => <div className="gd-stage"><Card title="Net settled by month" level={3}><div className="gd-chart"><MonthChart chartLabel="stacked, no switch" /></div><MonthTable /></Card></div> },
   // The Do's card owns its range. The Don't adds the page's period over the same

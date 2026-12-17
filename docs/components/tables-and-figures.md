@@ -433,6 +433,8 @@ does not fit there, the chart keeps room for it right of the plot. A running per
 stays outside that group. The hover and keyboard readout and each table row say "Incomplete",
 "Projected" or "Estimated", followed by the `note`. The readout of a period also compares it with the
 period before it. Set `compare: false` on a period to show its value with no comparison text.
+The readout of a `spark` puts its amount first by size: the period is 13px medium, the amount is
+19px semibold and the change is 13px normal. All three keep body or strong ink.
 
 **The table switch.** A switch at the top right shows the same numbers as a chart or as a table. The
 table has dense rows, and each column is as wide as its longest cell, so a value stands next to its

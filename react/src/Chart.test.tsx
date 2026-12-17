@@ -551,6 +551,28 @@ it('opens the kit readout on the mark the pointer rests on, with one comparison'
   expect(tip.querySelector('.ui-tip__value')).toHaveTextContent('€1,500');
   expect(tip.querySelector('.ui-tip__detail')).toHaveTextContent('+25.0% on Jan');
   expect(tip.querySelectorAll('.ui-tip__detail'), 'one comparison at most').toHaveLength(1);
+  expect(tip.querySelectorAll('[class*="--figure"]'), 'only a sparkline leads with its figure').toHaveLength(0);
+});
+
+it('a spark readout gives the period, then the amount as its figure, then the change, in ink only', () => {
+  render(<Chart variant="spark" title="Income" periods={periods} series={[series[0]]} format={eur} />);
+  hover('income-1');
+  const tip = screen.getByRole('tooltip');
+  expect(tip).toHaveClass('ui-tip', 'ui-tip--figure', 'is-open');
+  expect([...tip.children].map((part) => [classOf(part), part.textContent])).toEqual([
+    ['ui-tip__label ui-tip__label--figure', 'Feb 2026'],
+    ['ui-tip__value ui-tip__value--figure', '€1,500'],
+    ['ui-tip__detail', '+25.0% on Jan'],
+  ]);
+  const css = readRepo('../../src/styles/tooltip.css');
+  const rule = (selector: string) => new RegExp(`^${selector.replace('.', '\\.')} \\{([^}]*)\\}`, 'm').exec(css)?.[1];
+  expect(rule('.ui-tip--figure')).toMatch(/gap: var\(--space-2\); padding: var\(--space-3\);/);
+  expect(rule('.ui-tip__label--figure')).toMatch(/font-weight: var\(--weight-medium\);/);
+  expect(rule('.ui-tip__value--figure')).toMatch(
+    /font-size: var\(--text-lg\);\s+font-weight: var\(--weight-semibold\);\s+line-height: var\(--line-body\);/,
+  );
+  expect(css.match(/--figure[^{]*\{[^}]*\}/g)?.join(''), 'size, weight and spacing make the order, not colour')
+    .not.toMatch(/color/);
 });
 
 // #863: WebKit collapses a zero-area SVG rect's bounding box to nothing at the

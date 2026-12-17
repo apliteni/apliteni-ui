@@ -20,6 +20,8 @@ export const SPEC_CSS = `${CHART_CSS}
     /* The Don't of "Switch a chart to its table" stacks the chart above the
        table, so the chart keeps one step of room before the table's header. */
     .gd-chart { margin-bottom: var(--space-4); }
+    .gd-report { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4);
+      border-radius: var(--radius-lg); background: var(--bg); box-shadow: inset 0 0 0 1px var(--border); }
     /* The Don't of "Put the trend in the chart's head" sets the trend in the
        plot's top corner, where a chart without a head would carry it. */
     .gd-on-plot { position: relative; }
