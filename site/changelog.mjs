@@ -1,5 +1,16 @@
 export const RELEASES = [
   {
+    v: '0.256.0', date: '2026-12-17',
+    changes: [
+      ['added', 'A `RangeSlider` picks one number on a track with one handle, in the paint of the switch. ([#1197](https://github.com/apliteni/apliteni-ui/pull/1197))', ['RangeSlider']],
+      ['added', 'A `ChoiceCard` offers one of a few ways to start, as a soft card with a picture, short facts and its own actions. ([#1198](https://github.com/apliteni/apliteni-ui/pull/1198))', ['ChoiceCard']],
+      ['added', 'A `RowCard` list shows a few ways to do one task. Each row is one link card with a glyph, a title and a chevron. ([#1199](https://github.com/apliteni/apliteni-ui/pull/1199))', ['RowCard']],
+      ['added', 'A `Tile` is a button in a soft card that opens the setup of a rule, with a glyph, a name and one line. ([#1200](https://github.com/apliteni/apliteni-ui/pull/1200))', ['Tile']],
+      ['added', 'A `Coachmark` points at a new part with an accent tip, a line and a pulsing dot, until the reader closes it. ([#1201](https://github.com/apliteni/apliteni-ui/pull/1201))', ['Coachmark']],
+      ['added', 'An `AssistantDock` is the frame of an assistant chat, on its own page or in a corner window. The app gives the answers. `AssistantTools` holds its tool buttons. ([#1202](https://github.com/apliteni/apliteni-ui/pull/1202))', ['AssistantDock']],
+    ],
+  },
+  {
     v: '0.255.1', date: '2026-12-16',
     changes: [
       ['fixed', 'On a phone, a tap that changes the screen of the `AccountWindow`, such as Sections, keeps the focus inside the window. The focus goes to the new screen. ([#1194](https://github.com/apliteni/apliteni-ui/pull/1194))', ['AccountWindow']],
