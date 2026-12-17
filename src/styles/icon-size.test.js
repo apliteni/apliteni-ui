@@ -76,7 +76,7 @@ const src = path.resolve(here, '..');
 // 72 (#810): the account menu row's glyph went from a hand-sized SVG to the kit's
 // `.ui-dropdown__ic` box, which sizes itself — a width and a height in one rule.
 // Why: 76, because the row card disc sizes its glyph, a width and a height in one rule.
-const EXPECTED_SUBJECTS = 76;
+const EXPECTED_SUBJECTS = 78;
 
 const SHEETS = kitSheetNames(src);
 

@@ -93,6 +93,7 @@ what the user sees.
 | An action that the user cannot undo | `Button hold` | [Hold to confirm](components/actions.md#hold-to-confirm) |
 | Choose one value from a list, or open a menu of actions | `Dropdown` | [Dropdown](components/actions.md#dropdown) |
 | Find and run anything with ⌘K | `CommandPalette` | [Command palette](components/actions.md#command-palette) |
+| Ask an assistant on its own page or in a corner window | `AssistantDock`, `AssistantTools` | [Assistant dock](components/content-and-status.md#assistant-dock) |
 | A labelled form control | `TextField`, `TextArea`, `SelectField`, `FileField`, `Field` | [Fields](components/forms.md#fields) |
 | A value that the app proposes and the user applies or dismisses | `ProposedValue` | [Proposed value](components/forms.md#proposed-value) |
 | Search a list from its toolbar | `SearchField` | [Search field](components/forms.md#search-field) |
@@ -142,7 +143,7 @@ what the user sees.
 - [Actions](components/actions.md) — button, hold to confirm, dropdown, command palette.
 - [Forms](components/forms.md) — fields, proposed value, search, query search, checkbox and switch, range slider, date picker, file drop, segmented, theme choice, tabs.
 - [Bars](components/bars.md) — filter bar, toolbar, floating bar, selection bar.
-- [Content and status](components/content-and-status.md) — card, movable card, choice card, row card, tile, badge and avatar, callout, banner, coachmark, toast, success, loading, empty state, snippet, timeline, wizard, icon.
+- [Content and status](components/content-and-status.md) — card, movable card, choice card, row card, tile, badge and avatar, callout, banner, coachmark, toast, success, loading, empty state, snippet, timeline, wizard, assistant dock, icon.
 - [Overlays](components/overlays.md) — modal, confirm, drawer, account window, tooltip, notification panel.
 - [Tables and figures](components/tables-and-figures.md) — data table, pagination, load more, stat bands, chart, table values.
 - [Shared helpers](components/shared-helpers.md) — escaping and URLs.
