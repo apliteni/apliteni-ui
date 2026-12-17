@@ -466,6 +466,12 @@ const PERMITTED_FORCED = {
       + 'focus and belongs to no scroll region. #1044',
     props: ['border'],
   },
+  '.ui-coachmark__line, .ui-coachmark__line::before': {
+    why: 'forced colours would repaint the accent line and its dot as the canvas, so nothing would point '
+      + 'from the tip to its part. Both take CanvasText. They are decorative, take no focus and belong '
+      + 'to no scroll region. #979',
+    props: ['forced-color-adjust', 'background'],
+  },
 };
 
 function emulateForcedColors(css) {
