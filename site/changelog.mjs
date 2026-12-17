@@ -1,5 +1,12 @@
 export const RELEASES = [
   {
+    v: '0.257.0', date: '2026-12-17',
+    changes: [
+      ['changed', 'A sparkline readout shows the amount larger and bolder than the period and the change, so the amount reads first. ([#1211](https://github.com/apliteni/apliteni-ui/pull/1211))', []],
+      ['changed', 'Charts: the rule `chart-table-switch` lets the report page of one metric put a table of the same periods under its chart, with a rendered example. ([#1212](https://github.com/apliteni/apliteni-ui/pull/1212))', []],
+    ],
+  },
+  {
     v: '0.256.0', date: '2026-12-17',
     changes: [
       ['added', 'A `RangeSlider` picks one number on a track with one handle, in the paint of the switch. ([#1197](https://github.com/apliteni/apliteni-ui/pull/1197))', ['RangeSlider']],
