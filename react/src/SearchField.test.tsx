@@ -59,14 +59,34 @@ it('draws the kit clear cross only while the field holds text, and leaves the br
   expect(css).toMatch(/\.ui-input\[type="search"\]::-webkit-search-cancel-button\s*\{[^}]*display:\s*none/);
 });
 
-// A clear is an action, so by default the focus stays where the browser puts it, which is the
-// body once the cross goes with the text it cleared.
-it('leaves the focus alone after a clear by default', async () => {
+// A clear takes the cross away with the text, so the field takes the focus back.
+it('moves the focus to the field after a clear by default', async () => {
   render(<SearchField ariaLabel="Search invoices" />);
   await userEvent.type(screen.getByRole('searchbox'), 'Northwind');
   await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
   expect(screen.getByRole('searchbox')).toHaveValue('');
-  expect(document.activeElement).toBe(document.body);
+  expect(screen.getByRole('searchbox')).toHaveFocus();
+});
+
+// A controlled field that keeps its value keeps the cross, and the cross keeps the focus.
+it('keeps the focus on the clear mark when a controlled field keeps its value by default', async () => {
+  render(<SearchField ariaLabel="Search invoices" value="Northwind" onChange={() => {}} />);
+  const clear = screen.getByRole('button', { name: 'Clear search' });
+  await userEvent.click(clear);
+  expect(screen.getByRole('searchbox')).toHaveValue('Northwind');
+  expect(clear).toHaveFocus();
+});
+
+// A blur to the page with the cross still there is a deliberate move: the field leaves it alone.
+it('does not steal the focus after a blur to the page when the cross stays by default', () => {
+  const { rerender } = render(<SearchField ariaLabel="Search invoices" value="Northwind" onChange={() => {}} />);
+  const field = screen.getByRole('searchbox');
+  const clear = screen.getByRole('button', { name: 'Clear search' });
+  clear.focus();
+  clear.blur();
+  rerender(<SearchField ariaLabel="Search invoices" value="Northwind" onChange={() => {}} />);
+  expect(field).not.toHaveFocus();
+  expect(screen.getByRole('button', { name: 'Clear search' })).toBeInTheDocument();
 });
 
 // A controlled field hears the clear through its own onChange, as it hears typing.

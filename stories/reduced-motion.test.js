@@ -16,16 +16,17 @@ const NET = 'src/styles/reduced-motion.css';
 
 /* -- The net ------------------------------------------------------------------- */
 
-// Imperceptible, and not zero: the spec keeps it above 0 so the end events still
-// fire for a script waiting on them.
+// Imperceptible, and not zero: the spec keeps it above 0 so animationend still
+// fires for a script waiting on it. A transition, in contrast, is turned off:
+// shortened to 0.01ms it still starts, and the first frame shows the old geometry.
 const imperceptible = (v) => ms(v) !== null && ms(v) > 0 && ms(v) <= 1;
 const NET_DECLS = {
   'animation-duration': { ok: imperceptible, want: 'a time above 0 and at most 1ms' },
   'animation-iteration-count': { ok: (v) => v === '1', want: '1, so a loop plays once and settles' },
-  'transition-duration': { ok: imperceptible, want: 'a time above 0 and at most 1ms' },
+  transition: { ok: (v) => v === 'none', want: 'none, so a change is one step instead of a shortened transition' },
 };
 
-test('the net still shortens every animation and transition, and outranks every sheet', () => {
+test('the net turns every transition off and shortens every animation, and outranks every sheet', () => {
   const block = leafRules(read(NET)).filter((r) => r.at.some((p) => /prefers-reduced-motion\s*:\s*reduce/.test(p)));
   assert.ok(block.length > 0, `${NET} has no @media (prefers-reduced-motion: reduce) block left`);
 

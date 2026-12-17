@@ -78,13 +78,14 @@ const entering = new WeakMap();
  * half-applied. The sheet decides what the entrance looks like: the component
  * pairs the class with an animation in its own stylesheet. A component calls
  * this on a change, never at first render, which is how the page loads still.
- * Reduced motion needs no branch here: the net in reduced-motion.css shortens
- * the animation to nothing and `animationend` still fires.
+ * Under reduced motion no entrance plays at all, so no class goes on and
+ * nothing waits on an end event or the fallback.
  */
 export function playEntrance(el, className = 'is-entering') {
   if (!el || !el.classList) return;
   entering.get(el)?.();
   el.classList.remove(className);
+  if (prefersReducedMotion()) return;
   void el.offsetWidth; // restart the animation when the class was already on
   el.classList.add(className);
   let timer;

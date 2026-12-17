@@ -103,6 +103,17 @@ test('playEntrance tolerates nothing to play on', () => {
   assert.doesNotThrow(() => { playEntrance(null); playEntrance({}); });
 });
 
+test('under reduced motion playEntrance adds no class and waits on nothing', () => {
+  const { node } = mounted();
+  globalThis.matchMedia = () => ({ matches: true });
+  try {
+    playEntrance(node);
+    assert.equal(node.classList.contains('is-entering'), false, 'the entrance never starts under reduced motion');
+  } finally {
+    delete globalThis.matchMedia;
+  }
+});
+
 // The fallback exists for an animation that never ran, so it must outlast the
 // slowest one the kit can play. Read from the token file, not restated.
 test('the entrance fallback outlasts the slowest duration token', () => {

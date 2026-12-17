@@ -285,9 +285,9 @@ it. A consumer who takes only `@apliteni/apliteni-ui/react/css` therefore gets t
 well as the motion styles. Taking both is harmless because every rule in the net is
 idempotent.
 
-The net gives every element a 0.01ms transition. As a result, an open drawer, confirm,
-palette or dropdown panel has no transition inside it while it is open. Focus also lands
-where it does when motion is enabled.
+The net turns every transition off, so a change is one step and a panel shows its final
+geometry in its first frame. A one-shot animation is shortened to 0.01ms and still settles
+on its final frame. Focus lands where it does when motion is enabled.
 
 ## Text ink
 

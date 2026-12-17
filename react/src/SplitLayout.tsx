@@ -108,12 +108,15 @@ export function SplitLayout({
   const sheet = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   // Try again leaves with the unavailable state, so the focus goes to the preview's title.
+  // A delayed response keeps the focus on the control the reader moved to; only a loss to the
+  // page body means the focused button really left.
   const retried = useRef(false);
   useEffect(() => {
     if (!retried.current || state === 'unavailable') return;
     retried.current = false;
-    if (focusAfterAction) title.current?.focus({ preventScroll: true });
-  }, [state]);
+    if (!focusAfterAction && document.activeElement !== document.body) return;
+    title.current?.focus({ preventScroll: true });
+  }, [state, focusAfterAction]);
   const [stage, stageScrolls] = useOverflows(`${state}:${at}`);
   const [pane, paneScrolls] = useOverflows(state);
   // At 860px and below the action row covers the foot of the one scroll, so the scroll keeps its
@@ -164,7 +167,7 @@ export function SplitLayout({
     const was = pressed.current;
     pressed.current = null;
     const lost = document.activeElement === document.body || document.activeElement === was?.from;
-    if (focusAfterAction && was?.from.disabled && lost && was.to && !was.to.disabled) was.to.focus();
+    if (was?.from.disabled && lost && was.to && !was.to.disabled) was.to.focus();
   }, [percent]);
   const press = (to: SplitLayoutZoom | undefined, from: typeof out, other: typeof out) => () => {
     if (to === undefined) return;
@@ -182,7 +185,7 @@ export function SplitLayout({
       {/* When the line goes with the focus, the focus goes to the preview's title, which every width shows. */}
       {resizing && <ColumnResizer value={width} min={PANE[0]} max={most} controls={`${uid}-primary`}
         labelledBy={`${uid}-primary`} onChange={resize} onReset={() => resize(clamp(start, PANE[0], most))}
-        focusAway={() => { if (focusAfterAction) title.current?.focus(); }} />}
+        focusAway={() => title.current?.focus()} />}
       <div className="ui-split__controls">
         <h2 ref={title} id={`${uid}-title`} className="ui-card__title" tabIndex={-1}>{preview.title}</h2>
         <div className="ui-split__tools" role="group" aria-label="Zoom">

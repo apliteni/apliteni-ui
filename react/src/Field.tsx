@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useId, useRef, useState, type ForwardedRef, type
 import { esc, icon } from '@apliteni/apliteni-ui';
 import { Button } from './primitives/Button';
 import { FieldContext } from './fieldContext';
-import { clearInput, CopyGlyph, GlyphAction, useHasText } from './FieldAction';
+import { CopyGlyph, GlyphAction, useClearField, useHasText } from './FieldAction';
 import { useKitWords } from './KitWords';
 import { useAddonRoom } from './FieldAddon';
 import { FileRow } from './FileRow';
@@ -81,26 +81,28 @@ export type TextFieldProps = FieldMessage & Omit<InputHTMLAttributes<HTMLInputEl
       the field while it holds text, and `copy` copies the value. A field with a text after the
       value takes none. */
   action?: 'reveal' | 'clear' | 'copy';
-  /** Move the focus back to the field after a clear, copy or reveal. Off by default: the focus
-      stays where the browser puts it. A direct tap on the field still focuses it. */
+  /** Move the focus back to the field after a copy or reveal. A clear moves the focus back
+      only when the cross goes with the text; with `focusAfterAction` it always does. A direct
+      tap on the field still focuses it. */
   focusAfterAction?: boolean;
   /** `sm` is the dense row, `md` the default and `lg` the form step. */
   size?: 'sm' | 'md' | 'lg';
 };
 type ActionEndProps = {
   action: TextFieldProps['action']; id: string; label: string; input: RefObject<HTMLInputElement | null>;
-  shown: boolean; onToggle: () => void; hasText: boolean; disabled?: boolean; readOnly?: boolean; focusAfterAction: boolean;
+  shown: boolean; onToggle: () => void; hasText: boolean; disabled?: boolean; readOnly?: boolean;
 };
 
 // The one glyph at the end of a field. The cross shows only while there is text to clear. #979
-function ActionEnd({ action, id, label, input, shown, onToggle, hasText, disabled, readOnly, focusAfterAction }: ActionEndProps) {
+function ActionEnd({ action, id, label, input, shown, onToggle, hasText, disabled, readOnly }: ActionEndProps) {
   const words = useKitWords();
+  const { clear, keep } = useClearField(input);
   if (action === 'reveal') return <GlyphAction glyph={!shown ? 'eye' : 'eyeOff'} name={words.fieldAction(!shown ? 'show' : 'hide', label)}
     aria-controls={id} disabled={disabled} onClick={onToggle} />;
   if (action === 'copy') return <CopyGlyph label={label} disabled={disabled} value={() => input.current?.value ?? ''} />;
   if (action !== 'clear' || !hasText || disabled || readOnly) return null;
-  return <GlyphAction glyph="x" name={words.fieldAction('clear', label)} aria-controls={id}
-    onClick={() => { if (input.current) clearInput(input.current, focusAfterAction); }} />;
+  return <GlyphAction glyph="x" name={words.fieldAction('clear', label)} aria-controls={id} {...keep}
+    onClick={clear} />;
 }
 
 function forward<T>(ref: ForwardedRef<T>, node: T) {
@@ -141,7 +143,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
     inputMode={type === 'number' ? 'decimal' : props.inputMode}
     onInput={event => { track(event); props.onInput?.(event); }}
     className={`ui-input${size === 'sm' ? ' ui-input--sm' : ''}${size === 'md' ? ' ui-input--md' : ''}${size === 'lg' ? ' ui-input--lg' : ''}${error ? ' is-invalid' : ''} ${className}`} />;
-  const end = <ActionEnd {...{ action, id, label, input, shown, hasText, focusAfterAction }} onToggle={() => setShown(!shown)}
+  const end = <ActionEnd {...{ action, id, label, input, shown, hasText }} onToggle={() => setShown(!shown)}
     disabled={props.disabled} readOnly={props.readOnly} />;
   return <Frame {...{ id, label, hint, error, required }}>
     <InputGroup {...{ id, glyph, before, after, action, control, end, focusAfterAction }} focusControl={() => input.current?.focus()} />

@@ -57,12 +57,12 @@ describe('FileRow', () => {
     expect(screen.getByRole('button', { name: first })).toHaveFocus();
   });
 
-  it.each(LEAVES)('leaves the focus where the browser puts it when %s %s held it and the status went to %s by default', (from, focused, to) => {
+  it.each(LEAVES)('moves the focus from %s %s to the first action of the row when the status goes to %s by default', (from, focused, to, first) => {
     const on = { onRemove: () => {}, onCancel: () => {}, onReplace: () => {}, onRetry: () => {} };
     const { rerender } = render(<FileRow file={{ name: 'statement.pdf', status: from, retryable: true }} {...on} />);
     screen.getByRole('button', { name: focused }).focus();
     rerender(<FileRow file={{ name: 'statement.pdf', status: to, retryable: true }} {...on} />);
-    expect(document.body).toHaveFocus();
+    expect(screen.getByRole('button', { name: first })).toHaveFocus();
   });
 
   it.each(LEAVES)('leaves the focus out of the row when %s %s lost it before the status went to %s', (from, focused, to) => {

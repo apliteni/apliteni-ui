@@ -498,14 +498,13 @@ it('waits out a load, then puts focus back where the reader pressed', async () =
   expect(document.activeElement).toBe(next);
 });
 
-it('leaves the focus on the dead step after a press into an end by default', async () => {
+it('moves the focus to the nearest live step after a press into an end by default', async () => {
   render(<EndHarness start={48} />);
   named('Next page').focus();
   await userEvent.keyboard('{Enter}');
   expect(named('Next page')).toBeDisabled();
-  // A browser drops a disabled step to <body>; jsdom may keep it on the dead step. The pager moved it nowhere.
-  expect([named('Next page'), document.body]).toContain(document.activeElement);
-  expect(named('Previous page')).not.toHaveFocus();
+  // The dead step took the focus with it, so the pager hands it to the live neighbour.
+  expect(named('Previous page')).toHaveFocus();
 });
 
 it('leaves focus where the reader took it while the page was loading', async () => {

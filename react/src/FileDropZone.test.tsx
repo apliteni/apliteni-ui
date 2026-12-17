@@ -212,12 +212,47 @@ describe('the row actions in the list', () => {
     expect(picker()).toHaveFocus();
   });
 
-  it('leaves the focus alone after a remove by default', () => {
+  it('moves the focus to the next row after a remove by default', () => {
     const files = held(3);
     const { rerender } = render(<FileDrop {...LIMITS} files={files} onRemove={() => {}} />);
     fireEvent.click(within(screen.getAllByRole('listitem')[1]).getByRole('button', { name: 'Remove' }));
     rerender(<FileDrop {...LIMITS} files={[files[0], files[2]]} onRemove={() => {}} />);
-    expect(document.body).toHaveFocus();
+    expect(within(screen.getAllByRole('listitem')[1]).getAllByRole('button')[0]).toHaveFocus();
+  });
+
+  it('keeps the focus on the control the reader moved to when a removal lands late by default', () => {
+    const files = held(3);
+    const { rerender } = render(<FileDrop {...LIMITS} files={files} onRemove={() => {}} />);
+    const remove = within(screen.getAllByRole('listitem')[1]).getByRole('button', { name: 'Remove' });
+    remove.focus();
+    fireEvent.click(remove);
+    // The reader moves to another visible control before the removal lands.
+    picker().focus();
+    rerender(<FileDrop {...LIMITS} files={[files[0], files[2]]} onRemove={() => {}} />);
+    expect(picker()).toHaveFocus();
+  });
+
+  it('leaves the focus alone when a new file array keeps the same rows by default', () => {
+    const files = held(2);
+    const { rerender } = render(<FileDrop {...LIMITS} files={files} onRemove={() => {}} />);
+    const remove = within(screen.getAllByRole('listitem')[0]).getByRole('button', { name: 'Remove' });
+    remove.focus();
+    fireEvent.click(remove);
+    rerender(<FileDrop {...LIMITS} files={held(2)} onRemove={() => {}} />);
+    expect(within(screen.getAllByRole('listitem')[0]).getByRole('button', { name: 'Remove' })).toHaveFocus();
+  });
+
+  it('keeps the pending removal through an intermediate array update and refocuses when the row leaves by default', () => {
+    const files = held(3);
+    const { rerender } = render(<FileDrop {...LIMITS} files={files} onRemove={() => {}} />);
+    const remove = within(screen.getAllByRole('listitem')[1]).getByRole('button', { name: 'Remove' });
+    remove.focus();
+    fireEvent.click(remove);
+    // An intermediate upload re-renders the same rows with a new array before the removal lands.
+    rerender(<FileDrop {...LIMITS} files={held(3)} onRemove={() => {}} />);
+    expect(within(screen.getAllByRole('listitem')[1]).getByRole('button', { name: 'Remove' })).toHaveFocus();
+    rerender(<FileDrop {...LIMITS} files={[files[0], files[2]]} onRemove={() => {}} />);
+    expect(within(screen.getAllByRole('listitem')[1]).getAllByRole('button')[0]).toHaveFocus();
   });
 });
 

@@ -44,15 +44,28 @@ const chosen = (input: HTMLInputElement) => {
 };
 
 function useRefocus(part: RefObject<HTMLDivElement | null>, files: FileDropFile[], focusAfterAction: boolean) {
-  const at = useRef<number | null>(null);
+  const pending = useRef<{ index: number; control: Element | null } | null>(null);
   useEffect(() => {
-    if (at.current === null) return;
+    if (pending.current === null) return;
+    const { index, control } = pending.current;
+    const active = document.activeElement;
+    const lost = active === document.body || active === null;
+    // The saved control left when it is no longer in the document (or there was none).
+    const removed = control === null || control === document.body || !control.isConnected;
+    if (!removed) {
+      // Keep the pending target until the removal, unless the reader moved to another control.
+      if (!lost && active !== control) pending.current = null;
+      return;
+    }
+    pending.current = null;
+    if (!focusAfterAction && !lost) return;
     const rows = part.current?.querySelectorAll('.ui-file__rows > li') ?? [];
-    const row = rows[Math.min(at.current, rows.length - 1)];
-    at.current = null;
-    if (focusAfterAction) (row?.querySelector('button') ?? part.current?.querySelector<HTMLElement>('.ui-file__input'))?.focus();
+    const row = rows[Math.min(index, rows.length - 1)];
+    (row?.querySelector('button') ?? part.current?.querySelector<HTMLElement>('.ui-file__input'))?.focus();
   }, [part, files, focusAfterAction]);
-  return (file?: FileDropFile) => { at.current = file ? files.indexOf(file) : 0; };
+  return (file?: FileDropFile) => {
+    pending.current = { index: file ? files.indexOf(file) : 0, control: document.activeElement as Element | null };
+  };
 }
 
 type ZoneFieldProps = {

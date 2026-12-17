@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import axe from 'axe-core';
@@ -248,23 +248,88 @@ describe('QuerySearch chip controls, paste and people', () => {
     expect(field()).toHaveValue('');
     expect(field()).toHaveFocus();
   });
-  it('leaves the focus alone when a chip is removed by default', async () => {
+  it('moves the focus to the field when a chip is removed by default', async () => {
     const user = userEvent.setup();
     render(<Harness start={{ chips: ['state:open', 'assignee:p2'], draft: '' }} />);
     screen.getByRole('button', { name: 'Mara Lindqvist: edit assignee:p2' }).focus();
     await user.keyboard('{Delete}');
     expect(chips()).toEqual(['Open']);
-    expect(field()).not.toHaveFocus();
-    expect(document.activeElement).toBe(document.body);
+    expect(field()).toHaveFocus();
   });
-  it('leaves the focus alone after Clear all by default', async () => {
+  it('moves the focus to the field after Clear all by default', async () => {
     const user = userEvent.setup();
     render(<Harness start={{ chips: ['state:open'], draft: 'tax' }} />);
     await user.click(screen.getByRole('button', { name: 'Clear all' }));
     expect(chips()).toEqual([]);
     expect(field()).toHaveValue('');
-    expect(field()).not.toHaveFocus();
+    expect(field()).toHaveFocus();
+  });
+  it('keeps the focus on the remove mark when a controlled page keeps the chip by default', async () => {
+    const user = userEvent.setup();
+    render(<QuerySearch keys={KEYS} value={{ chips: ['state:open'], draft: '' }} onChange={() => {}} ariaLabel="Search tasks" />);
+    const remove = screen.getByRole('button', { name: 'Remove state:open filter' });
+    await user.click(remove);
+    expect(screen.getByRole('button', { name: 'Remove state:open filter' })).toHaveFocus();
+  });
+  it('keeps the focus on Clear all when a controlled page keeps the chips by default', async () => {
+    const user = userEvent.setup();
+    render(<QuerySearch keys={KEYS} value={{ chips: ['state:open'], draft: 'tax' }} onChange={() => {}} ariaLabel="Search tasks" />);
+    const clear = screen.getByRole('button', { name: 'Clear all' });
+    await user.click(clear);
+    expect(clear).toHaveFocus();
+  });
+  it('keeps the focus on a live control when a delayed removal disconnects the mark by default', () => {
+    let apply: (() => void) | undefined;
+    function Delayed() {
+      const [state, setState] = useState({ chips: ['state:open'], draft: '' });
+      const [, setTick] = useState(0);
+      return <>
+        <QuerySearch keys={KEYS} value={state} onChange={(next) => { apply = () => setState(next); }} ariaLabel="Search tasks" />
+        <button type="button">Next control</button>
+        <button type="button" onClick={() => setTick(t => t + 1)}>Rerender</button>
+      </>;
+    }
+    render(<Delayed />);
+    const remove = screen.getByRole('button', { name: 'Remove state:open filter' });
+    remove.focus();
+    fireEvent.click(remove);
+    screen.getByRole('button', { name: 'Next control' }).focus();
+    act(() => apply?.());
+    expect(screen.getByRole('button', { name: 'Next control' })).toHaveFocus();
+    // The removal finished with the focus elsewhere; a later blur and an unrelated rerender
+    // must not drag the focus back to the field.
+    (document.activeElement as HTMLElement).blur();
+    fireEvent.click(screen.getByRole('button', { name: 'Rerender' }));
     expect(document.activeElement).toBe(document.body);
+    expect(field()).not.toHaveFocus();
+  });
+  it('clears the pending Clear all when it finishes, so a later blur and rerender keep the focus away', () => {
+    let apply: (() => void) | undefined;
+    function Delayed() {
+      const [state, setState] = useState({ chips: ['state:open'], draft: 'tax' });
+      const [, setTick] = useState(0);
+      return <>
+        <QuerySearch keys={KEYS} value={state} onChange={(next) => { apply = () => setState(next); }} ariaLabel="Search tasks" />
+        <button type="button">Next control</button>
+        <button type="button" onClick={() => setTick(t => t + 1)}>Rerender</button>
+      </>;
+    }
+    render(<Delayed />);
+    const clear = screen.getByRole('button', { name: 'Clear all' });
+    clear.focus();
+    fireEvent.click(clear);
+    screen.getByRole('button', { name: 'Next control' }).focus();
+    act(() => apply?.());
+    expect(screen.getByRole('button', { name: 'Next control' })).toHaveFocus();
+    (document.activeElement as HTMLElement).blur();
+    fireEvent.click(screen.getByRole('button', { name: 'Rerender' }));
+    expect(document.activeElement).toBe(document.body);
+    expect(field()).not.toHaveFocus();
+  });
+  it('moves the focus to the field at the press when the app asks, even without a render', () => {
+    render(<QuerySearch keys={KEYS} value={{ chips: ['state:open'], draft: '' }} onChange={() => {}} ariaLabel="Search tasks" focusAfterAction />);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove state:open filter' }));
+    expect(field()).toHaveFocus();
   });
   it('parses a pasted query into chips with its words in the field, and keeps a pasted query that does not read', () => {
     render(<Harness />);

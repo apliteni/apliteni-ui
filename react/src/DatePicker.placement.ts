@@ -3,7 +3,7 @@
 // neither side asks for the sheet. Split from DatePicker.tsx for the file limit.
 // why: docs/components/forms.md#date-picker
 import { useCallback, useState, type RefObject } from 'react';
-import { dropdownHeightFit, dropdownLift, dropdownRest, dropdownViewportFit } from '@apliteni/apliteni-ui';
+import { dropdownHeightFit, dropdownLift, dropdownRest, dropdownViewportFit, prefersReducedMotion } from '@apliteni/apliteni-ui';
 import { useIsoLayoutEffect } from './dialog';
 
 type Boxes = {
@@ -93,11 +93,15 @@ export function useCalendarPlacement({ root, panel, trigger }: Boxes, { open, as
     view.addEventListener('scroll', follow, true);
     const fonts = el.ownerDocument.fonts;
     fonts?.addEventListener?.('loadingdone', follow);
-    // A dialog slides in, so a panel that opens with it is placed again when it comes to rest.
-    // The timer is the way out when no transition runs, as under reduced motion.
+    // A dialog slides in, so a panel that opens with it is placed again when it comes to
+    // rest; the timer is the way out when no transition runs. Under reduced motion no
+    // transition runs, so the first placement is already the final one.
     const dialog = el.hasAttribute('data-dd-lifted') ? dd.closest('[aria-modal="true"]') : null;
-    dialog?.addEventListener('transitionend', fit);
-    const rest = dialog ? setTimeout(fit, 400) : undefined;
+    let rest: ReturnType<typeof setTimeout> | undefined;
+    if (!prefersReducedMotion()) {
+      dialog?.addEventListener('transitionend', fit);
+      rest = dialog ? setTimeout(fit, 400) : undefined;
+    }
     return () => {
       ro?.disconnect();
       view.removeEventListener('resize', fit);

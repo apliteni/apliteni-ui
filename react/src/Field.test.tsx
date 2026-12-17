@@ -294,14 +294,34 @@ it('clears a field with the cross, which shows only while the field holds text',
   expect(screen.queryByRole('button')).toBeNull();
 });
 
-// A field action is an action, so by default the focus stays where the browser puts it.
-it('leaves the focus alone after a clear by default', async () => {
+// A clear takes its mark away, so the field that replaces it takes the focus back.
+it('moves the focus to the field after a clear by default', async () => {
   render(<TextField label="Recipient" action="clear" defaultValue="Northwind" />);
   const field = screen.getByLabelText('Recipient');
   await userEvent.click(screen.getByRole('button', { name: 'Clear recipient' }));
   expect(field).toHaveValue('');
+  expect(field).toHaveFocus();
+});
+
+// A controlled field that keeps its value keeps the cross, and the cross keeps the focus.
+it('keeps the focus on the clear mark when a controlled field keeps its value by default', async () => {
+  render(<TextField label="Recipient" action="clear" value="Northwind" onChange={() => {}} />);
+  const clear = screen.getByRole('button', { name: 'Clear recipient' });
+  await userEvent.click(clear);
+  expect(screen.getByLabelText('Recipient')).toHaveValue('Northwind');
+  expect(clear).toHaveFocus();
+});
+
+// A blur to the page with the cross still there is a deliberate move: the field leaves it alone.
+it('does not steal the focus after a blur to the page when the cross stays by default', () => {
+  const { rerender } = render(<TextField label="Recipient" action="clear" value="Northwind" onChange={() => {}} />);
+  const field = screen.getByLabelText('Recipient');
+  const clear = screen.getByRole('button', { name: 'Clear recipient' });
+  clear.focus();
+  clear.blur();
+  rerender(<TextField label="Recipient" action="clear" value="Northwind" onChange={() => {}} />);
   expect(field).not.toHaveFocus();
-  expect(document.activeElement).toBe(document.body);
+  expect(screen.getByRole('button', { name: 'Clear recipient' })).toBeInTheDocument();
 });
 
 // Reveal and copy stay on their mark by default, and move to the field with focusAfterAction.

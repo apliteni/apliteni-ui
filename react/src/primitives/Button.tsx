@@ -161,11 +161,12 @@ export const Button = forwardRef<ButtonElement, RootProps>(function Button({
       if (!by) return;
       const short = performance.now() - start < TAP_MS;
       stop();
-      btn.setAttribute('data-hold-drain', '');
-      drained = setTimeout(undrain, HOLD_MS);
       btn.removeAttribute('data-holding');
       paint(0);
       if (short) hint(true);
+      if (reduced()) { undrain(); return; }
+      btn.setAttribute('data-hold-drain', '');
+      drained = setTimeout(undrain, HOLD_MS);
     };
     // Busy or disabled during a hold: the hold stops and confirms nothing.
     cancelHold.current = () => {

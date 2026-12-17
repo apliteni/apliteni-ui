@@ -110,8 +110,8 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
       last.current = target;
       if (open === undefined) setOwn(target);
       onOpenChange?.(target);
-      if (focusAfterAction && (lost || list.current?.contains(active))) button(target)?.focus();
-    } else if (focusAfterAction && held && lost) button(shown)?.focus();
+      if (focusAfterAction ? (lost || list.current?.contains(active)) : (held && lost)) button(target)?.focus();
+    } else if (held && lost) button(shown)?.focus();
   });
 
   const choose = (id: string) => {

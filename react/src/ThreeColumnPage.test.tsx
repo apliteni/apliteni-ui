@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -206,11 +207,40 @@ it('moves the focus to the open column\'s title when a move removes the focused 
   expect(screen.getByRole('button', { name: 'Outside' })).toHaveFocus();
 });
 
-it('leaves the focus alone when a move removes the focused row by default', () => {
+it('moves the focus to the open column\'s title when a move removes the focused row by default', () => {
   const { rerender } = render(page({ depth: 2 }));
   screen.getByRole('button', { name: 'Contacts' }).focus();
   rerender(<ThreeColumnPage depth={1} columns={[cols()[0], { title: 'Shared', children: null }, cols()[2]]} />);
-  expect(document.body).toHaveFocus();
+  expect(screen.getByRole('heading', { name: 'Folders' })).toHaveFocus();
+});
+
+it('moves the focus to the open column\'s title when the phone step CSS-hides the focused column by default', () => {
+  at(390);
+  const columns = cols();
+  const { rerender } = render(<ThreeColumnPage columns={columns} depth={2} />);
+  const row = screen.getByRole('button', { name: 'Contacts' });
+  row.focus();
+  // The stylesheet can hide the column first, so the row stays in the tree but checks as hidden.
+  row.checkVisibility = () => false;
+  rerender(<ThreeColumnPage columns={columns} depth={1} />);
+  expect(screen.getByRole('heading', { name: 'Folders' })).toHaveFocus();
+});
+
+it('moves the focus to the next column\'s H2 when the keyboard opens it and CSS hides the parent at the phone step', async () => {
+  // The finance2 flow: an uncontrolled page opens at depth 1, and a keyboard open hides the
+  // parent column through CSS, so the focused row checks as hidden without leaving the tree.
+  at(390);
+  const user = userEvent.setup();
+  const columns: [ThreeColumn, ThreeColumn, ThreeColumn?] = [
+    { title: 'Periods', children: open => <button type="button" onClick={open}>October</button> },
+    { title: 'Close', children: <p>Close the books.</p> },
+  ];
+  render(<ThreeColumnPage defaultDepth={1} columns={columns} />);
+  const row = screen.getByRole('button', { name: 'October' });
+  row.focus();
+  row.checkVisibility = () => false;
+  await user.keyboard('{Enter}');
+  expect(screen.getByRole('heading', { name: 'Close' })).toHaveFocus();
 });
 
 it('makes the title a menu only when the column has menu rows', () => {
@@ -674,7 +704,7 @@ it('draws no line in a page area of 860px or less, or on a phone, and the widths
   expect(tablet.slice(0, tablet.indexOf('\n}'))).toMatch(/\.ui-columns__col > \.ui-resizer \{ display: none; \}/);
 });
 
-it('leaves the focus alone when a focused line goes by default', () => {
+it('moves the focus to the open column\'s title when a focused line goes by default', () => {
   at(1280);
   let report: ResizeObserverCallback = () => {};
   vi.stubGlobal('ResizeObserver', class { constructor(fn: ResizeObserverCallback) { report = fn; } observe() {} disconnect() {} });
@@ -684,13 +714,12 @@ it('leaves the focus alone when a focused line goes by default', () => {
   lines()[1]!.focus();
   area(860);
   expect(lines()).toHaveLength(0);
-  expect(screen.getByRole('heading', { name: 'Contacts' })).not.toHaveFocus();
-  expect(document.activeElement).toBe(document.body);
-  // The stylesheet can hide the line first; the focus stays with it, not on the title.
+  expect(screen.getByRole('heading', { name: 'Contacts' })).toHaveFocus();
+  // The stylesheet can hide the line first; the focus goes to the title as the line goes.
   area(1280);
   const line = lines()[1]!;
   line.focus();
   line.checkVisibility = () => false;
   fireEvent.blur(line);
-  expect(screen.getByRole('heading', { name: 'Contacts' })).not.toHaveFocus();
+  expect(screen.getByRole('heading', { name: 'Contacts' })).toHaveFocus();
 });

@@ -331,12 +331,15 @@ it('unmounts on a timer sized from the computed transition when transitionend ne
   expect(root()).toBeNull();
 });
 
-// src/styles/reduced-motion.css sets every transition-duration to 0.01ms.
-it('closes under the reduced-motion net\'s 0.01ms', async () => {
-  panelTiming('transition-duration: 0.01ms !important;');
-  const { rerender } = render(<Drawer open title="Filters" onClose={noop}>body</Drawer>);
-  rerender(<Drawer open={false} title="Filters" onClose={noop}>body</Drawer>);
-  await waitFor(() => expect(root()).toBeNull());
+it('closes at once under reduced motion, without waiting for a transition end', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  try {
+    const { rerender } = render(<Drawer open title="Filters" onClose={noop}>body</Drawer>);
+    rerender(<Drawer open={false} title="Filters" onClose={noop}>body</Drawer>);
+    expect(root()).toBeNull();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
 it('re-opened mid-exit, it stays open', () => {

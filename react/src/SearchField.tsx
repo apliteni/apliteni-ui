@@ -1,6 +1,6 @@
 import { forwardRef, useRef, type InputHTMLAttributes } from 'react';
 import { icon } from '@apliteni/apliteni-ui';
-import { clearInput, GlyphAction, useHasText } from './FieldAction';
+import { GlyphAction, useClearField, useHasText } from './FieldAction';
 
 export type SearchFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'aria-label' | 'size'> & {
   /** The control's name. A toolbar search box shows no label, so this is the
@@ -11,8 +11,8 @@ export type SearchFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type
   /** The whole group's width, for a field that sizes to its expected input instead
       of growing across the toolbar row. */
   width?: string;
-  /** Move the focus back to the field after a clear. Off by default: the focus stays where
-      the browser puts it. A direct tap on the field still focuses it. */
+  /** Move the focus back to the field after a clear. Off by default: the focus moves back
+      only when the cross goes with the text. A direct tap on the field still focuses it. */
   focusAfterAction?: boolean;
 };
 
@@ -23,9 +23,10 @@ export type SearchFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type
  * its own, so the toolbar's row rule and the field's focus ring reach it from
  * the kit's stylesheet.
  *
- * While the field holds text, a kit cross at its end clears it. With `focusAfterAction` the clear
- * also gives the field the focus; by default the focus stays where the browser puts it, and a
- * direct tap on the field still focuses it. `input.css` hides the browser's own cross, so the field shows one.
+ * While the field holds text, a kit cross at its end clears it. A clear gives the field the focus
+ * back only when the cross goes with the text; a controlled field that keeps its value keeps the
+ * cross, and the cross keeps the focus. `focusAfterAction` moves the focus for every clear.
+ * `input.css` hides the browser's own cross, so the field shows one.
  * why: docs/components/forms.md#search-field
  */
 export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
@@ -33,6 +34,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
 ) {
   const input = useRef<HTMLInputElement | null>(null);
   const { hasText, track } = useHasText(input, props.value, props.defaultValue);
+  const { clear, keep } = useClearField(input);
   const setRef = (node: HTMLInputElement | null) => {
     input.current = node;
     if (typeof ref === 'function') ref(node); else if (ref) ref.current = node;
@@ -46,7 +48,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
     <input ref={setRef} {...props} type="search" aria-label={ariaLabel}
       onInput={event => { track(event); props.onInput?.(event); }}
       className={['ui-input', size === 'sm' && 'ui-input--sm', size === 'md' && 'ui-input--md', size === 'lg' && 'ui-input--lg', className].filter(Boolean).join(' ')} />
-    {hasText && !props.disabled && !props.readOnly && <GlyphAction glyph="x" name="Clear search"
-      onClick={() => { if (input.current) clearInput(input.current, focusAfterAction); }} />}
+    {hasText && !props.disabled && !props.readOnly && <GlyphAction glyph="x" name="Clear search" {...keep}
+      onClick={clear} />}
   </div>;
 });

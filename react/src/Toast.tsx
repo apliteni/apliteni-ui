@@ -38,7 +38,7 @@ export function useToast() {
   return push;
 }
 
-function Notice({ notice, remove, leave, evicted, focusAfterAction = false }: { notice: ToastNotice; remove: () => void; leave: () => void; evicted: boolean; focusAfterAction?: boolean }) {
+function Notice({ notice, remove, leave, evicted }: { notice: ToastNotice; remove: () => void; leave: () => void; evicted: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const [leaving, setLeaving] = useState(false);
   const dismissed = useRef(false);
@@ -55,11 +55,11 @@ function Notice({ notice, remove, leave, evicted, focusAfterAction = false }: { 
   const dismiss = useCallback(() => {
     if (dismissed.current) return;
     dismissed.current = true;
-    if (focusAfterAction) passFocus(root.current);
+    passFocus(root.current);
     leave();
     if (reducedMotion()) remove();
     else setLeaving(true);
-  }, [leave, remove, focusAfterAction]);
+  }, [leave, remove]);
 
   useEffect(() => { if (evicted) dismiss(); }, [dismiss, evicted]);
 
@@ -154,9 +154,14 @@ function usePublishedReach(stack: RefObject<HTMLDivElement | null>, count: numbe
     // An offset in view units, such as 10vh, moves the stack when the view changes size, and the
     // room above the stack changes with it, so the view's resize publishes the reach again.
     view.addEventListener('resize', publish);
-    // Under reduced motion the kit's net gives every change a 0.01ms transition, so a new
-    // offset moves the stack after this read. The reach is read again when the move ends, or
-    // after 100ms when no end event comes, as for a stack that is not drawn.
+    // Under reduced motion the net turns transitions off, so a new offset moves the stack
+    // in one step and the read above is already the final one; nothing waits for an end event.
+    if (reducedMotion()) return () => {
+      observer?.disconnect(); view.removeEventListener('resize', publish);
+      root.style.removeProperty(REACH);
+    };
+    // The reach is read again when the offset's transition ends, or after 100ms when no
+    // end event comes, as for a stack that is not drawn.
     const moved = (event: TransitionEvent) => { if (event.target === element) publish(); };
     element.addEventListener('transitionend', moved);
     const late = setTimeout(publish, 100);
@@ -266,7 +271,7 @@ export function Toast({ children, collapse = false, limit, bottomOffset, focusAf
         onFocus={() => setStackFocused(true)} onBlur={leaveStackFocus}>
         <StackHoldContext.Provider value={stackHeld}>
           {entries.map(entry => <Notice key={entry.id} notice={entry.notice} remove={entry.remove}
-            leave={entry.leave} evicted={!!entry.evicted} focusAfterAction={focusAfterAction} />)}
+            leave={entry.leave} evicted={!!entry.evicted} />)}
         </StackHoldContext.Provider>
       </div>, document.body)}
   </Context.Provider>;

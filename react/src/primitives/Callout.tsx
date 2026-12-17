@@ -37,7 +37,9 @@ function Banner({ title, level = 2, media, onDismiss, children, actions, focusAf
   const words = useKitWords();
   const id = useId();
   const { box, phase, close } = useFold<HTMLElement>((banner) => {
-    if (banner && focusAfterAction) focusAfter(banner);
+    // The banner still holds the focus, or its removal lost it, unless the reader moved away
+    // during the closing animation. Then the next control keeps the focus.
+    if (banner && (focusAfterAction || banner.contains(document.activeElement) || document.activeElement === document.body)) focusAfter(banner);
     onDismiss?.();
   });
   if (phase === 'closed') return null;
