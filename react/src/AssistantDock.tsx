@@ -98,8 +98,23 @@ function useFollow(count: number) {
   useEffect(() => {
     const added = count > seen.current;
     seen.current = count;
+    if (!added || held.current) return;
     const el = scroller();
-    if (added && !held.current) el?.scrollTo?.({ top: el.scrollHeight, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    if (!el) return;
+    const toEnd = () => {
+      if (!held.current) el.scrollTo?.({ top: el.scrollHeight, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    };
+    const { fonts, defaultView: win } = el.ownerDocument;
+    if (!fonts || !win) {
+      toEnd();
+      return;
+    }
+    // Fonts reflow the thread after mount; scroll after they settle so the newest turn is fully visible.
+    let open = true;
+    void fonts.ready.then(() => {
+      if (open) win.requestAnimationFrame(() => toEnd());
+    });
+    return () => { open = false; };
   }, [count]);
   return thread;
 }

@@ -175,6 +175,29 @@ it('scrolls to the newest turn when a turn is added, unless the reader scrolled 
   delete (HTMLElement.prototype as { scrollTo?: unknown }).scrollTo;
 });
 
+it('waits for the fonts to settle before it scrolls to the newest turn', async () => {
+  const scrollTo = vi.fn();
+  HTMLElement.prototype.scrollTo = scrollTo;
+  const fonts = Object.getOwnPropertyDescriptor(document, 'fonts');
+  let loaded!: () => void;
+  Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: new Promise<void>((resolve) => { loaded = resolve; }) } });
+  try {
+    const { view, onSend, onStop, onRetry } = dock({ form: 'window', defaultOpen: true, turns: [turn('answered')] });
+    const body = view.container.querySelector<HTMLElement>('.ui-assistant-window__body')!;
+    Object.defineProperty(body, 'scrollHeight', { configurable: true, value: 1000 });
+    Object.defineProperty(body, 'clientHeight', { configurable: true, value: 300 });
+    expect(scrollTo).not.toHaveBeenCalled();
+    Object.defineProperty(body, 'scrollHeight', { configurable: true, value: 1024 });
+    loaded();
+    await waitFor(() => expect(scrollTo).toHaveBeenCalledOnce());
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 1024, behavior: 'smooth' });
+  } finally {
+    delete (HTMLElement.prototype as { scrollTo?: unknown }).scrollTo;
+    Reflect.deleteProperty(document, 'fonts');
+    if (fonts) Object.defineProperty(document, 'fonts', fonts);
+  }
+});
+
 it('lists past conversations under History, with search, and opens the one the reader picks', async () => {
   const user = userEvent.setup();
   const onOpen = vi.fn();
