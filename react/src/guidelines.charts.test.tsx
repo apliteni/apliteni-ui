@@ -85,12 +85,15 @@ describe('guideline pages in React: Charts', () => {
     expect(new Set(repeats).size, 'no two repeated charts share a name').toBe(12);
   });
 
-  it('the report page Do puts a table of the same periods under its chart', () => {
-    const title = mount(page).querySelector('[data-rule="chart-table-switch"] [data-specimen="do"] .ui-section-title');
-    expect([title?.tagName.toLowerCase(), title?.textContent]).toEqual(['h3', 'Net settled']);
-    const [chart, table] = [...title!.parentElement!.querySelectorAll(':scope > .ui-card')];
-    expect([chart, table].map(card => [!!card.querySelector('[role="tablist"]'), !!card.querySelector('svg'), !!card.querySelector('table')]))
-      .toEqual([[false, true, false], [false, false, true]]);
+  it('the report page Do is a page: its title, its filters and export, then its chart and a table of the same periods', () => {
+    const report = mount(page).querySelector('[data-rule="chart-table-switch"] [data-specimen="do"] .gd-report')!;
+    const [title, toolbar, chart, table] = [...report.children];
+    expect([title.tagName.toLowerCase(), title.className, title.textContent, report.getAttribute('aria-labelledby') === title.id])
+      .toEqual(['h3', 'ui-page-title', 'Net settled', true]);
+    expect([toolbar.querySelector('.ui-filter-bar__legend')?.textContent, toolbar.lastElementChild?.getAttribute('aria-label') ?? toolbar.lastElementChild?.textContent])
+      .toEqual(['Net settled filters', 'Export rows']);
+    expect([chart, table].map(card => [card.classList.contains('ui-card'), !!card.querySelector('[role="tablist"]'), !!card.querySelector('svg'), !!card.querySelector('table')]))
+      .toEqual([[true, false, true, false], [true, false, false, true]]);
     const periods = [...chart.querySelectorAll('.ui-chart__period')].map(period => period.textContent);
     expect(periods).toEqual(['Jan', 'Feb', 'Mar', 'Apr']);
     expect([...table.querySelectorAll('tbody tr td:first-child')].map(cell => cell.textContent)).toEqual(periods);
