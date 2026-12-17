@@ -312,6 +312,18 @@ it('keeps the focus on the clear mark when a controlled field keeps its value by
   expect(clear).toHaveFocus();
 });
 
+// A blur to the page with the cross still there is a deliberate move: the field leaves it alone.
+it('does not steal the focus after a blur to the page when the cross stays by default', () => {
+  const { rerender } = render(<TextField label="Recipient" action="clear" value="Northwind" onChange={() => {}} />);
+  const field = screen.getByLabelText('Recipient');
+  const clear = screen.getByRole('button', { name: 'Clear recipient' });
+  clear.focus();
+  clear.blur();
+  rerender(<TextField label="Recipient" action="clear" value="Northwind" onChange={() => {}} />);
+  expect(field).not.toHaveFocus();
+  expect(screen.getByRole('button', { name: 'Clear recipient' })).toBeInTheDocument();
+});
+
 // Reveal and copy stay on their mark by default, and move to the field with focusAfterAction.
 it('keeps the focus on the reveal mark by default, and moves it to the field with focusAfterAction', async () => {
   const { unmount } = render(<TextField label="Password" type="password" action="reveal" defaultValue="harbor-lamp" />);

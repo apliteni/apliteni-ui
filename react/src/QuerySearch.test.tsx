@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import axe from 'axe-core';
@@ -277,6 +277,26 @@ describe('QuerySearch chip controls, paste and people', () => {
     const clear = screen.getByRole('button', { name: 'Clear all' });
     await user.click(clear);
     expect(clear).toHaveFocus();
+  });
+  it('keeps the focus on a live control when a delayed removal disconnects the mark by default', () => {
+    let apply: (() => void) | undefined;
+    function Delayed() {
+      const [state, setState] = useState({ chips: ['state:open'], draft: '' });
+      return <>
+        <QuerySearch keys={KEYS} value={state} onChange={(next) => { apply = () => setState(next); }} ariaLabel="Search tasks" />
+        <button type="button">Next control</button>
+      </>;
+    }
+    render(<Delayed />);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove state:open filter' }));
+    screen.getByRole('button', { name: 'Next control' }).focus();
+    act(() => apply?.());
+    expect(screen.getByRole('button', { name: 'Next control' })).toHaveFocus();
+  });
+  it('moves the focus to the field at the press when the app asks, even without a render', () => {
+    render(<QuerySearch keys={KEYS} value={{ chips: ['state:open'], draft: '' }} onChange={() => {}} ariaLabel="Search tasks" focusAfterAction />);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove state:open filter' }));
+    expect(field()).toHaveFocus();
   });
   it('parses a pasted query into chips with its words in the field, and keeps a pasted query that does not read', () => {
     render(<Harness />);

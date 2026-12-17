@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type FormEvent, type RefObject } from 'react';
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type FocusEvent, type FormEvent, type RefObject } from 'react';
 import { Icon } from './primitives/Icon';
 import { useKitWords } from './KitWords';
 
@@ -83,14 +83,17 @@ export function clearInput(input: HTMLInputElement) {
  */
 export function useClearField(input: RefObject<HTMLInputElement | null>) {
   const held = useRef(false);
+  const cross = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
-    if (!held.current || document.activeElement !== document.body) return;
+    if (!held.current) return;
+    const gone = cross.current === null || !cross.current.isConnected;
+    if (!gone || document.activeElement !== document.body) return;
     held.current = false;
     input.current?.focus();
   });
   const keep = {
-    onFocus: () => { held.current = true; },
-    onBlur: (event: { relatedTarget: unknown }) => { if (event.relatedTarget) held.current = false; },
+    onFocus: (event: FocusEvent<HTMLButtonElement>) => { held.current = true; cross.current = event.currentTarget; },
+    onBlur: (event: FocusEvent<HTMLButtonElement>) => { if (event.relatedTarget) held.current = false; },
   };
   return {
     keep,

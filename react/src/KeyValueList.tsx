@@ -221,10 +221,14 @@ function FactEnd({ row, lab, shown, status, focusAfterAction, onToggle, onOpen, 
   const held = useRef(false);
   const value = <FactValue row={row} shown={shown} onToggle={onToggle} />;
   // A retry that stays failed keeps the Retry mark and its focus; only a retry that takes the
-  // mark away moves the focus to Edit, or the app opts in.
+  // mark away moves the focus to Edit when the focus fell to the page, or the app opts in at
+  // the press.
+  const retry = () => {
+    if (focusAfterAction) { held.current = false; link.current?.focus(); }
+    onRetry();
+  };
   useEffect(() => {
     if (!held.current) return;
-    if (focusAfterAction) { held.current = false; link.current?.focus(); return; }
     if (status !== 'failed' && document.activeElement === document.body) { held.current = false; link.current?.focus(); }
   });
   if (!action) return <dd className="ui-kv__end">{lines(row.value).length || row.mask != null ? value : '—'}</dd>;
@@ -240,7 +244,7 @@ function FactEnd({ row, lab, shown, status, focusAfterAction, onToggle, onOpen, 
       {status === 'failed' && <Button variant="link" size="sm" id={`${lab}-retry`} aria-labelledby={`${lab}-retry ${lab}`}
         onFocus={() => { held.current = true; }}
         onBlur={(event: { relatedTarget: unknown }) => { if (event.relatedTarget) held.current = false; }}
-        onClick={onRetry}>{words.retry}</Button>}
+        onClick={retry}>{words.retry}</Button>}
     </div>
   </dd>;
 }

@@ -77,6 +77,18 @@ it('keeps the focus on the clear mark when a controlled field keeps its value by
   expect(clear).toHaveFocus();
 });
 
+// A blur to the page with the cross still there is a deliberate move: the field leaves it alone.
+it('does not steal the focus after a blur to the page when the cross stays by default', () => {
+  const { rerender } = render(<SearchField ariaLabel="Search invoices" value="Northwind" onChange={() => {}} />);
+  const field = screen.getByRole('searchbox');
+  const clear = screen.getByRole('button', { name: 'Clear search' });
+  clear.focus();
+  clear.blur();
+  rerender(<SearchField ariaLabel="Search invoices" value="Northwind" onChange={() => {}} />);
+  expect(field).not.toHaveFocus();
+  expect(screen.getByRole('button', { name: 'Clear search' })).toBeInTheDocument();
+});
+
 // A controlled field hears the clear through its own onChange, as it hears typing.
 it('clears a controlled field through onChange, and shows no cross when it is off', async () => {
   function Controlled() {

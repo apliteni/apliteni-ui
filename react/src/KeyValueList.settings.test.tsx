@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import axe from 'axe-core';
-import type { ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { KeyValueList, type KeyValueSetting } from './KeyValueList';
 import * as states from './KeyValueList.settings.stories';
 import { Settings } from './showcases/Settings';
@@ -153,6 +153,34 @@ it('keeps the focus on Retry when a controlled row stays failed by default', asy
   await user.click(retry);
   expect(onRetry).toHaveBeenCalled();
   expect(retry).toHaveFocus();
+});
+
+// The opt-in move is tied to the press, not to a focus followed by a rerender.
+it('keeps the focus on Retry when the app opts in but the row only rerenders', () => {
+  function Harness() {
+    const [, setTick] = useState(0);
+    return <>
+      <KeyValueList form="settings" rows={[
+        { label: 'Trading name', value: 'Northwind', onSave: () => {}, status: 'failed', onRetry: () => {} },
+      ]} focusAfterAction />
+      <button type="button" onClick={() => setTick(t => t + 1)}>Rerender</button>
+    </>;
+  }
+  render(<Harness />);
+  screen.getByRole('button', { name: 'Retry Trading name' }).focus();
+  fireEvent.click(screen.getByRole('button', { name: 'Rerender' }));
+  expect(screen.getByRole('button', { name: 'Retry Trading name' })).toHaveFocus();
+});
+
+// The opt-in move runs at the press even when the controlled row keeps its value and no render follows.
+it('moves the focus to the Edit link at the Retry press when the app asks, even without a render', () => {
+  const onRetry = vi.fn();
+  render(<KeyValueList form="settings" rows={[
+    { label: 'Trading name', value: 'Northwind', onSave: () => {}, status: 'failed', onRetry },
+  ]} focusAfterAction />);
+  fireEvent.click(screen.getByRole('button', { name: 'Retry Trading name' }));
+  expect(onRetry).toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Edit Trading name' })).toHaveFocus();
 });
 
 it('keeps the status of the last save when an earlier answer comes late', async () => {

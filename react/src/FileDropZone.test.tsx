@@ -241,6 +241,19 @@ describe('the row actions in the list', () => {
     rerender(<FileDrop {...LIMITS} files={held(2)} onRemove={() => {}} />);
     expect(within(screen.getAllByRole('listitem')[0]).getByRole('button', { name: 'Remove' })).toHaveFocus();
   });
+
+  it('keeps the pending removal through an intermediate array update and refocuses when the row leaves by default', () => {
+    const files = held(3);
+    const { rerender } = render(<FileDrop {...LIMITS} files={files} onRemove={() => {}} />);
+    const remove = within(screen.getAllByRole('listitem')[1]).getByRole('button', { name: 'Remove' });
+    remove.focus();
+    fireEvent.click(remove);
+    // An intermediate upload re-renders the same rows with a new array before the removal lands.
+    rerender(<FileDrop {...LIMITS} files={held(3)} onRemove={() => {}} />);
+    expect(within(screen.getAllByRole('listitem')[1]).getByRole('button', { name: 'Remove' })).toHaveFocus();
+    rerender(<FileDrop {...LIMITS} files={[files[0], files[2]]} onRemove={() => {}} />);
+    expect(within(screen.getAllByRole('listitem')[1]).getAllByRole('button')[0]).toHaveFocus();
+  });
 });
 
 describe('Remove all', () => {
