@@ -76,11 +76,15 @@ it('unmounts on a timer sized from the computed transition when transitionend ne
   expect(scrim()).toBeNull();
 });
 
-it('closes under the reduced-motion net\'s 0.01ms', async () => {
-  panelTiming('transition-duration: 0.01ms !important;');
-  const { rerender } = render(<Modal open title="New campaign" onClose={() => {}}>body</Modal>);
-  rerender(<Modal open={false} title="New campaign" onClose={() => {}}>body</Modal>);
-  await waitFor(() => expect(scrim()).toBeNull());
+it('closes at once under reduced motion, without waiting for a transition end', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  try {
+    const { rerender } = render(<Modal open title="New campaign" onClose={() => {}}>body</Modal>);
+    rerender(<Modal open={false} title="New campaign" onClose={() => {}}>body</Modal>);
+    expect(scrim()).toBeNull();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
 it('re-opened mid-exit, it stays open and takes the keyboard back', async () => {

@@ -154,9 +154,14 @@ function usePublishedReach(stack: RefObject<HTMLDivElement | null>, count: numbe
     // An offset in view units, such as 10vh, moves the stack when the view changes size, and the
     // room above the stack changes with it, so the view's resize publishes the reach again.
     view.addEventListener('resize', publish);
-    // Under reduced motion the kit's net gives every change a 0.01ms transition, so a new
-    // offset moves the stack after this read. The reach is read again when the move ends, or
-    // after 100ms when no end event comes, as for a stack that is not drawn.
+    // Under reduced motion the net turns transitions off, so a new offset moves the stack
+    // in one step and the read above is already the final one; nothing waits for an end event.
+    if (reducedMotion()) return () => {
+      observer?.disconnect(); view.removeEventListener('resize', publish);
+      root.style.removeProperty(REACH);
+    };
+    // The reach is read again when the offset's transition ends, or after 100ms when no
+    // end event comes, as for a stack that is not drawn.
     const moved = (event: TransitionEvent) => { if (event.target === element) publish(); };
     element.addEventListener('transitionend', moved);
     const late = setTimeout(publish, 100);

@@ -7,7 +7,7 @@ import {
 } from 'react';
 // The exit wait is sized from the stylesheet's own duration, and the kit already reads
 // it for the vanilla dropdown's close. One calculation, asked rather than copied.
-import { transitionMs } from '@apliteni/apliteni-ui';
+import { prefersReducedMotion, transitionMs } from '@apliteni/apliteni-ui';
 
 // The candidates, in DOM order — `tabbable` below decides which of them Tab reaches. A
 // disclosure's summary is focusable to the browser without matching any of the others.
@@ -281,7 +281,7 @@ export function usePresence(open: boolean, root: Ref, panel: Ref, { appear = tru
       setEntered(false);
     };
     const el = panel.current;
-    if (!el) { finish(); return; }
+    if (!el || prefersReducedMotion()) { finish(); return; }
     // Only the panel's own transition: a hover fade on the close button bubbles here too.
     const onEnd = (e: TransitionEvent) => { if (e.target === el) finish(); };
     el.addEventListener('transitionend', onEnd);

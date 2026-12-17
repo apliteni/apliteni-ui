@@ -1,5 +1,17 @@
 export const RELEASES = [
   {
+    v: '0.255.2', date: '2026-12-16',
+    changes: [
+      ['fixed', 'With reduced motion on, a part that opens or closes now steps to its final look at once, instead of flashing its starting look for one frame. ([#1195](https://github.com/apliteni/apliteni-ui/pull/1195))', []],
+    ],
+  },
+  {
+    v: '0.255.1', date: '2026-12-16',
+    changes: [
+      ['fixed', 'On a phone, a tap that changes the screen of the `AccountWindow`, such as Sections, keeps the focus inside the window. The focus goes to the new screen. ([#1194](https://github.com/apliteni/apliteni-ui/pull/1194))', ['AccountWindow']],
+    ],
+  },
+  {
     v: '0.255.0', date: '2026-12-16',
     changes: [
       ['added', 'A `TextArea` under a title that names it can show no visible label. Give it `ariaLabel` in place of `label`. ([#1190](https://github.com/apliteni/apliteni-ui/pull/1190))', ['TextArea']],

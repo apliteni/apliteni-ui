@@ -1,7 +1,7 @@
 // The count cross-fade: a value present at load stays still, and a value that
 // changes keeps the outgoing text until the incoming text has faded in.
 import { cleanup, render } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import { Crossfade } from './Crossfade';
 
 function Amount({ amount }: { amount: number }) {
@@ -50,4 +50,16 @@ it('fades a component value whose text only appears when rendered', () => {
   rerender(<Crossfade value={<Amount amount={43} />} />);
   expect(container.querySelector('.ui-crossfade__in')?.textContent).toBe('43');
   expect(container.querySelector('.ui-crossfade__out')?.textContent).toBe('42');
+});
+
+it('changes in one step under reduced motion, with no outgoing layer to wait on', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  try {
+    const { container, rerender } = render(<Crossfade value="14,941.27" />);
+    rerender(<Crossfade value="14,942.27" />);
+    expect(container.querySelector('.ui-crossfade__in')?.textContent).toBe('14,942.27');
+    expect(container.querySelector('.ui-crossfade__out')).toBeNull();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

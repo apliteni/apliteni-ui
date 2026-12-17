@@ -1,4 +1,5 @@
 import { useId, useRef, type ReactNode } from 'react';
+import { prefersReducedMotion } from '@apliteni/apliteni-ui';
 import { Icon } from './Icon';
 import { Tooltip } from '../Tooltip';
 import { Crossfade } from '../Crossfade';
@@ -131,8 +132,11 @@ function useStackOnWrap(stats: StatFigure[], variant: StatVariant) {
       if (!stackOnWrap(el)) later = setTimeout(read, MOVE_MS);
     };
     refit.current = read;
-    el.addEventListener('transitionend', read);
-    el.addEventListener('transitioncancel', read);
+    const reduced = prefersReducedMotion();
+    if (!reduced) {
+      el.addEventListener('transitionend', read);
+      el.addEventListener('transitioncancel', read);
+    }
     document.fonts?.addEventListener?.('loadingdone', read);
     // A stack changes the band's height only, so the width alone starts a new read.
     const band = el.parentElement;
@@ -146,8 +150,10 @@ function useStackOnWrap(stats: StatFigure[], variant: StatVariant) {
     return () => {
       clearTimeout(later);
       watch?.disconnect();
-      el.removeEventListener('transitionend', read);
-      el.removeEventListener('transitioncancel', read);
+      if (!reduced) {
+        el.removeEventListener('transitionend', read);
+        el.removeEventListener('transitioncancel', read);
+      }
       document.fonts?.removeEventListener?.('loadingdone', read);
     };
   }, []);

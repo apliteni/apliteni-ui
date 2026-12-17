@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { prefersReducedMotion } from '@apliteni/apliteni-ui';
 import './Crossfade.css';
 
 // A count or a status line that changes in place cross-fades: the outgoing text
@@ -42,6 +43,9 @@ export function Crossfade({ value }: { value: ReactNode }) {
     const outgoing = prevValue.current;
     prevText.current = text;
     prevValue.current = value;
+    // Under reduced motion the change is one step: no outgoing layer, no fade-in,
+    // and nothing waits on an animationend or the 200ms fallback.
+    if (prefersReducedMotion()) return;
     setLeaving({ key, value: outgoing });
     setKey((k) => k + 1);
     // Fallback for the animationend wait: the event does not come when no

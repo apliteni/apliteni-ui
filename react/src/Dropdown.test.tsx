@@ -1562,6 +1562,21 @@ it('a closing chip menu keeps its open geometry until the fade ends', async () =
   expect(row.fit()).toEqual(['', '', '']);
 });
 
+it('a closing chip menu drops its held geometry at once under reduced motion', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  try {
+    const row = chipRow();
+    await row.user.click(row.trigger);
+    expect(row.fit()).toEqual(['1054px', '0px', '240px']);
+    await row.user.keyboard('{Escape}');
+    expect(row.dd.classList.contains('open')).toBe(false);
+    expect(row.panel.classList.contains('is-closing')).toBe(false);
+    expect(row.fit()).toEqual(['', '', '']);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
 it('only the panel\'s own fade ends the hold', async () => {
   // A row's background transition bubbles to the panel too, and it finishes first.
   const row = chipRow();

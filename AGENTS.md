@@ -252,6 +252,21 @@ as the rule start check. `SPLIT_DIALOG=phone` runs the phone in portrait and lan
 skips this check because Playwright is not a dependency. It checks Chromium only, in the light theme
 with the default accent.
 
+## Check the account window focus locally
+
+Before opening a PR that changes the screens or the focus of `AccountWindow`, run
+`npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js ACCOUNT_WINDOW=1 node --test stories/account-window-focus.test.js`.
+It opens the Playground story of `AccountWindow`, by key, by pointer and under reduced motion. Where
+the window shows one screen, it presses Sections and then Security. Wider, it presses Security in the
+rail. Then Escape closes the window. At each step it checks that the focus is on a shown control
+inside the window, that no fixed element moves more than 1px, that the layout shift stays below 0.1
+and that the page does not scroll sideways. It runs on the
+devices of the rule start dialog check. `ACCOUNT_WINDOW=phone` runs the phone in portrait and
+landscape only. Set `UI_CHROME` when the Chromium of that Playwright is not installed. CI skips this
+check because Playwright is not a dependency. It checks Chromium only, in the light theme with the
+default accent.
+
 ## Check the repositories dialog locally
 
 Before opening a PR that changes the Edit repositories showcase, run `npm run build-storybook`, then
@@ -303,6 +318,17 @@ on the iPhone Duo inner screen of 890×626, on the iPad Pro 11 in portrait and l
 Galaxy Z Fold 7, Fold 7 Cover, Flip 7 and Flip 7 Cover. `CHART_INLINE=phone` runs the phone in
 portrait and landscape only. Report the result in the PR. CI skips this check because Playwright is
 not a dependency. It checks Chromium only, in the light theme with the default accent.
+
+## Check the reduced-motion first frame locally
+
+Before opening a PR that changes the reduced-motion net in `src/styles/reduced-motion.css`, run
+`npm run build-storybook`, then
+`UI_PLAYWRIGHT=… REDUCED_MOTION=1 node --test stories/reduced-motion-walk.test.js`.
+It opens the Modal Playground under `prefers-reduced-motion: reduce` and checks that the panel and
+the focused field's ring show their final state in the first painted frame, not the start state a
+`transition-duration: 0.01ms` net would paint. `REDUCED_MOTION=phone` runs the phone in portrait
+only. Report the result in the PR. CI skips this check because Playwright is not a dependency.
+It checks Chromium only, in the light theme with the default accent.
 
 ## Check the code smell limits locally
 

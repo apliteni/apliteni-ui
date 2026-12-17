@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useId, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
-import { ENTRANCE_FALLBACK_MS } from '@apliteni/apliteni-ui/motion';
+import { ENTRANCE_FALLBACK_MS, prefersReducedMotion } from '@apliteni/apliteni-ui/motion';
 import { safeUrl } from '@apliteni/apliteni-ui';
 import { Icon } from './primitives/Icon';
 import { Tooltip } from './Tooltip';
@@ -107,7 +107,7 @@ function Row({ item, active, activeIs, collapsed, renderLink, sub, value }: RowP
   const common = { className, 'aria-label': name, title: collapsed ? name : undefined, children };
   if (group) return <li className={`ui-nav__group${open ? ' is-open' : ''}`}>
     <Readout item={item} status={status}><button {...common} type="button" disabled={item.disabled} aria-expanded={open}
-      aria-controls={uid} onClick={() => { setExpanded(!open); setEntering(!open); }} /></Readout>
+      aria-controls={uid} onClick={() => { setExpanded(!open); setEntering(!open && !prefersReducedMotion()); }} /></Readout>
     <ul id={uid} className={`ui-nav__sub${entering ? ' is-entering' : ''}`} hidden={!open} onAnimationEnd={() => setEntering(false)}>
       {item.items!.map(child => <Row key={child.id} item={child} active={active} activeIs={activeIs} collapsed={collapsed} renderLink={renderLink} sub />)}
     </ul>
