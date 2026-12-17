@@ -127,6 +127,20 @@ const russian: KitWords = {
   jumpPage: 'Страница',
   jumpOf: (last) => `из ${last}`,
   rowsPerPage: 'Строк',
+  on: 'Вкл.',
+  assistant: 'Ассистент',
+  askAssistant: 'Спросить ассистента',
+  openPage: 'Открыть страницу',
+  collapse: 'Свернуть',
+  history: 'История',
+  searchConversations: 'Найти разговор',
+  newChat: 'Новый разговор',
+  startWithQuestion: 'Начните с вопроса',
+  youAsked: 'Ваш вопрос: ',
+  stepState: (state) => ({ done: ', готово', now: ', выполняется', next: ', не начато' })[state],
+  message: 'Сообщение',
+  send: 'Отправить',
+  stop: 'Остановить',
 };
 
 const account = { name: 'Анна Ли', email: 'анна@почта.рф' };

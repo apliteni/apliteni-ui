@@ -18,6 +18,8 @@ export { Checkbox, CheckList } from './Checkbox';
 export type { CheckboxProps, CheckListProps } from './Checkbox';
 export { Switch } from './Switch';
 export type { SwitchProps } from './Switch';
+export { RangeSlider } from './RangeSlider';
+export type { RangeSliderProps } from './RangeSlider';
 export { Button } from './primitives/Button';
 export type { ButtonProps, NativeButtonProps, ButtonLinkProps } from './primitives/Button';
 export { Badge } from './primitives/Badge';
@@ -29,6 +31,10 @@ export { StatusDot } from './primitives/StatusDot';
 export type { StatusDotProps } from './primitives/StatusDot';
 export { Card, CardSection } from './primitives/Card';
 export type { CardProps, CardSectionProps } from './primitives/Card';
+export { ChoiceCard, ChoiceCards } from './ChoiceCard';
+export type { ChoiceCardProps, ChoiceCardsProps, ChoiceCardAction, ChoiceCardBlocked } from './ChoiceCard';
+export { RowCard, RowCardList } from './RowCard';
+export type { RowCardProps, RowCardListProps } from './RowCard';
 export { Callout } from './primitives/Callout';
 export type { CalloutProps, CalloutVariant } from './primitives/Callout';
 export { StatBand } from './primitives/StatBand';
@@ -79,6 +85,12 @@ export type {
   DropdownBadge, DropdownRowProps, DropdownSearch, DropdownAvatar,
   DropdownError, DropdownHead, DropdownHeadAction, DropdownRowAction,
 } from './Dropdown';
+export { Coachmark } from './Coachmark';
+export type { CoachmarkProps, CoachmarkLink } from './Coachmark';
+export { Tile, TileGrid } from './Tile';
+export type { TileProps, TileGridProps } from './Tile';
+export { AssistantDock, AssistantTools } from './AssistantDock';
+export type { AssistantDockProps, AssistantToolsProps, AssistantTurn, AssistantStep, AssistantConversation } from './AssistantDock';
 export { BackLink } from './BackLink';
 export type { BackLinkProps, BackLinkOwnProps } from './BackLink';
 

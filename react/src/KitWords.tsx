@@ -126,6 +126,20 @@ export type KitWords = {
   jumpPage: string;
   jumpOf: (last: string) => string;
   rowsPerPage: string;
+  on: string;
+  assistant: string;
+  askAssistant: string;
+  openPage: string;
+  collapse: string;
+  history: string;
+  searchConversations: string;
+  newChat: string;
+  startWithQuestion: string;
+  youAsked: string;
+  stepState: (state: 'done' | 'now' | 'next') => string;
+  message: string;
+  send: string;
+  stop: string;
 };
 
 const VERBS: Record<FieldActionVerb, string> = { show: 'Show', hide: 'Hide', clear: 'Clear', copy: 'Copy' };
@@ -260,6 +274,20 @@ const ENGLISH: KitWords = {
   jumpPage: 'Page',
   jumpOf: (last) => `of ${last}`,
   rowsPerPage: 'Rows',
+  on: 'On',
+  assistant: 'Assistant',
+  askAssistant: 'Ask assistant',
+  openPage: 'Open page',
+  collapse: 'Collapse',
+  history: 'History',
+  searchConversations: 'Search the conversations',
+  newChat: 'New chat',
+  startWithQuestion: 'Start with a question',
+  youAsked: 'You asked: ',
+  stepState: (state) => ({ done: ', done', now: ', in progress', next: ', not started' })[state],
+  message: 'Message',
+  send: 'Send',
+  stop: 'Stop',
 };
 
 const KitWordsContext = createContext<KitWords>(ENGLISH);

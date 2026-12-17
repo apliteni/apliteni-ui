@@ -1,0 +1,202 @@
+.ui-assistant {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  min-height: calc(100dvh - var(--ui-assistant-top, 0px) - var(--space-4));
+}
+.ui-app__main:has(> .ui-assistant, > .ui-app__body > .ui-assistant) { padding-bottom: var(--space-4); }
+
+.ui-btn.ui-assistant__history {
+  padding: var(--btn-pad-y) var(--btn-pad-x);
+  font-weight: var(--weight-medium);
+  line-height: var(--btn-line);
+}
+
+.ui-assistant__thread {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.ui-assistant__starters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-block: auto 0;
+}
+.ui-assistant__starters-title {
+  margin: 0;
+  color: var(--strong);
+  font-weight: var(--weight-semibold);
+}
+.ui-assistant__starter-list {
+  display: flex;
+  flex-flow: row wrap;
+  gap: var(--space-2);
+}
+.ui-assistant__starter-list > .ui-btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: start;
+}
+
+.ui-assistant__turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.ui-assistant__asked {
+  align-self: flex-end;
+  max-width: min(100%, var(--panel-lg));
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface); /* code-bg: inherit — the box of a question, as a raised surface. */
+  color: var(--strong);
+  overflow-wrap: anywhere;
+}
+.ui-assistant__result > .ui-callout { margin: 0; }
+.ui-assistant__answer { overflow-wrap: anywhere; }
+.ui-assistant__caret {
+  display: inline-block;
+  width: var(--space-2);
+  height: var(--space-4);
+  margin-inline-start: var(--space-1);
+  background: var(--strong); /* code-bg: inherit — the caret is a mark in the ink, not a surface. */
+  vertical-align: text-bottom;
+}
+
+.ui-assistant__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ui-assistant__step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ui-assistant__step svg {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
+  color: var(--chip-success-ink);
+  stroke-width: 2;
+}
+.ui-assistant__ring {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--space-4);
+  height: var(--space-4);
+  margin: calc(var(--space-1) / 2);
+  padding: calc(var(--space-1) / 2);
+  border: 2px solid var(--muted);
+  border-radius: var(--radius-pill);
+}
+.ui-assistant__step.is-now {
+  color: var(--strong);
+  font-weight: var(--weight-semibold);
+}
+.ui-assistant__step.is-now > .ui-assistant__ring {
+  border-color: var(--strong);
+  background: var(--strong) content-box; /* code-bg: inherit — the dot of the step in progress, in the ink. */
+}
+
+.ui-assistant__form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.ui-assistant__form .ui-textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding-block-end: calc(var(--control-height-sm) + var(--space-4));
+  resize: none;
+}
+.ui-assistant__form > .ui-btn {
+  position: absolute;
+  inset-inline-end: var(--space-3);
+  bottom: var(--space-3);
+}
+.ui-assistant > .ui-assistant__ask {
+  position: sticky;
+  bottom: var(--space-4);
+  background: var(--bg); /* code-bg: inherit — the page ground under the message box, so the thread does not show through. */
+}
+
+.ui-assistant-launcher {
+  position: fixed;
+  inset-inline-end: var(--space-5);
+  bottom: var(--space-5);
+  z-index: var(--z-overlay);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--elev-edge, var(--float-edge-inner)), var(--elev-drop);
+}
+
+.ui-assistant-window {
+  position: fixed;
+  inset-inline-end: var(--space-5);
+  bottom: var(--space-5);
+  z-index: var(--z-overlay);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(calc(100% - 2 * var(--space-4)), var(--panel-md));
+  height: min(calc(100% - 2 * var(--space-5)), var(--panel-lg));
+  border: 1px solid var(--float-edge);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated); /* code-bg: inherit — a floating window, as a dropdown panel. */
+  box-shadow: inset 0 0 0 1px var(--elev-edge, var(--float-edge-inner)), var(--elev-drop);
+}
+.ui-assistant-window__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+  border-block-end: 1px solid var(--border);
+}
+.ui-assistant-window__title {
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--strong);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-body);
+}
+.ui-assistant-window__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-5);
+  overflow-y: auto;
+}
+.ui-assistant-window__body:focus-visible { outline: var(--ring-scroll); outline-offset: var(--ring-scroll-offset); }
+.ui-assistant-window > .ui-assistant__ask {
+  flex: none;
+  padding: var(--space-3);
+}
+
+@media (max-width: 560px) {
+  .ui-assistant-window {
+    inset-inline-end: var(--space-2);
+    bottom: var(--space-2);
+    width: calc(100% - 2 * var(--space-2));
+  }
+}
+
+.ui-assistant-window:not(.is-open) {
+  opacity: 0;
+  transform: translateY(var(--space-2));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ui-assistant-window { transition: opacity var(--dur-med) var(--ease-out), transform var(--dur-med) var(--ease-out); }
+}

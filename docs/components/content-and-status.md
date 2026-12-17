@@ -232,6 +232,111 @@ no scrollbar, as a table's card does. A column's title row stands 8px above its 
 gap between two cards wider, such as 12px, and between two columns wider again, such as 24px, so each title
 groups with its own column.
 
+## Choice card
+
+Use `ChoiceCard` for two or three ways to do one task, when a picture tells the ways apart, such as
+Upload files, Forward by email and Invite your accountant. Put the cards in one `ChoiceCards` row.
+For options of one setting, use a [`CheckList`](forms.md#checkbox-and-switch) with blocks.
+
+```tsx
+<ChoiceCards>
+  <ChoiceCard title="Upload files" badge={<Badge variant="success">Ready now</Badge>} art="invoices"
+    facts={['PDF, JPG and PNG files', 'Up to 50 files at one time']} primary action={{ label: 'Upload', onSelect: upload }} />
+  <ChoiceCard title="Forward by email" art="inbox" facts={['No file limit']}
+    action={{ label: 'Get the address', onSelect: showAddress }} link={{ label: 'How it works', href: '/help/email' }}
+    blocked={onStarter ? { reason: 'Email import is not in the Starter plan.', link: { label: 'See plans', href: '/plans' } } : undefined} />
+</ChoiceCards>
+```
+
+**What the user sees.** Each choice is a soft card. `art` stands first, on an accent-tinted band
+across the top of the card. A string names a kit illustration, as in `EmptyState`. Any other node,
+such as an `Avatar`, is drawn as it is. The title, which is an `h2` unless `level` says otherwise,
+stands on one line with its `badge`. Up to 3 `facts` follow as plain lines. A fourth fact does not
+show. `action` is a secondary button, or the primary button with `primary`. Give `primary` to the
+first card only, so that the row has one primary action. `link` is a link button after it. The
+actions stand at the end of the card, so the cards of one row end on one line. With `blocked`, the
+card shows its reason and one link in place of the actions. A card with no actions, such as a
+preview beside a form, shows no action row. Set `busy` on an action while its work runs, as on a
+kit `Button`. The action keeps its label and its place.
+
+**Keyboard and screen reader.** The card is not a control and takes no Tab stop. Only its buttons
+and links take a press, with their own focus ring, hover, pressed and disabled states. Tab reaches
+them in reading order. Each card is an `article` that its title names. The picture is hidden from
+assistive technology. `onSelect` runs on a click. A button action also takes Enter and Space. An
+action with `href` is a link, so it takes Enter, and Space scrolls the page. `onSelect` never runs
+on a `disabled` or `busy` action. A busy action keeps its Tab stop and reports `aria-busy`.
+
+**Room on the screen.** `ChoiceCards` puts each card in a column of at least 320px. Two or three
+cards stand side by side when the row has room, and the next card wraps under them. On a phone, the
+cards stand in one column. A long title or fact wraps inside its card.
+
+## Row card
+
+Use `RowCard` for a short list of ways to do one task, such as the payout methods of an account.
+Each row is a soft card that is one link. Put the rows in a `RowCardList`, and give the list a
+`label`. Do not put the list in a card, because each row is a card. For records that a person
+compares, use a [table](tables-and-figures.md#data-table).
+
+```tsx
+<RowCardList label="Payout methods">
+  <RowCard icon="bank" href="/payouts/bank" title="Bank transfer" line="Arrives in 1 to 2 working days."
+    badge={<Badge variant="success">Lowest fee</Badge>} />
+  <RowCard icon="wallet" onClick={openWallet} title="Wallet" />
+  <RowCard icon="globe" title="International transfer" unavailable="Verify your company to use this method." />
+</RowCardList>
+```
+
+**What the user sees.** The glyph of `icon` stands in a 36px round disc with an edge. The title
+is semibold, in the strong ink. A `badge` stands after the title, and `line` stands under it. A chevron
+stands at the end of the row. The rows stand 12px, `--space-3`, apart. A row casts a deeper
+shadow on hover and shrinks to 98% while pressed, as a link card does. With reduced motion, a
+pressed row turns its edge to the accent and does not shrink. A long title or line wraps, and
+the row does not scroll sideways.
+
+**A row that is not available.** Give `unavailable` the reason in place of `href` or `onClick`.
+The row is then not a link and not a Tab stop, and it has no chevron. The reason stands in the
+second line. The title and the glyph take the disabled ink, and the edge takes the disabled edge.
+
+**Keyboard and screen reader.** `href` makes the row a link, and `onClick` without `href` makes
+it a button. Each is one Tab stop with the kit focus ring. Enter opens a link row, and Enter or
+Space presses a button row. The name of the row is its text: the title, the badge and the line.
+The disc and the chevron are hidden from a screen reader. `RowCardList` is a navigation landmark
+named by `label`.
+
+## Tile
+
+Use `Tile` for a rule or a feature that a reader sets up from a group of choices, such as the
+automation rules of a product. A press opens the setup in a [`Modal`](overlays.md#modal). Put the
+tiles in `TileGrid`, inside a soft [card](#card) with a title. For a choice that sets a value at
+once, use [`Segmented`](forms.md#segmented): its options are also called tiles, but they are radio
+or checkbox options of one control, and `Tile` is a button that opens a dialog.
+
+```tsx
+<Card elevation="soft" title="Start with a rule">
+  <TileGrid>
+    <Tile glyph="bell" name="Payment reminders" line="Email a client before an invoice is due."
+      on={on.includes('reminders')} onOpen={() => setOpen('reminders')} />
+    <Tile glyph="receipt" name="Receipt matching" line="Match each bank line to its receipt."
+      disabledReason="Connect a bank account first." onOpen={() => setOpen('matching')} />
+  </TileGrid>
+</Card>
+```
+
+**What the user sees.** Each tile is a box with a 1px edge and the 6px `--radius-xs` corner of a
+choice block. The glyph stands above the name, and one line stands under the name. A tile that is
+on shows the green On badge in its top end corner. Under the pointer the tile takes the hover wash
+of a `Segmented` option. A press takes the pressed fill and shrinks to `--press-scale`. A tile with
+`disabledReason` shows the disabled edge, fill and ink on its glyph and name, and the reason in
+place of its line, in the body ink. Above 860px the tiles stand in one row. From 860px down they
+stand in 2 columns, and from 560px down in one column. A long name wraps, and the tile grows.
+
+**Keyboard and screen reader.** Each tile is one Tab stop, a button with `aria-haspopup="dialog"`.
+Enter, Space and a click call `onOpen`. The name comes from the content, so it holds each visible
+word: the tile name, the On word when the tile is on, and the line. A person who says what they see
+reaches the tile. A tile with `disabledReason` is a disabled button: it is not a Tab stop and calls
+nothing, and its name holds the reason. The `Modal` gives the focus
+back to the tile when it closes. Under reduced motion the press does not shrink the tile.
+
 ## Badge, pill and status dot
 
 `Badge` is the status of a record, such as Paid or Overdue. `Pill` is a `live` or `soon` marker on a
@@ -309,6 +414,50 @@ to the next block after the banner when that block takes the focus, or else to t
 after the banner. To give the
 focus to the whole next block, give it `tabIndex={-1}`, a name and the class
 `.ui-focusable`, so that it wears the kit focus ring.
+
+## Coachmark
+
+`Coachmark` is a tip that names one new part of the page, such as a new button in the title row. It
+has a title, one sentence, a close button and an optional link. A feature that is new to the whole
+page is a [banner](#banner).
+
+```tsx
+const tipId = useId();
+const exportButton = useRef<HTMLButtonElement>(null);
+
+<div className="ui-app__title-row">
+  <h1>Invoices</h1>
+  <div className="ui-app__tools">
+    <Button variant="secondary" icon="listFilter">Filters</Button>
+    <Button ref={exportButton} variant="secondary" icon="download"
+      aria-describedby={showTip ? tipId : undefined}>Export</Button>
+  </div>
+</div>
+{showTip && <Coachmark id={tipId} target={exportButton} title="Export is new"
+  text="Download this list as a CSV file or an Excel file."
+  link={{ label: 'See the file format', href: '/help/export' }} onClose={hideTip} />}
+```
+
+**What the user sees.** The tip is an accent card in the page flow, directly under the title row.
+It is 320px wide at the end of the column, and it takes the full column on a screen of 560px or
+less. It covers nothing, and the content under it moves down. A 2px accent line goes up from the
+tip to the middle of the part, and an 8px accent dot at its end stands 1px past the focus ring of
+the part. The dot pulses every 2s until the tip closes. The tip stands 20px under the title row and 20px over
+the content. When the part is not above the tip, the tip draws no line. Close is a ghost icon
+button with the kit word for close. The link is a link button under the sentence.
+
+**Close.** Close and Escape close the tip. Escape works when the focus is on the part or in the
+tip. The tip, its line and its dot fade in 150ms. Then the tip folds its height in 250ms, so the
+content under it moves up one time. Then the tip is gone, and the kit calls `onClose`. Under reduced motion the tip, the line and the dot go
+at once, and the dot does not pulse.
+
+**Keyboard and screen reader.** The tip has `role="note"`, and its title names it. Give the part
+`aria-describedby` with the `id` of the tip while the tip shows, so a screen reader reads the title
+and the sentence after the name of the part. The tip takes no focus when it shows. Put the tip
+directly after the title row, and make the part the last control of the row, so the close button is
+the next Tab stop after the part. When the tip closes with the focus in it, the focus goes back to
+the part. While the tip closes, it is `inert`, so Tab cannot reach Close or the link. The line and the dot are hidden from assistive technology. In forced colours they take
+the text colour.
 
 ## Toast
 
@@ -535,6 +684,62 @@ narrower, the name and Edit share a line over the facts.
 Edit is a link button named "Edit" and the group's name, such as "Edit Business". Let `onEdit` open
 that group's step through `open`. The focus then goes to the open step,
 because the Edit that had it is hidden. A fact with no value shows a dash.
+
+## Assistant dock
+
+Use `AssistantDock` for the frame of an assistant chat. The app sends each question to its own
+assistant and gives the turns back: the question, the steps, the answer or the error. On a page,
+put `AssistantTools` in the `tools` of the title row. It holds History and New chat. On any other
+page, `form="window"` shows the Ask assistant button in the corner, and the button opens the
+small window.
+
+```tsx
+<AppShell title="Assistant" tools={<AssistantTools conversations={past} current={open}
+  onOpen={openConversation} onNewChat={startChat} />} {...shell}>
+  <AssistantDock turns={turns} placeholder="Ask about your invoices" starters={starters}
+    onSend={ask} onStop={stop} onRetry={retry} />
+</AppShell>
+
+<AssistantDock form="window" pageHref="/assistant" turns={turns} placeholder="Ask about your invoices"
+  onSend={ask} onStop={stop} onRetry={retry} />
+```
+
+A turn has `id`, `question`, `status` and, for its status, `steps`, `answer` or `error`. The status
+is `thinking`, `answering`, `answered` or `error`. A step has `label` and `state`: `done`, `now` or
+`next`. The error has `title` and `detail`.
+
+**What the user sees.** With no turn, the starter questions stand above the message box. A press
+on a starter sends it. Each question stands in a box at the end of the column. While the assistant
+works, its steps show as a list: a check for a done step, a filled ring for the step in progress
+and an empty ring for the next steps. The answer is plain text, with a block caret while it comes
+in. A failed answer shows the danger `Callout` with Retry. Send stands in the message box, and it
+is off while the box is empty. While the answer comes in, Stop stands in its place. The message box
+sits in a flat `Card`, so the field stands on a kit surface, as [Forms](forms.md#fields) asks. Send
+and Stop stand 12px inside the box. On a page the dock fills the screen under the title row, so the
+message box rests 16px over the screen bottom in each state. When the thread is long, the message
+box stays there as the page scrolls. When a turn is added, the thread scrolls to it. If the reader
+scrolled up, the thread stays where it is until the reader scrolls back to the end. History has
+the weight and the padding of New chat. On a touch screen each button of the dock has the kit
+44px tap layer, as [Foundations](../foundations.md#a-tap-reaches-the-floor-on-a-touch-screen) asks. History opens a
+[`Dropdown`](actions.md#dropdown) menu under its button, with a search field and the past
+conversations. The open conversation is selected. New chat is off when no conversation is open.
+The window floats 20px from the bottom end corner of the screen, 420px wide and at most 560px
+high. Its head holds the title, Open page when `pageHref` is given, and Collapse. From 560px down
+the window stands 8px from the screen edges. The window opens and closes with the kit fade and
+rise, and it stays on the page, hidden and inert, until the motion ends.
+
+**Keyboard and screen reader.** The message box is a `TextArea` named Message. Enter sends the
+message, and Shift+Enter starts a new line. An Enter or an Escape that ends an input method
+composition only ends it. After Send, Stop and Retry the focus is in the message
+box. Each question starts with the hidden words "You asked:". The steps have `role="status"`,
+the step in progress has `aria-current="step"`, and each step ends with its state in hidden words.
+The answer is in a polite live region with `aria-busy` while it comes in. Under reduced motion the
+answer shows in one piece when it is done, and the window opens and closes at once. The window is a
+region named Assistant. When it opens, the focus goes to the message box. This is also true for
+a window that is open at mount through `open` or `defaultOpen`, as for a `Modal` or a `Drawer`. Its thread is a Tab stop,
+so the keyboard can scroll it, and it shows the scroll ring on keyboard focus. Escape and Collapse
+close it, and the focus goes back to Ask assistant. `open`, `defaultOpen` and `onOpenChange`
+control the window.
 
 ## Icon
 

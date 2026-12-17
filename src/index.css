@@ -20,9 +20,13 @@
 @import "./styles/motion.css";
 @import "./styles/button.css";
 @import "./styles/card.css";
+@import "./styles/choice-card.css";
+@import "./styles/row-card.css";
 @import "./styles/badge.css";
 @import "./styles/avatar.css";
 @import "./styles/segmented.css";
+@import "./styles/tile.css";
+@import "./styles/assistant-dock.css";
 @import "./styles/tabs.css";
 @import "./styles/input.css";
 @import "./styles/file-drop.css";
@@ -41,6 +45,7 @@
 @import "./styles/chart.css";
 @import "./styles/empty.css";
 @import "./styles/callout.css";
+@import "./styles/coachmark.css";
 @import "./styles/code.css";
 @import "./styles/topbar.css";
 @import "./styles/footer.css";

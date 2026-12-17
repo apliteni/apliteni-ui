@@ -1,7 +1,8 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { calloutIcons, icon as kitIcon, prefersReducedMotion, transitionMs } from '@apliteni/apliteni-ui';
+import { useId, type ReactNode } from 'react';
+import { calloutIcons, icon as kitIcon } from '@apliteni/apliteni-ui';
 import { useKitWords } from '../KitWords';
 import { Button } from './Button';
+import { useFold } from './fold';
 
 export type CalloutVariant = 'neutral' | 'info' | 'success' | 'warn' | 'danger';
 
@@ -17,7 +18,6 @@ export interface CalloutProps {
   focusAfterAction?: boolean;
 }
 
-const EXIT_SLACK_MS = 50;
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]';
 
 function focusAfter(banner: HTMLElement) {
@@ -29,40 +29,6 @@ function focusAfter(banner: HTMLElement) {
   }
 }
 
-function useFold(onDismiss: (() => void) | undefined, focusAfterAction: boolean) {
-  const box = useRef<HTMLElement>(null);
-  const [phase, setPhase] = useState<'open' | 'folding' | 'closed'>('open');
-  const finish = () => {
-    const el = box.current;
-    // The banner still holds the focus, or its removal lost it, unless the reader moved away
-    // during the closing animation. Then the next control keeps the focus.
-    if (el && (focusAfterAction || el.contains(document.activeElement) || document.activeElement === document.body)) focusAfter(el);
-    setPhase('closed');
-    onDismiss?.();
-  };
-  const close = () => {
-    const el = box.current;
-    if (phase !== 'open') return;
-    if (!el || prefersReducedMotion()) { finish(); return; }
-    el.style.height = `${el.offsetHeight}px`;
-    setPhase('folding');
-  };
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (phase !== 'folding' || !el) return;
-    let done = false;
-    const end = () => { if (!done) { done = true; finish(); } };
-    const onEnd = (e: TransitionEvent) => { if (e.target === el && e.propertyName === 'height') end(); };
-    el.addEventListener('transitionend', onEnd);
-    // Why: a transition starts only from a height that the browser has computed.
-    void el.offsetHeight;
-    el.style.height = '0px';
-    const timer = setTimeout(end, transitionMs(el) + EXIT_SLACK_MS);
-    return () => { done = true; el.removeEventListener('transitionend', onEnd); clearTimeout(timer); };
-  }, [phase]);
-  return { box, phase, close };
-}
-
 function Actions({ actions }: Pick<CalloutProps, 'actions'>) {
   return actions != null && <div className="ui-toolbar ui-callout__actions">{actions}</div>;
 }
@@ -70,7 +36,12 @@ function Actions({ actions }: Pick<CalloutProps, 'actions'>) {
 function Banner({ title, level = 2, media, onDismiss, children, actions, focusAfterAction = false }: CalloutProps) {
   const words = useKitWords();
   const id = useId();
-  const { box, phase, close } = useFold(onDismiss, focusAfterAction);
+  const { box, phase, close } = useFold<HTMLElement>((banner) => {
+    // The banner still holds the focus, or its removal lost it, unless the reader moved away
+    // during the closing animation. Then the next control keeps the focus.
+    if (banner && (focusAfterAction || banner.contains(document.activeElement) || document.activeElement === document.body)) focusAfter(banner);
+    onDismiss?.();
+  });
   if (phase === 'closed') return null;
   const Heading = `h${level}` as 'h2';
   return (

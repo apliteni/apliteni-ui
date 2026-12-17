@@ -101,7 +101,7 @@ const familyDecls = () => {
 // menu row's face instead of naming their own (#810).
 // 49 to 47: a card title, a group title and a drawer group title take the display face from
 // their heading element, so they name no family, and a board card's title names the text face (#1149).
-const EXPECTED_SUBJECTS = 47;
+const EXPECTED_SUBJECTS = 48;
 
 test('every family in the kit is a role, never a family name', () => {
   const decls = familyDecls();

@@ -172,6 +172,17 @@ Chromium of that Playwright is not installed. The walk reads Chromium only, in t
 the default accent. Report the result in the PR. CI skips this check because Playwright is not a
 dependency.
 
+## Check the choice cards locally
+
+Before opening a PR that changes `ChoiceCard` or `ChoiceCards`, run its device walk in a real
+browser on a fresh `npm run build-storybook`:
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js CHOICE_CARD=phone node --test stories/choice-card.test.js`
+`CHOICE_CARD=phone` runs the phone in portrait and landscape. `CHOICE_CARD=full` adds the iPad, the
+ten review sizes, the Galaxy Z fold and flip devices and the iPhone Duo. Set `UI_CHROME` when the
+Chromium of that Playwright is not installed. The walk reads Chromium only, in the light theme with
+the default accent. Report the result in the PR. CI skips this check because Playwright is not a
+dependency.
+
 ## Check the theme button locally
 
 Before opening a PR that changes the Storybook globals in `.storybook/preview.js` or the toolbar
@@ -206,7 +217,7 @@ devices as the banner walk. `BOOKMARKS=phone` runs
 the phone in portrait and landscape only. Set `UI_CHROME` when the Chromium of that Playwright is
 not installed. Report the result in the PR. CI skips this check because Playwright is not a
 dependency.
-It checks Chromium only, in the light theme with the default accent. `onCLS` leaves out a shift
+The walk itself checks Chromium only, in the light theme with the default accent. `onCLS` leaves out a shift
 within 500ms after an input, so the layout-shift check covers the load and the page at rest. It
 compares a fixed element at its centre line and its anchored edge, because the toast stack grows up
 from its bottom and a tooltip centres its new text.
@@ -318,6 +329,68 @@ on the iPhone Duo inner screen of 890×626, on the iPad Pro 11 in portrait and l
 Galaxy Z Fold 7, Fold 7 Cover, Flip 7 and Flip 7 Cover. `CHART_INLINE=phone` runs the phone in
 portrait and landscape only. Report the result in the PR. CI skips this check because Playwright is
 not a dependency. It checks Chromium only, in the light theme with the default accent.
+
+## Check the row cards locally
+
+Before opening a PR that changes `RowCard`, `RowCardList` or `src/styles/row-card.css`, run
+`npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js ROW_CARD=1 node --test stories/row-card.test.js`.
+It opens the Payout methods story by key, by pointer and under reduced motion, each once more in
+forced colours. It checks the Tab stops, the kit focus ring, Enter, Escape, a click on the row that
+is not available, the hover shadow where the device has hover, and the press. In forced colours, a
+hovered or pressed row must show the 2px `Highlight` outline in place of the shadow and the accent
+edge. After each step it checks that each row is as
+wide as its list and at least 44px high, that no page scrolls sideways, that `onCLS` stays below
+0.1 and that a fixed element moves at most 1px. It runs on the devices of the rule start dialog
+check. `ROW_CARD=phone` runs the phone in portrait and landscape only. Set `UI_CHROME` when the
+Chromium of that Playwright is not installed. Report the result in the PR. CI skips this check
+because Playwright is not a dependency. It checks Chromium only, in the light theme with the
+default accent. The rows hold no overlay, so Escape changes nothing.
+
+## Check the tile walk locally
+
+Before opening a PR that changes `Tile`, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js TILE_WALK=1 node --test stories/tile.test.js`.
+It opens the setup of a tile, turns the rule on, opens it again and closes it with Escape, by key,
+by pointer, and under reduced motion with forced colours, where it holds the pointer down and checks
+the Highlight outline of the pressed tile. It runs at the 10 PR sizes, on the iPhone Duo inner screen of
+890×626, on the iPad Pro 11 in portrait and landscape, and on the Galaxy Z Fold 7, Fold 7 Cover,
+Flip 7 and Flip 7 Cover. `TILE_WALK=phone` runs the phone in portrait and landscape only.
+Set `UI_CHROME` when the Chromium of that Playwright is not installed. Report the result in the PR.
+CI skips this check because Playwright is not a dependency.
+It checks Chromium only, in the light theme with the default accent. `onCLS` leaves out a shift
+within 500ms after an input, so the layout-shift check covers the load and the page at rest.
+
+## Check the assistant dock walk locally
+
+Before opening a PR that changes `AssistantDock`, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js ASSISTANT_DOCK=1 node --test stories/assistant-dock.test.js`.
+On the page, it sends a question, waits for the whole answer, opens History and closes it with
+Escape. In the corner window, it opens the window, sends, stops, closes it with Escape, opens it
+again and closes it with Collapse. It does this by key, by pointer and under reduced motion. It runs
+at the 10 PR sizes, on the iPhone Duo inner screen of 890×626, and on the Galaxy Z Fold 7, Fold 7
+Cover, Flip 7 and Flip 7 Cover. `ASSISTANT_DOCK=phone` runs the phone in portrait and landscape only.
+Set `UI_CHROME` when the Chromium of that Playwright is not installed. Report the result in the PR.
+CI skips this check because Playwright is not a dependency.
+It checks Chromium only, in the light theme with the default accent. It reads the page after the
+fonts load and after each animation ends, so a fixed element is compared at rest.
+
+## Check the coachmark walk locally
+
+Before opening a PR that changes `Coachmark`, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js COACHMARK_WALK=1 node --test stories/coachmark.test.js`.
+It closes the tip by key with Escape from the tip, by pointer with Close, and under reduced motion.
+It checks that the tip takes no focus, that Close is the next Tab stop after the part, that the focus
+goes back to the part, that the line meets the middle of the part, that the tip covers nothing, and
+that the dot pulses in the accent, but not under reduced motion. It also checks the width of the tip,
+that the dot leaves the focus ring of the part whole, that the line still shows in the first frame of
+the close, and that the line reaches 3:1 at 1x in both themes and the 4 accents. It runs at the 10 PR sizes, on the
+iPhone Duo inner screen of 890×626, on the iPad Pro 11 in portrait and landscape, and on the Galaxy Z
+Fold 7, Fold 7 Cover, Flip 7 and Flip 7 Cover. `COACHMARK_WALK=phone` runs the phone in portrait and
+landscape only. Set `UI_CHROME` when the Chromium of that Playwright is not installed. Report the
+result in the PR. CI skips this check because Playwright is not a dependency.
+It checks Chromium only, in the light theme with the default accent. `onCLS` leaves out a shift
+within 500ms after an input, so the layout-shift check covers the load and the page at rest.
 
 ## Check the reduced-motion first frame locally
 

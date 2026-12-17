@@ -93,10 +93,12 @@ what the user sees.
 | An action that the user cannot undo | `Button hold` | [Hold to confirm](components/actions.md#hold-to-confirm) |
 | Choose one value from a list, or open a menu of actions | `Dropdown` | [Dropdown](components/actions.md#dropdown) |
 | Find and run anything with ⌘K | `CommandPalette` | [Command palette](components/actions.md#command-palette) |
+| Ask an assistant on its own page or in a corner window | `AssistantDock`, `AssistantTools` | [Assistant dock](components/content-and-status.md#assistant-dock) |
 | A labelled form control | `TextField`, `TextArea`, `SelectField`, `FileField`, `Field` | [Fields](components/forms.md#fields) |
 | A value that the app proposes and the user applies or dismisses | `ProposedValue` | [Proposed value](components/forms.md#proposed-value) |
 | Search a list from its toolbar | `SearchField` | [Search field](components/forms.md#search-field) |
 | A yes or no, or a set of options | `Checkbox`, `CheckList`, `Switch` | [Checkbox and switch](components/forms.md#checkbox-and-switch) |
+| One number in a range, with facts that change at each step | `RangeSlider` | [Range slider](components/forms.md#range-slider) |
 | A month, a date or a range | `DatePicker` | [Date picker](components/forms.md#date-picker) |
 | Upload a file | `FileDrop` | [File drop](components/forms.md#file-drop) |
 | Narrow a list or flip a setting | `Segmented` | [Segmented](components/forms.md#segmented) |
@@ -105,9 +107,13 @@ what the user sees.
 | Change the rows a reader selected | `SelectionBar` | [Selection bar](components/bars.md#selection-bar) |
 | A row of controls above a list | `.ui-toolbar` | [Toolbar](components/bars.md#toolbar) |
 | Group content on a surface | `Card` | [Card](components/content-and-status.md#card) |
+| Two or three ways to do one task, each with a picture and its own action | `ChoiceCard`, `ChoiceCards` | [Choice card](components/content-and-status.md#choice-card) |
+| A short list of ways to do one task, each row one link | `RowCard`, `RowCardList` | [Row card](components/content-and-status.md#row-card) |
+| Open the setup of a rule or a feature from a group of choices | `Tile`, `TileGrid` | [Tile](components/content-and-status.md#tile) |
 | A status or a label on a record | `Badge`, `Pill`, `StatusDot` | [Badge, pill and status dot](components/content-and-status.md#badge-pill-and-status-dot) |
 | A person | `Avatar` | [Avatar](components/content-and-status.md#avatar) |
 | A message inside the page | `Callout` | [Callout](components/content-and-status.md#callout) |
+| Point at one new part of the page, under the title row | `Coachmark` | [Coachmark](components/content-and-status.md#coachmark) |
 | News that the user can close | `Callout title` | [Banner](components/content-and-status.md#banner) |
 | A short notice after an action | `Toast`, `useToast` | [Toast](components/content-and-status.md#toast) |
 | Confirm that a task is done | `Success` | [Success confirmations](components/content-and-status.md#success-confirmations) |
@@ -135,9 +141,9 @@ what the user sees.
 
 - [Page structure](components/page-structure.md) — page shell, back link, route tabs, sidebar, top bar, auth shell, three-column page, split layout, footer, kit words.
 - [Actions](components/actions.md) — button, hold to confirm, dropdown, command palette.
-- [Forms](components/forms.md) — fields, proposed value, search, query search, checkbox and switch, date picker, file drop, segmented, theme choice, tabs.
+- [Forms](components/forms.md) — fields, proposed value, search, query search, checkbox and switch, range slider, date picker, file drop, segmented, theme choice, tabs.
 - [Bars](components/bars.md) — filter bar, toolbar, floating bar, selection bar.
-- [Content and status](components/content-and-status.md) — card, movable card, badge and avatar, callout, banner, toast, success, loading, empty state, snippet, timeline, wizard, icon.
+- [Content and status](components/content-and-status.md) — card, movable card, choice card, row card, tile, badge and avatar, callout, banner, coachmark, toast, success, loading, empty state, snippet, timeline, wizard, assistant dock, icon.
 - [Overlays](components/overlays.md) — modal, confirm, drawer, account window, tooltip, notification panel.
 - [Tables and figures](components/tables-and-figures.md) — data table, pagination, load more, stat bands, chart, table values.
 - [Shared helpers](components/shared-helpers.md) — escaping and URLs.
