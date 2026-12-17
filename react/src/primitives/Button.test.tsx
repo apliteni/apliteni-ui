@@ -218,6 +218,17 @@ describe('hold to confirm', () => {
     vi.advanceTimersByTime(1000);
     expect(button).not.toHaveAttribute('data-hold-drain');
   });
+
+  it('drops the drain at once under reduced motion, since no transition runs', () => {
+    reduce(true);
+    const { button } = setup();
+    fireEvent.pointerDown(button, { button: 0, pointerId: 1 });
+    vi.advanceTimersByTime(500);
+    fireEvent.pointerUp(button, { pointerId: 1 });
+    expect(button).not.toHaveAttribute('data-holding');
+    expect(button).not.toHaveAttribute('data-hold-drain');
+    expect(fill(button)).toBe(0);
+  });
 });
 
 it('defaults to type="button" so it never submits a form', () => {

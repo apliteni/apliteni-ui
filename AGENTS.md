@@ -319,6 +319,17 @@ Galaxy Z Fold 7, Fold 7 Cover, Flip 7 and Flip 7 Cover. `CHART_INLINE=phone` run
 portrait and landscape only. Report the result in the PR. CI skips this check because Playwright is
 not a dependency. It checks Chromium only, in the light theme with the default accent.
 
+## Check the reduced-motion first frame locally
+
+Before opening a PR that changes the reduced-motion net in `src/styles/reduced-motion.css`, run
+`npm run build-storybook`, then
+`UI_PLAYWRIGHT=… REDUCED_MOTION=1 node --test stories/reduced-motion-walk.test.js`.
+It opens the Modal Playground under `prefers-reduced-motion: reduce` and checks that the panel and
+the focused field's ring show their final state in the first painted frame, not the start state a
+`transition-duration: 0.01ms` net would paint. `REDUCED_MOTION=phone` runs the phone in portrait
+only. Report the result in the PR. CI skips this check because Playwright is not a dependency.
+It checks Chromium only, in the light theme with the default accent.
+
 ## Check the code smell limits locally
 
 `.smells.json` records the limits of the React workspace's TypeScript: function lines, complexity,

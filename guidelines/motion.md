@@ -70,7 +70,7 @@
 
 **Rule:** When a reader asks for less motion, change immediately.
 
-**Why:** Published bundles cap animations and transitions at 0.01ms under `prefers-reduced-motion`, so focus reaches a visible control without delay.
+**Why:** Published bundles turn transitions off and shorten one-shot animations to 0.01ms under `prefers-reduced-motion`, so focus reaches a visible control without delay.
 
 **Do:** Change a state, or open a drawer, confirmation, command palette or dropdown panel, without transitions.
 

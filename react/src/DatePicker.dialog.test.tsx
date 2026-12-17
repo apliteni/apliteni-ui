@@ -91,6 +91,18 @@ describe('in a dialog', () => {
     expect(panelOf().style.top).toBe(`${320 + 9}px`);
   });
 
+  it('places the panel at once under reduced motion and waits on no dialog transition', () => {
+    vi.stubGlobal('matchMedia', (q: string) => Object.assign(new EventTarget(), { matches: q.includes('reduce'), media: q }));
+    try {
+      layout({ bottom: 300 });
+      inModal();
+      expect(panelOf().getAttribute('data-dd-lifted')).toBe('down');
+      expect(panelOf().style.top).toBe(`${300 + 9}px`);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('keeps the panel unseen while the dialog still moves', () => {
     layout({ bottom: 300 }, true);
     inModal();

@@ -4,6 +4,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TopBar, ViewSwitch, VersionSwitcher, AccountMenu, type Version } from './TopBar';
 
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
 const VERSIONS: Version[] = [
   { value: 'a2', label: 'phoenix.2026.002', badge: 'live' },
   { value: 'a1', label: 'phoenix.2026.001', badge: 'archive' },
@@ -216,4 +218,10 @@ it('focuses the chosen theme row when the submenu opens again', async () => {
   await user.click(within(menu).getByRole('menuitemradio', { name: 'Light' }));
   await user.click(within(menu).getByRole('menuitem', { name: /Theme/ }));
   expect(within(menu).getByRole('menuitemradio', { name: 'Light' })).toHaveFocus();
+});
+it('opens the theme submenu at once under reduced motion and waits on no panel transition', () => {
+  vi.stubGlobal('matchMedia', (q: string) => Object.assign(new EventTarget(), { matches: q.includes('reduce'), media: q }));
+  render(<AccountMenu name="Ada Lovelace" email="ada@apliteni.com" withTheme defaultOpen />);
+  fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: /Theme/ }));
+  expect(screen.getByRole('menuitemradio', { name: 'Auto' })).toBeInTheDocument();
 });

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createRef } from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import { ENTRANCE_FALLBACK_MS } from '@apliteni/apliteni-ui/motion';
 import { SidebarNav, type SidebarNavItem, type SidebarNavLeaf, type SidebarNavSection } from './SidebarNav';
 
@@ -166,6 +166,20 @@ it('clears entrance state if the browser never sends animationend', () => {
     act(() => vi.advanceTimersByTime(ENTRANCE_FALLBACK_MS));
     expect(list).not.toHaveClass('is-entering');
   } finally { vi.useRealTimers(); }
+});
+
+it('opens at once under reduced motion, with no entrance state to wait on', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  try {
+    render(<SidebarNav items={items} />);
+    const toggle = screen.getByRole('button', { name: 'Payouts' });
+    fireEvent.click(toggle);
+    const list = document.getElementById(toggle.getAttribute('aria-controls')!)!;
+    expect(list).toBeVisible();
+    expect(list).not.toHaveClass('is-entering');
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
 // A status sign on a group row and on a link row (#965). jsdom has no layout.
