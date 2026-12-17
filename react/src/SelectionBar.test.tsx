@@ -209,7 +209,7 @@ it('gives the focus from More that goes to an enabled control, or else to Clear'
   expect(screen.getByRole('button', { name: 'Clear' })).toHaveFocus();
 });
 
-it('leaves the focus alone when an action moves into More by default', () => {
+it('moves the focus to More when an action moves into More by default', () => {
   let width = 400;
   const fit = laidOut(() => width);
   render(<SelectionBar count={2} actions={actions} {...handlers()} />);
@@ -217,7 +217,7 @@ it('leaves the focus alone when an action moves into More by default', () => {
   width = 250;
   fit();
   expect(screen.queryByRole('button', { name: 'Archive' })).toBeNull();
-  expect(document.body).toHaveFocus();
+  expect(screen.getByRole('button', { name: 'More' })).toHaveFocus();
 });
 
 // The sheet, read as text: the bar's inks sit on its parts, never on the bar or the room,

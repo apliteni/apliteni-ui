@@ -25,3 +25,17 @@ export const BlockedStep: StoryObj = { render: () => <MonthClose stage="blocked"
 // On a tablet or a phone, the depth sets the columns on show.
 export const MonthsView: StoryObj = { render: () => <MonthClose depth={1} /> };
 export const RowsView: StoryObj = { render: () => <MonthClose stage="rates" depth={3} /> };
+// A phone that opens at depth 1: a keyboard row opens the second column, and the focus lands
+// on the new column's title when the first column CSS-hides.
+export const KeyboardOpen: StoryObj = { render: () => (
+  <ThreeColumnPage defaultDepth={1} columns={[
+    { title: 'Periods', children: open => (
+      <nav className="ui-nav ui-columns__list" aria-label="Periods">
+        <ul className="ui-nav__list"><li><button type="button" className="ui-nav__item" onClick={open}>
+          <span className="ui-nav__label">October</span>
+        </button></li></ul>
+      </nav>
+    ) },
+    { title: 'Close', children: <p>Close the books.</p> },
+  ]} />
+) };

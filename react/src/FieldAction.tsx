@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type FormEvent, type RefObject } from 'react';
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type FocusEvent, type FormEvent, type RefObject } from 'react';
 import { Icon } from './primitives/Icon';
 import { useKitWords } from './KitWords';
 
@@ -70,11 +70,35 @@ export function CopyGlyph({ value, label, disabled, onCopy }: CopyButtonProps) {
   </>;
 }
 
-/** Empties a field as typing would, so a controlled field's onChange runs. With `focusAfterAction` it then focuses the field; by default the focus stays where the browser puts it. */
-export function clearInput(input: HTMLInputElement, focusAfterAction = false) {
+/** Empties a field as typing would, so a controlled field's onChange runs. */
+export function clearInput(input: HTMLInputElement) {
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, '');
   input.dispatchEvent(new Event('input', { bubbles: true }));
-  if (focusAfterAction) input.focus();
+}
+
+/**
+ * Clears the field and gives it the focus back only when the cross that was cleared really
+ * leaves. A controlled field that keeps its value keeps the cross, and the cross keeps the
+ * focus. `focusAfterAction` on the field still moves the focus for every clear.
+ */
+export function useClearField(input: RefObject<HTMLInputElement | null>) {
+  const held = useRef(false);
+  const cross = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (!held.current) return;
+    const gone = cross.current === null || !cross.current.isConnected;
+    if (!gone || document.activeElement !== document.body) return;
+    held.current = false;
+    input.current?.focus();
+  });
+  const keep = {
+    onFocus: (event: FocusEvent<HTMLButtonElement>) => { held.current = true; cross.current = event.currentTarget; },
+    onBlur: (event: FocusEvent<HTMLButtonElement>) => { if (event.relatedTarget) held.current = false; },
+  };
+  return {
+    keep,
+    clear: () => { if (input.current) clearInput(input.current); },
+  };
 }
 
 /**

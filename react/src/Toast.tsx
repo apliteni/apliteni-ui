@@ -38,7 +38,7 @@ export function useToast() {
   return push;
 }
 
-function Notice({ notice, remove, leave, evicted, focusAfterAction = false }: { notice: ToastNotice; remove: () => void; leave: () => void; evicted: boolean; focusAfterAction?: boolean }) {
+function Notice({ notice, remove, leave, evicted }: { notice: ToastNotice; remove: () => void; leave: () => void; evicted: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const [leaving, setLeaving] = useState(false);
   const dismissed = useRef(false);
@@ -55,11 +55,11 @@ function Notice({ notice, remove, leave, evicted, focusAfterAction = false }: { 
   const dismiss = useCallback(() => {
     if (dismissed.current) return;
     dismissed.current = true;
-    if (focusAfterAction) passFocus(root.current);
+    passFocus(root.current);
     leave();
     if (reducedMotion()) remove();
     else setLeaving(true);
-  }, [leave, remove, focusAfterAction]);
+  }, [leave, remove]);
 
   useEffect(() => { if (evicted) dismiss(); }, [dismiss, evicted]);
 
@@ -271,7 +271,7 @@ export function Toast({ children, collapse = false, limit, bottomOffset, focusAf
         onFocus={() => setStackFocused(true)} onBlur={leaveStackFocus}>
         <StackHoldContext.Provider value={stackHeld}>
           {entries.map(entry => <Notice key={entry.id} notice={entry.notice} remove={entry.remove}
-            leave={entry.leave} evicted={!!entry.evicted} focusAfterAction={focusAfterAction} />)}
+            leave={entry.leave} evicted={!!entry.evicted} />)}
         </StackHoldContext.Provider>
       </div>, document.body)}
   </Context.Provider>;

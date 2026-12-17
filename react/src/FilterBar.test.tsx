@@ -14,9 +14,9 @@ const catalogue: AddFilter[] = [
 ];
 // A consumer that answers onAdd in the same update, which is where focus on the new chip
 // is measurable: a consumer that answers it a tick later owns where focus goes.
-function Adding({ add = catalogue, onAdd, ...rest }: { add?: AddFilter[]; onAdd?: (id: string, value: string | undefined) => void; filters?: Filter[]; busy?: boolean; disabled?: boolean }) {
+function Adding({ add = catalogue, onAdd, focusAfterAction = true, ...rest }: { add?: AddFilter[]; onAdd?: (id: string, value: string | undefined) => void; focusAfterAction?: boolean; filters?: Filter[]; busy?: boolean; disabled?: boolean }) {
   const [items, setItems] = useState<Filter[]>(rest.filters ?? [filters[0]]);
-  return <FilterBar {...rest} filters={items} add={add} focusAfterAction onClear={() => {}} onChange={() => {}}
+  return <FilterBar {...rest} filters={items} add={add} focusAfterAction={focusAfterAction} onClear={() => {}} onChange={() => {}}
     onAdd={(id, value) => {
       onAdd?.(id, value);
       const entry = catalogue.find(f => f.id === id);
@@ -92,7 +92,7 @@ it('hands the focus to the action beside it when clearing empties the bar', asyn
   expect(screen.queryByRole('button', { name: 'Clear all' })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Add filter' })).toHaveFocus();
 });
-it('leaves the focus alone when clearing empties the bar by default', async () => {
+it('moves the focus to the action beside it when clearing empties the bar by default', async () => {
   function Plain() {
     const [items, setItems] = useState(filters);
     return <><FilterBar filters={items} onClear={() => setItems([])} onChange={() => {}} /><button type="button">Add filter</button></>;
@@ -100,7 +100,7 @@ it('leaves the focus alone when clearing empties the bar by default', async () =
   render(<Plain />);
   await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
   expect(screen.queryByRole('button', { name: 'Clear all' })).not.toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Add filter' })).not.toHaveFocus();
+  expect(screen.getByRole('button', { name: 'Add filter' })).toHaveFocus();
 });
 // Each of these leaves a tab stop in the document, with a box a browser can still
 // measure, that refuses `focus()`. Handed the focus it drops the request silently
@@ -318,6 +318,22 @@ it('adds a filter from the bar and lands focus on the new chip', async () => {
   await userEvent.click(screen.getByRole('menuitem', { name: 'April' }));
   expect(onAdd).toHaveBeenCalledWith('Month', 'April');
   expect(screen.getByRole('button', { name: 'Month: April' })).toHaveFocus();
+});
+it('keeps the focus on the add control when a filter lands with more to add by default', async () => {
+  render(<Adding focusAfterAction={false} />);
+  await userEvent.click(screen.getByRole('button', { name: 'Filter' }));
+  await userEvent.click(screen.getByRole('menuitem', { name: 'April' }));
+  // The add control stays with more filters to offer, so the focus stays on it.
+  expect(screen.getByRole('button', { name: 'Filter' })).toHaveFocus();
+  expect(screen.getByRole('button', { name: 'Month: April' })).not.toHaveFocus();
+});
+it('moves the focus to the new chip when the last filter lands by default', async () => {
+  render(<Adding add={[catalogue[0]]} focusAfterAction={false} />);
+  await userEvent.click(screen.getByRole('button', { name: 'Filter' }));
+  await userEvent.click(screen.getByRole('menuitem', { name: 'March' }));
+  // The add control leaves with the last offer, so the new chip takes the focus.
+  expect(screen.queryByRole('button', { name: 'Filter' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Month: March' })).toHaveFocus();
 });
 it('closes the add menu on Escape without adding', async () => {
   const onAdd = vi.fn();

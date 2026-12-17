@@ -131,7 +131,7 @@ export function ThreeColumnPage({
   useEffect(() => {
     const active = document.activeElement as HTMLElement | null;
     const lost = !active || active === document.body || (active.checkVisibility ? !active.checkVisibility() : false);
-    if (focusAfterAction && held && lost) toTitle();
+    if (held && lost) toTitle();
   });
 
   const up = (at - 1) as ThreeColumnDepth;
@@ -143,8 +143,7 @@ export function ThreeColumnPage({
     {resizing && n > 1 && (() => {
       const line = lines[n - 2]!;
       return <ColumnResizer value={line.value} min={line.min} max={line.max} controls={`${uid}-col-${n - 1}`}
-        labelledBy={`${uid}-${n - 1}`} onChange={line.set} onReset={() => reset((n - 2) as 0 | 1)}
-        focusAway={() => { if (focusAfterAction) toTitle(); }} />;
+        labelledBy={`${uid}-${n - 1}`} onChange={line.set} onReset={() => reset((n - 2) as 0 | 1)} focusAway={toTitle} />;
     })()}
     <header className="ui-columns__head">
       {/* The words stand in their own box, because the card title is a flex box and draws no ellipsis. */}

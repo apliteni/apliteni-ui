@@ -115,10 +115,13 @@ function useRefocusAfterArchive(
     const at = refocus.current;
     if (at == null || !open) return;
     refocus.current = null;
+    // A toast Undo can already have moved the focus to another live toast control; the restored
+    // notification takes it back only when its own removal lost it, or when the app opts in.
+    if (!focusAfterAction && document.activeElement !== document.body) return;
     const rows = panel.current?.querySelectorAll<HTMLElement>('.ui-notes__row');
     const next = rows?.[at] ?? rows?.[at - 1];
     const link = next?.querySelector<HTMLElement>('.ui-notes__link--open');
-    if (focusAfterAction) (link ?? panel.current)?.focus();
+    (link ?? panel.current)?.focus();
   }, [notes, open, panel, refocus, focusAfterAction]);
 }
 
@@ -322,7 +325,7 @@ function Panel({
   useEffect(() => {
     if (!justRemovedAll) return;
     setJustRemovedAll(false);
-    if (focusAfterAction) panel.current?.focus();
+    panel.current?.focus();
   }, [justRemovedAll]);
 
   const openObject = (item: NotificationItem, e: ReactMouseEvent) => {

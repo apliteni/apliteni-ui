@@ -210,5 +210,5 @@ object is gone shows the object words as plain text and takes no hover fill.
 
 **Keyboard and screen reader.** The panel takes focus when it opens. Tab walks the links and the
 buttons, and Escape closes the panel. A screen reader hears ", unread" after an unread row's text.
-With `focusAfterAction`, Archive moves the focus to the next row or the panel, and Remove all moves
-the focus to the panel. By default the panel leaves the focus alone.
+Archive moves the focus to the next row or the panel, and Remove all moves
+the focus to the panel.

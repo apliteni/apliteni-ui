@@ -164,10 +164,8 @@ its table. The page scrolls only when the start is above the view, and it clears
 bar and band. With reduced motion the page jumps and does not glide. A pager that is `loading` keeps
 that place: when the page arrives, the page does not move.
 
-**Focus after an action.** Set `focusAfterAction` to move the focus to the remaining live step when
-a press runs into an end, and back to the pressed step after a load. It is off by default, so the
-pager leaves the focus where the browser puts it. `DataTable` takes the same `focusAfterAction` for
-the pager it draws.
+**Focus after an action.** When a press runs into an end, the focus moves to the remaining live
+step, and after a load it moves back to the pressed step.
 
 **Keyboard and screen reader.** The status is announced politely, as one message. It is the only
 part of the pager that announces. In the `steps` pager a screen reader also hears the page, as
@@ -203,9 +201,9 @@ busy: give the table your `loading` too. A polite live region that only a screen
 the rows on screen, such as "75 requests". At the start of a load, the busy button says "Load more:
 in progress" once. At the end it says nothing, and the live region says the new count.
 
-**Focus after an action.** Set `focusAfterAction` to move the focus into the part when it changes —
-to Retry after an error, to the end line, or to the first new row after a load. It is off by
-default, so the part leaves the focus where the browser puts it.
+**Focus after an action.** When the part changes under the focus, the focus moves into the part —
+to Retry after an error, to the end line, or to the first new row after a load. When the pressed
+control stays, the focus stays on it.
 
 ## Stat bands
 

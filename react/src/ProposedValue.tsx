@@ -58,7 +58,10 @@ export function ProposedValue({
   useEffect(() => {
     if (!refocus.current || offer) return;
     refocus.current = false;
-    if (focusAfterAction) document.getElementById(uid)?.querySelector<HTMLElement>('[data-dropdown-trigger]')?.focus();
+    // A delayed value keeps the focus on the control the reader moved to; only a loss to the
+    // page body means the group really left.
+    if (!focusAfterAction && document.activeElement !== document.body) return;
+    document.getElementById(uid)?.querySelector<HTMLElement>('[data-dropdown-trigger]')?.focus();
   });
 
   if (offer) {

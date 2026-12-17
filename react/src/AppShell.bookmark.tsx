@@ -26,7 +26,12 @@ export function BookmarkToggle({ bookmarks, hold, find, page, focusAfterAction =
   useIsoLayoutEffect(() => {
     const wanted = hold.focus.current;
     hold.focus.current = null;
-    if (focusAfterAction && wanted === page.href) button.current?.focus();
+    const doc = button.current?.ownerDocument;
+    if (wanted !== page.href) return;
+    // A toast Undo can already have moved the focus to another live control; the button takes
+    // it back only when its own removal lost it, or when the app opts in.
+    if (!focusAfterAction && doc?.activeElement !== doc?.body) return;
+    button.current?.focus();
   });
 
   const toggle = () => {

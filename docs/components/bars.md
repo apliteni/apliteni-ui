@@ -16,7 +16,8 @@ remove mark (×). To let the user clear one filter, make the first row of its `i
 with an empty value. A pick and Clear all call your handlers, and never change your filters. `add`
 and `onAdd` add a Filter control after the chips. Its menu holds one section for each filter that
 the bar does not show, with a search field from ten values. When you add the filter in the same
-update and set `focusAfterAction`, the focus goes to the new chip. `clearLabel`, `clearVariant` and `addLabel` change the words
+update, the focus goes to the new chip; while filters remain to add, the focus stays on the Filter
+control. `clearLabel`, `clearVariant` and `addLabel` change the words
 and the look. `size="sm"` gives the chips, Filter and Clear all the
 [small control height](#toolbar). Without `size`, a chip is 36px high.
 
@@ -53,9 +54,8 @@ not move. Clear all draws no edge and no fill. On hover its words darken and tak
 with no accent. A disabled or busy bar answers nothing.
 
 **Keyboard and screen reader.** The name of each filter reaches the user through the trigger name
-and a hidden legend. When the user clears the last filter and `focusAfterAction` is set, the focus
-goes to the Filter control, or else to the next control that Tab would reach. By default the bar
-leaves the focus where the browser puts it.
+and a hidden legend. When the user clears the last filter, the focus
+goes to the Filter control, or else to the next control that Tab would reach.
 
 **Room on the screen.** The bar stands on the page directly above its table card, with no card of
 its own. Keep its search field live, because a disabled field is too faint on the page ground.
@@ -191,8 +191,7 @@ same corners. The page never scrolls sideways.
 **Keyboard and screen reader.** The bar is a region named "Selected rows", from `noun`. The Tab order
 is Clear, the actions, then More. The count is not a stop. Escape closes an open list first, and a
 second Escape calls `onClear`. Your `onClear` moves the focus, such as to the Select all box, because
-the bar leaves with the selection. When the focused action goes into More and `focusAfterAction` is
-set, the focus goes to More. When More goes, the focus goes to the first enabled action that came
-out of it, or to Clear when none of them is enabled. By default the bar leaves the focus where the
-browser puts it when the room changes. A polite status line says each count, such as "2 documents selected", and
+the bar leaves with the selection. When the focused action goes into More, the focus goes to More.
+When More goes, the focus goes to the first enabled action that came
+out of it, or to Clear when none of them is enabled. A polite status line says each count, such as "2 documents selected", and
 says "No documents selected" when the selection goes back to none.

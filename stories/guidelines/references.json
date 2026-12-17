@@ -887,7 +887,7 @@
    },
    {
     "file": "src/styles/reduced-motion.css",
-    "pattern": "transition-duration: 0.01ms !important;"
+    "pattern": "transition: none !important;"
    },
    {
     "file": "src/styles/drawer.css",

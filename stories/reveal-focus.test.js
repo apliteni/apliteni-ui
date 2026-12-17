@@ -1,13 +1,16 @@
 // Rule: a surface the kit reveals and focuses into in the same frame carries no
 // transition inside it under reduced motion.
 //
-// The reduced-motion net gives every element a 0.01ms transition, and an element that
-// declares none of its own transitions `all` — which includes `visibility`, a property
-// that is inherited and moves in a discrete step. So a wrapper inside a revealed
-// surface holds its own subtree at `hidden` for one tick after the surface turns
-// visible, and `focus()` on a hidden element does nothing: the panel is open, the
-// reader's focus is still on the trigger, and every key they press after that reaches
-// the trigger instead of the field.
+// The reduced-motion net turns every transition off with `* { transition: none
+// !important }` (#1195), so under reduced motion no element transitions `visibility`
+// and a surface revealed and focused in the same frame has its field reachable at once.
+// Before #1195 the net only shortened transitions to 0.01ms, and an element that
+// declared none of its own transitions transitioned `all` — which includes
+// `visibility`, a property that is inherited and moves in a discrete step. So a wrapper
+// inside a revealed surface held its own subtree at `hidden` for one tick after the
+// surface turned visible, and `focus()` on a hidden element did nothing. This gate
+// measures the per-surface `* { transition: none !important }` rules that carried the
+// guarantee then, so it survives a net that goes back to shortening.
 //
 // #519 was that, in the dropdown: the search field sits inside `.ui-dropdown__search`,
 // which names no property, so the field was still hidden in the frame openDropdown()
@@ -72,7 +75,12 @@ const netRules = () => {
   const out = [];
   for (const { where, text } of sheets()) {
     for (const rule of leafRules(text)) {
-      if (inNet(rule) && rule.decls.some(switchesOff)) out.push({ where, line: rule.line, selector: rule.selector });
+      if (!inNet(rule) || !rule.decls.some(switchesOff)) continue;
+      // The net's own `*` rule turns every transition off, which reduced-motion.test.js
+      // holds the net to. This gate measures the per-surface rules, so a rule that
+      // covers every element would make the check vacuous.
+      if (splitSelectorList(rule.selector).includes('*')) continue;
+      out.push({ where, line: rule.line, selector: rule.selector });
     }
   }
   return out;
@@ -273,9 +281,9 @@ test(`every curtain in the kit is classified (${FOUND.size} found, ${Object.keys
   assert.deepStrictEqual(
     unledgered, [],
     'a surface hides itself with `visibility: hidden` and this gate does not know what happens when it '
-    + 'comes back. Under reduced motion the net gives every element a 0.01ms transition and `visibility` '
-    + 'is inherited, so anything inside stays hidden for one tick — long enough for a focus() call in the '
-    + 'frame it opens to land nowhere. Add it to LEDGER with an `open()` that returns it open, or with '
+    + 'comes back. This gate measures the per-surface rule that keeps the revealed subtree free of a '
+    + 'transition if the net goes back to shortening, so without an entry it cannot say whether the '
+    + 'surface opens into a control. Add it to LEDGER with an `open()` that returns it open, or with '
     + '`noFocus` saying why nothing is focused into it:\n  ' + unledgered.join('\n  '),
   );
 
@@ -304,9 +312,9 @@ test(`an open surface carries no transition inside it under reduced motion (${FO
   }
   assert.deepStrictEqual(
     offences, [],
-    'an element inside an open surface still carries a transition under reduced motion. The net gives it '
-    + '0.01ms on `all`, `visibility` is inherited and discrete, so it holds its own subtree at `hidden` for '
-    + 'the frame the surface opens in — the frame the kit focuses into it — and focus stays where it was. '
+    'an element inside an open surface keeps a transition when the net does not turn transitions off. '
+    + '`visibility` is inherited and discrete, so it holds its own subtree at `hidden` for the frame the '
+    + 'surface opens in — the frame the kit focuses into it — and focus stays where it was. '
     + 'Add `@media (prefers-reduced-motion: reduce) { <the open surface> * { transition: none !important; } }` '
     + 'to that component\'s sheet:\n  ' + offences.join('\n  '),
   );

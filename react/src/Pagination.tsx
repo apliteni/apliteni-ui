@@ -106,12 +106,11 @@ const scrollTarget = (nav: HTMLElement | null, option: PaginationProps['scrollOn
 // the page has arrived, a pressed step gets focus back, or the nearest live
 // step does. Only focus a press lost; never while loading, never into the rows.
 // why: docs/components/tables-and-figures.md#pagination
-function useStepFocus(nav: RefObject<HTMLElement | null>, pressed: RefObject<HTMLButtonElement | null>, at: number, loading: boolean, keepScroll: boolean, focusAfterAction: boolean) {
+function useStepFocus(nav: RefObject<HTMLElement | null>, pressed: RefObject<HTMLButtonElement | null>, at: number, loading: boolean, keepScroll: boolean) {
   useEffect(() => {
     const was = pressed.current;
     if (!was || loading) return;
     pressed.current = null;
-    if (!focusAfterAction) return;
     const lost = document.activeElement === document.body || document.activeElement === was;
     if (!lost || !nav.current) return;
     const strip = [...nav.current.querySelectorAll<HTMLButtonElement>('.ui-pager__step')];
@@ -217,7 +216,7 @@ export function Pagination({
     .map((s) => int(s, 0)).filter((s) => s > 0);
   const sizes = offered.length ? [...new Set([...offered, size])].sort((a, b) => a - b) : [];
 
-  useStepFocus(nav, pressed, at, loading, Boolean(scrollOnPageChange), focusAfterAction);
+  useStepFocus(nav, pressed, at, loading, Boolean(scrollOnPageChange));
 
   const single = counted && last === 1;
   // GOV.UK: "Do not show pagination if there's only one page of content." Where

@@ -153,8 +153,8 @@ of emails.
 - Otherwise Update closes the modal at once. Put the new value in `rows` before `onSave` returns.
   While the promise that `onSave` returns waits, the line of the link says "Saving…", and then
   "Saved". A promise that ends with an error text or rejects shows "Error: Not saved." and Retry
-  on the same line. The row keeps the new value. Retry sends the same value again. With
-  `focusAfterAction`, the focus goes to the row's link; by default the row leaves the focus alone.
+  on the same line. The row keeps the new value. Retry sends the same value again, and the focus
+goes to the row's link, because the Retry button goes with it.
 - The modal shows only an error that `onSave` gives at once. An error that comes later, from the
   promise, shows only on the row, because the modal is closed. Check a value that the screen can
   check before `onSave` returns.
@@ -304,9 +304,9 @@ no tone and no glyph, so `variant` and `icon` do nothing on it.
 **Close.** `onDismiss` adds a close button with the kit word for close. A press fades the banner
 in 150ms, then folds its height in 250ms, so the content under it moves up one time. In a kit
 stack, the fold also takes back the gap of the stack. Then the banner is gone, and the kit calls
-`onDismiss`. Under reduced motion the banner goes at once. With `focusAfterAction`, the focus moves
+`onDismiss`. Under reduced motion the banner goes at once. The focus moves
 to the next block after the banner when that block takes the focus, or else to the first control
-after the banner. By default the banner leaves the focus where the browser puts it. To give the
+after the banner. To give the
 focus to the whole next block, give it `tabIndex={-1}`, a name and the class
 `.ui-focusable`, so that it wears the kit focus ring.
 
@@ -352,7 +352,7 @@ track in light, at 3.35:1. The track shows on both grounds. In light the hover f
 `--surface-3`, because a mix of `--bg` does not show on the white notice.
 
 **Keyboard and screen reader.** An ordinary notice is polite and a danger notice is assertive. A new
-notice does not move the focus. With `focusAfterAction`, when a focused notice leaves, the focus
+notice does not move the focus. When a focused notice leaves, the focus
 moves to the next newer notice that has a control.
 
 **Room on the screen.** The stack stands 16 px above the bottom of the view. A page with a bar at the
@@ -511,10 +511,11 @@ Documents, Blocked, step 2 of 5", so the name starts with the words on screen. I
 `aria-expanded` and `aria-controls` for its content. A waiting step reads as "3. Account review,
 Waiting for provider, step 3 of 5". The step to work on has `aria-current="step"`.
 Up and Down move the focus between the steps and wrap, and Home and End go to the first and the last
-step. Enter and Space open a step. With `focusAfterAction`, when the step to work on moves on, the
-focus goes to it if the focus was in the wizard or on the page body. When an action in the wizard
-goes away with the focus on it, such as the final action, the focus goes to the open step. By
-default the wizard leaves the focus alone.
+step. Enter and Space open a step. When the step to work on moves on, the
+focus goes to it if the focus was on the page body. When an action in the wizard
+goes away with the focus on it, such as the final action, the focus goes to the open step. With
+`focusAfterAction` the focus also follows the step to work on while the focus stays on a visible
+step head.
 
 **A step row.** `form="row"` puts the steps in one line, each one a column with its mark over its
 name. A line joins the marks. The open step's content and the final action stand under the line,
@@ -532,7 +533,7 @@ value pairs, and `onEdit`. Each group is one row with its name and Edit at the s
 side by side, each label over its value. The check fills its panel. When the check is 560px wide or
 narrower, the name and Edit share a line over the facts.
 Edit is a link button named "Edit" and the group's name, such as "Edit Business". Let `onEdit` open
-that group's step through `open`. With `focusAfterAction`, the focus then goes to the open step,
+that group's step through `open`. The focus then goes to the open step,
 because the Edit that had it is hidden. A fact with no value shows a dash.
 
 ## Icon

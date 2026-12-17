@@ -70,7 +70,7 @@ const firstEnabled = (cells: (Element | null | undefined)[]) =>
 
 /** How many actions stand on the bar, and the corner of its pill. The fit runs again when the
  *  room or the labels change, and a control that held the focus when actions moved gives it on. */
-function useActionFit({ room, bar, slot, measure }: Parts, count: number, key: string, total: number, focusAfterAction: boolean) {
+function useActionFit({ room, bar, slot, measure }: Parts, count: number, key: string, total: number) {
   const [shown, setShown] = useState(total);
   const [corner, setCorner] = useState<number | null>(null);
   const shownNow = useRef(shown);
@@ -125,7 +125,7 @@ function useActionFit({ room, bar, slot, measure }: Parts, count: number, key: s
     const move = moving.current;
     moving.current = null;
     const frame = bar.current;
-    if (!move || !frame || frame.contains(document.activeElement) || !focusAfterAction) return;
+    if (!move || !frame || frame.contains(document.activeElement)) return;
     const more = frame.querySelector(':scope > .ui-dropdown');
     const cells = Array.from(slot.current?.children ?? []);
     const clear = frame.querySelector(':scope > .ui-selection-bar__count');
@@ -133,7 +133,7 @@ function useActionFit({ room, bar, slot, measure }: Parts, count: number, key: s
       ? buttonIn(move.held < shown ? cells[move.held] : more)
       : more ? buttonIn(more) : firstEnabled([...cells.slice(move.from), clear]);
     target?.focus();
-  }, [shown, focusAfterAction]);
+  }, [shown]);
 
   return { shown, corner };
 }
@@ -200,7 +200,7 @@ export function SelectionBar({ count, actions, onAction, onClear, noun = 'rows',
   if (count > 0) seen.current = true;
   const said = count > 0 ? `${count} ${noun} selected` : seen.current ? `No ${noun} selected` : '';
   const key = actions.map(action => action.label).join('\n');
-  const { shown, corner } = useActionFit({ room, bar, slot, measure }, count, key, actions.length, focusAfterAction);
+  const { shown, corner } = useActionFit({ room, bar, slot, measure }, count, key, actions.length);
   const visible = actions.slice(0, shown);
   const extra = actions.slice(shown);
   const more = useMore(bar, extra, count, moreLabel, onAction);

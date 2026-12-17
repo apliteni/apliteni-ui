@@ -33,7 +33,10 @@ function useFold(onDismiss: (() => void) | undefined, focusAfterAction: boolean)
   const box = useRef<HTMLElement>(null);
   const [phase, setPhase] = useState<'open' | 'folding' | 'closed'>('open');
   const finish = () => {
-    if (box.current && focusAfterAction) focusAfter(box.current);
+    const el = box.current;
+    // The banner still holds the focus, or its removal lost it, unless the reader moved away
+    // during the closing animation. Then the next control keeps the focus.
+    if (el && (focusAfterAction || el.contains(document.activeElement) || document.activeElement === document.body)) focusAfter(el);
     setPhase('closed');
     onDismiss?.();
   };
