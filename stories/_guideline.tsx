@@ -134,12 +134,12 @@ export const Typed = ({ query, children }: { query: string; children: ReactNode 
 
 /* An open readout, as a picture: the React Tooltip's own parts, held open at the
  * anchor its wiring would have measured, so a page can show one without a pointer. */
-export const TipPicture = ({ label = '', value = '', detail = '', placement = 'top', x, y }: {
-  label?: string; value?: string; detail?: string; placement?: 'top' | 'bottom'; x: number; y: number;
-}) => <div className={`ui-tip${placement === 'bottom' ? ' is-below' : ''} is-open`} role="tooltip"
+export const TipPicture = ({ label = '', value = '', detail = '', placement = 'top', figure = false, x, y }: {
+  label?: string; value?: string; detail?: string; placement?: 'top' | 'bottom'; figure?: boolean; x: number; y: number;
+}) => <div className={`ui-tip${figure ? ' ui-tip--figure' : ''}${placement === 'bottom' ? ' is-below' : ''} is-open`} role="tooltip"
   style={{ ['--ui-tip-x' as string]: `${x}px`, ['--ui-tip-y' as string]: `${y}px` }}>
-  <span className="ui-tip__label" hidden={!label}>{label}</span>
-  <span className="ui-tip__value" hidden={!value}>{value}</span>
+  <span className={`ui-tip__label${figure ? ' ui-tip__label--figure' : ''}`} hidden={!label}>{label}</span>
+  <span className={`ui-tip__value${figure ? ' ui-tip__value--figure' : ''}`} hidden={!value}>{value}</span>
   <span className="ui-tip__detail" hidden={!detail}>{detail}</span>
 </div>;
 

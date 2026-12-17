@@ -1579,10 +1579,10 @@ export function Chart(props: ChartProps) {
           </div>
         </div>
 
-        <span ref={tipEl} {...topLayer && { popover: 'manual' }} className={cx('ui-tip', openId && 'is-open')} role={open ? 'tooltip' : undefined}>
+        <span ref={tipEl} {...topLayer && { popover: 'manual' }} className={cx('ui-tip', spark && 'ui-tip--figure', openId && 'is-open')} role={open ? 'tooltip' : undefined}>
           {open && (
             <>
-              <span className="ui-tip__label">
+              <span className={cx('ui-tip__label', spark && 'ui-tip__label--figure')}>
                 {spark || look || variant === 'bridge' ? columns[open.column]?.label : `${open.name}, ${columns[open.column]?.label}`}
               </span>
               {open.rows ? (
@@ -1602,7 +1602,7 @@ export function Chart(props: ChartProps) {
                   )}
                 </>
               ) : (
-                <span className="ui-tip__value">{format(open.value)}</span>
+                <span className={cx('ui-tip__value', spark && 'ui-tip__value--figure')}>{format(open.value)}</span>
               )}
               {(stateOf(columns[open.column]) || open.detail) && (
                 <span className="ui-tip__detail">{stateOf(columns[open.column]) || open.detail}</span>
