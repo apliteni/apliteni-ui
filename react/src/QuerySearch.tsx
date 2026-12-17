@@ -257,12 +257,16 @@ export function QuerySearch({ keys, value, onChange, ariaLabel, placeholder, siz
 
   // A chip removal or a Clear all takes the control that had the focus with it; the field
   // takes the focus back only when that control really leaves and the focus really was lost,
-  // or the app opts in at the press.
+  // or the app opts in at the press. When the removal finishes without the focus, drop the
+  // pending control too, so a later blur and rerender do not steal the focus back.
   useEffect(() => {
     const gone = leaving.current;
     if (!gone) return;
-    const lost = document.activeElement === document.body || document.activeElement === null;
-    if (!gone.isConnected && lost) { leaving.current = null; focus(); }
+    if (!gone.isConnected) {
+      leaving.current = null;
+      const lost = document.activeElement === document.body || document.activeElement === null;
+      if (lost) focus();
+    }
   });
 
   useEffect(() => {

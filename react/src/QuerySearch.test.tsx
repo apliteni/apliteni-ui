@@ -282,16 +282,49 @@ describe('QuerySearch chip controls, paste and people', () => {
     let apply: (() => void) | undefined;
     function Delayed() {
       const [state, setState] = useState({ chips: ['state:open'], draft: '' });
+      const [, setTick] = useState(0);
       return <>
         <QuerySearch keys={KEYS} value={state} onChange={(next) => { apply = () => setState(next); }} ariaLabel="Search tasks" />
         <button type="button">Next control</button>
+        <button type="button" onClick={() => setTick(t => t + 1)}>Rerender</button>
       </>;
     }
     render(<Delayed />);
-    fireEvent.click(screen.getByRole('button', { name: 'Remove state:open filter' }));
+    const remove = screen.getByRole('button', { name: 'Remove state:open filter' });
+    remove.focus();
+    fireEvent.click(remove);
     screen.getByRole('button', { name: 'Next control' }).focus();
     act(() => apply?.());
     expect(screen.getByRole('button', { name: 'Next control' })).toHaveFocus();
+    // The removal finished with the focus elsewhere; a later blur and an unrelated rerender
+    // must not drag the focus back to the field.
+    (document.activeElement as HTMLElement).blur();
+    fireEvent.click(screen.getByRole('button', { name: 'Rerender' }));
+    expect(document.activeElement).toBe(document.body);
+    expect(field()).not.toHaveFocus();
+  });
+  it('clears the pending Clear all when it finishes, so a later blur and rerender keep the focus away', () => {
+    let apply: (() => void) | undefined;
+    function Delayed() {
+      const [state, setState] = useState({ chips: ['state:open'], draft: 'tax' });
+      const [, setTick] = useState(0);
+      return <>
+        <QuerySearch keys={KEYS} value={state} onChange={(next) => { apply = () => setState(next); }} ariaLabel="Search tasks" />
+        <button type="button">Next control</button>
+        <button type="button" onClick={() => setTick(t => t + 1)}>Rerender</button>
+      </>;
+    }
+    render(<Delayed />);
+    const clear = screen.getByRole('button', { name: 'Clear all' });
+    clear.focus();
+    fireEvent.click(clear);
+    screen.getByRole('button', { name: 'Next control' }).focus();
+    act(() => apply?.());
+    expect(screen.getByRole('button', { name: 'Next control' })).toHaveFocus();
+    (document.activeElement as HTMLElement).blur();
+    fireEvent.click(screen.getByRole('button', { name: 'Rerender' }));
+    expect(document.activeElement).toBe(document.body);
+    expect(field()).not.toHaveFocus();
   });
   it('moves the focus to the field at the press when the app asks, even without a render', () => {
     render(<QuerySearch keys={KEYS} value={{ chips: ['state:open'], draft: '' }} onChange={() => {}} ariaLabel="Search tasks" focusAfterAction />);
