@@ -142,7 +142,7 @@
   "above-the-mark": [
    {
     "file": "react/src/tip.ts",
-    "pattern": "const flip = prefersBelow"
+    "pattern": "const flips = flip && (prefersBelow"
    },
    {
     "file": "react/src/tip.ts",
