@@ -71,9 +71,9 @@ function DaysControl({ first, last, locale, value, onChange }: Omit<TimelineDays
     <DatePicker mode="day-range" size="sm" ariaLabel="Days" placeholder="All days"
       min={first} max={last} locale={locale} range={pending}
       onRangeChange={pick} onOpenChange={open => { if (!open) setDraft(undefined); }} />
-    <Button size="sm" variant="ghost" aria-disabled={!value} onClick={() => { if (value) onChange(null); }}>
+    {value && <Button size="sm" variant="ghost" onClick={() => onChange(null)}>
       Show all days
-    </Button>
+    </Button>}
   </div>;
 }
 

@@ -68,3 +68,29 @@ it('leaves the filter out when the log has no calendar days', () => {
   const { container } = render(<TimelineDays days={[]} value={null} onChange={onChange} />);
   expect(container).toBeEmptyDOMElement();
 });
+
+it('opens the day readout below the strip at a phone width', async () => {
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  render(<TimelineDays days={days} value={null} onChange={onChange} />);
+  const strip = within(screen.getByRole('group', { name: 'Actions per day' }));
+  const first = strip.getByRole('button', { name: dayName(1) });
+  const second = strip.getByRole('button', { name: dayName(2) });
+  // Why: the mark keeps room above, so a top placement would stay over the toolbar instead of flipping.
+  vi.spyOn(second, 'getBoundingClientRect').mockReturnValue({ top: 100, bottom: 120, left: 100, right: 160, width: 60, height: 20 } as DOMRect);
+  vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(390);
+  vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(844);
+  act(() => first.focus());
+  await user.keyboard('{ArrowRight}');
+  expect(screen.getByRole('tooltip')).toHaveClass('is-below');
+});
+
+it('shows Show all days only after a range is chosen', () => {
+  const onChange = vi.fn();
+  const { rerender } = render(<TimelineDays days={days} value={null} onChange={onChange} />);
+  expect(screen.queryByRole('button', { name: 'Show all days' })).not.toBeInTheDocument();
+  rerender(<TimelineDays days={days} value={{ start: days[0].date, end: days[1].date }} onChange={onChange} />);
+  expect(screen.getByRole('button', { name: 'Show all days' })).toBeInTheDocument();
+  rerender(<TimelineDays days={days} value={null} onChange={onChange} />);
+  expect(screen.queryByRole('button', { name: 'Show all days' })).not.toBeInTheDocument();
+});

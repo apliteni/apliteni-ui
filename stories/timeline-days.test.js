@@ -87,6 +87,9 @@ async function verifyReadout(page, button, fixed) {
   }));
   assert.ok(metrics[0][0] < metrics[1][0], 'The date must be smaller than the count');
   assert.deepEqual(metrics.map(([, weight]) => weight), [400, 600]);
+  const tipBox = await tip.boundingBox();
+  const markBox = await button.boundingBox();
+  assert.ok(tipBox && markBox && tipBox.y >= markBox.y + markBox.height, 'The readout opens below the strip');
   await stable(page, fixed);
   await page.keyboard.press('Escape');
   await tip.waitFor({ state: 'detached' });
@@ -239,7 +242,7 @@ async function pointer(page, group, fixed, hasTouch) {
 
   const clear = page.getByRole('button', { name: 'Show all days' });
   await clear.click();
-  assert.equal(await clear.evaluate(el => el === document.activeElement), true);
+  await clear.waitFor({ state: 'detached' });
   assert.equal(await group.getByRole('button', { pressed: true }).count(), 0);
   await stable(page, fixed);
 }
