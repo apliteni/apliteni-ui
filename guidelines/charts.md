@@ -152,6 +152,8 @@
 
 **Don't:** Force it above until the month and value are clipped.
 
+**Except:** The day readout of a day filter opens below its day strip, so it never covers the filter buttons.
+
 ## Give one useful comparison
 
 <!-- rule: contents -->

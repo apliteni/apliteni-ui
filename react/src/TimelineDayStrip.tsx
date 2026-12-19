@@ -131,7 +131,7 @@ function useDayTip(host: ReturnType<typeof useSelection>['host'], start: number,
     if (open == null || !host.current || !tip.current) return;
     const mark = buttonAt(host.current, open);
     if (!mark) return;
-    placeTip(host.current, mark, tip.current);
+    placeTip(host.current, mark, tip.current, 'bottom', false);
   });
 
   useEffect(() => {

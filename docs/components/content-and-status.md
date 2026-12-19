@@ -624,8 +624,8 @@ range, inclusive. A value of `null` shows all days.
 
 Click or tap a day to select it. Drag across several days to select a range. Use Left and Right
 to select a day by keyboard. Hold Shift to extend the range. The Days calendar gives the
-same choice. The readout shows the date and count on hover, focus and tap. Escape closes it
-and keeps focus on the day.
+same choice. The readout shows the date and count on hover, focus and tap, and opens below the
+day strip so it never covers the filter buttons. Escape closes it and keeps focus on the day.
 
 ## Wizard
 

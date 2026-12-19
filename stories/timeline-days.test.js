@@ -87,6 +87,9 @@ async function verifyReadout(page, button, fixed) {
   }));
   assert.ok(metrics[0][0] < metrics[1][0], 'The date must be smaller than the count');
   assert.deepEqual(metrics.map(([, weight]) => weight), [400, 600]);
+  const tipBox = await tip.boundingBox();
+  const markBox = await button.boundingBox();
+  assert.ok(tipBox && markBox && tipBox.y >= markBox.y + markBox.height, 'The readout opens below the strip');
   await stable(page, fixed);
   await page.keyboard.press('Escape');
   await tip.waitFor({ state: 'detached' });
@@ -239,7 +242,8 @@ async function pointer(page, group, fixed, hasTouch) {
 
   const clear = page.getByRole('button', { name: 'Show all days' });
   await clear.click();
-  assert.equal(await clear.evaluate(el => el === document.activeElement), true);
+  await clear.waitFor({ state: 'detached' });
+  assert.equal(await page.getByRole('button', { name: /^Days,/ }).evaluate(el => el === document.activeElement), true, 'The Days trigger keeps the focus after the clear');
   assert.equal(await group.getByRole('button', { pressed: true }).count(), 0);
   await stable(page, fixed);
 }
@@ -279,9 +283,28 @@ test('the busy days filter works at each viewport', { skip: !mode && 'Set TIMELI
           await calendar(page, group, baseline.fixed);
           await forcedColours(page, group);
           if (UI_CAPTURES && sizes.some(([size]) => size === name)) {
-            await page.keyboard.press('Escape');
+            // A fresh open gives each capture the same default state.
+            await open(page, UI_STORYBOOK_URL, story);
+            await page.getByRole('heading', { name: 'Activity log' }).waitFor();
             await page.screenshot({ path: path.join(UI_CAPTURES, `after-${name}.png`) });
-            await open(page, UI_BEFORE_URL, 'react-timeline--with-kinds');
+            if (name === 'phone') {
+              const mark = group.getByRole('button', { name: /October 8, 2026/ });
+              await mark.hover();
+              await page.getByRole('tooltip').waitFor();
+              await page.screenshot({ path: path.join(UI_CAPTURES, `after-${name}-hover.png`) });
+              await page.keyboard.press('Escape');
+              await page.getByRole('button', { name: 'Previous days' }).focus();
+              await page.keyboard.press('Tab');
+              await page.getByRole('tooltip').waitFor();
+              await page.screenshot({ path: path.join(UI_CAPTURES, `after-${name}-focus.png`) });
+              await page.keyboard.press('Escape');
+              await mark.click();
+              await page.getByRole('tooltip').filter({ hasText: 'October 8, 2026' }).waitFor();
+              await page.screenshot({ path: path.join(UI_CAPTURES, `after-${name}-chosen.png`) });
+              await page.keyboard.press('Escape');
+            }
+            await open(page, UI_BEFORE_URL, story);
+            await page.getByRole('heading', { name: 'Activity log' }).waitFor();
             await page.screenshot({ path: path.join(UI_CAPTURES, `before-${name}.png`) });
           }
         } finally {
