@@ -54,6 +54,8 @@ async function inspectStrip(group) {
     const buttons = [...element.querySelectorAll('button')];
     const sample = buttons.at(-2);
     const bar = sample.querySelector('.ui-timeline-days__height');
+    const period = element.closest('.ui-timeline-days').querySelector('.ui-timeline-days__period').getBoundingClientRect();
+    const plot = element.getBoundingClientRect();
     const page = getComputedStyle(document.body);
     const css = getComputedStyle(sample);
     const rgb = color => color.match(/[\d.]+/g).slice(0, 3).map(Number);
@@ -66,14 +68,20 @@ async function inspectStrip(group) {
     return {
       widths: buttons.map(button => button.getBoundingClientRect().width),
       dates: buttons.map(button => button.getAttribute('aria-label')),
-      heights: buttons.map(button => button.querySelector('.ui-timeline-days__height').getBoundingClientRect().height),
+      heights: buttons.map(button => button.querySelector('.ui-timeline-days__height')?.getBoundingClientRect().height ?? 0),
+      marks: buttons.map(button => getComputedStyle(button.querySelector('.ui-timeline-days__bar'), '::before').content),
+      barWidth: bar.getBoundingClientRect().width,
+      periodAbove: period.bottom <= plot.top,
       barContrast: contrast(getComputedStyle(bar).backgroundColor, page.backgroundColor),
       textContrast: contrast(css.color, page.backgroundColor),
     };
   });
-  assert.ok(result.widths.every(width => width >= 32), `Day widths: ${result.widths}`);
+  assert.ok(result.widths.every(width => width >= 44), `Day widths: ${result.widths}`);
   assert.equal(new Set(result.dates).size, result.dates.length);
-  assert.ok(result.heights.at(-2) > result.heights.at(-1), 'A day with actions must stand above a day with zero');
+  assert.ok(result.heights.at(-2) > 0, 'A day with actions keeps a visible bar');
+  assert.deepEqual([result.heights.at(-1), result.marks.at(-1)], [0, '"0"'], 'A day with no actions prints 0');
+  assert.equal(result.barWidth, 24);
+  assert.ok(result.periodAbove, 'The named date range sits above the plot');
   assert.ok(result.barContrast >= 3, `Bar contrast is ${result.barContrast}`);
   assert.ok(result.textContrast >= 7, `Day label contrast is ${result.textContrast}`);
 }
@@ -90,6 +98,8 @@ async function verifyReadout(page, button, fixed) {
   const tipBox = await tip.boundingBox();
   const markBox = await button.boundingBox();
   assert.ok(tipBox && markBox && tipBox.y >= markBox.y + markBox.height, 'The readout opens below the strip');
+  const filter = await page.locator('.ui-timeline-days').boundingBox();
+  assert.ok(tipBox.y + tipBox.height <= filter.y + filter.height, 'The readout stays in the band above the log');
   await stable(page, fixed);
   await page.keyboard.press('Escape');
   await tip.waitFor({ state: 'detached' });
@@ -100,7 +110,7 @@ async function verifyReadout(page, button, fixed) {
 async function keyboard(page, group, fixed) {
   const start = group.getByRole('button', { name: /October 8, 2026/ });
   const seventh = group.getByRole('button', { name: /October 7, 2026/ });
-  await page.getByRole('button', { name: 'Previous days' }).focus();
+  await page.getByRole('button', { name: 'Next days' }).focus();
   await page.keyboard.press('Tab');
   assert.equal(await start.evaluate(el => el === document.activeElement), true);
   await verifyReadout(page, start, fixed);
@@ -170,7 +180,7 @@ async function calendar(page, group, fixed) {
 
 async function forcedColours(page, group) {
   await page.emulateMedia({ forcedColors: 'active' });
-  await page.getByRole('button', { name: 'Previous days' }).focus();
+  await page.getByRole('button', { name: 'Next days' }).focus();
   await page.keyboard.press('Tab');
   const chosen = group.getByRole('button', { name: /September 3, 2026/, pressed: true });
   await page.waitForFunction(el => {
@@ -293,7 +303,7 @@ test('the busy days filter works at each viewport', { skip: !mode && 'Set TIMELI
               await page.getByRole('tooltip').waitFor();
               await page.screenshot({ path: path.join(UI_CAPTURES, `after-${name}-hover.png`) });
               await page.keyboard.press('Escape');
-              await page.getByRole('button', { name: 'Previous days' }).focus();
+              await page.getByRole('button', { name: 'Next days' }).focus();
               await page.keyboard.press('Tab');
               await page.getByRole('tooltip').waitFor();
               await page.screenshot({ path: path.join(UI_CAPTURES, `after-${name}-focus.png`) });

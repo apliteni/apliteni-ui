@@ -152,7 +152,7 @@
 
 **Don't:** Force it above until the month and value are clipped.
 
-**Except:** The day readout of a day filter opens below its day strip, so it never covers the filter buttons.
+**Except:** A day filter opens its readout below the strip, in a free band, clear of its buttons and log.
 
 ## Give one useful comparison
 

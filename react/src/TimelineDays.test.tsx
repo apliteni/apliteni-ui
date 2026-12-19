@@ -111,3 +111,20 @@ it('shows Show all days only after a range is chosen', () => {
   rerender(<TimelineDays days={days} value={null} onChange={onChange} />);
   expect(screen.queryByRole('button', { name: 'Show all days' })).not.toBeInTheDocument();
 });
+
+it('names the shown days above the strip and prints 0 for a day with no actions', () => {
+  const { container, rerender } = render(<TimelineDays days={days} value={null} onChange={vi.fn()} />);
+  const period = () => container.querySelector('.ui-timeline-days__period');
+  expect(period()).toHaveTextContent(/^Sep 1 – Sep 3, 2026$/);
+  const strip = within(screen.getByRole('group', { name: 'Actions per day' }));
+  const zero = strip.getByRole('button', { name: dayName(2) });
+  expect(zero.querySelector('.ui-timeline-days__height')).toBeNull();
+  expect(zero.querySelector('.ui-timeline-days__bar')).toHaveAttribute('data-zero', '0');
+  const busy = strip.getByRole('button', { name: dayName(3) });
+  expect(busy.querySelector('.ui-timeline-days__height')).toHaveStyle({ blockSize: `${1 / 3 * 100}%` });
+  rerender(<TimelineDays days={[{ date: '2026-12-31', count: 1 }, { date: '2027-01-01', count: 0 }]}
+    value={null} onChange={vi.fn()} />);
+  expect(period()).toHaveTextContent(/^Dec 31, 2026 – Jan 1, 2027$/);
+  rerender(<TimelineDays days={[{ date: '2027-01-01', count: 0 }]} value={null} onChange={vi.fn()} />);
+  expect(period()).toHaveTextContent(/^Jan 1, 2027$/);
+});

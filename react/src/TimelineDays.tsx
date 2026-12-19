@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { DatePicker, type DatePickerRange } from './DatePicker';
 import { useIsoLayoutEffect } from './dialog';
 import { Button } from './primitives/Button';
@@ -28,9 +28,9 @@ function useDayWindow(length: number) {
     const node = plot.current;
     if (!node) return;
     const measure = () => {
-      const width = parseFloat(getComputedStyle(node).getPropertyValue('--timeline-day-width')) || 32;
+      const width = parseFloat(getComputedStyle(node).getPropertyValue('--timeline-day-width')) || 44;
       if (!node.clientWidth) return;
-      const next = Math.min(31, Math.max(1, Math.floor(node.clientWidth / width)));
+      const next = Math.min(24, Math.max(1, Math.floor(node.clientWidth / width)));
       setColumns(next);
       const focused = node.ownerDocument.activeElement?.getAttribute('data-day');
       if (focused == null || !node.contains(node.ownerDocument.activeElement)) return;
@@ -85,9 +85,17 @@ function DaysControl({ first, last, locale, value, onChange }: Omit<TimelineDays
 export function TimelineDays({ days, value, onChange, locale = 'en-US' }: TimelineDaysProps) {
   const window = useDayWindow(days.length);
   const legend = useId();
+  const period = useMemo(() => ({
+    day: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }),
+    year: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }),
+  }), [locale]);
   if (!days.length) return null;
   const first = days[0].date;
   const last = days[days.length - 1].date;
+  const from = new Date(days[window.start].date);
+  const to = new Date(days[window.end].date);
+  const opening = from.getUTCFullYear() === to.getUTCFullYear() ? period.day : period.year;
+  const shown = window.start === window.end ? period.year.format(to) : `${opening.format(from)} – ${period.year.format(to)}`;
 
   function pick(range: TimelineDayRange | null) {
     if (range) {
@@ -98,18 +106,27 @@ export function TimelineDays({ days, value, onChange, locale = 'en-US' }: Timeli
 
   return <div className="ui-timeline-days">
     <DaysControl first={first} last={last} locale={locale} value={value} onChange={pick} />
-    <div className="ui-timeline-days__row">
-      <Button size="sm" variant="secondary" iconOnly icon="chevronLeft" aria-label="Previous days"
-        aria-disabled={!window.earlier}
-        onClick={() => { if (window.earlier) window.setPageEnd(window.start - 1); }} />
-      <div className="ui-timeline-days__main" ref={window.plot}>
-        <TimelineDayStrip days={days} start={window.start} end={window.end} value={value} locale={locale}
-          label={legend} onChange={onChange} reveal={window.reveal} />
+    <div>
+      <div className="ui-timeline-days__head">
+        <span className="ui-timeline-days__period">
+          {shown}
+        </span>
+        <div className="ui-timeline-days__nav">
+          <Button size="sm" variant="ghost" iconOnly icon="chevronLeft" aria-label="Previous days"
+            aria-disabled={!window.earlier}
+            onClick={() => { if (window.earlier) window.setPageEnd(window.start - 1); }} />
+          <Button size="sm" variant="ghost" iconOnly icon="chevronRight" aria-label="Next days"
+            aria-disabled={!window.later}
+            onClick={() => { if (window.later) window.setPageEnd(2 * window.end - window.start + 1); }} />
+        </div>
       </div>
-      <Button size="sm" variant="secondary" iconOnly icon="chevronRight" aria-label="Next days"
-        aria-disabled={!window.later}
-        onClick={() => { if (window.later) window.setPageEnd(2 * window.end - window.start + 1); }} />
+      <div className="ui-timeline-days__chart">
+        <span className="ui-timeline-days__legend" id={legend}>Actions per day</span>
+        <div className="ui-timeline-days__main" ref={window.plot}>
+          <TimelineDayStrip days={days} start={window.start} end={window.end} value={value} locale={locale}
+            label={legend} onChange={onChange} reveal={window.reveal} />
+        </div>
+      </div>
     </div>
-    <span className="ui-timeline-days__legend" id={legend}>Actions per day</span>
   </div>;
 }
