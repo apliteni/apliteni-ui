@@ -1,0 +1,546 @@
+[
+  {
+    "variant": "a",
+    "theme": "light",
+    "breaks": [
+      {
+        "element": "button#theme \"Dark\"",
+        "item": "Fitts",
+        "value": "54x32 px"
+      },
+      {
+        "element": "button#days \"All days\"",
+        "item": "Fitts",
+        "value": "97x32 px"
+      },
+      {
+        "element": "button#prev \"Previous days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      },
+      {
+        "element": "button#next \"Next days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      }
+    ],
+    "notes": [
+      {
+        "element": "main \"Activity log Dark All days 1 Oct \u2013 8\"",
+        "item": 4,
+        "value": "153 words"
+      }
+    ],
+    "width": 390
+  },
+  {
+    "variant": "a",
+    "theme": "light",
+    "breaks": [
+      {
+        "element": "button#theme \"Dark\"",
+        "item": "Fitts",
+        "value": "54x32 px"
+      },
+      {
+        "element": "button#days \"All days\"",
+        "item": "Fitts",
+        "value": "97x32 px"
+      },
+      {
+        "element": "button#prev \"Previous days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      },
+      {
+        "element": "button#next \"Next days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      }
+    ],
+    "notes": [
+      {
+        "element": "main \"Activity log Dark All days 22 Sept \u2013\"",
+        "item": 4,
+        "value": "164 words"
+      }
+    ],
+    "width": 820
+  },
+  {
+    "variant": "a",
+    "theme": "light",
+    "breaks": [
+      {
+        "element": "button#theme \"Dark\"",
+        "item": "Fitts",
+        "value": "54x32 px"
+      },
+      {
+        "element": "button#days \"All days\"",
+        "item": "Fitts",
+        "value": "97x32 px"
+      },
+      {
+        "element": "button#prev \"Previous days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      },
+      {
+        "element": "button#next \"Next days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      }
+    ],
+    "notes": [
+      {
+        "element": "main \"Activity log Dark All days 15 Sept \u2013\"",
+        "item": 4,
+        "value": "172 words"
+      }
+    ],
+    "width": 1440
+  },
+  {
+    "variant": "a",
+    "theme": "light",
+    "breaks": [
+      {
+        "element": "button#theme \"Dark\"",
+        "item": "Fitts",
+        "value": "54x32 px"
+      },
+      {
+        "element": "button#days \"All days\"",
+        "item": "Fitts",
+        "value": "97x32 px"
+      },
+      {
+        "element": "button#prev \"Previous days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      },
+      {
+        "element": "button#next \"Next days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      }
+    ],
+    "notes": [
+      {
+        "element": "main \"Activity log Dark All days 15 Sept \u2013\"",
+        "item": 4,
+        "value": "172 words"
+      }
+    ],
+    "width": 2560
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "breaks": [
+      {
+        "element": "button#theme \"Light\"",
+        "item": "Fitts",
+        "value": "55x32 px"
+      },
+      {
+        "element": "button#days \"All days\"",
+        "item": "Fitts",
+        "value": "97x32 px"
+      },
+      {
+        "element": "button#prev \"Previous days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      },
+      {
+        "element": "button#next \"Next days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      }
+    ],
+    "notes": [
+      {
+        "element": "main \"Activity log Light All days 1 Oct \u2013 \"",
+        "item": 4,
+        "value": "153 words"
+      }
+    ],
+    "width": 390
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "breaks": [
+      {
+        "element": "button#theme \"Light\"",
+        "item": "Fitts",
+        "value": "55x32 px"
+      },
+      {
+        "element": "button#days \"All days\"",
+        "item": "Fitts",
+        "value": "97x32 px"
+      },
+      {
+        "element": "button#prev \"Previous days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      },
+      {
+        "element": "button#next \"Next days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      }
+    ],
+    "notes": [
+      {
+        "element": "main \"Activity log Light All days 22 Sept \"",
+        "item": 4,
+        "value": "164 words"
+      }
+    ],
+    "width": 820
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "breaks": [
+      {
+        "element": "button#theme \"Light\"",
+        "item": "Fitts",
+        "value": "55x32 px"
+      },
+      {
+        "element": "button#days \"All days\"",
+        "item": "Fitts",
+        "value": "97x32 px"
+      },
+      {
+        "element": "button#prev \"Previous days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      },
+      {
+        "element": "button#next \"Next days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      }
+    ],
+    "notes": [
+      {
+        "element": "main \"Activity log Light All days 15 Sept \"",
+        "item": 4,
+        "value": "172 words"
+      }
+    ],
+    "width": 1440
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "breaks": [
+      {
+        "element": "button#theme \"Light\"",
+        "item": "Fitts",
+        "value": "55x32 px"
+      },
+      {
+        "element": "button#days \"All days\"",
+        "item": "Fitts",
+        "value": "97x32 px"
+      },
+      {
+        "element": "button#prev \"Previous days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      },
+      {
+        "element": "button#next \"Next days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      }
+    ],
+    "notes": [
+      {
+        "element": "main \"Activity log Light All days 15 Sept \"",
+        "item": 4,
+        "value": "172 words"
+      }
+    ],
+    "width": 2560
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "breaks": [
+      {
+        "element": "button#theme \"Dark\"",
+        "item": "Fitts",
+        "value": "54x32 px"
+      },
+      {
+        "element": "button#days \"All days\"",
+        "item": "Fitts",
+        "value": "97x32 px"
+      },
+      {
+        "element": "button#prev \"Previous days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      },
+      {
+        "element": "button#next \"Next days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      }
+    ],
+    "notes": [
+      {
+        "element": "main \"Activity log Dark All days 2 Oct \u2013 8\"",
+        "item": 4,
+        "value": "165 words"
+      }
+    ],
+    "width": 390
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "breaks": [
+      {
+        "element": "button#theme \"Dark\"",
+        "item": "Fitts",
+        "value": "54x32 px"
+      },
+      {
+        "element": "button#days \"All days\"",
+        "item": "Fitts",
+        "value": "97x32 px"
+      },
+      {
+        "element": "button#prev \"Previous days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      },
+      {
+        "element": "button#next \"Next days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      }
+    ],
+    "notes": [
+      {
+        "element": "main \"Activity log Dark All days 2 Oct \u2013 8\"",
+        "item": 4,
+        "value": "165 words"
+      }
+    ],
+    "width": 820
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "breaks": [
+      {
+        "element": "button#theme \"Dark\"",
+        "item": "Fitts",
+        "value": "54x32 px"
+      },
+      {
+        "element": "button#days \"All days\"",
+        "item": "Fitts",
+        "value": "97x32 px"
+      },
+      {
+        "element": "button#prev \"Previous days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      },
+      {
+        "element": "button#next \"Next days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      }
+    ],
+    "notes": [
+      {
+        "element": "main \"Activity log Dark All days 2 Oct \u2013 8\"",
+        "item": 4,
+        "value": "165 words"
+      }
+    ],
+    "width": 1440
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "breaks": [
+      {
+        "element": "button#theme \"Dark\"",
+        "item": "Fitts",
+        "value": "54x32 px"
+      },
+      {
+        "element": "button#days \"All days\"",
+        "item": "Fitts",
+        "value": "97x32 px"
+      },
+      {
+        "element": "button#prev \"Previous days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      },
+      {
+        "element": "button#next \"Next days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      }
+    ],
+    "notes": [
+      {
+        "element": "main \"Activity log Dark All days 2 Oct \u2013 8\"",
+        "item": 4,
+        "value": "165 words"
+      }
+    ],
+    "width": 2560
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "breaks": [
+      {
+        "element": "button#theme \"Light\"",
+        "item": "Fitts",
+        "value": "55x32 px"
+      },
+      {
+        "element": "button#days \"All days\"",
+        "item": "Fitts",
+        "value": "97x32 px"
+      },
+      {
+        "element": "button#prev \"Previous days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      },
+      {
+        "element": "button#next \"Next days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      }
+    ],
+    "notes": [
+      {
+        "element": "main \"Activity log Light All days 2 Oct \u2013 \"",
+        "item": 4,
+        "value": "165 words"
+      }
+    ],
+    "width": 390
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "breaks": [
+      {
+        "element": "button#theme \"Light\"",
+        "item": "Fitts",
+        "value": "55x32 px"
+      },
+      {
+        "element": "button#days \"All days\"",
+        "item": "Fitts",
+        "value": "97x32 px"
+      },
+      {
+        "element": "button#prev \"Previous days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      },
+      {
+        "element": "button#next \"Next days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      }
+    ],
+    "notes": [
+      {
+        "element": "main \"Activity log Light All days 2 Oct \u2013 \"",
+        "item": 4,
+        "value": "165 words"
+      }
+    ],
+    "width": 820
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "breaks": [
+      {
+        "element": "button#theme \"Light\"",
+        "item": "Fitts",
+        "value": "55x32 px"
+      },
+      {
+        "element": "button#days \"All days\"",
+        "item": "Fitts",
+        "value": "97x32 px"
+      },
+      {
+        "element": "button#prev \"Previous days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      },
+      {
+        "element": "button#next \"Next days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      }
+    ],
+    "notes": [
+      {
+        "element": "main \"Activity log Light All days 2 Oct \u2013 \"",
+        "item": 4,
+        "value": "165 words"
+      }
+    ],
+    "width": 1440
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "breaks": [
+      {
+        "element": "button#theme \"Light\"",
+        "item": "Fitts",
+        "value": "55x32 px"
+      },
+      {
+        "element": "button#days \"All days\"",
+        "item": "Fitts",
+        "value": "97x32 px"
+      },
+      {
+        "element": "button#prev \"Previous days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      },
+      {
+        "element": "button#next \"Next days\"",
+        "item": "Fitts",
+        "value": "32x32 px"
+      }
+    ],
+    "notes": [
+      {
+        "element": "main \"Activity log Light All days 2 Oct \u2013 \"",
+        "item": 4,
+        "value": "165 words"
+      }
+    ],
+    "width": 2560
+  }
+]

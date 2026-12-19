@@ -1,0 +1,506 @@
+[
+  {
+    "variant": "a",
+    "theme": "light",
+    "state": "none",
+    "width": 390,
+    "clear": false,
+    "day": {
+      "h": 96,
+      "w": 44.75,
+      "x": 16,
+      "y": 176
+    },
+    "days": 8,
+    "fonts": "loaded",
+    "horizontal": false,
+    "plot": {
+      "h": 96,
+      "w": 358,
+      "x": 16,
+      "y": 176
+    },
+    "results": {
+      "h": 840,
+      "w": 358,
+      "x": 16,
+      "y": 368
+    },
+    "tip": null
+  },
+  {
+    "variant": "a",
+    "theme": "light",
+    "state": "none",
+    "width": 1280,
+    "clear": false,
+    "day": {
+      "h": 96,
+      "w": 45.328125,
+      "x": 88.5,
+      "y": 176
+    },
+    "days": 24,
+    "fonts": "loaded",
+    "horizontal": false,
+    "plot": {
+      "h": 96,
+      "w": 1088,
+      "x": 88.5,
+      "y": 176
+    },
+    "results": {
+      "h": 840,
+      "w": 1088,
+      "x": 88.5,
+      "y": 368
+    },
+    "tip": null
+  },
+  {
+    "variant": "a",
+    "theme": "light",
+    "state": "chosen",
+    "width": 390,
+    "clear": true,
+    "day": {
+      "h": 96,
+      "w": 44.75,
+      "x": 16,
+      "y": 176
+    },
+    "days": 8,
+    "fonts": "loaded",
+    "horizontal": false,
+    "plot": {
+      "h": 96,
+      "w": 358,
+      "x": 16,
+      "y": 176
+    },
+    "results": {
+      "h": 264,
+      "w": 358,
+      "x": 16,
+      "y": 368
+    },
+    "tip": {
+      "h": 62,
+      "w": 114.296875,
+      "x": 204.9765625,
+      "y": 280
+    }
+  },
+  {
+    "variant": "a",
+    "theme": "light",
+    "state": "chosen",
+    "width": 1280,
+    "clear": true,
+    "day": {
+      "h": 96,
+      "w": 45.328125,
+      "x": 88.5,
+      "y": 176
+    },
+    "days": 24,
+    "fonts": "loaded",
+    "horizontal": false,
+    "plot": {
+      "h": 96,
+      "w": 1088,
+      "x": 88.5,
+      "y": 176
+    },
+    "results": {
+      "h": 264,
+      "w": 1088,
+      "x": 88.5,
+      "y": 368
+    },
+    "tip": {
+      "h": 62,
+      "w": 114.296875,
+      "x": 1006.0078125,
+      "y": 280
+    }
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "state": "none",
+    "width": 390,
+    "clear": false,
+    "day": {
+      "h": 96,
+      "w": 44.75,
+      "x": 16,
+      "y": 176
+    },
+    "days": 8,
+    "fonts": "loaded",
+    "horizontal": false,
+    "plot": {
+      "h": 96,
+      "w": 358,
+      "x": 16,
+      "y": 176
+    },
+    "results": {
+      "h": 840,
+      "w": 358,
+      "x": 16,
+      "y": 368
+    },
+    "tip": null
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "state": "none",
+    "width": 1280,
+    "clear": false,
+    "day": {
+      "h": 96,
+      "w": 45.328125,
+      "x": 88.5,
+      "y": 176
+    },
+    "days": 24,
+    "fonts": "loaded",
+    "horizontal": false,
+    "plot": {
+      "h": 96,
+      "w": 1088,
+      "x": 88.5,
+      "y": 176
+    },
+    "results": {
+      "h": 840,
+      "w": 1088,
+      "x": 88.5,
+      "y": 368
+    },
+    "tip": null
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "state": "chosen",
+    "width": 390,
+    "clear": true,
+    "day": {
+      "h": 96,
+      "w": 44.75,
+      "x": 16,
+      "y": 176
+    },
+    "days": 8,
+    "fonts": "loaded",
+    "horizontal": false,
+    "plot": {
+      "h": 96,
+      "w": 358,
+      "x": 16,
+      "y": 176
+    },
+    "results": {
+      "h": 264,
+      "w": 358,
+      "x": 16,
+      "y": 368
+    },
+    "tip": {
+      "h": 62,
+      "w": 114.296875,
+      "x": 204.9765625,
+      "y": 280
+    }
+  },
+  {
+    "variant": "a",
+    "theme": "dark",
+    "state": "chosen",
+    "width": 1280,
+    "clear": true,
+    "day": {
+      "h": 96,
+      "w": 45.328125,
+      "x": 88.5,
+      "y": 176
+    },
+    "days": 24,
+    "fonts": "loaded",
+    "horizontal": false,
+    "plot": {
+      "h": 96,
+      "w": 1088,
+      "x": 88.5,
+      "y": 176
+    },
+    "results": {
+      "h": 264,
+      "w": 1088,
+      "x": 88.5,
+      "y": 368
+    },
+    "tip": {
+      "h": 62,
+      "w": 114.296875,
+      "x": 1006.0078125,
+      "y": 280
+    }
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "state": "none",
+    "width": 390,
+    "clear": false,
+    "day": {
+      "h": 124,
+      "w": 51.140625,
+      "x": 16,
+      "y": 176
+    },
+    "days": 7,
+    "fonts": "loaded",
+    "horizontal": false,
+    "plot": {
+      "h": 124,
+      "w": 358,
+      "x": 16,
+      "y": 176
+    },
+    "results": {
+      "h": 840,
+      "w": 358,
+      "x": 16,
+      "y": 396
+    },
+    "tip": null
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "state": "none",
+    "width": 1280,
+    "clear": false,
+    "day": {
+      "h": 124,
+      "w": 80,
+      "x": 88.5,
+      "y": 176
+    },
+    "days": 7,
+    "fonts": "loaded",
+    "horizontal": false,
+    "plot": {
+      "h": 124,
+      "w": 560,
+      "x": 88.5,
+      "y": 176
+    },
+    "results": {
+      "h": 840,
+      "w": 1088,
+      "x": 88.5,
+      "y": 396
+    },
+    "tip": null
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "state": "chosen",
+    "width": 390,
+    "clear": true,
+    "day": {
+      "h": 124,
+      "w": 51.140625,
+      "x": 16,
+      "y": 176
+    },
+    "days": 7,
+    "fonts": "loaded",
+    "horizontal": false,
+    "plot": {
+      "h": 124,
+      "w": 358,
+      "x": 16,
+      "y": 176
+    },
+    "results": {
+      "h": 264,
+      "w": 358,
+      "x": 16,
+      "y": 396
+    },
+    "tip": {
+      "h": 62,
+      "w": 114.296875,
+      "x": 188.9765625,
+      "y": 308
+    }
+  },
+  {
+    "variant": "b",
+    "theme": "light",
+    "state": "chosen",
+    "width": 1280,
+    "clear": true,
+    "day": {
+      "h": 124,
+      "w": 80,
+      "x": 88.5,
+      "y": 176
+    },
+    "days": 7,
+    "fonts": "loaded",
+    "horizontal": false,
+    "plot": {
+      "h": 124,
+      "w": 560,
+      "x": 88.5,
+      "y": 176
+    },
+    "results": {
+      "h": 264,
+      "w": 1088,
+      "x": 88.5,
+      "y": 396
+    },
+    "tip": {
+      "h": 62,
+      "w": 114.296875,
+      "x": 391.3515625,
+      "y": 308
+    }
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "state": "none",
+    "width": 390,
+    "clear": false,
+    "day": {
+      "h": 124,
+      "w": 51.140625,
+      "x": 16,
+      "y": 176
+    },
+    "days": 7,
+    "fonts": "loaded",
+    "horizontal": false,
+    "plot": {
+      "h": 124,
+      "w": 358,
+      "x": 16,
+      "y": 176
+    },
+    "results": {
+      "h": 840,
+      "w": 358,
+      "x": 16,
+      "y": 396
+    },
+    "tip": null
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "state": "none",
+    "width": 1280,
+    "clear": false,
+    "day": {
+      "h": 124,
+      "w": 80,
+      "x": 88.5,
+      "y": 176
+    },
+    "days": 7,
+    "fonts": "loaded",
+    "horizontal": false,
+    "plot": {
+      "h": 124,
+      "w": 560,
+      "x": 88.5,
+      "y": 176
+    },
+    "results": {
+      "h": 840,
+      "w": 1088,
+      "x": 88.5,
+      "y": 396
+    },
+    "tip": null
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "state": "chosen",
+    "width": 390,
+    "clear": true,
+    "day": {
+      "h": 124,
+      "w": 51.140625,
+      "x": 16,
+      "y": 176
+    },
+    "days": 7,
+    "fonts": "loaded",
+    "horizontal": false,
+    "plot": {
+      "h": 124,
+      "w": 358,
+      "x": 16,
+      "y": 176
+    },
+    "results": {
+      "h": 264,
+      "w": 358,
+      "x": 16,
+      "y": 396
+    },
+    "tip": {
+      "h": 62,
+      "w": 114.296875,
+      "x": 188.9765625,
+      "y": 308
+    }
+  },
+  {
+    "variant": "b",
+    "theme": "dark",
+    "state": "chosen",
+    "width": 1280,
+    "clear": true,
+    "day": {
+      "h": 124,
+      "w": 80,
+      "x": 88.5,
+      "y": 176
+    },
+    "days": 7,
+    "fonts": "loaded",
+    "horizontal": false,
+    "plot": {
+      "h": 124,
+      "w": 560,
+      "x": 88.5,
+      "y": 176
+    },
+    "results": {
+      "h": 264,
+      "w": 1088,
+      "x": 88.5,
+      "y": 396
+    },
+    "tip": {
+      "h": 62,
+      "w": 114.296875,
+      "x": 391.3515625,
+      "y": 308
+    }
+  }
+]

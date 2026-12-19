@@ -1,0 +1,722 @@
+[
+  {
+    "theme": "light",
+    "state": "none",
+    "width": 390,
+    "horizontalOverflow": 0,
+    "clipped": [
+      {
+        "tag": "p",
+        "id": "",
+        "class": "ui-sr",
+        "x": 15,
+        "y": 1155.5,
+        "width": 1,
+        "height": 1
+      }
+    ],
+    "overlapCount": 11,
+    "readoutOverlaps": []
+  },
+  {
+    "theme": "light",
+    "state": "none",
+    "width": 820,
+    "horizontalOverflow": 0,
+    "clipped": [
+      {
+        "tag": "div",
+        "id": "",
+        "class": "ui-dropdown__panel ui-datepicker__panel",
+        "x": 16,
+        "y": 103,
+        "width": 285.3,
+        "height": 0
+      },
+      {
+        "tag": "p",
+        "id": "",
+        "class": "ui-sr",
+        "x": 15,
+        "y": 1155.5,
+        "width": 1,
+        "height": 1
+      }
+    ],
+    "overlapCount": 947,
+    "readoutOverlaps": []
+  },
+  {
+    "theme": "light",
+    "state": "none",
+    "width": 1280,
+    "horizontalOverflow": 0,
+    "clipped": [
+      {
+        "tag": "div",
+        "id": "",
+        "class": "ui-dropdown__panel ui-datepicker__panel",
+        "x": 88.5,
+        "y": 103,
+        "width": 285.3,
+        "height": 0
+      },
+      {
+        "tag": "p",
+        "id": "",
+        "class": "ui-sr",
+        "x": 87.5,
+        "y": 1155.5,
+        "width": 1,
+        "height": 1
+      }
+    ],
+    "overlapCount": 951,
+    "readoutOverlaps": []
+  },
+  {
+    "theme": "light",
+    "state": "chosen",
+    "width": 390,
+    "horizontalOverflow": 0,
+    "clipped": [
+      {
+        "tag": "p",
+        "id": "",
+        "class": "ui-sr",
+        "x": 15,
+        "y": 564,
+        "width": 1,
+        "height": 1
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "class": "ui-sr",
+        "x": 15,
+        "y": 564,
+        "width": 1,
+        "height": 1
+      }
+    ],
+    "overlapCount": 9,
+    "readoutOverlaps": [
+      [
+        {
+          "tag": "div",
+          "id": "",
+          "class": "ui-timeline-days__months",
+          "x": 56,
+          "y": 216,
+          "width": 278,
+          "height": 20
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "class": "ui-tip is-open is-below",
+          "x": 190.0,
+          "y": 220,
+          "width": 114.3,
+          "height": 62
+        }
+      ],
+      [
+        {
+          "tag": "span",
+          "id": "",
+          "class": "",
+          "x": 56,
+          "y": 216,
+          "width": 139,
+          "height": 20
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "class": "ui-tip is-open is-below",
+          "x": 190.0,
+          "y": 220,
+          "width": 114.3,
+          "height": 62
+        }
+      ],
+      [
+        {
+          "tag": "span",
+          "id": "",
+          "class": "ui-tip is-open is-below",
+          "x": 190.0,
+          "y": 220,
+          "width": 114.3,
+          "height": 62
+        },
+        {
+          "tag": "span",
+          "id": "_r_0_",
+          "class": "ui-timeline-days__legend",
+          "x": 16,
+          "y": 252,
+          "width": 358,
+          "height": 20
+        }
+      ]
+    ]
+  },
+  {
+    "theme": "light",
+    "state": "chosen",
+    "width": 820,
+    "horizontalOverflow": 0,
+    "clipped": [
+      {
+        "tag": "div",
+        "id": "",
+        "class": "ui-dropdown__panel ui-datepicker__panel",
+        "x": 16,
+        "y": 103,
+        "width": 285.3,
+        "height": 0
+      },
+      {
+        "tag": "p",
+        "id": "",
+        "class": "ui-sr",
+        "x": 15,
+        "y": 564,
+        "width": 1,
+        "height": 1
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "class": "ui-sr",
+        "x": 15,
+        "y": 564,
+        "width": 1,
+        "height": 1
+      }
+    ],
+    "overlapCount": 942,
+    "readoutOverlaps": [
+      [
+        {
+          "tag": "div",
+          "id": "",
+          "class": "ui-timeline-days__months",
+          "x": 56,
+          "y": 216,
+          "width": 708,
+          "height": 20
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "class": "ui-tip is-open is-below",
+          "x": 626.4,
+          "y": 220,
+          "width": 114.3,
+          "height": 62
+        }
+      ],
+      [
+        {
+          "tag": "span",
+          "id": "",
+          "class": "",
+          "x": 506.5,
+          "y": 216,
+          "width": 128.7,
+          "height": 20
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "class": "ui-tip is-open is-below",
+          "x": 626.4,
+          "y": 220,
+          "width": 114.3,
+          "height": 62
+        }
+      ],
+      [
+        {
+          "tag": "span",
+          "id": "",
+          "class": "ui-tip is-open is-below",
+          "x": 626.4,
+          "y": 220,
+          "width": 114.3,
+          "height": 62
+        },
+        {
+          "tag": "span",
+          "id": "_r_0_",
+          "class": "ui-timeline-days__legend",
+          "x": 16,
+          "y": 252,
+          "width": 788,
+          "height": 20
+        }
+      ]
+    ]
+  },
+  {
+    "theme": "light",
+    "state": "chosen",
+    "width": 1280,
+    "horizontalOverflow": 0,
+    "clipped": [
+      {
+        "tag": "div",
+        "id": "",
+        "class": "ui-dropdown__panel ui-datepicker__panel",
+        "x": 88.5,
+        "y": 103,
+        "width": 285.3,
+        "height": 0
+      },
+      {
+        "tag": "p",
+        "id": "",
+        "class": "ui-sr",
+        "x": 87.5,
+        "y": 564,
+        "width": 1,
+        "height": 1
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "class": "ui-sr",
+        "x": 87.5,
+        "y": 564,
+        "width": 1,
+        "height": 1
+      }
+    ],
+    "overlapCount": 951,
+    "readoutOverlaps": [
+      [
+        {
+          "tag": "div",
+          "id": "",
+          "class": "ui-timeline-days__months",
+          "x": 128.5,
+          "y": 216,
+          "width": 1008,
+          "height": 20
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "class": "ui-tip is-open is-below",
+          "x": 998.0,
+          "y": 220,
+          "width": 114.3,
+          "height": 62
+        }
+      ],
+      [
+        {
+          "tag": "span",
+          "id": "",
+          "class": "",
+          "x": 876.4,
+          "y": 216,
+          "width": 130.1,
+          "height": 20
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "class": "ui-tip is-open is-below",
+          "x": 998.0,
+          "y": 220,
+          "width": 114.3,
+          "height": 62
+        }
+      ],
+      [
+        {
+          "tag": "span",
+          "id": "",
+          "class": "ui-tip is-open is-below",
+          "x": 998.0,
+          "y": 220,
+          "width": 114.3,
+          "height": 62
+        },
+        {
+          "tag": "span",
+          "id": "_r_0_",
+          "class": "ui-timeline-days__legend",
+          "x": 88.5,
+          "y": 252,
+          "width": 1088,
+          "height": 20
+        }
+      ]
+    ]
+  },
+  {
+    "theme": "dark",
+    "state": "none",
+    "width": 390,
+    "horizontalOverflow": 0,
+    "clipped": [
+      {
+        "tag": "p",
+        "id": "",
+        "class": "ui-sr",
+        "x": 15,
+        "y": 1155.5,
+        "width": 1,
+        "height": 1
+      }
+    ],
+    "overlapCount": 11,
+    "readoutOverlaps": []
+  },
+  {
+    "theme": "dark",
+    "state": "none",
+    "width": 820,
+    "horizontalOverflow": 0,
+    "clipped": [
+      {
+        "tag": "div",
+        "id": "",
+        "class": "ui-dropdown__panel ui-datepicker__panel",
+        "x": 16,
+        "y": 103,
+        "width": 285.3,
+        "height": 0
+      },
+      {
+        "tag": "p",
+        "id": "",
+        "class": "ui-sr",
+        "x": 15,
+        "y": 1155.5,
+        "width": 1,
+        "height": 1
+      }
+    ],
+    "overlapCount": 947,
+    "readoutOverlaps": []
+  },
+  {
+    "theme": "dark",
+    "state": "none",
+    "width": 1280,
+    "horizontalOverflow": 0,
+    "clipped": [
+      {
+        "tag": "div",
+        "id": "",
+        "class": "ui-dropdown__panel ui-datepicker__panel",
+        "x": 88.5,
+        "y": 103,
+        "width": 285.3,
+        "height": 0
+      },
+      {
+        "tag": "p",
+        "id": "",
+        "class": "ui-sr",
+        "x": 87.5,
+        "y": 1155.5,
+        "width": 1,
+        "height": 1
+      }
+    ],
+    "overlapCount": 951,
+    "readoutOverlaps": []
+  },
+  {
+    "theme": "dark",
+    "state": "chosen",
+    "width": 390,
+    "horizontalOverflow": 0,
+    "clipped": [
+      {
+        "tag": "p",
+        "id": "",
+        "class": "ui-sr",
+        "x": 15,
+        "y": 564,
+        "width": 1,
+        "height": 1
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "class": "ui-sr",
+        "x": 15,
+        "y": 564,
+        "width": 1,
+        "height": 1
+      }
+    ],
+    "overlapCount": 9,
+    "readoutOverlaps": [
+      [
+        {
+          "tag": "div",
+          "id": "",
+          "class": "ui-timeline-days__months",
+          "x": 56,
+          "y": 216,
+          "width": 278,
+          "height": 20
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "class": "ui-tip is-open is-below",
+          "x": 190.0,
+          "y": 220,
+          "width": 114.3,
+          "height": 62
+        }
+      ],
+      [
+        {
+          "tag": "span",
+          "id": "",
+          "class": "",
+          "x": 56,
+          "y": 216,
+          "width": 139,
+          "height": 20
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "class": "ui-tip is-open is-below",
+          "x": 190.0,
+          "y": 220,
+          "width": 114.3,
+          "height": 62
+        }
+      ],
+      [
+        {
+          "tag": "span",
+          "id": "",
+          "class": "ui-tip is-open is-below",
+          "x": 190.0,
+          "y": 220,
+          "width": 114.3,
+          "height": 62
+        },
+        {
+          "tag": "span",
+          "id": "_r_0_",
+          "class": "ui-timeline-days__legend",
+          "x": 16,
+          "y": 252,
+          "width": 358,
+          "height": 20
+        }
+      ]
+    ]
+  },
+  {
+    "theme": "dark",
+    "state": "chosen",
+    "width": 820,
+    "horizontalOverflow": 0,
+    "clipped": [
+      {
+        "tag": "div",
+        "id": "",
+        "class": "ui-dropdown__panel ui-datepicker__panel",
+        "x": 16,
+        "y": 103,
+        "width": 285.3,
+        "height": 0
+      },
+      {
+        "tag": "p",
+        "id": "",
+        "class": "ui-sr",
+        "x": 15,
+        "y": 564,
+        "width": 1,
+        "height": 1
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "class": "ui-sr",
+        "x": 15,
+        "y": 564,
+        "width": 1,
+        "height": 1
+      }
+    ],
+    "overlapCount": 942,
+    "readoutOverlaps": [
+      [
+        {
+          "tag": "div",
+          "id": "",
+          "class": "ui-timeline-days__months",
+          "x": 56,
+          "y": 216,
+          "width": 708,
+          "height": 20
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "class": "ui-tip is-open is-below",
+          "x": 626.4,
+          "y": 220,
+          "width": 114.3,
+          "height": 62
+        }
+      ],
+      [
+        {
+          "tag": "span",
+          "id": "",
+          "class": "",
+          "x": 506.5,
+          "y": 216,
+          "width": 128.7,
+          "height": 20
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "class": "ui-tip is-open is-below",
+          "x": 626.4,
+          "y": 220,
+          "width": 114.3,
+          "height": 62
+        }
+      ],
+      [
+        {
+          "tag": "span",
+          "id": "",
+          "class": "ui-tip is-open is-below",
+          "x": 626.4,
+          "y": 220,
+          "width": 114.3,
+          "height": 62
+        },
+        {
+          "tag": "span",
+          "id": "_r_0_",
+          "class": "ui-timeline-days__legend",
+          "x": 16,
+          "y": 252,
+          "width": 788,
+          "height": 20
+        }
+      ]
+    ]
+  },
+  {
+    "theme": "dark",
+    "state": "chosen",
+    "width": 1280,
+    "horizontalOverflow": 0,
+    "clipped": [
+      {
+        "tag": "div",
+        "id": "",
+        "class": "ui-dropdown__panel ui-datepicker__panel",
+        "x": 88.5,
+        "y": 103,
+        "width": 285.3,
+        "height": 0
+      },
+      {
+        "tag": "p",
+        "id": "",
+        "class": "ui-sr",
+        "x": 87.5,
+        "y": 564,
+        "width": 1,
+        "height": 1
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "class": "ui-sr",
+        "x": 87.5,
+        "y": 564,
+        "width": 1,
+        "height": 1
+      }
+    ],
+    "overlapCount": 951,
+    "readoutOverlaps": [
+      [
+        {
+          "tag": "div",
+          "id": "",
+          "class": "ui-timeline-days__months",
+          "x": 128.5,
+          "y": 216,
+          "width": 1008,
+          "height": 20
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "class": "ui-tip is-open is-below",
+          "x": 998.0,
+          "y": 220,
+          "width": 114.3,
+          "height": 62
+        }
+      ],
+      [
+        {
+          "tag": "span",
+          "id": "",
+          "class": "",
+          "x": 876.4,
+          "y": 216,
+          "width": 130.1,
+          "height": 20
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "class": "ui-tip is-open is-below",
+          "x": 998.0,
+          "y": 220,
+          "width": 114.3,
+          "height": 62
+        }
+      ],
+      [
+        {
+          "tag": "span",
+          "id": "",
+          "class": "ui-tip is-open is-below",
+          "x": 998.0,
+          "y": 220,
+          "width": 114.3,
+          "height": 62
+        },
+        {
+          "tag": "span",
+          "id": "_r_0_",
+          "class": "ui-timeline-days__legend",
+          "x": 88.5,
+          "y": 252,
+          "width": 1088,
+          "height": 20
+        }
+      ]
+    ]
+  }
+]

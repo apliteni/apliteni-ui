@@ -1,0 +1,37 @@
+{
+  "axeVersion": "4.12.1",
+  "counts": {
+    "inapplicable": 55,
+    "incomplete": 1,
+    "passes": 34,
+    "violations": 0
+  },
+  "incomplete": [
+    {
+      "help": "ARIA attributes must conform to valid values",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.12/aria-valid-attr-value?application=axeAPI",
+      "id": "aria-valid-attr-value",
+      "impact": "critical",
+      "nodeCount": 1,
+      "nodes": [
+        {
+          "failureSummary": "Fix all of the following:\n  Unable to determine if aria-controls referenced ID exists on the page while using aria-haspopup: aria-controls=\"calendar\"",
+          "html": "<button class=\"ui-btn ui-btn--sm\" id=\"days\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-controls=\"calendar\">6 Oct, 2026 <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg></button>",
+          "target": [
+            "#days"
+          ]
+        }
+      ],
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-7.1.1"
+      ]
+    }
+  ],
+  "violations": []
+}

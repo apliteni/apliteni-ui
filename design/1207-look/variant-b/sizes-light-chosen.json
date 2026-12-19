@@ -1,0 +1,412 @@
+{
+  "sizes": [
+    {
+      "width": 320,
+      "height": 800,
+      "overflow": [],
+      "clipped": [],
+      "overlaps": [
+        [
+          {
+            "tag": "li",
+            "id": "",
+            "class": "ui-timeline__event",
+            "x": 16,
+            "y": 396,
+            "width": 288,
+            "height": 72
+          },
+          {
+            "tag": "span",
+            "id": "",
+            "class": "ui-timeline__marker ui-timeline__marker--kind",
+            "x": 16,
+            "y": 467.8,
+            "width": 20,
+            "height": 20
+          }
+        ],
+        [
+          {
+            "tag": "li",
+            "id": "",
+            "class": "ui-timeline__event",
+            "x": 16,
+            "y": 468,
+            "width": 288,
+            "height": 72
+          },
+          {
+            "tag": "span",
+            "id": "",
+            "class": "ui-timeline__marker ui-timeline__marker--kind",
+            "x": 16,
+            "y": 539.8,
+            "width": 20,
+            "height": 20
+          }
+        ],
+        [
+          {
+            "tag": "li",
+            "id": "",
+            "class": "ui-timeline__event",
+            "x": 16,
+            "y": 540,
+            "width": 288,
+            "height": 72
+          },
+          {
+            "tag": "span",
+            "id": "",
+            "class": "ui-timeline__marker ui-timeline__marker--kind",
+            "x": 16,
+            "y": 611.8,
+            "width": 20,
+            "height": 20
+          }
+        ]
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": [],
+      "clipped": [],
+      "overlaps": [
+        [
+          {
+            "tag": "li",
+            "id": "",
+            "class": "ui-timeline__event",
+            "x": 16,
+            "y": 396,
+            "width": 358,
+            "height": 72
+          },
+          {
+            "tag": "span",
+            "id": "",
+            "class": "ui-timeline__marker ui-timeline__marker--kind",
+            "x": 16,
+            "y": 467.8,
+            "width": 20,
+            "height": 20
+          }
+        ],
+        [
+          {
+            "tag": "li",
+            "id": "",
+            "class": "ui-timeline__event",
+            "x": 16,
+            "y": 468,
+            "width": 358,
+            "height": 72
+          },
+          {
+            "tag": "span",
+            "id": "",
+            "class": "ui-timeline__marker ui-timeline__marker--kind",
+            "x": 16,
+            "y": 539.8,
+            "width": 20,
+            "height": 20
+          }
+        ],
+        [
+          {
+            "tag": "li",
+            "id": "",
+            "class": "ui-timeline__event",
+            "x": 16,
+            "y": 540,
+            "width": 358,
+            "height": 72
+          },
+          {
+            "tag": "span",
+            "id": "",
+            "class": "ui-timeline__marker ui-timeline__marker--kind",
+            "x": 16,
+            "y": 611.8,
+            "width": 20,
+            "height": 20
+          }
+        ]
+      ]
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "overflow": [],
+      "clipped": [],
+      "overlaps": [
+        [
+          {
+            "tag": "li",
+            "id": "",
+            "class": "ui-timeline__event",
+            "x": 16,
+            "y": 396,
+            "width": 788,
+            "height": 72
+          },
+          {
+            "tag": "span",
+            "id": "",
+            "class": "ui-timeline__marker ui-timeline__marker--kind",
+            "x": 16,
+            "y": 467.8,
+            "width": 20,
+            "height": 20
+          }
+        ],
+        [
+          {
+            "tag": "li",
+            "id": "",
+            "class": "ui-timeline__event",
+            "x": 16,
+            "y": 468,
+            "width": 788,
+            "height": 72
+          },
+          {
+            "tag": "span",
+            "id": "",
+            "class": "ui-timeline__marker ui-timeline__marker--kind",
+            "x": 16,
+            "y": 539.8,
+            "width": 20,
+            "height": 20
+          }
+        ],
+        [
+          {
+            "tag": "li",
+            "id": "",
+            "class": "ui-timeline__event",
+            "x": 16,
+            "y": 540,
+            "width": 788,
+            "height": 72
+          },
+          {
+            "tag": "span",
+            "id": "",
+            "class": "ui-timeline__marker ui-timeline__marker--kind",
+            "x": 16,
+            "y": 611.8,
+            "width": 20,
+            "height": 20
+          }
+        ]
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "overflow": [],
+      "clipped": [],
+      "overlaps": [
+        [
+          {
+            "tag": "li",
+            "id": "",
+            "class": "ui-timeline__event",
+            "x": 88.5,
+            "y": 396,
+            "width": 1088,
+            "height": 72
+          },
+          {
+            "tag": "span",
+            "id": "",
+            "class": "ui-timeline__marker ui-timeline__marker--kind",
+            "x": 88.5,
+            "y": 467.8,
+            "width": 20,
+            "height": 20
+          }
+        ],
+        [
+          {
+            "tag": "li",
+            "id": "",
+            "class": "ui-timeline__event",
+            "x": 88.5,
+            "y": 468,
+            "width": 1088,
+            "height": 72
+          },
+          {
+            "tag": "span",
+            "id": "",
+            "class": "ui-timeline__marker ui-timeline__marker--kind",
+            "x": 88.5,
+            "y": 539.8,
+            "width": 20,
+            "height": 20
+          }
+        ],
+        [
+          {
+            "tag": "li",
+            "id": "",
+            "class": "ui-timeline__event",
+            "x": 88.5,
+            "y": 540,
+            "width": 1088,
+            "height": 72
+          },
+          {
+            "tag": "span",
+            "id": "",
+            "class": "ui-timeline__marker ui-timeline__marker--kind",
+            "x": 88.5,
+            "y": 611.8,
+            "width": 20,
+            "height": 20
+          }
+        ]
+      ]
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "overflow": [],
+      "clipped": [],
+      "overlaps": [
+        [
+          {
+            "tag": "li",
+            "id": "",
+            "class": "ui-timeline__event",
+            "x": 168.5,
+            "y": 396,
+            "width": 1088,
+            "height": 72
+          },
+          {
+            "tag": "span",
+            "id": "",
+            "class": "ui-timeline__marker ui-timeline__marker--kind",
+            "x": 168.5,
+            "y": 467.8,
+            "width": 20,
+            "height": 20
+          }
+        ],
+        [
+          {
+            "tag": "li",
+            "id": "",
+            "class": "ui-timeline__event",
+            "x": 168.5,
+            "y": 468,
+            "width": 1088,
+            "height": 72
+          },
+          {
+            "tag": "span",
+            "id": "",
+            "class": "ui-timeline__marker ui-timeline__marker--kind",
+            "x": 168.5,
+            "y": 539.8,
+            "width": 20,
+            "height": 20
+          }
+        ],
+        [
+          {
+            "tag": "li",
+            "id": "",
+            "class": "ui-timeline__event",
+            "x": 168.5,
+            "y": 540,
+            "width": 1088,
+            "height": 72
+          },
+          {
+            "tag": "span",
+            "id": "",
+            "class": "ui-timeline__marker ui-timeline__marker--kind",
+            "x": 168.5,
+            "y": 611.8,
+            "width": 20,
+            "height": 20
+          }
+        ]
+      ]
+    },
+    {
+      "width": 2560,
+      "height": 1440,
+      "overflow": [],
+      "clipped": [],
+      "overlaps": [
+        [
+          {
+            "tag": "li",
+            "id": "",
+            "class": "ui-timeline__event",
+            "x": 728.5,
+            "y": 396,
+            "width": 1088,
+            "height": 72
+          },
+          {
+            "tag": "span",
+            "id": "",
+            "class": "ui-timeline__marker ui-timeline__marker--kind",
+            "x": 728.5,
+            "y": 467.8,
+            "width": 20,
+            "height": 20
+          }
+        ],
+        [
+          {
+            "tag": "li",
+            "id": "",
+            "class": "ui-timeline__event",
+            "x": 728.5,
+            "y": 468,
+            "width": 1088,
+            "height": 72
+          },
+          {
+            "tag": "span",
+            "id": "",
+            "class": "ui-timeline__marker ui-timeline__marker--kind",
+            "x": 728.5,
+            "y": 539.8,
+            "width": 20,
+            "height": 20
+          }
+        ],
+        [
+          {
+            "tag": "li",
+            "id": "",
+            "class": "ui-timeline__event",
+            "x": 728.5,
+            "y": 540,
+            "width": 1088,
+            "height": 72
+          },
+          {
+            "tag": "span",
+            "id": "",
+            "class": "ui-timeline__marker ui-timeline__marker--kind",
+            "x": 728.5,
+            "y": 611.8,
+            "width": 20,
+            "height": 20
+          }
+        ]
+      ]
+    }
+  ]
+}

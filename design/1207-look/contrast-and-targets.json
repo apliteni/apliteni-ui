@@ -1,0 +1,294 @@
+[
+  {
+    "bar": 5.314687153367566,
+    "body": 16.680853504889217,
+    "calendarTarget": true,
+    "day": 16.680853504889217,
+    "resources": [],
+    "selectedBar": 4.661228220976518,
+    "selectedText": 16.93060508211058,
+    "variant": "a",
+    "theme": "light",
+    "targets": [
+      {
+        "drawn": [
+          54.109375,
+          32
+        ],
+        "hitAbove": true,
+        "id": "theme",
+        "layer": [
+          "52.1094px",
+          "44px"
+        ]
+      },
+      {
+        "drawn": [
+          119.5,
+          32
+        ],
+        "hitAbove": true,
+        "id": "days",
+        "layer": [
+          "117.5px",
+          "44px"
+        ]
+      },
+      {
+        "drawn": [
+          107.3125,
+          32
+        ],
+        "hitAbove": true,
+        "id": "clear",
+        "layer": [
+          "105.312px",
+          "44px"
+        ]
+      },
+      {
+        "drawn": [
+          32,
+          32
+        ],
+        "hitAbove": true,
+        "id": "prev",
+        "layer": [
+          "44px",
+          "44px"
+        ]
+      },
+      {
+        "drawn": [
+          32,
+          32
+        ],
+        "hitAbove": false,
+        "id": "next",
+        "layer": [
+          "44px",
+          "44px"
+        ]
+      }
+    ]
+  },
+  {
+    "bar": 4.474416004884071,
+    "body": 15.789987143056665,
+    "calendarTarget": true,
+    "day": 15.789987143056665,
+    "resources": [],
+    "selectedBar": 3.253511475656289,
+    "selectedText": 14.056207938869555,
+    "variant": "a",
+    "theme": "dark",
+    "targets": [
+      {
+        "drawn": [
+          55.40625,
+          32
+        ],
+        "hitAbove": true,
+        "id": "theme",
+        "layer": [
+          "53.4062px",
+          "44px"
+        ]
+      },
+      {
+        "drawn": [
+          119.5,
+          32
+        ],
+        "hitAbove": true,
+        "id": "days",
+        "layer": [
+          "117.5px",
+          "44px"
+        ]
+      },
+      {
+        "drawn": [
+          107.3125,
+          32
+        ],
+        "hitAbove": true,
+        "id": "clear",
+        "layer": [
+          "105.312px",
+          "44px"
+        ]
+      },
+      {
+        "drawn": [
+          32,
+          32
+        ],
+        "hitAbove": true,
+        "id": "prev",
+        "layer": [
+          "44px",
+          "44px"
+        ]
+      },
+      {
+        "drawn": [
+          32,
+          32
+        ],
+        "hitAbove": false,
+        "id": "next",
+        "layer": [
+          "44px",
+          "44px"
+        ]
+      }
+    ]
+  },
+  {
+    "bar": 5.314687153367566,
+    "body": 16.680853504889217,
+    "calendarTarget": true,
+    "day": 16.680853504889217,
+    "resources": [],
+    "selectedBar": 4.661228220976518,
+    "selectedText": 16.93060508211058,
+    "variant": "b",
+    "theme": "light",
+    "targets": [
+      {
+        "drawn": [
+          54.109375,
+          32
+        ],
+        "hitAbove": true,
+        "id": "theme",
+        "layer": [
+          "52.1094px",
+          "44px"
+        ]
+      },
+      {
+        "drawn": [
+          119.5,
+          32
+        ],
+        "hitAbove": true,
+        "id": "days",
+        "layer": [
+          "117.5px",
+          "44px"
+        ]
+      },
+      {
+        "drawn": [
+          107.3125,
+          32
+        ],
+        "hitAbove": true,
+        "id": "clear",
+        "layer": [
+          "105.312px",
+          "44px"
+        ]
+      },
+      {
+        "drawn": [
+          32,
+          32
+        ],
+        "hitAbove": true,
+        "id": "prev",
+        "layer": [
+          "44px",
+          "44px"
+        ]
+      },
+      {
+        "drawn": [
+          32,
+          32
+        ],
+        "hitAbove": false,
+        "id": "next",
+        "layer": [
+          "44px",
+          "44px"
+        ]
+      }
+    ]
+  },
+  {
+    "bar": 4.474416004884071,
+    "body": 15.789987143056665,
+    "calendarTarget": true,
+    "day": 15.789987143056665,
+    "resources": [],
+    "selectedBar": 3.253511475656289,
+    "selectedText": 14.056207938869555,
+    "variant": "b",
+    "theme": "dark",
+    "targets": [
+      {
+        "drawn": [
+          55.40625,
+          32
+        ],
+        "hitAbove": true,
+        "id": "theme",
+        "layer": [
+          "53.4062px",
+          "44px"
+        ]
+      },
+      {
+        "drawn": [
+          119.5,
+          32
+        ],
+        "hitAbove": true,
+        "id": "days",
+        "layer": [
+          "117.5px",
+          "44px"
+        ]
+      },
+      {
+        "drawn": [
+          107.3125,
+          32
+        ],
+        "hitAbove": true,
+        "id": "clear",
+        "layer": [
+          "105.312px",
+          "44px"
+        ]
+      },
+      {
+        "drawn": [
+          32,
+          32
+        ],
+        "hitAbove": true,
+        "id": "prev",
+        "layer": [
+          "44px",
+          "44px"
+        ]
+      },
+      {
+        "drawn": [
+          32,
+          32
+        ],
+        "hitAbove": false,
+        "id": "next",
+        "layer": [
+          "44px",
+          "44px"
+        ]
+      }
+    ]
+  }
+]
