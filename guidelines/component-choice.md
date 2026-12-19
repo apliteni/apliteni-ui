@@ -68,6 +68,18 @@
 
 **Except:** A 2-option wordless view switch may stand beside a search, dropdown or filter bar. Long labels take radio buttons or checkboxes.
 
+## Name both states of a two-way choice
+
+<!-- rule: choice-two-way -->
+
+**Rule:** Segmented tiles may replace a switch for a choice between two named states, such as Open and Closed. Keep a switch for on and off.
+
+**Why:** Tiles name both states, and a switch names one.
+
+**Do:** Open and Closed as two tiles.
+
+**Don't:** On and Off as two tiles.
+
 ## Give a form one control size
 
 <!-- rule: form-control-size -->
