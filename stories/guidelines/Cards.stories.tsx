@@ -84,6 +84,11 @@ const Agents = ({ dates = false }: { dates?: boolean }) => <Card elevation="flat
     <span className="ui-card__end">{status(a)}<span className="ui-card__glyph"><Icon name="chevronRight" /></span></span>
   </button>)}
 </Card>;
+const REQUEST: Row[] = [['Person', 'Maya Lindqvist'], ['Open', '4 days'], ['Request', 'Raise the monthly limit'],
+  ['Reason', 'Two new hires in January'], ['Budget now', '€12,000.00'], ['Budget asked', '€15,000.00']];
+const RequestTile = ({ full = true }: { full?: boolean }) => <Card elevation="soft" rows="space" title="Payroll" level={3}>
+  {rows(full ? REQUEST : REQUEST.filter(([lab]) => lab === 'Request'))}
+</Card>;
 const NameLinks = () => <Card elevation="flat" rows="space" title="Agents" level={3}>
   {AGENTS.map((a) => <div className="ui-card__row" key={a.name}>
     <div><div className="lab"><a className="ui-link--quiet" href="#agents">{a.name}</a> {status(a)}</div><div className="hint">{a.access}</div></div>
@@ -113,6 +118,7 @@ const specimens = [
     dont: () => <Stack><Card elevation="soft" rows="space" title="Payees" level={3}>{rows(LONG)}</Card></Stack> },
   { id: 'card-setting-row', do: () => <Stack><Region /></Stack>, dont: () => <Stack><Region stacked /></Stack> },
   { id: 'card-record-row', do: () => <Stack><Agents /></Stack>, dont: () => <Stack><Agents dates /></Stack> },
+  { id: 'card-request-tile', do: () => <Stack><RequestTile /></Stack>, dont: () => <Stack><RequestTile full={false} /></Stack> },
   { id: 'card-open-row', do: () => <Stack><Agents /></Stack>, dont: () => <Stack><NameLinks /></Stack> },
   { id: 'card-sections',
     do: () => <Grid mod="gl-cards--one"><MoneyIn /></Grid>,

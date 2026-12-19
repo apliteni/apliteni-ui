@@ -100,6 +100,20 @@
 
 **Don't:** Four lines of dates under each agent.
 
+**Except:** A request tile, as the next rule says.
+
+## Give a request tile its decision facts
+
+<!-- rule: card-request-tile -->
+
+**Rule:** A request tile may show the product, the person, the days open, the request, the reason and two budgets.
+
+**Why:** A reader decides without opening each request.
+
+**Do:** Product, person, days open, request, reason and both budgets.
+
+**Don't:** The request alone.
+
 ## Make a row that opens its record one target
 
 <!-- rule: card-open-row -->
