@@ -107,10 +107,12 @@ async function verifyReadout(page, button, fixed) {
   await stable(page, fixed);
 }
 
+const lastArrow = page => page.getByRole('button', { name: /^(Previous|Next) days$/, disabled: false }).last();
+
 async function keyboard(page, group, fixed) {
   const start = group.getByRole('button', { name: /October 8, 2026/ });
   const seventh = group.getByRole('button', { name: /October 7, 2026/ });
-  await page.getByRole('button', { name: 'Next days' }).focus();
+  await lastArrow(page).focus();
   await page.keyboard.press('Tab');
   assert.equal(await start.evaluate(el => el === document.activeElement), true);
   await verifyReadout(page, start, fixed);
@@ -144,8 +146,12 @@ async function keyboard(page, group, fixed) {
   await page.keyboard.press('PageUp');
   assert.equal(await group.evaluate(el => el.contains(document.activeElement)), true);
   await stable(page, fixed);
-  await page.getByRole('button', { name: 'Next days' }).click();
+  const next = page.getByRole('button', { name: 'Next days' });
+  await next.click();
   await start.waitFor();
+  const arrow = await next.isDisabled() ? 'Previous days' : 'Next days';
+  assert.equal(await page.getByRole('button', { name: arrow }).evaluate(el => el === document.activeElement), true,
+    'The focus stays on an arrow');
   await stable(page, fixed);
 }
 
@@ -180,7 +186,7 @@ async function calendar(page, group, fixed) {
 
 async function forcedColours(page, group) {
   await page.emulateMedia({ forcedColors: 'active' });
-  await page.getByRole('button', { name: 'Next days' }).focus();
+  await lastArrow(page).focus();
   await page.keyboard.press('Tab');
   const chosen = group.getByRole('button', { name: /September 3, 2026/, pressed: true });
   await page.waitForFunction(el => {
@@ -303,7 +309,7 @@ test('the busy days filter works at each viewport', { skip: !mode && 'Set TIMELI
               await page.getByRole('tooltip').waitFor();
               await page.screenshot({ path: path.join(UI_CAPTURES, `after-${name}-hover.png`) });
               await page.keyboard.press('Escape');
-              await page.getByRole('button', { name: 'Next days' }).focus();
+              await lastArrow(page).focus();
               await page.keyboard.press('Tab');
               await page.getByRole('tooltip').waitFor();
               await page.screenshot({ path: path.join(UI_CAPTURES, `after-${name}-focus.png`) });

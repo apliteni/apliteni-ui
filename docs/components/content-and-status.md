@@ -623,7 +623,8 @@ Use the same range to set `value` and to filter the log. `onChange` reports both
 range, inclusive. A value of `null` shows all days.
 
 The shown date range and the Previous days and Next days arrows sit above the day strip. Each
-day column is at least 44 px wide, and a day with no actions prints 0 in place of a bar.
+day column is at least 44 px wide, and a day with no actions prints 0 in place of a bar. At the
+first or last days, that arrow is disabled, and the focus moves to the other arrow.
 
 Click or tap a day to select it. Drag across several days to select a range. Use Left and Right
 to select a day by keyboard. Hold Shift to extend the range. The Days calendar gives the

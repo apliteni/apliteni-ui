@@ -128,3 +128,18 @@ it('names the shown days above the strip and prints 0 for a day with no actions'
   rerender(<TimelineDays days={[{ date: '2027-01-01', count: 0 }]} value={null} onChange={vi.fn()} />);
   expect(period()).toHaveTextContent(/^Jan 1, 2027$/);
 });
+
+it('disables an arrow at the edge of the days and keeps the focus on the other arrow', async () => {
+  const user = userEvent.setup();
+  const ten = Array.from({ length: 10 }, (_, index) => ({ date: `2026-09-${String(index + 1).padStart(2, '0')}`, count: index }));
+  render(<TimelineDays days={ten} value={null} onChange={vi.fn()} />);
+  const previous = screen.getByRole('button', { name: 'Previous days' });
+  const next = screen.getByRole('button', { name: 'Next days' });
+  expect(next).toBeDisabled();
+  act(() => previous.focus());
+  await user.keyboard('{Enter}');
+  expect(previous).toBeDisabled();
+  expect(next).toBeEnabled();
+  expect(next).toHaveFocus();
+  expect(within(screen.getByRole('group', { name: 'Actions per day' })).getByRole('button', { name: dayName(1) })).toBeVisible();
+});
