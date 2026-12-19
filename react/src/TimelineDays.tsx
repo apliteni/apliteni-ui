@@ -61,17 +61,22 @@ function DaysControl({ first, last, locale, value, onChange }: Omit<TimelineDays
 }) {
   const [draft, setDraft] = useState<DatePickerRange>();
   const pending = draft ?? value ?? emptyRange;
+  const toolbar = useRef<HTMLDivElement>(null);
 
   function pick(range: DatePickerRange) {
     if (range.start && range.end) onChange({ start: range.start, end: range.end });
     else setDraft(range);
   }
 
-  return <div className="ui-toolbar">
+  return <div className="ui-toolbar" ref={toolbar}>
     <DatePicker mode="day-range" size="sm" ariaLabel="Days" placeholder="All days"
       min={first} max={last} locale={locale} range={pending}
       onRangeChange={pick} onOpenChange={open => { if (!open) setDraft(undefined); }} />
-    {value && <Button size="sm" variant="ghost" onClick={() => onChange(null)}>
+    {value && <Button size="sm" variant="ghost" onClick={() => {
+      // Focus the Days trigger before the clear removes this focused button.
+      toolbar.current?.querySelector<HTMLButtonElement>('[data-dropdown-trigger]')?.focus({ preventScroll: true });
+      onChange(null);
+    }}>
       Show all days
     </Button>}
   </div>;

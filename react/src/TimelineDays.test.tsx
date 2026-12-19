@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { TimelineDays } from './TimelineDays';
 import { BusyDays } from './TimelineDays.stories';
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 const days = [
   { date: '2026-09-01', count: 3 },
@@ -61,6 +61,7 @@ it('keeps the previous filter until both Days dates are chosen and clears it on 
 
   await user.click(screen.getByRole('button', { name: 'Show all days' }));
   expect(group.queryAllByRole('button', { pressed: true })).toHaveLength(0);
+  expect(screen.getByRole('button', { name: /^Days,/ })).toHaveFocus();
 });
 
 it('leaves the filter out when the log has no calendar days', () => {
@@ -76,10 +77,26 @@ it('opens the day readout below the strip at a phone width', async () => {
   const strip = within(screen.getByRole('group', { name: 'Actions per day' }));
   const first = strip.getByRole('button', { name: dayName(1) });
   const second = strip.getByRole('button', { name: dayName(2) });
-  // Why: the mark keeps room above, so a top placement would stay over the toolbar instead of flipping.
+  // Why: the mark keeps room below, so the readout opens below the strip instead of over the toolbar.
   vi.spyOn(second, 'getBoundingClientRect').mockReturnValue({ top: 100, bottom: 120, left: 100, right: 160, width: 60, height: 20 } as DOMRect);
   vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(390);
   vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(844);
+  act(() => first.focus());
+  await user.keyboard('{ArrowRight}');
+  expect(screen.getByRole('tooltip')).toHaveClass('is-below');
+});
+
+it('keeps the day readout below the strip when little room is below', async () => {
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  render(<TimelineDays days={days} value={null} onChange={onChange} />);
+  const strip = within(screen.getByRole('group', { name: 'Actions per day' }));
+  const first = strip.getByRole('button', { name: dayName(1) });
+  const second = strip.getByRole('button', { name: dayName(2) });
+  // Why: the mark has little room below, so a flipping readout would open above and cover the toolbar.
+  vi.spyOn(second, 'getBoundingClientRect').mockReturnValue({ top: 240, bottom: 260, left: 100, right: 160, width: 60, height: 20 } as DOMRect);
+  vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(390);
+  vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(270);
   act(() => first.focus());
   await user.keyboard('{ArrowRight}');
   expect(screen.getByRole('tooltip')).toHaveClass('is-below');
