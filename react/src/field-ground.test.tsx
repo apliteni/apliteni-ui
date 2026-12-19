@@ -115,7 +115,8 @@ const THEMES = ['dark', 'light'] as const;
 // Why: the Fields Message box story adds one text area.
 // Why: the ChoiceCard Preview and PreviewPhone stories add two text fields each.
 // Why: the Row card One row under a form story adds two text fields, and the Tile Setup story adds one.
-const FIELD_COUNT = 398;
+// Why: the DataTable Row states story adds one search field.
+const FIELD_COUNT = 399;
 
 // Measured in this workspace by the test at the foot of this file, not borrowed
 // from the vanilla gate's table. The two agree, which is what says both halves read

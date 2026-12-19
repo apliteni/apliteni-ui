@@ -275,7 +275,7 @@ const LEDGER = [{
   // 3579 -> 4168: #1065 writes --selected-fill into the selected rows, and --selected-fill
   // becomes a ground token, so the floating panels that re-point it add a seventh context;
   // every wash-over-ground pair in light is re-measured there.
-  count: 4217,
+  count: 4290,
   worst: 1.0982364,
   why: 'The white page (#850) lifts every translucent wash and status fill toward white in '
     + 'LIGHT, and the kit\'s rule against a grey chip (#455) leaves no reading surface that '
@@ -287,6 +287,23 @@ const LEDGER = [{
     + 'accepts every wash-over-ground pair in light. Dark keeps the two reading surfaces and '
     + 'clears the step. Not closed here because the only cures are a grey chip (#455) or a '
     + 'stronger wash, both rules the kit has already decided against.',
+}, {
+  id: 'C',
+  selectors: [
+    '.ui-table tbody tr:has(> .ui-table__selection :checked):not(.is-current) > :is(td, th)',
+    '.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:has(> .ui-table__selection :checked):not(.is-current):hover > :is(td, th)',
+  ],
+  themes: ['dark'],
+  where: (where) => where.startsWith('inside .ui-card'),
+  count: 6,
+  worst: 1.0898,
+  why: 'A checked table row in DARK mixes 6% of the accent into its table ground (#1208, variant A '
+    + 'of round rev_9cee2099ff24). On a card the tint lifts the row toward --surface, so the chip that '
+    + 'a selected row hands over, --surface, steps 1.090 off it. On the stage of a document viewer the '
+    + 'ground is --surface-2 and the chip steps 1.026 off it. The page clears the step, and light clears '
+    + 'it in every context. The chip ink still reads, because this gate measures the surface step and not '
+    + 'the text. Not closed here because the other chips step less in some other context, and a '
+    + 'stronger tint is variant B, which the owner did not choose.',
 }];
 
 const matches = (entry, finding) => {
@@ -318,7 +335,7 @@ test('the chip gate discovers every ground, wash, context and theme', () => {
   // 43 -> 42: #979 paints a chosen tile with the selected fill, which hands a chip its containing
   // surface, so the strong chosen pill is no ground of its own any more.
   // 42 -> 41: #1009 removes the feedback composer.
-  assert.equal(grounds.length, 42, 'painted-ground discovery changed; #979 paints a current table row with the selected fill in every table variant; #1009 removes the feedback composer; the code block reads the hand-off and is no ground of its own (#800); the row table of #770 adds its hover and two selected fills; the branch-added .ui-card__page hands an inline code chip var(--bg) in the design-variable sheet; a drawer group adds its dark and light row hover (#811); #850 adds the split auth shell and its plain pane as page-ground containers; and #850\'s review restores the dark card, accent and live paints, and #850\'s .ui-float-bar joins the floating surfaces on the elevated step. A new painted container must say which surface it hands an inline code chip, or carry the note saying it hands nothing on');
+  assert.equal(grounds.length, 43, 'painted-ground discovery changed; #1208 paints a checked row with the accent tint in every table variant; #979 paints a current table row with the selected fill in every table variant; #1009 removes the feedback composer; the code block reads the hand-off and is no ground of its own (#800); the row table of #770 adds its hover and two selected fills; the branch-added .ui-card__page hands an inline code chip var(--bg) in the design-variable sheet; a drawer group adds its dark and light row hover (#811); #850 adds the split auth shell and its plain pane as page-ground containers; and #850\'s review restores the dark card, accent and live paints, and #850\'s .ui-float-bar joins the floating surfaces on the elevated step. A new painted container must say which surface it hands an inline code chip, or carry the note saying it hands nothing on');
   // The page entry is named, not discovered, so it is held against the rule that paints it.
   const bodyRule = rulesIn('src/styles/base.css').find((rule) => rule.selector === 'body');
   assert.equal(paintOf(bodyRule.body), PAGE.paint, 'the page no longer paints var(--bg); re-read PAGE');

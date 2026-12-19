@@ -3,7 +3,8 @@
  * box alike. why: #619
  *
  * Rule: a checked or partial box is the quiet mark: the field fill with an ink edge and an
- * ink mark, and no accent. The edge and the mark clear 3:1 under every accent in both
+ * ink mark, and no accent. A table row box takes the accent fill and edge instead (#1208).
+ * The edge and the mark clear 3:1 under every accent in both
  * themes. why: #979, which replaced the accent tint of #814 (rev_813ccb2322b5/d27)
  *
  * Rule: a chosen check or radio block keeps its resting 1px `--control-edge` with the selected
@@ -46,6 +47,7 @@ const FILL = 'var(--field-bg)';
 const TINTED = [[/background:\s*var\(--field-bg\)/, 'lost the field fill'],
   [/border-color:\s*var\(--strong\)/, 'lost the ink edge']];
 const MARK = [/border:\s*solid var\(--strong\)/, 'lost its ink'];
+const ROW_BOX = '.ui-table__selection input[type="checkbox"]:enabled:is(:checked, :indeterminate)';
 
 /** Everything the partial paint needs, as one finding per missing piece. */
 function partialFindings(css) {
@@ -59,6 +61,8 @@ function partialFindings(css) {
   for (const host of ['.ui-check input', '.ui-table__selection input[type="checkbox"]']) {
     need(host, ':checked', TINTED, 'a checked box looks empty');
   }
+  need(ROW_BOX, '', [[/background:\s*var\(--accent-strong\)/, 'lost the accent fill'], [/border-color:\s*var\(--accent\)/, 'lost the accent edge']], 'a checked row box is the quiet mark again');
+  need(ROW_BOX, '::after', [[/border-color:\s*var\(--accent-contrast\)/, 'lost the mark ink on the accent']], 'a checked row box hides its mark');
   for (const host of HOSTS) {
     need(host, ':checked::after', [MARK], 'a checked box has no tick');
     need(host, ':indeterminate', TINTED, 'the partial box is an empty box again');
@@ -126,6 +130,8 @@ test('the sweep rejects each way of losing the partial paint', () => {
     // The selection box left on the browser's paint.
     ['selection box left out', INPUT_CSS.replaceAll('.ui-table__selection input[type="checkbox"]:indeterminate', '.ui-x input')],
     // The accent back on the fill, edge or mark, or a theme rule over the mark.
+    ['row box back on the quiet mark', mutate(`${ROW_BOX} { background: var(--accent-strong);`, `${ROW_BOX} { background: var(--field-bg);`)],
+    ['row box mark in the fill colour', mutate(`${ROW_BOX}::after { border-color: var(--accent-contrast); }`, `${ROW_BOX}::after { border-color: var(--accent-strong); }`)],
     ['checked box an accent tint again', mutate('.ui-table__selection input[type="checkbox"]:checked { background: var(--field-bg);', '.ui-table__selection input[type="checkbox"]:checked { background: color-mix(in srgb, var(--accent) 14%, var(--surface));')],
     ['partial box an accent tint again', mutate('.ui-table__selection input[type="checkbox"]:indeterminate { background: var(--field-bg);', '.ui-table__selection input[type="checkbox"]:indeterminate { background: color-mix(in srgb, var(--accent) 14%, var(--surface));')],
     ['checked edge back on the accent', mutate('.ui-check input:checked,\n.ui-table__selection input[type="checkbox"]:checked { background: var(--field-bg); border-color: var(--strong);', '.ui-check input:checked,\n.ui-table__selection input[type="checkbox"]:checked { background: var(--field-bg); border-color: var(--accent);')],
@@ -188,16 +194,22 @@ const SHEET_FILL = /background:\s*([^;]+);/.exec(bodyOf(INPUT_CSS, '.ui-check in
 const WASHES = rules(TABLE_CSS).filter((r) => r.selector.includes('.ui-table__selection :checked') && !r.selector.includes('.is-target') && /background(?:-color)?\s*:/.test(r.body))
   .map((r) => ({ state: /:hover/.test(r.selector) ? 'hovered selected row' : 'selected row', fill: /background(?:-color)?\s*:\s*([^;]+)/.exec(r.body)[1].trim() }));
 
-/** Every pair under 3:1 in one theme and accent, the lowest of each pair, and how many pairs were read. */
-function checkedPairs(theme, accent, ink = 'var(--strong)') {
+const declared = (selector, property) => new RegExp(`(?:^|;)\\s*${property}:\\s*([^;]+);`).exec(bodyOf(INPUT_CSS, selector) ?? '')?.[1].trim();
+const BOXES = [
+  { name: 'kit box', fill: SHEET_FILL, edge: 'var(--strong)', mark: 'var(--strong)' },
+  { name: 'row box', fill: declared(ROW_BOX, 'background'), edge: declared(ROW_BOX, 'border-color'), mark: declared(`${ROW_BOX}::after`, 'border-color') },
+];
+
+/** Every pair of one box in one theme and accent, as [pair, ratio]. */
+function checkedPairs(theme, accent, box = BOXES[0]) {
   const vars = tokensFor(theme, accent);
-  const accentInk = colourOf(ink, vars);
+  const edge = colourOf(box.edge, vars);
   const card = colourOf('var(--surface)', vars);
-  const pairs = [['mark on fill', ratio(accentInk, composite(colourOf(SHEET_FILL, vars), card))], ['edge on the card', ratio(accentInk, card)]];
+  const pairs = [['mark on fill', ratio(colourOf(box.mark, vars), composite(colourOf(box.fill, vars), card))], ['edge on the card', ratio(edge, card)]];
   for (const ground of [card, colourOf('var(--table-bg)', vars)]) {
     for (const w of WASHES) {
       const row = composite(colourOf(w.fill, new Map(vars).set('--table-bg', ground === card ? 'var(--surface)' : vars.get('--table-bg'))), ground);
-      pairs.push([`edge on a ${w.state}`, ratio(accentInk, row)]);
+      pairs.push([`edge on a ${w.state}`, ratio(edge, row)]);
     }
   }
   return pairs;
@@ -208,25 +220,31 @@ function checkedPairs(theme, accent, ink = 'var(--strong)') {
  * selected row and on a hovered selected row; a row is the card's --surface or --table-bg. */
 test('the checked edge and mark clear 3:1 under every accent in both themes', (t) => {
   assert.equal(SHEET_FILL, FILL, 'the checked fill is not the fill this gate measures');
-  assert.deepEqual(WASHES.map((w) => w.state).sort(), ['hovered selected row', 'selected row'], 'the selected fills were not found in table.css');
+  assert.deepEqual(WASHES.map((w) => w.state).sort(), ['hovered selected row', 'hovered selected row', 'selected row'], 'the selected fills were not found in table.css');
+  assert.deepEqual(BOXES[1], { name: 'row box', fill: 'var(--accent-strong)', edge: 'var(--accent)', mark: 'var(--accent-contrast)' }, 'the row box is not the box this gate measures');
   assert.ok(ACCENTS.length >= 4, `only ${ACCENTS.length} accents discovered`);
   const failures = [];
   let measured = 0;
   for (const theme of ['light', 'dark']) {
     const lowest = {};
     for (const accent of ACCENTS) {
-      for (const [pair, r] of checkedPairs(theme, accent)) {
-        assert.ok(Number.isFinite(r), `${theme} ${accent}: ${pair} was not measured`);
-        measured++;
-        if (r < 3) failures.push(`${theme} ${accent}: ${pair} ${r.toFixed(2)}:1`);
-        if (!(lowest[pair]?.r <= r)) lowest[pair] = { r, accent };
+      for (const box of BOXES) {
+        for (const [pair, r] of checkedPairs(theme, accent, box)) {
+          const name = `${box.name} ${pair}`;
+          assert.ok(Number.isFinite(r), `${theme} ${accent}: ${name} was not measured`);
+          measured++;
+          if (r < 3) failures.push(`${theme} ${accent}: ${name} ${r.toFixed(2)}:1`);
+          if (!(lowest[name]?.r <= r)) lowest[name] = { r, accent };
+        }
       }
     }
     t.diagnostic(`${theme}: ${Object.entries(lowest).map(([pair, { r, accent }]) => `${pair} ${r.toFixed(2)} (${accent})`).join(', ')}`);
   }
-  assert.equal(measured, 2 * ACCENTS.length * (2 + 2 * WASHES.length), 'a pair was skipped');
+  assert.equal(measured, 2 * ACCENTS.length * BOXES.length * (2 + 2 * WASHES.length), 'a pair was skipped');
   assert.deepEqual(failures, [], 'a checked box falls under 3:1');
   // A mark in the hairline grey falls under 3:1, so the check can fail.
-  const pale = checkedPairs('dark', 'default', 'var(--border)');
+  const pale = checkedPairs('dark', 'default', { ...BOXES[0], edge: 'var(--border)', mark: 'var(--border)' });
   assert.ok(pale.some(([, r]) => r < 3), 'a hairline mark measured clear, so the check passes over a weak mark');
+  const blank = checkedPairs('light', 'default', { ...BOXES[1], mark: 'var(--accent-strong)' });
+  assert.ok(blank.some(([pair, r]) => pair === 'mark on fill' && r < 3), 'a row box mark in its own fill colour measured clear');
 });
