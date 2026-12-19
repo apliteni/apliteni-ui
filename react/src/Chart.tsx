@@ -189,7 +189,9 @@ type ChartFlowVariant = {
 
 type ChartFocus = { focusable?: boolean };
 
-export type ChartProps = ChartCommon & ((ChartColumnVariants & ChartFocus) | ChartFlowVariant);
+type ChartActive = { onActiveChange?: (index: number | null) => void };
+
+export type ChartProps = ChartCommon & ((ChartColumnVariants & ChartFocus & ChartActive) | ChartFlowVariant);
 
 /** `state` is the word the chart prints for a period that is not final. */
 type Column = {
@@ -706,7 +708,7 @@ export function Chart(props: ChartProps) {
   if (props.variant === 'flow') return <FlowChart {...props} />;
   const {
     title, format, formatAxis = format, height, table, legend: keyed = false, selectable, selected,
-    onSelect, className, figure, trend, ranges, range, onRangeChange,
+    onSelect, onActiveChange, className, figure, trend, ranges, range, onRangeChange,
   } = props;
   // `months` is the deprecated name of `bars`: it draws the same chart, with the same class.
   const variant = !props.variant || props.variant === 'months' ? 'bars' : props.variant;
@@ -936,6 +938,13 @@ export function Chart(props: ChartProps) {
   /** The mark a keystroke opens for a column: its first, in drawing order. */
   const lead = useCallback((column: number) => marks.find((m) => m.column === column), [marks]);
   const open = openId ? byId.get(openId) : undefined;
+  const lastActive = useRef<number | null>(null);
+  useEffect(() => {
+    const activeIndex = open ? open.column : null;
+    if (activeIndex === lastActive.current) return;
+    lastActive.current = activeIndex;
+    onActiveChange?.(activeIndex);
+  }, [open, onActiveChange]);
 
   /* -- the plot's width, and the sides that still hide columns -------------- */
 
