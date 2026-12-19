@@ -227,3 +227,38 @@ export const LongFrame: StoryObj = {
     </div>;
   },
 };
+
+const stateRows = serverRows.slice(0, 6);
+const rowStates: Record<string, 'current' | 'target'> = {
+  [stateRows[2].name]: 'current', [stateRows[3].name]: 'current', [stateRows[4].name]: 'target', [stateRows[5].name]: 'target',
+};
+const STATE_LOOKS = [
+  { title: 'Row table', look: { scrollLabel: 'Campaigns, row table' } },
+  { title: 'Dense table', look: { density: 'dense' as const, scrollLabel: 'Campaigns, dense' } },
+  { title: 'Zebra table', look: { zebra: true, scrollLabel: 'Campaigns, zebra' } },
+  { title: 'Pinned table', look: { pinnedIdentity: true, scrollLabel: 'Campaigns, pinned' } },
+];
+function StateTable({ title, look, shown }: { title: string; look: { density?: 'dense'; zebra?: boolean; pinnedIdentity?: boolean; scrollLabel?: string }; shown: Row[] }) {
+  const [sel, setSel] = useState(() => new Set([stateRows[1].name, stateRows[3].name, stateRows[5].name]));
+  const flip = (names: string[]) => setSel((s) => {
+    const next = new Set(s);
+    const on = !names.every((n) => s.has(n));
+    for (const n of names) if (on) next.add(n); else next.delete(n);
+    return next;
+  });
+  return <Card title={title}>
+    <DataTable columns={columns} rows={shown} pager={false} empty="No campaigns match" selected={sel}
+      onToggle={(name) => flip([name])} onTogglePage={flip} rowState={(r) => rowStates[r.name]} {...look} />
+  </Card>;
+}
+
+export const RowStates: StoryObj = {
+  parameters: FULL_WIDTH,
+  render: function Render() {
+    const { bar, shown } = useCampaignFilters(stateRows);
+    return <div className="ui-card-stack">
+      {bar}
+      {STATE_LOOKS.map(({ title, look }) => <StateTable key={title} title={title} look={look} shown={shown} />)}
+    </div>;
+  },
+};

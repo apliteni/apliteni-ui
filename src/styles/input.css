@@ -369,6 +369,8 @@
   border-width: 2px 0 0;
   transform: none;
 }
+.ui-table__selection input[type="checkbox"]:enabled:is(:checked, :indeterminate) { background: var(--accent-strong); border-color: var(--accent); }
+.ui-table__selection input[type="checkbox"]:enabled:is(:checked, :indeterminate)::after { border-color: var(--accent-contrast); }
 .ui-check input[type="checkbox"]:disabled:indeterminate,
 .ui-table__selection input[type="checkbox"]:disabled:indeterminate { background: var(--disabled-ink); border-color: var(--disabled-ink); }
 .ui-check input[type="checkbox"]:disabled:indeterminate::after,
