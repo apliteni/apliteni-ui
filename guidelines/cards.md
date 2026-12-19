@@ -100,17 +100,17 @@
 
 **Don't:** Four lines of dates under each agent.
 
-**Except:** A request tile, as the next rule says.
+**Except:** A tile that asks for a decision, as the next rule says.
 
-## Give a request tile its decision facts
+## Give a decision tile the facts of the decision
 
 <!-- rule: card-request-tile -->
 
-**Rule:** A request tile may show the product, the person, the days open, the request, the reason and two budgets.
+**Rule:** A tile that asks for a decision may show each fact that the decision needs, such as who asks, what for, why, since when and the amounts. After the decision, it also shows the outcome.
 
 **Why:** A reader decides without opening each request.
 
-**Do:** Product, person, days open, request, reason and both budgets.
+**Do:** Each fact that the decision needs, one fact on each line. After the decision, the outcome too.
 
 **Don't:** The request alone.
 
