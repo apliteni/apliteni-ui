@@ -233,9 +233,9 @@ const rowStates: Record<string, 'current' | 'target'> = {
   [stateRows[2].name]: 'current', [stateRows[3].name]: 'current', [stateRows[4].name]: 'target', [stateRows[5].name]: 'target',
 };
 const STATE_LOOKS = [
-  { title: 'Row table', look: {} },
-  { title: 'Dense table', look: { density: 'dense' as const } },
-  { title: 'Zebra table', look: { zebra: true } },
+  { title: 'Row table', look: { scrollLabel: 'Campaigns, row table' } },
+  { title: 'Dense table', look: { density: 'dense' as const, scrollLabel: 'Campaigns, dense' } },
+  { title: 'Zebra table', look: { zebra: true, scrollLabel: 'Campaigns, zebra' } },
   { title: 'Pinned table', look: { pinnedIdentity: true, scrollLabel: 'Campaigns, pinned' } },
 ];
 function StateTable({ title, look, shown }: { title: string; look: { density?: 'dense'; zebra?: boolean; pinnedIdentity?: boolean; scrollLabel?: string }; shown: Row[] }) {
