@@ -381,6 +381,10 @@ is at once, with no transition. It is the same in every variant, look and tone, 
 A flow band is the one mark that draws its fade at rest, so its full tone marks the active band;
 a flow node draws its tone at rest and its hover step while active, like every other mark.
 
+**The active period.** Pass `onActiveChange` to follow the period a reader makes active. A hover,
+a focus or a tap reports its index; mouse leave, blur, Escape, a page scroll or a tap outside reports
+`null`. It reports only when the index changes, so a move between two series of one period stays quiet.
+
 **Labels.** In `bridge`, the chart prints every step's `short` name under its step, and a name that
 does not fit its column wraps at a word break. A bridge column is as wide as its widest word, so a
 four-step bridge fits a 300px plot. Where one word alone is wider than the column, the bridge scrolls
