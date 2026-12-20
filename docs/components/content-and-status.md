@@ -622,10 +622,15 @@ actions. An empty list of days hides the filter.
 Use the same range to set `value` and to filter the log. `onChange` reports both dates in the
 range, inclusive. A value of `null` shows all days.
 
+The shown date range and the Previous days and Next days arrows sit above the day strip. Each
+day column is at least 44 px wide, and a day with no actions prints 0 in place of a bar. At the
+first or last days, that arrow is disabled, and the focus moves to the other arrow.
+
 Click or tap a day to select it. Drag across several days to select a range. Use Left and Right
 to select a day by keyboard. Hold Shift to extend the range. The Days calendar gives the
-same choice. The readout shows the date and count on hover, focus and tap, and opens below the
-day strip so it never covers the filter buttons. Escape closes it and keeps focus on the day.
+same choice. The readout shows the date and count on hover, focus and tap. It opens below the
+day strip, into an 80 px band that the strip keeps free, so it never covers the filter buttons
+or the log. Escape closes it and keeps focus on the day.
 
 ## Wizard
 
