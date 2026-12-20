@@ -1,5 +1,15 @@
 export const RELEASES = [
   {
+    v: '0.258.0', date: '2026-12-20',
+    changes: [
+      ['added', 'A `Chart` reports the period that a person makes active through the new optional prop `onActiveChange`, and `null` when it is dismissed. ([#1216](https://github.com/apliteni/apliteni-ui/pull/1216))', ['Chart']],
+      ['changed', 'A checked table row takes a light accent tint in light and dark, in every table look. Its box takes the accent. A current row keeps the grey. ([#1218](https://github.com/apliteni/apliteni-ui/pull/1218))', ['Table', 'DataTable']],
+      ['changed', 'A `TimelineDays` day strip names the days above the strip, draws wider bars and prints 0 for an empty day. Its arrows are disabled at the range ends. ([#1220](https://github.com/apliteni/apliteni-ui/pull/1220))', ['TimelineDays']],
+      ['fixed', 'A `TimelineDays` day readout opens below the strip and covers no button, and Show all days shows only after a day is chosen. ([#1215](https://github.com/apliteni/apliteni-ui/pull/1215))', ['TimelineDays']],
+      ['changed', 'Cards: a decision tile may show each fact of the decision and, after it, the outcome. A choice between two ways may use `Segmented` tiles. ([#1217](https://github.com/apliteni/apliteni-ui/pull/1217), [#1219](https://github.com/apliteni/apliteni-ui/pull/1219))', ['Card', 'Segmented']],
+    ],
+  },
+  {
     v: '0.257.0', date: '2026-12-17',
     changes: [
       ['changed', 'A sparkline readout shows the amount larger and bolder than the period and the change, so the amount reads first. ([#1211](https://github.com/apliteni/apliteni-ui/pull/1211))', []],

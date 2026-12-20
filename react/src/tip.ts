@@ -16,11 +16,15 @@ const TIP_GAP = 8;
  * coordinates. No ancestor can cut it there, so an ancestor too small to hold it
  * beside the mark, such as a cut table cell, does not bound it.
  *
+ * `flip` left true lets a side without room flip to the other when that side has
+ * more. Pass false to keep the preferred side, as the day readout does so it never
+ * covers the filter buttons above its strip.
+ *
  * Otherwise `host` must be the box the readout is positioned in: the three custom
  * properties below are written in its coordinates.
  * why: docs/components/overlays.md#tooltip
  */
-export function placeTip(host: HTMLElement, mark: Element, tip: HTMLElement, placement: 'top' | 'bottom' = 'top'): void {
+export function placeTip(host: HTMLElement, mark: Element, tip: HTMLElement, placement: 'top' | 'bottom' = 'top', flip = true): void {
   const mrect = mark.getBoundingClientRect();
   const view = host.ownerDocument.documentElement;
   const declared = parseFloat(getComputedStyle(tip).getPropertyValue('--ui-tip-gap'));
@@ -46,10 +50,10 @@ export function placeTip(host: HTMLElement, mark: Element, tip: HTMLElement, pla
   const above = mrect.top - clip.top;
   const below = clip.bottom - mrect.bottom;
   const prefersBelow = placement === 'bottom';
-  const flip = prefersBelow
+  const flips = flip && (prefersBelow
     ? below < tip.offsetHeight + gap && above > below
-    : above < tip.offsetHeight + gap && below > above;
-  const isBelow = prefersBelow !== flip;
+    : above < tip.offsetHeight + gap && below > above);
+  const isBelow = prefersBelow !== flips;
   tip.classList.toggle('is-below', isBelow);
   const centre = mrect.left + mrect.width / 2;
   const ideal = centre - tip.offsetWidth / 2;

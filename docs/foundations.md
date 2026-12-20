@@ -353,9 +353,9 @@ Light success has a stronger aim of **7:1** on its fill. It measures 7.17:1. The
 status pairs meet 4.5:1 but do not all meet 7:1. Dark danger measures at least 6.30:1 on these
 three grounds.
 
-**A status word has its own ink in light.** A word with no fill stands on a selected row's quiet
-fill, so `--status-warn-ink`, `--status-info-ink` and `--status-danger-ink` are deeper than the
-chip inks. They measure at least 7.01:1 on a plain and a selected row under
+**A status word has its own ink in light.** A word with no fill stands on a selected row's accent
+tint, so `--status-warn-ink`, `--status-info-ink` and `--status-danger-ink` are deeper than the
+chip inks. They measure at least 7.74:1 on a plain and a selected row under
 every accent. In dark they are the chip inks, at 7.42:1 or more.
 
 **Archive has little contrast to spare.** Its muted ink measures 4.64:1 on the light page
@@ -499,6 +499,7 @@ The ladder, from bottom to top:
 | `--selected-fill` | the current or selected entry of a list or menu | `#2d293c` | `#eef0f5` |
 | `--selected-fill` in a floating panel | the same entry in a dropdown panel, the account menu, the version menu, the command palette or the phone menu | `#161520` | `#e9ecf3` |
 | `--selected-ink` | the ink of that entry | `#ffffff` | `#0c0e13` |
+| `--row-selected-tint` | the share of `--accent` in a checked table row, mixed on the table ground: `color-mix(in srgb, var(--accent) var(--row-selected-tint), var(--table-bg))` | `6%`: `#2a233a` on a card, `#181322` on the page | `6%`: `#f6f2fc` |
 
 `--ui-document-ground` names the bare backdrop behind a document sheet, and aliases
 `--surface-2` in both themes. Use the class `.ui-document-ground` to paint it, so a page reads
@@ -529,9 +530,17 @@ pair, `--accent-strong` with `--accent-contrast` ink, and a 1px `--accent` edge.
 tile and an underline tab take no edge. A disabled chosen tile keeps `--surface-3` and the disabled
 ink.
 
+**A checked table row takes the accent tint.** A checked row of every table look, and a checked
+target row, takes 6% of `--accent` on its table ground, `--row-selected-tint`, with `--selected-ink`.
+A current row keeps the grey `--selected-fill`, also when it is checked. Each text ink reads 5.46:1 or
+more on the tint under every accent (#1208).
+
 **A checkbox or radio mark is quiet ink.** A box or a circle has a 1px `--muted` edge, 6.11:1 light
 and 6.24:1 dark on a card. A checked box keeps the field fill, and its edge and its mark take
-`--strong`. The mark reads 19.30:1 light and 16.30:1 dark on that fill. No mark takes the accent.
+`--strong`. The mark reads 19.30:1 light and 16.30:1 dark on that fill. The one exception is the
+enabled box of a table row. When it is checked or partial, it takes the fill `--accent-strong`, the
+edge `--accent` and the mark `--accent-contrast`. The mark reads 6.47:1 light and 5.70:1 dark on the
+fill, and the edge reads 4.77:1 or more on a selected row (#1208).
 
 **A new item takes an 8px accent dot after its word.** The dot reads 7.34:1 light and 5.53:1 dark.
 It marks news, not selection. When the reader opens the item, the dot goes and its room stays.

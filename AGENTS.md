@@ -392,6 +392,21 @@ result in the PR. CI skips this check because Playwright is not a dependency.
 It checks Chromium only, in the light theme with the default accent. `onCLS` leaves out a shift
 within 500ms after an input, so the layout-shift check covers the load and the page at rest.
 
+## Check the selected rows locally
+
+Before opening a PR that changes the paint of a table row or a row box, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js SELECTED_ROW_FILL=1 node --test stories/selected-row-fill.test.js`.
+It checks that a checked row and a checked target row take the accent tint in each table look, at rest
+and under the pointer, and that a current row keeps the grey fill. It checks the accent fill, edge and
+mark of a checked row box. It ticks and clears a row box in each table of the Row states story of
+`DataTable`, by key and by pointer or touch, in both themes. At each step it checks the tint, the focus,
+sideways scroll, layout shift and fixed elements. It runs at the 10 PR sizes, on the iPhone Duo inner
+screen of 890×626, on the iPad Pro 11 in portrait and landscape, and on the Galaxy Z Fold 7, Fold 7
+Cover, Flip 7 and Flip 7 Cover. `SELECTED_ROW_FILL=phone` runs the phone in portrait and landscape
+only. Set `UI_CHROME` when the Chromium of that Playwright is not installed. Report the result in the
+PR. CI skips this check because Playwright is not a dependency. It checks Chromium only, with the
+default accent.
+
 ## Check the reduced-motion first frame locally
 
 Before opening a PR that changes the reduced-motion net in `src/styles/reduced-motion.css`, run
@@ -446,7 +461,9 @@ Foundations and guideline pages are outside this rule. See #601.
 
 Write the colour values of `--selected-fill` and `--selected-ink` only in `src/tokens/tokens.css`.
 A rule for a current or selected entry, or for a part in it, points at the two tokens and sets no
-colour value of its own. `stories/selected-fill.test.js` holds both rules, and lists each part of
+colour value of its own. A checked table row is the one exception: it mixes `--accent` into the
+table ground by `--row-selected-tint`, also only in `src/tokens/tokens.css`.
+`stories/selected-fill.test.js` holds both rules, and lists each part of
 an entry with the ink that it takes.
 
 Change generated brand tokens and marks in `apliteni/design-system`, then sync them here. Use

@@ -35,6 +35,9 @@ const ScopeRow = ({ separator = true }: { separator?: boolean }) => <Stage><div 
   <Button icon="filter">All filters</Button>
 </div></Stage>;
 // Both halves render open, so the stage keeps room below the trigger for the panel it drops.
+const TwoWay = ({ states }: { states: [string, string] }) => <Stage>
+  <Segmented label="Status" options={states.map(label => ({ label, value: label }))} value={states[0]} onChange={noop} />
+</Stage>;
 const Currency = (props: Partial<DropdownProps>) => <Stage><div style={{ minHeight: 400 }}>
   <Dropdown ariaLabel="Currency" items={currencyItems('EUR')} selectedValue="EUR" open onOpenChange={noop} {...props} />
 </div></Stage>;
@@ -105,6 +108,7 @@ const specimens = [
     dont: () => <Stage><Tabs label="Status filter" value="Pending" onChange={noop}
       items={FILTERS.map(label => ({ value: label, label, panel: null }))} /></Stage> },
   { id: 'choice-form', do: () => <ScopeRow />, dont: () => <ScopeRow separator={false} /> },
+  { id: 'choice-two-way', do: () => <TwoWay states={['Open', 'Closed']} />, dont: () => <TwoWay states={['On', 'Off']} /> },
   { id: 'form-control-size', do: () => <FormSize />, dont: () => <FormSize small /> },
   { id: 'panel-origin', do: () => <MenuOrigin side="right" />, dont: () => <MenuOrigin side="left" /> },
   { id: 'dropdown-search',

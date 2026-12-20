@@ -222,8 +222,8 @@ for (const theme of ['dark', 'light']) {
 
 /* ---- status words on a table row, under every accent -----------------------
  * A status word is tone ink with no fill, read in a table row (#814). The row is
- * --table-bg, or the --surface a card gives it, and a checked row of a row table takes the
- * quiet fill, so there is one selected ground. The tones and the fill are discovered from
+ * --table-bg, or the --surface a card gives it, and a checked row of every table takes the
+ * accent tint, so there is one selected ground. The tones and the fill are discovered from
  * the sheets. Limits: this reads tokens, not a render, so it does
  * not see a consumer's own row fill; the walk in react/src/contrast-walk.tsx
  * measures the rendered story under the default accent only. */

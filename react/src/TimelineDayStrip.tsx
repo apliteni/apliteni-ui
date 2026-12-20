@@ -1,5 +1,5 @@
 import '../../src/styles/tooltip.css';
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useIsoLayoutEffect } from './dialog';
 import { placeTip } from './tip';
 export type TimelineDay = { date: string; count: number };
@@ -131,7 +131,7 @@ function useDayTip(host: ReturnType<typeof useSelection>['host'], start: number,
     if (open == null || !host.current || !tip.current) return;
     const mark = buttonAt(host.current, open);
     if (!mark) return;
-    placeTip(host.current, mark, tip.current);
+    placeTip(host.current, mark, tip.current, 'bottom', false);
   });
 
   useEffect(() => {
@@ -160,29 +160,11 @@ function useDayLabels(locale: string) {
   return useMemo(() => ({
     date: new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }),
     number: new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone: 'UTC' }),
-    month: new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' }),
     count: new Intl.NumberFormat(locale),
   }), [locale]);
 }
 
 const actions = (count: number, label: Intl.NumberFormat) => `${label.format(count)} ${count === 1 ? 'action' : 'actions'}`;
-
-function MonthLabels({ days, columns, format }: {
-  days: readonly TimelineDay[]; columns: CSSProperties; format: Intl.DateTimeFormat;
-}) {
-  const change = days.findIndex(({ date }, index) => index > 0 && date.endsWith('-01'));
-  return <div className="ui-timeline-days__months" style={columns} aria-hidden="true">
-    {days.map(({ date }, index) => {
-      const room = days.length - index;
-      const start = index === 0 && (change < 0 || change >= 4 || days.length < 5);
-      const newMonth = index > 0 && date.endsWith('-01') && room >= 4;
-      if (!start && !newMonth) return null;
-      return <span key={date} style={{ gridColumn: `${index + 1} / span ${Math.min(4, room)}` }}>
-        {format.format(new Date(date))}
-      </span>;
-    })}
-  </div>;
-}
 
 export function TimelineDayStrip(props: StripProps) {
   const { days, start, end, value, label, locale } = props;
@@ -216,14 +198,13 @@ export function TimelineDayStrip(props: StripProps) {
           data-day={index} aria-label={`${format.date.format(instant)}, ${actions(count, format.count)}`}
           aria-pressed={pressed} tabIndex={index === tab ? 0 : -1}
           onClick={event => { if (event.detail === 0) select(index, event.shiftKey); }}>
-          <span className="ui-timeline-days__bar" aria-hidden="true">
-            <span className="ui-timeline-days__height" style={{ blockSize: `${count / maximum * 100}%` }} />
+          <span className="ui-timeline-days__bar" aria-hidden="true" data-zero={count > 0 ? undefined : format.count.format(0)}>
+            {count > 0 && <span className="ui-timeline-days__height" style={{ blockSize: `${count / maximum * 100}%` }} />}
           </span>
           <span aria-hidden="true">{format.number.format(instant)}</span>
         </button>;
       })}
     </div>
-    <MonthLabels days={shown} columns={columns} format={format.month} />
     {open != null && <span ref={tip} role="tooltip" className="ui-tip is-open">
       <span className="ui-timeline-days__date">{format.date.format(new Date(days[open].date))}</span>
       <strong className="ui-timeline-days__count">{actions(days[open].count, format.count)}</strong>

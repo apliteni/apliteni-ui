@@ -39,13 +39,13 @@ choose the look. A hover table that is not zebra or dense is a row table: rows 4
 the top, so other values stay level with the first line of a cell that wraps. A badge in a cell is
 19px high and never makes its row taller. `rowState` marks a row `target`, `dead` or `current`. A dead row is
 muted, so put the word that names its state in one of its cells. A current row is the row of the
-record that is open, such as in a `Drawer`. It takes the selected fill and ink of a checked row and
-`aria-current="true"`.
+record that is open, such as in a `Drawer`. It takes the grey `--selected-fill`, the selected ink and
+`aria-current="true"`, also when it is checked.
 
 **Row hover.** Under a mouse, a hovered row of a row table takes the grey `--surface-3` fill across
 its full width, and its top and bottom rules turn to `--border-strong`. The fill and the rules
 change at once. The row keeps its height, the text does not move, and a control in the row stays at
-rest. The row's ends are square, except in a flat card. A selected row keeps its own quiet fill. Keyboard
+rest. The row's ends are square, except in a flat card. A selected row keeps its accent tint. Keyboard
 focus draws the kit's focus ring on the row. In forced colours the row takes a dotted outline. A
 touch screen shows no hover. The row that says the table has no rows takes no hover fill. In your
 own table markup, give that row the `ui-table__empty` class.
@@ -85,7 +85,8 @@ sortable header label is cut with an ellipsis before its sort mark is.
 
 **Selection.** Pass `selected`, `onToggle` and `onTogglePage`, or `selectable={false}`. The selection
 boxes are kit checkboxes. The header box shows the dash when some rows of the page are selected. A
-dense table marks a selected row only with its box.
+checked row takes the accent tint, `--row-selected-tint`, in every table look, and its box takes the
+accent fill. A row that is also current keeps the grey current fill.
 
 **Links in cells.** A link in a cell, including a reference, uses the row's ink, gets no underline on
 row hover or on its own hover, and keeps the ring on focus. A `.ui-table__sub` puts a second value under the first, such as an email
@@ -380,6 +381,10 @@ its fill does not. A dim cannot keep 3:1, because `info` on the dark card is 3.1
 is at once, with no transition. It is the same in every variant, look and tone, in both themes.
 A flow band is the one mark that draws its fade at rest, so its full tone marks the active band;
 a flow node draws its tone at rest and its hover step while active, like every other mark.
+
+**The active period.** Pass `onActiveChange` to follow the period a reader makes active. A hover,
+a focus or a tap reports its index; mouse leave, blur, Escape, a page scroll or a tap outside reports
+`null`. It reports only when the index changes, so a move between two series of one period stays quiet.
 
 **Labels.** In `bridge`, the chart prints every step's `short` name under its step, and a name that
 does not fit its column wraps at a word break. A bridge column is as wide as its widest word, so a

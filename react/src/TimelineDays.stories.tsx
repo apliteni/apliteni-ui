@@ -5,12 +5,13 @@ import { LoadMore } from './LoadMore';
 import { Timeline, type TimelineEvent } from './Timeline';
 import { TimelineDays, type TimelineDayRange } from './TimelineDays';
 import { Card } from './primitives/Card';
+import { VIEWPORTS, at } from './story-viewports';
 
 const meta: Meta<typeof TimelineDays> = {
   title: 'Components/Timeline/Day filter',
   id: 'react-timeline-days',
   component: TimelineDays,
-  parameters: { layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen', viewport: { options: VIEWPORTS } },
 };
 export default meta;
 
@@ -36,24 +37,26 @@ const history = Array.from({ length: 38 }, (_, index) => {
 });
 const pageSize = 12;
 
-export const BusyDays: StoryObj<typeof TimelineDays> = {
-  render: function ActivityLog() {
-    const [range, setRange] = useState<TimelineDayRange | null>(null);
-    const [limit, setLimit] = useState(pageSize);
-    const selected = range ? history.filter(day => range.start <= day.date && day.date <= range.end) : history;
-    const entries = selected.flatMap(day => day.events).reverse();
-    const shown = entries.slice(0, limit);
+function ActivityLog() {
+  const [range, setRange] = useState<TimelineDayRange | null>(null);
+  const [limit, setLimit] = useState(pageSize);
+  const selected = range ? history.filter(day => range.start <= day.date && day.date <= range.end) : history;
+  const entries = selected.flatMap(day => day.events).reverse();
+  const shown = entries.slice(0, limit);
 
-    return <main style={{ maxWidth: 'var(--container)', marginInline: 'auto', padding: 'var(--space-4)' }}>
-      <div className="ui-stack">
-        <h1 className="ui-page-title">Activity log</h1>
-        <TimelineDays days={history} value={range} onChange={next => { setRange(next); setLimit(pageSize); }} />
-        {shown.length
-          ? <Card elevation="flat"><Timeline aria-label="Audit log" events={shown} /></Card>
-          : <EmptyState variant="no-matches" level={2} title="No actions in these days" sub="Use Show all days to see actions outside this range." />}
-        <LoadMore shown={shown.length} noun={['action', 'actions']} hasMore={shown.length < entries.length}
-          onLoad={() => setLimit(limit + pageSize)} />
-      </div>
-    </main>;
-  },
-};
+  return <main style={{ maxWidth: 'var(--container)', marginInline: 'auto', padding: 'var(--space-4)' }}>
+    <div className="ui-stack">
+      <h1 className="ui-page-title">Activity log</h1>
+      <TimelineDays days={history} value={range} onChange={next => { setRange(next); setLimit(pageSize); }} />
+      {shown.length
+        ? <Card elevation="flat"><Timeline aria-label="Audit log" events={shown} /></Card>
+        : <EmptyState variant="no-matches" level={2} title="No actions in these days" sub="Use Show all days to see actions outside this range." />}
+      <LoadMore shown={shown.length} noun={['action', 'actions']} hasMore={shown.length < entries.length}
+        onLoad={() => setLimit(limit + pageSize)} />
+    </div>
+  </main>;
+}
+
+export const BusyDays: StoryObj<typeof TimelineDays> = { render: ActivityLog };
+
+export const Phone: StoryObj<typeof TimelineDays> = { render: ActivityLog, globals: at('phone') };

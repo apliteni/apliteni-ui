@@ -152,6 +152,8 @@
 
 **Don't:** Force it above until the month and value are clipped.
 
+**Except:** A day filter opens its readout below the strip, in a free band, clear of its buttons and log.
+
 ## Give one useful comparison
 
 <!-- rule: contents -->

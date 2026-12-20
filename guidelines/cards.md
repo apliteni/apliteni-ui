@@ -100,6 +100,20 @@
 
 **Don't:** Four lines of dates under each agent.
 
+**Except:** A decision tile, as the next rule says.
+
+## Give a decision tile its facts
+
+<!-- rule: card-request-tile -->
+
+**Rule:** A decision tile may show who asks, what for, why, since when, the amounts and, after the decision, the outcome.
+
+**Why:** A reader decides without opening each request.
+
+**Do:** Each fact on its own line, and the outcome after the decision.
+
+**Don't:** The request alone.
+
 ## Make a row that opens its record one target
 
 <!-- rule: card-open-row -->

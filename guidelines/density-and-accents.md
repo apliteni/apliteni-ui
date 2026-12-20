@@ -38,7 +38,7 @@
 
 **Don't:** Make both actions primary or give each label and value the accent.
 
-**Except:** Keep Badge success, pending and danger for their named statuses, and never replace them with the accent. A proposed value's gradient ink may hold the accent (#888).
+**Except:** Keep Badge success, pending and danger for their named statuses, and never replace them with the accent. A proposed value's gradient ink may hold the accent (#888). A checked table row and its box take the accent: it marks the state (#1208).
 
 ## Follow the consequence
 
