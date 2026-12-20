@@ -12,7 +12,7 @@
 
 **Don't:** Add a grey zebra.
 
-**Except:** A table in a card or drawer group stands on that surface. In a plain card, a table that is not dense, and its row band, reach the card's edges.
+**Except:** A table in a card or drawer group stands on that surface. In a plain card, a table that is not dense, and its row band, reach the card's edges. A checked row takes the accent tint `--row-selected-tint` in every table look (#1208).
 
 ## Choose density without shrinking type
 
