@@ -240,8 +240,9 @@
    page in light (where --surface is white), and --table-code-bg is --code-chip-surface,
    the page in dark and the quiet fill in light. why: src/tokens/tokens.css */
 .ui-card { --table-bg: var(--surface); --table-code-bg: var(--code-chip-surface); }
-/* A drawer group is a reading surface in the same way, so its table takes the drawer's ground. */
+/* A drawer group and a Confirm body are reading surfaces in the same way, so a table takes the panel's ground. */
 .ui-drawer .ui-drawer__section { --table-bg: var(--drawer-surface); --table-code-bg: var(--code-chip-surface); }
+.ui-confirm__body { --table-bg: var(--confirm-surface); --table-code-bg: var(--code-chip-surface); }
 
 /* White in light, base canvas in dark; never a grey or tinted data surface. */
 .ui-table { background: var(--table-bg); }

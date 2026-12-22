@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.259.1', date: '2026-12-22',
+    changes: [
+      ['fixed', 'In the dark theme, a table in the body of a `Confirm` or a `Modal` stands on the dialog surface, not on the base canvas. ([#1228](https://github.com/apliteni/apliteni-ui/pull/1228))', ['Confirm', 'Modal']],
+    ],
+  },
+  {
     v: '0.259.0', date: '2026-12-22',
     changes: [
       ['added', 'A notification can take a `key`. A later notification with the same key replaces it in the stack, so "Saved" removes an earlier "Not saved" for the same setting. ([#1224](https://github.com/apliteni/apliteni-ui/pull/1224))', ['Toast']],

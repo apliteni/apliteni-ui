@@ -149,4 +149,15 @@ describe('elevation', () => {
     ]);
     expect(walk([{ name: sheet, css: clean }], 'dark').offences).toEqual([]);
   });
+  it('gives a table in the modal body the modal surface, not the base canvas', () => {
+    const css = read('./Modal.css');
+    for (const theme of ['dark', 'light']) {
+      const { vars } = cascadeFor(theme, [{ name: './Modal.css', css }]);
+      const panel = css.match(/\.rx-modal \{[^}]*background: ([^;]+);/)?.[1] ?? '';
+      const table = css.match(/\.rx-modal__body \{[^}]*--table-bg: ([^;]+);/)?.[1] ?? '';
+      expect(substitute(table, vars).trim()).toBe(substitute(panel, vars).trim());
+    }
+    const { vars } = cascadeFor('dark', [{ name: './Modal.css', css }]);
+    expect(substitute('var(--bg-elevated)', vars).trim()).not.toBe(substitute('var(--bg)', vars).trim());
+  });
 });
