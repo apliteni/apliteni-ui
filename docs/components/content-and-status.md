@@ -159,7 +159,9 @@ goes to the row's link, because the Retry button goes with it.
   promise, shows only on the row, because the modal is closed. Check a value that the screen can
   check before `onSave` returns.
 - The status is a live region and keeps the row's height. A new save of the row replaces its
-  status, and the row ignores the answer of an earlier save. Show no toast after a row save.
+  status, and the row ignores the answer of an earlier save. The row itself shows no toast.
+  After a setting saves, show a "Saved" notification in the stack. Give each setting a key,
+  so "Saved" replaces an earlier "Not saved" for the same setting.
 - `locked` puts an info button after the label. The button opens the note under the hint, and
   Escape or a press outside closes it. The row has no Edit link.
 - `onRequest` on a `locked` row adds Request change. It opens a modal with one empty field and
@@ -469,12 +471,18 @@ before going on is a [callout](#callout) or a [confirm](overlays.md#confirm).
 
 const push = useToast();
 push({ tone: 'success', title: 'Invoice sent', action: { label: 'Undo', onClick: undoSend } });
+push({ tone: 'success', title: 'Address saved', key: 'address' });
 ```
 
 Use one `Toast` provider for each document. A notice has `title`, and can have `text`, `tone`,
-`action`, `compact`, `dismissible` and `timer`. `compact` has no body text. `dismissible={false}`
+`action`, `compact`, `dismissible`, `timer` and `key`. `compact` has no body text. `dismissible={false}`
 hides the close button. `timer={false}` keeps the notice until the user closes it, and a number sets
-the seconds. `limit` on the provider sets the most notices on screen. It has no limit by default.
+the seconds. A later notice with the same `key` replaces the earlier one in its place, with no second
+entry. Give each setting its own key, so "Saved" replaces "Not saved" for that setting. `limit`
+on the provider sets the most notices on screen. It has no limit by default.
+
+While a kit dialog is open, the stack stays usable: a notice and its action take clicks and focus.
+The rest of the page behind the dialog stays inert.
 
 ```tsx
 <Toast limit={3}><App /></Toast>

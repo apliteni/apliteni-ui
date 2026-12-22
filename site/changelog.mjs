@@ -1,5 +1,13 @@
 export const RELEASES = [
   {
+    v: '0.259.0', date: '2026-12-22',
+    changes: [
+      ['added', 'A notification can take a `key`. A later notification with the same key replaces it in the stack, so "Saved" removes an earlier "Not saved" for the same setting. ([#1224](https://github.com/apliteni/apliteni-ui/pull/1224))', ['Toast']],
+      ['changed', 'After a setting saves, the rule and the settings example show a "Saved" notification in the stack. ([#1224](https://github.com/apliteni/apliteni-ui/pull/1224))', ['KeyValueList', 'Toast']],
+      ['fixed', 'While a dialog is open, a notification and its Retry button take clicks, focus and Tab, and Escape closes the notification without closing the dialog. ([#1224](https://github.com/apliteni/apliteni-ui/pull/1224))', ['Dialog', 'Toast']],
+    ],
+  },
+  {
     v: '0.258.0', date: '2026-12-20',
     changes: [
       ['added', 'A `Chart` reports the period that a person makes active through the new optional prop `onActiveChange`, and `null` when it is dismissed. ([#1216](https://github.com/apliteni/apliteni-ui/pull/1216))', ['Chart']],

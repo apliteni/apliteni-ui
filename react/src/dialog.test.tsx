@@ -5,11 +5,13 @@
 //
 // Limits: jsdom runs no transition, so each test states the panel's timing, and the panel
 // stays mounted only because its transitionend never comes.
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { startTransition, Suspense, useState, type ReactNode } from 'react';
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import { Drawer } from './Drawer';
 import { Modal } from './Modal';
+import { Toast, useToast } from './Toast';
 
 const slow = (selector: string) => {
   const style = document.createElement('style');
@@ -75,4 +77,61 @@ it('a Drawer leaves with what React committed, not with a dropped render', () =>
   slow('.ui-drawer__panel');
   leaveAfterDroppedRender((field, body) => <Drawer open={field !== null} title={field ?? ''} onClose={() => {}}>{body}</Drawer>);
   expect([text('.ui-drawer__title'), text('.ui-drawer__body label')]).toEqual(['phone', 'phone']);
+});
+
+it('keeps the notification stack in the Tab cycle while the page behind the dialog is inert', async () => {
+  const retry = vi.fn();
+  function Content() {
+    const [open, setOpen] = useState(false);
+    const push = useToast();
+    return (
+      <>
+        <button type="button" onClick={() => push({ tone: 'danger', title: 'Not saved', action: { label: 'Retry', onClick: retry } })}>Fail</button>
+        <button type="button" onClick={() => setOpen(true)}>Open</button>
+        <Modal open={open} title="Edit" onClose={() => setOpen(false)}><input aria-label="Name" /></Modal>
+      </>
+    );
+  }
+  const { container } = render(<Toast><Content /></Toast>);
+  fireEvent.click(screen.getByRole('button', { name: 'Fail' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+  await waitFor(() => expect(container).toHaveAttribute('inert'));
+  expect(document.querySelector('.ui-toast-stack')).not.toHaveAttribute('inert');
+  expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus();
+  const action = screen.getByRole('button', { name: 'Retry' });
+  const dismiss = screen.getByRole('button', { name: 'Dismiss' });
+  const close = screen.getByRole('button', { name: 'Close' });
+  await userEvent.tab();
+  expect(action).toHaveFocus();
+  await userEvent.tab();
+  expect(dismiss).toHaveFocus();
+  await userEvent.tab();
+  expect(close).toHaveFocus();
+  await userEvent.tab({ shift: true });
+  expect(dismiss).toHaveFocus();
+  await userEvent.click(action);
+  expect(retry).toHaveBeenCalledTimes(1);
+});
+
+it('Escape on a focused notification dismisses the notification and leaves the dialog open', async () => {
+  function Content() {
+    const [open, setOpen] = useState(false);
+    const push = useToast();
+    return (
+      <>
+        <button type="button" onClick={() => push({ tone: 'danger', title: 'Not saved', action: { label: 'Retry', onClick() {} } })}>Fail</button>
+        <button type="button" onClick={() => setOpen(true)}>Open</button>
+        <Modal open={open} title="Edit" onClose={() => setOpen(false)}><input aria-label="Name" /></Modal>
+      </>
+    );
+  }
+  render(<Toast><Content /></Toast>);
+  fireEvent.click(screen.getByRole('button', { name: 'Fail' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+  await userEvent.tab();
+  const action = screen.getByRole('button', { name: 'Retry' });
+  expect(action).toHaveFocus();
+  fireEvent.keyDown(action, { key: 'Escape' });
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  expect(screen.getByText('Not saved').closest('.ui-toast')).toHaveClass('is-leaving');
 });

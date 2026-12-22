@@ -12,6 +12,7 @@ export type ToastNotice = {
   title: string;
   text?: string;
   action?: { label: string; onClick: () => void };
+  key?: string;
 };
 export type ToastProps = { children: ReactNode; collapse?: boolean; limit?: number; bottomOffset?: number | string; focusAfterAction?: boolean };
 const Context = createContext<((notice: ToastNotice) => void) | null>(null);
@@ -96,7 +97,7 @@ function Notice({ notice, remove, leave, evicted }: { notice: ToastNotice; remov
   return (
     <div ref={root} className={`ui-toast ui-toast--${tone} ui-toast--soft${notice.compact ? ' ui-toast--compact' : ''}${leaving ? ' is-leaving' : ''}`}
       role={tone === 'danger' ? 'alert' : 'status'} aria-live={tone === 'danger' ? 'assertive' : 'polite'}
-      onKeyDown={event => { if (event.key === 'Escape' && notice.dismissible !== false) dismiss(); }}>
+      onKeyDown={event => { if (event.key === 'Escape' && notice.dismissible !== false) { event.preventDefault(); dismiss(); } }}>
       <span className="ui-toast__icon"><Icon name={glyphs[tone]} /></span>
       <div className="ui-toast__body">
         <div className="ui-toast__title">{notice.title}</div>
@@ -224,7 +225,11 @@ export function Toast({ children, collapse = false, limit, bottomOffset, focusAf
     const remove = () => { leaving.current.delete(id); setEntries(current => current.filter(entry => entry.id !== id)); };
     const leave = () => { leaving.current.add(id); };
     setEntries(current => {
-      const next = [...current, { id, notice, remove, leave }];
+      const fresh: Entry = { id, notice, remove, leave };
+      const at = notice.key != null
+        ? current.findIndex(entry => entry.notice.key === notice.key && !leaving.current.has(entry.id))
+        : -1;
+      const next = at === -1 ? [...current, fresh] : current.map((entry, i) => (i === at ? fresh : entry));
       // Over the limit, the oldest notices leave. Their changes stay.
       const live = next.filter(entry => !entry.evicted && !leaving.current.has(entry.id));
       const out = new Set(live.slice(0, Math.max(0, live.length - cap.current)).map(entry => entry.id));

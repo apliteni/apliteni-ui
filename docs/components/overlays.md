@@ -19,7 +19,8 @@ title, the close control and the footer stay visible. The title is an `h2`. `ini
 chooses the first focus. `size="sm"` gives a 360px panel for a short sign-in form. Without `size`,
 the panel has the default wide size. While it closes, it keeps the title, the body and the footer
 that it showed while open. So a form that clears its state on close does not change the panel's
-height as it leaves.
+height as it leaves. While the dialog is open, the page behind it is inert, but a toast in the
+stack stays usable: a notice and its action take clicks and focus.
 
 **An explanation with a picture.** `art` gives the split form: the body text and the footer on the
 left, and the picture on the right. At 720px and narrower, the picture stands below the text and

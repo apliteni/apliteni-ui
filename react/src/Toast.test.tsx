@@ -21,6 +21,26 @@ it('appends polite notices without moving focus', () => {
   expect(screen.getAllByRole('status')).toHaveLength(2);
   expect(trigger).toHaveFocus();
 });
+it('replaces a notice that shares its key, in its place, and keeps a notice with another key', () => {
+  function Keyed() {
+    const push = useToast();
+    return <>
+      <button onClick={() => push({ tone: 'danger', title: 'Name not saved', key: 'name' })}>Fail name</button>
+      <button onClick={() => push({ tone: 'success', title: 'Email saved', key: 'email' })}>Save email</button>
+      <button onClick={() => push({ tone: 'success', title: 'Name saved', key: 'name' })}>Save name</button>
+    </>;
+  }
+  render(<Toast><Keyed /></Toast>);
+  const shown = () => [...(document.querySelector('.rx-toast-stack')!.children)]
+    .filter(el => el.classList.contains('ui-toast') && !el.classList.contains('is-leaving'))
+    .map(el => el.querySelector('.ui-toast__title')!.textContent);
+  fireEvent.click(screen.getByText('Fail name'));
+  expect(shown()).toEqual(['Name not saved']);
+  fireEvent.click(screen.getByText('Save email'));
+  expect(shown()).toEqual(['Name not saved', 'Email saved']);
+  fireEvent.click(screen.getByText('Save name'));
+  expect(shown()).toEqual(['Name saved', 'Email saved']);
+});
 it('leaves after five seconds and removes only after its own animation', () => {
   vi.useFakeTimers(); setup(); fireEvent.click(screen.getByText('Notify'));
   const notice = screen.getByText('Saved').closest('.ui-toast')!;

@@ -4,7 +4,7 @@ import { KeyValueList, type SaveStatus } from '../KeyValueList';
 import { Button } from '../primitives/Button';
 import { Card } from '../primitives/Card';
 import { useThemeChoice } from '../ThemeToggle';
-import { Toast, useToast } from '../Toast';
+import { Toast, useToast, type ToastNotice } from '../Toast';
 import { EmailsModal, NotificationsModal, PasswordModal, PrivacyModal, ThemeModal, type DataUse, type Editor, type Notifications } from './SettingsEditors';
 
 export type SettingsServer = 'sample' | 'hold' | 'now' | 'refuse';
@@ -40,7 +40,11 @@ const dataUseLine = ({ analytics, ads }: DataUse) => (analytics === ads
   ? `Analytics and advertising are ${analytics ? 'on' : 'off'}`
   : `Analytics is ${analytics ? 'on' : 'off'}, advertising is ${ads ? 'on' : 'off'}`);
 
-function useGroupSave(server: SettingsServer) {
+const GROUP_LABELS: Record<Editor, string> = {
+  emails: 'Email', password: 'Password', theme: 'Theme', notifications: 'Notifications', privacy: 'Data use',
+};
+
+function useGroupSave(server: SettingsServer, toast: (notice: ToastNotice) => void) {
   const [status, setStatus] = useState<Partial<Record<Editor, SaveStatus>>>({});
   const turns = useRef<Partial<Record<Editor, number>>>({});
   const save = (key: Editor) => {
@@ -48,7 +52,9 @@ function useGroupSave(server: SettingsServer) {
     turns.current[key] = turn;
     setStatus(now => ({ ...now, [key]: 'saving' }));
     void send(server).then(problem => {
-      if (turns.current[key] === turn) setStatus(now => ({ ...now, [key]: problem ? 'failed' : 'saved' }));
+      if (turns.current[key] !== turn) return;
+      setStatus(now => ({ ...now, [key]: problem ? 'failed' : 'saved' }));
+      toast({ tone: problem ? 'danger' : 'success', title: `${GROUP_LABELS[key]} ${problem ? 'not saved' : 'saved'}`, key });
     });
   };
   return { status, save };
@@ -56,7 +62,7 @@ function useGroupSave(server: SettingsServer) {
 
 function useSettings(server: SettingsServer) {
   const toast = useToast();
-  const groups = useGroupSave(server);
+  const groups = useGroupSave(server, toast);
   const [editor, setEditor] = useState<Editor | 'delete' | null>(null);
   const [name, setName] = useState('Sam R.');
   const [workspace, setWorkspace] = useState('harbor-team');
@@ -65,9 +71,12 @@ function useSettings(server: SettingsServer) {
   const [notifications, setNotifications] = useState<Notifications>({ comments: true, security: true, summary: 'week', desktop: true });
   const [dataUse, setDataUse] = useState<DataUse>({ analytics: false, ads: false });
   const close = () => setEditor(null);
-  const saved = <T,>(set: (value: T) => void) => (value: T) => {
+  const saved = <T,>(label: string, set: (value: T) => void) => (value: T) => {
     set(value);
-    return send(server);
+    return send(server).then(problem => {
+      toast({ tone: problem ? 'danger' : 'success', title: `${label} ${problem ? 'not saved' : 'saved'}`, key: label });
+      return problem;
+    });
   };
   const update = <T,>(key: Editor, set: (value: T) => void) => (value: T) => {
     set(value);
@@ -76,7 +85,7 @@ function useSettings(server: SettingsServer) {
   };
   return {
     toast, groups, editor, setEditor, close, name, workspace, address, emails, notifications, dataUse, setEmails,
-    saveName: saved(setName), saveWorkspace: saved(setWorkspace), saveAddress: saved(setAddress),
+    saveName: saved('Display name', setName), saveWorkspace: saved('Workspace URL', setWorkspace), saveAddress: saved('Address', setAddress),
     updateNotifications: update('notifications', setNotifications), updatePrivacy: update('privacy', setDataUse),
   };
 }
