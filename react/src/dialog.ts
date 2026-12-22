@@ -116,14 +116,16 @@ const firstIn = (entry: Entry) =>
   || (entry.body ? tabbablesIn(entry.body) : [])[0] || entry.panel;
 
 function trapTab(panel: HTMLElement, e: KeyboardEvent) {
-  const items = tabbablesIn(panel);
-  if (items.length === 0) { e.preventDefault(); panel.focus(); return; }
-  const first = items[0];
-  const last = items[items.length - 1];
-  const focused = document.activeElement;
-  if (!panel.contains(focused)) { e.preventDefault(); first.focus(); return; }
-  if (!e.shiftKey && focused === last) { e.preventDefault(); first.focus(); }
-  else if (e.shiftKey && (focused === first || focused === panel)) { e.preventDefault(); last.focus(); }
+  // Why: a dialog leaves the notification stack usable, so its controls stay in the Tab cycle.
+  const cycle = tabbablesIn(panel).concat(
+    Array.from(document.querySelectorAll<HTMLElement>('.ui-toast-stack')).flatMap((stack) => tabbablesIn(stack)),
+  );
+  if (cycle.length === 0) { e.preventDefault(); panel.focus(); return; }
+  const at = cycle.indexOf(document.activeElement as HTMLElement);
+  if (at === -1) { e.preventDefault(); (e.shiftKey ? cycle[cycle.length - 1] : cycle[0]).focus(); return; }
+  const next = e.shiftKey ? at - 1 : at + 1;
+  if (next < 0 || next === cycle.length) { e.preventDefault(); (e.shiftKey ? cycle[cycle.length - 1] : cycle[0]).focus(); }
+  else { e.preventDefault(); cycle[next].focus(); }
 }
 
 // One listener for the page. Only the top dialog answers the keyboard, so one Escape

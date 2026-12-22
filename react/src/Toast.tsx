@@ -97,7 +97,7 @@ function Notice({ notice, remove, leave, evicted }: { notice: ToastNotice; remov
   return (
     <div ref={root} className={`ui-toast ui-toast--${tone} ui-toast--soft${notice.compact ? ' ui-toast--compact' : ''}${leaving ? ' is-leaving' : ''}`}
       role={tone === 'danger' ? 'alert' : 'status'} aria-live={tone === 'danger' ? 'assertive' : 'polite'}
-      onKeyDown={event => { if (event.key === 'Escape' && notice.dismissible !== false) dismiss(); }}>
+      onKeyDown={event => { if (event.key === 'Escape' && notice.dismissible !== false) { event.preventDefault(); dismiss(); } }}>
       <span className="ui-toast__icon"><Icon name={glyphs[tone]} /></span>
       <div className="ui-toast__body">
         <div className="ui-toast__title">{notice.title}</div>

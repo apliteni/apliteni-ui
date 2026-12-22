@@ -4,7 +4,7 @@ export const RELEASES = [
     changes: [
       ['added', 'A notification can take a `key`. A later notification with the same key replaces it in the stack, so "Saved" removes an earlier "Not saved" for the same setting. ([#1224](https://github.com/apliteni/apliteni-ui/pull/1224))', ['Toast']],
       ['changed', 'After a setting saves, the rule and the settings example show a "Saved" notification in the stack. ([#1224](https://github.com/apliteni/apliteni-ui/pull/1224))', ['KeyValueList', 'Toast']],
-      ['fixed', 'While a dialog is open, a notification and its Retry button take clicks and focus. ([#1224](https://github.com/apliteni/apliteni-ui/pull/1224))', ['Dialog', 'Toast']],
+      ['fixed', 'While a dialog is open, a notification and its Retry button take clicks, focus and Tab, and Escape closes the notification without closing the dialog. ([#1224](https://github.com/apliteni/apliteni-ui/pull/1224))', ['Dialog', 'Toast']],
     ],
   },
   {
