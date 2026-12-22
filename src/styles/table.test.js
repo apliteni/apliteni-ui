@@ -1094,3 +1094,18 @@ test('the row that says a table is empty takes no hover fill', () => {
   }
   assert.equal(measured, Object.keys(shapes).length, 'every shape must be measured');
 });
+
+test('a table in a Confirm body takes the dialog surface, not the base canvas', () => {
+  const confirm = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'confirm.css'), 'utf8');
+  const body = CSS.match(/(?:^|\n)\.ui-confirm__body \{([^}]*)\}/);
+  assert.ok(body, 'table.css must give the Confirm body a table surface');
+  const panel = confirm.match(/--confirm-surface:\s*([^;]+);/)[1];
+  for (const theme of ['dark', 'light']) {
+    const vars = new Map(tokensFor(theme, 'default'));
+    vars.set('--confirm-surface', substitute(panel, vars).trim());
+    const tableBg = substitute(body[1].match(/--table-bg:\s*([^;]+);/)[1], vars).trim();
+    assert.equal(tableBg, substitute('var(--bg-elevated)', vars).trim(), theme);
+  }
+  const dark = tokensFor('dark', 'default');
+  assert.notEqual(substitute('var(--bg-elevated)', dark).trim(), substitute('var(--bg)', dark).trim());
+});
