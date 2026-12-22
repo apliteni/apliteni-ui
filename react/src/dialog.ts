@@ -147,8 +147,8 @@ function sync() {
   const top = stack[stack.length - 1];
   for (let node = top?.root; node?.parentElement && node !== document.body; node = node.parentElement) {
     for (const sib of Array.from(node.parentElement.children) as HTMLElement[]) {
-      // Button progress must remain audible outside the inert page.
-      if (sib === node || leaving.has(sib) || sib.matches('.ui-btn__status[role="status"]')) continue;
+      // Why: button progress stays audible and the notification stack stays usable outside the inert page.
+      if (sib === node || leaving.has(sib) || sib.matches('.ui-btn__status[role="status"], .ui-toast-stack')) continue;
       marked.push([sib, sib.hasAttribute('inert')]);
       sib.setAttribute('inert', '');
     }
