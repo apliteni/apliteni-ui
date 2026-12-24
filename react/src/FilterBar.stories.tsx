@@ -113,7 +113,7 @@ export const Multiple: Story = { render: function Example() {
     ]} />;
 } };
 export const Disabled: Story = { args: { disabled: true } };
-export const Empty: Story = { args: { filters: [] } };
+export const Empty: Story = { ...Adding, args: { filters: [], add: catalogue } };
 
 export const More: Story = { args: { filters: [], size: 'sm' }, render: function Example(args) {
   const [reserve, setReserve] = useState(false);
