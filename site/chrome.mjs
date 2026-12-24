@@ -15,8 +15,6 @@ const BRAND = `<a class="brand" href="/" aria-label="apliteni ui" style="text-de
 // for every story it cites. It is a nav item rather than a hero button because the
 // rules are a place you go back to, and the hero is read once.
 //
-// The version chip carries hide-sm: with two nav links beside it the row is 45px
-// wider than a 375px phone, and the chip is the one item there nobody came for.
 export function topbar(active = '') {
   const on = (k) => (active === k ? ' on' : '');
   return `<header class="topbar site-topbar">
@@ -72,7 +70,7 @@ export const CHROME_CSS = `
     ::view-transition-old(root),
     ::view-transition-new(root) { animation: none; }
   }
-  .site-topbar { position: sticky; top: 0; z-index: 20; height: 60px;
+  .site-topbar { position: sticky; top: 0; z-index: 20; min-height: 60px; height: auto;
     background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(14px);
     border-bottom: 0; }
   /* No max-width here any more. This line used to override the kit's own
@@ -80,9 +78,9 @@ export const CHROME_CSS = `
      disagree with the component it borrows. The kit is --container now, and
      --container is this number, so the override has nothing left to do. The
      padding and gap are still the site's own. See issue #198. */
-  .site-topbar .topbar__in { padding: 0 clamp(18px, 4vw, 34px); gap: 15px; }
+  .site-topbar .topbar__in { display: flex; flex-wrap: wrap; padding: var(--space-2) clamp(18px, 4vw, 34px); gap: var(--space-3); }
   .site-topbar .brand__word { font-size: 15px; letter-spacing: -0.01em; }
-  .site-topbar .lk { color: var(--dim); font-size: 14px; text-decoration: none; transition: color .15s ease; }
+  .site-topbar .lk { white-space: nowrap; color: var(--dim); font-size: 14px; text-decoration: none; transition: color .15s ease; }
   .site-topbar .lk:hover { color: var(--strong); }
   .site-topbar .lk.on { color: var(--strong); }
   /* The kit's ring on the chrome's own controls. Without these three rules the
@@ -113,9 +111,6 @@ export const CHROME_CSS = `
   .site-footer a:hover { color: var(--strong); text-decoration: underline; text-underline-offset: 3px; }
   .site-footer a:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); border-radius: var(--radius-xs); }
   @media (max-width: 560px) {
-    .site-topbar .hide-sm { display: none; }
-    /* The bar keeps four items on a phone — brand, two nav links, theme — and
-       none of them wraps, so the row's own gap is the last thing left to give. */
     .site-topbar .topbar__in { gap: 6px; }
     .site-topbar .lk { font-size: 13px; }
   }

@@ -153,3 +153,16 @@ describe('with no room on either side', () => {
     expect(panelOf().getAttribute('data-dd-lifted')).toBe('down');
   });
 });
+
+
+it('places an initially open calendar sheet above its containing modal', () => {
+  render(<Modal open title="Edit invoice" onClose={() => {}}>
+    <DatePicker sheet defaultValue="2026-08" defaultOpen />
+  </Modal>);
+  const modal = document.querySelector<HTMLElement>('.rx-scrim')!;
+  const sheet = document.querySelector<HTMLElement>('.ui-drawer')!;
+  expect(modal.style.zIndex).toBe('calc(var(--z-overlay) + 1)');
+  expect(sheet.style.zIndex).toBe('calc(var(--z-overlay) + 2)');
+  expect(sheet).not.toHaveAttribute('inert');
+  expect(sheet).toContainElement(document.activeElement as HTMLElement);
+});

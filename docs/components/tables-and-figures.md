@@ -149,7 +149,7 @@ chevron before its word and Next shows one after it.
 
 Without `pageSizes` the pager shows no rows select. Give `pageSizes` to offer sizes from the kit's
 scale. In the `steps` pager the rows select stands at the far end of the row. In `numbered` and
-`jump` it stands between the count and the steps. `loading` keeps the numbers readable, marks the pager busy and stops input.
+`jump` it stands between the count and the steps. `loading` shows Loading, marks the pager busy and stops input.
 
 The `steps` pager keeps one row at every width. The steps and the rows select do not wrap or shrink.
 A total too long for the row takes more lines in its own place. A word too long for its room
@@ -379,8 +379,8 @@ full strength at rest and while another mark is active, so every tone keeps 3:1 
 page. The light fill of a projected period is the one exception to the 3:1: its edge keeps 3:1, and
 its fill does not. A dim cannot keep 3:1, because `info` on the dark card is 3.15:1 at full strength. The change
 is at once, with no transition. It is the same in every variant, look and tone, in both themes.
-A flow band is the one mark that draws its fade at rest, so its full tone marks the active band;
-a flow node draws its tone at rest and its hover step while active, like every other mark.
+A flow band and a flow node draw their full tone at rest and their hover tone while active.
+Both tones have at least 3:1 contrast against the chart ground.
 
 **The active period.** Pass `onActiveChange` to follow the period a reader makes active. A hover,
 a focus or a tap reports its index; mouse leave, blur, Escape, a page scroll or a tap outside reports

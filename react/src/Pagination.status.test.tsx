@@ -48,3 +48,11 @@ it('announces the new page once when a step turns it (#953)', async () => {
   expect(live).toHaveLength(1);
   expect(live[0].textContent).toBe('4,812 Transactions, page 25 of 49');
 });
+
+
+it('shows a loading status until the requested page arrives', () => {
+  const { rerender } = render(<Pagination total={80} pageSize={20} loading />);
+  expect(document.querySelector('.ui-pager__status .ui-crossfade')).toHaveTextContent('Loading');
+  rerender(<Pagination total={80} pageSize={20} loading={false} />);
+  expect(document.querySelector('.ui-pager__status .ui-crossfade')).toHaveTextContent('80 rows');
+});

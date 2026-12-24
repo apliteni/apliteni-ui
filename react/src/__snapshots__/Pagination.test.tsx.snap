@@ -983,7 +983,7 @@ exports[`keeps the shape the vanilla pager agreed on: loading 1`] = `
       false,
     ],
   ],
-  "status": "31–40 of 400",
+  "status": "Loading…",
 }
 `;
 
@@ -1101,7 +1101,7 @@ exports[`keeps the shape the vanilla pager agreed on: loading, numbered 1`] = `
   "live": 1,
   "sizeDisabled": null,
   "sizes": [],
-  "status": "31–40 of 400",
+  "status": "Loading…",
 }
 `;
 

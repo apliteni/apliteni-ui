@@ -144,6 +144,9 @@ function onKey(e: KeyboardEvent) {
 // Recompute the page from the stack: everything outside the top dialog is inert, lower
 // dialogs included, and a leaving root is inert and aria-hidden until it unmounts.
 function sync() {
+  stack.forEach((entry, index) => {
+    entry.root.style.zIndex = `calc(var(--z-overlay) + ${index + 1})`;
+  });
   for (const [el, was] of marked) if (!was) el.removeAttribute('inert');
   marked = [];
   const top = stack[stack.length - 1];

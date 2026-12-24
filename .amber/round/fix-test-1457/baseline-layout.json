@@ -1,0 +1,889 @@
+[
+  {
+    "n": 1,
+    "name": "Top bar cut off",
+    "view": 390,
+    "client": 375,
+    "page": 375,
+    "text": "apliteni-ui\nGuidelines\nChangelog\nApliteni design system\nA UI kit for building Apliteni products fast\n\nPlain CSS classes for HTML pages, Reac",
+    "parts": [
+      {
+        "class": "topbar site-topbar",
+        "text": "apliteni-ui\n    \n    v0.259.1\n    \n    Guidel",
+        "x": 0,
+        "w": 375,
+        "sw": 375,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "block"
+      },
+      {
+        "class": "topbar__in",
+        "text": "apliteni-ui\n    \n    v0.259.1\n    \n    Guidel",
+        "x": 0,
+        "w": 375,
+        "sw": 375,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "block"
+      },
+      {
+        "class": "ui-card",
+        "text": "Access & agents\n        \n          Workspace\n",
+        "x": 18,
+        "w": 337,
+        "sw": 337,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-table-scroll",
+        "text": "ServiceStatusLast deploy\n          \n         ",
+        "x": 43,
+        "w": 281,
+        "sw": 334,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "none",
+        "barDisplay": "none"
+      }
+    ]
+  },
+  {
+    "n": 2,
+    "name": "Services table cut off",
+    "view": 390,
+    "client": 375,
+    "page": 375,
+    "text": "apliteni-ui\nGuidelines\nChangelog\nApliteni design system\nA UI kit for building Apliteni products fast\n\nPlain CSS classes for HTML pages, Reac",
+    "parts": [
+      {
+        "class": "topbar site-topbar",
+        "text": "apliteni-ui\n    \n    v0.259.1\n    \n    Guidel",
+        "x": 0,
+        "w": 375,
+        "sw": 375,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "block"
+      },
+      {
+        "class": "topbar__in",
+        "text": "apliteni-ui\n    \n    v0.259.1\n    \n    Guidel",
+        "x": 0,
+        "w": 375,
+        "sw": 375,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "block"
+      },
+      {
+        "class": "ui-card",
+        "text": "Access & agents\n        \n          Workspace\n",
+        "x": 18,
+        "w": 337,
+        "sw": 337,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-table-scroll",
+        "text": "ServiceStatusLast deploy\n          \n         ",
+        "x": 43,
+        "w": 281,
+        "sw": 334,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "none",
+        "barDisplay": "none"
+      }
+    ]
+  },
+  {
+    "n": 3,
+    "name": "Load-more column cut off",
+    "view": 390,
+    "client": 375,
+    "page": 375,
+    "text": "Request filters\nStatus\nStatus\nSupport requests\nRequest\tReference\tRequester\tStatus\nInvoice shows the wrong VAT rate\tREQ-4210\tMira Okafor\tOpen",
+    "parts": [
+      {
+        "class": "ui-card",
+        "text": "Support requestsRequestReferenceRequesterStat",
+        "x": 16,
+        "w": 341,
+        "sw": 506,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "none",
+        "barDisplay": "none"
+      },
+      {
+        "class": "ui-pager ui-pager--steps ui-pager--more",
+        "text": "50 requestsThe next requests did not load.Ret",
+        "x": 41,
+        "w": 293,
+        "sw": 293,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "block"
+      }
+    ]
+  },
+  {
+    "n": 4,
+    "name": "Transactions table overflows",
+    "view": 390,
+    "client": 375,
+    "page": 375,
+    "text": "Transactions\nSearch or run a command\u2026\n\u2318K\nTransactions\nIncome\n\u20ac2,315,750\nSpend\n\u20ac1,031,250\nNet\n\u20ac1,284,500\nFilters\nAccount\nAccount\nRecent trans",
+    "parts": [
+      {
+        "class": "ui-stats ui-stats--band ui-card",
+        "text": "Income\u20ac2,315,750Spend\u20ac1,031,250Net\u20ac1,284,500",
+        "x": 16,
+        "w": 341,
+        "sw": 341,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-card ui-card--flat",
+        "text": "Recent transactionsDateDescriptionAccountAmou",
+        "x": 4,
+        "w": 367,
+        "sw": 367,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-table-scroll",
+        "text": "Recent transactionsDateDescriptionAccountAmou",
+        "x": 4,
+        "w": 367,
+        "sw": 487,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "none",
+        "barDisplay": "none"
+      }
+    ]
+  },
+  {
+    "n": 5,
+    "name": "Status column cut",
+    "view": 390,
+    "client": 375,
+    "page": 375,
+    "text": "Payouts\nSearch or run a command\u2026\n\u2318K\nOverview\nPayouts\n\nTwo of the four that arrived this week are waiting for a second approval.\n\nNew report\n",
+    "parts": [
+      {
+        "class": "ui-card",
+        "text": "Payouts this weekClientArrivalNet (EUR)Status",
+        "x": 16,
+        "w": 341,
+        "sw": 423,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "none",
+        "barDisplay": "none"
+      },
+      {
+        "class": "ui-card",
+        "text": "What the width doesThis screen is the wide co",
+        "x": 16,
+        "w": 341,
+        "sw": 341,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      }
+    ]
+  },
+  {
+    "n": 6,
+    "name": "Amount column cut",
+    "view": 390,
+    "client": 390,
+    "page": 375,
+    "text": "Invoice filters\nStatus\nStatus\nPeriod\nPeriod\nTable\nVendor\n\tNumber\tStatus\tTotal\nNorthwind Supply\tINV-2041\tVerified\t1,280.00EUR\nLumen Studio\tIN",
+    "parts": [
+      {
+        "class": "ui-card",
+        "text": "VendorNumberStatusTotalNorthwind SupplyINV-20",
+        "x": 16,
+        "w": 341,
+        "sw": 341,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-table-scroll",
+        "text": "VendorNumberStatusTotalNorthwind SupplyINV-20",
+        "x": 17,
+        "w": 341,
+        "sw": 411,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "none",
+        "barDisplay": "none"
+      }
+    ]
+  },
+  {
+    "n": 7,
+    "name": "Pay home column cut",
+    "view": 390,
+    "client": 390,
+    "page": 375,
+    "text": "Member filters\nRole\nRole\n\tName\tRole\tPay home\t\nActions\n\n\tMara Lindqvist\nmara@example.com\n\tAdmin, owner\tIndividual CEO\t\n\n\tTom\u00e1s Reyes\ntomas@ex",
+    "parts": [
+      {
+        "class": "ui-card",
+        "text": "NameRolePay homeActionsMara Lindqvistmara@exa",
+        "x": 16,
+        "w": 341,
+        "sw": 341,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-table-scroll",
+        "text": "NameRolePay homeActionsMara Lindqvistmara@exa",
+        "x": 17,
+        "w": 341,
+        "sw": 519,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "none",
+        "barDisplay": "none"
+      }
+    ]
+  },
+  {
+    "n": 8,
+    "name": "Diff table values hidden",
+    "view": 390,
+    "client": 390,
+    "page": 375,
+    "text": "Search or run a command\u2026\n\u2318K\nSigned in as Demo User, demo@example.com\nDU\nReview changes\n\nMove these costs to Software.\n\nEach change is measur",
+    "parts": [
+      {
+        "class": "ui-card",
+        "text": "Proposed changesItemFromToChange to SoftwareB",
+        "x": 16,
+        "w": 341,
+        "sw": 341,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-table-scroll",
+        "text": "ItemFromToChange to SoftwareBooked monthHosti",
+        "x": 29,
+        "w": 309,
+        "sw": 453,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "none",
+        "barDisplay": "none"
+      }
+    ]
+  },
+  {
+    "n": 9,
+    "name": "Chart category names missing",
+    "view": 390,
+    "client": 375,
+    "page": 375,
+    "text": "Margin by unit\nPayments Infrastructure\nDeveloper Relations\nContent Operations\nGlobal Partnerships\nEnterprise Sales\nBrand Marketing\nMarketpla",
+    "parts": [
+      {
+        "class": "ui-card",
+        "text": "Margin by unitPayments InfrastructureDevelope",
+        "x": 16,
+        "w": 341,
+        "sw": 341,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-chart__scroll",
+        "text": "Payments InfrastructureDeveloper RelationsCon",
+        "x": 41,
+        "w": 293,
+        "sw": 293,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-card",
+        "text": "Margin by unit, stacked\u20ac30k\u20ac20k\u20ac10k\u20ac0Global P",
+        "x": 16,
+        "w": 341,
+        "sw": 341,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-chart__scroll ui-focusable",
+        "text": "Global PartnershipsInfrastructure OperationsB",
+        "x": 77,
+        "w": 257,
+        "sw": 576,
+        "left": 319,
+        "overflow": "auto",
+        "bar": "auto",
+        "barDisplay": "inline"
+      }
+    ]
+  },
+  {
+    "n": 10,
+    "name": "Spend chart first bar cut",
+    "view": 390,
+    "client": 375,
+    "page": 375,
+    "text": "Dashboard\n3M\n6M\n1Y\nAll\n\nvs. previous 12 months\n\nMoney in\n635,500 \u20ac\n+16.0%\nMoney out\n384,900 \u20ac\n+11.2%\nNet result\n250,600 \u20ac\n+24.1%\nSpend by ca",
+    "parts": [
+      {
+        "class": "ui-card",
+        "text": "Spend by categoryPayrollHostingMarketingOffic",
+        "x": 16,
+        "w": 341,
+        "sw": 341,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-chart__scroll ui-focusable",
+        "text": "JunJulAugSepOctNov",
+        "x": 77,
+        "w": 257,
+        "sw": 288,
+        "left": 31,
+        "overflow": "auto",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-card",
+        "text": "Needs a decisionFull reportReferenceNet (EUR)",
+        "x": 16,
+        "w": 341,
+        "sw": 341,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "none",
+        "barDisplay": "none"
+      }
+    ]
+  },
+  {
+    "n": 11,
+    "name": "Search touches card title",
+    "view": 1440,
+    "client": 1440,
+    "page": 1425,
+    "text": "Cost this quarter\nUnit\tMay 2026\tJun 2026\nBirch Studio\t\u20ac3,580.00\t\u20ac3,665.00\nCedar Studio\t\u20ac3,920.00\t\u20ac4,005.00\nHarbour Consulting\t\u20ac4,260.00\t\u20ac4,3",
+    "parts": [
+      {
+        "class": "ui-card ui-card--flat ui-card--fit",
+        "text": "Cost this quarterUnitMay 2026Jun 2026Birch St",
+        "x": 8,
+        "w": 340,
+        "sw": 340,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-card ui-card--flat ui-card--fit",
+        "text": "Cost per monthUnitJan 2024Feb 2024Mar 2024Apr",
+        "x": 8,
+        "w": 1409,
+        "sw": 2791,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "auto",
+        "barDisplay": "inline"
+      }
+    ]
+  },
+  {
+    "n": 12,
+    "name": "Code lines cut off",
+    "view": 390,
+    "client": 390,
+    "page": 375,
+    "text": "Terminal\ncurl -s https://example.com/api/version \\\n  -H \"Accept: application/json\"\nmcp.json\n{\n  \"url\": \"https://example.com/mcp\",\n  \"transpo",
+    "parts": [
+      {
+        "class": "",
+        "text": "curl -s https://example.com/api/version \\\n  -",
+        "x": 16,
+        "w": 343,
+        "sw": 351,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "",
+        "text": "{\n  \"url\": \"https://example.com/mcp\",\n  \"tran",
+        "x": 16,
+        "w": 343,
+        "sw": 343,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "",
+        "text": "// Build the children from the string you cop",
+        "x": 16,
+        "w": 343,
+        "sw": 429,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "auto",
+        "barDisplay": "inline"
+      }
+    ]
+  },
+  {
+    "n": 13,
+    "name": "Donut card scrolls sideways",
+    "view": 390,
+    "client": 390,
+    "page": 390,
+    "text": "Spend by category\nPayroll\n\u20ac18,900 55%\nHosting\n\u20ac6,720 20%\nMarketing\n\u20ac5,810 17%\nOffice\n\u20ac2,690 8%",
+    "parts": [
+      {
+        "class": "ui-card",
+        "text": "Spend by categoryPayroll\u20ac18,900  55%Hosting\u20ac6",
+        "x": 16,
+        "w": 356,
+        "sw": 356,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-chart__scroll",
+        "text": "Payroll\u20ac18,900  55%Hosting\u20ac6,720  20%Marketin",
+        "x": 41,
+        "w": 308,
+        "sw": 308,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "auto",
+        "barDisplay": "inline"
+      }
+    ]
+  },
+  {
+    "n": 14,
+    "name": "Loading pager looks idle",
+    "view": 390,
+    "client": 390,
+    "page": 375,
+    "text": "4,812 Transactions\n, page 24 of 49\n\nRows\n25\n50\n100",
+    "parts": [
+      {
+        "class": "ui-card",
+        "text": "4,812 Transactions, page 24 of 49Rows2550100",
+        "x": 18,
+        "w": 338,
+        "sw": 338,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-pager ui-pager--steps",
+        "text": "4,812 Transactions, page 24 of 49Rows2550100",
+        "x": 43,
+        "w": 290,
+        "sw": 290,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "block"
+      }
+    ]
+  },
+  {
+    "n": 15,
+    "name": "Empty story is blank",
+    "view": 1440,
+    "client": 1440,
+    "page": 1425,
+    "text": "Filters",
+    "parts": []
+  },
+  {
+    "n": 16,
+    "name": "Focus ring is dark grey",
+    "view": 1440,
+    "client": 1425,
+    "page": 1425,
+    "text": "apliteni-ui\nv0.259.1\nGuidelines\nChangelog\nGitHub\nApliteni design system\nA UI kit for building Apliteni products fast\n\nPlain CSS classes for ",
+    "parts": [
+      {
+        "class": "topbar site-topbar",
+        "text": "apliteni-ui\n    \n    v0.259.1\n    \n    Guidel",
+        "x": 0,
+        "w": 1425,
+        "sw": 1425,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "block"
+      },
+      {
+        "class": "topbar__in",
+        "text": "apliteni-ui\n    \n    v0.259.1\n    \n    Guidel",
+        "x": 153,
+        "w": 1120,
+        "sw": 1120,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "block"
+      },
+      {
+        "class": "ui-card",
+        "text": "Access & agents\n        \n          Workspace\n",
+        "x": 187,
+        "w": 1050,
+        "sw": 1050,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-table-scroll",
+        "text": "ServiceStatusLast deploy\n          \n         ",
+        "x": 504,
+        "w": 702,
+        "sw": 702,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "auto",
+        "barDisplay": "block"
+      }
+    ]
+  },
+  {
+    "n": 17,
+    "name": "Changelog link over text",
+    "view": 390,
+    "client": 375,
+    "page": 375,
+    "text": "apliteni-ui\nGuidelines\nChangelog\nApliteni design system\nA UI kit for building Apliteni products fast\n\nPlain CSS classes for HTML pages, Reac",
+    "parts": [
+      {
+        "class": "topbar site-topbar",
+        "text": "apliteni-ui\n    \n    v0.259.1\n    \n    Guidel",
+        "x": 0,
+        "w": 375,
+        "sw": 375,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "block"
+      },
+      {
+        "class": "topbar__in",
+        "text": "apliteni-ui\n    \n    v0.259.1\n    \n    Guidel",
+        "x": 0,
+        "w": 375,
+        "sw": 375,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "block"
+      },
+      {
+        "class": "ui-card",
+        "text": "Access & agents\n        \n          Workspace\n",
+        "x": 18,
+        "w": 337,
+        "sw": 337,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-table-scroll",
+        "text": "ServiceStatusLast deploy\n          \n         ",
+        "x": 43,
+        "w": 281,
+        "sw": 334,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "none",
+        "barDisplay": "none"
+      }
+    ]
+  },
+  {
+    "n": 18,
+    "name": "Changelog touches left edge",
+    "view": 390,
+    "client": 375,
+    "page": 375,
+    "text": "apliteni-ui\nGuidelines\nChangelog\nChangelog\n\nEvery release of the Apliteni design system, newest first. Versions ship to the public npm regis",
+    "parts": [
+      {
+        "class": "topbar site-topbar",
+        "text": "apliteni-ui\n    \n    v0.259.1\n    \n    Guidel",
+        "x": 0,
+        "w": 375,
+        "sw": 375,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "block"
+      },
+      {
+        "class": "topbar__in",
+        "text": "apliteni-ui\n    \n    v0.259.1\n    \n    Guidel",
+        "x": 0,
+        "w": 375,
+        "sw": 375,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "block"
+      },
+      {
+        "class": "head wrap",
+        "text": "Changelog\n  Every release of the Apliteni des",
+        "x": 0,
+        "w": 375,
+        "sw": 375,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "log wrap",
+        "text": "v0.259.1\n        2026-12-22\n        Latest\n  ",
+        "x": 0,
+        "w": 375,
+        "sw": 375,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      }
+    ]
+  },
+  {
+    "n": 19,
+    "name": "Tab label cut mid-word",
+    "view": 390,
+    "client": 390,
+    "page": 375,
+    "text": "Summary\nPayouts\n3\nTransactions\nDisputes\n2\nExports",
+    "parts": [
+      {
+        "class": "ui-nav ui-nav--tabs is-underline",
+        "text": "SummaryPayouts3TransactionsDisputes2Exports",
+        "x": 36,
+        "w": 303,
+        "sw": 537,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "auto",
+        "barDisplay": "block"
+      }
+    ]
+  },
+  {
+    "n": 20,
+    "name": "Sales table column cut",
+    "view": 390,
+    "client": 375,
+    "page": 375,
+    "text": "Sales\n3M\n6M\n1Y\nAll\n\nvs. previous 12 months\n\nNet result\n80,137.25 \u20ac\n+347.0%\nMoney in\n83,054.61 \u20ac\n+347.6%\nMoney out\n2,917.36 \u20ac\n+365.8%\nSale fi",
+    "parts": [
+      {
+        "class": "ui-card",
+        "text": "SalesReferenceSale IDDateGrossFeesNet (EUR)St",
+        "x": 16,
+        "w": 341,
+        "sw": 636,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "none",
+        "barDisplay": "none"
+      }
+    ]
+  },
+  {
+    "n": 21,
+    "name": "Documents tags column cut",
+    "view": 390,
+    "client": 390,
+    "page": 375,
+    "text": "Documents\nSearch or run a command\u2026\n\u2318K\nDocuments\nDocuments\n\tDocument\tStatus\tOwner\tTags\tFolder\n\tField guide\tDraft\tAvery\tGuide\tLibrary\n\tRelease",
+    "parts": [
+      {
+        "class": "ui-card ui-card--flat",
+        "text": "DocumentsDocumentStatusOwnerTagsFolderField g",
+        "x": 4,
+        "w": 367,
+        "sw": 367,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-table-scroll",
+        "text": "DocumentsDocumentStatusOwnerTagsFolderField g",
+        "x": 4,
+        "w": 367,
+        "sw": 472,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "none",
+        "barDisplay": "none"
+      }
+    ]
+  },
+  {
+    "n": 22,
+    "name": "Dark system theme ignored",
+    "view": 1440,
+    "client": 1425,
+    "page": 1425,
+    "text": "apliteni-ui\nv0.259.1\nGuidelines\nChangelog\nGitHub\nApliteni design system\nA UI kit for building Apliteni products fast\n\nPlain CSS classes for ",
+    "parts": [
+      {
+        "class": "topbar site-topbar",
+        "text": "apliteni-ui\n    \n    v0.259.1\n    \n    Guidel",
+        "x": 0,
+        "w": 1425,
+        "sw": 1425,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "block"
+      },
+      {
+        "class": "topbar__in",
+        "text": "apliteni-ui\n    \n    v0.259.1\n    \n    Guidel",
+        "x": 153,
+        "w": 1120,
+        "sw": 1120,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "block"
+      },
+      {
+        "class": "ui-card",
+        "text": "Access & agents\n        \n          Workspace\n",
+        "x": 187,
+        "w": 1050,
+        "sw": 1050,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-table-scroll",
+        "text": "ServiceStatusLast deploy\n          \n         ",
+        "x": 504,
+        "w": 702,
+        "sw": 702,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "auto",
+        "barDisplay": "block"
+      }
+    ]
+  },
+  {
+    "n": 23,
+    "name": "Date picker behind dialog",
+    "view": 390,
+    "client": 390,
+    "page": 375,
+    "text": "Edit invoice\nDue date\nAugust 2026\nDue date\n2026\nJan\nFeb\nMar\nApr\nMay\nJun\nJul\nAug\nSep\nOct\nNov\nDec",
+    "parts": []
+  },
+  {
+    "n": 24,
+    "name": "Flow lines low contrast",
+    "view": 390,
+    "client": 390,
+    "page": 375,
+    "text": "Money flow, November 2026\n\n\u20ac5,800\n\nMoney in\nMoney out\nSalary\n\u20ac4,200\nFreelance\n\u20ac1,100\nDividends\n\u20ac350\nRefunds\n\u20ac150\nHousing\n\u20ac1,650\nSavings\n\u20ac1,2",
+    "parts": [
+      {
+        "class": "ui-card",
+        "text": "Money flow, November 2026\u20ac5,800Money inMoney ",
+        "x": 16,
+        "w": 341,
+        "sw": 341,
+        "left": 0,
+        "overflow": "visible",
+        "bar": "auto",
+        "barDisplay": "inline"
+      },
+      {
+        "class": "ui-table-scroll",
+        "text": "SourceUseAmountShareSalaryHousing\u20ac1,65028.4%S",
+        "x": 0,
+        "w": 0,
+        "sw": 0,
+        "left": 0,
+        "overflow": "auto",
+        "bar": "none",
+        "barDisplay": "none"
+      }
+    ]
+  }
+]

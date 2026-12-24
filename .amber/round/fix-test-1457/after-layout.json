@@ -1,0 +1,360 @@
+[
+  {
+    "number": 1,
+    "name": "Top bar cut off",
+    "manager": false,
+    "width": 390,
+    "page": 375,
+    "scrollY": 0,
+    "theme": "light",
+    "scrollers": [
+      {
+        "class": "ui-table-scroll",
+        "width": 281,
+        "scrollWidth": 334,
+        "left": 0
+      }
+    ]
+  },
+  {
+    "number": 2,
+    "name": "Services table cut off",
+    "manager": false,
+    "width": 390,
+    "page": 375,
+    "scrollY": 656.5,
+    "theme": "light",
+    "scrollers": [
+      {
+        "class": "ui-table-scroll",
+        "width": 281,
+        "scrollWidth": 334,
+        "left": 0
+      }
+    ]
+  },
+  {
+    "number": 3,
+    "name": "Load-more column cut off",
+    "manager": true,
+    "width": 390,
+    "page": 375,
+    "scrollY": 0,
+    "theme": "dark",
+    "scrollers": [
+      {
+        "class": "ui-card",
+        "width": 341,
+        "scrollWidth": 506,
+        "left": 0
+      }
+    ]
+  },
+  {
+    "number": 4,
+    "name": "Transactions table overflows",
+    "manager": true,
+    "width": 390,
+    "page": 375,
+    "scrollY": 0,
+    "theme": "dark",
+    "scrollers": [
+      {
+        "class": "ui-table-scroll",
+        "width": 367,
+        "scrollWidth": 487,
+        "left": 0
+      }
+    ]
+  },
+  {
+    "number": 5,
+    "name": "Status column cut",
+    "manager": true,
+    "width": 390,
+    "page": 375,
+    "scrollY": 0,
+    "theme": "dark",
+    "scrollers": [
+      {
+        "class": "ui-card",
+        "width": 341,
+        "scrollWidth": 423,
+        "left": 0
+      }
+    ]
+  },
+  {
+    "number": 6,
+    "name": "Amount column cut",
+    "manager": true,
+    "width": 390,
+    "page": 375,
+    "scrollY": 0,
+    "theme": "dark",
+    "scrollers": [
+      {
+        "class": "ui-table-scroll",
+        "width": 341,
+        "scrollWidth": 411,
+        "left": 0
+      }
+    ]
+  },
+  {
+    "number": 7,
+    "name": "Pay home column cut",
+    "manager": true,
+    "width": 390,
+    "page": 375,
+    "scrollY": 0,
+    "theme": "light",
+    "scrollers": [
+      {
+        "class": "ui-table-scroll",
+        "width": 341,
+        "scrollWidth": 519,
+        "left": 0
+      }
+    ]
+  },
+  {
+    "number": 8,
+    "name": "Diff table values hidden",
+    "manager": true,
+    "width": 390,
+    "page": 375,
+    "scrollY": 0,
+    "theme": "light",
+    "scrollers": [
+      {
+        "class": "ui-table-scroll",
+        "width": 309,
+        "scrollWidth": 453,
+        "left": 0
+      }
+    ]
+  },
+  {
+    "number": 9,
+    "name": "Chart category names missing",
+    "manager": true,
+    "width": 390,
+    "page": 375,
+    "scrollY": 0,
+    "theme": "dark",
+    "scrollers": [
+      {
+        "class": "ui-chart__scroll ui-focusable",
+        "width": 257,
+        "scrollWidth": 576,
+        "left": 319
+      }
+    ]
+  },
+  {
+    "number": 10,
+    "name": "Spend chart first bar cut",
+    "manager": true,
+    "width": 390,
+    "page": 375,
+    "scrollY": 0,
+    "theme": "dark",
+    "scrollers": [
+      {
+        "class": "ui-chart__scroll ui-focusable",
+        "width": 257,
+        "scrollWidth": 288,
+        "left": 31
+      }
+    ]
+  },
+  {
+    "number": 11,
+    "name": "Search touches card title",
+    "manager": true,
+    "width": 1140,
+    "page": 1125,
+    "scrollY": 0,
+    "theme": "light",
+    "scrollers": [
+      {
+        "class": "ui-card ui-card--flat ui-card--fit",
+        "width": 1109,
+        "scrollWidth": 2791,
+        "left": 0
+      }
+    ]
+  },
+  {
+    "number": 12,
+    "name": "Code lines cut off",
+    "manager": true,
+    "width": 390,
+    "page": 375,
+    "scrollY": 0,
+    "theme": "dark",
+    "scrollers": [
+      {
+        "class": "",
+        "width": 343,
+        "scrollWidth": 351,
+        "left": 0
+      },
+      {
+        "class": "",
+        "width": 343,
+        "scrollWidth": 429,
+        "left": 0
+      }
+    ]
+  },
+  {
+    "number": 13,
+    "name": "Donut card scrolls sideways",
+    "manager": true,
+    "width": 390,
+    "page": 390,
+    "scrollY": 0,
+    "theme": "dark",
+    "scrollers": []
+  },
+  {
+    "number": 14,
+    "name": "Loading pager looks idle",
+    "manager": true,
+    "width": 390,
+    "page": 375,
+    "scrollY": 0,
+    "theme": "light",
+    "scrollers": []
+  },
+  {
+    "number": 15,
+    "name": "Empty story is blank",
+    "manager": true,
+    "width": 1140,
+    "page": 1125,
+    "scrollY": 0,
+    "theme": "dark",
+    "scrollers": []
+  },
+  {
+    "number": 16,
+    "name": "Focus ring is dark grey",
+    "manager": false,
+    "width": 1440,
+    "page": 1425,
+    "scrollY": 499,
+    "theme": "light",
+    "scrollers": []
+  },
+  {
+    "number": 17,
+    "name": "Changelog link over text",
+    "manager": false,
+    "width": 390,
+    "page": 375,
+    "scrollY": 500,
+    "theme": "light",
+    "scrollers": [
+      {
+        "class": "ui-table-scroll",
+        "width": 281,
+        "scrollWidth": 334,
+        "left": 0
+      }
+    ]
+  },
+  {
+    "number": 18,
+    "name": "Changelog touches left edge",
+    "manager": false,
+    "width": 390,
+    "page": 375,
+    "scrollY": 0,
+    "theme": "dark",
+    "scrollers": []
+  },
+  {
+    "number": 19,
+    "name": "Tab label cut mid-word",
+    "manager": false,
+    "width": 390,
+    "page": 375,
+    "scrollY": 0,
+    "theme": "dark",
+    "scrollers": [
+      {
+        "class": "ui-nav ui-nav--tabs is-underline",
+        "width": 303,
+        "scrollWidth": 537,
+        "left": 0
+      }
+    ]
+  },
+  {
+    "number": 20,
+    "name": "Sales table column cut",
+    "manager": false,
+    "width": 390,
+    "page": 375,
+    "scrollY": 0,
+    "theme": "dark",
+    "scrollers": [
+      {
+        "class": "ui-card",
+        "width": 341,
+        "scrollWidth": 636,
+        "left": 0
+      }
+    ]
+  },
+  {
+    "number": 21,
+    "name": "Documents tags column cut",
+    "manager": false,
+    "width": 390,
+    "page": 375,
+    "scrollY": 0,
+    "theme": "dark",
+    "scrollers": [
+      {
+        "class": "ui-table-scroll",
+        "width": 367,
+        "scrollWidth": 472,
+        "left": 0
+      }
+    ]
+  },
+  {
+    "number": 22,
+    "name": "Dark system theme ignored",
+    "manager": false,
+    "width": 1440,
+    "page": 1425,
+    "scrollY": 0,
+    "theme": "dark",
+    "scrollers": []
+  },
+  {
+    "number": 23,
+    "name": "Date picker behind dialog",
+    "manager": false,
+    "width": 390,
+    "page": 375,
+    "scrollY": 0,
+    "theme": "light",
+    "scrollers": []
+  },
+  {
+    "number": 24,
+    "name": "Flow lines low contrast",
+    "manager": false,
+    "width": 390,
+    "page": 375,
+    "scrollY": 0,
+    "theme": "dark",
+    "scrollers": []
+  }
+]
