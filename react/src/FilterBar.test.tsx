@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
 import { vi } from 'vitest';
 import { nextFocusStop } from '@apliteni/apliteni-ui';
+import stories, { Empty } from './FilterBar.stories';
 import { FilterBar, type AddFilter, type Filter, type FilterBarProps, type MultipleFilter } from './FilterBar';
 
 const filters: Filter[] = ['Region', 'Status'].map(label => ({ id: label, label, value: 'All', items: [{ label: 'All', value: 'all' }, { label: 'Active', value: 'active' }] }));
@@ -515,4 +516,9 @@ it('keeps focus on the chip when its value is cleared', () => {
   rerender(<FilterBar filters={[{ ...filters[0], value: '' }]} {...props} />);
   expect(screen.getByRole('button', { name: 'Region: any' })).toBe(trigger);
   expect(trigger).toHaveFocus();
+});
+
+it('draws the add control in the Empty story, so its canvas is not blank', () => {
+  const { container } = render(<FilterBar {...(stories.args as FilterBarProps)} {...(Empty.args as FilterBarProps)} />);
+  expect(container.querySelector('[data-filter-add] button')).not.toBeNull();
 });

@@ -200,3 +200,13 @@ test('the idle check rejects a thumb that stays hidden under the pointer', () =>
   const asleep = SHEETS['src/styles/base.css'].replace('{ --ui-scroll-awake: 1; }', '{ }');
   assert.ok(idleProblems(asleep).length > 0, 'the area needs its own state rule');
 });
+
+test('a sideways scroll area that may hide its bar shows a fade at each edge that still scrolls', () => {
+  const cue = rulesOf(SHEETS['src/styles/base.css'], 'src/styles/base.css')
+    .find((r) => /animation\s*:\s*ui-scroll-cue\b/.test(r.body) && /animation-timeline\s*:\s*scroll\(x self\)/.test(r.body));
+  assert.ok(cue, 'base.css has no fade cue that follows the sideways scroll');
+  const missing = [...PHONE_HIDES.filter((s) => s !== '.ui-card-board'), '.ui-snippet pre', '.ui-nav--tabs']
+    .filter((s) => !cue.selectors.some((sel) => sel.includes(s)));
+  assert.deepEqual(missing, [], 'these scroll areas cut a column or a line with no cue');
+  assert.ok(/@keyframes ui-scroll-cue\s*\{[^]*?mask-image/.test(SHEETS['src/styles/base.css']), 'the cue keyframes draw no mask');
+});

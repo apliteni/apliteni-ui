@@ -93,3 +93,13 @@ test('export at the row end: the chip height check refuses a sheet without eithe
   assert.ok(endBesideChips(layout.replace(':last-child { min-height: var(--ui-filter-row-h)', ':last-child { min-height: 0'), filterBar));
   assert.ok(endBesideChips(layout, filterBar.replace('.ui-filter-bar, .ui-toolbar {', '.ui-filter-bar {')));
 });
+
+test('a control row over a whole card stack keeps the gap between blocks', () => {
+  const css = readFileSync(new URL('./layout.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rule = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .find(([, sel]) => sel.trim().endsWith('> .ui-toolbar:has(+ .ui-card-stack)'));
+  assert.ok(rule, 'a search over a stack of cards stands 8px above the first card title');
+  assert.match(rule[2], /margin-bottom\s*:\s*0\b/);
+  assert.ok(css.indexOf(rule[0]) > css.indexOf('.ui-toolbar:not(:last-child) { margin-bottom: calc(var(--space-2)'),
+    'the stack rule comes before the rule of one block, so the rule of one block wins');
+});

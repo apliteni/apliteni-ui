@@ -315,3 +315,19 @@ a:not([class]):focus-visible {
   padding-inline: var(--space-1);
   margin-inline: calc(-1 * var(--space-1));
 }
+/* Why: a cut column or line reads as lost data, so a fade marks each edge that still scrolls. #770 bans a shade. */
+@keyframes ui-scroll-cue {
+  from { mask-image: linear-gradient(to right, #000 calc(100% - var(--space-8)), transparent), linear-gradient(#000 0 0), linear-gradient(#000 0 0); }
+  8%, 92% { mask-image: linear-gradient(to right, transparent, #000 calc(var(--space-8) * var(--ui-scroll-cue-lead, 1)), #000 calc(100% - var(--space-8)), transparent), linear-gradient(#000 0 0), linear-gradient(#000 0 0); }
+  to { mask-image: linear-gradient(to right, transparent, #000 calc(var(--space-8) * var(--ui-scroll-cue-lead, 1))), linear-gradient(#000 0 0), linear-gradient(#000 0 0); }
+}
+@supports (animation-timeline: scroll(x self)) {
+  :is(.ui-table-scroll, .ui-card:has(> .ui-table), .ui-snippet pre, .ui-nav--tabs:not([data-nav-fit])) {
+    mask-clip: padding-box, border-box, padding-box;
+    mask-origin: padding-box, border-box, padding-box;
+    mask-composite: add, exclude;
+    animation: ui-scroll-cue linear both;
+    animation-timeline: scroll(x self);
+  }
+  .ui-table-scroll:has(> .ui-table--pinned) { --ui-scroll-cue-lead: 0; }
+}

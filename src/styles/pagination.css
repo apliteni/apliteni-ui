@@ -26,6 +26,18 @@
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
+.ui-pager[aria-busy="true"] .ui-pager__status::after {
+  content: "";
+  display: inline-block;
+  inline-size: 0.9em;
+  block-size: 0.9em;
+  margin-inline-start: var(--space-2);
+  vertical-align: -0.1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: ui-spin 0.8s linear infinite; /* motion: ambient — a loader that turns until the next page returns */
+}
 
 /* The steps strip: the count and its steps are one group at the start, so the
    pointer finds the steps beside the total that they turn. The size control,

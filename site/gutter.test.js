@@ -88,6 +88,20 @@ for (const page of PAGES) {
     assert.ok(subjects.length > 0, `${page} declares gutter classes that nothing uses.`);
   });
 
+  test(`${page}: no class shorthand deletes the gutter of a class beside it`, () => {
+    const zeroing = new Set();
+    for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const m = [...body.matchAll(/(?:^|;)\s*padding\s*:\s*([^;]+)/gi)].pop();
+      if (!m || !isZero(parts(m[1]).length === 1 ? parts(m[1])[0] : parts(m[1])[1])) continue;
+      for (const [, cls] of sel.matchAll(/\.([A-Za-z_][\w-]*)/g)) zeroing.add(cls);
+    }
+    const flush = subjects
+      .flatMap(({ el, c }) => [...el.classList].filter((z) => z !== c && zeroing.has(z)).map((z) => `${el.tagName.toLowerCase()}.${c}.${z}`));
+    assert.deepEqual(flush, [],
+      'a class beside the gutter class writes a `padding` shorthand with a zero inline axis, so '
+      + 'the element sits flush against the viewport edge. Write `padding-block` in that class.');
+  });
+
   test(`${page}: no inline shorthand deletes the gutter its class supplies`, () => {
     const flush = subjects
       .filter(({ el }) => isZero(inlineAxisOf(el.getAttribute('style'))))

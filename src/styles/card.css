@@ -286,6 +286,9 @@
    title's lighter weight the 24px inset read cramped against the top. The
    header-line band keeps its own top bleed, so it stays out. why: #987 */
 .ui-card:not(.ui-card--flat) > :is(.ui-card__title, .ui-card__head:not(.ui-card__head--line)):first-child { margin-top: var(--space-2); }
+/* Why: a title that only names the card to a screen reader draws nothing, so it takes no room either. */
+.ui-card > .ui-card__title:has(> .ui-sr:only-child),
+.ui-card:not(.ui-card--flat) > .ui-card__title:has(> .ui-sr:only-child):first-child { margin: 0; }
 /* The title of a card that supports its neighbour, such as a document beside the
    data read from it. The size, weight and rank stay the card title's.
    why: docs/foundations.md#text-ink */
