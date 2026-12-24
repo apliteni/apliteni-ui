@@ -77,7 +77,7 @@ Tests: checked. Three new unit tests fail when their source changes are removed.
 Edges: checked for loading, idle, empty content and a nested open dialog. Other findings remain in the table.
 Comments: checked. The patch adds no code comments.
 Callers: checked. No exported name was removed or changed.
-Risk: checked. The scope scan reported no risk reason. The commit secret scan passed.
+Risk: checked. The scope scan reported no risk reason. The source commit scan passed. The evidence scan flags 24 public GitHub attachment IDs as possible infrastructure UUIDs.
 Interface: checked. No public interface changed.
 Criteria: checked. This report does not claim that all acceptance criteria passed.
 Text: checked with the ai-slop-detector editorial rules.
