@@ -9,7 +9,7 @@ const story = (id, theme) => `${env.VISUAL_FIXES_URL}/storybook/iframe.html?id=$
 
 async function ready(page) {
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForFunction(() => !document.querySelector('.sb-preparing-story'));
+  await page.waitForFunction(() => !document.body.classList.contains('sb-show-preparing-story'));
 }
 
 async function noOverflow(page) {
