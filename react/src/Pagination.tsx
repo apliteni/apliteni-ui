@@ -140,7 +140,8 @@ function glyphStep(name: string, target: number, loading: boolean, end: boolean,
  * alone (#953), and the page is for a screen reader, so a page turn still announces where the
  * reader is. Numbered and jump keep the row range.
  */
-function statusOf(kind: string, at: number, size: number, count: { rows: number; last: number } | null, noun: PaginationProps['totalLabel'], words: KitWords): [string, string | null] {
+function statusOf(kind: string, at: number, size: number, count: { rows: number; last: number } | null, noun: PaginationProps['totalLabel'], words: KitWords, loading: boolean): [string, string | null] {
+  if (loading) return [words.loading, null];
   if (!count) return [words.pageNumber(fmt(at)), null];
   const { rows, last } = count;
   if (kind === 'steps') return [countOf(rows, noun, words), rows ? `, ${words.pageOfPages(fmt(at), fmt(last))}` : null];
@@ -223,7 +224,7 @@ export function Pagination({
   // the factory returns the empty string, this renders nothing.
   if (single && !sizes.length) return null;
 
-  const [status, where] = statusOf(kind, at, size, counted ? { rows: rows as number, last: last as number } : null, totalLabel, words);
+  const [status, where] = statusOf(kind, at, size, counted ? { rows: rows as number, last: last as number } : null, totalLabel, words, loading);
 
   const go = (n: number) => {
     onPageChange?.(n);
@@ -324,7 +325,7 @@ export function Pagination({
       {/* The only live region in the strip: numbers, size control and four
           buttons all announcing would read one page turn out four times. */}
       <p className="ui-pager__status" aria-live="polite" aria-atomic="true">
-        <Crossfade value={loading ? words.loading : status} />{where ? <span className="ui-sr">{where}</span> : null}
+        <Crossfade value={status} />{where ? <span className="ui-sr">{where}</span> : null}
       </p>
       {/* The steps follow the count in one group, and the rows select keeps the far end. #877 */}
       {kind === 'steps' ? steps : null}
