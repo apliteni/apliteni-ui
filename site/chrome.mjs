@@ -116,8 +116,9 @@ export const CHROME_CSS = `
     .site-topbar .hide-sm { display: none; }
     /* The bar keeps four items on a phone — brand, two nav links, theme — and
        none of them wraps, so the row's own gap is the last thing left to give. */
-    .site-topbar .topbar__in { gap: 6px; }
-    .site-topbar .lk { font-size: 13px; }
+    .site-topbar .topbar__in { gap: 6px; grid-template-columns: max-content minmax(0, 1fr) auto auto auto; }
+    .site-topbar .lk { font-size: 13px; grid-row: 1; }
+    .site-topbar .topbar__in > .toggle { grid-area: 1 / 5; }
   }
 `;
 

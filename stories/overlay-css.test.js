@@ -211,6 +211,14 @@ test('a React modal paints above a drawer', () => {
   );
 });
 
+test('a drawer opened from a React modal paints above the modal', () => {
+  const tokens = zTokens();
+  const modalZ = stackingLevel(rootOf('react/src/Modal.css', 'rx-scrim'), tokens);
+  const later = rules(read('react/src/Modal.css')).find((r) => splitSelectorList(r.selector).some((s) => /\.rx-scrim\s*~\s*\.ui-drawer$/.test(s)));
+  assert.ok(later, 'a drawer that opens after a modal, such as a date picker sheet, keeps the drawer level under the modal');
+  assert.ok(stackingLevel(later, tokens) >= modalZ, 'a drawer opened from a modal paints under the modal scrim');
+});
+
 // A folded rail floats each row's name beside it, and the rail is a stacking context, so
 // the name paints at the rail's level. Below the band, a sticky bar or a pinned table head,
 // the search field covered the name (#965). Above a dropdown panel, a modal, a drawer or a

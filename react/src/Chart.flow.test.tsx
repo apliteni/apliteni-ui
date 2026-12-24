@@ -12,6 +12,11 @@ import { Chart } from './Chart';
 import { buildFlowModel, flowLayout } from './chart-flow';
 import { FLOWS } from './Chart.flow.stories';
 import { eur, frame, plot } from './test/chart-fixtures';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
+const CHART_CSS = read('../../src/styles/chart.css');
 
 afterEach(cleanup);
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
@@ -262,4 +267,10 @@ it('keeps the chart height in the table, with a named sticky region that is a st
   const first = within(screen.getByRole('table')).getAllByRole('row')[1];
   expect(first.textContent).toContain('Salary');
   expect(first.textContent).toContain('Housing');
+});
+
+it('edges each band at rest in its full tone, so the band keeps 3:1 on the card', () => {
+  const rest = /\.ui-chart__flow\s*\{([^}]*)\}/.exec(CHART_CSS)?.[1] ?? '';
+  expect(rest).toMatch(/fill:\s*var\(--ui-chart-fade\)/);
+  expect(rest).toMatch(/stroke:\s*var\(--ui-chart-tone\)/);
 });

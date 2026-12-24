@@ -235,3 +235,10 @@ test('the rows select takes no edge and no ground at rest, and the quiet fill on
   assert.ok(weight(hover.selector) > weight('.ui-select:hover'), `\`${hover.selector}\` does not outweigh the field hover rule`);
   assert.ok(!own.some((r) => /outline/.test(r.body)), 'the rows select repaints the focus ring');
 });
+
+test('a busy pager shows a turning mark after its count', () => {
+  const rule = NORMAL.match(/\.ui-pager\[aria-busy="true"\]\s+\.ui-pager__status::after\s*\{([^}]*)\}/);
+  assert.ok(rule, 'a loading pager looks the same as an idle pager');
+  assert.match(rule[1], /animation\s*:\s*ui-spin\b/);
+  assert.match(BUTTON, /@keyframes ui-spin\b/, 'the pager turns with a keyframe that the button sheet no longer has');
+});

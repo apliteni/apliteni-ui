@@ -494,6 +494,8 @@
    there the gap is the page's bottom and nothing is being narrowed. tap-zone.css
    widens it on a touch phone. why: docs/foundations.md#spacing-and-rhythm */
 :is(.ui-app__body, .ui-card-stack) > .ui-toolbar:not(:last-child) { margin-bottom: calc(var(--space-2) - var(--ui-block-gap)); }
+/* Why: a control row over a whole stack narrows each of its blocks, so it keeps the gap between blocks. */
+:is(.ui-app__body, .ui-card-stack) > .ui-toolbar:has(+ .ui-card-stack) { margin-bottom: 0; }
 .ui-stack > .ui-toolbar + * { margin-top: var(--space-2); }
 /* An open figure has no surface and no padding, so the row keeps 24px to its label: a
    recorded exception to the inner gap, also on a touch phone. why: docs/components/tables-and-figures.md#stat-bands, #849 */

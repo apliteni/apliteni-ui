@@ -141,3 +141,11 @@ test('the roominess check rejects the floor step', () => {
   assert.notEqual(tight, CSS);
   assert.ok(SPACE[step(bottomMargin(tight, '.ui-card__title'))] < SPACE['--space-2']);
 });
+
+test('a title that only names the card to a screen reader takes no room above the content', () => {
+  const rules = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, sel, body]) => sel.includes('.ui-card__title:has(> .ui-sr:only-child)') && /(?:^|;)\s*margin\s*:\s*0\s*(?:;|$)/.test(body.trim()));
+  assert.ok(rules.length, 'a hidden card title keeps its margins, so an empty band shows above a table');
+  assert.ok(rules.some(([sel]) => sel.includes(':not(.ui-card--flat) > .ui-card__title:has(> .ui-sr:only-child):first-child')),
+    'the leading title step of a framed card still adds its top margin to a hidden title');
+});
