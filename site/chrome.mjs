@@ -115,8 +115,11 @@ export const CHROME_CSS = `
   @media (max-width: 560px) {
     .site-topbar .hide-sm { display: none; }
     /* The bar keeps four items on a phone — brand, two nav links, theme — and
-       none of them wraps, so the row's own gap is the last thing left to give. */
-    .site-topbar .topbar__in { gap: 6px; }
+       none of them wraps, so the row's own gap is the last thing left to give.
+       The kit's phone grid is for the Deck/Text and version rows that this bar does
+       not have, so the four items stay on the one 60px row. */
+    .site-topbar .topbar__in { display: flex; gap: 6px; padding: 0 18px; }
+    .site-topbar .topbar__in > .spacer { display: block; }
     .site-topbar .lk { font-size: 13px; }
   }
 `;
