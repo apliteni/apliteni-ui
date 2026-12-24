@@ -470,11 +470,8 @@
 .ui-chart--flow [data-mark] { cursor: default; }
 .ui-chart--flow-pick [data-mark^="source:"],
 .ui-chart--flow-pick [data-mark^="use:"] { cursor: pointer; }
-/* A band takes its source's tone: the fade at rest, the full tone when active
-   or picked. A node takes the full tone at rest and the hover step when active.
-   The use nodes are neutral, and the joined node is too. why: docs/components/tables-and-figures.md#chart */
-.ui-chart__flow { fill: var(--ui-chart-fade); stroke: var(--ui-chart-ground); stroke-width: 1; stroke-linejoin: round; }
-.ui-chart__flow.is-active { fill: var(--ui-chart-tone); }
+.ui-chart__flow { fill: var(--ui-chart-tone); stroke: var(--ui-chart-ground); stroke-width: 1; stroke-linejoin: round; }
+.ui-chart__flow.is-active { fill: var(--ui-chart-hover); }
 .ui-chart__node { fill: var(--ui-chart-tone); stroke: none; }
 .ui-chart__node.is-active { fill: var(--ui-chart-hover); }
 /* The keyboard cursor's mark: a 2px ring of --strong, on the node or the band

@@ -113,7 +113,7 @@ export const Multiple: Story = { render: function Example() {
     ]} />;
 } };
 export const Disabled: Story = { args: { disabled: true } };
-export const Empty: Story = { args: { filters: [] } };
+export const Empty: Story = { args: { filters: [] }, render: args => <div className="ui-app__body"><FilterBar {...args} /><p>No filters available.</p></div> };
 
 export const More: Story = { args: { filters: [], size: 'sm' }, render: function Example(args) {
   const [reserve, setReserve] = useState(false);

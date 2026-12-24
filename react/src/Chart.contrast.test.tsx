@@ -375,3 +375,9 @@ describe('the active mark', () => {
     }
   });
 });
+
+
+it('uses the measured full tones for resting and active flow bands', () => {
+  expect(CHART_CSS).toMatch(/\.ui-chart__flow\s*\{\s*fill:\s*var\(--ui-chart-tone\)/);
+  expect(CHART_CSS).toMatch(/\.ui-chart__flow\.is-active\s*\{\s*fill:\s*var\(--ui-chart-hover\)/);
+});

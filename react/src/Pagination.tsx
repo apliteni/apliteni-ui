@@ -324,7 +324,7 @@ export function Pagination({
       {/* The only live region in the strip: numbers, size control and four
           buttons all announcing would read one page turn out four times. */}
       <p className="ui-pager__status" aria-live="polite" aria-atomic="true">
-        <Crossfade value={status} />{where ? <span className="ui-sr">{where}</span> : null}
+        <Crossfade value={loading ? words.loading : status} />{where ? <span className="ui-sr">{where}</span> : null}
       </p>
       {/* The steps follow the count in one group, and the rows select keeps the far end. #877 */}
       {kind === 'steps' ? steps : null}
