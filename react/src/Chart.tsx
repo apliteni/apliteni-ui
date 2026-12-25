@@ -287,6 +287,10 @@ const PHONE_MAX = 560;
  *  scroll into view ends well inside it. A scroll that never stops cannot keep
  *  the hold on. */
 const HOLD_LIMIT = 1000;
+/** How long a scroll that moves the chart must stay still before the hold ends:
+ *  the readout stays open through a smooth scroll into view even when its frames
+ *  leave gaps with no scroll event, and ends once the page has settled. */
+const HOLD_SETTLE = 100;
 /** The keys a browser scrolls the page with when nothing takes them. */
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
 /**
@@ -1026,11 +1030,12 @@ export function Chart(props: ChartProps) {
 
   /** Holds the readout open through a page scroll the chart causes: a key's
    *  move of a row into view, or the browser's move of the frame into view when
-   *  a key focuses it. The hold ends after two frames in which nothing that holds
-   *  the chart scrolls. A smooth scroll moves the page in each frame, so the hold
-   *  lasts to its end. The reader's wheel, touch move or scroll key ends the hold
-   *  at once, and so does HOLD_LIMIT: then the queued row reveal does not run, so
-   *  it cannot move the page back, and the reader's scroll closes the readout. */
+   *  a key focuses it. Each scroll that moves the chart restarts the settle
+   *  wait, so the hold lasts to the end of a smooth scroll even when its frames
+   *  leave gaps with no scroll event. The reader's wheel, touch move or scroll
+   *  key ends the hold at once, and so does HOLD_LIMIT: then the queued row
+   *  reveal does not run, so it cannot move the page back, and the reader's
+   *  scroll closes the readout. */
   const hold = (then?: () => void) => {
     const view = frameEl.current?.ownerDocument.defaultView;
     if (!view) return;
@@ -1038,17 +1043,21 @@ export function Chart(props: ChartProps) {
     if (revealing.current) return;
     revealing.current = true;
     const doc = view.document;
-    // The scroll events of a frame arrive before that frame's callbacks.
-    let still = 0;
-    let frame = 0;
-    const moved = (event: globalThis.Event) => { if (movesChart(event)) still = 0; };
+    // A scroll that moves the chart restarts the settle wait; the wait ends the
+    // hold only after the page has been still for HOLD_SETTLE.
+    let settled = 0;
+    const moved = (event: globalThis.Event) => {
+      if (!movesChart(event)) return;
+      view.clearTimeout(settled);
+      settled = view.setTimeout(() => end(true), HOLD_SETTLE);
+    };
     // A key the chart takes is the chart's own: it prevents the default scroll.
     const input = (event: globalThis.Event) => {
       if (event instanceof view.KeyboardEvent && (event.defaultPrevented || !SCROLL_KEYS.has(event.key))) return;
       end(false);
     };
     const end = (reveal: boolean) => {
-      view.cancelAnimationFrame(frame);
+      view.clearTimeout(settled);
       view.clearTimeout(limit);
       for (const [type, listener, options] of listeners) doc.removeEventListener(type, listener, options);
       revealing.current = false;
@@ -1065,14 +1074,9 @@ export function Chart(props: ChartProps) {
       ['keydown', input, {}],
     ];
     for (const [type, listener, options] of listeners) doc.addEventListener(type, listener, options);
-    const tick = () => {
-      still += 1;
-      if (still < 2) { frame = view.requestAnimationFrame(tick); return; }
-      end(true);
-    };
     const limit = view.setTimeout(() => end(false), HOLD_LIMIT);
     endHold.current = () => end(false);
-    frame = view.requestAnimationFrame(tick);
+    settled = view.setTimeout(() => end(true), HOLD_SETTLE);
   };
   useEffect(() => () => endHold.current?.(), []);
 

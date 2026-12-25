@@ -44,30 +44,43 @@ const tabToFrame = async (user: ReturnType<typeof userEvent.setup>) => { await u
 const frames = async (count: number) => {
   for (let i = 0; i < count; i += 1) await new Promise((done) => requestAnimationFrame(done));
 };
-/** Keeps the window's frames, and the hold's time limit, in a queue the test runs. A busy
- *  host can then never run the hold's two still frames before the event the test sends
- *  next. `drain` runs frames until none is queued, which is when the hold has ended.
- *  Limits: only the window's frames and the HOLD_LIMIT timer are held; other timers run. */
-const heldFrames = () => {
-  const queue = new Map<number, FrameRequestCallback>();
-  let next = 0;
+/** Keeps the hold's settle timer in a queue the test runs, and its time limit on
+ *  a lead the test pulls. A busy host can then never run the hold's settle
+ *  before the event the test sends next. `drain` runs the settle until none is
+ *  queued, which is when the hold has ended; `limit` fires the time limit.
+ *  Limits: only the settle and HOLD_LIMIT timers are held; other timers run. */
+const heldHold = () => {
+  const queue = new Map<number, () => void>();
+  const limits = new Map<number, () => void>();
+  let next = -1;
   const realTimeout = window.setTimeout.bind(window);
+  const realClear = window.clearTimeout.bind(window);
   const spies = [
-    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((run) => { next += 1; queue.set(next, run); return next; }),
-    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => { queue.delete(id); }),
-    // The limit ends the hold with no reveal, so a held limit cannot hide a reveal.
-    vi.spyOn(window, 'setTimeout').mockImplementation(((run: () => void, ms?: number, ...rest: unknown[]) =>
-      (ms === 1000 ? 0 : realTimeout(run, ms, ...rest))) as typeof window.setTimeout),
+    vi.spyOn(window, 'setTimeout').mockImplementation(((run: () => void, ms?: number, ...rest: unknown[]) => {
+      if (ms === 100) { queue.set(next, run); return next--; }
+      if (ms === 1000) { limits.set(next, run); return next--; }
+      return realTimeout(run, ms, ...rest);
+    }) as typeof window.setTimeout),
+    vi.spyOn(window, 'clearTimeout').mockImplementation((id) => {
+      if (typeof id === 'number' && id < 0) { queue.delete(id); limits.delete(id); return; }
+      realClear(id);
+    }),
   ];
   return {
     get queued() { return queue.size; },
     drain() {
       for (let round = 0; queue.size; round += 1) {
-        if (round === 20) throw new Error('the frames never stop');
+        if (round === 20) throw new Error('the settle never ends');
         const batch = [...queue.values()];
         queue.clear();
-        act(() => batch.forEach((run) => run(performance.now())));
+        act(() => batch.forEach((run) => run()));
       }
+    },
+    limit() {
+      const run = [...limits.values()].at(-1);
+      if (!run) throw new Error('no hold limit is set');
+      limits.clear();
+      act(() => run());
     },
     restore() { spies.forEach((spy) => spy.mockRestore()); },
   };
@@ -1149,8 +1162,8 @@ it('draws a rows look as signed bars across the full plot, each full name above 
 
 it('steps a rows look with every arrow, and reads each row\'s full name and value', async () => {
   const user = userEvent.setup();
-  // Held frames, so no late window frame runs a row reveal after a wheel (#888).
-  const held = heldFrames();
+  // Held timers, so no late settle runs a row reveal after a wheel (#888).
+  const held = heldHold();
   rowsChart(300, { table: false });
   expect(frame()).toHaveAccessibleName('Margin by unit. Arrow keys step through the 6 rows.');
   // The anchor is as tall as the row's bar, so a readout below the row clears it.
@@ -1202,7 +1215,7 @@ it('steps a rows look with every arrow, and reads each row\'s full name and valu
   fireEvent.wheel(document, { deltaY: 120 });
   fireEvent.scroll(document);
   expect(screen.queryByRole('tooltip'), 'the reader\'s scroll closes the readout').toBeNull();
-  expect(held.queued, 'the wheel cancels the hold\'s queued frame').toBe(0);
+  expect(held.queued, 'the wheel cancels the hold\'s queued settle').toBe(0);
   held.drain();
   expect(scrolled, 'the wheel cancels the queued row reveal').toEqual([]);
   // A scroll key the chart does not take is the reader's too.
@@ -1212,7 +1225,7 @@ it('steps a rows look with every arrow, and reads each row\'s full name and valu
   fireEvent.keyDown(document.body, { key: 'PageDown' });
   fireEvent.scroll(document);
   expect(screen.queryByRole('tooltip'), 'a scroll key ends the hold').toBeNull();
-  expect(held.queued, 'the scroll key cancels the hold\'s queued frame').toBe(0);
+  expect(held.queued, 'the scroll key cancels the hold\'s queued settle').toBe(0);
   held.drain();
   expect(scrolled, 'the scroll key cancels the queued row reveal').toEqual([]);
   held.restore();
@@ -1223,19 +1236,17 @@ it('steps a rows look with every arrow, and reads each row\'s full name and valu
 // A design review of f9e6f26f: a scroll that never stops kept the hold on, so
 // the queued reveal moved the page when it stopped. The hold ends at its time
 // limit and cancels the reveal, and a scroll of a box that does not hold the
-// chart does not keep it on. Limits: the limit's callback is called directly,
-// as JSDOM moves no page.
+// chart does not keep it on. Limits: the limit is fired directly, as JSDOM moves
+// no page.
 it('bounds the hold of a Tab entry in time, and to the boxes that hold the chart', async () => {
   const user = userEvent.setup();
-  const timers = vi.spyOn(window, 'setTimeout');
+  const held = heldHold();
   const scrolled: Element[] = [];
   Element.prototype.scrollIntoView = function scrollIntoView(this: Element) { scrolled.push(this); };
   const { unmount } = rowsChart(300, { table: false });
   await user.tab();
-  const limit = timers.mock.calls.find(([, ms]) => ms === 1000)?.[0] as (() => void) | undefined;
-  expect(limit, 'the hold sets its time limit').toBeTypeOf('function');
   fireEvent.scroll(document);
-  limit!();
+  held.limit();
   await frames(3);
   expect(scrolled, 'the time limit cancels the queued row reveal').toEqual([]);
   fireEvent.scroll(document);
@@ -1253,7 +1264,7 @@ it('bounds the hold of a Tab entry in time, and to the boxes that hold the chart
   // ledger keys a listener by its target, type, capture and function, as the
   // browser does. Limits: it sees only the document and the window.
   await user.tab({ shift: true });
-  await frames(3);
+  held.drain();
   const live = new Map<string, number>();
   const ids = new Map<unknown, number>();
   const key = (on: string, type: string, fn: unknown, options?: boolean | EventListenerOptions) => {
@@ -1280,8 +1291,8 @@ it('bounds the hold of a Tab entry in time, and to the boxes that hold the chart
       'document keydown bubble', 'document keydown bubble', 'document scroll capture',
       'document scroll capture', 'document touchmove capture', 'document wheel capture', 'window resize bubble',
     ]);
-    // The hold ends after two still frames, and the row reveal it queued holds again.
-    await frames(6);
+    // The settle ends the hold, and the row reveal it queued holds again.
+    held.drain();
     expect(listening(), 'the end of the hold removes each of its listeners; the open readout keeps its own')
       .toEqual(['document keydown bubble', 'document scroll capture', 'window resize bubble']);
     await user.tab({ shift: true });
@@ -1290,6 +1301,7 @@ it('bounds the hold of a Tab entry in time, and to the boxes that hold the chart
   await user.tab();
   unmount();
   expect(listening(), 'an unmount in the hold removes each listener').toEqual([]);
+  held.restore();
   delete (Element.prototype as Partial<Element>).scrollIntoView;
   vi.restoreAllMocks();
 });
@@ -1939,10 +1951,11 @@ it('opens the keyboard readout on a column in view when the plot opens at its en
 // scrollLeft is written, so this fires the events and mocks the boxes the
 // re-place reads. A design review of 9924a393: the browser's move of the frame
 // into view on Tab closed the readout that the focus opened. That move ends
-// after two frames with no scroll, and the reader's scroll after it closes the
-// readout. Limits: JSDOM moves no page.
+// when the page is still, and the reader's scroll after it closes the readout.
+// Limits: JSDOM moves no page.
 it('keeps the keyboard readout open when the chart\'s own plot scrolls, and closes it on a page scroll', async () => {
   const user = userEvent.setup();
+  const held = heldHold();
   const { container } = months();
   await tabToFrame(user);
   fireEvent.scroll(document);
@@ -1960,9 +1973,10 @@ it('keeps the keyboard readout open when the chart\'s own plot scrolls, and clos
   fireEvent.scroll(scroller);
   expect(screen.getByRole('tooltip'), 'the chart\'s own plot scroll keeps the readout open').toHaveClass('is-open');
 
-  await frames(3);
+  held.drain();
   fireEvent.scroll(document);
   expect(screen.queryByRole('tooltip'), 'a page scroll still closes the readout').toBeNull();
+  held.restore();
   vi.restoreAllMocks();
 });
 
