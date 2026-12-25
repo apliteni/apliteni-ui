@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.259.2', date: '2026-12-25',
+    changes: [
+      ['fixed', 'A `Chart` readout stays open through the smooth scroll a key\'s focus starts when the chart is out of view, and closes once the page settles. ([#1236](https://github.com/apliteni/apliteni-ui/pull/1237))', ['Chart']],
+    ],
+  },
+  {
     v: '0.259.1', date: '2026-12-22',
     changes: [
       ['fixed', 'In the dark theme, a table in the body of a `Confirm` or a `Modal` stands on the dialog surface, not on the base canvas. ([#1228](https://github.com/apliteni/apliteni-ui/pull/1228))', ['Confirm', 'Modal']],
