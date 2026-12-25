@@ -38,6 +38,18 @@
 
 **Don't:** Hide Close month until the checks are done.
 
+## Show the final action busy while it runs
+
+<!-- rule: final-busy -->
+
+**Rule:** While the final action runs, mark its button busy and block a second press.
+
+**Why:** A button that still works can run the action twice.
+
+**Do:** Show the dots in Close month while it runs.
+
+**Don't:** Leave Close month active while it runs.
+
 ## Name what blocks a step
 
 <!-- rule: blocked-reason -->

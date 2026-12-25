@@ -1432,6 +1432,12 @@
     "pattern": "{!ready && <p id={`${uid}-reason`}"
    }
   ],
+  "final-busy": [
+   {
+    "file": "react/src/Wizard.tsx",
+    "pattern": "busy={final.busy}"
+   }
+  ],
   "blocked-reason": [
    {
     "file": "react/src/Wizard.tsx",

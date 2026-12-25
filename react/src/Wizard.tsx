@@ -27,6 +27,7 @@ export type WizardFinal = {
   content?: ReactNode;
   /** The action has run. The final step is done and its action goes away. */
   done?: boolean;
+  busy?: boolean;
 };
 
 export type WizardProps = {
@@ -136,7 +137,7 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
     className="ui-wizard__panel" hidden={shown !== step.id}>{step.content}</div>);
   const finish = !final.done && <div className="ui-wizard__final">
     {!ready && <p id={`${uid}-reason`} className="ui-wizard__reason">{final.reason}</p>}
-    <Button variant={ready ? 'primary' : 'outline'} disabled={!ready}
+    <Button variant={ready ? 'primary' : 'outline'} disabled={!ready} busy={final.busy}
       aria-describedby={ready ? undefined : `${uid}-reason`} onClick={final.onAction}>{final.action}</Button>
   </div>;
   const classes = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');

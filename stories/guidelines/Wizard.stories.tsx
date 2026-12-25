@@ -11,9 +11,9 @@ import { loadGuideline } from './_markdown.js';
 const content = await loadGuideline('wizard.md', new URL('../../guidelines/wizard.md', import.meta.url));
 const Stage = ({ children }: { children: ReactNode }) => <div className="gl-stage">{children}</div>;
 const reason = 'Complete all four checks to close this month.';
-const Checks = ({ stage, steps }: { stage?: MonthCloseStage; steps?: WizardStep[] }) => <Stage>
+const Checks = ({ stage, steps, busy }: { stage?: MonthCloseStage; steps?: WizardStep[]; busy?: boolean }) => <Stage>
   <Wizard label="Month checks" steps={steps ?? monthChecks(stage ?? 'sources', noop)}
-    final={{ label: 'Finish', action: 'Close month', onAction: noop, reason }} />
+    final={{ label: 'Finish', action: 'Close month', onAction: noop, reason, busy }} />
 </Stage>;
 
 /* The don'ts draw what the Wizard refuses to draw: rows with the wizard's own classes. */
@@ -40,6 +40,8 @@ const specimens = [
       open: <p>{i ? 'Finish the earlier checks first.' : 'Bank and card statements are ready.'}</p> }))} /> },
   { id: 'final-action', do: () => <Checks stage="rates" />,
     dont: () => <Rows final={false} rows={LABELS.map((label, i) => ({ label, mark: i < 3 ? 'done' : 'current', word: i < 3 ? 'Done' : 'Current' }))} /> },
+  { id: 'final-busy', do: () => <Checks stage="ready" busy />,
+    dont: () => <Checks stage="ready" /> },
   { id: 'blocked-reason', do: () => <Checks stage="blocked" />,
     dont: () => <Checks steps={monthChecks('blocked', noop).map(step => step.state === 'blocked' ? { ...step, content: undefined } : step)} /> },
 ];

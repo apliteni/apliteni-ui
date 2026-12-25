@@ -18,6 +18,13 @@ export const Blocked: StoryObj = { render: () => <Walk start="blocked" /> };
 export const ReadyToFinish: StoryObj = { render: () => <Walk start="ready" /> };
 export const Finished: StoryObj = { render: () => <Walk start="closed" /> };
 
+export const BusyFinalAction: StoryObj = { render: () => <Wizard label="Month checks" steps={[
+  { id: 'sources', label: 'Sources', state: 'done' },
+  { id: 'rows', label: 'Unclassified rows', state: 'done' },
+  { id: 'documents', label: 'Documents', state: 'done' },
+  { id: 'rates', label: 'Exchange rates', state: 'done' },
+]} final={{ label: 'Finish', action: 'Close month', onAction: () => {}, busy: true, reason: 'Complete all four checks to close this month.' }} /> };
+
 export const WaitingForProvider: StoryObj = { render: () => <Wizard label="Setup steps" steps={[
   { id: 'business', label: 'Business details', state: 'done' },
   { id: 'review', label: 'Account review', state: 'waiting', content: <p>Quillfield Bank reviews the account. This usually takes 2 to 3 business days.</p> },

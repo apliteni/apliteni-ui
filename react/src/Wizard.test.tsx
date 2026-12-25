@@ -87,6 +87,23 @@ it('keeps the final action off and says why until every earlier step is done', (
   expect(screen.getByRole('status')).toHaveTextContent('October is closed.');
 });
 
+it('shows the final action busy, blocks a press, and works again when busy is false', () => {
+  const onAction = vi.fn();
+  const { rerender } = render(<Wizard label="Month checks" steps={steps(['done', 'done', 'done'])} final={final({ onAction, busy: true })} />);
+  const busy = screen.getByRole('button', { name: 'Close month' });
+  expect(busy).toHaveAttribute('aria-busy', 'true');
+  expect(busy).toHaveAttribute('aria-disabled', 'true');
+  expect(busy.querySelectorAll('.ui-btn__dots i')).toHaveLength(3);
+  fireEvent.click(busy);
+  expect(onAction).not.toHaveBeenCalled();
+  rerender(<Wizard label="Month checks" steps={steps(['done', 'done', 'done'])} final={final({ onAction, busy: false })} />);
+  const ready = screen.getByRole('button', { name: 'Close month' });
+  expect(ready).not.toHaveAttribute('aria-busy');
+  expect(ready).not.toHaveAttribute('aria-disabled');
+  fireEvent.click(ready);
+  expect(onAction).toHaveBeenCalledTimes(1);
+});
+
 it('with no steps before it, the final step is the step to work on', () => {
   render(<Wizard label="Month checks" steps={[]} final={final()} />);
   expect(rows()).toHaveLength(1);
