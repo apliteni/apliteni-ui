@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.260.0', date: '2026-12-25',
+    changes: [
+      ['added', 'A `WizardFinal` takes the new optional prop `busy`. While it is true, the final action shows the busy state, and a press does nothing. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
+    ],
+  },
+  {
     v: '0.259.1', date: '2026-12-22',
     changes: [
       ['fixed', 'In the dark theme, a table in the body of a `Confirm` or a `Modal` stands on the dialog surface, not on the base canvas. ([#1228](https://github.com/apliteni/apliteni-ui/pull/1228))', ['Confirm', 'Modal']],
