@@ -184,7 +184,7 @@ it('in a row, names each step by its state with no visible word, and marks the o
   const expanded = () => rows().filter(row => row.getAttribute('aria-expanded') === 'true').map(row => row.getAttribute('aria-label'));
   expect(rows().map(row => row.getAttribute('aria-label'))).toEqual([
     '1. Sources, Done, step 1 of 4', '2. Rows, Current, step 2 of 4', '3. Documents, Blocked, step 3 of 4', '4. Finish, To do, step 4 of 4']);
-  expect(rows().map(row => row.querySelector('.ui-wizard__name')?.textContent)).toEqual(['Sources', 'Rows', 'Documents', 'Finish']);
+  expect(rows().every(row => !row.querySelector('.ui-wizard__name'))).toBe(true);
   expect(rows().every(row => row.querySelector('.ui-sr') && !row.querySelector('.ui-wizard__state'))).toBe(true);
   rerender(<Row open="final" />);
   expect(current()).toEqual(['4. Finish, Current, step 4 of 4']);
@@ -199,6 +199,13 @@ it('in a row, names each step by its state with no visible word, and marks the o
   rerender(<Row open="documents" />);
   expect(current()).toEqual(['3. Documents, Blocked, step 3 of 4']);
   expect(expanded()).toEqual(current());
+});
+
+it('in a row, reads each step name from a tooltip, and focus opens it', () => {
+  render(<Wizard label="Month checks" form="row" steps={steps(['done', 'current', 'blocked'])} final={final()} />);
+  expect(rows().map(row => row.closest('.ui-tip-host')?.querySelector('.ui-tip__label')?.textContent)).toEqual(['Sources', 'Rows', 'Documents', 'Finish']);
+  fireEvent.focus(rows()[1]);
+  expect(rows()[1].closest('.ui-tip-host')?.querySelector('.ui-tip')).toHaveClass('is-open');
 });
 
 it('in a row, moves focus with Left, Right, Home and End', () => {
@@ -218,38 +225,39 @@ it('in a row, the final action that goes away moves the focus to the open step',
   expect(rows()[3]).toHaveFocus();
 });
 
-it('in the New product row, Continue moves the focus to the next step head', () => {
-  const { NewProductPlan } = composeStories(stories);
-  render(<NewProductPlan />);
+it('in the Add member row, Continue moves the focus to the next step head', () => {
+  const { AddMemberRole } = composeStories(stories);
+  render(<AddMemberRole />);
   const next = screen.getByRole('button', { name: 'Continue' });
-  expect(next.parentElement).toHaveClass('ui-wizard__panel');
+  expect(next.parentElement).toHaveClass('ui-wizard__foot');
   next.focus();
   fireEvent.click(next);
-  expect(screen.getByRole('button', { name: /^3\. Budget, Current, step 3 of 4$/ })).toHaveFocus();
+  expect(screen.getByRole('button', { name: /^3\. Start, Current, step 3 of 4$/ })).toHaveFocus();
 });
 
-it('in the New product row, the page frame and the check group headings hold the page title', () => {
-  const { NewProductReady } = composeStories(stories);
-  render(<NewProductReady />);
-  const back = screen.getByRole('link', { name: 'Back to My Products' });
-  const title = screen.getByRole('heading', { level: 1, name: 'New product' });
+it('in the Add member row, the page frame and the step headings hold the heading order', () => {
+  const { AddMemberReady } = composeStories(stories);
+  render(<AddMemberReady />);
+  const back = screen.getByRole('link', { name: 'Back to Members' });
+  const title = screen.getByRole('heading', { level: 1, name: 'Add member' });
   expect(back.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  for (const name of ['Pitch', 'Plan', 'Budget']) {
-    expect(screen.getByRole('heading', { level: 2, name })).toBeTruthy();
+  expect(screen.getByRole('heading', { level: 2, name: 'Review' })).toBeTruthy();
+  for (const name of ['Person', 'Role', 'Start']) {
+    expect(screen.getByRole('heading', { level: 3, name })).toBeTruthy();
   }
 });
 
-it('in the New product row, the ready Create product turns busy on a press, and the busy story starts busy', () => {
-  const { NewProductReady, NewProductBusy } = composeStories(stories);
-  const first = render(<NewProductReady />);
-  const ready = screen.getByRole('button', { name: 'Create product' });
+it('in the Add member row, the ready Add member turns busy on a press, and the busy story starts busy', () => {
+  const { AddMemberReady, AddMemberBusy } = composeStories(stories);
+  const first = render(<AddMemberReady />);
+  const ready = screen.getByRole('button', { name: 'Add member' });
   expect(ready).toBeEnabled();
   expect(ready).toHaveClass('ui-btn--primary');
   fireEvent.click(ready);
-  expect(screen.getByRole('button', { name: 'Create product' })).toHaveAttribute('aria-busy', 'true');
+  expect(screen.getByRole('button', { name: 'Add member' })).toHaveAttribute('aria-busy', 'true');
   first.unmount();
-  render(<NewProductBusy />);
-  const busy = screen.getByRole('button', { name: 'Create product' });
+  render(<AddMemberBusy />);
+  const busy = screen.getByRole('button', { name: 'Add member' });
   expect(busy).toHaveAttribute('aria-busy', 'true');
   expect(busy).toHaveAttribute('aria-disabled', 'true');
 });
@@ -266,13 +274,13 @@ it('names each Edit of the final check by its group, opens that step and puts th
     const [open, setOpen] = useState('final');
     return <Wizard label="Month checks" form="row" open={open} onOpenChange={setOpen} focusAfterAction steps={steps(['done', 'done', 'done'])}
       final={final({ content: <WizardCheck groups={[
-        { name: 'Business', facts: [{ label: 'Legal name', value: 'Cedar Tools Ltd' }], onEdit: () => setOpen('sources') },
-        { name: 'Bank account', facts: [{ label: 'Bank', value: 'Quillfield Bank' }, { label: 'Account number' }], onEdit: () => setOpen('rows') },
+        { name: 'Business', facts: [{ label: 'Legal name', value: 'Example Ltd' }], onEdit: () => setOpen('sources') },
+        { name: 'Bank account', facts: [{ label: 'Bank', value: 'The bank' }, { label: 'Account number' }], onEdit: () => setOpen('rows') },
       ]} /> })} />;
   };
   render(<Check />);
   expect(screen.getAllByRole('button', { name: /^Edit / }).map(edit => edit.textContent)).toEqual(['Edit', 'Edit']);
-  expect(screen.getByRole('region', { name: 'Bank account' })).toHaveTextContent('BankQuillfield BankAccount number—');
+  expect(screen.getByRole('region', { name: 'Bank account' })).toHaveTextContent('BankThe bankAccount number—');
   const edit = screen.getByRole('button', { name: 'Edit Business' });
   expect(edit).toHaveClass('ui-btn--link');
   expect(edit.querySelector('svg')).toBeNull();
@@ -333,4 +341,11 @@ it('in the FinalCheck story, a keyboard Edit for each group puts the focus on th
     screen.getByRole('button', { name: /^4\. Check, / }).focus();
     await user.keyboard('{Enter}');
   }
+});
+
+it('lays the final check as one list with one label column, and gives every pane one foot', () => {
+  expect(css).toMatch(/\.ui-wizard-check__group \{ display: grid; grid-template-columns: minmax\(0, 1fr\); gap: var\(--space-3\); padding-block: var\(--space-6\); border-top: 1px solid var\(--border\); \}/);
+  expect(css).toMatch(/\.ui-wizard-check__facts \{ grid-template-columns: minmax\(0, 2fr\) minmax\(0, 3fr\); column-gap: var\(--space-4\); \}/);
+  expect(css).toMatch(/\.ui-wizard-check__facts > \.ui-drawer__row \{ display: contents; \}/);
+  expect(css).toMatch(/\.ui-wizard__foot,\n\.ui-wizard--row > \.ui-wizard__final \{ align-self: stretch; padding-top: var\(--space-6\); border-top: 1px solid var\(--border\); \}/);
 });

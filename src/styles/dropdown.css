@@ -803,6 +803,9 @@
 /* A form dropdown fits its longest option, up to the field width. Its panel is at
    least as wide as its trigger. why: docs/components/forms.md#fields */
 .ui-field > .ui-dropdown { display: inline-grid; grid-template-columns: minmax(0, max-content); max-width: 100%; }
+/* A field that fills its column grows the dropdown to the column edge, as a text field
+   does. why: docs/components/forms.md#fields */
+.ui-field--fill > .ui-dropdown { display: grid; grid-template-columns: minmax(0, 1fr); }
 /* The hidden rows live inside the trigger, so they inherit its size at every
    breakpoint and draw the same mark and classes as the shown value. A row longer
    than the field truncates inside the trigger, so it never widens the page.

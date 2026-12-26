@@ -15,6 +15,8 @@ export type TooltipProps = {
   readoutFirst?: boolean;
   /** Inline content without nested controls. */
   children: ReactNode;
+  /** The host fills its container's width, for a control that is its own row or cell. */
+  block?: boolean;
 };
 
 type Parts = { label?: string; value?: string; detail?: string };
@@ -69,7 +71,7 @@ const Text = ({ label = '', value = '', detail = '' }: Parts) => <>
   <span className="ui-tip__detail" hidden={!detail}>{detail}</span>
 </>;
 
-export function Tooltip({ text, label = text, value, detail, placement = 'top', control = false, readoutFirst = false, children }: TooltipProps) {
+export function Tooltip({ text, label = text, value, detail, placement = 'top', control = false, readoutFirst = false, block = false, children }: TooltipProps) {
   const id = useId();
   const host = useRef<HTMLElement | null>(null);
   const trigger = useRef<HTMLSpanElement>(null);
@@ -181,7 +183,7 @@ export function Tooltip({ text, label = text, value, detail, placement = 'top', 
   }, [open, placement]);
 
   return (
-    <span ref={host} className="ui-tip-host" style={{ display: 'inline-block' }}
+    <span ref={host} className="ui-tip-host" style={{ display: block ? 'block' : 'inline-block' }}
       onMouseOver={event => {
         if (Date.now() <= ignoreMouseUntil.current) return;
         hover(markOf(event.target));
@@ -230,7 +232,7 @@ export function Tooltip({ text, label = text, value, detail, placement = 'top', 
       }}
     >
       {control
-        ? <span ref={trigger}>{children}</span>
+        ? <span ref={trigger} style={block ? { display: 'block' } : undefined}>{children}</span>
         : <span ref={trigger} className="ui-focusable" tabIndex={0} aria-describedby={id}>{children}</span>}
       <span ref={tip} id={id} data-tip="" popover="manual" role="tooltip" aria-hidden={control || undefined} className={`ui-tip${open ? ' is-open' : ''}`}>
         <Text label={label} value={value} detail={detail} />
