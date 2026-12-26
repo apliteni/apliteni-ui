@@ -58,5 +58,5 @@ const Review = ({ busy }: { busy?: boolean }) => <Wizard label="New product step
   { id: 'budget', label: 'Budget', state: 'done' },
 ]} final={{ id: 'review', label: 'Review', action: 'Create product', onAction: () => {}, busy, reason: 'Finish each step to create the product.', content: <WizardCheck groups={REVIEW_GROUPS} /> }} />;
 
-export const RailSteps: StoryObj = { render: () => <Review /> };
-export const RailBusy: StoryObj = { render: () => <Review busy /> };
+export const RailSteps: StoryObj = { parameters: { layout: 'padded' }, render: () => <Review /> };
+export const RailBusy: StoryObj = { parameters: { layout: 'padded' }, render: () => <Review busy /> };
