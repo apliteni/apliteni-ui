@@ -7,10 +7,10 @@ import { Wizard, WizardCheck, type WizardStep } from '../Wizard';
 
 const PROVIDER = [
   { label: 'Sent', value: '14 Dec 2026' },
-  { label: 'Reference', value: 'QB-20418' },
+  { label: 'Reference', value: 'EX-20418' },
 ];
 
-const START = { legal: 'Cedar Tools Ltd', country: 'Spain', bank: 'Quillfield Bank', account: '0001 2345 4821' };
+const START = { legal: 'Example Ltd', country: 'Spain', bank: 'The bank', account: '0001 2345 4821' };
 type Facts = typeof START;
 
 export function PayoutSetup({ uploaded: start = false }: { uploaded?: boolean }) {
@@ -28,10 +28,10 @@ export function PayoutSetup({ uploaded: start = false }: { uploaded?: boolean })
   const steps: WizardStep[] = [
     { id: 'business', label: 'Business', state: kept.legal.trim() ? 'done' : 'current',
       content: <>{field('legal', 'Legal name')}{select('country', 'Country', ['Spain', 'Portugal', 'France'])}{back}</> },
-    { id: 'bank', label: 'Bank account', state: 'current', content: <>{select('bank', 'Bank', ['Quillfield Bank', 'Cedar Bank'])}{field('account', 'Account number')}
-      <p>Confirm the two small test payments from Quillfield Bank in your bank app.</p>{back}</> },
+    { id: 'bank', label: 'Bank account', state: 'current', content: <>{select('bank', 'Bank', ['The bank', 'Local Bank'])}{field('account', 'Account number')}
+      <p>Confirm the two small test payments from the bank in your bank app.</p>{back}</> },
     uploaded
-      ? { id: 'identity', label: 'Identity check', state: 'waiting', content: <><p>Quillfield Bank checks the document. This usually takes 1 business day.</p>
+      ? { id: 'identity', label: 'Identity check', state: 'waiting', content: <><p>The bank checks the document. This usually takes 1 business day.</p>
         <KeyValueList rows={PROVIDER} /></> }
       : { id: 'identity', label: 'Identity check', state: 'blocked', content: <><p>The identity document is missing.</p>
         <Button onClick={() => setUploaded(true)}>Upload</Button></> },

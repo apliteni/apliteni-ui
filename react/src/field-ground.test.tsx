@@ -116,8 +116,8 @@ const THEMES = ['dark', 'light'] as const;
 // Why: the ChoiceCard Preview and PreviewPhone stories add two text fields each.
 // Why: the Row card One row under a form story adds two text fields, and the Tile Setup story adds one.
 // Why: the DataTable Row states story adds one search field.
-// Why: the three New product row stories each keep five step fields in the DOM, hidden panels included.
-const FIELD_COUNT = 414;
+// Why: the three Add member row stories each keep four step fields in the DOM, hidden panels included.
+const FIELD_COUNT = 411;
 
 // Measured in this workspace by the test at the foot of this file, not borrowed
 // from the vanilla gate's table. The two agree, which is what says both halves read

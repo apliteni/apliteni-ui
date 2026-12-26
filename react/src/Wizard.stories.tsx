@@ -5,7 +5,7 @@ import { BackLink } from './BackLink';
 import { KeyValueList } from './KeyValueList';
 import { Button } from './primitives/Button';
 import { Card } from './primitives/Card';
-import { Field, TextField } from './Field';
+import { Field, SelectField, TextField } from './Field';
 import { DatePicker } from './DatePicker';
 import { MonthCloseChecks, type MonthCloseStage } from './showcases/MonthClose';
 
@@ -31,13 +31,13 @@ export const BusyFinalAction: StoryObj = { render: () => <Wizard label="New prod
 
 export const WaitingForProvider: StoryObj = { render: () => <Wizard label="Setup steps" steps={[
   { id: 'business', label: 'Business details', state: 'done' },
-  { id: 'review', label: 'Account review', state: 'waiting', content: <p>Quillfield Bank reviews the account. This usually takes 2 to 3 business days.</p> },
+  { id: 'review', label: 'Account review', state: 'waiting', content: <p>The bank reviews the account. This usually takes 2 to 3 business days.</p> },
   { id: 'identity', label: 'Identity check', state: 'todo', content: <p>Starts after the account review.</p> },
 ]} final={{ label: 'Start payouts', action: 'Start payouts', onAction: () => {}, reason: 'Payouts start after each step is done.' }} /> };
 
 const GROUPS = [
-  { id: 'business', name: 'Business', facts: [{ label: 'Legal name', value: 'Cedar Tools Ltd' }, { label: 'Country', value: 'Spain' }] },
-  { id: 'bank', name: 'Bank account', facts: [{ label: 'Bank', value: 'Quillfield Bank' }, { label: 'Account number', value: '0001 2345 4821' }] },
+  { id: 'business', name: 'Business', facts: [{ label: 'Legal name', value: 'Example Ltd' }, { label: 'Country', value: 'Spain' }] },
+  { id: 'bank', name: 'Bank account', facts: [{ label: 'Bank', value: 'The bank' }, { label: 'Account number', value: '0001 2345 4821' }] },
   { id: 'schedule', name: 'Schedule', facts: [{ label: 'Payout day', value: 'Each working day' }, { label: 'Smallest payout', value: '€50.00' }] },
 ];
 
@@ -51,75 +51,78 @@ const StepRow = () => {
 
 export const FinalCheck: StoryObj = { render: () => <StepRow /> };
 
-const NEW_STEPS = [{ id: 'pitch', label: 'Pitch' }, { id: 'plan', label: 'Plan' }, { id: 'budget', label: 'Budget' }] as const;
-const NEW_VALUES = { name: 'Invoice Inbox', description: 'Collects supplier invoices from email', website: '', customers: '2027-03-01', mrr: '2027-09-01', money: '2000', months: '1' };
+const MEMBER_STEPS = [{ id: 'person', label: 'Person' }, { id: 'role', label: 'Role' }, { id: 'start', label: 'Start' }] as const;
+const MEMBER_VALUES = { name: '', email: '', team: 'design', role: 'editor', start: '2027-03-01' };
+const TEAMS = [{ value: 'design', label: 'Design' }, { value: 'engineering', label: 'Engineering' }, { value: 'operations', label: 'Operations' }];
+const ROLES = [{ value: 'editor', label: 'Editor' }, { value: 'viewer', label: 'Viewer' }, { value: 'admin', label: 'Administrator' }];
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const showDate = (iso: string) => day.format(new Date(`${iso}T00:00:00Z`));
-const showMoney = (value: string) => `€${Number(value).toLocaleString('en-GB')}`;
-const showMonths = (value: string) => `${value} ${value === '1' ? 'month' : 'months'}`;
+const pickLabel = (list: readonly { value: string; label: string }[], value: string) => list.find(entry => entry.value === value)?.label ?? '—';
 
-const NewProductStyle = () => <style>{`
-  .new-product__fields { display: flex; flex-direction: column; gap: var(--space-4); align-self: stretch; }
-  .new-product__half { width: 50%; }
-  .new-product__third { width: calc(100% / 3); min-width: 12rem; }
+const AddMemberStyle = () => <style>{`
+  .add-member__form { display: flex; flex-direction: column; gap: var(--space-4); align-self: stretch; }
+  .add-member__pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); }
   @media (max-width: 560px) {
-    .new-product__half, .new-product__third { width: 100%; }
+    .add-member__pair { grid-template-columns: minmax(0, 1fr); }
   }
 `}</style>;
 
-const RowWalk = ({ open, reached, busy = false }: { open: string; reached: number; busy?: boolean }) => {
+const AddMemberWalk = ({ open, reached, busy = false }: { open: string; reached: number; busy?: boolean }) => {
   const [step, setStep] = useState(open);
   const [done, setDone] = useState(reached);
   const [running, setRunning] = useState(busy);
-  const [values, setValues] = useState(NEW_VALUES);
+  const [values, setValues] = useState(MEMBER_VALUES);
   const set = (key: string, value: string) => setValues(held => ({ ...held, [key]: value }));
   const go = (id: string) => setStep(id);
   const advance = (to: string, mark: number) => { setDone(held => Math.max(held, mark)); setStep(to); };
   const groups = [
-    { name: 'Pitch', facts: [{ label: 'Name', value: values.name }, { label: 'Website', value: values.website || '—' }], onEdit: () => go('pitch') },
-    { name: 'Plan', facts: [{ label: '10 first customers', value: showDate(values.customers) }, { label: '€1,000 MRR', value: showDate(values.mrr) }], onEdit: () => go('plan') },
-    { name: 'Budget', facts: [{ label: 'Money budget', value: showMoney(values.money) }, { label: 'Time budget', value: showMonths(values.months) }], onEdit: () => go('budget') },
+    { name: 'Person', facts: [{ label: 'Name', value: values.name || '—' }, { label: 'Email', value: values.email || '—' }, { label: 'Team', value: pickLabel(TEAMS, values.team) }], onEdit: () => go('person') },
+    { name: 'Role', facts: [{ label: 'Role', value: pickLabel(ROLES, values.role) }], onEdit: () => go('role') },
+    { name: 'Start', facts: [{ label: 'Start date', value: showDate(values.start) }], onEdit: () => go('start') },
   ];
   const content = (id: string): ReactNode => {
-    if (id === 'pitch') return <>
-      <div className="new-product__fields">
-        <div className="new-product__half"><TextField label="Name" autoComplete="off" value={values.name} onChange={event => set('name', event.target.value)} /></div>
-        <TextField label="Short description" autoComplete="off" value={values.description} onChange={event => set('description', event.target.value)} />
-        <TextField label="Website" autoComplete="off" value={values.website} onChange={event => set('website', event.target.value)} />
+    if (id === 'person') return <>
+      <div className="add-member__form">
+        <div className="add-member__pair">
+          <TextField label="Name" autoComplete="off" value={values.name} onChange={event => set('name', event.target.value)} />
+          <TextField label="Email" type="email" autoComplete="off" value={values.email} onChange={event => set('email', event.target.value)} />
+        </div>
+        <SelectField label="Team" fill value={values.team} onChange={event => set('team', event.target.value)}>
+          {TEAMS.map(team => <option key={team.value} value={team.value}>{team.label}</option>)}
+        </SelectField>
       </div>
-      <Button variant="primary" onClick={() => advance('plan', 1)}>Continue</Button>
+      <div className="ui-wizard__foot"><Button variant="primary" onClick={() => advance('role', 1)}>Continue</Button></div>
     </>;
-    if (id === 'plan') return <>
-      <div className="new-product__fields">
-        <div className="new-product__third"><Field label="Date for 10 first customers">{({ id: fieldId }) =>
-          <DatePicker mode="day" id={fieldId} value={values.customers} onChange={value => value && set('customers', value)} />}</Field></div>
-        <div className="new-product__third"><Field label="Date for €1,000 MRR">{({ id: fieldId }) =>
-          <DatePicker mode="day" id={fieldId} value={values.mrr} onChange={value => value && set('mrr', value)} />}</Field></div>
+    if (id === 'role') return <>
+      <div className="add-member__form">
+        <SelectField label="Role" fill value={values.role} onChange={event => set('role', event.target.value)}>
+          {ROLES.map(role => <option key={role.value} value={role.value}>{role.label}</option>)}
+        </SelectField>
       </div>
-      <Button variant="primary" onClick={() => advance('budget', 2)}>Continue</Button>
+      <div className="ui-wizard__foot"><Button variant="primary" onClick={() => advance('start', 2)}>Continue</Button></div>
     </>;
-    if (id === 'budget') return <>
-      <div className="new-product__fields">
-        <div className="new-product__third"><TextField label="Money budget" type="number" before="€" value={values.money} onChange={event => set('money', event.target.value)} /></div>
-        <div className="new-product__third"><TextField label="Time budget" type="number" unit="months" value={values.months} onChange={event => set('months', event.target.value)} /></div>
+    if (id === 'start') return <>
+      <div className="add-member__form">
+        <Field label="Start date" fill>{({ id: fieldId }) =>
+          <DatePicker mode="day" id={fieldId} value={values.start} onChange={value => value && set('start', value)} />}</Field>
       </div>
-      <Button variant="primary" onClick={() => advance('review', 3)}>Continue</Button>
+      <div className="ui-wizard__foot"><Button variant="primary" onClick={() => advance('review', 3)}>Continue</Button></div>
     </>;
-    return <WizardCheck level={2} groups={groups} />;
+    return <WizardCheck groups={groups} />;
   };
-  return <><NewProductStyle /><main className="ui-app__main">
-    <BackLink href="#my-products" label="My Products" />
-    <h1>New product</h1>
+  return <><AddMemberStyle /><main className="ui-app__main">
+    <BackLink href="#members" label="Members" />
+    <h1>Add member</h1>
     <div className="ui-app__body">
       <Card elevation="raised">
-        <Wizard label="New product steps" form="row" open={step} onOpenChange={go}
-          steps={NEW_STEPS.map((item, index) => ({ ...item, state: index < done ? 'done' : index === done ? 'current' : 'todo', content: content(item.id) }))}
-          final={{ id: 'review', label: 'Review', action: 'Create product', onAction: () => setRunning(true), busy: running, reason: 'Finish each step to create the product.', content: content('review') }} />
+        <Wizard label="Add member steps" form="row" open={step} onOpenChange={go}
+          steps={MEMBER_STEPS.map((item, index) => ({ ...item, state: index < done ? 'done' : index === done ? 'current' : 'todo', content: content(item.id) }))}
+          final={{ id: 'review', label: 'Review', action: 'Add member', onAction: () => setRunning(true), busy: running, reason: 'Finish each step to add the member.', content: content('review') }} />
       </Card>
     </div>
   </main></>;
 };
 
-export const NewProductReady: StoryObj = { parameters: { layout: 'padded' }, render: () => <RowWalk open="review" reached={3} /> };
-export const NewProductBusy: StoryObj = { parameters: { layout: 'padded' }, render: () => <RowWalk open="review" reached={3} busy /> };
-export const NewProductPlan: StoryObj = { parameters: { layout: 'padded' }, render: () => <RowWalk open="plan" reached={1} /> };
+export const AddMemberReady: StoryObj = { parameters: { layout: 'padded' }, render: () => <AddMemberWalk open="review" reached={3} /> };
+export const AddMemberBusy: StoryObj = { parameters: { layout: 'padded' }, render: () => <AddMemberWalk open="review" reached={3} busy /> };
+export const AddMemberRole: StoryObj = { parameters: { layout: 'padded' }, render: () => <AddMemberWalk open="role" reached={1} /> };

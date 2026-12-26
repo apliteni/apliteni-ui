@@ -20,9 +20,9 @@ describe('payout setup showcase', () => {
     render(<PayoutSetup uploaded />);
     await user.click(steps()[2]);
     const panel = screen.getByRole('region', { name: /^3\. Identity check/ });
-    expect(panel).toHaveTextContent('Quillfield Bank checks the document. This usually takes 1 business day.');
+    expect(panel).toHaveTextContent('The bank checks the document. This usually takes 1 business day.');
     expect([...panel.querySelectorAll('dt')].map((term) => term.textContent)).toEqual(['Sent', 'Reference']);
-    expect([...panel.querySelectorAll('dd')].map((value) => value.textContent)).toEqual(['14 Dec 2026', 'QB-20418']);
+    expect([...panel.querySelectorAll('dd')].map((value) => value.textContent)).toEqual(['14 Dec 2026', 'EX-20418']);
     expect(within(panel).getByText('Sent').compareDocumentPosition(within(panel).getByText(/checks the document/)))
       .toBe(Node.DOCUMENT_POSITION_PRECEDING);
     expect(within(panel).queryByRole('button')).toBeNull();
@@ -34,7 +34,7 @@ describe('payout setup showcase', () => {
     await user.click(steps()[2]);
     await user.click(screen.getByRole('button', { name: 'Upload' }));
     expect(steps()[2]).toHaveAttribute('aria-label', '3. Identity check, Waiting for provider, step 3 of 4');
-    expect(screen.getByRole('region', { name: /^3\. Identity check/ })).toHaveTextContent('Quillfield Bank checks the document.');
+    expect(screen.getByRole('region', { name: /^3\. Identity check/ })).toHaveTextContent('The bank checks the document.');
     expect(screen.getByText('Sent')).toBeVisible();
     expect(steps()[2]).toHaveFocus();
   });
@@ -45,7 +45,7 @@ describe('payout setup showcase', () => {
     await user.click(steps()[3]);
     expect(steps()[3]).toHaveAttribute('aria-label', '4. Check, Current, step 4 of 4');
     expect(steps()[1]).toHaveAttribute('aria-label', '2. Bank account, To do, step 2 of 4');
-    expect(screen.getByRole('region', { name: 'Business' })).toHaveTextContent('Legal nameCedar Tools LtdCountrySpain');
+    expect(screen.getByRole('region', { name: 'Business' })).toHaveTextContent('Legal nameExample LtdCountrySpain');
     expect(screen.getByRole('button', { name: 'Start payouts' })).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'Edit Business' }));
     expect(steps()[0]).toHaveAttribute('aria-label', '1. Business, Current, step 1 of 4');
