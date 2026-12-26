@@ -66,7 +66,10 @@
     /* Already relative in react/src/QuerySearch.css, restated for the same reason. */
     .ui-query__remove,
     /* A chart head's trend, which opens its basis. */
-    .ui-chart__range > .ui-tip-host > .ui-focusable
+    .ui-chart__range > .ui-tip-host > .ui-focusable,
+    /* A row step takes .ui-nav__item's block; the wizard's own sheet is
+       react-only, so this gate cannot see it. */
+    .ui-wizard__row .ui-wizard__step
   ) { position: relative; }
 
   /* The layer: centred, transparent, sized to the floor, clamped to half the
@@ -86,6 +89,9 @@
     .ui-query__remove,
     .ui-chart__range > .ui-tip-host > .ui-focusable,
     .toggle,
+    /* A row step's mark: a small target that reaches the floor into the 32px
+       after the steps. */
+    .ui-wizard__row .ui-wizard__step,
     /* A field's layer, drawn on the wrapper around its input or select. */
     .ui-tap
   )::after {

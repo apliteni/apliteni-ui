@@ -27,6 +27,10 @@ export const Number: StoryObj = { render: () => onCard(<TextField label="Weight"
 export const Email: StoryObj = { render: () => onCard(<TextField label="Email" type="email" placeholder="name@example.com" />) };
 export const Multiline: StoryObj = { render: () => onCard(<TextArea label="Notes" hint="Add details for your team." />) };
 export const Select: StoryObj = { render: () => onCard(<SelectField label="Currency"><option>EUR</option><option>USD</option></SelectField>) };
+export const Fill: StoryObj = { render: () => onCard(<div style={{ display: 'grid', gap: 'var(--space-5)' }}>
+  <SelectField label="Currency" fill><option value="">Choose…</option><option>EUR</option><option>USD</option></SelectField>
+  <Field label="Due date" fill>{control => <DatePicker {...control} mode="day" />}</Field>
+</div>) };
 export const File: StoryObj = { render: () => onCard(<FileField label="Attachment" accept=".pdf" hint="PDF, up to 5 MB. The application checks the file before upload." />) };
 export const CheckboxList: StoryObj = { render: () => onCard(<CheckList legend="Notify me about">
   <Checkbox label="Invoices" hint="A message when an invoice is issued or paid." defaultChecked />

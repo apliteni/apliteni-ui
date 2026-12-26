@@ -26,6 +26,9 @@ export const Warn: Story = {
 export const Danger: Story = {
   args: { variant: 'danger', children: <><b>Conversion failed.</b> The original amounts remain in the table.</> },
 };
+export const Flush: Story = {
+  args: { variant: 'info', flush: true, children: <><b>Note.</b> This note drops its padding and lines its glyph up with the field edge around it.</> },
+};
 export const WithActions: Story = {
   args: {
     variant: 'warn',

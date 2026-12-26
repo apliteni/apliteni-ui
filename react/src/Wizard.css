@@ -77,7 +77,13 @@
   .ui-wizard__final { gap: var(--tap-gap); --tap-clear-y: var(--tap-gap); }
 }
 
-.ui-wizard--row { gap: var(--space-8); }
+.ui-wizard--row { gap: 0; }
+.ui-wizard--row > .ui-wizard__row { margin-bottom: var(--space-8); }
+/* A row step draws 40px, so its layer grows 2px past each end into the 32px
+   the row opens after the steps. */
+@media (pointer: coarse) {
+  .ui-wizard__row .ui-wizard__step { --tap-clear-y: var(--space-8); }
+}
 .ui-wizard__row { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; margin: 0; padding: 0; list-style: none; }
 .ui-wizard__row > .ui-wizard__item { position: relative; min-width: 0; }
 .ui-wizard__row > .ui-wizard__item + .ui-wizard__item::before {
@@ -127,6 +133,7 @@
    and the final action stand in one place. */
 .ui-wizard__foot,
 .ui-wizard--row > .ui-wizard__final { align-self: stretch; padding-top: var(--space-6); border-top: 1px solid var(--border); }
+.ui-wizard--row > .ui-wizard__final { margin-top: var(--space-6); }
 
 .ui-wizard-check { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; align-self: stretch; container-type: inline-size; }
 .ui-wizard-check__group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding-block: var(--space-6); border-top: 1px solid var(--border); }

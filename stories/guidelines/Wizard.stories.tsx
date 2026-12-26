@@ -25,7 +25,7 @@ const ChecksRow = ({ stage, open }: { stage?: MonthCloseStage; open?: string }) 
 // The don't draws the name twice: under each mark and again above the open fields.
 const RowDont = () => <Stage><div className="ui-wizard ui-wizard--row">
   <ol className="ui-wizard__row" aria-label="Month checks">
-    {['Sources', 'Rows', 'Documents', 'Finish'].map((label, i) => <li key={label} className="ui-wizard__item">
+    {['Sources', 'Rows', 'Files', 'Finish'].map((label, i) => <li key={label} className="ui-wizard__item">
       <button type="button" className={`ui-nav__item ui-wizard__step${i === 0 ? ' is-active' : ''}`}>
         <span aria-hidden="true" className={`ui-wizard__mark ui-wizard__mark--${i === 0 ? 'current' : 'todo'}`} />
         <span className="ui-wizard__text"><span className="ui-wizard__name">{i + 1}. {label}</span></span>
@@ -53,7 +53,7 @@ const Rows = ({ rows, final = true, check = true }: { rows: { label: string; mar
     {final && <li><div className="ui-wizard__final"><p className="ui-wizard__reason">{reason}</p>
       <Button variant="outline" disabled>Close month</Button></div></li>}
   </ol></Stage>;
-const LABELS = ['Sources', 'Unclassified rows', 'Documents', 'Exchange rates'];
+const LABELS = ['Sources', 'Unclassified rows', 'Files', 'Exchange rates'];
 
 const specimens = [
   { id: 'step-states', do: () => <Checks stage="blocked" />,

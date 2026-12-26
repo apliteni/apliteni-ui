@@ -385,9 +385,10 @@ test('an unavailable trigger keeps its off edge or borderless box in every scope
   // text trigger of a chart's range. Fifteen since #888: the ghost trigger, open and in a
   // form field. Fourteen since #915: an open menu is a state of its trigger, not a scope.
   // Fifteen since #866: the ghost trigger of a movable card's menu. Seventeen since
-  // #1103: the large dropdown and a field dropdown's form promotion.
-  assert.equal(BY_SCOPE.size, 17, 'review coverage when a trigger scope changes');
-  assert.equal(BY_SCOPE.size * DISABLED_TARGETS.length, 544);
+  // #1103: the large dropdown and a field dropdown's form promotion. Eighteen since
+  // #1234: the trigger of a field that fills its column keeps the chevron at its end.
+  assert.equal(BY_SCOPE.size, 18, 'review coverage when a trigger scope changes');
+  assert.equal(BY_SCOPE.size * DISABLED_TARGETS.length, 576);
   const findings = disabledEdgeFindings(BY_SCOPE);
   assert.deepEqual(findings, [],
     'a disabled trigger state does not draw the kit\'s off edge');

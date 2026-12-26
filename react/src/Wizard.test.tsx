@@ -228,11 +228,36 @@ it('in a row, the final action that goes away moves the focus to the open step',
 it('in the Add member row, Continue moves the focus to the next step head', () => {
   const { AddMemberPerson } = composeStories(stories);
   render(<AddMemberPerson />);
+  fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Ana Ruiz' } });
+  fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), { target: { value: 'ana@example.com' } });
   const next = screen.getByRole('button', { name: 'Continue' });
   expect(next.parentElement).toHaveClass('ui-wizard__foot');
   next.focus();
-  fireEvent.click(next);
+  fireEvent.submit(next.closest('form')!);
   expect(screen.getByRole('button', { name: /^2\. Role, Current, step 2 of 4$/ })).toHaveFocus();
+});
+
+it('in the Add member row, Continue on an empty step marks it blocked and stays put', () => {
+  const { AddMemberPerson } = composeStories(stories);
+  render(<AddMemberPerson />);
+  fireEvent.submit(screen.getByRole('button', { name: 'Continue' }).closest('form')!);
+  expect(screen.getByRole('button', { name: /^1\. Person, Blocked, step 1 of 4$/ })).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByText('Enter a name')).toBeTruthy();
+  expect(screen.getByText('Enter an email')).toBeTruthy();
+  expect(screen.getByRole('button', { name: /^2\. Role, To do, step 2 of 4$/ })).toBeTruthy();
+});
+
+it('in the Add member row, clearing a value blocks the step on the next Continue', () => {
+  const { AddMemberPerson } = composeStories(stories);
+  render(<AddMemberPerson />);
+  fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Ana Ruiz' } });
+  fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), { target: { value: 'ana@example.com' } });
+  fireEvent.submit(screen.getByRole('button', { name: 'Continue' }).closest('form')!);
+  fireEvent.click(screen.getByRole('button', { name: /^1\. Person, Done, step 1 of 4$/ }));
+  fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: '' } });
+  fireEvent.submit(screen.getByRole('button', { name: 'Continue' }).closest('form')!);
+  expect(screen.getByRole('button', { name: /^1\. Person, Blocked, step 1 of 4$/ })).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByText('Enter a name')).toBeTruthy();
 });
 
 it('in the Add member row, the page frame and the step headings hold the heading order', () => {
@@ -348,4 +373,10 @@ it('lays the final check as one list with one label column, and gives every pane
   expect(css).toMatch(/\.ui-wizard-check__facts \{ grid-template-columns: minmax\(0, 2fr\) minmax\(0, 3fr\); column-gap: var\(--space-4\); \}/);
   expect(css).toMatch(/\.ui-wizard-check__facts > \.ui-drawer__row \{ display: contents; \}/);
   expect(css).toMatch(/\.ui-wizard__foot,\n\.ui-wizard--row > \.ui-wizard__final \{ align-self: stretch; padding-top: var\(--space-6\); border-top: 1px solid var\(--border\); \}/);
+});
+
+/* Limits: the stylesheet's declarations, not painted pixels. The measured zone
+   is reported in the pull request, as the vanilla gate's own comment asks. */
+it('opens a row step to the floor of a coarse pointer, into the gap after the steps', () => {
+  expect(css).toMatch(/@media \(pointer: coarse\) \{[^{]*\.ui-wizard__row \.ui-wizard__step \{ --tap-clear-y: var\(--space-8\); \}[^}]*\}/);
 });

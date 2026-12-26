@@ -10,7 +10,7 @@ const PROVIDER = [
   { label: 'Reference', value: 'EX-20418' },
 ];
 
-const START = { legal: 'Example Ltd', country: 'Spain', bank: 'The bank', account: '0001 2345 4821' };
+const START = { legal: 'Example Ltd', country: 'Spain', bank: 'Example Bank', account: '0001 2345 4821' };
 type Facts = typeof START;
 
 export function PayoutSetup({ uploaded: start = false }: { uploaded?: boolean }) {
@@ -28,7 +28,7 @@ export function PayoutSetup({ uploaded: start = false }: { uploaded?: boolean })
   const steps: WizardStep[] = [
     { id: 'business', label: 'Business', state: kept.legal.trim() ? 'done' : 'current',
       content: <>{field('legal', 'Legal name')}{select('country', 'Country', ['Spain', 'Portugal', 'France'])}{back}</> },
-    { id: 'bank', label: 'Bank account', state: 'current', content: <>{select('bank', 'Bank', ['The bank', 'Local Bank'])}{field('account', 'Account number')}
+    { id: 'bank', label: 'Bank account', state: 'current', content: <>{select('bank', 'Bank', ['Example Bank', 'Local Bank'])}{field('account', 'Account number')}
       <p>Confirm the two small test payments from the bank in your bank app.</p>{back}</> },
     uploaded
       ? { id: 'identity', label: 'Identity check', state: 'waiting', content: <><p>The bank checks the document. This usually takes 1 business day.</p>

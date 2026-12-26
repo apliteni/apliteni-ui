@@ -4,7 +4,7 @@ export const RELEASES = [
     changes: [
       ['added', 'A `WizardFinal` takes the new optional prop `busy`. While it is true, the final action shows the busy state, and a press does nothing. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
       ['added', 'A `WizardCheck` takes the new optional prop `level`, 2 or 3, for the level of its group headings. The default stays 3. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
-      ['added', 'A `TextField`, `SelectField` or `Field` takes `fill`, so a select or a date control fills its column like a text field. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Field', 'SelectField']],
+      ['added', 'A `SelectField` or `Field` takes `fill`, so a select or a date control fills its column like a text field. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Field', 'SelectField']],
       ['added', 'A `Callout` takes `flush` to drop its padding and line its glyph up with the fields around it. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Callout']],
       ['added', 'A `Tooltip` takes `block` so a control that is its own row fills its container\'s width. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Tooltip']],
       ['changed', 'A `Wizard` step shows its mark with no visible state word. The word stays in the step\'s name for a screen reader. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],

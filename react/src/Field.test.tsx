@@ -622,7 +622,6 @@ it('keeps an explicit ariaLabel on an icon-only Dropdown inside a Field', () => 
 
 it('marks a field that fills its column, and the sheet grows its select and its dropdown', () => {
   const { container } = render(<>
-    <TextField label="Name" fill />
     <SelectField label="Role" fill><option>Editor</option></SelectField>
     <Field label="Start date" fill>{control => <DatePicker {...control} mode="day" />}</Field>
   </>);

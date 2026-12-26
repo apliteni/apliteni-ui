@@ -88,7 +88,6 @@ export type TextFieldProps = FieldMessage & Omit<InputHTMLAttributes<HTMLInputEl
   focusAfterAction?: boolean;
   /** `sm` is the dense row, `md` the default and `lg` the form step. */
   size?: 'sm' | 'md' | 'lg';
-  fill?: boolean;
 };
 type ActionEndProps = {
   action: TextFieldProps['action']; id: string; label: string; input: RefObject<HTMLInputElement | null>;
@@ -132,7 +131,7 @@ function InputGroup({ id, glyph, before, after, action, control, end, focusContr
   </div>;
 }
 
-export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField({ label, hint, error, required, type = 'text', before, after: suppliedAfter, unit, icon: glyph, action: requested, size, fill, focusAfterAction = false, className = '', ...props }, ref) {
+export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField({ label, hint, error, required, type = 'text', before, after: suppliedAfter, unit, icon: glyph, action: requested, size, focusAfterAction = false, className = '', ...props }, ref) {
   const id = useId();
   const input = useRef<HTMLInputElement | null>(null);
   const [shown, setShown] = useState(false);
@@ -147,7 +146,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
     className={`ui-input${size === 'sm' ? ' ui-input--sm' : ''}${size === 'md' ? ' ui-input--md' : ''}${size === 'lg' ? ' ui-input--lg' : ''}${error ? ' is-invalid' : ''} ${className}`} />;
   const end = <ActionEnd {...{ action, id, label, input, shown, hasText }} onToggle={() => setShown(!shown)}
     disabled={props.disabled} readOnly={props.readOnly} />;
-  return <Frame {...{ id, label, hint, error, required, fill }}>
+  return <Frame {...{ id, label, hint, error, required }}>
     <InputGroup {...{ id, glyph, before, after, action, control, end, focusAfterAction }} focusControl={() => input.current?.focus()} />
   </Frame>;
 });
