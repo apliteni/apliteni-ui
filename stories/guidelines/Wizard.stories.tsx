@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { GuidelinePage, noop } from '../_guideline';
 import { Wizard, type WizardStep } from '../../react/src/Wizard';
 import { Button } from '../../react/src/primitives/Button';
+import { Icon } from '../../react/src/primitives/Icon';
 import { monthChecks, type MonthCloseStage } from '../../react/src/showcases/MonthClose';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
 import { loadGuideline } from './_markdown.js';
@@ -21,7 +22,9 @@ const Rows = ({ rows, final = true }: { rows: { label: string; mark: string; ope
   <Stage><ol className="ui-wizard" aria-label="Month checks">
     {rows.map((row, i) => <li key={row.label}>
       <button type="button" className={`ui-nav__item ui-wizard__step${row.open ? ' is-active' : ''}`}>
-        <span aria-hidden="true" className={`ui-wizard__mark ui-wizard__mark--${row.mark}`} />
+        <span aria-hidden="true" className={`ui-wizard__mark ui-wizard__mark--${row.mark}`}>
+          {row.mark === 'done' && <Icon name="check" />}
+        </span>
         <span className="ui-wizard__text"><span>{i + 1}. {row.label}</span></span>
       </button>
       {row.open && <div className="ui-wizard__panel">{row.open}</div>}

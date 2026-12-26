@@ -127,8 +127,8 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
     button(all[next].id)?.focus();
   };
   // One step is the position a screen reader announces: the step to work on.
-  const position = (row || rail) ? (final.done ? undefined : shown) : inProgress(all)?.id;
-  const stateOf = (step: { id: string; state: WizardStepState }) => (row || rail ? seen(step, shown, final.done) : step.state);
+  const position = row ? (final.done ? undefined : shown) : inProgress(all)?.id;
+  const stateOf = (step: { id: string; state: WizardStepState }) => row ? seen(step, shown, final.done) : step.state;
   const ids = (index: number) => ({ panel: `${uid}-panel-${index}`, head: `${uid}-step-${index}` });
 
   const heads = all.map((step, index) => <StepHead key={step.id} step={step} state={stateOf(step)} index={index} count={all.length} row={row}
@@ -153,11 +153,12 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
   }
   if (rail) {
     const openIndex = all.findIndex(step => step.id === shown);
-    return <div className={classes('ui-wizard-rail', className)}>
-      <ol ref={list as RefObject<HTMLOListElement>} role="list" aria-label={label} className="ui-wizard ui-wizard--rail">
+    return <div ref={list as RefObject<HTMLDivElement>} className={classes('ui-wizard-rail', className)}>
+      <ol role="list" aria-label={label} className="ui-wizard ui-wizard--rail">
         {all.map((step, index) => <li key={step.id} className={`ui-wizard__item ui-wizard__item--${stateOf(step)}`}>{heads[index]}</li>)}
       </ol>
       <div role="region" id={ids(openIndex).panel} aria-labelledby={ids(openIndex).head} className="ui-wizard__pane">
+        <h2 className="ui-sr">{all[openIndex].label}</h2>
         {all[openIndex].content}
         {shown === finalId && finish}
       </div>
@@ -178,13 +179,14 @@ export type WizardCheckGroup = {
   onEdit: () => void;
 };
 
-export function WizardCheck({ groups }: { groups: readonly WizardCheckGroup[] }) {
+export function WizardCheck({ groups, level = 3 }: { groups: readonly WizardCheckGroup[]; level?: 2 | 3 }) {
   const uid = useId();
   const kit = useKitWords();
+  const Heading = `h${level}` as 'h2';
   return <div className="ui-wizard-check">
     {groups.map((group, index) => <section key={group.name} className="ui-wizard-check__group" aria-labelledby={`${uid}-${index}`}>
       <div className="ui-wizard-check__lead">
-        <h3 id={`${uid}-${index}`} className="ui-wizard-check__name">{group.name}</h3>
+        <Heading id={`${uid}-${index}`} className="ui-wizard-check__name">{group.name}</Heading>
         <Button variant="link" size="sm" id={`${uid}-${index}-edit`} aria-labelledby={`${uid}-${index}-edit ${uid}-${index}`}
           onClick={group.onEdit}>{kit.edit}</Button>
       </div>

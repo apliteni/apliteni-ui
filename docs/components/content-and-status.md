@@ -690,14 +690,17 @@ step down to 13px.
 
 **A step rail.** `form="rail"` puts the step heads in one column, with a line that joins their marks.
 One pane stands beside them and shows the open step's content and the final action. On a screen
-860px or narrower, the pane stands under the steps. In a rail, as in a row, the open step is the
-current step.
+560px or narrower, the pane stands under the steps. In a rail each step keeps its own state mark:
+the open step is the one in the pane, and the step to work on keeps `aria-current="step"`. The pane
+holds a hidden h2 of the step name, so a check group's h3 follows it.
 
 **A final check.** Put `WizardCheck` in the final step's `content` to show the facts of the earlier
 steps before the final action. Give it `groups`: each group has a `name`, its `facts` as label and
 value pairs, and `onEdit`. Each group is one row with its name and Edit at the start and its facts
 side by side, each label over its value. The check fills its panel. When the check is 560px wide or
 narrower, the name and Edit share a line over the facts.
+A group name is an h3 by default, one level under the pane's hidden h2. Pass `level={2}` where the
+check sits with no h2 over it.
 Edit is a link button named "Edit" and the group's name, such as "Edit Business". Let `onEdit` open
 that group's step through `open`. The focus then goes to the open step,
 because the Edit that had it is hidden. A fact with no value shows a dash.

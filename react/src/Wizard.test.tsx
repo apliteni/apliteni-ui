@@ -253,6 +253,56 @@ it('in a rail, the final action busy blocks a press', () => {
   expect(onAction).toHaveBeenCalledTimes(1);
 });
 
+it('in a rail, an open earlier step keeps its own mark and the step to work on stays current', () => {
+  render(<Wizard label="Month checks" form="rail" steps={steps(['done', 'done', 'done'])} final={final()} />);
+  fireEvent.click(rows()[0]);
+  expect(rows().map(row => row.querySelector('.ui-sr')?.textContent)).toEqual(['Done', 'Done', 'Done', 'Current']);
+  expect(rows().map(row => row.getAttribute('aria-current'))).toEqual([null, null, null, 'step']);
+  expect(rows()[0]).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByRole('region', { name: /Sources/ })).toHaveTextContent('Sources text');
+  expect(screen.queryByRole('button', { name: 'Close month' })).toBeNull();
+});
+
+it('in a rail, the final action that goes away moves the focus to the open step', () => {
+  const { rerender } = render(<Wizard label="Month checks" form="rail" steps={steps(['done', 'done', 'done'])} final={final()} />);
+  screen.getByRole('button', { name: 'Close month' }).focus();
+  rerender(<Wizard label="Month checks" form="rail" steps={steps(['done', 'done', 'done'])} final={final({ done: true })} />);
+  expect(screen.queryByRole('button', { name: 'Close month' })).toBeNull();
+  expect(rows()[3]).toHaveFocus();
+});
+
+it('in a rail, an Edit that replaces the pane moves the focus to the open step', () => {
+  const Check = () => {
+    const [open, setOpen] = useState('final');
+    return <Wizard label="Month checks" form="rail" open={open} onOpenChange={setOpen} steps={steps(['done', 'done', 'done'])}
+      final={final({ content: <WizardCheck groups={[
+        { name: 'Business', facts: [{ label: 'Legal name', value: 'Cedar Tools Ltd' }], onEdit: () => setOpen('sources') },
+      ]} /> })} />;
+  };
+  render(<Check />);
+  const edit = screen.getByRole('button', { name: 'Edit Business' });
+  edit.focus();
+  fireEvent.click(edit);
+  expect(rows()[0]).toHaveAttribute('aria-expanded', 'true');
+  expect(rows()[0]).toHaveFocus();
+});
+
+it('in a rail, the pane has a hidden h2 and the check group headings are h3', () => {
+  render(<Wizard label="Month checks" form="rail" steps={steps(['done', 'done', 'done'])} final={final({ content: <WizardCheck groups={[
+    { name: 'Business', facts: [{ label: 'Legal name', value: 'Cedar Tools Ltd' }], onEdit: () => {} },
+  ]} /> })} />);
+  const pane = screen.getByRole('region', { name: /Finish/ });
+  expect(within(pane).getByRole('heading', { level: 2, name: 'Finish' })).toHaveClass('ui-sr');
+  expect(within(pane).getByRole('heading', { level: 3, name: 'Business' })).toBeTruthy();
+});
+
+it('WizardCheck takes a heading level and defaults to h3', () => {
+  const { rerender } = render(<WizardCheck groups={[{ name: 'Business', facts: [], onEdit: () => {} }]} />);
+  expect(screen.getByRole('heading', { level: 3, name: 'Business' })).toBeTruthy();
+  rerender(<WizardCheck level={2} groups={[{ name: 'Business', facts: [], onEdit: () => {} }]} />);
+  expect(screen.getByRole('heading', { level: 2, name: 'Business' })).toBeTruthy();
+});
+
 it('names each Edit of the final check by its group, opens that step and puts the focus on it', () => {
   const Check = () => {
     const [open, setOpen] = useState('final');

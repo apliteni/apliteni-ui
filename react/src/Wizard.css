@@ -113,27 +113,35 @@
    pane shows the open step beside them. On a narrow screen the pane stands under the steps. */
 .ui-wizard-rail {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: var(--space-8);
+  grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr);
   align-items: start;
+  gap: var(--space-6);
 }
-.ui-wizard--rail { position: relative; }
-.ui-wizard--rail::before {
+.ui-wizard--rail { --rail-gap: var(--space-2); gap: var(--rail-gap); }
+.ui-wizard--rail > .ui-wizard__item { position: relative; }
+.ui-wizard--rail > .ui-wizard__item:not(:last-child)::after {
   content: '';
   position: absolute;
-  inset-block: var(--space-3);
-  inset-inline-start: calc(var(--space-6) / 2 - 0.75px);
+  inset-inline-start: calc(var(--space-3) + var(--space-3));
+  inset-block-start: calc(50% + var(--space-2) + var(--space-1));
+  height: calc(100% + var(--rail-gap) - 2 * (var(--space-2) + var(--space-1)));
   border-inline-start: 1.5px solid var(--border-strong);
+  translate: -50% 0;
 }
+@media (pointer: coarse) { .ui-wizard--rail { --rail-gap: var(--tap-gap); } }
 .ui-wizard__pane {
   display: flex;
   flex-direction: column;
   align-items: start;
-  gap: var(--space-6);
+  gap: var(--space-4);
+  min-width: 0;
+  padding-inline-start: var(--space-6);
+  border-inline-start: 1px solid var(--border);
 }
-.ui-wizard__pane > .ui-wizard__final { margin-inline: 0; padding-block: 0; }
-@media (max-width: 860px) {
-  .ui-wizard-rail { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-4); }
+.ui-wizard__pane .ui-wizard__final { margin: 0; padding: 0; }
+@media (max-width: 560px) {
+  .ui-wizard-rail { grid-template-columns: minmax(0, 1fr); }
+  .ui-wizard__pane { padding: var(--space-4) 0 0; border-inline-start: 0; border-block-start: 1px solid var(--border); }
 }
 
 .ui-wizard-check { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); align-self: stretch; container-type: inline-size; }
