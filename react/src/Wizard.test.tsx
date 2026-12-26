@@ -210,100 +210,45 @@ it('in a row, moves focus with Left, Right, Home and End', () => {
   press('Home'); expect(rows()[0]).toHaveFocus();
 });
 
-it('in a rail, shows one pane with the open step, the hidden state word and the final action', () => {
-  const { rerender } = render(<Wizard label="Month checks" form="rail" steps={steps(['done', 'done', 'done'])} final={final({ content: <p>Check text</p> })} />);
-  const list = screen.getByRole('list', { name: 'Month checks' });
-  expect(list.tagName).toBe('OL');
-  expect(list).toHaveClass('ui-wizard--rail');
-  expect(within(list).getAllByRole('button')).toHaveLength(4);
-  expect(rows().map(row => row.querySelector('.ui-sr')?.textContent)).toEqual(['Done', 'Done', 'Done', 'Current']);
-  expect(rows().every(row => row.querySelector('.ui-wizard__name') && !row.querySelector('.ui-wizard__state'))).toBe(true);
-  const pane = screen.getByRole('region', { name: /Finish/ });
-  expect(screen.getAllByRole('region')).toHaveLength(1);
-  expect(pane).toHaveTextContent('Check text');
-  expect(within(pane).getByRole('button', { name: 'Close month' })).toBeEnabled();
-  rerender(<Wizard label="Month checks" form="rail" steps={steps(['done', 'current', 'todo'])} final={final()} />);
-  expect(screen.getByRole('region', { name: /Rows/ })).toHaveTextContent('Rows text');
-  expect(screen.queryByRole('button', { name: 'Close month' })).toBeNull();
-});
-
-it('in a rail, Tab moves from the steps to the pane, and Up, Down, Home and End move between steps', async () => {
-  const user = userEvent.setup();
-  render(<Wizard label="Month checks" form="rail" steps={steps(['done', 'done', 'done'])} final={final({ content: <p>Check text</p> })} />);
-  rows()[0].focus();
-  const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
-  press('ArrowDown'); expect(rows()[1]).toHaveFocus();
-  press('End'); expect(rows()[3]).toHaveFocus();
-  press('Home'); expect(rows()[0]).toHaveFocus();
-  rows()[3].focus();
-  await user.tab();
-  expect(screen.getByRole('button', { name: 'Close month' })).toHaveFocus();
-});
-
-it('in a rail, the final action busy blocks a press', () => {
-  const onAction = vi.fn();
-  const { rerender } = render(<Wizard label="Month checks" form="rail" steps={steps(['done', 'done', 'done'])} final={final({ onAction, busy: true })} />);
-  const busy = screen.getByRole('button', { name: 'Close month' });
-  expect(busy).toHaveAttribute('aria-busy', 'true');
-  expect(busy).toHaveAttribute('aria-disabled', 'true');
-  fireEvent.click(busy);
-  expect(onAction).not.toHaveBeenCalled();
-  rerender(<Wizard label="Month checks" form="rail" steps={steps(['done', 'done', 'done'])} final={final({ onAction, busy: false })} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Close month' }));
-  expect(onAction).toHaveBeenCalledTimes(1);
-});
-
-it('in a rail, an open earlier step keeps its own mark and the step to work on stays current', () => {
-  render(<Wizard label="Month checks" form="rail" steps={steps(['done', 'done', 'done'])} final={final()} />);
-  fireEvent.click(rows()[0]);
-  expect(rows().map(row => row.querySelector('.ui-sr')?.textContent)).toEqual(['Done', 'Done', 'Done', 'Current']);
-  expect(rows().map(row => row.getAttribute('aria-current'))).toEqual([null, null, null, 'step']);
-  expect(rows()[0]).toHaveAttribute('aria-expanded', 'true');
-  expect(screen.getByRole('region', { name: /Sources/ })).toHaveTextContent('Sources text');
-  expect(screen.queryByRole('button', { name: 'Close month' })).toBeNull();
-});
-
-it('in a rail, the final action that goes away moves the focus to the open step', () => {
-  const { rerender } = render(<Wizard label="Month checks" form="rail" steps={steps(['done', 'done', 'done'])} final={final()} />);
+it('in a row, the final action that goes away moves the focus to the open step', () => {
+  const { rerender } = render(<Wizard label="Month checks" form="row" open="final" steps={steps(['done', 'done', 'done'])} final={final()} />);
   screen.getByRole('button', { name: 'Close month' }).focus();
-  rerender(<Wizard label="Month checks" form="rail" steps={steps(['done', 'done', 'done'])} final={final({ done: true })} />);
+  rerender(<Wizard label="Month checks" form="row" open="final" steps={steps(['done', 'done', 'done'])} final={final({ done: true })} />);
   expect(screen.queryByRole('button', { name: 'Close month' })).toBeNull();
   expect(rows()[3]).toHaveFocus();
 });
 
-it('in a rail, an Edit that replaces the pane moves the focus to the open step', () => {
-  const Check = () => {
-    const [open, setOpen] = useState('final');
-    return <Wizard label="Month checks" form="rail" open={open} onOpenChange={setOpen} steps={steps(['done', 'done', 'done'])}
-      final={final({ content: <WizardCheck groups={[
-        { name: 'Business', facts: [{ label: 'Legal name', value: 'Cedar Tools Ltd' }], onEdit: () => setOpen('sources') },
-      ]} /> })} />;
-  };
-  render(<Check />);
-  const edit = screen.getByRole('button', { name: 'Edit Business' });
-  edit.focus();
-  fireEvent.click(edit);
-  expect(rows()[0]).toHaveAttribute('aria-expanded', 'true');
-  expect(rows()[0]).toHaveFocus();
-});
-
-it('in a rail, Continue stands beside the fields and moves the focus to the next step head', () => {
-  const { RailPlanOpen } = composeStories(stories);
-  render(<RailPlanOpen />);
+it('in the New product row, Continue moves the focus to the next step head', () => {
+  const { NewProductPlan } = composeStories(stories);
+  render(<NewProductPlan />);
   const next = screen.getByRole('button', { name: 'Continue' });
-  expect(next.parentElement).toHaveClass('ui-wizard__pane');
+  expect(next.parentElement).toHaveClass('ui-wizard__panel');
   next.focus();
   fireEvent.click(next);
   expect(screen.getByRole('button', { name: /^3\. Budget, Current, step 3 of 4$/ })).toHaveFocus();
 });
 
-it('in a rail, the pane has a hidden h2 and the check group headings are h3', () => {
-  render(<Wizard label="Month checks" form="rail" steps={steps(['done', 'done', 'done'])} final={final({ content: <WizardCheck groups={[
-    { name: 'Business', facts: [{ label: 'Legal name', value: 'Cedar Tools Ltd' }], onEdit: () => {} },
-  ]} /> })} />);
-  const pane = screen.getByRole('region', { name: /Finish/ });
-  expect(within(pane).getByRole('heading', { level: 2, name: 'Finish' })).toHaveClass('ui-sr');
-  expect(within(pane).getByRole('heading', { level: 3, name: 'Business' })).toBeTruthy();
+it('in the New product row, the check group headings are h2 under the page title', () => {
+  const { NewProductReady } = composeStories(stories);
+  render(<NewProductReady />);
+  for (const name of ['Pitch', 'Plan', 'Budget']) {
+    expect(screen.getByRole('heading', { level: 2, name })).toBeTruthy();
+  }
+});
+
+it('in the New product row, the ready Create product turns busy on a press, and the busy story starts busy', () => {
+  const { NewProductReady, NewProductBusy } = composeStories(stories);
+  const first = render(<NewProductReady />);
+  const ready = screen.getByRole('button', { name: 'Create product' });
+  expect(ready).toBeEnabled();
+  expect(ready).toHaveClass('ui-btn--primary');
+  fireEvent.click(ready);
+  expect(screen.getByRole('button', { name: 'Create product' })).toHaveAttribute('aria-busy', 'true');
+  first.unmount();
+  render(<NewProductBusy />);
+  const busy = screen.getByRole('button', { name: 'Create product' });
+  expect(busy).toHaveAttribute('aria-busy', 'true');
+  expect(busy).toHaveAttribute('aria-disabled', 'true');
 });
 
 it('WizardCheck takes a heading level and defaults to h3', () => {

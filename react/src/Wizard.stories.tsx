@@ -57,7 +57,7 @@ const showDate = (iso: string) => day.format(new Date(`${iso}T00:00:00Z`));
 const showMoney = (value: string) => `€${Number(value).toLocaleString('en-GB')}`;
 const showMonths = (value: string) => `${value} ${value === '1' ? 'month' : 'months'}`;
 
-const RailStyle = () => <style>{`
+const NewProductStyle = () => <style>{`
   .new-product__fields { display: flex; flex-direction: column; gap: var(--space-4); align-self: stretch; }
   .new-product__half { width: 50%; }
   .new-product__third { width: calc(100% / 3); min-width: 12rem; }
@@ -66,7 +66,7 @@ const RailStyle = () => <style>{`
   }
 `}</style>;
 
-const RailWalk = ({ open, reached, busy = false }: { open: string; reached: number; busy?: boolean }) => {
+const RowWalk = ({ open, reached, busy = false }: { open: string; reached: number; busy?: boolean }) => {
   const [step, setStep] = useState(open);
   const [done, setDone] = useState(reached);
   const [running, setRunning] = useState(busy);
@@ -104,16 +104,15 @@ const RailWalk = ({ open, reached, busy = false }: { open: string; reached: numb
       </div>
       <Button variant="primary" onClick={() => advance('review', 3)}>Continue</Button>
     </>;
-    return <WizardCheck groups={groups} />;
+    return <WizardCheck level={2} groups={groups} />;
   };
-  return <><RailStyle /><Card elevation="raised">
-    <Wizard label="New product steps" form="rail" open={step} onOpenChange={go}
+  return <><NewProductStyle /><Card elevation="raised">
+    <Wizard label="New product steps" form="row" open={step} onOpenChange={go}
       steps={NEW_STEPS.map((item, index) => ({ ...item, state: index < done ? 'done' : index === done ? 'current' : 'todo', content: content(item.id) }))}
       final={{ id: 'review', label: 'Review', action: 'Create product', onAction: () => setRunning(true), busy: running, reason: 'Finish each step to create the product.', content: content('review') }} />
   </Card></>;
 };
 
-export const RailSteps: StoryObj = { parameters: { layout: 'padded' }, render: () => <RailWalk open="review" reached={3} /> };
-export const RailBusy: StoryObj = { parameters: { layout: 'padded' }, render: () => <RailWalk open="review" reached={3} busy /> };
-export const RailPlanOpen: StoryObj = { parameters: { layout: 'padded' }, render: () => <RailWalk open="plan" reached={1} /> };
-export const RailNotReady: StoryObj = { parameters: { layout: 'padded' }, render: () => <RailWalk open="review" reached={2} /> };
+export const NewProductReady: StoryObj = { parameters: { layout: 'padded' }, render: () => <RowWalk open="review" reached={3} /> };
+export const NewProductBusy: StoryObj = { parameters: { layout: 'padded' }, render: () => <RowWalk open="review" reached={3} busy /> };
+export const NewProductPlan: StoryObj = { parameters: { layout: 'padded' }, render: () => <RowWalk open="plan" reached={1} /> };

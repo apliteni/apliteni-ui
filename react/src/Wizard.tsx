@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
 import { KeyValueList, type KeyValueRow } from './KeyValueList';
@@ -39,7 +39,7 @@ export type WizardProps = {
   open?: string;
   onOpenChange?: (id: string) => void;
   focusAfterAction?: boolean;
-  form?: 'list' | 'row' | 'rail';
+  form?: 'list' | 'row';
   className?: string;
 };
 
@@ -87,7 +87,6 @@ function StepHead({ step, state, index, count, row, ids, open, current, onOpen, 
 export function Wizard({ label, steps, final, open, onOpenChange, focusAfterAction = false, form = 'list', className }: WizardProps) {
   const uid = useId();
   const row = form === 'row';
-  const rail = form === 'rail';
   const ready = steps.every(step => step.state === 'done');
   const finalId = final.id ?? 'final';
   const all = [...steps, { id: finalId, label: final.label, state: (final.done ? 'done' : ready ? 'current' : 'todo') as WizardStepState, content: final.content }];
@@ -149,19 +148,6 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
       </ol>
       {panels}
       {shown === finalId && finish}
-    </div>;
-  }
-  if (rail) {
-    const openIndex = all.findIndex(step => step.id === shown);
-    return <div ref={list as RefObject<HTMLDivElement>} className={classes('ui-wizard-rail', className)}>
-      <ol role="list" aria-label={label} className="ui-wizard ui-wizard--rail">
-        {all.map((step, index) => <li key={step.id} className={`ui-wizard__item ui-wizard__item--${stateOf(step)}`}>{heads[index]}</li>)}
-      </ol>
-      <div role="region" id={ids(openIndex).panel} aria-labelledby={ids(openIndex).head} className="ui-wizard__pane">
-        <h2 className="ui-sr">{all[openIndex].label}</h2>
-        <Fragment key={all[openIndex].id}>{all[openIndex].content}</Fragment>
-        {shown === finalId && finish}
-      </div>
     </div>;
   }
   return <ol ref={list as RefObject<HTMLOListElement>} role="list" aria-label={label} className={classes('ui-wizard', className)}>
