@@ -11,19 +11,18 @@ import { loadGuideline } from './_markdown.js';
 const content = await loadGuideline('wizard.md', new URL('../../guidelines/wizard.md', import.meta.url));
 const Stage = ({ children }: { children: ReactNode }) => <div className="gl-stage">{children}</div>;
 const reason = 'Complete all four checks to close this month.';
-const Checks = ({ stage, steps, busy }: { stage?: MonthCloseStage; steps?: WizardStep[]; busy?: boolean }) => <Stage>
-  <Wizard label="Month checks" steps={steps ?? monthChecks(stage ?? 'sources', noop)}
+const Checks = ({ stage, steps, busy, open }: { stage?: MonthCloseStage; steps?: WizardStep[]; busy?: boolean; open?: string }) => <Stage>
+  <Wizard label="Month checks" steps={steps ?? monthChecks(stage ?? 'sources', noop)} open={open}
     final={{ label: 'Finish', action: 'Close month', onAction: noop, reason, busy }} />
 </Stage>;
 
 /* The don'ts draw what the Wizard refuses to draw: rows with the wizard's own classes. */
-const Rows = ({ rows, final = true }: { rows: { label: string; mark: string; word?: string; open?: ReactNode }[]; final?: boolean }) =>
+const Rows = ({ rows, final = true }: { rows: { label: string; mark: string; open?: ReactNode }[]; final?: boolean }) =>
   <Stage><ol className="ui-wizard" aria-label="Month checks">
     {rows.map((row, i) => <li key={row.label}>
       <button type="button" className={`ui-nav__item ui-wizard__step${row.open ? ' is-active' : ''}`}>
         <span aria-hidden="true" className={`ui-wizard__mark ui-wizard__mark--${row.mark}`} />
-        <span className="ui-wizard__text"><span>{i + 1}. {row.label}</span>
-          {row.word && <span className="ui-wizard__state">{row.word}</span>}</span>
+        <span className="ui-wizard__text"><span>{i + 1}. {row.label}</span></span>
       </button>
       {row.open && <div className="ui-wizard__panel">{row.open}</div>}
     </li>)}
@@ -36,10 +35,11 @@ const specimens = [
   { id: 'step-states', do: () => <Checks stage="blocked" />,
     dont: () => <Rows rows={LABELS.map((label, i) => ({ label, mark: ['done', 'done', 'current', 'todo'][i] }))} /> },
   { id: 'one-open', do: () => <Checks stage="rows" />,
-    dont: () => <Rows rows={LABELS.map((label, i) => ({ label, mark: i ? 'todo' : 'current', word: i ? 'To do' : 'Current',
+    dont: () => <Rows rows={LABELS.map((label, i) => ({ label, mark: i ? 'todo' : 'current',
       open: <p>{i ? 'Finish the earlier checks first.' : 'Bank and card statements are ready.'}</p> }))} /> },
-  { id: 'final-action', do: () => <Checks stage="rates" />,
-    dont: () => <Rows final={false} rows={LABELS.map((label, i) => ({ label, mark: i < 3 ? 'done' : 'current', word: i < 3 ? 'Done' : 'Current' }))} /> },
+  { id: 'final-action', do: () => <Checks stage="rates" open="final" />,
+    dont: () => <Rows rows={LABELS.map((label, i) => ({ label, mark: i < 3 ? 'done' : 'current',
+      open: i === 0 ? <p>Bank and card statements are ready.</p> : undefined }))} /> },
   { id: 'final-busy', do: () => <Checks stage="ready" busy />,
     dont: () => <Checks stage="ready" /> },
   { id: 'blocked-reason', do: () => <Checks stage="blocked" />,

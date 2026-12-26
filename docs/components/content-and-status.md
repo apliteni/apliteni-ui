@@ -660,13 +660,13 @@ done. `final.done` marks the final step done and removes its action. One step is
 `open`, the wizard opens the first current or blocked step, or the first waiting step when no step
 is current or blocked. It follows that step when it moves on.
 `onOpenChange` reports each change. Give a done step no content that only says it is done: the mark
-and the word say it.
+says it.
 
 **What the user sees.** The open step stands on the kit's selected-control tint, with no edge and no
 outline. To do is an empty grey circle, current is an accent circle with a dot, done is a grey circle
 with a green check, waiting is a grey clock, and blocked is an alert circle in the danger ink. The
-state's word stands under the step's name, such as "Waiting for provider", so no state rests on
-colour alone.
+state's word is not on screen. It stays in the step's name for a screen reader, so no state rests on
+colour alone. The final action shows only while the final step is open.
 
 **Keyboard and screen reader.** The steps are an ordered list. Each step is a button named "2.
 Documents, Blocked, step 2 of 5", so the name starts with the words on screen. It has
@@ -680,14 +680,18 @@ goes away with the focus on it, such as the final action, the focus goes to the 
 step head.
 
 **A step row.** `form="row"` puts the steps in one line, each one a column with its mark over its
-name. A line joins the marks. The open step's content and the final action stand under the line,
-and the final action shows only while the final step is open. The step's word is not on screen. It
-stays in the step's name for a screen reader. In a row, the open step is the current step, so the
+name. A line joins the marks. The open step's content and the final action stand under the line.
+In a row, the open step is the current step, so the
 row and the content under it always name one step. The open step takes the current mark,
 `aria-current="step"` and the selected fill under its name. An open blocked or waiting step keeps its
 own mark. A step that is not open shows its own state, and a current step that is not open shows
 To do. Left and Right move the focus between the steps and wrap. At 560px or narrower, the names
 step down to 13px.
+
+**A step rail.** `form="rail"` puts the step heads in one column, with a line that joins their marks.
+One pane stands beside them and shows the open step's content and the final action. On a screen
+860px or narrower, the pane stands under the steps. In a rail, as in a row, the open step is the
+current step.
 
 **A final check.** Put `WizardCheck` in the final step's `content` to show the facts of the earlier
 steps before the final action. Give it `groups`: each group has a `name`, its `facts` as label and

@@ -24,14 +24,14 @@ const rows = () => within(screen.getByRole('list', { name: 'Month checks' })).ge
 
 // The name starts with the visible words, so a voice command that says them reaches the
 // step (axe's label-content-name-mismatch).
-it('names each step by its visible words, its state and its place, in an ordered list', () => {
+it('names each step by its words, its state and its place, in an ordered list', () => {
   render(<Wizard label="Month checks" steps={[...steps(['done', 'blocked', 'todo']), { id: 'bank', label: 'Bank', state: 'waiting' }]} final={final()} />);
   expect(screen.getByRole('list', { name: 'Month checks' }).tagName).toBe('OL');
   expect(rows().map(row => row.getAttribute('aria-label'))).toEqual([
     '1. Sources, Done, step 1 of 5', '2. Rows, Blocked, step 2 of 5', '3. Documents, To do, step 3 of 5',
     '4. Bank, Waiting for provider, step 4 of 5', '5. Finish, To do, step 5 of 5']);
-  // The state is a word as well as a mark, so it never rests on colour alone.
-  expect(rows().map(row => row.querySelector('.ui-wizard__state')?.textContent)).toEqual(['Done', 'Blocked', 'To do', 'Waiting for provider', 'To do']);
+  // The state word stays hidden in the name for a screen reader, and the mark says the state.
+  expect(rows().map(row => row.querySelector('.ui-sr')?.textContent)).toEqual(['Done', 'Blocked', 'To do', 'Waiting for provider', 'To do']);
   expect(rows().map(row => row.querySelector('.ui-wizard__mark')?.className.split('--')[1])).toEqual(['done', 'blocked', 'todo', 'waiting', 'todo']);
   const clock = document.createElement('template');
   clock.innerHTML = icon('clock');
@@ -44,7 +44,7 @@ it('marks only the step to work on as the current step', () => {
   rerender(<Wizard label="Month checks" steps={steps(['done', 'waiting', 'todo'])} final={final()} />);
   expect(rows().map(row => row.getAttribute('aria-current'))).toEqual([null, 'step', null, null]);
   expect(rows().map(row => row.getAttribute('aria-expanded'))).toEqual(['false', 'true', 'false', 'false']);
-  expect(screen.getByRole('button', { name: 'Close month' })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Close month' })).toBeNull();
 });
 
 it('opens a blocked step before a waiting step, because the reader can act on it', () => {
@@ -68,12 +68,12 @@ it('opens one step, the step to work on, and a press opens another', () => {
 
 it('keeps the final action off and says why until every earlier step is done', () => {
   const onAction = vi.fn();
-  const { rerender } = render(<Wizard label="Month checks" steps={steps(['done', 'done', 'blocked'])} final={final({ onAction })} />);
+  const { rerender } = render(<Wizard label="Month checks" open="final" steps={steps(['done', 'done', 'blocked'])} final={final({ onAction })} />);
   const off = screen.getByRole('button', { name: 'Close month' });
   expect(off).toBeDisabled();
   expect(off).toHaveAccessibleDescription('Complete all three checks first.');
   expect(rows()[3]).toHaveAttribute('aria-label', '4. Finish, To do, step 4 of 4');
-  rerender(<Wizard label="Month checks" steps={steps(['done', 'done', 'done'])} final={final({ onAction })} />);
+  rerender(<Wizard label="Month checks" open="final" steps={steps(['done', 'done', 'done'])} final={final({ onAction })} />);
   const on = screen.getByRole('button', { name: 'Close month' });
   expect(on).toBeEnabled();
   expect(on).toHaveClass('ui-btn--primary');
@@ -81,7 +81,7 @@ it('keeps the final action off and says why until every earlier step is done', (
   expect(rows()[3]).toHaveAttribute('aria-current', 'step');
   fireEvent.click(on);
   expect(onAction).toHaveBeenCalledTimes(1);
-  rerender(<Wizard label="Month checks" steps={steps(['done', 'done', 'done'])} final={final({ onAction, done: true, content: <p role="status">October is closed.</p> })} />);
+  rerender(<Wizard label="Month checks" open="final" steps={steps(['done', 'done', 'done'])} final={final({ onAction, done: true, content: <p role="status">October is closed.</p> })} />);
   expect(screen.queryByRole('button', { name: 'Close month' })).toBeNull();
   expect(rows()[3]).toHaveAttribute('aria-label', '4. Finish, Done, step 4 of 4');
   expect(screen.getByRole('status')).toHaveTextContent('October is closed.');
@@ -208,6 +208,49 @@ it('in a row, moves focus with Left, Right, Home and End', () => {
   press('ArrowRight'); expect(rows()[1]).toHaveFocus();
   press('ArrowLeft'); press('ArrowLeft'); expect(rows()[3]).toHaveFocus();
   press('Home'); expect(rows()[0]).toHaveFocus();
+});
+
+it('in a rail, shows one pane with the open step, the hidden state word and the final action', () => {
+  const { rerender } = render(<Wizard label="Month checks" form="rail" steps={steps(['done', 'done', 'done'])} final={final({ content: <p>Check text</p> })} />);
+  const list = screen.getByRole('list', { name: 'Month checks' });
+  expect(list.tagName).toBe('OL');
+  expect(list).toHaveClass('ui-wizard--rail');
+  expect(within(list).getAllByRole('button')).toHaveLength(4);
+  expect(rows().map(row => row.querySelector('.ui-sr')?.textContent)).toEqual(['Done', 'Done', 'Done', 'Current']);
+  expect(rows().every(row => row.querySelector('.ui-wizard__name') && !row.querySelector('.ui-wizard__state'))).toBe(true);
+  const pane = screen.getByRole('region', { name: /Finish/ });
+  expect(screen.getAllByRole('region')).toHaveLength(1);
+  expect(pane).toHaveTextContent('Check text');
+  expect(within(pane).getByRole('button', { name: 'Close month' })).toBeEnabled();
+  rerender(<Wizard label="Month checks" form="rail" steps={steps(['done', 'current', 'todo'])} final={final()} />);
+  expect(screen.getByRole('region', { name: /Rows/ })).toHaveTextContent('Rows text');
+  expect(screen.queryByRole('button', { name: 'Close month' })).toBeNull();
+});
+
+it('in a rail, Tab moves from the steps to the pane, and Up, Down, Home and End move between steps', async () => {
+  const user = userEvent.setup();
+  render(<Wizard label="Month checks" form="rail" steps={steps(['done', 'done', 'done'])} final={final({ content: <p>Check text</p> })} />);
+  rows()[0].focus();
+  const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
+  press('ArrowDown'); expect(rows()[1]).toHaveFocus();
+  press('End'); expect(rows()[3]).toHaveFocus();
+  press('Home'); expect(rows()[0]).toHaveFocus();
+  rows()[3].focus();
+  await user.tab();
+  expect(screen.getByRole('button', { name: 'Close month' })).toHaveFocus();
+});
+
+it('in a rail, the final action busy blocks a press', () => {
+  const onAction = vi.fn();
+  const { rerender } = render(<Wizard label="Month checks" form="rail" steps={steps(['done', 'done', 'done'])} final={final({ onAction, busy: true })} />);
+  const busy = screen.getByRole('button', { name: 'Close month' });
+  expect(busy).toHaveAttribute('aria-busy', 'true');
+  expect(busy).toHaveAttribute('aria-disabled', 'true');
+  fireEvent.click(busy);
+  expect(onAction).not.toHaveBeenCalled();
+  rerender(<Wizard label="Month checks" form="rail" steps={steps(['done', 'done', 'done'])} final={final({ onAction, busy: false })} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Close month' }));
+  expect(onAction).toHaveBeenCalledTimes(1);
 });
 
 it('names each Edit of the final check by its group, opens that step and puts the focus on it', () => {

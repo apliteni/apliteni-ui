@@ -4,15 +4,13 @@
 
 <!-- rule: step-states -->
 
-**Rule:** Give each step one of five states, done, current, waiting for provider, blocked or to do, with a mark and a word.
+**Rule:** Give each step one of five states, done, current, waiting for provider, blocked or to do, with a mark. The word stays in the step's name for a screen reader.
 
-**Why:** A shape and a word keep the state clear without colour.
+**Why:** A shape keeps the state clear without colour.
 
-**Do:** Show a check in a grey circle and the word Done, with no text that says the step is complete.
+**Do:** Show a check in a grey circle, with no visible word.
 
 **Don't:** Show the state with colour alone.
-
-**Except:** A step row shows the mark with no word. The word stays as the step's name for a screen reader.
 
 ## Open one step
 
@@ -30,13 +28,13 @@
 
 <!-- rule: final-action -->
 
-**Rule:** Keep the final action off until each earlier step is done, and say why above it.
+**Rule:** Show the final action only while the final step is open. Keep it off until each earlier step is done, and say why above it.
 
 **Why:** An action that is off does not tell the reader what to finish.
 
 **Do:** Write "Complete all four checks to close this month." above Close month.
 
-**Don't:** Hide Close month until the checks are done.
+**Don't:** Show Close month while an earlier step is open.
 
 ## Show the final action busy while it runs
 

@@ -18,12 +18,11 @@ export const Blocked: StoryObj = { render: () => <Walk start="blocked" /> };
 export const ReadyToFinish: StoryObj = { render: () => <Walk start="ready" /> };
 export const Finished: StoryObj = { render: () => <Walk start="closed" /> };
 
-export const BusyFinalAction: StoryObj = { render: () => <Wizard label="Month checks" steps={[
-  { id: 'sources', label: 'Sources', state: 'done' },
-  { id: 'rows', label: 'Unclassified rows', state: 'done' },
-  { id: 'documents', label: 'Documents', state: 'done' },
-  { id: 'rates', label: 'Exchange rates', state: 'done' },
-]} final={{ label: 'Finish', action: 'Close month', onAction: () => {}, busy: true, reason: 'Complete all four checks to close this month.' }} /> };
+export const BusyFinalAction: StoryObj = { render: () => <Wizard label="New product steps" steps={[
+  { id: 'pitch', label: 'Pitch', state: 'done' },
+  { id: 'plan', label: 'Plan', state: 'done' },
+  { id: 'budget', label: 'Budget', state: 'done' },
+]} final={{ id: 'review', label: 'Review', action: 'Create product', onAction: () => {}, busy: true, reason: 'Finish each step to create the product.' }} /> };
 
 export const WaitingForProvider: StoryObj = { render: () => <Wizard label="Setup steps" steps={[
   { id: 'business', label: 'Business details', state: 'done' },
@@ -46,3 +45,18 @@ const StepRow = () => {
 };
 
 export const FinalCheck: StoryObj = { render: () => <StepRow /> };
+
+const REVIEW_GROUPS = [
+  { name: 'Pitch', facts: [{ label: 'Name', value: 'Invoice Inbox' }, { label: 'Website', value: '—' }], onEdit: () => {} },
+  { name: 'Plan', facts: [{ label: '10 first customers', value: '1 March 2027' }, { label: '€1,000 MRR', value: '1 September 2027' }], onEdit: () => {} },
+  { name: 'Budget', facts: [{ label: 'Money budget', value: '€2,000' }, { label: 'Time budget', value: '1 month' }], onEdit: () => {} },
+];
+
+const Review = ({ busy }: { busy?: boolean }) => <Wizard label="New product steps" form="rail" steps={[
+  { id: 'pitch', label: 'Pitch', state: 'done' },
+  { id: 'plan', label: 'Plan', state: 'done' },
+  { id: 'budget', label: 'Budget', state: 'done' },
+]} final={{ id: 'review', label: 'Review', action: 'Create product', onAction: () => {}, busy, reason: 'Finish each step to create the product.', content: <WizardCheck groups={REVIEW_GROUPS} /> }} />;
+
+export const RailSteps: StoryObj = { render: () => <Review /> };
+export const RailBusy: StoryObj = { render: () => <Review busy /> };

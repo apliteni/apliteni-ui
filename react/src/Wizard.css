@@ -1,6 +1,6 @@
 /* Ordered steps. Each row is a sidebar row (.ui-nav__item), so hover, the open step's
-   plate and the focus ring are the rail's own. The mark says the state by its shape and
-   the word under the name says it again, so no state rests on colour alone.
+   plate and the focus ring are the rail's own. The mark says the state by its shape, and
+   the state word stays in the name for a screen reader, so no state rests on colour alone.
    why: docs/components/content-and-status.md#wizard */
 .ui-wizard {
   display: flex;
@@ -24,7 +24,6 @@
   background: color-mix(in srgb, var(--accent) 14%, var(--surface)); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */
 }
 .ui-wizard__text { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
-.ui-wizard__state { font-size: var(--text-sm); font-weight: var(--weight-normal); }
 
 /* A 16px circle in a 24px box, on the first line of the name. */
 .ui-wizard__mark {
@@ -108,6 +107,33 @@
 @media (max-width: 560px) {
   .ui-wizard__row .ui-wizard__name { font-size: var(--text-sm); line-height: var(--line-compact); }
   .ui-wizard__row .ui-wizard__text { padding-inline: var(--space-1); }
+}
+
+/* A step rail. The step heads stand in one column, a line joins their marks, and one
+   pane shows the open step beside them. On a narrow screen the pane stands under the steps. */
+.ui-wizard-rail {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-8);
+  align-items: start;
+}
+.ui-wizard--rail { position: relative; }
+.ui-wizard--rail::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--space-3);
+  inset-inline-start: calc(var(--space-6) / 2 - 0.75px);
+  border-inline-start: 1.5px solid var(--border-strong);
+}
+.ui-wizard__pane {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--space-6);
+}
+.ui-wizard__pane > .ui-wizard__final { margin-inline: 0; padding-block: 0; }
+@media (max-width: 860px) {
+  .ui-wizard-rail { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-4); }
 }
 
 .ui-wizard-check { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); align-self: stretch; container-type: inline-size; }

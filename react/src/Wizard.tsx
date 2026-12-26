@@ -39,7 +39,7 @@ export type WizardProps = {
   open?: string;
   onOpenChange?: (id: string) => void;
   focusAfterAction?: boolean;
-  form?: 'list' | 'row';
+  form?: 'list' | 'row' | 'rail';
   className?: string;
 };
 
@@ -77,9 +77,8 @@ function StepHead({ step, state, index, count, row, ids, open, current, onOpen, 
     onClick={onOpen} onKeyDown={onMove}>
     <Mark state={state} />
     <span className="ui-wizard__text">
-      {/* The space keeps the two lines two words in the visible text that axe and voice control read. */}
       <span className="ui-wizard__name">{row ? step.label : `${index + 1}. ${step.label}`}</span>{' '}
-      <span className={row ? 'ui-sr' : 'ui-wizard__state'}>{words[state]}</span>
+      <span className="ui-sr">{words[state]}</span>
     </span>
   </button>;
 }
@@ -88,6 +87,7 @@ function StepHead({ step, state, index, count, row, ids, open, current, onOpen, 
 export function Wizard({ label, steps, final, open, onOpenChange, focusAfterAction = false, form = 'list', className }: WizardProps) {
   const uid = useId();
   const row = form === 'row';
+  const rail = form === 'rail';
   const ready = steps.every(step => step.state === 'done');
   const finalId = final.id ?? 'final';
   const all = [...steps, { id: finalId, label: final.label, state: (final.done ? 'done' : ready ? 'current' : 'todo') as WizardStepState, content: final.content }];
@@ -127,8 +127,8 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
     button(all[next].id)?.focus();
   };
   // One step is the position a screen reader announces: the step to work on.
-  const position = row ? (final.done ? undefined : shown) : inProgress(all)?.id;
-  const stateOf = (step: { id: string; state: WizardStepState }) => (row ? seen(step, shown, final.done) : step.state);
+  const position = (row || rail) ? (final.done ? undefined : shown) : inProgress(all)?.id;
+  const stateOf = (step: { id: string; state: WizardStepState }) => (row || rail ? seen(step, shown, final.done) : step.state);
   const ids = (index: number) => ({ panel: `${uid}-panel-${index}`, head: `${uid}-step-${index}` });
 
   const heads = all.map((step, index) => <StepHead key={step.id} step={step} state={stateOf(step)} index={index} count={all.length} row={row}
@@ -151,11 +151,23 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
       {shown === finalId && finish}
     </div>;
   }
+  if (rail) {
+    const openIndex = all.findIndex(step => step.id === shown);
+    return <div className={classes('ui-wizard-rail', className)}>
+      <ol ref={list as RefObject<HTMLOListElement>} role="list" aria-label={label} className="ui-wizard ui-wizard--rail">
+        {all.map((step, index) => <li key={step.id} className={`ui-wizard__item ui-wizard__item--${stateOf(step)}`}>{heads[index]}</li>)}
+      </ol>
+      <div role="region" id={ids(openIndex).panel} aria-labelledby={ids(openIndex).head} className="ui-wizard__pane">
+        {all[openIndex].content}
+        {shown === finalId && finish}
+      </div>
+    </div>;
+  }
   return <ol ref={list as RefObject<HTMLOListElement>} role="list" aria-label={label} className={classes('ui-wizard', className)}>
     {all.map((step, index) => <li key={step.id} className={`ui-wizard__item ui-wizard__item--${step.state}`}>
       {heads[index]}
       {panels[index]}
-      {index === all.length - 1 && finish}
+      {index === all.length - 1 && shown === finalId && finish}
     </li>)}
   </ol>;
 }
