@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode,
 import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
 import { KeyValueList, type KeyValueRow } from './KeyValueList';
+import { Tooltip } from './Tooltip';
 import { useKitWords } from './KitWords';
 import './Wizard.css';
 
@@ -27,6 +28,7 @@ export type WizardFinal = {
   content?: ReactNode;
   /** The action has run. The final step is done and its action goes away. */
   done?: boolean;
+  busy?: boolean;
 };
 
 export type WizardProps = {
@@ -69,18 +71,25 @@ type StepHeadProps = {
 };
 
 function StepHead({ step, state, index, count, row, ids, open, current, onOpen, onMove }: StepHeadProps) {
-  return <button type="button" id={ids.head} data-step={step.id}
+  const head = <button type="button" id={ids.head} data-step={step.id}
     className={`ui-nav__item ui-wizard__step${open ? ' is-active' : ''}`}
     aria-label={`${index + 1}. ${step.label}, ${words[state]}, step ${index + 1} of ${count}`}
     aria-expanded={open} aria-controls={ids.panel} aria-current={current ? 'step' : undefined}
     onClick={onOpen} onKeyDown={onMove}>
-    <Mark state={state} />
-    <span className="ui-wizard__text">
-      {/* The space keeps the two lines two words in the visible text that axe and voice control read. */}
-      <span className="ui-wizard__name">{row ? step.label : `${index + 1}. ${step.label}`}</span>{' '}
-      <span className={row ? 'ui-sr' : 'ui-wizard__state'}>{words[state]}</span>
-    </span>
+    {row
+      ? <span className="ui-wizard__markplate">
+          <Mark state={state} />
+          <span className="ui-sr">{words[state]}</span>
+        </span>
+      : <>
+          <Mark state={state} />
+          <span className="ui-wizard__text">
+            <span className="ui-wizard__name">{`${index + 1}. ${step.label}`}</span>{' '}
+            <span className="ui-sr">{words[state]}</span>
+          </span>
+        </>}
   </button>;
+  return row ? <Tooltip text={step.label} control block>{head}</Tooltip> : head;
 }
 
 /** Ordered steps with one open step and a final action that waits for the steps before it. */
@@ -127,16 +136,19 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
   };
   // One step is the position a screen reader announces: the step to work on.
   const position = row ? (final.done ? undefined : shown) : inProgress(all)?.id;
-  const stateOf = (step: { id: string; state: WizardStepState }) => (row ? seen(step, shown, final.done) : step.state);
+  const stateOf = (step: { id: string; state: WizardStepState }) => row ? seen(step, shown, final.done) : step.state;
   const ids = (index: number) => ({ panel: `${uid}-panel-${index}`, head: `${uid}-step-${index}` });
 
   const heads = all.map((step, index) => <StepHead key={step.id} step={step} state={stateOf(step)} index={index} count={all.length} row={row}
     ids={ids(index)} open={shown === step.id} current={position === step.id} onOpen={() => choose(step.id)} onMove={event => move(event, index)} />);
   const panels = all.map((step, index) => <div key={step.id} id={ids(index).panel} role="region" aria-labelledby={ids(index).head}
-    className="ui-wizard__panel" hidden={shown !== step.id}>{step.content}</div>);
+    className="ui-wizard__panel" hidden={shown !== step.id}>
+    {row && <h2 className="ui-wizard__title">{step.label}</h2>}
+    {step.content}
+  </div>);
   const finish = !final.done && <div className="ui-wizard__final">
     {!ready && <p id={`${uid}-reason`} className="ui-wizard__reason">{final.reason}</p>}
-    <Button variant={ready ? 'primary' : 'outline'} disabled={!ready}
+    <Button variant={ready ? 'primary' : 'outline'} disabled={!ready} busy={final.busy}
       aria-describedby={ready ? undefined : `${uid}-reason`} onClick={final.onAction}>{final.action}</Button>
   </div>;
   const classes = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
@@ -154,7 +166,7 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
     {all.map((step, index) => <li key={step.id} className={`ui-wizard__item ui-wizard__item--${step.state}`}>
       {heads[index]}
       {panels[index]}
-      {index === all.length - 1 && finish}
+      {index === all.length - 1 && shown === finalId && finish}
     </li>)}
   </ol>;
 }
@@ -165,13 +177,14 @@ export type WizardCheckGroup = {
   onEdit: () => void;
 };
 
-export function WizardCheck({ groups }: { groups: readonly WizardCheckGroup[] }) {
+export function WizardCheck({ groups, level = 3 }: { groups: readonly WizardCheckGroup[]; level?: 2 | 3 }) {
   const uid = useId();
   const kit = useKitWords();
+  const Heading = `h${level}` as 'h2';
   return <div className="ui-wizard-check">
     {groups.map((group, index) => <section key={group.name} className="ui-wizard-check__group" aria-labelledby={`${uid}-${index}`}>
       <div className="ui-wizard-check__lead">
-        <h3 id={`${uid}-${index}`} className="ui-wizard-check__name">{group.name}</h3>
+        <Heading id={`${uid}-${index}`} className="ui-wizard-check__name">{group.name}</Heading>
         <Button variant="link" size="sm" id={`${uid}-${index}-edit`} aria-labelledby={`${uid}-${index}-edit ${uid}-${index}`}
           onClick={group.onEdit}>{kit.edit}</Button>
       </div>

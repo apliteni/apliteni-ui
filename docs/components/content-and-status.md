@@ -388,6 +388,8 @@ A short notice after an action is a [toast](#toast).
 
 `variant` is `neutral`, `info`, `success`, `warn` or `danger`. Success, danger and warn take a
 circled status glyph. Info and neutral take `info`. Pass `icon` when the tone does not say enough.
+`flush` drops the callout's padding, so a neutral note in a form pane lines its glyph up with the
+fields around it.
 
 ### Banner
 
@@ -660,13 +662,13 @@ done. `final.done` marks the final step done and removes its action. One step is
 `open`, the wizard opens the first current or blocked step, or the first waiting step when no step
 is current or blocked. It follows that step when it moves on.
 `onOpenChange` reports each change. Give a done step no content that only says it is done: the mark
-and the word say it.
+says it.
 
 **What the user sees.** The open step stands on the kit's selected-control tint, with no edge and no
 outline. To do is an empty grey circle, current is an accent circle with a dot, done is a grey circle
 with a green check, waiting is a grey clock, and blocked is an alert circle in the danger ink. The
-state's word stands under the step's name, such as "Waiting for provider", so no state rests on
-colour alone.
+state's word is not on screen. It stays in the step's name for a screen reader, so no state rests on
+colour alone. The final action shows only while the final step is open.
 
 **Keyboard and screen reader.** The steps are an ordered list. Each step is a button named "2.
 Documents, Blocked, step 2 of 5", so the name starts with the words on screen. It has
@@ -679,21 +681,21 @@ goes away with the focus on it, such as the final action, the focus goes to the 
 `focusAfterAction` the focus also follows the step to work on while the focus stays on a visible
 step head.
 
-**A step row.** `form="row"` puts the steps in one line, each one a column with its mark over its
-name. A line joins the marks. The open step's content and the final action stand under the line,
-and the final action shows only while the final step is open. The step's word is not on screen. It
-stays in the step's name for a screen reader. In a row, the open step is the current step, so the
-row and the content under it always name one step. The open step takes the current mark,
-`aria-current="step"` and the selected fill under its name. An open blocked or waiting step keeps its
+**A step row.** `form="row"` puts the steps in one line, each one a column with only its state
+mark. A line joins the marks. The step's name reads from a tooltip on the mark, and the open
+step's name is the panel's h2, one rank under the page title. The open step's content and the final
+action stand under the line, one space step below it. In a row, the open step is the current step,
+so the row and the content under it always name one step. The open step takes the current mark,
+`aria-current="step"` and the selected fill under its mark. An open blocked or waiting step keeps its
 own mark. A step that is not open shows its own state, and a current step that is not open shows
-To do. Left and Right move the focus between the steps and wrap. At 560px or narrower, the names
-step down to 13px.
+To do. Left and Right move the focus between the steps and wrap.
 
 **A final check.** Put `WizardCheck` in the final step's `content` to show the facts of the earlier
 steps before the final action. Give it `groups`: each group has a `name`, its `facts` as label and
-value pairs, and `onEdit`. Each group is one row with its name and Edit at the start and its facts
-side by side, each label over its value. The check fills its panel. When the check is 560px wide or
-narrower, the name and Edit share a line over the facts.
+value pairs, and `onEdit`. Each group stands under the last, with its name and Edit in one line and
+its facts in one list with one label column, as a drawer lists them. The check fills its panel.
+A group name is an h3 by default, one level under the h2 that names the open step. Pass `level={2}`
+where no h2 names the check, so the headings follow the page title.
 Edit is a link button named "Edit" and the group's name, such as "Edit Business". Let `onEdit` open
 that group's step through `open`. The focus then goes to the open step,
 because the Edit that had it is hidden. A fact with no value shows a dash.

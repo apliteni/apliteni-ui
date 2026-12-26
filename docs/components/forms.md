@@ -60,7 +60,9 @@ In a field, a dropdown trigger has the height of a text input and keeps the pill
 longest option up to the field width, so a value change does not change its width. It also makes
 room for each row's badge and check, so a row label in its panel stays on one line. A native select
 has the same width rule, and keeps one height while a web font loads, so a hover does not move
-the rows under it. In vanilla markup, put one line for the placeholder and one for each option
+the rows under it. A dropdown or a native select fits its longest option by default. `fill` on
+`TextField`, `SelectField` or `Field` grows the control to its column's edge, as a text field
+does. In vanilla markup, put one line for the placeholder and one for each option
 in the hidden `ui-dropdown__fit` element. Each line holds the words and the option's badge or state
 badge. Add a line with the shown words, such as "Cedar Studio (Archived)", for a muted option. A
 long value stays on one line and ends with an ellipsis.

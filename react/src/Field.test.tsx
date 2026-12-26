@@ -619,3 +619,16 @@ it('keeps an explicit ariaLabel on an icon-only Dropdown inside a Field', () => 
   render(<Field label="Owner">{control => <Dropdown {...control} triggerContent={<span aria-hidden="true">+</span>} ariaLabel="Pick an owner" items={OWNERS} />}</Field>);
   expect(screen.getByRole('button')).toHaveAccessibleName('Pick an owner');
 });
+
+it('marks a field that fills its column, and the sheet grows its select and its dropdown', () => {
+  const { container } = render(<>
+    <TextField label="Name" fill />
+    <SelectField label="Role" fill><option>Editor</option></SelectField>
+    <Field label="Start date" fill>{control => <DatePicker {...control} mode="day" />}</Field>
+  </>);
+  for (const field of container.querySelectorAll('.ui-field')) {
+    expect(field).toHaveClass('ui-field--fill');
+  }
+  expect(readRepo('../../src/styles/input.css')).toMatch(/\.ui-field--fill > \.ui-tap:has\(> \.ui-select\),\n\.ui-field--fill > \.ui-tap > \.ui-select \{ width: 100%; \}/);
+  expect(readRepo('../../src/styles/dropdown.css')).toMatch(/\.ui-field--fill > \.ui-dropdown \{ display: grid; grid-template-columns: minmax\(0, 1fr\); \}/);
+});

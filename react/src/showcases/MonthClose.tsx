@@ -49,7 +49,7 @@ export function MonthCloseChecks({ stage, onStage, month = 'October', open, onOp
   return <Wizard label="Month checks" steps={monthChecks(stage, next)} open={open} onOpenChange={onOpenChange} focusAfterAction final={{
     label: 'Finish', action: 'Close month', onAction: next, done: stage === 'closed',
     reason: 'Complete all four checks to close this month.',
-    content: stage === 'closed' ? <p role="status">{month} is closed.</p> : stage === 'ready' ? <p>Closing locks this month.</p> : undefined,
+    content: stage === 'closed' ? <p role="status">{month} is closed.</p> : undefined,
   }} />;
 }
 
