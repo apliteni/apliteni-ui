@@ -228,9 +228,12 @@ it('in the New product row, Continue moves the focus to the next step head', () 
   expect(screen.getByRole('button', { name: /^3\. Budget, Current, step 3 of 4$/ })).toHaveFocus();
 });
 
-it('in the New product row, the check group headings are h2 under the page title', () => {
+it('in the New product row, the page frame and the check group headings hold the page title', () => {
   const { NewProductReady } = composeStories(stories);
   render(<NewProductReady />);
+  const back = screen.getByRole('link', { name: 'Back to My Products' });
+  const title = screen.getByRole('heading', { level: 1, name: 'New product' });
+  expect(back.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   for (const name of ['Pitch', 'Plan', 'Budget']) {
     expect(screen.getByRole('heading', { level: 2, name })).toBeTruthy();
   }

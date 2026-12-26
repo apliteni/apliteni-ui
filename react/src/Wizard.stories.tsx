@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Wizard, WizardCheck } from './Wizard';
+import { BackLink } from './BackLink';
 import { KeyValueList } from './KeyValueList';
 import { Button } from './primitives/Button';
 import { Card } from './primitives/Card';
@@ -106,11 +107,17 @@ const RowWalk = ({ open, reached, busy = false }: { open: string; reached: numbe
     </>;
     return <WizardCheck level={2} groups={groups} />;
   };
-  return <><NewProductStyle /><Card elevation="raised">
-    <Wizard label="New product steps" form="row" open={step} onOpenChange={go}
-      steps={NEW_STEPS.map((item, index) => ({ ...item, state: index < done ? 'done' : index === done ? 'current' : 'todo', content: content(item.id) }))}
-      final={{ id: 'review', label: 'Review', action: 'Create product', onAction: () => setRunning(true), busy: running, reason: 'Finish each step to create the product.', content: content('review') }} />
-  </Card></>;
+  return <><NewProductStyle /><main className="ui-app__main">
+    <BackLink href="#my-products" label="My Products" />
+    <h1>New product</h1>
+    <div className="ui-app__body">
+      <Card elevation="raised">
+        <Wizard label="New product steps" form="row" open={step} onOpenChange={go}
+          steps={NEW_STEPS.map((item, index) => ({ ...item, state: index < done ? 'done' : index === done ? 'current' : 'todo', content: content(item.id) }))}
+          final={{ id: 'review', label: 'Review', action: 'Create product', onAction: () => setRunning(true), busy: running, reason: 'Finish each step to create the product.', content: content('review') }} />
+      </Card>
+    </div>
+  </main></>;
 };
 
 export const NewProductReady: StoryObj = { parameters: { layout: 'padded' }, render: () => <RowWalk open="review" reached={3} /> };
