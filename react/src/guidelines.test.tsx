@@ -440,3 +440,20 @@ describe('guideline pages in React: Dense tables', () => {
     }
   });
 });
+
+describe('guideline pages in React: Wizard', () => {
+  const page = pages.find(p => p.file.endsWith('/Wizard.stories.tsx'))!;
+  it('draws the done check in the final-action Dont and none in the step-states Dont', () => {
+    const root = mount(page);
+    const stateDont = root.querySelector('[data-rule="step-states"] [data-specimen="dont"]');
+    const finalDont = root.querySelector('[data-rule="final-action"] [data-specimen="dont"]');
+    expect(stateDont, 'no step-states Dont on the page: the gate is checking nothing').toBeTruthy();
+    expect(finalDont, 'no final-action Dont on the page: the gate is checking nothing').toBeTruthy();
+    const stateMarks = [...stateDont!.querySelectorAll('.ui-wizard__mark--done')];
+    const finalMarks = [...finalDont!.querySelectorAll('.ui-wizard__mark--done')];
+    expect(stateMarks.length, 'the step-states Dont has no done mark').toBeGreaterThan(0);
+    expect(finalMarks.length, 'the final-action Dont has no done mark').toBeGreaterThan(0);
+    expect(stateMarks.every(mark => !mark.querySelector('svg'))).toBe(true);
+    expect(finalMarks.every(mark => mark.querySelector('svg'))).toBe(true);
+  });
+});

@@ -287,6 +287,16 @@ it('in a rail, an Edit that replaces the pane moves the focus to the open step',
   expect(rows()[0]).toHaveFocus();
 });
 
+it('in a rail, Continue stands beside the fields and moves the focus to the next step head', () => {
+  const { RailPlanOpen } = composeStories(stories);
+  render(<RailPlanOpen />);
+  const next = screen.getByRole('button', { name: 'Continue' });
+  expect(next.parentElement).toHaveClass('ui-wizard__pane');
+  next.focus();
+  fireEvent.click(next);
+  expect(screen.getByRole('button', { name: /^3\. Budget, Current, step 3 of 4$/ })).toHaveFocus();
+});
+
 it('in a rail, the pane has a hidden h2 and the check group headings are h3', () => {
   render(<Wizard label="Month checks" form="rail" steps={steps(['done', 'done', 'done'])} final={final({ content: <WizardCheck groups={[
     { name: 'Business', facts: [{ label: 'Legal name', value: 'Cedar Tools Ltd' }], onEdit: () => {} },

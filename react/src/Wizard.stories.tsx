@@ -80,24 +80,30 @@ const RailWalk = ({ open, reached, busy = false }: { open: string; reached: numb
     { name: 'Budget', facts: [{ label: 'Money budget', value: showMoney(values.money) }, { label: 'Time budget', value: showMonths(values.months) }], onEdit: () => go('budget') },
   ];
   const content = (id: string): ReactNode => {
-    if (id === 'pitch') return <div className="new-product__fields">
-      <div className="new-product__half"><TextField label="Name" autoComplete="off" value={values.name} onChange={event => set('name', event.target.value)} /></div>
-      <TextField label="Short description" autoComplete="off" value={values.description} onChange={event => set('description', event.target.value)} />
-      <TextField label="Website" autoComplete="off" value={values.website} onChange={event => set('website', event.target.value)} />
+    if (id === 'pitch') return <>
+      <div className="new-product__fields">
+        <div className="new-product__half"><TextField label="Name" autoComplete="off" value={values.name} onChange={event => set('name', event.target.value)} /></div>
+        <TextField label="Short description" autoComplete="off" value={values.description} onChange={event => set('description', event.target.value)} />
+        <TextField label="Website" autoComplete="off" value={values.website} onChange={event => set('website', event.target.value)} />
+      </div>
       <Button variant="primary" onClick={() => advance('plan', 1)}>Continue</Button>
-    </div>;
-    if (id === 'plan') return <div className="new-product__fields">
-      <div className="new-product__third"><Field label="Date for 10 first customers">{({ id: fieldId }) =>
-        <DatePicker mode="day" id={fieldId} value={values.customers} onChange={value => value && set('customers', value)} />}</Field></div>
-      <div className="new-product__third"><Field label="Date for €1,000 MRR">{({ id: fieldId }) =>
-        <DatePicker mode="day" id={fieldId} value={values.mrr} onChange={value => value && set('mrr', value)} />}</Field></div>
+    </>;
+    if (id === 'plan') return <>
+      <div className="new-product__fields">
+        <div className="new-product__third"><Field label="Date for 10 first customers">{({ id: fieldId }) =>
+          <DatePicker mode="day" id={fieldId} value={values.customers} onChange={value => value && set('customers', value)} />}</Field></div>
+        <div className="new-product__third"><Field label="Date for €1,000 MRR">{({ id: fieldId }) =>
+          <DatePicker mode="day" id={fieldId} value={values.mrr} onChange={value => value && set('mrr', value)} />}</Field></div>
+      </div>
       <Button variant="primary" onClick={() => advance('budget', 2)}>Continue</Button>
-    </div>;
-    if (id === 'budget') return <div className="new-product__fields">
-      <div className="new-product__third"><TextField label="Money budget" type="number" before="€" value={values.money} onChange={event => set('money', event.target.value)} /></div>
-      <div className="new-product__third"><TextField label="Time budget" type="number" unit="months" value={values.months} onChange={event => set('months', event.target.value)} /></div>
+    </>;
+    if (id === 'budget') return <>
+      <div className="new-product__fields">
+        <div className="new-product__third"><TextField label="Money budget" type="number" before="€" value={values.money} onChange={event => set('money', event.target.value)} /></div>
+        <div className="new-product__third"><TextField label="Time budget" type="number" unit="months" value={values.months} onChange={event => set('months', event.target.value)} /></div>
+      </div>
       <Button variant="primary" onClick={() => advance('review', 3)}>Continue</Button>
-    </div>;
+    </>;
     return <WizardCheck groups={groups} />;
   };
   return <><RailStyle /><Card elevation="raised">

@@ -18,12 +18,12 @@ const Checks = ({ stage, steps, busy, open }: { stage?: MonthCloseStage; steps?:
 </Stage>;
 
 /* The don'ts draw what the Wizard refuses to draw: rows with the wizard's own classes. */
-const Rows = ({ rows, final = true }: { rows: { label: string; mark: string; open?: ReactNode }[]; final?: boolean }) =>
+const Rows = ({ rows, final = true, check = true }: { rows: { label: string; mark: string; open?: ReactNode }[]; final?: boolean; check?: boolean }) =>
   <Stage><ol className="ui-wizard" aria-label="Month checks">
     {rows.map((row, i) => <li key={row.label}>
       <button type="button" className={`ui-nav__item ui-wizard__step${row.open ? ' is-active' : ''}`}>
         <span aria-hidden="true" className={`ui-wizard__mark ui-wizard__mark--${row.mark}`}>
-          {row.mark === 'done' && <Icon name="check" />}
+          {check && row.mark === 'done' && <Icon name="check" />}
         </span>
         <span className="ui-wizard__text"><span>{i + 1}. {row.label}</span></span>
       </button>
@@ -36,7 +36,7 @@ const LABELS = ['Sources', 'Unclassified rows', 'Documents', 'Exchange rates'];
 
 const specimens = [
   { id: 'step-states', do: () => <Checks stage="blocked" />,
-    dont: () => <Rows rows={LABELS.map((label, i) => ({ label, mark: ['done', 'done', 'current', 'todo'][i] }))} /> },
+    dont: () => <Rows check={false} rows={LABELS.map((label, i) => ({ label, mark: ['done', 'done', 'current', 'todo'][i] }))} /> },
   { id: 'one-open', do: () => <Checks stage="rows" />,
     dont: () => <Rows rows={LABELS.map((label, i) => ({ label, mark: i ? 'todo' : 'current',
       open: <p>{i ? 'Finish the earlier checks first.' : 'Bank and card statements are ready.'}</p> }))} /> },

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { Button } from './primitives/Button';
 import { Icon } from './primitives/Icon';
 import { KeyValueList, type KeyValueRow } from './KeyValueList';
@@ -159,7 +159,7 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
       </ol>
       <div role="region" id={ids(openIndex).panel} aria-labelledby={ids(openIndex).head} className="ui-wizard__pane">
         <h2 className="ui-sr">{all[openIndex].label}</h2>
-        {all[openIndex].content}
+        <Fragment key={all[openIndex].id}>{all[openIndex].content}</Fragment>
         {shown === finalId && finish}
       </div>
     </div>;
