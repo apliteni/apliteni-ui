@@ -12,6 +12,18 @@
 
 **Don't:** Show the state with colour alone.
 
+## Name the row step once
+
+<!-- rule: row-step-name -->
+
+**Rule:** In a row of steps, keep each step's name out of the row. Read it from a tooltip on the mark, and show the open step's name as the pane's header.
+
+**Why:** A name under each mark and again above the fields repeats the same words.
+
+**Do:** Show the marks, and put the open step's name above its fields.
+
+**Don't:** Write each step's name under its mark and again above its fields.
+
 ## Open one step
 
 <!-- rule: one-open -->

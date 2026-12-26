@@ -1412,6 +1412,20 @@
     "pattern": ".ui-wizard__mark--todo {"
    }
   ],
+  "row-step-name": [
+   {
+    "file": "react/src/Wizard.tsx",
+    "pattern": "return row ? <Tooltip text={step.label} control block>{head}</Tooltip> : head;"
+   },
+   {
+    "file": "react/src/Wizard.tsx",
+    "pattern": "{row && <h2 className=\"ui-wizard__title\">{step.label}</h2>}"
+   },
+   {
+    "file": "react/src/Wizard.css",
+    "pattern": ".ui-wizard__row .ui-wizard__markplate { display: grid; justify-items: center;"
+   }
+  ],
   "one-open": [
    {
     "file": "react/src/Wizard.tsx",

@@ -17,6 +17,27 @@ const Checks = ({ stage, steps, busy, open }: { stage?: MonthCloseStage; steps?:
     final={{ label: 'Finish', action: 'Close month', onAction: noop, reason, busy }} />
 </Stage>;
 
+const ChecksRow = ({ stage, open }: { stage?: MonthCloseStage; open?: string }) => <Stage>
+  <Wizard label="Month checks" form="row" steps={monthChecks(stage ?? 'sources', noop)} open={open}
+    final={{ label: 'Finish', action: 'Close month', onAction: noop, reason }} />
+</Stage>;
+
+// The don't draws the name twice: under each mark and again above the open fields.
+const RowDont = () => <Stage><div className="ui-wizard ui-wizard--row">
+  <ol className="ui-wizard__row" aria-label="Month checks">
+    {['Sources', 'Rows', 'Documents', 'Finish'].map((label, i) => <li key={label} className="ui-wizard__item">
+      <button type="button" className={`ui-nav__item ui-wizard__step${i === 0 ? ' is-active' : ''}`}>
+        <span aria-hidden="true" className={`ui-wizard__mark ui-wizard__mark--${i === 0 ? 'current' : 'todo'}`} />
+        <span className="ui-wizard__text"><span className="ui-wizard__name">{i + 1}. {label}</span></span>
+      </button>
+    </li>)}
+  </ol>
+  <div className="ui-wizard__panel">
+    <h2 className="ui-wizard__title">Sources</h2>
+    <p>Bank and card statements are ready.</p>
+  </div>
+</div></Stage>;
+
 /* The don'ts draw what the Wizard refuses to draw: rows with the wizard's own classes. */
 const Rows = ({ rows, final = true, check = true }: { rows: { label: string; mark: string; open?: ReactNode }[]; final?: boolean; check?: boolean }) =>
   <Stage><ol className="ui-wizard" aria-label="Month checks">
@@ -37,6 +58,8 @@ const LABELS = ['Sources', 'Unclassified rows', 'Documents', 'Exchange rates'];
 const specimens = [
   { id: 'step-states', do: () => <Checks stage="blocked" />,
     dont: () => <Rows check={false} rows={LABELS.map((label, i) => ({ label, mark: ['done', 'done', 'current', 'todo'][i] }))} /> },
+  { id: 'row-step-name', do: () => <ChecksRow stage="sources" />,
+    dont: () => <RowDont /> },
   { id: 'one-open', do: () => <Checks stage="rows" />,
     dont: () => <Rows rows={LABELS.map((label, i) => ({ label, mark: i ? 'todo' : 'current',
       open: <p>{i ? 'Finish the earlier checks first.' : 'Bank and card statements are ready.'}</p> }))} /> },
