@@ -226,13 +226,13 @@ it('in a row, the final action that goes away moves the focus to the open step',
 });
 
 it('in the Add member row, Continue moves the focus to the next step head', () => {
-  const { AddMemberRole } = composeStories(stories);
-  render(<AddMemberRole />);
+  const { AddMemberPerson } = composeStories(stories);
+  render(<AddMemberPerson />);
   const next = screen.getByRole('button', { name: 'Continue' });
   expect(next.parentElement).toHaveClass('ui-wizard__foot');
   next.focus();
   fireEvent.click(next);
-  expect(screen.getByRole('button', { name: /^3\. Start, Current, step 3 of 4$/ })).toHaveFocus();
+  expect(screen.getByRole('button', { name: /^2\. Role, Current, step 2 of 4$/ })).toHaveFocus();
 });
 
 it('in the Add member row, the page frame and the step headings hold the heading order', () => {

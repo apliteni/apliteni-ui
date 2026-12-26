@@ -123,6 +123,6 @@ const AddMemberWalk = ({ open, reached, busy = false }: { open: string; reached:
   </main></>;
 };
 
+export const AddMemberPerson: StoryObj = { parameters: { layout: 'padded' }, render: () => <AddMemberWalk open="person" reached={0} /> };
 export const AddMemberReady: StoryObj = { parameters: { layout: 'padded' }, render: () => <AddMemberWalk open="review" reached={3} /> };
 export const AddMemberBusy: StoryObj = { parameters: { layout: 'padded' }, render: () => <AddMemberWalk open="review" reached={3} busy /> };
-export const AddMemberRole: StoryObj = { parameters: { layout: 'padded' }, render: () => <AddMemberWalk open="role" reached={1} /> };
