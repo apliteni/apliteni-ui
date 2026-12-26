@@ -806,9 +806,6 @@
 /* A field that fills its column grows the dropdown to the column edge, as a text field
    does. why: docs/components/forms.md#fields */
 .ui-field--fill > .ui-dropdown { display: grid; grid-template-columns: minmax(0, 1fr); }
-/* The chevron keeps the end of the filled trigger, as a select's does: the value takes
-   the free room and truncates. */
-.ui-field--fill > .ui-dropdown > .ui-dropdown__trigger { grid-template-columns: minmax(0, 1fr) max-content; }
 /* The hidden rows live inside the trigger, so they inherit its size at every
    breakpoint and draw the same mark and classes as the shown value. A row longer
    than the field truncates inside the trigger, so it never widens the page.
@@ -844,6 +841,10 @@
   /* The value line, as a length the mark below can read. */
   --ui-dropdown-line: 1lh;
 }
+/* The chevron keeps the end of the filled trigger, as a select's does: the value takes
+   the free room and truncates. This must stand after the base trigger rule, which has the
+   same weight. why: docs/components/forms.md#fields */
+.ui-field--fill > .ui-dropdown > .ui-dropdown__trigger { grid-template-columns: minmax(0, 1fr) max-content; }
 /* A field dropdown of the default size takes the large step in a form, as the field beside it.
    Outside a form it keeps the trigger's medium step. why: docs/components/forms.md#one-control-size-in-a-form */
 :where(.rx-modal, .ui-drawer, .ui-card, .ui-auth__card):has(.ui-field)

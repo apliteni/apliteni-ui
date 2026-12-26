@@ -109,6 +109,10 @@
 .ui-wizard__row .ui-wizard__markplate { display: grid; justify-items: center; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
 .ui-wizard__row .ui-wizard__step:hover .ui-wizard__markplate { background: color-mix(in srgb, var(--selected-fill) 50%, transparent); }
 .ui-wizard__row .ui-wizard__step.is-active .ui-wizard__markplate { background: var(--selected-fill); /* code-bg: inherit — Why: The plate holds only a step mark. */ }
+/* The row step's ring is the plate's, not the full column's: the plate is the control
+   a reader lands on, and the column carries only the mark. why: guidelines/state-set.md */
+.ui-wizard__row .ui-wizard__step:focus-visible { outline: none; }
+.ui-wizard__row .ui-wizard__step:focus-visible .ui-wizard__markplate { outline: var(--ring); outline-offset: var(--ring-offset); }
 .ui-wizard--row > .ui-wizard__panel,
 .ui-wizard--row > .ui-wizard__final { margin-inline: 0; padding-block: 0; }
 /* The open step's name is the pane's header, one rank under the page title. */

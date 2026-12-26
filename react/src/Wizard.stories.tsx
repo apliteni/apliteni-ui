@@ -100,9 +100,12 @@ const AddMemberWalk = ({ open, reached, busy = false }: { open: string; reached:
   const set = (key: keyof MemberValues, value: string) => setValues(held => ({ ...held, [key]: value }));
 
   const missing = (fields: MemberField[]) => fields.filter(field => field.missing && !values[field.key].trim());
+  const complete = (fields: MemberField[]) => !missing(fields).length;
   const errorOf = (id: string, field: MemberField) => shown.includes(id) && field.missing && !values[field.key].trim() ? field.missing : undefined;
-  const stateOf = (id: string, fields: MemberField[], index: number) => shown.includes(id) && missing(fields).length ? 'blocked'
-    : index < done ? 'done' : index === done ? 'current' : 'todo';
+  const stateOf = (id: string, fields: MemberField[], index: number) => shown.includes(id) && !complete(fields) ? 'blocked'
+    : complete(fields) && index < done ? 'done'
+    : index <= done ? 'current'
+    : 'todo';
   const next = (id: string, fields: MemberField[], index: number) => {
     setShown(held => held.includes(id) ? held : [...held, id]);
     if (missing(fields).length) return;

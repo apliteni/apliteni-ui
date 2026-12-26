@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Callout } from './primitives/Callout';
+import { Card } from './primitives/Card';
 import { Button } from './primitives/Button';
+import { TextField } from './Field';
 
 const meta: Meta<typeof Callout> = {
   id: 'react-callout',
@@ -27,7 +29,10 @@ export const Danger: Story = {
   args: { variant: 'danger', children: <><b>Conversion failed.</b> The original amounts remain in the table.</> },
 };
 export const Flush: Story = {
-  args: { variant: 'info', flush: true, children: <><b>Note.</b> This note drops its padding and lines its glyph up with the field edge around it.</> },
+  render: () => <Card><div className="ui-stack">
+    <TextField label="Email" placeholder="name@example.com" />
+    <Callout variant="neutral" flush>We send the invitation to this address.</Callout>
+  </div></Card>,
 };
 export const WithActions: Story = {
   args: {

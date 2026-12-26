@@ -630,4 +630,11 @@ it('marks a field that fills its column, and the sheet grows its select and its 
   }
   expect(readRepo('../../src/styles/input.css')).toMatch(/\.ui-field--fill > \.ui-tap:has\(> \.ui-select\),\n\.ui-field--fill > \.ui-tap > \.ui-select \{ width: 100%; \}/);
   expect(readRepo('../../src/styles/dropdown.css')).toMatch(/\.ui-field--fill > \.ui-dropdown \{ display: grid; grid-template-columns: minmax\(0, 1fr\); \}/);
+  // The chevron reaches the trigger's end only when the fill rule stands after the base
+  // trigger rule of equal weight, so the value takes the free room instead.
+  const sheet = readRepo('../../src/styles/dropdown.css');
+  const base = sheet.indexOf('.ui-field > .ui-dropdown > .ui-dropdown__trigger {\n  grid-area: 1 / 1;');
+  const fill = sheet.indexOf('.ui-field--fill > .ui-dropdown > .ui-dropdown__trigger { grid-template-columns: minmax(0, 1fr) max-content; }');
+  expect(base).toBeGreaterThan(-1);
+  expect(fill).toBeGreaterThan(base);
 });

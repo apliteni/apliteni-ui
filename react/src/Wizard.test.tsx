@@ -260,6 +260,15 @@ it('in the Add member row, clearing a value blocks the step on the next Continue
   expect(screen.getByText('Enter a name')).toBeTruthy();
 });
 
+it('in the Add member row, clearing a required value from Review disables Add member', () => {
+  const { AddMemberReady } = composeStories(stories);
+  render(<AddMemberReady />);
+  fireEvent.click(screen.getByRole('button', { name: 'Edit Person' }));
+  fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: '' } });
+  fireEvent.click(screen.getByRole('button', { name: /^4\. Review, / }));
+  expect(screen.getByRole('button', { name: 'Add member' })).toBeDisabled();
+});
+
 it('in the Add member row, the page frame and the step headings hold the heading order', () => {
   const { AddMemberReady } = composeStories(stories);
   render(<AddMemberReady />);
@@ -373,6 +382,11 @@ it('lays the final check as one list with one label column, and gives every pane
   expect(css).toMatch(/\.ui-wizard-check__facts \{ grid-template-columns: minmax\(0, 2fr\) minmax\(0, 3fr\); column-gap: var\(--space-4\); \}/);
   expect(css).toMatch(/\.ui-wizard-check__facts > \.ui-drawer__row \{ display: contents; \}/);
   expect(css).toMatch(/\.ui-wizard__foot,\n\.ui-wizard--row > \.ui-wizard__final \{ align-self: stretch; padding-top: var\(--space-6\); border-top: 1px solid var\(--border\); \}/);
+});
+
+it('draws the row step focus ring on the plate, not the full column', () => {
+  expect(css).toMatch(/\.ui-wizard__row \.ui-wizard__step:focus-visible \{ outline: none; \}/);
+  expect(css).toMatch(/\.ui-wizard__row \.ui-wizard__step:focus-visible \.ui-wizard__markplate \{ outline: var\(--ring\); outline-offset: var\(--ring-offset\); \}/);
 });
 
 /* Limits: the stylesheet's declarations, not painted pixels. The measured zone
