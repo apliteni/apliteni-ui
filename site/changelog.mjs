@@ -1,9 +1,10 @@
 export const RELEASES = [
   {
-    v: '0.260.0', date: '2026-12-25',
+    v: '0.260.0', date: '2026-12-26',
     changes: [
       ['added', 'A `Wizard` can take `form="rail"`: the step heads stand in one column with a line joining their marks, and one pane shows the open step. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
       ['added', 'A `WizardFinal` takes the new optional prop `busy`. While it is true, the final action shows the busy state, and a press does nothing. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
+      ['added', 'A `WizardCheck` takes the new optional prop `level`, 2 or 3, for the level of its group headings. The default stays 3. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
       ['changed', 'A `Wizard` step shows its mark with no visible state word. The word stays in the step\'s name for a screen reader. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
       ['changed', 'A `Wizard` shows the final action only while the final step is open, in the list, row and rail forms. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
     ],
