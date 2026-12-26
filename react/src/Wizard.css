@@ -44,6 +44,21 @@
   border-radius: 50%;
   background: var(--accent);
 }
+/* The row mark carries the step's number. The open step's mark is the accent, and the
+   number takes the ink that reads on it, as the pager's current page does. */
+.ui-wizard__mark-num {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+}
+.ui-wizard--row .ui-wizard__mark--todo { /* muted-ink: state — the number of a step still to do */ color: var(--muted); }
+.ui-wizard--row .ui-wizard__mark--current {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+.ui-wizard--row .ui-wizard__mark--current::after { content: none; }
+:where(:root[data-theme="dark"]) .ui-wizard--row .ui-wizard__mark--current { color: var(--signal-contrast); }
 .ui-wizard__mark--done { background: var(--chip-neutral-fill); color: var(--signal-solid-success); }
 .ui-wizard__mark--waiting { /* muted-ink: glyph — the clock of a step that waits for a provider */ color: var(--muted); }
 .ui-wizard__mark--blocked { color: var(--signal-solid-danger); }
@@ -69,6 +84,15 @@
 .ui-wizard__panel:empty { display: none; }
 .ui-wizard__panel p,
 .ui-wizard__reason { margin: 0; max-width: var(--prose-caption); color: var(--text); font-size: var(--text-base); line-height: var(--line-body); }
+/* The open step's description, in muted ink under its name. */
+.ui-wizard__sub {
+  margin: 0 0 var(--space-4);
+  max-width: var(--prose-body);
+  /* muted-ink: chrome — the step's name says what it is; the line adds what it is for */
+  color: var(--muted);
+  font-size: var(--text-base);
+  line-height: var(--line-body);
+}
 
 /* A finger needs the tap gap between the rows and the actions under them. */
 @media (pointer: coarse) {
@@ -78,7 +102,12 @@
 }
 
 .ui-wizard--row { gap: 0; }
-.ui-wizard--row > .ui-wizard__row { margin-bottom: var(--space-8); }
+/* The rule under the row opens the pane: space above it, the line, space below it. */
+.ui-wizard--row > .ui-wizard__row {
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
 /* A row step draws 40px, so its layer grows 2px past each end into the 32px
    the row opens after the steps. */
 @media (pointer: coarse) {
@@ -91,8 +120,15 @@
   position: absolute;
   inset-block-start: calc(var(--space-2) + var(--space-4) / 2);
   inset-inline: calc(-50% + var(--space-4)) calc(50% + var(--space-4));
-  border-top: 1.5px solid var(--border-strong);
+  height: 1.5px;
+  background: var(--border-strong);
   translate: 0 -50%;
+}
+/* The line after a done step is the accent; after the open step it shows a short
+   accent part toward the next step. */
+.ui-wizard__row > .ui-wizard__item--done + .ui-wizard__item::before { background: var(--accent); }
+.ui-wizard__row > .ui-wizard__item--current + .ui-wizard__item::before {
+  background: linear-gradient(to right, var(--accent) 0 50%, var(--border-strong) 50% 100%);
 }
 .ui-wizard__row .ui-wizard__step {
   height: 100%;

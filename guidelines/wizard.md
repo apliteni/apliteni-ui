@@ -12,17 +12,41 @@
 
 **Don't:** Show the state with colour alone.
 
-## Name the row step once
+## Number the row marks, keep the names out
 
 <!-- rule: row-step-name -->
 
-**Rule:** In a row of steps, keep each step's name out of the row. Read it from a tooltip on the mark, and show the open step's name as the pane's header.
+**Rule:** In a row of steps, number each mark, keep the name out, read it from a tooltip, and show the open step's name as the pane's header.
 
-**Why:** A name under each mark and again above the fields repeats the same words.
+**Why:** A name under a mark and above the fields repeats; a number keeps the order.
 
-**Do:** Show the marks, and put the open step's name above its fields.
+**Do:** Show numbered marks, and put the open step's name above its fields.
 
 **Don't:** Write each step's name under its mark and again above its fields.
+
+## Say what the open step is for
+
+<!-- rule: step-description -->
+
+**Rule:** Under the open step's name, write one muted line that says what it is for.
+
+**Why:** The name names the step, and the line tells the reader what it asks for.
+
+**Do:** Write "How the member signs in and appears to the team." under Person.
+
+**Don't:** Repeat the step's name as its description.
+
+## Fill the line as the steps finish
+
+<!-- rule: step-line -->
+
+**Rule:** Join the row's marks with a line that fills in the accent behind each done step, and a short accent part after the open step.
+
+**Why:** The filled line shows the reader's place, and the rule under the row opens the pane.
+
+**Do:** Fill the line behind the first two marks, and half after the open mark.
+
+**Don't:** Leave every line grey, or fill past the open step.
 
 ## Open one step
 
@@ -35,6 +59,18 @@
 **Do:** Open the next step when the reader finishes a step.
 
 **Don't:** Open every step at once.
+
+## Keep the actions in one row under the card
+
+<!-- rule: actions-row -->
+
+**Rule:** Put Back on the left and the step's main action on the right, in one row under the card.
+
+**Why:** The card holds the fields, so the actions sit under it where the reader finishes.
+
+**Do:** Show Back on the left and Continue, then Add member, on the right.
+
+**Don't:** Put Back and the main action in different rows, or reverse them.
 
 ## Say why the final action waits
 

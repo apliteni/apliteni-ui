@@ -12,6 +12,10 @@ export const RELEASES = [
       ['changed', 'A `WizardCheck` lists each group\'s facts in one label column, one group under the last, with its name and Edit on one line. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
       ['changed', 'In a `Wizard` row, each step shows only its mark; its name reads from a tooltip, and the open step\'s name is the panel heading. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
       ['changed', 'A `Wizard` row step and the final action stand under a rule with one space step of room. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
+      ['changed', 'In a `Wizard` row, each mark shows the step\'s number while it is to do or open; a done mark keeps its check. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
+      ['changed', 'A `Wizard` row line fills in the accent behind each done step and shows a short accent part after the open step. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
+      ['added', 'A `Wizard` step takes `sub`, a muted sentence under the open step\'s name in the row form. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
+      ['added', '`showFinalAction={false}` leaves a `Wizard`\'s final action out, and `WizardFinalAction` renders it where the page wants it. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
     ],
   },
   {

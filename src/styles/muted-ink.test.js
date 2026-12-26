@@ -126,8 +126,11 @@ test('the chrome class stays on a drawing\'s own furniture', () => {
   // A dropdown's group label names the rows under it, and its group keeps the
   // name as its accessible name (#886). A sidebar's section caption and a command
   // palette's group heading take the same look, and their lists keep the name (#886).
+  // A wizard step's muted line under its name says what the step is for, and the
+  // name itself is the step's accessible name (#1233).
   assert.deepEqual(result.subjects.filter(d => d.note?.[1] === 'chrome')
     .map(d => `${d.file} ${d.selector}`).sort(), [
+    'react/src/Wizard.css .ui-wizard__sub',
     'src/styles/card.css .ui-card__title--muted',
     'src/styles/chart.css .ui-chart__axis',
     'src/styles/chart.css .ui-chart__caption',

@@ -133,7 +133,8 @@ test('the packaged Overview links every Markdown page and Storybook reads that i
   // 215: Destructive actions gained quiet-buttons (#1043).
   // 216: Labels and titles gained distinct-facts (#1044).
   // 226: Wizard gained row-step-name (#1234).
-  assert.equal(rules, 226);
+  // 229: Wizard gained step-description, step-line and actions-row (#1233).
+  assert.equal(rules, 229);
   // Each is named. The unread row weight and the dropdown error part landed in #970, so
   // no rule waits on the kit now.
   const gaps = PAGES.flatMap(page => page.gaps);

@@ -14,6 +14,8 @@ export type WizardStep = {
   state: WizardStepState;
   /** What the open step shows under its row: a sentence and the step's own action. */
   content?: ReactNode;
+  /** A muted sentence under the open step's name, in the row form. */
+  sub?: string;
 };
 
 /** The last step. Its state comes from the steps before it, so a caller cannot set it. */
@@ -26,6 +28,8 @@ export type WizardFinal = {
   /** Why the action is off. It shows while an earlier step is not done. */
   reason: string;
   content?: ReactNode;
+  /** A muted sentence under the open step's name, in the row form. */
+  sub?: string;
   /** The action has run. The final step is done and its action goes away. */
   done?: boolean;
   busy?: boolean;
@@ -41,6 +45,8 @@ export type WizardProps = {
   onOpenChange?: (id: string) => void;
   focusAfterAction?: boolean;
   form?: 'list' | 'row';
+  /** Render the final action. Turn it off to render it elsewhere, such as under the card. */
+  showFinalAction?: boolean;
   className?: string;
 };
 
@@ -57,11 +63,12 @@ const seen = (step: { id: string; state: WizardStepState }, shown: string, finis
   return step.state === 'blocked' || step.state === 'waiting' ? step.state : 'current';
 };
 
-function Mark({ state }: { state: WizardStepState }) {
+function Mark({ state, number }: { state: WizardStepState; number?: number }) {
   return <span aria-hidden="true" className={`ui-wizard__mark ui-wizard__mark--${state}`}>
     {state === 'done' && <Icon name="check" />}
     {state === 'waiting' && <Icon name="clock" />}
     {state === 'blocked' && <Icon name="circleAlert" />}
+    {number !== undefined && (state === 'current' || state === 'todo') && <span className="ui-wizard__mark-num">{number}</span>}
   </span>;
 }
 
@@ -78,7 +85,7 @@ function StepHead({ step, state, index, count, row, ids, open, current, onOpen, 
     onClick={onOpen} onKeyDown={onMove}>
     {row
       ? <span className="ui-wizard__markplate">
-          <Mark state={state} />
+          <Mark state={state} number={index + 1} />
           <span className="ui-sr">{words[state]}</span>
         </span>
       : <>
@@ -93,12 +100,12 @@ function StepHead({ step, state, index, count, row, ids, open, current, onOpen, 
 }
 
 /** Ordered steps with one open step and a final action that waits for the steps before it. */
-export function Wizard({ label, steps, final, open, onOpenChange, focusAfterAction = false, form = 'list', className }: WizardProps) {
+export function Wizard({ label, steps, final, open, onOpenChange, focusAfterAction = false, form = 'list', className, showFinalAction = true }: WizardProps) {
   const uid = useId();
   const row = form === 'row';
   const ready = steps.every(step => step.state === 'done');
   const finalId = final.id ?? 'final';
-  const all = [...steps, { id: finalId, label: final.label, state: (final.done ? 'done' : ready ? 'current' : 'todo') as WizardStepState, content: final.content }];
+  const all = [...steps, { id: finalId, label: final.label, state: (final.done ? 'done' : ready ? 'current' : 'todo') as WizardStepState, content: final.content, sub: final.sub }];
   const target = working(all);
   const [own, setOwn] = useState(target);
   const shown = open ?? own;
@@ -144,12 +151,11 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
   const panels = all.map((step, index) => <div key={step.id} id={ids(index).panel} role="region" aria-labelledby={ids(index).head}
     className="ui-wizard__panel" hidden={shown !== step.id}>
     {row && <h2 className="ui-wizard__title">{step.label}</h2>}
+    {row && step.sub && <p className="ui-wizard__sub">{step.sub}</p>}
     {step.content}
   </div>);
-  const finish = !final.done && <div className="ui-wizard__final">
-    {!ready && <p id={`${uid}-reason`} className="ui-wizard__reason">{final.reason}</p>}
-    <Button variant={ready ? 'primary' : 'outline'} disabled={!ready} busy={final.busy}
-      aria-describedby={ready ? undefined : `${uid}-reason`} onClick={final.onAction}>{final.action}</Button>
+  const finish = !final.done && showFinalAction && <div className="ui-wizard__final">
+    <WizardFinalAction ready={ready} final={final} />
   </div>;
   const classes = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
 
@@ -169,6 +175,17 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
       {index === all.length - 1 && shown === finalId && finish}
     </li>)}
   </ol>;
+}
+
+/** The final action and its reason, wherever the caller places them. */
+export function WizardFinalAction({ ready, final }: { ready: boolean; final: WizardFinal }) {
+  const uid = useId();
+  if (final.done) return null;
+  return <>
+    {!ready && <p id={`${uid}-reason`} className="ui-wizard__reason">{final.reason}</p>}
+    <Button variant={ready ? 'primary' : 'outline'} disabled={!ready} busy={final.busy}
+      aria-describedby={ready ? undefined : `${uid}-reason`} onClick={final.onAction}>{final.action}</Button>
+  </>;
 }
 
 export type WizardCheckGroup = {

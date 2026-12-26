@@ -1409,7 +1409,7 @@
    },
    {
     "file": "react/src/Wizard.css",
-    "pattern": ".ui-wizard__mark--todo {"
+    "pattern": ".ui-wizard__mark--todo { border: 1.5px solid var(--muted); }"
    }
   ],
   "row-step-name": [
@@ -1422,8 +1422,42 @@
     "pattern": "{row && <h2 className=\"ui-wizard__title\">{step.label}</h2>}"
    },
    {
+    "file": "react/src/Wizard.tsx",
+    "pattern": "<span className=\"ui-wizard__mark-num\">{number}</span>"
+   },
+   {
     "file": "react/src/Wizard.css",
     "pattern": ".ui-wizard__row .ui-wizard__markplate { display: grid; justify-items: center;"
+   }
+  ],
+  "step-description": [
+   {
+    "file": "react/src/Wizard.tsx",
+    "pattern": "{row && step.sub && <p className=\"ui-wizard__sub\">{step.sub}</p>}"
+   },
+   {
+    "file": "react/src/Wizard.css",
+    "pattern": ".ui-wizard__sub {"
+   }
+  ],
+  "step-line": [
+   {
+    "file": "react/src/Wizard.css",
+    "pattern": ".ui-wizard__row > .ui-wizard__item--done + .ui-wizard__item::before { background: var(--accent); }"
+   },
+   {
+    "file": "react/src/Wizard.css",
+    "pattern": ".ui-wizard--row > .ui-wizard__row {"
+   }
+  ],
+  "actions-row": [
+   {
+    "file": "react/src/Wizard.tsx",
+    "pattern": "showFinalAction?: boolean;"
+   },
+   {
+    "file": "react/src/Wizard.tsx",
+    "pattern": "export function WizardFinalAction("
    }
   ],
   "one-open": [

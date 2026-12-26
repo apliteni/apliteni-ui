@@ -231,16 +231,16 @@ it('in the Add member row, Continue moves the focus to the next step head', () =
   fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Ana Ruiz' } });
   fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), { target: { value: 'ana@example.com' } });
   const next = screen.getByRole('button', { name: 'Continue' });
-  expect(next.parentElement).toHaveClass('ui-wizard__foot');
+  expect(next).toHaveAttribute('form', 'add-member-form-person');
   next.focus();
-  fireEvent.submit(next.closest('form')!);
+  fireEvent.submit(next.form!);
   expect(screen.getByRole('button', { name: /^2\. Role, Current, step 2 of 4$/ })).toHaveFocus();
 });
 
 it('in the Add member row, Continue on an empty step marks it blocked and stays put', () => {
   const { AddMemberPerson } = composeStories(stories);
   render(<AddMemberPerson />);
-  fireEvent.submit(screen.getByRole('button', { name: 'Continue' }).closest('form')!);
+  fireEvent.submit(screen.getByRole('button', { name: 'Continue' }).form!);
   expect(screen.getByRole('button', { name: /^1\. Person, Blocked, step 1 of 4$/ })).toHaveAttribute('aria-expanded', 'true');
   expect(screen.getByText('Enter a name')).toBeTruthy();
   expect(screen.getByText('Enter an email')).toBeTruthy();
@@ -252,12 +252,31 @@ it('in the Add member row, clearing a value blocks the step on the next Continue
   render(<AddMemberPerson />);
   fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Ana Ruiz' } });
   fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), { target: { value: 'ana@example.com' } });
-  fireEvent.submit(screen.getByRole('button', { name: 'Continue' }).closest('form')!);
+  fireEvent.submit(screen.getByRole('button', { name: 'Continue' }).form!);
   fireEvent.click(screen.getByRole('button', { name: /^1\. Person, Done, step 1 of 4$/ }));
   fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: '' } });
-  fireEvent.submit(screen.getByRole('button', { name: 'Continue' }).closest('form')!);
+  fireEvent.submit(screen.getByRole('button', { name: 'Continue' }).form!);
   expect(screen.getByRole('button', { name: /^1\. Person, Blocked, step 1 of 4$/ })).toHaveAttribute('aria-expanded', 'true');
   expect(screen.getByText('Enter a name')).toBeTruthy();
+});
+
+it('in the Add member row, numbers each mark and describes the open step', () => {
+  const { AddMemberPerson } = composeStories(stories);
+  render(<AddMemberPerson />);
+  const list = screen.getByRole('list', { name: 'Add member steps' });
+  expect([...list.querySelectorAll('.ui-wizard__mark-num')].map(n => n.textContent)).toEqual(['1', '2', '3', '4']);
+  expect(screen.getByText('How the member signs in and appears to the team.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
+});
+
+it('in the Add member row, Back returns to the step before and is off on the first', () => {
+  const { AddMemberReady } = composeStories(stories);
+  render(<AddMemberReady />);
+  const back = screen.getByRole('button', { name: 'Back' });
+  expect(back).toBeEnabled();
+  back.focus();
+  fireEvent.click(back);
+  expect(screen.getByRole('button', { name: /^3\. Start, Current, step 3 of 4$/ })).toHaveFocus();
 });
 
 it('in the Add member row, clearing a required value from Review disables Add member', () => {

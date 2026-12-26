@@ -682,13 +682,20 @@ goes away with the focus on it, such as the final action, the focus goes to the 
 step head.
 
 **A step row.** `form="row"` puts the steps in one line, each one a column with only its state
-mark. A line joins the marks. The step's name reads from a tooltip on the mark, and the open
-step's name is the panel's h2, one rank under the page title. The open step's content and the final
-action stand under the line, one space step below it. In a row, the open step is the current step,
-so the row and the content under it always name one step. The open step takes the current mark,
-`aria-current="step"` and the selected fill under its mark. An open blocked or waiting step keeps its
-own mark. A step that is not open shows its own state, and a current step that is not open shows
-To do. Left and Right move the focus between the steps and wrap.
+mark. A line joins the marks; it fills in the accent behind each done step and shows a short
+accent part after the open step. A rule under the row opens the pane. Each mark carries the
+step's number while it is to do or open; a done mark shows its check, and a waiting or blocked
+mark keeps its glyph. The step's name reads from a tooltip on the mark, and the open step's name
+is the panel's h2, one rank under the page title. Give a step `sub` to put one muted sentence
+under that name. The open step's content and the final action stand under the line, one space
+step below it. In a row, the open step is the current step, so the row and the content under it
+always name one step. The open step takes the current mark, `aria-current="step"` and the
+selected fill under its mark. An open blocked or waiting step keeps its own mark. A step that is
+not open shows its own state, and a current step that is not open shows To do. Left and Right
+move the focus between the steps and wrap. Pass `showFinalAction={false}` to leave the final
+action out of the wizard, and render `WizardFinalAction` where the page wants it, with `ready`
+and `final`; it shows the reason above the action while a step is not done, and nothing when
+`final.done`.
 
 **A final check.** Put `WizardCheck` in the final step's `content` to show the facts of the earlier
 steps before the final action. Give it `groups`: each group has a `name`, its `facts` as label and

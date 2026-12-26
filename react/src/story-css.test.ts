@@ -54,6 +54,7 @@ const ALLOWED: Record<string, string> = {
   // A card's or a column's width is the page's decision. The kit gives .ui-card its
   // ground, frame and padding and lets what it sits in say how wide it is.
   'react/src/BackLink.stories.tsx|.ui-app__main': 'the specimen column is narrower than the shell',
+  'react/src/Wizard.stories.tsx|.ui-app__main': 'the Add member column is narrower than the shell',
   'react/src/BadgeStatus.stories.tsx|.ui-card': 'a specimen card is as wide as its specimen',
   'react/src/SwitchCheckbox.stories.tsx|.ui-card': 'a specimen card is as wide as its specimen',
   'react/src/DataTable.stories.tsx|.ui-card-stack': 'the pinned table needs the panel width to show its column limit',
