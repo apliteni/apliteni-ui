@@ -275,7 +275,7 @@ const LEDGER = [{
   // 3579 -> 4168: #1065 writes --selected-fill into the selected rows, and --selected-fill
   // becomes a ground token, so the floating panels that re-point it add a seventh context;
   // every wash-over-ground pair in light is re-measured there.
-  count: 4290,
+  count: 5534,
   worst: 1.0982364,
   why: 'The white page (#850) lifts every translucent wash and status fill toward white in '
     + 'LIGHT, and the kit\'s rule against a grey chip (#455) leaves no reading surface that '
@@ -359,7 +359,7 @@ test('the chip gate discovers every ground, wash, context and theme', () => {
   // chips to the page's (#1009).
   // 7: #1065 writes --selected-fill into the selected rows, so the floating panels that
   // re-point it hand the rows a second fill and become a context of their own.
-  assert.equal(contexts.length, 7, 'a container re-points a ground variable; say what a chip inside it takes');
+  assert.equal(contexts.length, 9, 'a container re-points a ground variable; say what a chip inside it takes. #1228 adds the eighth and ninth: a Confirm body and a Modal body re-point --table-bg and --table-code-bg to the dialog\'s ground');
   assert.ok(grounds.some(({ selector }) => selector === ':root'), 'the page is a painted ground and is measured with the rest');
   for (const { file, selector } of grounds) {
     assert.ok(pickFor(selector), `${file}: ${selector} paints a ground and never hands an inline code chip a surface`);
@@ -548,6 +548,18 @@ const ACCEPTED = [
   'light inside .ui-drawer .ui-drawer__section var(--wash-code-bg) shaded .k 4.05',
   'light inside .ui-drawer .ui-drawer__section var(--wash-code-bg) shaded .f 4.25',
   'light inside .ui-drawer .ui-drawer__section var(--wash-code-bg) shaded .u 4.25',
+  'light inside .ui-confirm__body var(--code-chip-page) shaded .k 4.05',
+  'light inside .ui-confirm__body var(--code-chip-page) shaded .f 4.25',
+  'light inside .ui-confirm__body var(--code-chip-page) shaded .u 4.25',
+  'light inside .ui-confirm__body var(--code-chip-surface) shaded .k 4.05',
+  'light inside .ui-confirm__body var(--code-chip-surface) shaded .f 4.25',
+  'light inside .ui-confirm__body var(--code-chip-surface) shaded .u 4.25',
+  'light inside .ui-confirm__body var(--table-code-bg) shaded .k 4.05',
+  'light inside .ui-confirm__body var(--table-code-bg) shaded .f 4.25',
+  'light inside .ui-confirm__body var(--table-code-bg) shaded .u 4.25',
+  'light inside .ui-confirm__body var(--wash-code-bg) shaded .k 4.05',
+  'light inside .ui-confirm__body var(--wash-code-bg) shaded .f 4.25',
+  'light inside .ui-confirm__body var(--wash-code-bg) shaded .u 4.25',
   'light inside .ui-card.ui-card--flat:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > :where(.ui-busy) > :where(.ui-busy__body) > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) var(--code-chip-page) shaded .k 4.05',
   'light inside .ui-card.ui-card--flat:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > :where(.ui-busy) > :where(.ui-busy__body) > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) var(--code-chip-page) shaded .f 4.25',
   'light inside .ui-card.ui-card--flat:not(.ui-card--accent):not(.ui-card--live):has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), > :where(.ui-busy) > :where(.ui-busy__body) > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) var(--code-chip-page) shaded .u 4.25',
@@ -572,6 +584,18 @@ const ACCEPTED = [
   `light ${AMENU_WHERE} var(--wash-code-bg) shaded .k 4.05`,
   `light ${AMENU_WHERE} var(--wash-code-bg) shaded .f 4.25`,
   `light ${AMENU_WHERE} var(--wash-code-bg) shaded .u 4.25`,
+  'light inside .rx-modal__body var(--code-chip-page) shaded .k 4.05',
+  'light inside .rx-modal__body var(--code-chip-page) shaded .f 4.25',
+  'light inside .rx-modal__body var(--code-chip-page) shaded .u 4.25',
+  'light inside .rx-modal__body var(--code-chip-surface) shaded .k 4.05',
+  'light inside .rx-modal__body var(--code-chip-surface) shaded .f 4.25',
+  'light inside .rx-modal__body var(--code-chip-surface) shaded .u 4.25',
+  'light inside .rx-modal__body var(--table-code-bg) shaded .k 4.05',
+  'light inside .rx-modal__body var(--table-code-bg) shaded .f 4.25',
+  'light inside .rx-modal__body var(--table-code-bg) shaded .u 4.25',
+  'light inside .rx-modal__body var(--wash-code-bg) shaded .k 4.05',
+  'light inside .rx-modal__body var(--wash-code-bg) shaded .f 4.25',
+  'light inside .rx-modal__body var(--wash-code-bg) shaded .u 4.25',
 ];
 
 /** Every ink below 4.5:1, flat and under the shade's peak, for these code.css rules. */
