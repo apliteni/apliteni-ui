@@ -747,6 +747,14 @@ a.ui-identity:hover { color: var(--strong); }
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }
+/* A hovered selected row draws square, so its strong top and bottom lines end square with
+   the band instead of meeting the round card corner. */
+:is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:is(.is-current, :has(> .ui-table__selection :checked)):hover > :is(td, th) {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
 @media (hover: hover) and (forced-colors: none) {
   :is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, .is-current, :has(> .ui-table__selection :checked)) { background-color: transparent; }
   :is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, .is-current, :has(> .ui-table__selection :checked)) > :is(td:first-child, td:last-child, th:first-child, th:last-child) {

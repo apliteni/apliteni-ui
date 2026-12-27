@@ -594,20 +594,35 @@ const ruleBody = (css, selector) => {
 };
 const edgeCount = (body) => (body.match(EDGE) || []).length;
 const hasBorder = (body) => /\bborder(?:-top|-bottom|-block)?\s*:/.test(body);
+const topAndBottom = (body) => /background-position:\s*top,\s*bottom/.test(body);
+// The flat-card rules come after the plain-card ones, so a first-match read misses them. This
+// returns every flat-card rule that holds the state, so a later override is read too.
+const flatRules = (css, selector) =>
+  [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel]) => sel.includes('.ui-card--flat') && sel.includes(selector)).map(([, , body]) => body);
 
 function checkRowStateEdges(css) {
   const failures = [];
   const fullWidth = (body) => /background-size:\s*100%\s*1px/.test(body);
   const hover = ruleBody(css, 'tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target) > :is(td, th)');
-  if (edgeCount(hover) !== 2 || !fullWidth(hover) || hasBorder(hover)) failures.push(`hover: ${edgeCount(hover)} lines, full width ${fullWidth(hover)}, border ${hasBorder(hover)}`);
+  if (edgeCount(hover) !== 2 || !fullWidth(hover) || !topAndBottom(hover) || hasBorder(hover)) failures.push(`hover: ${edgeCount(hover)} lines, top and bottom ${topAndBottom(hover)}, full width ${fullWidth(hover)}, border ${hasBorder(hover)}`);
   const selectedHover = ruleBody(css, 'tbody tr:is(.is-current, :has(> .ui-table__selection :checked)):hover > :is(td, th)');
-  if (edgeCount(selectedHover) !== 2 || !fullWidth(selectedHover) || hasBorder(selectedHover)) failures.push(`selected hover: ${edgeCount(selectedHover)} lines`);
+  if (edgeCount(selectedHover) !== 2 || !fullWidth(selectedHover) || !topAndBottom(selectedHover) || hasBorder(selectedHover)) failures.push(`selected hover: ${edgeCount(selectedHover)} lines, top and bottom ${topAndBottom(selectedHover)}`);
   const selected = ruleBody(css, 'tbody tr:has(> .ui-table__selection :checked):not(.is-current) > :is(td, th)');
   if (edgeCount(selected) !== 0 || hasBorder(selected)) failures.push(`selected: ${edgeCount(selected)} lines, border ${hasBorder(selected)}`);
   const focus = ruleBody(css, 'tbody tr:focus-visible');
   if (!/outline:\s*var\(--ring-scroll\)/.test(focus) || edgeCount(focus) !== 0 || hasBorder(focus)) failures.push('focus: ring missing or an edge added');
   const header = ruleBody(css, 'thead:has(+ tbody > tr:first-child:hover:not(:where(.ui-table__empty))) > tr > th');
   if (!/border-bottom-color:\s*transparent/.test(header)) failures.push('first row: the header keeps its line');
+  const flatFirst = flatRules(css, 'tbody tr:is(.is-current, :has(> .ui-table__selection :checked)) > :is(td, th):first-child');
+  if (!flatFirst.some((body) => /border-start-start-radius:\s*var\(--radius-md\)/.test(body) && /border-end-start-radius:\s*var\(--radius-md\)/.test(body))) failures.push('flat selected: the first end cell lost its round corner');
+  const flatLast = flatRules(css, 'tbody tr:is(.is-current, :has(> .ui-table__selection :checked)) > :is(td, th):last-child');
+  if (!flatLast.some((body) => /border-start-end-radius:\s*var\(--radius-md\)/.test(body) && /border-end-end-radius:\s*var\(--radius-md\)/.test(body))) failures.push('flat selected: the last end cell lost its round corner');
+  const flatAdjacent = flatRules(css, 'tbody tr:is(.is-current, :has(> .ui-table__selection :checked)) + tr:is(.is-current, :has(> .ui-table__selection :checked)) > :is(td, th)');
+  if (!flatAdjacent.some((body) => /border-start-start-radius:\s*0\b/.test(body) && /border-start-end-radius:\s*0\b/.test(body))) failures.push('flat selected: an adjacent row keeps a top round corner');
+  const flatInterior = flatRules(css, 'tbody tr:is(.is-current, :has(> .ui-table__selection :checked)):has(+ tr.is-current, + tr > .ui-table__selection :checked) > :is(td, th)');
+  if (!flatInterior.some((body) => /border-end-start-radius:\s*0\b/.test(body) && /border-end-end-radius:\s*0\b/.test(body))) failures.push('flat selected: an interior row keeps a bottom round corner');
+  const flatHover = flatRules(css, 'tbody tr:is(.is-current, :has(> .ui-table__selection :checked)):hover > :is(td, th)');
+  if (!flatHover.some((body) => /border-start-start-radius:\s*0\b/.test(body) && /border-start-end-radius:\s*0\b/.test(body) && /border-end-start-radius:\s*0\b/.test(body) && /border-end-end-radius:\s*0\b/.test(body))) failures.push('flat selected hover: the band keeps a round corner');
   return failures;
 }
 
@@ -630,6 +645,24 @@ test('the row-state edge check rejects a double, a missing or a doubled header e
     '.ui-table--hover:not(.ui-table--zebra) thead:has(+ tbody > tr:first-child:hover:not(:where(.ui-table__empty))) > tr > th {\n  border-bottom-color: var(--border);\n}');
   assert.notEqual(headerKept, CSS, 'the header drop must exist to be kept');
   assert.notDeepEqual(checkRowStateEdges(headerKept), [], 'a header line over a hovered first row must be rejected');
+});
+
+test('the row-state edge check rejects a moved line and a round flat-card hover', () => {
+  const moved = CSS.replace(
+    '    background-color: var(--selected-fill);\n    background-image: linear-gradient(var(--border-strong), var(--border-strong)), linear-gradient(var(--border-strong), var(--border-strong));\n    background-position: top, bottom;',
+    '    background-color: var(--selected-fill);\n    background-image: linear-gradient(var(--border-strong), var(--border-strong)), linear-gradient(var(--border-strong), var(--border-strong));\n    background-position: top, top;');
+  assert.notEqual(moved, CSS, 'the selected hover lines must exist to be moved');
+  assert.notDeepEqual(checkRowStateEdges(moved), [], 'a selected hover line off its edge must be rejected');
+  const squareLost = CSS.replace(
+    ':is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:is(.is-current, :has(> .ui-table__selection :checked)):hover > :is(td, th) {\n  border-start-start-radius: 0;\n  border-start-end-radius: 0;\n  border-end-start-radius: 0;\n  border-end-end-radius: 0;\n}',
+    '');
+  assert.notEqual(squareLost, CSS, 'the flat-card selected hover square rule must exist to be taken out');
+  assert.notDeepEqual(checkRowStateEdges(squareLost), [], 'a flat-card selected hover with a round corner must be rejected');
+  const interiorKept = CSS.replace(
+    '  border-end-start-radius: 0;\n  border-end-end-radius: 0;',
+    '  border-end-start-radius: var(--radius-md);\n  border-end-end-radius: var(--radius-md);');
+  assert.notEqual(interiorKept, CSS, 'the flat-card interior override must exist to be kept round');
+  assert.notDeepEqual(checkRowStateEdges(interiorKept), [], 'a selected block with a round interior corner must be rejected');
 });
 
 test('the linked end-cell check rejects a row table without its last-cell inset', () => {
