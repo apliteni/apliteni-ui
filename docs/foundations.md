@@ -545,8 +545,8 @@ fill, and the edge reads 4.77:1 or more on a selected row (#1208).
 **An off switch takes a 1px inner `--muted` edge in dark.** The quiet `--surface-3` fill is a
 near-match for the dark surfaces a switch stands on, so the edge draws the control's boundary
 and reads 5.38:1 or more on the page, a card, a dialog and a menu, against the 3:1 non-text floor.
-In light the knob's own edge draws the track, so the off edge is transparent there; the on state
-keeps the plain accent fill in both themes.
+In light the off edge is transparent, and the light look does not change. The on state keeps the
+plain accent fill in both themes.
 
 **A new item takes an 8px accent dot after its word.** The dot reads 7.34:1 light and 5.53:1 dark.
 It marks news, not selection. When the reader opens the item, the dot goes and its room stays.
