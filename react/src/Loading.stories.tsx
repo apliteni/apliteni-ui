@@ -82,7 +82,7 @@ export const Transition: StoryObj = {
             placeholder={<SkeletonTable rows={3} cols={3} />}
           >
             {state === 'denied'
-              ? <Denied title="You don’t have access to payouts" sub="Your token reads the account only." need="reports.read" />
+              ? <Denied title="You don’t have access to payouts" sub="Only owners and admins can open payouts." need="reports.read" />
               : shown.length ? <Table rows={shown} /> : <p>No payouts match.</p>}
           </BusyRegion>
         </Card>

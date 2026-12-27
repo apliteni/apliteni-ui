@@ -200,7 +200,7 @@ export async function rowFixtures() {
   // A folded open band whose values are links, and one whose trend is a target: two
   // neighbours of a change. The first change is the short `1%`, the narrowest that a
   // band draws (#849).
-  const stat = (n, extra) => ({ label: `Figure ${n}`, value: `€ ${n},000`, delta: { value: n === 1 ? '1%' : '+4%', tooltip: 'vs. last year' }, ...extra });
+  const stat = (n, extra) => ({ label: `Figure ${n}`, value: `€ ${n},000`, delta: { value: n === 1 ? '1%' : '+4%', tooltip: 'against last year' }, ...extra });
   const statLinks = await markup(({ h, kit }) => h(kit.StatBand, { variant: 'open',
     stats: [1, 2, 3].map((n) => stat(n, { value: h('a', { href: `#${n}` }, `€ ${n},000`) })) }));
   const statTrend = await markup(({ h, kit }) => h(kit.StatBand, { variant: 'open',

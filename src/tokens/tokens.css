@@ -166,6 +166,9 @@
   --wash-code-bg: var(--bg);
   --code-chip-page: var(--surface);  /* a chip on the page takes the card */
   --code-chip-surface: var(--bg);    /* a chip in a painted container takes the page */
+  /* Why: no back-ref to --purple-mid or --chip-info-ink; a code block in a dialog body re-points those to these. */
+  --code-keyword-ink: #bd8cff;
+  --code-info-ink: var(--cyan);
   /* The auth page's branded ground, brand C: a 135-degree gradient a product may override. */
   --ui-auth-ground: linear-gradient(135deg, color-mix(in srgb, var(--color-apliteni-violet-1) 32%, var(--bg)), color-mix(in srgb, var(--color-apliteni-blue-1) 24%, var(--bg)));
   /* The document page's bare backdrop, behind the A4 sheet: the same sunken rung a
@@ -184,6 +187,11 @@
   /* The raised handle on a control track (switch knob). White in both themes and under
      every accent: it reads on the plain track AND on the accent fill of an on control. */
   --control-knob: #ffffff;
+  /* The off switch track's 1px inner edge. --muted clears the 3:1 control floor on the
+     dark surfaces a switch stands on, where the quiet fill is a near-match for them.
+     Light draws no edge: the knob's own edge already shows the track there.
+     why: docs/foundations.md#colour-and-contrast */
+  --switch-off-edge: var(--muted);
   --border: #332f45;
   --border-strong: #453f5c;
 
@@ -476,6 +484,8 @@
   --wash-code-bg: var(--surface-3);   /* a chip on a wash takes a quiet fill for the same reason */
   --code-chip-page: var(--surface-3); /* #850: page and card are one white, so a chip takes the quiet fill */
   --code-chip-surface: var(--surface-3);
+  --code-keyword-ink: var(--purple);
+  --code-info-ink: #086374;
   /* The auth page's branded ground, brand C: a 135-degree gradient a product may override. */
   --ui-auth-ground: linear-gradient(135deg, var(--color-apliteni-violet-7), var(--color-apliteni-blue-8));
   /* The document page's bare backdrop, behind the A4 sheet: the same sunken rung a
@@ -490,6 +500,7 @@
   --selected-ink: var(--strong);
   --row-selected-tint: 6%;
   --control-knob: #ffffff;
+  --switch-off-edge: transparent;
   --border: #e4e7ee;
   --border-strong: #cdd2dc;
 

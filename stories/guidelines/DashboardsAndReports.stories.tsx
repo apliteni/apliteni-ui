@@ -33,8 +33,14 @@ type Tone = 'success' | 'pending' | 'danger';
 // Cashflow for the year, from the dashboard's own call, so a specimen cannot drift
 // from the showcase it draws. Two figures, because a specimen cell is under 28rem.
 type Figure = { label: string; value: string; delta: { value: string; tone?: 'good' | 'bad' }; trend: string };
-const Cashflow = ({ id }: { id: string }) => <StatBand id={id} stats={(cashflowStats('1Y', true) as Figure[]).slice(0, 2)
-  .map(figure => ({ ...figure, delta: { ...figure.delta, basis: 'vs prior year' }, trend: <Raw html={figure.trend} /> }))} />;
+const Cashflow = ({ id }: { id: string }) => {
+  const basisId = `${id}-basis`;
+  return <>
+    <p className="ui-sr" id={basisId}>against the prior year</p>
+    <StatBand id={id} basisId={basisId} stats={(cashflowStats('1Y', true) as Figure[]).slice(0, 2)
+      .map(figure => ({ ...figure, delta: { ...figure.delta, tooltip: 'against the prior year' }, trend: <Raw html={figure.trend} /> }))} />
+  </>;
+};
 
 const LedgerTable = ({ label = 'Sales' }: { label?: string }) => <div className="ui-table-scroll" role="region" aria-label={label} tabIndex={0}>
   <table className="ui-table ui-table--dense ui-table--zebra">
@@ -137,7 +143,7 @@ const KINDS = () => <div className="gd-stage">
       steps={[...Object.entries(CASH_STEPS[h]).map(([label, value]) => ({ label, value })), { label: 'Closing', kind: 'total' as const }]} />} />
   {/* The kit draws a spark only as the trend of a stat figure, so it has no head and no switch. */}
   <StatBand id="gd-kind-spark" stats={[{ label: 'Sales', value: kFig(sum(SALES_K)),
-    delta: { value: change(sum(SALES_K), SALES_LATE_2025), tone: 'good', basis: `vs ${HALVES[1].toLowerCase()}` },
+    delta: { value: change(sum(SALES_K), SALES_LATE_2025), tone: 'good', basis: `against ${HALVES[1].toLowerCase()}` },
     trend: <Chart variant="spark" title="Sales by month, as a spark" periods={HALF_MONTHS[0]}
       series={[{ id: 'sales', name: 'Sales', values: SALES_K, shape: 'line', tone: 'accent' }]} format={netK} /> }]} />
 </div>;
@@ -170,7 +176,7 @@ const specimens = [
   { id: 'report-depth',
     do: () => <Stage><div className="ui-card-stack"><LedgerFilters /><Card title="Sales"><LedgerTable label="Sales report rows" /></Card></div></Stage>,
     dont: () => <Stage><StatBand id="gd-depth-dont" stats={[
-      { label: 'Sales', value: '214' }, { label: 'Fees', value: '68,412.00 €' }, { label: 'Net', value: '3,118,904.00 €' }]} /></Stage> },
+      { label: 'Sales', value: '5' }, { label: 'Fees', value: '3,390.07 €' }, { label: 'Net', value: '94,633.87 €' }]} /></Stage> },
   // The export is at the far end of the row, where the report puts it: it acts on
   // the ledger, and the filters narrow it. The Don't carries the period in its
   // title, which is what "fixed by whoever built the page" looks like on a screen.

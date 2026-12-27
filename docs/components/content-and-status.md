@@ -214,10 +214,12 @@ board. Use a [table](tables-and-figures.md#data-table) for records that a person
 ```
 
 **What the user sees.** The card keeps its fill, edge and shadow in both themes, also on the light
-page. The edge darkens under the pointer and turns accent while pressed. `action` stands on the
-centre of the first title line. Draw its menu as a ghost button, with `ui-btn--ghost` on the
-trigger. The title and each part under it, such as a row of facts and a status badge, stand 8px
-apart, and a badge keeps its own width. While a person moves the card, `held` leaves its place as an empty sunken slot.
+page. The edge darkens under the pointer and turns accent while pressed. The title link shows no
+underline in each state. The card edge under the pointer and the focus ring are its cues.
+`action` stands on the centre of the first title line. Draw its menu as a ghost button, with
+`ui-btn--ghost` on the trigger. The title and each part under it, such as a row of facts and a
+status badge, stand 8px apart, and a badge keeps its own width. While a person moves the card,
+`held` leaves its place as an empty sunken slot.
 `CardSlot` is a dashed accent slot that marks where the card lands. Give the copy that follows the
 pointer `ui-card--lifted`, so it stays fixed above the page and takes no pointer.
 

@@ -213,9 +213,9 @@ control stays, the focus stays on it.
 totals that only summarize the rows.
 
 ```tsx
-<StatBand basis="vs. July" stats={[
+<StatBand basis="against July" stats={[
   { label: 'Revenue', value: '€124,800', delta: { value: '+8.2%', tone: 'good' } },
-  { label: 'Open invoices', value: '42' }]} />
+  { label: 'Open orders', value: '42' }]} />
 ```
 
 `variant` is `tiles`, the default, with each figure on its own card, `band` on one card, or `open`

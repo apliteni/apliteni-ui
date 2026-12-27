@@ -7,12 +7,12 @@ const meta: Meta = { id: 'react-stat-band', title: 'Components/Stat band', param
 export default meta;
 
 const STATS: StatBandProps['stats'] = [
-  { label: 'Income', value: <a href="#income">€ 6,459,401</a>, delta: { value: '+47.1%', tone: 'good' } },
-  { label: 'Cost', value: '€ 4,127,880', delta: { value: '+12.4%', tone: 'bad' } },
-  { label: 'Net cashflow', value: '+€ 2,331,521', delta: { value: '+168.0%' } },
-  { label: 'Unclassified', value: '€ 84,210', delta: { value: '−61.8%', tone: 'good' } },
+  { label: 'Income', value: <a href="#income">€ 64,594</a>, delta: { value: '+47.1%', tone: 'good' } },
+  { label: 'Cost', value: '€ 41,279', delta: { value: '+12.4%', tone: 'bad' } },
+  { label: 'Net cashflow', value: '+€ 23,315', delta: { value: '+168.0%' } },
+  { label: 'Unclassified', value: '€ 842', delta: { value: '−61.8%', tone: 'good' } },
 ];
-const BASIS = 'vs. previous 12 months';
+const BASIS = 'against the previous 12 months';
 
 // Each change shows the basis in its tooltip, and points at the same words for a screen
 // reader. A change with a basis of its own keeps it.
@@ -31,25 +31,25 @@ export const Tiles: StoryObj = { render: () => <BasedBand stats={STATS} /> };
 export const Band: StoryObj = { render: () => <BasedBand stats={STATS} variant="band" /> };
 export const Open: StoryObj = { render: () => <BasedBand stats={STATS} variant="open" /> };
 
-// Three seven-digit amounts in one card. On a phone the band keeps them in one row: the
+// Three five-digit amounts in one card. On a phone the band keeps them in one row: the
 // value steps down one rank at a time, and only at 19rem or below does it stack. #865
 export const ThreeFigures: StoryObj = {
   render: () => <StatBand variant="band" label="Annual cash flow" stats={[
-    { label: 'Income', value: '€2,315,750' },
-    { label: 'Spend', value: '€1,031,250' },
-    { label: 'Net', value: '€1,284,500' },
+    { label: 'Income', value: '€23,158' },
+    { label: 'Spend', value: '€10,313' },
+    { label: 'Net', value: '€12,845' },
   ]} />,
 };
 
-// Three eight-digit amounts, each against its own budget, in an open band too narrow for
+// Three six-digit amounts, each against its own budget, in an open band too narrow for
 // one row of them, as in a column beside a rail. The band stacks all three, not two and one. #944
 export const LongFigures: StoryObj = {
   render: () => (
     <div style={{ maxWidth: '52rem' }}>
       <StatBand variant="open" label="Year to date" stats={[
-        { label: 'Revenue', value: '€25,088,516', delta: { value: '+18.4%', tone: 'good', basis: 'against the 2026 budget of €21.2M' } },
-        { label: 'Expenses', value: '€62,059,681', delta: { value: '+9.1%', tone: 'bad', basis: 'against the 2026 budget of €56.9M' } },
-        { label: 'Net', value: '−€36,971,165', delta: { value: '−42.0%', tone: 'bad', basis: 'against the 2026 budget of −€26.0M' } },
+        { label: 'Revenue', value: '€250,885', delta: { value: '+18.4%', tone: 'good', basis: 'against the 2026 budget of €212,000' } },
+        { label: 'Expenses', value: '€620,597', delta: { value: '+9.1%', tone: 'bad', basis: 'against the 2026 budget of €569,000' } },
+        { label: 'Net', value: '−€369,712', delta: { value: '−42.0%', tone: 'bad', basis: 'against the 2026 budget of −€260,000' } },
       ]} />
     </div>
   ),
@@ -63,7 +63,7 @@ export const Caption: StoryObj = {
     <BasedBand
       stats={[
         { label: 'Gross margin', value: '36.1%', delta: { value: '+1.2 pts', tone: 'good' } },
-        { label: 'Income', value: '€ 6,459,401', delta: { value: '+47.1%', tone: 'good' } },
+        { label: 'Income', value: '€ 64,594', delta: { value: '+47.1%', tone: 'good' } },
         { label: 'Refunds', value: '2.4%', caption: 'of income', delta: { value: '+0.3 pts', tone: 'bad' } },
         { label: 'Unclassified', value: '1.3%', caption: 'of income' },
       ]}
@@ -87,7 +87,7 @@ export const CaptionLength: StoryObj = {
           caption: 'of income',
           delta: { value: '−0.7 pts', tone: 'good', basis: 'against the 2% target', tooltip: '−0.7 points against the 2% target' },
         },
-        { label: 'Cost', value: '€ 4,127,880', delta: { value: '+12.4%', tone: 'bad' } },
+        { label: 'Cost', value: '€ 41,279', delta: { value: '+12.4%', tone: 'bad' } },
       ]}
     />
   ),
@@ -102,7 +102,7 @@ export const NothingToCompare: StoryObj = {
     <BasedBand
       stats={[
         STATS[1],
-        { label: 'New entity', value: '€ 12,040', caption: 'since 1 March', delta: { value: null } },
+        { label: 'New entity', value: '€ 120', caption: 'since 1 March', delta: { value: null } },
         { label: 'Refunds', value: '€ 0', delta: { value: null } },
       ]}
     />
