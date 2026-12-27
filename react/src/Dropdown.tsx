@@ -1,7 +1,7 @@
 import {
   Fragment, useCallback, useContext, useEffect, useId, useRef, useState,
   type CSSProperties,
-  type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject,
+  type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject,
 } from 'react';
 import {
   dropdownMatch, dropdownFiltering, prefersReducedMotion, transitionMs, dropdownViewportFit,
@@ -150,6 +150,16 @@ const checkedOf = (multiple: boolean, value: string | undefined, rows: DropdownI
 
 const isRow = (it: DropdownEntry): it is DropdownItem =>
   Boolean(it) && it !== '---' && !(it as { separator?: boolean }).separator;
+
+// Why: the title that shows the cut text under the pointer never shows on keyboard focus or on touch.
+const revealCut = (e: ReactFocusEvent<HTMLElement>, atEnd: boolean) => {
+  const main = e.currentTarget.classList.contains('ui-dropdown__main')
+    ? e.currentTarget
+    : e.currentTarget.closest('.ui-dropdown__main') ?? e.currentTarget;
+  for (const cut of main.querySelectorAll<HTMLElement>('.ui-dropdown__label, .ui-dropdown__desc')) {
+    cut.scrollLeft = atEnd ? cut.scrollWidth : 0;
+  }
+};
 
 // An external row opens in a new tab, ends with the external-link glyph and says so (#877).
 const AWAY = {
@@ -781,6 +791,8 @@ export function Dropdown({
       ...(sx ? { id: rowIds.get(entry), hidden: hiddenBy(entry) || undefined } : null),
       title: entry.description ? `${entry.label} — ${entry.description}` : entry.label,
       onClick: (e: ReactMouseEvent) => choose(entry, e),
+      onFocus: (e) => revealCut(e, true),
+      onBlur: (e) => revealCut(e, false),
       children: <RowContent entry={entry} ticked={!multiple && (asOption || slotted)} box={multiple} sign={away.sign} />,
     };
     if (entry.actions || entry.onArchive) {

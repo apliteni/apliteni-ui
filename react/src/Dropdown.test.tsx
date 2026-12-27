@@ -2127,6 +2127,25 @@ describe('a person mark in the rows and the trigger', () => {
   });
 });
 
+it('scrolls the cut end of a one-line label and description into view on focus, and rests on blur', () => {
+  const { container } = render(<Dropdown variant="menu" defaultOpen items={[{
+    label: 'A long label the panel clips to one line', value: 'a',
+    description: 'A long description the panel clips to one line',
+  }]} />);
+  const [row] = rowsOf(container.querySelector('.ui-dropdown')!);
+  const label = row.querySelector<HTMLElement>('.ui-dropdown__label')!;
+  const desc = row.querySelector<HTMLElement>('.ui-dropdown__desc')!;
+  // Why: jsdom lays nothing out, so the cut lengths are written here as the browser would report them.
+  Object.defineProperties(label, { scrollWidth: { value: 456 } });
+  Object.defineProperties(desc, { scrollWidth: { value: 200 } });
+  row.focus();
+  expect(label.scrollLeft).toBe(456);
+  expect(desc.scrollLeft).toBe(200);
+  row.blur();
+  expect(label.scrollLeft).toBe(0);
+  expect(desc.scrollLeft).toBe(0);
+});
+
 it('measures new options while a search is open, rounds their width up and keeps the query', () => {
   const widest = (el: Element) => Math.max(0, ...[...el.querySelectorAll('[data-dd-item]:not([hidden])')]
     .map(row => (row.textContent?.length ?? 0) * 10 + 0.05));

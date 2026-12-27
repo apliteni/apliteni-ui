@@ -1,4 +1,4 @@
-import { Fragment, useId, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
+import { Fragment, useId, type FocusEvent as ReactFocusEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { icon, dropdownValuesText } from '@apliteni/apliteni-ui';
 import { Avatar } from './primitives/Avatar';
 import { Button } from './primitives/Button';
@@ -29,6 +29,8 @@ export type DropdownRowProps = {
   /** A full row text the panel clips: kept as a hover and focus title for a sighted reader. */
   title?: string;
   onClick: (e: ReactMouseEvent) => void;
+  onFocus?: (e: ReactFocusEvent<HTMLElement>) => void;
+  onBlur?: (e: ReactFocusEvent<HTMLElement>) => void;
   children: ReactNode;
 };
 
