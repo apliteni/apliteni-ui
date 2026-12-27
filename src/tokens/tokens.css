@@ -166,6 +166,9 @@
   --wash-code-bg: var(--bg);
   --code-chip-page: var(--surface);  /* a chip on the page takes the card */
   --code-chip-surface: var(--bg);    /* a chip in a painted container takes the page */
+  /* Why: no back-ref to --purple-mid or --chip-info-ink; a body re-points those to these. */
+  --code-keyword-ink: #bd8cff;
+  --code-info-ink: var(--cyan);
   /* The auth page's branded ground, brand C: a 135-degree gradient a product may override. */
   --ui-auth-ground: linear-gradient(135deg, color-mix(in srgb, var(--color-apliteni-violet-1) 32%, var(--bg)), color-mix(in srgb, var(--color-apliteni-blue-1) 24%, var(--bg)));
   /* The document page's bare backdrop, behind the A4 sheet: the same sunken rung a
@@ -476,6 +479,8 @@
   --wash-code-bg: var(--surface-3);   /* a chip on a wash takes a quiet fill for the same reason */
   --code-chip-page: var(--surface-3); /* #850: page and card are one white, so a chip takes the quiet fill */
   --code-chip-surface: var(--surface-3);
+  --code-keyword-ink: var(--purple);
+  --code-info-ink: #086374;
   /* The auth page's branded ground, brand C: a 135-degree gradient a product may override. */
   --ui-auth-ground: linear-gradient(135deg, var(--color-apliteni-violet-7), var(--color-apliteni-blue-8));
   /* The document page's bare backdrop, behind the A4 sheet: the same sunken rung a

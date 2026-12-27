@@ -35,7 +35,7 @@
 .rx-modal__title { margin: 0; font-family: var(--font-sans); font-weight: var(--weight-semibold); font-size: var(--text-lg); line-height: var(--line-body); color: var(--strong); }
 .rx-modal__body { padding: var(--space-4); display: flex; flex-direction: column;
   gap: var(--space-4); min-height: 0; overflow: auto;
-  --table-bg: var(--bg-elevated); --table-code-bg: var(--code-chip-surface); }
+  --table-bg: var(--bg-elevated); --table-code-bg: var(--code-chip-surface); --purple-mid: var(--code-keyword-ink); --chip-info-ink: var(--code-info-ink); }
 /* A scroll region, so the band draws inward. why: docs/foundations.md#the-focus-ring */
 .rx-modal__body:focus-visible { outline: var(--ring-scroll); outline-offset: var(--ring-scroll-offset); }
 .rx-modal__body > * { flex-shrink: 0; }
