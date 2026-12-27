@@ -22,5 +22,8 @@ it('the landing page keeps no Apliteni product case', () => {
   expect(container.textContent).not.toMatch(/\bApliteni\b/i);
   expect(container.textContent).not.toMatch(/phoenix/i);
   expect(container.textContent).not.toMatch(/superconnector/i);
+  expect(container.textContent).not.toMatch(/strategy/i);
+  expect(container.textContent).not.toMatch(/\bMCP\b/);
+  expect(container.textContent).not.toMatch(/\bdeck\b/i);
   expect(container.textContent).toMatch(/Northwind/);
 });
