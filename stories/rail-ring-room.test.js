@@ -27,11 +27,11 @@
 //   `:focus-visible` desugared to an attribute, so JSDOM computes a real outline and a
 //   real width; it lays nothing out and paints nothing. The band is an `outline` since
 //   #578 — it was a three-layer box-shadow when this gate was written, and the property
-//   is the only thing that changed: the spread is still 3px, now two pixels of gap and
-//   one of band, so every number below is the number it was written against. Chrome measured the ring
+//   is the only thing that changed. The spread is now 4px: two pixels of gap and
+//   two of band. Chrome measured the ring
 //   itself for #575, before and after, at both widths in both themes.
 // - The band, not its offset. A subject is a box that paints the reference band. The
-//   rail rows draw it inward since #789, so the 3px of room asked for here is more than
+//   rail rows draw it inward since #789, so the 4px of room asked for here is more than
 //   a row needs. The rule still holds for any box in the rail that draws it outward.
 // - Whether the row takes the ring AT ALL is react/src/focus-ring.test.tsx's question.
 //   This gate reads only the rows that already draw it, and a rail whose rows lost
@@ -100,8 +100,8 @@ const railMarkup = (collapsed) => render(h(kit.SidebarNav, {
   'aria-label': 'Primary', sections: SECTIONS, active: 'pending', collapsed, footer: SIGN_OUT(),
 }));
 
-/** 2px of offset and 1px of band: what --ring draws outside the border box. --ring-offset
- *  is --ring-gap-width, so the spread is the same three pixels an outline leaves. */
+/** 2px of offset and 2px of band: what --ring draws outside the border box. --ring-offset
+ *  is --ring-gap-width, so the spread is the same four pixels an outline leaves. */
 const spread = (() => {
   const tokens = readFileSync('src/tokens/tokens.css', 'utf8');
   const read = (name) => Number(/^(-?\d+(?:\.\d+)?)px$/.exec(
@@ -242,8 +242,8 @@ function readRail(theme, extra = '') {
 
 /* -- the gate -------------------------------------------------------------------- */
 
-test('the ring\'s spread is still the three pixels every check below is written against', () => {
-  assert.equal(spread, 3, 'the ring\'s spread changed; the rail\'s room has to be re-read against it');
+test('the ring\'s spread is still the four pixels every check below is written against', () => {
+  assert.equal(spread, 4, 'the ring\'s spread changed; the rail\'s room has to be re-read against it');
 });
 
 for (const theme of ['light', 'dark']) {
@@ -296,7 +296,7 @@ test('the gate fails when the rail clips across its rows again (#575)', () => {
     + '.ui-nav--side.is-collapsed .ui-nav__item { width: var(--ui-nav-col); }';
   const { win, rail, rows } = readRail('dark', substitute(mutation, tokensFor('dark')));
   const problems = cutsOff(win, { rail, rows });
-  assert.ok(problems.some((p) => /clips at its edge with 0px of padding for a 3px ring/.test(p)),
+  assert.ok(problems.some((p) => /clips at its edge with 0px of padding for a 4px ring/.test(p)),
     `putting the clip back on an unpadded rail has to be reported; got:\n  ${problems.join('\n  ')}`);
   assert.ok(problems.some((p) => /216px wide on a 41px rail/.test(p)),
     `a row that keeps the open column has to be reported; got:\n  ${problems.join('\n  ')}`);

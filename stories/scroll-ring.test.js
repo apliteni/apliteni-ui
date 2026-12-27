@@ -163,15 +163,15 @@ function check(css, theme, accent) {
   assert.ok(band.outline && !/transparent|none/.test(band.outline),
     'the scroll ring resolved no visible outline');
 
-  // The band is where --ring's band is, mirrored inward: --ring-width of ink, its
-  // inner edge --ring-gap-width + --ring-width from the box's own edge. Read off the
-  // tokens rather than retyped, so retuning the ring moves this with it.
+  // The band lies flush inside the box's own edge: --ring-width of ink, its inner edge
+  // --ring-width from that edge. Read off the tokens rather than retyped, so retuning the
+  // ring moves this with it.
   const tokens = tokensFor(theme, accent);
   const px = (name) => Number.parseFloat(tokens.get(name));
   assert.ok(band.outline.startsWith(`${px('--ring-width')}px solid `),
     `the band is no longer --ring-width of solid ink: ${band.outline}`);
-  assert.equal(band.offset, `${-(px('--ring-gap-width') + px('--ring-width'))}px`,
-    'the band no longer leaves --ring-gap-width of the surface outside it');
+  assert.equal(band.offset, `${-px('--ring-width')}px`,
+    'the band no longer lies flush inside the edge of its box');
 
   for (const { name, box, why } of SUBJECTS) {
     const el = win.document.querySelector(box);
@@ -465,6 +465,12 @@ const PERMITTED_FORCED = {
       + 'A 1px CanvasText border keeps the round mark inside its fixed box. The mark takes no '
       + 'focus and belongs to no scroll region. #1044',
     props: ['border'],
+  },
+  ':root, :root[data-theme]': {
+    why: 'forced colours paints an edge and the ring in one system colour, so a ring on a field edge or '
+      + 'on the edge of a scroll region would add only 1px to it. The two offsets move the ring off that '
+      + 'edge. The block sets only the offsets and draws no outline of its own.',
+    props: ['--ring-field-offset', '--ring-scroll-offset'],
   },
   '.ui-coachmark__line, .ui-coachmark__line::before': {
     why: 'forced colours would repaint the accent line and its dot as the canvas, so nothing would point '

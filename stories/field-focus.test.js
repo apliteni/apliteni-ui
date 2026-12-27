@@ -1,6 +1,6 @@
 /* Rule: a field that takes keyboard focus keeps its border in the ink of its state, also when it
- * is invalid, and draws the kit ring flush outside it: a 1px solid outline in --ring-color at
- * offset 0 (#877). The ring is the text ink since #860.
+ * is invalid, and lays the kit ring on that border: a 2px solid outline in the accent at
+ * --ring-field-offset, -1px. An invalid field takes offset 0, so its pink border stays inside.
  *
  * Limits: the source half names each field the browser walk owes a story, and each search
  * Dropdown, so a field the walk missed is a failure, not a smaller count. The browser

@@ -392,6 +392,22 @@ result in the PR. CI skips this check because Playwright is not a dependency.
 It checks Chromium only, in the light theme with the default accent. `onCLS` leaves out a shift
 within 500ms after an input, so the layout-shift check covers the load and the page at rest.
 
+## Check the focus mark locally
+
+Before opening a PR that changes the focus ring tokens or a focus rule, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js FOCUS_MARK=1 node --test stories/focus-mark.test.js`.
+It moves the focus by Tab to the md and lg input, the sm search field, a button, an invalid input,
+a filter chip, a switch, a tab and a table row. It checks that each one draws a 2px solid ring in the
+accent at the offset of its kind, and that focus does not move or resize the part. It opens the chip
+menu with ArrowDown, checks that the menu holds the focus, closes it with Escape and checks that the
+chip gets its ring back. It does this in both themes, each once more in forced colours. After each step it
+checks that no page scrolls sideways, that `onCLS` stays below 0.1 and that a fixed element moves at
+most 1px. It runs at the 10 PR sizes, on the iPhone Duo inner screen of 890×626, and on the Galaxy Z
+Fold 7, Fold 7 Cover, Flip 7 and Flip 7 Cover. `FOCUS_MARK=phone` runs the phone in portrait and
+landscape only. Set `UI_CHROME` when the Chromium of that Playwright is not installed. Report the
+result in the PR. CI skips this check because Playwright is not a dependency. It checks Chromium only,
+with the default accent.
+
 ## Check the selected rows locally
 
 Before opening a PR that changes the paint of a table row or a row box, run `npm run build-storybook`, then

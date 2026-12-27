@@ -69,9 +69,8 @@ test('the check rejects a shell control dropped from the ring', () => {
   }
 });
 
-// A focused field keeps its edge in its state's ink, and the accent ring lies flush outside
-// it, with no gap. The owner found the hidden edge and the ring 2px off it noisy (#877), so
-// this reverses the one line of #578 and #661. The five fields and the
+// A focused field keeps its edge in its state's ink, and the accent ring lies on that edge, so
+// the focused edge is one line. An invalid field keeps its pink edge inside the ring. The five fields and the
 // filter chip, which is the field a filter bar shows, are measured. No focus rule repaints the edge, and no field
 // fades its edge: a state sets the ink at once. why: docs/foundations.md#the-focus-ring
 // Limit: it reads the declarations; the painted lines are in the PR's Chromium captures, and
@@ -83,6 +82,12 @@ const FIELD_FOCUS = [
   ['dropdown.css', '.ui-dropdown__search-input:focus-visible'],
   ['dropdown.css', '.ui-dropdown__trigger:focus-visible'],
   ['filter-bar.css', '.ui-filter-bar__chip:has(> .ui-dropdown > .ui-dropdown__trigger:enabled:focus-visible)'],
+];
+const INVALID_FOCUS = [
+  ['input.css', '.ui-input.is-invalid:focus-visible'],
+  ['input.css', '.ui-textarea.is-invalid:focus-visible'],
+  ['input.css', '.ui-select.is-invalid:focus-visible'],
+  ['dropdown.css', '.ui-dropdown__trigger[aria-invalid="true"]:focus-visible'],
 ];
 const FIELD_SHEETS = ['input.css', 'dropdown.css', 'filter-bar.css'];
 const rulesOf = (sheet) => [...sheet.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
@@ -99,22 +104,28 @@ const checkFieldFocus = (sheets) => {
     assert.doesNotMatch(body, /border-color:\s*(?:transparent|color-mix)/, `${selector} hides its edge under the ring`);
     assert.doesNotMatch(body, /--[\w-]+-(?:veil|edge)\s*:/, `${selector} changes its edge's ink under the ring`);
     assert.match(body, /outline:\s*var\(--ring\)/, `${selector} keeps the kit ring`);
-    assert.match(body, /outline-offset:\s*0\s*(;|$)/, `${selector} draws the ring off its edge, with a gap`);
+    assert.match(body, /outline-offset:\s*var\(--ring-field-offset\)\s*(;|$)/, `${selector} does not lay the ring on its edge`);
+  }
+  for (const [file, selector] of INVALID_FOCUS) {
+    assert.match(fieldFocusBody(sheets[file], selector), /outline-offset:\s*0\s*(;|$)/, `${selector} covers its pink edge with the ring`);
   }
   for (const file of FIELD_SHEETS) {
     assert.doesNotMatch(sheets[file], /veil/, `${file} still fades a field's edge`);
   }
 };
 
-test('a focused field keeps its edge and draws the ring flush outside it', () => {
+test('a focused field keeps its edge and lays the ring on it, and an invalid field keeps its pink edge inside the ring', () => {
   const sheets = Object.fromEntries(FIELD_SHEETS.map((file) => [file, readFileSync(path.join(here, file), 'utf8')]));
   checkFieldFocus(sheets);
   // The #578 shape, and three other ways back to it.
   const mutations = [
     ['input.css', /(\.ui-select:focus-visible \{)/, '$1 border-color: transparent;', /hides its edge/],
-    ['dropdown.css', 'outline-offset: 0; }', 'outline-offset: var(--ring-offset); }', /with a gap/],
+    ['dropdown.css', 'outline-offset: var(--ring-field-offset); }', 'outline-offset: var(--ring-offset); }', /does not lay the ring on its edge/],
+    ['input.css', 'outline-offset: var(--ring-field-offset);', 'outline-offset: 0;', /does not lay the ring on its edge/],
+    ['input.css', '.ui-select.is-invalid:focus-visible { outline-offset: 0; }', '.ui-select.is-invalid:focus-visible { outline-offset: var(--ring-field-offset); }', /covers its pink edge/],
+    ['dropdown.css', '[aria-invalid="true"]:focus-visible { outline-offset: 0; }', '[aria-invalid="true"]:focus-visible { outline-offset: var(--ring-field-offset); }', /covers its pink edge/],
     ['input.css', /(\.ui-select:focus-visible \{)/, '$1 --ui-field-edge: var(--accent);', /changes its edge's ink/],
-    ['filter-bar.css', /(:enabled:focus-visible\) \{) border-color: var\(--control-edge\); outline: var\(--ring\); outline-offset: 0;/, '$1 border-color: var(--control-edge);', /keeps the kit ring/],
+    ['filter-bar.css', /(:enabled:focus-visible\) \{) border-color: var\(--control-edge\); outline: var\(--ring\); outline-offset: var\(--ring-field-offset\);/, '$1 border-color: var(--control-edge);', /keeps the kit ring/],
     ['input.css', 'transition:', 'transition: --ui-field-veil 1s,', /still fades/],
   ];
   for (const [file, from, to, refusal] of mutations) {
@@ -125,7 +136,7 @@ test('a focused field keeps its edge and draws the ring flush outside it', () =>
 });
 
 // A menu's trigger is an action button, such as a row's menu, and keeps the button's 2px gap:
-// only a field takes the flush ring (#877). The subjects are the menus that the React source
+// only a field lays the ring on its edge. The subjects are the menus that the React source
 // writes, each a trigger with aria-haspopup="menu" and its own triggerClass, and a select and a
 // search select as the fields. JSDOM reads the cascade of the kit's sheets in src/index.css
 // order, with :focus-visible written as a class. Limits: it reads literal triggerClass strings,
@@ -137,7 +148,7 @@ const MENUS = readdirSync(REACT, { recursive: true })
     .filter((call) => call.startsWith('variant="menu"'))
     .map((call) => ({ file: f, cls: (/triggerClass=\{?[`'"]([^`'"]*)/.exec(call.slice(0, 600))?.[1] ?? '').replace(/\$\{[^}]*\}/g, '').trim() })));
 const KIT_ORDER = [...readFileSync(path.join(here, '../index.css'), 'utf8').matchAll(/@import "\.\/styles\/([\w-]+\.css)"/g)].map((m) => m[1]);
-// Each menu reads the token's 2px, and each field 0.
+// Each menu reads the token's 2px, each field -1px, and an invalid field 0.
 const focusOffsets = (sheets) => {
   const css = [path.join(here, '../tokens/tokens.css'), ...KIT_ORDER.map((f) => path.join(here, f))]
     .map((file) => sheets[path.basename(file)] ?? readFileSync(file, 'utf8')).join('\n').replace(/:focus-visible/g, '.fv');
@@ -145,17 +156,18 @@ const focusOffsets = (sheets) => {
   const style = window.document.createElement('style');
   style.textContent = css;
   window.document.head.append(style);
-  const offset = (role, cls) => {
-    window.document.body.innerHTML = `<div class="ui-dropdown"><button class="ui-dropdown__trigger fv ${cls}" aria-haspopup="${role}"></button></div>`;
+  const offset = (role, cls, invalid = false) => {
+    window.document.body.innerHTML = `<div class="ui-dropdown"><button class="ui-dropdown__trigger fv ${cls}" aria-haspopup="${role}"${invalid ? ' aria-invalid="true"' : ''}></button></div>`;
     return window.getComputedStyle(window.document.querySelector('button')).outlineOffset;
   };
   return [
     ...MENUS.filter((m) => offset('menu', m.cls) !== '2px').map((m) => `the menu in ${m.file} draws the ring without the 2px gap`),
-    ...['listbox', 'dialog'].filter((role) => offset(role, '') !== '0px').map((role) => `a trigger that opens a ${role} draws the ring off its edge`),
+    ...['listbox', 'dialog'].filter((role) => offset(role, '') !== '-1px').map((role) => `a trigger that opens a ${role} does not lay the ring on its edge`),
+    ...['listbox', 'dialog'].filter((role) => offset(role, '', true) !== '0px').map((role) => `an invalid trigger that opens a ${role} covers its pink edge`),
   ];
 };
 
-test('a menu trigger keeps the gap of the button ring, and a select takes the flush ring', () => {
+test('a menu trigger keeps the gap of the button ring, and a select lays the ring on its edge', () => {
   assert.ok(MENUS.length >= 8, `${MENUS.length} menus found in react/src: the discovery reads less than it did`);
   assert.ok(MENUS.some((m) => m.file === 'showcases/Tasks.tsx' && /ui-btn/.test(m.cls)), 'the task row menu is no longer discovered');
   assert.ok(KIT_ORDER.includes('dropdown.css') && KIT_ORDER.length >= 30, 'src/index.css no longer lists the kit sheets');
@@ -166,7 +178,7 @@ test('a menu trigger keeps the gap of the button ring, and a select takes the fl
   assert.notEqual(all, dropdown, 'the mutation did not apply');
   assert.ok(focusOffsets({ 'dropdown.css': all }).some((f) => f.includes('showcases/Tasks.tsx')), 'the gate passed a flush ring on the task row menu');
   // The other way: the gap given to every trigger.
-  const gap = dropdown.replace('.ui-dropdown__trigger:focus-visible { outline: var(--ring); outline-offset: 0; }', '.ui-dropdown__trigger:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }');
+  const gap = dropdown.replace('.ui-dropdown__trigger:focus-visible { outline: var(--ring); outline-offset: var(--ring-field-offset); }', '.ui-dropdown__trigger:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }');
   assert.notEqual(gap, dropdown, 'the mutation did not apply');
   assert.ok(focusOffsets({ 'dropdown.css': gap }).some((f) => f.includes('listbox')), 'the gate passed a select with the gap');
 });

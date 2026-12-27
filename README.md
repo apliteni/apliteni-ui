@@ -106,7 +106,7 @@ with `data-accent`:
 ```
 
 An accent changes only the accent family: `--accent`, `--purple*`, `--glow-purple` and
-`--grad-*`. The focus ring takes the text ink, so an accent does not change it. Surfaces, text and signal colours remain unchanged. Green remains the live
+`--grad-*`. The focus ring takes the accent, so it follows the accent. Surfaces, text and signal colours remain unchanged. Green remains the live
 colour and pink remains the danger colour. As a result, every accent works in both themes
 without requiring component changes. The shipped accents are **Nebula** (purple and the
 default), **Phoenix** (ember), **Ocean** (azure) and **Emerald** (jade).

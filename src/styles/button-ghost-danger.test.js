@@ -63,7 +63,7 @@ for (const theme of ['light', 'dark']) {
 
   test(`a ghost-danger button keeps the kit ring and the danger ink on focus, in ${theme}`, () => {
     const { read, vars } = states(theme, { focus: true });
-    assert.equal(read.outline, `1px solid ${rgbOf(substitute('var(--ring-color)', vars))}`, 'focus ring');
+    assert.equal(read.outline, `2px solid ${rgbOf(substitute('var(--accent)', vars))}`, 'focus ring');
     assert.equal(read.offset, '2px', 'ring offset');
     assert.equal(read.background, transparent, 'focus fill stays boxless');
     assert.equal(read.border, transparent, 'focus edge stays boxless');
