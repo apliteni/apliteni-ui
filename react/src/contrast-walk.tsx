@@ -81,6 +81,10 @@ const MOTION_PLAYGROUND = '../../stories/foundations/Motion.stories.tsx:Playgrou
 const onlyIn = (f: Finding, story: string) => [...f.stories].every(s => s === story);
 /** Whole stories the ledger counts, dealt to part 0. */
 const LEDGER_STORIES = new Set([PALETTE_STORY, MOTION_PLAYGROUND]);
+/** Stories whose only rendered ink is the avatar's painted letters. The letters are CSS
+ * content, not text nodes, so the walk judges no pair in their cells; their ink is held at
+ * the token level by src/logic/avatar.test.js. why: docs/components/content-and-status.md#avatar */
+const PAINT_ONLY_STORIES = new Set(['./Avatar.stories.tsx:Hues', './Avatar.stories.tsx:Fallbacks']);
 const LEDGER: LedgerEntry[] = [
   {
     match: f => onlyIn(f, PALETTE_STORY),
@@ -421,9 +425,16 @@ describe('contrast: React coverage', () => {
   it('judged real pairs, not zero, in every cell', () => {
     expect(stats.judged, 'pairs judged across the whole walk').toBeGreaterThan(0);
     // Per cell, not just in total: a story that renders nothing measurable would
-    // otherwise hide behind the others' pairs.
-    const empty = cells.filter((c) => c.judged === 0).map((c) => c.id);
+    // otherwise hide behind the others' pairs. The avatar's letters are paint, so its
+    // two stories are outside that promise; their ink is held at the token level.
+    const storyOf = (cellId) => cellId.replace(/ \[(?:dark|light)\]$/, '');
+    const empty = cells.filter((c) => c.judged === 0 && !PAINT_ONLY_STORIES.has(storyOf(c.id))).map((c) => c.id);
     expect(empty, 'cells that judged no pair at all').toEqual([]);
+  });
+
+  it('paint-only stories stay discovered, so their exemption cannot rot', () => {
+    const ids = new Set(allFound.map((s) => s.id));
+    expect([...PAINT_ONLY_STORIES].filter((id) => !ids.has(id)), 'paint-only stories not discovered').toEqual([]);
   });
 
   it('resolved every foreground it walked', () => {
