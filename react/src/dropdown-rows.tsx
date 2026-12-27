@@ -1,4 +1,4 @@
-import { Fragment, useId, type FocusEvent as ReactFocusEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
+import { Fragment, useId, useLayoutEffect, useRef, type FocusEvent as ReactFocusEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
 import { icon, dropdownValuesText } from '@apliteni/apliteni-ui';
 import { Avatar } from './primitives/Avatar';
 import { Button } from './primitives/Button';
@@ -26,8 +26,6 @@ export type DropdownRowProps = {
   /** Only with `search`: the field names the row Enter would pick. */
   id?: string;
   hidden?: boolean;
-  /** A full row text the panel clips: kept as a hover and focus title for a sighted reader. */
-  title?: string;
   onClick: (e: ReactMouseEvent) => void;
   onFocus?: (e: ReactFocusEvent<HTMLElement>) => void;
   onBlur?: (e: ReactFocusEvent<HTMLElement>) => void;
@@ -179,6 +177,40 @@ export function RowContent({ entry, ticked, box = false, sign }: { entry: Dropdo
   );
 }
 
+const cutOf = (main: HTMLElement) =>
+  [...main.querySelectorAll<HTMLElement>('.ui-dropdown__label, .ui-dropdown__desc')]
+    .some((line) => line.scrollWidth > line.clientWidth);
+
+// Why: a title that repeats a row's own text is noise, so it stays only where the panel cut a line.
+function useCutTitle(host: RefObject<HTMLElement | null>, text: string) {
+  useLayoutEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const main = el.closest<HTMLElement>('.ui-dropdown__main') ?? el;
+    const sync = () => {
+      if (cutOf(main)) el.title = text;
+      else el.removeAttribute('title');
+    };
+    sync();
+    const view = el.ownerDocument.defaultView;
+    view?.addEventListener('resize', sync);
+    const fonts = el.ownerDocument.fonts;
+    fonts?.addEventListener?.('loadingdone', sync);
+    return () => {
+      view?.removeEventListener('resize', sync);
+      fonts?.removeEventListener?.('loadingdone', sync);
+    };
+  }, [host, text]);
+}
+
+export function Row({ entry, props }: { entry: DropdownItem; props: DropdownRowProps }) {
+  const host = useRef<HTMLElement | null>(null);
+  useCutTitle(host, entry.description ? `${entry.label} — ${entry.description}` : entry.label);
+  const set = (el: HTMLElement | null) => { host.current = el; };
+  if (props.href) return <a {...props} ref={set} />;
+  return <div {...props} ref={set} />;
+}
+
 /** A row with parts: a band that holds its label, its text, one or two actions and Archive.
  *  A link cannot hold a button, so the band is no link and shows no hand: the label is the link
  *  or the item that picks the row. Each part is a menu item, so the arrows reach them in order.
@@ -189,12 +221,13 @@ export function PartsRow({ entry, props, away, draw, refocus }: {
   draw?: (item: DropdownItem, props: DropdownRowProps) => ReactNode;
 }) {
   const id = useId();
+  const host = useRef<HTMLElement | null>(null);
+  useCutTitle(host, entry.description ? `${entry.label} — ${entry.description}` : entry.label);
   // An external title link opens a new tab: its name says so, and the band shows the glyph.
   const label: DropdownRowProps = { ...props, id: `${id}l`, className: 'ui-dropdown__label ui-dropdown__open',
-    title: entry.description ? `${entry.label} — ${entry.description}` : entry.label,
     'aria-describedby': [entry.description && `${id}d`, entry.aside && `${id}a`].filter(Boolean).join(' ') || undefined,
     children: <>{entry.label}{entry.unread && <span className="ui-sr">, unread</span>}{away.words}</> };
-  const Tag = props.href ? 'a' : 'div';
+  const set = (el: HTMLElement | null) => { host.current = el; };
   // The radio state belongs to the title; an action or Archive stays a plain menu item.
   const part = { role: 'menuitem' as const, 'data-dd-item': '', tabIndex: -1, 'aria-describedby': label.id };
   // An action or Archive can take its own button or the whole row away: focus goes back
@@ -207,7 +240,7 @@ export function PartsRow({ entry, props, away, draw, refocus }: {
     <div className={`${props.className} has-parts`} role="presentation">
       {entry.icon && <Glyph name={entry.icon} className="ui-dropdown__ic" />}
       <span className="ui-dropdown__main" role="presentation">
-        {draw ? draw(entry, label) : <Tag {...label} />}
+        {draw ? draw(entry, label) : (props.href ? <a {...label} ref={set} /> : <div {...label} ref={set} />)}
         {entry.description && <span className="ui-dropdown__desc" id={`${id}d`}>{entry.description}</span>}
         {entry.actions && (
           <span className="ui-dropdown__actions" role="presentation">

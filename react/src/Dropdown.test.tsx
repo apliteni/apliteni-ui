@@ -580,15 +580,25 @@ it('a menu with a chosen row gives it the check and aria-checked, and keeps the 
   expect(rows.map((el) => Boolean(el.querySelector('.ui-dropdown__tick')))).toEqual([true, true, true]);
 });
 
-// #1235 point 20: a long row label and its description stay on one line each, clipped with
-// the full text kept for a screen reader and in the row's hover and focus title.
-it('a long row label and its description clip on one line and keep their full text as a title', () => {
+it('keeps the full text as a title only while its label or description is cut', () => {
+  const sw = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(240);
+  const cw = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(120);
   const { container } = render(<Dropdown variant="menu" ariaLabel="Row actions" defaultOpen
     items={[{ label: 'Rename this row to something longer than the panel', description: 'Give the row a name that another person reads out loud' }]} />);
+  sw.mockRestore();
+  cw.mockRestore();
   const row = rowsOf(container.querySelector('.ui-dropdown')!)[0];
   expect(row.querySelector('.ui-dropdown__label')!.getAttribute('title')).toBeNull();
   expect(row.querySelector('.ui-dropdown__desc')!.getAttribute('title')).toBeNull();
   expect(row.getAttribute('title')).toBe('Rename this row to something longer than the panel — Give the row a name that another person reads out loud');
+});
+
+it('leaves a row without a title while its lines fit the panel', () => {
+  // Why: jsdom lays nothing out, so both widths read 0 and no line overflows.
+  const { container } = render(<Dropdown variant="menu" ariaLabel="Row actions" defaultOpen
+    items={[{ label: 'Rename this row to something longer than the panel', description: 'Give the row a name that another person reads out loud' }]} />);
+  const row = rowsOf(container.querySelector('.ui-dropdown')!)[0];
+  expect(row.getAttribute('title')).toBeNull();
 });
 
 it('a menu with a chosen row with parts checks its title, ticks the row and keeps Archive a menu item', () => {
@@ -600,6 +610,7 @@ it('a menu with a chosen row with parts checks its title, ticks the row and keep
     const title = row.querySelector('.ui-dropdown__open')!;
     expect(title.getAttribute('role')).toBe('menuitemradio');
     expect(title.getAttribute('aria-checked')).toBe(checked);
+    expect(title.getAttribute('title')).toBeNull();
     expect(row.querySelector('.ui-dropdown__tick')).not.toBeNull();
     expect(within(row).getByRole('menuitem', { name: 'Archive' })).toBeTruthy();
   }
@@ -2144,6 +2155,26 @@ it('scrolls the cut end of a one-line label and description into view on focus, 
   row.blur();
   expect(label.scrollLeft).toBe(0);
   expect(desc.scrollLeft).toBe(0);
+});
+
+it('in a search panel the active row reveals its cut line while the focus stays in the field', async () => {
+  // Why: jsdom lays nothing out, so each line's cut length is mocked and the reveal is read off scrollLeft.
+  vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.classList.contains('ui-dropdown__label') ? 456 : this.classList.contains('ui-dropdown__desc') ? 200 : 0;
+  });
+  const user = userEvent.setup();
+  const { container } = render(<Dropdown ariaLabel="Owner" variant="select" search defaultOpen items={[
+    { label: 'A long first row the panel cuts', value: 'a' },
+    { label: 'A long second row the panel cuts', value: 'b' },
+  ]} />);
+  const field = container.querySelector<HTMLInputElement>('.ui-dropdown__search-input')!;
+  const [first, second] = rowsOf(container.querySelector('.ui-dropdown')!);
+  expect(document.activeElement).toBe(field);
+  expect(first.querySelector<HTMLElement>('.ui-dropdown__label')!.scrollLeft).toBe(456);
+  await user.keyboard('{ArrowDown}');
+  expect(document.activeElement).toBe(field);
+  expect(first.querySelector<HTMLElement>('.ui-dropdown__label')!.scrollLeft).toBe(0);
+  expect(second.querySelector<HTMLElement>('.ui-dropdown__label')!.scrollLeft).toBe(456);
 });
 
 it('measures new options while a search is open, rounds their width up and keeps the query', () => {

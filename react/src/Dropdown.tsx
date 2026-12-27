@@ -1,7 +1,7 @@
 import {
   Fragment, useCallback, useContext, useEffect, useId, useRef, useState,
   type CSSProperties,
-  type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject,
+  type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject,
 } from 'react';
 import {
   dropdownMatch, dropdownFiltering, prefersReducedMotion, transitionMs, dropdownViewportFit,
@@ -13,7 +13,7 @@ import { inPanel, useFilterPlacement } from './dropdown-filter-placement';
 import { useListTabIndex } from './dropdown-list-focus';
 import './Dropdown.css';
 import {
-  AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, RowContent, rowState, shownOf, DropdownTriggerContent, type DropdownError, type DropdownHead, type DropdownItem,
+  AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, Row, RowContent, rowState, shownOf, DropdownTriggerContent, type DropdownError, type DropdownHead, type DropdownItem,
   type DropdownRowProps,
 } from './dropdown-rows';
 
@@ -151,11 +151,9 @@ const checkedOf = (multiple: boolean, value: string | undefined, rows: DropdownI
 const isRow = (it: DropdownEntry): it is DropdownItem =>
   Boolean(it) && it !== '---' && !(it as { separator?: boolean }).separator;
 
-// Why: the title that shows the cut text under the pointer never shows on keyboard focus or on touch.
-const revealCut = (e: ReactFocusEvent<HTMLElement>, atEnd: boolean) => {
-  const main = e.currentTarget.classList.contains('ui-dropdown__main')
-    ? e.currentTarget
-    : e.currentTarget.closest('.ui-dropdown__main') ?? e.currentTarget;
+// Why: a title that shows the cut text under the pointer never shows on touch or keyboard focus.
+const revealRow = (host: HTMLElement, atEnd: boolean) => {
+  const main = host.classList.contains('ui-dropdown__main') ? host : host.closest('.ui-dropdown__main') ?? host;
   for (const cut of main.querySelectorAll<HTMLElement>('.ui-dropdown__label, .ui-dropdown__desc')) {
     cut.scrollLeft = atEnd ? cut.scrollWidth : 0;
   }
@@ -562,6 +560,14 @@ export function Dropdown({
     }
   });
 
+  // Why: in a search panel the focus stays in the field, so the active row reveals its own cut line.
+  useIsoLayoutEffect(() => {
+    if (!sx || !open) return;
+    for (const row of panel.current?.querySelectorAll<HTMLElement>('.ui-dropdown__item') ?? []) revealRow(row, false);
+    const shown = panel.current?.querySelector<HTMLElement>('.ui-dropdown__item.is-active');
+    if (shown) revealRow(shown, true);
+  }, [sx, open, active]);
+
   /* #572: the panel hangs from its trigger, so a trigger near either edge of the
    * screen opened its 240px panel off it — `align` chooses which side is clipped
    * and nothing measured the view. The arithmetic is the kit's own, asked rather
@@ -789,10 +795,9 @@ export function Dropdown({
       ...(asLink ? { href: entry.href, ...(entry.target ? { target: entry.target } : null) } : null),
       ...away.props,
       ...(sx ? { id: rowIds.get(entry), hidden: hiddenBy(entry) || undefined } : null),
-      title: entry.description ? `${entry.label} — ${entry.description}` : entry.label,
       onClick: (e: ReactMouseEvent) => choose(entry, e),
-      onFocus: (e) => revealCut(e, true),
-      onBlur: (e) => revealCut(e, false),
+      onFocus: (e) => revealRow(e.currentTarget, true),
+      onBlur: (e) => revealRow(e.currentTarget, false),
       children: <RowContent entry={entry} ticked={!multiple && (asOption || slotted)} box={multiple} sign={away.sign} />,
     };
     if (entry.actions || entry.onArchive) {
@@ -800,8 +805,7 @@ export function Dropdown({
       return <PartsRow key={keyOf(entry)} entry={entry} props={props} away={away} draw={row} refocus={refocus} />;
     }
     if (row) return <Fragment key={key}>{row(entry, props)}</Fragment>;
-    const Tag = asLink ? 'a' : 'div';
-    return <Tag key={key} {...props} />;
+    return <Row key={key} entry={entry} props={props} />;
   }
 
   const body = sections?.length
