@@ -19,7 +19,7 @@ describe('payout setup showcase', () => {
     const user = userEvent.setup();
     render(<PayoutSetup uploaded />);
     await user.click(steps()[2]);
-    const panel = screen.getByRole('region', { name: /^3\. Identity check/ });
+    const panel = screen.getByRole('region', { name: 'Setup steps: Identity check' });
     expect(panel).toHaveTextContent('The bank checks the document. This usually takes 1 business day.');
     expect([...panel.querySelectorAll('dt')].map((term) => term.textContent)).toEqual(['Sent', 'Reference']);
     expect([...panel.querySelectorAll('dd')].map((value) => value.textContent)).toEqual(['14 Dec 2026', 'EX-20418']);
@@ -34,7 +34,7 @@ describe('payout setup showcase', () => {
     await user.click(steps()[2]);
     await user.click(screen.getByRole('button', { name: 'Upload' }));
     expect(steps()[2]).toHaveAttribute('aria-label', '3. Identity check, Waiting for provider, step 3 of 4');
-    expect(screen.getByRole('region', { name: /^3\. Identity check/ })).toHaveTextContent('The bank checks the document.');
+    expect(screen.getByRole('region', { name: 'Setup steps: Identity check' })).toHaveTextContent('The bank checks the document.');
     expect(screen.getByText('Sent')).toBeVisible();
     expect(steps()[2]).toHaveFocus();
   });
@@ -74,10 +74,10 @@ describe('payout setup showcase', () => {
     const user = userEvent.setup();
     render(<PayoutSetup />);
     expect(screen.queryByRole('button', { name: 'Return to check' })).toBeNull();
-    for (const [group, index] of [['Business', 0], ['Bank account', 1]] as const) {
+    for (const group of ['Business', 'Bank account']) {
       await user.click(steps()[3]);
       await user.click(screen.getByRole('button', { name: `Edit ${group}` }));
-      const panel = screen.getByRole('region', { name: new RegExp(`^${index + 1}\\. ${group}`) });
+      const panel = screen.getByRole('region', { name: `Setup steps: ${group}` });
       await user.click(within(panel).getByRole('button', { name: 'Return to check' }));
       expect(steps()[3]).toHaveAttribute('aria-label', '4. Check, Current, step 4 of 4');
       expect(steps()[3]).toHaveAttribute('aria-expanded', 'true');
