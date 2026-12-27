@@ -1,0 +1,102 @@
+/* Rule: an off switch shows on every dark surface it stands on — a dialog, a card
+ * and a menu — through a 1px inner edge in --muted. The quiet --surface-3 fill is a
+ * near-match for those surfaces, so the edge is the control's boundary and is held to
+ * the 3:1 non-text floor, as the checkbox's --muted edge is (#814, rev_136bd26bc559/d21).
+ * The on state keeps the plain accent fill, and light keeps its look: the edge is
+ * transparent there, where the knob's own edge already draws the track. why: #1236
+ *
+ * Limits: a declaration and token gate, as the checkbox's is. It reads input.css and
+ * tokens.css and resolves the tokens, so it proves what the sheet says, not what a
+ * browser paints; the browser captures are in the PR. The grounds are a named list,
+ * not discovered.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { colourOf, ratio, tokensFor } from '../../stories/lib/contrast.js';
+import { splitSelectorList } from '../../scripts/lib/selector-list.js';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const INPUT_CSS = readFileSync(path.join(here, 'input.css'), 'utf8');
+const TOKENS = readFileSync(path.join(here, '../tokens/tokens.css'), 'utf8');
+
+const blank = (css) => css.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
+const rules = (css) => [...blank(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  .filter(([, selector]) => !selector.trim().startsWith('@'))
+  .map(([, selector, body]) => ({ selector: selector.trim(), body }));
+const bodyOf = (css, selector) => rules(css).filter((r) => splitSelectorList(r.selector).includes(selector)).map((r) => r.body).join(' ') || undefined;
+
+const OFF = '.ui-switch input:not(:checked) + .ui-switch__track';
+const ON = '.ui-switch input:checked + .ui-switch__track';
+const TRACK = '.ui-switch__track';
+
+/** The token's declared value in one theme block of a tokens sheet. */
+function themeToken(tokensCss, theme, name) {
+  const at = tokensCss.indexOf(`:root[data-theme="${theme}"]`);
+  assert.notEqual(at, -1, `no :root[data-theme="${theme}"] block in tokens.css`);
+  const body = tokensCss.slice(at, tokensCss.indexOf('\n}', at));
+  const m = new RegExp(`(?:^|\\n)\\s*${name}:\\s*([^;]+);`).exec(body);
+  return m ? m[1].trim() : undefined;
+}
+
+/** Everything the off edge needs, as one finding per missing piece. */
+function offEdgeFindings(inputCss, tokensCss) {
+  const out = [];
+  const off = bodyOf(inputCss, OFF);
+  if (off === undefined) out.push('the off track draws no edge');
+  else if (!/box-shadow:\s*inset 0 0 0 1px var\(--switch-off-edge\)/.test(off)) out.push('the off track edge is not a 1px inner edge in --switch-off-edge');
+  const checked = bodyOf(inputCss, ON);
+  if (checked !== undefined && /box-shadow/.test(checked)) out.push('the on track draws the off edge');
+  const base = bodyOf(inputCss, TRACK);
+  if (base !== undefined && /box-shadow/.test(base)) out.push('the resting track draws an edge the on state keeps');
+  const dark = themeToken(tokensCss, 'dark', '--switch-off-edge');
+  const light = themeToken(tokensCss, 'light', '--switch-off-edge');
+  if (dark !== 'var(--muted)') out.push(`the dark off edge is ${dark}, not --muted`);
+  if (light !== 'transparent') out.push(`the light off edge is ${light}, not transparent`);
+  return out;
+}
+
+test('the off switch track declares a 1px inner edge in the switch-off-edge token', () => {
+  assert.deepEqual(offEdgeFindings(INPUT_CSS, TOKENS), []);
+});
+
+test('the off-edge gate rejects each way of losing or leaking it', () => {
+  const mutateInput = (from, to) => {
+    assert.ok(INPUT_CSS.includes(from), `mutation target moved: ${from}`);
+    return INPUT_CSS.replace(from, to);
+  };
+  const inputSurvivors = [
+    ['the edge removed', mutateInput('  box-shadow: inset 0 0 0 1px var(--switch-off-edge);\n', '')],
+    ['the edge moved to the on state', mutateInput(`${OFF} {`, `${ON} {`)],
+    ['the edge on the resting track', `${INPUT_CSS}\n${TRACK} { box-shadow: inset 0 0 0 1px var(--switch-off-edge); }`],
+    ['the edge as an outer border', mutateInput('  box-shadow: inset 0 0 0 1px var(--switch-off-edge);', '  border: 1px solid var(--switch-off-edge);')],
+  ].filter(([, css]) => offEdgeFindings(css, TOKENS).length === 0).map(([name]) => name);
+  const tokenSurvivors = [
+    ['the light override removed', TOKENS.replace('  --switch-off-edge: transparent;\n', '')],
+    ['the dark edge in the hairline grey', TOKENS.replace('  --switch-off-edge: var(--muted);', '  --switch-off-edge: var(--border);')],
+  ].filter(([, css]) => offEdgeFindings(INPUT_CSS, css).length === 0).map(([name]) => name);
+  assert.deepEqual([...inputSurvivors, ...tokenSurvivors], [], 'these changes leave the off edge looking complete');
+});
+
+/* The edge is read on each ground a switch stands on: the page, a card, a floating
+ * surface (a dialog, a menu, a drawer), the sunken rung and the track's own fill. */
+const GROUNDS = ['--bg', '--surface', '--bg-elevated', '--surface-2', '--surface-3'];
+
+test('the off edge clears 3:1 on every dark surface a switch stands on', () => {
+  assert.equal(tokensFor('dark').get('--switch-off-edge'), 'var(--muted)', 'the dark edge is not --muted');
+  const vars = tokensFor('dark');
+  const edge = colourOf('var(--switch-off-edge)', vars);
+  assert.ok(edge, 'the dark edge did not resolve to a colour');
+  const low = GROUNDS.flatMap((ground) => {
+    const r = ratio(edge, colourOf(`var(${ground})`, vars));
+    assert.ok(Number.isFinite(r), `${ground} was not measured`);
+    return r < 3 ? [`${ground} ${r.toFixed(2)}:1`] : [];
+  });
+  assert.deepEqual(low, [], 'the off edge misses 3:1');
+  // A hairline grey edge misses 3:1, so the check can fail.
+  const hairline = colourOf('var(--border)', vars);
+  assert.ok(GROUNDS.some((ground) => ratio(hairline, colourOf(`var(${ground})`, vars)) < 3),
+    'a hairline edge measured clear, so the check passes over a weak edge');
+});
