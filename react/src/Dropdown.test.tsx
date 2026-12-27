@@ -580,6 +580,18 @@ it('a menu with a chosen row gives it the check and aria-checked, and keeps the 
   expect(rows.map((el) => Boolean(el.querySelector('.ui-dropdown__tick')))).toEqual([true, true, true]);
 });
 
+// #1235 point 20: a long row label and its description stay on one line each, clipped with
+// the full text kept for a screen reader and a hover title.
+it('a long row label and its description clip on one line and keep their full text as a title', () => {
+  const { container } = render(<Dropdown variant="menu" ariaLabel="Row actions" defaultOpen
+    items={[{ label: 'Rename this row to something longer than the panel', description: 'Give the row a name that another person reads out loud' }]} />);
+  const row = rowsOf(container.querySelector('.ui-dropdown')!)[0];
+  const label = row.querySelector('.ui-dropdown__label')!;
+  const desc = row.querySelector('.ui-dropdown__desc')!;
+  expect(label.getAttribute('title')).toBe('Rename this row to something longer than the panel');
+  expect(desc.getAttribute('title')).toBe('Give the row a name that another person reads out loud');
+});
+
 it('a menu with a chosen row with parts checks its title, ticks the row and keeps Archive a menu item', () => {
   const items = ['payout', 'report'].map((value) => ({ label: value, value, href: `#${value}`, onArchive: () => {} }));
   const { container } = render(<Dropdown variant="menu" ariaLabel="Notifications" defaultOpen selectedValue="report" items={items} />);
@@ -2108,6 +2120,11 @@ describe('a person mark in the rows and the trigger', () => {
     const field = container.querySelector('[data-dd-search]')!;
     expect(field.getAttribute('placeholder')).toBe('Search 214 people');
     expect(field.getAttribute('aria-label')).toBe('Search 214 people');
+  });
+
+  it('keeps the mark\'s initials inside the trigger\'s accessible name', () => {
+    const { container } = render(<Dropdown ariaLabel="Owner" variant="select" items={people} value="Jordan Okafor" />);
+    expect(container.querySelector('.ui-dropdown__trigger')!.getAttribute('aria-label')).toBe('Owner: JO Jordan Okafor');
   });
 });
 

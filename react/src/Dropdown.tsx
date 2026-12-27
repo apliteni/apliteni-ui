@@ -4,7 +4,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject,
 } from 'react';
 import {
-  dropdownMatch, dropdownFiltering, prefersReducedMotion, transitionMs, dropdownViewportFit,
+  avatarInitials, dropdownMatch, dropdownFiltering, prefersReducedMotion, transitionMs, dropdownViewportFit,
   dropdownHeightFit, dropdownLift, dropdownSide, dropdownReveal, dropdownRest, dropdownSnap, filterPanelRow, dropdownValuesText, dropdownValuesName,
 } from '@apliteni/apliteni-ui';
 import { useIsoLayoutEffect, tabbablesIn } from './dialog';
@@ -376,6 +376,12 @@ export function Dropdown({
   const chosen = marked
     ? (value != null ? rows.find((it) => it.label === value) : (selectedValue !== undefined ? controlled : picked ?? given))
     : undefined;
+  // The mark of a chosen person shows its initials, which are visible text beside the
+  // value, so the trigger's accessible name leads with them and the initials stay inside
+  // the name axe reads (#1238).
+  const heard = marked && chosen?.avatar?.name
+    ? `${avatarInitials(chosen.avatar.name)} ${checked?.heard ?? shown}`.trim()
+    : (checked?.heard ?? shown);
   // After a pick the tick follows it, the way selectOption() rewrites the panel —
   // and like it, a disabled row keeps the state it was rendered with.
   const selectedOf = (it: DropdownItem) => (multiple
@@ -840,7 +846,7 @@ export function Dropdown({
         // The trigger shows only the value. Inside a Field its name is the label and then
         // the value; outside a Field it is its own name and then the value, for a select and
         // a menu alike. #899 why: docs/components/actions.md#dropdown
-        aria-label={triggerName(fieldName, triggerContent, checked?.heard ?? shown, placeholder, ariaLabel, name)}
+        aria-label={triggerName(fieldName, triggerContent, heard, placeholder, ariaLabel, name)}
         title={title}
         aria-describedby={describedBy}
         aria-invalid={invalid}
