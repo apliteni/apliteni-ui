@@ -19,7 +19,8 @@ export default meta;
 // Each specimen is a card, as the vanilla gallery's has been since #556: a disabled
 // box paints --disabled-surface, which IS the card, so on the page ground there was
 // nothing left to find it by. The card carries the specimen's heading, so the
-// hand-styled one is gone. react/src/field-ground.test.tsx holds them here.
+// hand-styled one is gone. One specimen stands on the floating step instead, so a
+// dialog and a menu ground are visible. react/src/field-ground.test.tsx holds them here.
 const stack = { display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 640 } as const;
 const choices = { ...stack, gap: 14 } as const;
 
@@ -47,6 +48,11 @@ function SwitchExamples() {
         <div><div className="lab">Reduce motion</div><div className="hint">Turn off deck animations.</div></div>
         <Switch label="Reduce motion" checked={motion} onChange={event => setMotion(event.currentTarget.checked)} />
       </div>
+    </div>
+    {/* A dialog and a menu paint --bg-elevated, the floating step, so this specimen
+        shows an off switch on the surface a dialog and a menu share. */}
+    <div className="ui-auth__card">
+      <Switch label="Off on a dialog or menu" />
     </div>
   </div>;
 }

@@ -184,6 +184,11 @@
   /* The raised handle on a control track (switch knob). White in both themes and under
      every accent: it reads on the plain track AND on the accent fill of an on control. */
   --control-knob: #ffffff;
+  /* The off switch track's 1px inner edge. --muted clears the 3:1 control floor on the
+     dark surfaces a switch stands on, where the quiet fill is a near-match for them.
+     Light draws no edge: the knob's own edge already shows the track there.
+     why: docs/foundations.md#colour-and-contrast */
+  --switch-off-edge: var(--muted);
   --border: #332f45;
   --border-strong: #453f5c;
 
@@ -490,6 +495,7 @@
   --selected-ink: var(--strong);
   --row-selected-tint: 6%;
   --control-knob: #ffffff;
+  --switch-off-edge: transparent;
   --border: #e4e7ee;
   --border-strong: #cdd2dc;
 
