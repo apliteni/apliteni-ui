@@ -301,10 +301,26 @@ it('in the Add member row, a step passed on the way back stays done but fills no
   const { AddMemberReady } = composeStories(stories);
   render(<AddMemberReady />);
   fireEvent.click(screen.getByRole('button', { name: /^1\. Person, Done, step 1 of 4$/ }));
-  expect(screen.getByRole('button', { name: /^1\. Person, Current, step 1 of 4$/ })).toHaveAttribute('aria-expanded', 'true');
+  const person = screen.getByRole('button', { name: /^1\. Person, Current, step 1 of 4$/ });
+  expect(person).toHaveAttribute('aria-expanded', 'true');
+  expect(person.closest('li')).toHaveClass('ui-wizard__item--open');
   expect(screen.getByRole('button', { name: /^2\. Role, Done, step 2 of 4$/ })).toBeTruthy();
   expect(screen.getByRole('button', { name: /^3\. Start, Done, step 3 of 4$/ })).toBeTruthy();
-  expect(css).toMatch(/\.ui-wizard__row > \.ui-wizard__item--current ~ \.ui-wizard__item--done \+ \.ui-wizard__item::before \{ background: var\(--border-strong\); \}/);
+  expect(css).toMatch(/\.ui-wizard__row > \.ui-wizard__item--open ~ \.ui-wizard__item--done \+ \.ui-wizard__item::before \{ background: var\(--border-strong\); \}/);
+});
+
+it('in the Add member row, a blocked open step fills no line past it', () => {
+  const { AddMemberReady } = composeStories(stories);
+  render(<AddMemberReady />);
+  fireEvent.click(screen.getByRole('button', { name: /^1\. Person, Done, step 1 of 4$/ }));
+  fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: '' } });
+  fireEvent.submit(screen.getByRole('button', { name: 'Continue' }).form!);
+  const person = screen.getByRole('button', { name: /^1\. Person, Blocked, step 1 of 4$/ });
+  expect(person).toHaveAttribute('aria-expanded', 'true');
+  expect(person.closest('li')).toHaveClass('ui-wizard__item--open');
+  expect(screen.getByRole('button', { name: /^2\. Role, Done, step 2 of 4$/ })).toBeTruthy();
+  expect(screen.getByRole('button', { name: /^3\. Start, Done, step 3 of 4$/ })).toBeTruthy();
+  expect(css).toMatch(/\.ui-wizard__row > \.ui-wizard__item--open ~ \.ui-wizard__item--done \+ \.ui-wizard__item::before \{ background: var\(--border-strong\); \}/);
 });
 
 it('keeps every row story action under the card, with the wizard final action off', () => {

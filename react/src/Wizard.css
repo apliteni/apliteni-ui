@@ -130,7 +130,7 @@
   background: linear-gradient(to right, var(--accent) 0 50%, var(--border-strong) 50% 100%);
 }
 /* A done step the reader passed on the way back stays grey after the open step. */
-.ui-wizard__row > .ui-wizard__item--current ~ .ui-wizard__item--done + .ui-wizard__item::before { background: var(--border-strong); }
+.ui-wizard__row > .ui-wizard__item--open ~ .ui-wizard__item--done + .ui-wizard__item::before { background: var(--border-strong); }
 .ui-wizard__row .ui-wizard__step {
   height: 100%;
   width: 100%;
