@@ -26,16 +26,12 @@ const FILES = ['src/styles/*.css', 'react/src/*.css'].flatMap((glob) => globSync
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 
 // The scroll areas the shipped sheets declare. Change it with the inventory in the PR.
-const AREAS = 28;
+const AREAS = 26;
 const PHONE = '@media (max-width: 560px)';
 // Bar styles outside base.css, each with its reason. A phone hide is allowed only below 560px.
 const ALLOWED = {
   '.ui-dropdown__panel::-webkit-scrollbar-track': 'the track stops short of the rounded panel corners',
   '.ui-dropdown__list::-webkit-scrollbar-track': 'the track stops short of the rounded panel corners',
-  '.ui-dropdown__label::-webkit-scrollbar': 'the one-line label reveals its cut text by swipe and focus scroll, never by a bar',
-  '.ui-dropdown__desc::-webkit-scrollbar': 'the one-line description reveals its cut text by swipe and focus scroll, never by a bar',
-  '.ui-dropdown__label': 'the one-line label hides its thin bar for the swipe and focus reveal (Firefox)',
-  '.ui-dropdown__desc': 'the one-line description hides its thin bar for the swipe and focus reveal (Firefox)',
 };
 const PHONE_HIDES = ['.ui-table-scroll', '.ui-card:has(> .ui-table)', '.ui-card-board'];
 
@@ -175,7 +171,7 @@ test('the gate rejects an overlay that anchors both edges in RTL', () => {
 
 test('the gate rejects a scroll area it does not count', () => {
   const css = `${SHEETS['src/styles/card.css']}\n.ui-card__body { overflow-y: auto; }`;
-  assert.ok(check({ ...SHEETS, 'src/styles/card.css': css }).some((p) => p.startsWith('found 29 scroll areas')));
+  assert.ok(check({ ...SHEETS, 'src/styles/card.css': css }).some((p) => p.startsWith('found 27 scroll areas')));
 });
 
 // #1009: a table scroll area hides an idle thumb on a screen that hovers, and only there. The

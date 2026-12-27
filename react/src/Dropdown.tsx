@@ -151,14 +151,6 @@ const checkedOf = (multiple: boolean, value: string | undefined, rows: DropdownI
 const isRow = (it: DropdownEntry): it is DropdownItem =>
   Boolean(it) && it !== '---' && !(it as { separator?: boolean }).separator;
 
-// Why: a title that shows the cut text under the pointer never shows on touch or keyboard focus.
-const revealRow = (host: HTMLElement, atEnd: boolean) => {
-  const main = host.classList.contains('ui-dropdown__main') ? host : host.closest('.ui-dropdown__main') ?? host;
-  for (const cut of main.querySelectorAll<HTMLElement>('.ui-dropdown__label, .ui-dropdown__desc')) {
-    cut.scrollLeft = atEnd ? cut.scrollWidth : 0;
-  }
-};
-
 // An external row opens in a new tab, ends with the external-link glyph and says so (#877).
 const AWAY = {
   props: { target: '_blank', rel: 'noopener noreferrer' },
@@ -560,14 +552,6 @@ export function Dropdown({
     }
   });
 
-  // Why: in a search panel the focus stays in the field, so the active row reveals its own cut line.
-  useIsoLayoutEffect(() => {
-    if (!sx || !open) return;
-    for (const row of panel.current?.querySelectorAll<HTMLElement>('.ui-dropdown__item') ?? []) revealRow(row, false);
-    const shown = panel.current?.querySelector<HTMLElement>('.ui-dropdown__item.is-active');
-    if (shown) revealRow(shown, true);
-  }, [sx, open, active]);
-
   /* #572: the panel hangs from its trigger, so a trigger near either edge of the
    * screen opened its 240px panel off it — `align` chooses which side is clipped
    * and nothing measured the view. The arithmetic is the kit's own, asked rather
@@ -796,8 +780,6 @@ export function Dropdown({
       ...away.props,
       ...(sx ? { id: rowIds.get(entry), hidden: hiddenBy(entry) || undefined } : null),
       onClick: (e: ReactMouseEvent) => choose(entry, e),
-      onFocus: (e) => revealRow(e.currentTarget, true),
-      onBlur: (e) => revealRow(e.currentTarget, false),
       children: <RowContent entry={entry} ticked={!multiple && (asOption || slotted)} box={multiple} sign={away.sign} />,
     };
     if (entry.actions || entry.onArchive) {

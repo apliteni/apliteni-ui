@@ -109,6 +109,48 @@ test('the hover-outline gate fails when a hover rule paints an outline', () => {
   assert.equal(edged, true);
 });
 
+// A cut row keeps its label and description on one line with an ellipsis, and the active
+// row — keyboard focus, the search field's active row, or a hovered or pressed row — wraps
+// both to show the full text, so it never scrolls sideways. The declaration is read, not
+// the paint: jsdom lays nothing out.
+const LINE_SELECTORS = ['.ui-dropdown__label', '.ui-dropdown__desc'];
+const oneLineBodies = (text) => rules(text).filter(([, head]) =>
+  splitSelectorList(head).some((h) => LINE_SELECTORS.includes(h.trim())))
+  .map(([, , body]) => body);
+const WRAP_SELECTOR = '.ui-dropdown__item:is(:focus-visible, .is-active, :hover, :active) :is(.ui-dropdown__label, .ui-dropdown__desc)';
+const wrapBody = (text) => rules(text).flatMap(([, head, body]) =>
+  splitSelectorList(head).some((h) => h.trim() === WRAP_SELECTOR) ? [body] : []).join('\n');
+
+test('a cut row ends one line in an ellipsis and never scrolls sideways (#1243)', () => {
+  const bodies = oneLineBodies(css);
+  assert.equal(bodies.length, 2, `found ${bodies.length} label and description rules`);
+  for (const body of bodies) {
+    assert.match(body, /overflow:\s*hidden/, 'the cut line hides its overflow');
+    assert.doesNotMatch(body, /overflow-x:\s*auto/, 'the cut line never scrolls sideways');
+    assert.match(body, /text-overflow:\s*ellipsis/, 'the cut line ends in an ellipsis');
+    assert.match(body, /white-space:\s*nowrap/, 'the cut line stays on one line');
+  }
+});
+
+test('the active row wraps its label and description to show the whole text (#1243)', () => {
+  const body = wrapBody(css);
+  assert.ok(body, 'no rule wraps the active row');
+  assert.match(body, /white-space:\s*normal/, 'the active row wraps onto more lines');
+  assert.match(body, /overflow:\s*visible/, 'the active row shows the whole text');
+});
+
+test('the one-line gate fails when the cut line goes back to a sideways scroll', () => {
+  const back = css.replaceAll('overflow: hidden; text-overflow: ellipsis; white-space: nowrap;', 'overflow-x: auto; text-overflow: ellipsis; white-space: nowrap;');
+  assert.notEqual(back, css, 'the mutation found nothing to change');
+  assert.ok(oneLineBodies(back).some((b) => /overflow-x:\s*auto/.test(b)), 'the cut line still hides its overflow');
+});
+
+test('the wrap gate fails when the active row stops wrapping', () => {
+  const back = css.replace('white-space: normal;', 'white-space: nowrap;');
+  assert.notEqual(back, css, 'the mutation found nothing to change');
+  assert.equal(/white-space:\s*normal/.test(wrapBody(back)), false, 'the active row still wraps');
+});
+
 // #824: the account menu's rows wrote their own hover edge and an outset ring, and the
 // tests above read only dropdown.css, so they never saw it. These read every sheet the
 // package ships. A menu row is found, not listed: a row class (`.ui-dropdown__item`, or

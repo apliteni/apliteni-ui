@@ -1,4 +1,4 @@
-import { Fragment, useId, useLayoutEffect, useRef, type FocusEvent as ReactFocusEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
+import { Fragment, useId, useLayoutEffect, useRef, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
 import { icon, dropdownValuesText } from '@apliteni/apliteni-ui';
 import { Avatar } from './primitives/Avatar';
 import { Button } from './primitives/Button';
@@ -27,8 +27,6 @@ export type DropdownRowProps = {
   id?: string;
   hidden?: boolean;
   onClick: (e: ReactMouseEvent) => void;
-  onFocus?: (e: ReactFocusEvent<HTMLElement>) => void;
-  onBlur?: (e: ReactFocusEvent<HTMLElement>) => void;
   children: ReactNode;
 };
 

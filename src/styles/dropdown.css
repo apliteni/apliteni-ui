@@ -465,13 +465,16 @@
 .ui-dropdown__item:focus-visible { outline: var(--ring-scroll); outline-offset: var(--ring-scroll-offset); }
 .ui-dropdown__main { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 /* A row keeps its label and its description on one line: the panel fits its widest row,
-   and a narrower panel ends the line in an ellipsis. Only a cut row carries the title,
-   for the pointer; a touch reader swipes the line, and keyboard focus scrolls it to the
-   cut end. #1235 why: docs/components/actions.md#dropdown */
-.ui-dropdown__label { font-family: var(--font-sans); font-size: var(--text-sm); color: var(--strong); font-weight: var(--weight-normal); letter-spacing: 0.01em; min-width: 0; overflow-x: auto; scrollbar-width: none; text-overflow: ellipsis; white-space: nowrap; }
-.ui-dropdown__desc { font-size: var(--text-sm); color: var(--text); line-height: var(--line-detail); min-width: 0; overflow-x: auto; scrollbar-width: none; text-overflow: ellipsis; white-space: nowrap; }
-.ui-dropdown__label::-webkit-scrollbar,
-.ui-dropdown__desc::-webkit-scrollbar { display: none; }
+   and a narrower panel ends the line in an ellipsis. The active row — the one with
+   keyboard focus, the search field's active row, or the hovered or pressed row — wraps
+   both to show the full text, and only a cut row carries the title.
+   #1238 why: docs/components/actions.md#dropdown */
+.ui-dropdown__label { font-family: var(--font-sans); font-size: var(--text-sm); color: var(--strong); font-weight: var(--weight-normal); letter-spacing: 0.01em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-dropdown__desc { font-size: var(--text-sm); color: var(--text); line-height: var(--line-detail); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-dropdown__item:is(:focus-visible, .is-active, :hover, :active) :is(.ui-dropdown__label, .ui-dropdown__desc) {
+  white-space: normal;
+  overflow: visible;
+}
 .ui-dropdown__ic { display: inline-flex; flex: none; /* muted-ink: glyph — option icon */ color: var(--muted); }
 .ui-dropdown__ic svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.1; }
 

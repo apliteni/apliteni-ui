@@ -9,6 +9,7 @@ import { render, screen, cleanup, within, fireEvent, act } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, vi } from 'vitest';
+import axe from 'axe-core';
 import { dropdownMatch, filterPanelFit } from '@apliteni/apliteni-ui';
 import { Dropdown, type DropdownProps, type DropdownEntry } from './Dropdown';
 import { Field } from './Field';
@@ -2138,43 +2139,14 @@ describe('a person mark in the rows and the trigger', () => {
   });
 });
 
-it('scrolls the cut end of a one-line label and description into view on focus, and rests on blur', () => {
-  const { container } = render(<Dropdown variant="menu" defaultOpen items={[{
-    label: 'A long label the panel clips to one line', value: 'a',
-    description: 'A long description the panel clips to one line',
-  }]} />);
-  const [row] = rowsOf(container.querySelector('.ui-dropdown')!);
-  const label = row.querySelector<HTMLElement>('.ui-dropdown__label')!;
-  const desc = row.querySelector<HTMLElement>('.ui-dropdown__desc')!;
-  // Why: jsdom lays nothing out, so the cut lengths are written here as the browser would report them.
-  Object.defineProperties(label, { scrollWidth: { value: 456 } });
-  Object.defineProperties(desc, { scrollWidth: { value: 200 } });
-  row.focus();
-  expect(label.scrollLeft).toBe(456);
-  expect(desc.scrollLeft).toBe(200);
-  row.blur();
-  expect(label.scrollLeft).toBe(0);
-  expect(desc.scrollLeft).toBe(0);
-});
-
-it('in a search panel the active row reveals its cut line while the focus stays in the field', async () => {
-  // Why: jsdom lays nothing out, so each line's cut length is mocked and the reveal is read off scrollLeft.
-  vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
-    return this.classList.contains('ui-dropdown__label') ? 456 : this.classList.contains('ui-dropdown__desc') ? 200 : 0;
-  });
-  const user = userEvent.setup();
-  const { container } = render(<Dropdown ariaLabel="Owner" variant="select" search defaultOpen items={[
-    { label: 'A long first row the panel cuts', value: 'a' },
-    { label: 'A long second row the panel cuts', value: 'b' },
-  ]} />);
-  const field = container.querySelector<HTMLInputElement>('.ui-dropdown__search-input')!;
-  const [first, second] = rowsOf(container.querySelector('.ui-dropdown')!);
-  expect(document.activeElement).toBe(field);
-  expect(first.querySelector<HTMLElement>('.ui-dropdown__label')!.scrollLeft).toBe(456);
-  await user.keyboard('{ArrowDown}');
-  expect(document.activeElement).toBe(field);
-  expect(first.querySelector<HTMLElement>('.ui-dropdown__label')!.scrollLeft).toBe(0);
-  expect(second.querySelector<HTMLElement>('.ui-dropdown__label')!.scrollLeft).toBe(456);
+it('the open option-width search panel passes axe', async () => {
+  const { container } = render(<Dropdown ariaLabel="Category" size="sm" search defaultOpen items={[
+    'Bank fees',
+    'Insurance',
+    'Fees for equipment rental, maintenance, inspection and repair contracts',
+    'Legal, accounting and professional services for regional offices and field teams',
+  ].map((label) => ({ label, value: label }))} />);
+  expect((await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
 });
 
 it('measures new options while a search is open, rounds their width up and keeps the query', () => {
