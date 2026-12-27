@@ -27,7 +27,6 @@ const features = [
   { icon: 'shield', tone: 'ui-badge--danger', title: 'Access you control', body: 'Consent screens, per-agent tokens, one-click revoke. You always see who can read what.' },
   { icon: 'compass', tone: '', title: 'Clear direction', body: 'Product units, superconnectors, governance — the whole model in one navigable place.' },
   { icon: 'layers', tone: 'ui-badge--warn', title: 'Deck or text', body: 'The same content as an animated deck or as long-form text.' },
-  { icon: 'globe', tone: 'ui-badge--success', title: 'English & Russian', body: 'The whole surface localises, so the team reads it in the language they think in.' },
   { icon: 'bolt', tone: '', title: 'Versioned', body: 'The live version is at the root. Each archive keeps its own path.' },
 ] as const;
 
@@ -38,8 +37,6 @@ function FeatureDemo({ index }: { index: number }) {
   if (index === 2) return <><Badge variant="info">Units</Badge><Badge variant="info">Connectors</Badge><Badge variant="info">Governance</Badge></>;
   if (index === 3) return <Segmented label="View" size="sm" options={[{ label: 'Deck', value: 'deck' }, { label: 'Text', value: 'text' }]}
     value={choice === 0 ? 'deck' : 'text'} onChange={(value) => setChoice(value === 'deck' ? 0 : 1)} />;
-  if (index === 4) return <Segmented label="Language" size="sm" options={[{ label: 'EN', value: 'en' }, { label: 'RU', value: 'ru' }]}
-    value={choice === 0 ? 'en' : 'ru'} onChange={(value) => setChoice(value === 'en' ? 0 : 1)} />;
   return <><code className="ui-code">phoenix.2026.002</code><Badge variant="live">Live</Badge></>;
 }
 
@@ -60,14 +57,12 @@ function LandingPage() {
   return <>
     <style>{`
       .landing-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-4); }
-      .landing-grid > :first-child, .landing-grid > :last-child { grid-column:span 2; }
-      .landing-grid > :nth-child(2) { grid-row:span 2; }
+      .landing-grid > :first-child { grid-column:span 2; }
       .landing-cell { display:flex; flex-direction:column; }
       .landing-demo { margin-top:auto; display:flex; align-items:center; gap:var(--space-2); flex-wrap:wrap; }
       @media (max-width:720px) {
         .landing-grid { grid-template-columns:1fr; }
-        .landing-grid > :first-child, .landing-grid > :last-child { grid-column:auto; }
-        .landing-grid > :nth-child(2) { grid-row:auto; }
+        .landing-grid > :first-child { grid-column:auto; }
       }
     `}</style>
     <TopBar word="Strategy" brandHref="#top"

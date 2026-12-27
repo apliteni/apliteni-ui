@@ -14,7 +14,7 @@ export const PermissionDenied: StoryObj<typeof Denied> = {
       <Card>
         <Denied
           title="You don’t have access to this report"
-          sub="Finance reports are visible to the finance and admin roles. Your token reads the account only."
+          sub="Only finance and admin roles can open this report."
           need="reports.read"
         >
           <Button variant="primary" icon="mail">Request access</Button>

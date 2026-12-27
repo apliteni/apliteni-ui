@@ -34,7 +34,7 @@ type Tone = 'success' | 'pending' | 'danger';
 // from the showcase it draws. Two figures, because a specimen cell is under 28rem.
 type Figure = { label: string; value: string; delta: { value: string; tone?: 'good' | 'bad' }; trend: string };
 const Cashflow = ({ id }: { id: string }) => <StatBand id={id} stats={(cashflowStats('1Y', true) as Figure[]).slice(0, 2)
-  .map(figure => ({ ...figure, delta: { ...figure.delta, basis: 'vs prior year' }, trend: <Raw html={figure.trend} /> }))} />;
+  .map(figure => ({ ...figure, delta: { ...figure.delta, basis: 'against the prior year' }, trend: <Raw html={figure.trend} /> }))} />;
 
 const LedgerTable = ({ label = 'Sales' }: { label?: string }) => <div className="ui-table-scroll" role="region" aria-label={label} tabIndex={0}>
   <table className="ui-table ui-table--dense ui-table--zebra">
@@ -137,7 +137,7 @@ const KINDS = () => <div className="gd-stage">
       steps={[...Object.entries(CASH_STEPS[h]).map(([label, value]) => ({ label, value })), { label: 'Closing', kind: 'total' as const }]} />} />
   {/* The kit draws a spark only as the trend of a stat figure, so it has no head and no switch. */}
   <StatBand id="gd-kind-spark" stats={[{ label: 'Sales', value: kFig(sum(SALES_K)),
-    delta: { value: change(sum(SALES_K), SALES_LATE_2025), tone: 'good', basis: `vs ${HALVES[1].toLowerCase()}` },
+    delta: { value: change(sum(SALES_K), SALES_LATE_2025), tone: 'good', basis: `against ${HALVES[1].toLowerCase()}` },
     trend: <Chart variant="spark" title="Sales by month, as a spark" periods={HALF_MONTHS[0]}
       series={[{ id: 'sales', name: 'Sales', values: SALES_K, shape: 'line', tone: 'accent' }]} format={netK} /> }]} />
 </div>;
