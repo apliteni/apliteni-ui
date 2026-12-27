@@ -43,16 +43,20 @@ const GROUPS = [
 
 const StepRow = () => {
   const [open, setOpen] = useState('check');
+  const final: WizardFinal = { id: 'check', label: 'Check', action: 'Start payouts', onAction: () => {}, reason: 'Payouts start after each step is done.',
+    content: <WizardCheck groups={GROUPS.map(group => ({ ...group, onEdit: () => setOpen(group.id) }))} /> };
   return <main className="ui-app__main">
     <h1>Track payout setup</h1>
     <div className="ui-app__body">
       <Card>
-        <Wizard label="Payout setup steps" form="row" focusAfterAction open={open} onOpenChange={setOpen}
+        <Wizard label="Payout setup steps" form="row" focusAfterAction showFinalAction={false} open={open} onOpenChange={setOpen}
           steps={GROUPS.map(group => ({ id: group.id, label: group.name, state: 'done', content: <KeyValueList rows={group.facts} /> }))}
-          final={{ id: 'check', label: 'Check', action: 'Start payouts', onAction: () => {}, reason: 'Payouts start after each step is done.',
-            content: <WizardCheck groups={GROUPS.map(group => ({ ...group, onEdit: () => setOpen(group.id) }))} /> }} />
+          final={final} />
       </Card>
     </div>
+    <WizardActions>
+      <WizardFinalAction ready final={final} />
+    </WizardActions>
   </main>;
 };
 
@@ -186,24 +190,26 @@ const AddMemberWalk = ({ open, reached, busy = false }: { open: string; reached:
     content: <WizardCheck groups={groups} />,
   };
 
-  return <><AddMemberStyle /><main className="ui-app__main add-member__column">
-    <BackLink href="#members" label="Members" />
-    <div className="add-member__head">
-      <h1>Add member</h1>
-      <p className="ui-app__sub add-member__lead">Set up a new member&rsquo;s access in a few steps.</p>
+  return <><AddMemberStyle /><main className="ui-app__main">
+    <div className="add-member__column">
+      <BackLink href="#members" label="Members" />
+      <div className="add-member__head">
+        <h1>Add member</h1>
+        <p className="ui-app__sub add-member__lead">Set up a new member&rsquo;s access in a few steps.</p>
+      </div>
+      <div className="ui-app__body">
+        <Card elevation="raised">
+          <Wizard label="Add member steps" form="row" showFinalAction={false} open={step} onOpenChange={setStep}
+            steps={MEMBER_STEPS.map((item, index) => ({ id: item.id, label: item.label, sub: item.sub, state: states[index], content: panel(item.id, index) }))}
+            final={memberFinal} />
+        </Card>
+      </div>
+      <WizardActions back={step !== 'person' && <Button variant="secondary" disabled={running} onClick={() => back(step)}>Back</Button>}>
+        {step === 'review'
+          ? <WizardFinalAction ready={ready} final={memberFinal} />
+          : <Button type="submit" form={`add-member-form-${step}`} variant="primary">Continue</Button>}
+      </WizardActions>
     </div>
-    <div className="ui-app__body">
-      <Card elevation="raised">
-        <Wizard label="Add member steps" form="row" showFinalAction={false} open={step} onOpenChange={setStep}
-          steps={MEMBER_STEPS.map((item, index) => ({ id: item.id, label: item.label, sub: item.sub, state: states[index], content: panel(item.id, index) }))}
-          final={memberFinal} />
-      </Card>
-    </div>
-    <WizardActions back={step !== 'person' && <Button variant="secondary" disabled={running} onClick={() => back(step)}>Back</Button>}>
-      {step === 'review'
-        ? <WizardFinalAction ready={ready} final={memberFinal} />
-        : <Button type="submit" form={`add-member-form-${step}`} variant="primary">Continue</Button>}
-    </WizardActions>
   </main></>;
 };
 

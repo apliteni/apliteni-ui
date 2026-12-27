@@ -129,6 +129,8 @@
 .ui-wizard__row > .ui-wizard__item--current + .ui-wizard__item::before {
   background: linear-gradient(to right, var(--accent) 0 50%, var(--border-strong) 50% 100%);
 }
+/* A done step the reader passed on the way back stays grey after the open step. */
+.ui-wizard__row > .ui-wizard__item--current ~ .ui-wizard__item--done + .ui-wizard__item::before { background: var(--border-strong); }
 .ui-wizard__row .ui-wizard__step {
   height: 100%;
   width: 100%;
@@ -173,7 +175,7 @@
 .ui-wizard--row > .ui-wizard__final { align-self: stretch; padding-top: var(--space-6); border-top: 1px solid var(--border); }
 .ui-wizard--row > .ui-wizard__final { margin-top: var(--space-6); }
 
-.ui-wizard__actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-6); }
+.ui-wizard__actions { display: flex; align-items: flex-end; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-6); }
 .ui-wizard__actions > :first-child:not(:last-child) { margin-inline-end: auto; }
 .ui-wizard__final-action { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
 .ui-wizard__actions .ui-wizard__final-action { align-items: flex-end; }

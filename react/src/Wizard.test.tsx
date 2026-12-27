@@ -297,6 +297,41 @@ it('in the Add member row, clearing a required value from Review disables Add me
   expect(screen.getByRole('button', { name: 'Add member' })).toBeDisabled();
 });
 
+it('in the Add member row, a step passed on the way back stays done but fills no line past the open step', () => {
+  const { AddMemberReady } = composeStories(stories);
+  render(<AddMemberReady />);
+  fireEvent.click(screen.getByRole('button', { name: /^1\. Person, Done, step 1 of 4$/ }));
+  expect(screen.getByRole('button', { name: /^1\. Person, Current, step 1 of 4$/ })).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByRole('button', { name: /^2\. Role, Done, step 2 of 4$/ })).toBeTruthy();
+  expect(screen.getByRole('button', { name: /^3\. Start, Done, step 3 of 4$/ })).toBeTruthy();
+  expect(css).toMatch(/\.ui-wizard__row > \.ui-wizard__item--current ~ \.ui-wizard__item--done \+ \.ui-wizard__item::before \{ background: var\(--border-strong\); \}/);
+});
+
+it('keeps every row story action under the card, with the wizard final action off', () => {
+  const { FinalCheck, AddMemberPerson, AddMemberReady, AddMemberBusy } = composeStories(stories);
+  for (const Story of [FinalCheck, AddMemberPerson, AddMemberReady, AddMemberBusy]) {
+    const { unmount } = render(<Story />);
+    const card = document.querySelector('.ui-card');
+    expect(card).toBeTruthy();
+    expect(card!.querySelector('.ui-wizard__final')).toBeNull();
+    const actions = document.querySelector('.ui-wizard__actions');
+    expect(actions).toBeTruthy();
+    expect(card!.contains(actions)).toBe(false);
+    unmount();
+  }
+});
+
+it('in the Add member row, the 600px column wraps the page content, not the padded main', () => {
+  const { AddMemberReady } = composeStories(stories);
+  const { container } = render(<AddMemberReady />);
+  const main = container.querySelector('.ui-app__main')!;
+  expect(main.classList.contains('add-member__column')).toBe(false);
+  const column = main.querySelector(':scope > .add-member__column');
+  expect(column).toBeTruthy();
+  expect(column!.querySelector('.ui-card')).toBeTruthy();
+  expect(column!.querySelector('.ui-wizard__actions')).toBeTruthy();
+});
+
 it('in the Add member row, the page frame and the step headings hold the heading order', () => {
   const { AddMemberReady } = composeStories(stories);
   render(<AddMemberReady />);
@@ -360,6 +395,10 @@ it('WizardFinalAction puts the reason above the action in one column', () => {
   const block = container.querySelector('.ui-wizard__final-action')!;
   expect(block).toBeTruthy();
   expect([...block.children].map(child => child.tagName)).toEqual(['P', 'BUTTON']);
+});
+
+it('keeps Back and the final action on one bottom edge, the reason above', () => {
+  expect(css).toMatch(/\.ui-wizard__actions \{ display: flex; align-items: flex-end; justify-content: flex-end; gap: var\(--space-3\); margin-top: var\(--space-6\); \}/);
 });
 
 it('exports WizardFinalAction and WizardActions from the package entry', async () => {
