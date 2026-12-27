@@ -48,11 +48,12 @@ const DEFAULT_STOPWORD = 'abcdefghijklmnopqrstuvwxyz';
 // Security workflow's denylist greps tracked files for it followed by '='.
 const DEPLOY_VAR = ['LESSLY', 'DEPLOY', 'TOKEN'].join('_');
 
-// The fabricated "shown once" value in Access.stories.js, which the [allowlist]
-// regexes exempt by exact string. Assembled for the same reason as everything
-// else here: written whole it would be a credential-shaped literal in a tracked
-// file, and the point of this file is that it contains none.
-const STORY_PLACEHOLDER = ['apli', 'sk', 'live', ['9f2c4b7e', '1a06d8f3', 'c5b2e9a1', 'd4f70c83'].join('')].join('_');
+// The fabricated demo key in Access.stories.tsx. Assembled for the same reason
+// as everything else here: written whole it would be a credential-shaped literal
+// in a tracked file, and the point of this file is that it contains none. The
+// key_live_ prefix names no vendor, so the key stays clean with no [allowlist]
+// entry; the case below asserts that.
+const STORY_PLACEHOLDER = ['key', 'live', ['9f2c4b7e', '1a06d8f3', 'c5b2e9a1', 'd4f70c83'].join('')].join('_');
 
 /**
  * A deterministic hash stream, so a failure is reproducible and every payload
@@ -454,14 +455,15 @@ const CASES = [
     body: note('ops@acme.io'),
   },
   {
-    // The one entry whose suppression is invisible to `ours`: no rule of ours
-    // matches this shape, upstream's generic-api-key does, and `forbidden` is
-    // how a case can say so. See the note on `forbidden` above.
-    file: 'access-demo.stories.js',
+    // The fabricated demo key in the shape Access.stories.tsx really shows it.
+    // It must stay clean because the key_live_ prefix names no vendor; this is
+    // the regression guard for the round that picked up Stripe's `sk_live_`
+    // prefix and turned the tree scan red.
+    file: 'access-demo.stories.tsx',
     ours: null,
-    forbidden: ['generic-api-key'],
-    why: 'the fabricated “shown once” value in Access.stories.js — exempt by exact string, not by shape',
-    body: `export const Access = { args: { apiKey: '${STORY_PLACEHOLDER}' } };\n`,
+    forbidden: ['generic-api-key', 'stripe-access-token'],
+    why: 'the fabricated demo key in its story shape — clean by a general key_live_ prefix that names no vendor',
+    body: `<Snippet label="Report reader" reveal code="${STORY_PLACEHOLDER}" copyLabel="Copy key" />\n`,
   },
 
   // ── Path allowlist, both directions ───────────────────────────────────────

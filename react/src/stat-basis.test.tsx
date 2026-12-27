@@ -83,7 +83,7 @@ describe('stat basis: fixtures', () => {
   it('the Dashboard period basis is a label all three changes describe', () => {
     const box = mountElement(<FinanceDashboard />);
     const basis = box.querySelector('#fd-period-basis');
-    assert.equal(basis?.textContent.trim(), 'vs. previous 12 months');
+    assert.equal(basis?.textContent.trim(), 'against the previous 12 months');
     const deltas = [...box.querySelectorAll('.ui-stat__delta')];
     assert.equal(deltas.length, 3);
     for (const d of deltas) assert.equal(d.getAttribute('aria-describedby'), 'fd-period-basis');

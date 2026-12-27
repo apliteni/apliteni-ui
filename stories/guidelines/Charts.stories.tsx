@@ -24,7 +24,7 @@ const content = await loadGuideline('charts.md', new URL('../../guidelines/chart
 /* ---- Figures ------------------------------------------------------------- */
 
 const Stage = ({ children }: { children: ReactNode }) => <div className="gs-stage">{children}</div>;
-const BASIS = 'vs. previous 12 months';
+const BASIS = 'against the previous 12 months';
 // A change with a basis of its own keeps it, and takes no tooltip.
 const Band = ({ id, stats, children }: { id: string; stats: StatBandProps['stats']; children?: ReactNode }) => <Stage>
   <p className="ui-sr" id={`${id}-basis`}>{BASIS}</p>
@@ -59,10 +59,10 @@ const OpenTip = ({ label }: { label: string }) => {
 const SALES = [52.1, 53.4, 52.8, 55.0, 56.2, 55.9, 57.8, 58.4, 58.0, 59.6, 60.3, 61.9];
 type Tone = 'good' | 'bad';
 const toned = (id: string, tones: (Tone | undefined)[]) => <Band id={id} stats={[
-  { label: 'Income', value: '€ 6,459,401', delta: { value: '+47.1%', tone: tones[0] } },
-  { label: 'Cost', value: '€ 4,127,880', delta: { value: '+12.4%', tone: tones[1] } },
-  { label: 'Net cashflow', value: '+€ 2,331,521', delta: { value: '+168.0%', tone: tones[2] } },
-  { label: 'Unclassified', value: '€ 84,210', delta: { value: '−61.8%', tone: tones[3] } },
+  { label: 'Income', value: '€ 64,594', delta: { value: '+47.1%', tone: tones[0] } },
+  { label: 'Cost', value: '€ 41,279', delta: { value: '+12.4%', tone: tones[1] } },
+  { label: 'Net cashflow', value: '+€ 23,315', delta: { value: '+168.0%', tone: tones[2] } },
+  { label: 'Unclassified', value: '€ 842', delta: { value: '−61.8%', tone: tones[3] } },
 ]} />;
 const COLLECTED: StatBandProps['stats'] = [
   { label: 'Collected', value: '€ 284,600', delta: { value: '+8.2%' } },
@@ -271,7 +271,7 @@ const specimens = [
   { id: 'contents', do: () => <BalanceOpen />, dont: () => <BalanceOpen text={{
     label: 'Cash balance, all entities, EUR, including pending settlements, October 2025',
     value: eur(CASH_BALANCE[HOT]),
-    detail: '−9.6% on September and +12.1% on October 2024, with 3 invoices pending. '
+    detail: '−9.6% on September and +12.1% on October 2024, with 3 orders pending. '
       + 'Click the point to open the transactions.',
   }} /> },
   { id: 'on-touch', do: () => <Tapped open />, dont: () => <Tapped open={false} /> },

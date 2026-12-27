@@ -178,7 +178,7 @@ describe('link underline: a lone link', () => {
     return result;
   };
   it('has no underline on a Stat band figure and keeps it on a link in a dialog or a value list', () => {
-    expect([lone('./StatBand.stories.tsx:Band', '€ 6,459,401'),
+    expect([lone('./StatBand.stories.tsx:Band', '€ 64,594'),
       lone('./Modal.stories.tsx:CollapsedForm', 'Open full page'),
       lone('./KeyValueList.stories.tsx:OneColumn', 'View invoice')]).toEqual([false, true, true]);
   });
