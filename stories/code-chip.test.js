@@ -198,11 +198,19 @@ const ladder = new Set(rulesIn('src/tokens/tokens.css')
   .flatMap((rule) => [...own(rule).keys()]));
 const written = new Set(grounds.flatMap(({ paint, selector }) => [paint, pickFor(selector) ?? '']
   .flatMap((value) => [...namesRead(value, tokensFor('dark'))])).filter((name) => ladder.has(name)));
-const contexts = [{ where: 'the page', overrides: new Map() },
+const inkWritten = new Set(rulesIn('src/styles/code.css')
+  .flatMap((rule) => [...rule.body.matchAll(/(?:^|;)\s*color\s*:\s*([^;]+)/g)]
+    .flatMap(([, value]) => [...namesRead(value.trim(), tokensFor('dark'))]))
+  .filter((name) => ladder.has(name)));
+const contexts = [{ where: 'the page', selector: ':root', overrides: new Map() },
   ...sheets.filter((rule) => !isRoot(rule))
     .map((rule) => ({ rule, overrides: new Map([...own(rule)].filter(([name]) => written.has(name))) }))
     .filter(({ overrides }) => overrides.size)
-    .map(({ rule, overrides }) => ({ where: `inside ${rule.selector}`, overrides }))];
+    .map(({ rule, overrides }) => ({ where: `inside ${rule.selector}`, selector: rule.selector, overrides }))];
+const inkScopes = sheets.filter((rule) => !isRoot(rule) && [...own(rule).keys()].some((name) => inkWritten.has(name)));
+const blockInksIn = (selector) => new Map(inkScopes
+  .filter((rule) => selectorsOf(rule.selector).includes(`${selector} .ui-snippet`))
+  .flatMap((rule) => [...own(rule)].filter(([name]) => inkWritten.has(name))));
 
 const varsFor = (theme, overrides) => new Map([...tokensFor(theme), ...overrides]);
 
@@ -275,7 +283,7 @@ const LEDGER = [{
   // 3579 -> 4168: #1065 writes --selected-fill into the selected rows, and --selected-fill
   // becomes a ground token, so the floating panels that re-point it add a seventh context;
   // every wash-over-ground pair in light is re-measured there.
-  count: 4290,
+  count: 5534,
   worst: 1.0982364,
   why: 'The white page (#850) lifts every translucent wash and status fill toward white in '
     + 'LIGHT, and the kit\'s rule against a grey chip (#455) leaves no reading surface that '
@@ -359,7 +367,7 @@ test('the chip gate discovers every ground, wash, context and theme', () => {
   // chips to the page's (#1009).
   // 7: #1065 writes --selected-fill into the selected rows, so the floating panels that
   // re-point it hand the rows a second fill and become a context of their own.
-  assert.equal(contexts.length, 7, 'a container re-points a ground variable; say what a chip inside it takes');
+  assert.equal(contexts.length, 9, 'a container re-points a ground variable; say what a chip inside it takes. #1228 adds the eighth and ninth: a Confirm body and a Modal body re-point --table-bg and --table-code-bg to the dialog\'s ground');
   assert.ok(grounds.some(({ selector }) => selector === ':root'), 'the page is a painted ground and is measured with the rest');
   for (const { file, selector } of grounds) {
     assert.ok(pickFor(selector), `${file}: ${selector} paints a ground and never hands an inline code chip a surface`);
@@ -581,8 +589,8 @@ const lowInks = (rules) => {
   for (const theme of THEMES) {
     const edge = edgeOf(theme);
     assert.ok(edge, `the block's shade colour is unreadable in ${theme}`);
-    for (const { where, overrides } of contexts) {
-      const vars = varsFor(theme, overrides);
+    for (const { where, selector, overrides } of contexts) {
+      const vars = varsFor(theme, new Map([...overrides, ...blockInksIn(selector)]));
       for (const pick of blockGrounds) {
         const flat = colourOf(pick, vars);
         assert.ok(flat, `${pick} is unreadable in ${theme}, ${where}`);
@@ -609,6 +617,35 @@ test('a code block\'s inks clear AA on every surface it is handed, except the re
   assert.equal(inks.get('light').get('.f'), 'var(--chip-info-ink)');
   assert.equal(blockGrounds.length, 5, 'a hand-off gives a code block a new surface; it is measured below');
   assert.deepEqual(lowInks(codeRules), ACCEPTED, 'a code ink misses 4.5:1, or an accepted failure moved or cleared');
+});
+
+test('a dialog body re-points the code inks on its code block alone, so a badge, an icon and a gradient keep their ink', () => {
+  for (const rule of inkScopes) {
+    for (const selector of selectorsOf(rule.selector)) {
+      assert.ok(contexts.some((context) => selector === `${context.selector} .ui-snippet`),
+        `${rule.file}: ${selector} re-points a code ink outside a code block of a measured context`);
+    }
+  }
+  const consumers = [['src/styles/badge.css', '.ui-badge--info', 'color'],
+    ['src/styles/callout.css', '.ui-callout--info .ui-callout__icon', 'color'],
+    ['react/src/ProposedValue.css', '.ui-proposed__text', 'background-image']];
+  for (const body of ['.ui-confirm__body', '.rx-modal__body']) {
+    assert.deepEqual([...blockInksIn(body).keys()].sort(), ['--chip-info-ink', '--purple-mid'], `${body} hands its code block no AA inks`);
+    const declared = new Map(sheets.filter((rule) => selectorsOf(rule.selector).includes(body)).flatMap((rule) => [...own(rule)]));
+    for (const [file, selector, property] of consumers) {
+      const value = new RegExp(`(?:^|;)\\s*${property}\\s*:\\s*([^;]+)`)
+        .exec(rulesIn(file).find((rule) => rule.selector === selector)?.body ?? '')?.[1].trim();
+      assert.ok(value && referencesIn(value).length, `${file}: ${selector} reads no ink from ${property}`);
+      for (const theme of THEMES) {
+        for (const name of referencesIn(value)) {
+          const outside = colourOf(`var(${name})`, tokensFor(theme));
+          assert.ok(outside, `${name} is unreadable in ${theme}`);
+          assert.deepEqual(colourOf(`var(${name})`, varsFor(theme, declared)), outside,
+            `${theme}: ${selector} takes another ${name} inside ${body} than outside it`);
+        }
+      }
+    }
+  }
 });
 
 test('the code ink gate takes the winning ink per theme and refuses a shape it cannot read', () => {

@@ -126,6 +126,7 @@
 .ui-snippet:not(.ui-snippet--reveal) pre .s { color: var(--chip-success-ink); }
 .ui-snippet:not(.ui-snippet--reveal) pre :is(.f, .u) { color: var(--chip-info-ink); }
 .ui-snippet pre .c { color: var(--text); font-style: italic; }
+.ui-confirm__body .ui-snippet { --purple-mid: var(--code-keyword-ink); --chip-info-ink: var(--code-info-ink); }
 
 /* Reveal: a live secret/token, tinted green */
 .ui-snippet--reveal {
