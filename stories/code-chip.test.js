@@ -202,11 +202,15 @@ const inkWritten = new Set(rulesIn('src/styles/code.css')
   .flatMap((rule) => [...rule.body.matchAll(/(?:^|;)\s*color\s*:\s*([^;]+)/g)]
     .flatMap(([, value]) => [...namesRead(value.trim(), tokensFor('dark'))]))
   .filter((name) => ladder.has(name)));
-const contexts = [{ where: 'the page', overrides: new Map() },
+const contexts = [{ where: 'the page', selector: ':root', overrides: new Map() },
   ...sheets.filter((rule) => !isRoot(rule))
-    .map((rule) => ({ rule, overrides: new Map([...own(rule)].filter(([name]) => written.has(name) || inkWritten.has(name))) }))
+    .map((rule) => ({ rule, overrides: new Map([...own(rule)].filter(([name]) => written.has(name))) }))
     .filter(({ overrides }) => overrides.size)
-    .map(({ rule, overrides }) => ({ where: `inside ${rule.selector}`, overrides }))];
+    .map(({ rule, overrides }) => ({ where: `inside ${rule.selector}`, selector: rule.selector, overrides }))];
+const inkScopes = sheets.filter((rule) => !isRoot(rule) && [...own(rule).keys()].some((name) => inkWritten.has(name)));
+const blockInksIn = (selector) => new Map(inkScopes
+  .filter((rule) => selectorsOf(rule.selector).includes(`${selector} .ui-snippet`))
+  .flatMap((rule) => [...own(rule)].filter(([name]) => inkWritten.has(name))));
 
 const varsFor = (theme, overrides) => new Map([...tokensFor(theme), ...overrides]);
 
@@ -585,8 +589,8 @@ const lowInks = (rules) => {
   for (const theme of THEMES) {
     const edge = edgeOf(theme);
     assert.ok(edge, `the block's shade colour is unreadable in ${theme}`);
-    for (const { where, overrides } of contexts) {
-      const vars = varsFor(theme, overrides);
+    for (const { where, selector, overrides } of contexts) {
+      const vars = varsFor(theme, new Map([...overrides, ...blockInksIn(selector)]));
       for (const pick of blockGrounds) {
         const flat = colourOf(pick, vars);
         assert.ok(flat, `${pick} is unreadable in ${theme}, ${where}`);
@@ -613,6 +617,35 @@ test('a code block\'s inks clear AA on every surface it is handed, except the re
   assert.equal(inks.get('light').get('.f'), 'var(--chip-info-ink)');
   assert.equal(blockGrounds.length, 5, 'a hand-off gives a code block a new surface; it is measured below');
   assert.deepEqual(lowInks(codeRules), ACCEPTED, 'a code ink misses 4.5:1, or an accepted failure moved or cleared');
+});
+
+test('a dialog body re-points the code inks on its code block alone, so a badge, an icon and a gradient keep their ink', () => {
+  for (const rule of inkScopes) {
+    for (const selector of selectorsOf(rule.selector)) {
+      assert.ok(contexts.some((context) => selector === `${context.selector} .ui-snippet`),
+        `${rule.file}: ${selector} re-points a code ink outside a code block of a measured context`);
+    }
+  }
+  const consumers = [['src/styles/badge.css', '.ui-badge--info', 'color'],
+    ['src/styles/callout.css', '.ui-callout--info .ui-callout__icon', 'color'],
+    ['react/src/ProposedValue.css', '.ui-proposed__text', 'background-image']];
+  for (const body of ['.ui-confirm__body', '.rx-modal__body']) {
+    assert.deepEqual([...blockInksIn(body).keys()].sort(), ['--chip-info-ink', '--purple-mid'], `${body} hands its code block no AA inks`);
+    const declared = new Map(sheets.filter((rule) => selectorsOf(rule.selector).includes(body)).flatMap((rule) => [...own(rule)]));
+    for (const [file, selector, property] of consumers) {
+      const value = new RegExp(`(?:^|;)\\s*${property}\\s*:\\s*([^;]+)`)
+        .exec(rulesIn(file).find((rule) => rule.selector === selector)?.body ?? '')?.[1].trim();
+      assert.ok(value && referencesIn(value).length, `${file}: ${selector} reads no ink from ${property}`);
+      for (const theme of THEMES) {
+        for (const name of referencesIn(value)) {
+          const outside = colourOf(`var(${name})`, tokensFor(theme));
+          assert.ok(outside, `${name} is unreadable in ${theme}`);
+          assert.deepEqual(colourOf(`var(${name})`, varsFor(theme, declared)), outside,
+            `${theme}: ${selector} takes another ${name} inside ${body} than outside it`);
+        }
+      }
+    }
+  }
 });
 
 test('the code ink gate takes the winning ink per theme and refuses a shape it cannot read', () => {

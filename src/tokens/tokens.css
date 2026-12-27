@@ -166,7 +166,7 @@
   --wash-code-bg: var(--bg);
   --code-chip-page: var(--surface);  /* a chip on the page takes the card */
   --code-chip-surface: var(--bg);    /* a chip in a painted container takes the page */
-  /* Why: no back-ref to --purple-mid or --chip-info-ink; a body re-points those to these. */
+  /* Why: no back-ref to --purple-mid or --chip-info-ink; a code block in a dialog body re-points those to these. */
   --code-keyword-ink: #bd8cff;
   --code-info-ink: var(--cyan);
   /* The auth page's branded ground, brand C: a 135-degree gradient a product may override. */
