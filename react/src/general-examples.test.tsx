@@ -16,3 +16,11 @@ it('the landing page keeps no language card', () => {
   const { container } = render(<Landing />);
   expect(container.textContent).not.toMatch(/English & Russian/);
 });
+
+it('the landing page keeps no Apliteni product case', () => {
+  const { container } = render(<Landing />);
+  expect(container.textContent).not.toMatch(/\bApliteni\b/i);
+  expect(container.textContent).not.toMatch(/phoenix/i);
+  expect(container.textContent).not.toMatch(/superconnector/i);
+  expect(container.textContent).toMatch(/Northwind/);
+});

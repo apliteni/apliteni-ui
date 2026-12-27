@@ -17,15 +17,15 @@ const meta: Meta = {
 export default meta;
 
 const VERSIONS: Version[] = [
-  { value: 'phoenix.2026.002', label: 'phoenix.2026.002', badge: 'live' },
-  { value: 'phoenix.2026.001', label: 'phoenix.2026.001', badge: 'archive' },
+  { value: 'v2.4', label: 'v2.4', badge: 'live' },
+  { value: 'v2.3', label: 'v2.3', badge: 'archive' },
 ];
 const VIEWS = [{ id: 'deck', label: 'Deck' }, { id: 'text', label: 'Text' }];
 
 const features = [
   { icon: 'plug', tone: 'ui-badge--info', title: 'Agent-ready', body: 'Connect any agent over MCP with a scoped, revocable token. Read the strategy programmatically.' },
   { icon: 'shield', tone: 'ui-badge--danger', title: 'Access you control', body: 'Consent screens, per-agent tokens, one-click revoke. You always see who can read what.' },
-  { icon: 'compass', tone: '', title: 'Clear direction', body: 'Product units, superconnectors, governance — the whole model in one navigable place.' },
+  { icon: 'compass', tone: '', title: 'Clear direction', body: 'Goals, owners and decisions — the whole strategy in one navigable place.' },
   { icon: 'layers', tone: 'ui-badge--warn', title: 'Deck or text', body: 'The same content as an animated deck or as long-form text.' },
   { icon: 'bolt', tone: '', title: 'Versioned', body: 'The live version is at the root. Each archive keeps its own path.' },
 ] as const;
@@ -34,10 +34,10 @@ function FeatureDemo({ index }: { index: number }) {
   const [choice, setChoice] = useState(0);
   if (index === 0) return <code className="ui-code">mcp connect --scope read</code>;
   if (index === 1) return <><Badge variant="live">Read-only</Badge><Button variant="danger" size="sm">Revoke</Button></>;
-  if (index === 2) return <><Badge variant="info">Units</Badge><Badge variant="info">Connectors</Badge><Badge variant="info">Governance</Badge></>;
+  if (index === 2) return <><Badge variant="info">Goals</Badge><Badge variant="info">Owners</Badge><Badge variant="info">Decisions</Badge></>;
   if (index === 3) return <Segmented label="View" size="sm" options={[{ label: 'Deck', value: 'deck' }, { label: 'Text', value: 'text' }]}
     value={choice === 0 ? 'deck' : 'text'} onChange={(value) => setChoice(value === 'deck' ? 0 : 1)} />;
-  return <><code className="ui-code">phoenix.2026.002</code><Badge variant="live">Live</Badge></>;
+  return <><code className="ui-code">v2.4</code><Badge variant="live">Live</Badge></>;
 }
 
 function FeatureCard({ item, index }: { item: typeof features[number]; index: number }) {
@@ -72,8 +72,8 @@ function LandingPage() {
       theme={<ThemeToggle />} />
     <main id="top">
       <section className="ui-hero">
-        <h1 className="ui-hero__title">Apliteni&apos;s UI-kit</h1>
-        <p className="ui-hero__sub">The Apliteni strategy as an animated deck, as long-form text and over MCP for your agents. All three read the same source.</p>
+        <h1 className="ui-hero__title">Northwind&apos;s strategy</h1>
+        <p className="ui-hero__sub">The Northwind strategy as an animated deck, as long-form text and over MCP for your agents. All three read the same source.</p>
         <div className="ui-hero__cta">
           <Button variant="primary" size="lg" icon="layers">Open the deck</Button>
           <Button variant="secondary" size="lg" iconRight="arrowRight">Read the text version</Button>
@@ -110,14 +110,14 @@ function LandingPage() {
         ] },
         { title: 'Developers', links: [
           { label: 'Connect over MCP', href: '#mcp' },
-          { label: 'GitHub', href: 'https://github.com/apliteni/apliteni-ui', target: '_blank' },
+          { label: 'GitHub', href: '#' },
         ] },
       ]}
       social={[
-        { label: 'GitHub', href: 'https://github.com/apliteni/apliteni-ui', icon: 'github' },
-        { label: 'Email', href: 'mailto:hi@apliteni.com', icon: 'mail' },
+        { label: 'GitHub', href: '#', icon: 'github' },
+        { label: 'Email', href: 'mailto:hello@example.com', icon: 'mail' },
       ]}
-      legal="© Apliteni Strategy" legalLinks={[{ label: 'Privacy', href: '#privacy' }, { label: 'Terms', href: '#terms' }]} />
+      legal="© Northwind" legalLinks={[{ label: 'Privacy', href: '#privacy' }, { label: 'Terms', href: '#terms' }]} />
   </>;
 }
 
