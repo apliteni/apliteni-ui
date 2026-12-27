@@ -139,6 +139,8 @@
   font-weight: var(--weight-normal);
   line-height: var(--line-body);
 }
+/* Why: a board card's title link is a control — the card's edge answers the pointer and the ring answers the keyboard, so the link shows no underline in each state. */
+.ui-card--movable .ui-card__title a { text-decoration: none; }
 .ui-card--movable .ui-card__body > .ui-badge { align-self: flex-start; }
 /* The card's action stands in a box one title line high, so its button sits on the centre
    of the first title line however many lines the title takes. The title line is --line-body. */
