@@ -577,6 +577,61 @@ test('the hover-fill check rejects a drawer row that sets the background shortha
   assert.equal(hoverShorthands(mutated).length, 1);
 });
 
+/**
+ * Each row state draws one full-width edge line where a line belongs and no double. A
+ * hovered row has one top and one bottom line, a selected row at rest has none, a selected
+ * hovered row keeps its fill and takes the same two lines, focus draws only the ring, the
+ * header drops its line over a hovered first row, and the last row keeps its bottom line. A
+ * double edge is a border or a third line on the same rule. #1235
+ *
+ * Limit: this reads the declarations of table.css, not the paint.
+ */
+const EDGE = /linear-gradient\(var\(--border-strong\), var\(--border-strong\)\)/g;
+const ruleBody = (css, selector) => {
+  const rule = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, sel]) => sel.includes(selector));
+  assert.ok(rule, `no rule holds ${selector}`);
+  return rule[2];
+};
+const edgeCount = (body) => (body.match(EDGE) || []).length;
+const hasBorder = (body) => /\bborder(?:-top|-bottom|-block)?\s*:/.test(body);
+
+function checkRowStateEdges(css) {
+  const failures = [];
+  const fullWidth = (body) => /background-size:\s*100%\s*1px/.test(body);
+  const hover = ruleBody(css, 'tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target) > :is(td, th)');
+  if (edgeCount(hover) !== 2 || !fullWidth(hover) || hasBorder(hover)) failures.push(`hover: ${edgeCount(hover)} lines, full width ${fullWidth(hover)}, border ${hasBorder(hover)}`);
+  const selectedHover = ruleBody(css, 'tbody tr:is(.is-current, :has(> .ui-table__selection :checked)):hover > :is(td, th)');
+  if (edgeCount(selectedHover) !== 2 || !fullWidth(selectedHover) || hasBorder(selectedHover)) failures.push(`selected hover: ${edgeCount(selectedHover)} lines`);
+  const selected = ruleBody(css, 'tbody tr:has(> .ui-table__selection :checked):not(.is-current) > :is(td, th)');
+  if (edgeCount(selected) !== 0 || hasBorder(selected)) failures.push(`selected: ${edgeCount(selected)} lines, border ${hasBorder(selected)}`);
+  const focus = ruleBody(css, 'tbody tr:focus-visible');
+  if (!/outline:\s*var\(--ring-scroll\)/.test(focus) || edgeCount(focus) !== 0 || hasBorder(focus)) failures.push('focus: ring missing or an edge added');
+  const header = ruleBody(css, 'thead:has(+ tbody > tr:first-child:hover:not(:where(.ui-table__empty))) > tr > th');
+  if (!/border-bottom-color:\s*transparent/.test(header)) failures.push('first row: the header keeps its line');
+  return failures;
+}
+
+test('each row state draws one full-width edge line and no double', () => {
+  assert.deepEqual(checkRowStateEdges(CSS), []);
+});
+
+test('the row-state edge check rejects a double, a missing or a doubled header edge', () => {
+  const doubled = CSS.replace('    background-color: var(--surface-3);\n    background-image:',
+    '    border-top: 1px solid var(--border-strong);\n    background-color: var(--surface-3);\n    background-image:');
+  assert.notEqual(doubled, CSS, 'the hover fill must exist to be doubled');
+  assert.notDeepEqual(checkRowStateEdges(doubled), [], 'a border on a hovered row must be rejected');
+  const missing = CSS.replace(
+    '    background-image: linear-gradient(var(--border-strong), var(--border-strong)), linear-gradient(var(--border-strong), var(--border-strong));\n    background-position: top, bottom;\n    background-size: 100% 1px;\n    background-repeat: no-repeat;\n    background-origin: border-box;',
+    '    background-image: linear-gradient(var(--border-strong), var(--border-strong));\n    background-position: top, bottom;\n    background-size: 100% 1px;\n    background-repeat: no-repeat;\n    background-origin: border-box;');
+  assert.notEqual(missing, CSS, 'the hover lines must exist to lose one');
+  assert.notDeepEqual(checkRowStateEdges(missing), [], 'a hovered row with one line must be rejected');
+  const headerKept = CSS.replace(
+    '.ui-table--hover:not(.ui-table--zebra) thead:has(+ tbody > tr:first-child:hover:not(:where(.ui-table__empty))) > tr > th {\n  border-bottom-color: transparent;\n}',
+    '.ui-table--hover:not(.ui-table--zebra) thead:has(+ tbody > tr:first-child:hover:not(:where(.ui-table__empty))) > tr > th {\n  border-bottom-color: var(--border);\n}');
+  assert.notEqual(headerKept, CSS, 'the header drop must exist to be kept');
+  assert.notDeepEqual(checkRowStateEdges(headerKept), [], 'a header line over a hovered first row must be rejected');
+});
+
 test('the linked end-cell check rejects a row table without its last-cell inset', () => {
   // The flat reading resolves --cell-edge and --cell-gap to the same 12px, so removing the
   // rule changes nothing it can see: the inset is zeroed instead.

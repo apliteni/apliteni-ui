@@ -675,9 +675,6 @@ it('holds the sort mark on the first line of a wrapped header', () => {
   expect(alignOf(centred)).toEqual(['center', 'center']);
 });
 
-// The 16px sort mark is top-aligned beside the header's 24px line box. Half the
-// difference as its top margin centres it on the first line's text, so the mark sits
-// the same beside a left and a numeric header. #1235
 // Limits: jsdom resolves the cascade, not layout, so this proves the declaration.
 it('centres the sort mark on the header text', () => {
   render(<DataTable columns={columns} rows={rows} selectable={false} pager={false} />);

@@ -18,9 +18,7 @@
    label to be what gives way, so the caret is still drawn. */
 .rx-sort { max-width: 100%; min-width: 0; }
 .rx-sort__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-/* Keep the sort mark in undiluted muted ink; see #131.
-   The button top-aligns both boxes to the header's line box, so the 16px mark
-   stands 4px above the first line's text. This margin centres it on that text. */
+/* Keep the sort mark in undiluted muted ink; see #131. */
 .rx-caret {
   margin-left: 2px;
   margin-top: calc((var(--line-body) - 16px) / 2);
