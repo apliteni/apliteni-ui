@@ -93,9 +93,10 @@
 .ui-dropdown.open > .ui-dropdown__trigger[aria-invalid="true"]:not(:focus-visible),
 .ui-dropdown__trigger[aria-invalid="true"],
 .ui-dropdown__trigger[aria-invalid="true"]:hover:not(:focus-visible) { --ui-dropdown-field-edge: var(--pink); border-color: var(--ui-dropdown-field-edge); }
-/* As a select: the edge keeps its ink, also on an invalid trigger, and the ring lies flush
-   outside it. #877 why: docs/foundations.md#the-focus-ring */
-.ui-dropdown__trigger:focus-visible { outline: var(--ring); outline-offset: 0; }
+/* As a select: the edge keeps its ink and the ring lies on it. An invalid trigger keeps its pink
+   edge inside the ring. why: docs/foundations.md#the-focus-ring */
+.ui-dropdown__trigger:focus-visible { outline: var(--ring); outline-offset: var(--ring-field-offset); }
+.ui-dropdown__trigger[aria-invalid="true"]:focus-visible { outline-offset: 0; }
 /* A menu's trigger is an action button, such as a row's menu, and keeps the button's gap. It
    sets the offset only, so a family's own ring rule keeps its line. #877 */
 .ui-dropdown__trigger[aria-haspopup="menu"]:focus-visible { outline-offset: var(--ring-offset); }
@@ -755,7 +756,7 @@
 
 .ui-dropdown__search-input::placeholder { /* muted-ink: placeholder — empty search field */ color: var(--muted); }
 .ui-dropdown__search-input:hover { --ui-dropdown-field-edge: var(--field-edge-hover); border-color: var(--ui-dropdown-field-edge); }
-.ui-dropdown__search-input:focus-visible { outline: var(--ring); outline-offset: 0; }
+.ui-dropdown__search-input:focus-visible { outline: var(--ring); outline-offset: var(--ring-field-offset); }
 
 /* The rows' own cap, read from the same property the panel reads: the `scroll`
    option lands on the list when there is a field above it. #489 */

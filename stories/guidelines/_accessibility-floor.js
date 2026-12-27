@@ -72,11 +72,11 @@ export const FIELD_MIN = 16;
 // It moved DOWN at #799: the danger Callout's action slot puts the ring on the
 // danger wash in dark, at 3.81 (default), 3.95 (phoenix) and 3.99 (ocean). The
 // ring still clears its 3:1 bar. The coordinator decided this for #799.
-// It moved UP at #860: the band is the text ink now, not the accent. The worst landing
-// is the same danger Callout's action slot in dark, at 9.19 under every accent, because
-// the ink does not follow the accent. The panel on the inverse ground that the React
-// gate lists as never drawn is left out.
-export const RING_FLOOR = 9.19;
+// It moved back DOWN at #1240: the band is the accent again. The worst landing is the
+// same danger Callout's action slot in dark, at 3.81 (default). The ring still clears its
+// 3:1 bar. The panel on the inverse ground that the React gate lists as never drawn is
+// left out.
+export const RING_FLOOR = 3.81;
 // DISABLED_FLOOR sits well above its bar for the same reason RING_FLOOR does.
 // It was 1.48 while a ledger held the gate open — #220 took the opacity out of
 // every disabled rule that has a label under it and gave the state a paint of

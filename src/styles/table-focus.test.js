@@ -773,8 +773,8 @@ const stickyRingClip = (css) => {
 
 test("a focused scroll region's sticky header leaves the ring's top band uncovered", () => {
   const clip = stickyRingClip(SHEETS);
-  const inset = /clip-path:\s*inset\(\s*calc\(var\(--ring-gap-width\)\s*\+\s*var\(--ring-width\)\)\s+0\s+0\s+0\s*\)/;
-  assert.match(clip, inset, "the header is cut by the band's gap plus its width, from the top only");
+  const inset = /clip-path:\s*inset\(\s*calc\(-1 \* var\(--ring-scroll-offset\)\)\s+0\s+0\s+0\s*\)/;
+  assert.match(clip, inset, "the header is cut by the depth of the inward band, from the top only");
 });
 
 test("the sticky-header ring check rejects a sheet without the clip", () => {

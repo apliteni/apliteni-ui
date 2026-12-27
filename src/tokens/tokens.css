@@ -359,20 +359,20 @@
      UNPAINTED, so the 2px between the control and the band is whatever surface the
      control is already standing on — which is what retired --ring-gap and the
      per-surface recomposition behind it, and what leaves forced colors a real outline
-     to repaint instead of a transparent stand-in. 1px band, 2px gap: Artur, #885.
-     The band is the text ink, not the accent: Artur, #860 (rev_3d9d6732c7f4).
+     to repaint instead of a transparent stand-in.
      why: docs/foundations.md#the-focus-ring */
-  --ring-width: 1px;
-  --ring-color: var(--text);
+  --ring-width: 2px;
+  --ring-color: var(--accent);
   --ring-gap-width: 2px;
   --ring: var(--ring-width) solid var(--ring-color);
   --ring-offset: var(--ring-gap-width);
-  /* What a scroll region inside a surface takes: the same band, drawn inward rather
-     than outward, because an inset shadow is painted under the box's own children and
-     a table scrolled under one erases it. Only the offset differs. Chosen by Artur on
-     #531 round r30. why: docs/foundations.md#the-focus-ring */
+  --ring-field-offset: -1px;
+  /* What a scroll region inside a surface takes: the same band, drawn flush inside the
+     box rather than outside it, because an inset shadow is painted under the box's own
+     children and a table scrolled under one erases it. Only the offset differs.
+     why: docs/foundations.md#the-focus-ring */
   --ring-scroll: var(--ring);
-  --ring-scroll-offset: calc(-1 * (var(--ring-gap-width) + var(--ring-width)));
+  --ring-scroll-offset: calc(-1 * var(--ring-width));
 
   /* The ink a cast shadow is made of, and the specular white that reads as gloss on a
      raised surface. Effects mix these instead of writing rgba(). */
@@ -681,17 +681,27 @@
   --grad-to: var(--cyan);
 }
 /* The ring is declared once, in the dark block, and computed at :root. The sheet takes the
-   light ink above, so it computes its ring again or a focus on the paper keeps the dark one. */
+   light ink above, and the page accent does not reach 3:1 on the paper, so it computes its ring
+   again in its own ink. */
 .ui-card__page {
   --ring-color: var(--text);
   --ring: var(--ring-width) solid var(--ring-color);
   --ring-scroll: var(--ring);
 }
-/* A control on the selection bar stands on the other theme's ground, so it computes the ring
-   again in the inverse ink. A list it opens keeps the page's ring. #902 */
+/* A control on the selection bar stands on the other theme's ground, and the page accent does
+   not reach 3:1 there, so it computes the ring again in the inverse ink. A list it opens keeps
+   the page's ring. #902 */
 .ui-selection-bar__control {
   --ring-color: var(--inverse-text);
   --ring: var(--ring-width) solid var(--ring-color);
+}
+/* Why: forced colours paints an edge and the ring in one colour, so the ring must not cover the edge. */
+@media (forced-colors: active) {
+  :root,
+  :root[data-theme] {
+    --ring-field-offset: 0px;
+    --ring-scroll-offset: calc(-1 * (var(--ring-width) + 1px));
+  }
 }
 
 /* ============================================================================
