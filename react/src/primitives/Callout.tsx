@@ -16,6 +16,7 @@ export interface CalloutProps {
   media?: ReactNode;
   onDismiss?: () => void;
   focusAfterAction?: boolean;
+  flush?: boolean;
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]';
@@ -59,10 +60,10 @@ function Banner({ title, level = 2, media, onDismiss, children, actions, focusAf
 }
 
 export function Callout(props: CalloutProps) {
-  const { variant, icon = calloutIcons[variant ?? 'neutral'], children, actions, title } = props;
+  const { variant, icon = calloutIcons[variant ?? 'neutral'], children, actions, title, flush } = props;
   if (title != null && title !== false && title !== '') return <Banner {...props} />;
   return (
-    <div className={`ui-callout${variant && variant !== 'neutral' ? ` ui-callout--${variant}` : ''}`} role={variant === 'danger' ? 'alert' : undefined}>
+    <div className={`ui-callout${flush ? ' ui-callout--flush' : ''}${variant && variant !== 'neutral' ? ` ui-callout--${variant}` : ''}`} role={variant === 'danger' ? 'alert' : undefined}>
       <span className="ui-callout__icon" dangerouslySetInnerHTML={{ __html: kitIcon(icon) }} />
       <div className="ui-callout__body">
         {children}

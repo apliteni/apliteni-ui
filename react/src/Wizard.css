@@ -1,6 +1,6 @@
 /* Ordered steps. Each row is a sidebar row (.ui-nav__item), so hover, the open step's
-   plate and the focus ring are the rail's own. The mark says the state by its shape and
-   the word under the name says it again, so no state rests on colour alone.
+   plate and the focus ring are the rail's own. The mark says the state by its shape, and
+   the state word stays in the name for a screen reader, so no state rests on colour alone.
    why: docs/components/content-and-status.md#wizard */
 .ui-wizard {
   display: flex;
@@ -24,7 +24,6 @@
   background: color-mix(in srgb, var(--accent) 14%, var(--surface)); /* code-bg: inherit — control paint; the containing surface is the ground, for a chip and for a band alike. */
 }
 .ui-wizard__text { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
-.ui-wizard__state { font-size: var(--text-sm); font-weight: var(--weight-normal); }
 
 /* A 16px circle in a 24px box, on the first line of the name. */
 .ui-wizard__mark {
@@ -45,6 +44,21 @@
   border-radius: 50%;
   background: var(--accent);
 }
+/* The row mark carries the step's number. The open step's mark is the accent, and the
+   number takes the ink that reads on it, as the pager's current page does. */
+.ui-wizard__mark-num {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+}
+.ui-wizard--row .ui-wizard__mark--todo { /* muted-ink: state — the number of a step still to do */ color: var(--muted); }
+.ui-wizard--row .ui-wizard__mark--current {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+.ui-wizard--row .ui-wizard__mark--current::after { content: none; }
+:where(:root[data-theme="dark"]) .ui-wizard--row .ui-wizard__mark--current { color: var(--signal-contrast); }
 .ui-wizard__mark--done { background: var(--chip-neutral-fill); color: var(--signal-solid-success); }
 .ui-wizard__mark--waiting { /* muted-ink: glyph — the clock of a step that waits for a provider */ color: var(--muted); }
 .ui-wizard__mark--blocked { color: var(--signal-solid-danger); }
@@ -68,8 +82,17 @@
 }
 .ui-wizard__panel[hidden] { display: none; } /* motion: still — one step opens as another closes, and the row's plate changes at once with them */
 .ui-wizard__panel:empty { display: none; }
-.ui-wizard__panel p,
+.ui-wizard__panel :where(p),
 .ui-wizard__reason { margin: 0; max-width: var(--prose-caption); color: var(--text); font-size: var(--text-base); line-height: var(--line-body); }
+/* The open step's description, in muted ink under its name. */
+.ui-wizard__sub {
+  margin: 0 0 var(--space-4);
+  max-width: var(--prose-body);
+  /* muted-ink: chrome — the step's name says what it is; the line adds what it is for */
+  color: var(--muted);
+  font-size: var(--text-base);
+  line-height: var(--line-body);
+}
 
 /* A finger needs the tap gap between the rows and the actions under them. */
 @media (pointer: coarse) {
@@ -78,19 +101,39 @@
   .ui-wizard__final { gap: var(--tap-gap); --tap-clear-y: var(--tap-gap); }
 }
 
-.ui-wizard--row { gap: var(--space-6); }
+.ui-wizard--row { gap: 0; }
+/* The rule under the row opens the pane: space above it, the line, space below it. */
+.ui-wizard--row > .ui-wizard__row {
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+/* A row step draws 40px, so its layer grows 2px past each end into the 32px
+   the row opens after the steps. */
+@media (pointer: coarse) {
+  .ui-wizard__row .ui-wizard__step { --tap-clear-y: var(--space-8); }
+}
 .ui-wizard__row { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; margin: 0; padding: 0; list-style: none; }
 .ui-wizard__row > .ui-wizard__item { position: relative; min-width: 0; }
 .ui-wizard__row > .ui-wizard__item + .ui-wizard__item::before {
   content: '';
   position: absolute;
-  inset-block-start: calc(var(--space-2) + var(--space-4) / 2);
+  inset-block-start: calc(var(--space-1) + var(--space-2) + var(--space-4) / 2);
   inset-inline: calc(-50% + var(--space-4)) calc(50% + var(--space-4));
-  border-top: 1.5px solid var(--border-strong);
+  height: 1.5px;
+  background: var(--border-strong);
   translate: 0 -50%;
 }
+.ui-wizard__row > .ui-wizard__item--done + .ui-wizard__item::before { background: var(--accent); }
+.ui-wizard__row > .ui-wizard__item--done + .ui-wizard__item--todo::before { background: var(--border-strong); }
+.ui-wizard__row > .ui-wizard__item--current + .ui-wizard__item::before {
+  background: linear-gradient(to right, var(--accent) 0 50%, var(--border-strong) 50% 100%);
+}
+/* A done step the reader passed on the way back stays grey after the open step. */
+.ui-wizard__row > .ui-wizard__item--open ~ .ui-wizard__item--done + .ui-wizard__item::before { background: var(--border-strong); }
 .ui-wizard__row .ui-wizard__step {
   height: 100%;
+  width: 100%;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: var(--space-1);
@@ -100,29 +143,59 @@
 .ui-wizard__row .ui-wizard__mark { margin-block: 0; }
 .ui-wizard__row .ui-wizard__step:hover,
 .ui-wizard__row .ui-wizard__step.is-active { background: none; }
-.ui-wizard__row .ui-wizard__text { align-items: center; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
-.ui-wizard__row .ui-wizard__step:hover .ui-wizard__text { background: color-mix(in srgb, var(--selected-fill) 50%, transparent); }
-.ui-wizard__row .ui-wizard__step.is-active .ui-wizard__text { background: var(--selected-fill); /* code-bg: inherit — Why: The plate holds only a step name. */ }
+.ui-wizard__row .ui-wizard__markplate { display: grid; justify-items: center; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
+.ui-wizard__row .ui-wizard__step:hover .ui-wizard__markplate { background: color-mix(in srgb, var(--selected-fill) 50%, transparent); }
+/* The row step's ring is the plate's, not the full column's: the plate is the control
+   a reader lands on, and the column carries only the mark. why: guidelines/state-set.md */
+.ui-wizard__row .ui-wizard__step:focus-visible { outline: none; }
+.ui-wizard__row .ui-wizard__step:focus-visible .ui-wizard__markplate { outline: var(--ring); outline-offset: var(--ring-offset); }
 .ui-wizard--row > .ui-wizard__panel,
 .ui-wizard--row > .ui-wizard__final { margin-inline: 0; padding-block: 0; }
-@media (max-width: 560px) {
-  .ui-wizard__row .ui-wizard__name { font-size: var(--text-sm); line-height: var(--line-compact); }
-  .ui-wizard__row .ui-wizard__text { padding-inline: var(--space-1); }
+/* The open step's name is the pane's header, one rank under the page title. */
+.ui-wizard__title {
+  margin: 0 0 var(--space-2);
+  color: var(--strong);
+  /* rank: section-title */
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-section);
 }
+/* Below 720px the page title steps down, so the pane title follows it one rank
+   under. An override without a note, as the ranks are not followed past the base. */
+@media (max-width: 720px) {
+  .ui-wizard__title {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    line-height: var(--line-body);
+  }
+}
+/* One foot on every pane: a rule above and 24px of space, so a step's Continue
+   and the final action stand in one place. */
+.ui-wizard__foot,
+.ui-wizard--row > .ui-wizard__final { align-self: stretch; padding-top: var(--space-6); border-top: 1px solid var(--border); }
+.ui-wizard--row > .ui-wizard__final { margin-top: var(--space-6); }
 
-.ui-wizard-check { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); align-self: stretch; container-type: inline-size; }
-.ui-wizard-check__group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; gap: var(--space-2) var(--space-6); }
-.ui-wizard-check__lead { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.ui-wizard__actions { display: flex; align-items: flex-end; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-6); }
+.ui-wizard__actions > :first-child:not(:last-child) { margin-inline-end: auto; }
+.ui-wizard__final-action { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.ui-wizard__actions .ui-wizard__final-action { align-items: flex-end; }
+
+.ui-wizard-check { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; align-self: stretch; container-type: inline-size; }
+.ui-wizard-check__group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding-block: var(--space-6); border-top: 1px solid var(--border); }
+.ui-wizard-check__group:first-child { padding-top: 0; border-top: 0; }
+.ui-wizard-check__group:last-child { padding-bottom: 0; }
+.ui-wizard-check__lead { display: flex; flex-direction: row; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
 .ui-wizard-check__name { margin: 0; color: var(--strong); font-size: var(--text-base); font-weight: var(--weight-semibold); line-height: var(--line-compact); }
-.ui-wizard-check__lead > .ui-btn { margin-block: calc((var(--btn-height-sm) - var(--line-body)) / -2); }
-.ui-wizard-check__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-6); }
-.ui-wizard-check__facts > .ui-drawer__row { display: block; }
-.ui-wizard-check__facts > .ui-drawer__row > dt { padding-block: 0; line-height: var(--line-compact); }
-.ui-wizard-check__facts > .ui-drawer__row > dd { padding-block: var(--space-2) 0; }
+.ui-wizard-check__lead > .ui-btn { margin-block: calc((var(--btn-height-sm) - 1lh) / -2); }
+/* One list with one label column, as in a drawer, instead of two facts side by side. */
+.ui-wizard-check__facts { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: var(--space-4); }
+.ui-wizard-check__facts > .ui-drawer__row { display: contents; }
+.ui-wizard-check__facts > .ui-drawer__row > dt { padding-block: var(--space-1); line-height: var(--line-body); }
+.ui-wizard-check__facts > .ui-drawer__row > dd { padding-block: var(--space-1); }
 @container (width <= 560px) {
-  .ui-wizard-check__group { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-4); }
-  .ui-wizard-check__lead { flex-direction: row; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
-  .ui-wizard-check__lead > .ui-btn { margin-block: calc((var(--btn-height-sm) - 1lh) / -2); }
+  .ui-wizard-check__facts { grid-template-columns: minmax(0, 1fr); }
+  .ui-wizard-check__facts > .ui-drawer__row { display: block; padding-block: var(--space-2); }
+  .ui-wizard-check__facts > .ui-drawer__row > dt { padding-block: 0; line-height: var(--line-compact); }
   .ui-wizard-check__facts > .ui-drawer__row > dd { padding-block: var(--space-1) 0; }
 }
 @media (pointer: coarse) {

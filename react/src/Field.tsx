@@ -23,8 +23,8 @@ function messages(id: string, hint?: string, error?: string) {
 }
 
 // `unbound` drops the label's `for` while the field shows no control of its own, such as a file list.
-function Frame({ id, labelId, label, hint, error, required, unbound, children }: Omit<FieldMessage, 'label'> & { id: string; label?: string; labelId?: string; required?: boolean; unbound?: boolean; children: ReactNode }) {
-  return <div className="ui-field">
+function Frame({ id, labelId, label, hint, error, required, unbound, fill, children }: Omit<FieldMessage, 'label'> & { id: string; label?: string; labelId?: string; required?: boolean; unbound?: boolean; fill?: boolean; children: ReactNode }) {
+  return <div className={`ui-field${fill ? ' ui-field--fill' : ''}`}>
     {label && <label className="ui-field__label" id={labelId} htmlFor={unbound ? undefined : id}>{label}{required && <span className="ui-field__req" aria-hidden="true">*</span>}</label>}
     {children}
     {error && <div id={`${id}-error`} className="ui-field__error" role="alert"
@@ -51,15 +51,16 @@ function wiring(id: string, hint?: string, error?: string): Omit<FieldControlPro
 export type FieldProps = FieldMessage & {
   id?: string;
   required?: boolean;
+  fill?: boolean;
   children: (control: FieldControlProps) => ReactNode;
 };
 
 /** Spread the supplied attributes onto one labelable control. */
-export function Field({ id: suppliedId, label, hint, error, required, children }: FieldProps) {
+export function Field({ id: suppliedId, label, hint, error, required, fill, children }: FieldProps) {
   const generatedId = useId();
   const id = suppliedId ?? generatedId;
   const labelId = `${id}-label`;
-  return <Frame {...{ id, labelId, label, hint, error, required }}>
+  return <Frame {...{ id, labelId, label, hint, error, required, fill }}>
     <FieldContext.Provider value={{ id, labelId, label }}>
       {children({ ...wiring(id, hint, error), required })}
     </FieldContext.Provider>
@@ -163,11 +164,12 @@ export function TextArea({ label, ariaLabel, hint, error, required, className = 
 export type SelectFieldProps = FieldMessage & Omit<SelectHTMLAttributes<HTMLSelectElement>, Wiring> & {
   /** `sm` is the dense row, `md` the default and `lg` the form step. */
   size?: 'sm' | 'md' | 'lg';
+  fill?: boolean;
 };
-export function SelectField({ label, hint, error, required, size, className = '', children, ...props }: SelectFieldProps) {
+export function SelectField({ label, hint, error, required, size, fill, className = '', children, ...props }: SelectFieldProps) {
   const id = useId();
   const select = useRef<HTMLSelectElement | null>(null);
-  return <Frame {...{ id, label, hint, error, required }}>
+  return <Frame {...{ id, label, hint, error, required, fill }}>
     <span className="ui-tap" onClick={(event) => {
       if (event.target !== select.current) {
         select.current?.focus();

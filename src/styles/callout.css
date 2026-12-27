@@ -28,6 +28,10 @@
 .ui-callout--danger { background: var(--glow-pink); /* code-bg: inherit — a wash paints over a ground and behind a chip, so the opaque ground below it is the step. */ }
 .ui-callout--danger .ui-callout__icon { color: var(--chip-danger-ink); }
 
+/* A callout that stands in a form pane drops its padding, so a neutral box's glyph
+   lines up with the field edge around it. why: docs/components/content-and-status.md#callout */
+.ui-callout--flush { padding: 0; }
+
 .ui-callout--banner {
   box-sizing: border-box;
   align-items: center;

@@ -116,6 +116,10 @@
 /* A pill select in a field keeps its natural width, as the unwrapped select did. */
 .ui-field > .ui-tap:has(> .ui-select) { width: fit-content; max-width: 100%; }
 .ui-field > .ui-tap > .ui-select { width: fit-content; max-width: 100%; }
+/* A field that fills its column grows the select to the column edge, as a text field does.
+   why: docs/components/forms.md#fields */
+.ui-field--fill > .ui-tap:has(> .ui-select),
+.ui-field--fill > .ui-tap > .ui-select { width: 100%; }
 .ui-input-group .ui-input { padding-left: 42px; }
 .ui-input-group__icon {
   position: absolute;

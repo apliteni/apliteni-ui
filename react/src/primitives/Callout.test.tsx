@@ -1,9 +1,15 @@
 import type { ReactNode } from 'react';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { act, fireEvent, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import VANILLA from './callout.vanilla.json';
 import { Callout, type CalloutVariant } from './Callout';
 import { Button } from './Button';
+
+// Vite rewrites a literal new URL(..., import.meta.url) into an asset URL, so the
+// path goes through a variable, the way stories/lib/contrast.js reads the kit.
+const readRepo = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 
 // The vanilla callout() and icon() markup for each case, frozen when #429 removed them.
 function expectSameSubtree(root: Element, html: string, variant?: CalloutVariant) {
@@ -202,4 +208,11 @@ it('closes a banner with nothing to focus after it and leaves the focus on the p
   expect(queryByRole('region')).toBeNull();
   expect(onDismiss).toHaveBeenCalledOnce();
   expect(document.body).toHaveFocus();
+});
+
+it('drops its padding when it stands flush in a form pane', () => {
+  const { container } = render(<Callout flush>Each row becomes one payout.</Callout>);
+  expect(container.firstElementChild).toHaveClass('ui-callout--flush');
+  const css = readRepo('../../../src/styles/callout.css');
+  expect(css).toMatch(/\.ui-callout--flush \{ padding: 0; \}/);
 });

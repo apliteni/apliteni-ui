@@ -418,7 +418,9 @@ test('every guideline has packaged Markdown and renders its rule text from it', 
   // 214: the Success panel left the kit with Match confirmation scale (#1009).
   // 215: Destructive actions gained quiet-buttons (#1043).
   // 216: Labels and titles gained distinct-facts (#1044).
-  assert.equal(count, 224, 'update the rule count when adding or removing a rule');
+  // 226: Wizard gained row-step-name (#1234).
+  // 229: Wizard gained step-description, step-line and actions-row (#1233).
+  assert.equal(count, 229, 'update the rule count when adding or removing a rule');
 });
 
 test('Markdown changes reach the renderer, and mismatched specimen ids fail', () => {

@@ -109,7 +109,7 @@ export { Timeline } from './Timeline';
 export type { TimelineProps, TimelineEvent, TimelineEventKind } from './Timeline';
 export { TimelineDays } from './TimelineDays';
 export type { TimelineDaysProps, TimelineDay, TimelineDayRange } from './TimelineDays';
-export { Wizard, WizardCheck } from './Wizard';
+export { Wizard, WizardCheck, WizardFinalAction, WizardActions } from './Wizard';
 export type { WizardProps, WizardStep, WizardStepState, WizardFinal, WizardCheckGroup } from './Wizard';
 export { Field, TextField, TextArea, SelectField, FileField } from './Field';
 export { FileDrop } from './FileDrop';
