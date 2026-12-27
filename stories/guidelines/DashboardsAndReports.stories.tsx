@@ -38,7 +38,7 @@ const Cashflow = ({ id }: { id: string }) => {
   return <>
     <p className="ui-sr" id={basisId}>against the prior year</p>
     <StatBand id={id} basisId={basisId} stats={(cashflowStats('1Y', true) as Figure[]).slice(0, 2)
-      .map(figure => ({ ...figure, delta: { ...figure.delta, tooltip: 'against the prior year' }, trend: <Raw html={figure.trend} /> }))} />;
+      .map(figure => ({ ...figure, delta: { ...figure.delta, tooltip: 'against the prior year' }, trend: <Raw html={figure.trend} /> }))} />
   </>;
 };
 
