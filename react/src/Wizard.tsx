@@ -162,7 +162,7 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
   if (row) {
     return <div ref={list as RefObject<HTMLDivElement>} className={classes('ui-wizard ui-wizard--row', className)}>
       <ol role="list" aria-label={label} className="ui-wizard__row">
-        {all.map((step, index) => <li key={step.id} className={`ui-wizard__item ui-wizard__item--${stateOf(step)}${shown === step.id ? ' ui-wizard__item--open' : ''}`}>{heads[index]}</li>)}
+        {all.map((step, index) => <li key={step.id} className={`ui-wizard__item ui-wizard__item--${stateOf(step)}${shown === step.id && !final.done ? ' ui-wizard__item--open' : ''}`}>{heads[index]}</li>)}
       </ol>
       {panels}
       {shown === finalId && finish}

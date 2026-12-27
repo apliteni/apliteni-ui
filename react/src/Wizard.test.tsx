@@ -309,6 +309,19 @@ it('in the Add member row, a step passed on the way back stays done but fills no
   expect(css).toMatch(/\.ui-wizard__row > \.ui-wizard__item--open ~ \.ui-wizard__item--done \+ \.ui-wizard__item::before \{ background: var\(--border-strong\); \}/);
 });
 
+it('in a finished row, an earlier open step fills every line with the accent', () => {
+  render(<Wizard label="Month checks" form="row" open="sources" steps={steps(['done', 'done', 'done'])} final={final({ done: true })} />);
+  const items = [...screen.getByRole('list', { name: 'Month checks' }).querySelectorAll('li')];
+  expect(items.map(item => item.className)).toEqual([
+    'ui-wizard__item ui-wizard__item--done',
+    'ui-wizard__item ui-wizard__item--done',
+    'ui-wizard__item ui-wizard__item--done',
+    'ui-wizard__item ui-wizard__item--done',
+  ]);
+  expect(items.every(item => !item.classList.contains('ui-wizard__item--open'))).toBe(true);
+  expect(css).toMatch(/\.ui-wizard__row > \.ui-wizard__item--done \+ \.ui-wizard__item::before \{ background: var\(--accent\); \}/);
+});
+
 it('in the Add member row, a blocked open step fills no line past it', () => {
   const { AddMemberReady } = composeStories(stories);
   render(<AddMemberReady />);
