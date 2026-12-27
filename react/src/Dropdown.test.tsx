@@ -581,15 +581,14 @@ it('a menu with a chosen row gives it the check and aria-checked, and keeps the 
 });
 
 // #1235 point 20: a long row label and its description stay on one line each, clipped with
-// the full text kept for a screen reader and a hover title.
+// the full text kept for a screen reader and in the row's hover and focus title.
 it('a long row label and its description clip on one line and keep their full text as a title', () => {
   const { container } = render(<Dropdown variant="menu" ariaLabel="Row actions" defaultOpen
     items={[{ label: 'Rename this row to something longer than the panel', description: 'Give the row a name that another person reads out loud' }]} />);
   const row = rowsOf(container.querySelector('.ui-dropdown')!)[0];
-  const label = row.querySelector('.ui-dropdown__label')!;
-  const desc = row.querySelector('.ui-dropdown__desc')!;
-  expect(label.getAttribute('title')).toBe('Rename this row to something longer than the panel');
-  expect(desc.getAttribute('title')).toBe('Give the row a name that another person reads out loud');
+  expect(row.querySelector('.ui-dropdown__label')!.getAttribute('title')).toBeNull();
+  expect(row.querySelector('.ui-dropdown__desc')!.getAttribute('title')).toBeNull();
+  expect(row.getAttribute('title')).toBe('Rename this row to something longer than the panel — Give the row a name that another person reads out loud');
 });
 
 it('a menu with a chosen row with parts checks its title, ticks the row and keeps Archive a menu item', () => {
@@ -2083,7 +2082,7 @@ describe('a person mark in the rows and the trigger', () => {
 
   it('shows the chosen row\'s mark in the trigger', () => {
     const { container } = render(<Dropdown variant="select" items={people} value="Jordan Okafor" />);
-    expect(container.querySelector('.ui-dropdown__trigger .ui-avatar')!.textContent).toBe('JO');
+    expect(container.querySelector('.ui-dropdown__trigger .ui-avatar')!.getAttribute('data-letters')).toBe('JO');
   });
 
   it('keeps the controlled row and its mark together until the caller changes them', async () => {
@@ -2093,16 +2092,16 @@ describe('a person mark in the rows and the trigger', () => {
       selectedValue="user_1" onSelect={(value) => picks.push(value)} />);
     const dd = container.querySelector('.ui-dropdown')!;
     const trigger = within(dd as HTMLElement).getByRole('button');
-    expect(trigger.querySelector('.ui-avatar')).toHaveTextContent('AE');
+    expect(trigger.querySelector('.ui-avatar')).toHaveAttribute('data-letters', 'AE');
     expect(dd.querySelector('.ui-dropdown__value')).toHaveTextContent('Avery Example');
     await user.click(trigger);
     await user.click(screen.getByText('Jordan Okafor'));
     expect(picks).toEqual(['user_2']);
-    expect(trigger.querySelector('.ui-avatar')).toHaveTextContent('AE');
+    expect(trigger.querySelector('.ui-avatar')).toHaveAttribute('data-letters', 'AE');
     expect(dd.querySelector('.ui-dropdown__value')).toHaveTextContent('Avery Example');
     expect(rowsOf(dd).map((row) => row.getAttribute('aria-selected'))).toEqual(['false', 'true', 'false']);
     rerender(<Dropdown variant="select" items={people} selectedValue="user_2" />);
-    expect(trigger.querySelector('.ui-avatar')).toHaveTextContent('JO');
+    expect(trigger.querySelector('.ui-avatar')).toHaveAttribute('data-letters', 'JO');
     expect(dd.querySelector('.ui-dropdown__value')).toHaveTextContent('Jordan Okafor');
     expect(rowsOf(dd).map((row) => row.getAttribute('aria-selected'))).toEqual(['false', 'false', 'true']);
   });
@@ -2122,9 +2121,9 @@ describe('a person mark in the rows and the trigger', () => {
     expect(field.getAttribute('aria-label')).toBe('Search 214 people');
   });
 
-  it('keeps the mark\'s initials inside the trigger\'s accessible name', () => {
+  it('keeps the mark\'s initials out of the trigger\'s accessible name', () => {
     const { container } = render(<Dropdown ariaLabel="Owner" variant="select" items={people} value="Jordan Okafor" />);
-    expect(container.querySelector('.ui-dropdown__trigger')!.getAttribute('aria-label')).toBe('Owner: JO Jordan Okafor');
+    expect(container.querySelector('.ui-dropdown__trigger')!.getAttribute('aria-label')).toBe('Owner: Jordan Okafor');
   });
 });
 
