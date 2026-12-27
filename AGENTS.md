@@ -400,7 +400,7 @@ It moves the focus by Tab to the md and lg input, the sm search field, a button,
 a filter chip, a switch, a tab and a table row. It checks that each one draws a 2px solid ring in the
 accent at the offset of its kind, and that focus does not move or resize the part. It opens the chip
 menu with ArrowDown, checks that the menu holds the focus, closes it with Escape and checks that the
-chip gets its ring back. It does this in both themes, each once more in forced colours. After each step it
+chip gets its ring back. It checks that a pointer click on a tab shows no ring. It does this in both themes, each once more in forced colours. After each step it
 checks that no page scrolls sideways, that `onCLS` stays below 0.1 and that a fixed element moves at
 most 1px. It runs at the 10 PR sizes, on the iPhone Duo inner screen of 890×626, and on the Galaxy Z
 Fold 7, Fold 7 Cover, Flip 7 and Flip 7 Cover. `FOCUS_MARK=phone` runs the phone in portrait and

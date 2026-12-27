@@ -45,7 +45,7 @@ const PARTS = [
   { name: 'invalid input', story: 'react-fields--invalid', target: 'input.ui-input.is-invalid', kind: 'invalid' },
   { name: 'filter chip', story: 'react-filterbar--controlled', target: '.ui-filter-bar .ui-dropdown__trigger', paint: '.ui-filter-bar__chip', kind: 'field', opens: true },
   { name: 'switch', story: 'react-switch-checkbox--switches', target: '.ui-switch input', paint: '.ui-switch__track', kind: 'button' },
-  { name: 'tab', story: 'react-tabs--default', target: '.ui-tabs__tab', kind: 'inside' },
+  { name: 'tab', story: 'react-tabs--default', target: '.ui-tabs__tab', kind: 'inside', clicks: true },
   { name: 'table row', story: 'react-datatable--playground', target: '.ui-table tbody tr', kind: 'inside', focusable: true },
 ];
 
@@ -138,6 +138,13 @@ async function walk(browser, options, port, { theme, forced }) {
         settled(open, shut, `${step}, menu closed`);
         assert.ok(!shut.open && shut.focused && shut.visible, `${step}: Escape does not close the menu and give the ring back to the chip`);
         assert.equal(shut.offset, focus.offset, `${step}: the chip ring changes after the menu closes`);
+      }
+      if (part.clicks) {
+        await page.evaluate(() => document.activeElement.blur());
+        await page.locator(part.target).first().click();
+        const pressed = await page.evaluate(readPage, part);
+        settled(focus, pressed, `${step}, pointer`);
+        assert.ok(pressed.focused && !pressed.visible && pressed.style === 'none', `${step}: a pointer click shows the ring`);
       }
     } catch (error) {
       failures.push(error.message);
