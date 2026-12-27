@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Wizard, WizardCheck, WizardFinalAction, type WizardFinal } from './Wizard';
+import { Wizard, WizardCheck, WizardFinalAction, WizardActions, type WizardFinal } from './Wizard';
 import { BackLink } from './BackLink';
 import { KeyValueList } from './KeyValueList';
 import { Button } from './primitives/Button';
@@ -88,8 +88,7 @@ const AddMemberStyle = () => <style>{`
   .add-member__row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-4); }
   .add-member__row--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .add-member__field { min-width: 0; }
-  .add-member__actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-4); }
-  .add-member__back { margin-inline-end: auto; }
+  .add-member__column { max-width: 600px; margin-inline: auto; }
   @media (max-width: 560px) {
     .add-member__row--pair { grid-template-columns: minmax(0, 1fr); }
   }
@@ -187,7 +186,7 @@ const AddMemberWalk = ({ open, reached, busy = false }: { open: string; reached:
     content: <WizardCheck groups={groups} />,
   };
 
-  return <><AddMemberStyle /><main className="ui-app__main" style={{ maxWidth: 600 }}>
+  return <><AddMemberStyle /><main className="ui-app__main add-member__column">
     <BackLink href="#members" label="Members" />
     <div className="add-member__head">
       <h1>Add member</h1>
@@ -199,13 +198,12 @@ const AddMemberWalk = ({ open, reached, busy = false }: { open: string; reached:
           steps={MEMBER_STEPS.map((item, index) => ({ id: item.id, label: item.label, sub: item.sub, state: states[index], content: panel(item.id, index) }))}
           final={memberFinal} />
       </Card>
-      <div className="add-member__actions">
-        <Button variant="secondary" className="add-member__back" disabled={step === 'person'} onClick={() => back(step)}>Back</Button>
-        {step === 'review'
-          ? <WizardFinalAction ready={ready} final={memberFinal} />
-          : <Button type="submit" form={`add-member-form-${step}`} variant="primary">Continue</Button>}
-      </div>
     </div>
+    <WizardActions back={step !== 'person' && <Button variant="secondary" disabled={running} onClick={() => back(step)}>Back</Button>}>
+      {step === 'review'
+        ? <WizardFinalAction ready={ready} final={memberFinal} />
+        : <Button type="submit" form={`add-member-form-${step}`} variant="primary">Continue</Button>}
+    </WizardActions>
   </main></>;
 };
 

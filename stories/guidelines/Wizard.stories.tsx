@@ -2,7 +2,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ReactNode } from 'react';
 import { GuidelinePage, noop } from '../_guideline';
-import { Wizard, type WizardStep, type WizardStepState } from '../../react/src/Wizard';
+import { Wizard, WizardActions, type WizardStep, type WizardStepState } from '../../react/src/Wizard';
 import { Button } from '../../react/src/primitives/Button';
 import { Icon } from '../../react/src/primitives/Icon';
 import { monthChecks, type MonthCloseStage } from '../../react/src/showcases/MonthClose';
@@ -12,13 +12,13 @@ import { loadGuideline } from './_markdown.js';
 const content = await loadGuideline('wizard.md', new URL('../../guidelines/wizard.md', import.meta.url));
 const Stage = ({ children }: { children: ReactNode }) => <div className="gl-stage">{children}</div>;
 const reason = 'Complete all four checks to close this month.';
-const Checks = ({ stage, steps, busy, open }: { stage?: MonthCloseStage; steps?: WizardStep[]; busy?: boolean; open?: string }) => <Stage>
-  <Wizard label="Month checks" steps={steps ?? monthChecks(stage ?? 'sources', noop)} open={open}
+const Checks = ({ stage, steps, busy, open, label = 'Month checks' }: { stage?: MonthCloseStage; steps?: WizardStep[]; busy?: boolean; open?: string; label?: string }) => <Stage>
+  <Wizard label={label} steps={steps ?? monthChecks(stage ?? 'sources', noop)} open={open}
     final={{ label: 'Finish', action: 'Close month', onAction: noop, reason, busy }} />
 </Stage>;
 
-const ChecksRow = ({ stage, open, sub }: { stage?: MonthCloseStage; open?: string; sub?: string }) => <Stage>
-  <Wizard label="Month checks" form="row" steps={monthChecks(stage ?? 'sources', noop).map(step => ({ ...step, sub }))} open={open}
+const ChecksRow = ({ stage, open, sub, label = 'Month checks' }: { stage?: MonthCloseStage; open?: string; sub?: string; label?: string }) => <Stage>
+  <Wizard label={label} form="row" steps={monthChecks(stage ?? 'sources', noop).map(step => ({ ...step, sub }))} open={open}
     final={{ label: 'Finish', action: 'Close month', onAction: noop, reason }} />
 </Stage>;
 
@@ -29,32 +29,28 @@ const member = (sub?: string): WizardStep[] => [
   { id: 'start', label: 'Start', state: 'todo', sub },
 ];
 const memberFinal = (sub?: string) => ({ label: 'Review', action: 'Add member', onAction: noop, reason: 'Complete each step first.', sub });
-const RowMarks = ({ states, open }: { states: WizardStepState[]; open: string }) => <Stage>
-  <Wizard label="Month checks" form="row" open={open}
-    steps={['Sources', 'Rows', 'Files'].map((label, i) => ({ id: label.toLowerCase(), label, state: states[i] }))}
+const RowMarks = ({ states, open, label = 'Month checks' }: { states: WizardStepState[]; open: string; label?: string }) => <Stage>
+  <Wizard label={label} form="row" open={open}
+    steps={['Sources', 'Rows', 'Files'].map((name, i) => ({ id: name.toLowerCase(), label: name, state: states[i] }))}
     final={{ label: 'Finish', action: 'Close month', onAction: noop, reason }} />
 </Stage>;
-const LineDont = () => <Stage>
+const LineDont = ({ label = 'Month checks' }: { label?: string }) => <Stage>
   <style>{`.gl-line-dont .ui-wizard__row > .ui-wizard__item + .ui-wizard__item::before { background: var(--border-strong); }`}</style>
   <div className="gl-line-dont">
-    <Wizard label="Month checks" form="row" open="files"
+    <Wizard label={label} form="row" open="files"
       steps={[{ id: 'sources', label: 'Sources', state: 'done' }, { id: 'rows', label: 'Rows', state: 'done' }, { id: 'files', label: 'Files', state: 'current' }]}
       final={{ label: 'Finish', action: 'Close month', onAction: noop, reason }} />
   </div>
 </Stage>;
-const ActionsPicture = ({ reversed = false }: { reversed?: boolean }) => <Stage>
-  <style>{`.gl-actions { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-4); justify-content: flex-end; }
-    .gl-actions > .gl-back { margin-inline-end: auto; }`}</style>
+const ActionsPicture = ({ reversed = false, label = 'Add member steps' }: { reversed?: boolean; label?: string }) => <Stage>
   <div className="ui-card ui-card--raised">
-    <Wizard label="Add member steps" form="row" showFinalAction={false} open="person"
+    <Wizard label={label} form="row" showFinalAction={false} open="person"
       steps={member('How the member signs in and appears to the team.')}
       final={memberFinal('Check the details before you add the member.')} />
   </div>
-  <div className="gl-actions">
-    {reversed
-      ? <><Button variant="primary">Continue</Button><Button variant="secondary">Back</Button></>
-      : <><Button variant="secondary" className="gl-back">Back</Button><Button variant="primary">Continue</Button></>}
-  </div>
+  <WizardActions back={reversed ? <Button variant="primary">Continue</Button> : <Button variant="secondary">Back</Button>}>
+    {reversed ? <Button variant="secondary">Back</Button> : <Button variant="primary">Continue</Button>}
+  </WizardActions>
 </Stage>;
 
 // The don't draws the name twice: under each mark and again above the open fields.
@@ -95,22 +91,22 @@ const specimens = [
     dont: () => <Rows check={false} rows={LABELS.map((label, i) => ({ label, mark: ['done', 'done', 'current', 'todo'][i] }))} /> },
   { id: 'row-step-name', do: () => <ChecksRow stage="sources" />,
     dont: () => <RowDont /> },
-  { id: 'step-description', do: () => <ChecksRow stage="sources" sub="Bank and card statements feed the rows you classify." />,
-    dont: () => <ChecksRow stage="sources" sub="Sources" /> },
+  { id: 'step-description', do: () => <ChecksRow stage="sources" label="Month checks with a description" sub="Bank and card statements feed the rows you classify." />,
+    dont: () => <ChecksRow stage="sources" label="Month checks with a repeated name" sub="Sources" /> },
   { id: 'step-line', do: () => <RowMarks states={['done', 'done', 'current']} open="files" />,
-    dont: () => <LineDont /> },
+    dont: () => <LineDont label="Month checks with grey lines" /> },
   { id: 'one-open', do: () => <Checks stage="rows" />,
     dont: () => <Rows rows={LABELS.map((label, i) => ({ label, mark: i ? 'todo' : 'current',
       open: <p>{i ? 'Finish the earlier checks first.' : 'Bank and card statements are ready.'}</p> }))} /> },
   { id: 'actions-row', do: () => <ActionsPicture />,
-    dont: () => <ActionsPicture reversed /> },
+    dont: () => <ActionsPicture reversed label="Add member steps reversed" /> },
   { id: 'final-action', do: () => <Checks stage="rates" open="final" />,
     dont: () => <Rows rows={LABELS.map((label, i) => ({ label, mark: i < 3 ? 'done' : 'current',
       open: i === 0 ? <p>Bank and card statements are ready.</p> : undefined }))} /> },
-  { id: 'final-busy', do: () => <Checks stage="ready" busy />,
-    dont: () => <Checks stage="ready" /> },
-  { id: 'blocked-reason', do: () => <Checks stage="blocked" />,
-    dont: () => <Checks steps={monthChecks('blocked', noop).map(step => step.state === 'blocked' ? { ...step, content: undefined } : step)} /> },
+  { id: 'final-busy', do: () => <Checks stage="ready" busy label="Month checks closing" />,
+    dont: () => <Checks stage="ready" label="Month checks with the action idle" /> },
+  { id: 'blocked-reason', do: () => <Checks stage="blocked" label="Month checks with a reason" />,
+    dont: () => <Checks steps={monthChecks('blocked', noop).map(step => step.state === 'blocked' ? { ...step, content: undefined } : step)} label="Month checks without a reason" /> },
 ];
 
 const meta: Meta = { title: 'Guidelines/Wizard', parameters: { layout: 'fullscreen' } };

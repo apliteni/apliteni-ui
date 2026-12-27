@@ -82,7 +82,7 @@
 }
 .ui-wizard__panel[hidden] { display: none; } /* motion: still — one step opens as another closes, and the row's plate changes at once with them */
 .ui-wizard__panel:empty { display: none; }
-.ui-wizard__panel p,
+.ui-wizard__panel :where(p),
 .ui-wizard__reason { margin: 0; max-width: var(--prose-caption); color: var(--text); font-size: var(--text-base); line-height: var(--line-body); }
 /* The open step's description, in muted ink under its name. */
 .ui-wizard__sub {
@@ -118,15 +118,14 @@
 .ui-wizard__row > .ui-wizard__item + .ui-wizard__item::before {
   content: '';
   position: absolute;
-  inset-block-start: calc(var(--space-2) + var(--space-4) / 2);
+  inset-block-start: calc(var(--space-1) + var(--space-2) + var(--space-4) / 2);
   inset-inline: calc(-50% + var(--space-4)) calc(50% + var(--space-4));
   height: 1.5px;
   background: var(--border-strong);
   translate: 0 -50%;
 }
-/* The line after a done step is the accent; after the open step it shows a short
-   accent part toward the next step. */
 .ui-wizard__row > .ui-wizard__item--done + .ui-wizard__item::before { background: var(--accent); }
+.ui-wizard__row > .ui-wizard__item--done + .ui-wizard__item--todo::before { background: var(--border-strong); }
 .ui-wizard__row > .ui-wizard__item--current + .ui-wizard__item::before {
   background: linear-gradient(to right, var(--accent) 0 50%, var(--border-strong) 50% 100%);
 }
@@ -144,7 +143,6 @@
 .ui-wizard__row .ui-wizard__step.is-active { background: none; }
 .ui-wizard__row .ui-wizard__markplate { display: grid; justify-items: center; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
 .ui-wizard__row .ui-wizard__step:hover .ui-wizard__markplate { background: color-mix(in srgb, var(--selected-fill) 50%, transparent); }
-.ui-wizard__row .ui-wizard__step.is-active .ui-wizard__markplate { background: var(--selected-fill); /* code-bg: inherit — Why: The plate holds only a step mark. */ }
 /* The row step's ring is the plate's, not the full column's: the plate is the control
    a reader lands on, and the column carries only the mark. why: guidelines/state-set.md */
 .ui-wizard__row .ui-wizard__step:focus-visible { outline: none; }
@@ -174,6 +172,11 @@
 .ui-wizard__foot,
 .ui-wizard--row > .ui-wizard__final { align-self: stretch; padding-top: var(--space-6); border-top: 1px solid var(--border); }
 .ui-wizard--row > .ui-wizard__final { margin-top: var(--space-6); }
+
+.ui-wizard__actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-6); }
+.ui-wizard__actions > :first-child:not(:last-child) { margin-inline-end: auto; }
+.ui-wizard__final-action { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.ui-wizard__actions .ui-wizard__final-action { align-items: flex-end; }
 
 .ui-wizard-check { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; align-self: stretch; container-type: inline-size; }
 .ui-wizard-check__group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding-block: var(--space-6); border-top: 1px solid var(--border); }

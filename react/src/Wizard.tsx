@@ -148,7 +148,7 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
 
   const heads = all.map((step, index) => <StepHead key={step.id} step={step} state={stateOf(step)} index={index} count={all.length} row={row}
     ids={ids(index)} open={shown === step.id} current={position === step.id} onOpen={() => choose(step.id)} onMove={event => move(event, index)} />);
-  const panels = all.map((step, index) => <div key={step.id} id={ids(index).panel} role="region" aria-labelledby={ids(index).head}
+  const panels = all.map((step, index) => <div key={step.id} id={ids(index).panel} role="region" aria-label={`${label}: ${step.label}`}
     className="ui-wizard__panel" hidden={shown !== step.id}>
     {row && <h2 className="ui-wizard__title">{step.label}</h2>}
     {row && step.sub && <p className="ui-wizard__sub">{step.sub}</p>}
@@ -181,11 +181,19 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
 export function WizardFinalAction({ ready, final }: { ready: boolean; final: WizardFinal }) {
   const uid = useId();
   if (final.done) return null;
-  return <>
+  return <div className="ui-wizard__final-action">
     {!ready && <p id={`${uid}-reason`} className="ui-wizard__reason">{final.reason}</p>}
     <Button variant={ready ? 'primary' : 'outline'} disabled={!ready} busy={final.busy}
       aria-describedby={ready ? undefined : `${uid}-reason`} onClick={final.onAction}>{final.action}</Button>
-  </>;
+  </div>;
+}
+
+/** The row form's step actions under the card: Back on the left, the main action on the right. */
+export function WizardActions({ back, children }: { back?: ReactNode; children?: ReactNode }) {
+  return <div className="ui-wizard__actions">
+    {back}
+    {children}
+  </div>;
 }
 
 export type WizardCheckGroup = {

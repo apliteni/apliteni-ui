@@ -16,6 +16,7 @@ export const RELEASES = [
       ['changed', 'A `Wizard` row line fills in the accent behind each done step and shows a short accent part after the open step. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
       ['added', 'A `Wizard` step takes `sub`, a muted sentence under the open step\'s name in the row form. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
       ['added', '`showFinalAction={false}` leaves a `Wizard`\'s final action out, and `WizardFinalAction` renders it where the page wants it. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
+      ['added', 'A `WizardActions` puts a row form\'s step actions under the card, Back on the left and the main action on the right. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
     ],
   },
   {

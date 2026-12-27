@@ -64,7 +64,7 @@
 
 <!-- rule: actions-row -->
 
-**Rule:** Put Back on the left and the step's main action on the right, in one row under the card.
+**Rule:** Put Back on the left and the step's main action on the right, in one row under the card, with no Back on the first step.
 
 **Why:** The card holds the fields, so the actions sit under it where the reader finishes.
 
@@ -88,7 +88,7 @@
 
 <!-- rule: final-busy -->
 
-**Rule:** While the final action runs, mark its button busy and block a second press.
+**Rule:** While the final action runs, mark its button busy, block a second press, and disable Back.
 
 **Why:** A button that still works can run the action twice.
 

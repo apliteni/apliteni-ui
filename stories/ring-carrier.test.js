@@ -142,7 +142,8 @@ test('every control that takes the ring takes the offset that places it', () => 
   // 56 -> 51: #1009 removes the feedback widget's four rings and the accent swatch.
   // #987 added the photo upload control's ring, then removed the control before the release.
   // 51 -> 52: #1103 rings a notification row's link, a boxed link that keeps the flush band.
-  assert.equal(consumers.length, 54, 'ring consumer discovery changed');
+  // 54 -> 55: #1233 rings the wizard row step's mark plate, not the full column.
+  assert.equal(consumers.length, 55, 'ring consumer discovery changed');
   assert.deepEqual(flushProblems(consumers), []);
   assert.ok(consumers.filter((r) => r.file.startsWith('react/')).length >= 3,
     'the walk stopped reading react/src: the sort header, the row-selection checkbox, '
@@ -349,7 +350,8 @@ test('a focus rule draws the band and no second accent edge', () => {
   // 56 -> 51: #1009 removes the feedback widget's four rings and the accent swatch.
   // #987 added the photo upload control's ring, then removed the control before the release.
   // 51 -> 52: #1103 rings a notification row's link.
-  assert.equal(consumers.length, 54, 'ring consumer discovery changed');
+  // 54 -> 55: #1233 rings the wizard row step's mark plate.
+  assert.equal(consumers.length, 55, 'ring consumer discovery changed');
   // 18 -> 19: #871 adds the three-column page's columns.
   // 19 -> 20: #907 adds the scrolling toast stack.
   // 20 -> 21: #903 adds the split layout's panes.

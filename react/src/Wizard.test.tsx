@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import userEvent from '@testing-library/user-event';
 import { composeStories } from '@storybook/react';
-import { Wizard, WizardCheck, type WizardFinal, type WizardStep } from './Wizard';
+import { Wizard, WizardCheck, WizardFinalAction, type WizardFinal, type WizardStep } from './Wizard';
 import * as stories from './Wizard.stories';
 import { icon } from '@apliteni/apliteni-ui';
 // @ts-expect-error -- untyped JS module, shared across the contrast gates.
@@ -64,6 +64,15 @@ it('opens one step, the step to work on, and a press opens another', () => {
   expect(rows().map(row => row.getAttribute('aria-expanded'))).toEqual(['true', 'false', 'false', 'false']);
   expect(screen.getByText('Rows text').closest('[role="region"]')).not.toBeVisible();
   expect(screen.getByText('Sources text')).toBeVisible();
+});
+
+it('names each open panel by its wizard and step, so two wizards read apart', () => {
+  render(<>
+    <Wizard label="Month checks" steps={steps(['done', 'current', 'todo'])} final={final()} />
+    <Wizard label="Quarter checks" steps={steps(['done', 'current', 'todo'])} final={final()} />
+  </>);
+  expect(screen.getByRole('region', { name: 'Month checks: Rows' })).toBeTruthy();
+  expect(screen.getByRole('region', { name: 'Quarter checks: Rows' })).toBeTruthy();
 });
 
 it('keeps the final action off and says why until every earlier step is done', () => {
@@ -266,10 +275,10 @@ it('in the Add member row, numbers each mark and describes the open step', () =>
   const list = screen.getByRole('list', { name: 'Add member steps' });
   expect([...list.querySelectorAll('.ui-wizard__mark-num')].map(n => n.textContent)).toEqual(['1', '2', '3', '4']);
   expect(screen.getByText('How the member signs in and appears to the team.')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
 });
 
-it('in the Add member row, Back returns to the step before and is off on the first', () => {
+it('in the Add member row, Back returns to the step before', () => {
   const { AddMemberReady } = composeStories(stories);
   render(<AddMemberReady />);
   const back = screen.getByRole('button', { name: 'Back' });
@@ -308,11 +317,13 @@ it('in the Add member row, the ready Add member turns busy on a press, and the b
   expect(ready).toHaveClass('ui-btn--primary');
   fireEvent.click(ready);
   expect(screen.getByRole('button', { name: 'Add member' })).toHaveAttribute('aria-busy', 'true');
+  expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
   first.unmount();
   render(<AddMemberBusy />);
   const busy = screen.getByRole('button', { name: 'Add member' });
   expect(busy).toHaveAttribute('aria-busy', 'true');
   expect(busy).toHaveAttribute('aria-disabled', 'true');
+  expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
 });
 
 it('WizardCheck takes a heading level and defaults to h3', () => {
@@ -342,6 +353,19 @@ it('names each Edit of the final check by its group, opens that step and puts th
   expect(rows()[0]).toHaveAttribute('aria-current', 'step');
   expect(rows()[0]).toHaveFocus();
   expect(screen.getByRole('button', { name: 'Edit Bank account', hidden: true })).not.toBeVisible();
+});
+
+it('WizardFinalAction puts the reason above the action in one column', () => {
+  const { container } = render(<WizardFinalAction ready={false} final={final()} />);
+  const block = container.querySelector('.ui-wizard__final-action')!;
+  expect(block).toBeTruthy();
+  expect([...block.children].map(child => child.tagName)).toEqual(['P', 'BUTTON']);
+});
+
+it('exports WizardFinalAction and WizardActions from the package entry', async () => {
+  const entry = await import('./index');
+  expect(typeof entry.WizardFinalAction).toBe('function');
+  expect(typeof entry.WizardActions).toBe('function');
 });
 
 const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'Wizard.css'), 'utf8');

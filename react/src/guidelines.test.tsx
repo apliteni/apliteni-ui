@@ -384,6 +384,16 @@ describe('guideline pages in React: Dashboards and reports', () => {
   });
 });
 
+describe('guideline pages in React: Wizard', () => {
+  const page = pages.find(p => p.file.endsWith('/Wizard.stories.tsx'))!;
+  it('gives every wizard specimen a distinct open panel name', () => {
+    const regions = [...mount(page).querySelectorAll('[role="region"]')].filter(region => !region.hasAttribute('hidden'));
+    expect(regions.length, 'one open panel per wizard specimen').toBe(14);
+    const names = regions.map(region => region.getAttribute('aria-label'));
+    expect(new Set(names).size, 'each panel names itself distinctly').toBe(names.length);
+  });
+});
+
 /* Stands in for the structure reading-surface.test.js measures: every carrier of
  * the page's own prose stands inside the reading surface, and that surface's sheet
  * is on the page and paints it. */
