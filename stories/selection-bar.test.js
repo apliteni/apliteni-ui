@@ -55,8 +55,7 @@ const readBar = () => {
   probe.className = 'ui-float-bar';
   probe.innerHTML = '<button type="button" class="ui-btn ui-btn--ghost ui-btn--sm">Zoom</button>';
   bar.parentElement.parentElement.append(probe);
-  const paint = (el) => [cs(el).backgroundColor, cs(el).borderTopColor, cs(el).borderTopWidth, cs(el).boxShadow];
-  const float = { paint: paint(probe), height: r(probe).height };
+  const float = { ground: cs(probe).backgroundColor, drop: getComputedStyle(document.documentElement).getPropertyValue('--elev-drop').trim(), height: r(probe).height };
   probe.remove();
   const tally = bar.querySelector('.ui-selection-bar__tally');
   const clear = bar.querySelector(':scope > .ui-selection-bar__count > button');
@@ -66,7 +65,7 @@ const readBar = () => {
   const room = bar.parentElement;
   const text = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
   return {
-    paint: paint(bar), height: r(bar).height, radius: parseFloat(cs(bar).borderTopLeftRadius), float,
+    ground: cs(bar).backgroundColor, edge: cs(bar).borderTopColor, shadow: cs(bar).boxShadow, height: r(bar).height, radius: parseFloat(cs(bar).borderTopLeftRadius), float,
     tally: { ink: pixel(cs(tally).color), text: pixel(text), weight: Number(cs(tally).fontWeight), wrap: cs(tally).whiteSpace,
       fill: cs(tally).backgroundColor, outline: cs(tally).outlineStyle, edge: cs(tally).borderTopStyle, radius: cs(tally).borderTopLeftRadius,
       contrast: ratio(cs(tally).color, cs(bar).backgroundColor) },
@@ -120,7 +119,9 @@ async function open(browser, options, port, globals = 'theme:light') {
 }
 
 function checkBar(name, got) {
-  assert.deepEqual(got.paint, got.float.paint, `${name}: the bar's ground, edge and shadow are not the floating bar's`);
+  assert.equal(got.ground, got.float.ground, `${name}: the bar's ground is not the floating bar's`);
+  assert.equal(got.edge, 'rgba(0, 0, 0, 0)', `${name}: the bar draws an edge in ${got.edge}`);
+  assert.ok(got.float.drop && !got.shadow.includes('inset') && got.shadow !== 'none', `${name}: the bar's shadow is ${got.shadow}, not the drop alone`);
   assert.equal(got.height, got.float.height, `${name}: the bar is ${got.height}px high, the floating bar ${got.float.height}px`);
   assert.ok(got.radius >= got.height / 2 - 0.5, `${name}: a corner of ${got.radius}px on a bar ${got.height}px high is not a pill`);
   assert.deepEqual(got.tally.ink, got.tally.text, `${name}: the count is not in --text`);
@@ -234,7 +235,7 @@ async function withStorybook(run) {
   }
 }
 
-test('the selection bar takes the floating bar paint, a plain count and one line, on each device and theme',
+test('the selection bar takes the floating ground and drop with no edge, a plain count and one line, on each device and theme',
   { skip: !mode && 'set SELECTION_BAR=1, or SELECTION_BAR=phone' },
   () => withStorybook(async (browser, port) => {
     for (const [device, options] of matrix(pw)) {

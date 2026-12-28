@@ -427,8 +427,8 @@ default accent.
 
 Before opening a PR that changes `SelectionBar`, run `npm run build-storybook`, then
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js SELECTION_BAR=1 node --test stories/selection-bar.test.js`.
-It opens the Selected rows showcase. In both themes it checks that the bar has the ground, the edge,
-the shadow and the height of a floating bar, and that it is a pill on one line. It checks that the
+It opens the Selected rows showcase. In both themes it checks that the bar has the ground, the drop
+shadow and the height of a floating bar, with no edge, and that it is a pill on one line. It checks that the
 count is plain semibold `--text` and that each word on the bar reaches 4.5:1. It checks one line,
 hidden from a screen reader, with the same token step to Clear and to the first action. At 560px and
 below it checks that the bar fills its room and shows Clear, the first action and More. The phone

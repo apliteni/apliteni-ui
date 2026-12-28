@@ -237,7 +237,7 @@ it('moves the focus to More when an action moves into More by default', () => {
   expect(screen.getByRole('button', { name: 'More' })).toHaveFocus();
 });
 
-it('paints the bar as the floating bar, with a plain count and no pill', () => {
+it('paints the bar on the floating surface, with no edge, a plain count and no pill', () => {
   const rulesOf = (rel: string) => [...read(rel).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
   const declared = (rules: RegExpMatchArray[], name: string) => {
     const body = rules.filter(([, selector]) => selector.trim() === name).map(([, , text]) => text).join(';');
@@ -246,7 +246,8 @@ it('paints the bar as the floating bar, with a plain count and no pill', () => {
   const own = rulesOf('./SelectionBar.css');
   const float = declared(rulesOf('../../src/styles/layout.css'), '.ui-float-bar');
   const bar = declared(own, '.ui-selection-bar');
-  for (const prop of ['background', 'border', 'box-shadow']) expect([prop, bar[prop]]).toEqual([prop, float[prop]]);
+  expect(['background', bar.background]).toEqual(['background', float.background]);
+  expect(bar).toMatchObject({ border: '1px solid transparent', 'box-shadow': 'var(--elev-drop)' });
   const count = declared(own, '.ui-selection-bar__count');
   const tally = declared(own, '.ui-selection-bar__tally');
   for (const part of [count, tally]) {

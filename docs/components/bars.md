@@ -162,8 +162,8 @@ ink does not reach its contrast on the bar's ground. Put it in the row or behind
 page.
 
 **What the user sees.** At 0 rows the bar is not drawn. Otherwise it is one pill on the floating
-surface of the page's theme, with the edge and the shadow of the [floating bar](#floating-bar), and
-its height. The count and Clear stand at the start as plain text and a text button, and a separator
+surface of the page's theme, with the shadow of the [floating bar](#floating-bar) and its height.
+The bar draws no edge. The count and Clear stand at the start as plain text and a text button, and a separator
 sets them off from the actions. The count is semibold `--text`, and it does not wrap. The separator
 is the [toolbar separator](#toolbar-separator), 8px from Clear and 8px from the first action at
 every width and pointer. A control under the pointer takes the row fill of a floating panel, and

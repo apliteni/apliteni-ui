@@ -4,13 +4,13 @@
 
 <!-- rule: floating-surface -->
 
-**Rule:** Show a selection bar on the floating surface of its theme, with its edge and its shadow.
+**Rule:** Show a selection bar on the floating surface of its theme, with its shadow and no edge.
 
-**Why:** The bar floats over the rows, and the edge and the shadow lift it off them.
+**Why:** The bar floats over the rows, and the shadow lifts it off them.
 
-**Do:** Show the bar on the floating surface, with its edge and its shadow, under the documents table.
+**Do:** Show the bar on the floating surface, with its shadow, under the documents table.
 
-**Don't:** Show the bar in the colours of the table under it, with no edge and no shadow.
+**Don't:** Show the bar in the colours of the table under it, with no shadow.
 
 ## Apply each pick at once
 

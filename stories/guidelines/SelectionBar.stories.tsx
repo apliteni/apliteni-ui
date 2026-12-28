@@ -22,7 +22,7 @@ const SELECTED = new Set(['Field guide', 'Release notes']);
 const Bar = ({ actions = [STATUS] }: { actions?: SelectionBarAction[] }) =>
   <SelectionBar count={2} actions={actions} noun="documents" onAction={noop} onClear={noop} />;
 
-// The pair differs only in the bar's paint: the don't gives it the table's surface, with no edge and no shadow.
+// The pair differs only in the bar's paint: the don't gives it the table's surface, with no shadow.
 const Table = ({ flat = false }: { flat?: boolean }) =>
   <div className={`gl-stage gl-stage--bar${flat ? ' gl-flat-bar' : ''}`}>
     {/* Three rows need no filter bar. why: guidelines/dense-tables.md#give-a-long-table-its-filter-bar */}

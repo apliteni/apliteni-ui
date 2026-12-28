@@ -6,7 +6,7 @@ export const RULES = content.rules;
 // The shape of a rule: AGENTS.md#the-guidelines-collection
 
 // The bar's room sticks to the view's bottom on a page. In a picture it stays in the flow.
-// The don't paints the bar with the table's surface, and no edge and no shadow. More's panel joins the
+// The don't paints the bar with the table's surface and no shadow. More's panel joins the
 // flow, so the stage is as tall as what it shows. The Apply don't sets the button beside the list.
 export const SPEC_CSS = `
   <style>
