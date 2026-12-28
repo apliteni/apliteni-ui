@@ -190,6 +190,8 @@ const RX_SCROLL_RINGED: Record<string, string> = {
     + 'bloom lights the dialog instead of the box that scrolls. The band lands in the '
     + 'body\'s own 16px of padding. It is a stop whenever the caller\'s children hold no '
     + 'control. Artur chose the picture on #531 round r30.',
+  '.ui-popover__body': 'the inward band, on the popover body. The body scrolls under the head, and '
+    + 'it is a stop when its rows hold no control, so the band lands inside the floating panel.',
   '.ui-split__primary': 'the inward band, on the split layout\'s first pane. Above 860px the pane '
     + 'scrolls alone, and it is a stop while it scrolls, so a pane of facts with no control can '
     + 'still be read by key. The band lands in the pane\'s own padding (#903).',

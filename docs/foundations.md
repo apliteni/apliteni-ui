@@ -295,6 +295,7 @@ Words use `--text`, or the full-strength foreground of their surface, at every s
 show hierarchy by fading descriptions, labels, captions, timestamps, counts, code comments
 or enabled actions with `--muted`, `--dim` or opacity. Use size, weight and spacing for that
 hierarchy. Signal colours still report status and errors. A link takes body ink, and the accent is an opt-in.
+A quiet row of the popover is the named exception. It takes `--muted`.
 
 **A time or a label stays plain text beside a badge or an avatar.** When facts of different kinds
 share a row, each kind keeps its own look, and a time is plain text in body ink. See "Give each kind

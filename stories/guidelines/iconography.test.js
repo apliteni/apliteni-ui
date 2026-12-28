@@ -473,9 +473,9 @@ test('a head-only glyph goes wordless in a menu panel head and nowhere else', ()
 });
 
 // #970 round 4 lets a menu panel row with parts carry `archive` wordless, and nothing else does.
-// React Dropdown's row draws it, and the notification panel's row is the same row with parts,
+// React Dropdown's row draws it, and the Popover story's row is the same row with parts,
 // so both files may draw it. Its other call sites stay refused.
-const ROW_FILES = ['react/src/dropdown-rows.tsx', 'react/src/NotificationPanel.tsx'];
+const ROW_FILES = ['react/src/dropdown-rows.tsx', 'react/src/Popover.stories.tsx'];
 const outsideRow = (sites) => sites.filter((c) => iconOnlyPanelRow.includes(c.glyph) && !ROW_FILES.includes(c.file))
   .map((c) => `${c.file}:${c.line} — wordless “${c.glyph}” outside a menu panel row`);
 

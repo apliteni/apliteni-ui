@@ -278,6 +278,20 @@ landscape only. Set `UI_CHROME` when the Chromium of that Playwright is not inst
 check because Playwright is not a dependency. It checks Chromium only, in the light theme with the
 default accent.
 
+## Check the popover focus locally
+
+Before opening a PR that changes `Popover` or its stories, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js POPOVER=1 node --test stories/popover-focus.test.js`.
+It opens the Full ink when opened story of `Popover`, by key, by pointer and under reduced motion. It
+presses Retry, Archive and Mark all read, and then Escape closes the panel. At each step it checks that
+the focus is on a shown control inside the panel, that the panel stays inside the view, that no fixed
+element moves more than 1px, that the layout shift stays below 0.1 and that the page does not scroll
+sideways. A fixed element can grow from its bottom edge, as the toast stack does, so the check compares
+the edge that stays. It runs at the sizes of the account window check and on the Galaxy Z Fold 7 and
+Flip 7 and their cover screens. `POPOVER=phone` runs the phone in portrait and landscape only. Set
+`UI_CHROME` when the Chromium of that Playwright is not installed. CI skips this check because
+Playwright is not a dependency. It checks Chromium only, in the light theme with the default accent.
+
 ## Check the repositories dialog locally
 
 Before opening a PR that changes the Edit repositories showcase, run `npm run build-storybook`, then
