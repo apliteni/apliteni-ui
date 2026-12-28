@@ -158,6 +158,7 @@
   "./KeyValueList.stories.tsx:WideDrawer": [0, 0, 1],
   "./Landing.stories.tsx:Default": [0, 0, 13],
   "./Modal.stories.tsx:CollapsedForm": [0, 0, 1],
+  "./MovableCard.stories.tsx:Parts": [0, 0, 3],
   "./NavTabs.stories.tsx:Pill": [0, 0, 4],
   "./NavTabs.stories.tsx:Underline": [0, 0, 4],
   "./NotificationPanel.stories.tsx:Closed": [0, 0, 5],

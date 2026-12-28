@@ -77,10 +77,10 @@ test('the toolbar keeps the query search, Group by and View on one line above 56
 // The owner found the status badge tight under the facts and the column title too far from its
 // cards (#1079 round 2). Limit: the declarations.
 test('a movable card spaces its parts by the inner gap, and a column title stands the inner gap over its cards', () => {
-  const body = rule(CARD, '.ui-card--movable .ui-card__body');
-  for (const decl of ['display: flex', 'flex-direction: column', 'gap: var(--space-2)']) has(body, decl);
+  has(rule(CARD, '.ui-card--movable .ui-card__body'), 'display: contents');
+  has(rule(CARD, ':root[data-theme] .ui-card.ui-card--movable:not(.ui-card--pad-lg):not(.ui-card--accent):not(.ui-card--live)'), 'gap: var(--space-2) var(--space-3)');
   has(rule(CARD, '.ui-card--movable .ui-card__body > .ui-card__title'), 'margin: 0');
-  has(rule(CARD, '.ui-card--movable .ui-card__body > .ui-badge'), 'align-self: flex-start');
+  has(rule(CARD, '.ui-card--movable .ui-card__body > .ui-badge'), 'justify-self: start');
   has(rule(read('layout.css'), '.ui-card-board .ui-card__head'), 'margin-bottom: var(--space-2)');
 });
 
