@@ -5,7 +5,9 @@ import userEvent from '@testing-library/user-event';
 import { composeStories } from '@storybook/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import * as kit from './index';
+import { Modal } from './Modal';
 import { Popover, type PopoverHandle } from './Popover';
+import { Tooltip } from './Tooltip';
 import * as stories from './Popover.stories';
 // @ts-expect-error -- untyped JS module shared with the node gates.
 import { parseColour, ratio, substitute, tokensFor } from '../../stories/lib/contrast.js';
@@ -116,6 +118,40 @@ it('closes on Escape and gives the focus back to the trigger', async () => {
   expect(screen.getByRole('button', { name: 'Bell' })).toHaveFocus();
 });
 
+it('lets an open tooltip in a row take the first Escape, and closes on the next one', async () => {
+  const user = userEvent.setup();
+  render(
+    <Popover label="Notifications" trigger="Bell" defaultOpen>
+      <Popover.Body>
+        <Popover.Row title="Export failed" actions={<Tooltip text="Retry" control><button type="button">Retry</button></Tooltip>} />
+      </Popover.Body>
+    </Popover>,
+  );
+  await user.keyboard('{ArrowDown}');
+  const retry = screen.getByRole('button', { name: 'Retry' });
+  expect(retry).toHaveFocus();
+  expect(screen.getByRole('tooltip', { hidden: true })).toHaveClass('is-open');
+  await user.keyboard('{Escape}');
+  expect(screen.getByRole('tooltip', { hidden: true })).not.toHaveClass('is-open');
+  expect(panelOf().closest('.ui-dropdown')).toHaveClass('open');
+  expect(retry).toHaveFocus();
+  await user.keyboard('{Escape}');
+  expect(panelOf().closest('.ui-dropdown')).not.toHaveClass('open');
+});
+
+it('takes the Escape before an open modal around it, so one Escape closes only the panel', async () => {
+  const user = userEvent.setup();
+  const onClose = vi.fn();
+  render(<Modal open title="Inbox" onClose={onClose}><Popover label="Notifications" trigger="Bell"><Rows /></Popover></Modal>);
+  await user.click(screen.getByRole('button', { name: 'Bell' }));
+  expect(panelOf()).toHaveFocus();
+  await user.keyboard('{Escape}');
+  expect(panelOf().closest('.ui-dropdown')).not.toHaveClass('open');
+  expect(onClose).not.toHaveBeenCalled();
+  await user.keyboard('{Escape}');
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+
 it('closes on a press outside and leaves the focus where the press put it', () => {
   renderOpen();
   const next = screen.getByRole('button', { name: 'Next' });
@@ -140,6 +176,26 @@ it('walks the rows and their controls with the arrow keys, and Tab leaves the pa
   await user.tab();
   expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
   expect(panelOf().closest('.ui-dropdown')).not.toHaveClass('open');
+});
+
+it('leaves the arrow keys, Home and End to a field in a row', async () => {
+  const user = userEvent.setup();
+  render(
+    <Popover label="Notifications" trigger="Bell" defaultOpen>
+      <Popover.Body>
+        <Popover.Row title="Reply" actions={<input aria-label="Reply text" defaultValue="Thanks" />} />
+        <Popover.Row title="Report is ready" onSelect={() => {}} />
+      </Popover.Body>
+    </Popover>,
+  );
+  const field = screen.getByRole('textbox', { name: 'Reply text' }) as HTMLInputElement;
+  await user.click(field);
+  await user.keyboard('{Home}');
+  expect(field).toHaveFocus();
+  expect(field.selectionStart).toBe(0);
+  await user.keyboard('{End}{ArrowDown}{ArrowUp}');
+  expect(field).toHaveFocus();
+  expect(field.selectionStart).toBe(6);
 });
 
 it('moves the focus to a row by its id, and does nothing for a row that is not there', () => {

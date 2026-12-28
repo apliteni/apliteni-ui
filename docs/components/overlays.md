@@ -211,8 +211,11 @@ neither moves the row. A `quiet` row sets its title, its text and its aside in t
 without `quiet` keeps the full ink.
 
 **Keyboard and screen reader.** The focus moves into the panel when it opens. The arrow keys, Home
-and End walk the row titles and the controls in the rows. Tab leaves the panel in reading order,
+and End walk the row titles and the controls in the rows. A field or a control with its own keys,
+such as a text field, a select or a slider, keeps these keys. Tab leaves the panel in reading order,
 and the panel closes. A row with `href` or `onSelect` is one tab stop, and each control in `actions`
 or `end` is its own stop. On a coarse pointer, each has a 44px tap zone. Escape closes the panel
-and gives the focus back to the trigger. A press outside closes the panel and leaves the focus
+and gives the focus back to the trigger. An Escape that another part already handled, such as an
+open tooltip, does not close the panel. The panel takes its Escape before a modal around it, so one
+Escape closes only the panel. A press outside closes the panel and leaves the focus
 where the press put it. A press on a toast keeps the panel open, so Undo works.

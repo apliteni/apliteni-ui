@@ -94,32 +94,24 @@ function usePlacement(open: boolean, side: 'below' | 'above', root: RefObject<HT
   }, [open, side, setUp]);
 }
 
+const OWN_KEYS = 'input:not([type="checkbox"]), textarea, select, [contenteditable]:not([contenteditable="false"]), '
+  + '[role="combobox"], [role="listbox"], [role="slider"], [role="spinbutton"], [role="radiogroup"], [role="tablist"], [role="menu"], [role="grid"], [role="tree"]';
+
 const inToast = (node: EventTarget | null) => node instanceof Element && Boolean(node.closest('.ui-toast-stack'));
 
-function useDismiss(open: boolean, setOpen: (next: boolean) => void, root: RefObject<HTMLDivElement | null>,
-  button: RefObject<HTMLButtonElement | null>) {
+function useDismiss(open: boolean, setOpen: (next: boolean) => void, root: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     if (!open) return undefined;
     const doc = root.current?.ownerDocument ?? document;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || composing(e) || inToast(e.target)) return;
-      e.preventDefault();
-      setOpen(false);
-      button.current?.focus();
-    };
     const onDown = (e: PointerEvent) => {
       if (root.current?.contains(e.target as Node)) return;
       // Why: a toast is a portal outside the root, and its Undo must keep the panel open.
       if (inToast(e.target)) return;
       setOpen(false);
     };
-    doc.addEventListener('keydown', onKey);
     doc.addEventListener('pointerdown', onDown);
-    return () => {
-      doc.removeEventListener('keydown', onKey);
-      doc.removeEventListener('pointerdown', onDown);
-    };
-  }, [open, setOpen, root, button]);
+    return () => doc.removeEventListener('pointerdown', onDown);
+  }, [open, setOpen, root]);
 }
 
 function walk(e: ReactKeyboardEvent, body: HTMLElement | null | undefined) {
@@ -156,7 +148,7 @@ const PopoverRoot = forwardRef<PopoverHandle, PopoverProps>(function Popover({
   const body = () => panel.current?.querySelector<HTMLElement>('.ui-popover__body');
 
   usePlacement(open, side, root, panel, setUp);
-  useDismiss(open, setOpen, root, button);
+  useDismiss(open, setOpen, root);
   useIsoLayoutEffect(() => {
     if (open) panel.current?.focus({ preventScroll: true });
   }, [open]);
@@ -170,7 +162,15 @@ const PopoverRoot = forwardRef<PopoverHandle, PopoverProps>(function Popover({
   }), []);
 
   const onKeyDown = (e: ReactKeyboardEvent) => {
-    if (open && !composing(e) && panel.current?.contains(e.target as Node)) walk(e, body());
+    if (!open || e.defaultPrevented || composing(e)) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setOpen(false);
+      button.current?.focus();
+      return;
+    }
+    const target = e.target as HTMLElement;
+    if (panel.current?.contains(target) && !target.closest(OWN_KEYS)) walk(e, body());
   };
 
   const onBlur = (e: { target: EventTarget | null; relatedTarget: EventTarget | null }) => {
