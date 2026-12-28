@@ -35,7 +35,7 @@ export const AtRest: StoryObj = {
 };
 
 export const Dragging: StoryObj = {
-  render: () => <Card><FileDrop note={NOTE} accept=".pdf,.csv" dragging /></Card>,
+  render: () => <Card><FileDrop note={NOTE} accept=".pdf,.csv" dropLabel="Drop to upload" dragging /></Card>,
 };
 
 export const Uploading: StoryObj = {
@@ -105,7 +105,7 @@ export const Region: StoryObj = {
   render: function RegionStory() {
     const [dragging, setDragging] = useState(true);
     return <Card>
-      <FileDrop note={NOTE} accept=".pdf,.csv" dragging={dragging}>
+      <FileDrop note={NOTE} accept=".pdf,.csv" dropLabel="Drop to upload" dragging={dragging}>
         <Received />
       </FileDrop>
       <div style={{ marginTop: 'var(--space-4)' }}>
@@ -132,7 +132,7 @@ export const Area: StoryObj = {
 };
 
 export const AreaDragging: StoryObj = {
-  render: () => <Card><FileDrop title="Add your first invoices" note="PDF, PNG or JPEG." dragging /></Card>,
+  render: () => <Card><FileDrop title="Add your first invoices" note="PDF, PNG or JPEG." dropLabel="Drop to upload" dragging /></Card>,
 };
 
 // The table page the layer lies over: fabricated statements, so the blurred rows behind the words are a table's.

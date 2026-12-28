@@ -54,7 +54,7 @@ const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(' ')
 
 export function FileDrop(props: FileDropProps) {
   const {
-    label = 'Upload', note, title, multiple, accept, dropLabel = 'Drop to upload',
+    label = 'Upload', note, title, multiple, accept, dropLabel,
     removeLabel, retryLabel,
     file, files, dragging, disabled, onFile, onFiles, onRemove, onRetry, children, className, focusAfterAction = false,
   } = props;
@@ -100,6 +100,6 @@ export function FileDrop(props: FileDropProps) {
         </>}
       {picker}
     </div>
-    {showTarget && <div className="ui-drop__target" aria-hidden="true">{dropLabel}</div>}
+    {showTarget && dropLabel && <div className="ui-drop__target" aria-hidden="true">{dropLabel}</div>}
   </div>;
 }

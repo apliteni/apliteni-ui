@@ -86,6 +86,14 @@ describe('the shape the vanilla factory agreed on', () => {
     expect(shape(mounted())).toMatchSnapshot();
   });
 
+  it('draws the key legend only when the caller asks for it', () => {
+    render(<CommandPalette open groups={GROUPS} onClose={() => {}} />);
+    expect(mounted().querySelector('.ui-cmdk__foot')).toBeNull();
+    cleanup();
+    render(<CommandPalette open hint groups={GROUPS} onClose={() => {}} />);
+    expect(mounted().querySelector('.ui-cmdk__foot')).not.toBeNull();
+  });
+
   it('keeps a destructive row that asks, and one that cannot', () => {
     const items = [
       { id: 'del', label: 'Delete workspace…', description: 'Nebula · 42 API keys', icon: 'trash', danger: true },

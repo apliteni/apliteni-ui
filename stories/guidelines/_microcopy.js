@@ -13,4 +13,5 @@ export const SPEC_CSS = `
       line-height: var(--line-detail); font-weight: var(--weight-normal); }
     .gm-name dt { color: var(--strong); font-weight: var(--weight-semibold); }
     .gm-name dd { margin: var(--space-1) 0 0; color: var(--text); }
+    .gm-row { display: flex; gap: var(--space-3); flex-wrap: wrap; }
   </style>`;

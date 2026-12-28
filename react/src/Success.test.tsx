@@ -15,9 +15,14 @@ it.each(['hero', 'split', 'compact'] as const)('provides the %s heading and poli
   expect(getByRole('status')).toHaveAttribute('aria-live', 'polite');
 });
 
+it('invents no title when the caller gives none', () => {
+  const { queryByText } = render(<Success {...({} as unknown as SuccessProps)} />);
+  expect(queryByText('All done')).toBeNull();
+});
+
 it('accepts a heading rank, root props and a forwarded ref', () => {
   const ref = createRef<HTMLDivElement>();
-  const { getByRole } = render(<Success ref={ref} level={3} id="result" className="custom" aria-label="Result" />);
+  const { getByRole } = render(<Success ref={ref} level={3} id="result" className="custom" aria-label="Result" title="Saved" />);
   expect(getByRole('heading', { level: 3 })).toBeVisible();
   expect(ref.current).toBe(getByRole('status'));
   expect(ref.current).toHaveClass('ui-sx', 'custom');
@@ -25,7 +30,7 @@ it('accepts a heading rank, root props and a forwarded ref', () => {
 });
 
 it('keeps its decoration hidden and carries no backdrop layer', () => {
-  const { container, queryByRole } = render(<Success confetti />);
+  const { container, queryByRole } = render(<Success confetti title="Saved" />);
   expect(queryByRole('img')).toBeNull();
   expect(container.querySelector('.ui-sx__confetti')).toHaveAttribute('aria-hidden', 'true');
   expect(container.querySelectorAll('.ui-sx__piece')).toHaveLength(14);
@@ -123,7 +128,7 @@ it('lets SuccessCheck pick its own mark, defaulting to the line', () => {
 it('keeps action events, keyboard focus and caller routing', async () => {
   const user = userEvent.setup();
   const click = vi.fn();
-  const { getByRole } = render(<Success actions={<><Button onClick={click}>Continue</Button><a href="#receipt">Receipt</a></>} />);
+  const { getByRole } = render(<Success title="Saved" actions={<><Button onClick={click}>Continue</Button><a href="#receipt">Receipt</a></>} />);
   await user.tab();
   expect(getByRole('button')).toHaveFocus();
   await user.keyboard('{Enter}');
@@ -145,7 +150,7 @@ it('is the bare mark, wrapped by whoever places it', () => {
 });
 
 it('lets the page confirmation own the mark box', () => {
-  const visual = render(<Success />).container.querySelector('.ui-sx__visual');
+  const visual = render(<Success title="Saved" />).container.querySelector('.ui-sx__visual');
   expect(visual!.firstElementChild).toBe(visual!.querySelector('svg.ui-sx__check'));
 });
 
@@ -154,12 +159,12 @@ const EMPTY: [string, SuccessProps['actions']][] = [
   ['omitted', undefined], ['null', null], ['false', false], ['an empty array', []], ['empty text', ''],
 ];
 it.each(EMPTY)('omits the actions row when actions is %s', (_case, actions) => {
-  const { container } = render(<Success actions={actions} />);
+  const { container } = render(<Success title="Saved" actions={actions} />);
   expect(container.querySelector('.ui-sx__actions')).toBeNull();
 });
 
 it('keeps the actions row for a supplied action', () => {
-  const { container } = render(<Success actions={[<Button key="go">Continue</Button>]} />);
+  const { container } = render(<Success title="Saved" actions={[<Button key="go">Continue</Button>]} />);
   expect(container.querySelector('.ui-sx__actions')!.textContent).toBe('Continue');
 });
 
@@ -177,10 +182,10 @@ it('finishes once, uses the latest callback and survives StrictMode', () => {
   vi.useFakeTimers();
   const old = vi.fn();
   const done = vi.fn();
-  const { getByText, rerender } = render(<StrictMode><Success countdown={{ seconds: 2 }} onCountdownEnd={old} /></StrictMode>);
+  const { getByText, rerender } = render(<StrictMode><Success title="Saved" countdown={{ seconds: 2, label: 'Redirecting' }} onCountdownEnd={old} /></StrictMode>);
   act(() => vi.advanceTimersByTime(1000));
   expect(getByText('1', { selector: 'b' })).toBeVisible();
-  rerender(<StrictMode><Success countdown={{ seconds: 2 }} onCountdownEnd={done} /></StrictMode>);
+  rerender(<StrictMode><Success title="Saved" countdown={{ seconds: 2, label: 'Redirecting' }} onCountdownEnd={done} /></StrictMode>);
   act(() => vi.advanceTimersByTime(5000));
   expect(getByText('0', { selector: 'b' })).toBeVisible();
   expect(old).not.toHaveBeenCalled();
@@ -190,14 +195,14 @@ it('finishes once, uses the latest callback and survives StrictMode', () => {
 it('cancels on removal and unmount, and restarts when duration changes', () => {
   vi.useFakeTimers();
   const done = vi.fn();
-  const { rerender, unmount, getByText } = render(<Success countdown={{ seconds: 2 }} onCountdownEnd={done} />);
+  const { rerender, unmount, getByText } = render(<Success title="Saved" countdown={{ seconds: 2, label: 'Redirecting' }} onCountdownEnd={done} />);
   act(() => vi.advanceTimersByTime(1000));
-  rerender(<Success countdown={null} onCountdownEnd={done} />);
+  rerender(<Success title="Saved" countdown={null} onCountdownEnd={done} />);
   act(() => vi.advanceTimersByTime(5000));
   expect(done).not.toHaveBeenCalled();
-  rerender(<Success countdown={{ seconds: 2 }} onCountdownEnd={done} />);
+  rerender(<Success title="Saved" countdown={{ seconds: 2, label: 'Redirecting' }} onCountdownEnd={done} />);
   act(() => vi.advanceTimersByTime(1000));
-  rerender(<Success countdown={{ seconds: 3 }} onCountdownEnd={done} />);
+  rerender(<Success title="Saved" countdown={{ seconds: 3, label: 'Redirecting' }} onCountdownEnd={done} />);
   expect(getByText('3', { selector: 'b' })).toBeVisible();
   act(() => vi.advanceTimersByTime(2000));
   expect(done).not.toHaveBeenCalled();
@@ -211,7 +216,7 @@ it.each([undefined, 0, -1, NaN, Infinity, 2.9])('normalizes duration %s', second
   vi.useFakeTimers();
   const done = vi.fn();
   const duration = seconds === 2.9 ? 2 : 5;
-  render(<Success countdown={{ seconds }} onCountdownEnd={done} />);
+  render(<Success title="Saved" countdown={{ seconds, label: 'Redirecting' }} onCountdownEnd={done} />);
   act(() => vi.advanceTimersByTime(duration * 1000));
   expect(done).toHaveBeenCalledOnce();
 });
@@ -219,8 +224,8 @@ it.each([undefined, 0, -1, NaN, Infinity, 2.9])('normalizes duration %s', second
 it('allows an action to cancel a countdown in the caller', () => {
   vi.useFakeTimers();
   const done = vi.fn();
-  const { rerender, getByRole } = render(<Success countdown={{ seconds: 1 }} onCountdownEnd={done}
-    actions={<Button onClick={() => rerender(<Success countdown={null} />)}>Stay here</Button>} />);
+  const { rerender, getByRole } = render(<Success title="Saved" countdown={{ seconds: 1, label: 'Redirecting' }} onCountdownEnd={done}
+    actions={<Button onClick={() => rerender(<Success title="Saved" countdown={null} />)}>Stay here</Button>} />);
   fireEvent.click(getByRole('button'));
   act(() => vi.advanceTimersByTime(1000));
   expect(done).not.toHaveBeenCalled();

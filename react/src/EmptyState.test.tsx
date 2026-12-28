@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { EmptyState } from './EmptyState';
+import { EmptyState, type EmptyStateProps } from './EmptyState';
 import { Button } from './primitives/Button';
 
 afterEach(cleanup);
@@ -8,9 +8,15 @@ afterEach(cleanup);
 // The markup the vanilla emptyState() wrote for each case is stored as a snapshot,
 // written in the commit where the two last matched (#429 removed the factory).
 
-it.each(['first-run', 'no-matches', 'not-found', 'not-yet-built'] as const)('keeps the markup the vanilla empty state agreed on: %s', (variant) => {
-  const { container } = render(<EmptyState variant={variant} />);
+it.each(['first-run', 'no-matches', 'not-found', 'not-yet-built'] as const)('keeps the agreed icon per variant and invents no text: %s', (variant) => {
+  const { container } = render(<EmptyState variant={variant} title="Nothing here" />);
   expect(container.innerHTML).toMatchSnapshot();
+});
+
+it('invents no title or guidance when the caller gives none', () => {
+  const { queryByText } = render(<EmptyState {...({ variant: 'no-matches' } as unknown as EmptyStateProps)} />);
+  expect(queryByText('No results in this view')).toBeNull();
+  expect(queryByText('Try another search or clear your filters.')).toBeNull();
 });
 
 it('keeps the agreed markup for custom copy and omits empty text', () => {
