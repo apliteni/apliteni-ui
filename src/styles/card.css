@@ -155,10 +155,11 @@
    of the first title line however many lines the title takes. The title line is --line-body. */
 .ui-card__action { display: inline-flex; flex: none; grid-column: 2; align-items: center; height: var(--line-body); }
 /* The source slot: while a person moves the card, its own place stays as an empty, quiet
-   slot of the card's size. The sunken surface marks the track, with no edge and no text. */
+   slot of the card's size. A dashed muted edge marks it on the lane's fill, with no text. */
 :root[data-theme] .ui-card.ui-card--movable.is-held:not(.ui-card--pad-lg):not(.ui-card--accent):not(.ui-card--live) {
   background: var(--surface-2); /* code-bg: inherit — the source slot hides its text, so no chip shows on it. */
-  border-color: transparent;
+  border-style: dashed;
+  border-color: var(--muted);
   box-shadow: none;
 }
 .ui-card--movable.is-held > * { visibility: hidden; }
@@ -185,6 +186,21 @@
   .ui-card-board { scrollbar-width: none; }
   .ui-card-board::-webkit-scrollbar { display: none; }
 }
+.ui-card-board__lane {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-3);
+  /* Why: an empty lane stays two steps of 64px high, so a card has room to land in it. */
+  min-block-size: calc(2 * var(--space-16));
+  padding: var(--space-3);
+  background: var(--surface-2); /* code-bg: inherit — the lane holds cards and no text. */
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+}
+.ui-card-board__lane.is-over { outline: 1px dashed var(--accent); outline-offset: -1px; }
 /* The copy that follows the pointer: the card itself, fixed above the page at the point
    the person took it. It takes no pointer, so the column under it stays the target. */
 .ui-card--lifted { position: fixed; z-index: var(--z-toast); pointer-events: none; }

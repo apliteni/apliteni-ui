@@ -221,7 +221,7 @@ function BoardColumn({ g, rows, group, target, moving, drag, menu, onOpen }: {
   const slot = <CardSlot height={cardHeight} />;
   return <section className="tasks-column" data-group={g.id} aria-label={`${g.label}, ${tasks.length} tasks`}>
     <div className="ui-card__head tasks-column__head"><h2 className="ui-card__title">{g.label}</h2><span className="ui-columns__count" aria-hidden="true">{tasks.length}</span></div>
-    <div className="tasks-column__stack">
+    <div className={['ui-card-board__lane', landing && 'is-over'].filter(Boolean).join(' ')}>
       {tasks.map((t) => <Fragment key={t.name}>
         {landing && before === t.name && slot}
         <MovableCard data-task={t.name} label={t.title} held={held === t.name}
@@ -244,7 +244,7 @@ function BoardColumn({ g, rows, group, target, moving, drag, menu, onOpen }: {
         </MovableCard>
       </Fragment>)}
       {landing && !before && slot}
-      {!tasks.length && !landing && <p>No tasks</p>}
+      {!tasks.length && !landing && <p className="ui-sr">No tasks</p>}
     </div>
   </section>;
 }
@@ -271,6 +271,7 @@ function TaskBoard({ rows, group, menu, onMove, onOpen }: Board & { menu: (task:
   return <>
     <div ref={frame} className="ui-card-board" role="region" aria-label="Task board, scroll for more groups" tabIndex={0}
       onPointerDownCapture={() => { suppress.current = false; }}
+      onKeyDownCapture={() => { suppress.current = false; }}
       onClickCapture={(e) => { if (suppress.current) { e.preventDefault(); e.stopPropagation(); suppress.current = false; } }}
       // The region takes the mouse drag, gaps included, so the side of the region scrolls the
       // track wherever the pointer is. The frame loop finds the column under the pointer.
@@ -294,7 +295,7 @@ function TaskBoard({ rows, group, menu, onMove, onOpen }: Board & { menu: (task:
 const BoardSkeleton = () => <div className="ui-card-board" role="region" aria-label="Task board loading" tabIndex={0}>
   <div className="tasks-board__track">{STATUSES.map((s) => <section className="tasks-column" key={s.id} aria-label={s.label}>
     <div className="ui-card__head tasks-column__head"><h2 className="ui-card__title">{s.label}</h2></div>
-    <div className="tasks-column__stack">{[0, 1, 2].map((i) => <div className="ui-card ui-card--movable" key={i}><Skeleton lines={['72%', '44%']} /></div>)}</div>
+    <div className="ui-card-board__lane">{[0, 1, 2].map((i) => <div className="ui-card ui-card--movable" key={i}><Skeleton lines={['72%', '44%']} /></div>)}</div>
   </section>)}</div>
 </div>;
 

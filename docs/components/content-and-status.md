@@ -237,7 +237,8 @@ title. A facts row above the title takes the full width of the card. Draw its me
 `ui-btn--ghost` on the trigger. On a touch screen, the menu button takes a 44px tap zone
 (`src/styles/tap-zone.css`). The title and each part under it, such as a row of facts and a
 status badge, stand 8px apart, and a badge keeps its own width. While a person moves the card,
-`held` leaves its place as an empty sunken slot.
+`held` leaves its place as an empty sunken slot with a dashed 1px `--muted` edge, so the slot shows
+on the lane too.
 `CardSlot` is a dashed accent slot that marks where the card lands. Give the copy that follows the
 pointer `ui-card--lifted`, so it stays fixed above the page and takes no pointer.
 
@@ -250,9 +251,18 @@ moved card after it renders (`react/src/showcases/Tasks.tsx`, `refocus`).
 **Room on the screen.** Put the columns side by side in one sideways scroll region. A column
 never wraps under another. The region is `.ui-card-board`, with `role="region"`, a name and
 `tabIndex={0}`. It takes the inward scroll band on keyboard focus. At 560px and below it shows
-no scrollbar, as a table's card does. A column's title row stands 8px above its first card. Keep the
+no scrollbar, as a table's card does. A column's title row stands 8px above its lane, so the first card sits 21px under the
+title row, inside the lane's 1px edge and 12px padding. Keep the
 gap between two cards wider, such as 12px, and between two columns wider again, such as 24px, so each title
 groups with its own column.
+
+**The column lane.** Put the cards of each column in `.ui-card-board__lane`, under the title row.
+The lane is a sunken panel in `--surface-2`, with a 16px corner and 12px of padding, and it sets
+the 12px gap between two cards. Make the column a flex column, so that its lane reaches the bottom
+of the tallest column. A lane is at least 128px high. No text sits on the lane: the title and the
+count stay above it on the page surface. An empty column shows the empty lane and the count 0, and
+says "No tasks" to a screen reader only. While a card is over a column, give its lane `is-over`,
+which draws a dashed 1px accent edge inside the lane. In forced colours the lane shows a 1px edge.
 
 ## Choice card
 
