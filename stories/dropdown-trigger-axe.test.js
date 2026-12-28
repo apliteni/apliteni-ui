@@ -17,7 +17,11 @@ import test from 'node:test';
 const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 const mode = env.DROPDOWN_AXE;
 const root = path.resolve('storybook-static');
-const STORIES = ['react-dropdown--person-picker-chosen', 'react-dropdown--person-picker-failed-photo'];
+const STORIES = [
+  ['react-dropdown--person-picker-chosen', 'Owner', false],
+  ['react-dropdown--person-picker-failed-photo', 'Owner', false],
+  ['react-dropdown-width--option-width', 'Category', true],
+];
 const touch = { hasTouch: true, isMobile: true, deviceScaleFactor: 3 };
 const SIZES = [
   ['phone', { viewport: { width: 390, height: 844 }, ...touch }],
@@ -62,16 +66,16 @@ const AXE_OPTS = {
 async function check(page, name) {
   await page.waitForFunction(() => window.axe && !window.axe._running);
   const violations = await page.evaluate(async (opts) => {
-    const { violations } = await window.axe.run('.ui-dropdown__trigger', opts);
+    const { violations } = await window.axe.run('.ui-dropdown', opts);
     return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
   }, AXE_OPTS);
-  assert.deepEqual(violations, [], `${name}: the chosen-person trigger fails axe`);
+  assert.deepEqual(violations, [], `${name}: the dropdown with its panel open fails axe`);
 }
 
 let pw = null;
 try { pw = await import(env.UI_PLAYWRIGHT || 'playwright'); } catch { pw = null; }
 
-test('a chosen person mark keeps the trigger clean under axe in both themes',
+test('a dropdown with its panel open passes axe in both themes',
   { skip: !mode && 'set DROPDOWN_AXE=1, or DROPDOWN_AXE=phone' },
   async () => {
     assert.ok(pw, 'no Playwright could be resolved: point UI_PLAYWRIGHT at its index.mjs');
@@ -83,14 +87,16 @@ test('a chosen person mark keeps the trigger clean under axe in both themes',
     try {
       browser = await pw.chromium.launch({ executablePath: env.UI_CHROME });
       for (const theme of ['light', 'dark']) {
-        for (const story of STORIES) {
+        for (const [story, trigger, click] of STORIES) {
           for (const [device, options] of matrix(pw)) {
             assert.ok(options, `${device}: Playwright has no such device`);
             const ctx = await browser.newContext({ ...options, timezoneId: 'UTC' });
             const page = await ctx.newPage();
             try {
-              await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${story}&viewMode=story&globals=theme:${theme}`, { waitUntil: 'load' });
-              await page.locator('.ui-dropdown__trigger').first().waitFor();
+              // Why: the a11y addon runs its own axe on the same window.axe, and a second run at once throws.
+              await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${story}&viewMode=story&globals=theme:${theme};a11y.manual:!true`, { waitUntil: 'load' });
+              if (click) await page.getByRole('button', { name: trigger }).click();
+              await page.getByRole('button', { name: trigger, expanded: true }).waitFor();
               await page.addScriptTag({ path: axePath });
               await check(page, `${story}, ${theme}, ${device}`);
               walked += 1;
