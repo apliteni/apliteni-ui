@@ -9,6 +9,7 @@ import { render, screen, cleanup, within, fireEvent, act } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, vi } from 'vitest';
+import axe from 'axe-core';
 import { dropdownMatch, filterPanelFit } from '@apliteni/apliteni-ui';
 import { Dropdown, type DropdownProps, type DropdownEntry } from './Dropdown';
 import { Field } from './Field';
@@ -580,6 +581,27 @@ it('a menu with a chosen row gives it the check and aria-checked, and keeps the 
   expect(rows.map((el) => Boolean(el.querySelector('.ui-dropdown__tick')))).toEqual([true, true, true]);
 });
 
+it('keeps the full text as a title only while its label or description is cut', () => {
+  const sw = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(240);
+  const cw = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(120);
+  const { container } = render(<Dropdown variant="menu" ariaLabel="Row actions" defaultOpen
+    items={[{ label: 'Rename this row to something longer than the panel', description: 'Give the row a name that another person reads out loud' }]} />);
+  sw.mockRestore();
+  cw.mockRestore();
+  const row = rowsOf(container.querySelector('.ui-dropdown')!)[0];
+  expect(row.querySelector('.ui-dropdown__label')!.getAttribute('title')).toBeNull();
+  expect(row.querySelector('.ui-dropdown__desc')!.getAttribute('title')).toBeNull();
+  expect(row.getAttribute('title')).toBe('Rename this row to something longer than the panel — Give the row a name that another person reads out loud');
+});
+
+it('leaves a row without a title while its lines fit the panel', () => {
+  // Why: jsdom lays nothing out, so both widths read 0 and no line overflows.
+  const { container } = render(<Dropdown variant="menu" ariaLabel="Row actions" defaultOpen
+    items={[{ label: 'Rename this row to something longer than the panel', description: 'Give the row a name that another person reads out loud' }]} />);
+  const row = rowsOf(container.querySelector('.ui-dropdown')!)[0];
+  expect(row.getAttribute('title')).toBeNull();
+});
+
 it('a menu with a chosen row with parts checks its title, ticks the row and keeps Archive a menu item', () => {
   const items = ['payout', 'report'].map((value) => ({ label: value, value, href: `#${value}`, onArchive: () => {} }));
   const { container } = render(<Dropdown variant="menu" ariaLabel="Notifications" defaultOpen selectedValue="report" items={items} />);
@@ -589,6 +611,7 @@ it('a menu with a chosen row with parts checks its title, ticks the row and keep
     const title = row.querySelector('.ui-dropdown__open')!;
     expect(title.getAttribute('role')).toBe('menuitemradio');
     expect(title.getAttribute('aria-checked')).toBe(checked);
+    expect(title.getAttribute('title')).toBeNull();
     expect(row.querySelector('.ui-dropdown__tick')).not.toBeNull();
     expect(within(row).getByRole('menuitem', { name: 'Archive' })).toBeTruthy();
   }
@@ -2071,7 +2094,7 @@ describe('a person mark in the rows and the trigger', () => {
 
   it('shows the chosen row\'s mark in the trigger', () => {
     const { container } = render(<Dropdown variant="select" items={people} value="Jordan Okafor" />);
-    expect(container.querySelector('.ui-dropdown__trigger .ui-avatar')!.textContent).toBe('JO');
+    expect(container.querySelector('.ui-dropdown__trigger .ui-avatar')!.getAttribute('data-letters')).toBe('JO');
   });
 
   it('keeps the controlled row and its mark together until the caller changes them', async () => {
@@ -2081,16 +2104,16 @@ describe('a person mark in the rows and the trigger', () => {
       selectedValue="user_1" onSelect={(value) => picks.push(value)} />);
     const dd = container.querySelector('.ui-dropdown')!;
     const trigger = within(dd as HTMLElement).getByRole('button');
-    expect(trigger.querySelector('.ui-avatar')).toHaveTextContent('AE');
+    expect(trigger.querySelector('.ui-avatar')).toHaveAttribute('data-letters', 'AE');
     expect(dd.querySelector('.ui-dropdown__value')).toHaveTextContent('Avery Example');
     await user.click(trigger);
     await user.click(screen.getByText('Jordan Okafor'));
     expect(picks).toEqual(['user_2']);
-    expect(trigger.querySelector('.ui-avatar')).toHaveTextContent('AE');
+    expect(trigger.querySelector('.ui-avatar')).toHaveAttribute('data-letters', 'AE');
     expect(dd.querySelector('.ui-dropdown__value')).toHaveTextContent('Avery Example');
     expect(rowsOf(dd).map((row) => row.getAttribute('aria-selected'))).toEqual(['false', 'true', 'false']);
     rerender(<Dropdown variant="select" items={people} selectedValue="user_2" />);
-    expect(trigger.querySelector('.ui-avatar')).toHaveTextContent('JO');
+    expect(trigger.querySelector('.ui-avatar')).toHaveAttribute('data-letters', 'JO');
     expect(dd.querySelector('.ui-dropdown__value')).toHaveTextContent('Jordan Okafor');
     expect(rowsOf(dd).map((row) => row.getAttribute('aria-selected'))).toEqual(['false', 'false', 'true']);
   });
@@ -2109,6 +2132,21 @@ describe('a person mark in the rows and the trigger', () => {
     expect(field.getAttribute('placeholder')).toBe('Search 214 people');
     expect(field.getAttribute('aria-label')).toBe('Search 214 people');
   });
+
+  it('keeps the mark\'s initials out of the trigger\'s accessible name', () => {
+    const { container } = render(<Dropdown ariaLabel="Owner" variant="select" items={people} value="Jordan Okafor" />);
+    expect(container.querySelector('.ui-dropdown__trigger')!.getAttribute('aria-label')).toBe('Owner: Jordan Okafor');
+  });
+});
+
+it('the open option-width search panel passes axe', async () => {
+  const { container } = render(<Dropdown ariaLabel="Category" size="sm" search defaultOpen items={[
+    'Bank fees',
+    'Insurance',
+    'Fees for equipment rental, maintenance, inspection and repair contracts',
+    'Legal, accounting and professional services for regional offices and field teams',
+  ].map((label) => ({ label, value: label }))} />);
+  expect((await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
 });
 
 it('measures new options while a search is open, rounds their width up and keeps the query', () => {

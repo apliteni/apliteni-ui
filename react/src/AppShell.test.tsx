@@ -111,7 +111,7 @@ it('draws the rail mark as the Avatar part with the first and last initials, as 
   const account = { name: 'Mary Ann Lee', email: 'mary@example.com' };
   render(<AppShell {...props} account={account} />);
   const mark = document.querySelector('.ui-app__av > .ui-avatar') as HTMLElement;
-  expect(mark.textContent).toBe('ML');
+  expect(mark.getAttribute('data-letters')).toBe('ML');
   expect(mark.classList.contains(`ui-avatar--h${avatarHue('mary@example.com')}`)).toBe(true);
   // The class the vanilla rail wrote for this person, held after #429 removed it.
   expect(mark.className).toBe(VANILLA_RAIL_MARK);
@@ -122,7 +122,7 @@ it('uses the initials and missing-name rule the vanilla shell used', () => {
     const account = { name, email: 'guest@example.com' };
     const { unmount } = render(<AppShell {...props} account={account} />);
     const mark = document.querySelector('.ui-app__av > .ui-avatar') as HTMLElement;
-    if (expected) expect(mark.textContent).toBe(expected);
+    if (expected) expect(mark.getAttribute('data-letters')).toBe(expected);
     else expect(mark.classList.contains('ui-avatar--anon')).toBe(true);
     unmount();
   }

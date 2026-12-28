@@ -158,8 +158,12 @@ A glyph trigger outside the page shell, such as a bell on a page, takes
   `--ui-dropdown-edge` from the edge of the view. Set that property to 0 for a panel flush with the
   edge. At 720px and below, the gap is the 16px page margin, or the safe area of the phone when that
   is wider.
-- A React dropdown menu fits its longest option, up to 420px and within the view. Longer options wrap.
-  A form trigger still fits its longest value within the field width.
+- A React dropdown menu fits its longest option, up to 420px and within the view. A menu that is
+  not a field keeps a 240px minimum width; the field menu keeps its own zero minimum and still
+  fits its longest value within the field width. A long option shows one line with an ellipsis, and
+  the active option wraps its label and its description onto more lines to show the full text. The
+  active option is the one with keyboard focus, the one the search field keeps active, the hovered
+  one or the touched one.
 - With a mouse, the React menu search uses the medium control height and the option text size.
   On a touch screen, the 16px text uses the light font weight.
 - An open panel is never taller than the room between the trigger and the edge of the view. It
@@ -176,7 +180,8 @@ A glyph trigger outside the page shell, such as a bell on a page, takes
   transition or a font that loads late.
 - A row names its item in the body weight, as a native list does. An unread row is the one
   exception: its title is semibold (see Menu panel parts below). A group label is 13px, bold and
-  in muted ink, at 5.60:1 on the panel in dark and 6.11:1 in light under every accent. It lines up with the row names.
+  in muted ink, at 5.60:1 on the panel in dark and 6.11:1 in light under every accent. It sits on
+  one even 8px step on each side, and lines up with the row names.
 - The panel has an 18px corner, and each row stands 6px inside the panel edge with a 12px corner.
   A hovered row takes a quiet grey ground and draws no edge. The chosen row paints no fill: a check
   at the row's end, after its description and its status word, in the selected ink, marks it, and under the pointer it takes the grey as any row
