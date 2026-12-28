@@ -220,7 +220,8 @@ board. Use a [table](tables-and-figures.md#data-table) for records that a person
 **Parts.** The card has three parts, and the app orders them. `MovableCard.Title` is the
 heading, at the card's `level`. `MovableCard.Facts` is a row of facts, such as a status, a date
 and a person, 12px apart and centred on one line. The row wraps when the column is narrow, and it
-never clips or scrolls sideways. A fact that holds a mark and its text, such as an avatar and a
+never clips or scrolls sideways. A long word, such as a long surname, breaks inside its fact, and
+the facts in `MovableCard.End` wrap too. A fact that holds a mark and its text, such as an avatar and a
 name, keeps them 8px apart. `MovableCard.End` pushes its facts to the end edge of the row, in a
 left-to-right page and in a right-to-left page. Put it last, so that it stays on the last line
 of a wrapped row. A card can hold more than one facts row, above or below the title. The kit has
@@ -231,7 +232,8 @@ status column shows no status, a person column shows no person, and a date colum
 **What the user sees.** The card keeps its fill, edge and shadow in both themes, also on the light
 page. The edge darkens under the pointer and turns accent while pressed. The title link shows no
 underline in each state. The card edge under the pointer and the focus ring are its cues.
-`action` stands on the centre of the first title line. Draw its menu as a ghost button, with
+`action` stands on the centre of the first title line, also when a facts row comes before the
+title. A facts row above the title takes the full width of the card. Draw its menu as a ghost button, with
 `ui-btn--ghost` on the trigger. On a touch screen, the menu button takes a 44px tap zone
 (`src/styles/tap-zone.css`). The title and each part under it, such as a row of facts and a
 status badge, stand 8px apart, and a badge keeps its own width. While a person moves the card,

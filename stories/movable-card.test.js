@@ -52,10 +52,14 @@ const readPage = () => {
   const problems = [];
   for (const card of document.querySelectorAll('.ui-card--movable')) {
     const name = card.getAttribute('aria-label');
-    const body = card.querySelector('.ui-card__body').getBoundingClientRect();
-    const title = card.querySelector('.ui-card__title').getBoundingClientRect();
+    const edge = card.getBoundingClientRect();
+    const pad = getComputedStyle(card);
+    const body = { left: edge.left + parseFloat(pad.borderLeftWidth) + parseFloat(pad.paddingLeft), right: edge.right - parseFloat(pad.borderRightWidth) - parseFloat(pad.paddingRight) };
+    const heading = card.querySelector('.ui-card__title');
+    const title = heading.getBoundingClientRect();
     const action = card.querySelector('.ui-card__action').getBoundingClientRect();
     if (rtl ? title.left < action.right - 0.5 : title.right > action.left + 0.5) problems.push(`${name}: the title covers the menu`);
+    if (Math.abs(action.top + action.height / 2 - (title.top + parseFloat(getComputedStyle(heading).lineHeight) / 2)) > 1) problems.push(`${name}: the menu is not on the first title line`);
     for (const row of card.querySelectorAll('.ui-card__facts')) {
       const style = getComputedStyle(row);
       if (style.columnGap !== '12px' || style.rowGap !== '12px') problems.push(`${name}: the facts gap is ${style.columnGap} ${style.rowGap}`);
@@ -65,6 +69,7 @@ const readPage = () => {
       for (const { item, r } of items) {
         if (r.left < box.left - 0.5 || r.right > box.right + 0.5) problems.push(`${name}: "${item.textContent}" clips out of the facts row`);
         if (r.left < body.left - 0.5 || r.right > body.right + 0.5) problems.push(`${name}: "${item.textContent}" clips out of the card`);
+        if (item.scrollWidth > item.clientWidth) problems.push(`${name}: "${item.textContent}" overflows its own box`);
         const line = items.filter((o) => o.r.top < r.bottom && o.r.bottom > r.top);
         const centres = line.map((o) => o.r.top + o.r.height / 2);
         if (Math.max(...centres) - Math.min(...centres) > 1) problems.push(`${name}: the facts of one line are not centred on it`);
@@ -188,7 +193,13 @@ async function walk(browser, options, port, { theme, dir }) {
     settled(clicked, closed, `${step}, menu shut after a click`);
     assert.ok(!closed.menuOpen, `${step}: Escape does not close the menu that a click opened`);
 
-    await page.evaluate(() => { document.querySelector('.ui-card--movable').parentElement.style.gridTemplateColumns = '200px'; });
+    await page.evaluate(() => {
+      document.querySelector('.ui-card--movable').parentElement.style.gridTemplateColumns = '200px';
+      const card = document.querySelector('[aria-label="Update the vendor list"]');
+      card.querySelector('.ui-avatar').nextSibling.textContent = 'Lea Brandt-Wintersteigerhausen';
+      const end = card.querySelector('.ui-card__end');
+      for (const word of ['Blocked by finance', 'High']) end.append(Object.assign(document.createElement('span'), { className: 'ui-eyebrow', textContent: word }));
+    });
     const narrow = await page.evaluate(readPage);
     assert.deepEqual(narrow.problems, [], `${step}, 200px column`);
     assert.equal(narrow.sideways, false, `${step}, 200px column: the page scrolls sideways`);
