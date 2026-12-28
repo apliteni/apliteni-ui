@@ -15,7 +15,7 @@ export default meta;
 const page = { padding: 'var(--space-6)' } as const;
 const columns = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, var(--panel-sm)), var(--panel-md)))', gap: 'var(--space-5)', alignItems: 'start' } as const;
 
-const Menu = ({ task }: { task: string }) => <Dropdown variant="menu" align="end" chevron={false} ariaLabel={`Actions for ${task}`}
+const Menu = ({ task }: { task: string }) => <Dropdown variant="menu" align="end" chevron={false} ariaLabel={`Actions for ${task}`} title="Actions" title="Actions"
   triggerClass="ui-btn ui-btn--sm ui-btn--icon ui-btn--ghost" triggerContent={<Icon name="moreHorizontal" />}
   sections={[{ items: [{ label: 'Open', value: 'open' }, { label: 'Copy link', value: 'copy' }] }]} onSelect={() => undefined} />;
 

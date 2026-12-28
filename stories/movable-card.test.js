@@ -77,6 +77,7 @@ const readPage = () => {
       }
     }
     const trigger = card.querySelector('.ui-card__action .ui-dropdown__trigger');
+    if (trigger.title !== 'Actions') problems.push(`${name}: the wordless menu button has no hover title`);
     const t = trigger.getBoundingClientRect();
     const inView = t.left >= 22 && t.top >= 22 && t.right <= innerWidth - 22 && t.bottom <= innerHeight - 22;
     const reach = !inView || [[-21.5, 0], [21.5, 0], [0, -21.5], [0, 21.5]]
