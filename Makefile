@@ -18,7 +18,7 @@ storybook-order:
 	STORYBOOK_BUILT=1 node --test stories/storybook-redirects.test.js
 
 # Measure each numbered kit rule on the stories changed since the merge base.
-# Skips with a note when Playwright (UI_PLAYWRIGHT) or the build is missing.
+# Fails when Playwright (UI_PLAYWRIGHT), the merge base or the build is missing.
 # why: docs/contributing.md
 kit-rules: storybook
 	node scripts/kit-rules.mjs

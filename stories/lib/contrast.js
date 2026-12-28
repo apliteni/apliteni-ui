@@ -674,7 +674,7 @@ export function installDomGlobals(win) {
     'window', 'document', 'navigator', 'location', 'localStorage', 'sessionStorage',
     'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'matchMedia', 'getSelection',
     'Node', 'Element', 'HTMLElement', 'SVGElement', 'DocumentFragment', 'Event', 'CustomEvent',
-    'MutationObserver', 'DOMParser', 'NodeFilter',
+    'MutationObserver', 'DOMParser', 'NodeFilter', 'DOMMatrixReadOnly',
   ]) {
     let value;
     try { value = win[key]; } catch { continue; }

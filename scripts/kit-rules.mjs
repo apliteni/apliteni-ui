@@ -10,7 +10,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SIZES, RULES, changedStoryIds, findingLine, repoPath } from './lib/kit-rules.js';
+import { SIZES, RULES, changedStoryIds, findingLine, repoPath, renderFailure, storyRendered } from './lib/kit-rules.js';
 import { settle } from './evidence/settle.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -25,12 +25,21 @@ const git = (args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
 const baseRef = process.env.KIT_RULES_BASE || 'origin/main';
 const merged = git(['merge-base', 'HEAD', baseRef]);
 if (merged.status !== 0) {
-  console.log(`kit-rules: skipped — no merge base with ${baseRef}: ${merged.stderr.trim()}`);
-  process.exit(0);
+  console.error(`kit-rules: no merge base with ${baseRef}: ${merged.stderr.trim()}`);
+  process.exit(1);
 }
 const base = merged.stdout.trim();
-const head = git(['rev-parse', 'HEAD']).stdout.trim();
+const headRun = git(['rev-parse', 'HEAD']);
+if (headRun.status !== 0) {
+  console.error(`kit-rules: cannot resolve HEAD: ${headRun.stderr.trim()}`);
+  process.exit(1);
+}
+const head = headRun.stdout.trim();
 const diff = git(['diff', '--name-only', '--diff-filter=ACMR', `${base}...HEAD`]);
+if (diff.status !== 0) {
+  console.error(`kit-rules: cannot list changed files against ${base}: ${diff.stderr.trim()}`);
+  process.exit(1);
+}
 const changedFiles = diff.stdout.split('\n').filter(Boolean);
 
 const report = {
@@ -45,10 +54,10 @@ const report = {
 const indexFile = path.join(ROOT, 'storybook-static', 'index.json');
 if (!existsSync(indexFile)) {
   mkdirSync(EVIDENCE, { recursive: true });
-  report.skipped = 'storybook-static/index.json is missing — run `npm run build-storybook` first';
+  report.error = 'storybook-static/index.json is missing — run `npm run build-storybook` first';
   writeFileSync(path.join(EVIDENCE, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
-  console.log(`kit-rules: skipped — ${report.skipped}`);
-  process.exit(0);
+  console.error(`kit-rules: ${report.error}`);
+  process.exit(1);
 }
 
 const entries = Object.values(JSON.parse(readFileSync(indexFile, 'utf8')).entries)
@@ -65,18 +74,19 @@ if (!stories.length) {
   process.exit(0);
 }
 
-// Playwright is not a dependency of this package; the ship's test command points
-// UI_PLAYWRIGHT at its index.mjs. A host without it skips the check rather than
-// failing it. why: scripts/evidence/README.md
-let chromium;
+let chromium = null;
+let chromiumError = '';
 try {
   ({ chromium } = await import(process.env.UI_PLAYWRIGHT || 'playwright'));
-} catch {
+} catch (err) {
+  chromiumError = String((err && err.message) || err);
+}
+if (!chromium || typeof chromium.launch !== 'function') {
   mkdirSync(EVIDENCE, { recursive: true });
-  report.skipped = 'no Playwright — point UI_PLAYWRIGHT at its index.mjs to measure kit rules';
+  report.error = `no Playwright — point UI_PLAYWRIGHT at its index.mjs to measure kit rules${chromiumError ? ` (${chromiumError})` : ''}`;
   writeFileSync(path.join(EVIDENCE, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
-  console.log(`kit-rules: skipped — ${report.skipped}`);
-  process.exit(0);
+  console.error(`kit-rules: ${report.error}`);
+  process.exit(1);
 }
 
 const serve = (root) => new Promise((resolve, reject) => {
@@ -126,7 +136,11 @@ try {
       try {
         await page.goto(storyUrl(story.id), { waitUntil: 'load' });
         await played(page);
+        const phase = await page.evaluate(() => window.__STORYBOOK_PREVIEW__?.currentRender?.phase);
+        const failure = renderFailure(phase);
+        if (failure) throw new Error(failure);
         try { await settle(page); } catch { /* measured anyway, as the other gates do */ }
+        if (!(await page.evaluate(storyRendered))) throw new Error('the story rendered nothing');
         const shot = path.join(EVIDENCE, `${slug(story.id)}--${size.width}x${size.height}.png`);
         await page.screenshot({ path: shot });
         report.screenshots.push({
@@ -135,7 +149,7 @@ try {
         });
         const byRule = {};
         for (const rule of RULES) {
-          const measured = await page.evaluate(rule.probe, rule.bound);
+          const measured = await page.evaluate(rule.probe, { bound: rule.bound, exempt: rule.exempt });
           byRule[rule.id] = {
             source: rule.source,
             measured: measured.map(({ target, value }) => ({ target, value })),
