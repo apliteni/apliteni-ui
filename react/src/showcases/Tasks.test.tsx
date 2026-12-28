@@ -87,6 +87,11 @@ describe('the Tasks board', () => {
     await user.click(screen.getByRole('button', { name: 'Group by: Status' }));
     await user.click(screen.getByRole('option', { name: 'Assignee' }));
     expect(column(/^Ada Lovelace, 5 tasks$/)).toBeInTheDocument();
+    for (const c of screen.getAllByRole('region', { name: /, \d+ tasks$/ })) expect(c.querySelector('.ui-card__head + .ui-card-board__lane')).not.toBeNull();
+    const empty = column(/^Jon Okafor, 0 tasks$/);
+    expect(empty.querySelector('.ui-columns__count')).toHaveTextContent(/^0$/);
+    expect([...empty.querySelector('.ui-card-board__lane')!.children].map((el) => el.className)).toEqual(['ui-sr']);
+    expect(within(empty).getByText('No tasks')).toHaveClass('ui-sr');
     await user.click(screen.getByRole('button', { name: 'Group by: Assignee' }));
     await user.click(screen.getByRole('option', { name: 'Due date' }));
     expect(column(/^9 Dec, 1 tasks$/)).toBeInTheDocument();

@@ -8,7 +8,7 @@
 
 **Why:** One solid band keeps focus consistent while the browser decides when to show it.
 
-**Do:** Ring a button with a clear gap, and a field right outside its border.
+**Do:** Ring a button with a clear gap, and a field on its border.
 
 **Don't:** Draw your own focus mark, such as a grey ring.
 

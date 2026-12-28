@@ -607,11 +607,13 @@ describe('band actions', () => {
     expect(css).toMatch(/\.ui-react-app__band-actions > \.ui-btn svg,\n\.ui-react-app__band-actions > \.ui-dropdown > \.ui-dropdown__trigger svg \{ flex: none; width: 17px; height: 17px;/);
     // No gap: the kit's 8px gap before the count's wrapper moved the glyph 4px off centre.
     expect(css).toMatch(/\.ui-react-app__band-actions > \.ui-dropdown > \.ui-dropdown__trigger \{ position: relative; gap: 0; padding: 0;[^}]*--ui-dropdown-count-top: calc\(var\(--space-3\) \/ -2\); \}/);
-    const count = css.match(/\.ui-dropdown__trigger \.ui-badge,\n\.ui-dropdown__trigger > \.ui-dropdown__count > \.ui-badge \{([^}]*)\}/)![1];
-    // One rule for the band's count and a .ui-dropdown__count (#970): over the focus ring, at the corner, its top on the band's top edge.
-    expect(count).toMatch(/position: absolute; z-index: var\(--z-base\); inset-block-start: var\(--ui-dropdown-count-top, calc\(var\(--space-5\) \/ -2\)\); inset-inline-end: 0;/);
-    expect(count).toMatch(/height: var\(--space-5\);/);
-    expect(count).toMatch(/border: 0; color: var\(--danger-contrast\); background: var\(--signal-solid-danger\);/);
+    const band = css.match(/\.ui-react-app__band-actions > \.ui-dropdown > \.ui-dropdown__trigger \.ui-badge \{([^}]*)\}/)![1];
+    const trigger = read('./Dropdown.css').match(/\.ui-dropdown__trigger > \.ui-dropdown__count > \.ui-badge \{([^}]*)\}/)![1];
+    for (const count of [band, trigger]) {
+      expect(count).toMatch(/position: absolute; z-index: var\(--z-base\); inset-block-start: var\(--ui-dropdown-count-top, calc\(var\(--space-5\) \/ -2\)\); inset-inline-end: 0;/);
+      expect(count).toMatch(/height: var\(--space-5\);/);
+      expect(count).toMatch(/border: 0; color: var\(--danger-contrast\); background: var\(--signal-solid-danger\);/);
+    }
     const phone = css.slice(css.lastIndexOf('@media (max-width: 560px)'));
     expect(phone).toContain('.ui-dropdown__trigger .ui-badge { inset-block-start: calc(var(--space-3) / -2 + 1px); }');
   });

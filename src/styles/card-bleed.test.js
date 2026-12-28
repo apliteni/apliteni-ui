@@ -273,7 +273,7 @@ test('the bleed check rejects the hangs, bleeds, insets and lost box of 0.190.0'
     ['the hovered rules', swap('table', 'radial-gradient(circle at var(--ui-hover-x) 0, var(--ui-hover-arc)), ', ''), "#flat: the hovered row's rules stop short of its round ends", 1280],
     // An inset rule whose background fills the cell again runs to the band's ends.
     ['the hovered row ground', swap('table', ':has(> .ui-table__selection :checked)) { background-color: transparent; }', ':has(> .ui-table__selection :checked)) { }'), "#flat: the hovered row's own ground shows behind its round ends", 1280],
-    ['the hovered ring clip', swap('table', ' round calc(var(--radius-md) - var(--ring-gap-width) - var(--ring-width)) 0 0 calc(var(--radius-md) - var(--ring-gap-width) - var(--ring-width)))', ')'), "#flat-ring: the ring's clip cuts the hovered row's round start square", 1280],
+    ['the hovered ring clip', swap('table', ' round calc(var(--radius-md) + var(--ring-scroll-offset)) 0 0 calc(var(--radius-md) + var(--ring-scroll-offset)))', ')'), "#flat-ring: the ring's clip cuts the hovered row's round start square", 1280],
     ['the hovered rule origin', swap('table', '    background-repeat: no-repeat;\n    background-origin: border-box;\n', '    background-repeat: no-repeat;\n'), "#flat-frame: the hovered row's rules break at a cell's border", 1280],
     ['the header rule size', swap('table', '  background-size: calc(100% - var(--cell-edge)) 1px;', '  background-size: 100% 1px;'), "#flat: the header rule runs past the card's text edge", 1280],
     // A viewer that stops bleeding does the same.

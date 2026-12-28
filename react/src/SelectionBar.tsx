@@ -101,7 +101,10 @@ function useActionFit({ room, bar, slot, measure }: Parts, count: number, key: s
       const box = getComputedStyle(frame);
       const chrome = px(box.paddingLeft) + px(box.paddingRight) + px(box.borderLeftWidth) + px(box.borderRightWidth);
       const barGap = px(box.columnGap);
-      const free = host.clientWidth - chrome - whole - barGap;
+      const sep = frame.querySelector(':scope > .ui-toolbar__sep');
+      const edge = sep && getComputedStyle(sep);
+      const line = sep && edge ? sep.getBoundingClientRect().width + px(edge.marginLeft) + px(edge.marginRight) + barGap : 0;
+      const free = host.clientWidth - chrome - whole - line - barGap;
       // A room that is not laid out, as in jsdom, has no width to judge, so every action stands.
       const next = host.clientWidth ? fitActions(widths, free, more + barGap, px(getComputedStyle(slot.current).columnGap)) : widths.length;
       if (next === shownNow.current) return;
@@ -218,6 +221,7 @@ export function SelectionBar({ count, actions, onAction, onClear, noun = 'rows',
           <span className="ui-selection-bar__tally">{held.current} selected</span>
           <Button variant="ghost" size="sm" className="ui-selection-bar__control" onClick={onClear}>{clearLabel}</Button>
         </div>
+        {actions.length > 0 && <span className="ui-toolbar__sep" aria-hidden="true" />}
         <div ref={slot} className="ui-selection-bar__actions">
           {visible.map(action => action.items
             ? <Dropdown key={action.id} variant="menu" direction="up" chevron={false} triggerClass="ui-selection-bar__control"

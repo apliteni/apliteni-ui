@@ -91,24 +91,21 @@ const offsetProblems = (subjects, token) => subjects
   .filter((rule) => !flush(rule) && !new RegExp(`(?:^|;)\\s*outline-offset\\s*:[^;]*var\\(${token}-offset\\)`).test(rule.body))
   .map((rule) => `${rule.file}: ${rule.selector} takes ${token} without ${token}-offset, so its band draws on the border box`);
 /**
- * The one exception, a closed list: a field keeps its edge under focus and takes the band flush
- * outside it, with `outline-offset: 0` (#877). Each entry must still draw it flush, so a field
- * that takes the gap back is named, and a rule outside the list that writes 0 is named above.
+ * The one exception, a closed list: a field keeps its edge under focus and lays the band on it,
+ * with `outline-offset: var(--ring-field-offset)`. Each entry must still draw it there, so a field
+ * that takes the gap back is named, and a rule outside the list that writes another offset is named above.
  */
 const FLUSH = [
   ['src/styles/input.css', '.ui-input:focus-visible'],
   ['src/styles/dropdown.css', '.ui-dropdown__search-input:focus-visible'],
   ['src/styles/dropdown.css', '.ui-dropdown__trigger:focus-visible'],
   ['src/styles/filter-bar.css', '.ui-filter-bar__chip:has('],
-  // A notification row's link has its own padding box, so the band sits flush on
-  // that box, as the base link rule does not on a bare text link (#1103).
-  ['src/styles/notification-panel.css', '.ui-notes__link:focus-visible'],
 ];
 function flush(rule) { return FLUSH.some(([file, part]) => rule.file === file && rule.selector.includes(part)); }
-const flushProblems = (subjects) => FLUSH.flatMap(([file, part]) => {
+const flushProblems = (subjects) => FLUSH.flatMap(([file, part, offset = 'var\\(--ring-field-offset\\)']) => {
   const found = subjects.filter((rule) => rule.file === file && rule.selector.includes(part));
   if (found.length !== 1) return [`${file}: ${found.length} ring rules name ${part}, not one`];
-  return /(?:^|;)\s*outline-offset\s*:\s*0\s*(?:;|$)/.test(found[0].body) ? []
+  return new RegExp(`(?:^|;)\\s*outline-offset\\s*:\\s*${offset}\\s*(?:;|$)`).test(found[0].body) ? []
     : [`${file}: ${found[0].selector} draws its band off the field's edge`];
 });
 
@@ -141,9 +138,8 @@ test('every control that takes the ring takes the offset that places it', () => 
   // 55 -> 56: #979 rings a choice block, not its mark.
   // 56 -> 51: #1009 removes the feedback widget's four rings and the accent swatch.
   // #987 added the photo upload control's ring, then removed the control before the release.
-  // 51 -> 52: #1103 rings a notification row's link, a boxed link that keeps the flush band.
   // 54 -> 55: #1233 rings the wizard row step's mark plate, not the full column.
-  assert.equal(consumers.length, 55, 'ring consumer discovery changed');
+  assert.equal(consumers.length, 53, 'ring consumer discovery changed');
   assert.deepEqual(flushProblems(consumers), []);
   assert.ok(consumers.filter((r) => r.file.startsWith('react/')).length >= 3,
     'the walk stopped reading react/src: the sort header, the row-selection checkbox, '
@@ -168,7 +164,7 @@ test('the offset gate rejects a control that takes the band and leaves the offse
     [`src/styles/base.css: ${real.selector} takes --ring without --ring-offset, so its band draws on the border box`]);
   // A field that takes the gap back is named, and so is a field rule that is gone.
   const field = consumers.find((r) => r.file === 'src/styles/input.css');
-  assert.deepEqual(flushProblems(consumers.map((r) => (r === field ? { ...r, body: r.body.replace('outline-offset: 0', 'outline-offset: var(--ring-offset)') } : r))),
+  assert.deepEqual(flushProblems(consumers.map((r) => (r === field ? { ...r, body: r.body.replace('outline-offset: var(--ring-field-offset)', 'outline-offset: var(--ring-offset)') } : r))),
     [`src/styles/input.css: ${field.selector} draws its band off the field's edge`]);
   assert.deepEqual(flushProblems(consumers.filter((r) => r !== field)), ['src/styles/input.css: 0 ring rules name .ui-input:focus-visible, not one']);
 });
@@ -202,13 +198,12 @@ test('every scroll region that takes the inward band takes its offset too', () =
   // 1px away would cut an outward band.
   // 23 -> 25: #970 rings a row with parts on its band when its title has the focus, and its hung
   // Archive inward, for the same panel edge.
-  // 25 -> 26: #1103 rings a notification row's Archive inward, for the same panel edge.
   // 26 -> 27: #1149 rings a rich-text table's scroll box inward, because it starts on the text edge.
-  assert.equal(scrollRules.length, 28,
+  assert.equal(scrollRules.length, 30,
     'scroll-ring consumer discovery changed; name the scroll region that was added or removed');
-  assert.equal(scrollRules.filter((r) => r.file.startsWith('react/')).length, 6,
+  assert.equal(scrollRules.filter((r) => r.file.startsWith('react/')).length, 8,
     'React\'s modal body, the picker\'s shortcut row, the account rail, the three-column page\'s columns, '
-    + 'the scrolling toast stack and the split layout\'s panes are not all among them, so the walk '
+    + 'the scrolling toast stack, the split layout\'s panes and the popover body and end control are not all among them, so the walk '
     + 'stopped reading react/src');
   assert.deepEqual(offsetProblems(scrollRules, '--ring-scroll'), []);
 });
@@ -224,9 +219,8 @@ test('the ring is declared once, and the two bands differ only in where they lan
   const names = ['--ring', '--ring-offset', '--ring-scroll', '--ring-scroll-offset'];
   // A box that takes the other theme's palette computes the ring again, because a :root
   // value reaches it already substituted with the root's accent. It may only restate the
-  // root's own value. #736: the document sheet is light paper in both themes. #902: a
-  // selection bar control stands on the inverse ground.
-  const RECOMPUTED = ['.ui-card__page', '.ui-selection-bar__control'];
+  // root's own value. #736: the document sheet is light paper in both themes.
+  const RECOMPUTED = ['.ui-card__page'];
   const value = (name) => declarations.find((d) => d.name === name && d.selector.startsWith(':root')).value.trim();
   for (const name of names) {
     const at = declarations.filter((d) => d.name === name);
@@ -242,8 +236,8 @@ test('the ring is declared once, and the two bands differ only in where they lan
     assert.match(d.value.trim(), /^var\(--ring-width\) solid (?:CanvasText|HighlightText)$/,
       `${d.file}: a forced-colours --ring other than the width in CanvasText or HighlightText is drift`);
   }
-  // The band is the ink of the ground it stands on, not the accent: Artur, #860.
-  const inkOf = { ':root': 'var(--text)', '.ui-card__page': 'var(--text)', '.ui-selection-bar__control': 'var(--inverse-text)' };
+  // The band is the accent. A box on the other theme's ground takes the ink of that ground.
+  const inkOf = { ':root': 'var(--accent)', '.ui-card__page': 'var(--text)' };
   for (const d of declarations.filter((x) => x.name === '--ring-color')) {
     const scope = d.selector.startsWith(':root') ? ':root' : d.selector;
     assert.equal(d.value.trim(), inkOf[scope], `${d.selector} draws the band in ${d.value.trim()}, not in the ink of its ground`);
@@ -254,8 +248,8 @@ test('the ring is declared once, and the two bands differ only in where they lan
     'the band no longer leaves --ring-gap-width of the surface between it and the control');
   assert.equal(value('--ring-scroll'), 'var(--ring)',
     'the inward band is no longer the same band as the outward one');
-  assert.equal(value('--ring-scroll-offset'), 'calc(-1 * (var(--ring-gap-width) + var(--ring-width)))',
-    'the inward band no longer lands where --ring\'s band lands, mirrored: the gap, then the band');
+  assert.equal(value('--ring-scroll-offset'), 'calc(-1 * var(--ring-width))',
+    'the inward band no longer lies flush inside the edge of its box');
   // The reason the four need no per-surface recomposition, held as a check rather than
   // as a sentence: none of them reads a token a surface re-points.
   for (const name of names) {
@@ -349,18 +343,16 @@ test('a focus rule draws the band and no second accent edge', () => {
   // 55 -> 56: #979 rings a choice block, not its mark.
   // 56 -> 51: #1009 removes the feedback widget's four rings and the accent swatch.
   // #987 added the photo upload control's ring, then removed the control before the release.
-  // 51 -> 52: #1103 rings a notification row's link.
   // 54 -> 55: #1233 rings the wizard row step's mark plate.
-  assert.equal(consumers.length, 55, 'ring consumer discovery changed');
+  assert.equal(consumers.length, 53, 'ring consumer discovery changed');
   // 18 -> 19: #871 adds the three-column page's columns.
   // 19 -> 20: #907 adds the scrolling toast stack.
   // 20 -> 21: #903 adds the split layout's panes.
   // 21 -> 22: #866 adds the card board.
   // 22 -> 23: #970 adds a menu panel's hung ghost buttons.
   // 23 -> 25: #970 adds a row with parts and its hung Archive.
-  // 25 -> 26: #1103 adds a notification row's hung Archive.
   // 26 -> 27: #1149 adds a rich-text table's scroll box.
-  assert.equal(scrollRules.length, 28, 'scroll-ring consumer discovery changed');
+  assert.equal(scrollRules.length, 30, 'scroll-ring consumer discovery changed');
   assert.deepEqual(secondBands([...consumers, ...scrollRules]), []);
 });
 

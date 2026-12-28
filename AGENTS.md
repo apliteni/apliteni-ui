@@ -278,6 +278,20 @@ landscape only. Set `UI_CHROME` when the Chromium of that Playwright is not inst
 check because Playwright is not a dependency. It checks Chromium only, in the light theme with the
 default accent.
 
+## Check the popover focus locally
+
+Before opening a PR that changes `Popover` or its stories, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js POPOVER=1 node --test stories/popover-focus.test.js`.
+It opens the Full ink when opened story of `Popover`, by key, by pointer and under reduced motion. It
+presses Retry, Archive and Mark all read, and then Escape closes the panel. At each step it checks that
+the focus is on a shown control inside the panel, that the panel stays inside the view, that no fixed
+element moves more than 1px, that the layout shift stays below 0.1 and that the page does not scroll
+sideways. A fixed element can grow from its bottom edge, as the toast stack does, so the check compares
+the edge that stays. It runs at the sizes of the account window check and on the Galaxy Z Fold 7 and
+Flip 7 and their cover screens. `POPOVER=phone` runs the phone in portrait and landscape only. Set
+`UI_CHROME` when the Chromium of that Playwright is not installed. CI skips this check because
+Playwright is not a dependency. It checks Chromium only, in the light theme with the default accent.
+
 ## Check the repositories dialog locally
 
 Before opening a PR that changes the Edit repositories showcase, run `npm run build-storybook`, then
@@ -347,6 +361,25 @@ Chromium of that Playwright is not installed. Report the result in the PR. CI sk
 because Playwright is not a dependency. It checks Chromium only, in the light theme with the
 default accent. The rows hold no overlay, so Escape changes nothing.
 
+## Check the board lanes locally
+
+Before opening a PR that changes the board lane or the Board of the Tasks showcase, run
+`npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js BOARD_LANES=1 node --test stories/board-lanes.test.js`.
+It moves a card by Move to with the keyboard, by mouse drag, and by a long press and drag on
+touch, where Escape stops the drag. After the mouse drop, Enter opens the card menu and Escape
+closes it. Under reduced motion and forced colours it moves the card by
+keys again. It checks that each lane has the kit fill, corner and padding, holds no text, is at
+least 128px high and ends at the bottom of the tallest column. It checks that an empty column
+shows the count 0, that only the lane under the card shows the dashed accent edge, and that in
+forced colours each lane shows a 1px edge. During each drag it checks that the source slot shows a
+dashed 1px edge of at least 3:1 on its lane, in light and dark. After each step it checks that a fixed element moves
+at most 1px, that `onCLS` stays below 0.1 and that the page does not scroll sideways. It runs on
+the devices of the rule start dialog check. `BOARD_LANES=phone` runs the phone in portrait and
+landscape only. Set `UI_CHROME` when the Chromium of that Playwright is not installed. Report the
+result in the PR. CI skips this check because Playwright is not a dependency. It checks Chromium
+only, in the light theme with the default accent, except the source slot check.
+
 ## Check the tile walk locally
 
 Before opening a PR that changes `Tile`, run `npm run build-storybook`, then
@@ -392,6 +425,22 @@ result in the PR. CI skips this check because Playwright is not a dependency.
 It checks Chromium only, in the light theme with the default accent. `onCLS` leaves out a shift
 within 500ms after an input, so the layout-shift check covers the load and the page at rest.
 
+## Check the focus mark locally
+
+Before opening a PR that changes the focus ring tokens or a focus rule, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js FOCUS_MARK=1 node --test stories/focus-mark.test.js`.
+It moves the focus by Tab to the md and lg input, the sm search field, a button, an invalid input,
+a filter chip, a switch, a tab and a table row. It checks that each one draws a 2px solid ring in the
+accent at the offset of its kind, and that focus does not move or resize the part. It opens the chip
+menu with ArrowDown, checks that the menu holds the focus, closes it with Escape and checks that the
+chip gets its ring back. It checks that a pointer click on a tab shows no ring. It does this in both themes, each once more in forced colours. After each step it
+checks that no page scrolls sideways, that `onCLS` stays below 0.1 and that a fixed element moves at
+most 1px. It runs at the 10 PR sizes, on the iPhone Duo inner screen of 890×626, and on the Galaxy Z
+Fold 7, Fold 7 Cover, Flip 7 and Flip 7 Cover. `FOCUS_MARK=phone` runs the phone in portrait and
+landscape only. Set `UI_CHROME` when the Chromium of that Playwright is not installed. Report the
+result in the PR. CI skips this check because Playwright is not a dependency. It checks Chromium only,
+with the default accent.
+
 ## Check the selected rows locally
 
 Before opening a PR that changes the paint of a table row or a row box, run `npm run build-storybook`, then
@@ -406,6 +455,27 @@ Cover, Flip 7 and Flip 7 Cover. `SELECTED_ROW_FILL=phone` runs the phone in port
 only. Set `UI_CHROME` when the Chromium of that Playwright is not installed. Report the result in the
 PR. CI skips this check because Playwright is not a dependency. It checks Chromium only, with the
 default accent.
+
+## Check the selection bar locally
+
+Before opening a PR that changes `SelectionBar`, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js SELECTION_BAR=1 node --test stories/selection-bar.test.js`.
+It opens the Selected rows showcase. In both themes it checks that the bar has the ground, the drop
+shadow and the height of a floating bar, with no edge, and that it is a pill on one line. It checks that the
+count is plain semibold `--text` and that each word on the bar reaches 4.5:1. It checks one line,
+hidden from a screen reader, with the same token step to Clear and to the first action. At 560px and
+below it checks that the bar fills its room and shows Clear, the first action and More. The phone
+and the laptop also run the four accents. Then it walks the bar by key, by pointer or touch, and
+under reduced motion. By key it goes by Tab to Clear, which wears the page's focus ring, then to
+Status. ArrowDown opens the list, the first Escape closes it, and the second clears the selection.
+By pointer it picks Ready from Status, checks the notice, checks that More lists each hidden action
+by name, and presses Clear. After each step it checks that no page scrolls sideways, that `onCLS`
+stays below 0.1, and that the bar and each fixed element move at most 1px. The notice stack follows
+the bar down when the bar goes, so the last step leaves it out. The walk runs at the 10 PR sizes, the
+tablet in landscape, the iPhone Duo inner screen of 890×626, and the Galaxy Z Fold 7, Fold 7 Cover,
+Flip 7 and Flip 7 Cover. `SELECTION_BAR=phone` runs the phone in portrait and landscape only. Set
+`UI_CHROME` when the Chromium of that Playwright is not installed. Report the result in the PR. CI
+skips this check because Playwright is not a dependency. It checks Chromium only.
 
 ## Check the reduced-motion first frame locally
 

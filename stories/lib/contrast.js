@@ -30,6 +30,7 @@ export const AA_LARGE = 3;
 const RULE = /([^{}]+)\{([^{}]*)\}/g;
 /** Blank a comment out without moving any line, so file:line stays honest. */
 const decomment = (css) => css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+const FORCED_BLOCK = /@media \(forced-colors: active\)\s*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g;
 
 /** The stylesheets the kit ships, in the order src/index.css imports them. */
 export const STYLE_FILES = decomment(read('src/index.css'))
@@ -67,7 +68,7 @@ export function declarationsFor(theme, accent = 'default') {
     decls.get(name).push(entry);
   };
   for (const file of TOKEN_FILES) {
-    for (const [, selector, body] of decomment(read(file)).matchAll(RULE)) {
+    for (const [, selector, body] of decomment(read(file)).replace(FORCED_BLOCK, '').matchAll(RULE)) {
       if (!splitSelectorList(selector).some((s) => wanted.includes(s))) continue;
       for (const decl of body.split(';')) {
         const i = decl.indexOf(':');

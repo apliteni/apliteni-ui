@@ -114,14 +114,11 @@ These parts keep another corner:
 - The search line of the command palette is the top edge of the palette, so it follows the
   palette's corners.
 - A file drop area keeps its large dashed corner. The button in it is a pill.
-- The selection bar's corner is the corner of its count pill plus the gap. The pill and the
-  control at each end stand as far from the bar's end as from its top, so the curves share a
-  centre: the inner radius is the bar's radius less the gap. The pill's corner is half the
-  height of Clear. While the count takes one line, the bar and the pill have round ends, and at
-  normal text both ends have the same gap and an inner shape of the same height. When large text
-  puts the count on more lines, the bar and the pill become rounded boxes with the same corners,
-  and each line keeps the pill's side padding. Clear's ground takes the pill's corner less its
-  inset, also under the pointer.
+- The selection bar's corner is half the height of Clear, plus the bar's 4px padding and its 1px
+  edge, so the curves of the bar and of a control share a centre. The bar measures the height of
+  Clear, because it grows with the text (`react/src/SelectionBar.tsx`). While the count takes one
+  line, the bar is a pill at every text size. When large text puts the count on two lines, the bar
+  becomes a rounded box with the same corners. The bar holds no pill of its own.
 
 ## Typefaces
 
@@ -295,6 +292,7 @@ Words use `--text`, or the full-strength foreground of their surface, at every s
 show hierarchy by fading descriptions, labels, captions, timestamps, counts, code comments
 or enabled actions with `--muted`, `--dim` or opacity. Use size, weight and spacing for that
 hierarchy. Signal colours still report status and errors. A link takes body ink, and the accent is an opt-in.
+A quiet row of the popover is the named exception. It takes `--muted`.
 
 **A time or a label stays plain text beside a badge or an avatar.** When facts of different kinds
 share a row, each kind keeps its own look, and a time is plain text in body ink. See "Give each kind
@@ -305,7 +303,7 @@ item, a caption or a hint. The link takes body ink, so the underline is the cue 
 underlines each `a` element that has no kit class. A kit class starts with `ui-`, or is `brand`. A
 link with an empty class or with your own class, such as `analytics-link`, gets the underline. On
 hover the link keeps its ink and its underline grows to 2px, and the same on press. A hovered link
-never takes the accent. The focus ring takes the text ink. A link in a table cell and an identity
+never takes the accent. The focus ring takes the accent. A link in a table cell and an identity
 link get no underline, as "Links in cells" in [components](components.md) says; the focus ring is
 their cue. A linked Stat band figure gets no underline. An anchor that is a kit control, such as a
 nav row, a button, a menu row, a tab, the back link or a card, gets no underline. If your app has
@@ -398,8 +396,8 @@ These fill ratios describe separation, not text contrast.
 ## The inverse surface
 
 **One bar can take the other theme.** The `--inverse-*` tokens are the other theme's ground and
-inks: a near-black bar on a light page, and a white bar on a dark page. The selection bar uses
-them. Use them only for one bar that must stand out from the page.
+inks: a near-black bar on a light page, and a white bar on a dark page. Use them only for one bar
+that must stand out from the page.
 
 | Token | Light page | Dark page | The other theme's |
 |-------|------------|-----------|-------------------|
@@ -413,8 +411,7 @@ them. Use them only for one bar that must stand out from the page.
 | `--inverse-accent` | The accent's dark value | The accent's light value | `--accent` |
 
 **The accent stays the page's family.** Each accent sets `--inverse-accent` to its own value in
-the other theme, so an accent mark on a bar on an Ocean page stays Ocean. A focus ring on the bar
-takes `--inverse-text`, the bar's own ink, and no accent.
+the other theme, so an accent mark on a bar on an Ocean page stays Ocean.
 
 **A list opened from the bar keeps the page theme.** Set an inverse ink on the part that shows
 it, never on the bar itself, so a panel inside the bar does not inherit it.
@@ -629,7 +626,7 @@ ladder, rather than against the page.
 
 ## The focus ring
 
-One indicator: a 1px solid band in the text ink, drawn as a real `outline`, with 2px between it and the
+One indicator: a 2px solid band in the accent, drawn as a real `outline`, with 2px between it and the
 control. There is no halo. The offset is left **unpainted**, so what shows in that 2px is
 whatever surface the control is already standing on.
 
@@ -640,18 +637,19 @@ gets no new limit by taking the kit's band instead.
 A text link, and words that open a hover readout, get a 6px corner and 4px of room at each side
 inside the band. Focus moves no word, because the margin gives that room back.
 A short link button, such as Edit, keeps the pill band of a button with 8px of room at each side
-of its text. Focus moves no word. The band reaches 3px past that room, so a row of controls with a
-gap under 11px sets a smaller room in `--link-room`: 4px in a filter bar and a toolbar, and none in a
+of its text. Focus moves no word. The band reaches 4px past that room, so a row of controls with a
+gap under 12px sets a smaller room in `--link-room`: 4px in a filter bar and a toolbar, and none in a
 table action cell or a card header with more than one tool. Set it on a row of your own the same way.
 
 ```css
---ring-width: 1px;
---ring-color: var(--text);
+--ring-width: 2px;
+--ring-color: var(--accent);
 --ring-gap-width: 2px;
 --ring: var(--ring-width) solid var(--ring-color);
 --ring-offset: var(--ring-gap-width);
+--ring-field-offset: -1px;
 --ring-scroll: var(--ring);
---ring-scroll-offset: calc(-1 * (var(--ring-gap-width) + var(--ring-width)));
+--ring-scroll-offset: calc(-1 * var(--ring-width));
 ```
 
 A consumer takes the band and the offset that places it. Take one without the other and the band
@@ -663,13 +661,13 @@ is drawn flush against the control, closing the gap it is read across:
 
 Tune it at `--ring-width`, `--ring-color` and `--ring-gap-width`. The four values built from them
 are declared once each, at `:root`, and **no surface recomposes any of them**: a direct `--ring`
-override reaches every control. There is no gap colour to hand down. Only two boxes that take the
-other theme's palette compute `--ring-color` and `--ring` again, in the ink of their own ground: the document sheet
-(`.ui-card__page`) in `--text`, and a selection bar control in `--inverse-text`
-(`src/tokens/tokens.css`).
+override reaches every control. There is no gap colour to hand down. Only one box that takes the
+other theme's palette computes `--ring-color` and `--ring` again, in the ink of its own ground,
+because the accent of the page does not reach 3:1 there: the document sheet
+(`.ui-card__page`) in `--text` (`src/tokens/tokens.css`).
 
 **`--ring-scroll` is the indicator a box takes when its own edges are a surface's edges.** It uses
-the same 2px gap and 1px band, but draws them inward. A scroll region inside a surface is one such
+the same 2px band, and draws it flush inside the edge of the box, with no gap. A scroll region inside a surface is one such
 box. A link filling a table cell is another, and so is a line of text inside a cell that clips.
 A navigation rail row takes it too, because the rows stand 2px apart and an outward band covers
 the next row. You need both values, or the band appears outside the box.
@@ -687,11 +685,12 @@ for a focusable that is neither a link nor a kit control — a `div` or `span` y
 script focuses after a step change shows the kit ring.
 
 **A focused control draws the band and nothing beside it.** A boxed field keeps its border during
-visible focus, in the ink of its state, and the band lies flush outside that border with no gap:
-`outline-offset: 0`. This covers the text field, text area, select, search field, date picker
-trigger, the trigger of a select Dropdown, Dropdown search field and filter chip. The
-border and the band then read as one 2px edge, and an invalid field keeps its pink inside it. Every
-other control keeps the 2px clear gap. A menu Dropdown's trigger, such as a row's actions button,
+visible focus, in the ink of its state, and the band lies on that border: `outline-offset: -1px`,
+which is `--ring-field-offset`. The band covers the border and 1px outside it, so the focused edge
+is one 2px line in the accent. This covers the text field, text area, select, search field, date
+picker trigger, the trigger of a select Dropdown, Dropdown search field and filter chip. An invalid
+field takes `outline-offset: 0`, so its pink border stays inside the band. Every other control
+keeps the 2px clear gap. A menu Dropdown's trigger, such as a row's actions button,
 is a button and keeps the gap. If a hover rule would outrank focus, it stands aside with `:not(:focus-visible)`.
 A drop zone still recolours its dashed edge while a file is over it. That edge marks the drop
 target, not focus.
@@ -703,10 +702,12 @@ and says so beside its rule: the date picker's current period keeps its accent h
 which stands aside while the cell holds focus.
 
 Controls use native `:focus-visible`, including inputs and invalid fields. An invalid field keeps
-its error message and its pink border under the band. **Forced colours needs nothing extra**: the band
-is a real outline, which is what the system repaints, so no consumer carries a transparent stand-in
-outline. The ring uses no layout space, so an ancestor's overflow boundary can clip its 3px
-footprint.
+its error message and its pink border inside the band. **In forced colours a boxed field takes
+`outline-offset: 0`**, because the system gives the border and the band one colour. For the same
+reason `--ring-scroll` lies 1px further in, so a box with its own border shows the full 2px band
+inside that border. Both offsets change at `:root` (`src/tokens/tokens.css`). The band is a real
+outline, which is what the system repaints, so no consumer carries a transparent stand-in outline.
+The ring uses no layout space, so an ancestor's overflow boundary can clip its 4px footprint.
 
 **Migrating from the box-shadow ring.** `--ring` was a `box-shadow` value and is an `outline`
 value. A sheet that writes `box-shadow: var(--ring)` draws nothing — the declaration is invalid —
@@ -769,8 +770,7 @@ generates a pseudo-element of its own.
 A back link draws 32 high, and its layer reaches 6 above and 6 below it to make 44.
 A filter chip draws 36 high and has no remove mark. Its trigger's layer reaches 4 past the chip
 on each side to make 44.
-The selection bar's Clear draws 32 high with a 4px clear band inside its edge. Its layer
-reaches 6 above and 6 below it to make 44.
+The selection bar's Clear draws 32 high. Its layer reaches 6 above and 6 below it to make 44.
 A wordless button that is a direct child of a toolbar draws 36 or 40 wide. Its layer reaches
 into half of the toolbar's 10px gap on each side to make 44, and the gap does not open
 (src/styles/tap-zone.css:218 `--tap-clear-x: 10px`). To give a lone small, default or
