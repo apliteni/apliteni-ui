@@ -237,7 +237,7 @@
   --muted: #a29db6;
 
   /* THE INVERSE SURFACE: the other theme's ground and inks, for one bar that must stand out
-     from the page, such as the selection bar. A dark page gets a white bar with a hairline
+     from the page. A dark page gets a white bar with a hairline
      frame. Each value is the light theme's own, and --inverse-accent in every
      accent cell is that accent's light value. Held by stories/accent-contrast.test.js. #902
      why: docs/foundations.md#the-inverse-surface */
@@ -687,13 +687,6 @@
   --ring-color: var(--text);
   --ring: var(--ring-width) solid var(--ring-color);
   --ring-scroll: var(--ring);
-}
-/* A control on the selection bar stands on the other theme's ground, and the page accent does
-   not reach 3:1 there, so it computes the ring again in the inverse ink. A list it opens keeps
-   the page's ring. #902 */
-.ui-selection-bar__control {
-  --ring-color: var(--inverse-text);
-  --ring: var(--ring-width) solid var(--ring-color);
 }
 /* Why: forced colours paints an edge and the ring in one colour, so the ring must not cover the edge. */
 @media (forced-colors: active) {

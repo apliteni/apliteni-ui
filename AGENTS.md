@@ -423,6 +423,27 @@ only. Set `UI_CHROME` when the Chromium of that Playwright is not installed. Rep
 PR. CI skips this check because Playwright is not a dependency. It checks Chromium only, with the
 default accent.
 
+## Check the selection bar locally
+
+Before opening a PR that changes `SelectionBar`, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js SELECTION_BAR=1 node --test stories/selection-bar.test.js`.
+It opens the Selected rows showcase. In both themes it checks that the bar has the ground, the drop
+shadow and the height of a floating bar, with no edge, and that it is a pill on one line. It checks that the
+count is plain semibold `--text` and that each word on the bar reaches 4.5:1. It checks one line,
+hidden from a screen reader, with the same token step to Clear and to the first action. At 560px and
+below it checks that the bar fills its room and shows Clear, the first action and More. The phone
+and the laptop also run the four accents. Then it walks the bar by key, by pointer or touch, and
+under reduced motion. By key it goes by Tab to Clear, which wears the page's focus ring, then to
+Status. ArrowDown opens the list, the first Escape closes it, and the second clears the selection.
+By pointer it picks Ready from Status, checks the notice, checks that More lists each hidden action
+by name, and presses Clear. After each step it checks that no page scrolls sideways, that `onCLS`
+stays below 0.1, and that the bar and each fixed element move at most 1px. The notice stack follows
+the bar down when the bar goes, so the last step leaves it out. The walk runs at the 10 PR sizes, the
+tablet in landscape, the iPhone Duo inner screen of 890×626, and the Galaxy Z Fold 7, Fold 7 Cover,
+Flip 7 and Flip 7 Cover. `SELECTION_BAR=phone` runs the phone in portrait and landscape only. Set
+`UI_CHROME` when the Chromium of that Playwright is not installed. Report the result in the PR. CI
+skips this check because Playwright is not a dependency. It checks Chromium only.
+
 ## Check the reduced-motion first frame locally
 
 Before opening a PR that changes the reduced-motion net in `src/styles/reduced-motion.css`, run

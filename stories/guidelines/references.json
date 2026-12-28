@@ -1596,10 +1596,10 @@
   ]
  },
  "_selection-bar.js": {
-  "other-theme": [
+  "floating-surface": [
    {
     "file": "react/src/SelectionBar.css",
-    "pattern": "background: var(--inverse-bg);"
+    "pattern": "background: var(--bg-elevated);"
    }
   ],
   "more-by-name": [

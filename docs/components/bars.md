@@ -162,13 +162,15 @@ table's start edge. Keep a destructive action, such as Delete, off the bar, beca
 ink does not reach its contrast on the bar's ground. Put it in the row or behind a `Confirm` on the
 page.
 
-**What the user sees.** At 0 rows the bar is not drawn. Otherwise it is the other theme's bar, dark
-on a light page and light on a dark page, in the page's accent family. See
-[The inverse surface](../foundations.md#the-inverse-surface). The count and Clear share one pill at the
-start. Clear's fill on hover and press stands inside the pill, with an even gap and a corner that
-follows the pill's corner. Each action follows as a button at its natural width, with its name. A
-pick never changes the name or the width. A list opens above the bar in the page's own theme, with a
-search field from ten rows. When the view has no room above the bar, the list opens below it. The
+**What the user sees.** At 0 rows the bar is not drawn. Otherwise it is one pill on the floating
+surface of the page's theme, with the shadow of the [floating bar](#floating-bar) and its height.
+The bar draws no edge. The count and Clear stand at the start as plain text and a text button, and a separator
+sets them off from the actions. The count is semibold `--text`, and it does not wrap. The separator
+is the [toolbar separator](#toolbar-separator), 8px from Clear and 8px from the first action at
+every width and pointer. A control under the pointer takes the row fill of a floating panel, and
+the keyboard focus takes the kit's focus ring. Each action follows as a button at its natural
+width, with its name. A pick never changes the name or the width. A list opens above the bar in the
+page's own theme, with a search field from ten rows. When the view has no room above the bar, the list opens below it. The
 bar sticks 16px above the bottom of the view while rows scroll under it. At the end of the list it
 stands in its own room under the last row and never covers it.
 
