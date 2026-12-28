@@ -100,9 +100,6 @@ const FLUSH = [
   ['src/styles/dropdown.css', '.ui-dropdown__search-input:focus-visible'],
   ['src/styles/dropdown.css', '.ui-dropdown__trigger:focus-visible'],
   ['src/styles/filter-bar.css', '.ui-filter-bar__chip:has('],
-  // A notification row's link has its own padding box, so the band sits flush on
-  // that box, as the base link rule does not on a bare text link (#1103).
-  ['src/styles/notification-panel.css', '.ui-notes__link:focus-visible', '0'],
 ];
 function flush(rule) { return FLUSH.some(([file, part]) => rule.file === file && rule.selector.includes(part)); }
 const flushProblems = (subjects) => FLUSH.flatMap(([file, part, offset = 'var\\(--ring-field-offset\\)']) => {
@@ -141,9 +138,8 @@ test('every control that takes the ring takes the offset that places it', () => 
   // 55 -> 56: #979 rings a choice block, not its mark.
   // 56 -> 51: #1009 removes the feedback widget's four rings and the accent swatch.
   // #987 added the photo upload control's ring, then removed the control before the release.
-  // 51 -> 52: #1103 rings a notification row's link, a boxed link that keeps the flush band.
   // 54 -> 55: #1233 rings the wizard row step's mark plate, not the full column.
-  assert.equal(consumers.length, 54, 'ring consumer discovery changed');
+  assert.equal(consumers.length, 53, 'ring consumer discovery changed');
   assert.deepEqual(flushProblems(consumers), []);
   assert.ok(consumers.filter((r) => r.file.startsWith('react/')).length >= 3,
     'the walk stopped reading react/src: the sort header, the row-selection checkbox, '
@@ -202,13 +198,12 @@ test('every scroll region that takes the inward band takes its offset too', () =
   // 1px away would cut an outward band.
   // 23 -> 25: #970 rings a row with parts on its band when its title has the focus, and its hung
   // Archive inward, for the same panel edge.
-  // 25 -> 26: #1103 rings a notification row's Archive inward, for the same panel edge.
   // 26 -> 27: #1149 rings a rich-text table's scroll box inward, because it starts on the text edge.
-  assert.equal(scrollRules.length, 29,
+  assert.equal(scrollRules.length, 30,
     'scroll-ring consumer discovery changed; name the scroll region that was added or removed');
-  assert.equal(scrollRules.filter((r) => r.file.startsWith('react/')).length, 6,
+  assert.equal(scrollRules.filter((r) => r.file.startsWith('react/')).length, 8,
     'React\'s modal body, the picker\'s shortcut row, the account rail, the three-column page\'s columns, '
-    + 'the scrolling toast stack and the split layout\'s panes are not all among them, so the walk '
+    + 'the scrolling toast stack, the split layout\'s panes and the popover body and end control are not all among them, so the walk '
     + 'stopped reading react/src');
   assert.deepEqual(offsetProblems(scrollRules, '--ring-scroll'), []);
 });
@@ -348,18 +343,16 @@ test('a focus rule draws the band and no second accent edge', () => {
   // 55 -> 56: #979 rings a choice block, not its mark.
   // 56 -> 51: #1009 removes the feedback widget's four rings and the accent swatch.
   // #987 added the photo upload control's ring, then removed the control before the release.
-  // 51 -> 52: #1103 rings a notification row's link.
   // 54 -> 55: #1233 rings the wizard row step's mark plate.
-  assert.equal(consumers.length, 54, 'ring consumer discovery changed');
+  assert.equal(consumers.length, 53, 'ring consumer discovery changed');
   // 18 -> 19: #871 adds the three-column page's columns.
   // 19 -> 20: #907 adds the scrolling toast stack.
   // 20 -> 21: #903 adds the split layout's panes.
   // 21 -> 22: #866 adds the card board.
   // 22 -> 23: #970 adds a menu panel's hung ghost buttons.
   // 23 -> 25: #970 adds a row with parts and its hung Archive.
-  // 25 -> 26: #1103 adds a notification row's hung Archive.
   // 26 -> 27: #1149 adds a rich-text table's scroll box.
-  assert.equal(scrollRules.length, 29, 'scroll-ring consumer discovery changed');
+  assert.equal(scrollRules.length, 30, 'scroll-ring consumer discovery changed');
   assert.deepEqual(secondBands([...consumers, ...scrollRules]), []);
 });
 

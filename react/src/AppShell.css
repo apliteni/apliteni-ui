@@ -233,12 +233,7 @@
    no ring line crosses the digits. Its top is on the band's top edge.
    Another menu trigger, such as a bell in the sidebar head, draws the same count when its
    Badge is in a .ui-dropdown__count span (#970). There the pill's centre is on the trigger's top edge. */
-/* The trigger is the count's containing block. The rule paints nothing, so it names the trigger
-   in :where(), as tap-zone.css does for the same job, and is not an edge scope of its own. */
-.ui-dropdown__count { display: contents; }
-:where(.ui-dropdown__trigger):has(> .ui-dropdown__count) { position: relative; }
-.ui-react-app__band-actions > .ui-dropdown > .ui-dropdown__trigger .ui-badge,
-.ui-dropdown__trigger > .ui-dropdown__count > .ui-badge {
+.ui-react-app__band-actions > .ui-dropdown > .ui-dropdown__trigger .ui-badge {
   position: absolute; z-index: var(--z-base); inset-block-start: var(--ui-dropdown-count-top, calc(var(--space-5) / -2)); inset-inline-end: 0;
   min-width: var(--space-5); height: var(--space-5); padding: 0 var(--space-1); justify-content: center;
   border: 0; color: var(--danger-contrast); background: var(--signal-solid-danger); /* code-bg: inherit — a count holds digits, never a code chip. */
