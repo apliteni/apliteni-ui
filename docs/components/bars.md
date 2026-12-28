@@ -158,9 +158,8 @@ Put the bar directly after the table, in a block that has the table's width. The
 width to decide which actions go into More. An action with `items` opens a list, and a pick calls
 `onAction` with the action's `id` and the value. An action without `items` is a button that calls
 `onAction` with the `id` only. The bar is centred by default, and `place="start"` puts it on the
-table's start edge. Keep a destructive action, such as Delete, off the bar, because the kit's danger
-ink does not reach its contrast on the bar's ground. Put it in the row or behind a `Confirm` on the
-page.
+table's start edge. Keep a destructive action, such as Delete, off the bar. Put it in the row or
+behind a `Confirm` on the page.
 
 **What the user sees.** At 0 rows the bar is not drawn. Otherwise it is one pill on the floating
 surface of the page's theme, with the shadow of the [floating bar](#floating-bar) and its height.
