@@ -110,6 +110,7 @@ const meta: Meta<typeof Notifications> = {
   id: 'react-popover',
   component: Notifications,
   args: { empty: false },
+  parameters: { layout: 'padded' },
   render: (args) => <Toast><Notifications {...args} /></Toast>,
 };
 export default meta;

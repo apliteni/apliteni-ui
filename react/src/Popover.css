@@ -1,4 +1,5 @@
 .ui-dropdown.ui-popover > .ui-popover__panel {
+  --ui-dropdown-max: 100dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
