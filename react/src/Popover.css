@@ -60,7 +60,7 @@
 .ui-popover__empty { padding: var(--space-4) var(--space-3); }
 
 @media (pointer: coarse) {
-  .ui-popover > .ui-dropdown__trigger { --tap-clear-x: var(--tap-gap); --tap-clear-y: var(--tap-gap); }
+  :where(.ui-popover > .ui-dropdown__trigger) { --tap-clear-x: var(--tap-gap); --tap-clear-y: var(--tap-gap); }
   .ui-popover__body { padding-block-start: calc((var(--tap-min) - var(--line-detail)) / 2 - var(--space-3)); }
   .ui-popover__end > .ui-btn { margin-inline-end: calc((var(--tap-min) - var(--btn-height-sm)) / 2 - var(--space-3)); }
 }
