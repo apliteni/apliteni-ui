@@ -57,6 +57,48 @@ const readPage = () => {
   };
 };
 
+const readParts = () => {
+  const panel = document.querySelector('[role="dialog"][aria-label="Notifications"]');
+  const bell = panel.closest('.ui-dropdown').querySelector('.ui-dropdown__trigger');
+  const at = bell.getBoundingClientRect();
+  const clip = panel.querySelector('.ui-popover__body')?.getBoundingClientRect();
+  const zone = (el, edge) => {
+    const r = el.getBoundingClientRect();
+    const layer = getComputedStyle(el, '::after');
+    const w = parseFloat(layer.width);
+    const h = parseFloat(layer.height);
+    if (Number.isNaN(w) || Number.isNaN(h)) return null;
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    return [
+      Math.min(x + w / 2, edge?.right ?? Infinity) - Math.max(x - w / 2, edge?.left ?? -Infinity),
+      Math.min(y + h / 2, edge?.bottom ?? Infinity) - Math.max(y - h / 2, edge?.top ?? -Infinity),
+    ];
+  };
+  const count = bell.querySelector('.ui-badge')?.getBoundingClientRect();
+  return {
+    bell: [at.width, at.height],
+    count: count ? [count.width, count.height, at.right - count.right, at.top - count.top] : null,
+    titles: [...panel.querySelectorAll('.ui-dropdown__label')].map((t) => getComputedStyle(t).fontSize),
+    text: getComputedStyle(panel.querySelector('.ui-dropdown__desc') ?? panel).fontSize,
+    zones: [['the bell', zone(bell)], ...[...panel.querySelectorAll('.ui-popover__end > .ui-btn')]
+      .filter((b) => b.getBoundingClientRect().bottom <= clip.bottom)
+      .map((b) => [b.getAttribute('aria-label'), zone(b, { left: clip.left, right: clip.right, top: clip.top })])],
+  };
+};
+
+function sizes(name, parts, coarse) {
+  assert.ok(parts.count, `${name}: the bell shows no count`);
+  const [w, h, end, over] = parts.count;
+  assert.ok(w === h && end >= 0 && end <= 1 && over > 0, `${name}: the count is ${w}x${h}, ${end}px from the bell's end and ${over}px over its top`);
+  assert.ok(parts.titles.length && parts.titles.every((size) => size === parts.text),
+    `${name}: the row titles are ${parts.titles.join(', ')}, not the kit label size ${parts.text}`);
+  if (!coarse) return;
+  for (const [what, got] of parts.zones) {
+    assert.ok(got && got[0] >= 43.5 && got[1] >= 43.5, `${name}: ${what} has a ${got?.join('x')} tap zone`);
+  }
+}
+
 async function open(browser, options, port) {
   const ctx = await browser.newContext({ ...options, timezoneId: 'UTC' });
   const page = await ctx.newPage();
@@ -100,9 +142,11 @@ async function press(page, locator, how) {
   }
 }
 
-async function walk(page, name, how) {
+async function walk(page, name, how, coarse) {
   const panel = page.getByRole('dialog', { name: 'Notifications' });
   let state = await step(page, `${name}, load`, await read(page), { open: true });
+  const parts = await page.evaluate(readParts);
+  sizes(name, parts, coarse);
   await page.keyboard.press('ArrowDown');
   state = await step(page, `${name}, ArrowDown`, state, { open: true });
   await press(page, panel.getByRole('button', { name: 'Retry' }), how);
@@ -112,6 +156,9 @@ async function walk(page, name, how) {
   assert.equal(state.focus, 'Report March totals is ready', `${name}: Archive does not give the focus to the next row`);
   await press(page, panel.getByRole('button', { name: 'Mark all read' }), how);
   state = await step(page, `${name}, Mark all read`, state, { open: true });
+  const read0 = await page.evaluate(readParts);
+  assert.equal(read0.count, null, `${name}: the count stays after Mark all read`);
+  assert.deepEqual(read0.bell, parts.bell, `${name}: the bell changes size when the count goes`);
   await page.keyboard.press('Escape');
   state = await step(page, `${name}, Escape`, state, { open: false });
   assert.match(state.focus, /^Notifications/, `${name}: Escape does not give the focus back to the bell`);
@@ -120,7 +167,7 @@ async function walk(page, name, how) {
 let pw = null;
 try { pw = await import(env.UI_PLAYWRIGHT || 'playwright'); } catch { pw = null; }
 
-test('the popover keeps the focus inside it on each device, by key, by pointer and under reduced motion, and Escape closes it',
+test('the popover keeps the focus inside it on each device, by key, by pointer and under reduced motion, Escape closes it, and the bell, the row titles and the tap zones keep the kit sizes',
   { skip: !mode && 'set POPOVER=1, or POPOVER=phone' },
   async () => {
     assert.ok(pw, 'no Playwright could be resolved: point UI_PLAYWRIGHT at its index.mjs');
@@ -142,7 +189,7 @@ test('the popover keeps the focus inside it on each device, by key, by pointer a
         for (const [how, motion] of runs) {
           const { ctx, page } = await open(browser, { ...options, reducedMotion: motion }, port);
           try {
-            await walk(page, `${device}, ${how}, ${motion}`, how);
+            await walk(page, `${device}, ${how}, ${motion}`, how, Boolean(options.hasTouch));
             walked += 1;
           } finally {
             await ctx.close();
