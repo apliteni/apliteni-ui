@@ -74,6 +74,17 @@ npm run build-storybook    # static, into storybook-static/
 
 `storybook-static/index.json` is the truth about story ids.
 
+## The kit rule check
+
+`make check` measures each numbered kit rule — a field's 16px text and a control's 24px
+target — on every story whose file changed since the merge base, at 390×844, 820×1180 and
+1280×800. A broken rule fails the check and names the rule, the story, the size and the
+measured value. The evidence bundle — one `report.json` holding every measured value, and a
+screenshot of each story at each size — lands in `ui-evidence/`, which is gitignored.
+
+The check reads a real browser through the `UI_PLAYWRIGHT` path; without one it skips with a
+note. It measures against `origin/main` unless `KIT_RULES_BASE` names another base.
+
 ## The guidelines collection
 
 `guidelines/*.md` ships in the package and supplies the text Storybook renders; the Overview
