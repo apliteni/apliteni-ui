@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react';
 import { Dropdown, type DropdownEntry, type DropdownItem, type DropdownSearch } from './Dropdown';
 import { Button } from './primitives/Button';
 import { useIsoLayoutEffect, usePresence } from './dialog';
@@ -68,10 +68,11 @@ type Parts = {
 const firstEnabled = (cells: (Element | null | undefined)[]) =>
   cells.map(buttonIn).find(button => button && !button.matches(':disabled'));
 
-/** How many actions stand on the bar. The fit runs again when the room or the labels change,
- *  and a control that held the focus when actions moved gives it on. */
+/** How many actions stand on the bar, and the corner of its pill. The fit runs again when the
+ *  room or the labels change, and a control that held the focus when actions moved gives it on. */
 function useActionFit({ room, bar, slot, measure }: Parts, count: number, key: string, total: number) {
   const [shown, setShown] = useState(total);
+  const [corner, setCorner] = useState<number | null>(null);
   const shownNow = useRef(shown);
   shownNow.current = shown;
   // The control that held the focus when a fit moved actions: an action's index, or More.
@@ -85,6 +86,12 @@ function useActionFit({ room, bar, slot, measure }: Parts, count: number, key: s
       const frame = bar.current;
       const sizes = measure.current;
       if (!host || !frame || !sizes || !slot.current) return;
+      // The pill's corner is half the height of Clear, which is the height of a pill of one
+      // line. It grows with the text and not with the room, so a wrapped count keeps it.
+      // A bar that is not laid out, as in jsdom, keeps the sheet's value.
+      const clear = frame.querySelector(':scope > .ui-selection-bar__count > .ui-selection-bar__control');
+      const tall = clear?.getBoundingClientRect().height;
+      if (tall) setCorner(Math.round(tall * 50) / 100);
       // The measure row holds the actions, then More, then the count at its full width: the
       // count on the bar shrinks under large text, so its own width would leave too much room.
       const cells = Array.from(sizes.children) as HTMLElement[];
@@ -95,7 +102,8 @@ function useActionFit({ room, bar, slot, measure }: Parts, count: number, key: s
       const chrome = px(box.paddingLeft) + px(box.paddingRight) + px(box.borderLeftWidth) + px(box.borderRightWidth);
       const barGap = px(box.columnGap);
       const sep = frame.querySelector(':scope > .ui-toolbar__sep');
-      const line = sep ? sep.getBoundingClientRect().width + barGap : 0;
+      const edge = sep && getComputedStyle(sep);
+      const line = sep && edge ? sep.getBoundingClientRect().width + px(edge.marginLeft) + px(edge.marginRight) + barGap : 0;
       const free = host.clientWidth - chrome - whole - line - barGap;
       // A room that is not laid out, as in jsdom, has no width to judge, so every action stands.
       const next = host.clientWidth ? fitActions(widths, free, more + barGap, px(getComputedStyle(slot.current).columnGap)) : widths.length;
@@ -130,7 +138,7 @@ function useActionFit({ room, bar, slot, measure }: Parts, count: number, key: s
     target?.focus();
   }, [shown]);
 
-  return shown;
+  return { shown, corner };
 }
 
 /** More's list, then the picker of the action picked from it. A pick closes the list, and
@@ -195,7 +203,7 @@ export function SelectionBar({ count, actions, onAction, onClear, noun = 'rows',
   if (count > 0) seen.current = true;
   const said = count > 0 ? `${count} ${noun} selected` : seen.current ? `No ${noun} selected` : '';
   const key = actions.map(action => action.label).join('\n');
-  const shown = useActionFit({ room, bar, slot, measure }, count, key, actions.length);
+  const { shown, corner } = useActionFit({ room, bar, slot, measure }, count, key, actions.length);
   const visible = actions.slice(0, shown);
   const extra = actions.slice(shown);
   const more = useMore(bar, extra, count, moreLabel, onAction);
@@ -207,7 +215,8 @@ export function SelectionBar({ count, actions, onAction, onClear, noun = 'rows',
 
   return <>
     {mounted && <div ref={room} className={`ui-selection-room${place === 'start' ? ' ui-selection-room--start' : ''}`}>
-      <section ref={bar} className={`ui-selection-bar${entered ? ' is-shown' : ''}`} aria-label={label ?? `Selected ${noun}`} onKeyDown={onKeyDown}>
+      <section ref={bar} className={`ui-selection-bar${entered ? ' is-shown' : ''}`} aria-label={label ?? `Selected ${noun}`} onKeyDown={onKeyDown}
+        style={corner == null ? undefined : { '--ui-selection-corner': `${corner}px` } as CSSProperties}>
         <div className="ui-selection-bar__count">
           <span className="ui-selection-bar__tally">{held.current} selected</span>
           <Button variant="ghost" size="sm" className="ui-selection-bar__control" onClick={onClear}>{clearLabel}</Button>

@@ -165,10 +165,11 @@ page.
 surface of the page's theme, with the edge and the shadow of the [floating bar](#floating-bar), and
 its height. The count and Clear stand at the start as plain text and a text button, and a separator
 sets them off from the actions. The count is semibold `--text`, and it does not wrap. The separator
-is the [toolbar separator](#toolbar-separator). A control under the pointer takes the row fill of a
-floating panel, and the keyboard focus takes the kit's focus ring. Each action follows as a button
-at its natural width, with its name. A pick never changes the name or the width. A list opens above the bar in the page's own theme, with a
-search field from ten rows. When the view has no room above the bar, the list opens below it. The
+is the [toolbar separator](#toolbar-separator), 8px from Clear and 8px from the first action at
+every width and pointer. A control under the pointer takes the row fill of a floating panel, and
+the keyboard focus takes the kit's focus ring. Each action follows as a button at its natural
+width, with its name. A pick never changes the name or the width. A list opens above the bar in the
+page's own theme, with a search field from ten rows. When the view has no room above the bar, the list opens below it. The
 bar sticks 16px above the bottom of the view while rows scroll under it. At the end of the list it
 stands in its own room under the last row and never covers it.
 
@@ -185,8 +186,9 @@ changed in a [`Toast`](content-and-status.md#toast), such as "Status: Ready" and
 fit stay on the bar, and More at the end holds the rest. More lists the actions by name. A button's
 row runs the action. A list's row opens that action's own list from More, under the action's name,
 and the focus goes into it. On a phone the bar takes the row, with the count at the start and More
-at the end. With large text the count and Clear can take two lines, so the bar stays in the view. The page
-never scrolls sideways.
+at the end. With large text the count and Clear can take two lines, so the bar stays in the view. A
+bar first drawn with large text is as tall as a bar whose text grows after it is drawn, with the
+same corners. The page never scrolls sideways.
 
 **Keyboard and screen reader.** The bar is a region named "Selected rows", from `noun`. The Tab order
 is Clear, the actions, then More. The count is not a stop. Escape closes an open list first, and a

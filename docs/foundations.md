@@ -114,8 +114,11 @@ These parts keep another corner:
 - The search line of the command palette is the top edge of the palette, so it follows the
   palette's corners.
 - A file drop area keeps its large dashed corner. The button in it is a pill.
-- The selection bar is one pill with the `--radius-pill` corner, as the floating bar is
-  (`react/src/SelectionBar.css`). It holds no pill of its own.
+- The selection bar's corner is half the height of Clear, plus the bar's 4px padding and its 1px
+  edge, so the curves of the bar and of a control share a centre. The bar measures the height of
+  Clear, because it grows with the text (`react/src/SelectionBar.tsx`). While the count takes one
+  line, the bar is a pill at every text size. When large text puts the count on two lines, the bar
+  becomes a rounded box with the same corners. The bar holds no pill of its own.
 
 ## Typefaces
 

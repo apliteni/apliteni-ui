@@ -16,11 +16,12 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  --ui-selection-gap: var(--space-2);
+  gap: var(--ui-selection-gap);
   max-width: 100%;
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--float-edge);
-  border-radius: var(--radius-pill);
+  border-radius: calc(var(--ui-selection-corner, calc(var(--btn-height-sm) / 2)) + var(--space-1) + 1px);
   background: var(--bg-elevated); /* code-bg: inherit — the bar holds controls and a count, never a code chip. */
   box-shadow: inset 0 0 0 1px var(--elev-edge, var(--float-edge-inner)), var(--elev-drop);
   pointer-events: auto;
@@ -48,6 +49,7 @@
   font-weight: var(--weight-semibold);
   white-space: nowrap;
 }
+.ui-selection-bar > .ui-toolbar__sep { margin-inline: calc(var(--space-2) - var(--ui-selection-gap)); }
 .ui-selection-bar__actions { flex: none; display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
 
 .ui-selection-bar .ui-selection-bar__control {
@@ -86,13 +88,16 @@
 
 /* On a phone the bar takes the row, with the count at the start and More at the end. */
 @media (max-width: 560px) {
-  .ui-selection-bar { width: 100%; justify-content: space-between; gap: var(--space-1); }
+  .ui-selection-bar { width: 100%; --ui-selection-gap: var(--space-1); }
+  .ui-selection-bar > .ui-dropdown { margin-inline-start: auto; }
   .ui-selection-bar__tally { padding-inline: var(--space-2); }
 }
 /* A finger gets the floor from transparent zones; the controls keep their size. */
 @media (pointer: coarse) {
+  .ui-selection-bar { --ui-selection-gap: var(--tap-gap); }
   .ui-selection-bar,
-  .ui-selection-bar__actions { gap: var(--tap-gap); --tap-clear-x: var(--tap-gap); --tap-clear-y: var(--space-4); }
+  .ui-selection-bar__actions { --tap-clear-x: var(--tap-gap); --tap-clear-y: var(--space-4); }
+  .ui-selection-bar__actions { gap: var(--tap-gap); }
 }
 @media (forced-colors: active) {
   .ui-selection-bar { border-color: CanvasText; }

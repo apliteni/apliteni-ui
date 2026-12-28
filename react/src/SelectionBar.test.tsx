@@ -250,11 +250,46 @@ it('paints the bar as the floating bar, with a plain count and no pill', () => {
   const own = rulesOf('./SelectionBar.css');
   const float = declared(rulesOf('../../src/styles/layout.css'), '.ui-float-bar');
   const bar = declared(own, '.ui-selection-bar');
-  for (const prop of ['background', 'border', 'box-shadow', 'border-radius']) expect([prop, bar[prop]]).toEqual([prop, float[prop]]);
+  for (const prop of ['background', 'border', 'box-shadow']) expect([prop, bar[prop]]).toEqual([prop, float[prop]]);
   const count = declared(own, '.ui-selection-bar__count');
   const tally = declared(own, '.ui-selection-bar__tally');
   for (const part of [count, tally]) {
     expect(Object.keys(part).filter(prop => /^(outline|border|background|box-shadow)/.test(prop))).toEqual([]);
   }
   expect(tally).toMatchObject({ color: 'var(--text)', 'font-weight': 'var(--weight-semibold)', 'white-space': 'nowrap' });
+});
+
+// jsdom lays nothing out, so Clear's height is given. The pill's corner is half of it: 16px
+// at normal text, and 22.6px when 200% text makes Clear 45.19px. A narrow room does not change
+// it, and a bar first drawn at 200% text has the corner of a bar that grew. A bar with no
+// layout keeps the sheet's value. Limits: the heights are given, and the browser half
+// measures the heights a font gives.
+it('takes the pill corner from the height of Clear, and not from the room', () => {
+  let tall = 32;
+  let room = 400;
+  const fit = laidOut(() => room);
+  const sized = vi.mocked(HTMLElement.prototype.getBoundingClientRect);
+  const widths = sized.getMockImplementation()!;
+  sized.mockImplementation(function (this: HTMLElement) {
+    const box = widths.call(this);
+    return this.matches('.ui-selection-bar > .ui-selection-bar__count > .ui-selection-bar__control') ? { ...box, height: tall } : box;
+  });
+  const corner = () => screen.getByRole('region').style.getPropertyValue('--ui-selection-corner');
+  const grown = render(<SelectionBar count={2} actions={actions} {...handlers()} />);
+  expect(corner()).toBe('16px');
+  tall = 45.19;
+  fit();
+  expect(corner()).toBe('22.6px');
+  room = 200;
+  fit();
+  expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument();
+  expect(corner()).toBe('22.6px');
+  grown.unmount();
+  render(<SelectionBar count={2} actions={actions} {...handlers()} />);
+  expect(corner()).toBe('22.6px');
+});
+
+it('keeps the sheet corner on a bar with no layout', () => {
+  render(<SelectionBar count={2} actions={actions} {...handlers()} />);
+  expect(screen.getByRole('region').style.getPropertyValue('--ui-selection-corner')).toBe('');
 });
