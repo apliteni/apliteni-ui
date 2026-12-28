@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { env } from 'node:process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { settle } from '../scripts/evidence/settle.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const built = path.join(root, 'storybook-static');
@@ -139,14 +140,16 @@ async function walk(browser, options, port, { theme, dir }) {
     await page.goto(`http://127.0.0.1:${port}/iframe.html?id=react-movable-card--parts&viewMode=story&globals=theme:${theme}`, { waitUntil: 'load' });
     await page.getByRole('group', { name: 'Plan the team offsite' }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.dir), dir, `${step}: the page lost its direction`);
-    await page.evaluate(() => document.fonts.ready);
+    await settle(page);
     await page.addScriptTag({ path: env.UI_WEB_VITALS });
     await page.evaluate(() => window.webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true }));
     const rest = await page.evaluate(readPage);
     settled(rest, rest, `${step}, at rest`);
     const avatar = page.getByRole('img', { name: 'Avery Lane' });
     assert.equal(await avatar.getAttribute('title'), 'Avery Lane', `${step}: the avatar that stands alone has no title`);
-    assert.equal(await page.getByText('LB', { exact: true }).getAttribute('aria-hidden'), 'true', `${step}: the avatar beside its name is not hidden`);
+    const namedAvatar = page.getByText('Lea Brandt', { exact: true }).locator('.ui-avatar');
+    assert.equal(await namedAvatar.getAttribute('data-letters'), 'LB', `${step}: the avatar beside its name has the wrong initials`);
+    assert.equal(await namedAvatar.getAttribute('aria-hidden'), 'true', `${step}: the avatar beside its name is not hidden`);
 
     const card = page.getByRole('group', { name: 'Update the vendor list' });
     const box = await card.boundingBox();

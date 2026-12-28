@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { env } from 'node:process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { settle } from '../scripts/evidence/settle.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const built = path.join(root, 'storybook-static');
@@ -114,7 +115,7 @@ async function open(browser, options, port, globals = 'theme:light') {
   const page = await ctx.newPage();
   await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${STORY}&viewMode=story&globals=${globals}`, { waitUntil: 'load' });
   await page.locator('.ui-selection-bar.is-shown').waitFor();
-  await page.evaluate(() => document.fonts.ready);
+  await settle(page);
   return { ctx, page };
 }
 
@@ -156,8 +157,10 @@ function checkStill(name, before, after, follows = null) {
 }
 
 async function press(page, how, locator) {
+  await settle(page);
   if (how === 'tap') await locator.tap();
   else await locator.click();
+  await settle(page);
 }
 
 async function walkKeys(name, page) {
