@@ -250,7 +250,7 @@ it('paints the bar as the floating bar, with a plain count and no pill', () => {
   const own = rulesOf('./SelectionBar.css');
   const float = declared(rulesOf('../../src/styles/layout.css'), '.ui-float-bar');
   const bar = declared(own, '.ui-selection-bar');
-  for (const prop of ['background', 'border-radius']) expect([prop, bar[prop]]).toEqual([prop, float[prop]]);
+  for (const prop of ['background', 'border', 'box-shadow', 'border-radius']) expect([prop, bar[prop]]).toEqual([prop, float[prop]]);
   const count = declared(own, '.ui-selection-bar__count');
   const tally = declared(own, '.ui-selection-bar__tally');
   for (const part of [count, tally]) {
