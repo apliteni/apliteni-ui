@@ -248,14 +248,14 @@ function StateTable({ title, look, shown }: { title: string; look: { density?: '
     for (const n of names) if (on) next.add(n); else next.delete(n);
     return next;
   });
-  return <Card title={title} elevation={elevation}>
+  return <Card title={title} sub="Six rows: the first row, a checked row, a current row, a checked current row, a target row and a checked target last row." elevation={elevation}>
     <DataTable columns={columns} rows={shown} pager={false} empty="No campaigns match" selected={sel}
       onToggle={(name) => flip([name])} onTogglePage={flip} rowState={(r) => rowStates[r.name]} {...tableLook} />
   </Card>;
 }
 
 export const RowStates: StoryObj = {
-  parameters: { ...FULL_WIDTH, docs: { description: { story: 'The six rows: the first row, a checked row, a current row, a checked current row, a target row and a checked target last row.' } } },
+  parameters: FULL_WIDTH,
   render: function Render() {
     const { bar, shown } = useCampaignFilters(stateRows);
     return <div className="ui-card-stack">

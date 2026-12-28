@@ -644,9 +644,10 @@ function checkRowStateEdges(css) {
   if (!flatAdjacent.some((body) => /border-start-start-radius:\s*0\b/.test(body) && /border-start-end-radius:\s*0\b/.test(body))) failures.push('flat selected: an adjacent row keeps a top round corner');
   const flatInterior = flatRules(css, 'tbody tr:is(.is-current, :has(> .ui-table__selection :checked)):has(+ tr.is-current, + tr > .ui-table__selection :checked) > :is(td, th)');
   if (!flatInterior.some((body) => /border-end-start-radius:\s*0\b/.test(body) && /border-end-end-radius:\s*0\b/.test(body))) failures.push('flat selected: an interior row keeps a bottom round corner');
-  const flatHoverSquare = [lastRow.borderStartStartRadius, lastRow.borderStartEndRadius, lastRow.borderEndStartRadius, lastRow.borderEndEndRadius]
-    .every((radius) => radius === '0px');
-  if (!flatHoverSquare) failures.push(`flat selected hover: the band keeps a round corner ${[lastRow.borderStartStartRadius, lastRow.borderStartEndRadius, lastRow.borderEndStartRadius, lastRow.borderEndEndRadius].join(', ')}`);
+  const radiusMd = substitute('var(--radius-md)', tokensFor('dark', 'default')).trim();
+  const flatHoverRound = [lastRow.borderStartStartRadius, lastRow.borderStartEndRadius, lastRow.borderEndStartRadius, lastRow.borderEndEndRadius]
+    .every((radius) => radius === radiusMd);
+  if (!flatHoverRound) failures.push(`flat selected hover: the band loses the ${radiusMd} corner ${[lastRow.borderStartStartRadius, lastRow.borderStartEndRadius, lastRow.borderEndStartRadius, lastRow.borderEndEndRadius].join(', ')}`);
   return failures;
 }
 
@@ -671,17 +672,12 @@ test('the row-state edge check rejects a double, a missing or a doubled header e
   assert.notDeepEqual(checkRowStateEdges(headerKept), [], 'a header line over a hovered first row must be rejected');
 });
 
-test('the row-state edge check rejects a moved line and a round flat-card hover', () => {
+test('the row-state edge check rejects a moved line and a square flat-card hover', () => {
   const moved = CSS.replace(
     '    background-color: var(--selected-fill);\n    background-image: linear-gradient(var(--border-strong), var(--border-strong)), linear-gradient(var(--border-strong), var(--border-strong));\n    background-position: top, bottom;',
     '    background-color: var(--selected-fill);\n    background-image: linear-gradient(var(--border-strong), var(--border-strong)), linear-gradient(var(--border-strong), var(--border-strong));\n    background-position: top, top;');
   assert.notEqual(moved, CSS, 'the selected hover lines must exist to be moved');
   assert.notDeepEqual(checkRowStateEdges(moved), [], 'a selected hover line off its edge must be rejected');
-  const squareLost = CSS.replace(
-    ':is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:is(.is-current, :has(> .ui-table__selection :checked)):hover > :is(td, th) {\n  border-start-start-radius: 0;\n  border-start-end-radius: 0;\n  border-end-start-radius: 0;\n  border-end-end-radius: 0;\n}',
-    '');
-  assert.notEqual(squareLost, CSS, 'the flat-card selected hover square rule must exist to be taken out');
-  assert.notDeepEqual(checkRowStateEdges(squareLost), [], 'a flat-card selected hover with a round corner must be rejected');
   const interiorKept = CSS.replace(
     '  border-end-start-radius: 0;\n  border-end-end-radius: 0;',
     '  border-end-start-radius: var(--radius-md);\n  border-end-end-radius: var(--radius-md);');
@@ -689,8 +685,10 @@ test('the row-state edge check rejects a moved line and a round flat-card hover'
   assert.notDeepEqual(checkRowStateEdges(interiorKept), [], 'a selected block with a round interior corner must be rejected');
   const flatBase = ':is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)';
   const hoveredSelectedLastRow = 'tbody tr:is(.is-current, :has(> .ui-table__selection :checked)):hover:last-child > :is(td, th)';
-  const roundLast = `${CSS}\n${flatBase} ${hoveredSelectedLastRow} {\n  border-end-end-radius: var(--radius-md);\n}`;
-  assert.notDeepEqual(checkRowStateEdges(roundLast), [], 'a later last-row rule that restores a round corner must be rejected');
+  const squared = `${CSS}\n${flatBase} ${hoveredSelectedLastRow} {\n  border-start-start-radius: 0;\n  border-start-end-radius: 0;\n  border-end-start-radius: 0;\n  border-end-end-radius: 0;\n}`;
+  assert.notDeepEqual(checkRowStateEdges(squared), [], 'a later last-row rule that squares the band must be rejected');
+  const squaredEnd = `${CSS}\n${flatBase} ${hoveredSelectedLastRow} {\n  border-end-end-radius: 0;\n}`;
+  assert.notDeepEqual(checkRowStateEdges(squaredEnd), [], 'a later last-row rule that squares one corner must be rejected');
   const movedLast = `${CSS}\n${flatBase} ${hoveredSelectedLastRow} {\n  background-position: top, top;\n}`;
   assert.notDeepEqual(checkRowStateEdges(movedLast), [], 'a later last-row rule that moves the bottom line up must be rejected');
 });
