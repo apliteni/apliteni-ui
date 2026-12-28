@@ -123,9 +123,16 @@ async function walk(browser, options, port, { theme, dir }) {
   const step = `${theme}, ${dir}`;
   const failures = [];
   try {
+    await page.addInitScript((d) => {
+      new MutationObserver((_, watch) => {
+        if (!document.documentElement) return;
+        document.documentElement.dir = d;
+        watch.disconnect();
+      }).observe(document, { childList: true });
+    }, dir);
     await page.goto(`http://127.0.0.1:${port}/iframe.html?id=react-movable-card--parts&viewMode=story&globals=theme:${theme}`, { waitUntil: 'load' });
     await page.getByRole('group', { name: 'Plan the team offsite' }).waitFor();
-    await page.evaluate((d) => { document.documentElement.dir = d; }, dir);
+    assert.equal(await page.evaluate(() => document.documentElement.dir), dir, `${step}: the page lost its direction`);
     await page.evaluate(() => document.fonts.ready);
     await page.addScriptTag({ path: env.UI_WEB_VITALS });
     await page.evaluate(() => window.webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true }));
