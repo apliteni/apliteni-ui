@@ -587,6 +587,46 @@ test('the linked end-cell check rejects a row table without its last-cell inset'
 });
 
 /**
+ * Every state of a row table draws one full-width edge line at its top and one at its
+ * bottom — no double and no missing edge. Limit: this reads the declarations, not the
+ * paint.
+ */
+const lineRecipe = (body) =>
+  body.includes('background-size: 100% 1px') &&
+  body.includes('background-position: top, bottom') &&
+  body.includes('background-repeat: no-repeat') &&
+  (body.match(/linear-gradient\(var\(--border-strong\), var\(--border-strong\)\)/g) ?? []).length === 2;
+const rowStateBodies = (selectorPart) =>
+  [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, selector]) => selector.includes(selectorPart))
+    .map(([, , body]) => body);
+
+test('a row table draws one full-width edge line per state with no double and no missing edge', () => {
+  const hover = rowStateBodies(`${ROW_TABLE} tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target) > :is(td, th)`);
+  assert.ok(hover.some(lineRecipe), 'a hovered row draws exactly one top and one bottom full-width line');
+
+  const selectedHover = rowStateBodies(`${ROW_TABLE} tbody tr:is(.is-current, :has(> .ui-table__selection :checked)):hover > :is(td, th)`);
+  assert.ok(selectedHover.some((body) => lineRecipe(body) && body.includes('background-color: var(--selected-fill)')),
+    'a checked hovered row keeps its tint and the two full-width lines');
+
+  const selected = rowStateBodies('.ui-table tbody tr:has(> .ui-table__selection :checked):not(.is-current) > :is(td, th)');
+  assert.ok(selected.some((body) => /(?:^|[;\s])background\s*:\s*color-mix\(/.test(body) && !body.includes('background-image')),
+    'a checked row at rest takes the tint with no line that could double the hover pair');
+
+  const focus = rowStateBodies('.ui-table tbody tr:focus-visible');
+  assert.ok(focus.some((body) => body.includes('outline: var(--ring-scroll)')),
+    'a focused row draws the ring, not a border line that could double an edge');
+
+  const headerDrop = rowStateBodies('thead:has(+ tbody > tr:first-child:hover:not(:where(.ui-table__empty)))');
+  assert.ok(headerDrop.some((body) => body.includes('border-bottom-color: transparent')),
+    'the header drops its line over a hovered first row, so the top edge stays single');
+
+  const lastRow = rowStateBodies('.ui-table > :last-child > tr:last-child > :is(th, td)');
+  assert.ok(lastRow.some((body) => body.includes('border-bottom: 0')),
+    'the last row has no hairline of its own, so the hover line is not doubled');
+});
+
+/**
  * A selected target row takes the selected tint, not the target wash, in every table kind, and
  * a target row that is not selected keeps its accent wash. The target rule therefore yields
  * to a checked box (`:not(:has(:checked))`), and the selected rule covers a target row too
