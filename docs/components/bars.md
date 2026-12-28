@@ -105,7 +105,8 @@ The search field uses the space left by the other controls on its row.
 ### Toolbar separator
 
 `.ui-toolbar__sep` is a short vertical line between filter tiles and each control beside them on a
-toolbar.
+toolbar. It also goes between 2 groups of controls in a floating row, such as the address and the
+actions of a link popover.
 It is a 1px `--border` line that stands 8px inside the row's top and bottom, so it is always 16px
 shorter than the tallest control in the row. It takes the toolbar's gap on each side. It reads 1.24:1 in light and
 1.27:1 to 1.50:1 in dark, as every line inside a surface. It is decoration, so give it

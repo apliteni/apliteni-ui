@@ -120,8 +120,9 @@ test('the sweep sees every box-shadow the kit ships', () => {
 // 27 -> 29: #987's soft card drops the cast to `none`, and its raised card rests on --elev-rest.
 // 29 -> 25: #1009 removes the feedback widget's three and the accent swatch's band.
 // 25 -> 26: a hovered link card casts --elev-hover at once, and no longer lifts, #1063.
-  assert.equal(sweep.length, 29,
-    `the kit's stylesheets declare ${sweep.length} box-shadow rules, not the pinned 29. `
+// 29 -> 30: #1242's off switch track on a dark surface takes a 1px inset muted edge.
+  assert.equal(sweep.length, 30,
+    `the kit's stylesheets declare ${sweep.length} box-shadow rules, not the pinned 30. `
     + 'Adding or removing one is fine — move the number, and check the new declaration '
     + 'against docs/foundations.md#elevation.');
   assert.ok(new Set(sweep.map((d) => d.file)).size >= 8,
