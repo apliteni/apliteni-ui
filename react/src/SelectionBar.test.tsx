@@ -72,16 +72,6 @@ it('draws nothing at 0, and a named region with the count and Clear once rows ar
   expect(bar.querySelector('.ui-toolbar__sep')).toBeNull();
 });
 
-it('takes Tab to Clear, each action, then More, and never to the count', async () => {
-  laidOut(() => 250);
-  render(<SelectionBar count={2} actions={actions} {...handlers()} />);
-  const stops: string[] = [];
-  for (let step = 0; step < 3; step += 1) {
-    await userEvent.tab();
-    stops.push(document.activeElement?.textContent ?? '');
-  }
-  expect(stops).toEqual(['Clear', 'Status', 'More']);
-});
 
 it('says each count politely, and says when the selection goes back to none', () => {
   const props = handlers();
@@ -149,6 +139,12 @@ it('moves the actions that do not fit into More, and opens a list action from th
   render(<SelectionBar count={2} actions={actions} {...props} />);
   const bar = screen.getByRole('region');
   expect(within(bar).getAllByRole('button').map(button => button.textContent)).toEqual(['Clear', 'Status', 'More']);
+  const stops: string[] = [];
+  for (let step = 0; step < 3; step += 1) {
+    await userEvent.tab();
+    stops.push(document.activeElement?.textContent ?? '');
+  }
+  expect(stops).toEqual(['Clear', 'Status', 'More']);
   await userEvent.click(screen.getByRole('button', { name: 'More' }));
   const menu = screen.getByRole('menu', { name: 'More' });
   // More holds the actions by name, not their values.
