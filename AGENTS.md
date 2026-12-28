@@ -353,7 +353,8 @@ Before opening a PR that changes the board lane or the Board of the Tasks showca
 `npm run build-storybook`, then
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js BOARD_LANES=1 node --test stories/board-lanes.test.js`.
 It moves a card by Move to with the keyboard, by mouse drag, and by a long press and drag on
-touch, where Escape stops the drag. Under reduced motion and forced colours it moves the card by
+touch, where Escape stops the drag. After the mouse drop, Enter opens the card menu and Escape
+closes it. Under reduced motion and forced colours it moves the card by
 keys again. It checks that each lane has the kit fill, corner and padding, holds no text, is at
 least 128px high and ends at the bottom of the tallest column. It checks that an empty column
 shows the count 0, that only the lane under the card shows the dashed accent edge, and that in

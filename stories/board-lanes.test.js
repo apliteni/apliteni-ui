@@ -121,7 +121,9 @@ const point = async (locator) => {
 };
 const edge = async (page, from) => {
   const b = await page.locator('.ui-card-board').boundingBox();
-  return { x: b.x + b.width - 8, y: from.y };
+  const next = await page.locator('.tasks-column').nth(1).boundingBox();
+  const inView = next.x + 64 < b.x + b.width - 64;
+  return { x: inView ? next.x + 64 : b.x + b.width - 8, y: from.y };
 };
 
 async function dragByMouse(name, page, before) {
@@ -135,6 +137,14 @@ async function dragByMouse(name, page, before) {
   checkOver(name, before, await page.evaluate(readPage), target);
   await page.mouse.up();
   await page.locator('.ui-card-board__lane.is-over').waitFor({ state: 'detached' });
+  const trigger = page.getByRole('button', { name: `Actions for ${CARD}` });
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('menu').waitFor();
+  await page.keyboard.press('Escape');
+  await page.getByRole('menu').waitFor({ state: 'detached' });
+  const closed = await page.evaluate(readPage);
+  assert.equal(closed.focus, `Actions for ${CARD}`, `${name}: Escape after the drop leaves the focus on ${closed.focus}`);
   return target;
 }
 

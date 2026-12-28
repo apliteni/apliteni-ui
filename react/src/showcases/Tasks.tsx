@@ -271,6 +271,7 @@ function TaskBoard({ rows, group, menu, onMove, onOpen }: Board & { menu: (task:
   return <>
     <div ref={frame} className="ui-card-board" role="region" aria-label="Task board, scroll for more groups" tabIndex={0}
       onPointerDownCapture={() => { suppress.current = false; }}
+      onKeyDownCapture={() => { suppress.current = false; }}
       onClickCapture={(e) => { if (suppress.current) { e.preventDefault(); e.stopPropagation(); suppress.current = false; } }}
       // The region takes the mouse drag, gaps included, so the side of the region scrolls the
       // track wherever the pointer is. The frame loop finds the column under the pointer.
