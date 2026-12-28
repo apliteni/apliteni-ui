@@ -224,9 +224,8 @@ test('the ring is declared once, and the two bands differ only in where they lan
   const names = ['--ring', '--ring-offset', '--ring-scroll', '--ring-scroll-offset'];
   // A box that takes the other theme's palette computes the ring again, because a :root
   // value reaches it already substituted with the root's accent. It may only restate the
-  // root's own value. #736: the document sheet is light paper in both themes. #902: a
-  // selection bar control stands on the inverse ground.
-  const RECOMPUTED = ['.ui-card__page', '.ui-selection-bar__control'];
+  // root's own value. #736: the document sheet is light paper in both themes.
+  const RECOMPUTED = ['.ui-card__page'];
   const value = (name) => declarations.find((d) => d.name === name && d.selector.startsWith(':root')).value.trim();
   for (const name of names) {
     const at = declarations.filter((d) => d.name === name);
@@ -243,7 +242,7 @@ test('the ring is declared once, and the two bands differ only in where they lan
       `${d.file}: a forced-colours --ring other than the width in CanvasText or HighlightText is drift`);
   }
   // The band is the accent. A box on the other theme's ground takes the ink of that ground.
-  const inkOf = { ':root': 'var(--accent)', '.ui-card__page': 'var(--text)', '.ui-selection-bar__control': 'var(--inverse-text)' };
+  const inkOf = { ':root': 'var(--accent)', '.ui-card__page': 'var(--text)' };
   for (const d of declarations.filter((x) => x.name === '--ring-color')) {
     const scope = d.selector.startsWith(':root') ? ':root' : d.selector;
     assert.equal(d.value.trim(), inkOf[scope], `${d.selector} draws the band in ${d.value.trim()}, not in the ink of its ground`);

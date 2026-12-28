@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { vi } from 'vitest';
 import { SelectionBar, fitActions, type SelectionBarAction } from './SelectionBar';
-import { splitSelectorList } from '../../scripts/lib/selector-list.js';
 
 const STATUS: SelectionBarAction = { id: 'status', label: 'Status', items: [{ label: 'Draft', value: 'draft' }, { label: 'Ready', value: 'ready' }] };
 const actions: SelectionBarAction[] = [STATUS, { id: 'archive', label: 'Archive' }, { id: 'owner', label: 'Owner', items: [{ label: 'Avery' }, { label: 'Blair' }] }];
@@ -14,7 +13,7 @@ const handlers = () => ({ onAction: vi.fn(), onClear: vi.fn() });
 // jsdom lays nothing out, so the widths are given: the count 100, each action 60, More 50,
 // and the room `width()`. `shrunk` is the count on the bar, which large text can squeeze
 // under its full width. Stand-in ResizeObservers let a test call every fit again.
-const laidOut = (width: () => number, shrunk = 100) => {
+const laidOut = (width: () => number, shrunk = 100, line = 0) => {
   const notify = new Set<() => void>();
   vi.stubGlobal('ResizeObserver', class {
     constructor(callback: () => void) { notify.add(callback); }
@@ -23,7 +22,7 @@ const laidOut = (width: () => number, shrunk = 100) => {
   });
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
     const measured = this.parentElement?.classList.contains('ui-selection-bar__measure');
-    const size = this.classList.contains('ui-selection-bar__count') ? (measured ? 100 : shrunk) : this.parentElement?.classList.contains('ui-selection-bar__measure') ? (this.textContent === 'More' ? 50 : 60) : 0;
+    const size = this.classList.contains('ui-toolbar__sep') ? line : this.classList.contains('ui-selection-bar__count') ? (measured ? 100 : shrunk) : this.parentElement?.classList.contains('ui-selection-bar__measure') ? (this.textContent === 'More' ? 50 : 60) : 0;
     return { width: size, height: 32, top: 0, left: 0, right: size, bottom: 32, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
   });
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
@@ -50,6 +49,13 @@ it('fits the actions beside the count at its full width, not at the width it is 
   expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['Clear', 'Status', 'More']);
 });
 
+// Why: 280 less the count of 100 leaves 180 for three actions of 60, and the line of 10 leaves 170.
+it('leaves room for the line after the count', () => {
+  laidOut(() => 280, 100, 10);
+  render(<SelectionBar count={2} actions={actions} {...handlers()} />);
+  expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['Clear', 'Status', 'Archive', 'More']);
+});
+
 // DOM only: what is drawn and what it is called. A browser measures the paint.
 it('draws nothing at 0, and a named region with the count and Clear once rows are selected', () => {
   const props = handlers();
@@ -60,6 +66,21 @@ it('draws nothing at 0, and a named region with the count and Clear once rows ar
   expect(within(bar).getByText('2 selected', { ignore: '.ui-selection-bar__measure *' })).toBeInTheDocument();
   // Clear stands beside the count, before the actions, in the Tab order.
   expect(within(bar).getAllByRole('button').map(button => button.textContent)).toEqual(['Clear', 'Status', 'Archive', 'Owner']);
+  expect(Array.from(bar.children, part => part.className)).toEqual(['ui-selection-bar__count', 'ui-toolbar__sep', 'ui-selection-bar__actions', 'ui-selection-bar__measure']);
+  expect(bar.querySelector(':scope > .ui-toolbar__sep')).toHaveAttribute('aria-hidden', 'true');
+  rerender(<SelectionBar count={2} actions={[]} {...props} />);
+  expect(bar.querySelector('.ui-toolbar__sep')).toBeNull();
+});
+
+it('takes Tab to Clear, each action, then More, and never to the count', async () => {
+  laidOut(() => 250);
+  render(<SelectionBar count={2} actions={actions} {...handlers()} />);
+  const stops: string[] = [];
+  for (let step = 0; step < 3; step += 1) {
+    await userEvent.tab();
+    stops.push(document.activeElement?.textContent ?? '');
+  }
+  expect(stops).toEqual(['Clear', 'Status', 'More']);
 });
 
 it('says each count politely, and says when the selection goes back to none', () => {
@@ -220,82 +241,20 @@ it('moves the focus to More when an action moves into More by default', () => {
   expect(screen.getByRole('button', { name: 'More' })).toHaveFocus();
 });
 
-// The sheet, read as text: the bar's inks sit on its parts, never on the bar or the room,
-// so a list opened from it keeps the page ink. A browser measures the paint itself.
-it('keeps the inverse ink off the bar box, so its lists keep the page theme', () => {
-  const css = read('./SelectionBar.css').replace(/\/\*[\s\S]*?\*\//g, '');
-  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
-  const boxes = rules.filter(([, selector]) => splitSelectorList(selector).some((part: string) => /^\s*\.ui-selection-(bar|room)\s*$/.test(part)));
-  expect(boxes.length).toBeGreaterThan(2);
-  for (const [, , body] of boxes) expect(body).not.toMatch(/(^|;|\s)color\s*:/);
-});
-
-// The sheet, read as text. The bar's corner is the pill's corner and the gap, so the curves
-// share a centre. The gap is the same at the side and the top, and the parts stand at the top,
-// so a wrapped count keeps the gaps. The words keep their side padding on each line, and Clear
-// takes the pill's corner, because it stands in the corner with no inset. The pill's edge is
-// drawn inside it, so the pill is as tall as the control at the other end. rev_972adb4864fb/d80, d81
-it('gives the bar, the pill and Clear corners that share a centre', () => {
-  const css = read('./SelectionBar.css').replace(/\/\*[\s\S]*?\*\//g, '');
-  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
-  const rule = (name: string) => rules.filter(([, selector]) => selector.trim() === name).map(([, , body]) => body).join(';');
-  const bar = rule('.ui-selection-bar');
-  expect(bar).toMatch(/align-items:\s*flex-start;/);
-  expect(bar).toMatch(/padding:\s*var\(--space-3\);/);
-  expect(bar).toMatch(/border:\s*1px solid var\(--inverse-frame\);/);
-  expect(bar).toMatch(/border-radius:\s*calc\(var\(--ui-selection-corner, calc\(var\(--btn-height-sm\) \/ 2\)\) \+ var\(--space-3\) \+ 1px\);/);
-  const pill = rule('.ui-selection-bar__count');
-  expect(pill).toMatch(/outline:\s*1px solid var\(--inverse-edge\);\s*outline-offset:\s*-1px;/);
-  expect(pill).not.toMatch(/(^|;|\s)(border(-width)?|padding(-left)?|gap)\s*:/);
-  expect(pill).toMatch(/min-width:\s*min-content;/);
-  expect(pill).toMatch(/border-radius:\s*var\(--ui-selection-corner, calc\(var\(--btn-height-sm\) \/ 2\)\);/);
-  expect(rule('.ui-selection-bar__tally')).toMatch(/padding:\s*max\(0px, calc\(var\(--ui-selection-corner, calc\(var\(--btn-height-sm\) \/ 2\)\) - 0\.5lh\)\) var\(--space-2\);/);
-  const clear = rule('.ui-selection-bar .ui-selection-bar__count > .ui-selection-bar__control');
-  expect(clear).toMatch(/border-radius:\s*var\(--ui-selection-corner, calc\(var\(--btn-height-sm\) \/ 2\)\);/);
-  // Clear's ground stands inside a clear band, so it keeps an even gap to the pill's edge and
-  // a corner that is the pill's corner less the band. The band and the padding are the other
-  // controls' edge and padding, so Clear keeps their height. A press does not move it, and the
-  // hover sets the colour only, so the ground keeps its clip. #911
-  expect(clear).toMatch(/border-width:\s*var\(--space-1\);/);
-  expect(clear).toMatch(/background-clip:\s*padding-box;/);
-  expect(clear).toMatch(/padding:\s*3px var\(--space-2\);/);
-  expect(rule('.ui-selection-bar .ui-selection-bar__count > .ui-selection-bar__control:active')).toMatch(/transform:\s*none;/);
-  const hover = rule('.ui-selection-bar .ui-selection-bar__control:enabled:hover,\n.ui-selection-bar .ui-selection-bar__control:enabled:active,\n.ui-selection-bar .ui-dropdown.open > .ui-selection-bar__control');
-  expect(hover).toMatch(/background-color:\s*var\(--inverse-hover\);/);
-  expect(hover).not.toMatch(/(^|;|\s)background:/);
-});
-
-// jsdom lays nothing out, so Clear's height is given. The pill's corner is half of it: 16px
-// at normal text, and 22.6px when 200% text makes Clear 45.19px. A narrow room does not change
-// it, and a bar first drawn at 200% text has the corner of a bar that grew. A bar with no
-// layout keeps the sheet's value. Limits: the heights are given, and the browser half
-// measures the heights a font gives.
-it('takes the pill corner from the height of Clear, and not from the room', () => {
-  let tall = 32;
-  let room = 400;
-  const fit = laidOut(() => room);
-  const sized = vi.mocked(HTMLElement.prototype.getBoundingClientRect);
-  const widths = sized.getMockImplementation()!;
-  sized.mockImplementation(function (this: HTMLElement) {
-    const box = widths.call(this);
-    return this.matches('.ui-selection-bar > .ui-selection-bar__count > .ui-selection-bar__control') ? { ...box, height: tall } : box;
-  });
-  const corner = () => screen.getByRole('region').style.getPropertyValue('--ui-selection-corner');
-  const grown = render(<SelectionBar count={2} actions={actions} {...handlers()} />);
-  expect(corner()).toBe('16px');
-  tall = 45.19;
-  fit();
-  expect(corner()).toBe('22.6px');
-  room = 200;
-  fit();
-  expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument();
-  expect(corner()).toBe('22.6px');
-  grown.unmount();
-  render(<SelectionBar count={2} actions={actions} {...handlers()} />);
-  expect(corner()).toBe('22.6px');
-});
-
-it('keeps the sheet corner on a bar with no layout', () => {
-  render(<SelectionBar count={2} actions={actions} {...handlers()} />);
-  expect(screen.getByRole('region').style.getPropertyValue('--ui-selection-corner')).toBe('');
+it('paints the bar as the floating bar, with a plain count and no pill', () => {
+  const rulesOf = (rel: string) => [...read(rel).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+  const declared = (rules: RegExpMatchArray[], name: string) => {
+    const body = rules.filter(([, selector]) => selector.trim() === name).map(([, , text]) => text).join(';');
+    return Object.fromEntries([...body.matchAll(/([\w-]+)\s*:\s*([^;]+)/g)].map(([, prop, value]) => [prop, value.trim()]));
+  };
+  const own = rulesOf('./SelectionBar.css');
+  const float = declared(rulesOf('../../src/styles/layout.css'), '.ui-float-bar');
+  const bar = declared(own, '.ui-selection-bar');
+  for (const prop of ['background', 'border-radius']) expect([prop, bar[prop]]).toEqual([prop, float[prop]]);
+  const count = declared(own, '.ui-selection-bar__count');
+  const tally = declared(own, '.ui-selection-bar__tally');
+  for (const part of [count, tally]) {
+    expect(Object.keys(part).filter(prop => /^(outline|border|background|box-shadow)/.test(prop))).toEqual([]);
+  }
+  expect(tally).toMatchObject({ color: 'var(--text)', 'font-weight': 'var(--weight-semibold)', 'white-space': 'nowrap' });
 });

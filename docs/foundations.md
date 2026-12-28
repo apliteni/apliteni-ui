@@ -114,14 +114,8 @@ These parts keep another corner:
 - The search line of the command palette is the top edge of the palette, so it follows the
   palette's corners.
 - A file drop area keeps its large dashed corner. The button in it is a pill.
-- The selection bar's corner is the corner of its count pill plus the gap. The pill and the
-  control at each end stand as far from the bar's end as from its top, so the curves share a
-  centre: the inner radius is the bar's radius less the gap. The pill's corner is half the
-  height of Clear. While the count takes one line, the bar and the pill have round ends, and at
-  normal text both ends have the same gap and an inner shape of the same height. When large text
-  puts the count on more lines, the bar and the pill become rounded boxes with the same corners,
-  and each line keeps the pill's side padding. Clear's ground takes the pill's corner less its
-  inset, also under the pointer.
+- The selection bar is one pill with the `--radius-pill` corner, as the floating bar is
+  (`react/src/SelectionBar.css`). It holds no pill of its own.
 
 ## Typefaces
 
@@ -398,8 +392,8 @@ These fill ratios describe separation, not text contrast.
 ## The inverse surface
 
 **One bar can take the other theme.** The `--inverse-*` tokens are the other theme's ground and
-inks: a near-black bar on a light page, and a white bar on a dark page. The selection bar uses
-them. Use them only for one bar that must stand out from the page.
+inks: a near-black bar on a light page, and a white bar on a dark page. Use them only for one bar
+that must stand out from the page.
 
 | Token | Light page | Dark page | The other theme's |
 |-------|------------|-----------|-------------------|
@@ -413,8 +407,7 @@ them. Use them only for one bar that must stand out from the page.
 | `--inverse-accent` | The accent's dark value | The accent's light value | `--accent` |
 
 **The accent stays the page's family.** Each accent sets `--inverse-accent` to its own value in
-the other theme, so an accent mark on a bar on an Ocean page stays Ocean. A focus ring on the bar
-takes `--inverse-text`, the bar's own ink, and no accent.
+the other theme, so an accent mark on a bar on an Ocean page stays Ocean.
 
 **A list opened from the bar keeps the page theme.** Set an inverse ink on the part that shows
 it, never on the bar itself, so a panel inside the bar does not inherit it.
@@ -664,11 +657,10 @@ is drawn flush against the control, closing the gap it is read across:
 
 Tune it at `--ring-width`, `--ring-color` and `--ring-gap-width`. The four values built from them
 are declared once each, at `:root`, and **no surface recomposes any of them**: a direct `--ring`
-override reaches every control. There is no gap colour to hand down. Only two boxes that take the
-other theme's palette compute `--ring-color` and `--ring` again, in the ink of their own ground,
+override reaches every control. There is no gap colour to hand down. Only one box that takes the
+other theme's palette computes `--ring-color` and `--ring` again, in the ink of its own ground,
 because the accent of the page does not reach 3:1 there: the document sheet
-(`.ui-card__page`) in `--text`, and a selection bar control in `--inverse-text`
-(`src/tokens/tokens.css`).
+(`.ui-card__page`) in `--text` (`src/tokens/tokens.css`).
 
 **`--ring-scroll` is the indicator a box takes when its own edges are a surface's edges.** It uses
 the same 2px band, and draws it flush inside the edge of the box, with no gap. A scroll region inside a surface is one such
@@ -774,8 +766,7 @@ generates a pseudo-element of its own.
 A back link draws 32 high, and its layer reaches 6 above and 6 below it to make 44.
 A filter chip draws 36 high and has no remove mark. Its trigger's layer reaches 4 past the chip
 on each side to make 44.
-The selection bar's Clear draws 32 high with a 4px clear band inside its edge. Its layer
-reaches 6 above and 6 below it to make 44.
+The selection bar's Clear draws 32 high. Its layer reaches 6 above and 6 below it to make 44.
 A wordless button that is a direct child of a toolbar draws 36 or 40 wide. Its layer reaches
 into half of the toolbar's 10px gap on each side to make 44, and the gap does not open
 (src/styles/tap-zone.css:218 `--tap-clear-x: 10px`). To give a lone small, default or

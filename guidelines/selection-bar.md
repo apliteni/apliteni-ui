@@ -1,16 +1,16 @@
 # Selection bar
 
-## Paint the bar in the other theme
+## Paint the bar as a floating surface
 
-<!-- rule: other-theme -->
+<!-- rule: floating-surface -->
 
-**Rule:** Show a selection bar dark on a light page and light on a dark page.
+**Rule:** Show a selection bar on the floating surface of its theme, with its edge and its shadow.
 
-**Why:** The bar floats over the rows, and in their colours it reads as one more row.
+**Why:** The bar floats over the rows, and the edge and the shadow lift it off them.
 
-**Do:** Show the bar in the other theme under the documents table.
+**Do:** Show the bar on the floating surface, with its edge and its shadow, under the documents table.
 
-**Don't:** Show the bar in the colours of the table under it.
+**Don't:** Show the bar in the colours of the table under it, with no edge and no shadow.
 
 ## Apply each pick at once
 

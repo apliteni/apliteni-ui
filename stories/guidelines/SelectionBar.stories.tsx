@@ -22,11 +22,11 @@ const SELECTED = new Set(['Field guide', 'Release notes']);
 const Bar = ({ actions = [STATUS] }: { actions?: SelectionBarAction[] }) =>
   <SelectionBar count={2} actions={actions} noun="documents" onAction={noop} onClear={noop} />;
 
-// The pair differs only in the bar's paint: the don't gives it the page's own colours.
-const Table = ({ same = false }: { same?: boolean }) =>
-  <div className={`gl-stage gl-stage--bar${same ? ' gl-same-theme' : ''}`}>
+// The pair differs only in the bar's paint: the don't gives it the table's surface, with no edge and no shadow.
+const Table = ({ flat = false }: { flat?: boolean }) =>
+  <div className={`gl-stage gl-stage--bar${flat ? ' gl-flat-bar' : ''}`}>
     {/* Three rows need no filter bar. why: guidelines/dense-tables.md#give-a-long-table-its-filter-bar */}
-    <Card><DataTable columns={COLUMNS} rows={DOCS} pager={false} caption={same ? 'Documents, the same theme' : 'Documents'} scrollLabel={same ? 'Documents, the same theme' : 'Documents'}
+    <Card><DataTable columns={COLUMNS} rows={DOCS} pager={false} caption={flat ? 'Documents, a flat bar' : 'Documents'} scrollLabel={flat ? 'Documents, a flat bar' : 'Documents'}
       selected={SELECTED} onToggle={noop} onTogglePage={noop} /></Card>
     <Bar />
   </div>;
@@ -52,7 +52,7 @@ const More = ({ names }: { names: string[] }) =>
   </div>;
 
 const specimens = [
-  { id: 'other-theme', do: () => <Table />, dont: () => <Table same /> },
+  { id: 'floating-surface', do: () => <Table />, dont: () => <Table flat /> },
   { id: 'apply-at-once', do: () => <Picked />, dont: () => <Applied /> },
   { id: 'more-by-name', do: () => <More names={['Archive', 'Owner']} />, dont: () => <More names={['Avery', 'Blair', 'Casey']} /> },
 ];
