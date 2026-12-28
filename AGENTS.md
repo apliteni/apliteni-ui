@@ -347,6 +347,23 @@ Chromium of that Playwright is not installed. Report the result in the PR. CI sk
 because Playwright is not a dependency. It checks Chromium only, in the light theme with the
 default accent. The rows hold no overlay, so Escape changes nothing.
 
+## Check the board lanes locally
+
+Before opening a PR that changes the board lane or the Board of the Tasks showcase, run
+`npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js BOARD_LANES=1 node --test stories/board-lanes.test.js`.
+It moves a card by Move to with the keyboard, by mouse drag, and by a long press and drag on
+touch, where Escape stops the drag. Under reduced motion and forced colours it moves the card by
+keys again. It checks that each lane has the kit fill, corner and padding, holds no text, is at
+least 128px high and ends at the bottom of the tallest column. It checks that an empty column
+shows the count 0, that only the lane under the card shows the dashed accent edge, and that in
+forced colours each lane shows a 1px edge. After each step it checks that a fixed element moves
+at most 1px, that `onCLS` stays below 0.1 and that the page does not scroll sideways. It runs on
+the devices of the rule start dialog check. `BOARD_LANES=phone` runs the phone in portrait and
+landscape only. Set `UI_CHROME` when the Chromium of that Playwright is not installed. Report the
+result in the PR. CI skips this check because Playwright is not a dependency. It checks Chromium
+only, in the light theme with the default accent.
+
 ## Check the tile walk locally
 
 Before opening a PR that changes `Tile`, run `npm run build-storybook`, then

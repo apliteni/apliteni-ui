@@ -176,6 +176,21 @@
   .ui-card-board { scrollbar-width: none; }
   .ui-card-board::-webkit-scrollbar { display: none; }
 }
+.ui-card-board__lane {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-3);
+  /* Why: an empty lane stays two steps of 64px high, so a card has room to land in it. */
+  min-block-size: calc(2 * var(--space-16));
+  padding: var(--space-3);
+  background: var(--surface-2); /* code-bg: inherit — the lane holds cards and no text. */
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+}
+.ui-card-board__lane.is-over { outline: 1px dashed var(--accent); outline-offset: -1px; }
 /* The copy that follows the pointer: the card itself, fixed above the page at the point
    the person took it. It takes no pointer, so the column under it stays the target. */
 .ui-card--lifted { position: fixed; z-index: var(--z-toast); pointer-events: none; }

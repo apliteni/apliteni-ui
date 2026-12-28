@@ -236,6 +236,14 @@ no scrollbar, as a table's card does. A column's title row stands 8px above its 
 gap between two cards wider, such as 12px, and between two columns wider again, such as 24px, so each title
 groups with its own column.
 
+**The column lane.** Put the cards of each column in `.ui-card-board__lane`, under the title row.
+The lane is a sunken panel in `--surface-2`, with a 16px corner and 12px of padding, and it sets
+the 12px gap between two cards. Make the column a flex column, so that its lane reaches the bottom
+of the tallest column. A lane is at least 128px high. No text sits on the lane: the title and the
+count stay above it on the page surface. An empty column shows the empty lane and the count 0, and
+says "No tasks" to a screen reader only. While a card is over a column, give its lane `is-over`,
+which draws a dashed 1px accent edge inside the lane. In forced colours the lane shows a 1px edge.
+
 ## Choice card
 
 Use `ChoiceCard` for two or three ways to do one task, when a picture tells the ways apart, such as

@@ -91,6 +91,14 @@ test('a board scrolls its columns sideways and takes the inward scroll band', ()
   for (const decl of ['outline: var(--ring-scroll)', 'outline-offset: var(--ring-scroll-offset)']) has(ring, decl);
 });
 
+test('a board column shows its area as one sunken lane, with a dashed accent edge while a card is over it', () => {
+  const body = rule(CARD, '.ui-card-board__lane');
+  for (const decl of ['position: relative', 'flex: 1 1 auto', 'min-block-size: calc(2 * var(--space-16))', 'padding: var(--space-3)', 'gap: var(--space-3)',
+    'background: var(--surface-2)', 'border: 1px solid transparent', 'border-radius: var(--radius-lg)']) has(body, decl);
+  const over = rule(CARD, '.ui-card-board__lane.is-over');
+  for (const decl of ['outline: 1px dashed var(--accent)', 'outline-offset: -1px']) has(over, decl);
+});
+
 test('a pinned linked title is one line, cut at a ceiling, so the pin never covers the other columns', () => {
   const TABLE = read('table.css');
   const body = rule(TABLE, '.ui-table--pinned .ui-table__title.ui-table__linked > a:not([class]):only-child');
