@@ -207,11 +207,26 @@ Use `MovableCard` for one record that a person moves to another column, such as 
 board. Use a [table](tables-and-figures.md#data-table) for records that a person compares.
 
 ```tsx
-<MovableCard title={<a href="/tasks/T-118">Match the October bank statement</a>}
-  label="Match the October bank statement" action={<TaskMenu … />} held={held === id}>
-  <TaskFacts … />
+<MovableCard label="Update the vendor list" action={<TaskMenu … />} held={held === id}>
+  <MovableCard.Facts><Badge>To do</Badge></MovableCard.Facts>
+  <MovableCard.Title><a href="/tasks/T-118">Update the vendor list</a></MovableCard.Title>
+  <MovableCard.Facts>
+    <span><Avatar personKey="lea" name="Lea Brandt" />Lea Brandt</span>
+    <MovableCard.End><span className="ui-eyebrow ui-status--warn">3 days late</span></MovableCard.End>
+  </MovableCard.Facts>
 </MovableCard>
 ```
+
+**Parts.** The card has three parts, and the app orders them. `MovableCard.Title` is the
+heading, at the card's `level`. `MovableCard.Facts` is a row of facts, such as a status, a date
+and a person, 12px apart and centred on one line. The row wraps when the column is narrow, and it
+never clips or scrolls sideways. A fact that holds a mark and its text, such as an avatar and a
+name, keeps them 8px apart. `MovableCard.End` pushes its facts to the end edge of the row, in a
+left-to-right page and in a right-to-left page. Put it last, so that it stays on the last line
+of a wrapped row. A card can hold more than one facts row, above or below the title. The kit has
+no property for a label, a date or an avatar. Do not show the fact that names the column: a
+status column shows no status, a person column shows no person, and a date column shows no date.
+`title` stays: it puts the heading first, and the children follow it.
 
 **What the user sees.** The card keeps its fill, edge and shadow in both themes, also on the light
 page. The edge darkens under the pointer and turns accent while pressed. The title link shows no
@@ -358,7 +373,7 @@ look: "Give each kind of fact its own look" in [Labels and titles](../../guideli
 
 ## Avatar
 
-`Avatar` shows a person beside their name, never in place of the name.
+`Avatar` shows a person beside their name. With `alone`, it can stand in place of the name.
 
 ```tsx
 <Avatar personKey={user.id} name="Dana Reyes" src={user.photo} size={32} />
@@ -373,7 +388,9 @@ shell's reader block show the same mark. A dropdown row takes `avatar: { key, na
 select shows the mark of the chosen row in its trigger.
 
 **Keyboard and screen reader.** The mark is hidden from assistive technology, because the name stands
-beside it. It has no hover, focus or cursor of its own.
+beside it. It has no hover, focus or cursor of its own. A mark with no name beside it, such as the
+person on a board card, takes `alone`. Then it has the role `img`, and the name is its accessible
+name and its title.
 
 **Forced colours.** The fill goes, and the mark keeps a 1px edge in the text colour at the same size.
 The empty mark keeps its dashed ring. The mark with the name is one look among the facts of a row:
