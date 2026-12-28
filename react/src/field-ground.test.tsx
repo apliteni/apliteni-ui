@@ -125,8 +125,8 @@ const FIELD_COUNT = 414;
 // from the vanilla gate's table. The two agree, which is what says both halves read
 // one set of tokens rather than two.
 const DISABLED: Record<string, unknown> = {
-  dark: { ground: '#211e2d', fill: '#211e2d', border: '#2d293c', edge: 1.16, ink: 6.24 },
-  light: { ground: '#ffffff', fill: '#ffffff', border: '#e4e7ee', edge: 1.24, ink: 6.11 },
+  dark: { ground: '#211e2d', fill: '#161520', border: '#2d293c', edge: 1.16, ink: 6.91 },
+  light: { ground: '#ffffff', fill: '#e9ecf3', border: '#e4e7ee', edge: 1.24, ink: 5.17 },
 };
 
 // A filter bar's live search field on the page ground, measured by the test below.

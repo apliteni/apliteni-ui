@@ -274,7 +274,7 @@ const MUTATIONS = [
   {
     why: '#511: the disabled paint written as the `background` shorthand again',
     apply: (css) => css.replace(
-      /background-color:(\s*var\(--disabled-surface\))/,
+      /background-color:(\s*var\(--disabled-surface-field\))/,
       'background:$1',
     ),
   },
@@ -317,7 +317,7 @@ for (const { why, apply } of MUTATIONS) {
  * all, which is why a single-theme check would have shipped it. Pinned separately
  * so the reason the sweep covers both themes cannot be dropped as redundant. */
 test('the #511 mutation breaks the disabled select in both themes, differently', () => {
-  const mutated = SHEET_CSS.replace(/background-color:(\s*var\(--disabled-surface\))/, 'background:$1');
+  const mutated = SHEET_CSS.replace(/background-color:(\s*var\(--disabled-surface-field\))/, 'background:$1');
   assert.notEqual(mutated, SHEET_CSS, 'the #511 mutation no longer edits anything');
 
   const disabled = measure(mutated).filter((m) => m.state === ':disabled' && m.flavour.name === 'ui-select' && m.context === '');
