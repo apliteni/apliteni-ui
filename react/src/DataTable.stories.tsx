@@ -237,8 +237,10 @@ const STATE_LOOKS = [
   { title: 'Dense table', look: { density: 'dense' as const, scrollLabel: 'Campaigns, dense' } },
   { title: 'Zebra table', look: { zebra: true, scrollLabel: 'Campaigns, zebra' } },
   { title: 'Pinned table', look: { pinnedIdentity: true, scrollLabel: 'Campaigns, pinned' } },
+  { title: 'Flat card', look: { elevation: 'flat' as const, scrollLabel: 'Campaigns, flat card' } },
 ];
-function StateTable({ title, look, shown }: { title: string; look: { density?: 'dense'; zebra?: boolean; pinnedIdentity?: boolean; scrollLabel?: string }; shown: Row[] }) {
+function StateTable({ title, look, shown }: { title: string; look: { density?: 'dense'; zebra?: boolean; pinnedIdentity?: boolean; elevation?: 'flat'; scrollLabel?: string }; shown: Row[] }) {
+  const { elevation, ...tableLook } = look;
   const [sel, setSel] = useState(() => new Set([stateRows[1].name, stateRows[3].name, stateRows[5].name]));
   const flip = (names: string[]) => setSel((s) => {
     const next = new Set(s);
@@ -246,9 +248,9 @@ function StateTable({ title, look, shown }: { title: string; look: { density?: '
     for (const n of names) if (on) next.add(n); else next.delete(n);
     return next;
   });
-  return <Card title={title}>
+  return <Card title={title} sub="Six rows: the first row, a checked row, a current row, a checked current row, a target row and a checked target last row." elevation={elevation}>
     <DataTable columns={columns} rows={shown} pager={false} empty="No campaigns match" selected={sel}
-      onToggle={(name) => flip([name])} onTogglePage={flip} rowState={(r) => rowStates[r.name]} {...look} />
+      onToggle={(name) => flip([name])} onTogglePage={flip} rowState={(r) => rowStates[r.name]} {...tableLook} />
   </Card>;
 }
 

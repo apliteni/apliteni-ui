@@ -577,6 +577,122 @@ test('the hover-fill check rejects a drawer row that sets the background shortha
   assert.equal(hoverShorthands(mutated).length, 1);
 });
 
+/**
+ * Each row state draws one full-width edge line where a line belongs and no double. A
+ * hovered row has one top and one bottom line, a selected row at rest has none, a selected
+ * hovered row keeps its fill and takes the same two lines, focus draws only the ring, the
+ * header drops its line over a hovered first row, and the last row keeps its bottom line. A
+ * double edge is a border or a third line on the same rule. #1235
+ *
+ * Limit: this reads the declarations of table.css, not the paint.
+ */
+const EDGE = /linear-gradient\(var\(--border-strong\), var\(--border-strong\)\)/g;
+const ruleBody = (css, selector) => {
+  const rule = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, sel]) => sel.includes(selector));
+  assert.ok(rule, `no rule holds ${selector}`);
+  return rule[2];
+};
+const edgeCount = (body) => (body.match(EDGE) || []).length;
+const hasBorder = (body) => /\bborder(?:-top|-bottom|-block)?\s*:/.test(body);
+const topAndBottom = (body) => /background-position:\s*top,\s*bottom/.test(body);
+// The flat-card rules come after the plain-card ones, so a first-match read misses them. This
+// returns every flat-card rule that holds the state, so a later override is read too.
+const flatRules = (css, selector) =>
+  [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel]) => sel.includes('.ui-card--flat') && sel.includes(selector)).map(([, , body]) => body);
+
+// Why: jsdom cannot set :hover, so the gate rewrites it to a class on the final row; a class and :hover share one specificity level.
+const flatHoveredSelectedLastRow = (css) => {
+  const win = new JSDOM(`<style>${substitute(css.replaceAll(':hover', '.ui-test-hover'), tokensFor('dark', 'default'))}</style>`
+    + `<div class="ui-card ui-card--flat"><table class="ui-table ui-table--hover"><tbody>`
+    + `<tr><td class="ui-table__selection"><input type="checkbox"></td><td>First</td></tr>`
+    + `<tr class="is-current ui-test-hover"><td class="ui-table__selection"><input type="checkbox" checked></td><td>Last</td></tr>`
+    + `</tbody></table></div>`).window;
+  const cells = win.document.querySelectorAll('tbody tr:last-child > :is(td, th)');
+  const first = win.getComputedStyle(cells[0]);
+  const last = win.getComputedStyle(cells[cells.length - 1]);
+  const value = {
+    backgroundPosition: last.backgroundPosition,
+    borderEndEndRadius: last.borderEndEndRadius,
+    borderStartStartRadius: first.borderStartStartRadius,
+    borderStartEndRadius: last.borderStartEndRadius,
+    borderEndStartRadius: first.borderEndStartRadius,
+  };
+  win.close();
+  return value;
+};
+
+function checkRowStateEdges(css) {
+  const failures = [];
+  const fullWidth = (body) => /background-size:\s*100%\s*1px/.test(body);
+  const hover = ruleBody(css, 'tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target) > :is(td, th)');
+  if (edgeCount(hover) !== 2 || !fullWidth(hover) || !topAndBottom(hover) || hasBorder(hover)) failures.push(`hover: ${edgeCount(hover)} lines, top and bottom ${topAndBottom(hover)}, full width ${fullWidth(hover)}, border ${hasBorder(hover)}`);
+  const selectedHover = ruleBody(css, 'tbody tr:is(.is-current, :has(> .ui-table__selection :checked)):hover > :is(td, th)');
+  if (edgeCount(selectedHover) !== 2 || !fullWidth(selectedHover) || hasBorder(selectedHover)) failures.push(`selected hover: ${edgeCount(selectedHover)} lines, full width ${fullWidth(selectedHover)}, border ${hasBorder(selectedHover)}`);
+  const lastRow = flatHoveredSelectedLastRow(css);
+  if (lastRow.backgroundPosition !== '50% 0%, 50% 100%') failures.push(`selected hover: top and bottom ${lastRow.backgroundPosition}`);
+  const selected = ruleBody(css, 'tbody tr:has(> .ui-table__selection :checked):not(.is-current) > :is(td, th)');
+  if (edgeCount(selected) !== 0 || hasBorder(selected)) failures.push(`selected: ${edgeCount(selected)} lines, border ${hasBorder(selected)}`);
+  const focus = ruleBody(css, 'tbody tr:focus-visible');
+  if (!/outline:\s*var\(--ring-scroll\)/.test(focus) || edgeCount(focus) !== 0 || hasBorder(focus)) failures.push('focus: ring missing or an edge added');
+  const header = ruleBody(css, 'thead:has(+ tbody > tr:first-child:hover:not(:where(.ui-table__empty))) > tr > th');
+  if (!/border-bottom-color:\s*transparent/.test(header)) failures.push('first row: the header keeps its line');
+  const flatFirst = flatRules(css, 'tbody tr:is(.is-current, :has(> .ui-table__selection :checked)) > :is(td, th):first-child');
+  if (!flatFirst.some((body) => /border-start-start-radius:\s*var\(--radius-md\)/.test(body) && /border-end-start-radius:\s*var\(--radius-md\)/.test(body))) failures.push('flat selected: the first end cell lost its round corner');
+  const flatLast = flatRules(css, 'tbody tr:is(.is-current, :has(> .ui-table__selection :checked)) > :is(td, th):last-child');
+  if (!flatLast.some((body) => /border-start-end-radius:\s*var\(--radius-md\)/.test(body) && /border-end-end-radius:\s*var\(--radius-md\)/.test(body))) failures.push('flat selected: the last end cell lost its round corner');
+  const flatAdjacent = flatRules(css, 'tbody tr:is(.is-current, :has(> .ui-table__selection :checked)) + tr:is(.is-current, :has(> .ui-table__selection :checked)) > :is(td, th)');
+  if (!flatAdjacent.some((body) => /border-start-start-radius:\s*0\b/.test(body) && /border-start-end-radius:\s*0\b/.test(body))) failures.push('flat selected: an adjacent row keeps a top round corner');
+  const flatInterior = flatRules(css, 'tbody tr:is(.is-current, :has(> .ui-table__selection :checked)):has(+ tr.is-current, + tr > .ui-table__selection :checked) > :is(td, th)');
+  if (!flatInterior.some((body) => /border-end-start-radius:\s*0\b/.test(body) && /border-end-end-radius:\s*0\b/.test(body))) failures.push('flat selected: an interior row keeps a bottom round corner');
+  const radiusMd = substitute('var(--radius-md)', tokensFor('dark', 'default')).trim();
+  const flatHoverRound = [lastRow.borderStartStartRadius, lastRow.borderStartEndRadius, lastRow.borderEndStartRadius, lastRow.borderEndEndRadius]
+    .every((radius) => radius === radiusMd);
+  if (!flatHoverRound) failures.push(`flat selected hover: the band loses the ${radiusMd} corner ${[lastRow.borderStartStartRadius, lastRow.borderStartEndRadius, lastRow.borderEndStartRadius, lastRow.borderEndEndRadius].join(', ')}`);
+  return failures;
+}
+
+test('each row state draws one full-width edge line and no double', () => {
+  assert.deepEqual(checkRowStateEdges(CSS), []);
+});
+
+test('the row-state edge check rejects a double, a missing or a doubled header edge', () => {
+  const doubled = CSS.replace('    background-color: var(--surface-3);\n    background-image:',
+    '    border-top: 1px solid var(--border-strong);\n    background-color: var(--surface-3);\n    background-image:');
+  assert.notEqual(doubled, CSS, 'the hover fill must exist to be doubled');
+  assert.notDeepEqual(checkRowStateEdges(doubled), [], 'a border on a hovered row must be rejected');
+  const missing = CSS.replace(
+    '    background-image: linear-gradient(var(--border-strong), var(--border-strong)), linear-gradient(var(--border-strong), var(--border-strong));\n    background-position: top, bottom;\n    background-size: 100% 1px;\n    background-repeat: no-repeat;\n    background-origin: border-box;',
+    '    background-image: linear-gradient(var(--border-strong), var(--border-strong));\n    background-position: top, bottom;\n    background-size: 100% 1px;\n    background-repeat: no-repeat;\n    background-origin: border-box;');
+  assert.notEqual(missing, CSS, 'the hover lines must exist to lose one');
+  assert.notDeepEqual(checkRowStateEdges(missing), [], 'a hovered row with one line must be rejected');
+  const headerKept = CSS.replace(
+    '.ui-table--hover:not(.ui-table--zebra) thead:has(+ tbody > tr:first-child:hover:not(:where(.ui-table__empty))) > tr > th {\n  border-bottom-color: transparent;\n}',
+    '.ui-table--hover:not(.ui-table--zebra) thead:has(+ tbody > tr:first-child:hover:not(:where(.ui-table__empty))) > tr > th {\n  border-bottom-color: var(--border);\n}');
+  assert.notEqual(headerKept, CSS, 'the header drop must exist to be kept');
+  assert.notDeepEqual(checkRowStateEdges(headerKept), [], 'a header line over a hovered first row must be rejected');
+});
+
+test('the row-state edge check rejects a moved line and a square flat-card hover', () => {
+  const moved = CSS.replace(
+    '    background-color: var(--selected-fill);\n    background-image: linear-gradient(var(--border-strong), var(--border-strong)), linear-gradient(var(--border-strong), var(--border-strong));\n    background-position: top, bottom;',
+    '    background-color: var(--selected-fill);\n    background-image: linear-gradient(var(--border-strong), var(--border-strong)), linear-gradient(var(--border-strong), var(--border-strong));\n    background-position: top, top;');
+  assert.notEqual(moved, CSS, 'the selected hover lines must exist to be moved');
+  assert.notDeepEqual(checkRowStateEdges(moved), [], 'a selected hover line off its edge must be rejected');
+  const interiorKept = CSS.replace(
+    '  border-end-start-radius: 0;\n  border-end-end-radius: 0;',
+    '  border-end-start-radius: var(--radius-md);\n  border-end-end-radius: var(--radius-md);');
+  assert.notEqual(interiorKept, CSS, 'the flat-card interior override must exist to be kept round');
+  assert.notDeepEqual(checkRowStateEdges(interiorKept), [], 'a selected block with a round interior corner must be rejected');
+  const flatBase = ':is(.ui-card--flat > .ui-table, :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table).ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)';
+  const hoveredSelectedLastRow = 'tbody tr:is(.is-current, :has(> .ui-table__selection :checked)):hover:last-child > :is(td, th)';
+  const squared = `${CSS}\n${flatBase} ${hoveredSelectedLastRow} {\n  border-start-start-radius: 0;\n  border-start-end-radius: 0;\n  border-end-start-radius: 0;\n  border-end-end-radius: 0;\n}`;
+  assert.notDeepEqual(checkRowStateEdges(squared), [], 'a later last-row rule that squares the band must be rejected');
+  const squaredEnd = `${CSS}\n${flatBase} ${hoveredSelectedLastRow} {\n  border-end-end-radius: 0;\n}`;
+  assert.notDeepEqual(checkRowStateEdges(squaredEnd), [], 'a later last-row rule that squares one corner must be rejected');
+  const movedLast = `${CSS}\n${flatBase} ${hoveredSelectedLastRow} {\n  background-position: top, top;\n}`;
+  assert.notDeepEqual(checkRowStateEdges(movedLast), [], 'a later last-row rule that moves the bottom line up must be rejected');
+});
+
 test('the linked end-cell check rejects a row table without its last-cell inset', () => {
   // The flat reading resolves --cell-edge and --cell-gap to the same 12px, so removing the
   // rule changes nothing it can see: the inset is zeroed instead.
