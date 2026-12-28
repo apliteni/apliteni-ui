@@ -358,12 +358,13 @@ closes it. Under reduced motion and forced colours it moves the card by
 keys again. It checks that each lane has the kit fill, corner and padding, holds no text, is at
 least 128px high and ends at the bottom of the tallest column. It checks that an empty column
 shows the count 0, that only the lane under the card shows the dashed accent edge, and that in
-forced colours each lane shows a 1px edge. After each step it checks that a fixed element moves
+forced colours each lane shows a 1px edge. During each drag it checks that the source slot shows a
+dashed 1px edge of at least 3:1 on its lane, in light and dark. After each step it checks that a fixed element moves
 at most 1px, that `onCLS` stays below 0.1 and that the page does not scroll sideways. It runs on
 the devices of the rule start dialog check. `BOARD_LANES=phone` runs the phone in portrait and
 landscape only. Set `UI_CHROME` when the Chromium of that Playwright is not installed. Report the
 result in the PR. CI skips this check because Playwright is not a dependency. It checks Chromium
-only, in the light theme with the default accent.
+only, in the light theme with the default accent, except the source slot check.
 
 ## Check the tile walk locally
 

@@ -219,7 +219,8 @@ underline in each state. The card edge under the pointer and the focus ring are 
 `action` stands on the centre of the first title line. Draw its menu as a ghost button, with
 `ui-btn--ghost` on the trigger. The title and each part under it, such as a row of facts and a
 status badge, stand 8px apart, and a badge keeps its own width. While a person moves the card,
-`held` leaves its place as an empty sunken slot.
+`held` leaves its place as an empty sunken slot with a dashed 1px `--muted` edge, so the slot shows
+on the lane too.
 `CardSlot` is a dashed accent slot that marks where the card lands. Give the copy that follows the
 pointer `ui-card--lifted`, so it stays fixed above the page and takes no pointer.
 
@@ -232,7 +233,8 @@ moved card after it renders (`react/src/showcases/Tasks.tsx`, `refocus`).
 **Room on the screen.** Put the columns side by side in one sideways scroll region. A column
 never wraps under another. The region is `.ui-card-board`, with `role="region"`, a name and
 `tabIndex={0}`. It takes the inward scroll band on keyboard focus. At 560px and below it shows
-no scrollbar, as a table's card does. A column's title row stands 8px above its first card. Keep the
+no scrollbar, as a table's card does. A column's title row stands 8px above its lane, so the first card sits 21px under the
+title row, inside the lane's 1px edge and 12px padding. Keep the
 gap between two cards wider, such as 12px, and between two columns wider again, such as 24px, so each title
 groups with its own column.
 

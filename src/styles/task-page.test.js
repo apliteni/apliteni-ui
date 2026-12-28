@@ -39,10 +39,10 @@ test('a movable card draws its own box in both themes, above the flat card', () 
   assert.doesNotMatch(body, /transform|transition/, 'a lifted card would move the fixed menu it opens');
 });
 
-test('a held card leaves an empty source slot, and the target slot is a dashed accent edge', () => {
+test('a held card leaves an empty source slot with a dashed muted edge, and the target slot is a dashed accent edge', () => {
   assert.ok(weight(HELD) > weight(MOVABLE));
   const held = rule(CARD, HELD);
-  for (const decl of ['background: var(--surface-2)', 'border-color: transparent', 'box-shadow: none']) has(held, decl);
+  for (const decl of ['background: var(--surface-2)', 'border-style: dashed', 'border-color: var(--muted)', 'box-shadow: none']) has(held, decl);
   has(rule(CARD, '.ui-card--movable.is-held > *'), 'visibility: hidden');
   const slot = rule(CARD, '.ui-card-slot');
   for (const decl of ['border: 1px dashed var(--accent)', 'background: var(--surface-2)', 'border-radius: var(--radius-md)', 'pointer-events: none']) has(slot, decl);

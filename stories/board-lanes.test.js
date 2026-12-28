@@ -50,6 +50,7 @@ const readPage = () => {
       lane: lane && { top: lane.getBoundingClientRect().top, bottom: lane.getBoundingClientRect().bottom,
         height: lane.getBoundingClientRect().height, fill: s.backgroundColor, radius: s.borderTopLeftRadius,
         padding: s.paddingTop, edge: [s.borderTopWidth, s.borderTopStyle, s.borderTopColor],
+        first: lane.querySelector(':scope > .ui-card')?.getBoundingClientRect().top,
         over: lane.classList.contains('is-over'), outline: [s.outlineStyle, s.outlineWidth, s.outlineColor],
         words: [...lane.children].filter((el) => !el.matches('.ui-sr, .ui-card, .ui-card-slot')).map((el) => el.textContent) },
     };
@@ -71,6 +72,23 @@ const readPage = () => {
   };
 };
 
+const readHeld = () => ['light', 'dark'].map((theme) => {
+  const root = document.documentElement;
+  const was = root.dataset.theme;
+  root.dataset.theme = theme;
+  const held = document.querySelector('.ui-card--movable.is-held');
+  const s = getComputedStyle(held);
+  const got = { theme, edge: [s.borderTopWidth, s.borderTopStyle], ink: s.borderTopColor,
+    fill: getComputedStyle(held.closest('.ui-card-board__lane')).backgroundColor };
+  root.dataset.theme = was;
+  return got;
+});
+const rgb = (colour) => colour.match(/[\d.]+/g).slice(0, 3).map(Number);
+const lum = (colour) => rgb(colour).map((v) => v / 255)
+  .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+  .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+
 async function open(browser, options, port, story, extra = {}) {
   const ctx = await browser.newContext({ ...options, timezoneId: 'UTC', ...extra });
   const page = await ctx.newPage();
@@ -91,6 +109,7 @@ function checkRest(name, got) {
     assert.equal(c.lane.fill, got.kit.fill, `${name}: ${c.label} lane fill`);
     assert.deepEqual([c.lane.radius, c.lane.padding], ['16px', '12px'], `${name}: ${c.label} lane corner and padding`);
     assert.ok(c.lane.top >= c.head, `${name}: ${c.label} title row overlaps its lane`);
+    if (c.lane.first !== undefined) assert.ok(Math.abs(c.lane.first - c.head - 21) <= 1, `${name}: ${c.label} first card is ${c.lane.first - c.head}px under the title row`);
     assert.ok(c.lane.height >= 128, `${name}: ${c.label} lane is ${c.lane.height}px high`);
     assert.ok(Math.abs(c.lane.bottom - bottom) <= 1, `${name}: ${c.label} lane ends at ${c.lane.bottom}, not at ${bottom}`);
     assert.deepEqual(c.lane.words, [], `${name}: ${c.label} lane holds text`);
@@ -126,6 +145,13 @@ const edge = async (page, from) => {
   return { x: inView ? next.x + 64 : b.x + b.width - 8, y: from.y };
 };
 
+function checkHeld(name, got) {
+  for (const { theme, edge, ink, fill } of got) {
+    assert.deepEqual(edge, ['1px', 'dashed'], `${name}, ${theme}: the source slot edge`);
+    assert.ok(contrast(ink, fill) >= 3, `${name}, ${theme}: the source slot edge is ${contrast(ink, fill).toFixed(2)}:1 on its lane`);
+  }
+}
+
 async function dragByMouse(name, page, before) {
   const card = page.getByRole('group', { name: CARD });
   const from = await point(card);
@@ -135,6 +161,7 @@ async function dragByMouse(name, page, before) {
   await page.mouse.move(to.x, to.y, { steps: 4 });
   const target = await over(page);
   checkOver(name, before, await page.evaluate(readPage), target);
+  checkHeld(name, await page.evaluate(readHeld));
   await page.mouse.up();
   await page.locator('.ui-card-board__lane.is-over').waitFor({ state: 'detached' });
   const trigger = page.getByRole('button', { name: `Actions for ${CARD}` });
@@ -158,6 +185,7 @@ async function dragByTouch(name, page, before) {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', ...at(to) });
   const target = await over(page);
   checkOver(name, before, await page.evaluate(readPage), target);
+  checkHeld(name, await page.evaluate(readHeld));
   await page.keyboard.press('Escape');
   await page.locator('.ui-card-board__lane.is-over').waitFor({ state: 'detached' });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
