@@ -1,5 +1,26 @@
 export const RELEASES = [
   {
+    v: '0.261.0', date: '2026-12-28',
+    changes: [
+      ['removed', '`NotificationPanel` is removed. Use `Popover` and compose its rows in the app. ([#1253](https://github.com/apliteni/apliteni-ui/pull/1253))', ['NotificationPanel', 'Popover']],
+      ['added', 'A `Popover` is a floating panel with `Popover.Head`, `Popover.Body`, `Popover.Row`, `Popover.Foot` and `Popover.Empty`. A `quiet` row takes the muted ink. ([#1253](https://github.com/apliteni/apliteni-ui/pull/1253))', ['Popover']],
+      ['added', 'A `Popover` ref gives `focusRow(id)` and `focusTrigger()`. ([#1253](https://github.com/apliteni/apliteni-ui/pull/1253))', ['Popover']],
+      ['added', 'A `MovableCard` takes `MovableCard.Title`, `MovableCard.Facts` and `MovableCard.End`, so the app sets the order of the title and the facts. ([#1256](https://github.com/apliteni/apliteni-ui/pull/1256))', ['Card']],
+      ['changed', 'Each board column shows its area as one sunken lane, `ui-card-board__lane`. An empty column shows no text, and a screen reader reads "No tasks". ([#1255](https://github.com/apliteni/apliteni-ui/pull/1255))', ['Card']],
+      ['changed', 'The selection bar shows the count and Clear, then a line, on the floating surface of its own theme, with no edge. ([#1254](https://github.com/apliteni/apliteni-ui/pull/1254))', ['SelectionBar']],
+      ['changed', 'The focus ring is a 2px accent band. A focused field lays it on its own edge, and an invalid field keeps its pink edge inside the ring. ([#1250](https://github.com/apliteni/apliteni-ui/pull/1250))', ['Focus', 'Field']],
+      ['changed', 'A cut dropdown row stays on one line and ends in an ellipsis. The active row wraps onto more lines to show its full text. ([#1243](https://github.com/apliteni/apliteni-ui/pull/1243))', ['Dropdown']],
+      ['changed', 'A toolbar separator can show its line in a floating row. ([#1246](https://github.com/apliteni/apliteni-ui/pull/1246))', ['Toolbar']],
+      ['fixed', 'A dropdown group label has one 8px space step above and below its line. ([#1243](https://github.com/apliteni/apliteni-ui/pull/1243))', ['Dropdown']],
+      ['fixed', 'A menu that is not a field keeps its 240px minimum width again. ([#1243](https://github.com/apliteni/apliteni-ui/pull/1243))', ['Dropdown']],
+      ['fixed', 'The initials of the chosen person stay out of the accessible name of the dropdown trigger. ([#1243](https://github.com/apliteni/apliteni-ui/pull/1243))', ['Dropdown']],
+      ['fixed', 'The sort mark of a table header is centred on the header text. ([#1245](https://github.com/apliteni/apliteni-ui/pull/1245))', ['DataTable', 'Table']],
+      ['fixed', 'A selected table row shows the correct border, and the table page names the six row states. ([#1245](https://github.com/apliteni/apliteni-ui/pull/1245))', ['DataTable', 'Table']],
+      ['fixed', 'An off `Switch` on a dark surface takes a 1px inner muted edge, so it keeps 3:1 contrast on a page, a card, a dialog and a menu. ([#1242](https://github.com/apliteni/apliteni-ui/pull/1242))', ['Switch']],
+      ['fixed', 'A board card title link shows no underline in any state. ([#1244](https://github.com/apliteni/apliteni-ui/pull/1244))', ['Card']],
+    ],
+  },
+  {
     v: '0.260.0', date: '2026-12-26',
     changes: [
       ['added', 'A `WizardFinal` takes the new optional prop `busy`. While it is true, the final action shows the busy state, and a press does nothing. ([#1234](https://github.com/apliteni/apliteni-ui/pull/1234))', ['Wizard']],
