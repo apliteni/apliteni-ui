@@ -105,7 +105,8 @@ The search field uses the space left by the other controls on its row.
 ### Toolbar separator
 
 `.ui-toolbar__sep` is a short vertical line between filter tiles and each control beside them on a
-toolbar.
+toolbar. It also goes between 2 groups of controls in a floating row, such as the address and the
+actions of a link popover.
 It is a 1px `--border` line that stands 8px inside the row's top and bottom, so it is always 16px
 shorter than the tallest control in the row. It takes the toolbar's gap on each side. It reads 1.24:1 in light and
 1.27:1 to 1.50:1 in dark, as every line inside a surface. It is decoration, so give it
@@ -157,17 +158,18 @@ Put the bar directly after the table, in a block that has the table's width. The
 width to decide which actions go into More. An action with `items` opens a list, and a pick calls
 `onAction` with the action's `id` and the value. An action without `items` is a button that calls
 `onAction` with the `id` only. The bar is centred by default, and `place="start"` puts it on the
-table's start edge. Keep a destructive action, such as Delete, off the bar, because the kit's danger
-ink does not reach its contrast on the bar's ground. Put it in the row or behind a `Confirm` on the
-page.
+table's start edge. Keep a destructive action, such as Delete, off the bar. Put it in the row or
+behind a `Confirm` on the page.
 
-**What the user sees.** At 0 rows the bar is not drawn. Otherwise it is the other theme's bar, dark
-on a light page and light on a dark page, in the page's accent family. See
-[The inverse surface](../foundations.md#the-inverse-surface). The count and Clear share one pill at the
-start. Clear's fill on hover and press stands inside the pill, with an even gap and a corner that
-follows the pill's corner. Each action follows as a button at its natural width, with its name. A
-pick never changes the name or the width. A list opens above the bar in the page's own theme, with a
-search field from ten rows. When the view has no room above the bar, the list opens below it. The
+**What the user sees.** At 0 rows the bar is not drawn. Otherwise it is one pill on the floating
+surface of the page's theme, with the shadow of the [floating bar](#floating-bar) and its height.
+The bar draws no edge. The count and Clear stand at the start as plain text and a text button, and a separator
+sets them off from the actions. The count is semibold `--text`, and it does not wrap. The separator
+is the [toolbar separator](#toolbar-separator), 8px from Clear and 8px from the first action at
+every width and pointer. A control under the pointer takes the row fill of a floating panel, and
+the keyboard focus takes the kit's focus ring. Each action follows as a button at its natural
+width, with its name. A pick never changes the name or the width. A list opens above the bar in the
+page's own theme, with a search field from ten rows. When the view has no room above the bar, the list opens below it. The
 bar sticks 16px above the bottom of the view while rows scroll under it. At the end of the list it
 stands in its own room under the last row and never covers it.
 

@@ -32,6 +32,8 @@ const CSS = `<style>
 .acc-check + .acc-check { margin-top: var(--space-2); }
 .acc-check svg { width: 22px; height: 22px; }
 .acc-narrow { max-width: 30rem; }
+.acc-skel { width: 100%; }
+.acc-skel-row { padding: var(--space-3) 0; }
 .acc-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 </style>`;
 
@@ -50,9 +52,9 @@ const Screen = ({ title = LIST_TITLE, sub = LIST_LEDE, back, tools, children }: 
 // The status keeps the one badge; a last use and an expiry are times and stay plain text
 // on the scope's meta line. why: guidelines/labels-and-titles.md
 const AGENTS = [
-  { name: 'Invoice reader', scope: 'Read invoices', last: 'Last use today', exp: 'Expires 12 Jan 2027', live: true },
+  { name: 'Report reader', scope: 'Read reports', last: 'Last use today', exp: 'Expires 12 Jan 2027', live: true },
   { name: 'Sales reporter', scope: 'Read orders', last: 'Last use yesterday', exp: 'Expires 3 Mar 2027', live: true },
-  { name: 'Data loader', scope: 'Import products', last: 'Last use 3 weeks ago', exp: 'Expired 2 Nov 2026', live: false },
+  { name: 'Data loader', scope: 'Import data', last: 'Last use 3 weeks ago', exp: 'Expired 2 Nov 2026', live: false },
 ];
 
 const AgentRow = ({ agent }: { agent: (typeof AGENTS)[number] }) => (
@@ -71,7 +73,7 @@ const AgentList = () => (
 
 const CREATE_TOOL = <Button variant="primary" icon="plus">Create key</Button>;
 
-const SCOPES = ['Read invoices', 'Send invoices'];
+const SCOPES = ['Read reports'];
 const FACTS = [
   { label: 'Created', value: '12 Sep 2026' },
   { label: 'Last use', value: 'Today' },
@@ -84,7 +86,7 @@ export const Default: StoryObj = {
 
 export const AgentPage: StoryObj = {
   name: 'Agent page',
-  render: () => <Screen title="Invoice reader" sub="A key that reads invoices over MCP." back={{ href: '#agents', label: 'Access & agents' }}>
+  render: () => <Screen title="Report reader" sub="" back={{ href: '#agents', label: 'Access & agents' }}>
     <Card title="Access">
       {SCOPES.map((scope) => (
         <div className="acc-check" key={scope}><Icon name="check" /><span>{scope}</span></div>
@@ -99,11 +101,11 @@ export const AgentPage: StoryObj = {
 
 export const Create: StoryObj = {
   name: 'Create key',
-  render: () => <Screen title="Create key" sub="Name the agent, pick a preset, then set an expiry.">
-    <Card className="acc-narrow" title="Create key">
-      <TextField label="Agent name" defaultValue="Invoice reader" />
-      <SelectField label="Preset" defaultValue="Read invoices">
-        <option>Read invoices</option><option>Read orders</option><option>Full access</option>
+  render: () => <Screen title="Create key" sub="">
+    <Card className="acc-narrow">
+      <TextField label="Agent name" defaultValue="Report reader" />
+      <SelectField label="Preset" defaultValue="Read reports">
+        <option>Read reports</option><option>Write reports</option><option>Full access</option>
       </SelectField>
       <SelectField label="Expiry" defaultValue="90 days">
         <option>30 days</option><option>90 days</option><option>1 year</option><option>Never</option>
@@ -118,10 +120,10 @@ export const Create: StoryObj = {
 
 export const NewToken: StoryObj = {
   name: 'Key created',
-  render: () => <Screen title="Key created" sub="Copy it once, then store it in the agent.">
-    <Card className="acc-narrow" variant="live" title={<>Key created <Badge variant="warn">Copy now</Badge></>}
+  render: () => <Screen title="Key created" sub="">
+    <Card className="acc-narrow" variant="live"
       sub="This is the only time you will see it. Paste it into your agent.">
-      <Snippet label="Invoice reader" reveal code="apli_sk_live_9f2c4b7e1a06d8f3c5b2e9a1d4f70c83" copyLabel="Copy key" />
+      <Snippet label="Report reader" reveal code="key_live_9f2c4b7e1a06d8f3c5b2e9a1d4f70c83" copyLabel="Copy key" />
       <div className="acc-actions">
         <Button variant="primary" icon="copy">Copy key</Button>
         <Button variant="secondary">Done</Button>
@@ -134,7 +136,7 @@ export const Revoke: StoryObj = {
   name: 'Revoke access',
   render: () => <Screen tools={CREATE_TOOL}>
     <AgentList />
-    <Confirm open title="Revoke Invoice reader?" body="The key stops at once, and the agent loses its access."
+    <Confirm open title="Revoke Report reader?" body="The key stops at once, and the agent loses its access."
       confirmLabel="Revoke access" cancelLabel="Cancel" danger onConfirm={() => {}} onCancel={() => {}} />
   </Screen>,
 };
@@ -156,7 +158,7 @@ export const Loading: StoryObj = {
   render: () => <Screen tools={CREATE_TOOL}>
     <Card title="Your agents">
       <BusyRegion busy label="Loading your agents…" placeholder={<>{[0, 1, 2].map((i) => (
-        <div className="ui-card__row" key={i}><Skeleton lines={['34%', '46%', '30%']} /></div>
+        <div className="acc-skel-row" key={i}><Skeleton className="acc-skel" lines={['38%', '72%']} /></div>
       ))}</>} />
     </Card>
   </Screen>,
@@ -167,10 +169,10 @@ export const Loading: StoryObj = {
 // "Loading…" announces it.
 export const Denied: StoryObj = {
   name: 'Permission denied',
-  render: () => <Screen>
+  render: () => <Screen sub="">
     <Card><BusyRegion busy={false} message="You don’t have access to agent keys.">
       <DeniedState title="You don’t have access to agent keys" need="keys.read"
-        sub="Keys are managed by account owners and admins. Your role can read the account, but not the credentials that reach it.">
+        sub="Only account owners and admins can read keys.">
         <Button variant="primary" icon="mail">Request access</Button>
         <Button variant="secondary" href="#overview">Back to overview</Button>
       </DeniedState>

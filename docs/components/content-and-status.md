@@ -207,17 +207,38 @@ Use `MovableCard` for one record that a person moves to another column, such as 
 board. Use a [table](tables-and-figures.md#data-table) for records that a person compares.
 
 ```tsx
-<MovableCard title={<a href="/tasks/T-118">Match the October bank statement</a>}
-  label="Match the October bank statement" action={<TaskMenu … />} held={held === id}>
-  <TaskFacts … />
+<MovableCard label="Update the vendor list" action={<TaskMenu … />} held={held === id}>
+  <MovableCard.Facts><Badge>To do</Badge></MovableCard.Facts>
+  <MovableCard.Title><a href="/tasks/T-118">Update the vendor list</a></MovableCard.Title>
+  <MovableCard.Facts>
+    <span><Avatar personKey="lea" name="Lea Brandt" />Lea Brandt</span>
+    <MovableCard.End><span className="ui-eyebrow ui-status--warn">3 days late</span></MovableCard.End>
+  </MovableCard.Facts>
 </MovableCard>
 ```
 
+**Parts.** The card has three parts, and the app orders them. `MovableCard.Title` is the
+heading, at the card's `level`. `MovableCard.Facts` is a row of facts, such as a status, a date
+and a person, 12px apart and centred on one line. The row wraps when the column is narrow, and it
+never clips or scrolls sideways. A long word, such as a long surname, breaks inside its fact, and
+the facts in `MovableCard.End` wrap too. A fact that holds a mark and its text, such as an avatar and a
+name, keeps them 8px apart. `MovableCard.End` pushes its facts to the end edge of the row, in a
+left-to-right page and in a right-to-left page. Put it last, so that it stays on the last line
+of a wrapped row. A card can hold more than one facts row, above or below the title. The kit has
+no property for a label, a date or an avatar. Do not show the fact that names the column: a
+status column shows no status, a person column shows no person, and a date column shows no date.
+`title` stays: it puts the heading first, and the children follow it.
+
 **What the user sees.** The card keeps its fill, edge and shadow in both themes, also on the light
-page. The edge darkens under the pointer and turns accent while pressed. `action` stands on the
-centre of the first title line. Draw its menu as a ghost button, with `ui-btn--ghost` on the
-trigger. The title and each part under it, such as a row of facts and a status badge, stand 8px
-apart, and a badge keeps its own width. While a person moves the card, `held` leaves its place as an empty sunken slot.
+page. The edge darkens under the pointer and turns accent while pressed. The title link shows no
+underline in each state. The card edge under the pointer and the focus ring are its cues.
+`action` stands on the centre of the first title line, also when a facts row comes before the
+title. A facts row above the title takes the full width of the card. Draw its menu as a ghost button, with
+`ui-btn--ghost` on the trigger. On a touch screen, the menu button takes a 44px tap zone
+(`src/styles/tap-zone.css`). The title and each part under it, such as a row of facts and a
+status badge, stand 8px apart, and a badge keeps its own width. While a person moves the card,
+`held` leaves its place as an empty sunken slot with a dashed 1px `--muted` edge, so the slot shows
+on the lane too.
 `CardSlot` is a dashed accent slot that marks where the card lands. Give the copy that follows the
 pointer `ui-card--lifted`, so it stays fixed above the page and takes no pointer.
 
@@ -230,9 +251,18 @@ moved card after it renders (`react/src/showcases/Tasks.tsx`, `refocus`).
 **Room on the screen.** Put the columns side by side in one sideways scroll region. A column
 never wraps under another. The region is `.ui-card-board`, with `role="region"`, a name and
 `tabIndex={0}`. It takes the inward scroll band on keyboard focus. At 560px and below it shows
-no scrollbar, as a table's card does. A column's title row stands 8px above its first card. Keep the
+no scrollbar, as a table's card does. A column's title row stands 8px above its lane, so the first card sits 21px under the
+title row, inside the lane's 1px edge and 12px padding. Keep the
 gap between two cards wider, such as 12px, and between two columns wider again, such as 24px, so each title
 groups with its own column.
+
+**The column lane.** Put the cards of each column in `.ui-card-board__lane`, under the title row.
+The lane is a sunken panel in `--surface-2`, with a 16px corner and 12px of padding, and it sets
+the 12px gap between two cards. Make the column a flex column, so that its lane reaches the bottom
+of the tallest column. A lane is at least 128px high. No text sits on the lane: the title and the
+count stay above it on the page surface. An empty column shows the empty lane and the count 0, and
+says "No tasks" to a screen reader only. While a card is over a column, give its lane `is-over`,
+which draws a dashed 1px accent edge inside the lane. In forced colours the lane shows a 1px edge.
 
 ## Choice card
 
@@ -356,7 +386,7 @@ look: "Give each kind of fact its own look" in [Labels and titles](../../guideli
 
 ## Avatar
 
-`Avatar` shows a person beside their name, never in place of the name.
+`Avatar` shows a person beside their name. With `alone`, it can stand in place of the name.
 
 ```tsx
 <Avatar personKey={user.id} name="Dana Reyes" src={user.photo} size={32} />
@@ -371,7 +401,9 @@ shell's reader block show the same mark. A dropdown row takes `avatar: { key, na
 select shows the mark of the chosen row in its trigger.
 
 **Keyboard and screen reader.** The mark is hidden from assistive technology, because the name stands
-beside it. It has no hover, focus or cursor of its own.
+beside it. It has no hover, focus or cursor of its own. A mark with no name beside it, such as the
+person on a board card, takes `alone`. Then it has the role `img`, and the name is its accessible
+name and its title.
 
 **Forced colours.** The fill goes, and the mark keeps a 1px edge in the text colour at the same size.
 The empty mark keeps its dashed ring. The mark with the name is one look among the facts of a row:

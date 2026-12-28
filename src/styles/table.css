@@ -384,16 +384,16 @@
 .ui-table--sticky thead th { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--table-bg); padding-top: var(--space-2); }
 /* The header sticks at the region's top edge, which is where the inward band draws, and a
    positioned cell paints over an outline. While the region holds the ring, the header
-   gives up the band's own 3px, so the ring is whole on the top side. The side bands lie in
+   gives up the band's own depth, so the ring is whole on the top side. The side bands lie in
    the region's border, which no cell reaches.
    why: docs/foundations.md#the-focus-ring */
-.ui-table-scroll:focus-visible .ui-table--sticky thead th { clip-path: inset(calc(var(--ring-gap-width) + var(--ring-width)) 0 0 0); }
+.ui-table-scroll:focus-visible .ui-table--sticky thead th { clip-path: inset(calc(-1 * var(--ring-scroll-offset)) 0 0 0); }
 /* A card's frame has no side band, so the fill of a hovered row reaches the card's edge. The ring
    draws inward over the first and the last cell there, so a positioned cell at the start, the
    header or a pinned column, gives up the ring's width on that side. At the end any header cell can lie
    under the ring, so the frame takes a border there while it holds the ring. #1065 */
-:is(.ui-card, :where(.ui-card > .ui-busy > .ui-busy__body)) > .ui-table-scroll:focus-visible .ui-table--sticky thead th:first-child { clip-path: inset(calc(var(--ring-gap-width) + var(--ring-width)) 0 0 calc(var(--ring-gap-width) + var(--ring-width)) round calc(var(--radius-md) - calc(var(--ring-gap-width) + var(--ring-width))) 0 0 0); }
-:is(.ui-card, :where(.ui-card > .ui-busy > .ui-busy__body)) > .ui-table-scroll:focus-visible .ui-table--pinned tbody :is(td, th):first-child { clip-path: inset(0 0 0 calc(var(--ring-gap-width) + var(--ring-width))); }
+:is(.ui-card, :where(.ui-card > .ui-busy > .ui-busy__body)) > .ui-table-scroll:focus-visible .ui-table--sticky thead th:first-child { clip-path: inset(calc(-1 * var(--ring-scroll-offset)) 0 0 calc(-1 * var(--ring-scroll-offset)) round calc(var(--radius-md) + var(--ring-scroll-offset)) 0 0 0); }
+:is(.ui-card, :where(.ui-card > .ui-busy > .ui-busy__body)) > .ui-table-scroll:focus-visible .ui-table--pinned tbody :is(td, th):first-child { clip-path: inset(0 0 0 calc(-1 * var(--ring-scroll-offset))); }
 /* A pin holds a column while the rest scrolls under it. On a phone the frame is too narrow
    to give a column up, so above the phone step only: below it every column scrolls with
    the table. why: guidelines/dense-tables.md, rev_1982326c19de/d88 */
@@ -464,7 +464,7 @@ a.ui-identity:hover { color: var(--strong); }
   /* One line wide: nothing wraps, and --ui-table-identity-max is the ceiling a consumer
      retunes. Below the phone step nothing is pinned, so the cell keeps its whole text.
      The cut takes NO margin — the cell is sticky and the next column scrolls under it,
-     so whatever the cut lets out is painted over that column. A child's ring needs 3px
+     so whatever the cut lets out is painted over that column. A child's ring needs 4px
      and the cell's padding is 12px, so the room comes from the padding.
      why: docs/components/tables-and-figures.md#data-table, #500, #513 */
   /* A percentage can stretch an intrinsic table beyond its content. */
@@ -481,7 +481,7 @@ a.ui-identity:hover { color: var(--strong); }
      to the cell. */
   .ui-table--pinned .ui-table__identity > * {
     overflow: clip;
-    overflow-clip-margin: 7px; /* a focused link's 3px ring and the 4px room inside it (#814), inside the cell's padding */
+    overflow-clip-margin: 8px; /* a focused link's 4px ring and the 4px room inside it (#814), inside the cell's padding */
     text-overflow: ellipsis;
   }
   /* A picture has no shorter form, so it keeps its intrinsic size and the cell cuts it.
@@ -768,7 +768,7 @@ a.ui-identity:hover { color: var(--strong); }
     border-end-end-radius: var(--radius-md);
     background-position: right top, right bottom, calc(100% - 1px) center, left center, center;
   }
-  :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll:focus-visible > .ui-table--pinned.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, .is-current, :has(> .ui-table__selection :checked)) > :is(td, th):first-child { clip-path: inset(0 0 0 calc(var(--ring-gap-width) + var(--ring-width)) round calc(var(--radius-md) - var(--ring-gap-width) - var(--ring-width)) 0 0 calc(var(--radius-md) - var(--ring-gap-width) - var(--ring-width))); }
+  :is(.ui-card--flat, :where(.ui-card--flat > .ui-busy > .ui-busy__body)) > .ui-table-scroll:focus-visible > .ui-table--pinned.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) tbody tr:hover:not(:where(.ui-table__empty)):not(.is-target, .is-current, :has(> .ui-table__selection :checked)) > :is(td, th):first-child { clip-path: inset(0 0 0 calc(-1 * var(--ring-scroll-offset)) round calc(var(--radius-md) + var(--ring-scroll-offset)) 0 0 calc(var(--radius-md) + var(--ring-scroll-offset))); }
 }
 .ui-card > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))):first-child, :is(.ui-card, :where(.ui-card > .ui-busy:first-child > .ui-busy__body)) > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)):first-child { margin-top: calc(-1 * var(--ui-card-pad-block)); }
 .ui-card > :is(.ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense), .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense))):last-child, :is(.ui-card, :where(.ui-card > .ui-busy:last-child > .ui-busy__body)) > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)):last-child { margin-bottom: calc(-1 * var(--ui-card-pad-block)); }
@@ -785,7 +785,7 @@ a.ui-identity:hover { color: var(--strong); }
    its padding. The frame drops the bottom band, so the card's padding is the only room
    below the table. */
 :is(.ui-card, :where(.ui-card > .ui-busy > .ui-busy__body)) > .ui-table-scroll:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) { border-width: var(--space-1) 0 0; }
-:is(.ui-card, :where(.ui-card > .ui-busy > .ui-busy__body)) > .ui-table-scroll:focus-visible:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) { border-right-width: calc(var(--ring-gap-width) + var(--ring-width)); } /* the end of the ring, see the header clip above */
+:is(.ui-card, :where(.ui-card > .ui-busy > .ui-busy__body)) > .ui-table-scroll:focus-visible:has(> .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense)) { border-right-width: calc(-1 * var(--ring-scroll-offset)); } /* the end of the ring, see the header clip above */
 :is(.ui-card, :where(.ui-card > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense) thead th { padding-top: calc(var(--space-3) - var(--space-1)); }
 :is(.ui-card, :where(.ui-card > .ui-busy > .ui-busy__body)) > .ui-table-scroll > .ui-table.ui-table--hover:not(.ui-table--zebra):not(.ui-table--dense).ui-table--compact thead th { padding-top: calc(var(--space-2) - var(--space-1)); }
 /* The frame's corners follow the card's, so a fill in the first or last row does too. */

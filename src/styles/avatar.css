@@ -21,6 +21,10 @@
 }
 .ui-avatar--32 { --ui-avatar-size: 32px; font-size: var(--text-base); }
 .ui-avatar--48 { --ui-avatar-size: 48px; font-size: var(--text-xl); }
+/* The letters are paint, not text: content in a pseudo-element keeps them out of the
+   accessibility tree and out of axe's visible text, so a labelled control that holds a
+   mark passes label-in-name. why: docs/components/content-and-status.md#avatar */
+.ui-avatar::before { content: attr(data-letters); }
 /* Two letters in 24px leave the type at the kit's smallest step; in 32px one step down,
    in 48px two steps down. */
 .ui-avatar--32[data-initials="2"] { font-size: var(--text-sm); }

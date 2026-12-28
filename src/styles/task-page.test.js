@@ -39,10 +39,10 @@ test('a movable card draws its own box in both themes, above the flat card', () 
   assert.doesNotMatch(body, /transform|transition/, 'a lifted card would move the fixed menu it opens');
 });
 
-test('a held card leaves an empty source slot, and the target slot is a dashed accent edge', () => {
+test('a held card leaves an empty source slot with a dashed muted edge, and the target slot is a dashed accent edge', () => {
   assert.ok(weight(HELD) > weight(MOVABLE));
   const held = rule(CARD, HELD);
-  for (const decl of ['background: var(--surface-2)', 'border-color: transparent', 'box-shadow: none']) has(held, decl);
+  for (const decl of ['background: var(--surface-2)', 'border-style: dashed', 'border-color: var(--muted)', 'box-shadow: none']) has(held, decl);
   has(rule(CARD, '.ui-card--movable.is-held > *'), 'visibility: hidden');
   const slot = rule(CARD, '.ui-card-slot');
   for (const decl of ['border: 1px dashed var(--accent)', 'background: var(--surface-2)', 'border-radius: var(--radius-md)', 'pointer-events: none']) has(slot, decl);
@@ -77,10 +77,10 @@ test('the toolbar keeps the query search, Group by and View on one line above 56
 // The owner found the status badge tight under the facts and the column title too far from its
 // cards (#1079 round 2). Limit: the declarations.
 test('a movable card spaces its parts by the inner gap, and a column title stands the inner gap over its cards', () => {
-  const body = rule(CARD, '.ui-card--movable .ui-card__body');
-  for (const decl of ['display: flex', 'flex-direction: column', 'gap: var(--space-2)']) has(body, decl);
+  has(rule(CARD, '.ui-card--movable .ui-card__body'), 'display: contents');
+  has(rule(CARD, ':root[data-theme] .ui-card.ui-card--movable:not(.ui-card--pad-lg):not(.ui-card--accent):not(.ui-card--live)'), 'gap: var(--space-2) var(--space-3)');
   has(rule(CARD, '.ui-card--movable .ui-card__body > .ui-card__title'), 'margin: 0');
-  has(rule(CARD, '.ui-card--movable .ui-card__body > .ui-badge'), 'align-self: flex-start');
+  has(rule(CARD, '.ui-card--movable .ui-card__body > .ui-badge'), 'justify-self: start');
   has(rule(read('layout.css'), '.ui-card-board .ui-card__head'), 'margin-bottom: var(--space-2)');
 });
 
@@ -89,6 +89,14 @@ test('a board scrolls its columns sideways and takes the inward scroll band', ()
   for (const decl of ['overflow-x: auto', 'overscroll-behavior-x: contain', 'padding: var(--space-1)']) has(body, decl);
   const ring = rule(CARD, '.ui-card-board:focus-visible');
   for (const decl of ['outline: var(--ring-scroll)', 'outline-offset: var(--ring-scroll-offset)']) has(ring, decl);
+});
+
+test('a board column shows its area as one sunken lane, with a dashed accent edge while a card is over it', () => {
+  const body = rule(CARD, '.ui-card-board__lane');
+  for (const decl of ['position: relative', 'flex: 1 1 auto', 'min-block-size: calc(2 * var(--space-16))', 'padding: var(--space-3)', 'gap: var(--space-3)',
+    'background: var(--surface-2)', 'border: 1px solid transparent', 'border-radius: var(--radius-lg)']) has(body, decl);
+  const over = rule(CARD, '.ui-card-board__lane.is-over');
+  for (const decl of ['outline: 1px dashed var(--accent)', 'outline-offset: -1px']) has(over, decl);
 });
 
 test('a pinned linked title is one line, cut at a ceiling, so the pin never covers the other columns', () => {

@@ -110,9 +110,10 @@
   --ui-card-ground: var(--surface);
   /* A code chip on the card takes the card's chip surface, as on a plain card. */
   --code-bg: var(--code-chip-surface);
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
+  display: grid;
+  grid-auto-flow: row dense;
+  align-items: start;
+  gap: var(--space-2) var(--space-3);
   margin: 0;
   padding: var(--space-4);
   background: var(--surface);
@@ -130,7 +131,12 @@
 /* The parts of a movable card stand the inner gap apart: the title, a row of facts, a status
    badge. A badge keeps its own width. The owner found the badge tight under the facts in #1079.
    why: docs/foundations.md#spacing-and-rhythm */
-.ui-card--movable .ui-card__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.ui-card--movable .ui-card__body { display: contents; }
+.ui-card--movable .ui-card__body > * { grid-column: 1; min-width: 0; }
+.ui-card--movable { grid-template-columns: minmax(0, 1fr); }
+.ui-card--movable:has(> .ui-card__action) { grid-template-columns: minmax(0, 1fr) auto; }
+/* Why: the parts above the title fill both columns, so the dense flow puts the action on the first free end cell, which is the title row. */
+.ui-card--movable .ui-card__body > :has(~ .ui-card__title) { grid-column: 1 / -1; }
 /* Why: a board card's title is a record name in a narrow column, so it stays 19px regular in the text face. */
 .ui-card--movable .ui-card__body > .ui-card__title {
   margin: 0;
@@ -139,15 +145,21 @@
   font-weight: var(--weight-normal);
   line-height: var(--line-body);
 }
-.ui-card--movable .ui-card__body > .ui-badge { align-self: flex-start; }
+/* Why: a board card's title link is a control — the card's edge answers the pointer and the ring answers the keyboard, so the link shows no underline in each state. */
+.ui-card--movable .ui-card__title a { text-decoration: none; }
+.ui-card--movable .ui-card__body > .ui-badge { justify-self: start; }
+.ui-card__facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-width: 0; overflow-wrap: anywhere; }
+:where(.ui-card__facts) > :where(*) { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.ui-card__facts > .ui-card__end { flex: 0 1 auto; flex-wrap: wrap; margin-inline-start: auto; }
 /* The card's action stands in a box one title line high, so its button sits on the centre
    of the first title line however many lines the title takes. The title line is --line-body. */
-.ui-card__action { display: inline-flex; flex: none; align-items: center; height: var(--line-body); }
+.ui-card__action { display: inline-flex; flex: none; grid-column: 2; align-items: center; height: var(--line-body); }
 /* The source slot: while a person moves the card, its own place stays as an empty, quiet
-   slot of the card's size. The sunken surface marks the track, with no edge and no text. */
+   slot of the card's size. A dashed muted edge marks it on the lane's fill, with no text. */
 :root[data-theme] .ui-card.ui-card--movable.is-held:not(.ui-card--pad-lg):not(.ui-card--accent):not(.ui-card--live) {
   background: var(--surface-2); /* code-bg: inherit — the source slot hides its text, so no chip shows on it. */
-  border-color: transparent;
+  border-style: dashed;
+  border-color: var(--muted);
   box-shadow: none;
 }
 .ui-card--movable.is-held > * { visibility: hidden; }
@@ -174,6 +186,21 @@
   .ui-card-board { scrollbar-width: none; }
   .ui-card-board::-webkit-scrollbar { display: none; }
 }
+.ui-card-board__lane {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-3);
+  /* Why: an empty lane stays two steps of 64px high, so a card has room to land in it. */
+  min-block-size: calc(2 * var(--space-16));
+  padding: var(--space-3);
+  background: var(--surface-2); /* code-bg: inherit — the lane holds cards and no text. */
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+}
+.ui-card-board__lane.is-over { outline: 1px dashed var(--accent); outline-offset: -1px; }
 /* The copy that follows the pointer: the card itself, fixed above the page at the point
    the person took it. It takes no pointer, so the column under it stays the target. */
 .ui-card--lifted { position: fixed; z-index: var(--z-toast); pointer-events: none; }

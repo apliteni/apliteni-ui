@@ -79,15 +79,18 @@
 
 .ui-input.is-invalid, .ui-select.is-invalid,
 .ui-textarea.is-invalid { --ui-field-edge: var(--pink); border-color: var(--ui-field-edge); }
-/* The field keeps its edge in its state's ink, and the ring lies flush outside it, with no
-   gap: the owner found the hidden edge and the ring 2px off it noisy. #877
+/* The field keeps its edge in its state's ink, and the ring lies on that edge, so the focused
+   edge is one line. An invalid field keeps its pink edge inside the ring.
    why: docs/foundations.md#the-focus-ring */
 .ui-input:focus-visible,
 .ui-textarea:focus-visible,
 .ui-select:focus-visible {
   outline: var(--ring);
-  outline-offset: 0;
+  outline-offset: var(--ring-field-offset);
 }
+.ui-input.is-invalid:focus-visible,
+.ui-textarea.is-invalid:focus-visible,
+.ui-select.is-invalid:focus-visible { outline-offset: 0; }
 
 /* A search field with a value gets the browser's own clear button, and the
    browser paints it — near-black on the light field, white on the dark one,
@@ -477,6 +480,12 @@
   border-radius: var(--radius-pill);
   cursor: pointer;
   transition: background var(--dur-med) var(--ease);
+}
+/* The off track's 1px inner edge: --muted clears the 3:1 control floor on the dark
+   surfaces a switch stands on. Light keeps it transparent, and the on state keeps the
+   plain accent fill. why: docs/foundations.md#colour-and-contrast */
+.ui-switch input:not(:checked) + .ui-switch__track {
+  box-shadow: inset 0 0 0 1px var(--switch-off-edge);
 }
 .ui-switch__track::before {
   content: "";

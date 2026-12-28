@@ -18,7 +18,7 @@ it.each([
 
 it('draws the same letters and hides from assistive technology', () => {
   const { container } = render(<Avatar personKey="k" name="mia chen" />);
-  expect(mark(container).textContent).toBe('MC');
+  expect(mark(container).getAttribute('data-letters')).toBe('MC');
   expect(mark(container).getAttribute('aria-hidden')).toBe('true');
 });
 
@@ -33,7 +33,7 @@ it('falls back to the letters when the photo fails, and tries again for a new ph
   expect(img.getAttribute('alt')).toBe('');
   fireEvent.error(img);
   expect(container.querySelector('img')).toBeNull();
-  expect(mark(container).textContent).toBe('MC');
+  expect(mark(container).getAttribute('data-letters')).toBe('MC');
   rerender(<Avatar personKey="k" name="Mia Chen" src="https://example.com/b.jpg" />);
   expect(container.querySelector('img')).not.toBeNull();
 });
@@ -60,7 +60,7 @@ it('removes a photo that failed before the ref mounted', () => {
   try {
     const { container } = render(<Avatar name="Mia Chen" src="/missing.png" />);
     expect(container.querySelector('img')).toBeNull();
-    expect(mark(container).textContent).toBe('MC');
+    expect(mark(container).getAttribute('data-letters')).toBe('MC');
   } finally {
     if (complete) Object.defineProperty(HTMLImageElement.prototype, 'complete', complete);
     if (naturalWidth) Object.defineProperty(HTMLImageElement.prototype, 'naturalWidth', naturalWidth);

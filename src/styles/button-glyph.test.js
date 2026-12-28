@@ -198,7 +198,7 @@ const quietFocus = async (theme, variant, sheet = readFileSync(new URL('./button
 for (const theme of ['light', 'dark']) {
   test(`a focused quiet button keeps its rest paint under the kit ring, in ${theme}`, async () => {
     const vars = tokensFor(theme, 'default');
-    const ring = `1px solid ${rgbOf(substitute('var(--ring-color)', vars))}`;
+    const ring = `2px solid ${rgbOf(substitute('var(--accent)', vars))}`;
     for (const variant of ['soft', 'outline', 'secondary']) {
       const focus = await quietFocus(theme, variant);
       assert.equal(focus.outline, ring, `${variant}: focus draws the kit ring`);

@@ -49,9 +49,9 @@
 .ui-filter-bar__chip:has(> .ui-dropdown > .ui-dropdown__trigger:enabled:active),
 .ui-filter-bar__chip:has(> .ui-dropdown.open > .ui-dropdown__trigger:enabled) { border-color: var(--field-edge-hover); }
 /* The chip is the field the reader sees, so it takes the field's focus: its edge keeps its ink
-   and the ring lies flush outside it. Its trigger fills it and draws no second ring. #877
+   and the ring lies on it. Its trigger fills it and draws no second ring.
    why: docs/foundations.md#the-focus-ring */
-.ui-filter-bar__chip:has(> .ui-dropdown > .ui-dropdown__trigger:enabled:focus-visible) { border-color: var(--control-edge); outline: var(--ring); outline-offset: 0; }
+.ui-filter-bar__chip:has(> .ui-dropdown > .ui-dropdown__trigger:enabled:focus-visible) { border-color: var(--control-edge); outline: var(--ring); outline-offset: var(--ring-field-offset); }
 .ui-filter-bar__chip .ui-dropdown__trigger:focus-visible { outline: none; }
 .ui-filter-bar:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
 .ui-filter-bar button:disabled { /* muted-ink: state — disabled filters */ color: var(--disabled-ink); cursor: not-allowed; }

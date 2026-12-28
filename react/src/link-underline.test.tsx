@@ -77,10 +77,6 @@ function inlineText(node: Node, skip: Element): string {
 }
 
 export function kindOf(a: Element): Kind {
-  // A notification row's link has no underline at rest: the hover fill and the focus
-  // ring are its signs, as docs/foundations.md "Text ink" records. It reads as a
-  // control, as a menu-row link does.
-  if (a.classList.contains('ui-notes__link')) return 'control';
   if (a.closest('.ui-table') && a.closest('td, th')) return 'table';
   if (display(a) !== 'inline') return 'control';
   let block: Element | null = a.parentElement;
@@ -178,7 +174,7 @@ describe('link underline: a lone link', () => {
     return result;
   };
   it('has no underline on a Stat band figure and keeps it on a link in a dialog or a value list', () => {
-    expect([lone('./StatBand.stories.tsx:Band', '€ 6,459,401'),
+    expect([lone('./StatBand.stories.tsx:Band', '€ 64,594'),
       lone('./Modal.stories.tsx:CollapsedForm', 'Open full page'),
       lone('./KeyValueList.stories.tsx:OneColumn', 'View invoice')]).toEqual([false, true, true]);
   });

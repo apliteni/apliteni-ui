@@ -1,6 +1,6 @@
 // A tab row's padding is the room its links' focus rings are painted in, so an item
 // brought to the row's CONTENT edge keeps its whole ring inside the scroll box: the
-// solid band reaches --ring-gap-width + --ring-width = 3px out of a 4px padding.
+// solid band reaches --ring-gap-width + --ring-width = 4px out of a 4px padding.
 // Both readers below want that edge — the current route so its label is not cut off,
 // a link Tab landed on so its ring is not. Neither moves focus or scrolls the page;
 // only the row's own scrollLeft changes.

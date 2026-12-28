@@ -366,7 +366,7 @@ const roomIn = (rule) => {
 
 const baseRule = (name) => rules.find((r) => r.selector === `.${name}`);
 
-/** 2px of gap and 1px of ring: what --ring draws outside the border box. */
+/** 2px of gap and 2px of ring: what --ring draws outside the border box. */
 const spread = (() => {
   const tokens = readFileSync('src/tokens/tokens.css', 'utf8');
   const read = (name) => Number(/^\s*(-?\d+(?:\.\d+)?)px$/.exec(
@@ -420,7 +420,7 @@ test('every panel the kit marks is a panel this gate renders', () => {
   reconcile(declared, rendered);
   assert.ok(rendered.length >= 3, `only ${rendered.length} panel(s) found; the kit has had three since #519,`
     + ' so a reading that finds fewer has broken rather than the kit having shrunk');
-  assert.equal(spread, 3, 'the ring\'s spread changed; every panel\'s padding has to be re-read against it');
+  assert.equal(spread, 4, 'the ring\'s spread changed; every panel\'s padding has to be re-read against it');
 });
 
 test('no panel cuts its rows\' focus ring off', () => {
@@ -440,7 +440,7 @@ test('the gate fails when the account menu clips again, and not when a padded pa
   assert.equal(clipsIn(clipped), true, 'the fixture has to clip for the mutation to mean anything');
   assert.equal(roomIn(clipped), 0, 'the fixture has to pad by nothing for the mutation to mean anything');
   assert.deepEqual(cutsOff(['amenu'], () => clipped),
-    [`.amenu in ${rule.file}: clips at its edge with 0px of padding for a 3px ring`],
+    [`.amenu in ${rule.file}: clips at its edge with 0px of padding for a 4px ring`],
     'putting a clip on an unpadded panel has to be reported');
 
   // And the other way out is real: the same clip over a panel that keeps the room passes.
@@ -466,7 +466,7 @@ test('the gate fails when a factory marks a panel nobody measured', () => {
   // And had somebody rendered it, its own clipping rule reads as cutting the ring off.
   const sheet = { file: 'src/styles/review.css', selector: '.review__menu', body: 'overflow: hidden; border-radius: var(--radius-md);' };
   assert.deepEqual(cutsOff(['review__menu'], () => sheet),
-    ['.review__menu in src/styles/review.css: clips at its edge with 0px of padding for a 3px ring'],
+    ['.review__menu in src/styles/review.css: clips at its edge with 0px of padding for a 4px ring'],
     'an unpadded, clipping panel has to read as cutting the ring off');
 });
 
@@ -486,7 +486,7 @@ test('the gate reads the marked element, not the nearest class before it', () =>
   // And the unpadded, clipping rule that goes with it reads as cutting the ring off.
   const sheet = { file: 'src/styles/review.css', selector: '.review-extra-menu', body: 'overflow: hidden; padding: 0;' };
   assert.deepEqual(cutsOff(['review-extra-menu'], () => sheet),
-    ['.review-extra-menu in src/styles/review.css: clips at its edge with 0px of padding for a 3px ring'],
+    ['.review-extra-menu in src/styles/review.css: clips at its edge with 0px of padding for a 4px ring'],
     'a clipping panel that pads by a bare zero has to read as cutting the ring off');
 });
 

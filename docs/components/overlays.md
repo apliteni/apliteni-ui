@@ -171,45 +171,51 @@ readout and does not also run the mark's action.
 its description. Escape closes only the readout and keeps the focus on the trigger. The next Escape
 reaches the dialog around it.
 
-## Notification panel
+## Popover
 
-`NotificationPanel` is a bell popover whose rows carry the notification text as parts. The bell
-shows a count of the unread rows. Each row holds the person's name, the object words, the time and
-an Archive button.
+`Popover` is a floating panel that opens from a trigger. The kit owns the panel, its place and its
+keys. The app composes the rows, the read state, the count on the trigger and every word.
 
 ```tsx
-<NotificationPanel
-  items={[{
-    id: 'n1', unread: true, time: '09:12',
-    avatar: { personKey: 'maya', name: 'Maya Lin' },
-    parts: [{ kind: 'person', text: 'Maya Lin', href: '#/members/maya' }, ' ',
-      { kind: 'open', text: 'assigned you a review', href: '#/reviews/42' }],
-  }]}
-  onOpen={(item) => open(item)}
-  onOpenActor={(item) => open(item)}
-  onArchive={(item) => archive(item)}
-  onRemoveAll={() => clear()}
-/>
+<Popover ref={popover} label="Notifications" size="md" align="end" trigger={<Bell count={unread} />}>
+  <Popover.Head title="Notifications" actions={[{ label: 'Mark all read', icon: 'checkCheck', onClick: readAll }]} />
+  <Popover.Body>
+    {items.map((n) => (
+      <Popover.Row key={n.id} id={n.id} title={n.title} text={n.text} lead={<Icon name={n.icon} />}
+        aside={n.time} quiet={!n.unread} onSelect={() => open(n)} />
+    ))}
+  </Popover.Body>
+</Popover>
 ```
 
-`size` is `sm` or `md`. The panel keeps its own working copy of `items`, so it marks a row read,
-archives and restores a row, and empties itself. The object words open the row's target with
-`onOpen`, mark the row read, and close the panel. The person's name opens the person with
-`onOpenActor` and leaves the row unread. A click or a tap on free row space opens the object too.
-Archive removes the row and shows a toast with Undo, with no confirm. Remove all in the head asks
-for a confirm and has no undo. With no rows, the panel shows an empty state. `error` shows the
-message and a Retry button in the rows' place.
+`label` is the accessible name of the panel. `trigger` is the content of the trigger button, and it
+names the button. `size` is `sm`, `md` or `lg`, a small, medium or large panel. `align` is `start` or
+`end`, and `side` is `below` or `above`. `open`, `defaultOpen` and `onOpenChange` control the panel.
 
-**What the user sees.** The panel floats under the bell, ends at the bell's far edge, and is a
-medium panel wide. Its head holds the title and Remove all, and the list scrolls under the head.
-An unread row shows every word and its time in bold, and a read row shows every word in the normal
-weight. No row shows a dot. A link word has no underline and no bold of its own: the row's own
-weight and ink are its look, and the hover fill and the focus ring are its signs. A row whose
-object is gone shows the object words as plain text and takes no hover fill.
+| Part | The app passes | The kit does |
+| --- | --- | --- |
+| `Popover.Head` | `title`, and one or two `actions`: a label, an optional glyph and `onClick` | Lays out the title and the small ghost buttons. |
+| `Popover.Body` | The rows | Scrolls under the head. |
+| `Popover.Row` | `id`, `lead`, `title`, `text`, `aside`, `actions`, `end`, `quiet`, and `href` or `onSelect` | Draws the row of a menu panel: the grid, the hover ground, the focus ring and the tap zone. |
+| `Popover.Foot`, `Popover.Empty` | Any content | Give the foot and the empty state their place. |
 
-**On a phone.** At 560px and narrower the panel is fixed to the viewport, with a gap on each side.
+The kit writes no word in the panel. It keeps no read state, no count and no Archive. The ref gives
+`focusRow(id)`, which moves the focus to the title of the row with that id, and `focusTrigger()`.
+When no row has the id, `focusRow` does nothing.
 
-**Keyboard and screen reader.** The panel takes focus when it opens. Tab walks the links and the
-buttons, and Escape closes the panel. A screen reader hears ", unread" after an unread row's text.
-Archive moves the focus to the next row or the panel, and Remove all moves
-the focus to the panel.
+**What the user sees.** The panel opens under the trigger. When the view has no room below and
+more room above, it opens above. With `align="end"`, its end edge is on the end edge of the trigger.
+The panel stays inside the view, and at 390px the page does not scroll sideways. The panel uses the
+paint of the menu panel. A row takes the hover ground of a menu row and the kit focus ring, and
+neither moves the row. A `quiet` row sets its title, its text and its aside in the muted ink. A row
+without `quiet` keeps the full ink.
+
+**Keyboard and screen reader.** The focus moves into the panel when it opens. The arrow keys, Home
+and End walk the row titles and the controls in the rows. A field or a control with its own keys,
+such as a text field, a select or a slider, keeps these keys. Tab leaves the panel in reading order,
+and the panel closes. A row with `href` or `onSelect` is one tab stop, and each control in `actions`
+or `end` is its own stop. On a coarse pointer, each has a 44px tap zone. Escape closes the panel
+and gives the focus back to the trigger. An Escape that another part already handled, such as an
+open tooltip, does not close the panel. The panel takes its Escape before a modal around it, so one
+Escape closes only the panel. A press outside closes the panel and leaves the focus
+where the press put it. A press on a toast keeps the panel open, so Undo works.

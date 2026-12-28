@@ -23,25 +23,25 @@ const NAV: DemoNavItem[] = [
 // The figures are the year's totals and the rows are the latest twelve, so the rows do
 // not add up to the figures. Net is income less spend.
 const FIGURES = [
-  { label: 'Income', value: '€2,315,750' },
-  { label: 'Spend', value: '€1,031,250' },
-  { label: 'Net', value: '€1,284,500' },
+  { label: 'Income', value: '€64,594' },
+  { label: 'Spend', value: '€41,279' },
+  { label: 'Net', value: '€23,315' },
 ];
 
 type Row = { name: string; date: string; description: string; account: string; amount: number };
 const ROWS: Row[] = ([
-  ['2026-11-26', 'Invoice 1084', 'Operating', 184_500],
-  ['2026-11-25', 'Office rent', 'Operating', -4_200],
-  ['2026-11-24', 'Invoice 1083', 'Operating', 128_400],
-  ['2026-11-23', 'Cloud hosting', 'Card', -1_850],
-  ['2026-11-22', 'Invoice 1082', 'Operating', 96_350],
-  ['2026-11-21', 'Software licences', 'Card', -640],
-  ['2026-11-20', 'Invoice 1081', 'Operating', 78_500],
-  ['2026-11-19', 'Equipment', 'Card', -3_200],
-  ['2026-11-18', 'Invoice 1080', 'Operating', 54_200],
-  ['2026-11-17', 'Travel', 'Card', -1_240],
-  ['2026-11-16', 'Invoice 1079', 'Operating', 42_600],
-  ['2026-11-15', 'Insurance', 'Operating', -2_800],
+  ['2026-11-26', 'Invoice 1084', 'Operating', 18_450],
+  ['2026-11-25', 'Office rent', 'Operating', -420],
+  ['2026-11-24', 'Invoice 1083', 'Operating', 12_840],
+  ['2026-11-23', 'Cloud hosting', 'Card', -185],
+  ['2026-11-22', 'Invoice 1082', 'Operating', 9_635],
+  ['2026-11-21', 'Software licences', 'Card', -64],
+  ['2026-11-20', 'Invoice 1081', 'Operating', 7_850],
+  ['2026-11-19', 'Equipment', 'Card', -320],
+  ['2026-11-18', 'Invoice 1080', 'Operating', 5_420],
+  ['2026-11-17', 'Travel', 'Card', -124],
+  ['2026-11-16', 'Invoice 1079', 'Operating', 4_260],
+  ['2026-11-15', 'Insurance', 'Operating', -280],
 ] as const).map(([date, description, account, amount]) => ({ name: `${date} ${description}`, date, description, account, amount }));
 
 // The date sorts as written, and reads as a day, a month and a year. The amount sorts as a

@@ -108,6 +108,7 @@ const WASHED_GROUNDS = GROUNDS.filter((g) => !RAISED.has(g));
 const DECLARED = [...new Set([...ACCENTS_CSS.matchAll(/\[data-accent="([\w-]+)"\]/g)].map((m) => m[1]))];
 const ACCENTS = ['default', ...DECLARED];
 const CELLS = THEMES.flatMap((theme) => ACCENTS.map((accent) => ({ theme, accent })));
+const NON_TEXT_RING = 3;
 
 /**
  * A cell that is allowed to sit under the floor, and the reason a person gave.
@@ -186,6 +187,34 @@ for (const cell of CELLS) {
     );
   });
 }
+
+const ringPairs = ({ theme, accent }) => {
+  const vars = tokensFor(theme, accent);
+  const colour = (name) => parseColour(substitute(`var(${name})`, vars));
+  const ring = colour('--ring-color');
+  const tint = Number.parseFloat(vars.get('--row-selected-tint')) / 100;
+  const ink = colour('--accent');
+  return [
+    ...GROUNDS.map((ground) => ({ on: ground, ratio: ratio(ring, colour(ground)) })),
+    { on: '--field-edge', ratio: ratio(ring, colour('--field-edge')) },
+    ...GROUNDS.map((ground) => ({
+      on: `a checked row over ${ground}`,
+      ratio: Math.min(...Object.values(MODELS).map((paint) => ratio(ring, paint([...ink.slice(0, 3), tint], colour(ground))))),
+    })),
+  ];
+};
+
+for (const cell of CELLS) {
+  test(`the focus ring is the accent and clears 3:1 on each ground, the field edge and a checked row — ${cell.theme} ${cell.accent}`, () => {
+    const vars = tokensFor(cell.theme, cell.accent);
+    assert.equal(String(parseColour(substitute('var(--ring-color)', vars))), String(parseColour(substitute('var(--accent)', vars))),
+      'the ring does not take the accent');
+    assert.equal(ringPairs(cell).length, 2 * GROUNDS.length + 1, 'a ground, the field edge or a checked row is not measured');
+    const short = ringPairs(cell).filter((p) => !(p.ratio >= NON_TEXT_RING)).map((p) => `${p.on} ${p.ratio.toFixed(2)}:1`);
+    assert.deepEqual(short, [], 'the focus ring is under 3:1 where it lands');
+  });
+}
+
 
 // ---- the inverse surface: the other theme's ground and inks, for one bar (#902) ----
 
@@ -305,7 +334,7 @@ test('the accent gate actually measures something', () => {
   // 8 since #451 added --field-bg: a field's ground, which is an ALIAS — --surface-2 in
   // dark, --bg in light, both of them already on this list. It is left measured rather
   // than excused because the accent IS read on a field: the caret takes --accent on
-  // exactly this ground (the focus ring did too until #860), and an alias that is re-pointed one theme at a
+  // exactly this ground (the focus ring does too), and an alias that is re-pointed one theme at a
   // time is the kind that should be measured rather than trusted to its target.
   // 11 since #537 added --code-bg, the surface an inline code chip paints, and the two
   // pairs that re-point it: --table-code-bg for a table and --wash-code-bg for a
