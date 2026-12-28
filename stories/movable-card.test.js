@@ -76,6 +76,12 @@ const readPage = () => {
         if (items.some((o) => o.r.top > r.bottom)) problems.push(`${name}: the end is not on the last line`);
       }
     }
+    const trigger = card.querySelector('.ui-card__action .ui-dropdown__trigger');
+    const t = trigger.getBoundingClientRect();
+    const inView = t.left >= 22 && t.top >= 22 && t.right <= innerWidth - 22 && t.bottom <= innerHeight - 22;
+    const reach = !inView || [[-21.5, 0], [21.5, 0], [0, -21.5], [0, 21.5]]
+      .every(([dx, dy]) => trigger.contains(document.elementFromPoint(t.left + t.width / 2 + dx, t.top + t.height / 2 + dy)));
+    if (matchMedia('(pointer: coarse)').matches && !document.querySelector('[aria-expanded="true"]') && !reach) problems.push(`${name}: a tap 22px from the centre of the menu misses it`);
     for (const late of card.querySelectorAll('.ui-status--warn')) {
       if (getComputedStyle(late).color !== ink('var(--status-warn-ink)', late.parentElement)) problems.push(`${name}: a late date lost its warning ink`);
     }

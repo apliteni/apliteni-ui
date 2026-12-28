@@ -232,7 +232,8 @@ status column shows no status, a person column shows no person, and a date colum
 page. The edge darkens under the pointer and turns accent while pressed. The title link shows no
 underline in each state. The card edge under the pointer and the focus ring are its cues.
 `action` stands on the centre of the first title line. Draw its menu as a ghost button, with
-`ui-btn--ghost` on the trigger. The title and each part under it, such as a row of facts and a
+`ui-btn--ghost` on the trigger. On a touch screen, the menu button takes a 44px tap zone
+(`src/styles/tap-zone.css`). The title and each part under it, such as a row of facts and a
 status badge, stand 8px apart, and a badge keeps its own width. While a person moves the card,
 `held` leaves its place as an empty sunken slot.
 `CardSlot` is a dashed accent slot that marks where the card lands. Give the copy that follows the
