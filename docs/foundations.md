@@ -378,10 +378,11 @@ These fill ratios describe separation, not text contrast.
   4.89:1 or more on the surface it sits on. A disabled dropdown option is the one exception: it
   keeps 3.5:1 or more, so it stays paler than the group label above it. If you repaint a
   disabled label, keep it at these figures.
-- **A field has no fill step, so the ground you put it on decides whether its box is seen.**
-  `--field-bg` and `--disabled-surface` are both `--surface` in both themes. A field is
-  therefore drawn by its edge. On the page ground, a disabled field measures 1.12:1, because
-  the light page is now as white as the field's fill, so only the edge draws the box.
+- **An open field has no fill step, so the ground you put it on decides whether its box is seen.**
+  `--field-bg` is `--surface` in both themes, so an open field is drawn by its edge. The light
+  page is as white as the field's fill, so on the page ground only the edge draws the box. A
+  disabled field takes `--disabled-surface-field`, the `--surface-2` fill, so it does not read
+  as an open field (#1260).
   **Put forms in cards, drawer panels, modals, or filter panels.** A filter bar above a table is the one exception. See
   [Forms](components/forms.md#fields).
 - **The box reports the state, so a field that is off draws the fainter edge of the two.** The
