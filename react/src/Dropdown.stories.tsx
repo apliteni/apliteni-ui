@@ -470,7 +470,8 @@ export const UnreadRows: StoryObj<typeof Dropdown> = {
 // each row ends with its time and Archive. No icons, no head and no unread marks (#1087):
 // UnreadRows and HeadActions show those.
 const PART_EVENTS: DropdownItem[] = [
-  { label: 'Payout run PR-204 failed', value: 'payout', href: '#payout', description: 'The bank refused 2 transfers.',
+  { label: 'Payout run PR-204 for the March invoices failed', value: 'payout', href: '#payout',
+    description: 'The bank refused two transfers because the account names did not match.',
     aside: '4 min', actions: [{ label: 'Retry', onClick: () => {} }] },
   { label: 'Report March totals is ready', value: 'report', href: '#report', aside: 'Yesterday' },
 ];

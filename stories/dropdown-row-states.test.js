@@ -117,7 +117,7 @@ const LINE_SELECTORS = ['.ui-dropdown__label', '.ui-dropdown__desc'];
 const oneLineBodies = (text) => rules(text).filter(([, head]) =>
   splitSelectorList(head).some((h) => LINE_SELECTORS.includes(h.trim())))
   .map(([, , body]) => body);
-const WRAP_SELECTOR = '.ui-dropdown__item:is(:focus-visible, .is-active, :hover, :active) :is(.ui-dropdown__label, .ui-dropdown__desc)';
+const WRAP_SELECTOR = '.ui-dropdown__item:is(:focus-visible, :has(:focus-visible), .is-active, :hover, :active) :is(.ui-dropdown__label, .ui-dropdown__desc)';
 const wrapBody = (text) => rules(text).flatMap(([, head, body]) =>
   splitSelectorList(head).some((h) => h.trim() === WRAP_SELECTOR) ? [body] : []).join('\n');
 

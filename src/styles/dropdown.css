@@ -471,7 +471,7 @@
    #1238 why: docs/components/actions.md#dropdown */
 .ui-dropdown__label { font-family: var(--font-sans); font-size: var(--text-sm); color: var(--strong); font-weight: var(--weight-normal); letter-spacing: 0.01em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-dropdown__desc { font-size: var(--text-sm); color: var(--text); line-height: var(--line-detail); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ui-dropdown__item:is(:focus-visible, .is-active, :hover, :active) :is(.ui-dropdown__label, .ui-dropdown__desc) {
+.ui-dropdown__item:is(:focus-visible, :has(:focus-visible), .is-active, :hover, :active) :is(.ui-dropdown__label, .ui-dropdown__desc) {
   white-space: normal;
   overflow: visible;
 }
