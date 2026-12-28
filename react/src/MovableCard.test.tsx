@@ -51,11 +51,11 @@ it('lays a facts row out on one wrapping line, 12px apart, and the end pushed to
 });
 
 it('names an avatar that stands alone and hides an avatar beside its name', () => {
-  render(<><Avatar name="Avery Lane" alone /><span><Avatar name="Lea Brandt" />Lea Brandt</span></>);
+  const { container } = render(<><Avatar name="Avery Lane" alone /><span><Avatar name="Lea Brandt" />Lea Brandt</span></>);
   const alone = screen.getByRole('img', { name: 'Avery Lane' });
   expect(alone).toHaveAttribute('title', 'Avery Lane');
   expect(alone).not.toHaveAttribute('aria-hidden');
-  expect(screen.getByText('LB')).toHaveAttribute('aria-hidden', 'true');
+  expect(container.querySelector('[data-letters="LB"]')).toHaveAttribute('aria-hidden', 'true');
   expect(screen.queryByRole('img', { name: 'Lea Brandt' })).toBeNull();
 });
 
