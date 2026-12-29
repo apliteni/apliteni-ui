@@ -150,6 +150,8 @@ try {
           story: story.id, size: `${size.width}x${size.height}`,
           path: path.relative(ROOT, shot),
         });
+        // Why: after a click in a play function, Chromium matches :focus-visible on a script focus only after a key press.
+        await page.keyboard.press('Shift');
         await page.evaluate(pageScript());
         const all = await page.evaluate((rules) => window.kitRules.measure(rules), pageRules());
         const byRule = {};

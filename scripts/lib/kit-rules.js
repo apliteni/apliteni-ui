@@ -158,16 +158,44 @@ export const targetSizeProbe = (config) => {
   return measured;
 };
 
+const outlineOf = (n) => {
+  const cs = getComputedStyle(n);
+  return [cs.outlineStyle, cs.outlineWidth, cs.outlineColor, cs.outlineOffset].join('|');
+};
+
+const bandOf = (n) => {
+  const cs = getComputedStyle(n);
+  const width = parseFloat(cs.outlineWidth);
+  if (['', 'none', 'hidden'].includes(cs.outlineStyle) || !(width > 0)) return null;
+  return { colour: parseColour(cs.outlineColor), width, offset: parseFloat(cs.outlineOffset) || 0 };
+};
+
+const ringOf = (el, bound) => {
+  const nodes = [];
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) nodes.push(n);
+  const rest = nodes.map(outlineOf);
+  el.focus({ preventScroll: true });
+  if (document.activeElement !== el) return null;
+  const host = nodes.find((n, i) => outlineOf(n) !== rest[i] && bandOf(n));
+  if (!host) return reading(describe(el), 'none', bound);
+  const band = bandOf(host);
+  const reaches = [];
+  if (band.offset + band.width > 0) reaches.push(contrast(host, band.colour, false));
+  if (band.offset < 0) reaches.push(contrast(host, band.colour, true));
+  const unmeasured = reaches.find((r) => typeof r === 'string');
+  return reading(describe(el), unmeasured || Math.min(...reaches), bound);
+};
+
 export const ringContrastProbe = (config) => {
-  const shared = getComputedStyle(document.documentElement).getPropertyValue('--ring-color').trim();
+  const before = document.activeElement;
   const measured = [];
   for (const el of document.querySelectorAll(FOCUSABLE)) {
     if (!shown(el) || unavailable(el) || !drawn(el)) continue;
-    const ring = parseColour(getComputedStyle(el).getPropertyValue('--ring-color').trim()) || parseColour(shared);
-    const r = contrast(el, ring, false);
-    if (r === 'image') continue;
-    measured.push(reading(describe(el), r, config.bound));
+    const ring = ringOf(el, config.bound);
+    if (ring && ring.value !== 'image') measured.push(ring);
   }
+  if (before && before !== document.body && typeof before.focus === 'function') before.focus({ preventScroll: true });
+  else if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur();
   return measured;
 };
 
@@ -191,7 +219,7 @@ export const measure = (rules) => Object.fromEntries(rules.map((rule) => [rule.i
 const PAGE = {
   parseColour, luminance, ratio, hasOwnText,
   TYPELESS, INTERACTIVE, FOCUSABLE, PAPER,
-  describe, shown, drawn, unavailable, factor, effectiveScale, over, seen, contrast, reading,
+  describe, shown, drawn, unavailable, factor, effectiveScale, over, seen, contrast, reading, outlineOf, bandOf, ringOf,
   ...PROBES,
 };
 

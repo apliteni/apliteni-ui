@@ -184,15 +184,45 @@ test('the tap probe holds a control to 44 and spares an exempt row', () => {
   assert.ok(!measured.some((m) => m.target.includes('"Row"')), 'a row that shares an edge is exempt');
 });
 
-test('the ring probe reads the ring colour against its ground', () => {
-  const measured = withDom(`
-    <div style="background-color: rgb(255, 255, 255)">
-      <button style="--ring-color: #b4b4b4" aria-label="Dull">Dull</button>
-      <button style="--ring-color: #1a1a1a" aria-label="Clear">Clear</button>
+test('the ring probe focuses each control and reads the outline it paints against its ground', () => {
+  const { measured, active } = withDom(`
+    <style>
+      .ring:focus-visible { outline: 2px solid var(--ring-color); outline-offset: 2px; }
+      .white:focus-visible { outline: 2px solid rgb(255, 255, 255); outline-offset: 2px; }
+      .inside:focus-visible { outline: 2px solid rgb(255, 255, 255); outline-offset: -2px; }
+      .wrap:focus-within { outline: 2px solid rgb(26, 26, 26); outline-offset: 2px; }
+      .wrap > input:focus-visible, .bare:focus-visible { outline: none; }
+      .odd:focus-visible { outline: 2px solid oklch(0.5 0.1 200); }
+    </style>
+    <div style="background-color: rgb(255, 255, 255); --ring-color: #1a1a1a">
+      <button class="ring" aria-label="Kit">Kit</button>
+      <button class="ring" style="--ring-color: #b4b4b4" aria-label="Dull">Dull</button>
+      <button class="white" aria-label="Override">Override</button>
+      <button class="inside" style="background-color: rgb(26, 26, 26)" aria-label="Inside">Inside</button>
+      <button class="bare" aria-label="Bare">Bare</button>
+      <div class="wrap"><input aria-label="Wrapped"></div>
+      <input id="start" class="ring" aria-label="Start">
+      <button class="odd" aria-label="Odd">Odd</button>
+      <div style="background-image: linear-gradient(red, blue)"><button class="ring" aria-label="Pictured">Pictured</button></div>
     </div>
-  `, () => ringContrastProbe({ bound: 3 }));
-  assert.equal(measured.find((m) => m.target.includes('Dull')).pass, false, '#b4b4b4 on white is under 3:1');
-  assert.equal(measured.find((m) => m.target.includes('Clear')).pass, true, '#1a1a1a on white clears 3:1');
+  `, (win) => {
+    win.document.getElementById('start').focus();
+    return { measured: ringContrastProbe({ bound: 3 }), active: win.document.activeElement.id };
+  });
+  const ring = (label) => measured.find((m) => m.target.includes(`"${label}"`));
+  assert.equal(measured.length, 8, 'each shown control that takes focus is measured, except on a picture');
+  assert.ok(!measured.some((m) => m.target.includes('Pictured')), 'a band on a picture ground has no flat ground to measure');
+  assert.equal(ring('Odd').value, 'unreadable', 'a colour the probe cannot read fails');
+  assert.equal(ring('Odd').pass, false);
+  assert.equal(ring('Kit').pass, true, 'a #1a1a1a band on white clears 3:1');
+  assert.equal(ring('Dull').pass, false, 'a #b4b4b4 band on white is under 3:1');
+  assert.equal(ring('Override').value, 1, 'a white outline on white is 1:1 while the token stays dark');
+  assert.equal(ring('Override').pass, false);
+  assert.equal(ring('Inside').pass, true, 'a band inside the control is read against its own fill');
+  assert.equal(ring('Bare').value, 'none', 'a control that paints no outline on focus has no indicator');
+  assert.equal(ring('Bare').pass, false);
+  assert.equal(ring('Wrapped').pass, true, 'a band that an ancestor paints for the focused control is read');
+  assert.equal(active, 'start', 'the probe gives the focus back');
 });
 
 test('the disabled probe reads a disabled label against its ground', () => {
@@ -225,7 +255,7 @@ test('the page script measures each rule with no reference to this module', () =
   const html = `
     <div style="background-color: rgb(255, 255, 255)">
       <input style="font-size:14px" aria-label="Field">
-      <button data-w="20" data-h="20" style="display:inline-block; --ring-color: #1a1a1a">Small</button>
+      <button data-w="20" data-h="20" style="display:inline-block; outline-offset: 2px">Small</button>
       <button disabled style="color: rgb(180, 180, 180)">Dim</button>
     </div>`;
   const direct = withDom(html, () => measure(pageRules()));
@@ -266,16 +296,20 @@ esac
 `;
 
 const FAKE_PLAYWRIGHT = `
+let keyed = false;
+const unkeyed = [{ target: 'button "Clicked first"', value: 'none', pass: false }];
 const page = {
-  goto: async () => {},
+  goto: async () => { keyed = false; },
   waitForFunction: async () => {},
   screenshot: async () => {},
-  keyboard: { press: async () => {} },
+  keyboard: { press: async () => { keyed = true; } },
   evaluate: async (fn, arg) => {
     const source = String(fn);
     if (source.includes('currentRender')) return process.env.FAKE_PHASE;
     if (source.includes('storybook-root')) return true;
-    if (source.includes('kitRules.measure')) return Object.fromEntries(arg.map((r) => [r.id, []]));
+    if (source.includes('kitRules.measure')) {
+      return Object.fromEntries(arg.map((r) => [r.id, r.id === 'ring-contrast' && !keyed ? unkeyed : []]));
+    }
     return undefined;
   },
 };
@@ -328,7 +362,7 @@ test('the browser half measures each changed story with every input, and fails o
     { name: 'a failed render', env: { FAKE_PHASE: 'errored' }, stderr: /fake--one at 390x844 did not render, so it was not measured: render errored/ },
   ];
   const [whole, ...results] = await Promise.all([{}, ...cases.map((c) => c.env)].map(runCli));
-  assert.equal(whole.status, 0, whole.stderr);
+  assert.equal(whole.status, 0, `a key press before the ring probe lets a script focus match :focus-visible: ${whole.stderr}`);
   assert.match(whole.stdout, /measured 1 changed stories at 3 sizes/);
   assert.equal(whole.report.results.length, 3);
   assert.deepEqual(Object.keys(whole.report.results[0].rules), RULES.map((rule) => rule.id));
