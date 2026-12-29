@@ -68,12 +68,12 @@ const ProductPicture = ({ position, filled, name, action, off = false, children 
 </div></Stage>;
 
 /* The don'ts draw what the Wizard refuses to draw: rows with the wizard's own classes. */
-const Rows = ({ rows, final = true, check = true }: { rows: { label: string; mark: string; open?: ReactNode }[]; final?: boolean; check?: boolean }) =>
+const Rows = ({ rows, final = true }: { rows: { label: string; mark: string; open?: ReactNode }[]; final?: boolean }) =>
   <Stage><ol className="ui-wizard" aria-label="Month checks">
     {rows.map((row, i) => <li key={row.label}>
       <button type="button" className={`ui-nav__item ui-wizard__step${row.open ? ' is-active' : ''}`}>
         <span aria-hidden="true" className={`ui-wizard__mark ui-wizard__mark--${row.mark}`}>
-          {check && row.mark === 'done' && <Icon name="check" />}
+          {row.mark === 'done' && <Icon name="check" />}
         </span>
         <span className="ui-wizard__text"><span>{i + 1}. {row.label}</span></span>
       </button>

@@ -64,6 +64,6 @@
 
 .ui-step-form__actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-6); }
 .ui-step-form__actions,
-.ui-step-form__back { transition: opacity var(--dur-fast) var(--ease), visibility var(--dur-fast) linear, display var(--dur-fast) allow-discrete; }
+.ui-step-form__back { transition: opacity var(--dur-fast) var(--ease), visibility var(--dur-fast) linear, display var(--dur-fast) linear allow-discrete; }
 .ui-step-form__actions[hidden] { display: none; opacity: 0; pointer-events: none; }
 .ui-step-form__back[aria-hidden='true'] { opacity: 0; visibility: hidden; }
