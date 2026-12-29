@@ -262,6 +262,32 @@ test('the ring probe focuses each control and reads the outline it paints agains
   assert.equal(active, 'start', 'the probe gives the focus back');
 });
 
+test('the ring probe clears focus before the resting outline, so a focused first control and a shared wrapper still paint', () => {
+  const { measured, active } = withDom(`
+    <style>
+      .ring:focus-visible { outline: 2px solid rgb(26, 26, 26); outline-offset: 2px; }
+      .wrap:focus-within { outline: 2px solid rgb(26, 26, 26); outline-offset: 2px; }
+      .wrap > input:focus-visible { outline: none; }
+    </style>
+    <div style="background-color: rgb(255, 255, 255)">
+      <button class="ring" id="first" aria-label="First">First</button>
+      <div class="wrap">
+        <input aria-label="Left">
+        <input aria-label="Right">
+      </div>
+    </div>
+  `, (win) => {
+    win.document.getElementById('first').focus();
+    return { measured: ringContrastProbe({ bound: 3 }), active: win.document.activeElement.id };
+  });
+  const ring = (label) => measured.find((m) => m.target.includes(`"${label}"`));
+  assert.equal(measured.length, 3, 'each control is measured');
+  assert.equal(ring('First').pass, true, 'a control that already has focus still paints its ring');
+  assert.equal(ring('Left').pass, true, 'the first control in a shared wrapper reads the wrapper band');
+  assert.equal(ring('Right').pass, true, 'the second control in the same wrapper reads the wrapper band');
+  assert.equal(active, 'first', 'the probe gives the focus back');
+});
+
 test('the disabled probe reads a disabled label against its ground', () => {
   const measured = withDom(`
     <div style="background-color: rgb(255, 255, 255)">

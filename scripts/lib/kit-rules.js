@@ -220,6 +220,9 @@ const bandOf = (n) => {
 const ringOf = (el, bound) => {
   const nodes = [];
   for (let n = el; n && n.nodeType === 1; n = n.parentElement) nodes.push(n);
+  if (document.activeElement && document.activeElement !== document.body && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
   const rest = nodes.map(outlineOf);
   el.focus({ preventScroll: true });
   if (document.activeElement !== el) return null;
