@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.263.0', date: '2026-12-29',
+    changes: [
+      ['fixed', 'A `Chart` readout stays open through the smooth scroll that a key\'s focus starts when the chart is out of view. The next page scroll closes it. ([#1237](https://github.com/apliteni/apliteni-ui/pull/1237))', ['Chart']],
+    ],
+  },
+  {
     v: '0.262.0', date: '2026-12-29',
     changes: [
       ['fixed', 'A disabled `Input`, `Select` and `Textarea` take a grey fill of their own, `--disabled-surface-field`, in the light and the dark theme. Buttons, tiles and dropdowns keep their disabled fill. ([#1262](https://github.com/apliteni/apliteni-ui/pull/1262))', ['Input', 'Select', 'Textarea']],
