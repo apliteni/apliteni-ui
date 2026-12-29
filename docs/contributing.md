@@ -74,6 +74,24 @@ npm run build-storybook    # static, into storybook-static/
 
 `storybook-static/index.json` is the truth about story ids.
 
+## The kit rule check
+
+`make check` measures each numbered kit rule — a control's 24px target, a touch tap's zone, a
+field's 16px text, a focus ring's 3:1 and a disabled label's 3:1 — on every story whose file
+changed since the merge base, at 390×844, 820×1180 and 1280×800. A broken rule fails the check
+and names the rule, the story, the size and the measured value. The evidence bundle — one
+`report.json` holding every measured value, and a screenshot of each story at each size — lands
+in `ui-evidence/`, which is gitignored.
+
+The check reads a real browser through the `UI_PLAYWRIGHT` path. It fails, not skips, when
+Playwright, the merge base or the built `storybook-static/index.json` is missing. It measures
+against `origin/main` unless `KIT_RULES_BASE` names another base.
+
+A touch tap's zone is `--tap-min`, or the drawn control plus the `--tap-clear-x` and
+`--tap-clear-y` that its container declares when that is less, and never under `--tap-aa`. The
+check reads the four values from `src/styles/tap-zone.css` in the browser. The focus ring check
+focuses each control and measures the outline that the browser paints.
+
 ## The guidelines collection
 
 `guidelines/*.md` ships in the package and supplies the text Storybook renders; the Overview

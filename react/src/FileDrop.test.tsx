@@ -63,7 +63,7 @@ describe('FileDrop at rest', () => {
 
 describe('FileDrop while a file is over it', () => {
   it('paints the target on a drag carrying files and drops it again on leave', () => {
-    render(<FileDrop />);
+    render(<FileDrop dropLabel="Drop to upload" />);
     fireEvent.dragOver(row(), withFiles());
     expect(target()).toHaveTextContent('Drop to upload');
     fireEvent.dragLeave(row(), { relatedTarget: document.body });
@@ -86,15 +86,20 @@ describe('FileDrop while a file is over it', () => {
   });
 
   it('lets a parent that owns the region drive the target', () => {
-    const { rerender } = render(<FileDrop dragging={false} />);
+    const { rerender } = render(<FileDrop dragging={false} dropLabel="Drop to upload" />);
     fireEvent.dragOver(row(), withFiles());
     expect(target()).toBeNull();
-    rerender(<FileDrop dragging />);
+    rerender(<FileDrop dragging dropLabel="Drop to upload" />);
     expect(target()).toHaveTextContent('Drop to upload');
   });
 
+  it('paints no target words when the caller gives none', () => {
+    render(<FileDrop dragging />);
+    expect(target()).toBeNull();
+  });
+
   it('covers the region it is given, and nothing wider', () => {
-    render(<FileDrop dragging><p>Statements received</p></FileDrop>);
+    render(<FileDrop dragging dropLabel="Drop to upload"><p>Statements received</p></FileDrop>);
     expect(screen.getByText('Statements received')).toBeInTheDocument();
     expect(target()!.parentElement).toBe(row());
   });

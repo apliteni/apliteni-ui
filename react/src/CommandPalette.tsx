@@ -84,7 +84,7 @@ function useShownRows(groups: CommandGroup[], query: string, rank: boolean) {
 
 export function CommandPalette({
   open, onClose, groups, onSelect, onNavigate,
-  label, placeholder, empty, density = 'compact', hint = true,
+  label, placeholder, empty, density = 'compact', hint = false,
   rank = true, onQueryChange,
 }: CommandPaletteProps) {
   const words = useKitWords({ commandPalette: label, search: placeholder, noMatches: empty });

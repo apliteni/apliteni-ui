@@ -7,6 +7,7 @@ import * as stories from './FileDrop.stories';
 
 const MB = 1024 * 1024;
 const LIMITS = { accept: '.pdf,.png,.jpg,.jpeg', maxSize: 10 * MB, limit: 10, note: 'PDF, PNG or JPEG, up to 10 files of 10 MB each.' };
+const ZONE_WORDS = { idleLabel: 'Drag files here or paste an image, or', dropLabel: 'Drop to add files' };
 const pdf = (name: string, size = 1000) => new File([new Uint8Array(size)], name, { type: 'application/pdf' });
 const sized = (name: string, type: string, size: number) => {
   const file = new File(['x'], name, { type });
@@ -36,15 +37,22 @@ const names = (call: File[]) => call.map(file => file.name);
 
 describe('FileDrop with a list of files', () => {
   it('keeps the dashed zone above the list, with the limits once under it', () => {
-    const { rerender } = render(<FileDrop {...LIMITS} files={[]} />);
+    const { rerender } = render(<FileDrop {...LIMITS} {...ZONE_WORDS} files={[]} />);
     expect(zone()).toHaveTextContent('Drag files here or paste an image, or');
     expect(picker()).toHaveAttribute('multiple');
     expect(picker()).toHaveAccessibleDescription(LIMITS.note);
     expect(screen.queryByRole('list')).toBeNull();
     expect(screen.getAllByText(LIMITS.note)).toHaveLength(1);
-    rerender(<FileDrop {...LIMITS} files={held(3)} />);
+    rerender(<FileDrop {...LIMITS} {...ZONE_WORDS} files={held(3)} />);
     expect(zone()).toHaveTextContent('Drag files here');
     expect(zone().compareDocumentPosition(screen.getByRole('list')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('invents no zone invitation or drop words when the caller gives none', () => {
+    render(<FileDrop files={[]} />);
+    expect(zone().querySelector('.ui-file__idle')).toBeNull();
+    expect(zone().querySelector('.ui-file__drop')).toBeNull();
+    expect(picker()).toBeInTheDocument();
   });
 
   it('counts the files above the rows and names the uploads', () => {
@@ -113,7 +121,7 @@ describe('the limit, the drag and the paste', () => {
   });
 
   it('changes only the edge and the words of the zone while a file is over the list, and keeps the rows', () => {
-    render(<FileDrop {...LIMITS} files={held(3)} />);
+    render(<FileDrop {...LIMITS} {...ZONE_WORDS} files={held(3)} />);
     const row = screen.getAllByRole('listitem')[1];
     expect(dragOver(row).defaultPrevented).toBe(true);
     expect(zone()).toHaveClass('is-dragging');

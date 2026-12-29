@@ -329,7 +329,8 @@ its extension. A done file shows its size only; an uploading file writes its per
 full-width track; a refused file shows its reason on a line of its own under the name and the
 actions. Remove shows when you pass `onRemove`. Retry shows only for an error you mark `retryable` —
 a lost connection — and a too-large or wrong-type file shows Remove alone. The drop target shows
-only while a file is over the region, over the content and not in place of it. Children of
+only while a file is over the region, over the content and not in place of it. Give the target its
+words with `dropLabel`. Children of
 `FileDrop` stand above the row, inside the same region, so a whole panel can take the drop. In a
 parent that sizes to its content, the row is 420px wide or less. At a row of 352px or less the
 type tile leaves.

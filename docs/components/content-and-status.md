@@ -614,11 +614,12 @@ it. Pass `need` to say what access the user needs.
 not for an error.
 
 ```tsx
-<EmptyState variant="no-matches" actions={<Button onClick={clearFilters}>Clear filters</Button>} />
+<EmptyState variant="no-matches" title="No invoices match" actions={<Button onClick={clearFilters}>Clear filters</Button>} />
 ```
 
-`variant` is `first-run`, `no-matches`, `not-found` or `not-yet-built`, and each has default words and
-art. `title`, `sub`, `icon` and `art` replace them. The page keeps its own `h1`.
+`variant` is `first-run`, `no-matches`, `not-found` or `not-yet-built`, and each picks a default
+icon. `title` is required; `sub` adds one line of guidance. `icon` replaces the default icon and
+`art` replaces it with an illustration. The page keeps its own `h1`.
 
 ## Snippet
 

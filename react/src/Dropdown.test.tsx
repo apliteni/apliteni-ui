@@ -1044,6 +1044,22 @@ for (const [name, query, opts] of QUERIES) {
   });
 }
 
+it('renders the no-match hint only when the caller gives one', async () => {
+  const user = userEvent.setup();
+  const first = render(<Dropdown {...SEARCHABLE} />);
+  const dd = first.container.querySelector('.ui-dropdown')!;
+  await user.click(dd.querySelector('.ui-dropdown__trigger')!);
+  await user.type(dd.querySelector('.ui-dropdown__search-input')!, 'xyzzy');
+  expect(dd.querySelector('.ui-dropdown__none-hint')).toBeNull();
+  first.unmount();
+
+  const second = render(<Dropdown {...SEARCHABLE} search={{ hint: 'Try the code.' }} />);
+  const dd2 = second.container.querySelector('.ui-dropdown')!;
+  await user.click(dd2.querySelector('.ui-dropdown__trigger')!);
+  await user.type(dd2.querySelector('.ui-dropdown__search-input')!, 'xyzzy');
+  expect(dd2.querySelector('.ui-dropdown__none-hint')).toHaveTextContent('Try the code.');
+});
+
 it('the rows it leaves showing are the ones the published matcher keeps', async () => {
   // The gate above holds stored panels; this one compares the result against the rule
   // itself, so a stored panel that was wrong all along still fails.
@@ -1070,6 +1086,14 @@ it('opening puts focus in the field, on the selected row, however it was opened'
   expect(document.activeElement).toBe(field);
   expect(searchShape(dd).active).toBe('US dollar (USD)');
   expect(field.getAttribute('aria-activedescendant')).toBe(dd.querySelector('.is-active')!.id);
+});
+
+it('a tap on the search band reaches the field after it lost focus', async () => {
+  const { dd, field } = await openSearch();
+  (document.activeElement as HTMLElement).blur();
+  expect(document.activeElement).not.toBe(field);
+  fireEvent.click(dd.querySelector('.ui-dropdown__search')!);
+  expect(document.activeElement).toBe(field);
 });
 
 it('the arrows walk the rows still showing and leave focus in the field', async () => {

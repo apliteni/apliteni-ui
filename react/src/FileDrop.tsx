@@ -22,8 +22,10 @@ export type FileDropProps = {
   multiple?: boolean;
   /** Filters the system picker only; the consumer still validates the file. */
   accept?: string;
-  /** The words on the drop target. */
+  /** The words on the drop target, and the drop line of the file list's zone. */
   dropLabel?: string;
+  /** The file list zone's invitation at rest, such as "Drag files here, or paste an image, or". */
+  idleLabel?: ReactNode;
   /** The word on the remove button. */
   removeLabel?: string;
   retryLabel?: string;
@@ -54,7 +56,7 @@ const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(' ')
 
 export function FileDrop(props: FileDropProps) {
   const {
-    label = 'Upload', note, title, multiple, accept, dropLabel = 'Drop to upload',
+    label = 'Upload', note, title, multiple, accept, dropLabel,
     removeLabel, retryLabel,
     file, files, dragging, disabled, onFile, onFiles, onRemove, onRetry, children, className, focusAfterAction = false,
   } = props;
@@ -100,6 +102,6 @@ export function FileDrop(props: FileDropProps) {
         </>}
       {picker}
     </div>
-    {showTarget && <div className="ui-drop__target" aria-hidden="true">{dropLabel}</div>}
+    {showTarget && dropLabel && <div className="ui-drop__target" aria-hidden="true">{dropLabel}</div>}
   </div>;
 }
