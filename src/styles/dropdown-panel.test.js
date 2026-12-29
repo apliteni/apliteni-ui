@@ -305,6 +305,15 @@ test('the field is 13px with a mouse, and this sheet does not size it on touch',
   assert.equal(field?.tagName, 'INPUT', 'the net reaches the field through its element');
 });
 
+test('the search field wrapper is the tap wrapper, so a coarse pointer gets its layer', async () => {
+  const html = await markup(({ h, kit }) => h(kit.Dropdown, { variant: 'select', search: true, items: [{ label: 'Euro (EUR)', value: 'EUR' }] }));
+  const search = new JSDOM(html).window.document.querySelector('.ui-dropdown__search');
+  assert.ok(
+    search?.classList.contains('ui-tap'),
+    'the search field wrapper is not the kit tap wrapper, so the field keeps its own hit box and falls under the 44px floor',
+  );
+});
+
 test('the placement falls back to the number the sheet declares', () => {
   const panel = RULES.find((r) => splitSelectorList(r.selector).includes('.ui-dropdown__panel'));
   const css = parseFloat(decl(panel, '--ui-dropdown-gap'));

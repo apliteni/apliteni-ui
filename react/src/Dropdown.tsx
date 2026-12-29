@@ -880,7 +880,7 @@ export function Dropdown({
             {/* The field is a combobox that owns the list; the rows stay options, and
                 the one Enter would pick is named by aria-activedescendant, so focus
                 never leaves the field while the reader types. */}
-            <div className="ui-dropdown__search">
+            <div className="ui-dropdown__search ui-tap">
               <Glyph name="search" className="ui-dropdown__search-ic" hidden />
               <input
                 className="ui-dropdown__search-input"
