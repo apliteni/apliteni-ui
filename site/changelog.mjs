@@ -4,6 +4,7 @@ export const RELEASES = [
     changes: [
       ['fixed', 'A disabled `Input`, `Select` and `Textarea` take a grey fill of their own, `--disabled-surface-field`, in the light and the dark theme. Buttons, tiles and dropdowns keep their disabled fill. ([#1262](https://github.com/apliteni/apliteni-ui/pull/1262))', ['Input', 'Select', 'Textarea']],
       ['changed', '`EmptyState`, `Success`, `FileDrop` and `CommandPalette` no longer show default words. Each shows its helper, description, hint or target text only when the caller gives it. ([#1264](https://github.com/apliteni/apliteni-ui/pull/1264))', ['EmptyState', 'Success', 'FileDrop', 'CommandPalette']],
+      ['changed', 'Action: give `title` to each `EmptyState` and each `Success`, and give `label` to each `Success` `countdown`. These props are now required, so a TypeScript caller that leaves one out does not compile. ([#1264](https://github.com/apliteni/apliteni-ui/pull/1264))', ['EmptyState', 'Success']],
       ['changed', 'The kit docs run on Storybook 11.1.0, with the Storybook agent skills for component docs, stories, story tests and UI review. ([#1263](https://github.com/apliteni/apliteni-ui/pull/1263))', []],
     ],
   },
