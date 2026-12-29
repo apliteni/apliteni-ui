@@ -1,13 +1,8 @@
-// The kit rule table behind scripts/kit-rules.mjs. Each rule is one numbered
-// floor from the declared system, and its probe is the in-page measurement that
-// reads whether a rendered story holds it. Each probe is self-contained, so the
-// browser gate can evaluate it with no reference to this module; the pure
-// helpers beside it are the changed-story mapping and the report lines.
-//
 // why: docs/foundations.md#a-field-is-16px-on-a-touch-screen
 import {
   FIELD_MIN, TARGET_MIN, TAP_MIN, RING_MIN, DISABLED_MIN, TAP_EXEMPT,
 } from '../../stories/guidelines/_accessibility-floor.js';
+import { parseColour, luminance, ratio, hasOwnText } from '../../stories/lib/contrast.js';
 
 export const SIZES = [
   { name: 'phone', width: 390, height: 844 },
@@ -15,47 +10,101 @@ export const SIZES = [
   { name: 'laptop', width: 1280, height: 800 },
 ];
 
-// A field a reader types into, on a coarse pointer. The kit's own net sizes
-// these to 16px; a story that shrinks one below that is the break this probe
-// reports. why: guidelines/accessibility-floor.md#touch-field-text
+const TYPELESS = ['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit'];
+const INTERACTIVE = [
+  'button', 'a[href]', 'input', 'select', 'textarea', 'summary',
+  '[role="button"]', '[role="link"]', '[role="tab"]', '[role="switch"]',
+  '[role="checkbox"]', '[role="radio"]', '[role="menuitem"]', '[role="option"]',
+  '[role="menuitemcheckbox"]', '[role="menuitemradio"]',
+].join(', ');
+const FOCUSABLE = `${INTERACTIVE}, [tabindex], [contenteditable="true"]`;
+const PAPER = [255, 255, 255, 1];
+
+const describe = (el) => {
+  const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/)[0] : '';
+  const label = (el.getAttribute('aria-label') || (el.textContent || '').replace(/\s+/g, ' ').trim()).slice(0, 32);
+  return [el.tagName.toLowerCase(), cls ? `.${cls}` : '', label ? `"${label}"` : ''].filter(Boolean).join(' ');
+};
+
+const shown = (el) => {
+  const cs = getComputedStyle(el);
+  if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+  if (Number(cs.opacity || '1') === 0) return false;
+  return !el.closest('[hidden], [aria-hidden="true"], [inert]');
+};
+
+const drawn = (el) => {
+  const box = el.getBoundingClientRect();
+  return box.width >= 1 || box.height >= 1;
+};
+
+const unavailable = (el) => el.disabled || el.getAttribute('aria-disabled') === 'true';
+
+const factor = (token) => (String(token).endsWith('%') ? parseFloat(token) / 100 : parseFloat(token));
+
+const effectiveScale = (el) => {
+  let combined = new DOMMatrixReadOnly();
+  let zoom = 1;
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    const cs = getComputedStyle(n);
+    let own = new DOMMatrixReadOnly();
+    if (cs.scale && cs.scale !== 'none') {
+      const [sx, sy = sx, sz = 1] = cs.scale.trim().split(/\s+/).map(factor);
+      own = own.scale(sx, sy, sz);
+    }
+    if (cs.transform && cs.transform !== 'none') own = own.multiply(new DOMMatrixReadOnly(cs.transform));
+    combined = own.multiply(combined);
+    const z = factor(cs.zoom);
+    if (Number.isFinite(z) && z > 0) zoom *= z;
+  }
+  return zoom * Math.min(
+    Math.hypot(combined.m11, combined.m12, combined.m13),
+    Math.hypot(combined.m21, combined.m22, combined.m23),
+  );
+};
+
+const over = (src, dst) => {
+  const a = src[3] + dst[3] * (1 - src[3]);
+  if (a === 0) return [0, 0, 0, 0];
+  return [0, 1, 2].map((i) => (src[i] * src[3] + dst[i] * dst[3] * (1 - src[3])) / a).concat(a);
+};
+
+const seen = (node, ink, inside) => {
+  let px = ink || [0, 0, 0, 0];
+  for (let n = node; n && n.nodeType === 1; n = n.parentElement) {
+    const cs = getComputedStyle(n);
+    if (cs.backgroundImage && cs.backgroundImage !== 'none') return 'image';
+    const fill = parseColour(cs.backgroundColor);
+    if (!fill) return 'unreadable';
+    if (n !== node || inside) px = over(px, fill);
+    const alpha = parseFloat(cs.opacity);
+    if (Number.isFinite(alpha) && alpha < 1) px = [px[0], px[1], px[2], px[3] * alpha];
+  }
+  return over(px, PAPER);
+};
+
+const contrast = (node, ink, inside) => {
+  if (!ink) return 'unreadable';
+  const fg = seen(node, ink, inside);
+  const bg = seen(node, null, inside);
+  if (typeof fg === 'string') return fg;
+  if (typeof bg === 'string') return bg;
+  return ratio(fg, bg);
+};
+
+const reading = (target, r, bound) => (typeof r === 'string'
+  ? { target, value: r, pass: false }
+  : { target, value: Math.round(r * 100) / 100, pass: r >= bound - 0.01 });
+
 export const fieldTextProbe = (config) => {
-  const bound = config.bound;
-  const TYPELESS = ['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit'];
-  const describe = (el) => {
-    const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/)[0] : '';
-    const label = (el.getAttribute('aria-label') || (el.textContent || '').replace(/\s+/g, ' ').trim()).slice(0, 32);
-    return [el.tagName.toLowerCase(), cls ? `.${cls}` : '', label ? `"${label}"` : ''].filter(Boolean).join(' ');
-  };
-  const scale = (el) => {
-    const mats = [];
-    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
-      const t = getComputedStyle(n).transform;
-      if (t && t !== 'none') mats.push(new DOMMatrixReadOnly(t));
-    }
-    let combined = null;
-    for (let i = mats.length - 1; i >= 0; i -= 1) {
-      combined = combined ? combined.multiply(mats[i]) : mats[i];
-    }
-    if (!combined) return 1;
-    return Math.min(
-      Math.hypot(combined.m11, combined.m12, combined.m13),
-      Math.hypot(combined.m21, combined.m22, combined.m23),
-    );
-  };
   const measured = [];
   for (const el of document.querySelectorAll('input, select, textarea')) {
     if (el.tagName === 'INPUT' && TYPELESS.includes((el.getAttribute('type') || 'text').toLowerCase())) continue;
-    const cs = getComputedStyle(el);
-    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-    if (Number(cs.opacity || '1') === 0) continue;
-    if (el.disabled || el.getAttribute('aria-disabled') === 'true') continue;
-    if (el.closest('[hidden], [aria-hidden="true"], [inert]')) continue;
-    const box = el.getBoundingClientRect();
-    if (box.width < 1 && box.height < 1) continue;
-    const size = parseFloat(cs.fontSize);
+    if (!shown(el) || unavailable(el) || !drawn(el)) continue;
+    const size = parseFloat(getComputedStyle(el).fontSize);
     if (!Number.isFinite(size)) continue;
-    const effective = Math.round(size * scale(el) * 100) / 100;
-    measured.push({ target: describe(el), value: effective, pass: effective >= bound - 0.5 });
+    const effective = Math.round(size * effectiveScale(el) * 100) / 100;
+    measured.push({ target: describe(el), value: effective, pass: effective >= config.bound - 0.5 });
   }
   return measured;
 };
@@ -68,17 +117,6 @@ export const fieldTextProbe = (config) => {
 export const targetSizeProbe = (config) => {
   const bound = config.bound;
   const exempt = config.exempt || [];
-  const INTERACTIVE = [
-    'button', 'a[href]', 'input', 'select', 'textarea', 'summary',
-    '[role="button"]', '[role="link"]', '[role="tab"]', '[role="switch"]',
-    '[role="checkbox"]', '[role="radio"]', '[role="menuitem"]', '[role="option"]',
-    '[role="menuitemcheckbox"]', '[role="menuitemradio"]',
-  ].join(', ');
-  const describe = (el) => {
-    const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/)[0] : '';
-    const label = (el.getAttribute('aria-label') || (el.textContent || '').replace(/\s+/g, ' ').trim()).slice(0, 32);
-    return [el.tagName.toLowerCase(), cls ? `.${cls}` : '', label ? `"${label}"` : ''].filter(Boolean).join(' ');
-  };
   const pseudoHit = (el) => {
     let w = 0;
     let h = 0;
@@ -105,11 +143,8 @@ export const targetSizeProbe = (config) => {
   const measured = [];
   for (const el of document.querySelectorAll(INTERACTIVE)) {
     if (exempt.some((sel) => el.closest(sel))) continue;
+    if (!shown(el) || unavailable(el)) continue;
     const cs = getComputedStyle(el);
-    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-    if (Number(cs.opacity || '1') === 0) continue;
-    if (el.disabled || el.getAttribute('aria-disabled') === 'true') continue;
-    if (el.closest('[hidden], [aria-hidden="true"], [inert]')) continue;
     const box = el.getBoundingClientRect();
     const pseudo = pseudoHit(el);
     const w = Math.max(box.width, pseudo.w);
@@ -124,149 +159,54 @@ export const targetSizeProbe = (config) => {
 };
 
 export const ringContrastProbe = (config) => {
-  const bound = config.bound;
-  const parseColour = (value) => {
-    if (!value) return null;
-    const s = String(value).trim();
-    let m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,/\s]+([\d.%]+))?\s*\)$/.exec(s);
-    if (m) return [+m[1], +m[2], +m[3], m[4] == null ? 1 : (m[4].endsWith('%') ? parseFloat(m[4]) / 100 : +m[4])];
-    m = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\s*\)$/.exec(s);
-    if (m) return [+m[1] * 255, +m[2] * 255, +m[3] * 255, m[4] == null ? 1 : +m[4]];
-    m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s);
-    if (m) {
-      const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join('') : m[1];
-      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), 1];
-    }
-    if (s === 'transparent') return [0, 0, 0, 0];
-    return null;
-  };
-  const composite = (fg, bg) => [0, 1, 2].map((i) => fg[i] * fg[3] + bg[i] * (1 - fg[3])).concat(1);
-  const luminance = (c) => {
-    const f = (x) => { const v = x / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
-    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
-  };
-  const ratio = (a, b) => {
-    const [hi, lo] = [luminance(a), luminance(b)].sort((p, q) => q - p);
-    return (hi + 0.05) / (lo + 0.05);
-  };
-  const ground = (el) => {
-    const layers = [];
-    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
-      const cs = getComputedStyle(n);
-      if (cs.backgroundImage && cs.backgroundImage !== 'none') return 'IMAGE';
-      const c = parseColour(cs.backgroundColor);
-      if (c && c[3] > 0) { layers.push(c); if (c[3] >= 0.999) break; }
-    }
-    const last = layers[layers.length - 1];
-    if (!last || last[3] < 0.999) layers.push(parseColour(getComputedStyle(document.body).backgroundColor) || [255, 255, 255, 1]);
-    let bg = layers.pop();
-    while (layers.length) bg = composite(layers.pop(), bg);
-    return bg;
-  };
-  const describe = (el) => {
-    const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/)[0] : '';
-    const label = (el.getAttribute('aria-label') || (el.textContent || '').replace(/\s+/g, ' ').trim()).slice(0, 32);
-    return [el.tagName.toLowerCase(), cls ? `.${cls}` : '', label ? `"${label}"` : ''].filter(Boolean).join(' ');
-  };
-  const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"], '
-    + '[role="button"], [role="link"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], '
-    + '[role="menuitem"], [role="option"], [role="menuitemcheckbox"], [role="menuitemradio"]';
   const shared = getComputedStyle(document.documentElement).getPropertyValue('--ring-color').trim();
   const measured = [];
   for (const el of document.querySelectorAll(FOCUSABLE)) {
-    const cs = getComputedStyle(el);
-    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-    if (Number(cs.opacity || '1') === 0) continue;
-    if (el.disabled || el.getAttribute('aria-disabled') === 'true') continue;
-    if (el.closest('[hidden], [aria-hidden="true"], [inert]')) continue;
-    const box = el.getBoundingClientRect();
-    if (box.width < 1 && box.height < 1) continue;
-    const colour = parseColour(cs.getPropertyValue('--ring-color').trim()) || parseColour(shared);
-    if (!colour) continue;
-    const bg = ground(el.parentElement || el);
-    if (bg === 'IMAGE') continue;
-    const r = ratio(composite(colour, bg), bg);
-    measured.push({ target: describe(el), value: Math.round(r * 100) / 100, pass: r >= bound - 0.01 });
+    if (!shown(el) || unavailable(el) || !drawn(el)) continue;
+    const ring = parseColour(getComputedStyle(el).getPropertyValue('--ring-color').trim()) || parseColour(shared);
+    const r = contrast(el, ring, false);
+    if (r === 'image') continue;
+    measured.push(reading(describe(el), r, config.bound));
   }
   return measured;
 };
 
 export const disabledContrastProbe = (config) => {
-  const bound = config.bound;
-  const parseColour = (value) => {
-    if (!value) return null;
-    const s = String(value).trim();
-    let m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,/\s]+([\d.%]+))?\s*\)$/.exec(s);
-    if (m) return [+m[1], +m[2], +m[3], m[4] == null ? 1 : (m[4].endsWith('%') ? parseFloat(m[4]) / 100 : +m[4])];
-    m = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\s*\)$/.exec(s);
-    if (m) return [+m[1] * 255, +m[2] * 255, +m[3] * 255, m[4] == null ? 1 : +m[4]];
-    m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s);
-    if (m) {
-      const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join('') : m[1];
-      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), 1];
-    }
-    if (s === 'transparent') return [0, 0, 0, 0];
-    return null;
-  };
-  const composite = (fg, bg) => [0, 1, 2].map((i) => fg[i] * fg[3] + bg[i] * (1 - fg[3])).concat(1);
-  const luminance = (c) => {
-    const f = (x) => { const v = x / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
-    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
-  };
-  const ratio = (a, b) => {
-    const [hi, lo] = [luminance(a), luminance(b)].sort((p, q) => q - p);
-    return (hi + 0.05) / (lo + 0.05);
-  };
-  const ground = (el) => {
-    const layers = [];
-    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
-      const cs = getComputedStyle(n);
-      if (cs.backgroundImage && cs.backgroundImage !== 'none') return 'IMAGE';
-      const c = parseColour(cs.backgroundColor);
-      if (c && c[3] > 0) { layers.push(c); if (c[3] >= 0.999) break; }
-    }
-    const last = layers[layers.length - 1];
-    if (!last || last[3] < 0.999) layers.push(parseColour(getComputedStyle(document.body).backgroundColor) || [255, 255, 255, 1]);
-    let bg = layers.pop();
-    while (layers.length) bg = composite(layers.pop(), bg);
-    return bg;
-  };
-  const describe = (el) => {
-    const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/)[0] : '';
-    const label = (el.getAttribute('aria-label') || (el.textContent || '').replace(/\s+/g, ' ').trim()).slice(0, 32);
-    return [el.tagName.toLowerCase(), cls ? `.${cls}` : '', label ? `"${label}"` : ''].filter(Boolean).join(' ');
-  };
-  const hasOwnText = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
   const measured = [];
   for (const el of document.querySelectorAll('[disabled], [aria-disabled="true"], .is-disabled')) {
-    const cs = getComputedStyle(el);
-    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-    if (Number(cs.opacity || '1') === 0) continue;
-    if (el.getAttribute('aria-busy') === 'true') continue;
-    if (el.closest('[hidden], [aria-hidden="true"], [inert]')) continue;
-    let alpha = parseFloat(cs.opacity || '1');
-    for (let n = el.parentElement; n && n.nodeType === 1; n = n.parentElement) {
-      const o = parseFloat(getComputedStyle(n).opacity || '1');
-      if (Number.isFinite(o) && o < 1) alpha *= o;
-    }
-    const bg = ground(el.parentElement || el);
-    if (bg === 'IMAGE') continue;
-    const subjects = [el, ...[...el.querySelectorAll('*')].filter(hasOwnText)];
-    for (const t of subjects) {
-      const tcs = getComputedStyle(t);
-      const ink = parseColour(tcs.color);
-      if (!ink) continue;
-      const own = ground(t);
-      if (own === 'IMAGE') continue;
-      const fade = (c) => [c[0], c[1], c[2], (c[3] ?? 1) * alpha];
-      const paintedBg = composite(fade(own), bg);
-      const paintedFg = composite(fade([ink[0], ink[1], ink[2], ink[3] ?? 1]), paintedBg);
-      const r = ratio(paintedFg, paintedBg);
-      measured.push({ target: describe(t), value: Math.round(r * 100) / 100, pass: r >= bound - 0.01 });
+    if (!shown(el) || el.getAttribute('aria-busy') === 'true') continue;
+    for (const t of [el, ...[...el.querySelectorAll('*')].filter(hasOwnText)]) {
+      const r = contrast(t, parseColour(getComputedStyle(t).color), true);
+      if (r === 'image') continue;
+      measured.push(reading(describe(t), r, config.bound));
     }
   }
   return measured;
 };
+
+const PROBES = { fieldTextProbe, targetSizeProbe, ringContrastProbe, disabledContrastProbe };
+
+export const measure = (rules) => Object.fromEntries(rules.map((rule) => [rule.id, PROBES[rule.probe](rule)]));
+
+const PAGE = {
+  parseColour, luminance, ratio, hasOwnText,
+  TYPELESS, INTERACTIVE, FOCUSABLE, PAPER,
+  describe, shown, drawn, unavailable, factor, effectiveScale, over, seen, contrast, reading,
+  ...PROBES,
+};
+
+export const pageScript = () => [
+  'window.kitRules = (() => {',
+  ...Object.entries(PAGE).map(([name, value]) => `const ${name} = ${typeof value === 'function' ? value : JSON.stringify(value)};`),
+  `const PROBES = { ${Object.keys(PROBES).join(', ')} };`,
+  `const measure = ${measure};`,
+  'return { measure };',
+  '})();',
+].join('\n');
+
+export const pageRules = () => RULES.map((rule) => ({
+  id: rule.id, bound: rule.bound, exempt: rule.exempt, probe: rule.probe.name,
+}));
 
 export const RULES = [
   { id: 'target-size', title: 'Minimum target size', bound: TARGET_MIN, unit: 'px',

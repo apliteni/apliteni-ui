@@ -4,14 +4,17 @@
 // is its test drive on the PR. why: docs/contributing.md
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { installDomGlobals } from '../stories/lib/contrast.js';
 import {
   SIZES, RULES, repoPath, changedStoryIds, findingLine, fieldTextProbe, targetSizeProbe,
-  ringContrastProbe, disabledContrastProbe, renderFailure, storyRendered,
+  ringContrastProbe, disabledContrastProbe, renderFailure, storyRendered, measure, pageRules, pageScript,
 } from './lib/kit-rules.js';
 import { TAP_EXEMPT } from '../stories/guidelines/_accessibility-floor.js';
 
@@ -23,7 +26,7 @@ const root = path.resolve(here, '..');
  * read from data attributes; a zero attribute is the "drawn at 0x0" state a
  * visually hidden control reaches. */
 const withDom = (html, fn) => {
-  const dom = new JSDOM(`<!doctype html><html><body>${html}</body></html>`, { pretendToBeVisual: true });
+  const dom = new JSDOM(`<!doctype html><html><body>${html}</body></html>`, { pretendToBeVisual: true, runScripts: 'outside-only' });
   const win = dom.window;
   win.Element.prototype.getBoundingClientRect = function () {
     const w = this.hasAttribute('data-w') ? parseFloat(this.getAttribute('data-w')) : 20;
@@ -31,7 +34,7 @@ const withDom = (html, fn) => {
     return { x: 0, y: 0, top: 0, left: 0, right: w, bottom: h, width: w, height: h, toJSON: () => ({}) };
   };
   installDomGlobals(win);
-  return fn();
+  return fn(win);
 };
 
 test('the three sizes are the phone, tablet and laptop the design review reads', () => {
@@ -120,6 +123,24 @@ test('the field probe reads the effective size a transform leaves', () => {
   assert.equal(full.pass, true);
 });
 
+test('the field probe reads the effective size the scale and zoom properties leave', () => {
+  const measured = withDom(`
+    <div style="scale: 0.5"><input style="font-size:16px" aria-label="Ancestor scale"></div>
+    <input style="font-size:16px; scale: 0.5" aria-label="Own scale">
+    <div style="scale: 2 0.5"><input style="font-size:16px" aria-label="Uneven scale"></div>
+    <div style="scale: 2"><input style="font-size:16px; transform: scale(0.25)" aria-label="Both"></div>
+    <div style="zoom: 0.5"><input style="font-size:16px" aria-label="Zoomed"></div>
+  `, () => fieldTextProbe({ bound: 16 }));
+  const value = (label) => measured.find((m) => m.target.includes(label)).value;
+  assert.equal(measured.length, 5);
+  assert.equal(value('Ancestor scale'), 8, 'a 16px field inside scale: 0.5 renders 8px');
+  assert.equal(value('Own scale'), 8, 'a 16px field with its own scale: 0.5 renders 8px');
+  assert.equal(value('Uneven scale'), 8, 'the shorter axis of scale: 2 0.5 decides');
+  assert.equal(value('Both'), 8, 'the scale property and the transform multiply');
+  assert.equal(value('Zoomed'), 8, 'a 16px field inside zoom: 0.5 renders 8px');
+  assert.ok(measured.every((m) => !m.pass));
+});
+
 test('the target probe holds a definite control to the floor and spares an inline link', () => {
   const measured = withDom(`
     <button data-w="20" data-h="20" style="display:inline-block">B</button>
@@ -185,6 +206,42 @@ test('the disabled probe reads a disabled label against its ground', () => {
   assert.equal(measured.find((m) => m.target.includes('Readable')).pass, true, 'dark text clears 3:1');
 });
 
+test('the disabled probe fades a label by every opacity between it and the page', () => {
+  const measured = withDom(`
+    <div style="background-color: rgb(255, 255, 255)">
+      <button disabled aria-label="Faded" style="color: rgb(0, 0, 0); background-color: rgb(255, 255, 255)"><span style="opacity: 0.1">Faded</span></button>
+      <button disabled aria-label="Deep" style="color: rgb(0, 0, 0); background-color: rgb(255, 255, 255)"><span style="opacity: 0.5"><b style="opacity: 0.2">Deep</b></span></button>
+      <button disabled aria-label="Whole" style="color: rgb(0, 0, 0); background-color: rgb(255, 255, 255)"><span>Whole</span></button>
+    </div>
+  `, () => disabledContrastProbe({ bound: 3 }));
+  const label = (text) => measured.find((m) => m.target === `span "${text}"` || m.target === `b "${text}"`);
+  assert.equal(label('Faded').pass, false, 'a black label at opacity 0.1 on white is under 3:1');
+  assert.equal(label('Deep').pass, false, 'a label inside opacity 0.5 and 0.2 is at 0.1 and under 3:1');
+  assert.equal(label('Whole').pass, true, 'a black label with no fade clears 3:1');
+  assert.equal(label('Whole').value, 21);
+});
+
+test('the page script measures each rule with no reference to this module', () => {
+  const html = `
+    <div style="background-color: rgb(255, 255, 255)">
+      <input style="font-size:14px" aria-label="Field">
+      <button data-w="20" data-h="20" style="display:inline-block; --ring-color: #1a1a1a">Small</button>
+      <button disabled style="color: rgb(180, 180, 180)">Dim</button>
+    </div>`;
+  const direct = withDom(html, () => measure(pageRules()));
+  const paged = withDom(html, (win) => {
+    win.eval(pageScript());
+    return JSON.parse(JSON.stringify(win.kitRules.measure(pageRules())));
+  });
+  assert.deepEqual(paged, direct, 'the page script and the module read the same values');
+  assert.deepEqual(Object.keys(paged), RULES.map((r) => r.id));
+  assert.equal(paged['touch-field-size'].length, 1, 'one field');
+  assert.equal(paged['target-size'].length, 2, 'the field and the enabled button');
+  assert.equal(paged['ring-contrast'].length, 2, 'the field and the enabled button take focus');
+  assert.equal(paged['disabled-legibility'].length, 1, 'one disabled label');
+  assert.equal(paged['disabled-legibility'][0].pass, false);
+});
+
 test('a render phase other than finished is a failure', () => {
   assert.equal(renderFailure('finished'), null);
   assert.equal(renderFailure('errored'), 'render errored');
@@ -199,13 +256,86 @@ test('storyRendered reads the story root or a portal, not the chrome', () => {
   assert.equal(withDom('<div class="ui-modal">portal</div>', () => storyRendered()), true);
 });
 
-test('the browser half fails when the merge base cannot be resolved', () => {
-  const r = spawnSync(process.execPath, [path.join(here, 'kit-rules.mjs')], {
-    cwd: root,
-    env: { ...process.env, KIT_RULES_BASE: 'origin/no-such-branch-1261' },
-    encoding: 'utf8',
-    timeout: 30000,
-  });
-  assert.equal(r.status, 1, `expected exit 1, got ${r.status}: ${r.stderr}`);
-  assert.match(r.stderr, /no merge base/);
+const FAKE_GIT = `#!/bin/sh
+case "$1" in
+  merge-base) [ "$FAKE_GIT_FAIL" = merge-base ] && { echo 'fatal: no merge base' >&2; exit 1; }; echo base0 ;;
+  rev-parse) [ "$FAKE_GIT_FAIL" = head ] && { echo 'fatal: bad HEAD' >&2; exit 128; }; echo head0 ;;
+  diff) [ "$FAKE_GIT_FAIL" = diff ] && { echo 'fatal: bad diff' >&2; exit 128; }; echo stories/fake.stories.js ;;
+  *) exit 2 ;;
+esac
+`;
+
+const FAKE_PLAYWRIGHT = `
+const page = {
+  goto: async () => {},
+  waitForFunction: async () => {},
+  screenshot: async () => {},
+  keyboard: { press: async () => {} },
+  evaluate: async (fn, arg) => {
+    const source = String(fn);
+    if (source.includes('currentRender')) return process.env.FAKE_PHASE;
+    if (source.includes('storybook-root')) return true;
+    if (source.includes('kitRules.measure')) return Object.fromEntries(arg.map((r) => [r.id, []]));
+    return undefined;
+  },
+};
+const context = { newPage: async () => page, close: async () => {} };
+export const chromium = { launch: async () => ({ newContext: async () => context, close: async () => {} }) };
+`;
+
+const run = promisify(execFile);
+
+const runCli = async (env) => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'kit-rules-cli-'));
+  try {
+    writeFileSync(path.join(dir, 'git'), FAKE_GIT);
+    chmodSync(path.join(dir, 'git'), 0o755);
+    writeFileSync(path.join(dir, 'playwright.mjs'), FAKE_PLAYWRIGHT);
+    writeFileSync(path.join(dir, 'index.json'), JSON.stringify({ entries: {
+      'fake--one': { type: 'story', id: 'fake--one', title: 'Fake', name: 'One', importPath: './stories/fake.stories.js' },
+    } }));
+    const options = {
+      cwd: root,
+      env: {
+        ...process.env,
+        PATH: `${dir}${path.delimiter}${process.env.PATH}`,
+        KIT_RULES_STORYBOOK: dir,
+        KIT_RULES_OUT: path.join(dir, 'out'),
+        UI_PLAYWRIGHT: path.join(dir, 'playwright.mjs'),
+        FAKE_PHASE: 'finished',
+        ...Object.fromEntries(Object.entries(env).map(([k, v]) => [k, v.replace('<dir>', dir)])),
+      },
+      encoding: 'utf8',
+      timeout: 30000,
+    };
+    const r = await run(process.execPath, [path.join(here, 'kit-rules.mjs')], options)
+      .then((out) => ({ ...out, status: 0 }), (err) => ({ stdout: err.stdout, stderr: err.stderr, status: err.code }));
+    let report = null;
+    try { report = JSON.parse(readFileSync(path.join(dir, 'out', 'report.json'), 'utf8')); } catch { report = null; }
+    return { ...r, report };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+test('the browser half measures each changed story with every input, and fails on each missing one', async () => {
+  const cases = [
+    { name: 'no merge base', env: { FAKE_GIT_FAIL: 'merge-base' }, stderr: /no merge base with .*fatal: no merge base/ },
+    { name: 'no HEAD', env: { FAKE_GIT_FAIL: 'head' }, stderr: /cannot resolve HEAD: fatal: bad HEAD/ },
+    { name: 'no diff', env: { FAKE_GIT_FAIL: 'diff' }, stderr: /cannot list changed files against base0: fatal: bad diff/ },
+    { name: 'no build', env: { KIT_RULES_STORYBOOK: '<dir>/none' }, stderr: /index\.json is missing/, error: /index\.json is missing/ },
+    { name: 'no Playwright', env: { UI_PLAYWRIGHT: '<dir>/none.mjs' }, stderr: /no Playwright/, error: /no Playwright/ },
+    { name: 'a failed render', env: { FAKE_PHASE: 'errored' }, stderr: /fake--one at 390x844 did not render, so it was not measured: render errored/ },
+  ];
+  const [whole, ...results] = await Promise.all([{}, ...cases.map((c) => c.env)].map(runCli));
+  assert.equal(whole.status, 0, whole.stderr);
+  assert.match(whole.stdout, /measured 1 changed stories at 3 sizes/);
+  assert.equal(whole.report.results.length, 3);
+  assert.deepEqual(Object.keys(whole.report.results[0].rules), RULES.map((rule) => rule.id));
+  for (const [i, c] of cases.entries()) {
+    const r = results[i];
+    assert.equal(r.status, 1, `${c.name}: expected exit 1, got ${r.status}: ${r.stderr}`);
+    assert.match(r.stderr, c.stderr, c.name);
+    if (c.error) assert.match(r.report.error, c.error, `${c.name}: the report names the cause`);
+  }
 });

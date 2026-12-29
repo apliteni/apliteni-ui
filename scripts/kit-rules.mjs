@@ -10,12 +10,15 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SIZES, RULES, changedStoryIds, findingLine, repoPath, renderFailure, storyRendered } from './lib/kit-rules.js';
+import {
+  SIZES, RULES, changedStoryIds, findingLine, pageRules, pageScript, repoPath, renderFailure, storyRendered,
+} from './lib/kit-rules.js';
 import { settle } from './evidence/settle.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const EVIDENCE = process.env.KIT_RULES_OUT || path.join(ROOT, 'ui-evidence');
+const STORYBOOK = process.env.KIT_RULES_STORYBOOK || path.join(ROOT, 'storybook-static');
 
 const git = (args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
 
@@ -51,7 +54,7 @@ const report = {
   screenshots: [],
 };
 
-const indexFile = path.join(ROOT, 'storybook-static', 'index.json');
+const indexFile = path.join(STORYBOOK, 'index.json');
 if (!existsSync(indexFile)) {
   mkdirSync(EVIDENCE, { recursive: true });
   report.error = 'storybook-static/index.json is missing — run `npm run build-storybook` first';
@@ -96,7 +99,7 @@ const serve = (root) => new Promise((resolve, reject) => {
   proc.once('error', reject);
 });
 
-const server = await serve(path.join(ROOT, 'storybook-static'));
+const server = await serve(STORYBOOK);
 
 // Stable text metrics, so a width measured here is the width measured next time.
 const RASTER = ['--font-render-hinting=none', '--disable-lcd-text', '--disable-gpu',
@@ -147,9 +150,11 @@ try {
           story: story.id, size: `${size.width}x${size.height}`,
           path: path.relative(ROOT, shot),
         });
+        await page.evaluate(pageScript());
+        const all = await page.evaluate((rules) => window.kitRules.measure(rules), pageRules());
         const byRule = {};
         for (const rule of RULES) {
-          const measured = await page.evaluate(rule.probe, { bound: rule.bound, exempt: rule.exempt });
+          const measured = all[rule.id];
           byRule[rule.id] = {
             source: rule.source,
             measured: measured.map(({ target, value }) => ({ target, value })),
