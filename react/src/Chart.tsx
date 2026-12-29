@@ -287,9 +287,7 @@ const PHONE_MAX = 560;
  *  scroll into view ends well inside it. A scroll that never stops cannot keep
  *  the hold on. */
 const HOLD_LIMIT = 1000;
-/** How long a scroll that moves the chart must stay still before the hold ends:
- *  the readout stays open through a smooth scroll into view even when its frames
- *  leave gaps with no scroll event, and ends once the page has settled. */
+// Why: a smooth scroll into view can leave gaps of more than two frames with no scroll event.
 const HOLD_SETTLE = 100;
 /** The keys a browser scrolls the page with when nothing takes them. */
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
@@ -1043,8 +1041,6 @@ export function Chart(props: ChartProps) {
     if (revealing.current) return;
     revealing.current = true;
     const doc = view.document;
-    // A scroll that moves the chart restarts the settle wait; the wait ends the
-    // hold only after the page has been still for HOLD_SETTLE.
     let settled = 0;
     const moved = (event: globalThis.Event) => {
       if (!movesChart(event)) return;

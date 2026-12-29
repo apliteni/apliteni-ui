@@ -1951,17 +1951,21 @@ it('opens the keyboard readout on a column in view when the plot opens at its en
 // scrollLeft is written, so this fires the events and mocks the boxes the
 // re-place reads. A design review of 9924a393: the browser's move of the frame
 // into view on Tab closed the readout that the focus opened. That move ends
-// when the page is still, and the reader's scroll after it closes the readout.
-// Limits: JSDOM moves no page.
-it('keeps the keyboard readout open when the chart\'s own plot scrolls, and closes it on a page scroll', async () => {
-  const user = userEvent.setup();
-  const held = heldHold();
+// 100 ms after its last scroll, and the reader's scroll after it closes the
+// readout. Limits: JSDOM moves no page, and the fake clock runs only the timers.
+it('keeps the keyboard readout open when the chart\'s own plot scrolls, and closes it on a page scroll', () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  onTestFinished(() => { vi.useRealTimers(); });
   const { container } = months();
-  await tabToFrame(user);
-  fireEvent.scroll(document);
-  expect(screen.getByRole('tooltip'), 'the move of the frame into view keeps the readout').toHaveClass('is-open');
+  const tip = () => screen.queryByRole('tooltip');
+  act(() => { frame().focus(); });
+  for (const gap of [0, 60, 60, 99]) {
+    act(() => { vi.advanceTimersByTime(gap); });
+    fireEvent.scroll(document);
+    expect(tip(), `a page scroll ${gap} ms after the last is the move of the frame into view`).toHaveClass('is-open');
+  }
   fireEvent.keyDown(frame(), { key: 'ArrowRight' });
-  expect(screen.getByRole('tooltip')).toHaveClass('is-open');
+  expect(tip()).toHaveClass('is-open');
 
   const scroller = container.querySelector('.ui-chart__scroll')!;
   const anchor = container.querySelector('[data-anchor="income-1"]')!;
@@ -1971,12 +1975,14 @@ it('keeps the keyboard readout open when the chart\'s own plot scrolls, and clos
     { left: 50, right: 60, top: 0, bottom: 10, width: 10, height: 10, x: 50, y: 0, toJSON: () => ({}) } as DOMRect);
 
   fireEvent.scroll(scroller);
-  expect(screen.getByRole('tooltip'), 'the chart\'s own plot scroll keeps the readout open').toHaveClass('is-open');
+  expect(tip(), 'the chart\'s own plot scroll keeps the readout open').toHaveClass('is-open');
 
-  held.drain();
+  act(() => { vi.advanceTimersByTime(99); });
+  expect(tip(), '99 ms after the last page scroll the hold is on').toHaveClass('is-open');
+  act(() => { vi.advanceTimersByTime(1); });
+  expect(tip(), 'the end of the hold at 100 ms keeps the readout open').toHaveClass('is-open');
   fireEvent.scroll(document);
-  expect(screen.queryByRole('tooltip'), 'a page scroll still closes the readout').toBeNull();
-  held.restore();
+  expect(tip(), 'the next page scroll closes the readout').toBeNull();
   vi.restoreAllMocks();
 });
 
