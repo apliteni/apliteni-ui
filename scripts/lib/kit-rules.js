@@ -34,6 +34,15 @@ const shown = (el) => {
   return !el.closest('[hidden], [aria-hidden="true"], [inert]');
 };
 
+const painted = (el) => {
+  if (getComputedStyle(el).visibility === 'hidden') return false;
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    const cs = getComputedStyle(n);
+    if (cs.display === 'none' || Number(cs.opacity || '1') === 0) return false;
+  }
+  return true;
+};
+
 const drawn = (el) => {
   const box = el.getBoundingClientRect();
   return box.width >= 1 || box.height >= 1;
@@ -253,7 +262,7 @@ export const disabledContrastProbe = (config) => {
   const measured = [];
   for (const el of document.querySelectorAll('[disabled], [aria-disabled="true"], .is-disabled')) {
     if (!shown(el) || el.getAttribute('aria-busy') === 'true') continue;
-    for (const t of [el, ...[...el.querySelectorAll('*')].filter(hasOwnText)]) {
+    for (const t of [el, ...[...el.querySelectorAll('*')].filter(hasOwnText)].filter(painted)) {
       const r = contrast(t, parseColour(getComputedStyle(t).color), true);
       if (r === 'image') continue;
       measured.push(reading(describe(t), r, config.bound));
@@ -269,7 +278,7 @@ export const measure = (rules) => Object.fromEntries(rules.map((rule) => [rule.i
 const PAGE = {
   parseColour, luminance, ratio, hasOwnText,
   TYPELESS, INTERACTIVE, FOCUSABLE, PAPER, TAP_TOKENS,
-  describe, shown, drawn, unavailable, factor, effectiveScale, over, seen, contrast, reading, outlineOf, bandOf, ringOf,
+  describe, shown, painted, drawn, unavailable, factor, effectiveScale, over, seen, contrast, reading, outlineOf, bandOf, ringOf,
   round, pseudoHit, definite, hitBox, pxOf,
   ...PROBES,
 };

@@ -299,15 +299,19 @@ test('the disabled probe reads a disabled label against its ground', () => {
   assert.equal(measured.find((m) => m.target.includes('Readable')).pass, true, 'dark text clears 3:1');
 });
 
-test('the disabled probe fades a label by every opacity between it and the page', () => {
+test('the disabled probe fades a label by every opacity between it and the page, and skips a label it paints not at all', () => {
   const measured = withDom(`
     <div style="background-color: rgb(255, 255, 255)">
       <button disabled aria-label="Faded" style="color: rgb(0, 0, 0); background-color: rgb(255, 255, 255)"><span style="opacity: 0.1">Faded</span></button>
       <button disabled aria-label="Deep" style="color: rgb(0, 0, 0); background-color: rgb(255, 255, 255)"><span style="opacity: 0.5"><b style="opacity: 0.2">Deep</b></span></button>
       <button disabled aria-label="Whole" style="color: rgb(0, 0, 0); background-color: rgb(255, 255, 255)"><span>Whole</span></button>
+      <button disabled aria-label="Gone" style="color: rgb(0, 0, 0); background-color: rgb(255, 255, 255)"><span style="opacity: 0"><b>Gone</b></span><b style="visibility: hidden">Unseen</b><span style="display: none"><b>Absent</b></span></button>
     </div>
   `, () => disabledContrastProbe({ bound: 3 }));
   const label = (text) => measured.find((m) => m.target === `span "${text}"` || m.target === `b "${text}"`);
+  for (const text of ['Gone', 'Unseen', 'Absent']) {
+    assert.equal(label(text), undefined, `a label at opacity 0, visibility hidden or display none is not measured: ${text}`);
+  }
   assert.equal(label('Faded').pass, false, 'a black label at opacity 0.1 on white is under 3:1');
   assert.equal(label('Deep').pass, false, 'a label inside opacity 0.5 and 0.2 is at 0.1 and under 3:1');
   assert.equal(label('Whole').pass, true, 'a black label with no fade clears 3:1');
