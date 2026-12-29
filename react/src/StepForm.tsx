@@ -48,18 +48,21 @@ type View = { key: string; title: string; description?: string; content?: ReactN
 const LEAVE_MS = 200;
 
 function usePanels(view: View) {
-  const [state, setState] = useState<{ key: string; leaving: View | null; moved: boolean }>({ key: view.key, leaving: null, moved: false });
+  const [state, setState] = useState<{ key: string; leaving: View | null; moved: boolean; entering: boolean }>({ key: view.key, leaving: null, moved: false, entering: false });
   const last = useRef(view);
-  if (state.key !== view.key) setState({ key: view.key, leaving: prefersReducedMotion() ? null : last.current, moved: true });
+  if (state.key !== view.key) {
+    const animate = !prefersReducedMotion();
+    setState({ key: view.key, leaving: animate ? last.current : null, moved: true, entering: animate });
+  }
   useLayoutEffect(() => { last.current = view; });
 
-  const { leaving, moved } = state;
+  const { leaving, moved, entering } = state;
   useEffect(() => {
     if (!leaving) return undefined;
     const timer = setTimeout(() => setState(now => ({ ...now, leaving: null })), LEAVE_MS);
     return () => clearTimeout(timer);
   }, [leaving]);
-  return { leaving, moved };
+  return { leaving, moved, entering };
 }
 
 function useStageHeight(stage: RefObject<HTMLDivElement | null>, leaving: View | null) {
@@ -135,7 +138,7 @@ export function StepForm({ label, steps, step, onStepChange, action, onAction, b
   const reason = done ? undefined : current.blocked;
   const view: View = result ? { key: 'result', title: result.title, content: result.content }
     : { key: `step-${current.id}`, title: current.name, description: current.description, content: current.content, reason };
-  const { leaving, moved } = usePanels(view);
+  const { leaving, moved, entering } = usePanels(view);
 
   const form = useRef<HTMLFormElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -171,7 +174,7 @@ export function StepForm({ label, steps, step, onStepChange, action, onAction, b
       <Card elevation="raised">
         <div ref={stage} className="ui-step-form__stage">
           {leaving && <Panel key={leaving.key} view={leaving} level={level} motion="out" />}
-          <Panel key={view.key} view={view} level={level} heading={heading} reasonId={reasonId} motion={moved ? 'in' : undefined} />
+          <Panel key={view.key} view={view} level={level} heading={heading} reasonId={reasonId} motion={entering ? 'in' : undefined} />
         </div>
       </Card>
       <div className="ui-step-form__actions" hidden={done}>

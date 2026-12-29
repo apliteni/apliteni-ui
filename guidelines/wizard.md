@@ -4,7 +4,7 @@
 
 <!-- rule: step-states -->
 
-**Rule:** Show the current step and the total. Show Done after completion. Show Blocked with its reason when the person cannot continue.
+**Rule:** Show the current step and the total, Done after completion, and Blocked with its reason when the person cannot continue.
 
 **Why:** A person sees how far the form goes, and a word shows only when it changes what to do.
 
@@ -18,7 +18,7 @@
 
 <!-- rule: row-step-name -->
 
-**Rule:** Show the step position above the form. Show the current step's name above its fields.
+**Rule:** Show the step position above the form, and the current step's name above its fields.
 
 **Why:** The same name in two places takes two lines and says one thing.
 
@@ -30,7 +30,7 @@
 
 <!-- rule: step-description -->
 
-**Rule:** Add a description only when the title and field labels do not explain the task. Use body ink.
+**Rule:** Add a description, in body ink, only when the title and field labels do not explain the task.
 
 **Why:** A line that repeats the labels delays the first field.
 
@@ -42,7 +42,7 @@
 
 <!-- rule: step-line -->
 
-**Rule:** Fill the progress bar by completed steps. Keep the current unfinished step out of the fill. Fill the bar after the final action succeeds.
+**Rule:** Fill the progress bar by completed steps, without the current unfinished step, and fill the whole bar after the final action succeeds.
 
 **Why:** A full bar before the final action says that the work is done.
 

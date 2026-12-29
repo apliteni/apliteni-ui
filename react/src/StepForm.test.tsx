@@ -133,12 +133,12 @@ it('leaves the focus alone when it is outside the form', () => {
   expect(screen.getByRole('button', { name: 'Outside' })).toHaveFocus();
 });
 
-it('keeps no leaving step under reduced motion', () => {
+it('shows the new step at once under reduced motion, with no fade and no leaving step', () => {
   vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
   try {
     render(<First />);
     press('Continue');
-    expect(document.querySelector('.ui-step-form__panel--out, .ui-crossfade__out')).toBeNull();
+    expect(document.querySelector('.ui-step-form__panel--in, .ui-step-form__panel--out, .ui-crossfade__out')).toBeNull();
     expect(screen.getByRole('heading', { name: 'Access' })).toHaveFocus();
   } finally { vi.unstubAllGlobals(); }
 });

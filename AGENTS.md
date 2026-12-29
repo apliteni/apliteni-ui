@@ -340,7 +340,8 @@ waits for Done, by key, by pointer and under reduced motion with forced colours.
 checks that the focus is on a shown control inside the form, that Escape changes nothing, that each
 button has a 44px target to a coarse pointer, that no page scrolls sideways, that `onCLS` stays below
 0.1 and that a fixed element moves at most 1px. It also checks that nothing animates at the load, that
-the bar slides in 250ms and that reduced motion leaves no animation. It runs on the devices of the rule
+the bar slides in 250ms, that reduced motion leaves no transition, and that a new step is then at full
+opacity when it takes the focus. It runs on the devices of the rule
 start dialog check. `STEP_FORM=phone` runs the phone in portrait and landscape only. Set `UI_CHROME` when
 the Chromium of that Playwright is not installed. Report the result in the PR. CI skips this check
 because Playwright is not a dependency. It checks Chromium only, in the light theme with the default

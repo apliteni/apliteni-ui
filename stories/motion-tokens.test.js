@@ -17,7 +17,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { statSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import { at, read, ms, decomment, sheetsUnder, sheets, netBlocks } from './lib/motion-css.js';
+import { at, read, ms, decomment, sheetsUnder, sheets, netBlocks, splitTop } from './lib/motion-css.js';
 
 /* -- The vocabulary, read from the reader page rather than repeated ---------- */
 
@@ -112,6 +112,8 @@ const literalTimes = (value) => value.match(/(?<![\w-])\d*\.?\d+m?s(?![\w-])/g);
 const BARE_EASING = /(?<![\w-])(ease|ease-in|ease-out|ease-in-out|step-start|step-end)(?![\w-])/;
 const RAW_CURVE = /(?<![\w-])(cubic-bezier|steps)\s*\(/;
 
+const leavesCurveOut = (part) => /[\w-]\s+var\(\s*--dur-/.test(part) && !/var\(\s*--ease|(?<![\w-])linear(?![\w-])/.test(part);
+
 const site = (d) => `${d.where}:${d.line}`;
 
 /* -- The rule ---------------------------------------------------------------- */
@@ -166,18 +168,18 @@ test('no transition writes its own duration', () => {
   );
 });
 
-test('no transition writes its own easing', () => {
+test('each transition names a kit curve', () => {
   const offences = declarations()
     .filter((d) => d.kind === 'transition')
     .filter((d) => {
       const bare = stripVars(d.value);
-      return BARE_EASING.test(bare) || RAW_CURVE.test(bare);
+      return BARE_EASING.test(bare) || RAW_CURVE.test(bare) || splitTop(d.value, (ch) => ch === ',').some(leavesCurveOut);
     })
     .map((d) => `${site(d)}  ${d.value.trim()}`);
 
   assert.deepStrictEqual(
     offences, [],
-    'a transition names a curve of its own. `ease` is not `var(--ease)` — the CSS keyword is '
+    'a transition names a curve of its own, or none, which is the CSS `ease`. `ease` is not `var(--ease)` — the CSS keyword is '
     + 'cubic-bezier(0.25, 0.1, 0.25, 1) and the kit\'s default is cubic-bezier(0.4, 0, 0.2, 1), so '
     + 'a bare keyword is a second motion vocabulary that looks like the first.\n'
     + '  Use --ease, --ease-out, --ease-in, --ease-sharp or --ease-spring — or `linear`, which is '

@@ -76,6 +76,11 @@ async function open(browser, options, port) {
   await page.addScriptTag({ path: env.UI_WEB_VITALS });
   await page.evaluate(() => {
     window.__moves = [];
+    window.__firstFrames = [];
+    document.addEventListener('focusin', ({ target }) => {
+      const panel = target.matches('.ui-card__title') && target.closest('.ui-step-form__panel');
+      if (panel) window.__firstFrames.push(getComputedStyle(panel).opacity);
+    });
     document.addEventListener('click', () => { window.__pressed = performance.now(); }, true);
     document.addEventListener('transitionrun', (event) => {
       const [move] = event.target.getAnimations().filter((a) => a.transitionProperty === event.propertyName);
@@ -157,6 +162,8 @@ async function walk(page, name, how, reduced) {
   state = await step(page, `${name}, Done`, state);
   assert.deepEqual([state.line, state.focus, state.targets], ['Step 3 of 3Done', 'Product created', []], name);
   near(state.filled, 1, `${name}, Done`);
+  const firstFrames = await page.evaluate(() => window.__firstFrames);
+  assert.deepEqual(firstFrames, Array(4).fill(reduced ? '1' : '0'), `${name}: the opacity of each new step when it takes the focus`);
 }
 
 let pw = null;
