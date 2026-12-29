@@ -185,12 +185,13 @@ const MANY = [...THREE,
 const FULL = [...MANY.map(file => ({ ...file, status: 'done' as const })),
   receipt('coffee-client-meeting.jpg', '900 KB'), receipt('metro-pass-lisbon.pdf', '120 KB')];
 const actions = { onRemove: () => {}, onRetry: () => {}, onCancel: () => {}, onReplace: () => {}, onRemoveAll: () => {} };
+const ZONE_WORDS = { idleLabel: <><strong>Drag files here</strong> or paste an image, or</>, dropLabel: 'Drop to add files' };
 const onPage = (body: ReactNode) => <div style={{ padding: 'var(--space-10) var(--space-6)' }}>
   <div style={{ maxWidth: 'calc(var(--measure) + var(--space-6) * 2)' }}><Card elevation="flat">{body}</Card></div>
 </div>;
 const zone = (files: FileDropFile[], more: Partial<FileDropProps> = {}): StoryObj => ({
   parameters: { layout: 'fullscreen' },
-  render: () => onPage(<FileDrop {...RECEIPTS} {...actions} files={files} {...more} />),
+  render: () => onPage(<FileDrop {...RECEIPTS} {...actions} {...ZONE_WORDS} files={files} {...more} />),
 });
 
 /** A page whose task is to collect several files keeps the dashed zone above its list. */
@@ -243,7 +244,7 @@ function LiveZone() {
       ? words.fileRefused(gone.name, 'duplicate') : words.filesOverLimit([gone.name], RECEIPTS.limit) });
   };
   const without = (gone: FileDropFile) => files.filter(file => file !== gone);
-  return <FileDrop {...RECEIPTS} files={files}
+  return <FileDrop {...RECEIPTS} {...ZONE_WORDS} files={files}
     onFiles={next => setFiles([...files, ...next.map(added)])}
     onCancel={gone => setFiles(without(gone))}
     onRetry={again => setFiles(files.map(file => file === again ? { ...file, ...up(0) } : file))}

@@ -260,7 +260,10 @@ export function FileField({ label, hint, error, required, disabled, files, onFil
           row={f => <FileRow file={f} disabled={disabled}
             onRemove={onRemove && (() => onRemove(f))}
             onRetry={onRetry && (() => onRetry(f))} focusAfterAction={focusAfterAction} />} />
-        : <FileZone compact={compact} disabled={disabled} input={<input {...props} {...wiring(id, hint, error)} ref={input} type="file" multiple={!compact} required={required} disabled={disabled}
+        : <FileZone compact={compact} disabled={disabled}
+          idle={<><strong>{compact ? words.dragFile : words.dragFiles}</strong> {compact ? words.orFile : words.orFiles}</>}
+          drop={compact ? words.dropFile : words.dropFiles}
+          input={<input {...props} {...wiring(id, hint, error)} ref={input} type="file" multiple={!compact} required={required} disabled={disabled}
           className={`ui-file__input ${className}`}
           onClick={event => event.stopPropagation()}
           onChange={event => { take(Array.from(event.currentTarget.files ?? [])); event.currentTarget.value = ''; }} />} />}

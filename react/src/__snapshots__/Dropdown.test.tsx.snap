@@ -25,7 +25,7 @@ exports[`hides what the vanilla wiring hid: a capital query against lowercase ro
   },
   "none": {
     "empty": "No match for “{q}”",
-    "hint": "Check the spelling, or try fewer letters.",
+    "hint": null,
     "role": "status",
     "text": "",
   },
@@ -66,9 +66,9 @@ exports[`hides what the vanilla wiring hid: a query nothing matches 1`] = `
   },
   "none": {
     "empty": "No match for “{q}”",
-    "hint": "Check the spelling, or try fewer letters.",
+    "hint": null,
     "role": "status",
-    "text": "No match for “xyzzy”Check the spelling, or try fewer letters.",
+    "text": "No match for “xyzzy”",
   },
   "seps": [
     true,
@@ -103,7 +103,7 @@ exports[`hides what the vanilla wiring hid: a query of spaces, which narrows not
   },
   "none": {
     "empty": "No match for “{q}”",
-    "hint": "Check the spelling, or try fewer letters.",
+    "hint": null,
     "role": "status",
     "text": "",
   },
@@ -148,7 +148,7 @@ exports[`hides what the vanilla wiring hid: a query that finds one row 1`] = `
   },
   "none": {
     "empty": "No match for “{q}”",
-    "hint": "Check the spelling, or try fewer letters.",
+    "hint": null,
     "role": "status",
     "text": "",
   },
@@ -187,7 +187,7 @@ exports[`hides what the vanilla wiring hid: a query that finds the disabled row 
   },
   "none": {
     "empty": "No match for “{q}”",
-    "hint": "Check the spelling, or try fewer letters.",
+    "hint": null,
     "role": "status",
     "text": "",
   },
@@ -226,7 +226,7 @@ exports[`hides what the vanilla wiring hid: a word in the middle of the label 1`
   },
   "none": {
     "empty": "No match for “{q}”",
-    "hint": "Check the spelling, or try fewer letters.",
+    "hint": null,
     "role": "status",
     "text": "",
   },
@@ -267,7 +267,7 @@ exports[`hides what the vanilla wiring hid: an accent the row has and the query 
   },
   "none": {
     "empty": "No match for “{q}”",
-    "hint": "Check the spelling, or try fewer letters.",
+    "hint": null,
     "role": "status",
     "text": "",
   },
@@ -306,7 +306,7 @@ exports[`hides what the vanilla wiring hid: nothing typed 1`] = `
   },
   "none": {
     "empty": "No match for “{q}”",
-    "hint": "Check the spelling, or try fewer letters.",
+    "hint": null,
     "role": "status",
     "text": "",
   },
@@ -351,7 +351,7 @@ exports[`hides what the vanilla wiring hid: one letter 1`] = `
   },
   "none": {
     "empty": "No match for “{q}”",
-    "hint": "Check the spelling, or try fewer letters.",
+    "hint": null,
     "role": "status",
     "text": "",
   },
@@ -396,7 +396,7 @@ exports[`hides what the vanilla wiring hid: sections, where a whole group goes 1
   },
   "none": {
     "empty": "No match for “{q}”",
-    "hint": "Check the spelling, or try fewer letters.",
+    "hint": null,
     "role": "status",
     "text": "",
   },
@@ -437,7 +437,7 @@ exports[`hides what the vanilla wiring hid: sections, where both groups keep a r
   },
   "none": {
     "empty": "No match for “{q}”",
-    "hint": "Check the spelling, or try fewer letters.",
+    "hint": null,
     "role": "status",
     "text": "",
   },
@@ -477,7 +477,7 @@ exports[`hides what the vanilla wiring hid: the code at the end 1`] = `
   },
   "none": {
     "empty": "No match for “{q}”",
-    "hint": "Check the spelling, or try fewer letters.",
+    "hint": null,
     "role": "status",
     "text": "",
   },
@@ -806,7 +806,7 @@ exports[`keeps the shape the vanilla dropdown agreed on: a capped, scrolling sea
     },
     "none": {
       "empty": "No match for “{q}”",
-      "hint": "Check the spelling, or try fewer letters.",
+      "hint": null,
       "role": "status",
       "text": "",
     },
@@ -2002,9 +2002,9 @@ exports[`keeps the shape the vanilla dropdown agreed on: a preset query nothing 
     },
     "none": {
       "empty": "No match for “{q}”",
-      "hint": "Check the spelling, or try fewer letters.",
+      "hint": null,
       "role": "status",
-      "text": "No match for “xyzzy”Check the spelling, or try fewer letters.",
+      "text": "No match for “xyzzy”",
     },
     "seps": [
       true,
@@ -2227,7 +2227,7 @@ exports[`keeps the shape the vanilla dropdown agreed on: a preset query of space
     },
     "none": {
       "empty": "No match for “{q}”",
-      "hint": "Check the spelling, or try fewer letters.",
+      "hint": null,
       "role": "status",
       "text": "",
     },
@@ -2460,7 +2460,7 @@ exports[`keeps the shape the vanilla dropdown agreed on: a preset query, filtere
     },
     "none": {
       "empty": "No match for “{q}”",
-      "hint": "Check the spelling, or try fewer letters.",
+      "hint": null,
       "role": "status",
       "text": "",
     },
@@ -2689,7 +2689,7 @@ exports[`keeps the shape the vanilla dropdown agreed on: a search field 1`] = `
     },
     "none": {
       "empty": "No match for “{q}”",
-      "hint": "Check the spelling, or try fewer letters.",
+      "hint": null,
       "role": "status",
       "text": "",
     },
@@ -2922,7 +2922,7 @@ exports[`keeps the shape the vanilla dropdown agreed on: a search field on a men
     },
     "none": {
       "empty": "No match for “{q}”",
-      "hint": "Check the spelling, or try fewer letters.",
+      "hint": null,
       "role": "status",
       "text": "",
     },
@@ -3093,7 +3093,7 @@ exports[`keeps the shape the vanilla dropdown agreed on: a search field on a sel
     },
     "none": {
       "empty": "No match for “{q}”",
-      "hint": "Check the spelling, or try fewer letters.",
+      "hint": null,
       "role": "status",
       "text": "",
     },
@@ -3224,7 +3224,7 @@ exports[`keeps the shape the vanilla dropdown agreed on: a search field over sec
     },
     "none": {
       "empty": "No match for “{q}”",
-      "hint": "Check the spelling, or try fewer letters.",
+      "hint": null,
       "role": "status",
       "text": "",
     },

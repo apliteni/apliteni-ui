@@ -22,8 +22,10 @@ export type FileDropProps = {
   multiple?: boolean;
   /** Filters the system picker only; the consumer still validates the file. */
   accept?: string;
-  /** The words on the drop target. */
+  /** The words on the drop target, and the drop line of the file list's zone. */
   dropLabel?: string;
+  /** The file list zone's invitation at rest, such as "Drag files here, or paste an image, or". */
+  idleLabel?: ReactNode;
   /** The word on the remove button. */
   removeLabel?: string;
   retryLabel?: string;

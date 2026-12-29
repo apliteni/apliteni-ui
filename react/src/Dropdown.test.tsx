@@ -1044,6 +1044,22 @@ for (const [name, query, opts] of QUERIES) {
   });
 }
 
+it('renders the no-match hint only when the caller gives one', async () => {
+  const user = userEvent.setup();
+  const first = render(<Dropdown {...SEARCHABLE} />);
+  const dd = first.container.querySelector('.ui-dropdown')!;
+  await user.click(dd.querySelector('.ui-dropdown__trigger')!);
+  await user.type(dd.querySelector('.ui-dropdown__search-input')!, 'xyzzy');
+  expect(dd.querySelector('.ui-dropdown__none-hint')).toBeNull();
+  first.unmount();
+
+  const second = render(<Dropdown {...SEARCHABLE} search={{ hint: 'Try the code.' }} />);
+  const dd2 = second.container.querySelector('.ui-dropdown')!;
+  await user.click(dd2.querySelector('.ui-dropdown__trigger')!);
+  await user.type(dd2.querySelector('.ui-dropdown__search-input')!, 'xyzzy');
+  expect(dd2.querySelector('.ui-dropdown__none-hint')).toHaveTextContent('Try the code.');
+});
+
 it('the rows it leaves showing are the ones the published matcher keeps', async () => {
   // The gate above holds stored panels; this one compares the result against the rule
   // itself, so a stored panel that was wrong all along still fails.

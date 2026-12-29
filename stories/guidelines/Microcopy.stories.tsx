@@ -58,7 +58,7 @@ const specimens = [
     do: () => <Row><Button variant="primary">Save changes</Button><Button>Cancel</Button></Row>,
     dont: () => <Row><Button variant="primary">OK</Button><Button>Cancel</Button></Row> },
   { id: 'dialog-body-acts',
-    do: () => <div className="gl-stage gl-stage--confirm"><ConfirmPicture title="Delete the invoice?" body="This cannot be undone." confirmLabel="Delete" cancelLabel="Cancel" /></div>,
+    do: () => <div className="gl-stage gl-stage--confirm"><ConfirmPicture title="Delete the invoice?" body="This removes the invoice and every payment in it, and cannot be undone." confirmLabel="Delete" cancelLabel="Cancel" /></div>,
     dont: () => <div className="gl-stage gl-stage--confirm"><ConfirmPicture title="Delete the invoice?" body="This action cannot be undone and will permanently remove the invoice and every payment in it. Are you sure you want to continue?" confirmLabel="Delete" cancelLabel="Cancel" /></div> },
 ];
 

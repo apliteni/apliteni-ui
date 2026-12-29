@@ -60,6 +60,6 @@
 
 **Why:** A long body hides the one consequence the reader must weigh.
 
-**Do:** Write “This cannot be undone.”
+**Do:** Write “This removes the invoice and every payment in it, and cannot be undone.”
 
 **Don't:** Repeat the title in a longer body and ask the question the title already asks.
