@@ -566,3 +566,7 @@ Compare every waiting version with `latest`, and report stale runs instead of ap
 Retry a canceled release only when it is still needed, on `main` with the version tag as input.
 Never weaken the main-only environment restriction or remove npm's environment binding.
 `.github/workflows/release.yml` records how that boundary is configured and why.
+
+## Storybook
+
+For every change to how the UI looks (you create, change, or delete a component, story, style, theme, or design token), invoke `/component-docs` before you edit any file: look up the components to reuse, with their props and usage examples.

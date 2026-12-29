@@ -80,7 +80,7 @@
 
 **Don't:** Put text on grey fields, chips, headers or footers.
 
-**Except:** The SidebarNav rail is the card surface. A chosen entry, tile or block takes the quiet fill without accent or edge, because an outline means focus (Artur r34 #475, #877, #979). Neutral status chips take a muted ink tint per theme. A code block keeps a grey fill in light, because nobody writes in it.
+**Except:** The SidebarNav rail is the card surface. A chosen entry, tile or block takes the quiet fill without accent or edge, because an outline means focus (Artur r34 #475, #877, #979). Neutral status chips take a muted ink tint per theme. A code block keeps a grey fill in light, because nobody writes in it. A disabled field takes a grey fill, because nobody writes in it.
 
 ## Mark selection in forced colours
 

@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { EmptyState } from './EmptyState';
+import { EmptyState, type EmptyStateProps } from './EmptyState';
 import { Button } from './primitives/Button';
 
 afterEach(cleanup);
@@ -8,9 +8,15 @@ afterEach(cleanup);
 // The markup the vanilla emptyState() wrote for each case is stored as a snapshot,
 // written in the commit where the two last matched (#429 removed the factory).
 
-it.each(['first-run', 'no-matches', 'not-found', 'not-yet-built'] as const)('keeps the markup the vanilla empty state agreed on: %s', (variant) => {
-  const { container } = render(<EmptyState variant={variant} />);
+it.each(['first-run', 'no-matches', 'not-found', 'not-yet-built'] as const)('keeps the agreed icon per variant and invents no text: %s', (variant) => {
+  const { container } = render(<EmptyState variant={variant} title="Nothing here" />);
   expect(container.innerHTML).toMatchSnapshot();
+});
+
+it('invents no title or guidance when the caller gives none', () => {
+  const { queryByText } = render(<EmptyState {...({ variant: 'no-matches' } as unknown as EmptyStateProps)} />);
+  expect(queryByText('No results in this view')).toBeNull();
+  expect(queryByText('Try another search or clear your filters.')).toBeNull();
 });
 
 it('keeps the agreed markup for custom copy and omits empty text', () => {
@@ -28,7 +34,7 @@ it('keeps the title a plain div by default and makes it a heading at level 2', (
 });
 
 it('uses the illustration slot and hides its artwork', () => {
-  const { container, queryByRole } = render(<EmptyState art={<svg role="img" aria-label="Folder" />} />);
+  const { container, queryByRole } = render(<EmptyState title="Nothing here" art={<svg role="img" aria-label="Folder" />} />);
   expect(container.querySelector('.ui-empty__art')).toHaveAttribute('aria-hidden', 'true');
   expect(container.querySelector('.ui-empty__icon')).toBeNull();
   expect(queryByRole('img')).toBeNull();
@@ -36,7 +42,7 @@ it('uses the illustration slot and hides its artwork', () => {
 
 it('keeps React actions in the action row', () => {
   const onClick = vi.fn();
-  const { container, getByRole } = render(<EmptyState actions={<>
+  const { container, getByRole } = render(<EmptyState title="Nothing here" actions={<>
     <Button variant="primary" onClick={onClick}>Create item</Button>
     <a className="ui-btn ui-btn--ghost" href="/help">Help</a>
   </>} />);

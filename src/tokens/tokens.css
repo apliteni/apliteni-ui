@@ -257,6 +257,8 @@
      why: docs/foundations.md#colour-and-contrast */
   --disabled-ink: var(--muted);
   --disabled-surface: var(--surface);
+  /* A disabled field takes the grey fill, so it does not read as an open field. #1260 */
+  --disabled-surface-field: var(--surface-2);
   /* One rung below the hairline, so an off box is not the live box with quieter words
      in it: dark answered both with --border. 1.16:1 on the card against the live
      1.27:1, and as far down as the headroom goes. #564
@@ -549,6 +551,8 @@
   /* Disabled text stays on the card surface; its ink marks the unavailable state. */
   --disabled-ink: var(--muted);
   --disabled-surface: var(--surface);
+  /* A disabled field takes the grey fill, so it does not read as an open field. #1260 */
+  --disabled-surface-field: var(--surface-2);
   /* The hairline, where dark takes the rung under it: light's field edge is already
      --border-strong, so the two states read 1.52:1 and 1.24:1. #564 */
   --disabled-border: var(--border);

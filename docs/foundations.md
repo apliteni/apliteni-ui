@@ -378,10 +378,11 @@ These fill ratios describe separation, not text contrast.
   4.89:1 or more on the surface it sits on. A disabled dropdown option is the one exception: it
   keeps 3.5:1 or more, so it stays paler than the group label above it. If you repaint a
   disabled label, keep it at these figures.
-- **A field has no fill step, so the ground you put it on decides whether its box is seen.**
-  `--field-bg` and `--disabled-surface` are both `--surface` in both themes. A field is
-  therefore drawn by its edge. On the page ground, a disabled field measures 1.12:1, because
-  the light page is now as white as the field's fill, so only the edge draws the box.
+- **An open field has no fill step, so the ground you put it on decides whether its box is seen.**
+  `--field-bg` is `--surface` in both themes, so an open field is drawn by its edge. The light
+  page is as white as the field's fill, so on the page ground only the edge draws the box. A
+  disabled field takes `--disabled-surface-field`, the `--surface-2` fill, so it does not read
+  as an open field (#1260).
   **Put forms in cards, drawer panels, modals, or filter panels.** A filter bar above a table is the one exception. See
   [Forms](components/forms.md#fields).
 - **The box reports the state, so a field that is off draws the fainter edge of the two.** The
@@ -773,7 +774,7 @@ on each side to make 44.
 The selection bar's Clear draws 32 high. Its layer reaches 6 above and 6 below it to make 44.
 A wordless button that is a direct child of a toolbar draws 36 or 40 wide. Its layer reaches
 into half of the toolbar's 10px gap on each side to make 44, and the gap does not open
-(src/styles/tap-zone.css:218 `--tap-clear-x: 10px`). To give a lone small, default or
+(src/styles/tap-zone.css:221 `--tap-clear-x: 10px`). To give a lone small, default or
 large button the floor, put it in a toolbar. An extra-small wordless button draws 24 wide, so its layer stays under 44.
 Where a phone user taps it, use `size="sm"` or larger.
 A drawer title that its ellipsis cuts is a target too. Its layer reaches up and down to make 44.

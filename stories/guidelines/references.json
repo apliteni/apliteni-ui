@@ -821,6 +821,28 @@
     "file": "react/src/primitives/Button.tsx",
     "pattern": "nothing is invented: a control named"
    }
+  ],
+  "lean-words": [
+   {
+    "file": "react/src/EmptyState.tsx",
+    "pattern": "const heading = title;"
+   },
+   {
+    "file": "react/src/Success.tsx",
+    "pattern": "title: string;"
+   }
+  ],
+  "label-names-action": [
+   {
+    "file": "react/src/KitWords.tsx",
+    "pattern": "const VERBS: Record<FieldActionVerb, string> = { show: 'Show', hide: 'Hide', clear: 'Clear', copy: 'Copy' };"
+   }
+  ],
+  "dialog-body-acts": [
+   {
+    "file": "react/src/KitWords.tsx",
+    "pattern": "removeAllBody: (uploading) =>"
+   }
   ]
  },
  "_motion.js": {

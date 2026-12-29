@@ -126,7 +126,7 @@ exports[`the shape the vanilla factory agreed on > renders the palette, group fo
   "controlsList": true,
   "empty": "No matches",
   "expanded": "true",
-  "foot": true,
+  "foot": false,
   "groups": [
     {
       "head": "Actions",

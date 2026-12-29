@@ -4,7 +4,7 @@ import { icon as kitIcon, illo } from '@apliteni/apliteni-ui';
 export type EmptyStateVariant = 'first-run' | 'no-matches' | 'not-found' | 'not-yet-built';
 export type EmptyStateProps = {
   variant?: EmptyStateVariant;
-  title?: string;
+  title: string;
   sub?: string;
   icon?: string;
   art?: ReactNode;
@@ -16,18 +16,17 @@ export type EmptyStateProps = {
   level?: number;
 };
 
-const cases = {
-  'first-run': { title: 'Nothing needs you yet', sub: 'New items will appear here when they need your attention.', icon: 'check' },
-  'no-matches': { title: 'No results in this view', sub: 'Try another search or clear your filters.', icon: 'search' },
-  'not-found': { title: "We can't find that page", sub: 'Check the address or return to the home page.', icon: 'folder' },
-  'not-yet-built': { title: 'Not available yet', sub: 'This screen ships in a later release.', icon: 'clock' },
+const caseIcons = {
+  'first-run': 'check',
+  'no-matches': 'search',
+  'not-found': 'folder',
+  'not-yet-built': 'clock',
 };
 
 export function EmptyState({ variant = 'first-run', title, sub, icon, art, actions, className, level = 0 }: EmptyStateProps) {
-  const preset = cases[variant];
-  const heading = title ?? preset.title;
-  const guidance = sub ?? preset.sub;
-  const glyph = icon ?? preset.icon;
+  const glyph = icon ?? caseIcons[variant];
+  const heading = title;
+  const guidance = sub;
   const Title = ([2, 3, 4, 5, 6].includes(level) ? `h${level}` : 'div') as 'h2';
   return (
     <div className={['ui-empty', className].filter(Boolean).join(' ')}>

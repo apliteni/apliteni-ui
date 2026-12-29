@@ -214,7 +214,6 @@ const countOf = (count: number | true | undefined, rows: DropdownItem[]) => {
 const SEARCH_DEFAULTS = {
   placeholder: 'Search',
   empty: 'No match for “{q}”',
-  hint: 'Check the spelling, or try fewer letters.',
 };
 
 export function Dropdown({
@@ -819,7 +818,7 @@ export function Dropdown({
   const none = sx && filtering && !visible.length ? (
     <>
       <span className="ui-dropdown__none-title">{sx.empty.replace('{q}', () => query.trim())}</span>
-      <span className="ui-dropdown__none-hint">{sx.hint}</span>
+      {sx.hint && <span className="ui-dropdown__none-hint">{sx.hint}</span>}
     </>
   ) : null;
 
@@ -880,7 +879,7 @@ export function Dropdown({
             {/* The field is a combobox that owns the list; the rows stay options, and
                 the one Enter would pick is named by aria-activedescendant, so focus
                 never leaves the field while the reader types. */}
-            <div className="ui-dropdown__search">
+            <div className="ui-dropdown__search ui-tap" onClick={() => field.current?.focus()}>
               <Glyph name="search" className="ui-dropdown__search-ic" hidden />
               <input
                 className="ui-dropdown__search-input"

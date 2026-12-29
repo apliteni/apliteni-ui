@@ -118,6 +118,9 @@
      side, so it reaches the floor inside the same room. #1103 */
   .ui-field { --tap-clear-y: var(--space-3, 12px); }
 
+  /* Why: the panel gives 5px above the field and 6px below, so the zone takes 5px a side. */
+  .ui-dropdown__search { --tap-clear-y: calc(var(--ui-dropdown-pad) * 2); }
+
   /* ::after on these is spoken for — the tick and the dot, the toast close's
      glyph plate — so the existing ::before grows, floored at --tap-aa. The
      floor is load-bearing: `100%` is the PADDING box, 16 on a 19px checkbox

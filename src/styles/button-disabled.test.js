@@ -117,6 +117,18 @@ test(`disabled ink clears ${DISABLED_FLOOR}:1 on the surface a disabled button p
   assert.deepEqual(under, [], 'the disabled pair itself has drifted below the band #220 settled');
 });
 
+/* A disabled field paints --disabled-surface-field, its own grey fill, and its value
+ * is text a reader reads, so the pair clears AA. #1260 */
+test('disabled ink clears 4.5:1 on the fill a disabled field paints', () => {
+  const under = [];
+  for (const theme of THEMES) {
+    const vars = themeVars(theme);
+    const ratio = contrast(resolve(vars, '--disabled-ink'), resolve(vars, '--disabled-surface-field'));
+    if (Math.round(ratio * 100) / 100 < 4.5) under.push(`${theme} — ${ratio.toFixed(2)}:1`);
+  }
+  assert.deepEqual(under, [], 'disabled field ink is below AA on its own fill');
+});
+
 /* The numbers button.css argues from, pinned exactly so the argument and the
  * arithmetic cannot drift apart: if a token moves, this fails and the comment
  * gets rewritten with it.

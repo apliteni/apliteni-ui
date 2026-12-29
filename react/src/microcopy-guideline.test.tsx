@@ -1,7 +1,7 @@
 // The Microcopy guideline page: each specimen prints the name a screen reader says under its
 // control, and the good switch and the Dismiss button answer a press. Split from
 // guidelines.test.tsx, which is at its line cap. JSDOM lays nothing out.
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Microcopy } from '../../stories/guidelines/Microcopy.stories';
 
@@ -43,5 +43,9 @@ describe('the Microcopy guideline page', () => {
     expect(el.querySelector('.lab')).toHaveTextContent('Notice dismissed');
     expect(button).toBeInTheDocument();
     expect(button).toHaveAccessibleName('Dismiss');
+  });
+  it('names the payment removal in the recommended dialog body', () => {
+    const dialog = within(cell('dialog-body-acts', 'do')).getByRole('group', { name: 'Delete the invoice?' });
+    expect(dialog.querySelector('.rx-modal__body')).toHaveTextContent(/removes the invoice and every payment in it/);
   });
 });
