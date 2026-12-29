@@ -159,8 +159,8 @@ try {
           const measured = all[rule.id];
           byRule[rule.id] = {
             source: rule.source,
-            measured: measured.map(({ target, value }) => ({ target, value })),
-            findings: measured.filter((m) => !m.pass).map(({ target, value }) => ({ target, value })),
+            measured: measured.map(({ target, value, floor }) => ({ target, value, floor })),
+            findings: measured.filter((m) => !m.pass).map(({ target, value, floor }) => ({ target, value, floor })),
           };
           for (const m of measured.filter((item) => !item.pass)) {
             findings.push({ rule, story, width: size.width, height: size.height, ...m });
@@ -184,8 +184,8 @@ try {
 }
 
 mkdirSync(EVIDENCE, { recursive: true });
-report.findings = findings.map(({ rule, story, width, height, target, value }) => ({
-  rule: rule.id, story: story.id, width, height, target, value,
+report.findings = findings.map(({ rule, story, width, height, target, value, floor }) => ({
+  rule: rule.id, story: story.id, width, height, target, value, floor,
 }));
 report.unrendered = unrendered;
 writeFileSync(path.join(EVIDENCE, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);

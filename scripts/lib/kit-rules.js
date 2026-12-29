@@ -19,6 +19,7 @@ const INTERACTIVE = [
 ].join(', ');
 const FOCUSABLE = `${INTERACTIVE}, [tabindex], [contenteditable="true"]`;
 const PAPER = [255, 255, 255, 1];
+const TAP_TOKENS = ['--tap-min', '--tap-aa', '--tap-clear-x', '--tap-clear-y'];
 
 const describe = (el) => {
   const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/)[0] : '';
@@ -114,46 +115,92 @@ export const fieldTextProbe = (config) => {
 // pointer lands on. A control whose target a line of text decides is the
 // inline-in-a-sentence exception and is left alone.
 // why: guidelines/accessibility-floor.md#minimum-target-size
+const round = (n) => Math.round(n * 100) / 100;
+
+const pseudoHit = (el) => {
+  let w = 0;
+  let h = 0;
+  let has = false;
+  for (const which of ['::before', '::after']) {
+    const p = getComputedStyle(el, which);
+    if (!p.content || p.content === 'none' || p.content === 'normal') continue;
+    if (p.pointerEvents === 'none') continue;
+    if (!/^(absolute|fixed)$/.test(p.position)) continue;
+    has = true;
+    const pw = parseFloat(p.width);
+    const ph = parseFloat(p.height);
+    if (Number.isFinite(pw)) w = Math.max(w, pw);
+    if (Number.isFinite(ph)) h = Math.max(h, ph);
+  }
+  return { w, h, has };
+};
+
+const definite = (cs, hasPseudo) => {
+  if (hasPseudo) return true;
+  if (!/^inline(?: |$)/.test(cs.display)) return true;
+  return parseFloat(cs.minWidth) > 0 || parseFloat(cs.minHeight) > 0
+    || cs.width !== 'auto' || cs.height !== 'auto';
+};
+
+const hitBox = (el) => {
+  const box = el.getBoundingClientRect();
+  const own = pseudoHit(el);
+  const wrapper = /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && el.parentElement ? pseudoHit(el.parentElement) : own;
+  const pseudo = { w: Math.max(own.w, wrapper.w), h: Math.max(own.h, wrapper.h), has: own.has || wrapper.has };
+  const w = Math.max(box.width, pseudo.w);
+  const h = Math.max(box.height, pseudo.h);
+  if (w < 1 && h < 1) return null;
+  if (!definite(getComputedStyle(el), pseudo.has)) return null;
+  return { w, h, padW: el.clientWidth || box.width, padH: el.clientHeight || box.height };
+};
+
+const pxOf = (el, name) => {
+  const raw = getComputedStyle(el).getPropertyValue(name).trim();
+  const ruler = document.createElement('div');
+  ruler.style.cssText = 'position: absolute; visibility: hidden; height: 0';
+  ruler.style.width = raw;
+  if (!raw || !ruler.style.width) return NaN;
+  document.body.append(ruler);
+  const value = parseFloat(getComputedStyle(ruler).width);
+  ruler.remove();
+  return value;
+};
+
 export const targetSizeProbe = (config) => {
   const bound = config.bound;
   const exempt = config.exempt || [];
-  const pseudoHit = (el) => {
-    let w = 0;
-    let h = 0;
-    let has = false;
-    for (const which of ['::before', '::after']) {
-      const p = getComputedStyle(el, which);
-      if (!p.content || p.content === 'none' || p.content === 'normal') continue;
-      if (p.pointerEvents === 'none') continue;
-      if (!/^(absolute|fixed)$/.test(p.position)) continue;
-      has = true;
-      const pw = parseFloat(p.width);
-      const ph = parseFloat(p.height);
-      if (Number.isFinite(pw)) w = Math.max(w, pw);
-      if (Number.isFinite(ph)) h = Math.max(h, ph);
-    }
-    return { w, h, has };
-  };
-  const definite = (cs, hasPseudo) => {
-    if (hasPseudo) return true;
-    if (!/^inline(?: |$)/.test(cs.display)) return true;
-    return parseFloat(cs.minWidth) > 0 || parseFloat(cs.minHeight) > 0
-      || cs.width !== 'auto' || cs.height !== 'auto';
-  };
   const measured = [];
   for (const el of document.querySelectorAll(INTERACTIVE)) {
     if (exempt.some((sel) => el.closest(sel))) continue;
     if (!shown(el) || unavailable(el)) continue;
-    const cs = getComputedStyle(el);
-    const box = el.getBoundingClientRect();
-    const pseudo = pseudoHit(el);
-    const w = Math.max(box.width, pseudo.w);
-    const h = Math.max(box.height, pseudo.h);
-    if (w < 1 && h < 1) continue;
-    if (!definite(cs, pseudo.has)) continue;
-    const round = (n) => Math.round(n * 100) / 100;
-    measured.push({ target: describe(el), value: [round(w), round(h)],
-      pass: w >= bound - 0.5 && h >= bound - 0.5 });
+    const hit = hitBox(el);
+    if (!hit) continue;
+    measured.push({ target: describe(el), value: [round(hit.w), round(hit.h)],
+      pass: hit.w >= bound - 0.5 && hit.h >= bound - 0.5 });
+  }
+  return measured;
+};
+
+export const tapZoneProbe = (config) => {
+  const exempt = config.exempt || [];
+  const measured = [];
+  for (const el of document.querySelectorAll(INTERACTIVE)) {
+    if (exempt.some((sel) => el.closest(sel))) continue;
+    if (!shown(el) || unavailable(el)) continue;
+    const hit = hitBox(el);
+    if (!hit) continue;
+    const [tapMin, tapAa, clearX, clearY] = TAP_TOKENS.map((name) => pxOf(el, name));
+    const value = [round(hit.w), round(hit.h)];
+    if (![tapMin, tapAa, clearX, clearY].every(Number.isFinite)) {
+      measured.push({ target: describe(el), value, floor: 'unreadable', pass: false });
+      continue;
+    }
+    const floor = [
+      round(Math.max(tapAa, Math.min(tapMin, hit.padW + clearX))),
+      round(Math.max(tapAa, Math.min(tapMin, hit.padH + clearY))),
+    ];
+    measured.push({ target: describe(el), value, floor,
+      pass: hit.w >= floor[0] - 0.5 && hit.h >= floor[1] - 0.5 });
   }
   return measured;
 };
@@ -212,14 +259,15 @@ export const disabledContrastProbe = (config) => {
   return measured;
 };
 
-const PROBES = { fieldTextProbe, targetSizeProbe, ringContrastProbe, disabledContrastProbe };
+const PROBES = { fieldTextProbe, targetSizeProbe, tapZoneProbe, ringContrastProbe, disabledContrastProbe };
 
 export const measure = (rules) => Object.fromEntries(rules.map((rule) => [rule.id, PROBES[rule.probe](rule)]));
 
 const PAGE = {
   parseColour, luminance, ratio, hasOwnText,
-  TYPELESS, INTERACTIVE, FOCUSABLE, PAPER,
+  TYPELESS, INTERACTIVE, FOCUSABLE, PAPER, TAP_TOKENS,
   describe, shown, drawn, unavailable, factor, effectiveScale, over, seen, contrast, reading, outlineOf, bandOf, ringOf,
+  round, pseudoHit, definite, hitBox, pxOf,
   ...PROBES,
 };
 
@@ -240,7 +288,7 @@ export const RULES = [
   { id: 'target-size', title: 'Minimum target size', bound: TARGET_MIN, unit: 'px',
     source: 'guidelines/accessibility-floor.md#minimum-target-size', probe: targetSizeProbe },
   { id: 'tap-zone', title: 'Tap target on a touch screen', bound: TAP_MIN, unit: 'px',
-    source: 'guidelines/accessibility-floor.md#tap-target-on-a-touch-screen', probe: targetSizeProbe,
+    source: 'guidelines/accessibility-floor.md#tap-target-on-a-touch-screen', probe: tapZoneProbe,
     exempt: TAP_EXEMPT.map((e) => e.selector) },
   { id: 'touch-field-size', title: 'Touch field text', bound: FIELD_MIN, unit: 'px',
     source: 'guidelines/accessibility-floor.md#touch-field-text', probe: fieldTextProbe },
@@ -271,11 +319,11 @@ export function changedStoryIds(entries, changedFiles) {
   return entries.filter((entry) => changed.has(repoPath(entry.importPath)));
 }
 
-export function findingLine({ rule, story, width, height, target, value }) {
+export function findingLine({ rule, story, width, height, target, value, floor = rule.bound }) {
   const unit = rule.unit || 'px';
-  const reading = Array.isArray(value) ? `${value.join('x')}${unit}` : `${value}${unit}`;
+  const print = (v) => (Array.isArray(v) ? `${v.join('x')}${unit}` : `${v}${unit}`);
   return `${rule.title} (${rule.id}): ${story.title} > ${story.name} at ${width}x${height}: `
-    + `${target} is ${reading}, floor ${rule.bound}${unit}`;
+    + `${target} is ${print(value)}, floor ${typeof floor === 'string' ? floor : print(floor)}`;
 }
 
 export function renderFailure(phase) {

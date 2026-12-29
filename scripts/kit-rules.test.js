@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { installDomGlobals } from '../stories/lib/contrast.js';
 import {
-  SIZES, RULES, repoPath, changedStoryIds, findingLine, fieldTextProbe, targetSizeProbe,
+  SIZES, RULES, repoPath, changedStoryIds, findingLine, fieldTextProbe, targetSizeProbe, tapZoneProbe,
   ringContrastProbe, disabledContrastProbe, renderFailure, storyRendered, measure, pageRules, pageScript,
 } from './lib/kit-rules.js';
 import { TAP_EXEMPT } from '../stories/guidelines/_accessibility-floor.js';
@@ -51,6 +51,8 @@ test('each rule carries the floor the guideline states', () => {
   assert.deepEqual(RULES.map((r) => r.id),
     ['target-size', 'tap-zone', 'touch-field-size', 'ring-contrast', 'disabled-legibility']);
   assert.deepEqual(RULES.map((r) => r.unit), ['px', 'px', 'px', ':1', ':1']);
+  assert.deepEqual(RULES.map((r) => r.probe.name),
+    ['targetSizeProbe', 'tapZoneProbe', 'fieldTextProbe', 'ringContrastProbe', 'disabledContrastProbe']);
   for (const rule of RULES) {
     assert.equal(typeof rule.probe, 'function');
     assert.match(rule.source, /^guidelines\/accessibility-floor\.md#/);
@@ -89,6 +91,9 @@ test('a finding line names the rule, story, size and measured value', () => {
   const ring = findingLine({ rule: RULES[3], story, width: 390, height: 844, target: 'button.ui-btn "Save"', value: 2.4 });
   assert.match(ring, /Focus ring contrast \(ring-contrast\)/);
   assert.match(ring, /is 2.4:1, floor 3:1/);
+
+  const tap = findingLine({ rule: RULES[1], story, width: 390, height: 844, target: 'button "Add"', value: [32, 32], floor: [44, 32] });
+  assert.match(tap, /is 32x32px, floor 44x32px/, 'a tap finding names the zone its container allows');
 });
 
 test('the field probe measures typeable fields and skips the rest', () => {
@@ -173,15 +178,47 @@ test('the tap rule carries the exempt rows the guideline names', () => {
   assert.deepEqual(RULES.find((r) => r.id === 'tap-zone').exempt, TAP_EXEMPT.map((e) => e.selector));
 });
 
-test('the tap probe holds a control to 44 and spares an exempt row', () => {
+test('the tap probe holds a control to the zone that the sheet and its container allow', () => {
+  const tokens = '--tap-min: 44px; --tap-aa: 24px; --tap-clear-x: 0px; --tap-clear-y: 0px';
   const measured = withDom(`
-    <button data-w="32" data-h="32" style="display:inline-block">Small</button>
-    <button data-w="48" data-h="48" style="display:inline-block">Big</button>
-    <div class="ui-dropdown__item"><button data-w="24" data-h="24" style="display:inline-block">Row</button></div>
-  `, () => targetSizeProbe({ bound: 44, exempt: ['.ui-dropdown__item'] }));
-  assert.equal(measured.find((m) => m.target.includes('"Small"')).pass, false, 'a 32px control has no 44px tap layer in JSDOM');
-  assert.equal(measured.find((m) => m.target.includes('"Big"')).pass, true);
-  assert.ok(!measured.some((m) => m.target.includes('"Row"')), 'a row that shares an edge is exempt');
+    <style>.layer { position: relative; } .layer::after { content: ""; position: absolute; width: 44px; height: 44px; }</style>
+    <div style="${tokens}">
+      <button data-w="32" data-h="32" style="display:inline-block">Closed in</button>
+      <button data-w="20" data-h="20" style="display:inline-block">Tiny</button>
+      <div style="--tap-clear-x: 12px; --tap-clear-y: 12px">
+        <button data-w="32" data-h="32" style="display:inline-block">Bare</button>
+        <button data-w="32" data-h="32" class="layer" style="display:inline-block">Layered</button>
+      </div>
+      <div style="--tap-clear-x: 12px">
+        <button data-w="36" data-h="28" style="display:inline-block">Short</button>
+      </div>
+      <div style="--tap-clear-y: 12px">
+        <span class="layer"><input data-w="160" data-h="36" aria-label="Wrapped field"></span>
+        <input data-w="160" data-h="36" aria-label="Bare field">
+      </div>
+      <div style="--tap-min: 48px; --tap-clear-x: 20px; --tap-clear-y: 20px">
+        <button data-w="32" data-h="32" class="layer" style="display:inline-block">Taller floor</button>
+      </div>
+      <div class="ui-dropdown__item" style="--tap-clear-y: 12px"><button data-w="24" data-h="24" style="display:inline-block">Row</button></div>
+    </div>
+    <button data-w="32" data-h="32" style="display:inline-block">No sheet</button>
+  `, () => tapZoneProbe({ exempt: ['.ui-dropdown__item'] }));
+  const tap = (label) => measured.find((m) => m.target.includes(`"${label}"`));
+  assert.equal(measured.length, 9, 'each control outside an exempt row is measured');
+  assert.equal(tap('Wrapped field').pass, true, 'a field takes the layer of the wrapper around it');
+  assert.equal(tap('Bare field').pass, false, 'a field with room and no layer fails');
+  assert.deepEqual(tap('Closed in').floor, [32, 32], 'with no clearance the zone is the drawn control');
+  assert.equal(tap('Closed in').pass, true);
+  assert.deepEqual(tap('Tiny').floor, [24, 24], 'the zone never drops under --tap-aa');
+  assert.equal(tap('Tiny').pass, false);
+  assert.deepEqual(tap('Bare').floor, [44, 44], 'a 32px control with 12px of room reaches --tap-min');
+  assert.equal(tap('Bare').pass, false, 'a control with room and no layer fails');
+  assert.equal(tap('Layered').pass, true, 'a 44px layer fills the zone');
+  assert.deepEqual(tap('Short').floor, [44, 28], 'each axis takes its own clearance');
+  assert.equal(tap('Taller floor').pass, false, 'the floor is the --tap-min that the sheet declares');
+  assert.equal(tap('No sheet').floor, 'unreadable', 'a control with no tap tokens cannot be measured');
+  assert.equal(tap('No sheet').pass, false);
+  assert.ok(!tap('Row'), 'a row that shares an edge is exempt');
 });
 
 test('the ring probe focuses each control and reads the outline it paints against its ground', () => {
@@ -267,6 +304,7 @@ test('the page script measures each rule with no reference to this module', () =
   assert.deepEqual(Object.keys(paged), RULES.map((r) => r.id));
   assert.equal(paged['touch-field-size'].length, 1, 'one field');
   assert.equal(paged['target-size'].length, 2, 'the field and the enabled button');
+  assert.equal(paged['tap-zone'].length, 2, 'the field and the enabled button, each with no tap tokens');
   assert.equal(paged['ring-contrast'].length, 2, 'the field and the enabled button take focus');
   assert.equal(paged['disabled-legibility'].length, 1, 'one disabled label');
   assert.equal(paged['disabled-legibility'][0].pass, false);
