@@ -1,52 +1,54 @@
 # Wizard
 
-## Show each step's state
+## Show the current step and the total
 
 <!-- rule: step-states -->
 
-**Rule:** Give each step one of five states, done, current, waiting for provider, blocked or to do, with a mark. The word stays in the step's name for a screen reader.
+**Rule:** Show the current step and the total, Done after completion, and Blocked with its reason when the person cannot continue.
 
-**Why:** A shape keeps the state clear without colour.
+**Why:** A person sees how far the form goes, and a word shows only when it changes what to do.
 
-**Do:** Show a check in a grey circle, with no visible word.
+**Do:** Write "Step 2 of 3" and Blocked, with "Enter a product URL to continue."
 
-**Don't:** Show the state with colour alone.
+**Don't:** Turn Continue off with no word and no reason.
 
-## Number the row marks, keep the names out
+**Except:** A row of numbered marks that is already in use keeps its marks until it moves.
+
+## Keep the position and the name apart
 
 <!-- rule: row-step-name -->
 
-**Rule:** In a row of steps, number each mark, keep the name out, read it from a tooltip, and show the open step's name as the pane's header.
+**Rule:** Show the step position above the form, and the current step's name above its fields.
 
-**Why:** A name under a mark and above the fields repeats; a number keeps the order.
+**Why:** The same name in two places takes two lines and says one thing.
 
-**Do:** Show numbered marks, and put the open step's name above its fields.
+**Do:** Write "Step 2 of 3" over the bar, and Access above its fields.
 
-**Don't:** Write each step's name under its mark and again above its fields.
+**Don't:** Write Access over the bar and again above its fields.
 
-## Say what the open step is for
+## Describe a step only when it needs it
 
 <!-- rule: step-description -->
 
-**Rule:** Under the open step's name, write one muted line that says what it is for.
+**Rule:** Add a description, in body ink, only when the title and field labels do not explain the task.
 
-**Why:** The name names the step, and the line tells the reader what it asks for.
+**Why:** A line that repeats the labels delays the first field.
 
-**Do:** Write "How the member signs in and appears to the team." under Person.
+**Do:** Open the step with its name and its labelled fields.
 
-**Don't:** Repeat the step's name as its description.
+**Don't:** Write "Enter the access details." under Access.
 
-## Fill the line as the steps finish
+## Fill the bar by completed steps
 
 <!-- rule: step-line -->
 
-**Rule:** Join the row's marks with a line that fills in the accent behind each done step, and a short accent part after the open step.
+**Rule:** Fill the progress bar by completed steps, without the current unfinished step, and fill the whole bar after the final action succeeds.
 
-**Why:** The filled line shows the reader's place, and the rule under the row opens the pane.
+**Why:** A full bar before the final action says that the work is done.
 
-**Do:** Fill the line behind the first two marks, and half after the open mark.
+**Do:** Fill one third of the bar on step 2 of 3.
 
-**Don't:** Leave every line grey, or fill past the open step.
+**Don't:** Fill the whole bar on the last step.
 
 ## Open one step
 

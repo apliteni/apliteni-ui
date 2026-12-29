@@ -677,6 +677,9 @@ or the log. Escape closes it and keeps focus on the day.
 
 ## Wizard
 
+`Wizard` and its parts are deprecated, and a later version removes them. For ordered steps on separate
+screens, use [`StepForm`](forms.md#step-form). A screen that uses `Wizard` keeps working until then.
+
 `Wizard` holds ordered steps that end in one final action, such as the checks before a month closes.
 When to use it: the [Wizard guideline](../../guidelines/wizard.md).
 

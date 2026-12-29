@@ -35,6 +35,7 @@ export type WizardFinal = {
   busy?: boolean;
 };
 
+/** @deprecated Use `StepForm` for ordered steps on separate screens. */
 export type WizardProps = {
   /** The list's name for a screen reader, such as Month checks. */
   label: string;
@@ -99,7 +100,8 @@ function StepHead({ step, state, index, count, row, ids, open, current, onOpen, 
   return row ? <Tooltip text={step.label} control block>{head}</Tooltip> : head;
 }
 
-/** Ordered steps with one open step and a final action that waits for the steps before it. */
+/** Ordered steps with one open step and a final action that waits for the steps before it.
+ *  @deprecated Use `StepForm` for ordered steps on separate screens. */
 export function Wizard({ label, steps, final, open, onOpenChange, focusAfterAction = false, form = 'list', className, showFinalAction = true }: WizardProps) {
   const uid = useId();
   const row = form === 'row';
@@ -177,7 +179,8 @@ export function Wizard({ label, steps, final, open, onOpenChange, focusAfterActi
   </ol>;
 }
 
-/** The final action and its reason, wherever the caller places them. */
+/** The final action and its reason, wherever the caller places them.
+ *  @deprecated Use `StepForm` for ordered steps on separate screens. */
 export function WizardFinalAction({ ready, final }: { ready: boolean; final: WizardFinal }) {
   const uid = useId();
   if (final.done) return null;
@@ -188,7 +191,8 @@ export function WizardFinalAction({ ready, final }: { ready: boolean; final: Wiz
   </div>;
 }
 
-/** The row form's step actions under the card: Back on the left, the main action on the right. */
+/** The row form's step actions under the card: Back on the left, the main action on the right.
+ *  @deprecated Use `StepForm` for ordered steps on separate screens. */
 export function WizardActions({ back, children }: { back?: ReactNode; children?: ReactNode }) {
   return <div className="ui-wizard__actions">
     {back}
@@ -202,6 +206,7 @@ export type WizardCheckGroup = {
   onEdit: () => void;
 };
 
+/** @deprecated Show the facts in the last step of a `StepForm`. */
 export function WizardCheck({ groups, level = 3 }: { groups: readonly WizardCheckGroup[]; level?: 2 | 3 }) {
   const uid = useId();
   const kit = useKitWords();

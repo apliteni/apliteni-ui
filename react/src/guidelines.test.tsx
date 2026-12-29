@@ -386,9 +386,13 @@ describe('guideline pages in React: Dashboards and reports', () => {
 
 describe('guideline pages in React: Wizard', () => {
   const page = pages.find(p => p.file.endsWith('/Wizard.stories.tsx'))!;
-  it('gives every wizard specimen a distinct open panel name', () => {
-    const regions = [...mount(page).querySelectorAll('[role="region"]')].filter(region => !region.hasAttribute('hidden'));
-    expect(regions.length, 'one open panel per wizard specimen').toBe(14);
+  it('gives every wizard specimen a distinct open panel name, and every step form a distinct name', () => {
+    const root = mount(page);
+    const forms = [...root.querySelectorAll('form')].map(form => form.getAttribute('aria-label'));
+    expect(forms.length, 'one form per step form specimen').toBe(5);
+    expect(new Set(forms).size, 'each step form names itself distinctly').toBe(forms.length);
+    const regions = [...root.querySelectorAll('[role="region"]')].filter(region => !region.hasAttribute('hidden'));
+    expect(regions.length, 'one open panel per wizard specimen').toBe(8);
     const names = regions.map(region => region.getAttribute('aria-label'));
     expect(new Set(names).size, 'each panel names itself distinctly').toBe(names.length);
   });
@@ -453,17 +457,13 @@ describe('guideline pages in React: Dense tables', () => {
 
 describe('guideline pages in React: Wizard', () => {
   const page = pages.find(p => p.file.endsWith('/Wizard.stories.tsx'))!;
-  it('draws the done check in the final-action Dont and none in the step-states Dont', () => {
+  it('draws the done check in the final-action Dont, and the word and the reason only in the step-states Do', () => {
     const root = mount(page);
-    const stateDont = root.querySelector('[data-rule="step-states"] [data-specimen="dont"]');
-    const finalDont = root.querySelector('[data-rule="final-action"] [data-specimen="dont"]');
-    expect(stateDont, 'no step-states Dont on the page: the gate is checking nothing').toBeTruthy();
-    expect(finalDont, 'no final-action Dont on the page: the gate is checking nothing').toBeTruthy();
-    const stateMarks = [...stateDont!.querySelectorAll('.ui-wizard__mark--done')];
-    const finalMarks = [...finalDont!.querySelectorAll('.ui-wizard__mark--done')];
-    expect(stateMarks.length, 'the step-states Dont has no done mark').toBeGreaterThan(0);
+    const finalMarks = [...root.querySelectorAll('[data-rule="final-action"] [data-specimen="dont"] .ui-wizard__mark--done')];
     expect(finalMarks.length, 'the final-action Dont has no done mark').toBeGreaterThan(0);
-    expect(stateMarks.every(mark => !mark.querySelector('svg'))).toBe(true);
     expect(finalMarks.every(mark => mark.querySelector('svg'))).toBe(true);
+    const words = (side: string) => root.querySelector(`[data-rule="step-states"] [data-specimen="${side}"] .ui-step-form`)!.textContent;
+    expect(words('do')).toMatch(/Step 2 of 3.*Blocked.*Enter a product URL to continue\./);
+    expect(words('dont')).not.toMatch(/Step 2|Blocked|Enter a product URL/);
   });
 });

@@ -243,6 +243,9 @@ const LEDGER = {
     noFocus: 'the idle words hide while a file is over the zone, so the zone keeps its height; they '
       + 'hold text and no control, and the Choose files button sits outside them',
   },
+  ".ui-step-form__back[aria-hidden='true']": {
+    noFocus: 'Back shows after Continue, and the focus goes to the name of the new step',
+  },
   '.topbar--reading .ui-nav__tab-label::after': {
     noFocus: 'the semibold copy of a tab label that reserves its room in the reading bar is never shown; '
       + 'it holds text and no control',

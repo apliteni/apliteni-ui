@@ -121,9 +121,10 @@ what the user sees.
 | A list, a table or a page with nothing in it | `EmptyState` | [Empty state](components/content-and-status.md#empty-state) |
 | Code that the user reads or copies | `Snippet` | [Snippet](components/content-and-status.md#snippet) |
 | The history of a record | `Timeline`, `TimelineDays` | [Timeline](components/content-and-status.md#timeline) |
-| Ordered steps with a final action | `Wizard` | [Wizard](components/content-and-status.md#wizard) |
-| Setup steps that wait for a provider, such as a bank | `Wizard` with a `waiting` step | [Wizard](components/content-and-status.md#wizard) |
-| Steps in one row, and a final check of each fact with one Edit for each group | `Wizard` with `form="row"`, and `WizardCheck` | [Wizard](components/content-and-status.md#wizard) |
+| A form in ordered steps, one step on each screen | `StepForm` | [Step form](components/forms.md#step-form) |
+| Ordered steps with a final action, all on one screen | `Wizard`, deprecated | [Wizard](components/content-and-status.md#wizard) |
+| Setup steps that wait for a provider, such as a bank | `Wizard` with a `waiting` step, deprecated | [Wizard](components/content-and-status.md#wizard) |
+| Steps in one row, and a final check of each fact with one Edit for each group | `Wizard` with `form="row"`, and `WizardCheck`, deprecated | [Wizard](components/content-and-status.md#wizard) |
 | A line glyph | `Icon` | [Icon](components/content-and-status.md#icon) |
 | A form, a question or an explanation over the page | `Modal` | [Modal](components/overlays.md#modal) |
 | Stop before a destructive action | `Confirm` | [Confirm](components/overlays.md#confirm) |
@@ -141,7 +142,7 @@ what the user sees.
 
 - [Page structure](components/page-structure.md) — page shell, back link, route tabs, sidebar, top bar, auth shell, three-column page, split layout, footer, kit words.
 - [Actions](components/actions.md) — button, hold to confirm, dropdown, command palette.
-- [Forms](components/forms.md) — fields, proposed value, search, query search, checkbox and switch, range slider, date picker, file drop, segmented, theme choice, tabs.
+- [Forms](components/forms.md) — fields, proposed value, search, query search, checkbox and switch, range slider, date picker, file drop, segmented, theme choice, tabs, step form.
 - [Bars](components/bars.md) — filter bar, toolbar, floating bar, selection bar.
 - [Content and status](components/content-and-status.md) — card, movable card, choice card, row card, tile, badge and avatar, callout, banner, coachmark, toast, success, loading, empty state, snippet, timeline, wizard, assistant dock, icon.
 - [Overlays](components/overlays.md) — modal, confirm, drawer, account window, tooltip, popover.

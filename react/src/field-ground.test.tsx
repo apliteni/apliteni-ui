@@ -119,7 +119,8 @@ const THEMES = ['dark', 'light'] as const;
 // Why: the three Add member row stories each keep four step fields in the DOM, hidden panels included.
 // Why: the Fields Fill story adds one select.
 // Why: the Callout Flush story adds one text field.
-const FIELD_COUNT = 414;
+// Why: the First story of the Step form shows two fields, and the Middle, Blocked, Phone, Tablet and Laptop stories show two each.
+const FIELD_COUNT = 426;
 
 // Measured in this workspace by the test at the foot of this file, not borrowed
 // from the vanilla gate's table. The two agree, which is what says both halves read
