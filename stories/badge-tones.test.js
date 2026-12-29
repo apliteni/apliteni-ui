@@ -99,6 +99,9 @@ function measure(theme, accent, ground) {
 const CASES = ['dark', 'light'].flatMap((theme) => ACCENTS
   .flatMap((accent) => GROUNDS.map((ground) => ({ theme, accent, ground }))));
 
+// Why: V8 keeps a closed JSDOM window alive until the job ends, and one job runs every test here.
+test.afterEach(() => new Promise((resolve) => { setImmediate(resolve); }));
+
 test('the tone list is discovered from the stylesheet and covers every shipped tone', () => {
   assert.ok(TONES.length >= 10, `only ${TONES.length} badge tones discovered; the regex has stopped `
     + 'matching src/styles/badge.css and this gate would silently measure a subset');
