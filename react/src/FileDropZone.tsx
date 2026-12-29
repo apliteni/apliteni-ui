@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ClipboardEvent, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type ClipboardEvent, type ReactNode, type RefObject } from 'react';
 import { esc, icon } from '@apliteni/apliteni-ui';
 import { Button } from './primitives/Button';
 import { Confirm } from './Confirm';
@@ -15,6 +15,10 @@ export type FileDropZoneProps = {
   maxSize?: number;
   accept?: string;
   note?: string;
+  /** The zone's invitation at rest. */
+  idleLabel?: ReactNode;
+  /** The words the zone swaps in while a file is over it. */
+  dropLabel?: string;
   disabled?: boolean;
   dragging?: boolean;
   onFile?: (file: File) => void;
@@ -70,15 +74,16 @@ function useRefocus(part: RefObject<HTMLDivElement | null>, files: FileDropFile[
 
 type ZoneFieldProps = {
   id: string; full: boolean; open: boolean; over: boolean; disabled?: boolean; accept?: string; note?: string;
+  idleLabel?: ReactNode; dropLabel?: string;
   errors: string[]; input: RefObject<HTMLInputElement | null>; take: (files: File[]) => void;
 };
 
-function ZoneField({ id, full, open, over, disabled, accept, note, errors, input, take }: ZoneFieldProps) {
+function ZoneField({ id, full, open, over, disabled, accept, note, idleLabel, dropLabel, errors, input, take }: ZoneFieldProps) {
   const words = useKitWords();
   const described = [errors.length > 0 && `${id}-error`, note && `${id}-note`].filter(Boolean).join(' ') || undefined;
   return <div className="ui-field">
     <div className={cx('ui-file', over && 'is-dragging', !open && 'is-disabled')} onClick={() => { if (open) input.current?.click(); }}>
-      <FileZone full={full} disabled={disabled} input={<input ref={input} type="file" multiple accept={accept} disabled={disabled}
+      <FileZone full={full} disabled={disabled} idle={idleLabel} drop={dropLabel} input={<input ref={input} type="file" multiple accept={accept} disabled={disabled}
         className="ui-file__input" aria-label={words.chooseFiles} aria-describedby={described}
         onClick={event => event.stopPropagation()}
         onChange={event => take(chosen(event.currentTarget))} />} />
@@ -118,7 +123,7 @@ function ZoneList({ files, limit, disabled, onRemove, onRetry, onCancel, onRemov
 }
 
 export function FileDropZone(props: FileDropZoneProps) {
-  const { files, limit, accept, note, disabled, dragging, onFile, onFiles, onReplace, focusAfterAction = false, className } = props;
+  const { files, limit, accept, note, disabled, dragging, onFile, onFiles, onReplace, focusAfterAction = false, className, idleLabel, dropLabel } = props;
   const words = useKitWords();
   const id = useId();
   const part = useRef<HTMLDivElement>(null);
@@ -158,7 +163,7 @@ export function FileDropZone(props: FileDropZoneProps) {
   const { over, handlers } = useFileDrag(!open, take);
   return <div ref={part} className={cx('ui-drop', 'ui-drop--zone', disabled && 'is-disabled', className)} {...handlers} onPaste={paste}>
     <ZoneField id={id} full={full} open={open} over={Boolean(dragging ?? over) && open} disabled={disabled}
-      accept={accept} note={note} errors={errors} input={input} take={take} />
+      accept={accept} note={note} errors={errors} input={input} take={take} idleLabel={idleLabel} dropLabel={dropLabel} />
     {files.length > 0 && <ZoneList {...props} leaving={leaving} say={say} canReplace={Boolean(onReplace)}
       replace={file => { replacing.current = file; replacer.current?.click(); }} />}
     <input ref={replacer} type="file" accept={accept} hidden tabIndex={-1} disabled={disabled}

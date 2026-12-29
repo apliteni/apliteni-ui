@@ -214,7 +214,6 @@ const countOf = (count: number | true | undefined, rows: DropdownItem[]) => {
 const SEARCH_DEFAULTS = {
   placeholder: 'Search',
   empty: 'No match for “{q}”',
-  hint: 'Check the spelling, or try fewer letters.',
 };
 
 export function Dropdown({
@@ -819,7 +818,7 @@ export function Dropdown({
   const none = sx && filtering && !visible.length ? (
     <>
       <span className="ui-dropdown__none-title">{sx.empty.replace('{q}', () => query.trim())}</span>
-      <span className="ui-dropdown__none-hint">{sx.hint}</span>
+      {sx.hint && <span className="ui-dropdown__none-hint">{sx.hint}</span>}
     </>
   ) : null;
 

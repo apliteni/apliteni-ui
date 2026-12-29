@@ -25,13 +25,13 @@ export const SuccessCheck = forwardRef<SVGSVGElement, SuccessCheckProps>(functio
   </svg>;
 });
 
-export type SuccessCountdown = { seconds?: number; label?: string };
+export type SuccessCountdown = { seconds?: number; label: string };
 export type SuccessProps = Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children'> & {
   layout?: 'hero' | 'split' | 'compact';
   level?: 1 | 2 | 3 | 4 | 5 | 6;
   /** Which check mark to draw. See SuccessCheck. */
   check?: SuccessMark;
-  title?: string;
+  title: string;
   /** One short line under the title, or nothing. There is no eyebrow tier.
    *  why: docs/components/content-and-status.md#success-confirmations */
   body?: string;
@@ -55,7 +55,7 @@ const pieces = [
   [62, .28, 52, 'a', .9], [80, .36, -20, 'c', 1.05],
 ] as const;
 
-function Countdown({ seconds, label = 'Redirecting', onDone }: Required<Pick<SuccessCountdown, 'seconds'>> & Pick<SuccessCountdown, 'label'> & { onDone?: () => void }) {
+function Countdown({ seconds, label, onDone }: Required<Pick<SuccessCountdown, 'seconds'>> & Pick<SuccessCountdown, 'label'> & { onDone?: () => void }) {
   const [remaining, setRemaining] = useState(seconds);
   const callback = useRef(onDone);
   useEffect(() => { callback.current = onDone; }, [onDone]);
@@ -78,7 +78,7 @@ function Countdown({ seconds, label = 'Redirecting', onDone }: Required<Pick<Suc
 }
 
 export const Success = forwardRef<HTMLDivElement, SuccessProps>(function Success({
-  layout = 'hero', level, check = 'line', title = 'All done', body,
+  layout = 'hero', level, check = 'line', title, body,
   actions, confetti = false, countdown, onCountdownEnd, className,
   // Destructured only to keep it out of `rest`; see SuccessProps.eyebrow.
   eyebrow: _removedEyebrow, ...rest
