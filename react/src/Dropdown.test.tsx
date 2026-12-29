@@ -1088,6 +1088,14 @@ it('opening puts focus in the field, on the selected row, however it was opened'
   expect(field.getAttribute('aria-activedescendant')).toBe(dd.querySelector('.is-active')!.id);
 });
 
+it('a tap on the search band reaches the field after it lost focus', async () => {
+  const { dd, field } = await openSearch();
+  (document.activeElement as HTMLElement).blur();
+  expect(document.activeElement).not.toBe(field);
+  fireEvent.click(dd.querySelector('.ui-dropdown__search')!);
+  expect(document.activeElement).toBe(field);
+});
+
 it('the arrows walk the rows still showing and leave focus in the field', async () => {
   const { user, dd, field } = await openSearch();
   await user.type(field, 'dollar');

@@ -286,6 +286,21 @@ test('a container that opens a gap declares the clearance to match it', () => {
   }
 });
 
+test('the dropdown search field declares the clearance the panel really gives it', () => {
+  const search = containers.find((c) => c.selector === '.ui-dropdown__search');
+  assert.ok(
+    search,
+    `${SHEET} declares no clearance on .ui-dropdown__search, so the field inherits the 12px its `
+    + '.ui-field wrapper promises and the layer claims room the panel does not give it.',
+  );
+  assert.match(
+    search.body,
+    /--tap-clear-y:\s*calc\(var\(--ui-dropdown-pad\)\s*\*\s*2\)/,
+    `${SHEET} declares "${search.body.trim()}" on .ui-dropdown__search. The panel gives the field `
+    + 'its 5px padding above and a 6px margin below, so the true clearance is twice the padding.',
+  );
+});
+
 /**
  * Every rule in the kit's own sheets that declares a pseudo-element, as
  * `.selector::which`. Read as text: the question is which sheet has already
