@@ -1,5 +1,13 @@
 export const RELEASES = [
   {
+    v: '0.264.0', date: '2026-12-29',
+    changes: [
+      ['added', '`StepForm` shows a form one step on each screen, under a bar that fills by finished steps, with Back, Continue and one final action. ([#1270](https://github.com/apliteni/apliteni-ui/pull/1270))', ['StepForm']],
+      ['changed', '`Wizard` is deprecated and still works. A later version removes it. ([#1270](https://github.com/apliteni/apliteni-ui/pull/1270))', ['Wizard']],
+      ['changed', 'Action: use `StepForm` for new ordered steps, and move each `Wizard` form to it. ([#1270](https://github.com/apliteni/apliteni-ui/pull/1270))', ['Wizard', 'StepForm']],
+    ],
+  },
+  {
     v: '0.263.0', date: '2026-12-29',
     changes: [
       ['fixed', 'A `Chart` readout stays open through the smooth scroll that a key\'s focus starts when the chart is out of view. The next page scroll closes it. ([#1237](https://github.com/apliteni/apliteni-ui/pull/1237))', ['Chart']],

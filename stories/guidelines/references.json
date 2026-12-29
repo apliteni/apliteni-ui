@@ -1426,50 +1426,42 @@
  "_wizard.js": {
   "step-states": [
    {
-    "file": "react/src/Wizard.tsx",
-    "pattern": "const words: Record<WizardStepState, string>"
+    "file": "react/src/StepForm.tsx",
+    "pattern": "const state = done ? 'done' : blocked ? 'blocked' : null;"
    },
    {
-    "file": "react/src/Wizard.css",
-    "pattern": ".ui-wizard__mark--todo { border: 1.5px solid var(--muted); }"
+    "file": "react/src/StepForm.tsx",
+    "pattern": "disabled={Boolean(reason)}"
+   },
+   {
+    "file": "react/src/StepForm.css",
+    "pattern": ".ui-step-form__state--done { color: var(--signal-solid-success); }"
    }
   ],
   "row-step-name": [
    {
-    "file": "react/src/Wizard.tsx",
-    "pattern": "return row ? <Tooltip text={step.label} control block>{head}</Tooltip> : head;"
+    "file": "react/src/StepForm.tsx",
+    "pattern": "<span>{before}<Crossfade value={String(index + 1)} />{after}</span>"
    },
    {
-    "file": "react/src/Wizard.tsx",
-    "pattern": "{row && <h2 className=\"ui-wizard__title\">{step.label}</h2>}"
-   },
-   {
-    "file": "react/src/Wizard.tsx",
-    "pattern": "<span className=\"ui-wizard__mark-num\">{number}</span>"
-   },
-   {
-    "file": "react/src/Wizard.css",
-    "pattern": ".ui-wizard__row .ui-wizard__markplate { display: grid; justify-items: center;"
+    "file": "react/src/StepForm.tsx",
+    "pattern": "className=\"ui-card__title\">{view.title}</Heading>"
    }
   ],
   "step-description": [
    {
-    "file": "react/src/Wizard.tsx",
-    "pattern": "{row && step.sub && <p className=\"ui-wizard__sub\">{step.sub}</p>}"
-   },
-   {
-    "file": "react/src/Wizard.css",
-    "pattern": ".ui-wizard__sub {"
+    "file": "react/src/StepForm.tsx",
+    "pattern": "{view.description && <div className=\"ui-card__sub\">{view.description}</div>}"
    }
   ],
   "step-line": [
    {
-    "file": "react/src/Wizard.css",
-    "pattern": ".ui-wizard__row > .ui-wizard__item--done + .ui-wizard__item::before { background: var(--accent); }"
+    "file": "react/src/StepForm.tsx",
+    "pattern": "const finished = done ? count : index;"
    },
    {
-    "file": "react/src/Wizard.css",
-    "pattern": ".ui-wizard--row > .ui-wizard__row {"
+    "file": "react/src/StepForm.css",
+    "pattern": ".ui-step-form__bar--done > .ui-step-form__fill::after { opacity: 1; transition-delay: var(--dur-med); }"
    }
   ],
   "actions-row": [

@@ -460,3 +460,42 @@ between tabs and choose them.
 An item's `isNew` puts the 8px accent dot after its label, and a screen reader hears "new". Set it
 to `false`, not `undefined`, when the user opens the tab: the dot goes and its room stays, so the
 tabs do not move.
+
+## Step form
+
+`StepForm` shows a form one step at a time, such as the details, the access and the review of a new
+product. Use it for a short form with a fixed order. Do not use it for steps that a person can do in
+any order. When to use its words: the [Wizard guideline](../../guidelines/wizard.md).
+
+```tsx
+<StepForm label="New product" step={step} onStepChange={setStep} steps={[
+  { id: 'details', name: 'Details', content: <TextField label="Product name" size="lg" required /> },
+  { id: 'access', name: 'Access', content: <AccessFields />, blocked: url ? undefined : 'Enter a product URL to continue.' },
+  { id: 'review', name: 'Review', content: <KeyValueList rows={facts} /> },
+]} action="Create" onAction={create} busy={creating} result={created ? { title: 'Product created' } : undefined} />
+```
+
+You hold the open step, and Continue and Back send the `id` of the step to show. Keep the values of the
+fields in your state too, because a step leaves the page when another one opens. Continue checks the
+fields of the open step as the browser does, and a field that is not valid keeps the step open. For a
+check of your own, leave `step` as it is and show the error on the field. `blocked` is the reason why
+the person cannot continue. Give the form an `id`, and the reason has that id with `-reason` after it, so
+the field at fault can name it in `aria-describedby`. `description` adds one sentence under the step's
+name. Set `busy` while the final action runs, and `result` after it succeeds. When it fails, turn `busy`
+off and show the error in the step. `level` sets the heading level of the step's name, 2 by default.
+
+**What the user sees.** "Step 2 of 3" stands over a bar, and one raised card under it holds the step's
+name and its fields. The bar fills by finished steps, so it is empty on the first step. Back stands on
+the left under the card and Continue on the right. The first step has no Back, and only the last step
+shows the final action. A word stands at the end of the position line in two cases: Blocked, with the
+reason under the fields, and Done. While the final action runs, it shows the busy dots and Back is off.
+Then the bar fills and turns green, and the result takes the place of the fields and the actions.
+
+**Motion.** After a step changes, the bar slides to its new width in 250ms, and the number and the
+fields cross-fade in 150ms. The first screen does not move. Under reduced motion each change is one step.
+
+**Keyboard and screen reader.** Enter in a field continues. After each step and after the final
+action, the focus goes to the heading in the card, unless it was outside the form. A screen reader hears
+the position and the step's name, a block with its reason, the final action in progress, and the title of
+the result. The bar reads as "Completed steps, 1 of 3 steps complete". The words come from
+[Kit words](page-structure.md#kit-words).

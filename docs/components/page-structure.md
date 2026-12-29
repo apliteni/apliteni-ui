@@ -544,6 +544,11 @@ English can choose the correct form.
 | `history`, `searchConversations`, `newChat` | History, Search the conversations, New chat | `AssistantTools` |
 | `startWithQuestion`, `youAsked`, `message`, `send`, `stop` | Start with a question, You asked:, Message, Send, Stop | The thread and the message box of `AssistantDock` |
 | `stepState(state)` | , done | The hidden end of each `AssistantDock` step: done, in progress or not started |
+| `stepPosition(step, count)` | Step 2 of 3 | The line over the bar of `StepForm`. The count is the number of steps |
+| `stepsCompleted`, `stepsComplete(done, count)` | Completed steps, 1 of 3 steps complete | The name and the value of the `StepForm` bar |
+| `stepDone`, `stepBlocked` | Done, Blocked | The word at the end of that line |
+| `stepIsBlocked(name, reason)` | Access is blocked. Enter a product URL to continue. | What a screen reader hears when a step of `StepForm` is blocked |
+| `back`, `continue` | Back, Continue | The buttons of `StepForm` |
 
 `DatePicker` takes the names of months and days from its `locale` prop, such as `locale="ru"`.
 

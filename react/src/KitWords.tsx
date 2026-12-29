@@ -137,6 +137,15 @@ export type KitWords = {
   startWithQuestion: string;
   youAsked: string;
   stepState: (state: 'done' | 'now' | 'next') => string;
+  /** The position of a step of `StepForm`. `step` can be a mark in place of the number. */
+  stepPosition: (step: string, count: string) => string;
+  stepsCompleted: string;
+  stepsComplete: (done: string, count: string) => string;
+  stepDone: string;
+  stepBlocked: string;
+  stepIsBlocked: (name: string, reason: string) => string;
+  back: string;
+  continue: string;
   message: string;
   send: string;
   stop: string;
@@ -285,6 +294,14 @@ const ENGLISH: KitWords = {
   startWithQuestion: 'Start with a question',
   youAsked: 'You asked: ',
   stepState: (state) => ({ done: ', done', now: ', in progress', next: ', not started' })[state],
+  stepPosition: (step, count) => `Step ${step} of ${count}`,
+  stepsCompleted: 'Completed steps',
+  stepsComplete: (done, count) => `${done} of ${count} steps complete`,
+  stepDone: 'Done',
+  stepBlocked: 'Blocked',
+  stepIsBlocked: (name, reason) => `${name} is blocked. ${reason}`,
+  back: 'Back',
+  continue: 'Continue',
   message: 'Message',
   send: 'Send',
   stop: 'Stop',

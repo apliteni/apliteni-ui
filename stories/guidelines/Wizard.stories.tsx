@@ -1,8 +1,11 @@
 // The shape of a rule: AGENTS.md#the-guidelines-collection
 import type { Meta, StoryObj } from '@storybook/react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { GuidelinePage, noop } from '../_guideline';
-import { Wizard, WizardActions, type WizardStep, type WizardStepState } from '../../react/src/Wizard';
+import { Wizard, WizardActions, type WizardStep } from '../../react/src/Wizard';
+import { StepForm } from '../../react/src/StepForm';
+import { Field, SelectField } from '../../react/src/Field';
+import { Card } from '../../react/src/primitives/Card';
 import { Button } from '../../react/src/primitives/Button';
 import { Icon } from '../../react/src/primitives/Icon';
 import { monthChecks, type MonthCloseStage } from '../../react/src/showcases/MonthClose';
@@ -17,11 +20,6 @@ const Checks = ({ stage, steps, busy, open, label = 'Month checks' }: { stage?: 
     final={{ label: 'Finish', action: 'Close month', onAction: noop, reason, busy }} />
 </Stage>;
 
-const ChecksRow = ({ stage, open, sub, label = 'Month checks' }: { stage?: MonthCloseStage; open?: string; sub?: string; label?: string }) => <Stage>
-  <Wizard label={label} form="row" steps={monthChecks(stage ?? 'sources', noop).map(step => ({ ...step, sub }))} open={open}
-    final={{ label: 'Finish', action: 'Close month', onAction: noop, reason }} />
-</Stage>;
-
 // The Add member row, for the rules that shaped it in #1233.
 const member = (sub?: string): WizardStep[] => [
   { id: 'person', label: 'Person', state: 'current', sub, content: <p>Enter a name and an email.</p> },
@@ -29,19 +27,6 @@ const member = (sub?: string): WizardStep[] => [
   { id: 'start', label: 'Start', state: 'todo', sub },
 ];
 const memberFinal = (sub?: string) => ({ label: 'Review', action: 'Add member', onAction: noop, reason: 'Complete each step first.', sub });
-const RowMarks = ({ states, open, label = 'Month checks' }: { states: WizardStepState[]; open: string; label?: string }) => <Stage>
-  <Wizard label={label} form="row" open={open}
-    steps={['Sources', 'Rows', 'Files'].map((name, i) => ({ id: name.toLowerCase(), label: name, state: states[i] }))}
-    final={{ label: 'Finish', action: 'Close month', onAction: noop, reason }} />
-</Stage>;
-const LineDont = ({ label = 'Month checks' }: { label?: string }) => <Stage>
-  <style>{`.gl-line-dont .ui-wizard__row > .ui-wizard__item + .ui-wizard__item::before { background: var(--border-strong); }`}</style>
-  <div className="gl-line-dont">
-    <Wizard label={label} form="row" open="files"
-      steps={[{ id: 'sources', label: 'Sources', state: 'done' }, { id: 'rows', label: 'Rows', state: 'done' }, { id: 'files', label: 'Files', state: 'current' }]}
-      final={{ label: 'Finish', action: 'Close month', onAction: noop, reason }} />
-  </div>
-</Stage>;
 const ActionsPicture = ({ reversed = false, label = 'Add member steps' }: { reversed?: boolean; label?: string }) => <Stage>
   <div className="ui-card ui-card--raised">
     <Wizard label={label} form="row" showFinalAction={false} open="person"
@@ -53,19 +38,32 @@ const ActionsPicture = ({ reversed = false, label = 'Add member steps' }: { reve
   </WizardActions>
 </Stage>;
 
-// The don't draws the name twice: under each mark and again above the open fields.
-const RowDont = () => <Stage><div className="ui-wizard ui-wizard--row">
-  <ol className="ui-wizard__row" aria-label="Month checks">
-    {['Sources', 'Rows', 'Files', 'Finish'].map((label, i) => <li key={label} className="ui-wizard__item">
-      <button type="button" className={`ui-nav__item ui-wizard__step${i === 0 ? ' is-active' : ''}`}>
-        <span aria-hidden="true" className={`ui-wizard__mark ui-wizard__mark--${i === 0 ? 'current' : 'todo'}`} />
-        <span className="ui-wizard__text"><span className="ui-wizard__name">{i + 1}. {label}</span></span>
-      </button>
-    </li>)}
-  </ol>
-  <div className="ui-wizard__panel">
-    <h2 className="ui-wizard__title">Sources</h2>
-    <p>Bank and card statements are ready.</p>
+const URL_REASON = 'Enter a product URL to continue.';
+const Access = ({ blocked, reasonId }: { blocked?: boolean; reasonId?: string }) => <div style={{ display: 'grid', gap: 'var(--space-5)' }}>
+  <SelectField label="Audience" size="lg" defaultValue="Invite only"><option>Invite only</option><option>Everyone</option></SelectField>
+  <Field label="Product URL">{control => <input {...control} className={`ui-input ui-input--lg${blocked ? ' is-invalid' : ''}`} readOnly
+    aria-invalid={blocked || undefined} aria-describedby={reasonId} value={blocked ? '' : 'https://cedar.example'} />}</Field>
+</div>;
+const Product = ({ id, label, blocked, description }: { id: string; label: string; blocked?: boolean; description?: string }) => <Stage>
+  <StepForm id={id} label={label} step="access" onStepChange={noop} action="Create" onAction={noop} steps={[
+    { id: 'details', name: 'Details', content: null },
+    { id: 'access', name: 'Access', description, blocked: blocked ? URL_REASON : undefined,
+      content: <Access blocked={blocked} reasonId={blocked ? `${id}-reason` : undefined} /> },
+    { id: 'review', name: 'Review', content: null },
+  ]} />
+</Stage>;
+
+/* Why: the step form refuses to draw its don'ts, so its own classes draw them. */
+const ProductPicture = ({ position, filled, name, action, off = false, children }: {
+  position?: string; filled: number; name: string; action: string; off?: boolean; children: ReactNode;
+}) => <Stage><div className="ui-step-form">
+  <div className="ui-step-form__progress">
+    {position && <div className="ui-step-form__meta"><span>{position}</span></div>}
+    <div className="ui-step-form__bar"><div className="ui-step-form__fill" style={{ '--ui-step-form-open': 1 - filled } as CSSProperties} /></div>
+  </div>
+  <div>
+    <Card elevation="raised"><div className="ui-step-form__panel"><h2 className="ui-card__title">{name}</h2>{children}</div></Card>
+    <div className="ui-step-form__actions"><Button variant="soft" size="lg">Back</Button><Button variant="primary" size="lg" disabled={off}>{action}</Button></div>
   </div>
 </div></Stage>;
 
@@ -87,14 +85,14 @@ const Rows = ({ rows, final = true, check = true }: { rows: { label: string; mar
 const LABELS = ['Sources', 'Unclassified rows', 'Files', 'Exchange rates'];
 
 const specimens = [
-  { id: 'step-states', do: () => <Checks stage="blocked" />,
-    dont: () => <Rows check={false} rows={LABELS.map((label, i) => ({ label, mark: ['done', 'done', 'current', 'todo'][i] }))} /> },
-  { id: 'row-step-name', do: () => <ChecksRow stage="sources" />,
-    dont: () => <RowDont /> },
-  { id: 'step-description', do: () => <ChecksRow stage="sources" label="Month checks with a description" sub="Bank and card statements feed the rows you classify." />,
-    dont: () => <ChecksRow stage="sources" label="Month checks with a repeated name" sub="Sources" /> },
-  { id: 'step-line', do: () => <RowMarks states={['done', 'done', 'current']} open="files" />,
-    dont: () => <LineDont label="Month checks with grey lines" /> },
+  { id: 'step-states', do: () => <Product id="gl-blocked" label="Product with a blocked step" blocked />,
+    dont: () => <ProductPicture filled={1 / 3} name="Access" action="Continue" off><Access /></ProductPicture> },
+  { id: 'row-step-name', do: () => <Product id="gl-name" label="Product with one step name" />,
+    dont: () => <ProductPicture position="Step 2 of 3: Access" filled={1 / 3} name="Access" action="Continue"><Access /></ProductPicture> },
+  { id: 'step-description', do: () => <Product id="gl-plain" label="Product with no description" />,
+    dont: () => <Product id="gl-described" label="Product with a repeated description" description="Enter the access details." /> },
+  { id: 'step-line', do: () => <Product id="gl-bar" label="Product with one step complete" />,
+    dont: () => <ProductPicture position="Step 3 of 3" filled={1} name="Review" action="Create"><p>Cedar Notes, for invited people.</p></ProductPicture> },
   { id: 'one-open', do: () => <Checks stage="rows" />,
     dont: () => <Rows rows={LABELS.map((label, i) => ({ label, mark: i ? 'todo' : 'current',
       open: <p>{i ? 'Finish the earlier checks first.' : 'Bank and card statements are ready.'}</p> }))} /> },
