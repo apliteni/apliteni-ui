@@ -4,14 +4,14 @@ import { useIsoLayoutEffect } from './dialog';
 import { placeTip } from './tip';
 import { hoverWait, noteClose } from './tooltipDelay';
 
-type Side = 'top' | 'bottom';
-type Shown = { row: HTMLElement; label: string; detail: string; side: Side };
+type Shown = { row: HTMLElement; label: string; detail: string };
 type Readout = ReturnType<typeof createReadout>;
 
 const PRESS_SLOP = 8;
 const VIEW_EDGE = 8;
 const LIST = '.ui-dropdown__list, .ui-popover__body, .ui-dropdown__panel';
 const CONTROL = 'a[href], button, input, select, textarea, label, summary, [tabindex], [contenteditable]';
+const SIDES = ['top', 'bottom'] as const;
 const KEEP_CLEAR = '.ui-dropdown__trigger, .ui-dropdown__search, .ui-input-group';
 
 const isCut = (row: Element) => [...row.querySelectorAll('.ui-dropdown__label, .ui-dropdown__desc')]
@@ -44,19 +44,19 @@ function createReadout(set: (next: (was: Shown | null) => Shown | null) => void)
     current = null;
     set(() => null);
   };
-  const show = (row: HTMLElement, side: Side = 'bottom') => {
+  const show = (row: HTMLElement) => {
     if (!isCut(row)) { hide(); return; }
     clearTimeout(timer);
     current = row;
-    const next = { row, side, label: textOf(row, '.ui-dropdown__label'), detail: textOf(row, '.ui-dropdown__desc') };
-    set((was) => (was?.row === row && was.side === side && was.label === next.label && was.detail === next.detail ? was : next));
+    const next = { row, label: textOf(row, '.ui-dropdown__label'), detail: textOf(row, '.ui-dropdown__desc') };
+    set((was) => (was?.row === row && was.label === next.label && was.detail === next.detail ? was : next));
   };
   const hover = (row: HTMLElement) => {
     const wait = hoverWait();
     if (wait) timer = setTimeout(() => show(row), wait);
     else show(row);
   };
-  const refresh = ({ row, side }: Shown) => { if (row === current) show(row, side); };
+  const refresh = ({ row }: Shown) => { if (row === current) show(row); };
   return { show, hide, hover, refresh };
 }
 
@@ -110,7 +110,7 @@ function onTouch(root: HTMLElement, readout: Readout, signal: AbortSignal) {
     const row = e.touches.length === 1 ? heldRow(root, e.target as Element) : null;
     if (!row || !isCut(row)) return;
     const { clientX: x, clientY: y } = e.touches[0];
-    const mine = { x, y, held: false, timer: setTimeout(() => { mine.held = true; readout.show(row, 'top'); }, pressDelay(root)) };
+    const mine = { x, y, held: false, timer: setTimeout(() => { mine.held = true; readout.show(row); }, pressDelay(root)) };
     press = mine;
   }, { signal, passive: true });
   root.addEventListener('touchmove', (e) => {
@@ -137,11 +137,10 @@ function outOfView(tip: HTMLElement) {
   return Math.max(0, box.bottom - end) || Math.min(0, box.top - VIEW_EDGE);
 }
 
-function place(root: HTMLElement, tip: HTMLElement, { row, side }: Shown) {
+function place(root: HTMLElement, tip: HTMLElement, { row }: Shown) {
   const host = typeof tip.showPopover === 'function' ? root.ownerDocument.body : root;
-  const sides: Side[] = [side, side === 'top' ? 'bottom' : 'top'];
-  for (const clamp of [false, true]) for (const next of sides) {
-    placeTip(host, row, tip, next, false);
+  for (const clamp of [false, true]) for (const side of SIDES) {
+    placeTip(host, row, tip, side, false);
     const out = outOfView(tip);
     if (out && !clamp) continue;
     if (out) tip.style.setProperty('--ui-tip-y', `${parseFloat(tip.style.getPropertyValue('--ui-tip-y')) - out}px`);

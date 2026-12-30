@@ -174,21 +174,42 @@ it('leaves the text of a cut option to the option: no title, no new Tab stop and
   expect(readout()).toBeNull();
 });
 
-it('goes to the other side when the readout covers the trigger', async () => {
-  const { user } = setup();
-  const rect = (top: number, bottom: number) => ({ top, bottom, left: 0, right: 100, width: 100, height: bottom - top, x: 0, y: top, toJSON() {} });
-  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-    if (this.matches('.ui-dropdown__trigger')) return rect(0, 40);
-    if (this.matches('[role="tooltip"]')) return this.classList.contains('is-below') ? rect(100, 140) : rect(20, 60);
-    return rect(70, 90);
-  });
+it('opens above the option by mouse, by key and by a long press, and below it where the readout would leave the view or cover the trigger or the search field', async () => {
+  const { user } = setup({ search: true });
+  await user.click(trigger());
+  const place = { row: 200, trigger: 0, search: 50 };
+  const rect = (top: number, height: number) => ({ top, bottom: top + height, left: 0, right: 100, width: 100, height, x: 0, y: top, toJSON() {} });
   vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(600);
-  trigger().focus();
-  await user.keyboard('{ArrowDown}{ArrowDown}');
-  expect(readout()!.classList.contains('is-below')).toBe(true);
-  fireEvent.touchStart(row(LONG), at(10, 10));
-  pass(400);
-  expect(readout()!.classList.contains('is-below')).toBe(true);
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    if (this.matches('.ui-dropdown__trigger')) return rect(place.trigger, 40);
+    if (this.matches('.ui-dropdown__search')) return rect(place.search, 30);
+    if (this.matches('.ui-dropdown__item')) return rect(place.row, 20);
+    if (this.matches('[role="tooltip"]')) return rect(this.classList.contains('is-below') ? place.row + 28 : place.row - 48, 40);
+    return rect(0, 600);
+  });
+  const isBelow = () => readout()!.classList.contains('is-below');
+  const opens: Record<string, () => Promise<unknown> | void> = {
+    mouse: () => { mouse(row('Rent'), 1); mouse(row(LONG), 1); pass(300); },
+    key: async () => { await user.keyboard('{ArrowDown}'); await shows(LONG + TEXT); },
+    'long press': () => { fireEvent.touchStart(row(LONG), at(10, 10)); pass(400); fireEvent.touchEnd(row(LONG)); },
+  };
+  const cases = [
+    { row: 200, trigger: 0, search: 50, below: false },
+    { row: 50, trigger: 400, search: 450, below: true },
+    { row: 80, trigger: 0, search: 400, below: true },
+    { row: 120, trigger: 0, search: 50, below: true },
+  ];
+  for (const [input, open] of Object.entries(opens)) {
+    Object.assign(place, cases[0]);
+    await open();
+    for (const { below, ...boxes } of cases) {
+      Object.assign(place, boxes);
+      fireEvent(window, new Event('resize'));
+      expect(isBelow(), `${input}, option at ${boxes.row}`).toBe(below);
+    }
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(readout()).toBeNull();
+  }
 });
 
 it('leaves a hold on a control inside a cut row to that control, and keeps the long press on the row title and on an option that is a link', () => {

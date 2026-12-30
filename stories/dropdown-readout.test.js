@@ -130,10 +130,14 @@ function walker(page, client, { kind, root: scope = DROPDOWN, focus, shiftsAtLoa
     const gap = Math.max(top - item.bottom, item.top - bottom);
     const atEdge = top <= TIP_GAP + 0.5 || bottom >= now.view[1] - TIP_GAP - 0.5;
     assert.ok(atEdge || Math.abs(gap - TIP_GAP) <= 0.5, `${what}: the readout is ${gap}px from the option, not ${TIP_GAP}px`);
+    const clears = (from, to) => (box) => from >= box.bottom || to <= box.top || left >= box.right || right <= box.left;
     for (const box of now.clear) {
-      assert.ok(top >= box.bottom || bottom <= box.top || left >= box.right || right <= box.left,
-        `${what}: the readout ${JSON.stringify(now.tip.box)} covers ${JSON.stringify(box)}`);
+      assert.ok(clears(top, bottom)(box), `${what}: the readout ${JSON.stringify(now.tip.box)} covers ${JSON.stringify(box)}`);
     }
+    const end = item.top - TIP_GAP;
+    const start = end - (bottom - top);
+    const roomAbove = start >= TIP_GAP && now.clear.every(clears(start, end));
+    assert.equal(bottom <= item.top, roomAbove, `${what}: the readout is ${roomAbove ? 'not above an option with room' : 'above an option with no room'} above it`);
     return now;
   }
 
