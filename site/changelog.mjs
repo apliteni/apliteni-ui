@@ -7,6 +7,7 @@ export const RELEASES = [
       ['changed', 'A button with a stated `size="md"` in a form is 36px high, not 50px. A button with no stated size stays 50px. ([#1274](https://github.com/apliteni/apliteni-ui/pull/1274))', ['Button', 'Field']],
       ['changed', 'Action: to keep a 50px button in a form, remove `size="md"` from it. ([#1274](https://github.com/apliteni/apliteni-ui/pull/1274))', ['Button']],
       ['changed', 'On a phone, a toolbar with a search field and one button or dropdown keeps both on one line. ([#1274](https://github.com/apliteni/apliteni-ui/pull/1274))', ['Toolbar']],
+      ['changed', 'The Dense tables guideline no longer asks for a search and filters above a table that lists the rows of one record in a drawer. ([#1274](https://github.com/apliteni/apliteni-ui/pull/1274))', ['Guidelines']],
     ],
   },
   {
