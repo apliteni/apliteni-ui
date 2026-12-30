@@ -292,6 +292,23 @@ Flip 7 and their cover screens. `POPOVER=phone` runs the phone in portrait and l
 `UI_CHROME` when the Chromium of that Playwright is not installed. CI skips this check because
 Playwright is not a dependency. It checks Chromium only, in the light theme with the default accent.
 
+## Check the cut options locally
+
+Before opening a PR that changes the rows of `Dropdown`, `Popover` or `QuerySearch`, or the readout of
+a cut option, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js DROPDOWN_READOUT=1 node --test stories/dropdown-readout.test.js`.
+It opens the Cut options story of `Dropdown width`: a menu, a select, a multiple select and a search
+panel, by key and by mouse or touch. The phone and the laptop run in light, in dark with reduced
+motion, and in forced colours. The other devices run in light. It checks that no option moves and that
+the panel keeps its size. After a pick, the open multiple select can change its height by 1px, because
+the kit measures the half row again. It checks that the readout shows the full text inside the view and
+covers no trigger and no search field. It checks the pick, the long press, both Escapes, the focus,
+sideways scroll, layout shift and fixed elements. It runs on the devices of the popover focus check.
+`DROPDOWN_READOUT=phone` runs the phone in portrait and landscape only. Set `UI_CHROME` when the
+Chromium of that Playwright is not installed. Report the result in the PR. CI skips this check because
+Playwright is not a dependency. It checks Chromium only, with the default accent, and it sends touch
+events, not a real finger.
+
 ## Check the repositories dialog locally
 
 Before opening a PR that changes the Edit repositories showcase, run `npm run build-storybook`, then

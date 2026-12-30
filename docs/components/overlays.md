@@ -208,7 +208,8 @@ more room above, it opens above. With `align="end"`, its end edge is on the end 
 The panel stays inside the view, and at 390px the page does not scroll sideways. The panel uses the
 paint of the menu panel. A row takes the hover ground of a menu row and the kit focus ring, and
 neither moves the row. A `quiet` row sets its title, its text and its aside in the muted ink. A row
-without `quiet` keeps the full ink.
+without `quiet` keeps the full ink. A cut title or text shows in full in a readout, as a cut
+[Dropdown](actions.md#dropdown) option does.
 
 **Keyboard and screen reader.** The focus moves into the panel when it opens. The arrow keys, Home
 and End walk the row titles and the controls in the rows. A field or a control with its own keys,

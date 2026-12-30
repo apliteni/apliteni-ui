@@ -160,10 +160,9 @@ A glyph trigger outside the page shell, such as a bell on a page, takes
   is wider.
 - A React dropdown menu fits its longest option, up to 420px and within the view. A menu that is
   not a field keeps a 240px minimum width; the field menu keeps its own zero minimum and still
-  fits its longest value within the field width. A long option shows one line with an ellipsis, and
-  the active option wraps its label and its description onto more lines to show the full text. The
-  active option is the one with keyboard focus, the one the search field keeps active, the hovered
-  one or the touched one.
+  fits its longest value within the field width. A long option shows one line with an ellipsis
+  and keeps its height. A cut option shows its full text in a readout on hover, on keyboard focus
+  and on a long press. The first Escape closes the readout.
 - With a mouse, the React menu search uses the medium control height and the option text size.
   On a touch screen, the 16px text uses the light font weight.
 - An open panel is never taller than the room between the trigger and the edge of the view. It

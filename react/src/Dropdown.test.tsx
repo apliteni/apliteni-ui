@@ -581,27 +581,6 @@ it('a menu with a chosen row gives it the check and aria-checked, and keeps the 
   expect(rows.map((el) => Boolean(el.querySelector('.ui-dropdown__tick')))).toEqual([true, true, true]);
 });
 
-it('keeps the full text as a title only while its label or description is cut', () => {
-  const sw = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(240);
-  const cw = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(120);
-  const { container } = render(<Dropdown variant="menu" ariaLabel="Row actions" defaultOpen
-    items={[{ label: 'Rename this row to something longer than the panel', description: 'Give the row a name that another person reads out loud' }]} />);
-  sw.mockRestore();
-  cw.mockRestore();
-  const row = rowsOf(container.querySelector('.ui-dropdown')!)[0];
-  expect(row.querySelector('.ui-dropdown__label')!.getAttribute('title')).toBeNull();
-  expect(row.querySelector('.ui-dropdown__desc')!.getAttribute('title')).toBeNull();
-  expect(row.getAttribute('title')).toBe('Rename this row to something longer than the panel — Give the row a name that another person reads out loud');
-});
-
-it('leaves a row without a title while its lines fit the panel', () => {
-  // Why: jsdom lays nothing out, so both widths read 0 and no line overflows.
-  const { container } = render(<Dropdown variant="menu" ariaLabel="Row actions" defaultOpen
-    items={[{ label: 'Rename this row to something longer than the panel', description: 'Give the row a name that another person reads out loud' }]} />);
-  const row = rowsOf(container.querySelector('.ui-dropdown')!)[0];
-  expect(row.getAttribute('title')).toBeNull();
-});
-
 it('a menu with a chosen row with parts checks its title, ticks the row and keeps Archive a menu item', () => {
   const items = ['payout', 'report'].map((value) => ({ label: value, value, href: `#${value}`, onArchive: () => {} }));
   const { container } = render(<Dropdown variant="menu" ariaLabel="Notifications" defaultOpen selectedValue="report" items={items} />);
