@@ -119,7 +119,8 @@ const THEMES = ['dark', 'light'] as const;
 // Why: the three Add member row stories each keep four step fields in the DOM, hidden panels included.
 // Why: the Fields Fill story adds one select.
 // Why: the Callout Flush story adds one text field.
-const FIELD_COUNT = 414;
+// Why: each of the three Supplier drawer stories adds a search field, and each of its three form stories adds a select and a text field (#1272).
+const FIELD_COUNT = 423;
 
 // Measured in this workspace by the test at the foot of this file, not borrowed
 // from the vanilla gate's table. The two agree, which is what says both halves read
@@ -141,7 +142,7 @@ type Theme = (typeof THEMES)[number];
 
 type Reading = {
   story: string; path: string; leaf: string; disabled: boolean; filterBar: boolean; onPage: boolean;
-  inSurface: boolean; inTitledCard: boolean;
+  inSurface: boolean; inTitledGroup: boolean;
   ground: string; fill: string | null; border: string | null;
   edge: number | null; ink: number | null;
 };
@@ -413,14 +414,15 @@ describe('field ground: React coverage', () => {
    * Its edge is recorded rather than held to a bar, as the disabled field's is above,
    * and there has to be one, or the exception is a hole nobody measures. A filter bar
    * stands on the page above its table card, or inside a card whose title names the
-   * table (#850 round 39). A filter bar in a titleless card fails. Limit: it finds a
+   * table (#850 round 39). A drawer group whose title names the
+   * table is the same case (#1272). A filter bar in a titleless card or group fails. Limit: it finds a
    * bar only by a search field in the bar, so a bar of chips alone is not read. */
   it('reads a filter bar search field on the page, and records its edge there', () => {
     for (const theme of THEMES) {
       const bars = readings[theme].filter((f) => f.filterBar && f.onPage);
       expect(bars.length, `${theme}: no filter bar search field stood on the page`).toBeGreaterThan(0);
-      expect(readings[theme].filter((f) => f.filterBar && !f.onPage && !f.inTitledCard).map((f) => `${f.story} → ${f.path}`),
-        `${theme}: a filter bar sits in a card with no title`).toEqual([]);
+      expect(readings[theme].filter((f) => f.filterBar && !f.onPage && !f.inTitledGroup).map((f) => `${f.story} → ${f.path}`),
+        `${theme}: a filter bar sits in a card or a drawer group with no title`).toEqual([]);
       for (const f of bars) {
         expect(f.disabled, `${theme}: ${f.story} → a disabled filter bar field on the page`).toBe(false);
         expect({ ground: f.ground, fill: f.fill, border: f.border, edge: f.edge, ink: f.ink },
@@ -428,6 +430,18 @@ describe('field ground: React coverage', () => {
           .toEqual(FILTER_BAR[theme]);
       }
     }
+  });
+
+  it('tells a drawer group with a title from one with none', () => {
+    const read = (title?: string) => {
+      const { container } = render(<section className="ui-drawer__section">
+        {title && <h3 className="ui-drawer__section-title">{title}</h3>}
+        <div className="ui-toolbar"><input className="ui-input" type="search" /></div>
+      </section>);
+      return readField(container.querySelector('input')!, window, { page: [255, 255, 255, 1], story: 'fx:A' })?.inTitledGroup;
+    };
+    expect(read('Invoices')).toBe(true);
+    expect(read()).toBe(false);
   });
 
   it('rejects a field left loose on the page', () => {
