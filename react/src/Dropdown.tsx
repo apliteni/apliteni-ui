@@ -11,6 +11,7 @@ import { useIsoLayoutEffect, tabbablesIn } from './dialog';
 import { FieldContext } from './fieldContext';
 import { inPanel, useFilterPlacement } from './dropdown-filter-placement';
 import { useListTabIndex } from './dropdown-list-focus';
+import { CutReadout } from './cut-readout';
 import './Dropdown.css';
 import {
   AWAY_GLYPH, AWAY_WORDS, FitRows, Glyph, PanelError, PanelHead, PartsRow, Row, RowContent, rowState, shownOf, DropdownTriggerContent, type DropdownError, type DropdownHead, type DropdownItem,
@@ -786,7 +787,7 @@ export function Dropdown({
       return <PartsRow key={keyOf(entry)} entry={entry} props={props} away={away} draw={row} refocus={refocus} />;
     }
     if (row) return <Fragment key={key}>{row(entry, props)}</Fragment>;
-    return <Row key={key} entry={entry} props={props} />;
+    return <Row key={key} props={props} />;
   }
 
   const body = sections?.length
@@ -915,6 +916,7 @@ export function Dropdown({
         ) : body}
         {footer}
       </div>
+      <CutReadout root={root} open={open} />
     </div>
   );
 }

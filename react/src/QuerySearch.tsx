@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ClipboardEvent, type Dispatch, type KeyboardEvent, type RefObject, type SetStateAction } from 'react';
 import { SearchField } from './SearchField';
 import { Button } from './primitives/Button';
+import { CutReadout } from './cut-readout';
 import { findQueryKey, parseQuery, type QueryKey, type QueryNode, type QueryState, type QueryValue } from './query';
 import './QuerySearch.css';
 
@@ -193,6 +194,11 @@ function QueryChips({ chips, keys, size, chipsLabel, edit, remove, onEscape, onC
   </fieldset>;
 }
 
+function useQueryIds() {
+  const uid = useId();
+  return { listId: `${uid}-list`, helpId: `${uid}-help`, errorId: `${uid}-error`, option: (i: number) => `${uid}-option-${i}` };
+}
+
 /**
  * A search field that reads typed qualifiers. It suggests keys, then values or people, and
  * a known filter becomes a chip that a person can edit or remove. The field keeps the
@@ -201,11 +207,12 @@ function QueryChips({ chips, keys, size, chipsLabel, edit, remove, onEscape, onC
  */
 export function QuerySearch({ keys, value, onChange, ariaLabel, placeholder, size, chipsLabel = 'Active filters',
   peopleStatus, onRetryPeople, defaultOpen = false, defaultActive = -1, defaultChecked = false, focusAfterAction = false }: QuerySearchProps) {
-  const uid = useId();
+  const { listId, helpId, errorId, option } = useQueryIds();
   const [open, setOpen] = useState(defaultOpen);
   const [active, setActive] = useState(defaultActive);
   const [checked, setChecked] = useState(defaultChecked);
   const box = useRef<HTMLDivElement>(null);
+  const anchor = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const leaving = useRef<Element | null>(null);
@@ -218,10 +225,6 @@ export function QuerySearch({ keys, value, onChange, ariaLabel, placeholder, siz
   const { before, key, rows } = suggested;
   const shown = panelState(open, suggested, peopleStatus);
   const { menu, offered } = shown;
-  const listId = `${uid}-list`;
-  const helpId = `${uid}-help`;
-  const errorId = `${uid}-error`;
-  const option = (i: number) => `${uid}-option-${i}`;
   const focus = () => input.current?.focus();
 
   // Only a filter that exists becomes a chip. Title words stay in the field and match the titles.
@@ -286,7 +289,7 @@ export function QuerySearch({ keys, value, onChange, ariaLabel, placeholder, siz
 
   return <div className="ui-query" ref={box}>
     {/* The clear cross sits between the field and the panel's Retry, so Escape on it closes the panel too. #979 */}
-    <div className={`ui-dropdown ui-query__anchor${menu ? ' open' : ''}`}
+    <div ref={anchor} className={`ui-dropdown ui-query__anchor${menu ? ' open' : ''}`}
       onKeyDown={e => { if (e.key === 'Escape' && menu && (e.target as Element).closest('.ui-glyph-action')) { setOpen(false); focus(); } }}>
       <SearchField ref={input} ariaLabel={ariaLabel} size={size} placeholder={placeholder} value={draft}
         focusAfterAction={focusAfterAction}
@@ -301,6 +304,7 @@ export function QuerySearch({ keys, value, onChange, ariaLabel, placeholder, siz
         choose={choose} badges={!key} empty={!rows.length} peopleStatus={peopleStatus}
         onRetry={() => { onRetryPeople?.(); focus(); }} onEscape={() => { setOpen(false); focus(); }}
         onLeave={to => { if (to !== input.current) setOpen(false); }} />}
+      <CutReadout root={anchor} open={menu} />
     </div>
     <span id={helpId} className="ui-sr">Type a title, {keys.map(k => `${k.key}:`).join(', ')}{keys.some(k => k.kind === 'person') ? ', or @name' : ''}. Arrows choose a suggestion. Enter applies it. Escape closes the list.</span>
     {chips.length > 0 && <QueryChips chips={chips} keys={keys} size={size} chipsLabel={chipsLabel} edit={edit} remove={remove} onEscape={focus}

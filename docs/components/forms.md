@@ -201,7 +201,8 @@ same. A query with AND, OR or a parenthesis stays one chip when each of its cond
 filter. A group with title words stays in the field. A query that does not read shows its
 error under the field, with words that say what to change.
 `peopleStatus` shows Searching people, or People did not load with Retry. The field reads the
-last condition apart from the conditions before it, so `state:open @ma` offers people.
+last condition apart from the conditions before it, so `state:open @ma` offers people. A cut
+suggestion shows its full text in a readout, as a cut [Dropdown](actions.md#dropdown) option does.
 
 **Keyboard and screen reader.** The field keeps the focus. Up and Down move the active row and
 wrap. Enter or Tab takes it. Enter with no active row makes chips of the known filters in the

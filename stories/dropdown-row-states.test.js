@@ -109,17 +109,15 @@ test('the hover-outline gate fails when a hover rule paints an outline', () => {
   assert.equal(edged, true);
 });
 
-// A cut row keeps its label and description on one line with an ellipsis, and the active
-// row — keyboard focus, the search field's active row, or a hovered or pressed row — wraps
-// both to show the full text, so it never scrolls sideways. The declaration is read, not
-// the paint: jsdom lays nothing out.
+// Why: jsdom lays nothing out, so this reads the declaration and the browser walk measures the row.
 const LINE_SELECTORS = ['.ui-dropdown__label', '.ui-dropdown__desc'];
 const oneLineBodies = (text) => rules(text).filter(([, head]) =>
   splitSelectorList(head).some((h) => LINE_SELECTORS.includes(h.trim())))
   .map(([, , body]) => body);
-const WRAP_SELECTOR = '.ui-dropdown__item:is(:focus-visible, :has(:focus-visible), .is-active, :hover, :active) :is(.ui-dropdown__label, .ui-dropdown__desc)';
-const wrapBody = (text) => rules(text).flatMap(([, head, body]) =>
-  splitSelectorList(head).some((h) => h.trim() === WRAP_SELECTOR) ? [body] : []).join('\n');
+const wrapping = (text) => rules(text).filter(([, head, body]) =>
+  /\.ui-dropdown__(?:label|desc)\b/.test(head) && /\.ui-dropdown__item\S*(?::hover|:active|:focus|\.is-active)/.test(head.replaceAll(', ', ','))
+  && /white-space|overflow|padding|line-height|font-size/.test(body)).map(([, head]) => head.trim());
+const forcedHover = (text) => /\.ui-dropdown__item:hover \{ border: 1px solid Highlight; padding: calc\(var\(--space-3\) - 1px\); \}/.test(text);
 
 test('a cut row ends one line in an ellipsis and never scrolls sideways (#1243)', () => {
   const bodies = oneLineBodies(css);
@@ -132,11 +130,14 @@ test('a cut row ends one line in an ellipsis and never scrolls sideways (#1243)'
   }
 });
 
-test('the active row wraps its label and description to show the whole text (#1243)', () => {
-  const body = wrapBody(css);
-  assert.ok(body, 'no rule wraps the active row');
-  assert.match(body, /white-space:\s*normal/, 'the active row wraps onto more lines');
-  assert.match(body, /overflow:\s*visible/, 'the active row shows the whole text');
+test('no state of a row changes the size of its lines', () => {
+  assert.deepEqual(wrapping(css), []);
+});
+
+test('a hovered row in forced colours gives its 1px edge back from the padding', () => {
+  assert.match(css, /\.ui-dropdown__item \{[^}]*padding: var\(--space-3\);/);
+  assert.ok(forcedHover(css), 'the edge and the padding do not add up to the row at rest');
+  assert.equal(forcedHover(css.replace('calc(var(--space-3) - 1px)', '8px 11px')), false);
 });
 
 test('the one-line gate fails when the cut line goes back to a sideways scroll', () => {
@@ -145,10 +146,9 @@ test('the one-line gate fails when the cut line goes back to a sideways scroll',
   assert.ok(oneLineBodies(back).some((b) => /overflow-x:\s*auto/.test(b)), 'the cut line still hides its overflow');
 });
 
-test('the wrap gate fails when the active row stops wrapping', () => {
-  const back = css.replace('white-space: normal;', 'white-space: nowrap;');
-  assert.notEqual(back, css, 'the mutation found nothing to change');
-  assert.equal(/white-space:\s*normal/.test(wrapBody(back)), false, 'the active row still wraps');
+test('the state gate fails when the active row wraps again', () => {
+  const back = `${css}\n.ui-dropdown__item:is(:focus-visible, .is-active, :hover) :is(.ui-dropdown__label, .ui-dropdown__desc) { white-space: normal; overflow: visible; }`;
+  assert.equal(wrapping(back).length, 1);
 });
 
 // #824: the account menu's rows wrote their own hover edge and an outset ring, and the

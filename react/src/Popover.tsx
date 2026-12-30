@@ -4,6 +4,7 @@ import {
 } from 'react';
 import { dropdownHeightFit, dropdownRest, dropdownSide, dropdownViewportFit } from '@apliteni/apliteni-ui';
 import { tabbablesIn, useIsoLayoutEffect } from './dialog';
+import { CutReadout } from './cut-readout';
 import { composing } from './Dropdown';
 import { Button } from './primitives/Button';
 import './Popover.css';
@@ -214,6 +215,7 @@ const PopoverRoot = forwardRef<PopoverHandle, PopoverProps>(function Popover({
       >
         {children}
       </div>
+      <CutReadout root={root} open={open} />
     </div>
   );
 });
