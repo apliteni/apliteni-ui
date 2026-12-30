@@ -456,6 +456,15 @@ test('the square of a letter logo clears 1.1:1 on each ground of the panel and t
   }
 });
 
+test('forced colours put one edge on the search cursor row, and draw the marks of a chosen row in HighlightText', () => {
+  const forced = sheet().filter((rule) => rule.conditionText === '(forced-colors: active)').flatMap((rule) => [...rule.cssRules]);
+  const of = (selector) => forced.find((rule) => rule.selectorText === selector)?.style;
+  assert.equal(of('.ui-dropdown__item.is-active')?.border, '2px solid highlight');
+  assert.equal(of('.ui-dropdown__item.is-active').padding, 'calc(var(--space-3) - 2px)', 'the edge moves the text');
+  const chosen = of('.ui-dropdown__item.is-selected.is-active, .ui-dropdown__item.is-selected:not(.is-disabled) .ui-avatar--empty');
+  assert.equal(chosen?.borderColor, 'highlighttext', 'the edge or the dashed ring meets the Highlight ground of the chosen row');
+});
+
 test('the check is neutral ink at rest, the chosen row\'s ink when chosen, never the accent', () => {
   const rest = rulesOf('.ui-dropdown__tick').find((r) => decl(r, 'color') === 'var(--text)');
   assert.ok(rest, 'the resting check keeps neutral --text ink');

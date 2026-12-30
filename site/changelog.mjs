@@ -6,6 +6,7 @@ export const RELEASES = [
       ['added', 'A `Dropdown` row takes `logo`, a square product mark that shows the first letter of the name when there is no image. ([#1277](https://github.com/apliteni/apliteni-ui/pull/1277))', ['Dropdown']],
       ['changed', 'Action: in TypeScript, replace `interface X extends DropdownItem` with a type intersection, `type X = DropdownItem & Extra`. ([#1277](https://github.com/apliteni/apliteni-ui/pull/1277))', ['Dropdown']],
       ['fixed', 'In a ghost `Dropdown` trigger, the photo or logo starts on the text edge and no longer sticks out. ([#1277](https://github.com/apliteni/apliteni-ui/pull/1277))', ['Dropdown']],
+      ['fixed', 'In forced colours, the option that Enter picks in a searched list has a visible edge. ([#1277](https://github.com/apliteni/apliteni-ui/pull/1277))', ['Dropdown', 'QuerySearch']],
     ],
   },
   {

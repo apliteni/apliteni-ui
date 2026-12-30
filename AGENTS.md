@@ -331,13 +331,17 @@ events, not a real finger.
 
 Before opening a PR that changes the `pinned` row or the `logo` mark of `Dropdown`, run `npm run build-storybook`, then
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js DROPDOWN_PINNED=1 node --test stories/dropdown-pinned.test.js`.
-It opens the Pinned row and Pinned row without search stories of `Dropdown pinned row and logos`, by key, by pointer or touch, and in dark
-with reduced motion. With a search, it goes to the pinned row with no text, with a text that matches and with a text
-that matches no row. It picks the row, and closes the panel with Escape. It checks that the pinned row is whole, inside
-the panel and under the list, that the list scrolls and the pinned row does not, that the focus stays in the panel, and
-that Escape and a pick give the focus to the trigger. It checks that the pinned row stands 6px from the panel edge and
-that the line stands 5px under the list. It checks that the page does not scroll sideways, that the layout
-shift stays below 0.1 and that a fixed element moves at most 1px. It runs axe on each open panel. In the Product logos,
+It opens the Pinned row and Pinned row without search stories of `Dropdown pinned row and logos`, by key, by pointer
+or touch, in dark with reduced motion, and in dark with forced colours. In forced colours it checks that only the
+search cursor row has a 2px edge, not the 1px of a hovered row, in `Highlight`, or in `HighlightText` on the chosen
+row, that only the chosen row has the `Highlight` fill, and that the dashed ring on that fill is `HighlightText`. In
+each run it checks that no row text moves with the cursor. With a search, it goes to the pinned row with no text, with
+a text that matches and with a text that matches no row. It picks the row, and closes the panel with Escape. It checks
+that the pinned row is whole, inside the panel and under the list, that the list scrolls and the pinned row does not,
+that the focus stays in the panel, and that Escape and a pick give the focus to the trigger. It checks that the pinned
+row stands 6px from the panel edge and that the line stands 5px under the list. It checks that the page does not
+scroll sideways, that the layout shift stays below 0.1 and that a fixed element moves at most 1px. It runs axe on each
+open panel. In the Product logos,
 Letter logo chosen, Small marks and Ghost marks stories it checks that each mark is 24px square, that a mark in a ghost
 trigger starts on the text edge, and that a mark stands in the middle of a 32px trigger. It checks that each trigger of
 the last two stories has a 44px tap layer to a coarse pointer. It checks that the square of a letter logo is at least

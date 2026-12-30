@@ -29,6 +29,7 @@ const SIZES = [
 ];
 const DEVICES = ['Galaxy Z Fold 7', 'Galaxy Z Fold 7 Cover', 'Galaxy Z Flip 7', 'Galaxy Z Flip 7 Cover'];
 const RUNS = [['key', 'light', 'no-preference'], ['pointer', 'light', 'no-preference'], ['key', 'dark', 'reduce']];
+const FORCED = ['key', 'dark', 'no-preference', 'active'];
 const matrix = (pw) => (mode === 'phone'
   ? SIZES.slice(0, 2)
   : [...SIZES, ...DEVICES.map((name) => [name, pw.devices[name]])]);
@@ -54,6 +55,22 @@ const readPage = () => {
     onTrigger: active === dd.querySelector('.ui-dropdown__trigger'),
     onPinned: active === pinned || (active.getAttribute('aria-activedescendant') === pinned.id && pinned.classList.contains('is-active')),
     trigger: dd.querySelector('.ui-dropdown__trigger').innerText.trim(),
+    rows: [...panel.querySelectorAll('.ui-dropdown__item')].filter((el) => el.getClientRects().length).map((el) => {
+      const style = getComputedStyle(el);
+      return {
+        name: el.innerText.trim(), active: el.classList.contains('is-active'), chosen: el.classList.contains('is-selected'), hovered: el.matches(':hover'),
+        edge: parseFloat(style.borderTopWidth), colour: style.borderTopColor, ground: style.backgroundColor,
+        text: el.querySelector('.ui-dropdown__label').getBoundingClientRect().left,
+        ring: el.querySelector('.ui-avatar--empty') && getComputedStyle(el.querySelector('.ui-avatar--empty')).borderTopColor,
+      };
+    }),
+    system: ['Highlight', 'HighlightText'].map((name) => {
+      const probe = document.body.appendChild(document.createElement('i'));
+      probe.style.color = name;
+      const { color } = getComputedStyle(probe);
+      probe.remove();
+      return color;
+    }),
     panel: box(panel), list: box(list), pinned: box(pinned),
     under: box(panel).bottom - box(pinned).bottom,
     over: box(slot).top - box(list).bottom,
@@ -105,8 +122,8 @@ const readLetters = () => {
     });
 };
 
-async function open(browser, options, [, theme, motion], port, story) {
-  const ctx = await browser.newContext({ ...options, reducedMotion: motion, timezoneId: 'UTC' });
+async function open(browser, options, [, theme, motion, forced = 'none'], port, story) {
+  const ctx = await browser.newContext({ ...options, reducedMotion: motion, colorScheme: theme, forcedColors: forced, timezoneId: 'UTC' });
   const page = await ctx.newPage();
   await page.goto(`http://127.0.0.1:${port}/iframe.html?id=react-dropdown-pinned--${story}&viewMode=story&globals=theme:${theme}`, { waitUntil: 'load' });
   await page.locator('#storybook-root .ui-dropdown').first().waitFor();
@@ -122,7 +139,20 @@ const settle = (page) => page.evaluate(async () => {
   await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 });
 
+function cursor({ rows, system: [highlight, highlightText] }, what, forced) {
+  for (const row of rows) {
+    assert.ok(Math.abs(row.text - rows[0].text) <= 0.5, `${what}: the text of ${row.name} moved to ${row.text}px`);
+    const edge = row.active ? 2 : Number(row.hovered);
+    assert.equal(row.edge, forced ? edge : 0, `${what}: ${row.name} has a ${row.edge}px edge`);
+    if (!forced) continue;
+    if (row.active) assert.equal(row.colour, row.chosen ? highlightText : highlight, `${what}: the edge of ${row.name}`);
+    assert.equal(row.ground === highlight, row.chosen, `${what}: the ground of ${row.name} is ${row.ground}`);
+    if (row.chosen && row.ring) assert.equal(row.ring, highlightText, `${what}: the dashed ring of ${row.name}`);
+  }
+}
+
 function stepper(page, name) {
+  const forced = name.includes(FORCED.join(' '));
   let rest = null;
   return async (step, { shown = true, pinned } = {}) => {
     await settle(page);
@@ -138,6 +168,7 @@ function stepper(page, name) {
     }
     if (!shown) { assert.ok(now.onTrigger, `${what}: the focus is not on the trigger`); return now; }
     assert.ok(now.inPanel, `${what}: the focus left the panel`);
+    cursor(now, what, forced);
     assert.ok(now.panel.left >= 0 && now.panel.right <= now.view, `${what}: the panel leaves the view`);
     assert.ok(now.pinned.top >= now.list.bottom && now.pinned.bottom <= now.panel.bottom,
       `${what}: the pinned row ${JSON.stringify(now.pinned)} is not whole under the list ${JSON.stringify(now.list)} in ${JSON.stringify(now.panel)}`);
@@ -185,6 +216,8 @@ async function search(page, name, how, coarse) {
     assert.equal(after.trigger, 'Nobody', `${name}: the trigger shows ${after.trigger}`);
     if (text === 'zz') break;
     await reopen(page, how, coarse);
+    const chosen = await step(`"${text}", open after the pick`);
+    assert.ok(chosen.rows.some((row) => row.name === 'Nobody' && row.chosen && row.ring), `${name}: Nobody is not the chosen row with a dashed ring`);
     await page.locator('.ui-dropdown__list [data-dd-item]').first().click();
     await step('a list row', { shown: false });
   }
@@ -277,7 +310,10 @@ test('the pinned row is reached and picked on each device, stays under the list,
     });
     const todo = matrix(pw).flatMap(([device, options]) => {
       assert.ok(options, `${device}: Playwright has no such device`);
-      return RUNS.flatMap((run) => Object.keys(STORIES).map((story) => ({ device, options, run, story })));
+      return [
+        ...RUNS.flatMap((run) => Object.keys(STORIES).map((story) => ({ device, options, run, story }))),
+        ...['pinned-row', 'pinned-row-without-search'].map((story) => ({ device, options, run: FORCED, story })),
+      ];
     });
     const planned = todo.length;
     let walked = 0;
