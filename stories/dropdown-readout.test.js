@@ -11,6 +11,11 @@ const built = path.join(root, 'storybook-static');
 const mode = env.DROPDOWN_READOUT;
 const STORY = 'react-dropdown-width--cut-options';
 const KINDS = ['menu', 'select', 'multiple', 'search'];
+const DROPDOWN = '#storybook-root .ui-dropdown';
+const OPEN_ROWS = [
+  { kind: 'popover', story: 'react-popover--full-ink-when-opened', root: '#storybook-root .ui-popover', focus: '.ui-popover__panel' },
+  { kind: 'query', story: 'showcases-tasks--search-values', root: '#storybook-root .ui-query__anchor', focus: 'input', shiftsAtLoad: true },
+];
 
 const touch = { hasTouch: true, isMobile: true, deviceScaleFactor: 3 };
 const SIZES = [
@@ -27,7 +32,8 @@ const SIZES = [
   ['big screen', { viewport: { width: 2560, height: 1440 } }],
 ];
 const AT_ONCE = 6;
-const EVERY_LOOK = ['phone', 'phone landscape', 'laptop'];
+const TIP_GAP = 8;
+const EVERY_LOOK = ['phone', 'phone landscape', 'tablet', 'laptop'];
 const DEVICES = ['Galaxy Z Fold 7', 'Galaxy Z Fold 7 Cover', 'Galaxy Z Flip 7', 'Galaxy Z Flip 7 Cover'];
 const LOOKS = [
   ['light', {}],
@@ -39,14 +45,16 @@ const matrix = (pw) => (mode === 'phone'
   ? SIZES.slice(0, 2)
   : [...SIZES, ...DEVICES.map((name) => [name, pw.devices[name]])]);
 
-const readPage = (kind) => {
+const readPage = ([root, at]) => {
   const box = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; };
-  const dd = document.querySelectorAll('#storybook-root .ui-dropdown')[kind];
+  const dd = document.querySelectorAll(root)[at];
   const trigger = dd.querySelector('.ui-dropdown__trigger');
   const panel = dd.querySelector('.ui-dropdown__panel');
-  const list = dd.querySelector('.ui-dropdown__list') ?? panel;
+  const list = dd.querySelector('.ui-dropdown__list, .ui-popover__body') ?? panel;
   const tip = document.querySelector('[role="tooltip"]');
   const active = document.activeElement;
+  const items = [...panel.querySelectorAll('.ui-dropdown__item')];
+  const current = items.findIndex((row) => row.contains(active) || row.classList.contains('is-active'));
   const top = panel.getBoundingClientRect().top - (list === panel ? panel.scrollTop : 0);
   const fixed = {};
   window.__fixedIds ??= new Map();
@@ -58,21 +66,22 @@ const readPage = (kind) => {
   return {
     open: dd.classList.contains('open'),
     panel: [panel.offsetWidth, panel.offsetHeight, list.scrollHeight],
-    rows: [...panel.querySelectorAll('.ui-dropdown__item')].map((row) => {
+    rows: items.map((row) => {
       const r = row.getBoundingClientRect();
       return [r.top - top + (list === panel ? 0 : list.scrollTop), r.height, r.width];
     }),
-    cut: [...panel.querySelectorAll('.ui-dropdown__item')].map((row) =>
+    cut: items.map((row) =>
       [...row.querySelectorAll('.ui-dropdown__label, .ui-dropdown__desc')].some((line) => line.scrollWidth > line.clientWidth)),
     tip: tip && { text: [...tip.children].map((el) => el.textContent), box: box(tip) },
-    clear: [trigger, dd.querySelector('.ui-dropdown__search')].filter(Boolean).map(box),
+    boxes: items.map(box),
+    clear: [trigger, dd.querySelector('.ui-dropdown__search'), dd.querySelector('.ui-input-group')].filter(Boolean).map(box),
     view: [document.documentElement.clientWidth, document.documentElement.clientHeight],
     onTrigger: active === trigger,
-    onField: Boolean(active?.matches('.ui-dropdown__search-input')),
-    onRow: [...panel.querySelectorAll('.ui-dropdown__item')].indexOf(active),
-    current: [...panel.querySelectorAll('.ui-dropdown__item')].findIndex((row) => row === active || row.classList.contains('is-active')),
-    titles: panel.querySelectorAll('[title]').length,
-    value: trigger.textContent,
+    onField: Boolean(active?.matches('.ui-dropdown__search-input, .ui-input-group input')),
+    onRow: items.indexOf(active),
+    current,
+    titles: panel.querySelectorAll('[title]:not(.ui-btn)').length,
+    value: trigger?.textContent ?? dd.querySelector('input').value,
     sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     cls: window.__cls ?? 0,
     fixed,
@@ -81,20 +90,24 @@ const readPage = (kind) => {
 
 const TOUCH = { down: 'touchStart', up: 'touchEnd' };
 
-function walker(page, client, kind, name) {
-  const at = KINDS.indexOf(kind);
-  const dd = page.locator('#storybook-root .ui-dropdown').nth(at);
+function walker(page, client, { kind, root: scope = DROPDOWN, focus, shiftsAtLoad }, name) {
+  const at = scope === DROPDOWN ? KINDS.indexOf(kind) : 0;
+  const dd = page.locator(scope).nth(at);
   const row = (i) => dd.locator('.ui-dropdown__item').nth(i);
-  const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-  const read = async () => { await settled(); return page.evaluate(readPage, at); };
+  const settled = () => dd.locator('.ui-dropdown__panel').evaluate(async (panel) => {
+    await Promise.allSettled(panel.getAnimations().map((move) => move.finished));
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  const read = async () => { await settled(); return page.evaluate(readPage, [scope, at]); };
   let rest = null;
+  let loadShift = 0;
 
-  async function check(step, { open = true, full = null, give = 0 } = {}) {
+  async function check(step, { open = true, full = null, give = 0, option } = {}) {
     const now = await read();
     const what = `${name}, ${kind}, ${step}`;
     assert.equal(now.open, open, `${what}: the panel is ${now.open ? 'open' : 'shut'}`);
     assert.equal(now.sideways, false, `${what}: the page scrolls sideways`);
-    assert.ok(now.cls < 0.1, `${what}: layout shift ${now.cls}`);
+    assert.ok(now.cls - loadShift < 0.1, `${what}: layout shift ${now.cls - loadShift}`);
     assert.equal(now.titles, 0, `${what}: an option keeps a native title`);
     if (rest) {
       for (const [id, [x, y]] of Object.entries(rest.fixed)) {
@@ -112,6 +125,10 @@ function walker(page, client, kind, name) {
     assert.deepEqual(now.tip.text, full, `${what}: the readout does not hold the full text`);
     const { left, top, right, bottom } = now.tip.box;
     assert.ok(left >= 0 && top >= 0 && right <= now.view[0] && bottom <= now.view[1], `${what}: the readout leaves the view, ${JSON.stringify(now.tip.box)}`);
+    const item = now.boxes[option ?? now.current];
+    const gap = Math.max(top - item.bottom, item.top - bottom);
+    const atEdge = top <= TIP_GAP + 0.5 || bottom >= now.view[1] - TIP_GAP - 0.5;
+    assert.ok(atEdge || Math.abs(gap - TIP_GAP) <= 0.5, `${what}: the readout is ${gap}px from the option, not ${TIP_GAP}px`);
     for (const box of now.clear) {
       assert.ok(top >= box.bottom || bottom <= box.top || left >= box.right || right <= box.left,
         `${what}: the readout ${JSON.stringify(now.tip.box)} covers ${JSON.stringify(box)}`);
@@ -119,7 +136,11 @@ function walker(page, client, kind, name) {
     return now;
   }
 
-  const texts = (i) => row(i).evaluate((el) => [...el.querySelectorAll('.ui-dropdown__label, .ui-dropdown__desc')].map((line) => line.textContent));
+  const texts = (i) => row(i).evaluate((el) => [...el.querySelectorAll('.ui-dropdown__label, .ui-dropdown__desc')].map((line) => {
+    const copy = line.cloneNode(true);
+    copy.querySelectorAll('.ui-sr').forEach((hidden) => hidden.remove());
+    return copy.textContent;
+  }));
   const tip = page.locator('[role="tooltip"]');
   const shows = () => tip.waitFor();
   async function rested() {
@@ -129,7 +150,19 @@ function walker(page, client, kind, name) {
     return rest;
   }
 
+  async function withNoWait() {
+    await dd.locator('.ui-dropdown__trigger').focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await check('ArrowDown 2 times with no wait', { full: await texts(1) });
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await check('second Escape', { open: false });
+  }
+
   async function byKey() {
+    if (focus) { await openRowByKey(); return; }
+    await withNoWait();
     await dd.locator('.ui-dropdown__trigger').focus();
     await page.keyboard.press('ArrowDown');
     await rested();
@@ -160,8 +193,40 @@ function walker(page, client, kind, name) {
     assert.equal(picked.value, (await texts(found.current))[0], `${name}: Enter does not pick the option`);
   }
 
+  async function openRowByKey() {
+    if (shiftsAtLoad) loadShift = (await read()).cls;
+    await dd.locator(focus).focus();
+    await rested();
+    const cut = rest.cut.indexOf(true);
+    for (let i = 0; i <= rest.rows.length * 3 && (await read()).current !== cut; i += 1) await page.keyboard.press('ArrowDown');
+    await check('ArrowDown', { full: await texts(cut) });
+    await page.keyboard.press('Escape');
+    assert.equal((await check('first Escape')).current, cut, `${name}, ${kind}: the first Escape moved the option`);
+    await page.keyboard.press('Escape');
+    if (kind === 'query') { await dd.locator('.ui-dropdown__panel').waitFor({ state: 'detached' }); return; }
+    assert.ok((await check('second Escape', { open: false })).onTrigger, `${name}, ${kind}: the second Escape does not give the focus to the trigger`);
+  }
+
+  async function openRowByPointer() {
+    if (shiftsAtLoad) loadShift = (await read()).cls;
+    await rested();
+    const cut = rest.cut.indexOf(true);
+    await row(cut).scrollIntoViewIfNeeded();
+    if (client) await finger('down', cut);
+    else await row(cut).locator('.ui-dropdown__main').hover();
+    await shows();
+    await check(client ? 'hold' : 'hover', { full: await texts(cut), option: cut });
+    if (client) {
+      await finger('up');
+      const now = await check('lift', { full: await texts(cut), option: cut });
+      assert.equal(now.value, rest.value, `${name}, ${kind}: a long press picks the option`);
+    }
+    await page.keyboard.press('Escape');
+    await check('first Escape');
+  }
+
   async function picks(cut) {
-    const now = await check('pick', { give: 1, open: kind === 'multiple', full: kind === 'multiple' && !client ? await texts(cut) : null });
+    const now = await check('pick', { option: cut, give: 1, open: kind === 'multiple', full: kind === 'multiple' && !client ? await texts(cut) : null });
     if (kind === 'multiple') {
       assert.equal(await row(cut).getAttribute('aria-checked'), 'true', `${name}: the pick does not check the option`);
       await page.keyboard.press('Escape');
@@ -171,6 +236,7 @@ function walker(page, client, kind, name) {
   }
 
   async function byMouse() {
+    if (focus) { await openRowByPointer(); return; }
     await dd.locator('.ui-dropdown__trigger').click();
     await rested();
     const cut = rest.cut.indexOf(true);
@@ -178,7 +244,7 @@ function walker(page, client, kind, name) {
     for (const i of rest.cut.keys()) {
       await row(i).hover();
       if (rest.cut[i]) await shows();
-      await check(`hover option ${i}`, { full: rest.cut[i] ? await texts(i) : null });
+      await check(`hover option ${i}`, { option: i, full: rest.cut[i] ? await texts(i) : null });
     }
     await row(plain).hover();
     await check('leave');
@@ -194,7 +260,7 @@ function walker(page, client, kind, name) {
     await row(cut).hover();
     await shows();
     await page.mouse.down();
-    await check('press', { full: await texts(cut) });
+    await check('press', { option: cut, full: await texts(cut) });
     await page.mouse.up();
     await picks(cut);
   }
@@ -206,6 +272,7 @@ function walker(page, client, kind, name) {
   }
 
   async function byTouch() {
+    if (focus) { await openRowByPointer(); return; }
     await dd.locator('.ui-dropdown__trigger').tap();
     await rested();
     for (const i of rest.cut.keys()) {
@@ -214,9 +281,9 @@ function walker(page, client, kind, name) {
       await settled();
       await finger('down', i);
       await shows();
-      await check(`hold option ${i}`, { full: await texts(i) });
+      await check(`hold option ${i}`, { option: i, full: await texts(i) });
       await finger('up');
-      const now = await check(`lift from option ${i}`, { full: await texts(i) });
+      const now = await check(`lift from option ${i}`, { option: i, full: await texts(i) });
       assert.equal(now.value, rest.value, `${name}, ${kind}: a long press picks the option`);
     }
     await page.keyboard.press('Escape');
@@ -234,11 +301,11 @@ function walker(page, client, kind, name) {
   return { byKey, byPointer: client ? byTouch : byMouse };
 }
 
-async function open(browser, options, theme, port) {
+async function open(browser, options, theme, port, { story = STORY, root: scope = DROPDOWN }) {
   const ctx = await browser.newContext({ ...options, timezoneId: 'UTC' });
   const page = await ctx.newPage();
-  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${STORY}&viewMode=story&globals=theme:${theme}`, { waitUntil: 'load' });
-  await page.getByRole('button', { name: 'Actions' }).waitFor();
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${story}&viewMode=story&globals=theme:${theme}`, { waitUntil: 'load' });
+  await page.locator(scope).first().waitFor();
   await page.evaluate(() => Promise.all([...document.fonts].map((font) => font.load())));
   await page.addScriptTag({ path: env.UI_WEB_VITALS });
   await page.evaluate(() => window.webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true }));
@@ -248,7 +315,7 @@ async function open(browser, options, theme, port) {
 let pw = null;
 try { pw = await import(env.UI_PLAYWRIGHT || 'playwright'); } catch { pw = null; }
 
-test('a cut option keeps its height and shows its full text in a readout, by key and by pointer, in the menu, the select, the multiple select and the search panel',
+test('a cut option keeps its height and shows its full text in a readout, by key and by pointer, in the menu, the select, the multiple select, the search panel, a popover row and a query suggestion',
   { skip: !mode && 'set DROPDOWN_READOUT=1, or DROPDOWN_READOUT=phone' },
   async () => {
     assert.ok(pw, 'no Playwright could be resolved: point UI_PLAYWRIGHT at its index.mjs');
@@ -268,20 +335,23 @@ test('a cut option keeps its height and shows its full text in a readout, by key
         const looks = EVERY_LOOK.includes(device) ? LOOKS : LOOKS.slice(0, 1);
         return looks.flatMap(([theme, look]) => ['byKey', 'byPointer'].map((how) => ({ device, options, theme, look, how })));
       });
-      planned = runs.length * KINDS.length;
+      planned = runs.length * (KINDS.length + OPEN_ROWS.length);
       const work = async () => {
         const browser = await pw.chromium.launch({ executablePath: env.UI_CHROME });
         browsers.push(browser);
         for (let run = runs.shift(); run; run = runs.shift()) {
           const { device, options, theme, look, how } = run;
-          const { ctx, page, client } = await open(browser, { ...options, ...look }, theme, port);
-          try {
-            for (const kind of KINDS) {
-              await walker(page, client, kind, `${device}, ${how}, ${theme} ${Object.values(look)}`)[how]();
-              walked += 1;
+          const name = `${device}, ${how}, ${theme} ${Object.values(look)}`;
+          for (const parts of [KINDS.map((kind) => ({ kind })), ...OPEN_ROWS.map((part) => [part])]) {
+            const { ctx, page, client } = await open(browser, { ...options, ...look }, theme, port, parts[0]);
+            try {
+              for (const part of parts) {
+                await walker(page, client, part, name)[how]();
+                walked += 1;
+              }
+            } finally {
+              await ctx.close();
             }
-          } finally {
-            await ctx.close();
           }
         }
       };
@@ -290,6 +360,6 @@ test('a cut option keeps its height and shows its full text in a readout, by key
       await Promise.all(browsers.map((browser) => browser.close()));
       serve.kill();
     }
-    assert.ok(planned >= matrix(pw).length * 2 * KINDS.length, 'a device was not planned');
+    assert.ok(planned >= matrix(pw).length * 2 * (KINDS.length + OPEN_ROWS.length), 'a device was not planned');
     assert.equal(walked, planned, 'a device was not walked');
   });

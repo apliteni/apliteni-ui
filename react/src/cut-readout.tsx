@@ -11,6 +11,7 @@ type Readout = ReturnType<typeof createReadout>;
 const PRESS_SLOP = 8;
 const VIEW_EDGE = 8;
 const LIST = '.ui-dropdown__list, .ui-popover__body, .ui-dropdown__panel';
+const CONTROL = 'a[href], button, input, select, textarea, label, summary, [tabindex], [contenteditable]';
 const KEEP_CLEAR = '.ui-dropdown__trigger, .ui-dropdown__search, .ui-input-group';
 
 const isCut = (row: Element) => [...row.querySelectorAll('.ui-dropdown__label, .ui-dropdown__desc')]
@@ -25,6 +26,13 @@ function textOf(row: Element, line: string) {
 function rowAt(root: HTMLElement, target: EventTarget | null) {
   const row = target instanceof Element ? target.closest<HTMLElement>('.ui-dropdown__item') : null;
   return row?.closest('.ui-dropdown') === root ? row : null;
+}
+
+function heldRow(root: HTMLElement, target: Element) {
+  const row = rowAt(root, target);
+  const control = target.closest(CONTROL);
+  const nested = control && control !== row && row?.contains(control) && !control.matches('.ui-dropdown__open');
+  return nested ? null : row;
 }
 
 function createReadout(set: (next: (was: Shown | null) => Shown | null) => void) {
@@ -99,8 +107,7 @@ function onTouch(root: HTMLElement, readout: Readout, signal: AbortSignal) {
   const end = () => { clearTimeout(press?.timer); press = null; };
   root.addEventListener('touchstart', (e) => {
     end();
-    const target = e.target as Element;
-    const row = e.touches.length === 1 && !target.closest('.ui-btn') ? rowAt(root, target) : null;
+    const row = e.touches.length === 1 ? heldRow(root, e.target as Element) : null;
     if (!row || !isCut(row)) return;
     const { clientX: x, clientY: y } = e.touches[0];
     const mine = { x, y, held: false, timer: setTimeout(() => { mine.held = true; readout.show(row, 'top'); }, pressDelay(root)) };
@@ -166,6 +173,7 @@ function useOpenReadout(root: RefObject<HTMLElement | null>, tip: RefObject<HTML
       readout.hide();
     }, { signal, capture: true });
     doc.addEventListener('touchstart', readout.hide, { signal, capture: true, passive: true });
+    host.addEventListener('transitionend', settle, { signal });
     doc.defaultView?.addEventListener('scroll', settle, { signal, capture: true, passive: true });
     doc.defaultView?.addEventListener('resize', settle, { signal });
     return () => off.abort();

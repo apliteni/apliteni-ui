@@ -298,12 +298,17 @@ Before opening a PR that changes the rows of `Dropdown`, `Popover` or `QuerySear
 a cut option, run `npm run build-storybook`, then
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js DROPDOWN_READOUT=1 node --test stories/dropdown-readout.test.js`.
 It opens the Cut options story of `Dropdown width`: a menu, a select, a multiple select and a search
-panel, by key and by mouse or touch. The phone and the laptop run in light, in dark with reduced
-motion, and in forced colours. The other devices run in light. It checks that no option moves and that
+panel, by key and by mouse or touch. It also opens the cut row in the Full ink when opened story of
+`Popover` and the cut suggestion in the Search Values story of the Tasks showcase. The phone, the
+tablet and the laptop run in light, in dark with reduced motion, and in forced colours. The other
+devices run in light. It checks that no option moves and that
 the panel keeps its size. After a pick, the open multiple select can change its height by 1px, because
 the kit measures the half row again. It checks that the readout shows the full text inside the view and
-covers no trigger and no search field. It checks the pick, the long press, both Escapes, the focus,
-sideways scroll, layout shift and fixed elements. It runs on the devices of the popover focus check.
+covers no trigger and no search field. It checks that the readout is 8px from its option, also when
+ArrowDown is pressed 2 times while the panel still opens. A readout at the edge of the view can be
+nearer. It checks the pick, the long press, both Escapes, the focus,
+sideways scroll, layout shift and fixed elements. In the Tasks showcase, the layout shift counts from
+the end of the load. It runs on the devices of the popover focus check.
 `DROPDOWN_READOUT=phone` runs the phone in portrait and landscape only. Set `UI_CHROME` when the
 Chromium of that Playwright is not installed. Report the result in the PR. CI skips this check because
 Playwright is not a dependency. It checks Chromium only, with the default accent, and it sends touch

@@ -18,7 +18,7 @@ const NOTES: Note[] = [
     actions: [{ label: 'Retry', done: 'Export started again' }] },
   { id: 'invite', icon: 'user', title: 'Mira Kade invited you', text: 'Design team, editor role', time: '1 h', unread: true,
     actions: [{ label: 'Accept', done: 'Invitation accepted' }, { label: 'Decline', done: 'Invitation declined' }] },
-  { id: 'comment', icon: 'chat', title: 'Jon Avery on Launch plan', text: 'Can we move the start date?', time: '3 h', unread: true },
+  { id: 'comment', icon: 'chat', title: 'Jon Avery on Launch plan', text: 'Can we move the start date to the week after the design review, when the whole team is back?', time: '3 h', unread: true },
   { id: 'report', icon: 'download', title: 'Report March totals is ready', text: 'CSV, 412 rows', time: '1 d', unread: false },
   { id: 'import', icon: 'circleCheck', title: 'Import of contacts finished', text: '96 rows added', time: '2 d', unread: false },
 ];

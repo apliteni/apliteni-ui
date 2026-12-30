@@ -61,7 +61,7 @@ export function due(task: Task): { text: string; late: boolean } {
 /** The keys of the task search. `state:open` is To do and In progress. */
 export const TASK_KEYS: QueryKey[] = [
   { key: 'state', label: 'State', hint: 'Open, closed, or a task status', aliases: ['is'], values: [
-    { value: 'open', label: 'Open', hint: 'To do and In progress' },
+    { value: 'open', label: 'Open', hint: 'To do and In progress, so each task that a person still has to finish before its due date' },
     { value: 'closed', label: 'Closed', hint: 'Done' },
     { value: 'todo', label: 'To do' },
     { value: 'doing', label: 'In progress' },

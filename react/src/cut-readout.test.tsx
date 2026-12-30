@@ -191,6 +191,55 @@ it('goes to the other side when the readout covers the trigger', async () => {
   expect(readout()!.classList.contains('is-below')).toBe(true);
 });
 
+it('leaves a hold on a control inside a cut row to that control, and keeps the long press on the row title and on an option that is a link', () => {
+  const open = () => {};
+  render(<Popover label="Notifications" trigger="Notifications" defaultOpen>
+    <Popover.Body>
+      <Popover.Row title={LONG} actions={<button type="button">Retry</button>} end={<span role="switch" aria-checked="false" tabIndex={0}>Mute</span>} onSelect={open} />
+      <Popover.Row title={TEXT} href="#report" end={<a href="#log"><b>Log</b></a>} />
+    </Popover.Body>
+  </Popover>);
+  for (const name of ['Retry', 'Mute', 'Log']) {
+    const control = screen.getByText(name);
+    fireEvent.touchStart(control, at(10, 10));
+    pass(1000);
+    expect(readout(), name).toBeNull();
+    expect(fireEvent.touchEnd(control), name).toBe(true);
+  }
+  for (const title of [LONG, TEXT]) {
+    const label = row(title).querySelector('.ui-dropdown__open')!;
+    fireEvent.touchStart(label, at(10, 10));
+    pass(400);
+    expect(readout()!.textContent).toBe(title);
+    expect(fireEvent.touchEnd(label)).toBe(false);
+  }
+  cleanup();
+  setup({ variant: 'menu', defaultOpen: true, items: [{ label: LONG, href: '#software' }] });
+  expect(row(LONG).tagName).toBe('A');
+  fireEvent.touchStart(screen.getByText(LONG), at(10, 10));
+  pass(400);
+  expect(readout()!.textContent).toBe(LONG);
+});
+
+it('takes its place again when the panel stops moving', async () => {
+  const { user } = setup();
+  let bottom = 84;
+  const rect = (top: number, end: number) => ({ top, bottom: end, left: 0, right: 100, width: 100, height: end - top, x: 0, y: top, toJSON() {} });
+  vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(600);
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    if (this.matches('.ui-dropdown__trigger')) return rect(0, 40);
+    if (this.matches('[role="tooltip"]')) return rect(100, 140);
+    return this.matches('.ui-dropdown__item') ? rect(bottom - 20, bottom) : rect(0, 300);
+  });
+  trigger().focus();
+  await user.keyboard('{ArrowDown}{ArrowDown}');
+  const y = () => (readout() as HTMLElement).style.getPropertyValue('--ui-tip-y');
+  const moving = parseFloat(y());
+  bottom = 90;
+  fireEvent.transitionEnd(document.querySelector('.ui-dropdown__panel')!);
+  expect(parseFloat(y()) - moving).toBe(6);
+});
+
 it('shows the full text of a cut Popover row and a cut QuerySearch suggestion', async () => {
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
   render(<Popover label="Notifications" trigger="Notifications" defaultOpen>
