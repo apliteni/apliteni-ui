@@ -201,7 +201,7 @@ A glyph trigger outside the page shell, such as a bell on a page, takes
   a separator stays a visible line, and the chosen row keeps the system highlight colours at rest,
   under the pointer and as the search cursor, and its focus ring takes the highlight text colour.
   In forced colours the search cursor row, in the list or pinned, has a 2px edge in the highlight
-  colour, or in the highlight text colour when it is the chosen row.
+  colour. On a chosen row the mark is a 2px line in the highlight text colour, inside the fill.
 - A panel that scrolls shows the kit's scroll bar (see Scroll bars in
   [foundations](../foundations.md#scroll-bars)). Its track stops short of the rounded corners.
 

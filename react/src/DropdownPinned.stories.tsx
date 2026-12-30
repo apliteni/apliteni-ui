@@ -31,6 +31,17 @@ export const PinnedRow: StoryObj<typeof Dropdown> = {
   },
 };
 
+export const SeveralPeople: StoryObj<typeof Dropdown> = {
+  render: () => {
+    const [on, setOn] = useState(['Avery Example', 'Jordan Okafor', 'Mia Chen']);
+    const checked = (item: DropdownItem) => ({ ...item, selected: on.includes(String(item.value)) });
+    return (
+      <Dropdown multiple ariaLabel="Owners" placeholder="Owners" items={PEOPLE.map(checked)} pinned={checked(NOBODY)} search defaultOpen
+        onSelect={(value) => setOn((now) => (now.includes(String(value)) ? now.filter((name) => name !== value) : [...now, String(value)]))} />
+    );
+  },
+};
+
 export const PinnedRowWithoutSearch: StoryObj<typeof Dropdown> = {
   render: () => (
     <Dropdown variant="select" ariaLabel="Row" pinned={{ label: 'No row', value: 'none' }} defaultOpen

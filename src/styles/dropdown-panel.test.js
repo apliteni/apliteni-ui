@@ -461,8 +461,10 @@ test('forced colours put one edge on the search cursor row, and draw the marks o
   const of = (selector) => forced.find((rule) => rule.selectorText === selector)?.style;
   assert.equal(of('.ui-dropdown__item.is-active')?.border, '2px solid highlight');
   assert.equal(of('.ui-dropdown__item.is-active').padding, 'calc(var(--space-3) - 2px)', 'the edge moves the text');
-  const chosen = of('.ui-dropdown__item.is-selected.is-active, .ui-dropdown__item.is-selected:not(.is-disabled) .ui-avatar--empty');
-  assert.equal(chosen?.borderColor, 'highlighttext', 'the edge or the dashed ring meets the Highlight ground of the chosen row');
+  const chosen = of('.ui-dropdown__item.is-selected.is-active:not(:focus-visible)');
+  assert.equal(chosen?.outline, 'var(--ring-width) solid HighlightText', 'the cursor on a chosen row meets its Highlight ground');
+  assert.equal(chosen.outlineOffset, 'var(--ring-scroll-offset)', 'the cursor on a chosen row is not inside the fill');
+  assert.equal(of('.ui-dropdown__item.is-selected:not(.is-disabled) .ui-avatar')?.borderColor, 'highlighttext', 'the edge of a mark meets the Highlight ground of the chosen row');
 });
 
 test('the check is neutral ink at rest, the chosen row\'s ink when chosen, never the accent', () => {

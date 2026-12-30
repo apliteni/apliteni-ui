@@ -441,8 +441,8 @@
 @media (forced-colors: active) {
   .ui-dropdown__item:hover { border: 1px solid Highlight; padding: calc(var(--space-3) - 1px); }
   .ui-dropdown__item.is-active { border: 2px solid Highlight; padding: calc(var(--space-3) - 2px); }
-  .ui-dropdown__item.is-selected.is-active,
-  .ui-dropdown__item.is-selected:not(.is-disabled) .ui-avatar--empty { border-color: HighlightText; }
+  .ui-dropdown__item.is-selected.is-active:not(:focus-visible) { outline: var(--ring-width) solid HighlightText; outline-offset: var(--ring-scroll-offset); }
+  .ui-dropdown__item.is-selected:not(.is-disabled) .ui-avatar { border-color: HighlightText; }
   /* The tint is gone in forced colours, so the chosen row takes the system highlight. It
      keeps it under the pointer and as the search cursor, or its HighlightText tick is lost. */
   .ui-dropdown__item.is-selected:not(.is-disabled),

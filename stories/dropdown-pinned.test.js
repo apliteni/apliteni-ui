@@ -58,13 +58,15 @@ const readPage = () => {
     rows: [...panel.querySelectorAll('.ui-dropdown__item')].filter((el) => el.getClientRects().length).map((el) => {
       const style = getComputedStyle(el);
       return {
-        name: el.innerText.trim(), active: el.classList.contains('is-active'), chosen: el.classList.contains('is-selected'), hovered: el.matches(':hover'),
+        name: el.innerText.trim(), active: el.classList.contains('is-active'), chosen: el.classList.contains('is-selected'), hovered: el.matches(':hover'), focused: el.matches(':focus-visible'),
         edge: parseFloat(style.borderTopWidth), colour: style.borderTopColor, ground: style.backgroundColor,
         text: el.querySelector('.ui-dropdown__label').getBoundingClientRect().left,
-        ring: el.querySelector('.ui-avatar--empty') && getComputedStyle(el.querySelector('.ui-avatar--empty')).borderTopColor,
+        line: { style: style.outlineStyle, width: parseFloat(style.outlineWidth), colour: style.outlineColor, inside: -parseFloat(style.outlineOffset) - parseFloat(style.outlineWidth) },
+        ring: Boolean(el.querySelector('.ui-avatar--empty')),
+        mark: el.querySelector('.ui-avatar') && getComputedStyle(el.querySelector('.ui-avatar')).borderTopColor,
       };
     }),
-    system: ['Highlight', 'HighlightText'].map((name) => {
+    system: ['Highlight', 'HighlightText', 'CanvasText'].map((name) => {
       const probe = document.body.appendChild(document.createElement('i'));
       probe.style.color = name;
       const { color } = getComputedStyle(probe);
@@ -139,15 +141,18 @@ const settle = (page) => page.evaluate(async () => {
   await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 });
 
-function cursor({ rows, system: [highlight, highlightText] }, what, forced) {
+function cursor({ rows, system: [highlight, highlightText, canvasText] }, what, forced) {
   for (const row of rows) {
     assert.ok(Math.abs(row.text - rows[0].text) <= 0.5, `${what}: the text of ${row.name} moved to ${row.text}px`);
     const edge = row.active ? 2 : Number(row.hovered);
     assert.equal(row.edge, forced ? edge : 0, `${what}: ${row.name} has a ${row.edge}px edge`);
     if (!forced) continue;
-    if (row.active) assert.equal(row.colour, row.chosen ? highlightText : highlight, `${what}: the edge of ${row.name}`);
+    if (row.active) assert.equal(row.colour, highlight, `${what}: the edge of ${row.name}`);
     assert.equal(row.ground === highlight, row.chosen, `${what}: the ground of ${row.name} is ${row.ground}`);
-    if (row.chosen && row.ring) assert.equal(row.ring, highlightText, `${what}: the dashed ring of ${row.name}`);
+    const { style, width, colour, inside } = row.line;
+    if (row.active && row.chosen) assert.ok(style === 'solid' && width === 2 && colour === highlightText && inside >= 1, `${what}: the cursor on ${row.name} is ${JSON.stringify(row.line)}`);
+    else if (!row.focused) assert.equal(style, 'none', `${what}: ${row.name} has a cursor line`);
+    if (row.mark && !(row.ring && !row.chosen)) assert.equal(row.mark, row.chosen ? highlightText : canvasText, `${what}: the edge of the mark of ${row.name}`);
   }
 }
 
@@ -242,6 +247,25 @@ async function plain(page, name, how, coarse) {
   assert.equal(after.trigger, 'No row', `${name}: the trigger shows ${after.trigger}`);
 }
 
+async function several(page, name, how, coarse) {
+  const step = stepper(page, name);
+  await page.locator('.ui-dropdown__search-input').focus();
+  await step('load');
+  for (const person of ['Avery Example', 'Jordan Okafor', 'Mia Chen']) {
+    for (let at = 0; at < 8 && !(await page.locator('.ui-dropdown__item.is-active', { hasText: person }).count()); at++) await page.keyboard.press('ArrowDown');
+    const { rows } = await step(`cursor on ${person}`, { pinned: false });
+    assert.equal(rows.filter((row) => row.chosen).length, 3, `${name}: three rows are not chosen`);
+    assert.deepEqual(rows.filter((row) => row.active).map((row) => [row.name, row.chosen]), [[person, true]], `${name}: the cursor row`);
+  }
+  await clean(page, `${name}, cursor on a chosen row`);
+  if (how === 'key') await page.keyboard.press('Enter');
+  else await page.getByRole('option', { name: 'Mia Chen' })[coarse ? 'tap' : 'click']();
+  const { rows } = await step('clear Mia Chen', { pinned: false });
+  assert.deepEqual(rows.filter((row) => row.chosen).map((row) => row.name), ['Avery Example', 'Jordan Okafor'], `${name}: the rows that stay chosen`);
+  await page.keyboard.press('Escape');
+  await step('Escape', { shown: false });
+}
+
 async function letters(page, name, count, inPanel) {
   await settle(page);
   const found = (await page.evaluate(readLetters)).filter((mark) => mark.inPanel === inPanel);
@@ -292,7 +316,7 @@ async function marks(page, name, how, coarse) {
   await grounds(page, name, coarse);
 }
 
-const STORIES = { 'pinned-row': search, 'pinned-row-without-search': plain, 'product-logos': marks, 'letter-logo-chosen': marks, 'small-marks': marks, 'ghost-marks': marks };
+const STORIES = { 'pinned-row': search, 'pinned-row-without-search': plain, 'several-people': several, 'product-logos': marks, 'letter-logo-chosen': marks, 'small-marks': marks, 'ghost-marks': marks };
 
 let pw = null;
 try { pw = await import(env.UI_PLAYWRIGHT || 'playwright'); } catch { pw = null; }
@@ -312,7 +336,7 @@ test('the pinned row is reached and picked on each device, stays under the list,
       assert.ok(options, `${device}: Playwright has no such device`);
       return [
         ...RUNS.flatMap((run) => Object.keys(STORIES).map((story) => ({ device, options, run, story }))),
-        ...['pinned-row', 'pinned-row-without-search'].map((story) => ({ device, options, run: FORCED, story })),
+        ...['pinned-row', 'pinned-row-without-search', 'several-people'].map((story) => ({ device, options, run: FORCED, story })),
       ];
     });
     const planned = todo.length;
