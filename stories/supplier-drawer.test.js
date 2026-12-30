@@ -61,13 +61,10 @@ const readDrawer = () => {
     head: box(find('thead th')),
     title: box(find('.ui-drawer__section:has(table) > .ui-drawer__section-title')),
     details: box(find('.ui-drawer__section-title')),
-    toolbar: box(find('.ui-toolbar')),
-    field: box(find('.ui-toolbar > .ui-input-group')),
-    control: box(find('.ui-toolbar > .ui-dropdown')),
     table: box(table),
-    fits: needs <= find('.ui-toolbar').getBoundingClientRect().width,
+    fits: needs <= find('.ui-drawer__section:has(table) > .ui-drawer__section-title').getBoundingClientRect().width,
     room: body.scrollWidth - body.clientWidth,
-    scrollers: [...body.querySelectorAll('*')].filter((el) => /auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1 && !el.closest('.ui-dropdown__panel')).length,
+    scrollers: [...body.querySelectorAll('*')].filter((el) => /auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1).length,
     more: Boolean(find('.ui-pager .ui-btn')),
     total: Boolean(find('tfoot tr')),
     rows: find('tbody').rows.length,
@@ -75,13 +72,19 @@ const readDrawer = () => {
 };
 
 const readMenu = () => {
-  const menu = document.querySelector('.ui-drawer--xl .ui-dropdown__panel');
+  const menu = document.querySelector('.ui-toolbar .ui-dropdown__panel');
   const r = menu.getBoundingClientRect();
-  const head = document.querySelector('.ui-drawer--xl thead').getBoundingClientRect();
-  const points = [0.1, 0.3, 0.5, 0.7, 0.9].map((v) => r.top + r.height * v);
-  const onHead = r.top < head.bottom && r.bottom > head.top;
-  if (onHead) points.push((Math.max(r.top, head.top) + Math.min(r.bottom, head.bottom)) / 2);
-  return { onHead, covered: points.flatMap((y) => [0.1, 0.5, 0.9].map((u) => [r.left + r.width * u, y])).filter(([x, y]) => !menu.contains(document.elementFromPoint(x, y))).length };
+  const view = document.documentElement;
+  return {
+    inView: r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= view.clientWidth && r.bottom <= view.clientHeight,
+    covered: [0.1, 0.3, 0.5, 0.7, 0.9].flatMap((v) => [0.1, 0.5, 0.9].map((u) => [r.left + r.width * u, r.top + r.height * v])).filter(([x, y]) => !menu.contains(document.elementFromPoint(x, y))).length,
+    focusIn: menu.closest('.ui-dropdown').contains(document.activeElement),
+  };
+};
+
+const readToolbar = () => {
+  const [line, field, control] = ['.ui-toolbar', '.ui-toolbar > .ui-input-group', '.ui-toolbar > .ui-dropdown'].map((selector) => document.querySelector(selector).getBoundingClientRect());
+  return { apart: Math.abs(field.top + field.height / 2 - control.top - control.height / 2), share: control.width / line.width, half: 0.5 + 1 / line.width };
 };
 
 const readTargets = (selector) => [...document.querySelectorAll(selector)].flatMap((el) => {
@@ -114,11 +117,6 @@ function walker(page, name, how, coarse) {
     async press(locator) {
       if (how === 'key') { await locator.focus(); await page.keyboard.press('Enter'); } else if (coarse) await locator.tap(); else await locator.click();
     },
-    async pressInPlace(locator) {
-      if (how === 'key') { await page.keyboard.press('Enter'); return; }
-      const { x, y, width, height } = await locator.boundingBox();
-      await (coarse ? page.touchscreen.tap(x + width / 2, y + height / 2) : page.mouse.click(x + width / 2, y + height / 2));
-    },
     async axe(label) {
       const found = await page.evaluate(async () => {
         while (window.axe._running) await new Promise(requestAnimationFrame);
@@ -138,38 +136,32 @@ const near = (a, b) => Math.abs(a - b) <= 1;
 const scrollBody = (page, top, left = 0) => page.evaluate(([y, x]) => { const body = document.querySelector('.ui-drawer--xl .ui-drawer__body'); body.scrollTop = y; body.scrollLeft = x; }, [top, left]);
 
 async function toolbar(page, name, walk, width) {
-  const trigger = page.locator('.ui-drawer--xl .ui-toolbar .ui-dropdown__trigger');
+  const trigger = page.locator('.ui-toolbar .ui-dropdown__trigger');
+  const option = (hasText) => page.locator('.ui-toolbar .ui-dropdown__panel [role=option]', { hasText });
   const oneLine = async (label) => {
-    const { field, control, toolbar: line } = await page.evaluate(readDrawer);
-    assert.ok(near(field.y + field.h / 2, control.y + control.h / 2), `${name}, ${label}: the field and the control are on two lines`);
-    if (width <= 560) assert.ok(control.w <= line.w / 2 + 1, `${name}, ${label}: the control takes ${control.w} of ${line.w}`);
+    const { apart, share, half } = await page.evaluate(readToolbar);
+    assert.ok(apart <= 1, `${name}, ${label}: the field and the control are on two lines`);
+    if (width <= 560) assert.ok(share <= half, `${name}, ${label}: the control takes ${share} of the toolbar`);
   };
+  await walk.step('load the toolbar');
+  await walk.axe('toolbar');
+  await walk.targets('toolbar', '.ui-toolbar :is(.ui-input, .ui-dropdown__trigger)');
   await oneLine('load');
-  for (const place of ['center', 'start']) {
-    await trigger.focus();
-    await trigger.evaluate((el, at) => {
-      if (at === 'center') { el.scrollIntoView({ block: at, behavior: 'instant' }); return; }
-      const body = el.closest('.ui-drawer__body');
-      body.scrollTop += el.closest('.ui-toolbar').getBoundingClientRect().top - body.getBoundingClientRect().top;
-    }, place);
-    await walk.pressInPlace(trigger);
-    await walk.step(`open the menu, toolbar at the ${place}`);
-    const { covered, onHead } = await page.evaluate(readMenu);
-    assert.equal(covered, 0, `${name}, toolbar at the ${place}: the table covers the open menu`);
-    if (place === 'start') assert.ok(onHead, `${name}: the open menu does not reach the table head`);
-    await page.keyboard.press('Escape');
-    await walk.step('close the menu');
-    assert.equal(await page.locator('.ui-drawer--xl.is-open').count(), 1, `${name}: Escape on the menu closed the drawer`);
-  }
   await walk.press(trigger);
-  await walk.press(page.locator('.ui-drawer--xl .ui-dropdown__panel [role=option]', { hasText: 'Awaiting second approval' }));
+  await walk.step('open the menu');
+  assert.deepEqual(await page.evaluate(readMenu), { inView: true, covered: 0, focusIn: true }, `${name}: the open menu`);
+  await page.keyboard.press('Escape');
+  await walk.step('close the menu');
+  assert.deepEqual(await trigger.evaluate((el) => [el.getAttribute('aria-expanded'), el === document.activeElement]), ['false', true], `${name}: Escape closes the menu and gives the focus back`);
+  await walk.press(trigger);
+  await walk.press(option('Awaiting second approval'));
   await walk.step('choose the long status');
   await oneLine('long status');
-  const value = await page.locator('.ui-drawer--xl .ui-dropdown__value').evaluate((el) => ({ cut: el.scrollWidth > el.clientWidth, mark: getComputedStyle(el).textOverflow }));
+  const value = await page.locator('.ui-toolbar .ui-dropdown__value').evaluate((el) => ({ cut: el.scrollWidth > el.clientWidth, mark: getComputedStyle(el).textOverflow }));
   if (width <= 390) assert.deepEqual(value, { cut: true, mark: 'ellipsis' }, `${name}: the long status has no ellipsis`);
   if (width <= 560) assert.equal(await page.getByRole('searchbox', { name: 'Search invoices' }).evaluate((el) => getComputedStyle(el).textOverflow), 'ellipsis', `${name}: a cut placeholder has no ellipsis`);
   await walk.press(trigger);
-  await walk.press(page.locator('.ui-drawer--xl .ui-dropdown__panel [role=option]', { hasText: 'All statuses' }));
+  await walk.press(option('All statuses'));
   await walk.step('choose all statuses');
 }
 
@@ -198,7 +190,7 @@ async function scroll(page, name, walk) {
   const moved = await page.evaluate(readDrawer);
   assert.ok(near(moved.head.y, moved.header.foot), `${name}: the table head is at ${moved.head.y}, and the drawer header ends at ${moved.header.foot}`);
   assert.ok(near(rest.table.x - moved.table.x, rest.room), `${name}: the table moved ${rest.table.x - moved.table.x}px sideways, not ${rest.room}px`);
-  for (const part of ['title', 'toolbar', 'details']) assert.ok(near(rest[part].x, moved[part].x) && moved[part].end <= moved.panel.end, `${name}: the ${part} moved sideways`);
+  for (const part of ['title', 'details']) assert.ok(near(rest[part].x, moved[part].x) && moved[part].end <= moved.panel.end, `${name}: the ${part} moved sideways`);
 }
 
 async function form(page, name, walk) {
@@ -232,26 +224,31 @@ async function pictures(browser, port, width) {
   assert.deepEqual(found, [rest, { ...rest, scrolled: true, meets: true }, rest], `the pictures of the Drawer rules at ${width}px`);
 }
 
+async function visit(ctx, port, story, theme) {
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(8000);
+  page.setDefaultNavigationTimeout(30000);
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${story}&viewMode=story&globals=theme:${theme}`, { waitUntil: 'load' });
+  await page.locator('.ui-table').first().waitFor();
+  await page.addScriptTag({ path: env.UI_WEB_VITALS });
+  await page.addScriptTag({ path: path.join(root, 'node_modules/axe-core/axe.min.js') });
+  await page.evaluate(() => window.webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true }));
+  return page;
+}
+
 async function run(browser, port, [device, options], [how, motion, theme]) {
   const name = `${device}, ${how}, ${motion}, ${theme}`;
   assert.ok(options, `${device}: Playwright has no such device`);
   const { defaultBrowserType, ...context } = options;
   const ctx = await browser.newContext({ ...context, reducedMotion: motion, timezoneId: 'UTC' });
   try {
-    const page = await ctx.newPage();
-    page.setDefaultTimeout(8000);
-    page.setDefaultNavigationTimeout(30000);
-    await page.goto(`http://127.0.0.1:${port}/iframe.html?id=apps-supplier-drawer--laptop&viewMode=story&globals=theme:${theme}`, { waitUntil: 'load' });
+    const coarse = Boolean(options.hasTouch);
+    const page = await visit(ctx, port, 'apps-supplier-drawer--laptop', theme);
     await page.getByRole('dialog', { name: 'Harbour Coffee Roasters' }).waitFor();
-    await page.addScriptTag({ path: env.UI_WEB_VITALS });
-    await page.addScriptTag({ path: path.join(root, 'node_modules/axe-core/axe.min.js') });
-    await page.evaluate(() => window.webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true }));
-    const walk = walker(page, name, how, Boolean(options.hasTouch));
+    const walk = walker(page, name, how, coarse);
     await walk.step('load');
     await walk.axe('load');
-    await walk.targets('load', '.ui-drawer--xl :is(.ui-input, .ui-btn, .ui-dropdown__trigger, .ui-drawer__close)');
-    await scrollBody(page, 0);
-    await toolbar(page, name, walk, options.viewport.width);
+    await walk.targets('load', '.ui-drawer--xl :is(.ui-btn, .ui-drawer__close)');
     await rows(page, name, walk);
     await scroll(page, name, walk);
     await walk.axe('all rows');
@@ -259,6 +256,9 @@ async function run(browser, port, [device, options], [how, motion, theme]) {
     await page.keyboard.press('Escape');
     await page.getByRole('dialog').waitFor({ state: 'detached' });
     await walk.step('close the drawer');
+    await page.close();
+    const list = await visit(ctx, port, 'react-searchfield--search-and-one-filter', theme);
+    await toolbar(list, name, walker(list, name, how, coarse), options.viewport.width);
   } finally {
     await ctx.close();
   }
@@ -267,7 +267,7 @@ async function run(browser, port, [device, options], [how, motion, theme]) {
 let pw = null;
 try { pw = await import(env.UI_PLAYWRIGHT || 'playwright'); } catch { pw = null; }
 
-test('the widest drawer keeps its head, its toolbar and its one scroll, and the medium form keeps its size, on each device',
+test('the widest drawer keeps its head and its one scroll, the medium form keeps its size, and a toolbar pair keeps one line, on each device',
   { skip: !mode && 'set SUPPLIER_DRAWER=1, or SUPPLIER_DRAWER=phone' },
   async () => {
     assert.ok(pw, 'no Playwright could be resolved: point UI_PLAYWRIGHT at its index.mjs');

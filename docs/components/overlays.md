@@ -109,8 +109,8 @@ holds a `.ui-drawer__figure-value` at 23px, with a status badge beside it.
 rows. Its first and last columns line up with the drawer text.
 For a long table, set `stickyHeader="parent"` on the `DataTable` and put it directly in a `DrawerSection`.
 The drawer body is then the only scroll, and the table head stays below the drawer header. In a drawer
-narrower than the table, the table moves sideways, and the headings, the toolbar and the other groups stay in place.
-An open toolbar menu lies above the head. The Supplier drawer showcase shows this.
+narrower than the table, the table moves sideways, and the headings, a toolbar and the other groups stay in place.
+The Supplier drawer showcase shows a table in a drawer.
 
 **Keyboard and screen reader.** A screen reader hears each label with its value. Escape that a
 tooltip or a picker already used closes only that overlay. The next Escape closes the drawer.

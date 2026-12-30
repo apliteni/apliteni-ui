@@ -119,8 +119,8 @@ const THEMES = ['dark', 'light'] as const;
 // Why: the three Add member row stories each keep four step fields in the DOM, hidden panels included.
 // Why: the Fields Fill story adds one select.
 // Why: the Callout Flush story adds one text field.
-// Why: each of the three Supplier drawer stories adds a search field, and each of its three form stories adds a select and a text field (#1272).
-const FIELD_COUNT = 423;
+// Why: each of the three form stories of the Supplier drawer adds a select and a text field, and the SearchField search and one filter story adds a search field (#1272).
+const FIELD_COUNT = 421;
 
 // Measured in this workspace by the test at the foot of this file, not borrowed
 // from the vanilla gate's table. The two agree, which is what says both halves read

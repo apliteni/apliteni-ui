@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Badge, Button, DataTable, Drawer, DrawerSection, Dropdown, KeyValueList, LoadMore, SearchField, SelectField, TextField, type Column,
+  Badge, Button, DataTable, Drawer, DrawerSection, KeyValueList, LoadMore, SelectField, TextField, type Column,
 } from '../index';
 
 type Status = 'Scheduled' | 'Awaiting second approval' | 'Paid' | 'Overdue';
@@ -29,29 +29,21 @@ const COLUMNS: Column<Invoice>[] = [
 ];
 
 function Invoices() {
-  const [query, setQuery] = useState('');
-  const [status, setStatus] = useState('');
   const [count, setCount] = useState(PAGE);
   const [loading, setLoading] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const found = INVOICES.filter((row) => row.name.toLowerCase().includes(query.trim().toLowerCase()) && (!status || row.status === status));
-  const rows = found.slice(0, count);
-  const hasMore = rows.length < found.length;
+  const rows = INVOICES.slice(0, count);
+  const hasMore = rows.length < INVOICES.length;
   const load = () => {
     setLoading(true);
     timer.current = setTimeout(() => { setLoading(false); setCount((n) => n + PAGE); }, 600);
   };
-  const total = <tr><th scope="row" colSpan={COLUMNS.length - 1}>Total</th><td className="ui-table__num">{euro(found.reduce((sum, row) => sum + row.cents, 0))}</td></tr>;
+  const total = <tr><th scope="row" colSpan={COLUMNS.length - 1}>Total</th><td className="ui-table__num">{euro(INVOICES.reduce((sum, row) => sum + row.cents, 0))}</td></tr>;
 
   return <DrawerSection title="Invoices">
-    <div className="ui-toolbar">
-      <SearchField size="sm" ariaLabel="Search invoices" placeholder="Invoice number" value={query} onChange={(event) => setQuery(event.currentTarget.value)} />
-      <Dropdown size="sm" variant="select" align="end" ariaLabel="Status" value={status || 'All statuses'} selectedValue={status} onSelect={(value) => setStatus(String(value))}
-        items={[{ label: 'All statuses', value: '' }, ...STATUSES.map((value) => ({ label: value, value }))]} />
-    </div>
-    <DataTable columns={COLUMNS} rows={rows} selectable={false} stickyHeader="parent" caption="Invoices" empty="No invoices match" loading={loading}
-      footer={!hasMore && rows.length > 0 && total}
+    <DataTable columns={COLUMNS} rows={rows} selectable={false} stickyHeader="parent" caption="Invoices" loading={loading}
+      footer={!hasMore && total}
       pager={<LoadMore shown={rows.length} noun={NOUN} hasMore={hasMore} loading={loading} onLoad={load} focusAfterAction />} />
   </DrawerSection>;
 }

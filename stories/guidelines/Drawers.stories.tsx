@@ -10,7 +10,6 @@ import { Switch } from '../../react/src/Switch';
 import { Button } from '../../react/src/primitives/Button';
 import { Badge } from '../../react/src/primitives/Badge';
 import { Card } from '../../react/src/primitives/Card';
-import { SearchField } from '../../react/src/SearchField';
 import { DataTable, type Column } from '../../react/src/DataTable';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
 import { loadGuideline } from './_markdown.js';
@@ -115,7 +114,6 @@ const INVOICE_COLUMNS: Column<(typeof INVOICES)[number]>[] = [
 const scrolledBody = (picture: HTMLDivElement | null) => { const body = picture?.querySelector('.ui-drawer__body'); if (body) body.scrollTop = 160; };
 const Bills = ({ capped = false, scrolled = false }: { capped?: boolean; scrolled?: boolean }) => <div ref={scrolled ? scrolledBody : undefined} className={`gd-widest${capped ? ' gd-capped' : ''}`}><Frame>
   <DrawerSection title="Invoices">
-    <div className="ui-toolbar"><SearchField size="sm" ariaLabel="Search invoices" placeholder="Invoice number" /></div>
     <DataTable columns={INVOICE_COLUMNS} rows={INVOICES} selectable={false} pager={false} hover={false} caption="Invoices" scrollLabel="Invoices" stickyHeader={capped || 'parent'} />
   </DrawerSection>
 </Frame></div>;

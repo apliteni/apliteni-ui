@@ -506,14 +506,16 @@ Before opening a PR that changes the `xl` size of `Drawer`, the `parent` head of
 one-line toolbar on a phone, the medium form or the Supplier drawer showcase, run
 `npm run build-storybook`, then
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js SUPPLIER_DRAWER=1 node --test stories/supplier-drawer.test.js`.
-It opens the status menu, picks a long status, loads all rows, scrolls the drawer body, opens the
-terms form and closes both drawers with Escape, by key, by pointer and under reduced motion. It checks
-that the panel is 860px or the screen width, that the head meets the drawer header, that only the table
-moves sideways, that the body has no sideways room when the table fits, that the menu lies above the head,
-also with the toolbar at the top of the drawer body, that Load more and the total never show together, and
-that each control of the form is 36px high with a 44px tap layer to a coarse pointer. It runs axe at
-the load, with all rows and on the form. At 390, 820 and 1280px it checks that the tables in the pictures
-of the Drawers guideline fit their frames. It runs on the devices of the rule start dialog check.
+It loads all rows, scrolls the drawer body, opens the terms form and closes both drawers with Escape, by
+key, by pointer and under reduced motion. It checks that the panel is 860px or the screen width, that the
+head meets the drawer header, that only the table moves sideways, that the body has no sideways room when
+the table fits, that Load more and the total never show together, and that each control of the form is
+36px high with a 44px tap layer to a coarse pointer. Then it opens the Toolbar: search and one filter
+story of `SearchField`, opens the status menu, closes it with Escape and picks a long status. It checks
+that the field and the menu button stay on one line, that a long value and the placeholder end in an
+ellipsis on a phone, that the open menu is whole and inside the view, and that Escape gives the focus back.
+It runs axe at each load, with all rows and on the form. At 390, 820 and 1280px it checks that the
+tables in the pictures of the Drawers guideline fit their frames. It runs on the devices of the rule start dialog check.
 `SUPPLIER_DRAWER=phone` runs the phone in portrait and landscape only. Set `UI_CHROME` when the
 Chromium of that Playwright is not installed. Report the result in the PR. CI skips this check because
 Playwright is not a dependency. It checks Chromium only, with the default accent: the pointer run in

@@ -21,11 +21,10 @@ it('shows Load more until all rows are there, and then the total as the last row
   expect([...drawer().querySelectorAll('tr')].at(-1)).toHaveTextContent('Total');
 });
 
-it('shows neither Load more nor a total when no invoice matches', () => {
+it('holds the table of invoices with no search, no filter and no toolbar', () => {
   render(<SupplierDrawer />);
-  fireEvent.change(within(drawer()).getByRole('searchbox', { name: 'Search invoices' }), { target: { value: 'none' } });
-  expect(within(drawer()).getByText('No invoices match')).toBeInTheDocument();
-  expect(foot()).toEqual({ button: false, total: false });
+  expect(within(drawer()).getAllByRole('columnheader').map((head) => head.textContent)).toEqual(['Invoice', 'Issued', 'Due', 'Status', 'Amount']);
+  expect(drawer().querySelectorAll('.ui-toolbar, .ui-dropdown, input, select')).toHaveLength(0);
 });
 
 it('opens the terms form with each control at the medium size, and gives the focus back', () => {
