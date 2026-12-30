@@ -1,9 +1,14 @@
-.PHONY: check test test-react storybook storybook-order site kit-rules
+.PHONY: check check-slow test test-slow test-react storybook storybook-order site kit-rules
 
-check: test test-react storybook storybook-order kit-rules site
+check: test site
+
+check-slow: test-slow test-react storybook storybook-order kit-rules
 
 test:
 	npm test
+
+test-slow:
+	npm run test:slow
 
 test-react:
 	npm test -w react

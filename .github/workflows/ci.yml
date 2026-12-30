@@ -36,7 +36,7 @@ jobs:
           retention-days: 7
 
   # The unit suites moved out of CI: a person runs them locally through
-  # `make check`, and CI runs no tests at all. This job is gone, not renamed;
+  # `make check` and `make check-slow`, and CI runs no tests at all. This job is gone, not renamed;
   # `build` below no longer waits on it.
 
   # Main branch protection requires the status check named `build`, so this job

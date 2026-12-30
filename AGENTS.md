@@ -32,16 +32,28 @@ reviewer checks the protection itself.
 
 ## Verification
 
-Before handoff, run `make check` with `jq` installed. It runs `npm test`, `npm test -w react`,
-`npm run build-storybook`, and `node site/build.mjs`. Stage new files first so git-based tests can find
-them, and add new test directories to both the guard and the glob in `npm test`.
+Before handoff, run both `make check` and `make check-slow`, with `jq` installed. CI runs no tests, so
+these two targets are the only full run. Each check runs in exactly one of them:
+
+- `make check` runs the fast checks: `npm test` and `node site/build.mjs`. The owner's limit for it is
+  60 seconds.
+- `make check-slow` runs `npm run test:slow`, `npm test -w react`, `npm run build-storybook`, the built
+  sidebar order check and the kit rule check. The kit rule check needs `UI_PLAYWRIGHT`.
+
+The site build copies `storybook-static` only when it exists. To check that copy too, run
+`make check-slow` before `make check`.
+
+`npm run test:slow` runs the kit test files that the `SLOW` list in `scripts/kit-tests.mjs` names.
+`npm test` runs all other kit test files. If `make check` gets near its limit, move the slowest file of
+its speed report to that list. Stage new files first so git-based tests can find them, and add a new
+test directory to `TREES` in `scripts/kit-tests.mjs`.
 `npm test` needs `react/dist`. `npm ci` builds it through the root `prepare` script. If your
 checkout was installed without that script, run `npm run build` first. Otherwise
 `scripts/packaging.test.js` and `site/segmented.test.js` fail at stories/lib/react-markup.js:54
 `react/dist is not built`.
 
 While you work, run `node --test <file>` for the files you changed. Run both suites once
-for the pull request, on a Linux host where you have one. `make check` ends each suite with
+for the pull request, on a Linux host where you have one. Each suite ends with
 a speed report that prints WARN lines for slow files and for a suite over its budget. The
 budgets live in `scripts/slow-tests.mjs`. A warning never fails the run, and the kit suite
 is over its budget on purpose until the speed PR lands. Keep a suite inside its budget by
