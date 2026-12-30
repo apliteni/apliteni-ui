@@ -497,9 +497,11 @@ one-line toolbar on a phone, the medium form or the Supplier drawer showcase, ru
 It opens the status menu, picks a long status, loads all rows, scrolls the drawer body, opens the
 terms form and closes both drawers with Escape, by key, by pointer and under reduced motion. It checks
 that the panel is 860px or the screen width, that the head meets the drawer header, that only the table
-moves sideways, that the menu lies above the head, that Load more and the total never show together, and
+moves sideways, that the body has no sideways room when the table fits, that the menu lies above the head,
+also with the toolbar at the top of the drawer body, that Load more and the total never show together, and
 that each control of the form is 36px high with a 44px tap layer to a coarse pointer. It runs axe at
-the load, with all rows and on the form. It runs on the devices of the rule start dialog check.
+the load, with all rows and on the form. At 390, 820 and 1280px it checks that the tables in the pictures
+of the Drawers guideline fit their frames. It runs on the devices of the rule start dialog check.
 `SUPPLIER_DRAWER=phone` runs the phone in portrait and landscape only. Set `UI_CHROME` when the
 Chromium of that Playwright is not installed. Report the result in the PR. CI skips this check because
 Playwright is not a dependency. It checks Chromium only, with the default accent: the pointer run in

@@ -38,6 +38,7 @@ const invoices = (stickyHeader) => ({ h, kit }) => h(kit.DrawerSection, { title:
 const readTable = (style) => ({
   head: style('.ui-table thead th').position,
   body: style('.ui-drawer__body').display,
+  gutter: style('.ui-drawer__body').getPropertyValue('scrollbar-gutter'),
   title: style('.ui-drawer__section-title').position,
   toolbar: style('.ui-toolbar').position,
 });
@@ -45,8 +46,8 @@ const readTable = (style) => ({
 test('a head that sticks in the parent holds the title and the toolbar in the drawer body', async () => {
   const css = kitStylesheet();
   const parent = await drawer({ size: 'xl' }, invoices('parent'));
-  assert.deepEqual(read(css, parent, readTable), { head: 'sticky', body: 'grid', title: 'sticky', toolbar: 'sticky' });
+  assert.deepEqual(read(css, parent, readTable), { head: 'sticky', body: 'grid', gutter: 'stable', title: 'sticky', toolbar: 'sticky' });
   assert.equal(parent.includes('ui-table-scroll'), false, 'the table draws a second scroll');
   const own = read(css, await drawer({ size: 'xl' }, invoices(true)), readTable);
-  assert.deepEqual([own.head, own.body, own.title], ['sticky', 'block', 'static']);
+  assert.deepEqual([own.head, own.body, own.gutter, own.title], ['sticky', 'block', 'auto', 'static']);
 });

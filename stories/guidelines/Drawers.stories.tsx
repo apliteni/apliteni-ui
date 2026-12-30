@@ -112,15 +112,14 @@ const INVOICES = Array.from({ length: 14 }, (_, i) => ({ name: `INV-${1062 - i}`
 const INVOICE_COLUMNS: Column<(typeof INVOICES)[number]>[] = [
   { key: 'name', label: 'Invoice' }, { key: 'date', label: 'Date' }, { key: 'status', label: 'Status' }, { key: 'amount', label: 'Amount', num: true },
 ];
-const Bills = ({ capped = false }: { capped?: boolean }) => <div className={capped ? 'gd-capped' : undefined}><Frame>
+const scrolledBody = (picture: HTMLDivElement | null) => { const body = picture?.querySelector('.ui-drawer__body'); if (body) body.scrollTop = 160; };
+const Bills = ({ capped = false, scrolled = false }: { capped?: boolean; scrolled?: boolean }) => <div ref={scrolled ? scrolledBody : undefined} className={`gd-widest${capped ? ' gd-capped' : ''}`}><Frame>
   <DrawerSection title="Invoices">
     <div className="ui-toolbar"><SearchField size="sm" ariaLabel="Search invoices" placeholder="Invoice number" /></div>
     <DataTable columns={INVOICE_COLUMNS} rows={INVOICES} selectable={false} pager={false} hover={false} caption="Invoices" scrollLabel="Invoices" stickyHeader={capped || 'parent'} />
   </DrawerSection>
 </Frame></div>;
-const Widest = ({ form = false }: { form?: boolean }) => <div className="gd-widest">{form
-  ? <Frame footer={<Button variant="primary">Save</Button>}><Classify /></Frame>
-  : <Bills />}</div>;
+const WidestForm = () => <div className="gd-widest"><Frame footer={<Button variant="primary">Save</Button>}><Classify /></Frame></div>;
 const footer = <Button variant="primary">Save</Button>;
 
 const specimens = [
@@ -133,8 +132,8 @@ const specimens = [
   { id: 'three-lines', do: () => <Frame footer={footer}>{GROUPS.map((g, i) => <Group key={i} {...g} />)}</Frame>,
     dont: () => <Frame footer={footer}>{GROUPS.map((g, i) => <Lined key={i} {...g} />)}</Frame> },
   { id: 'rows', do: () => <Frame><Group rows={DETAIL} spaced /></Frame>, dont: () => <Frame><Ruled pairs={DETAIL} /></Frame> },
-  { id: 'widest-for-a-table', do: () => <Widest />, dont: () => <Widest form /> },
-  { id: 'one-scroll', do: () => <Bills />, dont: () => <Bills capped /> },
+  { id: 'widest-for-a-table', do: () => <Bills />, dont: () => <WidestForm /> },
+  { id: 'one-scroll', do: () => <Bills scrolled />, dont: () => <Bills capped /> },
 ];
 
 const meta: Meta = { title: 'Guidelines/Drawers', parameters: { layout: 'fullscreen' } };

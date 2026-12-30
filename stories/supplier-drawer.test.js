@@ -51,6 +51,10 @@ const readDrawer = () => {
   const box = (el) => { const r = el?.getBoundingClientRect(); return r && { x: r.left, y: r.top, w: r.width, h: r.height, end: r.right, foot: r.bottom }; };
   const find = (selector) => document.querySelector(`.ui-drawer--xl ${selector}`);
   const body = find('.ui-drawer__body');
+  const table = find('table');
+  table.style.width = 'min-content';
+  const needs = table.getBoundingClientRect().width;
+  table.style.width = '';
   return {
     panel: box(find('.ui-drawer__panel')),
     header: box(find('.ui-drawer__header')),
@@ -60,13 +64,24 @@ const readDrawer = () => {
     toolbar: box(find('.ui-toolbar')),
     field: box(find('.ui-toolbar > .ui-input-group')),
     control: box(find('.ui-toolbar > .ui-dropdown')),
-    table: box(find('table')),
+    table: box(table),
+    fits: needs <= find('.ui-toolbar').getBoundingClientRect().width,
     room: body.scrollWidth - body.clientWidth,
     scrollers: [...body.querySelectorAll('*')].filter((el) => /auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1 && !el.closest('.ui-dropdown__panel')).length,
     more: Boolean(find('.ui-pager .ui-btn')),
     total: Boolean(find('tfoot tr')),
     rows: find('tbody').rows.length,
   };
+};
+
+const readMenu = () => {
+  const menu = document.querySelector('.ui-drawer--xl .ui-dropdown__panel');
+  const r = menu.getBoundingClientRect();
+  const head = document.querySelector('.ui-drawer--xl thead').getBoundingClientRect();
+  const points = [0.1, 0.3, 0.5, 0.7, 0.9].map((v) => r.top + r.height * v);
+  const onHead = r.top < head.bottom && r.bottom > head.top;
+  if (onHead) points.push((Math.max(r.top, head.top) + Math.min(r.bottom, head.bottom)) / 2);
+  return { onHead, covered: points.flatMap((y) => [0.1, 0.5, 0.9].map((u) => [r.left + r.width * u, y])).filter(([x, y]) => !menu.contains(document.elementFromPoint(x, y))).length };
 };
 
 const readTargets = (selector) => [...document.querySelectorAll(selector)].flatMap((el) => {
@@ -99,11 +114,18 @@ function walker(page, name, how, coarse) {
     async press(locator) {
       if (how === 'key') { await locator.focus(); await page.keyboard.press('Enter'); } else if (coarse) await locator.tap(); else await locator.click();
     },
+    async pressInPlace(locator) {
+      if (how === 'key') { await page.keyboard.press('Enter'); return; }
+      const { x, y, width, height } = await locator.boundingBox();
+      await (coarse ? page.touchscreen.tap(x + width / 2, y + height / 2) : page.mouse.click(x + width / 2, y + height / 2));
+    },
     async axe(label) {
-      await page.waitForFunction(() => window.axe && !window.axe._running);
-      const found = await page.evaluate(async () => (await window.axe.run(document, {
-        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations'],
-      })).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`));
+      const found = await page.evaluate(async () => {
+        while (window.axe._running) await new Promise(requestAnimationFrame);
+        return (await window.axe.run(document, {
+          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations'],
+        })).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+      });
       assert.deepEqual(found, [], `${name}, ${label}: axe finds violations`);
     },
     async targets(label, selector) {
@@ -123,25 +145,29 @@ async function toolbar(page, name, walk, width) {
     if (width <= 560) assert.ok(control.w <= line.w / 2 + 1, `${name}, ${label}: the control takes ${control.w} of ${line.w}`);
   };
   await oneLine('load');
-  await trigger.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await walk.press(trigger);
-  await walk.step('open the menu');
-  const covered = await page.evaluate(() => {
-    const menu = document.querySelector('.ui-drawer--xl .ui-dropdown__panel');
-    const r = menu.getBoundingClientRect();
-    return [0.1, 0.3, 0.5, 0.7, 0.9].flatMap((v) => [0.1, 0.5, 0.9].map((u) => [r.left + r.width * u, r.top + r.height * v]))
-      .filter(([x, y]) => !menu.contains(document.elementFromPoint(x, y))).length;
-  });
-  assert.equal(covered, 0, `${name}: the table covers the open menu`);
-  await page.keyboard.press('Escape');
-  await walk.step('close the menu');
-  assert.equal(await page.locator('.ui-drawer--xl.is-open').count(), 1, `${name}: Escape on the menu closed the drawer`);
+  for (const place of ['center', 'start']) {
+    await trigger.focus();
+    await trigger.evaluate((el, at) => {
+      if (at === 'center') { el.scrollIntoView({ block: at, behavior: 'instant' }); return; }
+      const body = el.closest('.ui-drawer__body');
+      body.scrollTop += el.closest('.ui-toolbar').getBoundingClientRect().top - body.getBoundingClientRect().top;
+    }, place);
+    await walk.pressInPlace(trigger);
+    await walk.step(`open the menu, toolbar at the ${place}`);
+    const { covered, onHead } = await page.evaluate(readMenu);
+    assert.equal(covered, 0, `${name}, toolbar at the ${place}: the table covers the open menu`);
+    if (place === 'start') assert.ok(onHead, `${name}: the open menu does not reach the table head`);
+    await page.keyboard.press('Escape');
+    await walk.step('close the menu');
+    assert.equal(await page.locator('.ui-drawer--xl.is-open').count(), 1, `${name}: Escape on the menu closed the drawer`);
+  }
   await walk.press(trigger);
   await walk.press(page.locator('.ui-drawer--xl .ui-dropdown__panel [role=option]', { hasText: 'Awaiting second approval' }));
   await walk.step('choose the long status');
   await oneLine('long status');
   const value = await page.locator('.ui-drawer--xl .ui-dropdown__value').evaluate((el) => ({ cut: el.scrollWidth > el.clientWidth, mark: getComputedStyle(el).textOverflow }));
   if (width <= 390) assert.deepEqual(value, { cut: true, mark: 'ellipsis' }, `${name}: the long status has no ellipsis`);
+  if (width <= 560) assert.equal(await page.getByRole('searchbox', { name: 'Search invoices' }).evaluate((el) => getComputedStyle(el).textOverflow), 'ellipsis', `${name}: a cut placeholder has no ellipsis`);
   await walk.press(trigger);
   await walk.press(page.locator('.ui-drawer--xl .ui-dropdown__panel [role=option]', { hasText: 'All statuses' }));
   await walk.step('choose all statuses');
@@ -166,12 +192,12 @@ async function scroll(page, name, walk) {
   const rest = await page.evaluate(readDrawer);
   assert.ok(near(rest.panel.w, Math.min(860, page.viewportSize().width)), `${name}: the panel is ${rest.panel.w}px wide`);
   assert.equal(rest.scrollers, 0, `${name}: a second box scrolls in the drawer`);
-  await scrollBody(page, 700, 40);
+  if (rest.fits) assert.equal(rest.room, 0, `${name}: the table fits, and the drawer body scrolls ${rest.room}px sideways`);
+  await scrollBody(page, 700, rest.room);
   await walk.step('scroll the body');
   const moved = await page.evaluate(readDrawer);
-  const shift = Math.min(40, rest.room);
   assert.ok(near(moved.head.y, moved.header.foot), `${name}: the table head is at ${moved.head.y}, and the drawer header ends at ${moved.header.foot}`);
-  assert.ok(near(rest.table.x - moved.table.x, shift), `${name}: the table moved ${rest.table.x - moved.table.x}px sideways, not ${shift}px`);
+  assert.ok(near(rest.table.x - moved.table.x, rest.room), `${name}: the table moved ${rest.table.x - moved.table.x}px sideways, not ${rest.room}px`);
   for (const part of ['title', 'toolbar', 'details']) assert.ok(near(rest[part].x, moved[part].x) && moved[part].end <= moved.panel.end, `${name}: the ${part} moved sideways`);
 }
 
@@ -182,12 +208,28 @@ async function form(page, name, walk) {
   await walk.step('open the form');
   const heights = await page.evaluate(() => [...document.querySelectorAll('.ui-drawer--md :is(.ui-input, .ui-select, .ui-drawer__footer .ui-btn)')].map((el) => el.getBoundingClientRect().height));
   assert.deepEqual(heights, [36, 36, 36, 36], `${name}: the medium form`);
+  const limit = await page.getByRole('textbox', { name: 'Credit limit' }).evaluate((el) => ({ width: el.getBoundingClientRect().width, cut: el.scrollWidth > el.clientWidth }));
+  assert.deepEqual(limit, { width: 144, cut: false }, `${name}: the width of Credit limit`);
   await walk.targets('form', '.ui-drawer--md :is(.ui-input, .ui-select, .ui-btn, .ui-drawer__close)');
   await walk.axe('form');
   await page.keyboard.press('Escape');
   await page.getByRole('dialog', { name: 'Payment terms' }).waitFor({ state: 'detached' });
   await walk.step('close the form');
   assert.ok(await edit.evaluate((el) => el === document.activeElement), `${name}: the focus is not back on Edit terms`);
+}
+
+async function pictures(browser, port, width) {
+  const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=guidelines-drawers--drawers&viewMode=story`, { waitUntil: 'load' });
+  await page.locator('.gd-widest table').nth(2).waitFor();
+  const found = await page.locator('.gd-frame:has(table)').evaluateAll((frames) => frames.map((frame) => {
+    const [edge, table, head, header] = [frame, ...['table', 'thead th', '.ui-drawer__header'].map((s) => frame.querySelector(s))].map((el) => el.getBoundingClientRect());
+    const body = frame.querySelector('.ui-drawer__body');
+    return { whole: table.left >= edge.left && table.right <= edge.right, room: body.scrollWidth - body.clientWidth, scrolled: body.scrollTop > 0, meets: Math.abs(head.top - header.bottom) <= 1 };
+  }));
+  await page.close();
+  const rest = { whole: true, room: 0, scrolled: false, meets: false };
+  assert.deepEqual(found, [rest, { ...rest, scrolled: true, meets: true }, rest], `the pictures of the Drawer rules at ${width}px`);
 }
 
 async function run(browser, port, [device, options], [how, motion, theme]) {
@@ -241,7 +283,8 @@ test('the widest drawer keeps its head, its toolbar and its one scroll, and the 
     let walked = 0;
     let browser = null;
     try {
-      browser = await pw.chromium.launch({ executablePath: env.UI_CHROME });
+      browser = await pw.chromium.launch({ executablePath: env.UI_CHROME, ignoreDefaultArgs: ['--hide-scrollbars'] });
+      for (const width of [390, 820, 1280]) await pictures(browser, port, width).catch((error) => failed.push(error.message));
       const queue = [...jobs];
       await Promise.all(Array.from({ length: LANES }, async () => {
         for (let job = queue.shift(); job; job = queue.shift()) {

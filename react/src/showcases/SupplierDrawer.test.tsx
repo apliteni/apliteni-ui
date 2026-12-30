@@ -36,6 +36,7 @@ it('opens the terms form with each control at the medium size, and gives the foc
   const form = drawer('Payment terms');
   expect(within(form).getByRole('combobox', { name: 'Payment due' })).toHaveClass('ui-select--md');
   expect(within(form).getByRole('textbox', { name: 'Credit limit' })).toHaveClass('ui-input--md');
+  expect(within(form).getByRole('textbox', { name: 'Credit limit' })).toHaveAccessibleDescription('€');
   for (const name of ['Cancel', 'Save']) expect(within(form).getByRole('button', { name })).toHaveClass('ui-btn--md');
   fireEvent.click(within(form).getByRole('button', { name: 'Save' }));
   expect(edit).toHaveFocus();

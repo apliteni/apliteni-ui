@@ -88,7 +88,7 @@
 
 **Why:** Mixed heights break the column the eye scans.
 
-**Do:** All at the large step, or all at the medium step.
+**Do:** All large, or all medium.
 
 **Don't:** Small controls under a large field.
 

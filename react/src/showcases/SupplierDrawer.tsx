@@ -80,7 +80,7 @@ export function TermsDrawer({ open, onClose }: { open: boolean; onClose: () => v
     <DrawerSection title="Terms">
       <div className="ui-stack">
         <SelectField size="md" label="Payment due" defaultValue="30"><option value="14">14 days</option><option value="30">30 days</option><option value="60">60 days</option></SelectField>
-        <TextField size="md" label="Credit limit" unit="€" defaultValue="25,000.00" inputMode="decimal" />
+        <TextField size="md" label="Credit limit" before="€" style={{ width: '9rem' }} defaultValue="25,000.00" inputMode="decimal" />
       </div>
     </DrawerSection>
   </Drawer>;
