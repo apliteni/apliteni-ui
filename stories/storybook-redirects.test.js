@@ -93,7 +93,7 @@ test('the storySorts config orders the sections and their second-level titles', 
 // The built index.json is the order Storybook really emitted, so a build where
 // Storybook ignores main.js storySorts fails here even if the sorter check passes.
 // npm test runs before build-storybook, so it skips here; STORYBOOK_BUILT=1 turns
-// the skip into a failure and make check re-runs it after the build.
+// the skip into a failure and make check-slow re-runs it after the build.
 const builtIndex = path.join(root, 'storybook-static', 'index.json');
 test('the built storybook index keeps the same order', {
   skip: !process.env.STORYBOOK_BUILT && !existsSync(builtIndex)

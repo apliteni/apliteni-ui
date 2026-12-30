@@ -94,11 +94,12 @@ error has `role="alert"`, as a field error does.
 
 A form has one control height: 50px. A text input, a date input, a select, a text area's first
 line, a field dropdown and a file field are 50px high. A button of the default size in a form is
-also 50px high, with a 15px label. You do not set a size for this. A date input drops the browser's
+also 50px high, with a 15px label. You do not set a size for this. For a 36px form, state
+`size="md"` on each field and each button. A date input drops the browser's
 extra wrapper padding, so it is the same height as a text input in Chrome.
 
 The kit reads its own form parts: a `Modal`, a `Drawer`, a `Card` and the sign-in card. When one of
-them holds a field, its default-size buttons take the large size. A `<form>` element of your own
+them holds a field, its buttons with no stated size take the large size. A `<form>` element of your own
 does not start the rule. Put the form on a card, or give its buttons `size="lg"`.
 
 These keep their own size in a form:
@@ -106,6 +107,7 @@ These keep their own size in a form:
 | Control | Size in a form |
 | --- | --- |
 | A button with `size="sm"` or `size="xs"` | The size it states. Use it for a compact group of its own, such as the actions of a `FileDrop` row. |
+| A button with a stated `size="md"` | 36px, level with a `size="md"` field. Its tap layer is 44px high on a touch screen. Without React, the class is `.ui-btn--md`. |
 | A wordless button and a link button | Their own size. |
 | A button in a `Toolbar` or a `FilterBar` | The toolbar's small size, so the group stays one row of equal controls. |
 

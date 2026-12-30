@@ -57,7 +57,7 @@ test('the build-time job times the build and does not build before it', () => {
 
 test('the compile job builds Storybook only, and no job runs a test suite', () => {
   // The unit suites moved out of CI entirely: a person runs them locally through
-  // `make check`, and CI runs no tests at all. `compile` builds Storybook and no
+  // `make check` and `make check-slow`, and CI runs no tests at all. `compile` builds Storybook and no
   // test suite.
   const compile = ci.slice(ci.indexOf('  compile:'), ci.indexOf('  build:'));
   assert.match(compile, /name: Compile/,

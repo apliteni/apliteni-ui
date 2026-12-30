@@ -82,13 +82,13 @@ const Rows = ({ bar }: { bar: boolean }) => {
   </Stage>;
 };
 
-const FormSize = ({ small = false }: { small?: boolean }) => <Stage>
+const FormSize = ({ small = false, medium = false }: { small?: boolean; medium?: boolean }) => <Stage>
   <Card title="New invoice"><div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-    <TextField label="Invoice number" defaultValue="INV-1042" style={{ width: '8rem' }} />
-    <SelectField label="Status" size={small ? 'sm' : undefined} defaultValue="draft" style={{ width: '8rem' }}>
+    <TextField label="Invoice number" size={medium ? 'md' : undefined} defaultValue="INV-1042" style={{ width: '8rem' }} />
+    <SelectField label="Status" size={small ? 'sm' : medium ? 'md' : undefined} defaultValue="draft" style={{ width: '8rem' }}>
       <option>Draft</option><option>Sent</option><option>Paid</option>
     </SelectField>
-    <div><Button variant="primary" size={small ? 'sm' : undefined}>Save</Button></div>
+    <div><Button variant="primary" size={small ? 'sm' : medium ? 'md' : undefined}>Save</Button></div>
   </div></Card>
 </Stage>;
 
@@ -109,7 +109,7 @@ const specimens = [
       items={FILTERS.map(label => ({ value: label, label, panel: null }))} /></Stage> },
   { id: 'choice-form', do: () => <ScopeRow />, dont: () => <ScopeRow separator={false} /> },
   { id: 'choice-two-way', do: () => <TwoWay states={['Open', 'Closed']} />, dont: () => <TwoWay states={['On', 'Off']} /> },
-  { id: 'form-control-size', do: () => <FormSize />, dont: () => <FormSize small /> },
+  { id: 'form-control-size', do: () => <><FormSize /><FormSize medium /></>, dont: () => <FormSize small /> },
   { id: 'panel-origin', do: () => <MenuOrigin side="right" />, dont: () => <MenuOrigin side="left" /> },
   { id: 'dropdown-search',
     do: () => <Typed query="dollar"><Currency search={{ placeholder: 'Search currencies' }} /></Typed>,

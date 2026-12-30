@@ -8,6 +8,17 @@ export const RELEASES = [
     ],
   },
   {
+    v: '0.264.0', date: '2026-12-30',
+    changes: [
+      ['added', 'A `Drawer` takes `size="xl"`, an 860px panel for a record that holds a table. ([#1274](https://github.com/apliteni/apliteni-ui/pull/1274))', ['Drawer']],
+      ['added', 'A `DataTable` takes `stickyHeader="parent"`. Its head stays in view while the drawer body or another box around it scrolls, with no second scroll. ([#1274](https://github.com/apliteni/apliteni-ui/pull/1274))', ['DataTable', 'Drawer']],
+      ['changed', 'A button with a stated `size="md"` in a form is 36px high, not 50px. A button with no stated size stays 50px. ([#1274](https://github.com/apliteni/apliteni-ui/pull/1274))', ['Button', 'Field']],
+      ['changed', 'Action: to keep a 50px button in a form, remove `size="md"` from it. ([#1274](https://github.com/apliteni/apliteni-ui/pull/1274))', ['Button']],
+      ['changed', 'On a phone, a toolbar with a search field and one button or dropdown keeps both on one line. ([#1274](https://github.com/apliteni/apliteni-ui/pull/1274))', ['Toolbar']],
+      ['changed', 'The Dense tables guideline no longer asks for a search and filters above a table that lists the rows of one record in a drawer. ([#1274](https://github.com/apliteni/apliteni-ui/pull/1274))', ['Guidelines']],
+    ],
+  },
+  {
     v: '0.263.0', date: '2026-12-29',
     changes: [
       ['fixed', 'A `Chart` readout stays open through the smooth scroll that a key\'s focus starts when the chart is out of view. The next page scroll closes it. ([#1237](https://github.com/apliteni/apliteni-ui/pull/1237))', ['Chart']],

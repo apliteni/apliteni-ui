@@ -2,7 +2,7 @@
 // stories whose files changed since the merge base, and every numbered kit rule
 // measured on each at the three viewports the design review reads. A broken
 // rule names the rule, the story, the size and the measured value, and fails
-// `make check`. The evidence — every measured value and one screenshot per
+// `make check-slow`. The evidence — every measured value and one screenshot per
 // story and size — lands in the git-ignored `ui-evidence/` folder.
 //
 // why: docs/contributing.md
@@ -22,7 +22,7 @@ const STORYBOOK = process.env.KIT_RULES_STORYBOOK || path.join(ROOT, 'storybook-
 
 const git = (args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
 
-// The branch the change is measured against. `make check` runs the ship's own
+// The branch the change is measured against. `make check-slow` runs the ship's own
 // test command with KIT_RULES_BASE set to the PR's base; a human on a branch of
 // main gets origin/main. why: docs/contributing.md
 const baseRef = process.env.KIT_RULES_BASE || 'origin/main';

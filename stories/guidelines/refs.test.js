@@ -421,7 +421,8 @@ test('every guideline has packaged Markdown and renders its rule text from it', 
   // 226: Wizard gained row-step-name (#1234).
   // 229: Wizard gained step-description, step-line and actions-row (#1233).
   // 232: Microcopy added lean-words, label-names-action and dialog-body-acts (#1252).
-  assert.equal(count, 232, 'update the rule count when adding or removing a rule');
+  // 234: Drawers gained widest-for-a-table and one-scroll (#1272).
+  assert.equal(count, 234, 'update the rule count when adding or removing a rule');
 });
 
 test('Markdown changes reach the renderer, and mismatched specimen ids fail', () => {

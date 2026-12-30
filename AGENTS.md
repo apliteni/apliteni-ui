@@ -32,16 +32,28 @@ reviewer checks the protection itself.
 
 ## Verification
 
-Before handoff, run `make check` with `jq` installed. It runs `npm test`, `npm test -w react`,
-`npm run build-storybook`, and `node site/build.mjs`. Stage new files first so git-based tests can find
-them, and add new test directories to both the guard and the glob in `npm test`.
+Before handoff, run both `make check` and `make check-slow`, with `jq` installed. CI runs no tests, so
+these two targets are the only full run. Each check runs in exactly one of them:
+
+- `make check` runs the fast checks: `npm test` and `node site/build.mjs`. The owner's limit for it is
+  60 seconds.
+- `make check-slow` runs `npm run test:slow`, `npm test -w react`, `npm run build-storybook`, the built
+  sidebar order check and the kit rule check. The kit rule check needs `UI_PLAYWRIGHT`.
+
+The site build copies `storybook-static` only when it exists. To check that copy too, run
+`make check-slow` before `make check`.
+
+`npm run test:slow` runs the kit test files that the `SLOW` list in `scripts/kit-tests.mjs` names.
+`npm test` runs all other kit test files. If `make check` gets near its limit, move the slowest file of
+its speed report to that list. Stage new files first so git-based tests can find them, and add a new
+test directory to `TREES` in `scripts/kit-tests.mjs`.
 `npm test` needs `react/dist`. `npm ci` builds it through the root `prepare` script. If your
 checkout was installed without that script, run `npm run build` first. Otherwise
 `scripts/packaging.test.js` and `site/segmented.test.js` fail at stories/lib/react-markup.js:54
 `react/dist is not built`.
 
 While you work, run `node --test <file>` for the files you changed. Run both suites once
-for the pull request, on a Linux host where you have one. `make check` ends each suite with
+for the pull request, on a Linux host where you have one. Each suite ends with
 a speed report that prints WARN lines for slow files and for a suite over its budget. The
 budgets live in `scripts/slow-tests.mjs`. A warning never fails the run, and the kit suite
 is over its budget on purpose until the speed PR lands. Keep a suite inside its budget by
@@ -510,6 +522,27 @@ the focused field's ring show their final state in the first painted frame, not 
 `transition-duration: 0.01ms` net would paint. `REDUCED_MOTION=phone` runs the phone in portrait
 only. Report the result in the PR. CI skips this check because Playwright is not a dependency.
 It checks Chromium only, in the light theme with the default accent.
+
+## Check the supplier drawer locally
+
+Before opening a PR that changes the `xl` size of `Drawer`, the `parent` head of `DataTable`, the
+one-line toolbar on a phone, the medium form or the Supplier drawer showcase, run
+`npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js SUPPLIER_DRAWER=1 node --test stories/supplier-drawer.test.js`.
+It loads all rows, scrolls the drawer body, opens the terms form and closes both drawers with Escape, by
+key, by pointer and under reduced motion. It checks that the panel is 860px or the screen width, that the
+head meets the drawer header, that only the table moves sideways, that the body has no sideways room when
+the table fits, that Load more and the total never show together, and that each control of the form is
+36px high with a 44px tap layer to a coarse pointer. Then it opens the Toolbar: search and one filter
+story of `SearchField`, opens the status menu, closes it with Escape and picks a long status. It checks
+that the field and the menu button stay on one line, that a long value and the placeholder end in an
+ellipsis on a phone, that the open menu is whole and inside the view, and that Escape gives the focus back.
+It runs axe at each load, with all rows and on the form. At 390, 820 and 1280px it checks that the
+tables in the pictures of the Drawers guideline fit their frames. It runs on the devices of the rule start dialog check.
+`SUPPLIER_DRAWER=phone` runs the phone in portrait and landscape only. Set `UI_CHROME` when the
+Chromium of that Playwright is not installed. Report the result in the PR. CI skips this check because
+Playwright is not a dependency. It checks Chromium only, with the default accent: the pointer run in
+the dark theme, the other two in the light theme.
 
 ## Check the code smell limits locally
 

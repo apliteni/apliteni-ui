@@ -23,7 +23,7 @@ Each row names one guideline page, the screen parts it covers, and when to read 
 | [Dense tables](dense-tables.md) | Table surface, alignment, units, scrolling and a filter bar. | Read it before you build a table. |
 | [Accessibility minimums](accessibility-floor.md) | Target size, tap zones, focus contrast, disabled controls and keyboard. | Read it before you size targets, fields or focus. |
 | [Pagination](pagination.md) | Page steps, counts and page sizes. | Read it before you add paging to a table. |
-| [Drawers](drawer.md) | A drawer or a page, drawer content and dividers. | Read it before you open a record in a panel. |
+| [Drawers](drawer.md) | A drawer or a page, the widest drawer, a table in a drawer, drawer content and dividers. | Read it before you open a record in a panel. |
 | [File drop](file-drop.md) | The upload row, the drag target and file states. | Read it before you build a file upload. |
 | [Motion](motion.md) | Motion durations, hovers that change at once, curves and reduced motion. | Read it before you add animation or transitions. |
 | [The command palette](command-palette.md) | Palette contents, ranking and keyboard. | Read it before you build or change the palette. |
