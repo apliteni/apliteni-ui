@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,8 +45,8 @@ test('the check rejects a subject in neither target and one in both', () => {
   ]);
 });
 
-test('each target runs its own files and exits 1 when one of them fails', () => {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'kit-tests-'));
+test('each target runs its own files through a real path and a linked path, and exits 1 when one of them fails', () => {
+  const dir = mkdtempSync(path.join(realpathSync(os.tmpdir()), 'kit-tests-'));
   try {
     const write = (file, body) => {
       mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
@@ -56,10 +56,14 @@ test('each target runs its own files and exits 1 when one of them fails', () => 
       cpSync(path.join(root, 'scripts', file), path.join(dir, 'scripts', file));
     }
     for (const file of [...SLOW, 'site/pass.test.js']) write(file, '');
-    const statusOf = (target) => spawnSync(process.execPath, [path.join(dir, 'scripts/kit-tests.mjs'), target], { env, encoding: 'utf8' }).status;
-    assert.deepEqual([statusOf('fast'), statusOf('slow')], [0, 0]);
+    symlinkSync(dir, path.join(dir, 'linked'), 'dir');
+    const statuses = () => Object.fromEntries(['scripts/kit-tests.mjs', 'linked/scripts/kit-tests.mjs'].map((script) => [
+      script,
+      ['fast', 'slow'].map((target) => spawnSync(process.execPath, [path.join(dir, script), target], { env, encoding: 'utf8' }).status),
+    ]));
+    assert.deepEqual(statuses(), { 'scripts/kit-tests.mjs': [0, 0], 'linked/scripts/kit-tests.mjs': [0, 0] });
     write('src/fail.test.js', "throw new Error('planted');");
-    assert.deepEqual([statusOf('fast'), statusOf('slow')], [1, 0]);
+    assert.deepEqual(statuses(), { 'scripts/kit-tests.mjs': [1, 0], 'linked/scripts/kit-tests.mjs': [1, 0] });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
