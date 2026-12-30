@@ -1,5 +1,6 @@
 import '../../src/styles/tooltip.css';
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { transitionMs } from '@apliteni/apliteni-ui';
 import { useIsoLayoutEffect } from './dialog';
 import { placeTip } from './tip';
 import { hoverWait, noteClose } from './tooltipDelay';
@@ -8,11 +9,15 @@ type Shown = { row: HTMLElement; label: string; detail: string };
 type Readout = ReturnType<typeof createReadout>;
 
 const PRESS_SLOP = 8;
+const SETTLE_SLACK_MS = 50;
 const VIEW_EDGE = 8;
 const LIST = '.ui-dropdown__list, .ui-popover__body, .ui-dropdown__panel';
 const CONTROL = 'a[href], button, input, select, textarea, label, summary, [tabindex], [contenteditable]';
 const SIDES = ['top', 'bottom'] as const;
 const KEEP_CLEAR = '.ui-dropdown__trigger, .ui-dropdown__search, .ui-input-group';
+
+// Why: jsdom refuses a signal from another window, and the story gates mount the kit in a second one.
+const abortFor = (host: HTMLElement) => new (host.ownerDocument.defaultView ?? window).AbortController();
 
 const isCut = (row: Element) => [...row.querySelectorAll('.ui-dropdown__label, .ui-dropdown__desc')]
   .some((line) => line.scrollWidth > line.clientWidth);
@@ -154,7 +159,7 @@ function useOpenReadout(root: RefObject<HTMLElement | null>, tip: RefObject<HTML
     if (!shown || !tip.current || !root.current) return undefined;
     const box = tip.current;
     const host = root.current;
-    const off = new AbortController();
+    const off = abortFor(host);
     const { signal } = off;
     const doc = host.ownerDocument;
     const settle = () => {
@@ -173,9 +178,10 @@ function useOpenReadout(root: RefObject<HTMLElement | null>, tip: RefObject<HTML
     }, { signal, capture: true });
     doc.addEventListener('touchstart', readout.hide, { signal, capture: true, passive: true });
     host.addEventListener('transitionend', settle, { signal });
+    const landed = setTimeout(settle, transitionMs(shown.row.closest('.ui-dropdown__panel')) + SETTLE_SLACK_MS);
     doc.defaultView?.addEventListener('scroll', settle, { signal, capture: true, passive: true });
     doc.defaultView?.addEventListener('resize', settle, { signal });
-    return () => off.abort();
+    return () => { clearTimeout(landed); off.abort(); };
   }, [shown]);
 }
 
@@ -201,8 +207,9 @@ export function CutReadout({ root, open }: { root: RefObject<HTMLElement | null>
 
   useEffect(() => {
     if (!open || !root.current) return undefined;
-    const off = new AbortController();
-    for (const wire of [onMouse, onFocus, onTouch]) wire(root.current, readout, off.signal);
+    const host = root.current;
+    const off = abortFor(host);
+    for (const wire of [onMouse, onFocus, onTouch]) wire(host, readout, off.signal);
     return () => { off.abort(); readout.hide(); };
   }, [open, root, readout]);
 

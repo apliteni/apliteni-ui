@@ -242,7 +242,7 @@ it('leaves a hold on a control inside a cut row to that control, and keeps the l
   expect(readout()!.textContent).toBe(LONG);
 });
 
-it('takes its place again when the panel stops moving', async () => {
+it('takes its place again when the panel stops moving, with or without the end event', async () => {
   const { user } = setup();
   let bottom = 84;
   const rect = (top: number, end: number) => ({ top, bottom: end, left: 0, right: 100, width: 100, height: end - top, x: 0, y: top, toJSON() {} });
@@ -252,6 +252,7 @@ it('takes its place again when the panel stops moving', async () => {
     if (this.matches('[role="tooltip"]')) return rect(100, 140);
     return this.matches('.ui-dropdown__item') ? rect(bottom - 20, bottom) : rect(0, 300);
   });
+  document.querySelector<HTMLElement>('.ui-dropdown__panel')!.style.transition = 'transform 10s';
   trigger().focus();
   await user.keyboard('{ArrowDown}{ArrowDown}');
   const y = () => (readout() as HTMLElement).style.getPropertyValue('--ui-tip-y');
@@ -259,6 +260,12 @@ it('takes its place again when the panel stops moving', async () => {
   bottom = 90;
   fireEvent.transitionEnd(document.querySelector('.ui-dropdown__panel')!);
   expect(parseFloat(y()) - moving).toBe(6);
+  bottom = 96;
+  pass(11000);
+  expect(parseFloat(y()) - moving).toBe(12);
+  await user.keyboard('{ArrowUp}{ArrowDown}{Escape}');
+  expect(readout()).toBeNull();
+  expect(vi.getTimerCount()).toBe(0);
 });
 
 it('shows the full text of a cut Popover row and a cut QuerySearch suggestion', async () => {
