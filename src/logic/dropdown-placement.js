@@ -470,7 +470,8 @@ export function dropdownSnap(dd, panel) {
     if (next) panel.style.setProperty('--ui-dropdown-fit', next);
     else panel.style.removeProperty('--ui-dropdown-fit');
   };
-  const rows = Array.from(panel.querySelectorAll('[data-dd-item]')).filter((el) => el.getClientRects().length);
+  const list = panel.querySelector('.ui-dropdown__list') ?? panel;
+  const rows = Array.from(list.querySelectorAll('[data-dd-item]')).filter((el) => el.getClientRects().length);
   let clip = panel;
   for (let el = rows[0]?.parentElement; el && el !== panel; el = el.parentElement) {
     const overflow = view.getComputedStyle(el).overflowY;

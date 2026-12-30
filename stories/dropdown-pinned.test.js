@@ -1,0 +1,235 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import { env } from 'node:process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const built = path.join(root, 'storybook-static');
+const mode = env.DROPDOWN_PINNED;
+const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const AT_ONCE = 6;
+
+const touch = { hasTouch: true, isMobile: true, deviceScaleFactor: 3 };
+const SIZES = [
+  ['phone', { viewport: { width: 390, height: 844 }, ...touch }],
+  ['phone landscape', { viewport: { width: 844, height: 390 }, ...touch }],
+  ['tablet', { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }],
+  ['laptop', { viewport: { width: 1280, height: 800 } }],
+  ['large screen', { viewport: { width: 1920, height: 1080 } }],
+  ['small phone', { viewport: { width: 360, height: 800 }, ...touch }],
+  ['iPhone Duo outer screen', { viewport: { width: 466, height: 678 }, ...touch }],
+  ['iPhone Duo inner screen', { viewport: { width: 890, height: 626 }, ...touch }],
+  ['foldable inner screen', { viewport: { width: 984, height: 1016 }, ...touch }],
+  ['laptop 1536', { viewport: { width: 1536, height: 864 } }],
+  ['big screen', { viewport: { width: 2560, height: 1440 } }],
+];
+const DEVICES = ['Galaxy Z Fold 7', 'Galaxy Z Fold 7 Cover', 'Galaxy Z Flip 7', 'Galaxy Z Flip 7 Cover'];
+const RUNS = [['key', 'light', 'no-preference'], ['pointer', 'light', 'no-preference'], ['key', 'dark', 'reduce']];
+const matrix = (pw) => (mode === 'phone'
+  ? SIZES.slice(0, 2)
+  : [...SIZES, ...DEVICES.map((name) => [name, pw.devices[name]])]);
+
+const readPage = () => {
+  const box = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; };
+  const dd = document.querySelector('#storybook-root .ui-dropdown');
+  const panel = dd.querySelector('.ui-dropdown__panel');
+  const list = panel.querySelector('.ui-dropdown__list');
+  const pinned = panel.querySelector('.ui-dropdown__pinned [data-dd-item]');
+  const active = document.activeElement;
+  const fixed = {};
+  window.__fixedIds ??= new Map();
+  for (const el of document.querySelectorAll('body *')) {
+    if (getComputedStyle(el).position !== 'fixed' || !el.getBoundingClientRect().width) continue;
+    if (!window.__fixedIds.has(el)) window.__fixedIds.set(el, window.__fixedIds.size);
+    fixed[window.__fixedIds.get(el)] = [el.getBoundingClientRect().left, el.getBoundingClientRect().top];
+  }
+  return {
+    open: dd.classList.contains('open'),
+    inPanel: panel.contains(active),
+    onTrigger: active === dd.querySelector('.ui-dropdown__trigger'),
+    onPinned: active === pinned || (active.getAttribute('aria-activedescendant') === pinned.id && pinned.classList.contains('is-active')),
+    trigger: dd.querySelector('.ui-dropdown__trigger').innerText.trim(),
+    panel: box(panel), list: box(list), pinned: box(pinned),
+    listScrolls: list.scrollHeight > list.clientHeight + 1,
+    shown: [...list.querySelectorAll('[data-dd-item]')].filter((el) => el.getClientRects().length).length,
+    view: document.documentElement.clientWidth,
+    sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    cls: window.__cls ?? 0,
+    fixed,
+  };
+};
+
+const readMarks = () => {
+  const square = [...document.querySelectorAll('#storybook-root .ui-avatar')].filter((el) => el.getClientRects().length).map((el) => {
+    const r = el.getBoundingClientRect();
+    return [r.width, r.height];
+  });
+  const starts = [...document.querySelectorAll('.ui-dropdown__trigger--ghost')].map((el) => {
+    const style = getComputedStyle(el);
+    const text = el.getBoundingClientRect().left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+    return el.querySelector('.ui-avatar').getBoundingClientRect().left - text;
+  });
+  return { square, starts, sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+};
+
+async function open(browser, options, [, theme, motion], port, story) {
+  const ctx = await browser.newContext({ ...options, reducedMotion: motion, timezoneId: 'UTC' });
+  const page = await ctx.newPage();
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=react-dropdown-pinned--${story}&viewMode=story&globals=theme:${theme}`, { waitUntil: 'load' });
+  await page.locator('#storybook-root .ui-dropdown').first().waitFor();
+  await page.addScriptTag({ path: env.UI_WEB_VITALS });
+  await page.addScriptTag({ content: `(() => { const shared = window.axe; ${AXE}; window.__axe = window.axe; if (shared) window.axe = shared; })();` });
+  await page.evaluate(() => window.webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true }));
+  return { ctx, page };
+}
+
+const settle = (page) => page.evaluate(async () => {
+  await document.fonts.ready;
+  await Promise.allSettled(document.getAnimations().map((move) => move.finished));
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+});
+
+function stepper(page, name) {
+  let rest = null;
+  return async (step, { shown = true, pinned } = {}) => {
+    await settle(page);
+    const now = await page.evaluate(readPage);
+    const what = `${name}, ${step}`;
+    rest ??= now;
+    assert.equal(now.open, shown, `${what}: the panel is ${now.open ? 'open' : 'shut'}`);
+    assert.equal(now.sideways, false, `${what}: the page scrolls sideways`);
+    assert.ok(now.cls < 0.1, `${what}: layout shift ${now.cls}`);
+    for (const [id, [x, y]] of Object.entries(rest.fixed)) {
+      const got = now.fixed[id];
+      assert.ok(!got || (Math.abs(got[0] - x) <= 1 && Math.abs(got[1] - y) <= 1), `${what}: fixed element ${id} moved`);
+    }
+    if (!shown) { assert.ok(now.onTrigger, `${what}: the focus is not on the trigger`); return now; }
+    assert.ok(now.inPanel, `${what}: the focus left the panel`);
+    assert.ok(now.panel.left >= 0 && now.panel.right <= now.view, `${what}: the panel leaves the view`);
+    assert.ok(now.pinned.top >= now.list.bottom && now.pinned.bottom <= now.panel.bottom,
+      `${what}: the pinned row ${JSON.stringify(now.pinned)} is not whole under the list ${JSON.stringify(now.list)} in ${JSON.stringify(now.panel)}`);
+    if (pinned !== undefined) assert.equal(now.onPinned, pinned, `${what}: the pinned row is ${now.onPinned ? '' : 'not '}active`);
+    return now;
+  };
+}
+
+async function clean(page, name) {
+  const found = await page.evaluate(async () => (await window.__axe.run('#storybook-root')).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`));
+  assert.deepEqual(found, [], `${name}: axe`);
+}
+
+const reopen = (page, how, coarse) => {
+  const trigger = page.locator('.ui-dropdown__trigger');
+  if (how === 'key') return trigger.press('ArrowDown');
+  return coarse ? trigger.tap() : trigger.click();
+};
+const pick = (page, how, coarse, key) => {
+  if (how === 'key') return page.keyboard.press(key);
+  const row = page.locator('.ui-dropdown__pinned [data-dd-item]');
+  return coarse ? row.tap() : row.click();
+};
+
+async function search(page, name, how, coarse) {
+  const step = stepper(page, name);
+  await page.locator('.ui-dropdown__search-input').focus();
+  await step('load', { pinned: false });
+  await clean(page, `${name}, load`);
+  await page.keyboard.press('Escape');
+  await step('Escape', { shown: false });
+  for (const [text, shown] of [['', 6], ['jordan', 1], ['zz', 0]]) {
+    await reopen(page, how, coarse);
+    await step(`open for "${text}"`, { pinned: false });
+    await page.keyboard.type(text);
+    await page.keyboard.press(shown ? 'ArrowUp' : 'ArrowDown');
+    if (!text) for (let at = (await page.evaluate(readPage)).onPinned; !at; at = (await page.evaluate(readPage)).onPinned) await page.keyboard.press('ArrowUp');
+    const now = await step(`"${text}", arrow`, { pinned: true });
+    assert.equal(now.shown, shown, `${name}: "${text}" shows ${now.shown} list rows`);
+    await clean(page, `${name}, "${text}"`);
+    await pick(page, how, coarse, text ? 'Enter' : ' ');
+    const after = await step(`"${text}", pick`, { shown: false });
+    assert.equal(after.trigger, 'Nobody', `${name}: the trigger shows ${after.trigger}`);
+    if (text === 'zz') break;
+    await reopen(page, how, coarse);
+    await page.locator('.ui-dropdown__list [data-dd-item]').first().click();
+    await step('a list row', { shown: false });
+  }
+}
+
+async function plain(page, name, how, coarse) {
+  const step = stepper(page, name);
+  await page.locator('.ui-dropdown__trigger').click();
+  await page.keyboard.press('Escape');
+  await reopen(page, how, coarse);
+  const now = await step('open');
+  assert.ok(now.listScrolls, `${name}: the list does not scroll`);
+  await clean(page, `${name}, open`);
+  await page.keyboard.press('End');
+  await step('End', { pinned: true });
+  await page.keyboard.press('ArrowDown');
+  await step('ArrowDown', { pinned: false });
+  await page.keyboard.press('ArrowUp');
+  await step('ArrowUp', { pinned: true });
+  await pick(page, how, coarse, ' ');
+  const after = await step('pick', { shown: false });
+  assert.equal(after.trigger, 'No row', `${name}: the trigger shows ${after.trigger}`);
+}
+
+async function marks(page, name) {
+  await settle(page);
+  const now = await page.evaluate(readMarks);
+  assert.ok(now.square.length >= 3, `${name}: ${now.square.length} marks`);
+  for (const size of now.square) assert.deepEqual(size, [24, 24], `${name}: a mark is ${size.join('x')}`);
+  for (const start of now.starts) assert.ok(Math.abs(start) <= 0.5, `${name}: a ghost mark starts ${start}px from the text edge`);
+  assert.equal(now.sideways, false, `${name}: the page scrolls sideways`);
+  await clean(page, name);
+}
+
+const STORIES = { 'pinned-row': search, 'pinned-row-without-search': plain, 'product-logos': marks, 'ghost-marks': marks };
+
+let pw = null;
+try { pw = await import(env.UI_PLAYWRIGHT || 'playwright'); } catch { pw = null; }
+
+test('the pinned row is reached and picked on each device, stays under the list, and each mark is square and starts on the text edge of a ghost trigger',
+  { skip: !mode && 'set DROPDOWN_PINNED=1, or DROPDOWN_PINNED=phone' },
+  async () => {
+    assert.ok(pw, 'no Playwright could be resolved: point UI_PLAYWRIGHT at its index.mjs');
+    assert.ok(env.UI_WEB_VITALS && existsSync(env.UI_WEB_VITALS), 'point UI_WEB_VITALS at web-vitals/dist/web-vitals.iife.js');
+    assert.ok(existsSync(path.join(built, 'iframe.html')), 'storybook-static is not built: run `npm run build-storybook`');
+    const serve = spawn(process.execPath, [path.join(root, 'scripts/evidence/serve.mjs'), built], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const port = await new Promise((resolve, reject) => {
+      serve.stdout.once('data', (d) => resolve(Number(String(d).trim())));
+      serve.once('error', reject);
+    });
+    const todo = matrix(pw).flatMap(([device, options]) => {
+      assert.ok(options, `${device}: Playwright has no such device`);
+      return RUNS.flatMap((run) => Object.keys(STORIES).map((story) => ({ device, options, run, story })));
+    });
+    const planned = todo.length;
+    let walked = 0;
+    let browser = null;
+    try {
+      browser = await pw.chromium.launch({ executablePath: env.UI_CHROME });
+      const work = async () => {
+        for (let job = todo.shift(); job; job = todo.shift()) {
+          const { device, options, run, story } = job;
+          const { ctx, page } = await open(browser, options, run, port, story);
+          page.setDefaultTimeout(10000);
+          try {
+            await STORIES[story](page, `${device}, ${run.join(' ')}, ${story}`, run[0], Boolean(options.hasTouch));
+            walked += 1;
+          } finally {
+            await ctx.close();
+          }
+        }
+      };
+      await Promise.all(Array.from({ length: AT_ONCE }, work));
+    } finally {
+      await browser?.close();
+      serve.kill();
+    }
+    assert.equal(walked, planned, 'a device was not walked');
+  });

@@ -1,0 +1,53 @@
+import type { StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+import { Dropdown, type DropdownItem } from './Dropdown';
+import { Field } from './Field';
+import { Card } from './primitives/Card';
+import person from '../../stories/assets/demo-person.png';
+
+export default { id: 'react-dropdown-pinned', title: 'Components/Dropdown pinned row and logos', component: Dropdown };
+
+const PEOPLE: DropdownItem[] = ['Avery Example', 'Jordan Okafor', 'Mia Chen', 'Noor Haddad', 'Sam Rivera', 'Lena Novak']
+  .map((name) => ({ label: name, value: name, avatar: { key: name, name, src: name === 'Jordan Okafor' ? person : undefined } }));
+const NOBODY: DropdownItem = { label: 'Nobody', value: '', avatar: { empty: true } };
+
+const PRODUCTS: DropdownItem[] = [
+  { label: 'Invoicer', value: 'invoicer', logo: { key: 'invoicer', name: 'Invoicer', src: 'demo-assets/demo-logo.svg' } },
+  { label: 'Formcraft', value: 'formcraft', logo: { key: 'formcraft', name: 'Formcraft' } },
+  { label: 'Shiftboard', value: 'shiftboard', logo: { key: 'shiftboard', name: 'Shiftboard', src: 'photo-not-found.png' } },
+];
+
+export const PinnedRow: StoryObj<typeof Dropdown> = {
+  render: () => {
+    const [owner, setOwner] = useState('Jordan Okafor');
+    return (
+      <div style={{ width: 'min(100%, 420px)' }}><Card>
+        <Field label="Transfer to">{(control) => (
+          <Dropdown {...control} variant="select" items={PEOPLE} pinned={NOBODY} selectedValue={owner}
+            onSelect={(value) => setOwner(String(value))} search={{ count: PEOPLE.length }} defaultOpen />
+        )}</Field>
+      </Card></div>
+    );
+  },
+};
+
+export const PinnedRowWithoutSearch: StoryObj<typeof Dropdown> = {
+  render: () => (
+    <Dropdown variant="select" ariaLabel="Row" pinned={{ label: 'No row', value: 'none' }} defaultOpen
+      items={Array.from({ length: 30 }, (_, i) => ({ label: `Row ${i + 1}`, value: i + 1 }))} />
+  ),
+};
+
+export const ProductLogos: StoryObj<typeof Dropdown> = {
+  render: () => <Dropdown variant="select" ariaLabel="Product" items={PRODUCTS} selectedValue="invoicer" defaultOpen />,
+};
+
+export const GhostMarks: StoryObj<typeof Dropdown> = {
+  render: () => (
+    <div style={{ width: 'min(100%, 420px)' }}>
+      <Field label="Owner">{(control) => <Dropdown {...control} ghost variant="select" items={PEOPLE} selectedValue="Jordan Okafor" />}</Field>
+      <Field label="Product">{(control) => <Dropdown {...control} ghost variant="select" items={PRODUCTS} selectedValue="formcraft" />}</Field>
+      <Dropdown ghost variant="select" ariaLabel="Reviewer" items={PEOPLE} selectedValue="Avery Example" />
+    </div>
+  ),
+};

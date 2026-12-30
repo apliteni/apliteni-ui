@@ -12,6 +12,8 @@ export const allowed = <>
   <Dropdown ariaLabel="Owner" items={items} />
   <Dropdown sections={[{ label: 'Team', items }]} />
   <Dropdown ariaLabel="Notifications" items={items} head={{ title: 'Notifications', actions: [act, act] }} />
+  <Dropdown ariaLabel="Owner" items={[{ label: 'Avery Example', avatar: { key: 'a', name: 'Avery Example' } }]} pinned={{ label: 'Nobody', avatar: { empty: true } }} />
+  <Dropdown ariaLabel="Product" items={[{ label: 'Formcraft', logo: { key: 'f', name: 'Formcraft' } }]} />
 </>;
 
 export const refused = <>
@@ -19,4 +21,8 @@ export const refused = <>
   <Dropdown label="Owner" items={items} />
   {/* @ts-expect-error -- a panel head holds at most two actions */}
   <Dropdown ariaLabel="Notifications" items={items} head={{ title: 'Notifications', actions: [act, act, act] }} />
+  {/* @ts-expect-error -- a row has an avatar or a logo, not both */}
+  <Dropdown ariaLabel="Product" items={[{ label: 'Formcraft', avatar: { key: 'f', name: 'Formcraft' }, logo: { key: 'f', name: 'Formcraft' } }]} />
+  {/* @ts-expect-error -- a pinned row has an avatar or a logo, not both */}
+  <Dropdown ariaLabel="Product" items={items} pinned={{ label: 'Formcraft', avatar: { empty: true }, logo: { key: 'f', name: 'Formcraft' } }} />
 </>;

@@ -11,6 +11,7 @@ import { useIsoLayoutEffect, tabbablesIn } from './dialog';
 import { FieldContext } from './fieldContext';
 import { inPanel, useFilterPlacement } from './dropdown-filter-placement';
 import { useListTabIndex } from './dropdown-list-focus';
+import { ListHost, PinnedRow, hostList, picksActive, pinnedClass, shownPinned, withPinned } from './dropdown-pinned';
 import { CutReadout } from './cut-readout';
 import './Dropdown.css';
 import {
@@ -39,7 +40,7 @@ const SETTLE_MS = 450;
 // why: docs/components/actions.md#dropdown
 // why: docs/components/actions.md#dropdown
 
-export type { DropdownAvatar, DropdownBadge, DropdownError, DropdownHead, DropdownHeadAction, DropdownItem, DropdownRowAction } from './dropdown-rows';
+export type { DropdownAvatar, DropdownBadge, DropdownError, DropdownHead, DropdownHeadAction, DropdownItem, DropdownLogo, DropdownRowAction } from './dropdown-rows';
 
 /** A rule between rows. `'---'` is the factory's shorthand for the same thing. */
 export type DropdownSeparator = '---' | { separator: true };
@@ -78,6 +79,7 @@ export type DropdownProps = {
   items?: DropdownEntry[];
   /** Grouped alternative to `items`. */
   sections?: DropdownSection[];
+  pinned?: DropdownItem;
   /** The panel head: a title and up to two small actions, which the arrows reach. Use it or `header`. */
   head?: DropdownHead;
   header?: ReactNode;
@@ -218,7 +220,7 @@ const SEARCH_DEFAULTS = {
 };
 
 export function Dropdown({
-  value, selectedValue, placeholder = 'Select…', variant, multiple = false, items, sections,
+  value, selectedValue, placeholder = 'Select…', variant, multiple = false, items, sections, pinned,
   head, header, footer, error, dialog, triggerContent, triggerClass = '', ghost = false, disabled = false, chevron = true,
   size, align = 'start', direction = 'down', scroll = false, search = false,
   ariaLabel, title, id, panelClass = '',
@@ -332,9 +334,11 @@ export function Dropdown({
   const entries: DropdownEntry[] = sections?.length
     ? sections.flatMap((s) => s.items || [])
     : (items || []);
-  const rows = entries.filter(isRow);
+  const listed = entries.filter(isRow);
+  const rows = withPinned(listed, pinned);
+  const pin = shownPinned(pinned, error ?? dialog);
   const given_ = search ? strip(search === true ? {} : search) : null;
-  const n = given_ ? countOf(given_.count, rows) : null;
+  const n = given_ ? countOf(given_.count, listed) : null;
   const counted = n == null ? undefined : `Search ${n} ${given_?.noun || 'people'}`;
   // A failed load shows the error in the field's place, so the panel keys as an error panel does
   // until the rows come. #970
@@ -373,7 +377,7 @@ export function Dropdown({
   // A picker of people leads the trigger with the chosen row's mark, and with no value a
   // dashed ring beside the placeholder. why: docs/components/content-and-status.md#avatar
   const marked = isSelect && rows.some((it) => it.avatar);
-  const chosen = marked
+  const chosen = isSelect
     ? (value != null ? rows.find((it) => it.label === value) : (selectedValue !== undefined ? controlled : picked ?? given))
     : undefined;
   // After a pick the tick follows it, the way selectOption() rewrites the panel —
@@ -393,12 +397,12 @@ export function Dropdown({
 
   // The rows the query leaves showing, and of those the ones the arrows walk. Both are
   // read off the items rather than off the DOM, so the panel renders what it filtered.
-  const hiddenBy = (it: DropdownItem) => Boolean(sx) && !dropdownMatch(it.label, query);
+  const hiddenBy = (it: DropdownItem) => Boolean(sx) && it !== pinned && !dropdownMatch(it.label, query);
   const filtering = Boolean(sx) && dropdownFiltering(query);
-  const visible = rows.filter((it) => !hiddenBy(it));
-  const ring = visible.filter((it) => !it.disabled);
-  const active = ring.find((it) => keyOf(it) === activeKey) ?? ring[0];
-  const rowIds = new Map<DropdownItem, string>();
+  const visible = listed.filter((it) => !hiddenBy(it));
+  const ring = withPinned(visible, pin).filter((it) => !it.disabled);
+  const active = ring.find((it) => keyOf(it) === activeKey) ?? ring.find((it) => it !== pin);
+  const rowIds = new Map<DropdownItem | undefined, string>();
   rows.forEach((it, i) => rowIds.set(it, `${uid}-opt-${i}`));
   const listId = `${uid}-list`;
 
@@ -521,7 +525,7 @@ export function Dropdown({
     if (sx) {
       setQuery('');
       const enabled = rows.filter((it) => !it.disabled);
-      const start = enabled.find(selectedOf) ?? enabled[0];
+      const start = enabled.find(selectedOf) ?? enabled.find((it) => it !== pinned);
       setActiveKey(start ? keyOf(start) : null);
       field.current?.focus();
       return;
@@ -703,7 +707,7 @@ export function Dropdown({
         setActiveKey(keyOf(ring[next]));
         return;
       }
-      if (onField && e.key === 'Enter') {
+      if (onField && picksActive(e.key, active, pin)) {
         e.preventDefault();
         // The element and not the item: a row a caller drew is a link, and a link is
         // followed by the click rather than by the callback beside it.
@@ -778,7 +782,7 @@ export function Dropdown({
       ...(disabled ? { 'aria-disabled': true as const } : null),
       ...(asLink ? { href: entry.href, ...(entry.target ? { target: entry.target } : null) } : null),
       ...away.props,
-      ...(sx ? { id: rowIds.get(entry), hidden: hiddenBy(entry) || undefined } : null),
+      ...(sx || entry === pin ? { id: rowIds.get(entry), hidden: hiddenBy(entry) || undefined } : null),
       onClick: (e: ReactMouseEvent) => choose(entry, e),
       children: <RowContent entry={entry} ticked={!multiple && (asOption || slotted)} box={multiple} sign={away.sign} />,
     };
@@ -825,6 +829,13 @@ export function Dropdown({
 
   const dialogAttrs = dialogAttributes(dialog, listId, open);
   const panelRole = dialogAttrs.role ?? (sx ? 'dialog' : listRole);
+  const host = hostList(pin, Boolean(sx), {
+    role: panelRole,
+    tabIndex: dialogAttrs.tabIndex ?? listTabIndex,
+    'aria-label': dialogAttrs.label ?? (sx ? name : ariaLabel),
+    'aria-labelledby': panelRole === 'dialog' || ariaLabel ? undefined : fieldName?.labelId ?? byContent,
+    style: sx ? undefined : cap,
+  });
   return (
     <div className={cx('ui-dropdown', size === 'sm' && 'ui-dropdown--sm', size === 'md' && 'ui-dropdown--md', size === 'lg' && 'ui-dropdown--lg', open && 'open')} id={fieldName ? undefined : id} ref={root} onKeyDown={handleKeyDown}>
       <button
@@ -852,17 +863,13 @@ export function Dropdown({
       </button>
       <div
         className={cx('ui-dropdown__panel', align === 'end' && 'is-end', up && 'is-up',
-          Boolean(scroll) && !sx && 'is-scroll', Boolean(sx) && 'ui-dropdown__panel--search',
+          Boolean(scroll) && !sx && 'is-scroll', Boolean(sx) && 'ui-dropdown__panel--search', pinnedClass(pin),
           dialogAttrs.className, panelClass)}
         data-dropdown-panel=""
-        role={panelRole}
-        tabIndex={dialogAttrs.tabIndex ?? listTabIndex}
-        aria-label={dialogAttrs.label ?? (sx ? name : ariaLabel)}
-        aria-labelledby={panelRole === 'dialog' || ariaLabel ? undefined : fieldName?.labelId ?? byContent}
+        {...host.panel}
         id={dialogAttrs.id}
         inert={dialogAttrs.closed}
         aria-hidden={dialogAttrs.closed}
-        style={sx ? undefined : cap}
         ref={panel}
         onClick={(e) => e.stopPropagation()}
         onMouseMove={onMouseMove}
@@ -900,7 +907,7 @@ export function Dropdown({
                 onChange={(e) => { setQuery(e.target.value); setActiveKey(null); }}
               />
             </div>
-            <div className="ui-dropdown__list" role="listbox" id={listId} aria-label={name} aria-multiselectable={multiple || undefined} style={cap}>
+            <div className="ui-dropdown__list" role="listbox" id={listId} aria-label={name} aria-owns={rowIds.get(pin)} aria-multiselectable={multiple || undefined} style={cap}>
               {body}
             </div>
             <div
@@ -913,7 +920,8 @@ export function Dropdown({
               {none}
             </div>
           </>
-        ) : body}
+        ) : <ListHost attrs={host.list} owns={rowIds.get(pin)}>{body}</ListHost>}
+        <PinnedRow row={pin} draw={renderRow} />
         {footer}
       </div>
       <CutReadout root={root} open={open} />

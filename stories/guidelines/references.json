@@ -1532,6 +1532,26 @@
   ]
  },
  "_dropdown.js": {
+  "pinned-row": [
+   {
+    "file": "react/src/dropdown-pinned.tsx",
+    "pattern": "<div className=\"ui-dropdown__pinned\" role=\"presentation\">{draw(row, 'pinned')}</div>"
+   },
+   {
+    "file": "src/styles/dropdown.css",
+    "pattern": ".ui-dropdown__pinned {"
+   }
+  ],
+  "row-mark": [
+   {
+    "file": "react/src/dropdown-rows.tsx",
+    "pattern": "export type DropdownLogo = { key: string; name: string; src?: string };"
+   },
+   {
+    "file": "src/styles/avatar.css",
+    "pattern": ".ui-avatar--logo { border-radius: var(--radius-xs);"
+   }
+  ],
   "group-labels": [
    {
     "file": "src/styles/dropdown.css",

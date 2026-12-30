@@ -327,6 +327,21 @@ Chromium of that Playwright is not installed. Report the result in the PR. CI sk
 Playwright is not a dependency. It checks Chromium only, with the default accent, and it sends touch
 events, not a real finger.
 
+## Check the pinned row locally
+
+Before opening a PR that changes the `pinned` row or the `logo` mark of `Dropdown`, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js DROPDOWN_PINNED=1 node --test stories/dropdown-pinned.test.js`.
+It opens the Pinned row and Pinned row without search stories of `Dropdown pinned row and logos`, by key, by pointer or touch, and in dark
+with reduced motion. With a search, it goes to the pinned row with no text, with a text that matches and with a text
+that matches no row. It picks the row, and closes the panel with Escape. It checks that the pinned row is whole, inside
+the panel and under the list, that the list scrolls and the pinned row does not, that the focus stays in the panel, and
+that Escape and a pick give the focus to the trigger. It checks that the page does not scroll sideways, that the layout
+shift stays below 0.1 and that a fixed element moves at most 1px. It runs axe on each open panel. In the Product logos
+and Ghost marks stories it checks that each mark is 24px square, and that a mark in a ghost trigger starts on the text
+edge. It runs on the devices of the popover focus check. `DROPDOWN_PINNED=phone` runs the phone in portrait and landscape
+only. Set `UI_CHROME` when the Chromium of that Playwright is not installed. Report the result in the PR. CI skips this
+check because Playwright is not a dependency. It checks Chromium only, with the default accent.
+
 ## Check the repositories dialog locally
 
 Before opening a PR that changes the Edit repositories showcase, run `npm run build-storybook`, then

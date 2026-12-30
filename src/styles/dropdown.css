@@ -333,7 +333,7 @@
 /* A search list that carries the consumer's own cap keeps it, and the panel is that cap
    and the search field over it. The wiring writes the sum as --ui-dropdown-fit; this
    lifts the standard cap out of its way. why: docs/components/actions.md#dropdown */
-.ui-dropdown__panel--search:has(> .ui-dropdown__list[style*="--ui-dropdown-cap"]) { --ui-dropdown-max: 100dvh; }
+:is(.ui-dropdown__panel--search, .ui-dropdown__panel--pinned):has(> .ui-dropdown__list[style*="--ui-dropdown-cap"]) { --ui-dropdown-max: 100dvh; }
 
 /* A shut panel is still laid out, and a box that is laid out counts towards the
    scroll of the body or page it sits in. The wiring collapses it once its fade is
@@ -647,6 +647,16 @@
   border-radius: 0 0 var(--radius-xl) var(--radius-xl);
 }
 
+.ui-dropdown__pinned {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-base);
+  margin: var(--ui-dropdown-pad) calc(var(--ui-dropdown-pad) * -1) calc(var(--ui-dropdown-pad) * -1);
+  padding: var(--ui-dropdown-pad);
+  background: inherit;
+  border-top: 1px solid var(--border);
+}
+
 /* A notification list: a menu panel with head actions, unread rows or rows with parts. Its box
    is its trigger's, so it shrank to its 240px floor and its titles wrapped word by word. It fits
    its widest row instead, up to a medium panel and the view's room, so a title keeps one line
@@ -723,6 +733,9 @@
 .ui-dropdown__panel--search { min-width: 280px; display: flex; flex-direction: column; }
 .ui-dropdown__panel--search > * { flex: none; }
 .ui-dropdown__panel--search > .ui-dropdown__list { flex: 1 1 auto; min-height: 0; }
+.ui-dropdown__panel--pinned { display: flex; flex-direction: column; }
+.ui-dropdown__panel--pinned > * { flex: none; }
+.ui-dropdown__panel--pinned > .ui-dropdown__list { flex: 1 1 auto; min-height: 0; }
 
 .ui-dropdown__search { position: relative; display: flex; align-items: center; margin-bottom: 6px; }
 .ui-dropdown__search-ic {
@@ -874,6 +887,8 @@
 .ui-field > .ui-dropdown > .ui-dropdown__trigger .ui-avatar {
   --ui-avatar-pull-start: calc(var(--space-4) - var(--space-3) - (var(--ui-dropdown-line) - var(--ui-avatar-size)) / 2);
 }
+.ui-dropdown > .ui-dropdown__trigger--ghost .ui-avatar,
+.ui-field > .ui-dropdown > .ui-dropdown__trigger--ghost .ui-avatar { --ui-avatar-pull-start: 0px; }
 /* The input beside it is 16px on a touch screen, so the trigger follows it. A flat
    16px like the zoom net, so a host's --text-base does not move it off the input.
    Not the net's job: the trigger takes no typing.
