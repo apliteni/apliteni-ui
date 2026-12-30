@@ -16,6 +16,7 @@ const OPEN_ROWS = [
   { kind: 'popover', story: 'react-popover--full-ink-when-opened', root: '#storybook-root .ui-popover', focus: '.ui-popover__panel' },
   { kind: 'query', story: 'showcases-tasks--search-values', root: '#storybook-root .ui-query__anchor', focus: 'input', shiftsAtLoad: true },
 ];
+const STORIES = [KINDS.map((kind) => ({ kind })), ...OPEN_ROWS.map((part) => [part])];
 
 const touch = { hasTouch: true, isMobile: true, deviceScaleFactor: 3 };
 const SIZES = [
@@ -31,7 +32,7 @@ const SIZES = [
   ['laptop 1536', { viewport: { width: 1536, height: 864 } }],
   ['big screen', { viewport: { width: 2560, height: 1440 } }],
 ];
-const AT_ONCE = 6;
+const AT_ONCE = 8;
 const TIP_GAP = 8;
 const EVERY_LOOK = ['phone', 'phone landscape', 'tablet', 'laptop'];
 const DEVICES = ['Galaxy Z Fold 7', 'Galaxy Z Fold 7 Cover', 'Galaxy Z Flip 7', 'Galaxy Z Flip 7 Cover'];
@@ -333,25 +334,23 @@ test('a cut option keeps its height and shows its full text in a readout, by key
       const runs = matrix(pw).flatMap(([device, options]) => {
         assert.ok(options, `${device}: Playwright has no such device`);
         const looks = EVERY_LOOK.includes(device) ? LOOKS : LOOKS.slice(0, 1);
-        return looks.flatMap(([theme, look]) => ['byKey', 'byPointer'].map((how) => ({ device, options, theme, look, how })));
-      });
-      planned = runs.length * (KINDS.length + OPEN_ROWS.length);
+        return looks.flatMap(([theme, look]) => ['byPointer', 'byKey'].flatMap((how) => STORIES.map((parts) => ({ device, options, theme, look, how, parts }))));
+      }).sort((a, b) => b.parts.length - a.parts.length);
+      planned = runs.reduce((sum, { parts }) => sum + parts.length, 0);
       const work = async () => {
         const browser = await pw.chromium.launch({ executablePath: env.UI_CHROME });
         browsers.push(browser);
         for (let run = runs.shift(); run; run = runs.shift()) {
-          const { device, options, theme, look, how } = run;
+          const { device, options, theme, look, how, parts } = run;
           const name = `${device}, ${how}, ${theme} ${Object.values(look)}`;
-          for (const parts of [KINDS.map((kind) => ({ kind })), ...OPEN_ROWS.map((part) => [part])]) {
-            const { ctx, page, client } = await open(browser, { ...options, ...look }, theme, port, parts[0]);
-            try {
-              for (const part of parts) {
-                await walker(page, client, part, name)[how]();
-                walked += 1;
-              }
-            } finally {
-              await ctx.close();
+          const { ctx, page, client } = await open(browser, { ...options, ...look }, theme, port, parts[0]);
+          try {
+            for (const part of parts) {
+              await walker(page, client, part, name)[how]();
+              walked += 1;
             }
+          } finally {
+            await ctx.close();
           }
         }
       };
