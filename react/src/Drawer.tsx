@@ -12,7 +12,7 @@ export type DrawerProps = {
   mark?: ReactNode;
   onClose: () => void;
   side?: 'right' | 'left' | 'top' | 'bottom';
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   footer?: ReactNode;
   /** The state of the record, such as one Badge, directly after the title. */
   status?: ReactNode;

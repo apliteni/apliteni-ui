@@ -5,10 +5,12 @@ Use Node 20 or newer and install [jq](https://jqlang.github.io/jq/). Then:
 ```bash
 npm ci
 npm run storybook              # Storybook on port 6006
-npm test && npm test -w react && npm run build-storybook && node site/build.mjs
+make check                     # the fast checks: most kit tests and the site build
+make check-slow                # the slow kit tests, React tests, Storybook build and kit rules
 ```
 
-Run that last line before you open a pull request.
+Run both `make check` and `make check-slow` before you open a pull request. `make check-slow` needs
+a Playwright browser, as [the kit rule check](#the-kit-rule-check) says.
 
 The kit's own promises are in [components.md](components.md) and
 [foundations.md](foundations.md); the design rules for a screen are in
@@ -76,7 +78,7 @@ npm run build-storybook    # static, into storybook-static/
 
 ## The kit rule check
 
-`make check` measures each numbered kit rule — a control's 24px target, a touch tap's zone, a
+`make check-slow` measures each numbered kit rule — a control's 24px target, a touch tap's zone, a
 field's 16px text, a focus ring's 3:1 and a disabled label's 3:1 — on every story whose file
 changed since the merge base, at 390×844, 820×1180 and 1280×800. A broken rule fails the check
 and names the rule, the story, the size and the measured value. The evidence bundle — one

@@ -125,9 +125,10 @@
 .ui-drawer--right.ui-drawer--sm, .ui-drawer--left.ui-drawer--sm { --drawer-w: var(--panel-sm); }
 .ui-drawer--right.ui-drawer--md, .ui-drawer--left.ui-drawer--md { --drawer-w: var(--panel-md); }
 .ui-drawer--right.ui-drawer--lg, .ui-drawer--left.ui-drawer--lg { --drawer-w: var(--panel-lg); }
+.ui-drawer--right.ui-drawer--xl, .ui-drawer--left.ui-drawer--xl { --drawer-w: var(--measure); }
 .ui-drawer--top.ui-drawer--sm, .ui-drawer--bottom.ui-drawer--sm { --drawer-h: 30vh; }
 .ui-drawer--top.ui-drawer--md, .ui-drawer--bottom.ui-drawer--md { --drawer-h: 45vh; }
-.ui-drawer--top.ui-drawer--lg, .ui-drawer--bottom.ui-drawer--lg { --drawer-h: 72vh; }
+.ui-drawer--top:is(.ui-drawer--lg, .ui-drawer--xl), .ui-drawer--bottom:is(.ui-drawer--lg, .ui-drawer--xl) { --drawer-h: 72vh; }
 
 /* -- Slots ----------------------------------------------------------------- */
 /* The header marks the scroll boundary; actions share the panel surface. */
@@ -236,6 +237,26 @@
   font-weight: var(--weight-semibold);
   line-height: var(--line-compact);
 }
+/* Why: the body is the one scroller, so everything but the table keeps the body's width and its left edge while the table moves sideways. A container unit leaves out only a scrollbar whose room is always kept. */
+.ui-drawer__body:has(.ui-table--sticky-parent) {
+  --ui-table-stick-top: var(--space-5);
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr);
+  align-content: start;
+  container-type: inline-size;
+  scrollbar-gutter: stable;
+  scroll-padding-block-start: var(--space-16);
+}
+.ui-drawer__body:has(.ui-table--sticky-parent) > :not(:has(.ui-table--sticky-parent), .ui-table--sticky-parent),
+.ui-drawer__section:has(> .ui-table--sticky-parent) > :not(.ui-table--sticky-parent) {
+  position: sticky;
+  left: 0;
+  z-index: calc(var(--z-sticky) + 2);
+  box-sizing: border-box;
+  inline-size: 100cqi;
+}
+.ui-drawer__body:has(.ui-table--sticky-parent) > :has([aria-expanded="true"]):not(:has(.ui-table--sticky-parent)),
+.ui-drawer__section:has(> .ui-table--sticky-parent) > :has([aria-expanded="true"]) { z-index: calc(var(--z-sticky) + 3); }
 /* The record's lead figure: a <dl> of one label over its value, with a status badge
    beside the value. It stands in a group with no heading, before the other groups.
    why: docs/components/overlays.md#drawer */

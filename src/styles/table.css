@@ -382,6 +382,9 @@
 .ui-table-scroll:has(> .ui-table--sticky) { max-height: var(--ui-table-height, 70vh); }
 .ui-table--sticky { border-collapse: separate; border-spacing: 0; }
 .ui-table--sticky thead th { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--table-bg); padding-top: var(--space-2); }
+/* Why: a sticky inset starts inside the scroller's padding, so the scroller gives its top padding in --ui-table-stick-top. */
+.ui-table--sticky-parent { border-collapse: separate; border-spacing: 0; }
+.ui-table--sticky-parent thead th { position: sticky; top: calc(-1 * var(--ui-table-stick-top, 0px)); z-index: var(--z-sticky); background: var(--table-bg); padding-top: var(--space-2); }
 /* The header sticks at the region's top edge, which is where the inward band draws, and a
    positioned cell paints over an outline. While the region holds the ring, the header
    gives up the band's own depth, so the ring is whole on the top side. The side bands lie in

@@ -767,6 +767,7 @@
 .ui-table,
 .ui-table-scroll,
 .ui-table--sticky thead th,
+.ui-table--sticky-parent thead th,
 .ui-table--pinned .ui-table__identity, .ui-table--pinned .ui-table__selection,
 .ui-table--zebra tbody tr:nth-child(even) td,
 .ui-toast,
@@ -820,6 +821,7 @@
 .ui-table,
 .ui-table-scroll,
 .ui-table--sticky thead th,
+.ui-table--sticky-parent thead th,
 .ui-table--pinned .ui-table__identity, .ui-table--pinned .ui-table__selection,
 .ui-table--zebra tbody tr:nth-child(even) td { --code-bg: var(--table-code-bg); }
 /* A neutral hovered row gives an inline code chip the card surface. The step from

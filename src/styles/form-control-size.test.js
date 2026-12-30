@@ -1,6 +1,6 @@
 /**
  * Rule: a form has one control height. In a kit Modal, Drawer, Card or AuthShell card that holds
- * a field, a default-size button takes the 50px form height of the field. An explicit sm or xs,
+ * a field, a default-size button takes the 50px form height of the field. A stated md, sm or xs,
  * a wordless button, a link button and a button in a toolbar keep their own size, and a card
  * with no field keeps the default button. rev_9c03480b8ff5/d2, #987
  *
@@ -22,6 +22,7 @@ const SMALL = '32px';
 const form = ({ h, kit }) => h('div', null,
   h(kit.TextField, { label: 'Invoice number' }),
   h(kit.Button, { 'data-probe': 'default' }, 'Save'),
+  h(kit.Button, { size: 'md', 'data-probe': 'md' }, 'Save draft'),
   h(kit.Button, { size: 'sm', 'data-probe': 'sm' }, 'Retry'),
   h(kit.Button, { iconOnly: true, icon: 'copy', 'data-probe': 'icon' }, 'Copy'),
   h('div', { className: 'ui-toolbar' }, h(kit.Button, { 'data-probe': 'toolbar' }, 'Filter')));
@@ -43,7 +44,7 @@ const heights = (css, html) => {
   }
 };
 
-const WANT = { default: FORM, sm: SMALL, icon: DEFAULT, toolbar: DEFAULT };
+const WANT = { default: FORM, md: DEFAULT, sm: SMALL, icon: DEFAULT, toolbar: DEFAULT };
 
 test('a default button in a kit form part stands as high as the field', async () => {
   const css = kitStylesheet();

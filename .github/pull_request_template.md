@@ -4,8 +4,7 @@
 
 
 ## Verification
-- [ ] `npm test` passes (unit + axe a11y)
-- [ ] `node site/build.mjs` / `npm run build-storybook` build cleanly
+- [ ] `make check` and `make check-slow` pass
 - [ ] **No protected data** — no real customer/financial data, no personal emails or
       phone numbers, no internal infra IDs (Lessly service/org/product UUIDs,
       `*.lessly.run` hosts, ttl.sh image tags, deploy tokens) in code, fixtures,

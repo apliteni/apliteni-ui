@@ -36,7 +36,8 @@ const THEMES = ['dark', 'light'];
 // the Drawers guideline (#868).
 // 20 and 9: the Motion guideline draws its pairs live, with no drawer frames (#877).
 // 21: the DatePicker In Drawer story (#1006).
-const EXPECTED = { subjects: 21, donts: 9 };
+// 29 and 11: the six Supplier drawer stories, and the pairs of the two table rules on the Drawers guideline (#1272).
+const EXPECTED = { subjects: 29, donts: 11 };
 
 function walk(theme: string) {
   const { vars, css } = kitCssFor(theme);

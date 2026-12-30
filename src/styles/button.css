@@ -203,11 +203,11 @@
 
 /* One control size in a form. A Modal, a Drawer, a card or the AuthShell card that holds a
    field is a form, and its default-size buttons take the large size, so each action stands
-   as high as the fields. An explicit sm or xs, a wordless button, a link button, and a
+   as high as the fields. A stated md, sm or xs, a wordless button, a link button, and a
    toolbar or a filter bar inside the form keep their own size. rev_9c03480b8ff5/d2, #987
    why: docs/components/forms.md#one-control-size-in-a-form */
 :where(.rx-modal, .ui-drawer, .ui-card, .ui-auth__card):has(.ui-field)
-  .ui-btn:not(.ui-btn--xs, .ui-btn--sm, .ui-btn--icon, .ui-btn--link, :where(.ui-toolbar, .ui-filter-bar) .ui-btn) {
+  .ui-btn:not(.ui-btn--xs, .ui-btn--sm, .ui-btn--md, .ui-btn--icon, .ui-btn--link, :where(.ui-toolbar, .ui-filter-bar) .ui-btn) {
   --btn-pad-y: var(--btn-pad-y-lg);
   --btn-pad-x: 24px;
   --btn-font: var(--text-base);

@@ -104,6 +104,33 @@ export const Toolbar: StoryObj = {
   },
 };
 
+const PAYMENTS = INVOICES.map((row, i) => ({ ...row, status: ['Paid', 'Awaiting second approval', 'Overdue'][i % 3] }));
+const PAYMENT_TONE: Record<string, string> = { Paid: 'success', 'Awaiting second approval': 'warn', Overdue: 'danger' };
+const PAYMENT_COLUMNS: Column<(typeof PAYMENTS)[number]>[] = [
+  { key: 'name', label: 'Vendor', rowHeader: true },
+  { key: 'number', label: 'Number' },
+  { key: 'status', label: 'Status', render: (row) => <Badge variant={PAYMENT_TONE[row.status]}>{row.status}</Badge> },
+  { key: 'total', label: 'Total', num: true, render: (row) => <NumericValue value={row.total} unit="EUR" /> },
+];
+export const SearchAndOneFilter: StoryObj = {
+  name: 'Toolbar: search and one filter',
+  render: function Render() {
+    const [query, setQuery] = useState('');
+    const [status, setStatus] = useState('');
+    const term = query.trim().toLowerCase();
+    const rows = PAYMENTS.filter((row) => (!status || row.status === status) && `${row.name} ${row.number}`.toLowerCase().includes(term));
+
+    return <div className="ui-app__body">
+      <div className="ui-toolbar">
+        <SearchField size="sm" ariaLabel="Search invoices" placeholder="Vendor or number" value={query} onChange={(e) => setQuery(e.currentTarget.value)} />
+        <Dropdown size="sm" variant="select" align="end" ariaLabel="Status" value={status || 'All statuses'} selectedValue={status} onSelect={(value) => setStatus(String(value))}
+          items={[{ label: 'All statuses', value: '' }, ...Object.keys(PAYMENT_TONE).map((value) => ({ label: value, value }))]} />
+      </div>
+      <Card><DataTable columns={PAYMENT_COLUMNS} rows={rows} density="dense" pager={false} selectable={false} stickyHeader scrollLabel="Invoices" /></Card>
+    </div>;
+  },
+};
+
 // The small size: a toolbar above a dense table. Each control takes size="sm", so with a
 // mouse the field, the trigger, the chips, Clear all, the small switch and the small button
 // all stand at 32px, and on a touch screen at 44px. No control takes its height from the
