@@ -114,6 +114,7 @@ const INVOICE_COLUMNS: Column<(typeof INVOICES)[number]>[] = [
 const scrolledBody = (picture: HTMLDivElement | null) => { const body = picture?.querySelector('.ui-drawer__body'); if (body) body.scrollTop = 160; };
 const Bills = ({ capped = false, scrolled = false }: { capped?: boolean; scrolled?: boolean }) => <div ref={scrolled ? scrolledBody : undefined} className={`gd-widest${capped ? ' gd-capped' : ''}`}><Frame>
   <DrawerSection title="Invoices">
+    {/* No filter bar: the drawer lists the invoices of one record. why: guidelines/dense-tables.md#give-a-long-table-its-filter-bar */}
     <DataTable columns={INVOICE_COLUMNS} rows={INVOICES} selectable={false} pager={false} hover={false} caption="Invoices" scrollLabel="Invoices" stickyHeader={capped || 'parent'} />
   </DrawerSection>
 </Frame></div>;

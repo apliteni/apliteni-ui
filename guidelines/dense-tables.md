@@ -138,7 +138,7 @@
 
 **Don't:** Leave rows that the reader cannot narrow.
 
-**Except:** Three tables take no bar. One compares a document line by line, where a filter hides lines the reviewer must check. One is a chart's Table view, which holds only the chart's points. One never holds more than 10 rows, such as a list of API tokens, because the reader sees every row at once.
+**Except:** Four tables take no bar. One compares a document line by line, where a filter hides lines the reviewer must check. One is a chart's Table view, which holds only the chart's points. One lists the rows of one record in a drawer. One never holds more than 10 rows, such as API tokens.
 
 ## Put totals that guide filtering first
 
