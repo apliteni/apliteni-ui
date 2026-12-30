@@ -488,6 +488,23 @@ the focused field's ring show their final state in the first painted frame, not 
 only. Report the result in the PR. CI skips this check because Playwright is not a dependency.
 It checks Chromium only, in the light theme with the default accent.
 
+## Check the supplier drawer locally
+
+Before opening a PR that changes the `xl` size of `Drawer`, the `parent` head of `DataTable`, the
+one-line toolbar on a phone, the medium form or the Supplier drawer showcase, run
+`npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js SUPPLIER_DRAWER=1 node --test stories/supplier-drawer.test.js`.
+It opens the status menu, picks a long status, loads all rows, scrolls the drawer body, opens the
+terms form and closes both drawers with Escape, by key, by pointer and under reduced motion. It checks
+that the panel is 860px or the screen width, that the head meets the drawer header, that only the table
+moves sideways, that the menu lies above the head, that Load more and the total never show together, and
+that each control of the form is 36px high with a 44px tap layer to a coarse pointer. It runs axe at
+the load, with all rows and on the form. It runs on the devices of the rule start dialog check.
+`SUPPLIER_DRAWER=phone` runs the phone in portrait and landscape only. Set `UI_CHROME` when the
+Chromium of that Playwright is not installed. Report the result in the PR. CI skips this check because
+Playwright is not a dependency. It checks Chromium only, with the default accent: the pointer run in
+the dark theme, the other two in the light theme.
+
 ## Check the code smell limits locally
 
 `.smells.json` records the limits of the React workspace's TypeScript: function lines, complexity,

@@ -67,7 +67,10 @@ one record takes a page. When a flow needs a drawer or a page: [Drawer](../../gu
 </Drawer>
 ```
 
-`side` is `right`, `left`, `top` or `bottom`. `size` is `sm`, `md` or `lg`. `status` puts the state
+`side` is `right`, `left`, `top` or `bottom`. `size` is `sm`, `md`, `lg` or `xl`. From
+the left or the right, the panel is 320, 420, 560 or 860px wide, and never wider than the screen. From
+the top or the bottom, `xl` is as high as `lg`. The drawer is modal at each size, so the page behind it
+is never usable beside it. `status` puts the state
 of the record, such as one `Badge`, directly after the title. `headerActions` puts controls at the
 end of the header, before the close button. `mark` puts a mark, such as a product logo, before the
 title. Screen readers skip it, and the title stays the drawer's name. While the drawer closes, it
@@ -104,6 +107,10 @@ holds a `.ui-drawer__figure-value` at 23px, with a status badge beside it.
 
 **A table in a drawer.** It takes the 13px text of the drawer, a semibold head and no lines between
 rows. Its first and last columns line up with the drawer text.
+For a long table, set `stickyHeader="parent"` on the `DataTable` and put it directly in a `DrawerSection`.
+The drawer body is then the only scroll, and the table head stays below the drawer header. In a drawer
+narrower than the table, the table moves sideways, and the headings, the toolbar and the other groups stay in place.
+An open toolbar menu lies above the head. The Supplier drawer showcase shows this.
 
 **Keyboard and screen reader.** A screen reader hears each label with its value. Escape that a
 tooltip or a picker already used closes only that overlay. The next Escape closes the drawer.

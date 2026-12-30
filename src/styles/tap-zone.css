@@ -343,6 +343,9 @@
     --tap-clear-y: var(--tap-gap);
   }
 
+  /* Why: 36px less its 1px edges needs 10px to reach the floor. */
+  :where(.rx-modal, .ui-drawer, .ui-card, .ui-auth__card):has(.ui-field) .ui-btn--md { --tap-clear-y: calc(var(--space-2, 8px) + 2px); }
+
   /* Full-width buttons stacked one per row — a detail page's Revoke access and
      Create a new key, a task's Open document. The stack's own gap is the room,
      so the layer opens down into it rather than widening the column. */

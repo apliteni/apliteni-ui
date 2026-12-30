@@ -56,7 +56,7 @@ function shape(el: Element) {
 
 const SIDES = ['right', 'left', 'top', 'bottom'] as const;
 const CLOSED_LEFT_LG = ['ui-drawer', 'ui-drawer--left', 'ui-drawer--lg'];
-const SIZES = ['sm', 'md', 'lg'] as const;
+const SIZES = ['sm', 'md', 'lg', 'xl'] as const;
 
 describe('the shape the vanilla drawer() agreed on', () => {
   for (const side of SIDES) {

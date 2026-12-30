@@ -10,6 +10,7 @@ import { Switch } from '../../react/src/Switch';
 import { Button } from '../../react/src/primitives/Button';
 import { Badge } from '../../react/src/primitives/Badge';
 import { Card } from '../../react/src/primitives/Card';
+import { DataTable, type Column } from '../../react/src/DataTable';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
 import { loadGuideline } from './_markdown.js';
 // @ts-expect-error -- plain JS story modules, read by the Node gates as well
@@ -106,6 +107,18 @@ const Source = ({ beside = true }: { beside?: boolean }) =>
   </Frame>;
 const Lined = ({ title, rows: pairs }: { title?: string; rows: string[][] }) =>
   <DrawerSection title={title}><Ruled pairs={pairs} /></DrawerSection>;
+const INVOICES = Array.from({ length: 14 }, (_, i) => ({ name: `INV-${1062 - i}`, date: `${28 - i} Nov`, status: i % 3 ? 'Paid' : 'Due', amount: `€${(940 - i * 35).toFixed(2)}` }));
+const INVOICE_COLUMNS: Column<(typeof INVOICES)[number]>[] = [
+  { key: 'name', label: 'Invoice' }, { key: 'date', label: 'Date' }, { key: 'status', label: 'Status' }, { key: 'amount', label: 'Amount', num: true },
+];
+const Bills = ({ capped = false }: { capped?: boolean }) => <Frame>
+  <DrawerSection title="Invoices"><div className={capped ? 'gd-capped' : 'gd-open'}>
+    <DataTable columns={INVOICE_COLUMNS} rows={INVOICES} selectable={false} pager={false} hover={false} caption="Invoices" scrollLabel="Invoices" stickyHeader={capped || 'parent'} />
+  </div></DrawerSection>
+</Frame>;
+const Widest = ({ form = false }: { form?: boolean }) => <div className="gd-widest">{form
+  ? <Frame footer={<Button variant="primary">Save</Button>}><Classify /></Frame>
+  : <Bills />}</div>;
 const footer = <Button variant="primary">Save</Button>;
 
 const specimens = [
@@ -118,6 +131,8 @@ const specimens = [
   { id: 'three-lines', do: () => <Frame footer={footer}>{GROUPS.map((g, i) => <Group key={i} {...g} />)}</Frame>,
     dont: () => <Frame footer={footer}>{GROUPS.map((g, i) => <Lined key={i} {...g} />)}</Frame> },
   { id: 'rows', do: () => <Frame><Group rows={DETAIL} spaced /></Frame>, dont: () => <Frame><Ruled pairs={DETAIL} /></Frame> },
+  { id: 'widest-for-a-table', do: () => <Widest />, dont: () => <Widest form /> },
+  { id: 'one-scroll', do: () => <Bills />, dont: () => <Bills capped /> },
 ];
 
 const meta: Meta = { title: 'Guidelines/Drawers', parameters: { layout: 'fullscreen' } };

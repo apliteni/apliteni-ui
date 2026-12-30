@@ -91,3 +91,27 @@
 **Don't:** Put the value at the far edge and use row lines to guide the eye back.
 
 **Except:** Put figures readers compare down the panel, such as amounts, in a table using `table()` and right-align them.
+
+## Keep the widest drawer for a table
+
+<!-- rule: widest-for-a-table -->
+
+**Rule:** Use the widest drawer only when the record holds a table of four or more columns.
+
+**Why:** A wide panel hides the list that the reader came from.
+
+**Do:** A supplier with its table of invoices.
+
+**Don't:** A form alone in the widest drawer.
+
+## One scroll in a drawer
+
+<!-- rule: one-scroll -->
+
+**Rule:** Let the drawer body scroll a long table, and keep the table head below the drawer header.
+
+**Why:** Two scroll areas in one panel make the reader guess which one moves.
+
+**Do:** A head that stays in view while the body scrolls.
+
+**Don't:** A height limit on a table in a drawer.

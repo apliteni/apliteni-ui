@@ -84,11 +84,11 @@
 
 <!-- rule: form-control-size -->
 
-**Rule:** Give a form's fields, selects and buttons one large step.
+**Rule:** Give a form's fields, selects and buttons one step: the large step, or the medium step when the app states it on each control.
 
 **Why:** Mixed heights break the column the eye scans.
 
-**Do:** All at the large step.
+**Do:** All at the large step, or all at the medium step.
 
 **Don't:** Small controls under a large field.
 

@@ -9,7 +9,8 @@ import { iconOnlyNames } from '../../../src/assets/icons.js';
 it.each([
   ['xs', ['ui-btn', 'ui-btn--primary', 'ui-btn--xs']],
   ['sm', ['ui-btn', 'ui-btn--primary', 'ui-btn--sm']],
-  ['md', ['ui-btn', 'ui-btn--primary']],
+  ['md', ['ui-btn', 'ui-btn--md', 'ui-btn--primary']],
+  [undefined, ['ui-btn', 'ui-btn--primary']],
   ['lg', ['ui-btn', 'ui-btn--lg', 'ui-btn--primary']],
 ] as const)('writes the button class list (primary, %s)', (size, expected) => {
   const { getByRole } = render(<Button variant="primary" size={size}>Save</Button>);

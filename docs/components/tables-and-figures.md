@@ -53,7 +53,7 @@ own table markup, give that row the `ui-table__empty` class.
 **Status words.** A second status in the same row is an ink word: `.ui-status--success`, `--danger`,
 `--warn`, `--info` or `--neutral`. Each is at least 4.5:1 on a plain or a selected row.
 
-**Scrolling.** With `scroll`, `stickyHeader` or `pinnedIdentity`, the table stands in a named scroll
+**Scrolling.** With `scroll`, `stickyHeader` set to `true`, or `pinnedIdentity`, the table stands in a named scroll
 region. `scroll` gives a plain table the region alone, with no sticky header and no pinned column.
 Use it for a wide table that is not the direct child of a card, so that on a phone the table
 scrolls and the page does not. `scrollLabel` names the region, `Table` by default. Use the subject of
@@ -62,6 +62,11 @@ table wider than its frame scrolls sideways, and the page does not. Only a regio
 `stickyHeader` caps its height, at 70% of the window or at `--ui-table-height`, because the header
 sticks inside the region. Any other region grows with its rows, so a long table scrolls with the
 page and has no second scroll.
+
+`stickyHeader="parent"` draws no region of its own, also with `scroll` or `pinnedIdentity`. The head
+sticks to the top of the nearest box that scrolls, such as the body of a
+[`Drawer`](overlays.md#drawer), so the panel has one scroll. In your own scroll box with padding, set
+`--ui-table-stick-top` to its top padding, so the head reaches the top edge.
 
 `pinnedIdentity` pins the first column, or the column whose key you give. The pinned column draws its
 divider only when the region can scroll. When the region is scrolled, the next column's text stops
@@ -189,6 +194,11 @@ keeps its size and its focus and shows the busy dots. After an error, a danger `
 words and a Retry button takes its place. `onLoad` also does the retry. At the end, a thin line
 closes the list, and screen readers hear "No more" and the plural noun, such as "No more requests".
 An empty list with no more pages shows nothing. The part shows no row count.
+
+**A total under the rows.** Show Load more or the total, never both. Give `footer` to the table only
+when `hasMore` is false, so the total is the last row of the full list:
+`footer={!hasMore && total}`. Keep `LoadMore` in place at the end, so the focus and the "No more"
+message have a place.
 
 **Load by itself.** With `auto`, the part loads the next page when it comes within 200px of the
 view. Use it only for a feed with nothing under it. While a page loads, only the busy dots show,

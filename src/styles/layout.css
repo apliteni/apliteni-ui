@@ -673,6 +673,19 @@
   .ui-toolbar > .ui-input-group:has(> .ui-input--sm) { max-width: none; }
 }
 
+/* Why: only a pair fits one line of a phone; a third control would cut the field's placeholder. */
+@media (max-width: 560px) {
+  .ui-toolbar:has(> .ui-input-group > input[type="search"]):has(> :is(.ui-dropdown, .ui-btn):is(:first-child:nth-last-child(2), :last-child:nth-child(2))) { flex-wrap: nowrap; }
+  .ui-toolbar:has(> .ui-input-group > input[type="search"]):has(> :is(.ui-dropdown, .ui-btn):is(:first-child:nth-last-child(2), :last-child:nth-child(2))) > .ui-input-group { flex-basis: 6rem; }
+  .ui-toolbar:has(> .ui-input-group > input[type="search"]):has(> :is(.ui-dropdown, .ui-btn):is(:first-child:nth-last-child(2), :last-child:nth-child(2))) > .ui-input-group > input::placeholder { text-overflow: ellipsis; }
+  .ui-toolbar:has(> .ui-input-group > input[type="search"]):has(> :is(.ui-dropdown, .ui-btn):is(:first-child:nth-last-child(2), :last-child:nth-child(2))) > :is(.ui-dropdown, .ui-btn) { flex: 0 1 auto; min-inline-size: 0; max-inline-size: 50%; }
+  .ui-toolbar:has(> .ui-input-group > input[type="search"]):has(> :is(.ui-dropdown, .ui-btn):is(:first-child:nth-last-child(2), :last-child:nth-child(2))) > .ui-dropdown > .ui-dropdown__trigger { min-inline-size: 0; max-inline-size: 100%; }
+  .ui-toolbar:has(> .ui-input-group > input[type="search"]):has(> :is(.ui-dropdown, .ui-btn):is(:first-child:nth-last-child(2), :last-child:nth-child(2))) > .ui-dropdown > .ui-dropdown__trigger > :not(svg, .ui-dropdown__chevron) { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ui-toolbar:has(> .ui-input-group > input[type="search"]):has(> :is(.ui-dropdown, .ui-btn):is(:first-child:nth-last-child(2), :last-child:nth-child(2))) .ui-dropdown__line > .ui-dropdown__value { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ui-toolbar:has(> .ui-input-group > input[type="search"]):has(> :is(.ui-dropdown, .ui-btn):is(:first-child:nth-last-child(2), :last-child:nth-child(2))) > .ui-btn > .ui-btn__label-slot { min-inline-size: 0; grid-template-columns: minmax(0, 1fr); }
+  .ui-toolbar:has(> .ui-input-group > input[type="search"]):has(> :is(.ui-dropdown, .ui-btn):is(:first-child:nth-last-child(2), :last-child:nth-child(2))) > .ui-btn > .ui-btn__label-slot > .ui-btn__label { overflow: hidden; text-overflow: ellipsis; }
+}
+
 /* -- The band's search at one column --------------------------------------- */
 /* The band holds the trigger, the reader's mark and whatever the page puts between
    them, so the sentence broke mid-word — "Search or run a co…". The search glyph takes

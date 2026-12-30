@@ -405,7 +405,7 @@
    {
     "file": "src/styles/button.css",
     "pattern": "min-height: var(--control-height-form);",
-    "after": ".ui-btn:not(.ui-btn--xs, .ui-btn--sm, .ui-btn--icon, .ui-btn--link, :where(.ui-toolbar, .ui-filter-bar) .ui-btn) {"
+    "after": ".ui-btn:not(.ui-btn--xs, .ui-btn--sm, .ui-btn--md, .ui-btn--icon, .ui-btn--link, :where(.ui-toolbar, .ui-filter-bar) .ui-btn) {"
    }
   ]
  },
@@ -517,6 +517,22 @@
    {
     "file": "src/styles/drawer.css",
     "pattern": ".ui-drawer__row dt { color: var(--text); }"
+   }
+  ],
+  "widest-for-a-table": [
+   {
+    "file": "src/styles/drawer.css",
+    "pattern": "--drawer-w: var(--measure);"
+   }
+  ],
+  "one-scroll": [
+   {
+    "file": "src/styles/drawer.css",
+    "pattern": "--ui-table-stick-top: var(--space-5);"
+   },
+   {
+    "file": "src/styles/table.css",
+    "pattern": ".ui-table--sticky-parent thead th {"
    }
   ]
  },

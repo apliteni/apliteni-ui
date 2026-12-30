@@ -95,7 +95,10 @@ wordless view option is as wide as the row's control height: 32px. On a touch ph
 tap layer reaches the 44px floor itself.
 
 **Room on the screen.** The row wraps only when the text field would be narrower than 6rem. At 560px
-and below, each search field takes the full line and the other controls wrap under it. The toolbar
+and below, each search field takes the full line and the other controls wrap under it. A search field
+with exactly one `Dropdown` or `Button` is the exception: both stay on one line, the control takes at
+most half of it, and its long text ends in an ellipsis. A `FilterBar` and a `Segmented` are groups of
+controls, so they wrap. The toolbar
 stands 8px above the block that it controls, on the page or inside its card, or 20px on a touch
 phone below 560px.
 

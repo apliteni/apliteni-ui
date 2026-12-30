@@ -4,6 +4,7 @@ import { useKitWords } from '../KitWords';
 
 type ButtonOptions = {
   variant?: 'primary' | 'secondary' | 'soft' | 'outline' | 'ghost' | 'ghost-danger' | 'danger' | 'link';
+  /** `md` is the default. In a form, a button takes the large step unless you state a size. */
   size?: 'xs' | 'sm' | 'md' | 'lg';
   icon?: string;
   /** Decorative caller artwork, before the label; takes precedence over icon. */
@@ -74,7 +75,7 @@ function HoldWords({ helpId }: { helpId: string }) {
 }
 
 export const Button = forwardRef<ButtonElement, RootProps>(function Button({
-  variant = 'secondary', size = 'md', icon, leading, iconRight, iconOnly, block, busy, completionMessage, children, hold, onConfirm,
+  variant = 'secondary', size, icon, leading, iconRight, iconOnly, block, busy, completionMessage, children, hold, onConfirm,
   type = 'button', href, disabled, className, tabIndex, onAuxClick, onAuxClickCapture, onClick, onClickCapture, onKeyDown, onKeyDownCapture,
   onKeyUp, onKeyUpCapture, ...rest
 }, forwardedRef) {
@@ -236,7 +237,7 @@ export const Button = forwardRef<ButtonElement, RootProps>(function Button({
   const cls = cx(
     'ui-btn',
     variant && `ui-btn--${variant}`,
-    size !== 'md' && `ui-btn--${size}`,
+    size && `ui-btn--${size}`,
     block && 'ui-btn--block',
     iconOnly && 'ui-btn--icon',
     className,
