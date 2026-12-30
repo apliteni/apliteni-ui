@@ -152,7 +152,7 @@
 
 **Don't:** Force it above until the month and value are clipped.
 
-**Except:** A day filter opens its readout below the strip, in a free band, clear of its buttons and log.
+**Except:** A day filter opens its readout below the strip, in a free band, clear of its buttons and log. The readout of a cut option or a cut title opens below it.
 
 ## Give one useful comparison
 
