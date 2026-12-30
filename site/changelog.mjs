@@ -2,7 +2,8 @@ export const RELEASES = [
   {
     v: '0.265.0', date: '2026-12-30',
     changes: [
-      ['changed', 'A long dropdown option keeps its height. A cut option shows its full text in a readout on hover, on keyboard focus and on a long press. Escape closes the readout first. ([#1275](https://github.com/apliteni/apliteni-ui/pull/1275))', ['Dropdown', 'Popover', 'QuerySearch']],
+      ['changed', 'A cut dropdown option keeps its height, and a readout shows its full text on hover, on keyboard focus and on a long press. ([#1275](https://github.com/apliteni/apliteni-ui/pull/1275))', ['Dropdown', 'Popover', 'QuerySearch']],
+      ['changed', 'The first Escape closes the readout of a cut option, and the second closes the panel. ([#1275](https://github.com/apliteni/apliteni-ui/pull/1275))', ['Dropdown', 'Popover', 'QuerySearch']],
       ['fixed', 'A dropdown option no longer moves under the pointer in forced colours. ([#1275](https://github.com/apliteni/apliteni-ui/pull/1275))', ['Dropdown']],
     ],
   },
