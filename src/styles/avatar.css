@@ -43,7 +43,7 @@
 .ui-avatar img.is-loaded { opacity: 1; }
 .ui-avatar svg { inline-size: 62%; block-size: 62%; stroke: currentColor; fill: none; stroke-width: 2.5; }
 
-.ui-avatar--logo { border-radius: var(--radius-xs); background: var(--surface-3); /* code-bg: inherit — an opaque fill with its own ink. */ color: var(--text); }
+.ui-avatar--logo { border-radius: var(--radius-xs); background: var(--chip-neutral-fill); color: var(--text); }
 .ui-avatar--logo img { object-fit: contain; }
 .ui-avatar--logo:has(> img.is-loaded) { background: none; }
 .ui-avatar--logo:has(> img.is-loaded)::before { content: none; }

@@ -38,7 +38,8 @@ const readPage = () => {
   const dd = document.querySelector('#storybook-root .ui-dropdown');
   const panel = dd.querySelector('.ui-dropdown__panel');
   const list = panel.querySelector('.ui-dropdown__list');
-  const pinned = panel.querySelector('.ui-dropdown__pinned [data-dd-item]');
+  const slot = panel.querySelector('.ui-dropdown__pinned');
+  const pinned = slot.querySelector('[data-dd-item]');
   const active = document.activeElement;
   const fixed = {};
   window.__fixedIds ??= new Map();
@@ -54,6 +55,9 @@ const readPage = () => {
     onPinned: active === pinned || (active.getAttribute('aria-activedescendant') === pinned.id && pinned.classList.contains('is-active')),
     trigger: dd.querySelector('.ui-dropdown__trigger').innerText.trim(),
     panel: box(panel), list: box(list), pinned: box(pinned),
+    under: box(panel).bottom - box(pinned).bottom,
+    over: box(slot).top - box(list).bottom,
+    none: Boolean(panel.querySelector('.ui-dropdown__none')?.childElementCount),
     listScrolls: list.scrollHeight > list.clientHeight + 1,
     shown: [...list.querySelectorAll('[data-dd-item]')].filter((el) => el.getClientRects().length).length,
     view: document.documentElement.clientWidth,
@@ -73,7 +77,32 @@ const readMarks = () => {
     const text = el.getBoundingClientRect().left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
     return el.querySelector('.ui-avatar').getBoundingClientRect().left - text;
   });
-  return { square, starts, sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+  const middles = [...document.querySelectorAll('.ui-dropdown--sm > .ui-dropdown__trigger')].map((el) => {
+    const [out, mark] = [el, el.querySelector('.ui-avatar')].map((part) => part.getBoundingClientRect());
+    return { height: out.height, start: mark.left - out.left, off: (mark.top + mark.bottom - out.top - out.bottom) / 2 };
+  });
+  const edges = [...document.querySelectorAll('.ui-dropdown__trigger--ghost')].map((el) => el.querySelector('.ui-avatar').getBoundingClientRect().left);
+  const misses = [...document.querySelectorAll('.ui-dropdown__trigger--ghost, .ui-dropdown--sm > .ui-dropdown__trigger')].filter((el) => {
+    const r = el.getBoundingClientRect();
+    return [-21.5, 21.5].some((y) => !el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2 + y)));
+  }).map((el) => el.innerText.trim());
+  return { square, starts, middles, edges, misses, sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+};
+
+const readLetters = () => {
+  const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  const paint = (el) => {
+    const layers = [];
+    for (let n = el; n; n = n.parentElement) layers.unshift(getComputedStyle(n).backgroundColor);
+    for (const colour of ['#fff', ...layers]) { pen.fillStyle = colour; pen.fillRect(0, 0, 1, 1); }
+    const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
+  };
+  return [...document.querySelectorAll('#storybook-root .ui-avatar--logo:not(:has(> img.is-loaded))')]
+    .filter((el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((el) => {
+      const [mark, ground] = [paint(el), paint(el.parentElement)];
+      return { inPanel: Boolean(el.closest('.ui-dropdown__panel')), ratio: Math.max(mark, ground) / Math.min(mark, ground) };
+    });
 };
 
 async function open(browser, options, [, theme, motion], port, story) {
@@ -112,6 +141,8 @@ function stepper(page, name) {
     assert.ok(now.panel.left >= 0 && now.panel.right <= now.view, `${what}: the panel leaves the view`);
     assert.ok(now.pinned.top >= now.list.bottom && now.pinned.bottom <= now.panel.bottom,
       `${what}: the pinned row ${JSON.stringify(now.pinned)} is not whole under the list ${JSON.stringify(now.list)} in ${JSON.stringify(now.panel)}`);
+    assert.ok(Math.abs(now.under - 6) <= 0.5, `${what}: the pinned row stands ${now.under}px from the panel edge, not 6px`);
+    if (!now.none) assert.ok(Math.abs(now.over - 5) <= 0.5, `${what}: the line stands ${now.over}px under the list, not 5px`);
     if (pinned !== undefined) assert.equal(now.onPinned, pinned, `${what}: the pinned row is ${now.onPinned ? '' : 'not '}active`);
     return now;
   };
@@ -178,17 +209,57 @@ async function plain(page, name, how, coarse) {
   assert.equal(after.trigger, 'No row', `${name}: the trigger shows ${after.trigger}`);
 }
 
-async function marks(page, name) {
+async function letters(page, name, count, inPanel) {
+  await settle(page);
+  const found = (await page.evaluate(readLetters)).filter((mark) => mark.inPanel === inPanel);
+  assert.equal(found.length, count, `${name}: ${found.length} letter logos`);
+  for (const { ratio } of found) assert.ok(ratio >= 1.1, `${name}: the square of a letter logo is ${ratio.toFixed(3)}:1`);
+}
+
+async function grounds(page, name, coarse) {
+  if (await page.locator('.ui-dropdown.open').count()) {
+    await letters(page, `${name}, panel`, 2, true);
+    for (const row of ['Formcraft', 'Shiftboard']) {
+      if (coarse) break;
+      await page.getByRole('option', { name: row }).hover();
+      await letters(page, `${name}, pointer on ${row}`, 2, true);
+    }
+    await page.keyboard.press('Escape');
+    await settle(page);
+  }
+  const trigger = page.locator('.ui-dropdown__trigger', { hasText: 'Formcraft' });
+  if (!(await trigger.count())) return;
+  await letters(page, `${name}, trigger at rest`, 1, false);
+  if (!coarse) {
+    await trigger.hover();
+    await letters(page, `${name}, pointer on the trigger`, 1, false);
+    await page.mouse.down();
+    await letters(page, `${name}, pressed trigger`, 1, false);
+    await page.mouse.up();
+  } else await trigger.tap();
+  await page.locator('.ui-dropdown.open').waitFor();
+  await letters(page, `${name}, open trigger`, 1, false);
+  await page.keyboard.press('Escape');
+}
+
+async function marks(page, name, how, coarse) {
   await settle(page);
   const now = await page.evaluate(readMarks);
   assert.ok(now.square.length >= 3, `${name}: ${now.square.length} marks`);
   for (const size of now.square) assert.deepEqual(size, [24, 24], `${name}: a mark is ${size.join('x')}`);
   for (const start of now.starts) assert.ok(Math.abs(start) <= 0.5, `${name}: a ghost mark starts ${start}px from the text edge`);
+  for (const { height, start, off } of now.middles) {
+    assert.deepEqual([height, start], [32, 4], `${name}: a small trigger is ${height}px high with its mark ${start}px in`);
+    assert.ok(Math.abs(off) <= 0.5, `${name}: a mark is ${off}px off the centre of its small trigger`);
+  }
+  assert.ok(Math.max(0, ...now.edges) - Math.min(...now.edges, Infinity) <= 0.5, `${name}: the ghost marks start at ${now.edges}`);
+  if (coarse) assert.deepEqual(now.misses, [], `${name}: a trigger has no 44px tap layer`);
   assert.equal(now.sideways, false, `${name}: the page scrolls sideways`);
   await clean(page, name);
+  await grounds(page, name, coarse);
 }
 
-const STORIES = { 'pinned-row': search, 'pinned-row-without-search': plain, 'product-logos': marks, 'ghost-marks': marks };
+const STORIES = { 'pinned-row': search, 'pinned-row-without-search': plain, 'product-logos': marks, 'letter-logo-chosen': marks, 'small-marks': marks, 'ghost-marks': marks };
 
 let pw = null;
 try { pw = await import(env.UI_PLAYWRIGHT || 'playwright'); } catch { pw = null; }

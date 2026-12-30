@@ -42,12 +42,27 @@ export const ProductLogos: StoryObj<typeof Dropdown> = {
   render: () => <Dropdown variant="select" ariaLabel="Product" items={PRODUCTS} selectedValue="invoicer" defaultOpen />,
 };
 
+export const LetterLogoChosen: StoryObj<typeof Dropdown> = {
+  render: () => <Dropdown variant="select" ariaLabel="Product" items={PRODUCTS} selectedValue="formcraft" search defaultOpen />,
+};
+
+export const SmallMarks: StoryObj<typeof Dropdown> = {
+  render: () => (
+    <div className="ui-toolbar">
+      <Dropdown size="sm" variant="select" ariaLabel="Owner" items={PEOPLE} selectedValue="Avery Example" />
+      <Dropdown size="sm" variant="select" ariaLabel="Product" items={PRODUCTS} selectedValue="formcraft" />
+    </div>
+  ),
+};
+
 export const GhostMarks: StoryObj<typeof Dropdown> = {
   render: () => (
     <div style={{ width: 'min(100%, 420px)' }}>
-      <Field label="Owner">{(control) => <Dropdown {...control} ghost variant="select" items={PEOPLE} selectedValue="Jordan Okafor" />}</Field>
-      <Field label="Product">{(control) => <Dropdown {...control} ghost variant="select" items={PRODUCTS} selectedValue="formcraft" />}</Field>
-      <Dropdown ghost variant="select" ariaLabel="Reviewer" items={PEOPLE} selectedValue="Avery Example" />
+      <div className="ui-stack">
+        <Field label="Owner">{(control) => <Dropdown {...control} ghost variant="select" items={PEOPLE} selectedValue="Jordan Okafor" />}</Field>
+        <Field label="Product">{(control) => <Dropdown {...control} ghost variant="select" items={PRODUCTS} selectedValue="formcraft" />}</Field>
+        <div className="ui-toolbar"><Dropdown ghost variant="select" ariaLabel="Reviewer" items={PEOPLE} selectedValue="Avery Example" /></div>
+      </div>
     </div>
   ),
 };

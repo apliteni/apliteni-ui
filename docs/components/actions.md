@@ -111,10 +111,13 @@ search field.
 
 **Pinned row.** `pinned` takes one row, such as Nobody, and keeps it under the list. The search never
 hides it. It is an option of the list and the last stop of the arrow keys. When no row matches, an arrow
-key goes to it. Enter, Space or a click picks it. When to use it: [Dropdown](../../guidelines/dropdown.md).
+key goes to it. Enter, Space or a click picks it. With `multiple` it is one more row to check: it shows a
+checkbox, a pick calls `onSelect`, and the panel stays open with the focus inside it. When to use it:
+[Dropdown](../../guidelines/dropdown.md).
 
 **Product mark.** `logo: { key, name, src }` gives a row a square mark of the avatar size. With no image, or
-when the image does not load, the mark shows the first letter of `name`. The trigger of a select shows
+when the image does not load, the mark shows the first letter of `name` on a quiet square. The square
+stays visible in the panel and in the trigger, also under the pointer. The trigger of a select shows
 the mark of the chosen row. A row takes `avatar` or `logo`, not both.
 
 **Several values.** `multiple` lets the user check more than one row. Each row shows a checkbox and

@@ -335,10 +335,14 @@ It opens the Pinned row and Pinned row without search stories of `Dropdown pinne
 with reduced motion. With a search, it goes to the pinned row with no text, with a text that matches and with a text
 that matches no row. It picks the row, and closes the panel with Escape. It checks that the pinned row is whole, inside
 the panel and under the list, that the list scrolls and the pinned row does not, that the focus stays in the panel, and
-that Escape and a pick give the focus to the trigger. It checks that the page does not scroll sideways, that the layout
-shift stays below 0.1 and that a fixed element moves at most 1px. It runs axe on each open panel. In the Product logos
-and Ghost marks stories it checks that each mark is 24px square, and that a mark in a ghost trigger starts on the text
-edge. It runs on the devices of the popover focus check. `DROPDOWN_PINNED=phone` runs the phone in portrait and landscape
+that Escape and a pick give the focus to the trigger. It checks that the pinned row stands 6px from the panel edge and
+that the line stands 5px under the list. It checks that the page does not scroll sideways, that the layout
+shift stays below 0.1 and that a fixed element moves at most 1px. It runs axe on each open panel. In the Product logos,
+Letter logo chosen, Small marks and Ghost marks stories it checks that each mark is 24px square, that a mark in a ghost
+trigger starts on the text edge, and that a mark stands in the middle of a 32px trigger. It checks that each trigger of
+the last two stories has a 44px tap layer to a coarse pointer. It checks that the square of a letter logo is at least
+1.1:1 on the panel, on an active row, on a row under the pointer, and on the trigger at rest, under the pointer, pressed
+and open. It runs on the devices of the popover focus check. `DROPDOWN_PINNED=phone` runs the phone in portrait and landscape
 only. Set `UI_CHROME` when the Chromium of that Playwright is not installed. Report the result in the PR. CI skips this
 check because Playwright is not a dependency. It checks Chromium only, with the default accent.
 

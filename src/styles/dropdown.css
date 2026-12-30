@@ -649,7 +649,7 @@
 
 .ui-dropdown__pinned {
   position: sticky;
-  bottom: 0;
+  bottom: calc(var(--ui-dropdown-pad) * -1);
   z-index: var(--z-base);
   margin: var(--ui-dropdown-pad) calc(var(--ui-dropdown-pad) * -1) calc(var(--ui-dropdown-pad) * -1);
   padding: var(--ui-dropdown-pad);

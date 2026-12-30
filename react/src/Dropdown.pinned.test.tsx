@@ -1,6 +1,7 @@
 import { cleanup, render, screen, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
+import { useState } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Dropdown, type DropdownItem, type DropdownProps } from './Dropdown';
 
@@ -99,6 +100,47 @@ it.each([true, false])('is owned by the listbox and passes axe, with search %s',
   expect(pinned.id).not.toBe('');
   expect(list).toHaveAttribute('aria-owns', pinned.id);
   expect(pinned).toHaveAttribute('aria-selected', 'false');
+  expect((await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
+});
+
+it('keeps the head actions and the pinned row in the menu, and passes axe', async () => {
+  const { container } = render(<Dropdown variant="menu" ariaLabel="Row actions" defaultOpen items={[{ label: 'Rename' }, { label: 'Copy' }]}
+    pinned={{ label: 'Delete' }} head={{ title: 'Row 4', actions: [{ label: 'Undo', onClick: vi.fn() }] }} />);
+  const menu = screen.getByRole('menu', { name: 'Row actions' });
+  expect(within(menu).getAllByRole('menuitem').map((el) => el.textContent)).toEqual(['Undo', 'Rename', 'Copy', 'Delete']);
+  expect((await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
+});
+
+const Several = ({ search, onSelect }: { search: boolean; onSelect: DropdownProps['onSelect'] }) => {
+  const [on, setOn] = useState<unknown[]>([]);
+  const check = (row: DropdownItem): DropdownItem => ({ ...row, selected: on.includes(row.value) });
+  return <Dropdown multiple ariaLabel="Owner" search={search} items={PEOPLE.map(check)} pinned={check(NOBODY)} defaultOpen
+    onSelect={(value, row) => { onSelect?.(value, row); setOn(on.includes(value) ? on.filter((v) => v !== value) : [...on, value]); }} />;
+};
+
+it.each([
+  [false, '{Enter}'], [false, ' '], [false, 'click'], [true, '{Enter}'], [true, ' '], [true, 'click'],
+])('is one more row to check in a multiple select, with search %s, by %s', async (search, how) => {
+  const user = userEvent.setup();
+  const onSelect = vi.fn();
+  const { container } = render(<Several search={search} onSelect={onSelect} />);
+  const trigger = container.querySelector<HTMLElement>('.ui-dropdown__trigger')!;
+  const pinned = container.querySelector<HTMLElement>('.ui-dropdown__pinned [data-dd-item]')!;
+  const toggle = async () => {
+    if (how === 'click') return user.click(pinned);
+    if (search) container.querySelector<HTMLElement>('.ui-dropdown__search-input')!.focus();
+    else pinned.focus();
+    if (search && !pinned.classList.contains('is-active')) await user.keyboard('{ArrowUp}');
+    await user.keyboard(how);
+  };
+  for (const checked of [true, false]) {
+    await toggle();
+    expect(onSelect).toHaveBeenLastCalledWith('', expect.objectContaining({ label: 'Nobody' }));
+    expect(pinned).toHaveAttribute(search ? 'aria-selected' : 'aria-checked', String(checked));
+    expect(container.querySelector('.ui-dropdown')).toHaveClass('open');
+    expect(container.querySelector('.ui-dropdown__panel')).toContainElement(document.activeElement as HTMLElement);
+    expect(trigger.textContent?.includes('Nobody')).toBe(checked);
+  }
   expect((await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
 });
 
