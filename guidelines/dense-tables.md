@@ -12,7 +12,7 @@
 
 **Don't:** Add a grey zebra.
 
-**Except:** A table in a card, a drawer group or the body of a Confirm stands on that surface. In a plain card, a table that is not dense, and its row band, reach the card's edges. A checked row takes the accent tint `--row-selected-tint` in every table look (#1208).
+**Except:** A table in a card, a drawer group or the body of a Confirm stands on that surface. In a plain card, a table that is not dense, and its row band, reach the card's edges. A checked row takes the accent tint `--row-selected-tint` in every table look (#1208). In a table of amounts by month, a month cell that is high for its row takes one of three chart tints. The amount keeps the text colour. No other cell takes a tint.
 
 ## Choose density without shrinking type
 

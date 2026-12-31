@@ -517,6 +517,20 @@ only. Set `UI_CHROME` when the Chromium of that Playwright is not installed. Rep
 PR. CI skips this check because Playwright is not a dependency. It checks Chromium only, with the
 default accent.
 
+## Check the month tints locally
+
+Before opening a PR that changes the `--heat-*` tokens, the row hover of a table or the month table of the
+Dense tables guideline, run `npm run build-storybook`, then
+`UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js MONTH_TINTS=1 node --test stories/month-tints.test.js`.
+It reads the pixels of each tint on a hovered row in four table looks and both themes, and checks that a
+tint painted as a background image is refused. Then it opens the month table by key, by pointer or touch,
+and in reduced motion with forced colours. It checks the three tints, the selected cell, the held row, the
+focus, Escape, sideways scroll, layout shift and fixed elements. It runs at the 10 PR sizes, on the tablet
+in landscape, on the iPhone Duo inner screen of 890×626, and on the Galaxy Z Fold 7, Fold 7 Cover, Flip 7
+and Flip 7 Cover. `MONTH_TINTS=phone` runs the phone in portrait and landscape only. Set `UI_CHROME` when
+the Chromium of that Playwright is not installed. Report the result in the PR. CI skips this check because
+Playwright is not a dependency. It checks Chromium only, with the default accent.
+
 ## Check the selection bar locally
 
 Before opening a PR that changes `SelectionBar`, run `npm run build-storybook`, then

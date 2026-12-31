@@ -73,6 +73,21 @@ const Surface = ({ zebra = false }: { zebra?: boolean }) => <Card className={zeb
   </table>
 </Card>;
 
+type Months = { name: string; amounts: string[]; marks: string[] };
+const HIGH_MONTHS: Months[] = [
+  { name: 'Northwind Studio', amounts: ['420', '380', '610', '890', '1,240'], marks: ['', '', 'heat-1', 'heat-2', 'heat-3'] },
+  { name: 'Bluebell Supply', amounts: ['300', '720', '310', '980', '560'], marks: ['', 'heat-2', '', 'picked', 'heat-1'] },
+  { name: 'Harbor and Pine', amounts: ['1,300', '2,100', '2,900', '1,250', '1,700'], marks: ['', 'heat-2', 'heat-3', '', 'heat-1'] },
+  { name: 'Ridge Ceramics', amounts: ['415', '390', '405', '400', '410'], marks: ['', '', '', '', ''] },
+];
+const HighMonths = () => <Card className="gdt-months">
+  <DataTable<Months> dense scroll selectable={false} pager={false} caption="Payouts by month" scrollLabel="Payouts by month" rows={HIGH_MONTHS} columns={[
+    { key: 'name', label: 'Payee', render: (row) => <span className={row.name === 'Harbor and Pine' ? 'gdt-hovering' : undefined}>{row.name}</span> },
+    ...['Jan', 'Feb', 'Mar', 'Apr', 'May'].map((month, i) => ({ key: month, label: month, num: true,
+      render: (row: Months) => <span className={row.marks[i] ? `gdt-${row.marks[i]}` : undefined}>{row.amounts[i]}</span> })),
+  ]} />
+</Card>;
+
 // The same rows at the small text rank, and shrunk one rank below it.
 const Density = ({ shrunk = false }: { shrunk?: boolean }) => <Card className={shrunk ? 'gdt-shrunk' : ''}>
   <table className="ui-table ui-table--compact ui-table--hover" aria-label="Payouts">
@@ -201,7 +216,10 @@ function PayoutTotals({ rowTotals = false }: { rowTotals?: boolean }) {
 }
 
 const specimens = [
-  { id: 'surface', do: () => <Framed note="Pointer resting on 1161"><Surface /></Framed>, dont: () => <Framed><Surface zebra /></Framed> },
+  { id: 'surface', do: () => <div className="ui-card-stack">
+    <Framed note="Pointer resting on 1161"><Surface /></Framed>
+    <Framed bar={false} note="Pointer resting on Harbor and Pine, April of Bluebell Supply selected"><HighMonths /></Framed>
+  </div>, dont: () => <Framed><Surface zebra /></Framed> },
   { id: 'density', do: () => <Framed><Density /></Framed>, dont: () => <Framed><Density shrunk /></Framed> },
   { id: 'numbers', do: () => <Framed note="Sorted by amount, largest first"><Numbers /></Framed>,
     dont: () => <Framed note="Sorted by amount, largest first"><Numbers strings /></Framed> },

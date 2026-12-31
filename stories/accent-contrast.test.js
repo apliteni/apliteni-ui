@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import {
-  AA_TEXT, composite, parseColour, ratio, substitute, tokensFor,
+  AA_TEXT, STYLE_FILES, colourOf, composite, parseColour, ratio, substitute, tokensFor,
 } from './lib/contrast.js';
 import { ACCENT as PANELS, accentVars } from './foundations/sub-themes.js';
 import { splitSelectorList } from '../scripts/lib/selector-list.js';
@@ -264,6 +264,57 @@ test('the inverse tests measure every inverse token the files declare', () => {
   const covered = new Set([...Object.keys(INVERSE_MIRROR), '--inverse-frame']);
   assert.deepEqual(declared.filter((name) => !covered.has(name)), [], 'an inverse token is not measured');
   assert.equal(declared.length, 8, 'the inverse family changed size; decide how each new token is measured');
+});
+
+const HEAT_SHARES = { '--heat-1': '16%', '--heat-2': '30%', '--heat-3': '46%' };
+const bare = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+const PALETTE_BLOCKS = [...bare(TOKENS_CSS).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  .filter(([, , body]) => /--chart-accent-soft\s*:/.test(body));
+const SHEETS = ['src/tokens/tokens.css', ...STYLE_FILES].map((file) => bare(readFileSync(path.join(root, file), 'utf8')));
+const TABLE_GROUNDS = [...new Set(SHEETS.flatMap((css) => [...css.matchAll(/--table-bg:\s*var\((--[\w-]+)\)/g)].map((m) => m[1])))];
+const ROW_HOVER_RULES = SHEETS.flatMap((css) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)])
+  .filter(([, selector]) => splitSelectorList(selector).some((part) => /\.ui-table.*\btr\b.*:hover.*> :is\(td, th\)$/s.test(part.trim())))
+  .map(([, , body]) => body);
+const ROW_HOVER_FILLS = [...new Set(ROW_HOVER_RULES
+  .flatMap((body) => [...body.matchAll(/background(?:-color)?:\s*var\((--[\w-]+)\)/g)].map((m) => m[1])))];
+const HEAT_GROUNDS = [...new Set([...TABLE_GROUNDS, ...ROW_HOVER_FILLS])];
+
+const heatPairs = (theme, vars = tokensFor(theme)) => Object.keys(HEAT_SHARES).flatMap((step) => HEAT_GROUNDS.map((ground) => {
+  const [ink, tint, flat] = ['--text', step, ground].map((name) => colourOf(`var(${name})`, vars));
+  return { on: `${theme} ${step} over ${ground}`, ratio: Math.min(...Object.values(MODELS).map((paint) => ratio(ink, paint(tint, flat)))) };
+}));
+const heatShort = (pairs) => pairs.filter((p) => !(p.ratio >= AA_TEXT)).map((p) => `${p.on} ${p.ratio.toFixed(2)}:1`);
+
+test('each palette block mixes the three month tints from its own teal, at the shares the owner chose', () => {
+  assert.equal(PALETTE_BLOCKS.length, 2, 'the dark and the light palette block were not both found');
+  for (const [, selector, body] of PALETTE_BLOCKS) {
+    const steps = Object.fromEntries([...body.matchAll(/(--heat-[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]));
+    assert.deepEqual(steps, Object.fromEntries(Object.entries(HEAT_SHARES)
+      .map(([name, share]) => [name, `color-mix(in srgb, var(--chart-accent-soft) ${share}, transparent)`])), selector.trim());
+  }
+});
+
+for (const theme of THEMES) {
+  test(`--text clears WCAG AA on each month tint, on each table ground and row hover fill — ${theme}`, () => {
+    assert.deepEqual([...TABLE_GROUNDS].sort(), ['--bg', '--confirm-surface', '--drawer-surface', '--surface', '--surface-2'],
+      'the table grounds changed: check that the month tints are measured on each one');
+    assert.deepEqual([...ROW_HOVER_FILLS].sort(), ['--selected-fill', '--surface', '--surface-2', '--surface-3'],
+      'the row hover fills changed: check that the month tints are measured on each one');
+    const pairs = heatPairs(theme);
+    assert.equal(pairs.length, 21, 'three steps on seven grounds were not all measured');
+    assert.deepEqual(heatShort(pairs), [], 'an amount on a month tint is under the floor');
+    const asInk = new Map([...tokensFor(theme), ...Object.keys(HEAT_SHARES).map((step) => [step, 'var(--text)'])]);
+    assert.equal(heatShort(heatPairs(theme, asInk)).length, pairs.length, 'a tint in the ink of the amount was not refused');
+  });
+}
+
+test('no row hover rule takes the box shadow that paints a month tint', () => {
+  assert.deepEqual(ROW_HOVER_RULES.filter((body) => /box-shadow/.test(body)), []);
+});
+
+test('a month tint at the full teal is refused in dark', () => {
+  const full = new Map([...tokensFor('dark'), ['--heat-3', 'var(--chart-accent-soft)']]);
+  assert.equal(heatShort(heatPairs('dark', full)).length, HEAT_GROUNDS.length);
 });
 
 // ---- anti-vacuity: a derivation that matches nothing passes everything ----

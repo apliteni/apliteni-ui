@@ -35,10 +35,14 @@ export const SPEC_CSS = `<style>
      specimen class and uses kit tokens only. */
   /* Hover needs a pointer. The do half holds row 1161 in the kit's hover fill, with its
      rounded ends and the row lines it drops. */
-  .gdt-held .gdt-hovering > td { background: var(--surface-2); border-bottom-color: transparent; }
-  .gdt-held .gdt-hovering > td:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
-  .gdt-held .gdt-hovering > td:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
-  .gdt-held tr:has(+ .gdt-hovering) > td { border-bottom-color: transparent; }
+  .gdt-held .gdt-hovering > td, .gdt-months .ui-table tbody tr:has(.gdt-hovering) > td { background: var(--surface-2); border-bottom-color: transparent; }
+  .gdt-held .gdt-hovering > td:first-child, .gdt-months tr:has(.gdt-hovering) > td:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+  .gdt-held .gdt-hovering > td:last-child, .gdt-months tr:has(.gdt-hovering) > td:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .gdt-held tr:has(+ .gdt-hovering) > td, .gdt-months tr:has(+ tr .gdt-hovering) > td { border-bottom-color: transparent; }
+  .gdt-months td:has(> .gdt-heat-1) { box-shadow: inset 0 0 0 100vmax var(--heat-1); }
+  .gdt-months td:has(> .gdt-heat-2) { box-shadow: inset 0 0 0 100vmax var(--heat-2); }
+  .gdt-months td:has(> .gdt-heat-3) { box-shadow: inset 0 0 0 100vmax var(--heat-3); }
+  .gdt-months .ui-table tbody tr > td:has(> .gdt-picked) { background: var(--selected-fill); color: var(--selected-ink); }
   /* The kit removed the grey stripe from every table. The don't half paints it back. */
   .gdt-zebra tbody tr:nth-child(even) > td { background: var(--surface-2); }
   /* The don't half shrinks the type one rank, to the kit's unit size. */
