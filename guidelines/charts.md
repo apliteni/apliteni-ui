@@ -100,9 +100,11 @@
 
 **Why:** The shade shows an amount, not a status, and a stronger shade reads as more.
 
-**Do:** Name the months and weekdays. Use one Tab stop, then arrow keys between days.
+**Do:** Give the total as the leading figure. Name months and weekdays. Outline the open day, with no stronger shade. Use one Tab stop, then arrow keys.
 
 **Don't:** A key from Less to More.
+
+**Except:** The readout can cover days above the open day.
 
 ## Compare up to three lines
 

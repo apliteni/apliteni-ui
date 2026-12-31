@@ -539,6 +539,16 @@ Playwright is not a dependency. It checks Chromium only, with the default accent
 cell of normal density is 15px. The check holds the month cells to 13px, `--text-sm`, the small text rank of
 the rule, and it records both sizes.
 
+## Check the day grid pictures locally
+
+Before opening a PR that changes the day grid pictures of the Charts guideline, run
+`npm run build-storybook`, then `UI_PLAYWRIGHT=… DAY_GRID=1 node --test stories/day-grid.test.js`.
+It measures the day target, the shades, the open day outline, the names and the total at 390×844,
+820×1180 and 1280×800, in both themes, and adds them to `ui-evidence/report.json` as `dayGrid`. Run it
+after `node scripts/kit-rules.mjs`, which writes that file again. Set `UI_CHROME` when the Chromium of that
+Playwright is not installed. Report the result in the PR. CI skips this check because Playwright is not a
+dependency. It checks Chromium only, with the default accent, and presses nothing.
+
 ## Check the selection bar locally
 
 Before opening a PR that changes `SelectionBar`, run `npm run build-storybook`, then

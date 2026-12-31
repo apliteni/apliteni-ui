@@ -136,12 +136,13 @@ const AheadCard = ({ ghost }: { ghost: boolean }) => <Card title="Revenue" level
     series={[{ id: 'revenue', name: 'Revenue', values: AHEAD_REVENUE, tone: 'accent' }]} format={netK} table={false} />
 </Card>;
 
-// Twelve weeks of made-up orders per day, Monday first, with the readout open on one day.
+// Ten weeks of made-up orders per day, Monday first, with the readout open on one day.
 const GRID_START = Date.UTC(2026, 8, 7);
 const DAY = 86_400_000;
-const ORDERS = Array.from({ length: 84 }, (_, i) => (i % 7 > 4 ? i % 3 : (i * 7) % 11 + (i % 5)));
+const ORDERS = Array.from({ length: 70 }, (_, i) => (i % 7 > 4 ? i % 3 : (i * 7) % 11 + (i % 5)));
 const OPEN_DAY = 52;
-const CELL = 16, STEP = 20, GRID_X = 36, GRID_Y = 20;
+const ORDERS_TOTAL = ORDERS.reduce((sum, count) => sum + count, 0);
+const CELL = 16, STEP = 24, GRID_X = 36, GRID_Y = 20;
 const shade = (count: number) => (count === 0 ? 0 : Math.min(4, Math.ceil(count / 4)));
 const dateOf = (i: number) => new Date(GRID_START + i * DAY);
 const MONTH = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
@@ -149,10 +150,10 @@ const FULL_DAY = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numer
 const DayGridCard = ({ legend = false }: { legend?: boolean }) => {
   const weeks = ORDERS.length / 7;
   const monthOf = (week: number) => MONTH.format(dateOf(week * 7));
-  return <Card title="Orders per day" level={3}>
+  return <Card title="Orders per day" level={3}><p className="gh-figure">{ORDERS_TOTAL} orders</p>
     <Host>
       <svg className="ch-chart" width={GRID_X + weeks * STEP} height={GRID_Y + 7 * STEP} role="img"
-        aria-label={`Orders per day, 12 weeks from 7 September 2026${legend ? ', with a key' : ''}`}>
+        aria-label={`Orders per day, 10 weeks from 7 September 2026, ${ORDERS_TOTAL} orders in total${legend ? ', with a key' : ''}`}>
         {Array.from({ length: weeks }, (_, week) => (week === 0 || monthOf(week) !== monthOf(week - 1))
           && <text key={week} className="gg-name" x={GRID_X + week * STEP} y={12}>{monthOf(week)}</text>)}
         {[['Mon', 0], ['Wed', 2], ['Fri', 4]].map(([name, row]) =>
