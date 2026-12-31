@@ -34,6 +34,15 @@ export const SPEC_CSS = `${CHART_CSS}
     .gh-inline { margin: var(--space-2) 0 0; font-size: var(--text-sm); line-height: var(--line-detail);
       font-weight: var(--weight-normal); color: var(--text);
       font-variant-numeric: tabular-nums; }
+    .gg-name { fill: var(--text); font: var(--weight-normal) var(--text-xs)/1 var(--font-sans); }
+    .gg-day { fill: var(--surface-3); }
+    .gg-day--1 { fill: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
+    .gg-day--2 { fill: color-mix(in srgb, var(--accent) 55%, var(--surface)); }
+    .gg-day--3 { fill: color-mix(in srgb, var(--accent) 78%, var(--surface)); }
+    .gg-day--4 { fill: var(--accent); }
+    .gg-open { fill: none; stroke: var(--strong); stroke-width: 2; }
+    .gg-key { display: flex; align-items: center; gap: var(--space-1); margin-top: var(--space-3);
+      font-size: var(--text-xs); color: var(--text); }
     .gh-room { padding-top: var(--space-16); }
     .gh-room--tall { padding-top: calc(var(--space-16) * 2); }
     /* A region that hides its overflow, the way a scrolling table or a clipped

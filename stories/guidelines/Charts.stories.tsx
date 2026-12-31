@@ -136,6 +136,41 @@ const AheadCard = ({ ghost }: { ghost: boolean }) => <Card title="Revenue" level
     series={[{ id: 'revenue', name: 'Revenue', values: AHEAD_REVENUE, tone: 'accent' }]} format={netK} table={false} />
 </Card>;
 
+// Ten weeks of made-up orders per day, Monday first, with the readout open on one day.
+const GRID_START = Date.UTC(2026, 8, 7);
+const DAY = 86_400_000;
+const ORDERS = Array.from({ length: 70 }, (_, i) => (i % 7 > 4 ? i % 3 : (i * 7) % 11 + (i % 5)));
+const OPEN_DAY = 52;
+const ORDERS_TOTAL = ORDERS.reduce((sum, count) => sum + count, 0);
+const CELL = 16, STEP = 24, GRID_X = 36, GRID_Y = 20, RING = 3;
+const shade = (count: number) => (count === 0 ? 0 : Math.min(4, Math.ceil(count / 4)));
+const dateOf = (i: number) => new Date(GRID_START + i * DAY);
+const MONTH = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
+const FULL_DAY = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const DayGridCard = ({ legend = false }: { legend?: boolean }) => {
+  const weeks = ORDERS.length / 7;
+  const monthOf = (week: number) => MONTH.format(dateOf(week * 7));
+  const openX = GRID_X + Math.floor(OPEN_DAY / 7) * STEP, openY = GRID_Y + (OPEN_DAY % 7) * STEP;
+  return <Card title="Orders per day" level={3}><p className="gh-figure">{ORDERS_TOTAL} orders</p>
+    <Host>
+      <svg className="ch-chart" width={GRID_X + weeks * STEP} height={GRID_Y + 7 * STEP} role="img"
+        aria-label={`Orders per day, 10 weeks from 7 September 2026, ${ORDERS_TOTAL} orders in total${legend ? ', with a key' : ''}`}>
+        {Array.from({ length: weeks }, (_, week) => (week === 0 || monthOf(week) !== monthOf(week - 1))
+          && <text key={week} className="gg-name" x={GRID_X + week * STEP} y={12}>{monthOf(week)}</text>)}
+        {[['Mon', 0], ['Wed', 2], ['Fri', 4]].map(([name, row]) =>
+          <text key={name} className="gg-name" x={0} y={GRID_Y + Number(row) * STEP + 12}>{name}</text>)}
+        {ORDERS.map((count, i) => <rect key={i} className={`gg-day gg-day--${shade(count)}`}
+          x={GRID_X + Math.floor(i / 7) * STEP} y={GRID_Y + (i % 7) * STEP} width={CELL} height={CELL} rx={3} />)}
+        <rect className="gg-open" x={openX - RING} y={openY - RING} width={CELL + 2 * RING} height={CELL + 2 * RING} rx={6} />
+      </svg>
+      <TipPicture label={FULL_DAY.format(dateOf(OPEN_DAY))} value={`${ORDERS[OPEN_DAY]} orders`}
+        x={openX + CELL / 2} y={openY - RING} />
+    </Host>
+    {legend && <div className="gg-key">Less{[0, 1, 2, 3, 4].map(step =>
+      <svg key={step} width={CELL} height={CELL} aria-hidden="true"><rect className={`gg-day gg-day--${step}`} width={CELL} height={CELL} rx={3} /></svg>)}More</div>}
+  </Card>;
+};
+
 /* ---- Readouts ------------------------------------------------------------- */
 
 const HOT = 10;
@@ -257,6 +292,9 @@ const specimens = [
     do: () => <div className="gd-stage"><LineCard title="Balance against target" series={BALANCE_SERIES} legend chartLabel="with values" />
       <LineCard title="Seasonal spend" series={SEASON_SERIES} look="thin" legend span="first half of each year" periods={HALF_YEAR} /></div>,
     dont: () => <div className="gd-stage"><LineCard title="Balance against target" series={BALANCE_SERIES} look="thin" legend chartLabel="key only" /></div> },
+  { id: 'day-grid-no-legend',
+    do: () => <div className="gd-stage"><DayGridCard /></div>,
+    dont: () => <div className="gd-stage"><DayGridCard legend /></div> },
   { id: 'compare-up-to-three-lines',
     do: () => <div className="gd-stage"><LineCard title="Sales against plan" series={ALL_SERIES.slice(0, 3)} legend chartLabel="three lines" /></div>,
     dont: () => <div className="gd-stage"><LineCard title="Sales and plans" series={ALL_SERIES} look="thin" legend /></div> },
