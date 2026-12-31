@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.267.0', date: '2026-12-31',
+    changes: [
+      ['added', 'Three chart tints, `--heat-1`, `--heat-2` and `--heat-3`, mark the high months of a row in a table of amounts by month. ([#1279](https://github.com/apliteni/apliteni-ui/pull/1279))', ['DataTable', 'Guidelines']],
+    ],
+  },
+  {
     v: '0.266.0', date: '2026-12-30',
     changes: [
       ['added', 'A `Dropdown` takes `pinned`, one row such as Nobody that stays under the list whatever the search says. The arrow keys reach it. ([#1277](https://github.com/apliteni/apliteni-ui/pull/1277))', ['Dropdown']],

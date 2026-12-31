@@ -440,6 +440,10 @@
   --chart-warn-hover: #c9a95c;
   --chart-info-hover: #ad80b8;
   --chart-neutral-hover: #b9b6c8;
+  /* Why: a var() resolves on the element that declares it, so each palette block mixes its own teal. */
+  --heat-1: color-mix(in srgb, var(--chart-accent-soft) 16%, transparent);
+  --heat-2: color-mix(in srgb, var(--chart-accent-soft) 30%, transparent);
+  --heat-3: color-mix(in srgb, var(--chart-accent-soft) 46%, transparent);
 
   /* Accent gradient stops (hero headline, marketing) — overridden per sub-theme.
      --grad-from is pinned to a literal rather than tracking --purple-light, which #157
@@ -680,6 +684,9 @@
   --chart-warn-hover: #7f5f0b;
   --chart-info-hover: #60336a;
   --chart-neutral-hover: #454a54;
+  --heat-1: color-mix(in srgb, var(--chart-accent-soft) 16%, transparent);
+  --heat-2: color-mix(in srgb, var(--chart-accent-soft) 30%, transparent);
+  --heat-3: color-mix(in srgb, var(--chart-accent-soft) 46%, transparent);
 
   --grad-from: var(--purple-light);
   --grad-to: var(--cyan);

@@ -498,6 +498,9 @@ The ladder, from bottom to top:
 | `--selected-fill` in a floating panel | the same entry in a dropdown panel, the account menu, the version menu, the command palette or the phone menu | `#161520` | `#e9ecf3` |
 | `--selected-ink` | the ink of that entry | `#ffffff` | `#0c0e13` |
 | `--row-selected-tint` | the share of `--accent` in a checked table row, mixed on the table ground: `color-mix(in srgb, var(--accent) var(--row-selected-tint), var(--table-bg))` | `6%`: `#2a233a` on a card, `#181322` on the page | `6%`: `#f6f2fc` |
+| `--heat-1` | the lowest tint of a high month in a table of amounts by month: `color-mix(in srgb, var(--chart-accent-soft) 16%, transparent)` | `16%`: `#223441` on a card, `#12262c` on the page | `16%`: `#d7efef` |
+| `--heat-2` | the middle tint of a high month in a table of amounts by month: `color-mix(in srgb, var(--chart-accent-soft) 30%, transparent)` | `30%`: `#224752` on a card, `#153b41` on the page | `30%`: `#b4e0e1` |
+| `--heat-3` | the highest tint of a high month in a table of amounts by month: `color-mix(in srgb, var(--chart-accent-soft) 46%, transparent)` | `46%`: `#235d66` on a card, `#195459` on the page | `46%`: `#8cd0d1` |
 
 `--ui-document-ground` names the bare backdrop behind a document sheet, and aliases
 `--surface-2` in both themes. Use the class `.ui-document-ground` to paint it, so a page reads
@@ -532,6 +535,15 @@ ink.
 target row, takes 6% of `--accent` on its table ground, `--row-selected-tint`, with `--selected-ink`.
 A current row keeps the grey `--selected-fill`, also when it is checked. Each text ink reads 5.46:1 or
 more on the tint under every accent (#1208).
+
+**A high month takes a chart tint.** In a table of amounts by month, your app decides which months
+are high for their row, and which step each one takes. Paint the step on the cell with
+`box-shadow: inset 0 0 0 100vmax var(--heat-1)`, or with `--heat-2` or `--heat-3`. The tint then stays
+above the row hover fill in every table look. Do not paint it as a background, because the row hover
+sets the background of the cell. The amount keeps `--text`, which reads 5.52:1 or more on each step,
+also on a hovered row. A selected cell takes `--selected-fill` with `--selected-ink` and no step. Leave
+the step off each cell of a checked or current row too. Forced colours drop the tint, and the amount
+stays (#1278).
 
 **A checkbox or radio mark is quiet ink.** A box or a circle has a 1px `--muted` edge, 6.11:1 light
 and 6.24:1 dark on a card. A checked box keeps the field fill, and its edge and its mark take
