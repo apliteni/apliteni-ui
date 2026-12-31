@@ -1,5 +1,15 @@
 export const RELEASES = [
   {
+    v: '0.266.0', date: '2026-12-30',
+    changes: [
+      ['added', 'A `Dropdown` takes `pinned`, one row such as Nobody that stays under the list whatever the search says. The arrow keys reach it. ([#1277](https://github.com/apliteni/apliteni-ui/pull/1277))', ['Dropdown']],
+      ['added', 'A `Dropdown` row takes `logo`, a square product mark that shows the first letter of the name when there is no image. ([#1277](https://github.com/apliteni/apliteni-ui/pull/1277))', ['Dropdown']],
+      ['changed', 'Action: in TypeScript, replace `interface X extends DropdownItem` with a type intersection, `type X = DropdownItem & Extra`. ([#1277](https://github.com/apliteni/apliteni-ui/pull/1277))', ['Dropdown']],
+      ['fixed', 'In a ghost `Dropdown` trigger, the photo or logo starts on the text edge and no longer sticks out. ([#1277](https://github.com/apliteni/apliteni-ui/pull/1277))', ['Dropdown']],
+      ['fixed', 'In forced colours, the option that Enter picks in a searched list has a visible edge. ([#1277](https://github.com/apliteni/apliteni-ui/pull/1277))', ['Dropdown', 'QuerySearch']],
+    ],
+  },
+  {
     v: '0.265.0', date: '2026-12-30',
     changes: [
       ['changed', 'A cut dropdown option keeps its height, and a readout shows its full text on hover, on keyboard focus and on a long press. ([#1275](https://github.com/apliteni/apliteni-ui/pull/1275))', ['Dropdown', 'Popover', 'QuerySearch']],

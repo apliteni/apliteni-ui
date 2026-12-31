@@ -40,7 +40,7 @@
 
 <!-- rule: panel-error -->
 
-**Rule:** When the rows of a menu panel fail to load, set `error`. The panel then shows the message and Retry.
+**Rule:** When a menu panel's rows fail to load, set `error` to show the message and Retry.
 
 **Why:** Retry is a menu item that the arrows reach, and the focus stays in the panel.
 
@@ -56,9 +56,33 @@
 
 **Why:** The arrows reach the actions before the rows, and the focus stays in the panel when an action goes.
 
-**Do:** Show Notifications with Mark all read and Preferences at the end of the head.
+**Do:** End the Notifications head with Mark all read and Preferences.
 
 **Don't:** Put Mark all read under the rows.
+
+## Pin the one row that search must not hide
+
+<!-- rule: pinned-row -->
+
+**Rule:** Put a row that must stay available whatever the search says, such as Nobody, in `pinned`.
+
+**Why:** The search hides rows and the arrows walk only rows. A button in `footer` is reached by neither, so a keyboard reader cannot pick it.
+
+**Do:** Show Nobody in `pinned` under the people list of Transfer.
+
+**Don't:** Put a Nobody button in `footer`.
+
+## Give a product its logo, a person a photo
+
+<!-- rule: row-mark -->
+
+**Rule:** Set `avatar` on a row for a person and `logo` on a row for a product. Show the first letter when there is no image.
+
+**Why:** A square logo and a round photo tell the reader at once what kind of thing the row is.
+
+**Do:** Show Invoicer with its logo, and Formcraft with an F, in a product filter.
+
+**Don't:** Draw a product in an `avatar` ring.
 
 ## Mark unread rows
 
@@ -66,9 +90,9 @@
 
 **Rule:** In a panel that tracks read state, set `unread` on every row and give each row its time in `aside`.
 
-**Why:** An unread row then has a semibold title and the accent dot, and a screen reader hears “unread”.
+**Why:** An unread row has a semibold title and the accent dot, and a screen reader hears “unread”.
 
-**Do:** Set the two new events in semibold, each with its dot under its time.
+**Do:** Set the two new events in semibold, with a dot under each time.
 
 **Don't:** Show unread rows like read rows.
 

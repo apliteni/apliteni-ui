@@ -101,13 +101,24 @@ takes a `ghost` select, the quiet dropdown. When a dropdown must have a search f
 )}</Field>
 ```
 
-`items` is a list of rows. A row has `label`, and can have `value`, `description`, `icon`, `avatar`,
+`items` is a list of rows. A row has `label`, and can have `value`, `description`, `icon`, `avatar`, `logo`,
 `badge`, `muted`, `selected`, `disabled`, `aside` and `unread`. `'---'` is a separator. `sections` groups rows under
 group labels, with space before each next group. `header` and `footer` add content above and below
 the rows. `onSelect` gets the value and the row. `open`, `defaultOpen` and `onOpenChange` control
 the panel. `disabled` turns the trigger off: no keyboard stop, no panel and the disabled paint.
 `size="sm"` gives the trigger the [small control height](bars.md#toolbar), for a toolbar beside a small
 search field.
+
+**Pinned row.** `pinned` takes one row, such as Nobody, and keeps it under the list. The search never
+hides it. It is an option of the list and the last stop of the arrow keys. When no row matches, an arrow
+key goes to it. Enter, Space or a click picks it. With `multiple` it is one more row to check: it shows a
+checkbox, a pick calls `onSelect`, and the panel stays open with the focus inside it. When to use it:
+[Dropdown](../../guidelines/dropdown.md).
+
+**Product mark.** `logo: { key, name, src }` gives a row a square mark of the avatar size. With no image, or
+when the image does not load, the mark shows the first letter of `name` on a quiet square. The square
+stays visible in the panel and in the trigger, also under the pointer. The trigger of a select shows
+the mark of the chosen row. A row takes `avatar` or `logo`, not both.
 
 **Several values.** `multiple` lets the user check more than one row. Each row shows a checkbox and
 has the role `menuitemcheckbox`. You own the chosen rows: mark each one `selected`, and answer
@@ -127,7 +138,7 @@ each row is at least 44px high. When to use it: [Dropdown](../../guidelines/drop
 
 **Ghost trigger.** `ghost` draws the trigger with no edge and no ground at rest. It keeps the
 chevron, the focus ring and the invalid edge. Off, it draws no box and shows the off ink. In a field
-and as the first part of a table cell, its value starts on the column edge, and the pill hangs into
+and as the first part of a table cell, its value, or the mark before it, starts on the column edge, and the pill hangs into
 the room before it. The same holds where it starts a row: first in a toolbar, and on a phone first
 in the title-row tools, under a full-width toolbar field, or stacked in a card row. A setting row
 keeps its control beside the label. A trigger that a toolbar or a setting row wraps to a new line
@@ -189,6 +200,8 @@ A glyph trigger outside the page shell, such as a bell on a page, takes
   and no ground of its own. A destructive row turns `--pink` on hover and focus. In forced colours
   a separator stays a visible line, and the chosen row keeps the system highlight colours at rest,
   under the pointer and as the search cursor, and its focus ring takes the highlight text colour.
+  In forced colours the search cursor row, in the list or pinned, has a 2px edge in the highlight
+  colour. On a chosen row the mark is a 2px line in the highlight text colour, inside the fill.
 - A panel that scrolls shows the kit's scroll bar (see Scroll bars in
   [foundations](../foundations.md#scroll-bars)). Its track stops short of the rounded corners.
 

@@ -406,7 +406,8 @@ person on a board card, takes `alone`. Then it has the role `img`, and the name 
 name and its title.
 
 **Forced colours.** The fill goes, and the mark keeps a 1px edge in the text colour at the same size.
-The empty mark keeps its dashed ring. The mark with the name is one look among the facts of a row:
+The empty mark keeps its dashed ring. On a chosen dropdown row that is not disabled, the edge and the
+ring take the highlight text colour. The mark with the name is one look among the facts of a row:
 "Give each kind of fact its own look" in [Labels and titles](../../guidelines/labels-and-titles.md).
 
 ## Callout

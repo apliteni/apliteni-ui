@@ -43,6 +43,11 @@
 .ui-avatar img.is-loaded { opacity: 1; }
 .ui-avatar svg { inline-size: 62%; block-size: 62%; stroke: currentColor; fill: none; stroke-width: 2.5; }
 
+.ui-avatar--logo { border-radius: var(--radius-xs); background: var(--chip-neutral-fill); color: var(--text); }
+.ui-avatar--logo img { object-fit: contain; }
+.ui-avatar--logo:has(> img.is-loaded) { background: none; }
+.ui-avatar--logo:has(> img.is-loaded)::before { content: none; }
+
 /* No name: the user glyph on the kit's quiet fill. */
 .ui-avatar--anon { background: var(--surface-3); /* code-bg: inherit — a glyph, no text on it. */ /* muted-ink: glyph — a person with no name */ color: var(--muted); }
 /* No one: a dashed ring of the same size. */

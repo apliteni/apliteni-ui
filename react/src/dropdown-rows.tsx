@@ -1,6 +1,7 @@
 import { Fragment, useId, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { icon, dropdownValuesText } from '@apliteni/apliteni-ui';
 import { Avatar } from './primitives/Avatar';
+import { LogoMark } from './primitives/LogoMark';
 import { Button } from './primitives/Button';
 
 /**
@@ -34,16 +35,20 @@ export type DropdownBadge = string | { text: string; tone?: string };
 
 export type DropdownAvatar = { key?: string | number; name?: string | null; src?: string; empty?: boolean };
 
-export type DropdownItem = {
+export type DropdownLogo = { key: string; name: string; src?: string };
+
+export type DropdownItem = DropdownItemFields & (
+  | { avatar?: DropdownAvatar; logo?: undefined }
+  | { avatar?: undefined; logo?: DropdownLogo }
+);
+
+type DropdownItemFields = {
   label: string;
   /** The pick, as `onSelect` reports it and as `data-value` carries it. */
   value?: string | number;
   description?: string;
   /** A kit glyph name, drawn in the row's leading slot. */
   icon?: string;
-  /** A person's mark in the leading slot, in place of `icon`. `key` picks the hue, `name` the
-   *  letters, `src` a photo. `{ empty: true }` is the dashed ring of a "No one" row. */
-  avatar?: DropdownAvatar;
   badge?: DropdownBadge;
   /** A row that stays selectable but is no longer current, named by its state word, e.g.
    *  'Archived'. The word takes the badge slot in plain text, and the trigger shows it after
@@ -145,6 +150,12 @@ export function rowState(asOption: boolean, choice: boolean, selected: boolean, 
  *  row, which keeps its room, so a badge stays in place when its row is chosen (#1079). */
 const TICK = <Glyph name="check" className="ui-dropdown__tick" hidden />;
 
+const markOf = (item: DropdownItem | undefined, marked = false) => {
+  if (item?.logo) return <LogoMark key={item.logo.key} name={item.logo.name} src={item.logo.src} />;
+  if (item?.avatar) return <Avatar personKey={item.avatar.key} name={item.avatar.name} src={item.avatar.src} empty={item.avatar.empty} />;
+  return marked && <Avatar empty />;
+};
+
 /** What a row draws inside itself: the mark, the label and its description, the trailing parts.
  *  An unread row says so to a screen reader in its label; the dot is for the eye.
  *  `ticked` gives the row the check at its end: every option, and every row of a menu that has a choice. */
@@ -152,9 +163,7 @@ export function RowContent({ entry, ticked, box = false, sign }: { entry: Dropdo
   return (
     <>
       {box && <span className="ui-dropdown__box" aria-hidden="true" />}
-      {entry.avatar
-        ? <Avatar personKey={entry.avatar.key} name={entry.avatar.name} src={entry.avatar.src} empty={entry.avatar.empty} />
-        : entry.icon && <Glyph name={entry.icon} className="ui-dropdown__ic" />}
+      {markOf(entry) || (entry.icon && <Glyph name={entry.icon} className="ui-dropdown__ic" />)}
       <span className="ui-dropdown__main">
         <span className="ui-dropdown__label">{entry.label}{entry.unread && <span className="ui-sr">, unread</span>}</span>
         {entry.description && <span className="ui-dropdown__desc">{entry.description}</span>}
@@ -247,10 +256,6 @@ const mutedOf = (it: DropdownItem | undefined) => it?.muted?.trim() || '';
 /** The trigger's words for a chosen row: a muted row keeps its state word there too. */
 export const shownOf = (it: DropdownItem | undefined) => (mutedOf(it) ? `${it?.label} (${mutedOf(it)})` : it?.label);
 
-const markOf = (item: DropdownItem) => (item.avatar
-  ? <Avatar personKey={item.avatar.key} name={item.avatar.name} src={item.avatar.src} empty={item.avatar.empty} />
-  : <Avatar empty />);
-
 /** A select's hidden rows in a Field, which make its trigger as wide as its widest row. */
 export function FitRows({ rows, marked, placeholder }: { rows: DropdownItem[]; marked: boolean; placeholder: string }) {
   return (
@@ -262,7 +267,7 @@ export function FitRows({ rows, marked, placeholder }: { rows: DropdownItem[]; m
       {/* Each row once as its panel row draws it, with its badge, and a muted row once more
           as the trigger shows it, with its word. #888 */}
       {rows.map((item, index) => {
-        const mark = marked && markOf(item);
+        const mark = markOf(item, marked);
         const badge = mutedOf(item) || item.badge;
         return (
           <Fragment key={index}>
@@ -288,9 +293,7 @@ export function DropdownTriggerContent({ content, marked, chosen, checked, text 
   if (typeof content === 'string') return <span className="ui-dropdown__text">{content}</span>;
   if (content != null) return content;
   return <span className="ui-dropdown__line">
-    {marked && (chosen?.avatar
-      ? <Avatar personKey={chosen.avatar.key} name={chosen.avatar.name} src={chosen.avatar.src} empty={chosen.avatar.empty} />
-      : <Avatar empty />)}
+    {markOf(chosen, marked)}
     <TriggerValue checked={checked} text={text} placeholder={marked && !chosen} />
   </span>;
 }

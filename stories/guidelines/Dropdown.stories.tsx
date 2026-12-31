@@ -1,6 +1,6 @@
 // The shape of a rule: AGENTS.md#the-guidelines-collection
 import type { Meta, StoryObj } from '@storybook/react';
-import { GuidelinePage, noop } from '../_guideline';
+import { GuidelinePage, Typed, noop } from '../_guideline';
 import { Dropdown, type DropdownItem, type DropdownProps, type DropdownSection } from '../../react/src/Dropdown';
 import { EmptyState } from '../../react/src/EmptyState';
 import { Button } from '../../react/src/primitives/Button';
@@ -84,12 +84,29 @@ const Parts = ({ parts = true }: { parts?: boolean }) => <Panel head={{ title: '
     actions: [{ label: 'Accept', onClick: noop }, { label: 'Decline', variant: 'ghost', onClick: noop }] }, { ...EVENTS[2], unread: false, onArchive: noop }]
   : [{ ...INVITE, description: 'Open it to accept or decline.' }, { ...EVENTS[2], unread: false }]} />;
 
+const PEOPLE: DropdownItem[] = ['Avery Example', 'Jordan Okafor', 'Noor Haddad'].map(name => ({ label: name, value: name, avatar: { key: name, name } }));
+const Transfer = ({ pinned = true }: { pinned?: boolean }) =>
+  <div className="gl-stage gl-stage--menu"><Typed query="or">
+    <Dropdown variant="select" ariaLabel="Transfer to" items={PEOPLE} search={{ count: 3 }} open onOpenChange={noop} onSelect={noop}
+      {...(pinned ? { pinned: { label: 'Nobody', value: '', avatar: { empty: true } } }
+        : { footer: <div className="ui-dropdown__foot"><Button variant="ghost" size="sm">Nobody</Button></div> })} />
+  </Typed></div>;
+
+const PRODUCTS = [{ key: 'invoicer', name: 'Invoicer', src: 'demo-assets/demo-logo.svg' }, { key: 'formcraft', name: 'Formcraft' }];
+const Products = ({ mark }: { mark: 'logo' | 'avatar' }) =>
+  <div className="gl-stage gl-stage--menu">
+    <Dropdown variant="select" ariaLabel="Product" selectedValue="invoicer" open onOpenChange={noop} onSelect={noop}
+      items={PRODUCTS.map(product => ({ label: product.name, value: product.key, ...(mark === 'logo' ? { logo: product } : { avatar: product }) }))} />
+  </div>;
+
 const specimens = [
   { id: 'group-labels', do: () => <Picker />, dont: () => <Picker flat /> },
   { id: 'trigger-value', do: () => <Named />, dont: () => <Prefixed /> },
   { id: 'multiple', do: () => <Several />, dont: () => <OneEach /> },
   { id: 'panel-error', do: () => <Failed />, dont: () => <FailedAsEmpty /> },
   { id: 'panel-head', do: () => <Head />, dont: () => <ActionBelow /> },
+  { id: 'pinned-row', do: () => <Transfer />, dont: () => <Transfer pinned={false} /> },
+  { id: 'row-mark', do: () => <Products mark="logo" />, dont: () => <Products mark="avatar" /> },
   { id: 'unread-rows', do: () => <Unread />, dont: () => <Unread marked={false} /> },
   { id: 'row-parts', do: () => <Parts />, dont: () => <Parts parts={false} /> },
 ];

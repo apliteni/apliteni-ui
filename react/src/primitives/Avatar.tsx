@@ -18,13 +18,6 @@ export type AvatarProps = {
 // the name it stands for, so it is hidden from assistive technology.
 // why: docs/components/content-and-status.md#avatar
 export function Avatar({ personKey, name, src, size = 24, empty = false, alone = false }: AvatarProps) {
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
-  const inspectPhoto = useCallback((img: HTMLImageElement | null) => {
-    if (!img || !src || !img.complete) return;
-    if (img.naturalWidth > 0) setLoadedSrc(src);
-    else setFailedSrc(src);
-  }, [src]);
   const base = ['ui-avatar', size === 32 && 'ui-avatar--32', size === 48 && 'ui-avatar--48'];
   const cls = (...more: (string | false)[]) => [...base, ...more].filter(Boolean).join(' ');
   if (empty) return <span className={cls('ui-avatar--empty')} aria-hidden="true" />;
@@ -35,7 +28,19 @@ export function Avatar({ personKey, name, src, size = 24, empty = false, alone =
   return (
     <span className={cls(`ui-avatar--h${avatarHue(personKey ?? name)}`)} data-initials={letters.length} data-letters={letters}
       {...(alone ? { role: 'img', 'aria-label': name ?? undefined, title: name ?? undefined } : { 'aria-hidden': true })}>
-      {src && src !== failedSrc && <img ref={inspectPhoto} src={src} alt="" loading="lazy" className={loadedSrc === src ? 'is-loaded' : undefined} onLoad={() => setLoadedSrc(src)} onError={() => setFailedSrc(src)} />}
+      <Photo src={src} />
     </span>
   );
+}
+
+export function Photo({ src }: { src?: string }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const inspectPhoto = useCallback((img: HTMLImageElement | null) => {
+    if (!img || !src || !img.complete) return;
+    if (img.naturalWidth > 0) setLoadedSrc(src);
+    else setFailedSrc(src);
+  }, [src]);
+  if (!src || src === failedSrc) return null;
+  return <img ref={inspectPhoto} src={src} alt="" loading="lazy" className={loadedSrc === src ? 'is-loaded' : undefined} onLoad={() => setLoadedSrc(src)} onError={() => setFailedSrc(src)} />;
 }

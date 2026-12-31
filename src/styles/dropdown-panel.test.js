@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { splitSelectorList } from '../../scripts/lib/selector-list.js';
-import { AA_TEXT, colourOf, kitCssFor, ratio, substitute, tokensFor } from '../../stories/lib/contrast.js';
+import { AA_TEXT, colourOf, composite, kitCssFor, ratio, substitute, tokensFor } from '../../stories/lib/contrast.js';
 import { markup } from '../../stories/lib/react-markup.js';
 
 const CSS = readFileSync(new URL('./dropdown.css', import.meta.url), 'utf8');
@@ -163,6 +163,12 @@ test('a block bleeding through the panel reads the padding, never a number of it
       + '--ui-dropdown-pad',
     );
   }
+});
+
+test('the pinned row bleeds to the bottom edge at rest and while it sticks', () => {
+  const pinned = RULES.find((r) => r.selector === '.ui-dropdown__pinned');
+  assert.equal(decl(pinned, 'bottom'), BLEED, 'a sticky row stops at the padding, so a bottom of 0 lifts it 5px off the edge');
+  assert.ok(decl(pinned, 'margin').endsWith(BLEED));
 });
 
 // The caret is an L of two borders on a rotated square, so the ink is not the
@@ -433,6 +439,32 @@ test('the selected fill and the chosen row\'s ink clear the floors in every them
     cells++;
   }
   assert.equal(cells, 8, `measured ${cells} cells, not 8`);
+});
+
+test('the square of a letter logo clears 1.1:1 on each ground of the panel and the trigger', () => {
+  const avatar = rules(readFileSync(new URL('./avatar.css', import.meta.url), 'utf8'));
+  const logo = avatar.find((r) => r.selector === '.ui-avatar--logo');
+  for (const theme of ['light', 'dark']) {
+    const vars = tokensFor(theme);
+    const paint = (value) => colourOf(value, vars);
+    for (const name of ['--bg', '--surface', '--surface-3', '--bg-elevated', '--float-row-fill', '--surface-2']) {
+      const ground = paint(`var(${name})`);
+      const square = composite(paint(decl(logo, 'background')), ground);
+      assert.ok(ratio(square, ground) >= 1.1, `${theme}: the square is ${ratio(square, ground).toFixed(3)}:1 on ${name}`);
+      assert.ok(ratio(paint(decl(logo, 'color')), square) >= AA_TEXT, `${theme}: the letter fails on ${name}`);
+    }
+  }
+});
+
+test('forced colours put one edge on the search cursor row, and draw the marks of a chosen row in HighlightText', () => {
+  const forced = sheet().filter((rule) => rule.conditionText === '(forced-colors: active)').flatMap((rule) => [...rule.cssRules]);
+  const of = (selector) => forced.find((rule) => rule.selectorText === selector)?.style;
+  assert.equal(of('.ui-dropdown__item.is-active')?.border, '2px solid highlight');
+  assert.equal(of('.ui-dropdown__item.is-active').padding, 'calc(var(--space-3) - 2px)', 'the edge moves the text');
+  const chosen = of('.ui-dropdown__item.is-selected.is-active:not(:focus-visible)');
+  assert.equal(chosen?.outline, 'var(--ring-width) solid HighlightText', 'the cursor on a chosen row meets its Highlight ground');
+  assert.equal(chosen.outlineOffset, 'var(--ring-scroll-offset)', 'the cursor on a chosen row is not inside the fill');
+  assert.equal(of('.ui-dropdown__item.is-selected:not(.is-disabled) .ui-avatar')?.borderColor, 'highlighttext', 'the edge of a mark meets the Highlight ground of the chosen row');
 });
 
 test('the check is neutral ink at rest, the chosen row\'s ink when chosen, never the accent', () => {

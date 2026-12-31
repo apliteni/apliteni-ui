@@ -263,7 +263,8 @@ test('nothing is left for forced colours to correct', () => {
 // Forced colours drops the fill that shows a press or a card's hover, so a pressed control and a
 // hovered card draw a Highlight outline instead (#1063). The rule names :active or :hover and
 // stays off the focus ring through :not(:focus-visible), so a focused control keeps one indicator.
-const PRESS_SIGN = /:(?:active|hover)/;
+// Why: a border on a chosen row meets the panel, so its search cursor is an outline inside the fill.
+const PRESS_SIGN = /:(?:active|hover)|\.is-selected\.is-active/;
 const SELECTION = /\.is-(?:active|current|selected)|\[aria-(?:pressed|selected)="true"\]/;
 
 // Selection can need a mark when the browser replaces fills. Those rules must
@@ -559,11 +560,13 @@ test('rejects a second forced-colors block that drops a region\'s indicator', ()
 // A press sign that does not step aside for the focus ring is a second indicator, so it is not
 // let through by the press allowance.
 test('rejects a press sign that can replace the focus ring', () => {
-  const mutated = `${source}\n@media (forced-colors: active) {\n`
-    + '  .ui-btn:active { outline: 2px solid Highlight; }\n}\n';
-  assert.throws(() => checkForcedColors(mutated, 'light'),
-    /a forced-colors block touching a focus indicator was added or removed/);
-  assert.throws(() => checkForcedFocus(mutated), /replace the focus ring/);
+  for (const selector of ['.ui-btn:active', '.ui-dropdown__item.is-selected.is-active']) {
+    const mutated = `${source}\n@media (forced-colors: active) {\n`
+      + `  ${selector} { outline: 2px solid Highlight; }\n}\n`;
+    assert.throws(() => checkForcedColors(mutated, 'light'),
+      /a forced-colors block touching a focus indicator was added or removed/);
+    assert.throws(() => checkForcedFocus(mutated), /replace the focus ring/);
+  }
 });
 
 // The escape round r1's review found, now rejected. A card that grows a 3px border

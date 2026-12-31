@@ -82,7 +82,7 @@ export { ProposedValue } from './ProposedValue';
 export type { ProposedValueProps } from './ProposedValue';
 export type {
   DropdownProps, DropdownItem, DropdownEntry, DropdownSection, DropdownSeparator,
-  DropdownBadge, DropdownRowProps, DropdownSearch, DropdownAvatar,
+  DropdownBadge, DropdownRowProps, DropdownSearch, DropdownAvatar, DropdownLogo,
   DropdownError, DropdownHead, DropdownHeadAction, DropdownRowAction,
 } from './Dropdown';
 export { Coachmark } from './Coachmark';

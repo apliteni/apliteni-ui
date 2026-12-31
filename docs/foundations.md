@@ -338,7 +338,7 @@ An empty-state explanation is not an empty slot. A keyboard shortcut is language
 not a status. Generic badges use body ink. Archive and disabled variants keep their state
 ink. A dropdown badge asks for state ink with `tone: 'state'`. A neutral chip uses
 `--chip-neutral-fill`, a low-alpha muted wash. Badge, pill, dropdown chip and archived
-version badge all use that token when the tone carries no verdict. The wash leaves its
+version badge all use that token when the tone carries no verdict. So does the letter mark of a product. The wash leaves its
 ground in the same direction as status chip fills. It is lighter in dark and darker in light.
 Its text still clears 4.5:1. The theme alphas differ because muted ink differs between themes.
 The neutral fill separates from a card by about 1.22:1 in dark and 1.20:1 in light.
