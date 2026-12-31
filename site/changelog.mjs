@@ -2,7 +2,7 @@ export const RELEASES = [
   {
     v: '0.268.0', date: '2026-12-31',
     changes: [
-      ['added', 'The chart guidelines say that a grid of daily counts has no legend, and that hover, tap and keyboard focus open the exact count of a day. ([#PRNUM](https://github.com/apliteni/apliteni-ui/pull/PRNUM))', ['Guidelines']],
+      ['added', 'The chart guidelines say that a grid of daily counts has no legend, and that hover, tap and keyboard focus open the exact count of a day. ([#1281](https://github.com/apliteni/apliteni-ui/pull/1281))', ['Guidelines']],
     ],
   },
   {
