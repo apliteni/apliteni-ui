@@ -142,7 +142,7 @@ const DAY = 86_400_000;
 const ORDERS = Array.from({ length: 70 }, (_, i) => (i % 7 > 4 ? i % 3 : (i * 7) % 11 + (i % 5)));
 const OPEN_DAY = 52;
 const ORDERS_TOTAL = ORDERS.reduce((sum, count) => sum + count, 0);
-const CELL = 16, STEP = 24, GRID_X = 36, GRID_Y = 20;
+const CELL = 16, STEP = 24, GRID_X = 36, GRID_Y = 20, RING = 3;
 const shade = (count: number) => (count === 0 ? 0 : Math.min(4, Math.ceil(count / 4)));
 const dateOf = (i: number) => new Date(GRID_START + i * DAY);
 const MONTH = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
@@ -150,6 +150,7 @@ const FULL_DAY = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numer
 const DayGridCard = ({ legend = false }: { legend?: boolean }) => {
   const weeks = ORDERS.length / 7;
   const monthOf = (week: number) => MONTH.format(dateOf(week * 7));
+  const openX = GRID_X + Math.floor(OPEN_DAY / 7) * STEP, openY = GRID_Y + (OPEN_DAY % 7) * STEP;
   return <Card title="Orders per day" level={3}><p className="gh-figure">{ORDERS_TOTAL} orders</p>
     <Host>
       <svg className="ch-chart" width={GRID_X + weeks * STEP} height={GRID_Y + 7 * STEP} role="img"
@@ -158,11 +159,12 @@ const DayGridCard = ({ legend = false }: { legend?: boolean }) => {
           && <text key={week} className="gg-name" x={GRID_X + week * STEP} y={12}>{monthOf(week)}</text>)}
         {[['Mon', 0], ['Wed', 2], ['Fri', 4]].map(([name, row]) =>
           <text key={name} className="gg-name" x={0} y={GRID_Y + Number(row) * STEP + 12}>{name}</text>)}
-        {ORDERS.map((count, i) => <rect key={i} className={`gg-day gg-day--${shade(count)}${i === OPEN_DAY ? ' is-on' : ''}`}
+        {ORDERS.map((count, i) => <rect key={i} className={`gg-day gg-day--${shade(count)}`}
           x={GRID_X + Math.floor(i / 7) * STEP} y={GRID_Y + (i % 7) * STEP} width={CELL} height={CELL} rx={3} />)}
+        <rect className="gg-open" x={openX - RING} y={openY - RING} width={CELL + 2 * RING} height={CELL + 2 * RING} rx={6} />
       </svg>
       <TipPicture label={FULL_DAY.format(dateOf(OPEN_DAY))} value={`${ORDERS[OPEN_DAY]} orders`}
-        x={GRID_X + Math.floor(OPEN_DAY / 7) * STEP + CELL / 2} y={GRID_Y + (OPEN_DAY % 7) * STEP} />
+        x={openX + CELL / 2} y={openY - RING} />
     </Host>
     {legend && <div className="gg-key">Less{[0, 1, 2, 3, 4].map(step =>
       <svg key={step} width={CELL} height={CELL} aria-hidden="true"><rect className={`gg-day gg-day--${step}`} width={CELL} height={CELL} rx={3} /></svg>)}More</div>}

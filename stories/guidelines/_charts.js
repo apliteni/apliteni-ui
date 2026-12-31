@@ -40,7 +40,7 @@ export const SPEC_CSS = `${CHART_CSS}
     .gg-day--2 { fill: color-mix(in srgb, var(--accent) 55%, var(--surface)); }
     .gg-day--3 { fill: color-mix(in srgb, var(--accent) 78%, var(--surface)); }
     .gg-day--4 { fill: var(--accent); }
-    .gg-day.is-on { stroke: var(--strong); stroke-width: 2; }
+    .gg-open { fill: none; stroke: var(--strong); stroke-width: 2; }
     .gg-key { display: flex; align-items: center; gap: var(--space-1); margin-top: var(--space-3);
       font-size: var(--text-xs); color: var(--text); }
     .gh-room { padding-top: var(--space-16); }

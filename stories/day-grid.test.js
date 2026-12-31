@@ -32,19 +32,29 @@ function readGrids() {
     canvas.fillRect(0, 0, 1, 1);
     return [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3);
   };
+  const clearance = (boxes, ring, half) => {
+    const sides = (a, b) => [a.x - b.x, a.y - b.y, b.x + b.width - a.x - a.width, b.y + b.height - a.y - a.height];
+    const isInside = (box) => sides(box, ring).every((side) => side > 0);
+    const apart = (box) => Math.max(box.x - ring.x - ring.width, ring.x - box.x - box.width, box.y - ring.y - ring.height, ring.y - box.y - box.height);
+    return {
+      held: boxes.filter(isInside).length,
+      gap: Math.min(...boxes.map((box) => (isInside(box) ? Math.min(...sides(box, ring)) : apart(box)) - half)),
+    };
+  };
   const section = document.getElementById('day-grid-no-legend').closest('section');
   return [...section.querySelectorAll('.gd-stage')].map((stage) => {
     const svg = stage.querySelector('svg.ch-chart');
     const card = stage.querySelector('.ui-card');
     const days = [...svg.querySelectorAll('.gg-day')];
-    const open = svg.querySelector('.is-on');
+    const open = svg.querySelector('.gg-open');
+    const ring = open.getBBox(), half = parseFloat(getComputedStyle(open).strokeWidth) / 2;
     const name = getComputedStyle(svg.querySelector('.gg-name'));
     const box = svg.getBoundingClientRect(), frame = card.getBoundingClientRect();
     return {
       days: days.map((day) => { const b = day.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }),
       shades: [0, 1, 2, 3, 4].map((step) => rgb(getComputedStyle(svg.querySelector(`.gg-day--${step}`)).fill)),
       card: rgb(getComputedStyle(card).backgroundColor),
-      outline: { colour: rgb(getComputedStyle(open).stroke), width: parseFloat(getComputedStyle(open).strokeWidth), day: rgb(getComputedStyle(open).fill) },
+      outline: { colour: rgb(getComputedStyle(open).stroke), width: half * 2, ...clearance(days.map((day) => day.getBBox()), ring, half) },
       name: { colour: rgb(name.fill), size: parseFloat(name.fontSize) },
       figure: stage.querySelector('.gh-figure')?.textContent ?? '',
       label: svg.getAttribute('aria-label'),
@@ -59,14 +69,15 @@ function rulesOf(grid) {
   grid.days.forEach(([x, y], i) => grid.days.slice(i + 1).forEach(([u, v]) => { pitch = Math.min(pitch, Math.hypot(x - u, y - v)); }));
   const { shades, card, outline, name } = grid;
   const next = shades.slice(1).map((shade, i) => ratio(shade, shades[i]));
-  const outlineOn = [ratio(outline.colour, outline.day), ratio(outline.colour, card)];
+  const outlineOn = { shades: shades.map((shade) => ratio(outline.colour, shade)), card: ratio(outline.colour, card) };
+  const outlineReads = outlineOn.card >= 3 && (outline.gap >= 2 || outlineOn.shades.every((r) => r >= 3));
   const nameOnCard = ratio(name.colour, card);
   const total = grid.figure.match(/\d+/)?.[0];
   return {
     target: { value: Math.round(pitch * 100) / 100, pass: grid.days.length === DAYS && pitch >= 24 },
     order: { value: { onCard: shades.map((shade) => ratio(shade, card)), next },
       pass: shades.every((shade, i) => i === 0 || ratio(shade, card) > ratio(shades[i - 1], card)) && next.every((step) => step >= 1.2) },
-    outline: { value: { onDay: outlineOn[0], onCard: outlineOn[1], width: outline.width }, pass: outline.width >= 2 && outlineOn.every((r) => r >= 3) },
+    outline: { value: { onShades: outlineOn.shades, onCard: outlineOn.card, width: outline.width, gap: outline.gap }, pass: outline.held === 1 && outline.width >= 2 && outlineReads },
     names: { value: { contrast: nameOnCard, size: name.size }, pass: nameOnCard >= 4.5 && name.size >= 12 },
     figure: { value: grid.figure, pass: Boolean(total) && grid.label.includes(total) },
     inside: { value: grid.inside, pass: grid.inside },
@@ -77,7 +88,8 @@ const broken = (rules) => Object.keys(rules).filter((id) => !rules[id].pass);
 const MUTATIONS = [
   ['target', 'svg.ch-chart { transform: scale(.8); }'],
   ['order', '.gg-day--3 { fill: var(--surface-3) !important; }'],
-  ['outline', '.gg-day.is-on { stroke: var(--surface) !important; }'],
+  ['outline', '.gg-open { stroke: var(--surface) !important; }'],
+  ['outline', '.gg-open { stroke-width: 6 !important; }'],
   ['names', '.gg-name { fill: var(--surface-3) !important; }'],
   ['inside', 'svg.ch-chart { width: 2000px !important; max-width: none !important; }'],
 ];
