@@ -92,6 +92,18 @@
 
 **Except:** A line beside its figure in a table row.
 
+## Let a day grid explain itself
+
+<!-- rule: day-grid-no-legend -->
+
+**Rule:** Give a grid of daily counts no legend. Open a day’s exact count on hover, tap and keyboard focus.
+
+**Why:** The shade shows an amount, not a status, and a stronger shade reads as more.
+
+**Do:** Name the months and weekdays. Use one Tab stop, then arrow keys between days.
+
+**Don't:** A key from Less to More.
+
 ## Compare up to three lines
 
 <!-- rule: compare-up-to-three-lines -->
@@ -194,4 +206,4 @@
 
 **Don't:** Require pointing at one of 365 daily points for its value.
 
-**Except:** Touch-screen focus without a tap must support screen-reader arrival; pointer detection must support laptop mouse hover, finger or pen tap, and keyboard focus restoration. Tab stops on chart marks remain undecided; the kit adds none.
+**Except:** Touch-screen focus without a tap must support screen-reader arrival; pointer detection must support laptop mouse hover, finger or pen tap, and keyboard focus restoration. Tab stops on other chart marks remain undecided; the kit adds none.

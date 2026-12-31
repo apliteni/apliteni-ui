@@ -1,5 +1,11 @@
 export const RELEASES = [
   {
+    v: '0.268.0', date: '2026-12-31',
+    changes: [
+      ['added', 'The chart guidelines say that a grid of daily counts has no legend, and that hover, tap and keyboard focus open the exact count of a day. ([#PRNUM](https://github.com/apliteni/apliteni-ui/pull/PRNUM))', ['Guidelines']],
+    ],
+  },
+  {
     v: '0.267.0', date: '2026-12-31',
     changes: [
       ['added', 'Three chart tints, `--heat-1`, `--heat-2` and `--heat-3`, mark the high months of a row in a table of amounts by month. ([#1279](https://github.com/apliteni/apliteni-ui/pull/1279))', ['DataTable', 'Guidelines']],
