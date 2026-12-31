@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { env } from 'node:process';
 import path from 'node:path';
@@ -11,6 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const built = path.join(root, 'storybook-static');
 const css = [...readFileSync(path.join(root, 'src/index.css'), 'utf8').matchAll(/@import "(.+?)";/g)]
   .map(([, file]) => readFileSync(path.join(root, 'src', file), 'utf8')).join('\n');
+const evidence = path.join(root, 'ui-evidence/report.json');
 const mode = env.MONTH_TINTS;
 const skip = !mode && 'set MONTH_TINTS=1, or MONTH_TINTS=phone';
 const STEPS = ['--heat-1', '--heat-2', '--heat-3'];
@@ -109,28 +110,108 @@ const RUNS = [
 ];
 
 const readPage = () => {
-  const table = document.querySelector('.gdt-months .ui-table');
+  const card = document.querySelector('.gdt-months');
+  const table = card.querySelector('.ui-table');
   const frame = table.closest('.ui-table-scroll');
   const probe = document.createElement('i');
-  table.closest('.ui-card').append(probe);
-  const paint = (name) => { probe.style.background = `var(${name})`; return getComputedStyle(probe).backgroundColor; };
-  const fills = { selected: paint('--selected-fill'), hover: paint('--surface-2') };
+  probe.style.forcedColorAdjust = 'none';
+  card.append(probe);
+  const paint = (value) => { probe.style.background = value; return getComputedStyle(probe).backgroundColor; };
+  const shade = (name) => { probe.style.boxShadow = `inset 0 0 0 100vmax var(${name})`; return getComputedStyle(probe).boxShadow; };
+  const size = (name) => { probe.style.fontSize = `var(${name})`; return getComputedStyle(probe).fontSize; };
+  const steps = ['heat-1', 'heat-2', 'heat-3'];
+  const fills = { selected: paint('var(--selected-fill)'), hover: paint('var(--surface-2)'), highlight: paint('Highlight') };
+  const inks = { selected: paint('var(--selected-ink)'), highlight: paint('HighlightText'), body: paint('var(--text)') };
+  const wantedTints = steps.map((name) => shade(`--${name}`));
+  const smallRank = size('--text-sm');
   probe.remove();
-  const cell = (mark) => { const s = getComputedStyle(table.querySelector(`td:has(> .gdt-${mark})`)); return { fill: s.backgroundColor, shadow: s.boxShadow }; };
+  const cell = (mark) => {
+    const el = table.querySelector(`td:has(> .gdt-${mark})`);
+    const s = getComputedStyle(el);
+    return { fill: s.backgroundColor, ink: getComputedStyle(el.firstElementChild).color, shadow: s.boxShadow };
+  };
+  const pickedRow = table.querySelector('tr:has(.gdt-picked)');
+  const px = (n) => Math.round(n * 100) / 100;
+  const textOf = (el) => { const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect(); };
+  const normal = table.cloneNode(true);
+  normal.classList.remove('ui-table--dense');
+  frame.after(normal);
+  const normalSize = getComputedStyle(normal.querySelector('td')).fontSize;
+  normal.remove();
   return {
     sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     cls: window.__cls ?? 0,
     fixed: [...document.querySelectorAll('body *')].filter((el) => getComputedStyle(el).position === 'fixed' && el.getClientRects().length)
       .map((el) => { const r = el.getBoundingClientRect(); return [r.left, r.top]; }),
     fills,
-    tints: ['heat-1', 'heat-2', 'heat-3'].map((mark) => cell(mark).shadow),
+    inks,
+    tints: steps.map((mark) => cell(mark).shadow),
+    wantedTints,
     picked: cell('picked'),
+    pickedRow: { hovered: pickedRow.matches(':hover'), fill: getComputedStyle(pickedRow.cells[0]).backgroundColor },
     held: getComputedStyle(table.querySelector('tr:has(.gdt-hovering) > td')).backgroundColor,
     overflows: frame.scrollWidth > frame.clientWidth + 1,
     scrolled: frame.scrollLeft,
     focused: document.activeElement === frame,
+    tableWidth: table.offsetWidth,
+    frameWidth: frame.clientWidth,
+    frameScrolls: ['auto', 'scroll'].includes(getComputedStyle(frame).overflowX),
+    density: { cells: [...new Set([...table.querySelectorAll('td')].map((el) => getComputedStyle(el).fontSize))], smallRank, normalSize },
+    units: [...card.querySelectorAll('.ui-value__unit')].filter((el) => el.getClientRects().length).map((el) => {
+      const s = getComputedStyle(el);
+      return { text: el.textContent, ink: s.color, size: s.fontSize, labelSize: getComputedStyle(el.parentElement).fontSize };
+    }),
+    columns: [...table.tHead.rows[0].cells].map((head, i) => {
+      const cells = [...table.rows].map((row) => {
+        const el = row.cells[i];
+        const s = getComputedStyle(el);
+        const text = textOf(el);
+        return {
+          text: el.textContent,
+          align: s.textAlign,
+          numerals: s.fontVariantNumeric,
+          gap: px(el.getBoundingClientRect().right - parseFloat(s.paddingRight) - text.right),
+          need: text.width + parseFloat(s.paddingLeft) + parseFloat(s.paddingRight),
+        };
+      });
+      return {
+        label: head.textContent,
+        width: px(head.getBoundingClientRect().width),
+        need: px(Math.max(...cells.map((c) => c.need))),
+        cells: cells.map(({ need, ...rest }) => rest),
+      };
+    }),
   };
 };
+
+function rulesOf(now) {
+  const months = now.columns.slice(1);
+  return {
+    surface: { value: { tints: now.tints, tokens: now.wantedTints },
+      pass: new Set(now.tints).size === 3 && now.tints.every((tint, i) => tint === now.wantedTints[i]) },
+    'selected-fill': { value: { ...now.picked, token: now.fills.selected },
+      pass: now.picked.fill === now.fills.selected && now.picked.ink === now.inks.selected && now.picked.shadow === 'none' },
+    units: { value: { shown: now.units, bodyInk: now.inks.body },
+      pass: now.units.length === 1 && now.units[0].text === 'EUR' && now.units[0].ink === now.inks.body
+        && parseFloat(now.units[0].size) < parseFloat(now.units[0].labelSize) },
+    numbers: { value: months.map(({ label, cells }) => ({ label, cells })),
+      pass: months.length === 5 && months.every(({ cells }) => cells.length === 5 && cells.every((c, row) => c.align === 'right'
+        && Math.abs(c.gap) <= 1 && (row === 0 || c.numerals.includes('tabular-nums')))) },
+    density: { value: now.density, pass: now.density.cells.length === 1 && now.density.cells[0] === now.density.smallRank },
+    'content-width': { value: months.map(({ label, width, need }) => ({ label, width, need })),
+      pass: months.length === 5 && months.every(({ width, need }) => Math.abs(width - need) <= 1) },
+    overflow: { value: { table: now.tableWidth, frame: now.frameWidth, frameScrolls: now.frameScrolls, pageScrolls: now.sideways },
+      pass: !now.sideways && (now.tableWidth <= now.frameWidth || now.frameScrolls) },
+  };
+}
+const broken = (rules) => Object.keys(rules).filter((id) => !rules[id].pass);
+
+function record(part, value) {
+  mkdirSync(path.dirname(evidence), { recursive: true });
+  const report = existsSync(evidence) ? JSON.parse(readFileSync(evidence, 'utf8')) : {};
+  report.monthTable = { ...report.monthTable, [part]: value };
+  writeFileSync(evidence, `${JSON.stringify(report, null, 2)}\n`);
+}
 
 async function step(page, name, before, forced) {
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
@@ -143,10 +224,13 @@ async function step(page, name, before, forced) {
   assert.equal(now.picked.shadow, 'none', `${name}: the selected cell shows a tint`);
   if (forced) {
     assert.deepEqual(now.tints, ['none', 'none', 'none'], `${name}: forced colours keep a tint`);
+    assert.equal(now.picked.fill, now.fills.highlight, `${name}: the selected cell is not filled with Highlight`);
+    assert.equal(now.picked.ink, now.inks.highlight, `${name}: the selected amount is not in HighlightText`);
   } else {
     assert.equal(new Set(now.tints).size, 3, `${name}: the three steps are not three tints`);
-    assert.ok(now.tints.every((shadow) => shadow.includes('inset')), `${name}: a high month shows no tint`);
+    assert.deepEqual(now.tints, now.wantedTints, `${name}: a high month has another tint`);
     assert.equal(now.picked.fill, now.fills.selected, `${name}: the selected cell has another fill`);
+    assert.equal(now.picked.ink, now.inks.selected, `${name}: the selected amount has another ink`);
     assert.equal(now.held, now.fills.hover, `${name}: the held row has another fill`);
   }
   return now;
@@ -174,10 +258,9 @@ async function walk(page, name, { key, tap, forced }) {
   assert.ok(state.focused, `${name}: Escape moved the focus off the table`);
 }
 
-test('the table by month keeps its tints, its selected cell and its place on each device', { skip }, async () => {
+async function withStory(use) {
   const browser = await launch();
   let serve = null;
-  let walked = 0;
   try {
     assert.ok(env.UI_WEB_VITALS && existsSync(env.UI_WEB_VITALS), 'point UI_WEB_VITALS at web-vitals/dist/web-vitals.iife.js');
     assert.ok(existsSync(path.join(built, 'iframe.html')), 'storybook-static is not built: run `npm run build-storybook`');
@@ -186,31 +269,91 @@ test('the table by month keeps its tints, its selected cell and its place on eac
       serve.stdout.once('data', (d) => resolve(Number(String(d).trim())));
       serve.once('error', reject);
     });
-    const jobs = matrix().flatMap(([device, options]) => RUNS.map((run) => [device, options, run]));
-    const count = jobs.length;
-    const worker = async () => {
-      for (let job = jobs.shift(); job; job = jobs.shift()) {
-        const [device, options, [how, theme, media]] = job;
-        assert.ok(options, `${device}: Playwright has no such device`);
-        const ctx = await browser.newContext({ ...options, ...media, timezoneId: 'UTC' });
-        try {
-          const page = await ctx.newPage();
-          await page.goto(`http://127.0.0.1:${port}/iframe.html?id=guidelines-dense-tables--dense-tables&viewMode=story&globals=theme:${theme}`, { waitUntil: 'load' });
-          await page.locator('.gdt-months .ui-table').waitFor();
-          await page.evaluate(() => document.fonts.ready.then(() => undefined));
-          await page.addScriptTag({ path: env.UI_WEB_VITALS });
-          await page.evaluate(() => window.webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true }));
-          await walk(page, `${device}, ${how}`, { key: how.startsWith('key'), tap: options.hasTouch, forced: Boolean(media.forcedColors) });
-          walked += 1;
-        } finally {
-          await ctx.close();
-        }
+    await use(async (options, theme, visit) => {
+      const ctx = await browser.newContext({ ...options, timezoneId: 'UTC' });
+      try {
+        const page = await ctx.newPage();
+        await page.goto(`http://127.0.0.1:${port}/iframe.html?id=guidelines-dense-tables--dense-tables&viewMode=story&globals=theme:${theme}`, { waitUntil: 'load' });
+        await page.locator('.gdt-months .ui-table').waitFor();
+        await page.evaluate(() => document.fonts.ready.then(() => undefined));
+        await page.addScriptTag({ path: env.UI_WEB_VITALS });
+        await page.evaluate(() => window.webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true }));
+        await visit(page);
+      } finally {
+        await ctx.close();
       }
-    };
-    await Promise.all(Array.from({ length: 4 }, worker));
-    assert.equal(walked, count, 'a device was not walked');
+    });
   } finally {
     await browser.close();
     serve?.kill();
   }
-});
+}
+
+test('the selected cell keeps its fill while the pointer is on its row, in both themes and in forced colours', { skip }, () => withStory(async (open) => {
+  const seen = [];
+  for (const theme of ['light', 'dark']) {
+    for (const forced of [false, true]) {
+      const name = `${theme}${forced ? ', forced colours' : ''}, hover on Bluebell Supply`;
+      await open({ viewport: { width: 1280, height: 800 }, ...(forced ? { forcedColors: 'active' } : {}) }, theme, async (page) => {
+        const before = await step(page, `${name}, before`, null, forced);
+        await page.locator('.gdt-months tr:has(.gdt-picked) td').first().hover();
+        const now = await step(page, name, before, forced);
+        assert.ok(now.pickedRow.hovered, `${name}: the pointer is not on the row`);
+        if (!forced) assert.equal(now.pickedRow.fill, now.fills.hover, `${name}: the row shows no hover fill`);
+        seen.push({ theme, forced, row: now.pickedRow, rest: before.picked, hovered: now.picked,
+          wanted: forced ? { fill: now.fills.highlight, ink: now.inks.highlight } : { fill: now.fills.selected, ink: now.inks.selected } });
+      });
+    }
+  }
+  assert.equal(seen.length, 4, 'a theme or a colour mode was not read');
+  record('selectedCell', seen);
+}));
+
+const MUTATIONS = [
+  ['surface', 'td:has(> .gdt-heat-1) { box-shadow: inset 0 0 0 100vmax var(--heat-2) !important; }'],
+  ['selected-fill', 'td:has(> .gdt-picked) { background: var(--surface-2) !important; }'],
+  ['units', '.ui-value__unit { color: var(--muted) !important; }'],
+  ['units', '.ui-value__unit { display: none !important; }'],
+  ['numbers', 'th { text-align: left !important; }'],
+  ['numbers', 'td { text-align: left !important; }'],
+  ['numbers', 'td { font-variant-numeric: normal !important; }'],
+  ['density', 'td { font-size: var(--text-xs) !important; }'],
+  ['content-width', '.ui-table { width: 800px !important; max-width: none !important; }'],
+  ['overflow', '.ui-table-scroll { overflow: visible !important; } .ui-table { width: 800px !important; max-width: none !important; }'],
+];
+
+test('the table by month keeps each Dense tables rule that it touches, and each check refuses a wrong value', { skip }, () => withStory(async (open) => {
+  const sizes = [];
+  await Promise.all([[390, 844], [820, 1180], [1280, 800]].flatMap(([width, height]) => ['light', 'dark'].map((theme) =>
+    open({ viewport: { width, height } }, theme, async (page) => {
+      const name = `${width}x${height}, ${theme}`;
+      const rules = rulesOf(await page.evaluate(readPage));
+      assert.deepEqual(broken(rules).map((id) => [id, rules[id].value]), [], `${name}: a rule is broken`);
+      if (width === 1280) assert.ok(rules.overflow.value.table <= rules.overflow.value.frame, `${name}: the table is wider than its frame`);
+      for (const [id, wrong] of MUTATIONS) {
+        const style = await page.addStyleTag({ content: `.gdt-months { ${wrong} }` });
+        assert.ok(broken(rulesOf(await page.evaluate(readPage))).includes(id), `${name}: the ${id} check did not refuse ${wrong}`);
+        await style.evaluate((el) => el.remove());
+      }
+      sizes.push({ width, height, theme, rules });
+    }))));
+  assert.equal(sizes.length, 6, 'a size or a theme was not measured');
+  record('sizes', sizes.sort((a, b) => a.width - b.width || b.theme.localeCompare(a.theme)));
+}));
+
+test('the table by month keeps its tints, its selected cell and its place on each device', { skip }, () => withStory(async (open) => {
+  let walked = 0;
+  const jobs = matrix().flatMap(([device, options]) => RUNS.map((run) => [device, options, run]));
+  const count = jobs.length;
+  const worker = async () => {
+    for (let job = jobs.shift(); job; job = jobs.shift()) {
+      const [device, options, [how, theme, media]] = job;
+      assert.ok(options, `${device}: Playwright has no such device`);
+      await open({ ...options, ...media }, theme, (page) =>
+        walk(page, `${device}, ${how}`, { key: how.startsWith('key'), tap: options.hasTouch, forced: Boolean(media.forcedColors) }));
+      walked += 1;
+    }
+  };
+  await Promise.all(Array.from({ length: 4 }, worker));
+  assert.equal(walked, count, 'a device was not walked');
+}));

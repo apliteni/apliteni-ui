@@ -42,7 +42,11 @@ export const SPEC_CSS = `<style>
   .gdt-months td:has(> .gdt-heat-1) { box-shadow: inset 0 0 0 100vmax var(--heat-1); }
   .gdt-months td:has(> .gdt-heat-2) { box-shadow: inset 0 0 0 100vmax var(--heat-2); }
   .gdt-months td:has(> .gdt-heat-3) { box-shadow: inset 0 0 0 100vmax var(--heat-3); }
-  .gdt-months .ui-table tbody tr > td:has(> .gdt-picked) { background: var(--selected-fill); color: var(--selected-ink); }
+  /* Why: the kit's row hover sets the background of each cell, so the selected cell needs a stronger selector than that rule. */
+  .gdt-months.ui-card .ui-table-scroll > .ui-table.ui-table--hover tbody tr > td:has(> .gdt-picked) { background: var(--selected-fill); color: var(--selected-ink); }
+  @media (forced-colors: active) {
+    .gdt-months.ui-card .ui-table-scroll > .ui-table.ui-table--hover tbody tr > td:has(> .gdt-picked) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  }
   /* The kit removed the grey stripe from every table. The don't half paints it back. */
   .gdt-zebra tbody tr:nth-child(even) > td { background: var(--surface-2); }
   /* The don't half shrinks the type one rank, to the kit's unit size. */

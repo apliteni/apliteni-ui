@@ -81,7 +81,8 @@ const HIGH_MONTHS: Months[] = [
   { name: 'Ridge Ceramics', amounts: ['415', '390', '405', '400', '410'], marks: ['', '', '', '', ''] },
 ];
 const HighMonths = () => <Card className="gdt-months">
-  <DataTable<Months> dense scroll selectable={false} pager={false} caption="Payouts by month" scrollLabel="Payouts by month" rows={HIGH_MONTHS} columns={[
+  <h3 className="ui-card__title">Payouts by month<span className="ui-value__unit">EUR</span></h3>
+  <DataTable<Months> dense scroll selectable={false} pager={false} caption="Payouts by month, EUR" scrollLabel="Payouts by month" rows={HIGH_MONTHS} columns={[
     { key: 'name', label: 'Payee', render: (row) => <span className={row.name === 'Harbor and Pine' ? 'gdt-hovering' : undefined}>{row.name}</span> },
     ...['Jan', 'Feb', 'Mar', 'Apr', 'May'].map((month, i) => ({ key: month, label: month, num: true,
       render: (row: Months) => <span className={row.marks[i] ? `gdt-${row.marks[i]}` : undefined}>{row.amounts[i]}</span> })),

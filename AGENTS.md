@@ -523,13 +523,21 @@ Before opening a PR that changes the `--heat-*` tokens, the row hover of a table
 Dense tables guideline, run `npm run build-storybook`, then
 `UI_PLAYWRIGHT=… UI_WEB_VITALS=…/web-vitals.iife.js MONTH_TINTS=1 node --test stories/month-tints.test.js`.
 It reads the pixels of each tint on a hovered row in four table looks and both themes, and checks that a
-tint painted as a background image is refused. Then it opens the month table by key, by pointer or touch,
-and in reduced motion with forced colours. It checks the three tints, the selected cell, the held row, the
-focus, Escape, sideways scroll, layout shift and fixed elements. It runs at the 10 PR sizes, on the tablet
-in landscape, on the iPhone Duo inner screen of 890×626, and on the Galaxy Z Fold 7, Fold 7 Cover, Flip 7
-and Flip 7 Cover. `MONTH_TINTS=phone` runs the phone in portrait and landscape only. Set `UI_CHROME` when
-the Chromium of that Playwright is not installed. Report the result in the PR. CI skips this check because
-Playwright is not a dependency. It checks Chromium only, with the default accent.
+tint painted as a background image is refused. At 1280×800 it hovers the row of the selected cell. The cell
+must keep `--selected-fill` in both themes, and `Highlight` with `HighlightText` in forced colours. At
+390×844, 820×1180 and 1280×800, in both themes, it measures the tints, the selected cell, the unit, the right
+edge and the numerals of each amount, the type size, each month column, and the table and its frame. A wrong
+value of each one must fail. Then it opens the month table by key, by pointer or touch, and in reduced motion
+with forced colours. It checks the three tints, the selected cell, the held row, the focus, Escape, sideways
+scroll, layout shift and fixed elements. It runs at the 10 PR sizes, on the tablet in landscape, on the
+iPhone Duo inner screen of 890×626, and on the Galaxy Z Fold 7, Fold 7 Cover, Flip 7 and Flip 7 Cover.
+`MONTH_TINTS=phone` limits this device part to the phone in portrait and landscape. Set `UI_CHROME` when the
+Chromium of that Playwright is not installed.
+The walk adds its values to `ui-evidence/report.json` as `monthTable`. `node scripts/kit-rules.mjs` writes
+that file again, so run the walk after it. Report the result in the PR. CI skips this check because
+Playwright is not a dependency. It checks Chromium only, with the default accent. A dense cell is 13px and a
+cell of normal density is 15px. The check holds the month cells to 13px, `--text-sm`, the small text rank of
+the rule, and it records both sizes.
 
 ## Check the selection bar locally
 
