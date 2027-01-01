@@ -29,7 +29,7 @@ export type AccountWindowProps = {
 function ReaderLine({ text, className, panel }: { text: string; className: string; panel: RefObject<HTMLElement | null> }) {
   const { ref, cut } = useCutText<HTMLSpanElement>(text, panel);
   const line = <span className={`rx-account__line ${className}`} ref={ref} tabIndex={cut ? 0 : undefined}>{text}</span>;
-  return cut ? <Tooltip text={text} placement="bottom" control block>{line}</Tooltip> : line;
+  return cut ? <Tooltip text={text} control block>{line}</Tooltip> : line;
 }
 
 // Modal's shell and ./dialog's behaviour, with SidebarNav as the rail. A section is a place
