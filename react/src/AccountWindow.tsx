@@ -87,7 +87,7 @@ export function AccountWindow({
           <div className="rx-account__rail" ref={rail}>
             <div className="rx-account__who">
               <span className="rx-account__av"><Avatar personKey={reader.personKey} name={reader.name} src={reader.avatarSrc} size={32} /></span>
-              <span className="rx-account__reader">
+              <span className="rx-account__reader" data-tip-anchor="">
                 <ReaderLine className="rx-account__name" text={reader.name} panel={panel} />
                 <ReaderLine className="rx-account__email" text={reader.email} panel={panel} />
               </span>

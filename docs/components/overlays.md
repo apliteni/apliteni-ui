@@ -138,7 +138,9 @@ and the card are both white, so the line and the full height show the panel. The
 the strong ink on a quiet fill, with no accent. When the section changes, the pane
 mounts again, so a half-filled form does not follow the user. The rail is as wide as its section rows
 plus its padding, for a short and a long name or email. A name or email that does not fit ends with
-an ellipsis, and a readout shows its full text on hover and on keyboard focus.
+an ellipsis, and a readout shows its full text on hover and on keyboard focus. The readout opens above
+the two lines, or below them when the view has no room above, and covers neither line. Each cut line has a
+target at least 24px high. When the window itself has the focus, the ring is inside its edge.
 
 At 560px and below, the window floats with a gap on each side and takes the full height of the
 screen, so a section change does not change its height. On a phone the window opens on the section
@@ -176,7 +178,8 @@ words does not open, and it does not hold a tap.
 the pointer leaves. Within 300ms after one closes, the next opens at once. The readout is in the top
 layer, over a sticky cell. It stays inside the viewport, at least 8px from each edge, and moves with
 a scroll or a resize. A word that is longer than the readout, such as an email, breaks onto the next
-line. It never moves anything else on the page. On a touch screen, a tap opens the
+line. The readout opens above the mark, and below it when the view has no room above and more room
+below. A scroll region around the mark does not change the side. It never moves anything else on the page. On a touch screen, a tap opens the
 readout and does not also run the mark's action.
 
 **Keyboard and screen reader.** Keyboard focus opens the readout at once, and the trigger gets it as

@@ -5,6 +5,8 @@ export const RELEASES = [
       ['fixed', 'The navigation column of `AccountWindow` keeps one width for a short and a long name or email. ([#1283](https://github.com/apliteni/apliteni-ui/pull/1283))', ['AccountWindow']],
       ['fixed', 'In `AccountWindow`, a cut name or email ends with an ellipsis and shows its full text on hover and keyboard focus. ([#1283](https://github.com/apliteni/apliteni-ui/pull/1283))', ['AccountWindow']],
       ['fixed', 'A long word in a `Tooltip`, such as an email, breaks onto the next line and no longer sticks out of the box. ([#1283](https://github.com/apliteni/apliteni-ui/pull/1283))', ['Tooltip']],
+      ['fixed', 'A `Tooltip` in a scroll region opens above its mark when the screen has room there. Before, it opened below near the top of the region. ([#1283](https://github.com/apliteni/apliteni-ui/pull/1283))', ['Tooltip']],
+      ['fixed', 'When `AccountWindow` itself has the keyboard focus, it shows the kit focus ring. ([#1283](https://github.com/apliteni/apliteni-ui/pull/1283))', ['AccountWindow']],
     ],
   },
   {

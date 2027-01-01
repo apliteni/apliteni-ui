@@ -13,8 +13,7 @@ const TIP_GAP = 8;
  * ancestor whose overflow clips.
  * It then slides along the mark's edge to stay inside that box, no further than
  * it has to. A readout in the top layer, an open popover, is placed in the view's
- * coordinates. No ancestor can cut it there, so an ancestor too small to hold it
- * beside the mark, such as a cut table cell, does not bound it.
+ * coordinates. No ancestor can cut it there, so only the view bounds it.
  *
  * `flip` left true lets a side without room flip to the other when that side has
  * more. Pass false to keep the preferred side, as the day readout does so it never
@@ -32,12 +31,10 @@ export function placeTip(host: HTMLElement, mark: Element, tip: HTMLElement, pla
   // The readout keeps TIP_GAP from each edge of the view.
   const clip = { top: TIP_GAP, left: TIP_GAP, right: view.clientWidth - TIP_GAP, bottom: view.clientHeight - TIP_GAP };
   const layered = typeof tip.showPopover === 'function' && tip.matches(':popover-open');
-  for (let el: HTMLElement | null = host; el && el !== host.ownerDocument.body; el = el.parentElement) {
+  for (let el: HTMLElement | null = layered ? null : host; el && el !== host.ownerDocument.body; el = el.parentElement) {
     const style = getComputedStyle(el);
     // Overflow does not apply to an inline box.
     if (style.display === 'inline' || ![style.overflow, style.overflowX, style.overflowY].some(v => v && v !== 'visible')) continue;
-    // In the top layer, an ancestor too small to hold the readout cannot cut it.
-    if (layered && (el.clientWidth < tip.offsetWidth || el.clientHeight < mrect.height + gap + tip.offsetHeight)) continue;
     // The padding box clips, inside the border and a scroll bar.
     const edge = el.getBoundingClientRect();
     const top = edge.top + el.clientTop;

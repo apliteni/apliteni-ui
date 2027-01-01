@@ -214,17 +214,18 @@ it('slides inside the padding box of a clipping ancestor, not over its border', 
   expect(tip.style.getPropertyValue('--ui-tip-shift')).toBe('-26px');
 });
 
-it('opens in the top layer, in the view, and an ancestor too small to hold it does not bound it', () => {
+it.each([
+  ['an ancestor too small to hold it', { left: 100, top: 90, right: 160, bottom: 130 }],
+  ['a scroll region with room below the mark', { left: 100, top: 90, right: 600, bottom: 590 }],
+])('opens in the top layer, in the view, and %s does not bound it', (_what, box) => {
   const layer = stubPopover();
   try {
     const { trigger, tip } = mount();
     geometry(trigger, tip, 100);
-    // 60px wide: the 100px readout cannot fit, so the cut cell does not bound it.
-    clipper(trigger.parentElement!, { left: 100, top: 90, right: 160, bottom: 130 }, { left: 0, top: 0, width: 60, height: 40 });
+    clipper(trigger.parentElement!, box, { left: 0, top: 0, width: box.right - box.left, height: box.bottom - box.top });
     hover(trigger);
     expect(layer.show).toHaveBeenCalledTimes(1);
     expect(tip).not.toHaveClass('is-below');
-    // The view's coordinates. Bounded by the cell, the shift would be 20px.
     expect(tip.style.getPropertyValue('--ui-tip-x')).toBe('130px');
     expect(tip.style.getPropertyValue('--ui-tip-y')).toBe('100px');
     expect(tip.style.getPropertyValue('--ui-tip-shift')).toBe('0px');
@@ -291,6 +292,16 @@ it('anchors the inline readout to a nested anchor', () => {
   geometry(anchor, tip, 100);
   fireEvent.focus(anchor.parentElement!);
   expect(tip.style.getPropertyValue('--ui-tip-x')).toBe('130px');
+  expect(tip.style.getPropertyValue('--ui-tip-y')).toBe('100px');
+});
+
+it('anchors the readout to the block that holds the mark', () => {
+  const view = render(<div data-tip-anchor=""><p>First</p><Tooltip text="Full">Second</Tooltip></div>);
+  const mark = view.getByText('Second');
+  const tip = view.getByRole('tooltip', { hidden: true });
+  geometry(mark, tip, 120);
+  geometry(mark.closest('[data-tip-anchor]') as HTMLElement, tip, 100);
+  fireEvent.focus(mark);
   expect(tip.style.getPropertyValue('--ui-tip-y')).toBe('100px');
 });
 

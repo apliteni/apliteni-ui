@@ -199,10 +199,10 @@ test('every scroll region that takes the inward band takes its offset too', () =
   // 23 -> 25: #970 rings a row with parts on its band when its title has the focus, and its hung
   // Archive inward, for the same panel edge.
   // 26 -> 27: #1149 rings a rich-text table's scroll box inward, because it starts on the text edge.
-  assert.equal(scrollRules.length, 30,
+  assert.equal(scrollRules.length, 32,
     'scroll-ring consumer discovery changed; name the scroll region that was added or removed');
-  assert.equal(scrollRules.filter((r) => r.file.startsWith('react/')).length, 8,
-    'React\'s modal body, the picker\'s shortcut row, the account rail, the three-column page\'s columns, '
+  assert.equal(scrollRules.filter((r) => r.file.startsWith('react/')).length, 10,
+    'React\'s modal body, the picker\'s shortcut row, the account window, its rail and its cut lines, the three-column page\'s columns, '
     + 'the scrolling toast stack, the split layout\'s panes and the popover body and end control are not all among them, so the walk '
     + 'stopped reading react/src');
   assert.deepEqual(offsetProblems(scrollRules, '--ring-scroll'), []);
@@ -352,7 +352,7 @@ test('a focus rule draws the band and no second accent edge', () => {
   // 22 -> 23: #970 adds a menu panel's hung ghost buttons.
   // 23 -> 25: #970 adds a row with parts and its hung Archive.
   // 26 -> 27: #1149 adds a rich-text table's scroll box.
-  assert.equal(scrollRules.length, 30, 'scroll-ring consumer discovery changed');
+  assert.equal(scrollRules.length, 32, 'scroll-ring consumer discovery changed');
   assert.deepEqual(secondBands([...consumers, ...scrollRules]), []);
 });
 

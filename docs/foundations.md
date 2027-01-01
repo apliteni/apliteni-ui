@@ -791,6 +791,8 @@ large button the floor, put it in a toolbar. An extra-small wordless button draw
 Where a phone user taps it, use `size="sm"` or larger.
 A drawer title that its ellipsis cuts is a target too. Its layer reaches up and down to make 44.
 The title clips its own text, so the layer measures against the readout trigger around it.
+A cut name or email in the account window is a target too. The two lines share an edge, so each
+layer grows only away from the other line, and it stops at 24, not 44.
 A chart's trend draws 19 high. On a touch phone its row is at least 32 high, with or without
 a range menu, so its layer reaches 44 and stops at the figure above it.
 A stat band's change with a tooltip has no layer. On a touch phone it is a 44 by 44 target
