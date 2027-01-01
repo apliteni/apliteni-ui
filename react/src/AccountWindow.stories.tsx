@@ -100,3 +100,18 @@ export const Preferences: StoryObj<typeof AccountWindow> = {
     );
   },
 };
+
+export const LongReader: StoryObj<typeof AccountWindow> = {
+  name: 'Long name and email',
+  render: () => {
+    const [open, setOpen] = useState(true);
+    return (
+      <>
+        <Button variant="primary" onClick={() => setOpen(true)}>Account</Button>
+        <AccountWindow open={open} onClose={() => setOpen(false)} sections={sections}
+          reader={{ name: 'Maximiliana Alexandra Wintersommerwald-Hohenberg',
+            email: 'maximiliana.wintersommerwald.accounting.team@example.com', personKey: 'maximiliana' }} />
+      </>
+    );
+  },
+};

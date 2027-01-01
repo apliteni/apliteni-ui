@@ -10,6 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const built = path.join(root, 'storybook-static');
 const mode = env.ACCOUNT_WINDOW;
 const STORY = 'react-accountwindow--playground';
+const LONG_STORY = 'react-accountwindow--long-reader';
 
 const touch = { hasTouch: true, isMobile: true, deviceScaleFactor: 3 };
 const SIZES = [
@@ -55,10 +56,10 @@ const readPage = () => {
   };
 };
 
-async function open(browser, options, port) {
+async function open(browser, options, port, { story = STORY, theme = 'light' } = {}) {
   const ctx = await browser.newContext({ ...options, timezoneId: 'UTC' });
   const page = await ctx.newPage();
-  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${STORY}&viewMode=story&globals=theme:light`, { waitUntil: 'load' });
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${story}&viewMode=story&globals=theme:${theme}`, { waitUntil: 'load' });
   await page.getByRole('dialog', { name: 'Account' }).waitFor();
   await page.addScriptTag({ path: env.UI_WEB_VITALS });
   await page.evaluate(() => window.webVitals.onCLS((m) => { window.__cls = m.value; }, { reportAllChanges: true }));
@@ -116,41 +117,123 @@ async function walk(page, name, how) {
   await step(page, `${name}, Escape`, state, { open: false });
 }
 
+const readout = (page, name, text) => page.locator('.ui-tip.is-open').evaluateAll((tips, full) => tips.map((tip) => {
+  const box = tip.getBoundingClientRect();
+  const range = document.createRange();
+  range.selectNodeContents(tip);
+  const words = range.getBoundingClientRect();
+  return {
+    full: tip.textContent === full,
+    inView: box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight,
+    wordsInside: words.left >= box.left && words.right <= box.right,
+    wrap: getComputedStyle(tip).whiteSpace,
+  };
+}), text).then((tips) => assert.deepEqual(tips, [{ full: true, inView: true, wordsInside: true, wrap: 'normal' }], `${name}: the readout`));
+
+async function walkReader(page, name, how) {
+  const dialog = page.getByRole('dialog', { name: 'Account' });
+  let state = await step(page, `${name}, load`, await read(page), { open: true });
+  assert.equal(await page.evaluate(() => document.activeElement.labels?.[0]?.textContent), 'Full name',
+    `${name}: the window does not open on the first field`);
+  if (state.oneScreen) {
+    await press(page, dialog.getByRole('button', { name: 'Sections' }), how);
+    state = await step(page, `${name}, Sections`, state, { open: true });
+  }
+  const lines = dialog.locator('.rx-account__line');
+  assert.equal(await lines.count(), 2, `${name}: the reader has no name and email`);
+  for (const line of await lines.all()) {
+    const text = await line.textContent();
+    await line.and(page.locator('[tabindex="0"]')).waitFor();
+    if (how === 'key') {
+      for (let stops = 0; stops < 20 && !(await line.evaluate((el) => el === document.activeElement)); stops += 1) await page.keyboard.press('Tab');
+      assert.ok(await line.evaluate((el) => el === document.activeElement), `${name}: Tab does not reach ${text}`);
+    } else if (how === 'tap') await line.tap();
+    else await line.hover();
+    await page.locator('.ui-tip.is-open').waitFor();
+    state = await step(page, `${name}, readout of ${text}`, state, { open: true });
+    await readout(page, name, text);
+    await page.keyboard.press('Escape');
+    await page.locator('.ui-tip.is-open').waitFor({ state: 'detached' });
+    state = await step(page, `${name}, Escape from ${text}`, state, { open: true });
+  }
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'detached' });
+  await step(page, `${name}, second Escape`, state, { open: false });
+}
+
+const measureRail = () => {
+  const width = (el) => el.getBoundingClientRect().width;
+  const rail = document.querySelector('.rx-account__rail');
+  const style = getComputedStyle(rail);
+  return {
+    rail: width(rail),
+    rows: width(rail.querySelector('.ui-nav')) + ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth']
+      .reduce((sum, side) => sum + parseFloat(style[side]), 0),
+    lines: [...rail.querySelectorAll('.rx-account__line')].map((el) => ({
+      cut: el.scrollWidth > el.clientWidth,
+      ellipsis: getComputedStyle(el).textOverflow === 'ellipsis',
+      stop: el.tabIndex === 0,
+      readout: Boolean(el.closest('.ui-tip-host')),
+    })),
+  };
+};
+
+async function withBrowser(run) {
+  assert.ok(pw, 'no Playwright could be resolved: point UI_PLAYWRIGHT at its index.mjs');
+  assert.ok(env.UI_WEB_VITALS && existsSync(env.UI_WEB_VITALS),
+    'point UI_WEB_VITALS at web-vitals/dist/web-vitals.iife.js');
+  assert.ok(existsSync(path.join(built, 'iframe.html')), 'storybook-static is not built: run `npm run build-storybook`');
+  const serve = spawn(process.execPath, [path.join(root, 'scripts/evidence/serve.mjs'), built], { stdio: ['ignore', 'pipe', 'inherit'] });
+  let browser = null;
+  try {
+    const port = await new Promise((resolve, reject) => {
+      serve.stdout.once('data', (d) => resolve(Number(String(d).trim())));
+      serve.once('error', reject);
+    });
+    browser = await pw.chromium.launch({ executablePath: env.UI_CHROME });
+    await run(browser, port);
+  } finally {
+    await browser?.close();
+    serve.kill();
+  }
+}
+
 let pw = null;
 try { pw = await import(env.UI_PLAYWRIGHT || 'playwright'); } catch { pw = null; }
 
 test('the account window keeps the focus on a shown control inside it on each device, by key, by pointer and under reduced motion',
   { skip: !mode && 'set ACCOUNT_WINDOW=1, or ACCOUNT_WINDOW=phone' },
-  async () => {
-    assert.ok(pw, 'no Playwright could be resolved: point UI_PLAYWRIGHT at its index.mjs');
-    assert.ok(env.UI_WEB_VITALS && existsSync(env.UI_WEB_VITALS),
-      'point UI_WEB_VITALS at web-vitals/dist/web-vitals.iife.js');
-    assert.ok(existsSync(path.join(built, 'iframe.html')), 'storybook-static is not built: run `npm run build-storybook`');
-    const serve = spawn(process.execPath, [path.join(root, 'scripts/evidence/serve.mjs'), built], { stdio: ['ignore', 'pipe', 'inherit'] });
-    const port = await new Promise((resolve, reject) => {
-      serve.stdout.once('data', (d) => resolve(Number(String(d).trim())));
-      serve.once('error', reject);
-    });
-    let browser = null;
+  () => withBrowser(async (browser, port) => {
     let walked = 0;
-    try {
-      browser = await pw.chromium.launch({ executablePath: env.UI_CHROME });
-      for (const [device, options] of matrix(pw)) {
-        assert.ok(options, `${device}: Playwright has no such device`);
-        const runs = [['key', 'no-preference'], [options.hasTouch ? 'tap' : 'click', 'no-preference'], ['click', 'reduce']];
-        for (const [how, motion] of runs) {
-          const { ctx, page } = await open(browser, { ...options, reducedMotion: motion }, port);
+    for (const [device, options] of matrix(pw)) {
+      assert.ok(options, `${device}: Playwright has no such device`);
+      const runs = [['key', 'no-preference'], [options.hasTouch ? 'tap' : 'click', 'no-preference'], ['click', 'reduce']];
+      for (const [how, motion] of runs) {
+        for (const [story, steps] of [[STORY, walk], [LONG_STORY, walkReader]]) {
+          const { ctx, page } = await open(browser, { ...options, reducedMotion: motion }, port, { story });
           try {
-            await walk(page, `${device}, ${how}, ${motion}`, how);
+            await steps(page, `${story}, ${device}, ${how}, ${motion}`, how);
             walked += 1;
           } finally {
             await ctx.close();
           }
         }
       }
-    } finally {
-      await browser?.close();
-      serve.kill();
     }
-    assert.equal(walked, matrix(pw).length * 3, 'a device was not walked');
-  });
+    assert.equal(walked, matrix(pw).length * 6, 'a device was not walked');
+  }));
+
+test('the navigation column has one width for a short and a long name and email, in both themes',
+  { skip: !mode && 'set ACCOUNT_WINDOW=1, or ACCOUNT_WINDOW=phone' },
+  () => withBrowser(async (browser, port) => {
+    const options = { viewport: { width: 1280, height: 800 } };
+    for (const theme of ['light', 'dark']) {
+      for (const [story, long] of [[STORY, false], [LONG_STORY, true]]) {
+        const { ctx, page } = await open(browser, options, port, { story, theme });
+        const { rail, rows, lines } = await page.evaluate(measureRail);
+        await ctx.close();
+        assert.equal(rail, rows, `${story}, ${theme}: the column is ${rail}px, its rows and padding are ${rows}px`);
+        assert.deepEqual(lines, Array(2).fill({ cut: long, ellipsis: true, stop: long, readout: long }), `${story}, ${theme}: the lines`);
+      }
+    }
+  }));

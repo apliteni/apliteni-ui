@@ -136,11 +136,14 @@ and the reader at the top. The rail is a panel from the top edge to the bottom e
 toward the section. In dark its ground is the card, one step under the window. In light the window
 and the card are both white, so the line and the full height show the panel. The open section has
 the strong ink on a quiet fill, with no accent. When the section changes, the pane
-mounts again, so a half-filled form does not follow the user. At 560px and below, the window floats
-with a gap on each side and takes the full height of the screen, so a section change does not change
-its height. On a phone the window opens on the section and shows one section. Its head row holds a
-back button named Sections, the section title and the close control. The back button opens the
-screen of sections, which holds the reader, the close control and the rail, with the open section
+mounts again, so a half-filled form does not follow the user. The rail is as wide as its section rows
+plus its padding, for a short and a long name or email. A name or email that does not fit ends with
+an ellipsis, and a readout shows its full text on hover and on keyboard focus.
+
+At 560px and below, the window floats with a gap on each side and takes the full height of the
+screen, so a section change does not change its height. On a phone the window opens on the section
+and shows one section. Its head row holds a back button named Sections, the section title and the
+close control. The back button opens the screen of sections, which holds the reader, the close control and the rail, with the open section
 marked. The screen of sections fills the window with the panel's ground and draws no line. A press
 on a section opens it.
 
@@ -149,7 +152,8 @@ region named by the section title. On a phone, the back button moves focus to th
 and a press on a section moves focus to the back button, because the screen change hides the
 control that had the focus. When the focused control stays in view, the window moves the focus only
 with `focusAfterAction`. In the wide window both columns show, so a press on a row keeps the focus
-on the row. Escape closes the window from each screen.
+on the row. A cut name or email is a Tab stop. Escape closes an open readout first, and then the
+window, from each screen.
 
 ## Tooltip
 
@@ -171,7 +175,8 @@ words does not open, and it does not hold a tap.
 **What the user sees.** A pointer that rests for 300ms opens the readout, and it closes at once when
 the pointer leaves. Within 300ms after one closes, the next opens at once. The readout is in the top
 layer, over a sticky cell. It stays inside the viewport, at least 8px from each edge, and moves with
-a scroll or a resize. It never moves anything else on the page. On a touch screen, a tap opens the
+a scroll or a resize. A word that is longer than the readout, such as an email, breaks onto the next
+line. It never moves anything else on the page. On a touch screen, a tap opens the
 readout and does not also run the mark's action.
 
 **Keyboard and screen reader.** Keyboard focus opens the readout at once, and the trigger gets it as

@@ -88,6 +88,7 @@ test('a readout in a one-line table cell wraps', () => {
   const { cell, tip } = readoutWrap(CSS);
   assert.equal(cell, 'nowrap', 'the table cell is no longer one line, so this proves nothing');
   assert.equal(tip, 'normal', 'the readout takes the cell\'s one-line rule, so a long name runs out of its box');
+  assert.equal(decl(base, 'overflow-wrap'), 'anywhere', 'a long word such as an email runs out of its box');
 });
 
 test('the readout-wrap check rejects a readout that inherits the cell line', () => {

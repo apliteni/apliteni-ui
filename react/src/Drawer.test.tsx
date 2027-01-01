@@ -14,6 +14,7 @@ import { LongForm } from './Drawer.stories';
 import { Modal } from './Modal';
 import { Tooltip } from './Tooltip';
 import { classesOfEl } from './test/classlist';
+import { stubCut } from './test/cut';
 import { stubPopover } from './test/popover';
 
 afterEach(() => {
@@ -123,26 +124,6 @@ describe('the status after the title', () => {
     <Drawer open title={title} onClose={noop} status={<span className="ui-badge ui-badge--warn">Late</span>}
       headerActions={<button type="button">View imports</button>}>body</Drawer>,
   );
-  // ResizeObservers that each read when `resize` is called, and a title that is wider than
-  // its box while `layout.cut` is true.
-  const layout = { cut: false, reads: new Set<() => void>(), resize: () => layout.reads.forEach((read) => read()) };
-  const stubLayout = (cut: boolean) => {
-    layout.cut = cut;
-    layout.reads.clear();
-    vi.stubGlobal('ResizeObserver', class {
-      constructor(private read: () => void) {}
-      observe() { layout.reads.add(this.read); }
-      disconnect() { layout.reads.delete(this.read); }
-    });
-    const proto = HTMLElement.prototype;
-    Object.defineProperty(proto, 'scrollWidth', { configurable: true, get() { return layout.cut && this.localName === 'h2' ? 600 : 0; } });
-    Object.defineProperty(proto, 'clientWidth', { configurable: true, get() { return 0; } });
-    return () => {
-      vi.unstubAllGlobals();
-      Reflect.deleteProperty(proto, 'scrollWidth');
-      Reflect.deleteProperty(proto, 'clientWidth');
-    };
-  };
   const title = () => document.querySelector('.ui-drawer__title') as HTMLElement;
 
   it('stands after the title on the title\'s line, before the actions and Close', () => {
@@ -184,18 +165,14 @@ describe('the status after the title', () => {
 
   it('a cut title is a Tab stop, its readout shows the whole title, Escape closes only the readout, and the focus stays in the drawer when the title fits', async () => {
     // A title that fits is no Tab stop and has no readout.
-    let restore = stubLayout(false);
+    const layout = stubCut('.ui-drawer__title');
+    const layer = stubPopover();
     try {
       source('Northwind Bank');
       expect(title()).not.toHaveAttribute('tabindex');
       expect(screen.queryByRole('tooltip', { hidden: true })).toBeNull();
-    } finally {
-      restore();
       cleanup();
-    }
-    restore = stubLayout(true);
-    const layer = stubPopover();
-    try {
+      layout.cut = true;
       const closeDrawer = vi.fn();
       render(<Drawer open title={LONG} onClose={closeDrawer} status={<span className="ui-badge">Late</span>}>body</Drawer>);
       expect(title()).toHaveAttribute('tabindex', '0');
@@ -217,7 +194,7 @@ describe('the status after the title', () => {
       expect(screen.getByRole('dialog')).toHaveFocus();
     } finally {
       layer.restore();
-      restore();
+      layout.restore();
     }
   });
 });

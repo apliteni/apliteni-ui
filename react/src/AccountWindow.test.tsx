@@ -4,11 +4,13 @@
 // browser. jsdom has no checkVisibility, so a hidden back button takes focus here.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, vi } from 'vitest';
 import { AccountWindow, type AccountSection } from './AccountWindow';
+import { stubCut } from './test/cut';
+import { stubPopover } from './test/popover';
 
 afterEach(cleanup);
 
@@ -116,6 +118,39 @@ it('each close and Escape call onClose', async () => {
   for (const close of closes) await userEvent.click(close);
   await userEvent.keyboard('{Escape}');
   expect(onClose).toHaveBeenCalledTimes(3);
+});
+
+it('a cut name and a cut email show in full on focus, and Escape closes the readout before the window', async () => {
+  const layout = stubCut('.rx-account__line');
+  const layer = stubPopover();
+  const onClose = vi.fn();
+  const account = <AccountWindow open onClose={onClose} reader={reader} sections={sections} />;
+  try {
+    render(account);
+    expect(within(dialog()).getByText(reader.email)).not.toHaveAttribute('tabindex');
+    expect(screen.queryByRole('tooltip', { hidden: true })).toBeNull();
+    cleanup();
+    layout.cut = true;
+    render(account);
+    expect(screen.getByLabelText('Full name')).toHaveFocus();
+    const tips = screen.getAllByRole('tooltip', { hidden: true });
+    expect(tips.map(tip => tip.textContent)).toEqual([reader.name, reader.email]);
+    const lines = [...dialog().querySelectorAll<HTMLElement>('.rx-account__line')];
+    for (const [i, line] of lines.entries()) {
+      expect(line).toHaveAttribute('tabindex', '0');
+      act(() => line.focus());
+      expect(tips[i]).toHaveClass('is-open');
+      await userEvent.keyboard('{Escape}');
+      expect(tips[i]).not.toHaveClass('is-open');
+      expect(line).toHaveFocus();
+    }
+    expect(onClose).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  } finally {
+    layer.restore();
+    layout.restore();
+  }
 });
 
 it('renders nothing while closed', () => {
