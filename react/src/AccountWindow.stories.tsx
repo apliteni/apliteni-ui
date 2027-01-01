@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
-import { AccountWindow, type AccountSection } from './AccountWindow';
+import { AccountWindow, type AccountReader, type AccountSection } from './AccountWindow';
 import { CheckList, Checkbox } from './Checkbox';
 import { SelectField, TextField } from './Field';
 import { KeyValueList } from './KeyValueList';
@@ -10,10 +10,10 @@ import { ThemeChoice } from './ThemeChoice';
 const meta: Meta<typeof AccountWindow> = { id: 'react-accountwindow', title: 'Components/AccountWindow', component: AccountWindow };
 export default meta;
 
-const sections: AccountSection[] = [
+const sectionsOf = (reader: AccountReader): AccountSection[] => [
   { id: 'profile', label: 'Profile', icon: 'user', content: <>
-    <TextField label="Full name" defaultValue="Dana Example" autoComplete="name" />
-    <TextField label="Email" type="email" defaultValue="dana@example.com" autoComplete="email" />
+    <TextField label="Full name" defaultValue={reader.name} autoComplete="name" />
+    <TextField label="Email" type="email" defaultValue={reader.email} autoComplete="email" />
     <SelectField label="Time zone" defaultValue="Europe/Berlin">
       <option>Europe/Berlin</option>
       <option>Europe/London</option>
@@ -45,6 +45,8 @@ const sections: AccountSection[] = [
     <div><Button variant="secondary">Change plan</Button></div>
   </> },
 ];
+const dana: AccountReader = { name: 'Dana Example', email: 'dana@example.com', personKey: 'dana' };
+const sections = sectionsOf(dana);
 
 export const Playground: StoryObj<typeof AccountWindow> = {
   render: () => {
@@ -53,7 +55,7 @@ export const Playground: StoryObj<typeof AccountWindow> = {
       <>
         <Button variant="primary" onClick={() => setOpen(true)}>Account</Button>
         <AccountWindow open={open} onClose={() => setOpen(false)} sections={sections}
-          reader={{ name: 'Dana Example', email: 'dana@example.com', personKey: 'dana' }} />
+          reader={dana} />
       </>
     );
   },
@@ -82,7 +84,7 @@ export const LongSection: StoryObj<typeof AccountWindow> = {
       <>
         <Button variant="primary" onClick={() => setOpen(true)}>Account</Button>
         <AccountWindow open={open} onClose={() => setOpen(false)} sections={longSections} defaultSection="notifications"
-          reader={{ name: 'Dana Example', email: 'dana@example.com', personKey: 'dana' }} />
+          reader={dana} />
       </>
     );
   },
@@ -95,7 +97,24 @@ export const Preferences: StoryObj<typeof AccountWindow> = {
       <>
         <Button variant="primary" onClick={() => setOpen(true)}>Account</Button>
         <AccountWindow open={open} onClose={() => setOpen(false)} sections={sections} defaultSection="preferences"
-          reader={{ name: 'Dana Example', email: 'dana@example.com', personKey: 'dana' }} />
+          reader={dana} />
+      </>
+    );
+  },
+};
+
+const maximiliana: AccountReader = { name: 'Maximiliana Alexandra Wintersommerwald-Hohenberg',
+  email: 'maximiliana.wintersommerwald.accounting.team@example.com', personKey: 'maximiliana' };
+const longReaderSections = sectionsOf(maximiliana);
+
+export const LongReader: StoryObj<typeof AccountWindow> = {
+  name: 'Long name and email',
+  render: () => {
+    const [open, setOpen] = useState(true);
+    return (
+      <>
+        <Button variant="primary" onClick={() => setOpen(true)}>Account</Button>
+        <AccountWindow open={open} onClose={() => setOpen(false)} sections={longReaderSections} reader={maximiliana} />
       </>
     );
   },

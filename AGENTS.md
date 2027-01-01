@@ -284,9 +284,17 @@ It opens the Playground story of `AccountWindow`, by key, by pointer and under r
 the window shows one screen, it presses Sections and then Security. Wider, it presses Security in the
 rail. Then Escape closes the window. At each step it checks that the focus is on a shown control
 inside the window, that no fixed element moves more than 1px, that the layout shift stays below 0.1
-and that the page does not scroll sideways. It runs on the
-devices of the rule start dialog check. `ACCOUNT_WINDOW=phone` runs the phone in portrait and
-landscape only. Set `UI_CHROME` when the Chromium of that Playwright is not installed. CI skips this
+and that the page does not scroll sideways. In the Long name and email story, it opens the readout of
+the cut name and of the cut email by Tab, by hover and by touch. The first Escape must close only the
+readout, and the next Escape the window. It checks that the readout shows the full text inside its box
+and inside the view, and that it opens above both lines, or below both when there is no room above. At
+820×1180 and 1280×800, in both themes, it checks that the navigation column is as wide as its section
+rows plus its padding, for a short and a long reader. At 390×844 too, it checks that the readout covers no
+line, that the ring of a line does not cross the other line, that each line has a target of at least 24px,
+and that the rings of the lines and of the window reach 3:1. It adds its values to
+`ui-evidence/report.json` as `accountWindow`, and pictures beside it. `node scripts/kit-rules.mjs` writes
+that file again, so run the walk after it. It runs on the devices of the rule start
+dialog check. `ACCOUNT_WINDOW=phone` runs the phone in portrait and landscape only. Set `UI_CHROME` when the Chromium of that Playwright is not installed. CI skips this
 check because Playwright is not a dependency. It checks Chromium only, in the light theme with the
 default accent.
 

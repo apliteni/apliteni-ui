@@ -1,9 +1,10 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useId, useRef, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './primitives/Icon';
 import { DialogScope, dismissOnScrim, useDialog, useHeldWhileLeaving, usePresence } from './dialog';
 import { Tooltip } from './Tooltip';
 import { useKitWords } from './KitWords';
+import { useCutText } from './useCutText';
 
 export type DrawerProps = {
   open: boolean;
@@ -40,25 +41,7 @@ export function Drawer({
   const titleId = useId();
   const { mounted, shown } = usePresence(open, root, panel);
   const scope = useDialog(shown, { root, panel, body, initialFocus: initialFocusRef }, onClose);
-  // A title cut by its ellipsis is a Tab stop that shows the whole title in a readout.
-  // It is read again on each resize. Without a ResizeObserver the title has no readout.
-  // A title that stops being cut leaves its readout, so React replaces the heading. If the
-  // heading has the focus, the panel takes it first and the focus stays in the drawer.
-  const heading = useRef<HTMLHeadingElement>(null);
-  const [cut, setCut] = useState(false);
-  useLayoutEffect(() => {
-    const h = heading.current;
-    if (!h || typeof ResizeObserver === 'undefined') return;
-    const read = () => {
-      const now = h.scrollWidth > h.clientWidth;
-      if (!now && h === h.ownerDocument.activeElement) panel.current?.focus();
-      setCut(now);
-    };
-    const observer = new ResizeObserver(read);
-    observer.observe(h);
-    read();
-    return () => observer.disconnect();
-  }, [mounted, title, cut]);
+  const { ref: heading, cut } = useCutText<HTMLHeadingElement>(title, panel, mounted);
 
   if (!mounted) return null;
   const titleEl = <h2 className="ui-drawer__title" id={titleId} ref={heading} tabIndex={cut ? 0 : undefined}>{title}</h2>;

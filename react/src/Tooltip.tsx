@@ -119,7 +119,7 @@ export function Tooltip({ text, label = text, value, detail, placement = 'top', 
     const t = tip.current;
     const target = active.current;
     if (!h || !t || !target) return;
-    const anchor = target.querySelector('[data-tip-anchor]') || target;
+    const anchor = target.querySelector('[data-tip-anchor]') || target.closest('[data-tip-anchor]') || target;
     placeTip(h, anchor, t, placement);
   }
 

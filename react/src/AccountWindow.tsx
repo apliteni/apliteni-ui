@@ -1,10 +1,12 @@
-import { useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Avatar } from './primitives/Avatar';
 import { Button } from './primitives/Button';
 import { SidebarNav } from './SidebarNav';
 import { useKitWords } from './KitWords';
 import { DialogScope, dismissOnScrim, useDialog, usePresence } from './dialog';
+import { Tooltip } from './Tooltip';
+import { useCutText } from './useCutText';
 import './Modal.css';
 import './AccountWindow.css';
 
@@ -23,6 +25,12 @@ export type AccountWindowProps = {
   label?: string;
   focusAfterAction?: boolean;
 };
+
+function ReaderLine({ text, className, panel }: { text: string; className: string; panel: RefObject<HTMLElement | null> }) {
+  const { ref, cut } = useCutText<HTMLSpanElement>(text, panel);
+  const line = <span className={`rx-account__line ${className}`} ref={ref} tabIndex={cut ? 0 : undefined}>{text}</span>;
+  return cut ? <Tooltip text={text} control block>{line}</Tooltip> : line;
+}
 
 // Modal's shell and ./dialog's behaviour, with SidebarNav as the rail. A section is a place
 // in the window, not a route, so each rail row is a button with aria-current. The pane
@@ -79,7 +87,10 @@ export function AccountWindow({
           <div className="rx-account__rail" ref={rail}>
             <div className="rx-account__who">
               <span className="rx-account__av"><Avatar personKey={reader.personKey} name={reader.name} src={reader.avatarSrc} size={32} /></span>
-              <span className="ui-app__who"><b>{reader.name}</b><span>{reader.email}</span></span>
+              <span className="rx-account__reader" data-tip-anchor="">
+                <ReaderLine className="rx-account__name" text={reader.name} panel={panel} />
+                <ReaderLine className="rx-account__email" text={reader.email} panel={panel} />
+              </span>
               {close}
             </div>
             <SidebarNav className="rx-account__side" aria-label={words.account} items={items} active={current?.id}

@@ -7,12 +7,12 @@ import { useTableFilters } from '../../stories/_table-filters';
 
 function Example({
   state = 'closed',
-  clipped = false,
+  atTop = false,
   structured = false,
   placement = 'top',
 }: {
   state?: 'closed' | 'hover' | 'focus' | 'dismissed';
-  clipped?: boolean;
+  atTop?: boolean;
   structured?: boolean;
   placement?: 'top' | 'bottom';
 }) {
@@ -24,7 +24,7 @@ function Example({
     if (state === 'dismissed') trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   }, [state]);
   return (
-    <div ref={root} style={{ padding: clipped ? '4px 48px 64px' : '64px 48px', overflow: clipped ? 'hidden' : undefined }}>
+    <div ref={root} style={{ padding: atTop ? '4px 48px 64px' : '64px 48px' }}>
       {structured
         ? <>
           <Tooltip label="March" value="€48,210" detail="+4.2% on February" placement={placement}>March revenue</Tooltip>
@@ -45,7 +45,7 @@ export const Closed: Story = { render: () => <Example /> };
 export const Hover: Story = { render: () => <Example state="hover" /> };
 export const Focus: Story = { render: () => <Example state="focus" /> };
 export const Dismissed: Story = { render: () => <Example state="dismissed" /> };
-export const Below: Story = { render: () => <Example state="hover" clipped /> };
+export const Below: Story = { parameters: { layout: 'fullscreen' }, render: () => <Example state="hover" atTop /> };
 export const PreferredBottom: Story = { render: () => <Example state="hover" placement="bottom" /> };
 export const Touch: Story = { render: () => <Example /> };
 export const ReducedMotion: Story = {

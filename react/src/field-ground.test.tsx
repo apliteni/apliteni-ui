@@ -120,7 +120,7 @@ const THEMES = ['dark', 'light'] as const;
 // Why: the Fields Fill story adds one select.
 // Why: the Callout Flush story adds one text field.
 // Why: each of the three form stories of the Supplier drawer adds a select and a text field, and the SearchField search and one filter story adds a search field (#1272).
-const FIELD_COUNT = 421;
+const FIELD_COUNT = 424;
 
 // Measured in this workspace by the test at the foot of this file, not borrowed
 // from the vanilla gate's table. The two agree, which is what says both halves read
